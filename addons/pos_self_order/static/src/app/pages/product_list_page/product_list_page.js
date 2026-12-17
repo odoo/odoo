@@ -1,4 +1,4 @@
-import { Component, onMounted, onWillUnmount, computed, proxy, signal } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, computed, proxy, signal, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -11,6 +11,7 @@ import { useCategoryScrollSpy } from "../../utils/category_scrollspy_hook";
 import { useDraggableScroll } from "../../utils/scroll_dnd_hook";
 import { scrollItemIntoViewX } from "../../utils/scroll";
 import { useScrollShadow, useHorizontalScrollShadow } from "../../utils/scroll_shadow_hook";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 let savedScrollTop = 0;
 
@@ -26,7 +27,7 @@ export class ProductListPage extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.dialog = useService("dialog");
         this.ui = useService("ui");
 

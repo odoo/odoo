@@ -1155,6 +1155,7 @@ SERVICES_MAPPING = {
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
     "reloadCompany": ['ReloadCompanyPlugin', '@web/webclient/reload_company_plugin'],
     "rental_product_configure": ['RentalProductConfigurePlugin', '@sale_renting_planning/services/rental_product_configure_plugin'],
+    "router": ['SelfOrderRouterPlugin', '@pos_self_order/app/services/self_order_router_plugin.js'],
     "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],

@@ -1,7 +1,6 @@
 import { useSubEnv } from "@web/owl2/utils";
-import { Component, proxy, useProps, t } from "@odoo/owl";
+import { Component, proxy, useProps, t, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useService } from "@web/core/utils/hooks";
 import { AttributeSelectionHelper } from "@pos_self_order/app/components/attribute_selection/attribute_selection_helper";
 import { AttributeSelection } from "@pos_self_order/app/components/attribute_selection/attribute_selection";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
@@ -10,6 +9,7 @@ import { computeTotalComboPrice } from "../../services/card_utils";
 import { formatProductName, shouldShowMissingDetails } from "../../utils";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
 import { ProductInterface } from "@pos_self_order/app/components/product_interface/product_interface";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class ComboPage extends Component {
     static template = "pos_self_order.ComboPage";
@@ -22,7 +22,7 @@ export class ComboPage extends Component {
     };
 
     setup() {
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         if (!this.props.productTemplate) {
             this.goBack();
             return;

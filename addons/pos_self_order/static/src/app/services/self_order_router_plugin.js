@@ -1,22 +1,16 @@
-import { registry } from "@web/core/registry";
 import { location } from "@web/core/browser/browser";
-import { proxy } from "@odoo/owl";
+import { Plugin, signal, useListener } from "@odoo/owl";
+import { services } from "@web/core/services";
 
-export class SelfOrderRouter {
-    static serviceDependencies = [];
+export class SelfOrderRouterPlugin extends Plugin {
+    path = signal(window.location.pathname);
+    registeredRoutes = signal.Object({});
+    historyPage = signal("");
+    activeSlot = signal(null);
 
-    constructor(...args) {
-        proxy(this).setup(...args);
-        return proxy(this);
-    }
-
-    setup(env) {
-        this.path = window.location.pathname;
-        this.registeredRoutes = {};
-        this.historyPage = "";
-        this.activeSlot = null;
-        window.addEventListener("popstate", (event) => {
-            this.path = window.location.pathname;
+    setup() {
+        useListener(window, "popstate", () => {
+            this.path.set(window.location.pathname);
         });
     }
 
@@ -37,7 +31,7 @@ export class SelfOrderRouter {
     }
 
     back() {
-        if (!this.historyPage.length) {
+        if (!this.historyPage().length) {
             // We use the browser history, so if the user arrives on a page with a back button from a link,
             // we don't know the previous page, so we send them back to the beginning of the feed.
             this.navigate("default");
@@ -45,8 +39,8 @@ export class SelfOrderRouter {
         }
 
         history.back();
-        this.path = window.location.pathname;
-        this.historyPage = window.location.pathname;
+        this.path.set(window.location.pathname);
+        this.historyPage.set(window.location.pathname);
     }
 
     /**
@@ -58,7 +52,7 @@ export class SelfOrderRouter {
      * @param {Object} historyState optional state associated with the navigation.
      */
     navigate(routeName, routeParams = {}, historyState = {}) {
-        const { route } = this.registeredRoutes[routeName];
+        const { route } = this.registeredRoutes()[routeName];
         const url = new URL(location.href);
 
         url.pathname = route.replace(
@@ -67,12 +61,12 @@ export class SelfOrderRouter {
         );
 
         history.pushState(historyState, "", url);
-        this.path = window.location.pathname;
-        this.historyPage = this.path;
+        this.path.set(window.location.pathname);
+        this.historyPage.set(this.path());
     }
 
     registerRoutes(routes) {
-        Object.assign(this.registeredRoutes, routes);
+        Object.assign(this.registeredRoutes(), routes);
     }
 
     // If the url isn't a valid URL, we assume it's a relative path
@@ -87,17 +81,10 @@ export class SelfOrderRouter {
             url.pathname = link.url;
 
             history.pushState({}, "", url);
-            this.path = window.location.pathname;
-            this.historyPage = this.path;
+            this.path.set(window.location.pathname);
+            this.historyPage.set(this.path());
         }
     }
 }
 
-export const SelfOrderRouterService = {
-    dependencies: SelfOrderRouter.serviceDependencies,
-    async start(env, deps) {
-        return new SelfOrderRouter(env, deps);
-    },
-};
-
-registry.category("services").add("router", SelfOrderRouterService);
+services.add(SelfOrderRouterPlugin);

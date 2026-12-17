@@ -1,14 +1,14 @@
-import { Component } from "@odoo/owl";
+import { Component, usePlugin } from "@odoo/owl";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 
 export class OrdersHistoryPage extends Component {
     static template = "pos_self_order.OrdersHistoryPage";
 
     async setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
     }
 
     get orders() {

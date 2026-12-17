@@ -1,7 +1,7 @@
-import { Component, computed, xml, useProps, t, useEffect } from "@odoo/owl";
+import { Component, computed, xml, useProps, t, useEffect, usePlugin } from "@odoo/owl";
 import { escapeRegExp } from "@web/core/utils/strings";
 import { zip } from "@web/core/utils/arrays";
-import { useService } from "@web/core/utils/hooks";
+import { SelfOrderRouterPlugin } from "./services/self_order_router_plugin";
 
 function parseParams(matches, paramSpecs) {
     return Object.fromEntries(
@@ -29,7 +29,7 @@ export class Router extends Component {
     routeMatch = computed(() => this.matchURL());
 
     setup() {
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.routes = {};
         const lgPrefixRegex = "^(?:/([a-zA-Z]{2}(?:_[a-zA-Z]{2})?))?"; // optional language code: e.g. fr/ or fr_be/
 
@@ -65,7 +65,7 @@ export class Router extends Component {
 
         useEffect(() => {
             const routeMatch = this.routeMatch();
-            this.router.activeSlot = routeMatch.activeSlot;
+            this.router.activeSlot.set(routeMatch.activeSlot);
             if (!routeMatch.matched) {
                 this.router.navigate("default");
             }
@@ -73,7 +73,7 @@ export class Router extends Component {
     }
 
     matchURL() {
-        const path = this.router.path;
+        const path = this.router.path();
 
         for (const [routeName, { paramSpecs, regex }] of Object.entries(this.routes)) {
             const match = path.match(regex);

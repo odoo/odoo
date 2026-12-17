@@ -1,4 +1,4 @@
-import { Component, onMounted, onWillUnmount, proxy, t, useProps } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, t, usePlugin, useProps } from "@odoo/owl";
 import { PrintingFailurePopup } from "@pos_self_order/app/components/printing_failure_popup/printing_failure_popup";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { location } from "@web/core/browser/browser";
@@ -7,6 +7,7 @@ import { rpc } from "@web/core/network/rpc";
 import { useService } from "@web/core/utils/hooks";
 import { imageDataUri } from "@point_of_sale/utils";
 import { redirect } from "@web/core/utils/urls";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class ConfirmationPage extends Component {
     static template = "pos_self_order.ConfirmationPage";
@@ -14,7 +15,7 @@ export class ConfirmationPage extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.dialog = useService("dialog");
         this.changeToDisplay = [];
         this.state = proxy({
@@ -191,7 +192,7 @@ export class ConfirmationPage extends Component {
     }
 
     get defaultRouteUrl() {
-        const defaultRoute = this.selfOrder.router.registeredRoutes.default.route;
+        const defaultRoute = this.selfOrder.router.registeredRoutes().default.route;
         const url = new URL(defaultRoute, location.origin);
         new URLSearchParams(location.search).forEach((value, key) => {
             url.searchParams.set(key, value);

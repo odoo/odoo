@@ -1073,7 +1073,7 @@ test("cancelBackendOrder", async () => {
     await store.cancelBackendOrder();
 
     expect(order.state).toBe("cancel");
-    expect(store.router.activeSlot).toBe("default");
+    expect(store.router.activeSlot()).toBe("default");
 });
 
 test("resetCategorySelection", async () => {

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, proxy, signal } from "@odoo/owl";
+import { Component, proxy, signal, usePlugin } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_widget";
@@ -16,6 +16,7 @@ import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_po
 import { getOrderLineValues } from "@pos_self_order/app/services/card_utils";
 import { formatCurrency } from "@web/core/currency";
 import { deserializeDateTime } from "@web/core/l10n/dates";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
@@ -26,7 +27,7 @@ export class CartPage extends Component {
     setup() {
         this.selfOrder = useSelfOrder();
         this.dialog = useService("dialog");
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.ui = useService("ui");
         this.state = proxy({
             orderNoteValue: "",
@@ -79,7 +80,11 @@ export class CartPage extends Component {
             return {
                 label: order.preset_id.name,
                 onClick: () =>
-                    this.router.navigate("location", {}, { redirectPage: this.router.activeSlot }),
+                    this.router.navigate(
+                        "location",
+                        {},
+                        { redirectPage: this.router.activeSlot() }
+                    ),
             };
         }
         return null;

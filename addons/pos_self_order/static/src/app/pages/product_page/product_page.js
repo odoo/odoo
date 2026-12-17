@@ -1,7 +1,6 @@
 import { useSubEnv } from "@web/owl2/utils";
-import { Component, proxy, useProps, t } from "@odoo/owl";
+import { Component, proxy, useProps, t, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useService } from "@web/core/utils/hooks";
 import { AttributeSelection } from "@pos_self_order/app/components/attribute_selection/attribute_selection";
 import { ProductInterface } from "@pos_self_order/app/components/product_interface/product_interface";
 import {
@@ -11,6 +10,7 @@ import {
 } from "@pos_self_order/app/services/card_utils";
 import { shouldShowMissingDetails } from "../../utils";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class ProductPage extends Component {
     static template = "pos_self_order.ProductPage";
@@ -19,7 +19,7 @@ export class ProductPage extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
 
         if (!this.props.productTemplate) {
             this.goBack();
