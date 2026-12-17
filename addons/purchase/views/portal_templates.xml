@@ -101,7 +101,7 @@
           <div class="row o_portal_purchase_sidebar">
               <!-- Sidebar -->
               <t t-set="title">
-                  <h2 t-field="order.amount_total" data-id="total_amount" class="mb-0 text-break"/>
+                  <div t-field="order.amount_total" data-id="total_amount" class="h2 mb-0 text-break"/>
               </t>
               <t t-set="entries">
                   <div class="d-flex flex-column gap-4 mt-3">
@@ -110,7 +110,7 @@
                           <ul class="nav flex-column bs-sidenav"></ul>
                       </div>
                       <div t-if="order.user_id">
-                          <h6 class="small text-muted">Buyer</h6>
+                          <div class="h6 small text-muted">Buyer</div>
                             <t t-call="portal.portal_my_contact"
                                 _contact_avatar="image_data_uri(order.user_id.avatar_128)"
                                 _contact_name="order.user_id.name"

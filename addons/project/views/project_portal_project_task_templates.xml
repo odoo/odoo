@@ -187,7 +187,7 @@
 
                         <div t-if="task.user_ids or task.partner_id" class="d-flex flex-column gap-4 mt-3">
                             <div t-if="task.user_ids">
-                                <h6 class="flex-basis-100"><small class="text-muted">Assignees</small></h6>
+                                <div class="h6 flex-basis-100"><small class="text-muted">Assignees</small></div>
                                 <t t-foreach="task.user_ids" t-as="user">
                                     <t t-call="portal.portal_my_contact"
                                         _contact_no_card="True"
@@ -199,7 +199,7 @@
                                 </t>
                             </div>
                             <div class="col-12 d-flex flex-column" t-if="task.partner_id">
-                                <h6><small class="text-muted">Customer</small></h6>
+                                <div class="h6"><small class="text-muted">Customer</small></div>
                                 <t t-if="task.partner_id">
                                     <t t-call="portal.portal_my_contact"
                                         _contact_no_card="True"

@@ -151,7 +151,7 @@
                             />%)
                         </h2>
                     </t> -->
-                    <h2 t-field="sale_order.amount_total" class="mb-0 text-break"/>
+                    <div t-field="sale_order.amount_total" class="h2 mb-0 text-break"/>
                 </t>
                 <t t-set="subtitle">Tax Included</t>
                 <t t-set="entries">
@@ -393,7 +393,7 @@
                     <!-- Mobile Invoices  -->
                     <div t-if="sidebar_invoices and sale_order.state in ['sale', 'cancel']"
                          class="d-lg-none mt-4 p-3 rounded-3 border d-print-none">
-                        <h4>Invoices</h4>
+                        <h2 class="h4">Invoices</h2>
                         <div class="d-flex flex-column gap-2 mt-2">
                             <t t-foreach="sidebar_invoices" t-as="inv">
                                 <a t-att-href="inv.get_portal_url()" class="d-flex align-items-center gap-2 text-decoration-none">
@@ -407,7 +407,7 @@
                     <!-- Feedback -->
                     <div id="provide_feedback" class="mt-4 p-3 p-lg-4 rounded-3 border">
                         <div id="sale_order_communication">
-                            <h4 class="pb-1">Provide feedback</h4>
+                            <h2 class="h4 pb-1">Provide feedback</h2>
                             <t t-call="portal.message_thread" hide_header="True"/>
                         </div>
                     </div>
@@ -1245,7 +1245,7 @@
 
             <!-- Product Documents -->
             <section t-if="product_documents" id="product_documents" class="p-3 p-lg-4 mt-4 rounded-3 border">
-                <h4>Documents</h4>
+                <h2 class="h4">Documents</h2>
                 <div class="d-flex flex-wrap gap-2">
                     <t t-foreach="product_documents" t-as="document_sudo">
                         <div class="bg-light p-2 rounded">
@@ -1311,7 +1311,7 @@
     </template>
 
     <template id="payment_form_hide_tokens_heading" inherit_id="payment.form">
-        <xpath expr="//[@id='o_payment_tokens_heading']" position="replace">
+        <xpath expr="//*[@id='o_payment_tokens_heading']" position="replace">
             <h2 t-if="not sale_order_id" id="o_payment_tokens_heading" class="h4">
                 Your payment methods
             </h2>
