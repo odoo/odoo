@@ -8,11 +8,14 @@ import { Runner } from "../../core/runner";
 import { Suite } from "../../core/suite";
 import { undefineTags } from "../../core/tag";
 
-const makeTestRunner = () => {
-    const runner = new Runner();
+/**
+ * @param {Partial<typeof import("../../core/config").DEFAULT_CONFIG>} [config]
+ */
+function makeTestRunner(config) {
+    const runner = new Runner(config);
     after(() => undefineTags(runner.tags.keys()));
     return runner;
-};
+}
 
 describe(parseUrl(import.meta.url), () => {
     test("can register suites", () => {
@@ -145,6 +148,31 @@ describe(parseUrl(import.meta.url), () => {
         expect.verifySteps(["[Owl] Unhandled error. Destroying the root component"]);
 
         await prom; // crash and end the test
+    });
+
+    test("runs jobs following skipped ones in headless mode", async () => {
+        const runner = makeTestRunner({ headless: true });
+        const describeFile = () =>
+            runner.describe("@addon/file", () => {
+                runner.test.skip("skipped test", () => {});
+                runner.describe.skip("skipped suite", () => {
+                    runner.test("in skipped suite", () => {});
+                });
+                runner.test("first", () => {});
+                runner.describe("suite", () => {
+                    runner.test("second", () => {});
+                });
+            });
+
+        const { tests } = await runner.dryRun(describeFile);
+
+        expect(runner.suiteStack).toEqual([]);
+        expect(tests.map((test) => test.fullName)).toEqual([
+            "@addon/file/first",
+            "@addon/file/suite/second",
+        ]);
+        expect(describeFile().currentJobs).toHaveLength(2);
+        expect(tests.every((test) => test.run)).toBe(true);
     });
 
     // ! WARNING: the following 3 tests need to be run sequentially to work.
