@@ -148,3 +148,50 @@ test("regular -> hidden -> regular", async () => {
     const modifiedWrapwrap = queryOne(":iframe #wrapwrap");
     expect(modifiedWrapwrap).toHaveOuterHTML(precedentWrapwrap);
 });
+
+test("show the page color of a scrolled header over the content", async () => {
+    await setupWebsiteBuilder("", {
+        openEditor: true,
+        beforeWrapwrapContent: `
+            <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_visible">
+            <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_overlay">
+            <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_color">`,
+        headerContent: `
+            <header id="top" data-anchor="true" data-name="Header" class="o_header_is_scrolled">
+                    Menu Content
+            </header>`,
+        styleContent: `
+            :root { --600: #6C757D; }
+            header.o_header_is_scrolled { background-color: transparent !important; }`,
+    });
+    await contains(":iframe #wrapwrap > header").click();
+    await contains("[data-label='Header Position'] .dropdown").click();
+    await contains(".o-overlay-container [data-action-value='overTheContent']").click();
+    const colorPreview =
+        "[data-label='Header Position'] + [data-label='Background'] .o_we_color_preview";
+    await contains(colorPreview).click();
+    await contains("[data-color='600']").click();
+    expect(colorPreview).toHaveStyle({
+        backgroundColor: "rgb(108, 117, 125)",
+    });
+});
+
+test("going back to regular removes the black and white colors", async () => {
+    await setupWebsiteBuilder("", {
+        openEditor: true,
+        beforeWrapwrapContent: `
+            <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_visible">
+            <input type="hidden" class="o_page_option_data" autocomplete="off" name="header_overlay">`,
+        headerContent: `
+            <header id="top" data-anchor="true" data-name="Header" class="bg-black text-white">
+                    Menu Content
+            </header>`,
+    });
+    await contains(":iframe #wrapwrap > header").click();
+    await contains("[data-label='Header Position'] .dropdown").click();
+    await contains(".o-overlay-container [data-action-value='overTheContent']").click();
+    await contains("[data-label='Header Position'] .dropdown").click();
+    await contains(".o-overlay-container [data-action-value='regular']").click();
+    expect(":iframe #wrapwrap > header").not.toHaveClass("bg-black");
+    expect(":iframe #wrapwrap > header").not.toHaveClass("text-white");
+});
