@@ -7,7 +7,23 @@ from odoo import api, fields, models
 from odoo.api import SUPERUSER_ID
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
-from odoo.tools import SQL
+from odoo.tools import SQL, format_date, format_datetime, html2plaintext
+
+# Typed field used to edit the default value, by type of the defaulted field.
+# Other types are edited with the raw ``json_value``.
+VALUE_FIELD_BY_TYPE = {
+    'boolean': 'boolean_value',
+    'integer': 'integer_value',
+    'float': 'float_value',
+    'monetary': 'float_value',
+    'char': 'char_value',
+    'text': 'text_value',
+    'html': 'html_value',
+    'date': 'date_value',
+    'datetime': 'datetime_value',
+    'selection': 'selection_value',
+    'many2one': 'many2one_value',
+}
 
 
 class IrDefault(models.Model):
@@ -27,6 +43,133 @@ class IrDefault(models.Model):
     condition = fields.Char('Condition', help="If set, applies the default upon condition.")
     json_value = fields.Char('Default Value (JSON format)', required=True)
 
+    # typed fields to edit json_value with an input matching the field type
+    # technical: name of the field used to edit the value, see VALUE_FIELD_BY_TYPE
+    value_field_to_show = fields.Char('Value Field', compute='_compute_value_field_to_show')
+    related_model_id = fields.Many2one('ir.model', 'Related Model', compute='_compute_related_model_id')
+    boolean_value = fields.Boolean('Boolean Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    integer_value = fields.Integer('Integer Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    float_value = fields.Float('Float Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    char_value = fields.Char('Char Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    text_value = fields.Text('Text Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    html_value = fields.Html('Html Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    date_value = fields.Date('Date Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    datetime_value = fields.Datetime('Datetime Value', compute='_compute_typed_values', inverse='_inverse_typed_values')
+    selection_value = fields.Many2one(
+        'ir.model.fields.selection', 'Selection Value', ui_domain="[('field_id', '=', field_id)]",
+        compute='_compute_typed_values', inverse='_inverse_typed_values')
+    many2one_value = fields.Reference(
+        string='Many2one Value', selection='_selection_target_model',
+        compute='_compute_typed_values', inverse='_inverse_typed_values')
+    value_display = fields.Char('Default Value', compute='_compute_value_display')
+
+    @api.model
+    def _get_value_field_name(self, field):
+        """ Return the name of the field used to edit the default value of the
+        given ``ir.model.fields`` record. """
+        field = field.sudo()
+        if field.ttype == 'selection' and not field.selection_ids:
+            # dynamic selections are not reflected in ir.model.fields.selection
+            return 'json_value'
+        return VALUE_FIELD_BY_TYPE.get(field.ttype, 'json_value')
+
+    @api.model
+    def _selection_target_model(self):
+        return [(model.model, model.name) for model in self.env['ir.model'].sudo().search([])]
+
+    @api.depends('field_id')
+    def _compute_value_field_to_show(self):
+        for default in self:
+            default.value_field_to_show = self._get_value_field_name(default.field_id)
+
+    @api.depends('field_id')
+    def _compute_related_model_id(self):
+        for default in self:
+            relation = default.field_id.ttype == 'many2one' and default.field_id.relation
+            default.related_model_id = self.env['ir.model']._get(relation)
+
+    @api.depends('json_value', 'field_id')
+    def _compute_typed_values(self):
+        typed_fnames = set(VALUE_FIELD_BY_TYPE.values())
+        for default in self:
+            for typed_fname in typed_fnames:
+                default[typed_fname] = False
+            fname = default.value_field_to_show
+            if fname not in typed_fnames or not default.json_value:
+                continue
+            try:
+                default[fname] = default._json_to_typed_value(json.loads(default.json_value))
+            except (ValueError, TypeError):
+                # json_value does not match the field type (e.g. field_id was just changed)
+                pass
+
+    @api.depends('json_value', 'field_id')
+    def _compute_value_display(self):
+        for default in self:
+            fname = default.value_field_to_show
+            value = default[fname]
+            match fname:
+                case 'json_value':
+                    display = value
+                case 'boolean_value':
+                    display = self.env._("Yes") if value else self.env._("No")
+                case 'date_value':
+                    display = value and format_date(self.env, value)
+                case 'datetime_value':
+                    display = value and format_datetime(self.env, value)
+                case 'html_value':
+                    display = value and html2plaintext(value)
+                case 'selection_value' | 'many2one_value':
+                    # sudo: like web_read for many2one, show the name of records
+                    # of other companies; an empty Reference is False
+                    display = value and value.sudo().display_name
+                case _:
+                    display = str(value) if value is not False else ''
+            default.value_display = display or ''
+
+    def _inverse_typed_values(self):
+        # compute all the values first: writing json_value invalidates the cache
+        json_values = []
+        for default in self:
+            fname = default.value_field_to_show
+            if fname != 'json_value':
+                json_values.append((default, self._typed_value_to_json(fname, default[fname])))
+        for default, json_value in json_values:
+            if default.json_value != json_value:
+                default.json_value = json_value
+
+    def _json_to_typed_value(self, value):
+        """ Return the decoded JSON ``value`` in the format of the typed field. """
+        self.ensure_one()
+        field = self.field_id.sudo()
+        match self.value_field_to_show:
+            case 'date_value':
+                return fields.Date.to_date(value)
+            case 'datetime_value':
+                return fields.Datetime.to_datetime(value)
+            case 'selection_value':
+                return field.selection_ids.filtered(lambda s: s.value == value)[:1]
+            case 'many2one_value':
+                return value and self.env[field.relation].browse(value).exists()
+        return value
+
+    @api.model
+    def _typed_value_to_json(self, fname, value):
+        """ Return ``value``, in any format of the typed field ``fname``,
+        encoded in JSON. """
+        field = self._fields[fname]
+        value = field.convert_to_record(field.convert_to_cache(value, self), self)
+        match fname:
+            case 'date_value':
+                value = fields.Date.to_string(value)
+            case 'datetime_value':
+                value = fields.Datetime.to_string(value)
+            case 'selection_value':
+                value = value.value
+            case 'many2one_value':
+                value = value.id if value else False
+        return json.dumps(value, ensure_ascii=False)
+
     @api.constrains('json_value', 'field_id')
     def _check_json_format(self):
         for record in self:
@@ -42,6 +185,34 @@ class IrDefault(models.Model):
                 raise ValidationError(self.env._("Invalid value in Default Value field. Expected type '%(field_type)s' for '%(model_name)s.%(field_name)s'.",
                                         field_type=record.field_id.ttype, model_name=model_name, field_name=record.field_id.name))
 
+    @api.constrains('json_value', 'field_id', 'company_id')
+    def _check_value_company(self):
+        """ The record of a many2one default must be compatible with the
+        default's company, like fields with ``check_company=True``. """
+        for record in self:
+            field = record.sudo().field_id
+            if field.ttype != 'many2one' or not record.company_id:
+                continue
+            Comodel = self.env[field.relation].sudo()
+            if (
+                'company_id' not in Comodel._fields
+                and type(Comodel)._check_company_domain is models.BaseModel._check_company_domain
+            ):
+                continue  # the comodel is not company-dependent
+            try:
+                value = json.loads(record.json_value)
+            except ValueError:
+                continue  # reported by _check_json_format
+            if not isinstance(value, int):
+                continue  # reported by _check_json_format
+            corecord = Comodel.browse(value)
+            domain = corecord._check_company_domain(record.company_id)
+            if corecord and corecord != corecord.with_context(active_test=False).filtered_domain(domain):
+                raise ValidationError(self.env._(
+                    "“%(value)s” cannot be the default value of “%(field)s” for company “%(company)s”: it belongs to another company.",
+                    value=corecord.display_name, field=field.field_description, company=record.company_id.name,
+                ))
+
     def _check_accessible_field_id(self):
         # using current environment as function is called after checking
         # permissions on the record
@@ -55,6 +226,12 @@ class IrDefault(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            # json_value is required: encode the typed value before inserting
+            field = self.env['ir.model.fields'].browse(vals.get('field_id'))
+            fname = self._get_value_field_name(field)
+            if fname != 'json_value' and fname in vals:
+                vals['json_value'] = self._typed_value_to_json(fname, vals[fname])
         # invalidate all company dependent fields since their fallback value in cache may be changed
         self.env.invalidate_all()
         new_defaults = super().create(vals_list)
