@@ -75,6 +75,14 @@ describe(parseUrl(import.meta.url), () => {
         });
     });
 
+    test("permissions: unknown names are rejected", async () => {
+        const { state } = await navigator.permissions.query({ name: "geolocation" });
+
+        expect(state).toBe("denied");
+        await expect(navigator.permissions.query({ name: "unknown" })).rejects.toThrow(/unmocked/);
+        expect(() => mockPermission("unknown", "granted")).toThrow(/unmocked/);
+    });
+
     test("maxTouchPoints", () => {
         mockTouch(false);
 
