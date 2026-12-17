@@ -103,6 +103,7 @@ class FleetVehicleLogContract(models.Model):
                 record.expires_today = False
 
     def _update_state(self):
+<<<<<<< 9c74dc00892a0e3f482bcb320dfff5492abc0265
         date_today = fields.Date.context_today(self)
         # Done and closed are the last steps, so a new date should never bring them back.
         _closed_contracts, future_contracts, running_contracts, expired_contracts = self.partitioned(
@@ -110,6 +111,27 @@ class FleetVehicleLogContract(models.Model):
             lambda c: date_today < c.start_date,
             lambda c: not c.expiration_date or c.start_date <= date_today <= c.expiration_date,
         )
+||||||| 92a8938cebd304102d2bced4c54d190e51d1473c
+        date_today = fields.Date.today()
+        future_contracts, running_contracts, expired_contracts = self.env[self._name], self.env[self._name], self.env[self._name]
+        for contract in self.filtered(lambda c: c.start_date and c.state != 'closed'):
+            if date_today < contract.start_date:
+                future_contracts |= contract
+            elif not contract.expiration_date or contract.start_date <= date_today <= contract.expiration_date:
+                running_contracts |= contract
+            else:
+                expired_contracts |= contract
+=======
+        date_today = fields.Date.context_today(self)
+        future_contracts, running_contracts, expired_contracts = self.env[self._name], self.env[self._name], self.env[self._name]
+        for contract in self.filtered(lambda c: c.start_date and c.state != 'closed'):
+            if date_today < contract.start_date:
+                future_contracts |= contract
+            elif not contract.expiration_date or contract.start_date <= date_today <= contract.expiration_date:
+                running_contracts |= contract
+            else:
+                expired_contracts |= contract
+>>>>>>> 2a935fc2006a5be8aef64266134cb82b980f52f8
         future_contracts.action_draft()
         running_contracts.action_open()
         expired_contracts.action_expire()
