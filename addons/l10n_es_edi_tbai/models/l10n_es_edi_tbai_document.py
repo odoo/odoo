@@ -777,7 +777,8 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
             if vals['sequence'] and vals['number']:
                 return vals['sequence'], vals['number']
 
-        sequence = "TEST" if self.company_id.l10n_es_tbai_test_env else ""
+        is_refund = original_vendor_bill.move_type == 'in_refund'
+        sequence = ("REFUND" if is_refund else "") + ("TEST" if self.company_id.l10n_es_tbai_test_env else "")
         return sequence, self.name[-20:]
 
     @api.model

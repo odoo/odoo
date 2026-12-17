@@ -226,6 +226,47 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             xml_expected = etree.fromstring(super()._get_sample_xml('xml_post_in.xml'))
             self.assertXmlTreeEqual(xml_doc, xml_expected)
 
+    def test_xml_tree_in_refund_post(self):
+        """ Batuz requires <SerieFactura> on vendor credit notes (B4_2000016), in both test and prod mode.
+        The referenced vendor bill must keep being identified as it was originally sent."""
+        company = self.company_data['company']
+        company.l10n_es_tbai_tax_agency = 'bizkaia'
+
+        with freeze_time(self.frozen_today):
+            in_invoice = self._create_invoice(
+                move_type='in_invoice',
+                ref='BILL/5234',
+                post=True,
+            )
+            bill_edi_document = in_invoice._l10n_es_tbai_create_edi_document(cancel=False)
+            in_invoice.l10n_es_tbai_post_document_id = bill_edi_document
+
+            in_refund = self._create_invoice(
+                move_type='in_refund',
+                ref='RBILL/0042',
+                reversed_entry_id=in_invoice.id,
+                l10n_es_tbai_refund_reason='R1',
+                post=True,
+            )
+            refund_edi_document = in_refund._l10n_es_tbai_create_edi_document(cancel=False)
+            in_refund.l10n_es_tbai_post_document_id = refund_edi_document
+
+            for test_env, expected_refund_serie, expected_bill_serie in (
+                (True, 'REFUNDTEST', 'TEST'),
+                (False, 'REFUND', None),
+            ):
+                with self.subTest(l10n_es_tbai_test_env=test_env):
+                    company.l10n_es_tbai_test_env = test_env
+                    refund_edi_document._generate_xml(in_refund._l10n_es_tbai_get_values(cancel=False))
+                    refund_xml = refund_edi_document._get_xml()
+
+                    self.assertEqual(refund_xml.findtext('.//CabeceraFactura/SerieFactura'), expected_refund_serie)
+                    self.assertEqual(refund_xml.findtext('.//CabeceraFactura/NumFactura'), 'RBILL/0042')
+                    rectified = refund_xml.find('.//CabeceraFactura/FacturasRectificadasSustituidas/IDFacturaRectificadaSustituida')
+                    self.assertIsNotNone(rectified)
+                    self.assertEqual(rectified.findtext('SerieFactura'), expected_bill_serie)
+                    self.assertEqual(rectified.findtext('NumFactura'), 'BILL/5234')
+
     def test_xml_tree_in_140_post(self):
         """Test XML of vendor bill for LROE Batuz autonomos (modelo 140)"""
         self.company_data['company'].l10n_es_tbai_tax_agency = 'bizkaia'
