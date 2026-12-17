@@ -229,6 +229,15 @@ patch(TourHelpers.prototype, {
      */
     async inputFiles(selector, files, options) {
         const element = this._get_action_element(selector);
+        if (element.getRootNode() instanceof ShadowRoot) {
+            const dataTransfer = new DataTransfer();
+            for (const file of files) {
+                dataTransfer.items.add(file);
+            }
+            element.files = dataTransfer.files;
+            element.dispatchEvent(new Event("change", { bubbles: true }));
+            return;
+        }
         await hoot.click(element);
         await hoot.setInputFiles(files, options);
     },
