@@ -131,6 +131,9 @@ export class TableAlignPlugin extends Plugin {
     }
 
     updateVerticalAlignParams() {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         this.verticalAlignMode.displayName = this.currentVerticalAlign;
     }
 }

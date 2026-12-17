@@ -166,6 +166,9 @@ export class TableBorderPlugin extends Plugin {
     }
 
     updateTableBorderParams() {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         this.selectedBorderWidth.displayName = this.getTableSelectedBorder("width");
         this.selectedBorderStyle.displayName = this.getTableSelectedBorder("style");
         this.selectedBorderColors.color =
