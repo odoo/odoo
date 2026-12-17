@@ -24,7 +24,6 @@ const {
     Object: { assign: $assign, entries: $entries },
     queueMicrotask,
     Set,
-    TypeError,
 } = globalThis;
 const { userAgent: $userAgent } = navigator;
 
@@ -346,9 +345,9 @@ export class MockPermissions {
      */
     async query({ name }) {
         if (!(name in currentPermissions)) {
-            throw new TypeError(
-                `The provided value '${name}' is not a valid enum value of type PermissionName`
-            );
+            // Not forwarded to the native permissions: the browser never releases
+            // the status objects they return
+            throw new HootError(`unmocked permission: ${name}`);
         }
         return new MockPermissionStatus(name);
     }
@@ -574,9 +573,7 @@ export function cleanupNavigator() {
 export function mockPermission(name, value) {
     ensureTest("mockPermission");
     if (!(name in currentPermissions)) {
-        throw new TypeError(
-            `The provided value '${name}' is not a valid enum value of type PermissionName`
-        );
+        throw new HootError(`unmocked permission: ${name}`);
     }
 
     currentPermissions[name].state = value;
