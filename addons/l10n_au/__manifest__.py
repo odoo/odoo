@@ -38,7 +38,7 @@ Also:
         'data/res_currency_data.xml',
         'data/account.account.tag.csv',
         'views/menuitems.xml',
-        'views/report_invoice.xml',
+        'views/report_statement.xml',
         'views/res_company_views.xml',
     ],
     'demo': [
