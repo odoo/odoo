@@ -138,8 +138,10 @@ export class Call extends Component {
             return { surfaces, hasMoreCards };
         });
         onMounted(() => {
-            this.resizeObserver = new ResizeObserver(() => this.requestLayout());
             const gridEl = this.gridRef();
+            // The main tab's ResizeObserver stops while it is hidden, even for PiP elements.
+            const { ResizeObserver } = gridEl?.ownerDocument.defaultView ?? window;
+            this.resizeObserver = new ResizeObserver(() => this.requestLayout());
             if (gridEl) {
                 this.resizeObserver.observe(gridEl);
             }

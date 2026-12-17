@@ -1099,6 +1099,30 @@ test("Closing picture-in-picture from browser fullscreen restores the windowed m
     expect(rtc.isBrowserFullscreen).toBe(false);
 });
 
+test("Call tiles follow a picture-in-picture resize while the main tab is hidden", async () => {
+    const { popoutIframe } = mockPipWindow();
+    // A hidden main tab: its ResizeObserver never reports.
+    patchWithCleanup(window, {
+        ResizeObserver: class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await click("[title='Start Call']");
+    await click(".o-discuss-CallActionList button[title='More']");
+    await click("[name='picture-in-picture']");
+    const surface = await waitFor("[data-surface]", { root: popoutIframe.contentDocument });
+    const width = await waitUntil(() => surface.style.width);
+    popoutIframe.style.width = `${popoutIframe.clientWidth * 2}px`;
+    popoutIframe.style.height = `${popoutIframe.clientHeight * 2}px`;
+    await waitUntil(() => surface.style.width !== width);
+});
+
 test("Minimize button leaves the meeting view like pressing Escape", async () => {
     const fullscreen = mockBrowserFullscreen();
     const pyEnv = await startServer();
