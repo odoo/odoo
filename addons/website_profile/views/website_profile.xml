@@ -190,7 +190,7 @@
                                     additional_validation_email_message.translate=""/>
                             </div>
                             <div id="profile_about_badge" class="mb32">
-                                <h5 class="border-bottom pb-1">Badges</h5>
+                                <h2 class="h5 border-bottom pb-1">Badges</h2>
                                 <t t-call="website_profile.user_badges"/>
                             </div>
                             <div t-if="user.partner_id.website_description" class="mb32">
@@ -200,7 +200,7 @@
                                         <i class="oi oi-filled me-1" data-icon="edit" role="img" aria-hidden="true"/>Edit
                                     </a>
                                 </t>
-                                <h5 class="border-bottom pb-1">Biography</h5>
+                                <h2 class="h5 border-bottom pb-1">Biography</h2>
                                 <span class="o_forum_profile_bio text-break" t-field="user.partner_id.website_description"/>
                             </div>
                         </div>
@@ -246,7 +246,7 @@
                 <div t-field="rank_id.image_1920"
                     t-attf-style="max-width: {{img_max_width or '50%'}};"
                     t-options="{'widget': 'image', 'preview_image': 'image_128'}"/>
-                <h4 class="text-center" t-field="rank_id.name"/>
+                <div class="h4 text-center" t-field="rank_id.name"/>
                 <small class="w-75 text-center o_line_clamp">
                     <t t-set="karma_value" t-value="next_rank_id.karma_min - user.karma if next_rank_id else user.karma"/>
                     <t t-if="next_rank_id">
@@ -278,7 +278,7 @@
                                         class="object-fit-cover me-0"
                                         t-att-alt="badge.badge_id.name"/>
                                     <div class="flex-grow-1 col-md-10 p-0">
-                                        <h6 class="my-0 ps-1 text-truncate" t-field="badge.badge_id.name"/>
+                                        <h3 class="h6 my-0 ps-1 text-truncate" t-field="badge.badge_id.name"/>
                                     </div>
                                 </div>
                             </div>
@@ -486,7 +486,7 @@
                          t-att-src="'/profile/avatar/%s?field=avatar_256%s' % (user['id'], '&amp;res_model=%s&amp;res_id=%s' % (record._name, record.id) if record else '')"/>
                     <img class="position-absolute" t-attf-src="/website_profile/static/src/img/rank_#{user_index + 1}.svg" alt="User rank" style="bottom: 0; right: -10px"/>
                 </div>
-                <h3 class="mt-2 mb-0" t-out="user['name']"></h3>
+                <h2 class="h3 mt-2 mb-0" t-out="user['name']"></h2>
                 <strong class="text-muted" t-out="user['rank']"/>
                 <div class="h3 my-2" t-if="user['karma_gain']">
                     <span t-attf-class="badge #{ 'text-bg-success' if user['karma_gain'] > 0 else 'text-bg-warning'}">
