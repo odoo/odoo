@@ -19,6 +19,7 @@ BuildRequires: python3-devel
 BuildRequires: pyproject-rpm-macros
 BuildRequires: systemd-rpm-macros
 Requires(pre): shadow-utils
+Recommends: logrotate
 %{?systemd_ordering}
 Url: https://www.odoo.com
 
@@ -41,6 +42,7 @@ customizable reports, and XML-RPC interfaces.
 %install
 %py3_install
 install -D -p -m 0644 debian/odoo.service %{buildroot}%{_unitdir}/odoo.service
+install -D -p -m 0644 debian/logrotate %{buildroot}%{_sysconfdir}/logrotate.d/odoo
 install -d %{buildroot}%{_sysconfdir}/odoo %{buildroot}%{_sharedstatedir}/odoo %{buildroot}%{_localstatedir}/log/odoo
 cat > %{buildroot}%{_sysconfdir}/odoo/odoo.conf << EOF
 [options]
@@ -77,5 +79,6 @@ su - postgres -c "createuser -d -R -S odoo" 2> /dev/null || true
 %{_unitdir}/odoo.service
 %dir %{_sysconfdir}/odoo
 %config(noreplace) %attr(0640, odoo, odoo) %{_sysconfdir}/odoo/odoo.conf
+%config(noreplace) %{_sysconfdir}/logrotate.d/odoo
 %dir %attr(0750, odoo, odoo) %{_sharedstatedir}/odoo
 %dir %attr(0750, odoo, odoo) %{_localstatedir}/log/odoo
