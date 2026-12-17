@@ -40,7 +40,6 @@ export async function openControlButtons() {
     if (!document.querySelector(".control-buttons-modal")) {
         await ensurePane("cart");
         await contains(".product-screen .more-btn, .product-screen .mobile-more-button").click();
-        await animationFrame();
         await waitFor(".control-buttons-modal");
     }
 }
@@ -55,7 +54,6 @@ export async function getControlButton(label) {
 export async function clickSelectionPopupItem(label) {
     await waitFor(".selection-item");
     await contains(`.selection-item:contains("${label}")`).click();
-    await animationFrame();
 }
 
 export async function enterCode(code) {
@@ -63,7 +61,6 @@ export async function enterCode(code) {
     await waitFor(".modal textarea");
     await contains(".modal textarea").edit(code);
     await contains('.modal .btn-primary:contains("Apply")').click();
-    await animationFrame();
 }
 
 export async function claimReward(label) {
@@ -87,7 +84,6 @@ export function expectPointsAwarded(points) {
 export async function selectRewardOrderline(name) {
     await ensurePane("cart");
     await contains(`.orderline.fst-italic .product-name:contains("${name}")`).click();
-    await animationFrame();
 }
 
 export async function waitForOrderTotal(store, total, timeoutMessage) {

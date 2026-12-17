@@ -34,7 +34,6 @@ export async function pickMulti(name) {
     );
     if (label) {
         await contains(label).click();
-        await animationFrame();
     }
 }
 
@@ -53,12 +52,10 @@ export async function pickSelect(name) {
 
 export async function fillCustomAttribute(value) {
     await contains(".modal input.custom_value").edit(value);
-    await animationFrame();
 }
 
 export async function confirmConfigurator() {
     await contains(".modal .btn-primary").click();
-    await animationFrame();
 }
 
 export function isColorSelected(name) {

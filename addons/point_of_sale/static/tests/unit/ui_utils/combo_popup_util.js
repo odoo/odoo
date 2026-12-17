@@ -10,7 +10,6 @@ export async function selectComboItem(productName) {
 
 export async function confirmCombo() {
     await contains(".modal footer button.confirm").click();
-    await animationFrame();
 }
 
 export async function selectComboItems(items) {

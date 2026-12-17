@@ -14,7 +14,6 @@ export async function clickNumpadButtons(...keys) {
 
     for (const key of normalizedKeys) {
         await contains(`.numpad button:contains("${key}")`).click();
-        await animationFrame();
     }
 }
 
@@ -22,7 +21,6 @@ export async function clickNumpad(key) {
     await ensurePane("cart");
     const label = key === "backspace" ? "⌫" : key;
     await contains(`.numpad button:contains("${label}")`).click();
-    await animationFrame();
 }
 
 export async function enterNumpadValue(value) {

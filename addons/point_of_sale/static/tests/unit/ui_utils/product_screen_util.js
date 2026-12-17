@@ -7,7 +7,6 @@ export async function clickDisplayedProduct(name, { exact = false } = {}) {
     await ensurePane("product");
     const matcher = exact ? "text" : "contains";
     await contains(`article.product .product-name:${matcher}("${name}")`).click();
-    await animationFrame();
 }
 
 export async function addOrderlineFromProductScreen(productName, { quantity = 1, unitPrice } = {}) {
@@ -43,26 +42,22 @@ export async function clickControlButton(label) {
 export async function selectPreset(presetName) {
     await ensurePane("cart");
     await contains(`.selection-item:contains("${presetName}")`).click();
-    await animationFrame();
 }
 
 export async function clickOrderButton() {
     await ensurePane("cart");
     await contains(".actionpad .submit-order").click();
-    await animationFrame();
 }
 
 export async function clickPayButton() {
     await ensurePane("cart");
     await contains(".actionpad .pay-order-button").click();
-    await animationFrame();
 }
 
 export async function selectFiscalPosition(name) {
     await clickControlButton("Tax");
     await waitFor(".selection-item");
     await contains(`.selection-item:contains("${name}")`).click();
-    await animationFrame();
 }
 
 export async function addCustomerNote(text) {
@@ -70,7 +65,6 @@ export async function addCustomerNote(text) {
     await waitFor(".modal textarea");
     await contains(".modal textarea").edit(text);
     await contains(".modal .btn-primary").click();
-    await animationFrame();
 }
 
 export async function clickRefundButton() {
@@ -87,7 +81,6 @@ export async function scanBarcode(barcode) {
 export async function clickFastPaymentMethod(name) {
     await ensurePane("cart");
     await contains(`.fast-pay-button:contains("${name}")`).click();
-    await animationFrame();
 }
 
 export function setFlatProductPrice(store, price) {
@@ -106,10 +99,8 @@ export async function clickPricelist(name) {
         button = document.querySelector(".o_pricelist_button");
     }
     await contains(button).click();
-    await animationFrame();
     await waitFor(".selection-item");
     await contains(`.selection-item:contains("${name}")`).click();
-    await animationFrame();
 }
 
 export function createFixedPricelist(store, { id, name, productId, price }) {

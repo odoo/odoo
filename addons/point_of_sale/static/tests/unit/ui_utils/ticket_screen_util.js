@@ -4,15 +4,12 @@ import { ensureTicketPane, isMobile } from "./common";
 
 export async function selectTicketFilter(filterName) {
     await contains(".ticket-screen .filter").click();
-    await animationFrame();
     await contains(`.dropdown-item:contains("${filterName}")`).click();
-    await animationFrame();
 }
 
 export async function selectTicketOrder(reference) {
     await ensureTicketPane("order");
     await contains(`.ticket-screen .order-row:contains("${reference}")`).click();
-    await animationFrame();
 }
 
 export async function loadSelectedOrder() {
@@ -28,13 +25,11 @@ export async function loadSelectedOrder() {
 export async function clickTicketReviewButton() {
     await ensureTicketPane("order");
     await contains(".ticket-screen .review-button").click();
-    await animationFrame();
 }
 
 export async function clickTicketAction(buttonText) {
     await ensureTicketPane("cart");
     await contains(`.ticket-screen .pads button:contains("${buttonText}")`).click();
-    await animationFrame();
 }
 
 export async function clickTicketNumpad(key) {
@@ -43,7 +38,6 @@ export async function clickTicketNumpad(key) {
     }
     const label = key === "backspace" ? "⌫" : key;
     await contains(`.ticket-screen .numpad button:contains("${label}")`).click();
-    await animationFrame();
 }
 
 export async function clickDeleteOrderOnTicket(orderRef) {
