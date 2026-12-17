@@ -63,8 +63,8 @@ default_productivity_apps = True
 EOF
 
 %pre
-getent group odoo > /dev/null || groupadd odoo
-getent passwd odoo > /dev/null || useradd --system --no-create-home -g odoo odoo
+getent group odoo > /dev/null || groupadd --system odoo
+getent passwd odoo > /dev/null || useradd --system --no-create-home --shell /sbin/nologin -g odoo odoo
 
 %post
 # Register odoo as a postgres user with "Create DB" role attribute
