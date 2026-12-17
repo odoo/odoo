@@ -11,7 +11,7 @@ export class SectionLineRecord extends Record {
     async _getOnchangeValues(changes) {
         if ([DISPLAY_TYPES.SECTION, DISPLAY_TYPES.SUBSECTION].includes(this.data.display_type)) {
             if ("section_qty" in changes) {
-                if (!this.data.section_qty || this.data.section_qty !== changes.section_qty) {
+                if (this.data.section_qty && this.data.section_qty !== changes.section_qty) {
                     const onchangeHandled = await this._adjustSectionQuantities(
                         this,
                         changes.section_qty / this.data.section_qty,
