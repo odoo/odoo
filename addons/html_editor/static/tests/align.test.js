@@ -773,6 +773,15 @@ describe("Align preview with keyboard", () => {
         await animationFrame();
         expect(getAlignItem("center")).toBeFocused();
         expect(getContent(el)).toBe(`<p style="text-align: center;">a[bc]d</p>`);
+        // The toolbar button and the active item show the current value, not
+        // the previewed one
+        expect(queryOne(".btn[name='text_align'] i")).toHaveAttribute(
+            "data-icon",
+            "format_align_left"
+        );
+        expect(".btn[name='text_align']").toHaveAttribute("aria-label", "Align text: Left align");
+        expect(getAlignItem("left")).toHaveClass("active");
+        expect(getAlignItem("center")).not.toHaveClass("active");
 
         await press("ArrowDown");
         await animationFrame();
