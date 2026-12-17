@@ -36,6 +36,7 @@
     align-items: center;
     justify-content: center;
     padding: 3px 4px;
+    min-width: calc(1lh + 2 * 3px); /* as wide as high: round with one digit */
 
     &.o-muted {
         --o-discuss-badge-bg: var(--mail-discuss-badge-mutedBg, color-mix(in srgb, var(--gray-500), var(--gray-600)));
