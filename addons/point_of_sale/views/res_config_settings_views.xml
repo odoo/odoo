@@ -254,8 +254,8 @@
                                         <field name="pos_session_closing_daily_hour"
                                             class="text-center"
                                             invisible="pos_session_closing_mode != 'daily'"
-                                            widget="float_time_tz"
-                                            options="{ 'numeric': true }" />
+                                            widget="time"
+                                            options="{'utc': True}" />
                                         <label for="pos_session_closing_daily_hour" string="hour" invisible="pos_session_closing_mode != 'daily'" />
                                     </div>
                                     <button name="action_launch_cron_generate_invoice_period"

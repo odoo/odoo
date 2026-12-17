@@ -27,17 +27,13 @@ export class DurationField extends Component {
             ref: this.numpadDecimalRef,
             parse: (v) => this.parseValue(v),
         });
-        this.setupInputPreview();
-        useNumpadDecimal(this.numpadDecimalRef);
-    }
-
-    setupInputPreview() {
         useInputPreview({
             ref: this.numpadDecimalRef,
             getValue: () => this.value,
             parse: (v) => this.parseValue(v),
             format: (v) => this.formatValue(v),
         });
+        useNumpadDecimal(this.numpadDecimalRef);
     }
 
     get formatOptions() {

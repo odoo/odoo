@@ -52,7 +52,7 @@
                                         <span class="ms-2">Hours</span>
                                     </span>
                                     <span id="auto_check_out_mode_specific_time" class="ms-4 o_readonly_color">
-                                        <field name="auto_check_out_specific_time" widget="float_time_selection" readonly="auto_check_out_mode != 'specific_time'"/>
+                                        <field name="auto_check_out_specific_time" widget="time" options="{'show_picker': True, 'any_minute': True}" readonly="auto_check_out_mode != 'specific_time'"/>
                                     </span>
                                 </span>
                             </group>

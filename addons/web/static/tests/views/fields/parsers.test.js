@@ -6,6 +6,7 @@ import { localization } from "@web/core/l10n/localization";
 import { nbsp } from "@web/core/utils/strings";
 import {
     parseFloat,
+    parseFloatHour,
     parseFloatTime,
     parseInteger,
     parsePercentage,
@@ -189,6 +190,20 @@ test("parseFloatTime", () => {
     // Division by 0 is rejected instead of producing an unformattable Infinity/NaN
     expect(() => parseFloatTime("/=0")).toThrow();
     expect(() => parseFloatTime("=6h/0")).toThrow();
+});
+
+test("parseFloatHour", () => {
+    expect(parseFloatHour("12 AM")).toBe(0);
+    expect(parseFloatHour("١:٣٠ p.m.")).toBe(13.5);
+    expect(parseFloatHour("13,5")).toBe(13.5);
+    expect(parseFloatHour("8h30")).toBe(8.5);
+    expect(parseFloatHour("830")).toBe(8.5);
+    expect(parseFloatHour("=9+1")).toBe(10);
+    expect(parseFloatHour("24:00", { allowEndOfDay: true })).toBe(24);
+    expect(() => parseFloatHour("24:01", { allowEndOfDay: true })).toThrow();
+    for (const value of ["-2", "25", "24:00", "8:60", "+=1"]) {
+        expect(() => parseFloatHour(value)).toThrow();
+    }
 });
 
 test("parseFloat with digits without decimals", () => {
