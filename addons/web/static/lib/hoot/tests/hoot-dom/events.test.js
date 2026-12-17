@@ -2194,6 +2194,27 @@ describe(parseUrl(import.meta.url), () => {
         expect.verifySteps(["change@select"]);
     });
 
+    test("select: throws when no option matches", async () => {
+        await mountForTest(/* xml */ `
+            <select>
+                <option value="a">A</option>
+                <option value="b">B</option>
+            </select>
+        `);
+
+        await click("select");
+
+        monitorEvents("select");
+
+        // The first option is selected: deselecting it makes the browser
+        // re-select it, which must not count as a match
+        await expect(select("z")).rejects.toThrow(
+            `error when calling \`select()\`: no option found with value "z"`
+        );
+
+        expect.verifySteps([]);
+    });
+
     test("can trigger synthetic event handlers", async () => {
         await mountForTest(
             class extends Component {
