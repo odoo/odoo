@@ -415,6 +415,7 @@ test("[Old Tour] PosLoyaltyLoyaltyProgram1/2: free pen paid by the order's and t
     Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
     await Utils.expectRewardButtonHighlighted(false);
     await Utils.waitForOrderTotal(store, 6.4, "2 pens, the free one costs nothing");
+    Utils.expectPointsSummary({ balance: "2", won: "2", spent: "4", total: "0" });
     await Utils.finalizeOrder("Cash", "10");
 
     // The free pen goes with the order points that paid for it.
@@ -442,6 +443,7 @@ test("[Old Tour] PosLoyaltyLoyaltyProgram1/2: free pen paid by the order's and t
     await Utils.claimReward("Free Product - Whiteboard Pen");
     Utils.expectRewardLine("Free Product - Whiteboard Pen", "0.00", "1");
     await Utils.expectRewardButtonHighlighted(false);
+    Utils.expectPointsSummary({ balance: "4", won: "1", spent: "4", total: "1" });
     await Utils.clickPartnerButton();
     await contains(".partner-list .unselect-tag").click();
     await animationFrame();

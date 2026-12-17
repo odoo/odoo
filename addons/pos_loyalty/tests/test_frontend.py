@@ -394,6 +394,12 @@ class TestUi(TestPointOfSaleHttpCommon):
         self._sync_paid_order([self._ui_line(pen, 2), free_pen(unit_reward)], partner=aaa)
         self._sync_paid_order([self._ui_line(pen, 4)], partner=aaa)
         self.assertEqual(aaa_card.points, 4)
+        self.assertEqual(unit_program.pos_order_count, 1)
+        self.assertEqual(
+            [(sum(lines.mapped('issued')), sum(lines.mapped('used')))
+             for lines in aaa_card.history_ids.sorted('id').grouped('order_id').values()],
+            [(2, 0), (2, 4), (4, 0)],
+        )
         self._sync_paid_order([self._ui_line(pen, 1), free_pen(unit_reward)], partner=aaa)
         self._sync_paid_order([self._ui_line(pen, 4)], partner=ccc)
         self._sync_paid_order([self._ui_line(pen, 3)], partner=bbb)
@@ -1143,12 +1149,16 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         loyalty_card._adjust_points({loyalty_card: 50}, description="Initial balance")
         pen = self.whiteboard_pen.product_variant_id
+        PosOrder = self.registry['pos.order']
 
-        self._sync_paid_order([self._ui_line(pen, 1, 100)], partner=partner, state='draft')
-        self.assertEqual(loyalty_card.points, 50)
+        with patch.object(PosOrder, '_process_loyalty', autospec=True, side_effect=PosOrder._process_loyalty) as process_loyalty:
+            self._sync_paid_order([self._ui_line(pen, 1, 100)], partner=partner, state='draft')
+            self.assertEqual(loyalty_card.points, 50)
+            self.assertEqual(process_loyalty.call_count, 0)
 
-        paid_order = self._sync_paid_order([self._ui_line(pen, 1, 100)], partner=partner)
-        self.assertEqual(loyalty_card.points, 150)
+            paid_order = self._sync_paid_order([self._ui_line(pen, 1, 100)], partner=partner)
+            self.assertEqual(loyalty_card.points, 150)
+            self.assertEqual(process_loyalty.call_count, 1)
         self.assertEqual(loyalty_card.history_ids.filtered('order_id').mapped('order_id'), paid_order.ids)
 
     def test_multiple_physical_gift_card_sale(self):
@@ -1191,14 +1201,15 @@ class TestUi(TestPointOfSaleHttpCommon):
         product = self.env["product.product"].create({
             "name": "Test Product 1",
             "list_price": 100,
-            "taxes_id": False,
+            "taxes_id": [Command.create({'name': 'Tax 15%', 'amount_type': 'percent', 'amount': 15.0})],
         })
 
-        # A 5% line discount, then the 50% reward on the remaining 95.
+        # A 10% line discount, then the 50% reward on the remaining 90, tax included 103.5.
         self._sync_paid_order([
-            self._ui_line(product, 1, discount=5, price_subtotal=95, price_subtotal_incl=95),
+            self._ui_line(product, 1, discount=10, price_subtotal=90, price_subtotal_incl=103.5),
             self._ui_line(
-                reward.discount_line_product_id, 1, -47.5,
+                reward.discount_line_product_id, 1, -45,
+                price_subtotal_incl=-51.75, tax_ids=[Command.set(product.taxes_id.ids)],
                 is_reward_line=True, reward_id=reward.id,
             ),
         ])
@@ -1206,7 +1217,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         session.close_session_from_ui()
         report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=[session.id])
         self.assertEqual(report['discount_number'], 2)
-        self.assertEqual(report['discount_amount'], 52.5)
+        self.assertEqual(report['discount_amount'], 63.25)
 
     def test_reward_line_tax_grouping_key(self):
         """
