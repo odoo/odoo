@@ -153,9 +153,10 @@ class TestGetOperator(MailCommon, TestGetOperatorCommon):
                 "user_ids": [first_operator.id, second_operator.id],
             }
         )
-        self._create_conversation(livechat_channel, first_operator, in_call=True)
-        self._create_conversation(livechat_channel, second_operator)
-        self.assertEqual(second_operator, livechat_channel._get_operator())
+        with freeze_all_time():
+            self._create_conversation(livechat_channel, first_operator, in_call=True)
+            self._create_conversation(livechat_channel, second_operator)
+            self.assertEqual(second_operator, livechat_channel._get_operator())
 
     def test_priority_by_number_of_chat_with_call_limit_not_exceeded(self):
         first_operator = self._create_operator()
