@@ -17,7 +17,7 @@ export class PortalChatterService {
     }
 
     async createShadow(rootEl) {
-        const shadow = rootEl.attachShadow({ mode: "open" });
+        const shadow = rootEl.shadowRoot || rootEl.attachShadow({ mode: "open" });
         await loadCssFromBundle(shadow, "portal.assets_chatter_style");
         return shadow;
     }

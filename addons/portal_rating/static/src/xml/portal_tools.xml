@@ -25,7 +25,7 @@
             <t t-set="total_rating_stats" t-value="rating_stats ? rating_stats.total : 0"/>
             <div class="d-flex flex-column gap-2">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="display-3 fw-bold lh-1">
+                    <div class="o_website_rating_avg display-3 fw-bold lh-1">
                         <t t-out="rating_stats ? rating_stats.avg.toFixed(1) : 0"/>
                     </div>
                     <div>

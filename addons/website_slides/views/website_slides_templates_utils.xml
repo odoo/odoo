@@ -1,6 +1,13 @@
 <?xml version="1.0" ?>
 <odoo><data>
 
+<!-- Option "review_tab_id": the rating composer drives the given reviews tab (course page) -->
+<template id="rating_stars_static_popup_composer" inherit_id="portal_rating.rating_stars_static_popup_composer">
+    <xpath expr="//div[hasclass('o_rating_popup_composer')]" position="attributes">
+        <attribute name="t-att-data-review_tab_id">review_tab_id</attribute>
+    </xpath>
+</template>
+
 <template id="join_course_link" name="Join Course Link">
     <a class="o_wslides_js_course_join_link" href="#" t-att-data-channel-enroll="slide.channel_id.enroll"
        t-att-data-channel-id="slide.channel_id.id">Join this Course</a><t t-if="for_resources"> to access resources</t>

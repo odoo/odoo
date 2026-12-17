@@ -7,6 +7,11 @@
 
 .o_website_rating_card_container {
 
+    /* Start the box at the top of the digits, to align it with what is beside the card (see portal.Chatter slots). */
+    .o_website_rating_avg {
+        text-box: trim-start cap alphabetic;
+    }
+
     .o_message_counter {
         color: var(--gray-700);
     }
@@ -94,5 +99,11 @@
 
     .o_portal_chatter_avatar {
         margin-right: var(--o-bs-spacer-2);
+    }
+
+    /* The modal can be rendered in a dark section, such as the cover of a course header, which makes its close button
+     white (see the .o_ccX rules of html_editor.common.scss): keep it dark, as the modal background is always white. */
+    .modal .btn-close {
+        filter: none;
     }
 }

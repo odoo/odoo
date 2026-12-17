@@ -109,6 +109,7 @@
         <script type="module" src="/web/static/lib/pdfjs/build/pdf.worker.js"/>
     </t>
     <t t-set="body_classname" t-value="'o_wslides_body'"/>
+    <t t-set="has_text_review" t-value="bool(last_message_id and last_message)"/>
     <t t-call="website.layout">
         <div id="wrap" t-attf-class="wrap mt-0">
             <div class="oe_structure oe_empty">
@@ -145,7 +146,8 @@
                                         force_submit_url="'/mail/message/update_content' if last_message_id else False"
                                         rate_with_void_content="True"
                                         disable_composer="not channel.can_review"
-                                        _link_btn_classes.f="btn-sm btn-link mx-3 o_wslides_header_text"
+                                        review_tab_id="'review-tab'"
+                                        _link_btn_classes.f="btn-sm btn-link text-reset mx-3 o_wslides_review_btn {{'d-none' if has_text_review else ''}}"
                                         _text_classes.f="css_editable_mode_hidden"/>
                                 </div>
                             </div>
@@ -224,7 +226,15 @@
                                         hide_header="True"
                                         display_rating="True"
                                         disable_composer="True"
-                                        two_columns="True"/>
+                                        two_columns="True">
+                                        <div slot="messages_top">
+                                            <t t-call="portal_rating.rating_stars_static_popup_composer_button"
+                                                display_composer="channel.can_review"
+                                                default_message_id="last_message_id"
+                                                _link_btn_classes.f="btn-primary o_wslides_review_btn {{'d-none' if has_text_review else ''}}"
+                                                _text_classes.f="css_editable_mode_hidden"/>
+                                        </div>
+                                    </t>
                                 </div>
                             </div>
                         </div>
