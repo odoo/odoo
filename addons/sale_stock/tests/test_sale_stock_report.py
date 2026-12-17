@@ -294,17 +294,23 @@ class TestSaleStockInvoices(TestSaleCommon):
         The user sells a tracked product, its invoicing policy is "Ordered quantities"
         A user invoice a tracked product with a smaller quantity than delivered.
         On the invoice, the quantity of the used lot should be the invoiced one.
+        The quantity is large enough to be displayed with a thousands separator.
         """
         display_lots = self.env.ref('stock_account.group_lot_on_invoice')
         display_uom = self.env.ref('uom.group_uom')
         self.env.user.write({'group_ids': [(4, display_lots.id), (4, display_uom.id)]})
 
         self.product_by_lot.invoice_policy = "order"
+        lot = self.env['stock.lot'].search([
+            ('name', '=', 'LOT0001'),
+            ('product_id', '=', self.product_by_lot.id),
+        ], limit=1)
+        self.env['stock.quant']._update_available_quantity(self.product_by_lot, self.stock_location, 1000, lot_id=lot)
 
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
-                (0, 0, {'name': self.product_by_lot.name, 'product_id': self.product_by_lot.id, 'product_uom_qty': 4}),
+                (0, 0, {'name': self.product_by_lot.name, 'product_id': self.product_by_lot.id, 'product_uom_qty': 1000}),
             ],
         })
         so.action_confirm()
@@ -313,13 +319,13 @@ class TestSaleStockInvoices(TestSaleCommon):
         invoice.action_post()
 
         picking = so.picking_ids
-        picking.move_ids.write({'quantity': 4, 'picked': True})
+        picking.move_ids.write({'quantity': 1000, 'picked': True})
         picking.button_validate()
 
         html = self.env['ir.actions.report']._render_qweb_html(
             'account.report_invoice_with_payments', invoice.ids)[0]
         text = html2plaintext(html)
-        self.assertRegex(text, r'Product By Lot\n4\s+Units\nLOT0001', "There should be a line that specifies 4 x LOT0001")
+        self.assertRegex(text, r'Product By Lot\n1,000\s+Units\nLOT0001', "There should be a line that specifies 1000 x LOT0001")
 
     def test_picking_description(self):
         """
