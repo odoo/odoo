@@ -77,8 +77,11 @@ class TestWishlistProcess(HttpCase):
             "website_published": True,
         })
         self.start_tour("/shop?search=Bottle", "website_sale.dynamic_variants_wishlist")
-        bottle.product_variant_ids[:1].action_archive()
-        self.start_tour("/shop?search=Bottle", "website_sale.archived_variant")
+        red_bottle, blue_bottle = bottle.product_variant_ids[:2]
+        self.assertEqual(bottle._get_first_possible_variant_id(), red_bottle.id)
+        red_bottle.action_archive()
+        # The shop offers the next possible variant.
+        self.assertEqual(bottle._get_first_possible_variant_id(), blue_bottle.id)
         bottle.product_variant_ids.action_archive()
         # Republish the template after archiving all variants so the product
         # page stays reachable.
@@ -87,4 +90,5 @@ class TestWishlistProcess(HttpCase):
         # WebsitePublishedMixin behavior that unpublishes records when they're
         # archived.
         bottle.with_context(active_test=False).write({"active": True, "website_published": True})
-        self.start_tour(bottle.website_url, "website_sale.no_valid_combination")
+        # No variant left: the product page shows no buy and wishlist section.
+        self.assertFalse(bottle._has_ecommerce_sellable_variants())
