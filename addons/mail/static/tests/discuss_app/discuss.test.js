@@ -2164,7 +2164,9 @@ test("Retry on failed initial load should load messages", async () => {
     messageFetchShouldFail = false;
     await contains("button:text('Try again'):count(1)").click();
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:contains(message 29)");
+    const chat = getService("mail.store")["discuss.channel"].get(chatId);
+    expect(chat.messages).toHaveLength(60);
     await waitFor(".o-mail-Thread-newMessage:count(1)");
 });
 
@@ -2179,8 +2181,8 @@ test("failure on loading more messages should display error and prompt retry but
         name: "General",
     });
     const messageIds = pyEnv["mail.message"].create(
-        range(60).map(() => ({
-            body: "coucou",
+        range(60).map((i) => ({
+            body: `coucou ${i}`,
             model: "discuss.channel",
             res_id: channelId,
         }))
@@ -2202,7 +2204,9 @@ test("failure on loading more messages should display error and prompt retry but
     await start();
     await openDiscuss(channelId);
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(coucou 59)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     messageFetchShouldFail = true;
     await contains("button:text('Load More'):count(1)").click();
     await waitFor(
@@ -2225,8 +2229,8 @@ test("Retry loading more messages on failed load more messages should load more 
         name: "General",
     });
     const messageIds = pyEnv["mail.message"].create(
-        range(90).map(() => ({
-            body: "coucou",
+        range(90).map((i) => ({
+            body: `coucou ${i}`,
             model: "discuss.channel",
             res_id: channelId,
         }))
@@ -2249,7 +2253,9 @@ test("Retry loading more messages on failed load more messages should load more 
     await start();
     await openDiscuss(channelId);
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(coucou 89)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     messageFetchDeferred = Promise.withResolvers();
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);
@@ -2259,10 +2265,12 @@ test("Retry loading more messages on failed load more messages should load more 
     messageFetchDeferred = undefined;
     await contains("button:text('Try again'):count(1)").click();
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:contains(coucou 59)");
+    expect(channel.messages).toHaveLength(60);
     await scroll(".o-mail-Thread", 0);
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(90)");
+    await waitFor(".o-mail-Message:contains(coucou 29)");
+    expect(channel.messages).toHaveLength(90);
 });
 
 test("composer state: attachments save and restore", async () => {

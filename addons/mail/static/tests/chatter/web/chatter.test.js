@@ -504,7 +504,7 @@ test("base rendering when chatter has no attachment", async () => {
     const partnerId = pyEnv["res.partner"].create({});
     for (let i = 0; i < 60; i++) {
         pyEnv["mail.message"].create({
-            body: "not empty",
+            body: `message_${i}`,
             model: "res.partner",
             res_id: partnerId,
         });
@@ -515,7 +515,13 @@ test("base rendering when chatter has no attachment", async () => {
     await waitFor(".o-mail-Chatter-topbar:count(1)");
     await waitForNone(".o-mail-AttachmentBox");
     await waitFor(".o-mail-Thread:count(1)");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:first:contains(message_59)");
+    await waitFor("button:text('Load More'):count(1)");
+    const thread = getService("mail.store")["mail.thread"].get({
+        model: "res.partner",
+        id: partnerId,
+    });
+    expect(thread.messages).toHaveLength(30);
 });
 
 test("base rendering when chatter has no record", async () => {
@@ -644,31 +650,38 @@ test("scroll position is kept when navigating from one record to another", async
     // appear.
     pyEnv["mail.message"].create(
         range(50).map((index) => ({
-            body: "Non Empty Body ".repeat(25),
+            body: `${index < 20 ? "Harry" : "Ron"} ${"Non Empty Body ".repeat(25)}`,
             model: "res.partner",
             res_id: index < 20 ? partnerId_1 : partnerId_2,
         }))
     );
     await start();
+    const store = getService("mail.store");
+    const getMessageCount = (id) =>
+        store["mail.thread"].get({ model: "res.partner", id }).messages.length;
     await openFormView("res.partner", partnerId_1);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(Harry)");
+    expect(getMessageCount(partnerId_1)).toBe(20);
     const clientHeight1 = queryFirst(".o-mail-Chatter:first").clientHeight; // client height might change (cause: breadcrumb)
     const scrollValue1 = queryFirst(".o-mail-Chatter:first").scrollHeight / 2;
     await mailContains(".o-mail-Chatter", { scroll: 0 });
     await scroll(".o-mail-Chatter", scrollValue1);
     await openFormView("res.partner", partnerId_2);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(Ron)");
+    expect(getMessageCount(partnerId_2)).toBe(30);
     const clientHeight2 = queryFirst(".o-mail-Chatter:first").clientHeight;
     const scrollValue2 = queryFirst(".o-mail-Chatter:first").scrollHeight / 3;
     await scroll(".o-mail-Chatter", scrollValue2);
     await openFormView("res.partner", partnerId_1);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(Harry)");
+    expect(getMessageCount(partnerId_1)).toBe(20);
     const clientHeight3 = queryFirst(".o-mail-Chatter:first").clientHeight;
     await mailContains(".o-mail-Chatter", {
         scroll: scrollValue1 - (clientHeight3 - clientHeight1),
     });
     await openFormView("res.partner", partnerId_2);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(Ron)");
+    expect(getMessageCount(partnerId_2)).toBe(30);
     const clientHeight4 = queryFirst(".o-mail-Chatter:first").clientHeight;
     await mailContains(".o-mail-Chatter", {
         scroll: scrollValue2 - (clientHeight4 - clientHeight2),
@@ -1148,11 +1161,16 @@ test("loading more messages only excludes the known messages beyond the loaded o
     listenStoreFetch("/mail/thread/messages", { logParams: ["/mail/thread/messages"] });
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(Before opening 30)");
     const threadParams = { thread_id: partnerId, thread_model: "res.partner" };
     await waitStoreFetch([
         ["/mail/thread/messages", { ...threadParams, fetch_params: { limit: 30 } }],
     ]);
+    const thread = getService("mail.store")["mail.thread"].get({
+        model: "res.partner",
+        id: partnerId,
+    });
+    expect(thread.messages).toHaveLength(30);
     // Posted by someone else while the chatter is open: not received from the bus.
     pyEnv["mail.message"].create({
         body: "Posted in between",
@@ -1163,9 +1181,10 @@ test("loading more messages only excludes the known messages beyond the loaded o
     await click("button:text('Send message')");
     await insertTextInComposer(".o-mail-Composer", "Own message");
     await click(".o-mail-Composer button[aria-label='Send']:enabled");
-    await waitFor(".o-mail-Message:count(32)");
     await waitFor(".o-mail-Message:eq(0):has(:text('Own message')):count(1)");
     await waitFor(".o-mail-Message:eq(1):has(:text('Posted in between')):count(1)");
+    await waitFor(".o-mail-Message:eq(2):has(:text('Before opening 30')):count(1)");
+    expect(thread.messages).toHaveLength(32);
     // Newer messages from the newest fetched one, excluding the own message posted since.
     const [ownMessageId] = pyEnv["mail.message"].search([["body", "ilike", "Own message"]]);
     await waitStoreFetch([
@@ -1179,8 +1198,6 @@ test("loading more messages only excludes the known messages beyond the loaded o
     ]);
     // Older messages from the oldest loaded one, no known message being older.
     await click("button:text('Load More')");
-    await waitFor(".o-mail-Message:count(33)");
-    await waitFor(".o-mail-Message:eq(32):has(:text('Before opening 0')):count(1)");
     await waitStoreFetch([
         [
             "/mail/thread/messages",
@@ -1188,6 +1205,10 @@ test("loading more messages only excludes the known messages beyond the loaded o
         ],
     ]);
     await waitForNone("button:text('Load More')");
+    expect(thread.messages).toHaveLength(33);
+    await scroll(".o_content", "bottom");
+    await waitFor(".o-mail-Message:last:has(:text('Before opening 0')):count(1)");
+    await waitFor(".o-mail-Message:eq(-2):has(:text('Before opening 1')):count(1)");
 });
 
 test("loading more messages excludes the known messages older than the loaded ones", async () => {
@@ -1207,7 +1228,7 @@ test("loading more messages excludes the known messages older than the loaded on
     listenStoreFetch("/mail/thread/messages", { logParams: ["/mail/thread/messages"] });
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(Before opening 31)");
     const threadParams = { thread_id: partnerId, thread_model: "res.partner" };
     await waitStoreFetch([
         ["/mail/thread/messages", { ...threadParams, fetch_params: { limit: 30 } }],
@@ -1217,6 +1238,7 @@ test("loading more messages excludes the known messages older than the loaded on
         model: "res.partner",
         id: partnerId,
     });
+    expect(thread.messages).toHaveLength(30);
     thread.messages.unshift({
         author_id: serverState.partnerId,
         body: "Before opening 0",
@@ -1227,11 +1249,8 @@ test("loading more messages excludes the known messages older than the loaded on
         res_id: partnerId,
         thread: { model: "res.partner", id: partnerId },
     });
-    await waitFor(".o-mail-Message:count(31)");
+    expect(thread.messages).toHaveLength(31);
     await click("button:text('Load More')");
-    await waitFor(".o-mail-Message:count(32)");
-    await waitFor(".o-mail-Message:eq(30):has(:text('Before opening 1')):count(1)");
-    await waitFor(".o-mail-Message:eq(31):has(:text('Before opening 0')):count(1)");
     await waitStoreFetch([
         [
             "/mail/thread/messages",
@@ -1242,6 +1261,10 @@ test("loading more messages excludes the known messages older than the loaded on
         ],
     ]);
     await waitForNone("button:text('Load More')");
+    expect(thread.messages).toHaveLength(32);
+    await scroll(".o_content", "bottom");
+    await waitFor(".o-mail-Message:eq(-2):has(:text('Before opening 1')):count(1)");
+    await waitFor(".o-mail-Message:last:has(:text('Before opening 0')):count(1)");
 });
 
 test("fetching new messages after posting in an empty chatter loads them from the oldest", async () => {
@@ -1284,9 +1307,8 @@ test("fetching new messages after posting in an empty chatter loads them from th
     await click("button:text('Send message')");
     await insertTextInComposer(".o-mail-Composer", "Own message");
     await click(".o-mail-Composer button[aria-label='Send']:enabled");
-    await waitFor(".o-mail-Message:count(32)");
     await waitFor(".o-mail-Message:eq(0):has(:text('Own message')):count(1)");
-    await waitFor(".o-mail-Message:eq(31):has(:text('Posted in between 0')):count(1)");
+    await waitFor(".o-mail-Message:eq(1):has(:text('Posted in between 30')):count(1)");
     // Newer messages from the start of the empty list, excluding the own message posted since.
     const [ownMessageId] = pyEnv["mail.message"].search([["body", "ilike", "Own message"]]);
     await waitStoreFetch([
@@ -1305,6 +1327,13 @@ test("fetching new messages after posting in an empty chatter loads them from th
             },
         ],
     ]);
+    await scroll(".o_content", "bottom");
+    await waitFor(".o-mail-Message:last:has(:text('Posted in between 0')):count(1)");
+    const thread = getService("mail.store")["mail.thread"].get({
+        model: "res.partner",
+        id: partnerId,
+    });
+    expect(thread.messages).toHaveLength(32);
 });
 
 test("late suggested recipients don't overwrite the next record's recipients", async () => {

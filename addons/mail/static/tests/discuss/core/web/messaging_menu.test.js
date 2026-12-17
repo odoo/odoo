@@ -177,12 +177,13 @@ test("channel preview ignores messages from the past", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(30)");
     await waitFor(".o-mail-Message-content:has(:text('last message')):count(1)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await contains(".o-mail-MessageInReply-content:has(:text('first message')):count(1)").click();
-    await waitFor(".o-mail-Message:count(31)");
     await waitFor(".o-mail-Message-content:has(:text('first message')):count(1)");
+    expect(channel.messages).toHaveLength(31);
     await waitForNone(".o-mail-Message-content:has(:text('last message'))");
     await contains(
         ".o_menu_systray .dropdown-toggle:has(i[aria-label='Messages']):count(1)"

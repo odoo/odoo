@@ -6,7 +6,6 @@
         <t t-if="!this.props.thread.isEmpty or this.props.thread.loadOlder or this.props.thread.hasLoadingFailed" name="content">
             <div class="o-mail-Thread-content d-flex flex-column position-relative flex-grow-1 bg-inherit" t-att-class="{'justify-content-end': !this.ancestors.inChatter, 'o-hasMessageHighlighted': this.hasHighlightedMessage()}">
                 <span class="position-absolute w-100 invisible" t-att-class="this.props.order === 'asc' ? 'bottom-0' : 'top-0'" t-ref="this.presentThresholdRef" t-att-style="`height: Min(${this.PRESENT_THRESHOLD}px, 100%)`"/>
-                <t t-set="currentDay" t-value="0"/>
                 <t t-if="this.props.order === 'asc'">
                     <t t-if="this.showLoadOlder" t-call="mail.Thread.loadOlder"/>
                     <t t-elif="this.isInErrorState" t-call="mail.Thread.loadingError"/>
@@ -14,31 +13,30 @@
                 </t>
                 <span t-else="" class="pt-1" t-ref="this.present"/>
                 <t t-set="messages" t-value="this.orderedMessages"/>
-                <t t-foreach="messages" t-as="msg" t-key="msg.id">
-                    <t t-set="prevMsg" t-value="messages[msg_index -1]"/>
-                    <t t-if="msg.dateDay !== currentDay and this.props.showDates">
-                        <DateSection date="msg.dateDay" className="'pt-2 px-2'"/>
-                        <t t-set="currentDay" t-value="msg.dateDay"/>
+                <VirtualList items="messages" anchorId="this.anchorMessageId" getItemEl="(id) => this.messageRefs.get(id)?.()" isAnchorLocked="() => this.isScrollingToMessage()" startAtEnd="this.props.order === 'asc'" t-slot-scope="range">
+                    <t t-foreach="range.items" t-as="msg" t-key="msg.id">
+                        <t t-set="prevMsg" t-value="messages[range.start + msg_index - 1]"/>
+                        <DateSection t-if="msg.dateDay !== prevMsg?.dateDay and this.props.showDates" date="msg.dateDay" className="'pt-2 px-2'"/>
+                        <div t-if="this.showNewMessageLine(msg, prevMsg)" class="o-mail-Thread-newMessage d-flex align-items-center fw-bold z-1 px-2">
+                            <div class="o-mail-Thread-newMessageLine flex-grow-1 border border-danger rounded-start-3 opacity-100 my-1"/><span class="o-ps-1_5 pe-1 bg-danger o-text-white rounded text-uppercase o-xxsmaller">New</span>
+                        </div>
+                        <NotificationMessage t-if="msg.isNotification and !msg.notificationHidden" message="msg" messageRefs="this.messageRefs" thread="this.props.thread"/>
+                        <Message
+                            t-elif="!msg.isNotification"
+                            className="this.getMessageClassName(msg)"
+                            message="msg"
+                            messageSelection="this.messageSelection"
+                            messageRefs="this.messageRefs"
+                            previousMessage="prevMsg"
+                            squashed="this.isSquashed(msg, prevMsg)"
+                            onParentMessageClick="this.onParentMessageClick"
+                            thread="this.props.thread"
+                            isFirstMessage="!prevMsg"
+                            hasActions="!msg.eq(this.channel?.from_message_id)"
+                            showDates="this.props.showDates"
+                        />
                     </t>
-                    <div t-if="this.showNewMessageLine(msg, prevMsg)" class="o-mail-Thread-newMessage d-flex align-items-center fw-bold z-1 px-2">
-                        <div class="o-mail-Thread-newMessageLine flex-grow-1 border border-danger rounded-start-3 opacity-100 my-1"/><span class="o-ps-1_5 pe-1 bg-danger o-text-white rounded text-uppercase o-xxsmaller">New</span>
-                    </div>
-                    <NotificationMessage t-if="msg.isNotification and !msg.notificationHidden" message="msg" messageRefs="this.messageRefs" thread="this.props.thread"/>
-                    <Message
-                        t-elif="!msg.isNotification"
-                        className="this.getMessageClassName(msg)"
-                        message="msg"
-                        messageSelection="this.messageSelection"
-                        messageRefs="this.messageRefs"
-                        previousMessage="prevMsg"
-                        squashed="this.isSquashed(msg, prevMsg)"
-                        onParentMessageClick="this.onParentMessageClick"
-                        thread="this.props.thread"
-                        isFirstMessage="msg_first"
-                        hasActions="!msg.eq(this.channel?.from_message_id)"
-                        showDates="this.props.showDates"
-                    />
-                </t>
+                </VirtualList>
                 <span t-if="this.props.order === 'asc'" class="pt-1" t-ref="this.present"/>
                 <t t-else="">
                     <t t-if="this.showLoadOlder" t-call="mail.Thread.loadOlder" name="loadOlder"/>

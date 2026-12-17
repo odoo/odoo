@@ -12,7 +12,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { disableAnimations } from "@odoo/hoot-mock";
-import { serverState } from "@web/../tests/web_test_helpers";
+import { getService, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -183,13 +183,15 @@ test("Jump to message from notification", async () => {
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(21)");
+    await waitFor(".o-mail-Message:first:has(:text('Hello world!'))");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(21);
     await hover(":nth-child(1 of .o-mail-Message)");
     await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await waitFor(".o-mail-NotificationMessage:count(1)");
     await scroll(".o-mail-Thread", "bottom");
+    await waitFor(".o-mail-NotificationMessage:count(1)");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await click(".o-mail-NotificationMessage a[data-oe-type='highlight']:text('a message')");
     await mailContains(".o-mail-Thread", { count: 0, scroll: "bottom" });

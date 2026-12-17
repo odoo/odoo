@@ -146,6 +146,33 @@ test("dragover files on thread with composer", async () => {
     await waitFor(".o-Dropzone:count(1)");
 });
 
+test("only the messages around the viewport are rendered", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    let lastMessageId;
+    for (let i = 0; i < 30; i++) {
+        lastMessageId = pyEnv["mail.message"].create({
+            body: `message ${i}${"<br/>".repeat(5)}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    const [selfMemberId] = pyEnv["discuss.channel.member"].search([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMemberId], {
+        new_message_separator: lastMessageId + 1,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await isInViewportOf(".o-mail-Message:contains(message 29)", ".o-mail-Thread");
+    await waitForNone(".o-mail-Message:contains(message 0)");
+    await scroll(".o-mail-Thread", 0);
+    await isInViewportOf(".o-mail-Message:contains(message 0)", ".o-mail-Thread");
+    await waitForNone(".o-mail-Message:contains(message 29)");
+});
+
 test("load more messages from channel (auto-load on scroll)", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -170,11 +197,14 @@ test("load more messages from channel (auto-load on scroll)", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await mailContains("button:text(Load More)", { before: [".o-mail-Message", { count: 30 }] });
+    await mailContains("button:text(Load More)", { before: [".o-mail-Message:has(:text('60'))"] });
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     expect(getComputedStyle(queryOne("button:text(Load More)")).opacity).toBe("1");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);
-    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:has(:text('30'))");
+    expect(channel.messages).toHaveLength(60);
     await mailContains(".o-mail-Message:has(:text('30'))", {
         after: [".o-mail-Message:has(:text('29'))"],
     });
@@ -192,7 +222,7 @@ test("load more messages again only once the loaded ones are rendered", async ()
     });
     const messageIds = pyEnv["mail.message"].create(
         range(90).map((i) => ({
-            attachment_ids: i === 89 ? [attachmentId] : [],
+            attachment_ids: i === 60 ? [attachmentId] : [],
             body: `message ${i}`,
             model: "discuss.channel",
             res_id: channelId,
@@ -210,20 +240,21 @@ test("load more messages again only once the loaded ones are rendered", async ()
     patch(MessageComponent.prototype, {
         setup() {
             super.setup();
-            onWillStart(() => renderDeferred?.promise);
+            onWillStart(() => this.props.message.id < messageIds[60] && renderDeferred?.promise);
         },
     });
     listenStoreFetch("/discuss/channel/messages");
     await start();
     await openDiscuss(channelId);
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:has(:text('message 89'))");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     renderDeferred = Promise.withResolvers();
     await scroll(".o-mail-Thread", 0);
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message:count(30)");
-    await scroll(".o-mail-Thread", "bottom");
+    await waitFor(".o-mail-Message:has(:text('message 60'))");
+    await waitForNone(".o-mail-Message:has(:text('message 59'))");
+    await scroll(".o-mail-Thread", 200);
     await scroll(".o-mail-Thread", 0);
     await animationFrame();
     await animationFrame();
@@ -231,7 +262,7 @@ test("load more messages again only once the loaded ones are rendered", async ()
     await animationFrame();
     await animationFrame();
     renderDeferred.resolve();
-    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:has(:text('message 59'))");
     await isInViewportOf(".o-mail-Message:has(:text('message 60'))", ".o-mail-Thread");
     await animationFrame();
     await animationFrame();
@@ -461,31 +492,36 @@ test("scroll position is kept when navigating from one channel to another [CAN F
     // appear.
     pyEnv["mail.message"].create(
         range(50).map((index) => ({
-            body: "Non Empty Body ".repeat(25),
+            body: `${"Non Empty Body ".repeat(25)}message ${index}`,
             message_type: "comment",
             model: "discuss.channel",
             res_id: index < 20 ? channelId_1 : channelId_2,
         }))
     );
     await start();
+    const store = getService("mail.store");
     await openDiscuss(channelId_1);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
+    expect(store["discuss.channel"].get(channelId_1).messages).toHaveLength(20);
     const scrollValue1 = queryFirst(".o-mail-Thread").scrollHeight / 2;
     const scrollTopValue = queryFirst(".o-mail-Thread").scrollTop;
     await mailContains(".o-mail-Thread", { scroll: scrollTopValue });
     await tick(); // wait for the scroll to first unread to complete
     await scroll(".o-mail-Thread", scrollValue1);
     await click(".o-mail-NotificationItem:has(:text('channel-2'))");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(message 20)");
+    expect(store["discuss.channel"].get(channelId_2).messages).toHaveLength(30);
     const scrollValue2 = queryFirst(".o-mail-Thread").scrollHeight / 3;
     await mailContains(".o-mail-Thread", { scroll: scrollTopValue });
     await tick(); // wait for the scroll to first unread to complete
     await scroll(".o-mail-Thread", scrollValue2);
     await click(".o-mail-NotificationItem:has(:text('channel-1'))");
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 10)");
+    expect(store["discuss.channel"].get(channelId_1).messages).toHaveLength(20);
     await mailContains(".o-mail-Thread", { scroll: scrollValue1 });
     await click(".o-mail-NotificationItem:has(:text('channel-2'))");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(message 30)");
+    expect(store["discuss.channel"].get(channelId_2).messages).toHaveLength(30);
     await mailContains(".o-mail-Thread", { scroll: scrollValue2 });
 });
 
@@ -493,8 +529,8 @@ test("thread is still scrolling after scrolling up then to bottom", async () => 
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "channel-1" });
     pyEnv["mail.message"].create(
-        range(20).map(() => ({
-            body: "Non Empty Body ".repeat(25),
+        range(20).map((index) => ({
+            body: `${"Non Empty Body ".repeat(25)}message ${index}`,
             message_type: "comment",
             model: "discuss.channel",
             res_id: channelId,
@@ -502,14 +538,17 @@ test("thread is still scrolling after scrolling up then to bottom", async () => 
     );
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(20);
     await waitFor(".o-mail-Thread:count(1)");
     await tick(); // wait for the scroll to first unread to complete
     await scroll(".o-mail-Thread", queryFirst(".o-mail-Thread").scrollHeight / 2);
     await scroll(".o-mail-Thread", "bottom");
     await insertTextInComposer(".o-mail-Composer", "123");
     await press("Enter");
-    await waitFor(".o-mail-Message:count(21)");
+    await waitFor(".o-mail-Message:has(:text('123'))");
+    expect(channel.messages).toHaveLength(21);
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
 });
 
@@ -1145,10 +1184,14 @@ test("message received while loading thread on last read message is shown once a
     await waitForNone(".o-mail-Thread-empty"); // wait for the message
     loadResolve();
     await waitStoreFetch("/discuss/channel/messages");
-    await waitFor(".o-mail-Message-content:has(:text('msg39')):count(1)");
+    await isInViewportOf(".o-mail-Message:has(:text('msg9'))", ".o-mail-Thread");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(40);
     await waitForNone(".o-mail-Message-content:has(:text('Hello'))");
     await scroll(".o-mail-Thread", "bottom");
     await waitStoreFetch("/discuss/channel/messages");
+    await waitFor(".o-mail-Message-content:has(:text('msg40')):count(1)");
+    await scroll(".o-mail-Thread", "bottom");
     await waitFor(".o-mail-Message-content:has(:text('msg54')):count(1)");
     await waitFor(".o-mail-Message-content:has(:text('Hello')):count(1)");
 });
@@ -1219,7 +1262,9 @@ test("Can scroll to notification", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(message 59)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await isInViewportOf(".o-mail-Message:contains(message 59)", ".o-mail-Thread");
     await click("[title='Pinned Messages']");

@@ -349,12 +349,13 @@ test("keep banner for messages received while scrolled up", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 19)");
+    const store = getService("mail.store");
+    const channel = store["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(20);
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);
-    const store = getService("mail.store");
-    const channel = store["discuss.channel"].get(channelId);
     await waitUntil(() => channel.scrollTop === 0);
     await withUser(bobUserId, () =>
         rpc("/mail/message/post", {

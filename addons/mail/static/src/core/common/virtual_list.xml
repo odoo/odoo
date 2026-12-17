@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="mail.VirtualList">
+    <t t-set="range" t-value="this.nextRange()"/>
+    <div class="flex-shrink-0" t-ref="this.startRef" style="overflow-anchor: none;"/>
+    <t t-call-slot="default" items="range.items" start="range.start"/>
+    <div class="flex-shrink-0" t-ref="this.endRef" style="overflow-anchor: none;"/>
+</t>
+
+</templates>

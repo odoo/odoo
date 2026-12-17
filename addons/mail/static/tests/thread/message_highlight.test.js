@@ -92,10 +92,13 @@ test("highlight scroll is not stopped by the end of the highlight", async () => 
         }
     }
     await pyEnv["discuss.channel"].set_message_pin(channelId, middleMessageId, true);
+    let isHighlightEnded = false;
     patch(Element.prototype, {
         scrollIntoView(options) {
             super.scrollIntoView(options);
-            if (options?.behavior === "smooth") {
+            // the highlight ends during the scroll, which can aim again at the message
+            if (options?.behavior === "smooth" && !isHighlightEnded) {
+                isHighlightEnded = true;
                 this.closest(".o-mail-Thread").addEventListener("scroll", () => advanceTime(5000), {
                     once: true,
                 });

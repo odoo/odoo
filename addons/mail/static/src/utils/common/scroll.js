@@ -193,6 +193,11 @@ function needsScrollToCenter(el) {
 export class ScrollManager {
     /** Last value set, not set again so as not to override an outside scroll. */
     lastSetValue = undefined;
+    /**
+     * @type {ScrollPosition} Position saved after a scroll. Not set again: the heights of the
+     * items can change after the save.
+     */
+    savedPosition = undefined;
     /** Whether the items were displayed once, before which there is no snapshot. */
     initialized = false;
     /** Scroll before the patch, to keep the items on screen in place. */
@@ -335,6 +340,11 @@ export class ScrollManager {
             : el.scrollHeight - el.scrollTop - el.clientHeight < 30;
     }
 
+    isApplyPending() {
+        const { start, end } = this.params.bounds();
+        return Boolean(this.bounds) && (start !== this.bounds.start || end !== this.bounds.end);
+    }
+
     /**
      * Scroll top value of the end of the list.
      */
@@ -420,6 +430,8 @@ export class ScrollManager {
                     return true;
                 }
                 value = this.getEndScrollTop();
+            } else if (position === this.savedPosition && this.lastSetValue !== undefined) {
+                return true;
             } else {
                 value = this.isReversed() ? el.scrollHeight - position - el.clientHeight : position;
             }
@@ -516,10 +528,16 @@ export class ScrollManager {
                 }
             }
         });
-        if (fromEnd) {
-            this.set(this.getEndScrollTop());
-            // Let the jump to the end complete, so that its "scrollend" event
-            // is not mistaken for the end of the reveal.
+        const el = this.ref();
+        // at most one viewport away: a longer smooth scroll passes over items not rendered
+        const { top, height } = this.getItemScrollTarget(itemEl).getBoundingClientRect();
+        const distance =
+            top + height / 2 - el.getBoundingClientRect().top - el.clientTop - el.clientHeight / 2;
+        if (fromEnd || Math.abs(distance) > el.clientHeight) {
+            const side = fromEnd ? (this.isReversed() ? 1 : -1) : Math.sign(distance);
+            this.set(el.scrollTop + distance - side * el.clientHeight);
+            // Let the jump complete, so that its "scrollend" event is not
+            // mistaken for the end of the reveal.
             await new Promise((resolve) => window.requestAnimationFrame(resolve));
             // may have been re-rendered or withdrawn (e.g. jump to the end)
             itemEl =
@@ -535,14 +553,26 @@ export class ScrollManager {
         }
         // the stored position is outdated by the reveal
         this.params.setPosition(undefined);
-        const el = this.ref();
         const scrollTargetEl = this.getItemScrollTarget(itemEl);
         let scrolledByUser = false;
         const onUserScroll = () => (scrolledByUser = true);
         for (const type of USER_SCROLL_EVENTS) {
             el.addEventListener(type, onUserScroll, { passive: true });
         }
+        // aim again when the layout moves the item (e.g. a loaded image)
+        const getOffset = () => scrollTargetEl.getBoundingClientRect().top + el.scrollTop;
+        let offset = getOffset();
+        const resizeObserver = new ResizeObserver(() => {
+            if (Math.abs(getOffset() - offset) >= 1 && !scrolledByUser) {
+                offset = getOffset();
+                scrollTargetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+        for (const child of el.children) {
+            resizeObserver.observe(child);
+        }
         promise.then(() => {
+            resizeObserver.disconnect();
             for (const type of USER_SCROLL_EVENTS) {
                 el.removeEventListener(type, onUserScroll);
             }
@@ -592,7 +622,8 @@ export class ScrollManager {
     }
 
     save() {
-        this.params.setPosition(this.isAtEnd() ? "bottom" : this.getPixelPosition());
+        this.savedPosition = this.isAtEnd() ? "bottom" : this.getPixelPosition();
+        this.params.setPosition(this.savedPosition);
     }
 
     /** Keeps the items on screen in place through the next change, even at the end. */

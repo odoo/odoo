@@ -256,6 +256,8 @@ export class Thread extends Record {
      * @type {number|'bottom'}
      */
     scrollTop = "bottom";
+    /** @type {number|undefined} message at the center of `scrollTop` */
+    scrollAnchorMessageId;
     transientMessages = fields.Many("mail.message");
     /** @type {boolean|undefined} */
     autoTranslateEnabled = this.localStorage(undefined);

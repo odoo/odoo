@@ -1,6 +1,7 @@
 import { DateSection } from "@mail/core/common/date_section";
 import { Message } from "@mail/core/common/message";
 import { NotificationMessage } from "./notification_message";
+import { VirtualList } from "@mail/core/common/virtual_list";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
 import {
     useChildRefs,
@@ -49,7 +50,7 @@ export const PRESENT_VIEWPORT_THRESHOLD = 1;
  * @extends {Component<Props, Env>}
  */
 export class Thread extends Component {
-    static components = { Message, NotificationMessage, Transition, DateSection };
+    static components = { Message, NotificationMessage, Transition, DateSection, VirtualList };
     static template = "mail.Thread";
 
     isFocused = signal(false);
@@ -84,6 +85,7 @@ export class Thread extends Component {
             showJumpPresent: t.boolean().optional(true),
             thread: t.instanceOf(this.store["mail.thread"]),
         });
+        this.anchorMessageId = signal(this.props.thread.scrollAnchorMessageId);
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({
             isReplyingTo: false,
@@ -166,7 +168,11 @@ export class Thread extends Component {
             }),
             hasMoreAfterEnd: () => this.props.thread.loadNewer,
             getPosition: () => this.props.thread.scrollTop,
-            setPosition: (position) => (this.props.thread.scrollTop = position),
+            setPosition: (position) => {
+                this.props.thread.scrollTop = position;
+                this.props.thread.scrollAnchorMessageId =
+                    position === "bottom" ? undefined : this.anchorMessageId();
+            },
             getItemEl: (messageId) => this.messageRefs.get(messageId)?.(),
             getItemScrollTarget: (messageEl) =>
                 messageEl.querySelector(".o-mail-Message-jumpTarget"),
@@ -192,6 +198,15 @@ export class Thread extends Component {
             },
         });
         useListener(this.scrollableRef, "wheel", this.onWheel);
+        // render the message the scroll waits for
+        useOnChange(
+            () => [
+                this.scroll.pendingItemKey() ??
+                    this.scroll.revealRequest()?.key ??
+                    this.getScrollTarget()?.key,
+            ],
+            (messageId) => messageId != null && this.anchorMessageId.set(messageId)
+        );
         useOnChange(
             () => [this.props.autofocus + this.props.thread.autofocus, this.state.mountedAndLoaded],
             (focus, mountedAndLoaded) => {
@@ -288,25 +303,37 @@ export class Thread extends Component {
         };
         onMounted(syncMountedAndLoaded);
         onPatched(syncMountedAndLoaded);
-        const jumpToNewMessage = () => {
-            if (!this.props.jumpToNewMessage) {
-                return;
-            }
-            const el = this.messageRefs.get(
-                this.channel?.self_member_id.new_message_separator_ui - 1
-            )?.();
-            if (el) {
+        let lastJumpToNewMessage;
+        useOnChange(
+            () => {
+                const messageId = this.channel?.self_member_id?.new_message_separator_ui - 1;
+                return [
+                    this.props.jumpToNewMessage,
+                    messageId,
+                    this.messageRefs.get(messageId)?.(),
+                ];
+            },
+            (jumpToNewMessage, messageId, el) => {
+                if (!jumpToNewMessage || jumpToNewMessage === lastJumpToNewMessage) {
+                    return;
+                }
+                if (!el) {
+                    // render the message first, if loaded
+                    const isLoaded = this.props.thread.messages.some(({ id }) => id === messageId);
+                    this.jumpingToMessageId = isLoaded ? messageId : undefined;
+                    if (isLoaded) {
+                        this.anchorMessageId.set(messageId);
+                    }
+                    return;
+                }
+                lastJumpToNewMessage = jumpToNewMessage;
+                this.jumpingToMessageId = undefined;
                 el.querySelector(".o-mail-Message-jumpTarget").scrollIntoView({
                     behavior: "instant",
                     block: "center",
                 });
             }
-        };
-        // the messages are only there once mounted
-        onMounted(jumpToNewMessage);
-        useOnChange(() => [this.props.jumpToNewMessage], jumpToNewMessage, {
-            initialRun: false,
-        });
+        );
         useBus(this.env.bus, "MAIL:RELOAD-THREAD", ({ detail }) => {
             const { model, id } = this.props.thread;
             if (detail.model === model && detail.id === id) {
@@ -322,6 +349,17 @@ export class Thread extends Component {
                 }
             },
             { initialRun: false }
+        );
+    }
+
+    isScrollingToMessage() {
+        const { pendingItemKey, revealPromise, revealRequest } = this.scroll;
+        return Boolean(
+            pendingItemKey() ??
+                revealRequest() ??
+                revealPromise ??
+                this.jumpingToMessageId ??
+                (this.scroll.isApplyPending() || undefined)
         );
     }
 
