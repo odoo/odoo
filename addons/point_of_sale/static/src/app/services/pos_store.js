@@ -928,10 +928,17 @@ export class PosStore extends WithLazyGetterTrap {
         line.setDiscount(val);
     }
 
+<<<<<<< 9eb89052a6481fa6ddc8a9897d1db93b56ae187a
     async setTip(tip, type = "fixed", value = false) {
         const currentOrder = this.getOrder();
+||||||| a47ee687fdce41f22ac64d4c466837e286bfe606
+    async setTip(tip) {
+        const currentOrder = this.getOrder();
+=======
+    async setTip(tip, order = this.getOrder()) {
+>>>>>>> 2b7b442eb9cf055ba72dd74ee5a2f7b1f31388dd
         const tipProduct = this.config.tip_product_id;
-        let line = currentOrder.lines.find((line) => line.product_id.id === tipProduct.id);
+        let line = order.lines.find((line) => line.product_id.id === tipProduct.id);
 
         // Delete tip
         if (line && !tip) {
@@ -942,6 +949,7 @@ export class PosStore extends WithLazyGetterTrap {
         // Update tip
         else if (line) {
             line.setUnitPrice(tip);
+<<<<<<< 9eb89052a6481fa6ddc8a9897d1db93b56ae187a
             currentOrder.setTip(tip, type, value);
         }
 
@@ -956,7 +964,39 @@ export class PosStore extends WithLazyGetterTrap {
                 {}
             );
             currentOrder.setTip(tip, type, value);
+||||||| a47ee687fdce41f22ac64d4c466837e286bfe606
+        } else {
+            line = await this.addLineToCurrentOrder(
+                {
+                    product_id: tipProduct,
+                    price_unit: tip,
+                    product_tmpl_id: tipProduct.product_tmpl_id,
+                },
+                {}
+            );
+=======
+        } else {
+            const vals = {
+                product_id: tipProduct,
+                price_unit: tip,
+                product_tmpl_id: tipProduct.product_tmpl_id,
+            };
+            line =
+                order === this.getOrder()
+                    ? await this.addLineToCurrentOrder(vals, {})
+                    : await this.addLineToOrder(vals, order, {});
+>>>>>>> 2b7b442eb9cf055ba72dd74ee5a2f7b1f31388dd
         }
+<<<<<<< 9eb89052a6481fa6ddc8a9897d1db93b56ae187a
+||||||| a47ee687fdce41f22ac64d4c466837e286bfe606
+
+        currentOrder.is_tipped = true;
+        currentOrder.tip_amount = tip;
+=======
+
+        order.is_tipped = true;
+        order.tip_amount = tip;
+>>>>>>> 2b7b442eb9cf055ba72dd74ee5a2f7b1f31388dd
         return line;
     }
 
