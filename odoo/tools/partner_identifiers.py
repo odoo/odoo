@@ -17,6 +17,7 @@ from stdnum.ma import ice as ma_ice
 from stdnum.no import orgnr as no_en
 from stdnum.ro import cui as ro_cui
 from stdnum.se import orgnr as se_en
+from stdnum.si import maticna as si_en
 
 from odoo.tools.translate import LazyGettext, LazyTranslate
 from odoo.tools.partner_identifier_validation import (
@@ -925,6 +926,14 @@ ADDITIONAL_IDENTIFIERS_METADATA = {
         'category': 'EN',
         'validation_function': sg_uen_validate,
         'countries': ['SG'],
+    },
+    'SI_EN': {
+        'sequence': 10,
+        'label': _lt('Company ID'),
+        'help': _lt('Slovenian business registration number (matična številka).'),
+        'category': 'EN',
+        'validation_function': si_en.validate,
+        'countries': ['SI'],
     },
     'SK_EN': {
         'sequence': 10,
