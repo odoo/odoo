@@ -52,6 +52,7 @@ class HrLeaveEmployeeTypeReport(models.Model):
 
         allocations_leaves_consumed, to_recheck = employees._get_consumed_leaves(work_entry_types, target_date)
 
+<<<<<<< 29c61785402463adb8094712e115a9f67a0bd092
         report_records = []
         row_id = 1
         for employee in employees:
@@ -62,6 +63,129 @@ class HrLeaveEmployeeTypeReport(models.Model):
                 allocated_days, allocated_hours, left_days, left_hours = self._get_report_duration(
                     work_entry_type, allocations_leaves_consumed[employee][work_entry_type],
                     to_recheck[employee][work_entry_type], target_date,
+||||||| 59df804f16fd63ace233d5f9e71601747f6c69fb
+                /* Identify the EARLIEST valid allocation for each leave */
+                leave_entry_points as (
+                    SELECT
+                        vl.leave_id,
+                        vl.number_of_days,
+                        vl.number_of_hours,
+                        vl.employee_id,
+                        vl.work_entry_type_id,
+                        oa.overlap_group,
+                        MIN(oa.fifo_rank) as entry_rank
+                    FROM validated_leaves vl
+                    JOIN ordered_allocations oa
+                        ON  vl.employee_id = oa.employee_id
+                        AND vl.work_entry_type_id = oa.work_entry_type_id
+                        AND vl.date_from <= COALESCE(oa.date_to, 'infinity')
+                        AND vl.date_to >= oa.date_from
+                    GROUP BY vl.leave_id, vl.number_of_days, vl.number_of_hours,
+                             vl.employee_id, vl.work_entry_type_id, oa.overlap_group
+                ),
+
+                /* Aggregate entry points by rank for cumulative summing */
+                taken_by_rank as (
+                    SELECT
+                        employee_id,
+                        work_entry_type_id,
+                        overlap_group,
+                        entry_rank,
+                        SUM(number_of_days) as rank_days,
+                        SUM(number_of_hours) as rank_hours
+                    FROM leave_entry_points
+                    GROUP BY employee_id, work_entry_type_id, overlap_group, entry_rank
+                ),
+
+                /* FIFO remaining balance per allocation */
+                fifo_balances as (
+                    SELECT
+                        sub.employee_id,
+                        sub.active_employee,
+                        GREATEST(sub.cumul_rem_days - COALESCE(LAG(sub.cumul_rem_days) OVER w, 0), 0) as number_of_days,
+                        GREATEST(sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0), 0) as number_of_hours,
+                        sub.department_id,
+                        sub.work_entry_type_id,
+                        sub.state,
+                        sub.date_from,
+                        sub.date_to,
+                        sub.company_id
+                    FROM (
+                        SELECT
+                            oa.*,
+                            GREATEST(oa.cumulative_allocated_days - SUM(COALESCE(tbr.rank_days, 0)) OVER w, 0) as cumul_rem_days,
+                            GREATEST(oa.cumulative_allocated_hours - SUM(COALESCE(tbr.rank_hours, 0)) OVER w, 0) as cumul_rem_hours
+                        FROM ordered_allocations oa
+                        LEFT JOIN taken_by_rank tbr
+                            ON  tbr.employee_id = oa.employee_id
+                            AND tbr.work_entry_type_id = oa.work_entry_type_id
+                            AND tbr.overlap_group = oa.overlap_group
+                            AND tbr.entry_rank = oa.fifo_rank
+                        WINDOW w AS (PARTITION BY oa.employee_id, oa.work_entry_type_id, oa.overlap_group ORDER BY oa.fifo_rank)
+                    ) sub
+                    WINDOW w AS (PARTITION BY sub.employee_id, sub.work_entry_type_id, sub.overlap_group ORDER BY sub.fifo_rank)
+=======
+                /* Identify the EARLIEST valid allocation for each leave */
+                leave_entry_points as (
+                    SELECT
+                        vl.leave_id,
+                        vl.number_of_days,
+                        vl.number_of_hours,
+                        vl.employee_id,
+                        vl.work_entry_type_id,
+                        oa.overlap_group,
+                        MIN(oa.fifo_rank) as entry_rank
+                    FROM validated_leaves vl
+                    JOIN ordered_allocations oa
+                        ON  vl.employee_id = oa.employee_id
+                        AND vl.work_entry_type_id = oa.work_entry_type_id
+                        AND vl.date_from::date <= COALESCE(oa.date_to, 'infinity')
+                        AND vl.date_to::date >= oa.date_from
+                    GROUP BY vl.leave_id, vl.number_of_days, vl.number_of_hours,
+                             vl.employee_id, vl.work_entry_type_id, oa.overlap_group
+                ),
+
+                /* Aggregate entry points by rank for cumulative summing */
+                taken_by_rank as (
+                    SELECT
+                        employee_id,
+                        work_entry_type_id,
+                        overlap_group,
+                        entry_rank,
+                        SUM(number_of_days) as rank_days,
+                        SUM(number_of_hours) as rank_hours
+                    FROM leave_entry_points
+                    GROUP BY employee_id, work_entry_type_id, overlap_group, entry_rank
+                ),
+
+                /* FIFO remaining balance per allocation */
+                fifo_balances as (
+                    SELECT
+                        sub.employee_id,
+                        sub.active_employee,
+                        GREATEST(sub.cumul_rem_days - COALESCE(LAG(sub.cumul_rem_days) OVER w, 0), 0) as number_of_days,
+                        GREATEST(sub.cumul_rem_hours - COALESCE(LAG(sub.cumul_rem_hours) OVER w, 0), 0) as number_of_hours,
+                        sub.department_id,
+                        sub.work_entry_type_id,
+                        sub.state,
+                        sub.date_from,
+                        sub.date_to,
+                        sub.company_id
+                    FROM (
+                        SELECT
+                            oa.*,
+                            GREATEST(oa.cumulative_allocated_days - SUM(COALESCE(tbr.rank_days, 0)) OVER w, 0) as cumul_rem_days,
+                            GREATEST(oa.cumulative_allocated_hours - SUM(COALESCE(tbr.rank_hours, 0)) OVER w, 0) as cumul_rem_hours
+                        FROM ordered_allocations oa
+                        LEFT JOIN taken_by_rank tbr
+                            ON  tbr.employee_id = oa.employee_id
+                            AND tbr.work_entry_type_id = oa.work_entry_type_id
+                            AND tbr.overlap_group = oa.overlap_group
+                            AND tbr.entry_rank = oa.fifo_rank
+                        WINDOW w AS (PARTITION BY oa.employee_id, oa.work_entry_type_id, oa.overlap_group ORDER BY oa.fifo_rank)
+                    ) sub
+                    WINDOW w AS (PARTITION BY sub.employee_id, sub.work_entry_type_id, sub.overlap_group ORDER BY sub.fifo_rank)
+>>>>>>> 1768185c6933a1978ec7e5bf5d9a8741d9a3f7d2
                 )
                 primary_allocated, primary_left = (
                     (allocated_hours, left_hours) if work_entry_type.unit_of_measure == 'hour'

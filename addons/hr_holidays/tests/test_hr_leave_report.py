@@ -216,6 +216,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
     def test_open_ended_allocation_not_affected_by_earlier_leave(self):
         """
         Scenario:
+<<<<<<< 29c61785402463adb8094712e115a9f67a0bd092
             - Allocation A: 2024-2025 (10 days)
             - Allocation B: 2025-2026 (10 days)
             - Allocation C: 2027-01-01, no end date (20 days)
@@ -225,6 +226,15 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         count towards the balance; only the open-ended allocation C is
         active. The 2025 leave happened entirely before C started, so it
         must not reduce C's balance.
+||||||| 59df804f16fd63ace233d5f9e71601747f6c69fb
+            - Allocation A: 2025-01-01 to 2025-12-31 (20 days)
+            - Allocation B: 2026-01-01, no end date (20 days)
+            - Leave: 2025 (1 day)
+=======
+            - Allocation A: 2025-01-01 to 2025-12-31 (20 days)
+            - Allocation B: 2026-01-01, no end date (20 days)
+            - Leaves: 2025-06-02 and 2025-12-31 (1 day each)
+>>>>>>> 1768185c6933a1978ec7e5bf5d9a8741d9a3f7d2
         """
         self.alloc_a.action_approve()
         self.alloc_b.action_approve()
@@ -242,6 +252,13 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
                 'request_date_from': '2025-06-02',
                 'request_date_to': '2025-06-02',
             },
+            # A leave on the allocation's last day must be deducted from it
+            {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': self.leave_type.id,
+                'request_date_from': '2025-12-31',
+                'request_date_to': '2025-12-31',
+            },
         ]).action_approve()
 
         domain = [
@@ -251,6 +268,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         leave_balance = self.env['hr.leave.employee.type.report'].search(domain)
         left_records = leave_balance.filtered(lambda l: l.holiday_status == 'left')
 
+<<<<<<< 29c61785402463adb8094712e115a9f67a0bd092
         # Allocation C (no end date): untouched at 20, unaffected by the
         # earlier leave against the now-expired allocations A and B.
         self.assertEqual(sum(left_records.mapped('number_of_days')), 20)
@@ -297,3 +315,14 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
                 datetime(2025, 12, 2): 1,
                 datetime(2025, 12, 3): 1,
             }, tz)
+||||||| 59df804f16fd63ace233d5f9e71601747f6c69fb
+        # Allocation A (2025): 20 - 1 = 19
+        self.assertEqual(sum(left_2025.mapped('number_of_days')), 19)
+        # Allocation B (2026, no end date): untouched at 20
+        self.assertEqual(sum(left_2026.mapped('number_of_days')), 20)
+=======
+        # Allocation A (2025): 20 - 2 = 18
+        self.assertEqual(sum(left_2025.mapped('number_of_days')), 18)
+        # Allocation B (2026, no end date): untouched at 20
+        self.assertEqual(sum(left_2026.mapped('number_of_days')), 20)
+>>>>>>> 1768185c6933a1978ec7e5bf5d9a8741d9a3f7d2
