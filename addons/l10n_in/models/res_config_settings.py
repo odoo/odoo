@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError, RedirectWarning
+from odoo.exceptions import ValidationError, RedirectWarning
 from odoo.tools.sql import column_exists, create_column
 from odoo.tools import SQL
 
@@ -158,7 +158,7 @@ class ResConfigSettings(models.TransientModel):
             If not, it means it's the first time setup.
         """
         all_validity_fields = ['l10n_in_gstr_gst_token_validity', 'l10n_in_edi_token_validity', 'l10n_in_ewaybill_auth_validity']
-        validity_fields = (field_name for field_name in self.company_id._fields if field_name in all_validity_fields)
+        validity_fields = [fname for fname in all_validity_fields if fname in self.env['res.company']._fields]
         if validity_fields:
             validity_fields_domain = fields.Domain.OR([[(field_name, '!=', False)] for field_name in validity_fields])
             configured_company_count = self.env['res.company'].sudo().search_count([

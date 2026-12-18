@@ -6,6 +6,7 @@ class AccountJournal(models.Model):
     _inherit = 'account.journal'
 
     def _get_journal_dashboard_data_batched(self):
+        """ Add the number of invoices waiting to be sent for e-invoicing to sale journals. """
         dashboard_data = super()._get_journal_dashboard_data_batched()
         sale_journals = self.filtered(lambda journal: journal.company_id.l10n_in_edi_feature and journal.type == 'sale')
         sale_journals._fill_dashboard_data_count(dashboard_data, 'account.move', 'l10n_in_edi_to_send_count', [('l10n_in_edi_status', '=', 'to_send')])

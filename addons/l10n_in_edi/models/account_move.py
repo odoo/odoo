@@ -109,6 +109,7 @@ class AccountMove(models.Model):
         }
 
     def button_request_cancel(self):
+        """ Cancel the IRN on the government portal before cancelling a sent e-invoice. """
         if self._l10n_in_edi_need_cancel_request():
             if self.l10n_in_edi_cancel_remarks and self.l10n_in_edi_cancel_reason:
                 return self._l10n_in_edi_cancel_invoice()
@@ -134,6 +135,7 @@ class AccountMove(models.Model):
         self.with_context(l10n_in_edi_force_cancel=True).button_request_cancel()
 
     def button_draft(self):
+        """ Clear the pending e-invoice status and error when the invoice goes back to draft. """
         for move in self:
             if move.l10n_in_edi_status == 'to_send':
                 # Avoid resetting sent and cancelled invoices
@@ -146,7 +148,7 @@ class AccountMove(models.Model):
     def _post(self, soft=True):
         # EXTENDS 'account'
         res = super()._post(soft=soft)
-        self.filtered(lambda m: m._l10n_in_check_einvoice_eligible()).l10n_in_edi_status = 'to_send'
+        res.filtered(lambda m: m._l10n_in_check_einvoice_eligible()).l10n_in_edi_status = 'to_send'
         return res
 
     def _l10n_in_edi_need_cancel_request(self):
@@ -159,6 +161,7 @@ class AccountMove(models.Model):
         )
 
     def _need_cancel_request(self):
+        """ A sent e-invoice must be cancelled on the government portal first. """
         # EXTENDS 'account'
         return super()._need_cancel_request() or self._l10n_in_edi_need_cancel_request()
 
@@ -838,6 +841,7 @@ class AccountMove(models.Model):
         return response
 
     def _get_invoice_files(self):
+        """ Attach the e-invoice (IRN) JSON to the invoice files sent to the customer. """
         invoice_files = super()._get_invoice_files()
         if edi_file := self.l10n_in_edi_attachment_file:
             invoice_files.append({'file': edi_file, 'send': True, 'chatter': True})

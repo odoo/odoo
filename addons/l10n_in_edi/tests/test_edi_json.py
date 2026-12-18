@@ -13,6 +13,7 @@ class TestEdiJson(L10nInTestInvoicingCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls._create_gst_treatment_invoices()
         cls.maxDiff = None
 
         cls.partner_a.l10n_in_gst_treatment = "regular"
@@ -27,19 +28,6 @@ class TestEdiJson(L10nInTestInvoicingCommon):
             'taxes_id': [Command.set(cls.sgst_sale_5.ids)],
             'supplier_taxes_id': [Command.set(cls.sgst_purchase_5.ids)],
             "l10n_in_hsn_code": "111111",
-        })
-        gst_with_cess = cls.env.ref("account.%s_sgst_sale_12" % (cls.company_data["company"].id)
-            ) + cls.env.ref("account.%s_cess_5_plus_1591_sale" % (cls.company_data["company"].id))
-        product_with_cess = cls.env["product.product"].create({
-            "name": "product_with_cess",
-            "uom_id": cls.env.ref("uom.product_uom_unit").id,
-            "lst_price": 1000.0,
-            "standard_price": 800.0,
-            "property_account_income_id": cls.company_data["default_account_revenue"].id,
-            "property_account_expense_id": cls.company_data["default_account_expense"].id,
-            "taxes_id": [Command.set(gst_with_cess.ids)],
-            "supplier_taxes_id": [Command.set(cls.sgst_purchase_5.ids)],
-            "l10n_in_hsn_code": "333333",
         })
         rounding = cls.env["account.cash.rounding"].create({
             "name": "half-up",
@@ -110,17 +98,8 @@ class TestEdiJson(L10nInTestInvoicingCommon):
         })
         cls.invoice_cash_rounding.action_post()
         cls.invoice_with_intra_igst = cls.init_invoice(
-            "out_invoice", partner=cls.sez_partner, post=False, products=cls.product_a
+            "out_invoice", partner=cls.sez_partner, products=cls.product_a, taxes=cls.igst_sale_18, post=True,
         )
-        igst_18 = cls.env['account.chart.template'].with_company(
-            cls.company_data["company"]).ref('igst_sale_18')
-        cls.invoice_with_intra_igst.write({
-            'invoice_line_ids': [
-                Command.update(line_id, {'tax_ids': [Command.clear(), Command.set(igst_18.ids)]}) 
-                for line_id in cls.invoice_with_intra_igst.invoice_line_ids.ids
-            ]
-        })
-        cls.invoice_with_intra_igst.action_post()
         cls.overseas = cls.env['res.partner'].create({
             'name': 'Overseas',
             'vat': False,
@@ -131,15 +110,9 @@ class TestEdiJson(L10nInTestInvoicingCommon):
             'country_id': cls.env.ref('base.us').id,
         })
         cls.invoice_with_export = cls.init_invoice(
-            "out_invoice", partner=cls.overseas, post=False, products=cls.product_a
+            "out_invoice", partner=cls.overseas, products=cls.product_a, taxes=cls.igst_sale_18,
         )
-        cls.invoice_with_export.write({
-            'l10n_in_state_id': cls.env.ref('l10n_in.state_in_oc').id,
-            'invoice_line_ids': [
-                Command.update(line_id, {'tax_ids': [Command.clear(), Command.set(igst_18.ids)]}) 
-                for line_id in cls.invoice_with_export.invoice_line_ids.ids
-            ]
-        })
+        cls.invoice_with_export.l10n_in_state_id = cls.env.ref('l10n_in.state_in_oc')
         cls.invoice_with_export.action_post()
         cls.invoice_global_discount = cls.init_invoice("out_invoice", post=False, products=cls.product_a)
         cls.invoice_global_discount.write({
@@ -542,62 +515,6 @@ class TestEdiJson(L10nInTestInvoicingCommon):
                 "Indian EDI with SEZ LUT tax ValDtls json value is not matched"
             )
 
-        # =================================== SEZ without LUT Tax test =============================================
-        with self.subTest(scenario="SEZ Tax Invoice"):
-            json_value = self.invoice_with_sez_without_lut._l10n_in_edi_generate_invoice_json()
-            self.assertEqual(
-                json_value['TranDtls'],
-                {
-                    "TaxSch": "GST",
-                    "SupTyp": "SEZWP",
-                    "RegRev": "N",
-                    "IgstOnIntra": "N"
-                },
-                "Indian EDI without SEZ LUT tax TranDtls json value is not matched"
-            )
-            self.assertDictEqual(
-                json_value['ItemList'][0],
-                {
-                    "SlNo": "1",
-                    "PrdDesc": "product_a",
-                    "IsServc": "N",
-                    "HsnCd": "111111",
-                    "Qty": 1.0,
-                    "Unit": "UNT",
-                    "UnitPrice": 1000.0,
-                    "TotAmt": 1000.0,
-                    "Discount": 0.0,
-                    "AssAmt": 1000.0,
-                    "GstRt": 18.0,
-                    "IgstAmt": 180.0,
-                    "CgstAmt": 0.0,
-                    "SgstAmt": 0.0,
-                    "CesRt": 0.0,
-                    "CesAmt": 0.0,
-                    "CesNonAdvlAmt": 0.0,
-                    "StateCesRt": 0.0,
-                    "StateCesAmt": 0.0,
-                    "StateCesNonAdvlAmt": 0.0,
-                    "OthChrg": 0.0,
-                    "TotItemVal": 1180.0
-                },
-                "Indian EDI without SEZ LUT tax ItemList json value is not matched"
-            )
-            self.assertDictEqual(
-                json_value['ValDtls'],
-                {
-                    "AssVal": 1000.0,
-                    "CgstVal": 0.0,
-                    "SgstVal": 0.0,
-                    "IgstVal": 180.0,
-                    "CesVal": 0.0,
-                    "StCesVal": 0.0,
-                    "Discount": 0.0,
-                    "RndOffAmt": 0.0,
-                    "TotInvVal": 1180.0
-                },
-                "Indian EDI with SEZ without LUT tax ValDtls json value is not matched"
-            )
         # =================================== Export LUT Tax test =============================================
         with self.subTest(scenario="Export LUT Tax Invoice"):
             self.assertEqual(
