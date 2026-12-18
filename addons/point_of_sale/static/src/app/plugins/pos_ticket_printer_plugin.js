@@ -203,8 +203,9 @@ export class PosTicketPrinterPlugin extends Plugin {
         download = false,
         printer = this.defaultPrinter,
         fallbacks = this.config.receipt_printer_ids,
+        silent = false,
     } = {}) {
-        if (this.hasReceiptPrinters && !printer) {
+        if (this.hasReceiptPrinters && !printer && !silent) {
             printer = await this.selectPrinter();
         }
 
@@ -247,7 +248,7 @@ export class PosTicketPrinterPlugin extends Plugin {
             link.href = image.toDataURL("image/png");
             link.click();
             status = { successful: true };
-        } else if (!status.successful) {
+        } else if (!status.successful && !silent) {
             this.showPrinterErrorDialog(
                 status.message,
                 () => this.printWithFallback(...arguments),
@@ -303,10 +304,11 @@ export class PosTicketPrinterPlugin extends Plugin {
         printBillActionTriggered = false,
         webFallback = true,
         simplified = false,
+        silent = false,
     } = {}) {
         const data = this.getOrderReceiptData(order, { basic, simplified });
         const iframe = await this.generateIframe("point_of_sale.pos_order_receipt", data);
-        const result = await this.printWithFallback({ iframe, webFallback });
+        const result = await this.printWithFallback({ iframe, webFallback, silent });
 
         if (!printBillActionTriggered && result) {
             await this.markReceiptAsPrinted(order);
@@ -388,16 +390,37 @@ export class PosTicketPrinterPlugin extends Plugin {
                 title: _t("Printing failed"),
                 body: unsuccessfulPrints.join("\n"),
             };
-            this.showPrinterErrorDialog(
-                message,
-                this.printOrderChanges.bind(this, {
-                    order,
-                    opts,
-                    printers: [...failedChanges.keys()],
-                    retryChanges: !opts.orderChange ? failedChanges : undefined,
-                }),
-                !opts.skipRetry
-            );
+            const retry = this.printOrderChanges.bind(this, {
+                order,
+                opts: { ...opts, silent: false },
+                printers: [...failedChanges.keys()],
+                retryChanges: !opts.orderChange ? failedChanges : undefined,
+            });
+            if (opts.silent) {
+                const close = this.notification.add(
+                    _t("Preparation ticket of order %(order)s not printed: %(error)s", {
+                        order: order.getName(),
+                        error: message.body,
+                    }),
+                    {
+                        type: "danger",
+                        sticky: true,
+                        buttons: opts.skipRetry
+                            ? []
+                            : [
+                                  {
+                                      name: _t("Retry"),
+                                      onClick: () => {
+                                          close();
+                                          retry();
+                                      },
+                                  },
+                              ],
+                    }
+                );
+            } else {
+                this.showPrinterErrorDialog(message, retry, !opts.skipRetry);
+            }
         }
 
         return isPrinted;

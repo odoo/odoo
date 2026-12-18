@@ -20,7 +20,23 @@ test("uiState", async () => {
         },
         requiredPartnerDetails: {},
         tip: { type: false, value: false },
+        backgroundPaymentState: false,
+        terminalPaymentError: false,
     });
+});
+
+test("restoreState keeps an order validated in the background", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+
+    order.restoreState({ backgroundPaymentState: "validating" });
+    expect(order.uiState.backgroundPaymentState).toBe(false);
+
+    order.state = "paid";
+    order.restoreState({ backgroundPaymentState: "validating" });
+    expect(order.uiState.backgroundPaymentState).toBe("validated");
+    order.restoreState({ backgroundPaymentState: "fading" });
+    expect(order.uiState.backgroundPaymentState).toBe(false);
 });
 
 test("totalItemQuantity", async () => {

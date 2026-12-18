@@ -4,6 +4,13 @@ import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 patch(OrderPaymentValidation.prototype, {
+    canValidateInBackground() {
+        const needsInvoice =
+            this.pos.config.is_spanish &&
+            !this.skipAutomaticInvoicing() &&
+            !this.order.canBeSimplifiedInvoiced();
+        return !needsInvoice && super.canValidateInBackground(...arguments);
+    },
     shouldDownloadInvoice() {
         return this.pos.config.is_spanish
             ? !this.order.is_l10n_es_simplified_invoice
