@@ -310,8 +310,8 @@ class PaymentPortal(portal.CustomerPortal):
         """
         # Prepare the create values.
         provider_sudo = request.env['payment.provider'].sudo().browse(provider_id)
-        if provider_sudo.state == 'disabled' or (
-            not provider_sudo.is_published and not request.env.user._is_internal()
+        if not self._is_provider_available(
+            provider_sudo, flow=flow, token_id=token_id, partner_id=partner_id
         ):
             raise ValidationError(_("This payment provider is not available."))
         tokenize = False
@@ -374,6 +374,23 @@ class PaymentPortal(portal.CustomerPortal):
         PaymentPostProcessing.monitor_transaction(tx_sudo)
 
         return tx_sudo
+
+    def _is_provider_available(self, provider_sudo, flow=None, token_id=None, partner_id=None):
+        """ Return whether a transaction can be created with the given provider.
+
+        A disabled provider is never available. An unpublished one is only available to internal
+        users. Override to tell apart a payment by token from a new payment method.
+
+        :param payment.provider provider_sudo: The sudoed provider of the transaction.
+        :param str flow: The online payment flow of the transaction: 'redirect', 'direct' or 'token'.
+        :param int|None token_id: The token of the transaction, as a `payment.token` id, if any.
+        :param int partner_id: The partner making the payment, as a `res.partner` id.
+        :return: Whether the transaction can be created.
+        :rtype: bool
+        """
+        return provider_sudo.state != 'disabled' and (
+            provider_sudo.is_published or request.env.user._is_internal()
+        )
 
     @staticmethod
     def _update_landing_route(tx_sudo, access_token):
