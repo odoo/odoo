@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetails">
+        <ActionPanel close="this.props.close" title.translate="Details" icon="'info'">
+            <div class="o-mail-ConversationDetails d-flex flex-column gap-2 pb-3" t-on-keydown="this.onKeydown">
+                <button class="o-mail-ConversationDetails-identity o-mail-ConversationDetails-row btn d-flex align-items-start gap-3 w-100 text-start" t-att-disabled="!this.infoAction()" t-att-title="this.infoAction()?.name" t-on-click="() => this.open(this.infoAction())" data-details-row="">
+                    <DiscussAvatar record="this.props.channel" size="44"/>
+                    <span class="d-flex flex-column gap-1 flex-grow-1 min-w-0 py-1">
+                        <span class="o-mail-ConversationDetails-name fw-bold text-break" t-out="this.props.channel.displayName"/>
+                        <span t-if="this.description()" class="o-mail-ConversationDetails-description small text-muted text-break" t-out="this.description()"/>
+                        <span t-elif="this.props.channel.allowEditDescription" class="small text-muted fst-italic">Add a description</span>
+                    </span>
+                    <i t-if="this.infoAction()" class="o-mail-ConversationDetails-chevron oi o-xsmaller align-self-center" data-icon="chevron_forward"/>
+                </button>
+                <div t-foreach="this.rowGroups()" t-as="group" t-key="group_index" class="o-mail-ConversationDetails-group d-flex flex-column pt-2" role="list">
+                    <button t-foreach="group" t-as="action" t-key="action.id" class="o-mail-ConversationDetails-row btn d-flex align-items-center gap-3 w-100 text-start" t-att-name="action.id" role="listitem" t-on-click="() => this.open(action)" data-details-row="">
+                        <i class="o-mail-ConversationDetails-icon oi oi-fw" t-att-class="action.iconClass" t-att-data-icon="action.icon"/>
+                        <span class="flex-grow-1 text-truncate" t-out="action.getPanel().name"/>
+                        <t t-call="mail.ConversationDetails.glimpse"/>
+                        <i class="o-mail-ConversationDetails-chevron oi o-xsmaller" data-icon="chevron_forward"/>
+                    </button>
+                </div>
+            </div>
+        </ActionPanel>
+    </t>
+
+    <!-- What a row shows of its section before it is opened; `action` is the row's action. -->
+    <t t-name="mail.ConversationDetails.glimpse">
+        <span t-if="action.id === 'member-list'" class="d-flex align-items-center gap-2 flex-shrink-0">
+            <span class="o-mail-ConversationDetails-faces d-flex">
+                <img t-foreach="this.memberPreview()" t-as="member" t-key="member.id" class="rounded-circle" t-att-src="member.avatarUrl" alt=""/>
+            </span>
+            <span t-if="this.props.channel.member_count" class="o-mail-ConversationDetails-count text-muted" t-out="this.props.channel.member_count"/>
+        </span>
+        <span t-elif="action.id === 'pinned-messages' and this.pinnedCount" class="o-mail-ConversationDetails-count text-muted flex-shrink-0" t-out="this.pinnedCount"/>
+        <span t-elif="action.id === 'attachments' and this.attachmentPreview.length" class="o-mail-ConversationDetails-thumbs d-flex gap-1 flex-shrink-0">
+            <img t-foreach="this.attachmentPreview" t-as="attachment" t-key="attachment.id" class="rounded-1" t-att-src="this.thumbnailUrl(attachment)" alt=""/>
+        </span>
+        <span t-elif="action.id === 'notification-settings' and this.notificationLabel()" class="o-mail-ConversationDetails-value text-muted small flex-shrink-0 text-truncate" t-out="this.notificationLabel()"/>
+    </t>
+
+</templates>

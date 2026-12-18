@@ -99,7 +99,10 @@ const discussChannelPatch = {
         );
     },
     get allowDescriptionTypes() {
-        return [...super.allowDescriptionTypes, "livechat"];
+        // The description of a live chat is a note of the operators, only sent to internal users.
+        return this.store.self_user?.share === false
+            ? [...super.allowDescriptionTypes, "livechat"]
+            : super.allowDescriptionTypes;
     },
     get allowEditDescription() {
         return (

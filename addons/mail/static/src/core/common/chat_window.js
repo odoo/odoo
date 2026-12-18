@@ -1,4 +1,5 @@
 import { ActionList } from "@mail/core/common/action_list";
+import { GroupedPanel, isGroupedSubPanel, usesGroupedPanel } from "@mail/core/common/grouped_panel";
 import { Composer } from "@mail/core/common/composer";
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
 import { Thread } from "@mail/core/common/thread";
@@ -34,6 +35,7 @@ import { isMobileOS } from "@web/core/browser/feature_detection";
 export class ChatWindow extends Component {
     static components = {
         ActionList,
+        GroupedPanel,
         CountryFlag,
         DiscussAvatar,
         Dropdown,
@@ -73,8 +75,17 @@ export class ChatWindow extends Component {
         this.dropdownActionsList = computed(() => {
             const partition = this.threadActions.partition;
             const quickInDropdown = partition.quick.slice(this.ui.isSmall() ? 2 : 4);
-            return [quickInDropdown, partition.other, ...partition.group];
+            // The panels are tabs of one panel, opened by the "Details" entry.
+            const groups = partition.group
+                .map((actions) => actions.filter((action) => !this.isInGroupedPanel(action)))
+                .filter((actions) => actions.length);
+            return [quickInDropdown, partition.other, ...groups];
         });
+        this.groupedPanelTabs = computed(() =>
+            this.threadActions.partition.group
+                .flat()
+                .filter((action) => this.isInGroupedPanel(action))
+        );
         this.actionsMenuButtonHover = useHover(this.actionsMenuButtonRef);
         this.parentChannelHover = useHover(this.parentChannelRef);
         this.isMobileOS = isMobileOS();
@@ -84,6 +95,16 @@ export class ChatWindow extends Component {
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */
     getActionComponent() {}
+
+    /** Whether the panel of the action is shown as the details or one of their sections. */
+    usesGroupedPanel(action) {
+        return usesGroupedPanel(action, this.threadActions);
+    }
+
+    /** Whether the panel of the action is a section of the details, @see ConversationDetails */
+    isInGroupedPanel(action) {
+        return isGroupedSubPanel(action, this.threadActions);
+    }
 
     get autofocusComposer() {
         if (this.isMobileOS || this.channel.composerDisabled || this.channel.composerHidden) {

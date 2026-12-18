@@ -57,7 +57,8 @@
             <t name="thread content">
                 <t t-set="activePanel" t-value="this.threadActions.activePanel"/>
                 <div t-if="activePanel" class="h-100 bg-inherit">
-                    <t t-component="activePanel.component" t-props="activePanel.props"/>
+                    <GroupedPanel t-if="this.usesGroupedPanel(activePanel.action)" actions="this.threadActions" panel="activePanel"/>
+                    <t t-else="" t-component="activePanel.component" t-props="activePanel.props"/>
                 </div>
                 <t t-else="">
                     <Thread autofocus="this.autofocusThread" thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent="this.state.jumpThreadPresent" jumpToNewMessage="this.props.chatWindow.jumpToNewMessage"/>
