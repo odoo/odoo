@@ -1,6 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
-import { MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { MockServer, makeMockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -305,4 +305,52 @@ test("test_settle_so_custom_attribute_value: the custom attribute value is shown
     expect(Utils.hasOrderline({ attributeLine: "Sprinkles, Customization: Yes: Value" })).toBe(
         true
     );
+});
+
+for (const [description, values, total] of [
+    ["a negative price", { price_unit: -10 }, -10],
+    ["a negative quantity", { product_uom_qty: -1, price_unit: 10 }, -10],
+    ["a zero price", { price_unit: 0 }, 0],
+]) {
+    test(`test_zero_and_negative_so_listed: a sale order with ${description} is listed and settled`, async () => {
+        const store = await setupAndMountPosApp();
+        MockServer.env["sale.order.line"].write([8], { ...values, price_total: total });
+        MockServer.env["sale.order"].write([5], { amount_total: total, amount_unpaid: 0 });
+
+        await Utils.settleSaleOrder("S00005");
+
+        expect(store.getOrder().priceIncl).toBe(total);
+        expect(Utils.getOrderTotal()).toInclude(`${total.toFixed(2)}`);
+    });
+}
+
+test("test_sale_order_fp_different_from_partner_one: the fiscal position of the sale order is used", async () => {
+    await makeMockServer();
+    const [partnerFpId, saleOrderFpId] = MockServer.env["account.fiscal.position"].create([
+        { name: "Partner FP" },
+        { name: "Sale Order FP" },
+    ]);
+    const tax = { amount_type: "percent", company_id: 250, tax_group_id: 1 };
+    const [baseTaxId, noTaxId] = MockServer.env["account.tax"].create([
+        { ...tax, name: "Base Tax", amount: 15 },
+        { ...tax, name: "No Tax", amount: 0, fiscal_position_ids: [saleOrderFpId] },
+    ]);
+    MockServer.env["account.fiscal.position"].write([saleOrderFpId], {
+        tax_map: { [baseTaxId]: [noTaxId] },
+    });
+    MockServer.env["res.partner"].write([3], { fiscal_position_id: partnerFpId });
+    MockServer.env["sale.order.line"].write([8], { price_unit: 10, tax_ids: [baseTaxId] });
+    MockServer.env["sale.order"].write([5], { fiscal_position_id: saleOrderFpId });
+    const store = await setupAndMountPosApp({
+        use_presets: false,
+        tax_regime_selection: true,
+        default_fiscal_position_id: false,
+    });
+
+    await Utils.settleSaleOrder("S00005");
+
+    const order = store.getOrder();
+    expect(order.fiscal_position_id?.id).toBe(saleOrderFpId);
+    expect(order.lines[0].tax_ids.map((tax) => tax.id)).toEqual([noTaxId]);
+    expect(order.priceIncl).toBe(10);
 });

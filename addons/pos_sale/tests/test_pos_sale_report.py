@@ -3,22 +3,15 @@
 
 import odoo
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
-from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
 @odoo.tests.tagged('post_install', '-at_install')
-class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
+class TestPoSSaleReport(TestPoSCommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.pos_user.write({
-            'group_ids': [
-                (4, cls.env.ref('sales_team.group_sale_salesman_all_leads').id),
-            ]
-        })
-
         cls.config = cls.basic_config
         cls.product0 = cls.create_product('Product 0', cls.categ_basic, 0.0, 0.0)
         cls.partner_1 = cls.env['res.partner'].create({'name': 'Test Partner 1'})
@@ -66,19 +59,19 @@ class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
             'taxes_id': False,
             'available_in_pos': True,
         })
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        current_session = self.main_pos_config.current_session_id
+        self.open_new_session()
+        session = self.pos_session
 
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'refund_multiple_products_amounts_compliance', login="pos_user")
+        self.env['pos.order'].sync_from_ui([self.create_ui_order_data([(test_product, 2)])])
+        order = self.env['pos.order'].search([('session_id', '=', session.id)])
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        payment_context = {'active_ids': refund.ids, 'active_id': refund.id}
+        self.env['pos.make.payment'].with_context(**payment_context).create({
+            'payment_method_id': self.cash_pm1.id,
+        }).with_context(**payment_context).check()
 
-        closing_data = current_session.get_closing_control_data()
-        cash_details = closing_data['default_cash_details']
-        expected_cashbox_amount = cash_details['payment_amount']
-        cash_pm = self.main_pos_config._get_cash_payment_method()
-        current_session.close_session_from_ui({
-            cash_pm.id: expected_cashbox_amount,
-        })
-        self.assertEqual(current_session.state, 'closed')
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
 
         report = self.env['sale.report'].sudo().search([('product_id', '=', test_product.id), ('name', 'ilike', '% REFUND')], order='id', limit=1)
         self.assertEqual(report.product_uom_qty, -2)

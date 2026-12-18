@@ -3,6 +3,7 @@ import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 
 definePosModels();
+describe.current.tags("desktop");
 
 describe("saleDetails", () => {
     test("down payment details as array", async () => {

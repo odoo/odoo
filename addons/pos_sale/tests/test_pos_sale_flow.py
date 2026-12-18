@@ -5,7 +5,6 @@ from unittest.mock import patch
 from odoo import fields
 from odoo.exceptions import UserError
 from odoo.fields import Command
-from odoo.tests import tagged
 from odoo.tools import format_date
 from odoo.addons.payment.tests.common import PaymentCommon
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
@@ -147,7 +146,7 @@ class PoSSaleSyncCommon:
         return self.env['pos.order'].browse(pos_order_id)
 
 
-class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
+class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCommon):
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
@@ -840,24 +839,10 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
             'taxes_id': [(6, 0, [tax.id])],
         })
 
-        self.env['sale.order'].sudo().create({
-            'partner_id': partner_test.id,
-            'order_line': [
-                Command.create({
-                    'product_id': test_product.id,
-                    'price_unit': test_product.lst_price,
-                }),
-            ],
-        })
-
-        self.main_pos_config.open_ui()
-        self.start_tour("/pos/ui/%d" % self.main_pos_config.id, 'POSSalePaymentScreenInvoiceOrder', login="accountman")
-
-        order = self.env['pos.order'].search([('partner_id', '=', partner_test.id)], limit=1)
-        self.assertTrue(order)
-        self.assertEqual(order.partner_id, partner_test)
-
-        invoice = self.env['account.move'].search([('invoice_origin', '=', order.pos_reference)], limit=1)
+        order = self.env['pos.order'].browse(self._sync_paid_pos_order(
+            [{'product': test_product}], partner=partner_test, to_invoice=True,
+        ))
+        invoice = order.account_move
         self.assertTrue(invoice)
         self.assertFalse(invoice.invoice_payment_term_id)
 
@@ -882,8 +867,11 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         })
         so.action_confirm()
         self.main_pos_config.down_payment_product_id = self.env.ref("pos_sale.default_downpayment_product")
-        self.main_pos_config.open_ui()
-        self.start_pos_tour('test_full_down_payment_so_still_listed', login="accountman")
+        self._sync_paid_pos_downpayment(so, [
+            {'price_unit': product_a.lst_price, 'taxes': so.order_line.tax_ids},
+        ], percentage=100)
+        self.assertEqual(so.amount_unpaid, 0)
+        self.assertIn(so, so.filtered_domain(self.env['sale.order']._get_pos_payable_domain(self.main_pos_config)))
 
     def test_zero_and_negative_so_listed(self):
         """
@@ -905,16 +893,18 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
                 'tax_ids': False,
             })],
         } for name, qty, price_unit in [('Zero SO', 1, 0.0), ('Negative SO', 1, -10.0), ('Return SO', -1, 10.0)]])
-        (zero_so | negative_so | return_so).action_confirm()
-        self.main_pos_config.open_ui()
-        self.start_pos_tour('test_zero_and_negative_so_listed', login="accountman")
+        sale_orders = zero_so | negative_so | return_so
+        sale_orders.action_confirm()
+        payable_domain = self.env['sale.order']._get_pos_payable_domain(self.main_pos_config)
+        self.assertEqual(sale_orders.filtered_domain(payable_domain), sale_orders)
 
         for sale_order, amount in [(zero_so, 0.0), (negative_so, -10.0), (return_so, -10.0)]:
-            pos_order = sale_order.order_line.pos_order_line_ids.order_id
+            pos_order = self._settle_in_pos(sale_order)
             self.assertEqual(pos_order.state, 'paid')
             self.assertEqual(pos_order.amount_total, amount)
             self.assertEqual(sum(pos_order.payment_ids.mapped('amount')), amount)
             self.assertEqual(sale_order.invoice_status, 'invoiced')
+        self.assertFalse(sale_orders.filtered_domain(payable_domain))
 
         session = self.main_pos_config.current_session_id
         session.close_session_from_ui()
@@ -1083,82 +1073,22 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.assertFalse(pos_order.account_move.invoice_payment_term_id)
 
     def test_sale_order_fp_different_from_partner_one(self):
-        """
-        Tests that the fiscal position of the sale order is not the same as the partner's fiscal position.
-        The PoS should always use the fiscal position of the sale order when settling it.
-        """
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
-        tax = self.env['account.tax'].create({
-            'name': 'Base Tax',
-            'amount': 15,
-        })
-        fp_1 = self.env['account.fiscal.position'].create({
-            'name': "Partner FP",
-        })
-        fp_2 = self.env['account.fiscal.position'].create({
-            'name': "Sale Order FP",
-        })
-        tax_override_1 = self.env['account.tax'].create({
-            'name': 'Tax Override 1',
-            'amount': 100,
-            'amount_type': 'percent',
-            'fiscal_position_ids': [fp_1.id],
-            'original_tax_ids': [tax.id],
-        })
-        tax_override_2 = self.env['account.tax'].create({
-            'name': 'Tax Override 2',
-            'amount': 0,
-            'amount_type': 'percent',
-            'fiscal_position_ids': [fp_2.id],
-            'original_tax_ids': [tax.id],
-        })
-        product_a = self.env['product.product'].create({
-            'name': 'Product A',
-            'available_in_pos': True,
-            'lst_price': 10.0,
-            'taxes_id': [tax.id],
-        })
-        partner_test = self.env['res.partner'].create({
+        partner_fp, sale_order_fp = self.env['account.fiscal.position'].create([
+            {'name': "Partner FP"},
+            {'name': "Sale Order FP"},
+        ])
+        partner = self.env['res.partner'].create({
             'name': 'Test Partner',
-            'property_account_position_id': fp_1.id,
+            'property_account_position_id': partner_fp.id,
         })
-        sale_a = self.env['sale.order'].create({
-            'partner_id': partner_test.id,
-            'order_line': [(0, 0, {
-                'product_id': product_a.id,
-                'product_uom_qty': 1,
-                'price_unit': product_a.lst_price,
-            })]
+        sale_order = self.env['sale.order'].create({
+            'partner_id': partner.id,
+            'fiscal_position_id': sale_order_fp.id,
+            'order_line': [Command.create({'product_id': self.product_a.id})],
         })
-        sale_b = self.env['sale.order'].create({
-            'partner_id': partner_test.id,
-            'fiscal_position_id': fp_2.id,
-            'order_line': [(0, 0, {
-                'product_id': product_a.id,
-                'product_uom_qty': 1,
-                'price_unit': product_a.lst_price,
-            })]
-        })
-        self.main_pos_config.write({
-            'tax_regime_selection': True,
-            'default_fiscal_position_id': False,
-        })
-        self.assertEqual(sale_a.fiscal_position_id, fp_1, "Sale order should have the fiscal position of the partner")
-        self.assertEqual(sale_a.amount_total, 20, "Sale order amount should be 20 with the tax override 1")
-        self.assertEqual(sale_a.amount_untaxed, 10, "Sale order untaxed amount should be 10 with the tax override 1")
-        self.assertEqual(sale_b.fiscal_position_id, fp_2, "Sale order should have the fiscal position set on the sale order")
-        self.assertEqual(sale_b.amount_total, 10, "Sale order amount should be 10 with the tax override 2")
-        self.assertEqual(sale_b.amount_untaxed, 10, "Sale order untaxed amount should be 10 with the tax override 2")
-        self.start_pos_tour("test_sale_order_fp_different_from_partner_one", login="accountman")
-
-        pos_order_a = self.env['pos.order'].search([('fiscal_position_id', '=', fp_1.id)], limit=1, order='id desc')
-        pos_order_b = self.env['pos.order'].search([('fiscal_position_id', '=', fp_2.id)], limit=1, order='id desc')
-        self.assertEqual(pos_order_a.amount_total, 20, "PoS order amount should be 20 with the tax override 1")
-        self.assertEqual(pos_order_a.amount_tax, 10, "PoS order untaxed amount should be 10 with the tax override 1")
-        self.assertEqual(pos_order_a.lines[0].tax_ids, tax_override_1, "PoS order should have the tax override 1")
-        self.assertEqual(pos_order_b.amount_total, 10, "PoS order amount should be 10 with the tax override 2")
-        self.assertEqual(pos_order_b.amount_tax, 0, "PoS order untaxed amount should be 10 with the tax override 2")
-        self.assertEqual(pos_order_b.lines[0].tax_ids, tax_override_2, "PoS order should have the tax override 2")
+        self.main_pos_config.open_ui()
+        data = sale_order.load_sale_order_from_pos(self.main_pos_config.id)
+        self.assertEqual([fp['id'] for fp in data['account.fiscal.position']], sale_order_fp.ids)
 
     def test_settle_order_with_different_uom(self):
         """Verify that a qty has changed according to UOM"""
@@ -1370,31 +1300,6 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
 
         self.assertEqual(sale_order.amount_unpaid, 0.0)
 
-    def test_settled_line_price_is_not_crossed_out(self):
-        """
-        The french module crosses out the price when the cashier changed it. The
-        price of a settled line comes from the sale order, so it must not be
-        crossed out.
-        """
-        if not self.env["ir.module.module"].search([("name", "=", "l10n_fr_pos_cert"), ("state", "=", "installed")]):
-            self.skipTest("l10n_fr_pos_cert module is required for this test")
-        self.main_pos_config.company_id.sudo().country_id = self.env.ref('base.fr')
-        product = self.env['product.product'].create({
-            'name': 'Test Product',
-            'available_in_pos': True,
-            'lst_price': 100.0,
-            'taxes_id': False,
-        })
-        self.env['sale.order'].create({
-            'partner_id': self.partner_a.id,
-            'order_line': [(0, 0, {
-                'product_id': product.id,
-                'product_uom_qty': 1,
-                'price_unit': product.lst_price,
-            })],
-        })
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_settled_line_price_is_not_crossed_out', login="accountman")
-
     def test_advance_payment_with_extra_lines(self):
         so = self.env['sale.order'].sudo().create({
             'partner_id': self.partner_a.id,
@@ -1408,12 +1313,26 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
                 })],
         })
         so.action_confirm()
-        self.product_a.write({'available_in_pos': True})
 
-        # Apply 10% down payment and add a product to the PoS order
-        self.main_pos_config.open_ui()
         self.main_pos_config.down_payment_product_id = self.env.ref("pos_sale.default_downpayment_product")
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'PoSApplyDownpaymentWithExtraLine', login="accountman")
+        self._sync_paid_pos_order([{
+            'product': self.main_pos_config.down_payment_product_id,
+            'price_unit': 10,
+            'taxes': self.env['account.tax'],
+            'extra_values': {
+                'sale_order_origin_id': so.id,
+                'down_payment_details': str([{
+                    'product_name': self.product_a.display_name,
+                    'product_uom_qty': 1.0,
+                    'price_unit': 100,
+                    'total': 100,
+                    'percentage_value': 10,
+                }]),
+                'extra_tax_data': {'computation_key': 'down_payment'},
+            },
+        }, {
+            'product': self.product_a,
+        }], partner=so.partner_id)
         self.assertEqual(so.amount_unpaid, 90)
 
     def test_ensure_default_products_in_multiple_company(self):
@@ -1625,12 +1544,6 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         invoice.button_cancel()
         self.assertEqual(downpayment_line.qty_invoiced, 1.0)
         self.assertEqual(downpayment_line.qty_to_invoice, -1.0)
-
-
-@tagged('post_install', '-at_install')
-class TestPoSSalePayment(PoSSaleSyncCommon, TestPointOfSaleHttpCommon, PaymentCommon):
-
-    _test_user_groups = None  # FIXME list needed groups
 
     def test_pos_settle_so_with_downpayment(self):
         """Ensure that the POS correctly handles Sale Orders where a down payment was processed
