@@ -60,3 +60,11 @@ class PosConfig(models.Model):
             products |= default_fee_product
         configs = self.env['pos.config'].search([])
         return products | configs.l10n_pk_edi_pos_service_fee_product_id
+
+    def _get_url_to_cache(self, debug):
+        # EXTENDS 'point_of_sale'
+        urls = super()._get_url_to_cache(debug)
+        if self.l10n_pk_edi_pos_enabled:
+            # The receipt loads the FBR logo by URL, so it must be cached before the POS goes offline.
+            urls.append('/l10n_pk_edi_pos/static/src/img/img_fbr_pos.png')
+        return urls
