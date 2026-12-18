@@ -105,6 +105,20 @@ class TestMailComposer(MailCommon, TestRecipients):
             test_template=cls.template,
         )
 
+    def _get_batch_mode_context(self, composition_mode, batch_mode, **values):
+        """ Composer context on test_record, or on test_records by ids (batch_mode True) or by domain. """
+        test_records = self.test_records if batch_mode else self.test_record
+        ctx = {
+            'default_model': test_records._name,
+            'default_composition_mode': composition_mode,
+            **values,
+        }
+        if batch_mode == 'domain':
+            ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
+        else:
+            ctx['default_res_ids'] = test_records.ids
+        return ctx
+
     def _get_web_context(self, records, add_web=True, **values):
         """ Helper to generate composer context. Will make tests a bit less
         verbose.
@@ -697,16 +711,7 @@ class TestComposerInternals(TestMailComposer):
                                                     (False, True, 'domain')):
             with self.subTest(composition_mode=composition_mode, batch_mode=batch_mode):
                 batch = bool(batch_mode)
-                test_records = self.test_records if batch else self.test_record
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': composition_mode,
-                    'default_template_id': self.template.id,
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                ctx = self._get_batch_mode_context(composition_mode, batch_mode, default_template_id=self.template.id)
 
                 composer = self.env['mail.compose.message'].with_context(ctx).create({
                     'body': '<p>Test Body</p>',
@@ -752,10 +757,7 @@ class TestComposerInternals(TestMailComposer):
 
                 # reset template: values are reset
                 composer.write({'template_id': False})
-                if composition_mode == 'comment' and not batch:
-                    self.assertFalse(composer.attachment_ids)
-                else:
-                    self.assertFalse(composer.attachment_ids)
+                self.assertFalse(composer.attachment_ids)
 
     @users('employee')
     @mute_logger('odoo.addons.mail.models.mail_mail')
@@ -770,15 +772,7 @@ class TestComposerInternals(TestMailComposer):
                                                     (False, True, 'domain')):
             with self.subTest(composition_mode=composition_mode, batch_mode=batch_mode):
                 batch = bool(batch_mode)
-                test_records = self.test_records if batch else self.test_record
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': composition_mode,
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                ctx = self._get_batch_mode_context(composition_mode, batch_mode)
 
                 composer = self.env['mail.compose.message'].with_context(ctx).create({
                     'body': '<p>Test Body</p>',
@@ -828,26 +822,16 @@ class TestComposerInternals(TestMailComposer):
                 # rendering mode as well as when copying template values
                 composer.write({'template_id': template_void.id})
 
-                if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.author_id, self.env.user.partner_id,
-                                     'MailComposer: TODO: author / email_from are not synchronized')
-                    self.assertEqual(composer.email_from, self.env.user.email_formatted)
-                else:
-                    self.assertEqual(composer.author_id, self.env.user.partner_id,
-                                     'MailComposer: TODO: author / email_from are not synchronized')
-                    self.assertEqual(composer.email_from, self.env.user.email_formatted)
+                self.assertEqual(composer.author_id, self.env.user.partner_id,
+                                 'MailComposer: TODO: author / email_from are not synchronized')
+                self.assertEqual(composer.email_from, self.env.user.email_formatted)
 
                 # reset template: values are reset due to call to default_get
                 composer.write({'template_id': False})
 
-                if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.author_id, self.env.user.partner_id,
-                                     'MailComposer: TODO: author / email_from are not synchronized')
-                    self.assertEqual(composer.email_from, self.env.user.email_formatted)
-                else:
-                    self.assertEqual(composer.author_id, self.env.user.partner_id,
-                                     'MailComposer: TODO: author / email_from are not synchronized')
-                    self.assertEqual(composer.email_from, self.env.user.email_formatted)
+                self.assertEqual(composer.author_id, self.env.user.partner_id,
+                                 'MailComposer: TODO: author / email_from are not synchronized')
+                self.assertEqual(composer.email_from, self.env.user.email_formatted)
 
     @users('employee')
     def test_mail_composer_configuration(self):
@@ -861,16 +845,7 @@ class TestComposerInternals(TestMailComposer):
         for composition_mode, batch_mode in product(('comment', 'mass_mail'),
                                                     (False, True, 'domain')):
             with self.subTest(composition_mode=composition_mode, batch_mode=batch_mode):
-                batch = bool(batch_mode)
-                test_records = self.test_records if batch else self.test_record
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': composition_mode,
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                ctx = self._get_batch_mode_context(composition_mode, batch_mode)
 
                 # 1. check without template (default values) + template update
                 composer = self.env['mail.compose.message'].with_context(ctx).create({
@@ -923,16 +898,10 @@ class TestComposerInternals(TestMailComposer):
                 # booleans, cannot distinguish
                 composer.write({'template_id': template_falsy.id})
 
-                if composition_mode == 'comment':
-                    self.assertFalse(composer.auto_delete)
-                    self.assertEqual(composer.message_type, 'notification')
-                    self.assertEqual(composer.subtype_id, self.env.ref('mail.mt_note'))
-                    self.assertTrue(composer.subtype_is_log)
-                else:
-                    self.assertFalse(composer.auto_delete)
-                    self.assertEqual(composer.message_type, 'notification')
-                    self.assertEqual(composer.subtype_id, self.env.ref('mail.mt_note'))
-                    self.assertTrue(composer.subtype_is_log)
+                self.assertFalse(composer.auto_delete)
+                self.assertEqual(composer.message_type, 'notification')
+                self.assertEqual(composer.subtype_id, self.env.ref('mail.mt_note'))
+                self.assertTrue(composer.subtype_is_log)
 
     @users('employee')
     def test_mail_composer_content(self):
@@ -952,15 +921,7 @@ class TestComposerInternals(TestMailComposer):
                                                     (False, True, 'domain')):
             with self.subTest(composition_mode=composition_mode, batch_mode=batch_mode):
                 batch = bool(batch_mode)
-                test_records = self.test_records if batch else self.test_record
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': composition_mode,
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                ctx = self._get_batch_mode_context(composition_mode, batch_mode)
 
                 # 1. check without template + template update
                 composer = self.env['mail.compose.message'].with_context(ctx).create({
@@ -1008,16 +969,10 @@ class TestComposerInternals(TestMailComposer):
                 # rendering mode as well as in raw mode
                 composer.write({'template_id': template_void.id})
 
-                if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
-                    self.assertEqual(composer.mail_server_id, self.mail_server_default)
-                    self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
-                    self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
-                else:
-                    self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
-                    self.assertEqual(composer.mail_server_id, self.mail_server_default)
-                    self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
-                    self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
+                self.assertEqual(composer.body, '<p>Back to my amazing body <t t-out="record.name"></t></p>')
+                self.assertEqual(composer.mail_server_id, self.mail_server_default)
+                self.assertEqual(composer.scheduled_date, '{{ datetime.datetime(2023, 1, 10, 10, 0, 0) }}')
+                self.assertEqual(composer.subject, 'Back to my amazing subject for {{ record.name }}')
 
                 # reset template should reset values
                 composer.write({'template_id': False})
@@ -1116,15 +1071,7 @@ class TestComposerInternals(TestMailComposer):
                 self.assertEqual(self.test_record.message_partner_ids, self.partner_employee_2)
 
                 batch = bool(batch_mode)
-                test_records = self.test_records if batch else self.test_record
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': composition_mode,
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                ctx = self._get_batch_mode_context(composition_mode, batch_mode)
 
                 # 1. check without template + template update
                 composer = self.env['mail.compose.message'].with_context(ctx).create({
@@ -1145,14 +1092,9 @@ class TestComposerInternals(TestMailComposer):
                 # are not computed until sending in rendering mode)
                 composer.write({'template_id': template_void.id})
 
-                if composition_mode == 'comment':
-                    self.assertEqual(composer.partner_ids, base_recipients)
-                    self.assertEqual(composer.reply_to, 'my_reply_to@test.example.com')
-                    self.assertTrue(composer.reply_to_force_new)
-                else:
-                    self.assertEqual(composer.partner_ids, base_recipients)
-                    self.assertEqual(composer.reply_to, 'my_reply_to@test.example.com')
-                    self.assertTrue(composer.reply_to_force_new)
+                self.assertEqual(composer.partner_ids, base_recipients)
+                self.assertEqual(composer.reply_to, 'my_reply_to@test.example.com')
+                self.assertTrue(composer.reply_to_force_new)
 
                 # changing template should update its content
                 composer.write({'template_id': self.template.id})
@@ -1186,14 +1128,9 @@ class TestComposerInternals(TestMailComposer):
                 composer.write({'template_id': False})
 
                 # values are reset
-                if composition_mode == 'comment' and not batch:
-                    self.assertFalse(composer.partner_ids)
-                    self.assertFalse(composer.reply_to)
-                    self.assertFalse(composer.reply_to_force_new)
-                else:
-                    self.assertFalse(composer.partner_ids)
-                    self.assertFalse(composer.reply_to)
-                    self.assertFalse(composer.reply_to_force_new)
+                self.assertFalse(composer.partner_ids)
+                self.assertFalse(composer.reply_to)
+                self.assertFalse(composer.reply_to_force_new)
 
                 # 2. check with default
                 ctx['default_template_id'] = self.template.id
@@ -2114,19 +2051,14 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                 self.assertEqual(test_records.user_id, self.user_employee_2)
                 self.assertEqual(test_records.message_partner_ids, self.partner_employee_2)
 
-                ctx = {
-                    'default_model': test_records._name,
-                    'default_composition_mode': 'comment',
-                    'default_template_id': self.template.id,
+                ctx = self._get_batch_mode_context(
+                    'comment', batch_mode,
+                    default_template_id=self.template.id,
                     # avoid successive tests issues with followers
-                    'mail_post_autofollow_author_skip': True,
+                    mail_post_autofollow_author_skip=True,
                     # just to check template dynamic code evaluation (see reply_to above)
-                    'custom_reply_to': 'custom.reply.to@test.example.com',
-                }
-                if batch_mode == 'domain':
-                    ctx['default_res_domain'] = [('id', 'in', test_records.ids)]
-                else:
-                    ctx['default_res_ids'] = test_records.ids
+                    custom_reply_to='custom.reply.to@test.example.com',
+                )
 
                 # open a composer and run it in comment mode
                 composer_form = Form(self.env['mail.compose.message'].with_context(ctx))
