@@ -332,6 +332,43 @@ class TestUiTranslate(odoo.tests.HttpCase):
         Website.create({'name': 'Website Test'})
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'multiple_websites_add_language', login='admin')
 
+    def test_add_languages_and_translate(self):
+        website = self.env['website'].create({'name': 'Website Test'})
+        klingon, dothraki, parseltongue = self.env['res.lang'].create([
+            {'name': name, 'code': code, 'url_code': code, 'active': True}
+            for name, code in [('Klingon', 'kl_US'), ('Dothraki', 'dt_US'), ('Parseltongue', 'pa_GB')]
+        ])
+        website.language_ids += dothraki
+
+        def add_and_translate(langs):
+            wizard = self.env['base.language.install'].with_context(params={
+                'website_id': website.id,
+                'url_page': '/contactus',
+                'url_translate': '/[lang]/contactus?edit_translations=1',
+            }).create({'lang_ids': langs.ids})
+            return wizard.lang_install_and_translate()['params']['action_id']
+
+        def preview_action(path, edit=False):
+            params = {'path': path, 'website_id': website.id}
+            if edit:
+                params['enable_editor'] = 1
+            return 'website.website_preview?' + url_encode(params)
+
+        # The first language translated is new and the first alphabetically
+        self.assertEqual(
+            add_and_translate(parseltongue + dothraki + klingon),
+            preview_action('/kl_US/contactus?edit_translations=1', edit=True),
+        )
+
+        # Adding installed languages uses the first one alphabetically
+        self.assertEqual(
+            add_and_translate(parseltongue + klingon),
+            preview_action('/kl_US/contactus?edit_translations=1', edit=True),
+        )
+
+        # Without a language to translate into, the page is reopened as is
+        self.assertEqual(add_and_translate(website.default_lang_id), preview_action('/contactus'))
+
     def test_translate_select_element(self):
         lang_en = self.env.ref('base.lang_en')
         lang_fr = self.env.ref('base.lang_fr')
