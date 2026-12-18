@@ -10,7 +10,7 @@
     />
     <BorderConfigurator label.translate="Border"/>
     <ShadowOption/>
-    <t t-if="!this.props.disableWidth" t-call="website.CardWidthOption"/>
+    <t t-call="website.CardWidthOption"/>
     <CardImageOption/>
 </t>
 
@@ -19,8 +19,7 @@
         <card_option selector=".s_card" t-attf-exclude="div:is({{this.cardParentHandlers}}) > .s_card"/>
         <card_option
             t-att-selector="this.cardParentHandlers"
-            t-att-applyTo="this.cardDisableWidthApplyTo"
-            props='{ "disableWidth": true }'/>
+            t-att-applyTo="this.cardApplyTo"/>
     </xpath>
 </t>
 
