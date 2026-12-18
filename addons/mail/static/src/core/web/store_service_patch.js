@@ -1,11 +1,16 @@
 import { usePlugin } from "@odoo/owl";
 import { Store, StorePlugin } from "@mail/core/common/store_plugin";
+import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { RoleCard } from "@mail/core/web/role_card";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+
+const PREVIEWED_MENTION_SELECTOR =
+    "a.o_mail_redirect[data-oe-id], a.o-discuss-mention[data-oe-model='res.role'][data-oe-id]";
 
 let unread_store;
 
@@ -49,6 +54,7 @@ const StorePatch = {
         this.activityCounter = 0;
         this.activity_counter_bus_id = 0;
         this.activities_to_assign_count = undefined;
+        this.isMentionPreviewOpen = false;
         /** @type {Object[]} */
         this.activity_groups = undefined;
         this.onChange(
@@ -207,6 +213,9 @@ const StorePatch = {
         );
     },
     handleClickOnLink(ev, thread) {
+        if (this.handleClickOnMention(ev)) {
+            return true;
+        }
         const target = ev.composedPath()[0];
         const model = target.dataset.oeModel;
         const id = Number(target.dataset.oeId);
@@ -231,6 +240,30 @@ const StorePatch = {
             return true;
         }
         return false;
+    },
+    /**
+     * @param {MouseEvent} ev
+     * @returns {boolean} whether the click was on a mention
+     */
+    handleClickOnMention(ev) {
+        const link = ev.composedPath()[0].closest(PREVIEWED_MENTION_SELECTOR);
+        if (!link) {
+            return false;
+        }
+        ev.preventDefault();
+        if (this.isMentionPreviewOpen) {
+            return true;
+        }
+        const id = Number(link.dataset.oeId);
+        const [component, props] =
+            link.dataset.oeModel === "res.role"
+                ? [RoleCard, { roleId: id, name: link.textContent.replace(/^@/, "") }]
+                : [AvatarCard, { id, model: "res.partner" }];
+        this.isMentionPreviewOpen = true;
+        this.popover.add(link, component, props, {
+            onClose: () => (this.isMentionPreviewOpen = false),
+        });
+        return true;
     },
     /** @param {import("models").Thread} fromThread */
     onLinkFollowed(fromThread) {},

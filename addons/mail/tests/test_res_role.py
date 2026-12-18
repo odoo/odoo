@@ -21,6 +21,62 @@ class TestResRole(MailCommon, HttpCase):
             data = self.make_jsonrpc_request("/mail/store", fetch_params)
         self.assertEqual(data, {})
 
+    def _fetch_role_members(self, role, limit, offset=0):
+        params = {"role_id": role.id, "limit": limit, "offset": offset}
+        fetch_params = {"fetch_params": [["/mail/role/members", params, 1]]}
+        with mute_logger("odoo.addons.mail.tools.store_handler"):
+            return pop_store_version(self.make_jsonrpc_request("/mail/store", fetch_params))
+
+    def test_store_role_members(self):
+        role, empty_role, archived_role, deleted_role = self.env["res.role"].create(
+            [{"name": "rd-Discuss"}, {"name": "rd-Empty"}, {"name": "rd-Archived"}, {"name": "rd-Deleted"}],
+        )
+        members = self.env["res.users"]
+        for name in ["Member B", "Member C", "Member A"]:
+            members |= mail_new_test_user(
+                self.env,
+                login=name.lower().replace(" ", "_"),
+                name=name,
+                role_ids=[Command.set((role | archived_role | deleted_role).ids)],
+            )
+        member_a, member_b, member_c = members.sorted("name").partner_id
+        mail_new_test_user(self.env, login="archived_member", role_ids=[Command.link(empty_role.id)]).action_archive()
+        archived_role.action_archive()
+        deleted_role.unlink()
+        self.authenticate("employee", "employee")
+        # first page: sorted by name, with the role for the title
+        data = self._fetch_role_members(role, 2)
+        self.assertEqual(
+            data["DataResponse"],
+            [{"_resolve": True, "id": 1, "partners": [member_a.id, member_b.id], "role": role.id}],
+        )
+        self.assertEqual(data["res.role"], [{"id": role.id, "name": "rd-Discuss"}])
+        self.assertEqual(
+            [(partner["id"], partner["name"]) for partner in data["res.partner"]],
+            [(member_a.id, "Member A"), (member_b.id, "Member B")],
+        )
+        # next page
+        data = self._fetch_role_members(role, 2, offset=2)
+        self.assertEqual(
+            data["DataResponse"], [{"_resolve": True, "id": 1, "partners": [member_c.id], "role": role.id}],
+        )
+        # a role whose members are all archived exists, an archived or deleted one does not
+        data = self._fetch_role_members(empty_role, 2)
+        self.assertEqual(
+            data["DataResponse"], [{"_resolve": True, "id": 1, "partners": [], "role": empty_role.id}],
+        )
+        for missing_role in [archived_role, deleted_role]:
+            data = self._fetch_role_members(missing_role, 2)
+            self.assertEqual(
+                data["DataResponse"], [{"_resolve": True, "id": 1, "partners": [], "role": False}],
+            )
+        # internal users only
+        portal_user = mail_new_test_user(self.env, login="portal_d", groups="base.group_portal")
+        self.authenticate(portal_user.login, portal_user.login)
+        self.assertEqual(self._fetch_role_members(role, 2), {})
+        self.authenticate(None, None)
+        self.assertEqual(self._fetch_role_members(role, 2), {})
+
     def test_post_mention_role(self):
         """Test mention with role"""
         contact = self.env["res.partner"].create({"name": "A contact"})
