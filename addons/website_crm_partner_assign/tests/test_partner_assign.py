@@ -5,7 +5,6 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo.exceptions import AccessError
-from odoo.fields import Command
 from odoo.tests.common import tagged, new_test_user, JsonRpcException, TransactionCase
 from odoo.tools import mute_logger
 
@@ -407,74 +406,43 @@ class TestPublish(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.group_partner_manager = cls.env.ref('base.group_partner_manager')
-        cls.group_restricted_editor = cls.env.ref('website.group_website_restricted_editor')
-        cls.group_sale_salesman = cls.env.ref('sales_team.group_sale_salesman')
-        # Do not rely on HttpCaseWithUserDemo to avoid having different user
-        # definitions with and without demo data.
-        cls.user_test = new_test_user(cls.env, login='testtest', website_id=False)
-
-        # Partner Grade
-        grade = cls.env['res.partner.grade'].create({
-            'name': "Grade Test",
-            'partner_weight': 42,
-            'sequence': 3,
-        })
+        grade = cls.env['res.partner.grade'].create({'name': "Grade Test"})
         cls.partner = cls.env['res.partner'].create({
             'name': "Agrolait",
-            'vat': "BE0477472701",
-            'city': "Wavre",
-            'zip': "1300",
-            'country_id': cls.env.ref('base.be').id,
-            'street': "69 rue de Namur",
-            'partner_weight': 10,
             'website_published': True,
             'grade_id': grade.id,
         })
 
     @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
-    def test_01_admin(self):
-        self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_can_publish_partner', login="admin")
-        self.assertTrue(self.partner.website_published, "Partner should have been published")
-
-    @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
-    def test_02_reditor_salesman(self):
-        self.user_test.group_ids = [
-            Command.link(self.group_restricted_editor.id),
-            Command.link(self.group_sale_salesman.id),
+    def test_publish_rights(self):
+        """ Publishing a partner requires write access on it: salesmen can,
+        restricted editors alone cannot. The frontend publish button is driven
+        by the data-can-publish attribute of the partner page. """
+        cases = [
+            ('admin', None, True),
+            ('reditor_salesman', 'website.group_website_restricted_editor,sales_team.group_sale_salesman', True),
+            ('reditor', 'website.group_website_restricted_editor', False),
+            ('salesman', 'sales_team.group_sale_salesman', True),
+            ('employee', 'base.group_user', False),
         ]
-        self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_can_publish_partner', login="testtest")
-        self.assertTrue(self.partner.website_published, "Partner should have been published")
+        for login, groups, can_publish in cases:
+            with self.subTest(login):
+                if groups:
+                    user = new_test_user(self.env, login=login, groups=groups, website_id=False)
+                else:
+                    user = self.env.ref('base.user_admin')
+                partner = self.partner.with_user(user)
+                self.assertEqual(partner.can_publish, can_publish)
 
-    @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
-    def test_03_reditor_not_salesman(self):
-        self.user_test.group_ids = [
-            Command.link(self.group_restricted_editor.id),
-            Command.unlink(self.group_sale_salesman.id),
-            Command.unlink(self.group_partner_manager.id)
-        ]
-        self.assertNotIn(self.group_sale_salesman.id, self.user_test.group_ids.ids, "User should not be a group_sale_salesman")
-        self.assertNotIn(self.group_partner_manager.id, self.user_test.group_ids.ids, "User should not be a group_partner_manager")
-        self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_cannot_publish_partner', login="testtest")
+                self.authenticate(login, login)
+                page = self.url_open(self.partner.website_url)
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual('data-can-publish="True"' in page.text, can_publish)
 
-    @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
-    def test_04_not_reditor_salesman(self):
-        self.user_test.group_ids = [
-            Command.unlink(self.group_restricted_editor.id),
-            Command.link(self.group_sale_salesman.id),
-        ]
-        self.assertNotIn(self.group_restricted_editor.id, self.user_test.group_ids.ids, "User should not be a group_restricted_editor")
-        self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_can_publish_partner', login="testtest")
-        self.assertTrue(self.partner.website_published, "Partner should have been published")
-
-    @mute_logger('odoo.addons.http_routing.models.ir_http', 'odoo.http')
-    def test_05_not_reditor_not_salesman(self):
-        self.user_test.group_ids = [
-            Command.unlink(self.group_restricted_editor.id),
-            Command.unlink(self.group_sale_salesman.id),
-            Command.unlink(self.group_partner_manager.id)
-        ]
-        self.assertNotIn(self.group_sale_salesman.id, self.user_test.group_ids.ids, "User should not be a group_sale_salesman")
-        self.assertNotIn(self.group_partner_manager.id, self.user_test.group_ids.ids, "User should not be a group_partner_manager")
-        self.assertNotIn(self.group_restricted_editor.id, self.user_test.group_ids.ids, "User should not be a group_restricted_editor")
-        self.start_tour(self.env['website'].get_client_action_url('/partners'), 'test_cannot_publish_partner', login="testtest")
+                if can_publish:
+                    self.assertFalse(partner.website_publish_button())
+                    self.assertTrue(partner.website_publish_button())
+                else:
+                    with self.assertRaises(AccessError):
+                        partner.website_publish_button()
+                self.assertTrue(self.partner.website_published)
