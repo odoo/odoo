@@ -762,6 +762,18 @@ class MailThread(models.AbstractModel):
         bounce_mail_values.update(mail_values)
         self.env['mail.mail'].sudo().create(bounce_mail_values).send()
 
+    def _routing_bounce_catchall(self, message, message_dict, company):
+        """Bounce an email written to a catchall address, on behalf of ``company``."""
+        body = self.env['ir.qweb']._render('mail.mail_bounce_catchall', {
+            'message': message,
+            'res_company': company,
+        })
+        self.with_company(company)._routing_create_bounce_email(
+            message_dict['email_from'], body, message,
+            # add a reference with a tag, to be able to ignore response to this email
+            references=f'{message_dict["message_id"]} {generate_tracking_message_id("loop-detection-bounce-email")}',
+            reply_to=company.email)
+
     @api.model
     def _routing_handle_bounce(self, email_message, message_dict):
         """ Handle bounce of incoming email. Based on values of the bounce (email
@@ -1083,19 +1095,18 @@ class MailThread(models.AbstractModel):
         return False
 
     @api.model
-    def _detect_write_to_catchall(self, msg_dict):
-        """Return True if directly contacts catchall."""
-        # Note: tweaked in stable to avoid doing two times same search due to bugfix
-        # (see odoo/odoo#161782), to clean when reaching master
-        if self.env.context.get("mail_catchall_aliases"):
-            catchall_aliases = self.env.context["mail_catchall_aliases"]
-        else:
-            catchall_aliases = self.env['mail.alias.domain'].search([]).mapped('catchall_email')
+    def _detect_write_to_catchall(self, msg_dict, alias_domains, write_any_to=False):
+        """Return True if directly contacts catchall.
 
+        :param dict msg_dict: parsed incoming email
+        :param alias_domains: ``mail.alias.domain`` records whose catchall to check
+        :param bool write_any_to: whether one catchall among the TOs is enough
+        """
+        catchall_aliases = alias_domains.mapped('catchall_email')
         email_to_list = [email_normalize(e) or e for e in email_split(msg_dict['to'])]
         # check it does not directly contact catchall; either (legacy) strict aka
         # all TOs belong are catchall, either (optional) any catchall in all TOs
-        if self.env.context.get("mail_catchall_write_any_to"):
+        if write_any_to:
             return catchall_aliases and any(email_to in catchall_aliases for email_to in email_to_list)
         return (
             catchall_aliases and email_to_list and
@@ -1240,13 +1251,12 @@ class MailThread(models.AbstractModel):
         # 2. Handle new incoming email by checking aliases and applying their settings
         # prefetch catchall aliases as they are used several times
         all_aliases = self.env['mail.alias.domain'].search([])
-        self = self.with_context(mail_catchall_aliases=all_aliases.mapped('catchall_email'))
         if rcpt_tos_list:
             # no route found for a matching reference (or reply), so parent is invalid
             message_dict.pop('parent_id', None)
 
             # check it does not directly contact catchall
-            if self._detect_write_to_catchall(message_dict):
+            if self._detect_write_to_catchall(message_dict, all_aliases):
                 _logger.info('Routing mail from %s to %s with Message-Id %s: direct write to catchall, bounce',
                              email_from, message_dict['to'], message_id)
 
@@ -1257,15 +1267,7 @@ class MailThread(models.AbstractModel):
                     if alias.catchall_email in email_to_list and alias.company_ids and recipient_company not in alias.company_ids:
                         recipient_company = alias.company_ids[:1]
 
-                body = self.env['ir.qweb']._render('mail.mail_bounce_catchall', {
-                    'message': message,
-                    'res_company': recipient_company,
-                })
-                self.with_company(recipient_company)._routing_create_bounce_email(
-                    email_from, body, message,
-                    # add a reference with a tag, to be able to ignore response to this email
-                    references=f'{message_id} {generate_tracking_message_id("loop-detection-bounce-email")}',
-                    reply_to=recipient_company.email)
+                self._routing_bounce_catchall(message, message_dict, recipient_company)
                 return []
 
             dest_aliases = self.env['mail.alias'].search([
@@ -1303,19 +1305,12 @@ class MailThread(models.AbstractModel):
                 return [route]
 
         # 4. Recipients contain catchall and unroutable emails -> bounce
-        if rcpt_tos_list and self.with_context(mail_catchall_write_any_to=True)._detect_write_to_catchall(message_dict):
+        if rcpt_tos_list and self._detect_write_to_catchall(message_dict, all_aliases, write_any_to=True):
             _logger.info(
                 'Routing mail from %s to %s with Message-Id %s: write to catchall + other unroutable emails, bounce',
                 email_from, message_dict['to'], message_id
             )
-            body = self.env['ir.qweb']._render('mail.mail_bounce_catchall', {
-                'message': message,
-            })
-            self._routing_create_bounce_email(
-                email_from, body, message,
-                # add a reference with a tag, to be able to ignore response to this email
-                references=f'{message_id} {generate_tracking_message_id("loop-detection-bounce-email")}',
-                reply_to=self.env.company.email)
+            self._routing_bounce_catchall(message, message_dict, self.env.company)
             return []
 
         # ValueError if no routes found and if no bounce occurred
