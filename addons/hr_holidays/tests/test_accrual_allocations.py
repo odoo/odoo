@@ -499,21 +499,6 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             })],
             'work_entry_type_id': cls.work_entry_type.id,
         })
-        cls.accrual_plan_daily_end_after_1d = _create_accrual_plan(accrual_plan_by_signature, {
-            'is_based_on_worked_time': False,
-            'accrued_gain_time': 'end',
-            'carryover_date': 'allocation',
-            'level_ids': [Command.create({
-                'milestone_date': 'after',
-                'start_count': 1,
-                'added_value': 1,
-                'added_value_type': 'day',
-                'frequency': 'daily',
-                'action_with_unused_accruals': 'all',
-                'cap_accrued_time': False,
-            })],
-            'work_entry_type_id': cls.work_entry_type.id,
-        })
         cls.accrual_plan_weekly = _create_accrual_plan(accrual_plan_by_signature, {
             'can_be_carryover': True,
             'level_ids': [(0, 0, {
@@ -1509,8 +1494,10 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             For each test date, run the accrual cron and assert field values.
             :param tested_fields: iterable of the name of the allocation fields to be tested
         """
-        for target_date, *field_values in assertions:
-            with freeze_time(target_date):
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for target_date, *field_values in assertions:
+                frozen_time.move_to(target_date)
                 self._run_update_accrual_cron()
                 error_msg_suffix = f'Error on {target_date}'
                 for field, expected_value in zip(tested_fields, field_values):
@@ -1542,10 +1529,20 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
         work_entry_type = allocation.work_entry_type_id
         employee = allocation.employee_id
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         results = []
         for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
             with freeze_time(target_date):
                 error_msg_suffix = f'On {target_date} - Assertion Number ({i})'
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
+            with freeze_time(target_date):
+=======
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
+                frozen_time.move_to(target_date)
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
                 if callable(field_values[0]):
                     results.append(field_values[0](error_msg_suffix))
                     continue
@@ -1768,6 +1765,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ('2017-12-07', 4, date(2017, 12, 8)),
         ))
 
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
     def test_frequency_daily(self):
         """ Assert number of days and nextcall are computed correctly for a one level daily accrual plan """
         with freeze_time("2017-12-05"):
@@ -1791,6 +1789,33 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ('2017-12-07', 1, date(2017, 12, 8)),
         ))
 
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+    def test_frequency_daily(self):
+        """ Assert number of days and nextcall are computed correctly for a one level daily accrual plan """
+        with freeze_time("2017-12-05"):
+            accrual_plan = self.accrual_plan_daily_end_after_1d
+            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
+                'name': 'Accrual allocation for employee',
+                'accrual_plan_id': accrual_plan.id,
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': self.work_entry_type.id,
+                'number_of_days': 0,
+            })
+            allocation.action_approve()
+            self.assertFalse(allocation.nextcall, 'There should be no nextcall set on the allocation.')
+            self.assertEqual(allocation.number_of_days, 0, 'There should be no days allocated yet.')
+
+        self._assert_accrual_allocation_nbr_of_days_and_nextcall(allocation, (
+            # Assert running the cron doesn't change anything
+            ('2017-12-05', 0, False),
+            # One day elapsed since the beginning of the first level
+            ('2017-12-07', 1, date(2017, 12, 8)),
+            # Assert running the cron again doesn't change anything
+            ('2017-12-07', 1, date(2017, 12, 8)),
+        ))
+
+=======
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
     def test_frequency_weekly(self):
         """ Assert number of days and nextcall are computed correctly for a one level weekly accrual plan
             Also do not approve the accrual plan right away

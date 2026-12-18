@@ -37,11 +37,25 @@ class TestPerfSessionInfo(common.HttpCase):
         self._prepare()
 
         # cold ormcache:
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         # - Only web: 38
         # - bus: 39
         # - mail: 62
         # - All modules: 89
         with self.assertQueryCount(89):
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        # - Only web: 41
+        # - bus: 42
+        # - mail: 67
+        # - All modules: 91
+        with self.assertQueryCount(91):
+=======
+        # - Only web: 41
+        # - bus: 42
+        # - mail: 67
+        # - All modules: 93
+        with self.assertQueryCount(93):
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
             self.url_open(
                 "/web/session/get_session_info",
                 data=json.dumps({'jsonrpc': "2.0", 'method': "call", 'id': str(uuid4())}),

@@ -17,15 +17,15 @@ from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruit
 class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
     def test_tour(self):
         department = self.env['hr.department'].create({'name': 'guru team'})
-        job_guru = self.env['hr.job'].create({
+        self.env['hr.job'].create([{
             'name': 'Guru',
             'is_published': True,
             'department_id': department.id,
-        })
-        job_intern = self.env['hr.job'].create({
+        }, {
             'name': 'Internship',
             'is_published': True,
             'department_id': department.id,
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         })
         skill_type = self.env['hr.skill.type'].create({
             'name': 'Tour Coding',
@@ -39,9 +39,15 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
                 Command.create({'name': 'Good', 'level_progress': 50, 'default_level': True}),
             ],
         })
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        })
+=======
+        }])
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
 
         self.start_tour(self.env['website'].get_client_action_url('/jobs'), 'website_hr_recruitment_tour_edit_form', login='admin')
 
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         with odoo.tests.RecordCapturer(self.env['hr.applicant']) as capt:
             self.start_tour("/jobs", 'website_hr_recruitment_tour')
 
@@ -83,6 +89,35 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
         self.assertEqual(internship_applicant.job_id, job_intern)
         self.assertFalse(internship_applicant.applicant_skill_ids)
 
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        with odoo.tests.RecordCapturer(self.env['hr.applicant']) as capt:
+            self.start_tour("/jobs", 'website_hr_recruitment_tour')
+
+        # check result
+        self.assertEqual(len(capt.records), 2)
+
+        guru_applicant = capt.records[0]
+        self.assertEqual(guru_applicant.partner_name, 'John Smith')
+        self.assertEqual(guru_applicant.email_from, 'john@smith.com')
+        self.assertEqual(guru_applicant.partner_phone, '118.218')
+        self.assertIn(
+            "Other Information:\n___________\n\nShort Introduction : ### [GURU] HR RECRUITMENT TEST DATA ###",
+            guru_applicant.message_ids.mapped(lambda m: html2plaintext(m.body))
+        )
+        self.assertEqual(guru_applicant.job_id, job_guru)
+
+        internship_applicant = capt.records[1]
+        self.assertEqual(internship_applicant.partner_name, 'Jack Doe')
+        self.assertEqual(internship_applicant.email_from, 'jack@doe.com')
+        self.assertEqual(internship_applicant.partner_phone, '118.712')
+        self.assertIn(
+            "Other Information:\n___________\n\nShort Introduction : ### HR [INTERN] RECRUITMENT TEST DATA ###",
+            internship_applicant.message_ids.mapped(lambda m: html2plaintext(m.body))
+        )
+        self.assertEqual(internship_applicant.job_id, job_intern)
+
+=======
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
     def test_jobs_listing_city_unspecified(self):
         """ Test that the jobs listing page does not crash when a job has no address. """
         an_address, no_address = self.env['res.partner'].create([

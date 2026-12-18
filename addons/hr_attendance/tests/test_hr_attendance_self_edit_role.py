@@ -3,6 +3,8 @@ from odoo.exceptions import AccessError
 from datetime import date, datetime
 from odoo.tests import new_test_user
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('hr_attendance_self_edit_role')
 @tagged('at_install', '-post_install')
@@ -11,15 +13,20 @@ class TestHrAttendanceSelfEdit(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         cls.env.company.country_id = cls.env.ref('base.us').id
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+=======
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
         cls.company = cls.env['res.company'].create({
             'name': 'SweatChipChop Inc.',
             'country_id': cls.env.ref('base.us').id,
         })
 
-        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id).with_company(cls.company)
+        cls.admin = new_test_user(cls.env, login='user_admin', groups='hr_attendance.group_hr_attendance_manager', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
 
-        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id).with_company(cls.company)
+        cls.user_self_edit = new_test_user(cls.env, login='user_self_edit', groups='hr_attendance.group_hr_attendance_own', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_self_edit = cls.env['hr.employee'].create({
             'name': "Youssef Ahmed",
             'user_id': cls.user_self_edit.id,
@@ -29,7 +36,7 @@ class TestHrAttendanceSelfEdit(TransactionCase):
             'contract_date_start': date(2020, 1, 1),
         })
 
-        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id).with_company(cls.company)
+        cls.user_other = new_test_user(cls.env, login='user_other', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True}).with_company(cls.company)
         cls.emp_other = cls.env['hr.employee'].create({
             'name': "Ali Mohammed",
             'user_id': cls.user_other.id,
@@ -76,9 +83,9 @@ class TestHrAttendanceSelfEditViews(TransactionCase):
         cls.company = cls.env['res.company'].create({'name': 'SweatChipChop Inc.'})
         cls.user_self_edit = new_test_user(
             cls.env, login='user_self_edit_views', groups='hr_attendance.group_hr_attendance_own',
-            company_id=cls.company.id)
+            company_id=cls.company.id, context={'no_reset_password': True})
         cls.user_reader = new_test_user(
-            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id)
+            cls.env, login='user_reader_views', groups='base.group_user', company_id=cls.company.id, context={'no_reset_password': True})
         cls.employees = cls.env['hr.employee'].create([{
             'name': user.name,
             'user_id': user.id,

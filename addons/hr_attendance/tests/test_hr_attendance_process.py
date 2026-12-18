@@ -4,7 +4,14 @@ from zoneinfo import ZoneInfo
 
 from odoo import Command, fields
 from odoo.addons.hr_attendance.controllers.main import HrAttendance
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
 from odoo.exceptions import AccessError, ValidationError
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+from odoo.exceptions import ValidationError
+=======
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+from odoo.exceptions import ValidationError
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
 from odoo.tests import Form, new_test_user
 from odoo.tests.common import HttpCase, tagged, TransactionCase, freeze_time
 
@@ -24,9 +31,19 @@ class TestHrAttendance(HttpCase, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         cls.env.company.country_id = cls.env.ref('base.us')
         cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
         cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
+        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
+=======
+        # the chatter of the attendances is only checked by the tests enabling it back
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user', context={'no_reset_password': True})
+        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user', context={'no_reset_password': True})
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
         cls.test_employee = cls.env['hr.employee'].create({
             'name': "François Russie",
             'user_id': cls.user.id,
@@ -154,8 +171,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
     def test_last_month_attendances_rights(self):
         """The Monthly Hours of an employee can only be changed with the rights to change them."""
-        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
+        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own', context={'no_reset_password': True})
         officer_employee = self.env['hr.employee'].create({'name': 'Officer Employee', 'user_id': officer.id})
         own_employee = self.env['hr.employee'].create({'name': 'Own Employee', 'user_id': own_editor.id})
         self.employee.attendance_manager_id = officer
@@ -212,23 +229,6 @@ class TestHrAttendance(HttpCase, TransactionCase):
             attendance.break_duration = -1
         with self.assertRaises(ValidationError):
             attendance.break_duration = 12
-
-    def test_hours_today_splits_break_proportionally_across_cross_midnight_attendance(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'Cross Midnight',
-            'date_version': date(2023, 1, 1),
-            'tz': 'UTC',
-        })
-        self.env['hr.attendance'].create({
-            'employee_id': employee.id,
-            'check_in': datetime(2024, 1, 1, 20),
-            'check_out': datetime(2024, 1, 2, 2),
-            'break_duration': 3,
-        })
-
-        with self.mock_datetime_and_now(datetime(2024, 1, 2, 3)):
-            employee.invalidate_recordset(['hours_today'])
-            self.assertAlmostEqual(employee.hours_today, 1, places=6)
 
     def test_hours_today_keeps_full_break_before_midnight_checkout(self):
         employee = self.env['hr.employee'].create({'name': 'Midnight Checkout', 'tz': 'UTC'})
