@@ -145,35 +145,44 @@ class ProductTemplate(models.Model):
         ]
 
     def _load_pos_metadata(self, data, search_params={}):
-        result = self._load_pos_data_domain_and_dependencies(data)
+        domain = search_params.get('domain', False)
+        result = self._load_pos_data_domain_and_dependencies(data, domain=domain)
         config = data['pos.config']['records'][0]
         limit_count = config._get_limited_product_count()
-        query = self._search(search_params.get('domain', False) or result['domain'], bypass_access=True)
+        query = self._search(result['domain'])
         sql = self._get_load_product_template_sql(query, limit_count)
         product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
-        products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
+        Template = self.with_context({'display_default_code': False, 'active_test': True, 'bin_size': True, **self.env.context})
+        products = Template.browse(product_tmpl_ids)
 
-        product_combo = products.filtered(lambda p: p['type'] == 'combo')
-        products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
-        # Ensure optional products are loaded when configured.
-        products |= products.pos_optional_product_ids
-        # Ensure products from loaded orders are loaded
-        products |= data['pos.order.line']['records'].product_id.product_tmpl_id
+        extra_products = Template
+        if product_tmpl_ids:
+            scope = [('id', 'in', product_tmpl_ids)] if len(product_tmpl_ids) <= 1000 else []
+            combo_products = Template.with_context(active_test=False).search([*scope, ('type', '=', 'combo')]) & products
+            extra_products |= combo_products.combo_ids.combo_item_ids.product_id.product_tmpl_id
+            products_with_optionals = Template.with_context(active_test=False).sudo().search([
+                *scope, ('pos_optional_product_ids', '!=', False),
+            ]) & products
+            # sudo(): read the m2m without re-checking record rules on source templates; access on targets is filtered below.
+            extra_products |= Template.browse(products_with_optionals.with_context(active_test=True).sudo().pos_optional_product_ids._ids)
 
-        if not search_params.get('domain', False):
+        if not domain:
+            # Ensure products from loaded orders are loaded
+            extra_products |= data['pos.order.line']['records'].product_id.product_tmpl_id
             special_products = config._get_special_products().filtered(
-                        lambda product: not product.sudo().company_id
-                                        or product.sudo().company_id == self.env.company
-                    )
-            products |= special_products.product_tmpl_id
+                lambda product: not product.sudo().company_id
+                or product.sudo().company_id == self.env.company
+            )
+            extra_products |= special_products.product_tmpl_id
             if config.tip_product_id:
                 tip_company_id = config.tip_product_id.sudo().company_id
                 if not tip_company_id or tip_company_id == self.env.company:
-                    products |= config.tip_product_id.product_tmpl_id
+                    extra_products |= config.tip_product_id.product_tmpl_id
 
+        products |= extra_products._filtered_access('read')
         data['product.template'] = {
             **result,
-            'records': products.with_context(active_test=True)._filtered_access('read'),
+            'records': products.with_context(active_test=True),
         }
 
         return data
@@ -183,15 +192,6 @@ class ProductTemplate(models.Model):
         read_records = super()._load_pos_data_read(records, config)
         self._process_pos_ui_product_product(read_records, config)
         return read_records
-
-    def _load_product_with_domain(self, domain, load_archived=False, offset=0, limit=None):
-        context = {'display_default_code': False, 'active_test': not load_archived, 'bin_size': True, **self.env.context}
-        return self.with_context(context).search(
-            domain,
-            order='sequence,default_code,name',
-            offset=offset,
-            limit=limit or None,
-        )
 
     def _process_pos_ui_product_product(self, products, config_id):
 
@@ -207,12 +207,12 @@ class ProductTemplate(models.Model):
                 comp = comp.parent_id
             return taxes
 
-        taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
         # group all taxes by company in a dict where:
         # - key: ID of the company
         # - values: list of tax ids
         taxes_by_company = defaultdict(set)
         if self.env.company.parent_id:
+            taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(self.env.company))
             for tax in taxes:
                 taxes_by_company[tax.company_id.id].add(tax.id)
 
@@ -229,7 +229,12 @@ class ProductTemplate(models.Model):
 
     def _add_archived_combinations(self, products):
         """ Add archived combinations to the product template data. """
-        product_data = {product['id']: product for product in products}
+        product_data = {}
+        for product in products:
+            if not product['attribute_line_ids']:
+                product['_archived_combinations'] = []
+            else:
+                product_data[product['id']] = product
         for product_tmpl in self.browse(product_data.keys()):
             product = product_data[product_tmpl.id]
             attribute_exclusions = product_tmpl._get_attribute_exclusions()
@@ -377,7 +382,8 @@ class ProductTemplate(models.Model):
                 WHERE %s
             ORDER BY product_template.is_favorite DESC NULLS LAST,
                 CASE WHEN product_template.type = 'service' THEN 1 ELSE 0 END DESC,
-                product_template.write_date DESC
+                product_template.write_date DESC,
+                product_template.id DESC
             LIMIT %s
             """,
             query.from_clause,

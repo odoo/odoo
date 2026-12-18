@@ -36,8 +36,8 @@ class ProductProduct(models.Model):
         taxes = self.env['account.tax'].search(self.env['account.tax']._check_company_domain(config.company_id.id))
         product_fields = taxes._eval_taxes_computation_prepare_product_fields()
         return list(product_fields.union({
-            'id', 'lst_price', 'display_name', 'product_tmpl_id', 'product_template_variant_value_ids', 'currency_id', 'cost_currency_id',
-            'product_template_attribute_value_ids', 'barcode', 'product_tag_ids', 'default_code', 'standard_price'
+            'id', 'lst_price', 'display_name', 'product_tmpl_id', 'product_template_variant_value_ids',
+            'product_template_attribute_value_ids', 'barcode', 'default_code', 'standard_price',
         }))
 
     @api.ondelete(at_uninstall=False)
@@ -48,11 +48,22 @@ class ProductProduct(models.Model):
     @api.model
     def _load_pos_data_read(self, records, config):
         read_records = super()._load_pos_data_read(records, config)
-        self._convert_pos_data_currency(read_records, config, 'lst_price', 'currency_id')
-        self._convert_pos_data_currency(read_records, config, 'standard_price', 'cost_currency_id')
-        special_product_ids = config._get_special_products().ids
+        special_product_ids = set(config._get_special_products().ids)
         for product in read_records:
             product['_is_pos_special_product'] = product['id'] in special_product_ids
+
+        # Product currencies all come from a company: skip reading them when every company uses the PoS currency
+        companies = self.env['res.company'].sudo().with_context(active_test=False).search_fetch([], ['currency_id'])
+        if companies.currency_id == config.currency_id:
+            return read_records
+
+        templates = self.env['product.template'].browse({product['product_tmpl_id'] for product in read_records})
+        template_by_id = {template.id: template for template in templates}
+        for product in read_records:
+            template = template_by_id[product['product_tmpl_id']]
+            for price_field, currency in (('lst_price', template.currency_id), ('standard_price', template.cost_currency_id)):
+                if currency != config.currency_id:
+                    product[price_field] = currency._convert(product[price_field], config.currency_id, self.env.company)
         return read_records
 
     def _can_return_content(self, field_name=None, access_token=None):

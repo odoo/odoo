@@ -14,8 +14,14 @@ class ProductCombo(models.Model):
 
     @api.model
     def _load_pos_data_domain(self, data):
-        combo_ids = data['product.template'].combo_ids.ids
-        return [('id', 'in', combo_ids)]
+        templates = data['product.template']
+        if not templates:
+            return [('id', 'in', [])]
+        domain = [('combo_ids', '!=', False)]
+        if len(templates) <= 1000:
+            domain.append(('id', 'in', templates.ids))
+        combo_templates = self.env['product.template'].with_context(active_test=False).search(domain) & templates
+        return [('id', 'in', combo_templates.combo_ids.ids)]
 
     @api.model
     def _load_pos_data_dependencies(self):

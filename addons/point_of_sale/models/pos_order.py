@@ -64,6 +64,14 @@ class PosOrder(models.Model):
         return [('state', '=', 'draft'), ('config_id', '=', data['pos.config'].id)]
 
     @api.model
+    def _load_pos_data_fields(self, config):
+        mail_fields = set(self.env['mail.thread']._fields) - set(self.env['base']._fields)
+        return [
+            name for name, field in self._fields.items()
+            if not field.manual and name not in mail_fields and self.has_field_access(field, 'read')
+        ]
+
+    @api.model
     def _load_pos_data_dependencies(self):
         return ['res.partner']
 

@@ -9,6 +9,8 @@ from odoo.fields import Domain
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_is_zero, format_datetime, plaintext2html
 
+from odoo.addons.point_of_sale.models.pos_load_mixin import LazyDict
+
 _logger = logging.getLogger(__name__)
 
 
@@ -213,17 +215,31 @@ class PosSession(models.Model):
         }
         local_data = default_params | local_data
         models = self._load_pos_data_models(self.config_id)
-        metadata = self._load_metadata(models, local_data['search_params'])
+        requested_models = set(local_data['models'])
+        target_models = requested_models if local_data['only_records'] and requested_models else None
+        metadata = self._load_metadata(models, local_data['search_params'], target_models=target_models)
         to_read = metadata
-        if local_data['models']:
-            to_read = {model: data for model, data in metadata.items() if model in local_data['models']}
+        if requested_models:
+            to_read = {model: data for model, data in metadata.items() if model in requested_models}
         data = self._read_from_metadata(to_read, local_data, self.config_id)
         if local_data['only_records']:
             return {model: d['records'] for model, d in data.items()}
         if local_data['records']:
-            # Add data to remove from the indexedDB
-            data_to_remove = self.filter_local_data({model: list(d.keys()) for model, d in local_data['records'].items()})
-            for model, ids in data_to_remove.items():
+            # Records already loaded with active_test enabled are known to exist and be active
+            to_filter = {}
+            for model, cached in local_data['records'].items():
+                records = metadata.get(model, {}).get('records')
+                if records and records.env.context.get('active_test', True):
+                    active_ids = set(records._ids)
+                    unchecked_ids = [rec_id for rec_id in map(int, cached) if rec_id not in active_ids]
+                    if not unchecked_ids:
+                        if model in data:
+                            data[model]['to_remove'] = []
+                        continue
+                    to_filter[model] = unchecked_ids
+                else:
+                    to_filter[model] = list(cached)
+            for model, ids in self.filter_local_data(to_filter).items():
                 if model in data:
                     data[model]['to_remove'] = ids
 
@@ -237,27 +253,44 @@ class PosSession(models.Model):
             data[model].update(d)
         return data
 
-    def _load_metadata(self, models, search_params={}):
-        records = {}
-        self._load_pos_metadata(records, search_params.get('pos.session', {'limit': 1}))
-        self.env['pos.config']._load_pos_metadata(records, search_params.get('pos.config', {'limit': 1}))
+    def _load_metadata(self, models, search_params, target_models=None):
+        metadata = {}
+        self._load_pos_metadata(metadata, search_params.get('pos.session', {'limit': 1}))
+        self.env['pos.config']._load_pos_metadata(metadata, search_params.get('pos.config', {'limit': 1}))
+        if target_models is not None:
+            # A scoped load reads only the target models, and the models their domains read
+            allowed_models = set(models)
+            metadata = LazyDict(
+                lambda model: self._load_model_metadata(model, metadata, search_params, allowed_models),
+                metadata,
+            )
+            models = [model for model in models if model in target_models]
         for model in models:
-            if model in ['pos.session', 'pos.config']:
-                continue
+            if model not in metadata:
+                metadata[model] = self._load_model_metadata(model, metadata, search_params)
+        return metadata
+
+    def _load_model_metadata(self, model, metadata, search_params, allowed_models=None):
+        if allowed_models is not None and model not in allowed_models:
+            raise KeyError(model)
+        Model = self.env[model]
+        params = search_params.get(model, {})
+        if context := params.get('context'):
+            Model = Model.with_context({**self.env.context, **context})
+        if Model.has_access('read'):
             try:
-                params = search_params.get(model, {})
-                context = {**self.env.context, **params.get('context', {})}
-                self.env[model].with_context(context)._load_pos_metadata(records, params)
+                return Model._load_pos_metadata(metadata, params)[model]
             except AccessError as e:
-                records[model] = {
-                    **self.env[model]._load_pos_data_domain_and_dependencies(records),
-                    'records': self.env[model],
-                }
                 if model != 'ir.ui.view':
-                    # The model ir.ui.view can rarely be accessed so it will raise a warning
-                    # almost every single time. We load it only to load the templates.
                     _logger.info("Could not load model %s due to AccessError: %s", model, e)
-        return records
+        elif model != 'ir.ui.view':
+            # The model ir.ui.view can rarely be accessed so it will raise a warning
+            # almost every single time. We load it only to load the templates.
+            _logger.info("Could not load model %s due to missing read access", model)
+        return {
+            **Model._load_pos_data_domain_and_dependencies(metadata, domain=params.get('domain', False)),
+            'records': Model,
+        }
 
     @api.model
     def _read_from_metadata(self, server_data, local_data, config_id):
@@ -291,10 +324,9 @@ class PosSession(models.Model):
                 # Archived values are flagged by ptav_active, there is no active field
                 domain = Domain.AND([domain, [('ptav_active', '=', True)]])
             try:
-                existing_active_records = self.env[model].search_read(domain, ['id'])
+                existing_active_records = self.env[model].search(domain).ids
             except AccessError:
                 continue
-            existing_active_records = [r['id'] for r in existing_active_records]
 
             non_existent_and_inactive_ids[model] = list(set(ids) - set(existing_active_records))
 
@@ -561,24 +593,48 @@ class PosSession(models.Model):
             raise AccessError(_("You don't have the access rights to get the point of sale closing control data."))
         self.ensure_one()
         orders = self._get_order_for_session_closing()
-        payments = orders.payment_ids.filtered(lambda p: p.payment_method_id.type != "pay_later")
+        order_ids = orders.ids
         cash_pm = self.config_id._get_cash_payment_method()
-        cash_payments = payments.filtered_domain([
-            ('payment_method_id', '=', cash_pm.id),
-            ('pos_order_id.is_singly_invoiced', '=', False),
-            ('pos_order_id.is_globally_invoiced', '=', False),
-        ])
-        cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
-        non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
+
+        orders_amount = 0.0
+        payment_totals = {}
+        if order_ids:
+            orders_amount = self.env['pos.order']._read_group(
+                [('id', 'in', order_ids)], [], ['amount_total:sum'],
+            )[0][0]
+            paid_in_cash = Domain('payment_method_id', '=', cash_pm.id)
+            not_invoiced = Domain('pos_order_id.account_move', '=', False)
+            payment_totals = {
+                payment_method.id: (count, amount)
+                for payment_method, count, amount in self.env['pos.payment']._read_group(
+                    Domain('pos_order_id', 'in', order_ids) & (~paid_in_cash | not_invoiced),
+                    ['payment_method_id'],
+                    ['__count', 'amount:sum'],
+                )
+            }
+        cash_payments_summary = payment_totals.get(cash_pm.id, (0, 0.0))[1]
+
         ending_cash_balance = self.bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
 
+        non_cash_payment_methods = []
+        for pm in non_cash_payment_method_ids:
+            count, amount = payment_totals.get(pm.id, (0, 0.0))
+            if amount:
+                non_cash_payment_methods.append({
+                    'name': pm.name,
+                    'amount': self.currency_id.round(amount),
+                    'number': count,
+                    'id': pm.id,
+                    'editable': pm.type == 'bank',
+                })
+
         return {
             'orders_details': {
                 'quantity': len(orders),
-                'amount': sum(orders.mapped('amount_total')),
+                'amount': orders_amount,
             },
             'opening_notes': self.opening_notes or "",
             'default_cash_details': {
@@ -591,14 +647,7 @@ class PosSession(models.Model):
                 'editable': True,
                 'is_default_cash': True,
             } if cash_pm else {},
-            'non_cash_payment_methods': [{
-                'name': pm.name,
-                'amount': self.currency_id.round(amount),
-                'number': len(non_cash_payments_grouped_by_method_id[pm]),
-                'id': pm.id,
-                'editable': pm.type == 'bank',
-            } for pm in non_cash_payment_method_ids
-            if (amount := sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount')))],
+            'non_cash_payment_methods': non_cash_payment_methods,
             'is_manager': self.env.user.has_group("point_of_sale.group_pos_manager"),
             'amount_authorized_diff': self.config_id.amount_authorized_diff if self.config_id.set_maximum_difference else None,
         }
@@ -811,7 +860,10 @@ class PosSession(models.Model):
         self.message_post(body=body, author_id=partner_id)
 
     def _get_closed_orders(self):
-        return self.order_ids.filtered(lambda o: o.state not in ['draft', 'cancel'])
+        return self.env['pos.order'].search([
+            ('session_id', 'in', self.ids),
+            ('state', 'not in', ['draft', 'cancel']),
+        ])
 
     def _get_order_for_session_closing(self):
         return self._get_closed_orders()
