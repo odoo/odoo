@@ -307,6 +307,7 @@ class TestRecruitmentSkills(TransactionCase):
         self.assertEqual(applicant.job_id, second_job, "The applicant should be moved to the second job")
 
     def test_create_employee_from_skilled_applicant(self):
+        """Creating an employee from an applicant copies the applicant skills with their types and levels."""
         applicant = self.t_applicant
         applicant.write({
             "applicant_skill_ids": [

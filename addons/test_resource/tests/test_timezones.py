@@ -18,6 +18,7 @@ class TestTimezones(TestResourceCommon):
         self.tz4 = 'Etc/GMT+10'
 
     def test_work_hours_count(self):
+        """Work hours count reads each bound in its own timezone, UTC by default."""
         # When no timezone => UTC
         count = self.calendar_jean.get_work_hours_count(
             self.datetime_tz(2018, 4, 10, 8, 0, 0),
@@ -49,6 +50,7 @@ class TestTimezones(TestResourceCommon):
         self.assertEqual(count, 8)
 
     def test_plan_hours(self):
+        """plan_hours returns the end datetime in the timezone of the start datetime."""
         dt = self.calendar_jean.plan_hours(10, self.datetime_tz(2018, 4, 10, 8, 0, 0))
         self.assertEqual(dt, self.datetime_tz(2018, 4, 11, 10, 0, 0))
 
@@ -56,6 +58,7 @@ class TestTimezones(TestResourceCommon):
         self.assertEqual(dt, self.datetime_tz(2018, 4, 11, 22, 0, 0, tzinfo=self.tz4))
 
     def test_plan_days(self):
+        """plan_days returns the end datetime in the timezone of the start datetime."""
         dt = self.calendar_jean.plan_days(2, self.datetime_tz(2018, 4, 10, 8, 0, 0))
         self.assertEqual(dt, self.datetime_tz(2018, 4, 11, 14, 0, 0))
 
@@ -63,6 +66,7 @@ class TestTimezones(TestResourceCommon):
         self.assertEqual(dt, self.datetime_tz(2018, 4, 12, 4, 0, 0, tzinfo=self.tz4))
 
     def test_work_data(self):
+        """Work days data depends on the timezones of the period bounds."""
         # 09-04-2018 10:00:00 - 13-04-2018 18:00:00
         data = self.jean._get_work_days_data_batch(
             self.datetime_tz(2018, 4, 9, 8, 0, 0),
@@ -85,6 +89,7 @@ class TestTimezones(TestResourceCommon):
         self.assertEqual(data, {'days': 5, 'hours': 40})
 
     def test_leave_data(self):
+        """Leave days data depends on the timezones of the period bounds."""
         self.env['resource.calendar.leaves'].create({
             'name': '',
             'calendar_id': self.jean.resource_calendar_id.id,
@@ -115,6 +120,7 @@ class TestTimezones(TestResourceCommon):
         self.assertEqual(data, {'days': 0.5, 'hours': 6})
 
     def test_works(self):
+        """Work time per day depends on the timezones of the period bounds."""
         work = self.jean._list_work_time_per_day(
             self.datetime_tz(2018, 4, 9, 8, 0, 0),
             self.datetime_tz(2018, 4, 13, 16, 0, 0),
@@ -153,6 +159,7 @@ class TestTimezones(TestResourceCommon):
 
     @freeze_time("2022-09-21 15:30:00", tz_offset=-10)
     def test_unavailable_intervals(self):
+        """Unavailable intervals of a resource are computed in its timezone."""
         resource = self.env['resource.resource'].create({
             'name': 'resource',
             'tz': self.tz3,

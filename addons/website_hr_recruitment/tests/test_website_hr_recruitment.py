@@ -15,6 +15,7 @@ from odoo.addons.website_hr_recruitment.controllers.main import WebsiteHrRecruit
 @odoo.tests.tagged('post_install', '-at_install')
 class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
     def test_tour(self):
+        """The website jobs form edit tour runs on two published jobs of the same department."""
         department = self.env['hr.department'].create({'name': 'guru team'})
         self.env['hr.job'].create([{
             'name': 'Guru',
@@ -96,6 +97,7 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
         )
 
     def test_apply_job_does_not_update_existing_user(self):
+        """A public application with an existing user's email links its partner without renaming the user."""
         internal_user = new_test_user(
             self.env,
             login='internal.user@example.com',
@@ -121,6 +123,7 @@ class TestWebsiteHrRecruitmentForm(odoo.tests.HttpCase):
 
     @odoo.tests.users('admin')
     def test_interview_invite_url_with_multi_website(self):
+        """The interview invite URL uses the domain of the job's website, or the base URL without website."""
         if self.env['ir.module.module']._get('appointment_hr_recruitment').state != 'installed':
             self.skipTest('`appointment_hr_recruitment` module not installed')
 

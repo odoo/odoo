@@ -42,6 +42,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         ])
 
     def test_hr_leave_employee_report(self):
+        """The employee balance report sums left and taken hours across several hourly allocations and leaves."""
         self.env['hr.leave.allocation'].create([
             {
                 'name': 'Overtime',

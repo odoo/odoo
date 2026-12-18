@@ -26,6 +26,7 @@ class TestAccrualAllocationsAttendance(TestHrHolidaysCommon):
         })
 
     def test_frequency_hourly_attendance(self):
+        """A worked-hours accrual credits 1 day per attended hour (4h22 gives 4.37 days) only once."""
         with freeze_time("2017-12-05"):
             accrual_plan = self.env['hr.leave.accrual.plan'].create({
                 'is_based_on_worked_time': True,
@@ -73,6 +74,7 @@ class TestAccrualAllocationsAttendance(TestHrHolidaysCommon):
 
     @freeze_time('2024-04-02')
     def test_accrual_allocation_based_on_attendance(self):
+        """A worked-hours accrual credits 1 hour per attended hour whatever the allocation start date."""
         accrual_plan = self.env['hr.leave.accrual.plan'].create({
             'name': 'Accrual Plan For Test',
             'work_entry_type_id': self.work_entry_type.id,
@@ -115,6 +117,7 @@ class TestAccrualAllocationsAttendance(TestHrHolidaysCommon):
             self.assertEqual(allocation_form.number_of_hours, 8.0)
 
     def test_accrual_allocation_with_overlapping_attendance(self):
+        """A worked-hours accrual counts a night attendance per day, only the part before the accrual date."""
         accrual_plan = self.env['hr.leave.accrual.plan'].create({
             'name': 'Accrual Plan For Test',
             'work_entry_type_id': self.work_entry_type.id,

@@ -81,6 +81,7 @@ class TestSelfAccessPreferences(TestHrCommon):
         self.assertTrue(any(x['id'] == change_password_action.id for x in available_actions))
 
     def test_employee_fields_groups(self):
+        """An internal user can read all hr.employee fields of the records it can search."""
         # Note: If this tests is crashing, this is probably because the linked field on the error
         # message is defined on hr.employee only (and not on hr.employee.public) and has no group
         # defined on it (at least hr.group_hr_user).
@@ -132,10 +133,12 @@ class TestSelfAccessRights(TestHrCommon):
 
     # Read hr.employee #
     def testReadSelfEmployee(self):
+        """A simple user cannot read the protected fields of another employee."""
         with self.assertRaises(AccessError):
             self.hubert_emp.with_user(self.richard).read(self.protected_fields_emp.keys())
 
     def testReadOtherEmployee(self):
+        """A simple user cannot read protected fields of another employee but can read all its public ones."""
         with self.assertRaises(AccessError):
             self.hubert_emp.with_user(self.richard).read(self.protected_fields_emp.keys())
         # Check simple user can read all public fields of private employee
@@ -149,25 +152,30 @@ class TestSelfAccessRights(TestHrCommon):
 
     # Write hr.employee #
     def testWriteSelfEmployee(self):
+        """A simple user cannot write any protected field on its own employee."""
         for f in self.protected_fields_emp:
             with self.assertRaises(AccessError):
                 self.richard_emp.with_user(self.richard).write({f: 'dummy'})
 
     def testWriteOtherEmployee(self):
+        """A simple user cannot write any protected field on another employee."""
         for f in self.protected_fields_emp:
             with self.assertRaises(AccessError):
                 self.hubert_emp.with_user(self.richard).write({f: 'dummy'})
 
     # Read res.users #
     def testReadSelfUserEmployee(self):
+        """A user can read each self-readable employee field on its own user."""
         for f in self.self_protected_fields_user:
             self.richard.with_user(self.richard).read([f])  # should not raise
 
     def testReadOtherUserEmployee(self):
+        """A user cannot read the self-readable employee fields of another user."""
         with self.assertRaises(AccessError):
             self.hubert.with_user(self.richard).read(self.self_protected_fields_user)
 
     def testWriteSelfUserEmployee(self):
+        """A user can write the self-writable char and text employee fields on its own user."""
         for f, v in self.self_protected_fields_user.items():
             val = None
             if v.type == 'char' or v.type == 'text':
@@ -176,15 +184,18 @@ class TestSelfAccessRights(TestHrCommon):
                 self.richard.with_user(self.richard).write({f: val})
 
     def testWriteOtherUserEmployee(self):
+        """A user cannot write the self-writable employee fields of another user."""
         for f in self.self_protected_fields_user:
             with self.assertRaises(AccessError):
                 self.hubert.with_user(self.richard).write({f: 'dummy'})
 
     def testSearchUserEMployee(self):
+        """A simple user can search users on employee_id without query error."""
         # Searching user based on employee_id field should not raise bad query error
         self.env['res.users'].with_user(self.richard).search([('employee_id', 'ilike', 'Hubert')])
 
     def test_user_can_edit_department_they_manage(self):
+        """A user can rename a department it manages."""
         dept = self.env['hr.department'].create({
             'name': 'Managed Dept',
             'manager_id': self.richard_emp.id,
@@ -197,6 +208,7 @@ class TestSelfAccessRights(TestHrCommon):
         self.assertEqual(dept.name, 'Renamed Managed Dept')
 
     def test_user_can_edit_department_managed_by_subordinate(self):
+        """A user can rename a department managed by one of its subordinates."""
         # Subordinate user
         alice = new_test_user(
             self.env,
@@ -223,6 +235,7 @@ class TestSelfAccessRights(TestHrCommon):
         self.assertEqual(dept.name, 'Renamed Subordinate Dept')
 
     def test_user_cannot_create_nor_edit_random_department(self):
+        """A simple user can neither create a department nor edit one unrelated to it."""
         with self.assertRaises(AccessError):
             self.env['hr.department'].with_user(self.richard).create({'name': 'New Dept'})
         dept = self.env['hr.department'].create({'name': 'New Dept'})
@@ -244,6 +257,7 @@ class TestSelfAccessRights(TestHrCommon):
             form.tz = "Europe/Brussels"
 
     def test_access_employee_account(self):
+        """A simple user sees its own employee bank account masked, also through sudo."""
         hubert = new_test_user(self.env, login='hubert', groups='base.group_user', name='Hubert Bonisseur de La Bath', email='hubert@oss.fr')
         hubert = hubert.with_user(hubert)
         hubert_acc = self.env['res.partner.bank'].create({'account_number': 'FR1234567890', 'partner_id': hubert.partner_id.id})

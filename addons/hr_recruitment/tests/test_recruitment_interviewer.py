@@ -111,6 +111,7 @@ class TestRecruitmentInterviewer(MailCase):
         self.assertFalse(interviewer_group.id in self.simple_user.all_group_ids.ids, "Simple User should be removed from interviewer")
 
     def test_interviewer_access_rights(self):
+        """Interviewers only read applicants they interview, can edit them but cannot create employees."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'toto',
             'job_id': self.job.id,
@@ -172,6 +173,7 @@ class TestRecruitmentInterviewer(MailCase):
         self.assertEqual(message.subject, f"You have been assigned as an interviewer for {applicant.display_name}")
 
     def test_update_recruiter_for_ongoing_application(self):
+        """Changing the job recruiter updates ongoing applications but not hired ones."""
         Application = self.env['hr.applicant']
 
         ongoing_application = Application.create({
@@ -190,6 +192,7 @@ class TestRecruitmentInterviewer(MailCase):
         self.assertEqual(hired_application.recruiter_id, self.manager_employee)
 
     def test_officer_create_and_favorite_job(self):
+        """A job created by an officer is a favorite of their employee, and toggling is_favorite updates it."""
         # a recruitment officer is not always allowed to read the employees
         job = (
             self.env["hr.job"]
@@ -204,6 +207,7 @@ class TestRecruitmentInterviewer(MailCase):
         self.assertEqual(job.sudo().favorite_recruiter_ids, self.officer_employee)
 
     def test_interviewer_talent_pool_actions_hidden(self):
+        """Add-to-pool and add-to-job actions are hidden from interviewers and shown to managers."""
         # only the recruitment officers can use the wizards adding applicants to a pool or a job
         action_job_add_applicants = self.env.ref('hr_recruitment.action_job_add_applicants')
         for user, visible in ((self.interviewer_user, False), (self.manager_user, True)):

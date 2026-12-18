@@ -49,6 +49,7 @@ class TestHrAttendanceWorkEntryTypeDomain(TransactionCase):
         } for employee in self.employees])
 
     def test_allowed_work_entry_types_by_country(self):
+        """Allowed types are the country working types, or the generic working types if the country has none."""
         att_with_types, att_without_types, att_no_country = self._create_attendances()
         generic_types = self.env['hr.work.entry.type'].search(
             att_without_types._get_work_entry_type_domain(country_ids=[]))
@@ -69,6 +70,7 @@ class TestHrAttendanceWorkEntryTypeDomain(TransactionCase):
         self.assertNotIn(self.country_type, attendance.allowed_work_entry_type_ids)
 
     def test_allowed_work_entry_types_onchange_employee(self):
+        """Changing the employee on the attendance form recomputes the allowed work entry types."""
         with Form(self.env['hr.attendance']) as attendance_form:
             attendance_form.employee_id = self.employees[0]
             self.assertEqual(attendance_form.allowed_work_entry_type_ids[:], self.country_type)

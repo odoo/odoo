@@ -10,6 +10,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 class TestChangeDepartment(TestHrHolidaysCommon):
     def test_employee_change_department_request_change_department(self):
+        """Only pending or future leaves follow a department change; past approved or refused ones keep theirs."""
         self.HolidaysEmployeeGroup = self.env['hr.leave'].with_user(self.user_employee_id)
 
         HolidayStatusManagerGroup = self.env['hr.work.entry.type'].with_user(self.user_hrmanager_id)

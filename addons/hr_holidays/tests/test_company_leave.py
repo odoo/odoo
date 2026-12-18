@@ -55,6 +55,7 @@ class TestCompanyLeave(TransactionCase):
         })
 
     def test_01_leave_whole_company(self):
+        """A company time off inside a day-based leave splits it around the generated validated company leave."""
         # TEST CASE 1: Leaves taken in days. Take a 3 days leave
         # Add a company leave on the second day.
         # Check that leave is split into 2.
@@ -95,6 +96,7 @@ class TestCompanyLeave(TransactionCase):
         self.assertEqual(all_leaves[2].state, 'validate')
 
     def test_02_leave_whole_company(self):
+        """A company time off inside a half-day based leave splits it around the generated company leave."""
         # TEST CASE 2: Leaves taken in half-days. Take a 3 days leave
         # Add a company leave on the second day
         # Check that leave is split into 2
@@ -139,6 +141,7 @@ class TestCompanyLeave(TransactionCase):
         self.assertEqual(all_leaves[2].state, 'validate')
 
     def test_03_leave_whole_company(self):
+        """A company time off on the day of a half-day leave refuses that leave."""
         # TEST CASE 3: Time Off taken in half-days. Take a 0.5 days leave
         # Add a company leave on the same day
         # Check that leave refused
@@ -176,6 +179,7 @@ class TestCompanyLeave(TransactionCase):
         self.assertEqual(all_leaves[1].state, 'validate')
 
     def test_04_leave_whole_company(self):
+        """A company time off on the day of a one-day leave refuses that leave."""
         # TEST CASE 4: Leaves taken in days. Take a 1 days leave
         # Add a company leave on the same day
         # Check that leave is refused
@@ -213,6 +217,7 @@ class TestCompanyLeave(TransactionCase):
         self.assertEqual(all_leaves[1].state, 'validate')
 
     def test_06_leave_whole_company(self):
+        """A company time off on the last working day of a part-time week leave shortens it to the other days."""
         # Test case 6: Leaves taken in days. But the employee
         # only works on Monday, Wednesday and Friday
         # Takes a time off for all the week (3 days), should be split
@@ -260,6 +265,7 @@ class TestCompanyLeave(TransactionCase):
 
     @warmup
     def test_07_leave_whole_company(self):
+        """Generating a company time off for 31 employees stays within the query budget."""
         # Test Case 7: Try to create a bank holidays for a lot of
         # employees, and check the performances
         # 30 employees - 5 already on holidays that day

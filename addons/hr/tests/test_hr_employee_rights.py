@@ -22,6 +22,7 @@ class TestHrEmployeeRights(TestHrCommon):
         return cls.env['res.country'].search([('code', 'in', country_codes)])
 
     def test_new_employee_group_hr_user(self):
+        """An HR officer can create an employee through the form in a company of each payroll country."""
         for country in self._get_payroll_l10n_countries():
             company = self.env['res.company'].create({
                 'name': f'Company {country.name}',

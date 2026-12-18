@@ -7,6 +7,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
 class TestDashboard(TestHrHolidaysCommon):
     def test_dashboard_special_days(self):
+        """Dashboard special days list only mandatory days and public holidays of the employee or no schedule."""
         self.uid = self.user_hrmanager.id
         employee = self.env.user.employee_id
         other_calendar = self.env['resource.calendar'].sudo().create({

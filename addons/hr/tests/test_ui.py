@@ -22,6 +22,7 @@ class TestEmployeeUi(TransactionCase):
         return model.web_search_read(domain, specification, limit=80)['records']
 
     def test_employee_profile_tour(self):
+        """An internal user can open the public directory, a colleague's profile and its own preferences."""
         user = new_test_user(self.env, login='davidelora', groups='base.group_user')
         johnny_user = new_test_user(self.env, login="johnny", name="Johnny H.")
 
@@ -44,6 +45,7 @@ class TestEmployeeUi(TransactionCase):
 
     @freeze_time('2024-01-01')
     def test_version_timeline_auto_save_tour(self):
+        """Contract dates and fixed term set from the form are saved, and a later version has no contract."""
         # as payroll tap access will be overridden by hr_payroll
         is_payroll_installed = self.env['ir.module.module'].search_count([
             ('name', '=', 'hr_payroll'), ('state', '=', 'installed')])
@@ -80,6 +82,7 @@ class TestEmployeeUi(TransactionCase):
         self.assertFalse(bob_employee.version_ids[-1].contract_date_start)
 
     def test_create_employee_with_hr_rights(self):
+        """An HR officer can open the employee kanban and create an employee from the form."""
         hr_user = new_test_user(self.env, login='hr_user', groups='hr.group_hr_user')
         employees = self.env['hr.employee'].with_user(hr_user)
         self._read_view_records(employees, 'kanban', [])
@@ -89,6 +92,7 @@ class TestEmployeeUi(TransactionCase):
         self.assertTrue(self.env['hr.employee'].search([('name', 'ilike', 'My Employee')]))
 
     def test_first_contract_date_with_hr_user_rights(self):
+        """An HR officer reads the first contract date in the employee kanban view."""
         hr_user = new_test_user(self.env, login='hr_user', groups='hr.group_hr_user')
         employee = self.env['hr.employee'].create({
             'name': 'Contract Employee',

@@ -32,6 +32,7 @@ class TestMultiCompanyReport(TestHrCommon):
         cls.env.invalidate_all()
 
     def test_multi_company_report(self):
+        """The badge report renders employees of all allowed companies."""
         content, _ = self.env['ir.actions.report'].with_user(self.res_users_hr_officer).with_context(
             allowed_company_ids=[self.company_1.id, self.company_2.id]
         )._render_qweb_pdf('hr.hr_employee_print_badge', res_ids=self.employees.ids)
@@ -39,6 +40,7 @@ class TestMultiCompanyReport(TestHrCommon):
         self.assertIn(b'Machin', content)
 
     def test_single_company_report(self):
+        """The badge report refuses employees of a company that is not allowed."""
         with self.assertRaises(AccessError):  # CacheMiss followed by AccessError
             self.env['ir.actions.report'].with_user(self.res_users_hr_officer).with_context(
                 allowed_company_ids=self.company_1.ids,

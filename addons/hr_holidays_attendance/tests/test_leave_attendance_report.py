@@ -12,6 +12,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 class TestLeaveAttendanceReport(TestHrHolidaysCommon):
 
     def test_overlap_leave_and_public_holiday(self):
+        """Leave days around a public holiday inside the leave report 8h expected and 8h leave hours."""
         emp = self.employee_emp
         today = fields.Date.today()
         monday = today - timedelta(days=today.weekday() + 7 * 8)

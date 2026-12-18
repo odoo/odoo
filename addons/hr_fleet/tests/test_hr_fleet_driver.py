@@ -70,6 +70,7 @@ class TestHrFleetDriver(common.TransactionCase):
         self.assertEqual(self.car2.driver_id.id, False)
 
     def test_driver_employee_multi_company(self):
+        """Driver employee and assignation log use the vehicle company's employee sharing the work contact."""
         other_company = self.env['res.company'].create({
             'name': 'Other Company'
         })
@@ -207,6 +208,7 @@ class TestHrFleetDriver(common.TransactionCase):
             })
 
     def test_employee_departure_fleet(self):
+        """Registering an employee departure unassigns the employee from their vehicle."""
         self.new_employee = self.env['hr.employee'].create({
             'name': 'New Employee',
             'date_version': date(2025, 1, 1),
@@ -223,6 +225,7 @@ class TestHrFleetDriver(common.TransactionCase):
         self.assertFalse(self.car.driver_id, "Car was not unassigned after employee's departure")
 
     def test_driver_employee_other_company(self):
+        """Driver and future driver employees resolve from the work contact on a vehicle of another company."""
         other_company = self.env['res.company'].create({'name': 'Other Company'})
         car = self.env['fleet.vehicle'].create({
             'model_id': self.model.id,

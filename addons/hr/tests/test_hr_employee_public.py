@@ -25,10 +25,12 @@ class TestHrEmployee(TestHrCommon):
         )
 
     def test_access_related_field_to_hr_employee(self):
+        """A user without HR rights can search public employees on a field related to hr.employee."""
         # Check if a related field related to hr_employee is accessible.
         self.env['hr.employee.public'].with_user(self.res_users_without_hr_right).search([("email", "!=", False)])
 
     def test_access_search_on_users_department(self):
+        """A user without HR rights can search users and resources by the employee department."""
         dep = self.env['hr.department'].create({'name': 'test'})
         emp = self.env['hr.employee'].create({'department_id': dep.id, 'name': 'Joe'})
         # the search can be performed on the user (without access error)
@@ -40,6 +42,7 @@ class TestHrEmployee(TestHrCommon):
         self.assertIn(emp.resource_id, res, "Resource should be found")
 
     def test_read_group_private_fields(self):
+        """A user without HR rights can group employees by public fields but not by or on private ones."""
         dep = self.env['hr.department'].create({'name': 'test'})
         manager = self.env['hr.employee'].create({'name': 'Manager', 'private_email': 'manager@example.com'})
         self.env['hr.employee'].create({
@@ -69,6 +72,7 @@ class TestHrEmployee(TestHrCommon):
                     Employee.formatted_read_grouping_sets([], [groupby], aggregates)
 
     def test_resource_avatar_without_hr_right(self):
+        """A user without HR rights reads the employee avatar through the resource."""
         with tools.file_open("base/static/img/avatar.png", "rb") as f:
             image = base64.b64encode(f.read()).decode()
         emp = self.env["hr.employee"].create({"name": "Joe", "image_1920": image})

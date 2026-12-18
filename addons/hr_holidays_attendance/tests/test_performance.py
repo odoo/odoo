@@ -93,6 +93,7 @@ class TestHrTimeRulePerformance(TransactionCase):
         cls.attendances = cls.env['hr.attendance'].with_context(skip_time_rules=True).create(vals)
 
     def test_reprocess_time_rules(self):
+        """Reprocessing two months of time rules for many employees stays within the query budget."""
         start = date.today() - relativedelta(months=2)
         end = date.today()
         affected = [(emp, start, end) for emp in self.employees]

@@ -49,6 +49,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         }])
 
     def test_flexible_resource_work_intervals_with_leaves(self):
+        """Flexible resource work intervals and hours per day/week exclude full, half-day and hourly time off."""
         self.env['resource.calendar.leaves'].create([{
             'resource_id': self.flex_resource.id,
             'date_from': datetime(2025, 7, 31, 8),
@@ -451,6 +452,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertEqual(new_york_leave.number_of_days, 4)
 
     def test_flexible_resource_work_intervals_with_public_holiday(self):
+        """Flexible work intervals handle a leave overlapping a public holiday without a singleton error."""
         leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Test Hourly Time Off',
             'count_as': 'absence',

@@ -5,6 +5,7 @@ from odoo.tests import TransactionCase, tagged
 class TestProjectProjectTemplate(TransactionCase):
 
     def test_template_created_not_having_analytic_account(self):
+        """A template project gets no analytic account while a regular timesheet project gets one."""
         template_project, normal_project = self.env["project.project"].create(
             [
                 {
@@ -24,6 +25,7 @@ class TestProjectProjectTemplate(TransactionCase):
         self.assertTrue(normal_project.account_id, "A normal project should have a analytic account")
 
     def test_project_created_from_template_to_have_analytic_account(self):
+        """A project created from a template gets an analytic account only if timesheets are allowed."""
         template_project_timesheet, template_project_no_timesheet = self.env['project.project'].create([
             {
                 "name": "Template Project Timesheet",
@@ -43,6 +45,7 @@ class TestProjectProjectTemplate(TransactionCase):
         self.assertFalse(new_project_2.account_id, "A project created from template disabling timesheet should not have an analytic account")
 
     def test_convert_project_template_into_regular_project_analytics(self):
+        """Converting a timesheet template back into a regular project creates its analytic account."""
         template_project = self.env["project.project"].create(
             {
                 "name": "Template Project Timesheet",

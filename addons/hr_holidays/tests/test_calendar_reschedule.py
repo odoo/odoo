@@ -76,6 +76,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_pending_leave_is_reschedulable_by_owner(self):
+        """A leave still to approve can be rescheduled from the calendar by its owner."""
         # A request still "To Approve" can be moved freely by its owner.
         leave = self._create_leave(
             self.type_manager, "2024-02-05", "2024-02-06", user=self.user_employee_id
@@ -85,6 +86,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_approved_leave_not_reschedulable_without_reset_right(self):
+        """Only a time off officer can reschedule an approved leave; neither the owner nor the leave manager."""
         # Approving resets nobody but the officer may send it back to "To Approve",
         # so only a real officer (group_hr_holidays_user) can drag it.
         leave = self._create_leave(
@@ -102,6 +104,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_auto_approved_leave_moves_freely(self):
+        """An auto-approved no-validation leave is reschedulable by an officer but not by its owner."""
         # A no-validation request is auto-approved on create but never needs a real
         # approval. Whoever may write it can move it freely (no re-approval), here an
         # officer. The employee cannot modify their own validated leave (existing
@@ -119,6 +122,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_reschedule_resets_state_to_confirm(self):
+        """An officer moving an approved leave sends it back to the To Approve state."""
         # Rescheduling an approved leave (as an officer) sends it back to "To Approve".
         leave = self._create_leave(
             self.type_manager, "2024-02-05", "2024-02-06", user=self.user_employee_id
@@ -137,6 +141,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_calendar_drag_writes_request_dates(self):
+        """Dragging a leave on the calendar writes the shifted request dates from the exclusive end."""
         # a drag sends the endpoints the calendar displays, whose end is exclusive
         leave = self._create_leave(
             self.type_manager, "2024-02-05", "2024-02-06", user=self.user_employee_id
@@ -153,6 +158,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_resize_extends_request_by_whole_days(self):
+        """Resizing a day or half-day leave by one day extends it to a full two-day request."""
         type_half_day = self.type_manager.sudo().copy({"code": "RESCH_HALF", "request_unit": "half_day"})
         for work_entry_type, request_date, request_duration in [
             (self.type_manager, "2024-02-05", "full"),
@@ -186,6 +192,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_hourly_resize_moves_request_hours(self):
+        """Resizing an hourly leave moves its request end hour and its end datetime."""
         # an hourly leave's extent lives in request_hour_from/to
         leave = (
             self.env["hr.leave"]
@@ -218,6 +225,7 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
 
     @freeze_time("2024-01-08")
     def test_reschedule_beyond_allocation_is_rejected(self):
+        """Rescheduling a leave to more days than the remaining allocation raises a validation error."""
         # Increasing the duration past the available allocation must be refused.
         allocation = (
             self.env["hr.leave.allocation"]

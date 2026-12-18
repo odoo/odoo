@@ -6,6 +6,7 @@ class TestTimeOffCardTour(TransactionCase):
 
     @users('admin')
     def test_time_off_card_tour(self):
+        """The dashboard shows one card for an allocated half-day type with the allocated day and nothing taken."""
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Time Off with no validation for approval',
             'code': 'Time Off with no validation for approval',

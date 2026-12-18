@@ -40,6 +40,7 @@ class TestContractCalendars(TestHrCommon):
         }
 
     def test_contract_state_incoming_to_open(self):
+        """A new version syncs its calendar to the employee, and editing the employee calendar only updates it."""
         # Employee's calendar should change
         self.assertEqual(self.employee.resource_calendar_id, self.calendar_richard)
         cdd = self.employee.create_version(self.contract_cdd_values)
@@ -56,6 +57,7 @@ class TestContractCalendars(TestHrCommon):
         self.assertEqual(self.employee.version_ids[0].resource_calendar_id, self.calendar_richard)
 
     def test_set_fully_flexible_contract_should_change_resource_calendar(self):
+        """A new version on a fully flexible calendar makes the employee fully flexible."""
         # Setting a running contract with a fully flexible calendar should set the employee's calendar accordingly
         self.assertEqual(self.employee.resource_calendar_id, self.calendar_richard)
         flexijob = self.employee.create_version(self.contract_fully_flexible_values)
@@ -64,6 +66,7 @@ class TestContractCalendars(TestHrCommon):
         self.assertTrue(self.employee._is_fully_flexible(), "The employee should be fully flexible.")
 
     def test_contract_transfer_leaves(self):
+        """transfer_leaves_to moves resource leaves after the date, and global leaves only when no resource is given."""
 
         def create_calendar_leave(start, end, resource=None):
             return self.env['resource.calendar.leaves'].create({
@@ -100,6 +103,7 @@ class TestContractCalendars(TestHrCommon):
         self.assertEqual(leave3.calendar_id, self.calendar_35h, "Global leave should be transfered")
 
     def test_change_resource_calendar_on_version_change(self):
+        """The version cron syncs the resource calendar to the new version without altering the previous version."""
         # When a new version/contract becomes active, ensure that `resource_id.calendar_id` is updated to the new working schedule
         old_schedule = self.employee.resource_calendar_id
         new_schedule = self.env['resource.calendar'].create({'name': 'New Schedule'})

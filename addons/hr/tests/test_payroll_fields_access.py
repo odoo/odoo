@@ -109,7 +109,9 @@ class TestPayrollFieldsAccess(TransactionCase):
         )
 
     def test_payroll_fields_are_hidden_to_non_payroll_users_in_employee_form_view(self):
+        """Payroll fields of the employee form are hidden from users without payroll rights."""
         self._test_payroll_fields_are_hidden_to_non_payroll_users('hr.employee', 'hr.view_employee_form', 'payroll_information')
 
     def test_payroll_fields_are_hidden_to_non_payroll_users_in_version_form_view(self):
+        """Payroll fields of the contract template form are hidden from users without payroll rights."""
         self._test_payroll_fields_are_hidden_to_non_payroll_users('hr.version', 'hr.hr_contract_template_form_view', 'information')

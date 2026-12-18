@@ -6,6 +6,7 @@ from odoo.addons.hr.tests.test_update import TestUpdateEmployeesCommon
 class TestUpdateTimeOff(TestUpdateEmployeesCommon):
 
     def test_employee_with_time_off_is_light_user(self):
+        """An employee without user but with a time off is counted in the warranty employees without user."""
         employee = self.env['hr.employee'].create({'name': 'On holiday'})
         before = self._count()
         work_entry_type = self.env['hr.work.entry.type'].search([('requires_allocation', '=', False)], limit=1)

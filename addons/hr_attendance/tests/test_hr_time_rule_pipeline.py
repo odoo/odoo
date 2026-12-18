@@ -104,6 +104,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_zero_break_produces_zero_breaks_on_split(self):
+        """An attendance split at midnight keeps a zero break on both days, worked hours being the gross span."""
         self.env['hr.attendance'].create({
             'employee_id': self.employee_flex.id,
             'check_in': datetime(2026, 6, 9, 20, 0),

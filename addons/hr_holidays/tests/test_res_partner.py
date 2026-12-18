@@ -59,6 +59,7 @@ class TestPartner(TransactionCase):
 
     @freeze_time('2024-06-04')
     def test_store_add_res_partner(self):
+        """The partner store sends each linked employee's return date and clears it when the leave is refused."""
         self.leaves.write({'state': 'validate'})
         store_1 = Store().add(self.partner, "_store_partner_fields")
         self.assertEqual(
@@ -111,6 +112,7 @@ class TestPartner(TransactionCase):
     @freeze_time("2024-06-04")
     @users("user_no_hr_access")
     def test_store_add_res_partner_no_hr_access(self):
+        """The partner store sends employee return dates even to a user without HR access."""
         self.leaves.write({"state": "validate"})
         partner = self.partner.with_user(self.user_no_hr_access)
         store = Store().add(partner, "_store_partner_fields")

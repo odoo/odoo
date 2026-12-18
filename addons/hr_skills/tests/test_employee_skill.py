@@ -157,6 +157,7 @@ class TestEmployeeSkills(TransactionCase):
         lines.employee_id.read(['avatar_128'])
 
     def test_edit_english_a2_to_english_b1(self):
+        """Raising a language level closes the old line yesterday and creates a new one starting today."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         index = self.employee.current_employee_skill_ids.ids.index(self.line3.id)
@@ -170,6 +171,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
 
     def test_edit_odoo_50_stop_date(self):
+        """Editing only the end date of a certification updates it in place without creating a new line."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         index = self.employee.current_employee_skill_ids.ids.index(self.line1.id)
@@ -183,6 +185,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(self.line1.valid_to, fields.Date.today() + relativedelta(months=2))
 
     def test_create_scrum_50_and_edit_it_to_french_a1(self):
+        """An expired certification shows as current when none is valid; editing it into French A1 replaces it."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         self.assertEqual(len(self.employee.employee_skill_ids.ids), 5)
@@ -220,6 +223,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertFalse(new_employee_skill.valid_to)
 
     def test_edit_arabic_a2_to_odoo_50_from_1_jan_to_1_june(self):
+        """Turning a language line into a dated certification closes the language yesterday and keeps the dates."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         index = self.employee.current_employee_skill_ids.ids.index(self.line4.id)
@@ -238,6 +242,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(new_employee_skill.valid_to, fields.Date.context_today(self) + relativedelta(months=7))
 
     def test_add_odoo_50_from_2_mar_to_infinite(self):
+        """Adding a certification identical to an existing one (same level and start) creates no new line."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         with employee_form.current_employee_skill_ids.new() as employee_skill_form:
@@ -252,6 +257,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(len(self.employee.employee_skill_ids.ids), 5)
 
     def test_add_english_a2(self):
+        """Adding another level of a known language closes the previous level yesterday and starts the new one today."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         with employee_form.current_employee_skill_ids.new() as employee_skill_form:
@@ -266,6 +272,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(len(employee.employee_skill_ids.ids), 6)
 
     def test_add_french_a1_and_edit_it_after_to_french_a2(self):
+        """Editing the level of a language line created today updates it in place instead of adding a line."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         with employee_form.current_employee_skill_ids.new() as employee_skill_form:
@@ -290,6 +297,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(len(employee.employee_skill_ids.ids), 6)
 
     def test_archiving_vs_deleting_regular_skill(self):
+        """Removing a skill archives it (ends yesterday), but deletes it when it was created today."""
         employee_form = Form(self.employee)
         self.assertEqual(
             len(self.employee.employee_skill_ids.ids), 5, "The test employee should start with 5 skills."
@@ -336,6 +344,7 @@ class TestEmployeeSkills(TransactionCase):
         )
 
     def test_archiving_vs_deleting_certification(self):
+        """Removing a valid certification expires it yesterday; removing it again once expired deletes it."""
         employee_form = Form(self.employee)
         self.assertEqual(
             len(self.employee.employee_skill_ids.ids), 5, "The test employee should start with 5 skills."
@@ -359,6 +368,7 @@ class TestEmployeeSkills(TransactionCase):
         )
 
     def test_add_odoo_70_from_1_jan_1_mar(self):
+        """A certification at another level over an existing certification's period is added as a new line."""
         self.assertEqual(
             len(self.employee.employee_skill_ids.ids),
             5,
@@ -380,6 +390,7 @@ class TestEmployeeSkills(TransactionCase):
         )
 
     def test_add_odoo_50_from_1_jan_to_infinite(self):
+        """A certification with the same level but an earlier start than the existing one is added as a new line."""
         self.assertEqual(
             len(self.employee.employee_skill_ids.ids),
             5,
@@ -441,6 +452,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(len(self.employee.employee_skill_ids), 6)
 
     def test_same_certification_with_different_levels_but_same_dates_can_coexist(self):
+        """A dated certification is added next to an open-ended one of the same skill and both are current."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         self.assertEqual(len(self.employee.current_employee_skill_ids), 3)
@@ -458,6 +470,7 @@ class TestEmployeeSkills(TransactionCase):
         self.assertEqual(len(self.employee.current_employee_skill_ids), 4, "The new certification should be added")
 
     def test_duplicate_certifications_in_the_past_are_not_created(self):
+        """A past certification is added once; adding the exact same one again creates nothing."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
         previous_current_employee_skills = self.employee.current_employee_skill_ids
@@ -539,6 +552,7 @@ class TestEmployeeSkills(TransactionCase):
             french_a2.write({'valid_from': datetime.date(2025, 2, 25)})
 
     def test_expire_current_certification_with_one_expired_for_the_same_date(self):
+        """Removing a certification deletes it when an expired twin with the same skill, level and start exists."""
         employee_form = Form(self.employee)
         previous_employee_skills = self.employee.employee_skill_ids
 

@@ -6,6 +6,7 @@ from odoo.tests import tagged, Form, HttpCase
 @tagged('-at_install', 'post_install')
 class SkillsTestUI(HttpCase):
     def test_ui(self):
+        """The hr_skills tour runs on a skill type with ten levels and a certification skill type."""
         with Form(self.env['hr.skill.type']) as skill_type:
             skill_type.name = 'Best Music'
             with skill_type.skill_ids.new() as skill:
@@ -35,6 +36,7 @@ class SkillsTestUI(HttpCase):
         self.start_tour("/odoo", 'hr_skills_tour', login='admin')
 
     def test_ui2(self):
+        """A skill type keeps a single default level, the last one flagged, in the onchange and on write."""
         # Exercise the onchange that enforces a single default_level when toggling boolean_toggle_load
         skill_type_draft = self.env['hr.skill.type'].new({
             'name': 'Cooking Skill',

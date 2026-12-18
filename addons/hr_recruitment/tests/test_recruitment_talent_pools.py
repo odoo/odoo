@@ -58,6 +58,7 @@ class TestRecruitmentTalentPool(TransactionCase):
         )
 
     def test_create_talent_in_pool(self):
+        """A talent created in a pool is its own pool applicant and is linked to applications made from it."""
         talent = self.env["hr.applicant"].with_context(default_talent_pool_ids=self.t_talent_pool_1.ids).create({
             'partner_name': 'Talent in a pool',
         })
@@ -353,6 +354,7 @@ class TestRecruitmentTalentPool(TransactionCase):
             talent.write({"talent_pool_ids": [(5, 0, 0)]})
 
     def test_attachment_following_applicant_from_pool(self):
+        """Adding a pool applicant to a job copies its last attachment and keeps the original ones."""
         self.t_applicant_1.attachment_ids = [Command.link(attachment_id) for attachment_id in self.env['ir.attachment'].create([{
             'name': 'Test %s' % i,
             'res_model': self.t_applicant_1._name,

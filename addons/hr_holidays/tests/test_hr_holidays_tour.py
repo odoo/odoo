@@ -13,6 +13,7 @@ from datetime import date
 class TestHrHolidaysTour(HttpCase):
     @freeze_time('01/17/2022')
     def test_hr_holidays_tour(self):
+        """The hr_holidays_tour runs for the admin with an allocation of a type without leave on the frozen dates."""
         admin_user = self.env.ref('base.user_admin')
         admin_user.write({
             'email': 'mitchell.admin@example.com',
