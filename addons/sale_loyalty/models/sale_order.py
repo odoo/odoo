@@ -1726,10 +1726,11 @@ class SaleOrder(models.Model):
         rule_points = []
         program_result = {}
         for rule in program.rule_ids:
-            # prevent bottomless ewallet spending
-            if (
-                program.program_type == "ewallet" and not program.trigger_product_ids
-            ):  # TODO(loti): should probably do the same for gift card (see https://www.odoo.com/odoo/project.task/3756134)
+            # Prevent bottomless ewallet spending: without a trigger product, the rule would
+            # otherwise grant points on any purchase. Gift cards don't need the same guard: a
+            # gift_card rule with no product restriction is already excluded entirely by
+            # `_get_valid_products()`/`_get_program_check_amounts()` (see loyalty_program.py).
+            if program.program_type == "ewallet" and not program.trigger_product_ids:
                 break
             if rule.mode == "with_code" and rule not in self.code_enabled_rule_ids:
                 continue
