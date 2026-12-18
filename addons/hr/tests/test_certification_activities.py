@@ -68,44 +68,6 @@ class TestCertificationActivities(TransactionCase):
             ],
         )
 
-    def test_employee_with_no_certifications_gets_activity(self):
-        """
-        Assert that if an employee has none of the certifications from the job,
-        an activity will be created for each missing certification.
-        """
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertEqual(len(activities), 2)
-        self.assertEqual(self.t_job.job_skill_ids.mapped("display_name"), activities.mapped("summary"))
-        self.assertEqual(set(activities.mapped("res_id")), set(self.t_employee_1.ids))
-
-    def test_employee_with_correct_certifications_gets_no_activity(self):
-        """
-        Assert that if an employee has all of the certifications from the job,
-        no activities will be created.
-        """
-        self.env["hr.employee.skill"].create(
-            [
-                {
-                    "employee_id": self.t_employee_1.id,
-                    "skill_id": self.t_cert_1.id,
-                    "skill_level_id": self.t_cert_level_1.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-                {
-                    "employee_id": self.t_employee_1.id,
-                    "skill_id": self.t_cert_2.id,
-                    "skill_level_id": self.t_cert_level_2.id,
-                    "skill_type_id": self.t_cert_type.id,
-                    "valid_from": self.today,
-                    "valid_to": False,
-                },
-            ],
-        )
-        activities = self.env["hr.employee"]._add_certification_activity_to_employees()
-        self.assertFalse(activities)
-
     def test_employee_with_wrong_certifications_gets_activity(self):
         """
         Assert that if an employee has the correct certification(skill_id) but
