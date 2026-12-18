@@ -4,7 +4,13 @@ import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
 import { _t } from "@web/core/l10n/translation";
 import { Plugin } from "../plugin";
 import { closestBlock, isBlock } from "../utils/blocks";
-import { cleanTextNode, fillEmpty, splitTextNode, unwrapContents } from "../utils/dom";
+import {
+    cleanTextNode,
+    fillEmpty,
+    fillShrunkPhrasingParent,
+    splitTextNode,
+    unwrapContents,
+} from "../utils/dom";
 import {
     hasPseudoElementContent,
     hasSameClasses,
@@ -1060,8 +1066,10 @@ export function removeFormat(node, formatSpec, cursor) {
             node.getAttributeNames().length === 1 &&
             node.hasAttribute("data-oe-zws-empty-inline")
         ) {
+            const parent = node.parentElement;
             cursor?.update(callbacksForCursorUpdate.remove(node));
             node.remove();
+            fillShrunkPhrasingParent(parent);
         } else {
             cursor?.update(callbacksForCursorUpdate.unwrap(node));
             unwrapContents(node);

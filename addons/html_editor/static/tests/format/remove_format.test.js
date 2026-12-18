@@ -1,7 +1,7 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { setupEditor, testEditor } from "../_helpers/editor";
 import { getContent } from "../_helpers/selection";
-import { click, press, queryAll, waitFor } from "@odoo/hoot-dom";
+import { click, manuallyDispatchProgrammaticEvent, press, queryAll, waitFor } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 import { execCommand } from "../_helpers/userCommands";
 import { expandToolbar } from "../_helpers/toolbar";
@@ -1243,4 +1243,25 @@ test("remove format discards a pending format intent", async () => {
     await press(["control", "space"]); // should drop the pending intent
     await insertText(editor, "x");
     expect(getContent(el)).toBe(`<p>abx[]cd</p>`);
+});
+
+test("remove format on a line holding only an empty inline placeholder keeps the caret in that line", async () => {
+    const { editor, el } = await setupEditor(
+        unformat(`
+            <div class="o-paragraph"><strong data-oe-zws-empty-inline="">[]\u200b</strong></div>
+            <div class="o-paragraph"><strong>testing</strong></div>
+        `)
+    );
+    execCommand(editor, "removeFormat");
+    // The pending format removal is applied on beforeinput.
+    await manuallyDispatchProgrammaticEvent(editor.editable, "beforeinput", {
+        inputType: "insertText",
+        data: "f",
+    });
+    expect(getContent(el)).toBe(
+        unformat(`
+            <div class="o-paragraph o-we-hint" o-we-hint-text='Type "/" for commands'>[]<br></div>
+            <div class="o-paragraph"><strong>testing</strong></div>
+        `)
+    );
 });
