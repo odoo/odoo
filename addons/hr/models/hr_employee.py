@@ -1540,7 +1540,9 @@ class HrEmployee(models.Model):
 
     @api.model
     def get_views(self, views, options=None):
-        if self.browse().has_access('read'):
+        # the employee views show fields of the versions (_inherits):
+        # without access to them, the views can't load
+        if self.browse().has_access('read') and self.env['hr.version'].has_access('read'):
             res = super().get_views(views, options)
             # hack to allow groupby on today's location. Since there are 7 different fields, we have to use a placeholder
             # in the search view and replace it with the correct field every time the views are fetched.
