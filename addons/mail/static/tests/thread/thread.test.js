@@ -530,6 +530,12 @@ test("should scroll to bottom on receiving new message if the list is initially 
             res_id: channelId,
         });
     }
+    // very long messages are shown in full, like AI agent replies
+    patch(Message.prototype, {
+        get isBodyCollapsible() {
+            return false;
+        },
+    });
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:count(1)").click();
@@ -595,6 +601,12 @@ test("should scroll to top of new very long message rendered after the scroll is
             // Simulate a resize applying the scroll before the new message is rendered.
             await Promise.resolve();
             return super.registerRef(...args);
+        },
+    });
+    // very long messages are shown in full, like AI agent replies
+    patch(Message.prototype, {
+        get isBodyCollapsible() {
+            return false;
         },
     });
     await start();
