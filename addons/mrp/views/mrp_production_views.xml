@@ -53,7 +53,7 @@
                     <field name="priority" optional="show" widget="priority" nolabel="1" width="20px"/>
                     <field name="name" decoration-bf="1"/>
                     <field name="date_start" optional="show" widget="relative_date"/>
-                    <field name="date_finished" optional="hide" widget="relative_date"/>
+                    <field name="date_finished" optional="hide" widget="relative_date" readonly="1"/>
                     <field name="date_deadline" widget="mrp_relative_date_unformatted" invisible="state in ['done', 'cancel']" optional="hide"
                         decoration-danger="is_delayed"
                         decoration-bf="is_delayed"/>
@@ -443,16 +443,18 @@
                             <label name="scheduled_date" for="date_start" string="Scheduled Date" invisible="state in ['progress', 'to_close', 'done', 'cancel']"/>
                             <label name="start_date" for="date_start" string="Start Date" invisible="state not in ['progress', 'to_close', 'done', 'cancel']"/>
                             <div class="o_row" name="date_start">
-                                <field name="date_start"
+                                <field name="date_start" widget="daterange" options="{'end_date_field': 'date_finished'}"
+                                    invisible="state == 'done'"
                                     readonly="state in ['done', 'to_close', 'cancel']"
                                     decoration-warning="state not in ('done', 'cancel') and date_start &lt; now"
                                     decoration-danger="state not in ('done', 'cancel') and date_deadline and date_deadline &lt; date_finished"
                                     help="Date at which you plan to start.
                                           Red if the scheduled end is forecasted after the production order deadline.
                                           Orange if the scheduled date is in the past."/>
+                                <field name="date_start" invisible="state != 'done'" readonly="1" help="Date at which you started production."/>
                                 <field nolabel="1" name="json_popover" widget="stock_rescheduling_popover" invisible="not json_popover"/>
                             </div>
-                            <field name="date_finished" string="End Date" readonly="is_locked" invisible="state != 'done'" help="Date at which you finished production."/>
+                            <field name="date_finished" string="End Date" required="1" readonly="state == 'done' and is_locked" invisible="state != 'done'" help="Date at which you finished production."/>
                             <field name="components_availability_state" invisible="1"/> <!-- drives decoration-success/warning/danger of components_availability -->
                             <field name="components_availability" invisible="state not in ['confirmed', 'progress']"
                                 decoration-success="reservation_state == 'assigned' or components_availability_state == 'available'"

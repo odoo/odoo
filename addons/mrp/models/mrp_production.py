@@ -59,22 +59,6 @@ class MrpProduction(models.Model):
         return defaults
 
     @api.model
-    def _get_default_date_start(self):
-        if self.env.context.get('default_date_deadline'):
-            date_finished = fields.Datetime.to_datetime(self.env.context.get('default_date_deadline'))
-            date_start = date_finished - relativedelta(hours=1)
-            return date_start
-        return fields.Datetime.now()
-
-    @api.model
-    def _get_default_date_finished(self):
-        if self.env.context.get('default_date_deadline'):
-            return fields.Datetime.to_datetime(self.env.context.get('default_date_deadline'))
-        date_start = fields.Datetime.now()
-        date_finished = date_start + relativedelta(hours=1)
-        return date_finished
-
-    @api.model
     def _get_default_is_locked(self):
         return not self.env.user.has_group('mrp.group_unlocked_by_default')
 
@@ -151,13 +135,13 @@ class MrpProduction(models.Model):
         'Deadline', copy=False, store=True, readonly=False, compute='_compute_date_deadline',
         help="Informative date allowing to define when the manufacturing order should be processed at the latest to fulfill delivery on time.")
     date_start = fields.Datetime(
-        'Start', copy=False, default=_get_default_date_start,
+        'Start', copy=False, default=fields.Datetime.now,
         help="Date you plan to start production or date you actually started production.",
         index=True, required=True, tracking=True)
     previous_date_start = fields.Datetime()
     date_finished = fields.Datetime(
-        'End', copy=False, default=_get_default_date_finished,
-        compute='_compute_date_finished', store=True,
+        'End', copy=False,
+        compute='_compute_date_finished', store=True, readonly=False,
         help="Date you expect to finish production or actual date you finished production.")
     duration_expected = fields.Float("Expected Duration", help="Total expected duration (in minutes)", compute='_compute_duration_expected', store=True)
     duration = fields.Float("Real Duration", help="Total real duration (in minutes)", compute='_compute_duration', store=True)
@@ -944,7 +928,7 @@ class MrpProduction(models.Model):
         for record in self:
             record.is_delayed = bool(
                 record.state in ['confirmed', 'progress', 'to_close'] and (
-                    record.date_deadline and (record.date_deadline.date() < datetime.date.today() or record.date_deadline.date() < record.date_finished.date()))
+                    record.date_deadline and (record.date_deadline.date() < datetime.date.today() or (record.date_finished and record.date_deadline.date() < record.date_finished.date())))
             )
             record.is_due_today = bool(
                 record.state in ['confirmed', 'progress', 'to_close'] and (
@@ -1140,6 +1124,9 @@ class MrpProduction(models.Model):
             to_update = self.filtered(lambda p: p.state == 'done')
             to_update._track_add({production.id: {'date_finished': production.date_finished} for production in to_update})
 
+        if vals.get('date_finished') and 'state' not in vals and not self.env.context.get('force_date'):
+            self.filtered(lambda p: p.is_planned and (p.state == 'confirmed' or 'date_start' in vals))._unplan_workorders()
+
         confirmed_productions = self.filtered(lambda p: p.state == 'confirmed') if 'date_start' in vals else self.env['mrp.production']
         res = super(MrpProduction, self).write(vals)
 
@@ -1155,7 +1142,8 @@ class MrpProduction(models.Model):
                 if production.state == 'done' and production.date_start and production.date_finished < production.date_start:
                     production.with_context(force_date=True).date_start = production.date_finished
                 production.move_finished_ids.write({'date': production.date_finished})
-                production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
+                if production.state == 'done':
+                    production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
             if any(field in ['move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state != 'draft':
                 production.with_context(no_procurement=True)._autoconfirm_production()
                 if production in production_to_replan:
@@ -1167,7 +1155,7 @@ class MrpProduction(models.Model):
             if self._has_workorders() and not production.workorder_ids.operation_id and vals.get('date_start') and not vals.get('date_finished'):
                 new_date_start = fields.Datetime.to_datetime(vals.get('date_start'))
                 if not production.date_finished or new_date_start >= production.date_finished:
-                    production.date_finished = new_date_start + datetime.timedelta(hours=1)
+                    production.with_context(force_date=True).date_finished = new_date_start + datetime.timedelta(hours=1)
         moves_to_reassign = self.browse(production_ids_to_reassign).move_raw_ids
         if moves_to_reassign:
             moves_to_reassign._do_unreserve()
