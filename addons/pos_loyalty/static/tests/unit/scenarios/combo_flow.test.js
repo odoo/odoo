@@ -1,4 +1,4 @@
-import { test, expect } from "@odoo/hoot";
+import { test, expect, describe } from "@odoo/hoot";
 import { MockServer, makeMockServer } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
@@ -9,6 +9,8 @@ import * as LoyaltyDataUtils from "@pos_loyalty/../tests/unit/utils";
 const Utils = { ...PosUiUtils, ...LoyaltyUiUtils, ...LoyaltyDataUtils };
 
 definePosModels();
+
+describe.current.tags("desktop");
 
 function createPercentTax(name, amount, taxGroupId, extra = {}) {
     return MockServer.env["account.tax"].create({

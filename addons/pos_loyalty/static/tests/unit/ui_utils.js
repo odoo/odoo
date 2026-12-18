@@ -84,6 +84,13 @@ export function expectPointsAwarded(points) {
     });
 }
 
+export function expectPointsSummary({ balance, won, spent, total }) {
+    expect(".loyalty-points-balance").toHaveText(balance);
+    expect(".loyalty-points-won").toHaveText(`+${won}`);
+    expect(".loyalty-points-spent").toHaveText(`-${spent}`);
+    expect(".loyalty-points-total").toHaveText(total);
+}
+
 export async function selectRewardOrderline(name) {
     await ensurePane("cart");
     await contains(`.orderline.fst-italic .product-name:contains("${name}")`).click();

@@ -5,6 +5,8 @@ import { addProductLineToOrder } from "@pos_loyalty/../tests/unit/utils";
 
 definePosModels();
 
+describe.current.tags("desktop");
+
 describe("pos.order.line - loyalty", () => {
     test("gift card reward lines are excluded from global discount", async () => {
         const store = await setupPosEnv();
