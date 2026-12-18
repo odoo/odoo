@@ -1161,6 +1161,7 @@ SERVICES_MAPPING = {
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],
     "static_timesheet_timer": ['TimesheetTimerPlugin', '@timesheet_grid/services/timesheet_timer_plugin'],
+    "switch_partner_account_notification": ['SwitchPartnerAccountPlugin', '@account_accountant/components/bank_reconciliation/actions/switch_partner_account_plugin'],
     "timer": ['TimerPlugin', '@timer/services/timer_plugin'],
     "timesheet_systray_cache": ['TimesheetSystrayCachePlugin', '@timesheet_grid/services/timesheet_systray_cache_plugin'],
     "tooltip": ['TooltipPlugin', '@web/core/tooltip/tooltip_plugin'],
