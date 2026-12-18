@@ -1,6 +1,6 @@
 /* This file is compiled separately (not as part of the main bundle) to extract
    the values the server needs to know to build the <head>: the Google/local
-   font URLs to load and the icon font the page renders with. */
+   font URLs to load, the icon font the page renders with and the theme colors. */
 
 .o-website-font-urls {
     $-i: 1;
@@ -24,4 +24,15 @@
 
 .o-website-icon-font {
     --o-icon-font-family: "#{o-website-value('icon-font-family')}";
+}
+
+/* Opaque colors only, as #rrggbb: libsass prints some colors by name (red) or
+   as functions (rgba). */
+.o-website-theme-colors {
+    @each $name in ('o-color-1', 'o-color-2') {
+        $-color: o-color($name);
+        @if type-of($-color) == 'color' and alpha($-color) == 1 {
+            --#{$name}: #{'#' + str-slice(ie-hex-str($-color), 4)};
+        }
+    }
 }

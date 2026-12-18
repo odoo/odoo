@@ -1,10 +1,28 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, models
+from odoo import api, fields, models
 
 
 class Im_LivechatChannel(models.Model):
     _inherit = 'im_livechat.channel'
+
+    default_colors_source = fields.Selection(selection_add=[("website", "Website")])
+
+    def _get_default_colors(self):
+        default_colors = super()._get_default_colors()
+        if not self._origin:
+            return default_colors
+        websites = self.env["website"].sudo().search([("channel_id", "=", self._origin.id)])
+        # A channel shared by several websites follows the current one.
+        website = self.env.website if self.env.website in websites else websites[:1]
+        if not website:
+            return default_colors
+        theme_colors = website.with_context(website_id=website.id)._get_theme_colors()
+        return {
+            "primary_color": theme_colors.get("o-color-1", default_colors["primary_color"]),
+            "secondary_color": theme_colors.get("o-color-2", default_colors["secondary_color"]),
+            "source": "website",
+        }
 
     def _get_livechat_discuss_channel_vals(self, /, *, chatbot_script=None, agent=None, operator_partner, operator_model, **kwargs):
         discuss_channel_vals = super()._get_livechat_discuss_channel_vals(
