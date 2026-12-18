@@ -2,6 +2,9 @@
     border-color: var(--danger);
     background-color: color-mix(in srgb, white 85%, var(--danger));
 }
+.preset_info_popup_dialog {
+    --preset-info-popup__input-padding: 1rem 2rem;
+}
 .o-autocomplete--input {
     display: block;
     width: 100%;
@@ -31,7 +34,59 @@
     border-image-repeat: initial;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
     min-height: calc(1.5em + 2rem + calc(var(--border-width) * 2));
-    padding: 1rem 2rem;
+    padding: var(--preset-info-popup__input-padding);
     font-size: 1.25rem;
     border-radius: var(--border-radius-lg);
+}
+.preset_info_popup_dialog .o-autocomplete--input:focus,
+.preset_info_popup_dialog .form-floating > .form-control:focus {
+    border-color: var(--primary);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+}
+.preset_info_popup_dialog .form-floating .o-autocomplete--input::placeholder {
+    color: transparent;
+}
+.preset_info_popup_dialog .form-floating > .form-control,
+.preset_info_popup_dialog .form-floating > .form-control:focus,
+.preset_info_popup_dialog .form-floating > .form-control:not(:placeholder-shown) {
+    height: auto;
+    min-height: 0;
+    padding: var(--preset-info-popup__input-padding);
+    line-height: 1.5;
+}
+.preset_info_popup_dialog .form-floating > label {
+    top: calc(1rem + var(--border-width));
+    left: calc(1.75rem + var(--border-width));
+    height: auto;
+    padding: 0 0.25rem;
+    border: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: rgba(var(--body-color-rgb), 0.65);
+    transform-origin: left center;
+    transition: top 0.1s ease-in-out, transform 0.1s ease-in-out;
+}
+.preset_info_popup_dialog .form-floating > .form-control:focus ~ label,
+.preset_info_popup_dialog .form-floating > .form-control:not(:placeholder-shown) ~ label {
+    top: -0.9375rem;
+    background-color: var(--modal-bg, #fff);
+    transform: scale(0.85);
+}
+.preset_info_popup_dialog .form-floating > .form-control:-webkit-autofill ~ label {
+    top: -0.9375rem;
+    background-color: var(--modal-bg, #fff);
+    transform: scale(0.85);
+}
+.preset_info_popup_dialog .form-floating:has(
+    .o-autocomplete--input:focus,
+    .o-autocomplete--input:not(:placeholder-shown)
+) > label {
+    top: -0.9375rem;
+    background-color: var(--modal-bg, #fff);
+    transform: scale(0.85);
+}
+.preset_info_popup_dialog .form-floating > .form-control:focus ~ label::after,
+.preset_info_popup_dialog .form-floating > .form-control:not(:placeholder-shown) ~ label::after {
+    content: none;
 }
