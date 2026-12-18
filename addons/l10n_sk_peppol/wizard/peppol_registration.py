@@ -29,7 +29,7 @@ class PeppolRegistration(models.TransientModel):
     def _get_company_details(self, company):
         return {
             **super()._get_company_details(company),
-            'peppol_validation_token': company.peppol_validation_token,
+            'peppol_validation_token': company.sudo().peppol_validation_token,
         }
 
     def _get_peppol_registration_data(self):
