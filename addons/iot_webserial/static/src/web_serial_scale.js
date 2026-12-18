@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import { delay } from "@web/core/utils/concurrency";
 import { WebSerialDevice } from "./web_serial_device";
 
@@ -5,6 +6,7 @@ import { WebSerialDevice } from "./web_serial_device";
 const WEIGHT_REGEX = /\x02([0-9.]+)(N?)\r/;
 // eslint-disable-next-line no-control-regex
 const STATUS_REGEX = /\x02\?(.)\r/;
+const ADAM_WEIGHT_REGEX = /([0-9.]+)kg/;
 
 const STATUS_BITS = {
     0: "SCALE_IN_MOTION",
@@ -46,6 +48,9 @@ export class WebSerialScale extends WebSerialDevice {
     async readWeight() {
         await this.write("W");
         const response = await this.readUntil("\r");
+        if (!response) {
+            throw new Error(_t("The scale did not respond"));
+        }
 
         const weightMatch = response.match(WEIGHT_REGEX);
         if (weightMatch) {
@@ -81,3 +86,23 @@ export class WebSerialScale extends WebSerialDevice {
         }
     }
 }
+
+export class WebSerialAdamScale extends WebSerialScale {
+    /** @returns {import("./web_serial_device").SerialPortOptions} */
+    get serialPortOptions() {
+        return { baudRate: 4800, dataBits: 8, stopBits: 1, parity: "none" };
+    }
+
+    async supported() {
+        return true;
+    }
+
+    /** @returns {Promise<number | null>} the new weight or null if it didn't change */
+    async readWeight() {
+        await this.write("P\r\n");
+        const weightMatch = (await this.readUntil("\r")).match(ADAM_WEIGHT_REGEX);
+        return weightMatch ? parseFloat(weightMatch[1]) : null;
+    }
+}
+
+export const WEB_SERIAL_SCALES = [WebSerialScale, WebSerialAdamScale];
