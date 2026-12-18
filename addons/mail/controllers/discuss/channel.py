@@ -40,7 +40,7 @@ class ChannelController(http.Controller):
         if not channel:
             raise NotFound()
         domain = [
-            ("res_id", "=", channel_id),
+            ("res_id", "=", channel.id),
             ("model", "=", "discuss.channel"),
             ("message_type", "!=", "user_notification"),
         ]
@@ -132,10 +132,11 @@ class ChannelController(http.Controller):
         if not channel:
             raise NotFound()
         domain = [
-            ["res_id", "=", channel_id],
+            ["res_id", "=", channel.id],
             ["res_model", "=", "discuss.channel"],
         ]
         if before:
             domain.append(["id", "<", before])
+        domain += channel._get_visible_attachments_domain()
         # sudo: ir.attachment - reading attachments of a channel that the current user can access
         return request.env["ir.attachment"].sudo().search(domain, limit=limit, order="id DESC")._attachment_format()

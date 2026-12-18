@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
+import json
 from datetime import datetime
 from unittest.mock import patch
 
@@ -35,6 +36,7 @@ class TestChannelInternals(MailCommon):
             signature='--\nEvite'
         )
         cls.partner_employee_nomail = cls.user_employee_nomail.partner_id
+        cls._create_portal_user()
 
     def test_channel_member_cannot_be_public_user(self):
         """Public users can only join channels as guest."""
@@ -282,6 +284,65 @@ class TestChannelInternals(MailCommon):
         self.assertFalse(message_format2['parent_id'], "should not allow parent from wrong thread")
         message_format3 = channels[1].message_post(body='Body3', parent_id=message.id + 100)
         self.assertFalse(message_format3['parent_id'], "should not allow non-existing parent")
+
+    def test_messages_hidden_from_non_employees(self):
+        self.test_channel.add_members(
+            partner_ids=(self.partner_employee + self.partner_employee_nomail + self.partner_portal).ids,
+            guest_ids=self.guest.ids,
+        )
+        channel = self.test_channel.with_user(self.user_employee)
+        note = channel.message_post(body="hidden note", message_type="comment", subtype_xmlid="mail.mt_note")
+        with self.mock_bus():
+            reply = channel.message_post(
+                body="visible reply",
+                message_type="comment",
+                parent_id=note.id,
+                subtype_xmlid="mail.mt_comment",
+            )
+        reply_notifs = self._new_bus_notifs.filtered(lambda notif: "visible reply" in notif.message)
+        self.assertEqual(
+            [json.loads(notif.channel) for notif in reply_notifs],
+            [[self.cr.dbname, "discuss.channel", channel.id]],
+        )
+        self.assertNotIn("hidden note", reply_notifs.message)
+        channel.message_post(body="last hidden note", message_type="comment", subtype_xmlid="mail.mt_note")
+        for user, parent, last_message in (
+            (self.user_portal, self.env["mail.message"], reply),
+            (self.user_employee, note, channel.message_ids[0]),
+        ):
+            with self.subTest(user=user.name):
+                self.assertEqual(
+                    reply.with_user(user).message_format()[0].get("parentMessage", {}).get("id", False),
+                    parent.id,
+                )
+                self.assertEqual(
+                    channel.with_user(user).channel_fetch_preview()[0]["last_message"]["id"],
+                    last_message.id,
+                )
+        members = channel.channel_member_ids
+        for member, unread_counter in (
+            (members.filtered(lambda member: member.partner_id == self.partner_portal), 1),
+            (members.filtered(lambda member: member.guest_id == self.guest), 1),
+            (members.filtered(lambda member: member.partner_id == self.partner_employee_nomail), 3),
+        ):
+            with self.subTest(member=member.partner_id.name or member.guest_id.name):
+                self.assertEqual(member.message_unread_counter, unread_counter)
+
+    def test_web_push_of_message_hidden_from_non_employees(self):
+        group = self.env["discuss.channel"].with_user(self.user_employee).create_group(
+            partners_to=(self.partner_employee + self.partner_portal).ids,
+        )
+        for subtype_xmlid, expected in (
+            ("mail.mt_comment", self.partner_employee + self.partner_portal),
+            ("mail.mt_note", self.partner_employee),
+        ):
+            with (
+                self.subTest(subtype_xmlid=subtype_xmlid),
+                patch.object(type(group), "_notify_thread_by_web_push", autospec=True) as web_push_mock,
+            ):
+                group.message_post(body="message", message_type="comment", subtype_xmlid=subtype_xmlid)
+                recipients_data = web_push_mock.call_args.args[2]
+                self.assertEqual({recipient["id"] for recipient in recipients_data}, set(expected.ids))
 
     def test_channel_message_post_with_voice_attachment(self):
         """ Test 'voice' info being supported to create voice metadata. """
