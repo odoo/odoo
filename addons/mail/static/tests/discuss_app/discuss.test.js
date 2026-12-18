@@ -753,7 +753,7 @@ test("Can right-click on message to opens message actions dropdown", async () =>
     await waitFor(".o-dropdown-item:contains('Bookmark'):count(1)");
     await waitFor(".o-dropdown-item:contains('Mark as Unread'):count(1)");
     await waitFor(".o-dropdown-item:contains('Reply'):count(1)");
-    await waitFor(".o-dropdown-item:contains('Reply'):count(1)");
+    await waitFor(".o-dropdown-item:contains('Create Thread'):count(1)");
     await waitFor(".o-dropdown-item:contains('Copy Text'):count(1)");
     await waitFor(".o-dropdown-item:contains('Pin'):count(1)");
     await waitFor(".o-mail-Message:eq(0).o-selected:count(1)");
