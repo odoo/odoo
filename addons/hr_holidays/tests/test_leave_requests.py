@@ -3136,14 +3136,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             self.assertEqual(form.request_date_from, self.tuesday)
             self.assertEqual(form.request_date_to, self.tuesday)
         self.assertEqual((form.record.request_hour_from, form.record.request_hour_to), (9, 13))
-
-    def test_a_request_in_hours_saved_from_the_form_counts_its_days(self):
-        """ A request in hours saved from the form is counted in days too. """
-        with Form(self.env['hr.leave']) as form:
-            form.employee_id = self.employee_emp
-            form.work_entry_type_id = self.holidays_type_hours
-            form.request_date_hour_from = self._utc(datetime(2030, 9, 3, 9, 0))
-            form.request_date_hour_to = self._utc(datetime(2030, 9, 3, 12, 0))
+        # A request in hours saved from the form is counted in days too (lunch from 12 to 13)
         self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.5}])
 
     def test_a_write_that_moves_one_bound_answers_the_other(self):
@@ -3671,34 +3664,20 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertEqual(len(result['messages']), 1)
         self.assertRegex(result['messages'][0]['message'], r"unapprove it first \(Bastien HrManager: .*\)\.\nTo import it as a new time off request")
 
-    def test_display_name_follows_the_employee_grouping(self):
-        leave = self.env['hr.leave'].create({
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'request_date_from': date(2024, 1, 8),
-            'request_date_to': date(2024, 1, 8),
-        }).with_context(hide_employee_name=True)
-        self.assertIn(leave.employee_id.name, leave.display_name)
-        self.assertNotIn(leave.employee_id.name, leave.with_context(group_by=['employee_id']).display_name)
-
-    def test_display_name_without_employee_starts_with_the_duration(self):
-        leave = self.env['hr.leave'].create({
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'request_date_from': date(2024, 1, 8),
-            'request_date_to': date(2024, 1, 8),
-        })
-        self.env.invalidate_all()
-        leave = leave.with_user(self.user_hrmanager).with_context(hide_employee_name=True, group_by=['employee_id'])
-        self.assertEqual(leave.display_name, "1d NotLimitedHR")
-
     def test_display_name_follows_the_user(self):
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_emp_id,
             'work_entry_type_id': self.holidays_type_1.id,
             'request_date_from': date(2024, 1, 8),
             'request_date_to': date(2024, 1, 8),
-        }).with_context(hide_employee_name=True, group_by=['employee_id'])
+        })
+        # The name of the employee is only left out when the requests are grouped by employee
+        self.assertIn(leave.employee_id.name, leave.with_context(hide_employee_name=True).display_name)
+        self.env.invalidate_all()
+        leave = leave.with_context(hide_employee_name=True, group_by=['employee_id'])
+        self.assertNotIn(leave.employee_id.name, leave.display_name)
+        # Without the employee, the name starts with the duration
+        self.assertEqual(leave.with_user(self.user_hrmanager).display_name, "1d NotLimitedHR")
         self.assertIn(self.holidays_type_1.name, leave.with_user(self.user_hrmanager).display_name)
         self.assertNotIn(self.holidays_type_1.name, leave.with_user(self.user_employee).display_name,
                          "the time type is only shown to the time off officers")
