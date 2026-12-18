@@ -192,6 +192,40 @@ class TestPricelist(ProductVariantsCommon):
 
         self.assertEqual(res_partner.property_product_pricelist, pl_first)
 
+    def test_31_pricelists_order_in_branch(self):
+        """Check that a branch defaults to the pricelists of the closest company, and only then to
+        those without company, even when the latter have a lower sequence."""
+        root = self.env.company
+        branch = self._create_company(name="Branch", parent_id=root.id)
+        self.env.user.company_ids += branch
+        partner = self.env['res.partner'].create({'name': "Branch customer"})
+        belgian_partner = self.env['res.partner'].create({
+            'name': "Belgian branch customer", 'country_id': self.env.ref('base.be').id,
+        })
+        shared_pricelist = self._create_pricelist(name="Shared", company_id=False, sequence=1)
+        shared_eu_pricelist = self._create_pricelist(
+            name="Shared EU",
+            company_id=False,
+            sequence=1,
+            country_group_ids=self.env.ref('base.europe').ids,
+        )
+        root_pricelist = self._create_pricelist(name="Root", company_id=root.id, sequence=2)
+        branch_pricelist = self._create_pricelist(name="Branch", company_id=branch.id, sequence=3)
+
+        def assert_default_pricelists(company, expected, expected_belgian):
+            (partner + belgian_partner).invalidate_recordset(['property_product_pricelist'])
+            self.assertEqual(partner.with_company(company).property_product_pricelist, expected)
+            self.assertEqual(
+                belgian_partner.with_company(company).property_product_pricelist, expected_belgian,
+            )
+
+        assert_default_pricelists(branch, branch_pricelist, branch_pricelist)
+        branch_pricelist.action_archive()
+        assert_default_pricelists(branch, root_pricelist, self.pricelist_eu)
+        # Without parent, the pricelists without company keep competing by sequence with the
+        # company's own pricelists.
+        assert_default_pricelists(root, shared_pricelist, shared_eu_pricelist)
+
     def test_40_specific_property_product_pricelist(self):
         """Ensure that that ``specific_property_product_pricelist`` value only gets set
         when changing ``property_product_pricelist`` to a non-default value for the partner.
