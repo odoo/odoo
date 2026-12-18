@@ -2,7 +2,7 @@
 
 {
     'name': "Project Purchase",
-    'summary': "Monitor purchase in project",
+    'summary': 'Link purchase orders to projects and track purchase costs',
     'category': 'Services/Project',
     'depends': ['purchase', 'project_account'],
     'demo': [

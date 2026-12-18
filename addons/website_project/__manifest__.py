@@ -3,9 +3,9 @@
 {
     'name': 'Online Task Submission',
     'category': 'Website/Website',
-    'summary': 'Add a task suggestion form to your website',
+    'summary': 'Create tasks from a form on your website',
     'description': """
-Generate tasks in Project app from a form published on your website. This module requires the use of the *Form Builder* module in order to build the form.
+Lets you build website forms that create tasks in a project, linked to the matching customer.
     """,
     'depends': ['website', 'project'],
     'data': [

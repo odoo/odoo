@@ -3,9 +3,11 @@
 
 {
     'name': 'Project Expenses',
-    'category': 'Services/expenses',
-    'summary': 'Project expenses',
-    'description': 'Bridge created to add the number of expenses linked to an AA to a project form',
+    'category': 'Services/Project',
+    'summary': 'Track the expenses charged to your projects',
+    'description': """
+Adds an Expenses view to the project top bar listing the expenses allocated to the project's analytic account.
+    """,
     'depends': ['project', 'hr_expense'],
     'data': [
         'views/project_project_views.xml',
