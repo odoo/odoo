@@ -472,7 +472,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             and vals['date'] >= start
             and vals['date'] <= end
         ]
-        self.assertTrue(len(list({vals['work_entry_type_id'] for vals in work_entries_vals})), 1)
+        self.assertEqual(len({vals['work_entry_type_id'] for vals in work_entries_vals}), 1)
         leave = self.env['hr.leave.generate.multi.wizard'].create({
             'name': 'Holiday!!!',
             'company_id': self.env.company.id,
@@ -488,7 +488,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             and vals['date'] >= start
             and vals['date'] <= end
         ]
-        self.assertTrue(len(list({vals['work_entry_type_id'] for vals in work_entries_vals})), 2)
+        self.assertEqual(len({vals['work_entry_type_id'] for vals in work_entries_vals}), 2)
 
     def test_split_leaves_by_entry_type(self):
         work_entry_type_paid, work_entry_type_unpaid = self.env['hr.work.entry.type'].create([
