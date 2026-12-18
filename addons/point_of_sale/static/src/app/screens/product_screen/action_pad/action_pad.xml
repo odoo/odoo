@@ -14,7 +14,10 @@
                         <span t-if="this.currentOrder.preset_id?.name" t-out="this.currentOrder.preset_id?.name" />
                         <span t-else="">Preset</span>
                     </button>
-                    <button aria-label="Save order" t-att-disabled="this.pos.getOrder().isEmpty()" class="btn btn-secondary btn-lg ms-auto" t-on-click="() => this.pos.clickSaveOrder()">
+                    <button t-if="this.pos.config.iface_printbill and this.pos.config.module_pos_restaurant" aria-label="Print bill" title="Print bill" t-att-disabled="this.currentOrder.isEmpty()" class="btn btn-secondary btn-lg ms-auto" t-on-click="this.clickPrintBill">
+                        <i class="oi" data-icon="receipt_long" aria-hidden="true"/>
+                    </button>
+                    <button t-else="" aria-label="Save order" t-att-disabled="this.pos.getOrder().isEmpty()" class="btn btn-secondary btn-lg ms-auto" t-on-click="() => this.pos.clickSaveOrder()">
                         <i class="oi" data-icon="upload"/>
                     </button>
                     <button aria-label="More options" class="button mobile-more-button btn btn-secondary btn-lg" t-on-click="() => this.props?.onClickMore?.()">
