@@ -300,7 +300,7 @@ class PdpFlow(models.Model):
                 previous_flow = (flow.initial_flow_id + flow.initial_flow_id.rectificative_flow_ids - flow).sorted('id')[-1]
                 if previous_flow.state not in FLOW_SENT_STATES:
                     flow._message_post_once(_(
-                        "Previous flow %(name)s shoul have been sent.",
+                        "Previous flow %(name)s should have been sent.",
                         name=previous_flow.name
                     ))
                     continue
@@ -540,7 +540,7 @@ class PdpFlow(models.Model):
         ctx = dict(self.env.context)
         today = fields.Date.context_today(self)
         for flow in self:
-            if flow.error_moves_count and not (ctx.get('ignore_error_invoices') or today == flow.due_period_end):
+            if flow.error_moves_count and not (ctx.get('ignore_error_invoices') or today >= flow.due_period_end):
                 raise UserError(_(
                     "This flow still contains invoices with validation errors. "
                     "Fix them or use the 'Send without invalid invoices' button.",
@@ -606,16 +606,11 @@ class PdpFlow(models.Model):
         sudo_ready_flows = self.sudo().search([
             ('company_id', '=', company.id),
             ('state', '=', 'ready'),
-            '|',
-            ('initial_flow_id', '!=', None),
-            ('due_period_start', '>=', today),
-            ('due_period_end', '<=', today),
+            ('period_end', '<', today),
         ])
         for flow in sudo_ready_flows:
             try:
                 if flow.transmission_type == 'initial':
-                    if today < flow.due_period_start:
-                        continue
                     if flow.error_moves_count and today < flow.due_period_end:
                         continue
                 else:
@@ -630,3 +625,9 @@ class PdpFlow(models.Model):
                 )
             except Exception:
                 _logger.exception('Failed to send Flow 10 %s', flow.name)
+            finally:
+                if flow.state == 'ready' and today == flow.due_period_end:
+                    flow._message_post_once(_(
+                        "Today is the deadline to send this flow and it has not been sent yet. "
+                        "Please check it and send it manually.",
+                    ))
