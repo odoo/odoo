@@ -278,7 +278,7 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         Scenario:
             - Allocation A: 2025-01-01 to 2025-12-31 (20 days)
             - Allocation B: 2026-01-01, no end date (20 days)
-            - Leave: 2025 (1 day)
+            - Leaves: 2025-06-02 and 2025-12-31 (1 day each)
         """
         self.env['hr.leave.allocation'].create([
             {
@@ -303,6 +303,13 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
                 'request_date_from': '2025-06-02',
                 'request_date_to': '2025-06-02',
             },
+            # A leave on the allocation's last day must be deducted from it
+            {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': self.leave_type.id,
+                'request_date_from': '2025-12-31',
+                'request_date_to': '2025-12-31',
+            },
         ]).action_approve()
 
         domain = [
@@ -314,8 +321,8 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         left_2025 = left_records.filtered(lambda l: l.date_from.year == 2025)
         left_2026 = left_records.filtered(lambda l: l.date_from.year == 2026)
 
-        # Allocation A (2025): 20 - 1 = 19
-        self.assertEqual(sum(left_2025.mapped('number_of_days')), 19)
+        # Allocation A (2025): 20 - 2 = 18
+        self.assertEqual(sum(left_2025.mapped('number_of_days')), 18)
         # Allocation B (2026, no end date): untouched at 20
         self.assertEqual(sum(left_2026.mapped('number_of_days')), 20)
 
