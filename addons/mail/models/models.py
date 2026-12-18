@@ -81,6 +81,46 @@ class Base(models.AbstractModel):
             check_access = 'write'
         return ((Domain.TRUE, check_access),)
 
+    @api.model
+    def _mail_search_readable_query(self, res_ids, inverse_field):
+        """ Return a query of the records of ``self`` whose messages and
+        activities the current user can read through the document access.
+
+        :param list[int] | None res_ids: records to restrict to, all if None
+        :param Field | None inverse_field: field the search comes from
+        """
+        # Start with a false domain and at each step:
+        # 1. domain_operation is the remaining records
+        # 2. update the remaining to remove currently handled records
+        # 3. add to comodel_domain, the records with their access rule
+        # Then: add known ids for simpler query and optimize with sudo
+        # (because the rules are applied with sudo permissions) and search.
+        comodel_domain = Domain.FALSE
+        comodel_domain_remaining = Domain.TRUE
+        only_read = bool(inverse_field)
+        for domain_operation, doc_operation in self._mail_get_operation_for_mail_message_operation('read'):
+            domain_operation, comodel_domain_remaining = (
+                comodel_domain_remaining & domain_operation,
+                comodel_domain_remaining & ~domain_operation,
+            )
+            comodel_rule = self._access_domain(doc_operation)
+            if comodel_rule.is_false():
+                only_read = False
+                continue
+            if doc_operation == 'read':
+                comodel_rule = Domain.TRUE  # covered by the search below
+            else:
+                only_read = False
+            comodel_domain |= (domain_operation & comodel_rule)
+        if res_ids is not None:
+            comodel_domain &= Domain('id', 'in', res_ids)
+        if not (only_read and inverse_field.model_name == self._name):
+            # if we only read and we have access
+            comodel_domain &= self._access_domain('read')
+        comodel = self.sudo()
+        comodel_domain = comodel_domain.optimize_full(comodel)
+        return comodel._search(comodel_domain)
+
     # ------------------------------------------------------------
     # FIELDS HELPERS
     # ------------------------------------------------------------
