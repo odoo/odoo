@@ -756,6 +756,57 @@ class TestActivitySystrayBusNotify(TestActivityCommon):
                 activities.unlink()
 
     @users('employee')
+    def test_notify_unlink_activity_in_user_timezone(self):
+        """Unlink uses the responsible's date, not the deleting user's date."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'Asia/Tokyo'
+        activity_vals = self.activity_vals[2] | {
+            'date_deadline': date(2024, 1, 2),
+            'user_id': self.user_employee_2.id,
+        }
+        with freeze_time("2024-01-01 15:30:00"):
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activity = self.env['mail.activity'].with_user(self.user_employee_2).create(activity_vals)
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activity.with_user(self.env.user).unlink()
+
+    @users('employee')
+    def test_notify_create_write_unlink_mixed_user_timezones(self):
+        """All notifications use each responsible's date in a mixed batch."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'Asia/Tokyo'
+        activity_vals = [
+            self.activity_vals[2] | {
+                'date_deadline': date(2024, 1, 2),
+                'user_id': user.id,
+            }
+            for user in self.user_employee_2 + self.env.user
+        ]
+        with freeze_time("2024-01-01 15:30:00"):
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activities = self.env['mail.activity'].create(activity_vals)
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activities.write({'date_deadline': date(2024, 1, 3)})
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_created": True, "count_diff": 1})):
+                activities.write({'date_deadline': date(2024, 1, 2)})
+            with self.assertBus(BusResult(self.user_employee_2, "mail.activity/updated", {"activity_deleted": True, "count_diff": -1})):
+                activities.unlink()
+
+    @users('employee')
+    def test_notify_activity_behind_utc(self):
+        """A future local activity is not counted when deleted by a UTC user."""
+        self.env.user.tz = 'UTC'
+        self.user_employee_2.tz = 'America/Los_Angeles'
+        activity_vals = self.activity_vals[2] | {
+            'date_deadline': date(2024, 1, 2),
+            'user_id': self.user_employee_2.id,
+        }
+        with freeze_time("2024-01-02 07:30:00"):
+            with self.assertBus([]):
+                activity = self.env['mail.activity'].with_user(self.user_employee_2).create(activity_vals)
+                activity.with_user(self.env.user).unlink()
+
+    @users('employee')
     def test_notify_role_only_activities(self):
         """Check that creating or unlinking an activity assigned only to a role does not trigger user-specific bus notifications."""
         role_activity_vals = [

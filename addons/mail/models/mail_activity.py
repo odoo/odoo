@@ -333,6 +333,21 @@ class MailActivity(models.Model):
     # ORM overrides
     # ------------------------------------------------------
 
+    def _get_todo_activities_by_user(self, timestamp=None):
+        """Return active and due activities per responsible, in their own timezone."""
+        timestamp = fields.Datetime.now() if timestamp is None else timestamp
+        todo_activities_by_user = {}
+        for user, user_activities in self.grouped('user_id').items():
+            if not user:
+                continue
+            today = fields.Date.context_today(
+                self.with_context(tz=user.tz or 'UTC'), timestamp=timestamp,
+            )
+            todo_activities_by_user[user] = user_activities.filtered(
+                lambda activity: activity.active and activity.date_deadline <= today
+            )
+        return todo_activities_by_user
+
     @api.model_create_multi
     def create(self, vals_list):
         activities = super(MailActivity, self).create(vals_list)
@@ -365,21 +380,18 @@ class MailActivity(models.Model):
                 self.env[model].browse(res_ids).message_subscribe(partner_ids=pids)
 
         # send notifications about activity creation
-        today = fields.Date.context_today(activities)
-        todo_activities = activities.filtered(lambda act: act.active and act.date_deadline <= today and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+        for user, user_activities in activities._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": len(user_activities)})
         return activities
 
     def write(self, vals):
-        today = fields.Date.context_today(self)
+        timestamp = fields.Datetime.now()
 
         def get_user_todo_activity_count(activities):
             return {
-                user: len(user_activities.filtered(lambda a: a.active and a.date_deadline <= today))
-                for user, user_activities in activities.grouped('user_id').items()
-                if user
+                user: len(user_activities)
+                for user, user_activities in activities._get_todo_activities_by_user(timestamp).items()
             }
 
         original_user_todo_activity_count = None
@@ -419,9 +431,8 @@ class MailActivity(models.Model):
         return res
 
     def unlink(self):
-        todo_activities = self.filtered(lambda act: act.active and act.date_deadline <= fields.Date.today() and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+        for user, user_activities in self._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": -len(user_activities)})
         return super().unlink()
 
