@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from psycopg2.errors import CheckViolation
 
+from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import freeze_time
 from odoo.exceptions import AccessError, ValidationError
@@ -1062,6 +1063,43 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(changes, {
             '(Job)': ('Developer', 'Manager'),
             '(Job Title)': ('Old Title', 'New Title'),
+        })
+
+    def test_multi_version_changes_untrackable_field(self):
+        """A changed html field is listed as changed, without old and new values."""
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'job_title': 'Old Title',
+        })
+
+        # Tracking cannot format html (nor json, like the analytic distribution):
+        # the field is only flagged as changed, the other fields keep their values
+        changes = employee.get_multi_version_changes({
+            'job_title': 'New Title',
+            'departure_description': '<p>New description</p>',
+        })
+        self.assertEqual(changes, {
+            '(Job Title)': ('Old Title', 'New Title'),
+            '(Additional Information)': False,
+        })
+
+    def test_multi_version_changes_many2many(self):
+        """A many2many change shows the records before and after the form's commands."""
+        country = self.env['res.country'].create({'name': 'Testland', 'code': 'XT'})
+        state_a = self.env['res.country.state'].create({'name': 'State A', 'code': 'A', 'country_id': country.id})
+        self.env['res.country.state'].create({'name': 'State B', 'code': 'B', 'country_id': country.id})
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'private_country_id': country.id,
+        })
+
+        # The allowed states are the states of the private country, A and B.
+        # The form sends a command to remove A, so only B is left
+        changes = employee.get_multi_version_changes({
+            'allowed_country_state_ids': [Command.unlink(state_a.id)],
+        })
+        self.assertEqual(changes, {
+            '(Allowed Country State)': ('State A (XT), State B (XT)', 'State B (XT)'),
         })
 
     def test_version_id_context_multi_employees(self):

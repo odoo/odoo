@@ -32,6 +32,13 @@ from .hr_employee_location import DAYS
 # field for users that don't have access to `hr.employee`.
 _ALLOW_READ_HR_EMPLOYEE = object()
 
+# Field types the multi-version update dialog shows with their old and new
+# values, formatted by mail.tracking.mixin._create_mail_tracking_values
+_TRACKABLE_FIELD_TYPES = {
+    'integer', 'float', 'char', 'text', 'monetary', 'datetime', 'date',
+    'boolean', 'selection', 'many2one', 'many2many',
+}
+
 
 class HrEmployee(models.Model):
     """
@@ -3223,22 +3230,32 @@ class HrEmployee(models.Model):
     def get_multi_version_changes(self, version_changes):
         """Return a human-readable preview of changes to apply on several versions (web client).
 
-        :param dict version_changes: ``{field_name: new_value}`` (ids for
-            relational fields)
+        :param dict version_changes: ``{field_name: new_value}`` (id for
+            many2one fields, commands for x2many fields)
         :return: ``{'(Field label)': (old_value, new_value)}`` with values
-            formatted as in tracking messages, old values read on ``self``
+            formatted as in tracking messages, old values read on ``self``;
+            ``{'(Field label)': False}`` for other field types (json, html,
+            one2many...), shown as a plain "Value changed"
         :rtype: dict
         """
         version_changes_to_display = {}
         for field_name in version_changes:
             new_value = version_changes[field_name]
             field = self.env['hr.version']._fields[field_name]
-            if field.relational:
+            col_info = self._track_get_fields_info([field_name])[field_name]
+            display_field_name = '(' + col_info['string'] + ')'
+            if field.type not in _TRACKABLE_FIELD_TYPES:
+                version_changes_to_display[display_field_name] = False
+                continue
+            if field.type == 'many2many':
+                # the form sends commands ([4, id] to add, [3, id] to remove...): apply them to the current value
+                new_value = self.env['hr.version'].new({
+                    field_name: [Command.set(self[field_name].ids), *new_value],
+                })[field_name]
+            elif field.relational:
                 new_value = self.env[field.comodel_name].search([('id', 'in', new_value)])
             tracking_values = self._create_mail_tracking_values(
-                self[field_name], new_value,
-                field_name, self._track_get_fields_info([field_name])[field_name],
+                self[field_name], new_value, field_name, col_info,
             )
-            display_field_name = '(' + tracking_values['field_label'] + ')'
             version_changes_to_display[display_field_name] = (tracking_values['old_value'], tracking_values['new_value'])
         return version_changes_to_display
