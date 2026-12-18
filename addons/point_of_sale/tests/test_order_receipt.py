@@ -361,13 +361,14 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
             'pos_config': self.main_pos_config,
             'line_data': [
                 {'product_id': combo_product.id, 'qty': 2, 'price_unit': 0},
-                {'product_id': product_b.id, 'qty': 2},
-                {'product_id': product_c.id, 'qty': 2},
+                {'product_id': product_b.id, 'qty': 2, 'full_product_name': 'Product B'},
+                {'product_id': product_c.id, 'qty': 2, 'full_product_name': 'Product C'},
             ],
         })
         order.lines[1:].combo_parent_id = order.lines[0]
         parent_data = order._order_receipt_generate_line_data()[0]
         self.assertEqual(parent_data['unit_price'], order._order_receipt_format_currency(8))  # (2 * 5 + 2 * 3) / 2
+        self.assertEqual(parent_data['child_combo_lines'], ['2 Product B', '2 Product C'])
 
     def test_split_per_product_preserves_combo_children(self):
         """Test that split_per_product keeps combo parent + children on the same ticket."""
@@ -747,7 +748,7 @@ class TestPosOrderReceipt(TestPointOfSaleHttpCommon, CommonPosTest):
         order, _ = self.create_backend_pos_order({
             'pos_config': self.main_pos_config,
             'line_data': [
-                {'product_id': product.id, 'qty': 1, 'full_product_name': f"{product.name} (40)"},
+                {'product_id': product.id, 'qty': 1, 'full_product_name': f"{product.name} (40)", 'extra_tax_data': {'discount_value': 40}},
                 {'product_id': product.id, 'qty': 1},
             ],
         })

@@ -52,6 +52,8 @@ test("ticket data renders totals, cashier, payments, order lines and qr code for
                 css: "tbody[name='company_info']",
                 text: "Hoot",
             },
+            { css: "tr[name='taxes_line']", text: "on $ 300.00" },
+            { css: "tr", text: "Base", negation: true },
         ],
     });
 });
@@ -94,7 +96,6 @@ test("ticket data renders tip lines and line css rules", async () => {
             {
                 name: "Tips",
                 quantity: "1",
-                price_unit: "1.00",
                 line_price: "1.00",
             },
         ],
@@ -121,6 +122,10 @@ test("ticket data shows the unit price on combos, not on their items", async () 
     expect(data.lines).toHaveLength(1 + comboLine.combo_line_ids.length);
     expect(unitPrices).toHaveLength(1);
     expect(unitPrices[0].textContent).toInclude("375.00"); // Combo items 100 + 200, taxed 25%
+    // Each combo choice is printed on its own line, its quantity next to its name
+    expect([...ticket.querySelectorAll(".combo-child-qty")].map((el) => el.textContent)).toEqual(
+        comboLine.combo_line_ids.map((child) => `${child.qty} ${child.full_product_name}`)
+    );
 });
 
 test("ticket data does not render internal notes", async () => {
