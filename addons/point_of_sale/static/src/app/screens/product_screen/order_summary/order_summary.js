@@ -349,7 +349,7 @@ export class OrderSummary extends Component {
             const decreaseLine = this.currentOrder.lines.find(
                 (line) => line.uuid === decreaseLineUuid
             );
-            if (decreaseLine) {
+            if (decreaseLine?.qty < 0) {
                 current_saved_quantity += decreaseLine.qty;
             }
         }
@@ -378,11 +378,12 @@ export class OrderSummary extends Component {
                 const existing = selectedLine.order_id.lines.find(
                     (line) => line.uuid === existingUuid
                 );
-                if (existing) {
+                if (existing?.qty < 0) {
                     return existing;
                 }
             }
             const data = selectedLine.serializeForORM({ keepCommands: true });
+            delete data.id;
             delete data.uuid;
             newLine = this.pos.models["pos.order.line"].create(
                 {
