@@ -374,6 +374,11 @@ export class SelfOrder extends Reactive {
         let order = this.currentOrder;
         const orderHasChanges = Object.keys(order.changes).length > 0;
 
+        if (this.config.use_presets && !order.preset_id) {
+            this.router.navigate("location");
+            return;
+        }
+
         // Stand number page will recall this function after the stand number is set
         if (
             service === "table" &&
