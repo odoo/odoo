@@ -720,6 +720,8 @@ class AccountMoveLine(models.Model):
             if po_line := line.purchase_line_id:
                 msg = ""
                 discounted_price = line.price_unit * (1 - line.discount / 100)
+                if line.product_uom_id and line.product_uom_id != po_line.uom_id:
+                    discounted_price = line.product_uom_id._compute_price(discounted_price, po_line.uom_id)
                 if price_compare := line.currency_id.compare_amounts(po_line.price_unit_discounted, discounted_price):
                     msg += f" {'⬇' if price_compare > 0 else '⬆'} {po_line.currency_id.format(po_line.price_unit_discounted)}"
 
