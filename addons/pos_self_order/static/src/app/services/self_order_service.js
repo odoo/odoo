@@ -27,6 +27,14 @@ import { initLNA } from "@point_of_sale/app/utils/init_lna";
 
 const { DateTime } = luxon;
 
+/**
+ * Whether the name contains at least a first and a last name, as some payment providers reject a
+ * customer without a last name.
+ */
+export function isFullName(name) {
+    return (name || "").trim().split(/\s+/).length >= 2;
+}
+
 export class SelfOrder extends Reactive {
     constructor(...args) {
         super();
@@ -656,6 +664,14 @@ export class SelfOrder extends Reactive {
             .forEach((o) => this.data.localDeleteCascade(o));
     }
 
+    isFullNameRequired() {
+        const preset = this.currentOrder.preset_id || {};
+        return (
+            (preset.needsName || preset.needsPartner) &&
+            this.models["pos.payment.method"].some((pm) => pm.is_online_payment)
+        );
+    }
+
     isValidSelection(slot, partner) {
         const preset = this.currentOrder.preset_id || {};
         const { id, name, email, phone, street, city, country_id, state_id, zip } = partner || {};
@@ -669,6 +685,7 @@ export class SelfOrder extends Reactive {
         return (
             (!preset.needsSlot || DateTime.fromSQL(slot).isValid) &&
             (!preset.needsName || name) &&
+            (!this.isFullNameRequired() || isFullName(name)) &&
             (!preset.needsEmail || selectedPartner || isValidEmail(email)) &&
             (!preset.needsPartner || validPartnerInfos) &&
             (!phone || selectedPartner || isValidPhone(phone))
