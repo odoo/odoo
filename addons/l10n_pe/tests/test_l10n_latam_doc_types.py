@@ -46,6 +46,48 @@ class TestL10nPeLatamDocTypes(AccountTestInvoicingCommon):
         cls.document_type08 = cls.env.ref('l10n_pe.document_type08').id
         cls.document_type08b = cls.env.ref('l10n_pe.document_type08b').id
 
+    def test_l10n_pe_ubl_import_tax_sunat_code(self):
+        xml = b"""<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+    xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+    xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+  <cbc:ID>F001-00000001</cbc:ID>
+  <cbc:IssueDate>2024-02-13</cbc:IssueDate>
+  <cbc:InvoiceTypeCode>01</cbc:InvoiceTypeCode>
+  <cbc:DocumentCurrencyCode>PEN</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party>
+      <cac:PartyName><cbc:Name>test partner PE RUC</cbc:Name></cac:PartyName>
+      <cac:PartyTaxScheme><cbc:CompanyID>20462509236</cbc:CompanyID></cac:PartyTaxScheme>
+    </cac:Party>
+  </cac:AccountingSupplierParty>
+  <cac:LegalMonetaryTotal>
+    <cbc:PayableAmount currencyID="PEN">100.00</cbc:PayableAmount>
+  </cac:LegalMonetaryTotal>
+  <cac:InvoiceLine>
+    <cbc:ID>1</cbc:ID>
+    <cbc:InvoicedQuantity>1.0</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="PEN">100.00</cbc:LineExtensionAmount>
+    <cac:TaxTotal>
+      <cbc:TaxAmount currencyID="PEN">0.00</cbc:TaxAmount>
+      <cac:TaxSubtotal>
+        <cbc:TaxableAmount currencyID="PEN">100.00</cbc:TaxableAmount>
+        <cbc:TaxAmount currencyID="PEN">0.00</cbc:TaxAmount>
+        <cac:TaxCategory>
+          <cbc:Percent>0.00</cbc:Percent>
+          <cac:TaxScheme><cbc:ID>9998</cbc:ID><cbc:Name>INA</cbc:Name></cac:TaxScheme>
+        </cac:TaxCategory>
+      </cac:TaxSubtotal>
+    </cac:TaxTotal>
+    <cac:Item><cbc:Name>test product PE</cbc:Name></cac:Item>
+    <cac:Price><cbc:PriceAmount currencyID="PEN">100.00</cbc:PriceAmount></cac:Price>
+  </cac:InvoiceLine>
+</Invoice>"""
+        attachment = self.env['ir.attachment'].create({'name': 'bill.xml', 'raw': xml})
+        bill = self.company_data['default_journal_purchase']._create_document_from_attachment(attachment.ids)
+        self.assertEqual(bill.invoice_line_ids.tax_ids.mapped('l10n_pe_edi_tax_code'), ['9998'])
+
     def test_l10n_pe_document_type(self):
         """Test that the l10n latam document type is correctly set"""
 
