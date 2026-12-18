@@ -24,9 +24,9 @@ const chatterPatch = {
 
     changeThread() {
         super.changeThread(...arguments);
-        if (this.displayRating && this.state.thread) {
-            this.state.thread.ratingChatter = true;
-            this.state.thread.reviewChatter = this.reviewChatter;
+        if (this.displayRating && this.thread()) {
+            this.thread().ratingChatter = true;
+            this.thread().reviewChatter = this.reviewChatter;
         }
     },
 
@@ -36,25 +36,25 @@ const chatterPatch = {
 
     onReviewPostCallback() {
         this.state.showReviewComposer = false;
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = false;
         this.reloadReviews(thread);
     },
 
     onClickStarDomain(star) {
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = star;
         this.reloadReviews(thread);
     },
 
     onClickStarDomainReset() {
-        const { thread } = this.state;
+        const thread = this.thread();
         thread.selectedRating = false;
         this.reloadReviews(thread);
     },
 
     get ratingStats() {
-        return this.state.thread?.rating_stats;
+        return this.thread()?.rating_stats;
     },
 
     get threadShowDates() {

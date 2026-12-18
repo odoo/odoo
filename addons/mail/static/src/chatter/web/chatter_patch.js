@@ -134,7 +134,7 @@ const chatterPatch = {
                     }
                     if (isDragSourceExternalFile(ev.dataTransfer)) {
                         const files = [...ev.dataTransfer.files];
-                        if (!this.state.thread.id) {
+                        if (!this.thread().id) {
                             const saved = await this.props.saveRecord?.();
                             if (!saved) {
                                 return;
@@ -203,13 +203,13 @@ const chatterPatch = {
         }
         const partnerIds = []; // Ensure that we don't have duplicates
         let email;
-        (this.state.thread?.partner_fields ?? []).forEach((field) => {
+        (this.thread()?.partner_fields ?? []).forEach((field) => {
             const value = record._changes[field];
             if (record.data[field] !== undefined && value) {
                 partnerIds.push(value.id);
             }
         });
-        const field = this.state.thread?.primary_email_field;
+        const field = this.thread()?.primary_email_field;
         if (field) {
             const value = record._changes[field];
             if (record.data[field] !== undefined && value) {
@@ -247,7 +247,7 @@ const chatterPatch = {
      * @returns {import("models").Activity[]}
      */
     get activities() {
-        return this.state.thread?.sortedActivities ?? [];
+        return this.thread()?.sortedActivities ?? [];
     },
 
     get afterPostRequestList() {
@@ -269,7 +269,7 @@ const chatterPatch = {
     },
 
     get attachments() {
-        return this.state.thread?.sortedAttachments ?? [];
+        return this.thread()?.sortedAttachments ?? [];
     },
 
     /** Shows the amount of selected files, to confirm the selection at a glance. */
@@ -293,15 +293,13 @@ const chatterPatch = {
     },
 
     get hasPinnedMessages() {
-        return (
-            this.state.thread?.has_pinned_messages || this.state.thread?.pinnedMessages?.length > 0
-        );
+        return this.thread()?.has_pinned_messages || this.thread()?.pinnedMessages?.length > 0;
     },
     /**
      * @returns {boolean}
      */
     get isDisabled() {
-        return !this.state.thread.id || !this.state.thread?.hasReadAccess;
+        return !this.thread().id || !this.thread()?.hasReadAccess;
     },
 
     get requestList() {
@@ -321,7 +319,7 @@ const chatterPatch = {
     },
 
     get scheduledMessages() {
-        return this.state.thread?.sortedScheduledMessages ?? [];
+        return this.thread()?.sortedScheduledMessages ?? [];
     },
 
     get selectedAttachmentGroups() {
@@ -340,7 +338,7 @@ const chatterPatch = {
         if (threadId === false) {
             this.state.composerType = false;
         } else {
-            this.onThreadCreated?.(this.state.thread);
+            this.onThreadCreated?.(this.thread());
             this.onThreadCreated = null;
             this.closeSearch();
         }
@@ -362,7 +360,7 @@ const chatterPatch = {
     /** @override */
     async load(thread, requestList) {
         await super.load(...arguments);
-        if (!thread?.id || !this.state.thread?.eq(thread)) {
+        if (!thread?.id || !this.thread()?.eq(thread)) {
             return;
         }
         await thread.fetchThreadData(requestList.filter((r) => r !== "messages"));
@@ -377,7 +375,7 @@ const chatterPatch = {
     },
 
     onAddFollowers() {
-        this.load(this.state.thread, ["followers", "suggestedRecipients"]);
+        this.load(this.thread(), ["followers", "suggestedRecipients"]);
         if (this.props.hasParentReloadOnFollowersUpdate) {
             this.reloadParentView();
         }
@@ -393,12 +391,12 @@ const chatterPatch = {
         this.discardAttachmentSelection();
         if (isOpening) {
             this.rootRef().scrollTop = 0;
-            this.state.thread.scrollTop = "bottom";
+            this.thread().scrollTop = "bottom";
         }
     },
 
     async onClickAttachFile(ev) {
-        if (this.state.thread.id) {
+        if (this.thread().id) {
             return;
         }
         const saved = await this.props.saveRecord?.();
@@ -424,7 +422,7 @@ const chatterPatch = {
         const isOpening = this.state.activePanel !== CHATTER_PANEL.PINNED_MESSAGES;
         this.state.activePanel = isOpening ? CHATTER_PANEL.PINNED_MESSAGES : CHATTER_PANEL.NONE;
         if (isOpening) {
-            this.state.thread?.fetchPinnedMessages();
+            this.thread()?.fetchPinnedMessages();
         }
     },
     onClickSearch() {
@@ -450,7 +448,7 @@ const chatterPatch = {
 
     /** @param {import("models").Thread} thread */
     onFollowerChanged(thread) {
-        if (thread?.eq(this.state.thread)) {
+        if (thread?.eq(this.thread())) {
             this.reloadParentView();
         }
     },
@@ -479,7 +477,7 @@ const chatterPatch = {
             this.uploadHandlers.set(threadLocalId, async function handleUpload(data) {
                 try {
                     await self.attachmentUploader.uploadData(data, { thread });
-                    if (!thread.eq(self.state.thread)) {
+                    if (!thread.eq(self.thread())) {
                         return;
                     }
                     if (self.hasParentReloadOnAttachmentsChanged) {
@@ -490,7 +488,7 @@ const chatterPatch = {
                     if (self.rootRef()) {
                         self.rootRef().scrollTop = 0;
                     }
-                    self.state.thread.scrollTop = "bottom";
+                    self.thread().scrollTop = "bottom";
                 } finally {
                     self.uploadHandlers.delete(threadLocalId);
                 }
@@ -520,8 +518,8 @@ const chatterPatch = {
                 await this.reloadParentView();
             }
         };
-        if (this.state.thread.id) {
-            schedule(this.state.thread);
+        if (this.thread().id) {
+            schedule(this.thread());
         } else {
             this.onThreadCreated = schedule;
             this.props.saveRecord?.();
@@ -552,7 +550,7 @@ const chatterPatch = {
                 this.state.composerType = mode;
             }
         };
-        if (this.state.thread.id) {
+        if (this.thread().id) {
             toggle();
         } else {
             this.onThreadCreated = toggle;
@@ -576,7 +574,7 @@ const chatterPatch = {
         return (
             !this.isMobileOS &&
             this.props.hasAttachmentPreview &&
-            Boolean(this.state.thread.attachmentsInWebClientView.length)
+            Boolean(this.thread().attachmentsInWebClientView.length)
         );
     },
 

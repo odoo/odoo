@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="mail.Chatter">
-    <div t-if="this.state.thread" class="o-mail-Chatter w-100 h-100 flex-grow-1 d-flex flex-column bg-inherit" t-att-class="{ 'overflow-auto o-scrollbar-thin': this.props.isChatterAside, 'o-chatter-disabled': this.thread().id === false }" t-on-scroll="this.onScrollDebounced" t-ref="this.rootRef">
+    <div t-if="this.thread()" class="o-mail-Chatter w-100 h-100 flex-grow-1 d-flex flex-column bg-inherit" t-att-class="{ 'overflow-auto o-scrollbar-thin': this.props.isChatterAside, 'o-chatter-disabled': this.thread().id === false }" t-on-scroll="this.onScrollDebounced" t-ref="this.rootRef">
         <div class="o-mail-Chatter-top d-print-none position-sticky top-0" t-att-class="{ 'o-is-sticky': this.state.isTopStickyPinned }">
             <div class="o-mail-Chatter-topbar d-flex flex-shrink-0 flex-grow-0 overflow-x-auto o-gap-0_5">
                 <div t-if="this.state.activePanel !== this.CHATTER_PANEL.SEARCH" class="d-flex gap-1">
@@ -10,17 +10,17 @@
                         'btn-primary': this.state.composerType !== 'note',
                         'btn-secondary': this.state.composerType === 'note',
                         'active': this.state.composerType === 'message',
-                    }" t-att-disabled="!this.state.thread.canPostMessage and this.thread().id" data-hotkey="m" t-on-click="() => this.toggleComposer('message')">
+                    }" t-att-disabled="!this.thread().canPostMessage and this.thread().id" data-hotkey="m" t-on-click="() => this.toggleComposer('message')">
                         Send message
                     </button>
                     <button class="o-mail-Chatter-logNote btn text-nowrap" t-att-class="{
                         'btn-primary active': this.state.composerType === 'note',
                         'btn-secondary': this.state.composerType !== 'note',
-                    }" t-att-disabled="!this.state.thread.canPostMessage and this.thread().id" data-hotkey="shift+m" t-on-click="() => this.toggleComposer('note')">
+                    }" t-att-disabled="!this.thread().canPostMessage and this.thread().id" data-hotkey="shift+m" t-on-click="() => this.toggleComposer('note')">
                         Log note
                     </button>
                     <button t-if="this.props.has_activities" class="o-mail-Chatter-activity btn btn-secondary text-nowrap"
-                            t-att-disabled="!this.state.thread.canPostMessage and this.thread().id"
+                            t-att-disabled="!this.thread().canPostMessage and this.thread().id"
                             data-hotkey="shift+a" t-on-click="this.scheduleActivity">
                         <span>Activity</span>
                     </button>
@@ -29,7 +29,7 @@
                     <button t-if="this.state.activePanel !== this.CHATTER_PANEL.SEARCH" class="o-mail-Chatter-searchIcon btn btn-hover-action d-flex align-items-center flex-grow-0 flex-shrink-0 h-100 px-1 text-muted" aria-label="Search Messages" title="Search Messages" t-on-click="this.onClickSearch">
                         <i class="oi oi-fw" data-icon="search" aria-hidden="true"/>
                     </button>
-                    <SearchMessageInput t-else="" closeSearch.bind="this.closeSearch" thread="this.state.thread"/>
+                    <SearchMessageInput t-else="" closeSearch.bind="this.closeSearch" thread="this.thread()"/>
                 </div>
                 <button t-if="this.hasPinnedMessages" class="btn btn-hover-action p-1" aria-label="Pinned Messages" title="Pinned Messages" t-on-click="this.onClickPinnedMessages">
                     <i class="oi oi-fw" data-icon="push_pin" aria-hidden="true"/>
@@ -37,30 +37,30 @@
                 <button aria-label="Pop out Attachments" t-if="this.showsAttachmentPopout" class="btn btn-hover-action px-1" t-on-click="this.popoutAttachment">
                     <i class="oi oi-fw" data-icon="fullscreen_exit" aria-hidden="Pop out Attachments" title="Pop out Attachments"/>
                 </button>
-                <FileUploader t-if="this.attachments.length === 0" fileUploadClass="'o-mail-Chatter-fileUploader'" showUploadingText="false" multiUpload="true" onUploaded="this.onUploaded({ thread: this.state.thread })" onClick="(ev) => this.onClickAttachFile(ev)" t-key="this.state.thread.localId">
+                <FileUploader t-if="this.attachments.length === 0" fileUploadClass="'o-mail-Chatter-fileUploader'" showUploadingText="false" multiUpload="true" onUploaded="this.onUploaded({ thread: this.thread() })" onClick="(ev) => this.onClickAttachFile(ev)" t-key="this.thread().localId">
                     <t t-set-slot="toggler">
                         <t t-call="mail.Chatter.attachFiles"/>
                     </t>
                 </FileUploader>
                 <t t-else="" t-call="mail.Chatter.attachFiles"/>
                 <div class="o-mail-Followers d-flex">
-                    <Dropdown position="'bottom-end'" menuClass="'o-mail-Followers-dropdown ' + this.store.discussDropdownMenuClass(this.ancestors)" state="this.followerListDropdown" disabled="!this.state.thread.id" menuRef="this.followerListNavigation.menuRef" navigationOptions="this.followerListNavigation.navigationOptions">
-                        <button t-att-class="'o-mail-Followers-button btn btn-hover-action d-flex align-items-center text-action px-1 ' + (this.state.thread.selfFollower ? 'active' : '')" t-att-disabled="this.isDisabled" t-att-title="this.followerButtonLabel">
-                            <i class="oi oi-fw" aria-hidden="true" t-attf-class="{{ this.state.thread.selfFollower ? 'oi-filled' : '' }}" t-attf-data-icon="person"/>
-                            <i t-if="this.state.thread.id and this.state.thread.followersCount === undefined" class="oi oi-spin" data-icon="autorenew"/>
-                            <sup t-else="" class="o-mail-Followers-counter" t-out="this.state.thread.followersCount ?? 0"/>
+                    <Dropdown position="'bottom-end'" menuClass="'o-mail-Followers-dropdown ' + this.store.discussDropdownMenuClass(this.ancestors)" state="this.followerListDropdown" disabled="!this.thread().id" menuRef="this.followerListNavigation.menuRef" navigationOptions="this.followerListNavigation.navigationOptions">
+                        <button t-att-class="'o-mail-Followers-button btn btn-hover-action d-flex align-items-center text-action px-1 ' + (this.thread().selfFollower ? 'active' : '')" t-att-disabled="this.isDisabled" t-att-title="this.followerButtonLabel">
+                            <i class="oi oi-fw" aria-hidden="true" t-attf-class="{{ this.thread().selfFollower ? 'oi-filled' : '' }}" t-attf-data-icon="person"/>
+                            <i t-if="this.thread().id and this.thread().followersCount === undefined" class="oi oi-spin" data-icon="autorenew"/>
+                            <sup t-else="" class="o-mail-Followers-counter" t-out="this.thread().followersCount ?? 0"/>
                         </button>
                         <t t-set-slot="content">
-                            <FollowerList onAddFollowers.bind="this.onAddFollowers" onFollowerChanged.bind="this.onFollowerChanged" thread="this.state.thread" dropdown="this.followerListDropdown" t-key="this.state.thread.localId"/>
+                            <FollowerList onAddFollowers.bind="this.onAddFollowers" onFollowerChanged.bind="this.onFollowerChanged" thread="this.thread()" dropdown="this.followerListDropdown" t-key="this.thread().localId"/>
                         </t>
                     </Dropdown>
                 </div>
             </div>
             <t t-if="this.state.composerType">
-                <Composer composer="this.state.thread.composer"
+                <Composer composer="this.thread().composer"
                     autofocus="true" className="this.state.composerType === 'message' ? '' : 'pt-4'" mode="'extended'"
                     onPostCallback.bind="this.onPostCallback" onCloseFullComposerCallback.bind="this.onCloseFullComposerCallback"
-                    dropzoneRef="this.rootRef" thread="this.state.thread" type="this.state.composerType" t-key="this.thread().id"
+                    dropzoneRef="this.rootRef" thread="this.thread()" type="this.state.composerType" t-key="this.thread().id"
                     withMessageFields="true"
                 />
             </t>
@@ -96,9 +96,9 @@
                                 </button>
                             </t>
                             <t t-else="">
-                                <FileUploader multiUpload="true" fileUploadClass="'o-mail-Chatter-fileUploader'" onUploaded="this.onUploaded({ thread: this.state.thread })" onClick="(ev) => this.onClickAttachFile(ev)" t-key="this.state.thread.localId">
+                                <FileUploader multiUpload="true" fileUploadClass="'o-mail-Chatter-fileUploader'" onUploaded="this.onUploaded({ thread: this.thread() })" onClick="(ev) => this.onClickAttachFile(ev)" t-key="this.thread().localId">
                                     <t t-set-slot="toggler">
-                                        <button class="btn btn-link px-1" type="button" t-att-disabled="!this.state.thread.canPostMessage">
+                                        <button class="btn btn-link px-1" type="button" t-att-disabled="!this.thread().canPostMessage">
                                             <i class="oi me-1" data-icon="add"/>
                                             Attach files
                                         </button>
@@ -119,7 +119,7 @@
                         <hr class="flex-grow-1"/>
                     </div>
                     <div class="d-flex flex-column">
-                        <MessageCardList messages="this.state.thread.sortedPinnedMessages" thread="this.state.thread" mode="'pin'"/>
+                        <MessageCardList messages="this.thread().sortedPinnedMessages" thread="this.thread()" mode="'pin'"/>
                     </div>
                 </div>
                 <t t-if="this.props.has_activities and this.activities.length and !this.messageSearch.searching() and !this.messageSearch.searched()">
@@ -128,8 +128,8 @@
                 <t t-if="this.scheduledMessages.length">
                     <t t-call="mail.ScheduledMessagesList"/>
                 </t>
-                <SearchMessageResult t-if="this.messageSearch.searching() or this.messageSearch.searched()" thread="this.state.thread" onClickJump.bind="this.closeSearch"/>
-                <Thread t-else="" thread="this.state.thread" t-key="this.state.thread.localId" order="'desc'" scrollRef="this.rootRef" jumpPresent="this.state.jumpThreadPresent"/>
+                <SearchMessageResult t-if="this.messageSearch.searching() or this.messageSearch.searched()" thread="this.thread()" onClickJump.bind="this.closeSearch"/>
+                <Thread t-else="" thread="this.thread()" t-key="this.thread().localId" order="'desc'" scrollRef="this.rootRef" jumpPresent="this.state.jumpThreadPresent"/>
             </t>
         </div>
     </div>
@@ -176,10 +176,10 @@
 
 <t t-name="mail.Chatter.attachFiles">
     <button class="o-mail-Chatter-attachFiles btn btn-link px-1 d-flex align-items-center" aria-label="Attach files" t-att-class="{ 'text-muted': this.state.activePanel !== this.CHATTER_PANEL.ATTACHMENT }" title="Attach files" t-on-click="this.onClickAddAttachments"
-            t-att-disabled="!this.state.thread.canPostMessage and this.attachments.length === 0">
+            t-att-disabled="!this.thread().canPostMessage and this.attachments.length === 0">
         <i class="oi oi-fw" data-icon="attach_file"/>
         <sup t-if="this.attachments.length > 0" t-out="this.attachments.length"/>
-        <i t-if="!this.state.thread.areAttachmentsLoaded and this.state.thread.isLoadingAttachments and this.state.showAttachmentLoading" class="oi oi-spin" data-icon="autorenew" aria-label="Attachment counter loading..."/>
+        <i t-if="!this.thread().areAttachmentsLoaded and this.thread().isLoadingAttachments and this.state.showAttachmentLoading" class="oi oi-spin" data-icon="autorenew" aria-label="Attachment counter loading..."/>
     </button>
 </t>
 
