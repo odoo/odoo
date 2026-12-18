@@ -1,11 +1,18 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+<<<<<<< 614fd47e350140eee542bccf2c78d69989c8d472
 from odoo import Command
 from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+from odoo.tests import HttpCase, tagged
+=======
+from odoo.tests import Form, TransactionCase, tagged
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
 
 
 @tagged('-at_install', 'post_install')
+<<<<<<< 614fd47e350140eee542bccf2c78d69989c8d472
 class TestEmployeeMultipleBanksUi(HttpCase):
     def test_employee_profile_tour(self):
         employee = self.env['hr.employee'].create({
@@ -155,3 +162,37 @@ class TestSalaryDistribution(TransactionCase):
             str(bank_y.id): {'sequence': 1, 'amount': 400.0, 'amount_is_percentage': False},
             str(bank_x.id): {'sequence': 2, 'amount': 100.0, 'amount_is_percentage': True},
         })
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+class TestEmployeeMultipleBanksUi(HttpCase):
+    def test_employee_profile_tour(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'Johnny H.',
+        })
+        self.start_tour("/odoo", 'hr_employee_multiple_bank_accounts_tour', login="admin", timeout=200)
+        total = 0
+        for ba in employee.bank_account_ids:
+            ba_percentage = employee.salary_distribution[str(ba.id)]['amount']
+            ba_is_percentage = employee.salary_distribution[str(ba.id)]['amount_is_percentage']
+            self.assertEqual(ba_is_percentage, True)
+            self.assertAlmostEqual(ba_percentage, 33.33, delta=0.011)
+            total += ba_percentage
+        self.assertAlmostEqual(total, 100.0, "Total must amount to 100.")
+=======
+class TestSalaryDistribution(TransactionCase):
+
+    def test_accounts_added_on_the_employee_share_the_salary(self):
+        employee = self.env['hr.employee'].create({'name': 'Johnny H.'})
+        banks = self.env['res.partner.bank'].with_context(default_partner_id=employee.work_contact_id.id)
+        with Form(employee) as employee_form:
+            for account_number in ('1', '2', '3'):
+                with Form(banks) as bank_form:
+                    bank_form.account_number = account_number
+                employee_form.bank_account_ids.add(bank_form.save())
+
+        self.assertEqual(len(employee.bank_account_ids), 3)
+        for bank_account in employee.bank_account_ids:
+            distribution = employee.salary_distribution[str(bank_account.id)]
+            self.assertTrue(distribution['amount_is_percentage'])
+            self.assertAlmostEqual(distribution['amount'], 33.33, delta=0.011)
+        self.assertAlmostEqual(sum(distribution['amount'] for distribution in employee.salary_distribution.values()), 100.0)
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e

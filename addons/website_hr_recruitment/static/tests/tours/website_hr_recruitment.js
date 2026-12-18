@@ -1,10 +1,10 @@
-import { registry } from "@web/core/registry";
 import {
     clickOnEditAndWaitEditMode,
     clickOnSave,
     registerWebsitePreviewTour,
 } from "@website/js/tours/tour_utils";
 
+<<<<<<< 614fd47e350140eee542bccf2c78d69989c8d472
 function applyForAJob(jobName, application) {
     return [{
         content: "Select Job",
@@ -78,6 +78,75 @@ registry.category("web_tour.tours").add('website_hr_recruitment_tour', {
     }),
 ]});
 
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+function applyForAJob(jobName, application) {
+    return [{
+        content: "Select Job",
+        trigger: `.oe_website_jobs h3:contains(${jobName})`,
+        run: "click",
+        expectUnloadPage: true,
+    }, {
+        content: "Apply",
+        trigger: ".js_hr_recruitment a:contains('Apply')",
+        run: "click",
+        expectUnloadPage: true,
+    }, {
+        content: "Complete name",
+        trigger: "input[name=partner_name]",
+        run: `edit ${application.name}`,
+    }, {
+        content: "Complete Email",
+        trigger: "input[name=email_from]",
+        run: `edit ${application.email}`,
+    }, {
+        content: "Complete phone number",
+        trigger: "input[name=partner_phone]",
+        run: `edit ${application.phone}`,
+    }, {
+        content: "Complete LinkedIn profile",
+        trigger: "input[name=linkedin_profile]",
+        run: `edit linkedin.com/in/${application.name.toLowerCase().replace(' ', '-')}`,
+    }, {
+        content: "Complete Subject",
+        trigger: "textarea[name='Short Introduction']",
+        run: `edit ${application.subject}`,
+    }, { // TODO: Upload a file ?
+        content: "Send the form",
+        trigger: ".s_website_form_send",
+        run: "click",
+        expectUnloadPage: true,
+    }, {
+        content: "Check the form is submitted without errors",
+        trigger: "#jobs_thankyou h1:contains('Congratulations')",
+    }];
+}
+
+registry.category("web_tour.tours").add('website_hr_recruitment_tour', {
+    steps: () => [
+    ...applyForAJob('Guru', {
+        name: 'John Smith',
+        email: 'john@smith.com',
+        phone: '118.218',
+        subject: '### [GURU] HR RECRUITMENT TEST DATA ###',
+    }),
+    {
+        content: "Go back to the jobs page",
+        trigger: "body",
+        run: () => {
+            window.location.href = '/jobs';
+        },
+        expectUnloadPage: true,
+    },
+    ...applyForAJob('Internship', {
+        name: 'Jack Doe',
+        email: 'jack@doe.com',
+        phone: '118.712',
+        subject: '### HR [INTERN] RECRUITMENT TEST DATA ###',
+    }),
+]});
+
+=======
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
 registerWebsitePreviewTour('website_hr_recruitment_tour_edit_form', {}, () => [
 {
     content: 'Go to the Guru job page',

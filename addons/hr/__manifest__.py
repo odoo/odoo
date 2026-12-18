@@ -114,9 +114,9 @@
         ],
         'web.assets_unit_tests': [
             'hr/static/tests/**/*',
-            ('remove', 'hr/static/tests/tours/**/*'),
             ('remove', 'hr/static/tests/legacy/**/*'),
         ],
+<<<<<<< 614fd47e350140eee542bccf2c78d69989c8d472
         'web.assets_tests': [
             'hr/static/tests/tours/**/*',
         ],
@@ -126,6 +126,12 @@
         'web.report_assets_pdf': [
             'hr/static/src/scss/report_employee_cv.scss',
         ],
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        'web.assets_tests': [
+            'hr/static/tests/tours/**/*',
+        ],
+=======
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
