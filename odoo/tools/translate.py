@@ -2437,14 +2437,25 @@ def get_base_langs(lang: str) -> list[str]:
 
 
 def get_po_paths(module_name: str, lang: str) -> Iterator[str]:
-    po_paths = (
-        join(module_name, dir_, filename + '.po')
-        for filename in get_base_langs(lang)
-        for dir_ in ('i18n', 'i18n_extra')
-    )
-    for path in po_paths:
-        with suppress(FileNotFoundError):
-            yield file_path(path)
+    """ Yield the paths of the PO files of the given module for the given
+    language, from the most generic to the most specific one.  For each base
+    language, if the paths of ``odoo.i18n`` (see option ``--i18n-path``)
+    contain PO files for the module, these files replace the module's own
+    files (in ``i18n`` and ``i18n_extra``).
+    """
+    import odoo.i18n  # noqa: PLC0415
+    for filename in get_base_langs(lang):
+        found = False
+        for i18n_dir in odoo.i18n.__path__:
+            path = join(i18n_dir, module_name, filename + '.po')
+            if os.path.isfile(path):
+                yield path
+                found = True
+        if found:
+            continue
+        for dir_ in ('i18n', 'i18n_extra'):
+            with suppress(FileNotFoundError):
+                yield file_path(join(module_name, dir_, filename + '.po'))
 
 
 def get_datafile_translation_path(module_name: str) -> Iterator[str]:

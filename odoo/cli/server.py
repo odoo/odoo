@@ -79,6 +79,8 @@ def report_configuration():
     _logger.info('addons paths: %s', odoo.addons.__path__)
     if config.get('upgrade_path'):
         _logger.info('upgrade path: %s', config['upgrade_path'])
+    if config.get('i18n_path'):
+        _logger.info('i18n path: %s', config['i18n_path'])
     if config.get('pre_upgrade_scripts'):
         _logger.info('extra upgrade scripts: %s', config['pre_upgrade_scripts'])
     host = config['db_host'] or os.environ.get('PGHOST', 'default')
