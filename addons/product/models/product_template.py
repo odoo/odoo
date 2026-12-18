@@ -6,7 +6,7 @@ import logging
 from collections import defaultdict
 from copy import deepcopy
 
-from odoo import _, api, fields, models
+from odoo import _, api, Command, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import groupby
@@ -823,6 +823,69 @@ class ProductTemplate(models.Model):
             result['nextrow'] = result.get('nextrow', 0) + result_product.get('nextrow', 0)
 
         return result
+
+    @api.model
+    def _load_split_variant_commands(self, vals):
+        if 'product_variant_ids' not in vals:
+            return vals, []
+
+        vals = dict(vals)
+        commands = vals.pop('product_variant_ids') or []
+        variant_commands = [
+            command for command in commands
+            if command[0] in (Command.CREATE, Command.UPDATE)
+            and (command[2].get('import_attribute_values') or '').strip()
+        ]
+        updated_ids = {command[1] for command in variant_commands if command[0] == Command.UPDATE}
+        remaining = [
+            command for command in commands
+            if command not in variant_commands
+            and not (command[0] == Command.LINK and command[1] in updated_ids)
+        ]
+        if remaining:
+            vals['product_variant_ids'] = remaining
+        return vals, variant_commands
+
+    def _load_variants(self, variant_commands):
+        self.ensure_one()
+        ProductProduct = self.env['product.product']
+        current_module = self.env.context.get('_import_current_module', '__import__')
+        noupdate = self.env.context.get('noupdate', False)
+
+        to_create = []
+        for command in variant_commands:
+            vals = dict(command[2])
+            vals.pop('name', None)
+            if command[0] == Command.UPDATE:
+                variant = ProductProduct.browse(command[1])
+                if variant.product_tmpl_id != self:
+                    raise ValidationError(_(
+                        'The product variant "%(variant)s" does not belong to the product "%(product)s".',
+                        variant=variant.display_name,
+                        product=self.display_name,
+                    ))
+                variant._load_records_write(vals)
+            else:
+                xml_id = vals.pop('id', None)
+                if xml_id and '.' not in xml_id:
+                    xml_id = f'{current_module}.{xml_id}'
+                vals['product_tmpl_id'] = self.id
+                to_create.append({'xml_id': xml_id, 'values': vals, 'noupdate': noupdate})
+
+        if to_create:
+            ProductProduct._load_records(to_create)
+
+    def _load_records_create(self, vals_list):
+        splits = [self._load_split_variant_commands(vals) for vals in vals_list]
+        templates = super()._load_records_create([vals for vals, __ in splits])
+        for template, (__, variant_commands) in zip(templates, splits):
+            template._load_variants(variant_commands)
+        return templates
+
+    def _load_records_write(self, values):
+        values, variant_commands = self._load_split_variant_commands(values)
+        super()._load_records_write(values)
+        self._load_variants(variant_commands)
 
     @api.model_create_multi
     def create(self, vals_list):
