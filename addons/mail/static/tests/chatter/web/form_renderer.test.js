@@ -19,9 +19,7 @@ import { range } from "@web/core/utils/numbers";
 describe.current.tags("desktop");
 defineMailModels();
 
-test.skip("Form view not scrolled when switching record", async () => {
-    // FIXME: test passed in test environment but in practice scroll are reset to 0
-    // HOOT matches behaviour in prod and shows tests not passing as expected
+test("Form view not scrolled when switching record", async () => {
     const pyEnv = await startServer();
     const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([
         {
@@ -46,7 +44,7 @@ test.skip("Form view not scrolled when switching record", async () => {
             <form string="Partners">
                 <sheet>
                     <field name="name"/>
-                    <field name="description"/>
+                    <field name="description" widget="text"/>
                 </sheet>
                 <chatter/>
             </form>`,
