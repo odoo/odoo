@@ -607,50 +607,23 @@ class TestMailMail(MailCommon):
         managed and stored at mail and notification level. """
         mail, notification = self.test_mail, self.test_notification
 
-        # MailServer.send_email(): _prepare_email_message: missing To
-        for email_to in self.emails_falsy:
-            with self.subTest(email_to=email_to):
-                self._reset_data()
-                mail.write({'email_to': email_to})
-                with self.mock_mail_gateway():
-                    mail.send(raise_exception=False)
-                self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(mail.failure_type, 'mail_email_missing', 'Mail: missing email_to')
-                self.assertEqual(mail.state, 'exception')
-                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(notification.failure_type, 'mail_email_missing')
-                self.assertEqual(notification.notification_status, 'exception')
-
-        # MailServer.send_email(): _prepare_email_message__: invalid To
-        for email_to, failure_type in zip(
-            self.emails_invalid,
-            ['mail_email_missing', 'mail_email_missing']
-        ):
-            with self.subTest(email_to=email_to):
-                self._reset_data()
-                mail.write({'email_to': email_to})
-                with self.mock_mail_gateway():
-                    mail.send(raise_exception=False)
-                self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(mail.failure_type, failure_type)
-                self.assertEqual(mail.state, 'exception')
-                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(notification.failure_type, failure_type, 'Mail: invalid email_to: missing instead of invalid')
-                self.assertEqual(notification.notification_status, 'exception')
-
-        # MailServer.send_email(): _prepare_email_message__: invalid To (ascii)
-        for email_to in self.emails_invalid_ascii:
-            with self.subTest(email_to=email_to):
-                self._reset_data()
-                mail.write({'email_to': email_to})
-                with self.mock_mail_gateway():
-                    mail.send(raise_exception=False)
-                self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(mail.failure_type, 'mail_email_invalid', 'Mail: invalid (ascii) recipient')
-                self.assertEqual(mail.state, 'exception')
-                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(notification.failure_type, 'mail_email_invalid')
-                self.assertEqual(notification.notification_status, 'exception')
+        # MailServer.send_email(): _prepare_email_message: missing or invalid To
+        for emails_to, failure_type in [
+            (self.emails_falsy + self.emails_invalid, 'mail_email_missing'),
+            (self.emails_invalid_ascii, 'mail_email_invalid'),
+        ]:
+            for email_to in emails_to:
+                with self.subTest(email_to=email_to):
+                    self._reset_data()
+                    mail.write({'email_to': email_to})
+                    with self.mock_mail_gateway():
+                        mail.send(raise_exception=False)
+                    self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
+                    self.assertEqual(mail.failure_type, failure_type)
+                    self.assertEqual(mail.state, 'exception')
+                    self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
+                    self.assertEqual(notification.failure_type, failure_type)
+                    self.assertEqual(notification.notification_status, 'exception')
 
         # MailServer.send_email(): _prepare_email_message__: ok To (ascii or just ok)
         for email_to in self.emails_valid:
@@ -673,55 +646,17 @@ class TestMailMail(MailCommon):
         mail, notification = self.test_mail, self.test_notification
 
         mail.write({'email_from': 'test.user@test.example.com', 'email_to': False})
-        partners_falsy = self.env['res.partner'].create([
+        partners_ko = self.env['res.partner'].create([
             {'name': 'Name %s' % email, 'email': email}
-            for email in self.emails_falsy
-        ])
-        partners_invalid = self.env['res.partner'].create([
-            {'name': 'Name %s' % email, 'email': email}
-            for email in self.emails_invalid
-        ])
-        partners_invalid_ascii = self.env['res.partner'].create([
-            {'name': 'Name %s' % email, 'email': email}
-            for email in self.emails_invalid_ascii
+            for email in self.emails_falsy + self.emails_invalid + self.emails_invalid_ascii
         ])
         partners_valid = self.env['res.partner'].create([
             {'name': 'Name %s' % email, 'email': email}
             for email in self.emails_valid
         ])
 
-        # void values
-        for partner in partners_falsy:
-            with self.subTest(partner_email=partner.email):
-                self._reset_data()
-                mail.write({'recipient_ids': [(5, 0), (4, partner.id)]})
-                notification.write({'res_partner_id': partner.id})
-                with self.mock_mail_gateway():
-                    mail.send(raise_exception=False)
-                self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(mail.failure_type, 'mail_email_invalid', 'Mail: void recipient partner: should be missing, not invalid')
-                self.assertEqual(mail.state, 'exception')
-                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(notification.failure_type, 'mail_email_invalid', 'Mail: void recipient partner: should be missing, not invalid')
-                self.assertEqual(notification.notification_status, 'exception')
-
-        # wrong values
-        for partner in partners_invalid:
-            with self.subTest(partner_email=partner.email):
-                self._reset_data()
-                mail.write({'recipient_ids': [(5, 0), (4, partner.id)]})
-                notification.write({'res_partner_id': partner.id})
-                with self.mock_mail_gateway():
-                    mail.send(raise_exception=False)
-                self.assertEqual(mail.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(mail.failure_type, 'mail_email_invalid')
-                self.assertEqual(mail.state, 'exception')
-                self.assertEqual(notification.failure_reason, self.env['ir.mail_server'].NO_VALID_RECIPIENT)
-                self.assertEqual(notification.failure_type, 'mail_email_invalid')
-                self.assertEqual(notification.notification_status, 'exception')
-
-        # ascii ko
-        for partner in partners_invalid_ascii:
+        # void values, wrong values, ascii ko
+        for partner in partners_ko:
             with self.subTest(partner_email=partner.email):
                 self._reset_data()
                 mail.write({'recipient_ids': [(5, 0), (4, partner.id)]})
