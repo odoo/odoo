@@ -271,3 +271,28 @@ class TestTimeRuleDayTypes(TransactionCase):
         ))
         self.assertAlmostEqual(output.number_of_hours, 8.0)
         self.assertAlmostEqual(output.number_of_days, 1.0)
+
+    def test_leave_dates_change_computes_credits_again(self):
+        """Changing the dates of a validated leave credits it for its new dates.
+
+        This holds even when the rule that made the leave gives it back as it is.
+        """
+        # the output is a leave of the condition type, so the rule takes it again on each run
+        self.time_rule.write({
+            'work_entry_type_id': self.day_wet.id,
+            'leave_compensation_rate': 1.0,
+            'allocation_type_id': self.comp_wet.id,
+        })
+        # Monday morning: 4 scheduled hours
+        leave = self._make_day_leave(datetime(2022, 1, 3, 8, 0), datetime(2022, 1, 3, 12, 0))
+        alloc = self.env['hr.leave.allocation'].search([
+            ('employee_id', '=', self.employee.id),
+            ('work_entry_type_id', '=', self.comp_wet.id),
+        ])
+        self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5, msg="4h / 8h")
+
+        leave.with_context(leave_skip_state_check=True, leave_skip_date_check=True).write({
+            'date_to': datetime(2022, 1, 3, 17, 0),
+        })
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.0, places=5, msg="8h / 8h")
