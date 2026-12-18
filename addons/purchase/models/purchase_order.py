@@ -688,14 +688,14 @@ class PurchaseOrder(models.Model):
     def action_receive(self):
         invalid_targets = self.filtered(
             lambda o: o.state != "purchase" or
-            any(line.qty_received_method != "manual" for line in o.order_line)
+            any(line.qty_received_method != "manual" for line in o.order_line if not line.display_type)
         )
         if invalid_targets:
             raise UserError(
                 _("The following purchase orders %(invalid_orders)s can't be received. Cancelled all receptions.",
                 invalid_orders=invalid_targets))
         for order in self:
-            for line in order.order_line:
+            for line in order.order_line.filtered(lambda l: not l.display_type):
                 line.qty_received = line.product_qty
 
     def _mark_rfqs_as_sent(self):
