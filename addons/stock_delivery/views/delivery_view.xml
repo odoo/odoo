@@ -17,6 +17,18 @@
             <field name="inherit_id" ref="stock.view_picking_form"/>
             <field name="arch" type="xml">
               <data>
+                <label for="shipping_weight" position="attributes">
+                    <attribute name="groups"/>
+                </label>
+                <div id="shipping_weight" position="attributes">
+                    <attribute name="groups"/>
+                </div>
+                <label for="shipping_volume" position="attributes">
+                    <attribute name="groups"/>
+                </label>
+                <div id="shipping_volume" position="attributes">
+                    <attribute name="groups"/>
+                </div>
                 <xpath expr="//group[@name='carrier_data']//label[@for='weight']" position="before">
                     <field name="is_return_picking" invisible="1"/> <!-- drives invisible of the print_return_label button -->
                     <field name="carrier_id" readonly="state in ('done', 'cancel')" options="{'no_create': True, 'no_open': True}"/>
