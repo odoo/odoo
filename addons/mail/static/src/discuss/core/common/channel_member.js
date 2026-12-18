@@ -35,7 +35,7 @@ export class ChannelMember extends Component {
         this.showingActions = useDropdownState();
         this.rootRef = signal.ref(HTMLDivElement);
         this.rightClickMenu = useRightClickMenu(this.rootRef, {
-            extraMenuProps: () => ({ member: this.props.member() }),
+            extraMenuProps: () => ({ actions: this.actions.actionsComputed }),
             predicate: () => Boolean(this.actions.actions.length),
         });
     }

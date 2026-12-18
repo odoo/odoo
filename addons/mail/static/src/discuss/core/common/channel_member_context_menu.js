@@ -1,5 +1,5 @@
+import { Action } from "@mail/core/common/action";
 import { ActionList } from "@mail/core/common/action_list";
-import { useChannelMemberActions } from "@mail/discuss/core/common/channel_member_actions";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
@@ -18,11 +18,10 @@ export class ChannelMemberContextMenu extends Component {
         this.ancestors = useAncestors();
         this.store = useService("mail.store");
         this.props = usePropsPlus({
+            actions: propStatic(t.signal(t.array(t.instanceOf(Action)))),
             /** Anchor element, owned by the parent and bound here with `t-ref`. */
             anchorRef: propStatic(t.signal(t.instanceOf(HTMLElement))),
             dropdownState: t.instanceOf(DropdownState),
-            member: t.instanceOf(this.store["discuss.channel.member"]),
         });
-        this.memberActions = useChannelMemberActions({ member: () => this.props.member });
     }
 }
