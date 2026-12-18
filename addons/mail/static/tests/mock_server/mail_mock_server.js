@@ -919,11 +919,6 @@ async function session_update_and_broadcast(request) {
     }
 }
 
-registerRoute("mail/thread/update_suggested_recipents", mail_thread_update_suggested_recipients);
-async function mail_thread_update_suggested_recipients(request) {
-    return [];
-}
-
 registerRoute("/mail/store", mail_store);
 /** @type {RouteCallback} */
 export async function mail_store(request) {

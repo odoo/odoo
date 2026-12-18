@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import datetime
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -13,14 +11,12 @@ SFU_CLIENT_TARGET = "/mail/static/lib/odoo_sfu/odoo_sfu.js"
 
 
 class ResConfigSettings(models.TransientModel):
-    """ Inherit the base settings to add a counter of failed email + configure
-    the alias domain. """
+    """ Inherit the base settings to configure the alias domain. """
     _inherit = 'res.config.settings'
 
     external_email_server_default = fields.Boolean(
         "Use Custom Email Servers",
         config_parameter='base_setup.default_external_email_server')
-    fail_counter = fields.Integer('Fail Mail', compute="_compute_fail_counter")
     alias_domain_id = fields.Many2one(
         'mail.alias.domain', 'Alias Domain',
         readonly=False, related='company_id.alias_domain_id',
@@ -147,14 +143,6 @@ class ResConfigSettings(models.TransientModel):
                 "path": SFU_CLIENT_SOURCE_URL,
                 "target": SFU_CLIENT_TARGET,
             })
-
-    def _compute_fail_counter(self):
-        previous_date = fields.Datetime.now() - datetime.timedelta(days=30)
-
-        self.fail_counter = self.env['mail.mail'].sudo().search_count([
-            ('date', '>=', previous_date),
-            ('state', '=', 'exception'),
-        ])
 
     def action_open_sfu_client_source(self):
         self.ensure_one()

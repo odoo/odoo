@@ -1,4 +1,4 @@
-import { getKwArgs, models } from "@web/../tests/web_test_helpers";
+import { models } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 patch(models.ServerModel.prototype, {
@@ -19,35 +19,4 @@ patch(models.ServerModel.prototype, {
 
 export class Base extends models.ServerModel {
     _name = "base";
-
-    /**
-     * @param {Object} trackedFieldNamesToField
-     * @param {Object} initialTrackedFieldValues
-     * @param {Object} record
-     */
-    _mail_track(trackedFieldNamesToField, initialTrackedFieldValues, record) {
-        const kwargs = getKwArgs(
-            arguments,
-            "trackedFieldNamesToField",
-            "initialTrackedFieldValues",
-            "record"
-        );
-        trackedFieldNamesToField = kwargs.trackedFieldNamesToField;
-        initialTrackedFieldValues = kwargs.initialTrackedFieldValues;
-        record = kwargs.record;
-
-        const trackingValueIds = [];
-        const changedFieldNames = [];
-        for (const fname in trackedFieldNamesToField) {
-            const initialValue = initialTrackedFieldValues[fname];
-            const newValue = record[fname];
-            if (!initialValue && !newValue) {
-                continue;
-            }
-            if (initialValue !== newValue) {
-                changedFieldNames.push(fname);
-            }
-        }
-        return { changedFieldNames, trackingValueIds };
-    }
 }
