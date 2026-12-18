@@ -19,16 +19,6 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
             "self_ordering_service_mode": "counter",
         })
         self.env.company.point_of_sale_update_stock_quantities = "real"
-        self.tiered = self.env["product.template"].create({
-            "name": "Tiered Product",
-            "type": "consu",
-            "is_storable": True,
-            "available_in_pos": True,
-            "self_order_available": True,
-            "list_price": 1000.0,
-            "taxes_id": False,
-            "pos_categ_ids": [(4, self.env["pos.category"].search([], limit=1).id)],
-        })
         tier_attribute = self.env["product.attribute"].create({
             "name": "Tier",
             "display_type": "radio",
@@ -39,12 +29,20 @@ class TestSelfOrderSiblingPtav(SelfOrderCommonTest):
             {"name": "Budget", "attribute_id": tier_attribute.id},
             {"name": "Free", "attribute_id": tier_attribute.id},
         ])
-        self.env["product.template.attribute.line"].create({
-            "product_tmpl_id": self.tiered.id,
-            "attribute_id": tier_attribute.id,
-            "value_ids": [(6, 0, [premium_val.id, budget_val.id, free_val.id])],
+        self.tiered = self.env["product.template"].create({
+            "name": "Tiered Product",
+            "type": "consu",
+            "is_storable": True,
+            "available_in_pos": True,
+            "self_order_available": True,
+            "list_price": 1000.0,
+            "taxes_id": False,
+            "pos_categ_ids": [(4, self.env["pos.category"].search([], limit=1).id)],
+            "attribute_line_ids": [(0, 0, {
+                "attribute_id": tier_attribute.id,
+                "value_ids": [(6, 0, [premium_val.id, budget_val.id, free_val.id])],
+            })],
         })
-
         ptavs = self.tiered.attribute_line_ids.product_template_value_ids
         self.premium_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == premium_val)
         self.budget_ptav = ptavs.filtered(lambda p: p.product_attribute_value_id == budget_val)
