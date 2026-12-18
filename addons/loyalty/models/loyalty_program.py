@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
 from uuid import uuid4
 
 from odoo import api, fields, models
@@ -538,10 +537,7 @@ class LoyaltyProgram(models.Model):
     @api.depends("program_type")
     def _compute_from_program_type(self):
         program_type_defaults = self._program_type_default_values()
-        grouped_programs = defaultdict(lambda: self.env["loyalty.program"])
-        for program in self:
-            grouped_programs[program.program_type] |= program
-        for program_type, programs in grouped_programs.items():
+        for program_type, programs in self.grouped("program_type").items():
             if program_type in program_type_defaults:
                 # this enables to clear reward_ids
                 programs.with_context(loyalty_skip_reward_check=True).update(
