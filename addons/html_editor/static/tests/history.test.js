@@ -1594,4 +1594,36 @@ describe("node ids vs history tracking", () => {
         withCommit(editor, () => span.append(child));
         expect(editor.shared.history.getCommits().length).toBe(commitCount + 1);
     });
+
+    describe("FEFF mutations are not recorded", () => {
+        test("savepoint reverts a link insertion", async () => {
+            const { el, editor } = await setupEditor(`<p>a[]b</p>`);
+            editor.shared.selection.stageSelection();
+            const restore = editor.shared.history.makeSavePoint();
+            editor.shared.dom.insert(parseHTML(editor.document, `<a href="#">x</a>`));
+            editor.shared.history.commit();
+            expect(getContent(el)).toBe(`<p>a\ufeff<a href="#">\ufeffx\ufeff</a>\ufeff[]b</p>`);
+            restore();
+            expect(getContent(el)).toBe(`<p>a[]b</p>`);
+        });
+
+        test("savepoint reverts text typed after a link", async () => {
+            const { el, editor } = await setupEditor(`<p><a href="#">link</a>[]b</p>`);
+            editor.shared.selection.stageSelection();
+            const restore = editor.shared.history.makeSavePoint();
+            await insertText(editor, "a");
+            expect(getContent(el)).toBe(`<p>\ufeff<a href="#">\ufefflink\ufeff</a>\ufeffa[]b</p>`);
+            restore();
+            expect(getContent(el)).toBe(`<p>\ufeff<a href="#">\ufefflink\ufeff</a>\ufeff[]b</p>`);
+        });
+
+        test("undo/redo of text typed after a link", async () => {
+            const { el, editor } = await setupEditor(`<p><a href="#">link</a>[]b</p>`);
+            await insertText(editor, "a");
+            undo(editor);
+            expect(getContent(el)).toBe(`<p>\ufeff<a href="#">\ufefflink\ufeff</a>\ufeff[]b</p>`);
+            redo(editor);
+            expect(getContent(el)).toBe(`<p>\ufeff<a href="#">\ufefflink\ufeff</a>\ufeffa[]b</p>`);
+        });
+    });
 });
