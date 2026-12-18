@@ -60,6 +60,7 @@ export class NavigableList extends Component {
         const option = optionType(this.store);
         this.props = useProps({
             class: t.string().optional(),
+            emptyLabel: t.string().optional(),
             isLoading: t.boolean().optional(false),
             onClose: t.function([]).optional(),
             onSelect: t.function([t.instanceOf(Event), option]),
@@ -109,7 +110,10 @@ export class NavigableList extends Component {
     }
 
     get show() {
-        return Boolean(this.state.open && (this.props.isLoading || this.props.options.length));
+        return Boolean(
+            this.state.open &&
+                (this.props.isLoading || this.props.options.length || this.props.emptyLabel)
+        );
     }
 
     get sortedOptions() {
@@ -125,7 +129,7 @@ export class NavigableList extends Component {
     close() {
         this.state.open = false;
         this.state.activeIndex = null;
-        if (this.props.options.length) {
+        if (this.props.options.length || this.props.emptyLabel) {
             this.props.onClose?.();
         }
     }

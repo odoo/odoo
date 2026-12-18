@@ -15,6 +15,7 @@ import { normalize } from "@web/core/l10n/utils";
  * @typedef {Object} SuggestionSource
  * @property {number} [allowedPosition] the only position of the delimiter in its text node
  * @property {string} delimiter
+ * @property {string} [emptyLabel] label shown when no suggestions match
  * @property {(cleanedTerm: string, options: { abortSignal: AbortSignal }) => Promise<void>} [fetch]
  * @property {() => boolean} [isAvailable]
  * @property {boolean} [keepsDelimiter] whether the suggestion is inserted after the delimiter
@@ -66,6 +67,7 @@ export class MailSuggestionPlugin extends Plugin {
     /**
      * @type {{
      *   class: string,
+     *   emptyLabel: string|undefined,
      *   isLoading: boolean,
      *   onClose: () => void,
      *   onSelect: (ev: Event, option: Option) => void,
@@ -84,6 +86,7 @@ export class MailSuggestionPlugin extends Plugin {
         this.detection = proxy({ position: undefined, source: undefined });
         this.listProps = proxy({
             class: "o-mail-Composer-suggestionList",
+            emptyLabel: undefined,
             isLoading: false,
             onClose: () => this.dismiss(),
             onSelect: (ev, option) => this.insert(option),
@@ -111,13 +114,23 @@ export class MailSuggestionPlugin extends Plugin {
         });
         this.search = usePlugin(SearchStatePlugin);
         useOnChange(
-            () => [this.search.results(), this.search.loading(), this.search.searchTerm()],
-            (results, loading, searchTerm) => {
+            () => [
+                this.search.results(),
+                this.search.loading(),
+                this.search.searching(),
+                this.search.searchTerm(),
+            ],
+            (results, loading, searching, searchTerm) => {
                 const { optionTemplate, options } = results?.source
                     ? results.source.toOptions(results.suggestions)
                     : { options: [] };
+                const emptyLabel =
+                    !options.length && searching && !loading && !/\s/.test(searchTerm) // any whitespace
+                        ? results?.source?.emptyLabel
+                        : undefined;
                 // raw: the list sorts its options in place while rendering
                 Object.assign(this.listProps, {
+                    emptyLabel,
                     isLoading: !!searchTerm && loading,
                     options: markRaw(
                         options.map((option) => ({
@@ -251,7 +264,7 @@ export class MailSuggestionPlugin extends Plugin {
     }
 
     hasSuggestions() {
-        return Boolean(this.search.results());
+        return Boolean(this.search.results()?.suggestions?.length);
     }
 
     /** @param {Option} option */
@@ -293,13 +306,9 @@ export class MailSuggestionPlugin extends Plugin {
         if (this.isDismissed) {
             return this.search.results();
         }
-        const suggestions = this.searchSuggestions(term);
-        if (!suggestions.length) {
-            return undefined;
-        }
         // arbitrary limit to avoid displaying too many elements at once
         // ideally a load more mechanism should be introduced
         const limit = 8;
-        return { source, suggestions: suggestions.slice(0, limit) };
+        return { source, suggestions: this.searchSuggestions(term).slice(0, limit) };
     }
 }

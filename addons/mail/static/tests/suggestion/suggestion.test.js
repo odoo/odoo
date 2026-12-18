@@ -762,3 +762,27 @@ test("mention suggestions list users, then roles, then other partners", async ()
     await waitFor(".o-mail-Composer-suggestion:eq(1) strong:text('Alpha Role'):count(1)");
     await waitFor(".o-mail-Composer-suggestion:eq(2) strong:text('Alpha Person B'):count(1)");
 });
+
+test("show empty label when no partner or canned response suggestions match", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html");
+    await insertTextInComposer(".o-mail-Composer", "@NonExisting");
+    await waitFor(".o-mail-NavigableList-empty:text('No contacts found'):count(1)");
+    // Typing a space hides the empty label
+    await insertTextInComposer(".o-mail-Composer", " ");
+    await waitForNone(".o-mail-Composer-suggestionList .o-open");
+    // Deleting the space shows it again, and Enter still sends the message
+    deleteBackward(getEditorFromComposerEl(".o-mail-Composer"));
+    await waitFor(".o-mail-NavigableList-empty:text('No contacts found'):count(1)");
+    await press("Enter");
+    await waitForNone(".o-mail-Composer-suggestionList .o-open");
+    await waitFor(".o-mail-Message-content:text('@NonExisting'):count(1)");
+    // Canned responses with no results
+    await insertTextInComposer(".o-mail-Composer", "::");
+    await waitFor(".o-mail-NavigableList-empty:text('No canned responses found'):count(1)");
+    triggerHotkey("Escape");
+    await waitForNone(".o-mail-Composer-suggestionList .o-open");
+});
