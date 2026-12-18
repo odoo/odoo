@@ -246,26 +246,6 @@ test("chat window: clicking chat correspondent avatars in start message opens av
     await waitFor(".o-mail-avatar-card-name:text('Mario'):count(1)");
 });
 
-test.skip("Fold state of chat window is sync among browser tabs", async () => {
-    // FIXME: fix crosstab
-    const pyEnv = await startServer();
-    pyEnv["discuss.channel"].create({ name: "General" });
-    const env1 = await start({ asTab: true });
-    const env2 = await start({ asTab: true, waitUntilSubscribe: false });
-    await contains(`${env1.selector} .o_menu_systray i[aria-label='Messages']:count(1)`).click();
-    await contains(`${env1.selector} .o-mail-NotificationItem:count(1)`).click();
-    await waitFor(`${env2.selector} .o-mail-ChatWindow-header:count(1)`);
-    await contains(`${env1.selector} .o-mail-ChatWindow-header:count(1)`).click(); // Fold
-    await waitForNone(`${env1.selector} .o-mail-Thread`);
-    await waitForNone(`${env2.selector} .o-mail-Thread`);
-    await contains(`${env2.selector} .o-mail-ChatBubble:count(1)`).click(); // Unfold
-    await waitFor(`${env1.selector} .o-mail-ChatWindow .o-mail-Thread:count(1)`);
-    await waitFor(`${env2.selector} .o-mail-ChatWindow .o-mail-Thread:count(1)`);
-    await contains(`${env1.selector} [title*='Close Chat Window']:count(1)`).click();
-    await waitForNone(`${env1.selector} .o-mail-ChatWindow`);
-    await waitForNone(`${env2.selector} .o-mail-ChatWindow`);
-});
-
 test("chat window: fold", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({});

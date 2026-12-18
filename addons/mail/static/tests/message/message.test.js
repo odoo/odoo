@@ -43,7 +43,7 @@ import {
     waitFor,
     waitForNone,
 } from "@odoo/hoot-dom";
-import { advanceTime, mockDate, mockTouch, mockUserAgent, tick } from "@odoo/hoot-mock";
+import { advanceTime, mockDate, mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 import {
     contains,
     Command,
@@ -1319,39 +1319,6 @@ test("should not be able to reply to temporary/transient messages", async () => 
     await insertTextInComposer(".o-mail-Composer", "/who");
     await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
     await waitForNone(".o-mail-Message [title='Reply']");
-});
-
-test.skip("squashed transient message should not have date in the sidebar", async () => {
-    // FIXME: mock timezone not working
-    mockDate("2024-03-26 10:00:00", 0);
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "Channel 1" });
-    pyEnv["mail.message"].create([
-        {
-            body: "Hello world 1",
-            model: "discuss.channel",
-            res_id: channelId,
-        },
-        {
-            body: "Hello world 2",
-            model: "discuss.channel",
-            res_id: channelId,
-        },
-    ]);
-    await start();
-    await openDiscuss(channelId);
-    await contains(".o-mail-Message.o-squashed:count(1)").click();
-    await waitFor(".o-mail-Message.o-squashed .o-mail-Message-sidebar:text('11:00'):count(1)"); // FIXME: should be 10:00
-    await insertTextInComposer(".o-mail-Composer", "/who");
-    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await waitFor(".o-mail-Message:has(:text('You are alone in this channel.')):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "/who");
-    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await contains(":nth-child(2 of .o-mail-Message.o-squashed)").click();
-    await tick();
-    await waitFor(
-        ".o-mail-Message.o-squashed:eq(1) .o-mail-Message-sidebar:text('11:00'):count(1)"
-    ); // FIXME: should be 10:00
 });
 
 test("message comment of same author within 5min. should be squashed", async () => {
