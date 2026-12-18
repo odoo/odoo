@@ -294,11 +294,12 @@ patch(TourHelpers.prototype, {
     async selectByIndex(index, selector) {
         const element = this._get_action_element(selector);
         await hoot.click(element);
-        const value = hoot.queryValue(`option:eq(${index})`, { root: element });
-        if (value) {
-            await hoot.select(value, { target: element });
-            await hoot.manuallyDispatchProgrammaticEvent(element, "input");
+        const option = element.options[index];
+        if (!option) {
+            throw new Error(`selectByIndex: no option found at index ${index}`);
         }
+        await hoot.select(option.value, { target: element });
+        await hoot.manuallyDispatchProgrammaticEvent(element, "input");
     },
 
     /**
@@ -313,6 +314,9 @@ patch(TourHelpers.prototype, {
         const element = this._get_action_element(selector);
         await hoot.click(element);
         const values = hoot.queryAllValues(`option:contains(${contains})`, { root: element });
+        if (!values.length) {
+            throw new Error(`selectByLabel: no option found with a label containing "${contains}"`);
+        }
         await hoot.select(values, { target: element });
     },
 
