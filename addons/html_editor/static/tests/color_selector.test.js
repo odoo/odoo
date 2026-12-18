@@ -1706,6 +1706,26 @@ describe("color preview", () => {
                 "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)",
         });
     });
+
+    test.tags("desktop");
+    test("should keep the custom gradient preview when clicking on the active tab", async () => {
+        const defaultGradient =
+            "linear-gradient(135deg, rgb(223, 124, 196) 0%, rgb(108, 53, 130) 100%)";
+        await setupEditor(`<p>[test]</p>`);
+
+        await expandToolbar();
+        await animationFrame();
+        await click(".o-select-color-foreground");
+        await contains(".btn:contains('Gradient')").click();
+        await contains(".o_custom_gradient_button").click();
+        expect("p font").toHaveStyle({ backgroundImage: defaultGradient });
+
+        // Clicking on the already active tab should not reset the preview.
+        await contains(".btn.gradient-tab").click();
+        await animationFrame();
+        expect(".o_custom_gradient_button").toHaveStyle({ backgroundImage: defaultGradient });
+        expect("p font").toHaveStyle({ backgroundImage: defaultGradient });
+    });
 });
 
 test("Should not close the color picker on icon color change", async () => {
