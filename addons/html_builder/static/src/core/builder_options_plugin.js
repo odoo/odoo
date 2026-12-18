@@ -479,15 +479,15 @@ export class BuilderOptionsPlugin extends Plugin {
             "options_container_top_buttons_providers"
         )) {
             buttons.push(...getContainerButtons(el));
-            for (const button of buttons) {
-                const handler = button.handler;
-                button.handler = (...args) => {
-                    this.dependencies.operation.next(async () => {
-                        await handler(...args);
-                        this.dependencies.history.commit();
-                    });
-                };
-            }
+        }
+        for (const button of buttons) {
+            const handler = button.handler;
+            button.handler = (...args) => {
+                this.dependencies.operation.next(async () => {
+                    await handler(...args);
+                    this.dependencies.history.commit();
+                });
+            };
         }
         return buttons;
     }
