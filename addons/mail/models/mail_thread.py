@@ -763,6 +763,14 @@ class MailThread(models.AbstractModel):
         self.env['mail.mail'].sudo().create(bounce_mail_values).send()
 
     @api.model
+    def _get_mail_blacklist_models(self):
+        """ :return: a sudoed ``ir.model`` recordset of the blacklist-enabled models """
+        bl_models = self.env['ir.model'].sudo().search([
+            ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist'),
+        ])
+        return bl_models.filtered(lambda bl_model: bl_model.model in self.env)  # transient test mode
+
+    @api.model
     def _routing_handle_bounce(self, email_message, message_dict):
         """ Handle bounce of incoming email. Based on values of the bounce (email
         and related partner, send message and its messageID)
@@ -790,8 +798,7 @@ class MailThread(models.AbstractModel):
             if bounced_model and bounced_model in self.env and bounced_res_id:
                 bounced_record = self.env[bounced_model].sudo().browse(bounced_res_id).exists()
 
-            bl_models = self.env['ir.model'].sudo().search(['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')])
-            for model in [bl_model for bl_model in bl_models if bl_model.model in self.env]:  # transient test mode
+            for model in self._get_mail_blacklist_models():
                 rec_bounce_w_email = self.env[model.model].sudo().search([('email_normalized', '=', bounced_email)])
                 rec_bounce_w_email._message_receive_bounce(bounced_email, bounced_partner)
                 bounced_record_done = bounced_record_done or (bounced_record and model.model == bounced_model and bounced_record in rec_bounce_w_email)
@@ -935,8 +942,7 @@ class MailThread(models.AbstractModel):
         """
         normalized_from = email_normalize(message_dict['email_from'])
         if normalized_from:
-            bl_models = self.env['ir.model'].sudo().search(['&', ('is_mail_blacklist', '=', True), ('model', '!=', 'mail.thread.blacklist')])
-            for model in [bl_model for bl_model in bl_models if bl_model.model in self.env]:  # transient test mode
+            for model in self._get_mail_blacklist_models():
                 self.env[model.model].sudo().search([('message_bounce', '>', 0), ('email_normalized', '=', normalized_from)])._message_reset_bounce(normalized_from)
 
     @api.model
