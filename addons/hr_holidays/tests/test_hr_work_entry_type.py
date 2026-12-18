@@ -3,11 +3,13 @@
 from datetime import date, datetime
 from freezegun import freeze_time
 
+from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 
-from odoo.tests import tagged
+from odoo.tests import Form
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 class TestHrWorkEntryType(TestHrHolidaysCommon):
@@ -558,3 +560,58 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         for user, expected in ((self.user_responsible, False), (self.user_hrmanager, True)):
             wizard = self.env['hr.leave.generate.multi.wizard'].with_user(user).new({})
             self.assertEqual(not_selectable_type in wizard.allowed_work_entry_type_ids._origin, expected)
+
+    def _setup_allocation_country_types(self):
+        """A Belgian company, while the current company is American, with:
+        - a Belgian and an American type requiring an allocation;
+        - a Belgian type requiring an allocation that employees may not request.
+        """
+        be_company = self.env['res.company'].create({'name': 'Belgian Company', 'country_id': self.env.ref('base.be').id})
+        be_type, us_type, be_officer_type = self.env['hr.work.entry.type'].create([{
+            'name': name,
+            'code': code,
+            'requires_allocation': True,
+            'employee_requests': employee_requests,
+            'country_id': country.id,
+        } for name, code, employee_requests, country in (
+            ('Belgian Leave', 'ALLOC_BE', True, self.env.ref('base.be')),
+            ('American Leave', 'ALLOC_US', True, self.env.ref('base.us')),
+            ('Belgian Officer Leave', 'ALLOC_BE_OFFICER', False, self.env.ref('base.be')),
+        )])
+        return be_company, be_type, us_type, be_officer_type
+
+    def test_allocation_without_employee_offers_current_company_types(self):
+        """Clearing the employee of an allocation offers the current company's country types,
+        and the preset type is one of them."""
+        be_company, be_type, us_type, _be_officer_type = self._setup_allocation_country_types()
+        self.user_hruser.company_ids |= be_company
+        allocation_form = Form(self.env['hr.leave.allocation'].with_user(self.user_hruser).with_company(be_company))
+        allocation_form.employee_id = self.env['hr.employee']
+
+        allowed_types = allocation_form.allowed_work_entry_type_ids
+        self.assertIn(be_type, allowed_types)
+        self.assertNotIn(us_type, allowed_types)
+        if allocation_form.work_entry_type_id:
+            self.assertIn(allocation_form.work_entry_type_id, allowed_types)
+
+    def test_allocation_officer_without_employee_offers_current_company_types(self):
+        """An officer without an employee opens an allocation without employee, which offers the
+        current company's country types, and follows the current company when it changes."""
+        be_company, be_type, us_type, _be_officer_type = self._setup_allocation_country_types()
+        officer = mail_new_test_user(
+            self.env, login='officer_without_employee',
+            groups='base.group_user,hr_holidays.group_hr_holidays_user',
+            company_id=be_company.id, company_ids=[Command.set((be_company | self.company).ids)],
+        )
+        self.assertFalse(officer.with_company(be_company).employee_id)
+
+        allocation_form = Form(self.env['hr.leave.allocation'].with_user(officer).with_company(be_company))
+        self.assertFalse(allocation_form.employee_id)
+        self.assertIn(be_type, allocation_form.allowed_work_entry_type_ids)
+        self.assertNotIn(us_type, allocation_form.allowed_work_entry_type_ids)
+
+        allocation = self.env['hr.leave.allocation'].with_user(officer).new({'employee_id': False})
+        self.assertEqual(
+            allocation.with_company(self.company).allowed_work_entry_type_ids._origin & (be_type | us_type), us_type)
+        self.assertEqual(
+            allocation.with_company(be_company).allowed_work_entry_type_ids._origin & (be_type | us_type), be_type)

@@ -364,8 +364,13 @@ class HrLeaveAllocation(models.Model):
             allocation.manager_id = allocation.employee_id and allocation.employee_id.parent_id
 
     @api.depends('employee_company_id')
+    @api.depends_context('company')
     def _compute_allowed_work_entry_type_ids(self):
-        countries = self.mapped('employee_company_id.country_id')
+        country_by_allocation = {
+            allocation: allocation.employee_company_id.country_id or allocation.env.company.country_id
+            for allocation in self
+        }
+        countries = self.env['res.country'].union(*country_by_allocation.values())
         work_entry_types_by_country = dict(self.env['hr.work.entry.type']._read_group(
             domain=Domain.AND([
                 self._domain_work_entry_type_id(),
@@ -374,8 +379,7 @@ class HrLeaveAllocation(models.Model):
             groupby=['country_id'],
             aggregates=['id:recordset'],
         ))
-        for allocation in self:
-            country = allocation.employee_company_id.country_id
+        for allocation, country in country_by_allocation.items():
             allocation.allowed_work_entry_type_ids = work_entry_types_by_country.get(country, self.env['hr.work.entry.type'])
 
     @api.depends('accrual_plan_id')
