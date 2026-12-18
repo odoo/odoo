@@ -822,12 +822,9 @@ class SaleOrder(models.Model):
         return [
             ("active", "=", True),
             *self._get_programs_sale_ok_domain(prefix),
-            # TODO(loti): why only direct parent and not the whole chain? Or can there only be 1
-            # level of nesting?
-            *self.env["loyalty.program"]._check_company_domain([
-                self.company_id.id,
-                self.company_id.parent_id.id,
-            ]),
+            # `parent_ids` includes the company itself and its full ancestor chain, so a program
+            # defined on any ancestor branch applies here too, regardless of nesting depth.
+            *self.env["loyalty.program"]._check_company_domain(self.company_id.parent_ids.ids),
             "|",
             (f"{prefix}pricelist_ids", "=", False),
             (f"{prefix}pricelist_ids", "in", [self.pricelist_id.id]),

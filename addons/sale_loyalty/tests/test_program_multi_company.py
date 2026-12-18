@@ -15,9 +15,10 @@ class TestSaleCouponMultiCompany(TestSaleCouponCommon):
         super().setUpClass()
 
         cls.company_a = cls.env.company
-        cls.company_b = cls.add_class_company('base.test_company_template', {"name": "TEST"})
+        cls.company_b = cls.add_class_company("base.test_company_template", {"name": "TEST"})
         if cls.company_a == cls.company_b:
-            raise AssertionError("The promotion needs a separate company")
+            msg = "The promotion needs a separate company"
+            raise AssertionError(msg)
 
         cls.immediate_promotion_program_c2 = cls.env["loyalty.program"].create({
             "name": "Buy A + 1 B, 1 B are free",
@@ -90,6 +91,38 @@ class TestSaleCouponMultiCompany(TestSaleCouponCommon):
         order_b._update_programs_and_rewards()
         self.assertIn(self.immediate_promotion_program_c2, order_b._get_applied_programs())
         self.assertNotIn(self.immediate_promotion_program, order_b._get_applied_programs())
+
+    def test_applicable_programs_on_branch_of_branch(self):
+        # A program defined on the root company must still apply on an order placed on a
+        # grandchild branch, regardless of how many levels of nesting are in between.
+        branch_a = self.env["res.company"].create({
+            "name": "Branch A",
+            "parent_id": self.company_a.id,
+        })
+        branch_a_a = self.env["res.company"].create({
+            "name": "Branch A.A",
+            "parent_id": branch_a.id,
+        })
+
+        order = self.env["sale.order"].create({
+            "order_line": [
+                Command.create({
+                    "product_id": self.product_A.id,
+                    "name": "1 Product A",
+                    "product_uom_qty": 1.0,
+                }),
+                Command.create({
+                    "product_id": self.product_B.id,
+                    "name": "2 Product B",
+                    "product_uom_qty": 1.0,
+                }),
+            ],
+            "company_id": branch_a_a.id,
+            "partner_id": self.partner.id,
+        })
+
+        order._update_programs_and_rewards()
+        self.assertIn(self.immediate_promotion_program, order._get_applied_programs())
 
     def test_applicable_programs_on_branch(self):
         # create a branch
