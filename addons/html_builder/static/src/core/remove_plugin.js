@@ -64,6 +64,10 @@ export class RemovePlugin extends Plugin {
         get_overlay_buttons: withSequence(3, {
             getButtons: this.getActiveOverlayButtons.bind(this),
         }),
+        options_container_top_buttons_providers: withSequence(
+            100,
+            this.getOptionsContainerTopButtons.bind(this)
+        ),
         is_node_empty_predicates: (el) => {
             const systemNodeSelectors = this.getResource("system_node_selectors").join(",");
             if (
@@ -114,6 +118,22 @@ export class RemovePlugin extends Plugin {
             },
         });
         return buttons;
+    }
+
+    getOptionsContainerTopButtons(el) {
+        const disabledReason = this.dependencies.builderOptions.getRemoveDisabledReason(el);
+        if (!isRemovable(el) && !disabledReason) {
+            return [];
+        }
+        return [
+            {
+                class: "oi oi-fw oi-filled oe_snippet_remove btn btn-danger-color-hover",
+                icon: "delete",
+                title: _t("Remove this block"),
+                disabledReason,
+                handler: (el) => this.removeElement(el),
+            },
+        ];
     }
 
     isEmptyAndRemovable(el, optionsTargetEls) {

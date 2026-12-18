@@ -32,30 +32,14 @@
                     </t>
                 </div>
                 <t t-foreach="this.props.containerTopButtons" t-as="button" t-key="button_index">
-                    <button class="o_hb_btn" t-att-class="button.class"
-                            t-att-data-icon="button.icon"
-                            t-att-title="button.title" t-att-aria-label="button.title"
-                            t-on-click="() => button.handler(this.props.editingElement)"/>
-                </t>
-                <t t-if="this.props.isClonable || this.props.cloneDisabledReason">
                     <!-- Disabled buttons do not display their title -->
-                    <span t-att-title="this.props.cloneDisabledReason" t-att-aria-label="this.props.cloneDisabledReason">
-	                    <button class="oi oi-fw oe_snippet_clone o_hb_btn btn btn-success-color-hover" data-icon="content_copy"
-	                            title="Duplicate this block"
-	                            aria-label="Duplicate this block"
-                                t-att-disabled="!!this.props.cloneDisabledReason"
-	                            t-on-click="this.cloneElement"/>
-	                </span>
-                </t>
-                <t t-if="this.props.isRemovable || this.props.removeDisabledReason">
-                    <!-- Disabled buttons do not display their title -->
-                    <span t-att-title="this.props.removeDisabledReason" t-att-aria-label="this.props.removeDisabledReason">
-	                    <button class="oi oi-fw oi-filled oe_snippet_remove o_hb_btn btn btn-danger-color-hover" data-icon="delete"
-	                            title="Remove this block"
-	                            aria-label="Remove this block"
-	                            t-att-disabled="!!this.props.removeDisabledReason"
-	                            t-on-click="this.removeElement"/>
-	                </span>
+                    <span t-att-title="button.disabledReason" t-att-aria-label="button.disabledReason">
+                        <button class="o_hb_btn" t-att-class="button.class"
+                                t-att-data-icon="button.icon"
+                                t-att-title="button.title" t-att-aria-label="button.title"
+                                t-att-disabled="!!button.disabledReason"
+                                t-on-click="() => button.handler(this.props.editingElement)"/>
+                    </span>
                 </t>
             </div>
         </div>

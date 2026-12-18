@@ -10,18 +10,14 @@ import { useApplyVisibility, useGetItemValue, useVisibilityObserver } from "../c
 
 export class OptionsContainer extends BaseOptionComponent {
     static template = "html_builder.OptionsContainer";
-    static dependencies = ["builderOptions", "remove", "clone"];
+    static dependencies = ["builderOptions"];
 
     props = useProps({
         toggleOverlayPreview: t.function().optional(() => () => {}),
         options: t.array(),
         editingElement: t.any(), // HTMLElement from iframe
-        isRemovable: t.boolean().optional(false),
         toggleFold: t.function().optional(),
         folded: t.boolean().optional(),
-        removeDisabledReason: t.string().optional(),
-        isClonable: t.boolean().optional(false),
-        cloneDisabledReason: t.string().optional(),
         optionTitleComponents: t.array().optional([]),
         containerTopButtons: t.array(),
         containerTitle: t.object().optional({}),
@@ -86,20 +82,5 @@ export class OptionsContainer extends BaseOptionComponent {
         }
         this.props.toggleOverlayPreview(this.props.editingElement, shouldShow);
         this.showingOverlayPreview = shouldShow;
-    }
-
-    // Actions of the buttons in the title bar.
-    removeElement() {
-        this.callOperation(() => {
-            this.dependencies.remove.removeElement(this.props.editingElement);
-        });
-    }
-
-    cloneElement() {
-        this.callOperation(async () => {
-            await this.dependencies.clone.cloneElement(this.props.editingElement, {
-                activateClone: false,
-            });
-        });
     }
 }

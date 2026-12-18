@@ -321,8 +321,6 @@ export class ThemeTabPlugin extends Plugin {
             element: el,
             hasOverlayOptions,
             headerMiddleButton: false,
-            isClonable: false,
-            isRemovable: false,
             options: optionsArray,
             optionsContainerTopButtons: [],
         };
