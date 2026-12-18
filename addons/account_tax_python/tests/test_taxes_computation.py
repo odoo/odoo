@@ -1,4 +1,7 @@
 from odoo.addons.account_tax_python.tests.common import TestTaxCommonAccountTaxPython
+from unittest.mock import patch
+
+from odoo import Command
 from odoo.tests import tagged
 from odoo.exceptions import ValidationError
 
@@ -140,6 +143,21 @@ class TestTaxesComputation(TestTaxCommonAccountTaxPython):
         )
         self._run_js_tests()
 
+    def test_formula_reads_the_values_of_the_invoice_line(self):
+        AccountTax = self.registry['account.tax']
+        with patch.object(AccountTax, '_get_formula_line_values', lambda _self: {'nights': 1.0}):
+            tax = self.python_tax("quantity * line.nights * 1.5")
+            invoice = self._create_invoice(
+                invoice_line_ids=[Command.create({
+                    'name': "Room",
+                    'price_unit': 100.0,
+                    'quantity': 2.0,
+                    'tax_ids': [Command.set(tax.ids)],
+                    'extra_tax_data': {'formula_values': {'nights': 3.0}},
+                })],
+            )
+            self.assertEqual(invoice.amount_tax, 9.0)  # 2 rooms x 3 nights x 1.5
+
     def test_invalid_formula(self):
         invalid_formulas = [
             'product.product_tmpl_id',  # no relational fields
@@ -159,6 +177,7 @@ class TestTaxesComputation(TestTaxCommonAccountTaxPython):
             'product["field_that_does_not_exist"]',
             'product.field_that_does_not_exist',
             'product.ids',
+            'line.value_no_app_declares',
             'product._fields',
             'product.env.cr',
             'range(1, 10)',
