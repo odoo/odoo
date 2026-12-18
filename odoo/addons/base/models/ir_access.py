@@ -515,7 +515,7 @@ class IrAccess(models.Model):
             for access in self._get_all_access().get(model._name, ())
             if access.operation in operations
         ]
-        group_ids = set(self.env.user._get_group_ids())
+        group_ids = set(self.env.groups._ids)
 
         # first check if the permissions fail for any record (aka if searching
         # on (records, permissions) filters out some of the records)

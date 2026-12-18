@@ -567,7 +567,7 @@ class ProductTemplate(models.Model):
 
     @api.depends('sale_ok')
     def _compute_show_sales_price_page(self):
-        pricelist_active = self.env.user._has_group('product.group_product_pricelist')
+        pricelist_active = self.env.user.has_group('product.group_product_pricelist')
         for template in self:
             template.show_sales_price_page = pricelist_active and template.sale_ok
 
