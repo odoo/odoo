@@ -1,5 +1,15 @@
 import { CustomColorPicker } from "@html_editor/components/color_picker/custom_color_picker/custom_color_picker";
-import { Component, useProps, proxy, signal, t, useListener, computed } from "@odoo/owl";
+import {
+    Component,
+    useProps,
+    proxy,
+    signal,
+    t,
+    useListener,
+    computed,
+    onMounted,
+    onPatched,
+} from "@odoo/owl";
 import { cookie } from "@web/core/browser/cookie";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -10,7 +20,6 @@ import { usePopover } from "@web/core/popover/popover_hook";
 import { POSITION_BUS } from "@web/core/position/position_hook";
 import { registry } from "@web/core/registry";
 import { isCSSColor, isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
-import { useLayoutEffect } from "@web/owl2/utils";
 
 // These colors are already normalized as per normalizeCSSColor in @web/legacy/js/widgets/colorpicker
 export const DEFAULT_COLORS = [
@@ -99,13 +108,17 @@ export class ColorPicker extends Component {
             isHoverPreviewActive: false,
         });
         this.usedCustomColors = this.props.getUsedCustomColors();
-        useLayoutEffect(
-            () => {
-                // Recompute the positioning of the popover if any.
-                this.env[POSITION_BUS]?.trigger("update");
-            },
-            () => [this.state.activeTab]
-        );
+        let positionedTab;
+        const updatePopoverPosition = () => {
+            if (this.state.activeTab === positionedTab) {
+                return;
+            }
+            positionedTab = this.state.activeTab;
+            // Recompute the positioning of the popover if any.
+            this.env[POSITION_BUS]?.trigger("update");
+        };
+        onMounted(updatePopoverPosition);
+        onPatched(updatePopoverPosition);
         const documents = [
             window.top,
             ...Array.from(window.top.frames).filter((frame) => {
