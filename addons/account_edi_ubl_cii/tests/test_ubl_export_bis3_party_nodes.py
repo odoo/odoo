@@ -61,7 +61,7 @@ class TestUblExportBis3PartyNodes(TestUblBis3Common, TestUblCiiBECommon):
         # [PEPPOL-EN16931-R010]/[R020]: a single electronic address with a registered EAS schemeID.
         self.assertEqual(nodes['endpoint'], [endpoint], "EndpointID mismatch")
         eas, value = endpoint
-        registrable_eas = dict(self.env['res.partner']._fields['routing_scheme'].selection)
+        registrable_eas = self.env['res.partner']._get_routing_schemes()
         self.assertIn(eas, registrable_eas, f"EndpointID schemeID {eas!r} is not a registered EAS")
         self.assertTrue(value, "EndpointID value must not be empty")
         # BT-30/BT-47: exactly one PartyLegalEntity/CompanyID.

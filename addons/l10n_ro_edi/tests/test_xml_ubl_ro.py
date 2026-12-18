@@ -152,7 +152,7 @@ class TestUBLROCommon(TestUBLCommon):
         super().setUpClass()
         cls.other_currency = cls.setup_other_currency('EUR')
         cls.company_data['company'].write({
-            'country_id': cls.env.ref('base.ro').id,  # needed to compute routing_endpoint based on VAT
+            'country_id': cls.env.ref('base.ro').id,  # needed to compute routing_identifier based on VAT
             'state_id': cls.env.ref('base.RO_B').id,
             'name': 'Hudson Construction',
             'city': 'SECTOR1',

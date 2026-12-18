@@ -1262,7 +1262,7 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
         move = self._create_french_invoice()
         commercial_partner = move.partner_id
         contact = commercial_partner.copy({'parent_id': commercial_partner.id})
-        contact.write({'routing_scheme': False, 'routing_endpoint': False, 'invoice_edi_format': False})
+        contact.write({'routing_identifier': False, 'invoice_edi_format': False})
         move.partner_id = contact
         self.assertEqual(contact.commercial_partner_id, commercial_partner)
         move.action_post()

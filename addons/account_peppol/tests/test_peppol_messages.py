@@ -726,17 +726,15 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
         supplier_name_independent = tree_independent.xpath('//cac:AccountingSupplierParty/cac:Party/cac:PartyName/cbc:Name/text()', namespaces=namespaces)
         self.assertEqual(supplier_name_independent[0], branch_independent.name)
 
-    def test_compute_available_routing_schemes(self):
-        """Check _compute_available_routing_schemes works with multiple partners"""
+    def test_get_allowed_routing_schemes(self):
+        """Check _get_allowed_routing_schemes works with multiple partners"""
 
         # Create multiple partners
         partners = self.env['res.partner'].create([
             {'name': 'Partner A'},
             {'name': 'Partner B'},
         ])
-        partners._compute_available_routing_schemes()
-        for partner in partners:
-            self.assertFalse('odemo' in partner.available_routing_schemes)
+        self.assertNotIn('odemo', partners._get_allowed_routing_schemes())
 
     def test_send_self_billed_invoice_via_peppol(self):
         """Test sending a self-billed invoice (vendor bill) via Peppol.

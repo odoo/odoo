@@ -113,12 +113,12 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             'name': 'New French e-invoicing partner',
             'invoice_sending_method': 'peppol',
             'invoice_edi_format': 'ubl_21_fr',
-            'routing_scheme': '0225',
+            'routing_identifier': '0225:968515759',
         })
         self.assertRecordValues(partner, [{
             'invoice_sending_method': 'peppol',
             'invoice_edi_format': 'ubl_21_fr',
-            'routing_scheme': '0225',
+            'routing_identifier': '0225:968515759',
         }])
 
         with self.assertRaisesRegex(ValidationError, r'only France E-Invoicing \(UBL 2.1\) is supported'):
@@ -126,7 +126,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
                 'name': 'New French e-invoicing partner',
                 'invoice_sending_method': 'peppol',
                 'invoice_edi_format': 'ubl_bis3',
-                'routing_scheme': '0225',
+                'routing_identifier': '0225:968515759',
             })
 
     def test_einvoicing_terminology_by_company(self):
@@ -344,8 +344,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         })
 
         self.partner_a.write({
-            'routing_scheme': False,
-            'routing_endpoint': False,
+            'routing_identifier': False,
         })
 
         self.assertEqual(self.partner_a.peppol_verification_state, 'not_verified')
@@ -371,8 +370,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             peppol_box = wizard.sending_method_checkboxes.get('peppol', {})
 
             self.assertRecordValues(self.partner_a, [{
-                'routing_scheme': '0225',
-                'routing_endpoint': '123456789_12345678900012',
+                'routing_identifier': '0225:123456789_12345678900012',
                 'peppol_verification_state': 'valid',
                 'pdp_verification_display_state': 'pdp_valid',
             }])
@@ -443,8 +441,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         })
 
         self.partner_a.write({
-            'routing_scheme': '9957',
-            'routing_endpoint': 'FR23334175221',
+            'routing_identifier': '9957:FR23334175221',
         })
 
         self.assertEqual(self.partner_a.peppol_verification_state, 'not_verified')
@@ -473,8 +470,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             ).create({})
 
             self.assertRecordValues(self.partner_a, [{
-                'routing_scheme': '0225',
-                'routing_endpoint': '334175221',
+                'routing_identifier': '0225:334175221',
                 'peppol_verification_state': 'valid',
                 'pdp_verification_display_state': 'pdp_valid',
             }])
@@ -485,8 +481,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
         })
 
         self.partner_a.write({
-            'routing_scheme': '0002',
-            'routing_endpoint': '968515759',
+            'routing_identifier': '0002:968515759',
             'peppol_verification_state': 'not_valid',
         })
 
@@ -511,8 +506,7 @@ class TestL10nFrPdpPartner(TestL10nFrPdpCommon, MailCase):
             peppol_box = wizard.sending_method_checkboxes.get('peppol', {})
 
             self.assertRecordValues(self.partner_a, [{
-                'routing_scheme': '0225',
-                'routing_endpoint': '968515759',
+                'routing_identifier': '0225:968515759',
                 'peppol_verification_state': 'valid',
                 'pdp_verification_display_state': 'pdp_valid',
             }])

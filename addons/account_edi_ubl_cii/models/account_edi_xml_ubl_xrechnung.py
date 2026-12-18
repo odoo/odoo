@@ -62,9 +62,10 @@ class AccountEdiXmlUbl_De(models.AbstractModel):
         node = vals['document_node']['cbc:BuyerReference']
 
         customer = vals['customer'].commercial_partner_id
-        if customer.routing_scheme == "0204":
+        scheme, endpoint = customer._get_routing_scheme_endpoint()
+        if scheme == "0204":
             # For B2G transactions in Germany: set the buyer_reference to the Leitweg-ID
-            node['_text'] = customer.routing_endpoint
+            node['_text'] = endpoint
 
         if not node['_text']:
             node['_text'] = 'N/A'

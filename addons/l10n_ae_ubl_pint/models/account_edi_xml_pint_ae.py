@@ -241,9 +241,10 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         # EXTENDS account.edi.ubl_pint
         super()._ubl_add_accounting_supplier_party_tax_scheme_nodes(vals)
         seller = vals['party_vals']['partner'].commercial_partner_id
-        if not seller.vat and seller.routing_scheme == '0235' and seller.routing_endpoint:
+        scheme, endpoint = seller._get_routing_scheme_endpoint()
+        if not seller.vat and scheme == '0235' and endpoint:
             vals['party_node']['cac:PartyTaxScheme'] = [{
-                'cbc:CompanyID': {'_text': seller.routing_endpoint},
+                'cbc:CompanyID': {'_text': endpoint},
                 'cac:TaxScheme': {'cbc:ID': {'_text': 'TIN'}},
             }]
 
@@ -257,15 +258,16 @@ class AccountEdiXmlPintAe(models.AbstractModel):
         # EXTENDS account.edi.ubl
         super()._ubl_add_accounting_customer_party_identification_nodes(vals)
         buyer = vals['party_vals']['partner'].commercial_partner_id
+        scheme, endpoint = buyer._get_routing_scheme_endpoint()
         # ibr-cl-10: the scheme is an ISO/IEC 6523 ICD code (0xxx), unlike Peppol's own 99xx and letter schemes.
         if (
-            buyer.routing_endpoint
-            and buyer.routing_scheme
-            and buyer.routing_scheme.startswith('0')
+            endpoint
+            and scheme
+            and scheme.startswith('0')
             and (buyer.country_code != 'AE' or not buyer.vat)
         ):
             vals['party_node']['cac:PartyIdentification'] = [{
-                'cbc:ID': {'_text': buyer.routing_endpoint, 'schemeID': buyer.routing_scheme},
+                'cbc:ID': {'_text': endpoint, 'schemeID': scheme},
             }]
 
     def _ubl_add_accounting_customer_party_tax_scheme_nodes(self, vals):

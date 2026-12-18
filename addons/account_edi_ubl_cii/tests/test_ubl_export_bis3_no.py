@@ -48,8 +48,7 @@ class TestUblExportBis3NO(TestUblBis3Common, TestUblCiiNOCommon):
         # PartyTaxScheme/CompanyID and PartyLegalEntity/CompanyID must be NO179728982MVA.
         # NO-R-001 constraint must not raise an error.
         self.env.company.partner_id.vat = 'NO179728982MVA'
-        self.env.company.partner_id.routing_scheme = '0192'
-        self.env.company.partner_id.routing_endpoint = '179728982'
+        self.env.company.partner_id.routing_identifier = '0192:179728982'
         root = self._export_invoice_xml()
         self._assert_supplier_vat_nodes(root, 'NO179728982MVA')
 
@@ -59,7 +58,6 @@ class TestUblExportBis3NO(TestUblBis3Common, TestUblCiiNOCommon):
         # PartyTaxScheme/CompanyID and PartyLegalEntity/CompanyID must be NO179728982MVA.
         # NO-R-001 constraint must not raise an error.
         self.env.company.partner_id.vat = '995525828'
-        self.env.company.partner_id.routing_scheme = '0192'
-        self.env.company.partner_id.routing_endpoint = '995525828'
+        self.env.company.partner_id.routing_identifier = '0192:995525828'
         root = self._export_invoice_xml()
         self._assert_supplier_vat_nodes(root, 'NO995525828MVA')

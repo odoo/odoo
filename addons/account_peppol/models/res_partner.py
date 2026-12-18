@@ -23,7 +23,6 @@ class ResPartner(models.Model):
     invoice_sending_method = fields.Selection(
         selection_add=[('peppol', 'by Peppol')],
     )
-    routing_scheme = fields.Selection(selection_add=[('odemo', "Odoo Demo ID")])  # Not a real EAS; used for demonstration.
     available_peppol_sending_methods = fields.Json(compute='_compute_available_peppol_sending_methods')
     available_peppol_edi_formats = fields.Json(compute='_compute_available_peppol_edi_formats')
     peppol_verification_state = fields.Selection(
@@ -67,14 +66,22 @@ class ResPartner(models.Model):
             else:
                 partner.available_peppol_edi_formats = list(dict(self._fields['invoice_edi_format'].selection))
 
-    @api.depends('routing_scheme')
-    def _compute_available_routing_schemes(self):
+    @api.model
+    def _get_routing_schemes(self):
         # EXTENDS 'account_edi_ubl_cii'
-        super()._compute_available_routing_schemes()
-        is_demo = self.env.company._get_peppol_edi_mode() == 'demo'
-        for partner in self:
-            if not is_demo and partner.available_routing_schemes and 'odemo' in partner.available_routing_schemes:
-                partner.available_routing_schemes = [eas for eas in partner.available_routing_schemes if eas != 'odemo']
+        return {
+            **super()._get_routing_schemes(),
+            'odemo': self.env._("Odoo Demo ID"),  # Not a real EAS; used for demonstration.
+        }
+
+    @api.model
+    def _get_allowed_routing_schemes(self):
+        # EXTENDS 'account_edi_ubl_cii'
+        schemes = super()._get_allowed_routing_schemes()
+        companies = self.env.company | self.sudo().ref_company_ids
+        if not any(company._get_peppol_edi_mode() == 'demo' for company in companies):
+            schemes.pop('odemo', None)
+        return schemes
 
     @api.depends('peppol_supported_documents', 'peppol_verification_state')
     def _compute_response_support(self):
@@ -85,11 +92,11 @@ class ResPartner(models.Model):
                 and INVOICE_RESPONSE_CUSTOMISATION_ID in partner.peppol_supported_documents
             )
 
-    def _compute_routing_scheme_endpoint(self):
+    def _compute_routing_identifier(self):
         # Don't recompute on partners corresponding to registered companies
         partners_not_to_recompute = self.filtered_domain(self._domain_peppol_do_not_modify_routing_identifier())
         partners_to_recompute = self.browse([partner.id for partner in self if partner._origin.id not in partners_not_to_recompute.ids])
-        super(ResPartner, partners_to_recompute)._compute_routing_scheme_endpoint()
+        super(ResPartner, partners_to_recompute)._compute_routing_identifier()
 
     # -------------------------------------------------------------------------
     # HELPERS
@@ -197,8 +204,8 @@ class ResPartner(models.Model):
     def _update_peppol_state_per_company(self, vals=None):
         partners = self.env['res.partner']
         if vals is None:
-            partners = self.filtered(lambda p: all([p.routing_scheme, p.routing_endpoint, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
-        elif {'routing_scheme', 'routing_endpoint', 'invoice_edi_format'}.intersection(vals.keys()):
+            partners = self.filtered(lambda p: all([p.routing_identifier, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
+        elif {'routing_identifier', 'invoice_edi_format'}.intersection(vals.keys()):
             partners = self.filtered(lambda p: p.country_code in PEPPOL_LIST)
 
         all_companies = None
@@ -234,7 +241,7 @@ class ResPartner(models.Model):
 
     def button_account_peppol_check_partner_endpoint(self, company=None):
         """ A basic check for whether a participant is reachable at the explicit routing identifier
-        (``routing_scheme:routing_endpoint``). The SML (Service Metadata Locator) assigns a DNS name
+        (``scheme:endpoint``). The SML (Service Metadata Locator) assigns a DNS name
         to each Peppol participant, which resolves into the participant's SMP (Service Metadata Publisher).
         """
         self.ensure_one()
@@ -302,19 +309,12 @@ class ResPartner(models.Model):
 
         return 'valid'
 
-    def _get_frontend_writable_fields(self):
-        frontend_writable_fields = super()._get_frontend_writable_fields()
-        frontend_writable_fields.update({'routing_scheme', 'routing_endpoint'})
-
-        return frontend_writable_fields
-
     @api.model
     def _domain_peppol_do_not_modify_routing_identifier(self):
         registered_company_partners = self.env['res.company'].sudo().with_context(active_test=False).search([
             ('account_peppol_proxy_state', 'in', self.env['account_edi_proxy_client.user']._get_can_send_domain()),
         ]).partner_id
         return Domain([
-            ('routing_scheme', '!=', False),
-            ('routing_endpoint', '!=', False),
+            ('routing_identifier', '!=', False),
             ('id', 'in', registered_company_partners.ids),
         ])

@@ -183,11 +183,10 @@ class TestAccountEdiUblCii(TestUblCiiCommon, HttpCase):
             'phone': '+33499999999',
             'email': 'company@test.example',
         })
-        # set explicitly instead of relying on the routing_scheme/routing_endpoint auto-compute from
+        # set explicitly instead of relying on the routing_identifier auto-compute from
         # vat + country_id, since its result depends on the order fields are written in `write()`
         company.partner_id.write({
-            'routing_scheme': '9957',
-            'routing_endpoint': 'FR23334175221',
+            'routing_identifier': '9957:FR23334175221',
         })
         company.partner_id.bank_ids = [Command.create({
             'account_number': '999999',

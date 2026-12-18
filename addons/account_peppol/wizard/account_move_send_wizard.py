@@ -18,23 +18,16 @@ class AccountMoveSendWizard(models.TransientModel):
         if self.move_id.peppol_is_sent:
             return self.env._(" (Previously sent)")
         peppol_partner = self.move_id.partner_id.commercial_partner_id.with_company(self.company_id)
-        if not peppol_partner.routing_scheme or not peppol_partner.routing_endpoint:
-            peppol_partner._compute_routing_scheme_endpoint()  # Try to recompute the Peppol credentials.
-        eas_label = dict(peppol_partner._fields['routing_scheme']._description_selection(self.env)).get(peppol_partner.routing_scheme)
+        if not peppol_partner.routing_identifier:
+            peppol_partner._compute_routing_identifier()  # Try to recompute the Peppol credentials.
         network_name = self.company_id._get_einvoicing_network_name()
         if peppol_partner.peppol_verification_state == 'not_valid':
             addendum_disable_reason = _(' (Customer not on %(network_name)s)', network_name=network_name)
         elif peppol_partner.peppol_verification_state == 'not_verified':
-            # The recomputation of the Peppol credentials did not manage to fill these fields.
+            # The recomputation of the Peppol credentials did not manage to fill the routing identifier.
             addendum_disable_reason = _(' (Customer not on %(network_name)s)', network_name=network_name)
-            if not peppol_partner.routing_scheme or not peppol_partner.routing_endpoint:
-                if not peppol_partner.vat:
-                    addendum_disable_reason = _(' (no VAT)')
-                elif eas_label:
-                    addendum_disable_reason = _(
-                        ' (Missing %(eas)s)',
-                        eas=eas_label,
-                    )
+            if not peppol_partner.routing_identifier and not peppol_partner.vat:
+                addendum_disable_reason = _(' (no VAT)')
         else:
             addendum_disable_reason = ''
         return addendum_disable_reason

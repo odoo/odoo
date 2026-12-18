@@ -105,7 +105,7 @@ class ResCompany(models.Model):
 
             self._compute_account_peppol_contact_email()
             self._compute_account_peppol_phone_number()
-        self.partner_id._compute_routing_scheme_endpoint()
+        self.partner_id._compute_routing_identifier()
 
     @api.model
     def _check_phonenumbers_import(self):
@@ -150,7 +150,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         return (
             self.account_fiscal_country_id.code in FR_AND_OVERSEAS_TERRITORIES
-            or self.routing_scheme in {'0225', '0009', '9957', '0002'}
+            or self._get_routing_scheme() in {'0225', '0009', '9957', '0002'}
         )
 
     # -------------------------------------------------------------------------
@@ -289,7 +289,7 @@ class ResCompany(models.Model):
         config_param = self.env['ir.config_parameter'].sudo().get_str('account_peppol.edi.mode')
         # by design, we can only have zero or one proxy user per company with type Peppol
         peppol_user = self.sudo().account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type in self.env['account_edi_proxy_client.user']._get_peppol_proxy_types())
-        demo_if_demo_identifier = 'demo' if (temporary_eas or self.routing_scheme) == 'odemo' else False
+        demo_if_demo_identifier = 'demo' if (temporary_eas or self._get_routing_scheme()) == 'odemo' else False
         return demo_if_demo_identifier or peppol_user.edi_mode or config_param or 'prod'
 
     def _get_peppol_webhook_endpoint(self):

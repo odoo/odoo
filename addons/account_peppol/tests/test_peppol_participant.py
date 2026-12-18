@@ -296,7 +296,7 @@ class TestPeppolParticipant(TransactionCase):
 
         # Back to the branch.
         wizard = self.env['peppol.registration'].with_context(allowed_company_ids=branch.ids).create({})
-        routing_scheme, _sep, routing_endpoint = (self.env.company.routing_identifier or '').partition(':')
+        routing_scheme, routing_endpoint = self.env.company._get_routing_scheme_endpoint()
         self.assertRecordValues(wizard, [{
             'company_id': branch.id,
             'parent_company_id': self.env.company.id,
@@ -337,7 +337,7 @@ class TestPeppolParticipant(TransactionCase):
 
         # Back to the initial state.
         wizard = self.env['peppol.registration'].with_context(allowed_company_ids=branch.ids).create({})
-        routing_scheme, _sep, routing_endpoint = (self.env.company.routing_identifier or '').partition(':')
+        routing_scheme, routing_endpoint = self.env.company._get_routing_scheme_endpoint()
         self.assertRecordValues(wizard, [{
             'company_id': branch.id,
             'parent_company_id': self.env.company.id,
@@ -469,16 +469,15 @@ class TestPeppolParticipant(TransactionCase):
         self.assertNotEqual(partner.peppol_verification_state, 'valid')
 
         # The partner is not a valid Peppol participant, so changing the VAT
-        # recomputes the routing scheme/endpoint from the partner's identifiers.
+        # recomputes the routing identifier from the partner's identifiers.
         partner.vat = 'BE0477472701'
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0208',
-            'routing_endpoint': '0477472701',
+            'routing_identifier': '0208:0477472701',
         }])
 
-    def test_routing_endpoint_recompute_for_valid_peppol_partner(self):
+    def test_routing_identifier_recompute_for_valid_peppol_partner(self):
         """A partner already verified on Peppol still gets its routing
-        scheme/endpoint updated when its VAT changes."""
+        identifier updated when its VAT changes."""
         partner = self.env['res.partner'].create({
             'name': 'Valid Peppol Partner',
             'country_id': self.env.ref('base.be').id,
@@ -487,12 +486,10 @@ class TestPeppolParticipant(TransactionCase):
             'peppol_verification_state': 'valid',
         })
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0208',
-            'routing_endpoint': '0411905847',
+            'routing_identifier': '0208:0411905847',
         }])
 
         partner.vat = 'BE0691480435'
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0208',
-            'routing_endpoint': '0691480435',
+            'routing_identifier': '0208:0691480435',
         }])

@@ -736,10 +736,7 @@ class AccountEdiCommon(models.AbstractModel):
     def _import_partner(self, company_id, name, phone, email, vat, *, routing_identifier=False, additional_identifiers=None, postal_address={}, **kwargs):
         """ Retrieve the partner, if no matching partner is found, create it (only if he has a vat and a name) """
         logs = []
-        domain = False
-        if routing_identifier:
-            scheme, _sep, endpoint = routing_identifier.partition(':')
-            domain = [('routing_scheme', '=', scheme), ('routing_endpoint', '=', endpoint)]
+        domain = [('routing_identifier', '=', routing_identifier)] if routing_identifier else False
         if account_numbers := kwargs.get('bank_details'):
             bank_domain = [
                 ('bank_ids', 'any', [
@@ -1496,7 +1493,7 @@ class AccountEdiCommon(models.AbstractModel):
         ]
 
     def _check_customer_endpoint_match(self, customer, peppol_eas, peppol_endpoint):
-        return customer.commercial_partner_id.routing_scheme == peppol_eas and customer.commercial_partner_id.routing_endpoint == peppol_endpoint
+        return customer.commercial_partner_id.routing_identifier == f'{peppol_eas}:{peppol_endpoint}'
 
     def _check_customer_vat_match(self, customer, vat, collected_values):
         """
@@ -1538,9 +1535,8 @@ class AccountEdiCommon(models.AbstractModel):
                     return False
 
         if sender_eas and sender_endpoint:
-            if not customer.commercial_partner_id.routing_scheme and not customer.commercial_partner_id.routing_endpoint:
-                customer.commercial_partner_id.routing_scheme = sender_eas
-                customer.commercial_partner_id.routing_endpoint = sender_endpoint
+            if not customer.commercial_partner_id.routing_identifier:
+                customer.commercial_partner_id.routing_identifier = f'{sender_eas}:{sender_endpoint}'
             elif not self._check_customer_endpoint_match(customer, sender_eas, sender_endpoint):
                 logs.append(_("Could not retrieve a partner corresponding to '%s' with the same endpoint. A new partner was created.", name))
                 return False
@@ -1569,24 +1565,23 @@ class AccountEdiCommon(models.AbstractModel):
     def _import_prepare_missing_customer_create_values(self, collected_values):
         customer_values = collected_values['customer_values']
         partner_create_values = {}
-        for key in ('phone', 'name', 'email', 'street', 'street2', 'zip', 'city', 'routing_scheme', 'routing_endpoint'):
+        for key in ('phone', 'name', 'email', 'street', 'street2', 'zip', 'city'):
             if value := customer_values.get(key):
                 partner_create_values[key] = value
 
         if valid_identifiers := self._import_get_valid_additional_identifiers(customer_values):
             partner_create_values['additional_identifiers'] = valid_identifiers
 
-        if (scheme := customer_values.get('routing_scheme')) and (endpoint := customer_values.get('routing_endpoint')):
-            result = self.env['res.partner']._validate_identifier_by_scheme(scheme, endpoint)
-            if result['valid']:
-                partner_create_values['routing_scheme'] = scheme
-                partner_create_values['routing_endpoint'] = result['value']
-
         # The scheme of the endpoint is not always one a partner can hold ('GLN' or 'DK:CVR' in UBL 2.0/2.1
         # documents): drop the endpoint then, so create() does not raise.
-        if partner_create_values.get('routing_scheme') not in self.env['res.partner']._fields['routing_scheme'].get_values(self.env):
-            partner_create_values.pop('routing_scheme', None)
-            partner_create_values.pop('routing_endpoint', None)
+        if (
+            (scheme := customer_values.get('routing_scheme'))
+            and (endpoint := customer_values.get('routing_endpoint'))
+            and scheme in self.env['res.partner']._get_allowed_routing_schemes()
+        ):
+            result = self.env['res.partner']._validate_identifier_by_scheme(scheme, endpoint)
+            if result['valid']:
+                partner_create_values['routing_identifier'] = f"{scheme}:{result['value']}"
 
         country = self._import_retrieve_country(collected_values)
         if country:

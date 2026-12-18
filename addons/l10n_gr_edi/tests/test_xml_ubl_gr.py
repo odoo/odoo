@@ -24,8 +24,7 @@ class TestUBLGr(AccountTestInvoicingCommon):
             'l10n_gr_edi_aade_key': '20ea658627fd8c7d90594fe4601d3327',
         })
         cls.env.company.partner_id.write({
-            'routing_endpoint': 'EL123456783',
-            'routing_scheme': '9933',
+            'routing_identifier': '9933:EL123456783',
         })
 
         cls.partner_a.write({
@@ -37,8 +36,7 @@ class TestUBLGr(AccountTestInvoicingCommon):
             'vat': 'EL094259216',
             'l10n_gr_edi_contracting_authority_name': 'Ministry of justice',
             'l10n_gr_edi_contracting_authority_code': '2048.8010430600.00061',
-            'routing_endpoint': 'EL094259216',
-            'routing_scheme': '9933',
+            'routing_identifier': '9933:EL094259216',
         })
 
         cls.product_a.write({'default_code': 'E-COM08', 'l10n_gr_edi_cpv_code': '123123'})

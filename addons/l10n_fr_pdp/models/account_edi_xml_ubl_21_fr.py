@@ -50,7 +50,8 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         for partner_type in ('supplier', 'customer'):
             partner = vals[partner_type]
             commercial_partner = partner.commercial_partner_id
-            if commercial_partner.routing_scheme != '0225' or not commercial_partner.routing_endpoint:
+            scheme, endpoint = commercial_partner._get_routing_scheme_endpoint()
+            if scheme != '0225' or not endpoint:
                 constraints[f"ubl_21_fr_{partner_type}_pdp_identifier_required"] = self.env._("The following partner's French e-invoicing identifier is missing: %s", commercial_partner.display_name)
             identifier_vals = commercial_partner._get_preferred_routing_identifier_vals()
             if not identifier_vals.get('scheme') or not identifier_vals.get('value'):
@@ -302,8 +303,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         partner_create_values = super()._import_prepare_missing_customer_create_values(collected_values)
         customer_values = collected_values['customer_values']
         if (sender_eas := customer_values.get('sender_eas')) and (sender_endpoint := customer_values.get('sender_endpoint')):
-            partner_create_values['routing_scheme'] = sender_eas
-            partner_create_values['routing_endpoint'] = sender_endpoint
+            partner_create_values['routing_identifier'] = f'{sender_eas}:{sender_endpoint}'
         return partner_create_values
 
     def _import_ubl_retrieve_customer_search_plan(self, collected_values):
