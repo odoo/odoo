@@ -12,6 +12,7 @@ from odoo.addons.rating.models import rating_data
 from odoo.addons.html_editor.tools import handle_history_divergence
 from odoo.exceptions import UserError, ValidationError, AccessError
 from odoo.tools import format_list, SQL, LazyTranslate
+from odoo.tools.misc import unquote
 from odoo.addons.project.controllers.project_sharing_chatter import ProjectSharingChatter
 from odoo.addons.mail.tools.discuss import Store
 
@@ -129,6 +130,25 @@ class ProjectTask(models.Model):
         return self.env.user.ids if any(key in self.env.context for key in ('default_personal_stage_type_ids', 'default_personal_stage_type_id')) else ()
 
     @api.model
+    def _domain_user_ids(self, company_id=unquote('company_id'), portal_user_ids=unquote('project_sharing_portal_user_ids')):
+        """ Return the domain of the users that can be assigned to a task.
+
+            By default, the company and the portal users refer to the task fields.
+            Pass their values to evaluate the domain on the server.
+        """
+        return [
+            '|',
+                '&',
+                    ('share', '=', False),
+                    ('all_group_ids', 'in', self.env.ref('project.group_project_user').ids),
+                ('id', 'in', portal_user_ids),
+            ('active', '=', True),
+            '|',
+                ('company_id', '=?', company_id),
+                ('company_ids', 'in', company_id),
+        ]
+
+    @api.model
     def _default_company_id(self):
         if self.env.context.get('default_project_id'):
             return self.env['project.project'].browse(self.env.context['default_project_id']).company_id
@@ -203,7 +223,7 @@ class ProjectTask(models.Model):
     # Tracking of this field is done in the write function
     user_ids = fields.Many2many('res.users', relation='project_task_user_rel', column1='task_id', column2='user_id',
         string='Assignees', context={'active_test': False}, tracking=3, default=_default_user_ids,
-        ui_domain="['|', ('share', '=', False), ('id', 'in', project_sharing_portal_user_ids), ('active', '=', True), '|', ('company_id', '=?', company_id), ('company_ids', 'in', company_id)]", falsy_value_label=_lt("👤 Unassigned"))
+        ui_domain=lambda self: str(self._domain_user_ids()), falsy_value_label=_lt("👤 Unassigned"))
     # User names displayed in project sharing views
     portal_user_names = fields.Char(compute='_compute_portal_user_names', compute_sudo=True, search='_search_portal_user_names', export_string_translation=False)
     # Second Many2many containing the actual personal stage for the current user

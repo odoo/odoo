@@ -7,6 +7,7 @@ export class ProjectTask extends projectModels.ProjectTask {
     company_id = fields.Many2one({ string: "Company", relation: "res.company" });
     tag_ids = fields.Many2many({ relation: "project.tags" });
     date_deadline = fields.Datetime({ string: "Deadline" });
+    todo_conversion_user_ids = fields.Many2many({ string: "Conversion Assignees", relation: "res.users" });
 
     _records = [
         {

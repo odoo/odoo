@@ -26,11 +26,11 @@ beforeEach(() => {
                             required="1"
                             placeholder="Select an existing project"
                             default_focus="1"/>
-                        <field name="user_ids"
+                        <field name="project_sharing_portal_user_ids" invisible="1"/>
+                        <field name="todo_conversion_user_ids"
                             class="o_task_user_field"
-                            options="{'no_open': True, 'no_quick_create': True}"
-                            widget="many2many_avatar_user"
-                            domain="[('share', '=', False), ('active', '=', True)]"/>
+                            options="{'no_open': True}"
+                            widget="many2many_avatar_user"/>
                         <field name="tag_ids" widget="many2many_tags"
                             options="{'color_field': 'color', 'on_tag_click': 'edit_color', 'no_create_edit': True}"
                             context="{'project_id': project_id}"
