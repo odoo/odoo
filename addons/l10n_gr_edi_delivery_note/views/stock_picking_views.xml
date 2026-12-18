@@ -8,10 +8,15 @@
         <field name="arch" type="xml">
 
             <header position="inside">
+                <button name="action_l10n_gr_edi_cancel_delivery_note"
+                        type="object"
+                        string="Cancel Delivery &amp; myDATA"
+                        confirm="This will cancel the delivery note on myDATA and return all the delivered products. This cannot be undone. Do you want to proceed?"
+                        invisible="not is_greek_company or state != 'done' or picking_type_code != 'outgoing' or not l10n_gr_edi_mark or l10n_gr_edi_state != 'delivery_note_sent'"/>
                 <button name="action_l10n_gr_edi_try_send_delivery_note"
                         type="object"
                         string="Send to myDATA"
-                        invisible="state != 'done' or l10n_gr_edi_state == 'delivery_note_sent'"/>
+                        invisible="state != 'done' or l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled') or l10n_gr_edi_is_cancellation_return"/>
             </header>
 
             <header position="after">
@@ -28,21 +33,21 @@
                     <div class="o_row">
                         <field name="l10n_gr_edi_loading_address_street"
                             placeholder="Street"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                         <field name="l10n_gr_edi_loading_address_number"
                             placeholder="Number"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                     </div>
                     <div class="o_row">
                         <field name="l10n_gr_edi_loading_address_zip"
                             placeholder="Postal Code"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                         <field name="l10n_gr_edi_loading_address_city"
                             placeholder="City"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                     </div>
                 </div>
@@ -53,21 +58,21 @@
                     <div class="o_row">
                         <field name="l10n_gr_edi_delivery_address_street"
                             placeholder="Street"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                         <field name="l10n_gr_edi_delivery_address_number"
                             placeholder="Number"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                     </div>
                     <div class="o_row">
                         <field name="l10n_gr_edi_delivery_address_zip"
                             placeholder="Postal Code"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                         <field name="l10n_gr_edi_delivery_address_city"
                             placeholder="City"
-                            readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                            readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                             required="is_greek_company"/>
                     </div>
                 </div>
@@ -75,17 +80,17 @@
             <xpath expr="//field[@name='owner_id']" position="after">
                 <field name="l10n_gr_edi_move_purpose"
                        invisible="not is_greek_company"
-                       readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                       readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                        required="1"/>
                 <field name="l10n_gr_edi_other_move_purpose"
                        invisible="l10n_gr_edi_move_purpose != '19'"
-                       readonly="l10n_gr_edi_state == 'delivery_note_sent'"
+                       readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"
                        required="l10n_gr_edi_move_purpose == '19'"/>
                 <field name="l10n_gr_edi_vehicle_number"
                        class="text-uppercase"
                        invisible="not is_greek_company"
                        placeholder="ARJ9273"
-                       readonly="l10n_gr_edi_state == 'delivery_note_sent'"/>
+                       readonly="l10n_gr_edi_state in ('delivery_note_sent', 'delivery_note_cancelled')"/>
             </xpath>
             <!-- myDATA Documents Tab -->
             <xpath expr="//page[@name='extra']" position="after">
@@ -95,7 +100,8 @@
                     <field name="l10n_gr_edi_document_ids">
                         <list create="false" delete="false" edit="false" no_open="1"
                               decoration-danger="state == 'delivery_note_error'"
-                              decoration-success="state == 'delivery_note_sent'">
+                              decoration-success="state == 'delivery_note_sent'"
+                              decoration-muted="state == 'delivery_note_cancelled'">
                             <field name="message" column_invisible="1"/> <!-- Nedded by 'account_document_state' widget-->
                             <field name="attachment_id" column_invisible="1"/> <!-- Needed for the condition of invisibility of 'action_download' button -->
                             <field name="datetime"/>
@@ -121,7 +127,8 @@
                 <field name="l10n_gr_edi_state"
                 optional="hide"
                 decoration-success="l10n_gr_edi_state == 'delivery_note_sent'"
-                decoration-warning="l10n_gr_edi_state == 'delivery_note_error'"/>
+                decoration-warning="l10n_gr_edi_state == 'delivery_note_error'"
+                decoration-muted="l10n_gr_edi_state == 'delivery_note_cancelled'"/>
             </field>
         </field>
     </record>
