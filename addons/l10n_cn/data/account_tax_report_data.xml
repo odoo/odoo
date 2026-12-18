@@ -4291,11 +4291,24 @@
         <field name="availability_condition">country</field>
         <field name="filter_hierarchy">never</field>
         <field name="use_sections" eval="True"/>
-        <field name="section_report_ids" eval="[Command.set([
-            ref('l10n_cn.tax_report_main'),
-            ref('l10n_cn.tax_report_annex_1'),
-            ref('l10n_cn.tax_report_annex_2'),
-            ref('l10n_cn.tax_report_annex_5'),
-        ])]"/>
+        <field name="section_line_ids">
+            <record id="tax_report_line_main" model="account.report.section.line">
+                <field name="section_report_id" ref="l10n_cn.tax_report_main"/>
+            </record>
+            <record id="tax_report_line_schedules" model="account.report.section.line">
+                <field name="line_type">group</field>
+                <field name="name">Schedules</field>
+                <field name="name@zh_CN">附列资料</field>
+            </record>
+            <record id="tax_report_line_annex_1" model="account.report.section.line">
+                <field name="section_report_id" ref="l10n_cn.tax_report_annex_1"/>
+            </record>
+            <record id="tax_report_line_annex_2" model="account.report.section.line">
+                <field name="section_report_id" ref="l10n_cn.tax_report_annex_2"/>
+            </record>
+            <record id="tax_report_line_annex_5" model="account.report.section.line">
+                <field name="section_report_id" ref="l10n_cn.tax_report_annex_5"/>
+            </record>
+        </field>
     </record>
 </odoo>
