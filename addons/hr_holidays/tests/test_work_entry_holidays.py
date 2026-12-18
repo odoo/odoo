@@ -61,6 +61,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         })
 
     def test_time_week_leave_work_entry(self):
+        """An hourly leave on a working day generates leave work entries for its 6 hours."""
         # /!\ this is a week day => it exists an calendar attendance at this time
         self.work_entry_type.request_unit = 'hour'
         self.work_entry_type.unit_of_measure = 'hour'
@@ -81,6 +82,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum_hours, 6.0, "It should equal the number of hours richard should have worked")
 
     def test_work_entries_generation_if_parent_leave_zero_hours(self):
+        """A leave on a zero-hour schedule cannot be approved and no work entries are generated."""
         # Test case: The employee has a parental leave at 0 hours per week
         # The employee has a leave during that period
 
@@ -126,6 +128,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(len(work_entries), 0)
 
     def test_work_entries_leave_if_leave_conflict_with_public_holiday(self):
+        """Leave work entries link the leave while public holiday entries inside it do not."""
         date_from = datetime(2023, 2, 1, 0, 0, 0)
         date_to = datetime(2023, 2, 28, 23, 59, 59)
         work_entry_type_holiday = self.env['hr.work.entry.type'].create({
@@ -156,6 +159,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertFalse(public_holiday_work_entry[0].get('leave_ids'), "Public holiday work entry should not have leave_ids")
 
     def test_work_entries_overlap_work_leaves(self):
+        """An hourly absence over a remote work week takes its hours out of the remote work entries."""
         self.env['hr.leave'].create({
             'name': 'remote1',
             'employee_id': self.richard_emp.id,
@@ -188,6 +192,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum_leave_hours, 5.0, "It should equal the number of hours richard was on leave")
 
     def test_generate_multi_overlap_preserves_leave_work_entries(self):
+        """Generated time off over an existing leave splits it unless on top and keeps work entries linked."""
         training_type, training_on_top_type = self.env['hr.work.entry.type'].create([{
             'name': 'Training',
             'code': 'TRAININGTESTTOP' if allow_on_top else 'TRAININGTEST100',
@@ -380,6 +385,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         )
 
     def test_create_work_entry_for_flexible_employee_leave(self):
+        """A leave of a flexible employee generates one work entry per day of the daily hours."""
         work_entry_type_paid = self.env['hr.work.entry.type'].create([
             {
                 'name': 'Paid leave',
@@ -485,6 +491,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             "On an undefined schedule, a time off of a type requested in days counts the hours taken")
 
     def test_refuse_approved_leave(self):
+        """Refusing a leave unlinks it from the regenerated work entries."""
         start = datetime(2019, 10, 10, 6, 0)
         end = datetime(2019, 10, 10, 18, 0)
         # Setup contract generation state
@@ -532,6 +539,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertTrue(all(vals.get('leave_ids') == leave for vals in remote_vals))
 
     def test_work_entry_generation_company_time_off(self):
+        """Work entries can be regenerated after a company time off is generated."""
         existing_leaves = self.env['hr.leave'].search([])
         existing_leaves.action_refuse()
         start = date(2022, 8, 1)
@@ -562,6 +570,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(len({vals['work_entry_type_id'] for vals in work_entries_vals}), 2)
 
     def test_split_leaves_by_entry_type(self):
+        """Two hourly leaves of different types on one day generate one work entry per type."""
         work_entry_type_paid, work_entry_type_unpaid = self.env['hr.work.entry.type'].create([
             {
                 'name': 'Paid leave',
@@ -609,6 +618,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(unpaid_leave_entry[0]['duration'], 1)
 
     def test_work_data(self):
+        """Attendance work entries across two contracts exclude the hours of a leave."""
         self.create_leave(datetime(2015, 11, 8, 8, 0), datetime(2015, 11, 10, 22, 0), name="Doctor Appointment", employee_id=self.jules_emp.id)
 
         work_entries_vals = self.jules_emp.version_ids.generate_work_entries(date(2015, 11, 10), date(2015, 11, 21))
@@ -618,12 +628,14 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum_hours, 59, 'It should count 59 attendance hours')  # 24h first contract + 35h second contract
 
     def test_resource_leave_has_work_entry_type(self):
+        """The resource leave created for a time off carries its work entry type."""
         leave = self.create_leave()
 
         resource_leave = leave._create_resource_leave()
         self.assertEqual(resource_leave.work_entry_type_id, self.work_entry_type, "it should have the corresponding work_entry type")
 
     def test_resource_leave_in_contract_calendar(self):
+        """A time off creates a single resource leave even when the contract uses another calendar."""
         other_calendar = self.env['resource.calendar'].create({'name': 'New calendar'})
         contract = self.richard_emp.version_id
         contract.resource_calendar_id = other_calendar
@@ -634,6 +646,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(resource_leave.work_entry_type_id, self.work_entry_type, "it should have the corresponding work_entry type")
 
     def test_multi_contract_holiday(self):
+        """Work entries of a contract split its month between attendance and leave hours."""
         self.work_entry_type.request_unit = 'day'
         # Leave during second contract
         leave = self.create_leave(datetime(2015, 11, 17), datetime(2015, 11, 20), name="Doctor Appointment", employee_id=self.jules_emp.id)
@@ -649,6 +662,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
         self.assertEqual(sum(vals['duration'] for vals in leave), 28, "It should be 28 hours of leave this month for this contract")
 
     def test_leave_change_working_schedule(self):
+        """Leave work entries follow the current contract schedule for their duration."""
         calendar_20h = self.env['resource.calendar'].create({
             'name': '20h calendar',
             'attendance_ids': [

@@ -82,6 +82,7 @@ class TestHrLeaveMandatoryDays(TransactionCase):
 
     @freeze_time('2021-10-15')
     def test_request_mandatory_days(self):
+        """Employees cannot request time off overlapping a mandatory day, but a time off officer can."""
         # An employee can request time off outside mandatory days
         self.env['hr.leave'].with_user(self.employee_user.id).create({
             'name': 'coucou',
@@ -121,6 +122,7 @@ class TestHrLeaveMandatoryDays(TransactionCase):
 
     @freeze_time('2021-10-15')
     def test_get_mandatory_days(self):
+        """Mandatory days are split per day with their color, and leaves covering one get has_mandatory_day."""
         mandatory_days = self.employee_emp.get_mandatory_days('2021-11-01', '2021-11-30')
 
         # Mandatory Days spanning multiple days should be split in single days
@@ -147,6 +149,7 @@ class TestHrLeaveMandatoryDays(TransactionCase):
 
     @freeze_time('2021-10-15')
     def test_department_mandatory_days(self):
+        """Mandatory days of the employee's department or parent block requests; a sibling department's do not."""
         production_department = self.env['hr.department'].create({
             'name': 'Production Department',
             'company_id': self.company.id,

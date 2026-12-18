@@ -222,6 +222,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
 
     # reversal on source write
     def test_source_write_reverses_inplace_credit(self):
+        """Shortening an in-place overtime attendance reverses the credit logged on the source."""
         self._make_rule()
         # Saturday: all 4h is overtime. Log is against the source; source credit = 0.5d.
         att = self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))

@@ -139,6 +139,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(new_skill.valid_to, self.today + relativedelta(months=8))
 
     def test_same_certification_with_different_levels_but_same_dates_can_coexist(self):
+        """The same certification with another level and overlapping dates is added as a new current skill."""
         applicant_form = Form(self.t_applicant)
         old_applicant_skills = self.t_applicant.applicant_skill_ids
         with applicant_form.current_applicant_skill_ids.new() as cas:
@@ -155,6 +156,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(len(self.t_applicant.current_applicant_skill_ids), 5)
 
     def test_duplicate_certifications_in_the_past_are_not_created(self):
+        """Adding an expired certification identical to an existing one does not create a duplicate."""
         applicant_form = Form(self.t_applicant)
         old_applicant_skills = self.t_applicant.applicant_skill_ids
         with applicant_form.current_applicant_skill_ids.new() as cas:
@@ -186,6 +188,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(len(self.t_applicant.current_applicant_skill_ids), 4)
 
     def test_job_with_no_skills_and_degree_with_score_zero(self):
+        """A job without skills and with a zero-score expected degree gives a matching score of 0."""
         self.t_job.expected_degree = self.env["hr.recruitment.degree"].create({
             "name": "Degree",
             "score": 0,
@@ -194,6 +197,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(self.t_applicant.matching_score, 0)
 
     def test_compute_matching_skill_ids_scores_and_missing_skills(self):
+        """Matching and missing skills, degree, skills and total scores follow the job requirements."""
         applicant = self.env["hr.applicant"].create({
             "partner_name": "Matching Applicant",
             "job_id": self.t_job.id,
@@ -271,6 +275,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(applicant.matching_score, 0)
 
     def test_compute_matching_skill_ids_with_matching_job_context(self):
+        """The matching_job_id context computes skill matching against that job instead of the applied one."""
         source_job = self.env["hr.job"].create({"name": "Source Job"})
         target_job = self.env["hr.job"].create({"name": "Target Job"})
         applicant = self.env["hr.applicant"].create({
@@ -306,6 +311,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertFalse(applicant_with_matching_job.is_degree_score_matching)
 
     def test_compute_matching_skill_ids_without_requirements(self):
+        """A job without skill or degree requirements gives no matching or missing skills and zero scores."""
         job = self.env["hr.job"].create({"name": "No Requirement Job"})
         applicant = self.env["hr.applicant"].create({
             "partner_name": "No Requirement Applicant",
@@ -320,6 +326,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertFalse(applicant.is_degree_score_matching)
 
     def test_job_matching_score_with_zero_progress_skill(self):
+        """A job skill required at a 0% progress level gives an applicant matching score of 0 on the job."""
         level_0 = self.env["hr.skill.level"].create({
             "name": "No experience",
             "skill_type_id": self.t_skill_type.id,

@@ -56,6 +56,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
         })
 
     def test_working_time_day_unit_outside_schedule_counts_duration(self):
+        """A day-based working-time leave on a non-working day counts one day of the usual daily hours."""
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_emp.id,
             'work_entry_type_id': self.working_time_type.id,
@@ -66,6 +67,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_hours, self.hours_per_day)
 
     def test_absence_outside_schedule_dropped_with_multi_leave_request(self):
+        """A zero-duration absence in a multi leave request is dropped with a danger notification."""
         with patch.object(self.env.registry['bus.bus'], '_sendone') as mock_send:
             leaves = self.env['hr.leave'].with_context(multi_leave_request=True).create([{
                 'employee_id': self.employee_emp.id,
@@ -101,6 +103,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
             self.assertEqual(mock_send.call_args.args[2]['type'], 'danger')
 
     def test_absence_outside_schedule_kept_without_multi_leave_request(self):
+        """A single absence on a non-working day is kept with zero days."""
         leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee_emp.id,
             'work_entry_type_id': self.absence_type.id,
@@ -111,6 +114,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_days, 0)
 
     def test_hour_unit_working_time_explicit_hours_kept_as_is(self):
+        """An hourly working-time leave outside the schedule keeps its explicit hours and duration."""
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_emp.id,
             'work_entry_type_id': self.working_time_type_hour.id,
@@ -124,6 +128,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_hours, 4)
 
     def test_hour_unit_working_time_outside_schedule_no_validation_error_on_approve(self):
+        """An hourly working-time leave outside the schedule is auto-validated with its given 4 hours."""
         leave = self.env['hr.leave'].with_context(tracking_disable=True).create({
             'employee_id': self.employee_emp.id,
             'work_entry_type_id': self.working_time_type_hour.id,

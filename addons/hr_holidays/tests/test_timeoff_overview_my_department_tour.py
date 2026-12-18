@@ -10,6 +10,7 @@ from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 class TestTimeOffOverviewMyDepartmentTour(TransactionCaseWithUserDemo):
 
     def test_time_off_overview_my_department_tour(self):
+        """An employee reads the overview filtered on My Department with all calendar fields without access error."""
         self.user_demo.company_id.country_id = self.env.ref("base.us")
         self.user_demo.group_ids |= self.env.ref("hr_holidays.group_hr_holidays_employee")
 

@@ -44,6 +44,7 @@ class TestDeparture(MailCase, TestHrCommon):
 
     @freeze_time('2025-06-02')
     def test_departure_actions_to_true(self):
+        """Registering a past departure archives the employee and its user and ends the contract on that date."""
         dep_date = date(2025, 6, 1)
         departure = self.env['hr.employee.departure'].create([{
             'employee_id': self.emp_A.id,
@@ -57,6 +58,7 @@ class TestDeparture(MailCase, TestHrCommon):
         self.assertEqual(self.emp_A.contract_date_end, dep_date, "Employee A's contract dates should end at the departure date.")
 
     def test_wrong_departure_date(self):
+        """A departure dated before the first version or contract start is rejected."""
         # the departure should be blocked if not after the first version date
         with self.assertRaises(ValidationError):
             self.env['hr.employee.departure'].create([{
@@ -72,6 +74,7 @@ class TestDeparture(MailCase, TestHrCommon):
             }])
 
     def test_future_departure(self):
+        """A future departure cannot be registered before its date and archives the employee once applied."""
         with freeze_time('2025-04-01'):
             departure = self.env['hr.employee.departure'].create([{
                 'employee_id': self.emp_A.id,
@@ -95,6 +98,7 @@ class TestDeparture(MailCase, TestHrCommon):
                 "The employee should have a contract date end.")
 
     def test_employee_departure_empty_dismissal_date(self):
+        """Clearing the dismissal date in the departure form also clears the departure date."""
         departure_form = Form(self.env['hr.employee.departure'])
         departure_form.dismissal_date = False
         self.assertEqual(departure_form.departure_date, False)
@@ -123,6 +127,7 @@ class TestDeparture(MailCase, TestHrCommon):
         self.assertEqual(self.employee.version_ids[1].departure_id, departure)
 
     def test_departure_notice_contract_date(self):
+        """The contract ends on the departure date, not on the earlier dismissal date."""
         self.emp_D.write({
             'employee_type_id': self.env.ref('hr.contract_type_employee').id,
         })
@@ -139,6 +144,7 @@ class TestDeparture(MailCase, TestHrCommon):
 
     @freeze_time('2025-06-01')
     def test_cancel_departure_restores_contract_end_date(self):
+        """Cancelling a departure restores the contract end date set before it."""
         initial_end_date = date(2025, 12, 31)
         self.emp_D.contract_date_end = initial_end_date
 
@@ -158,6 +164,7 @@ class TestDeparture(MailCase, TestHrCommon):
 
     @freeze_time('2025-06-01')
     def test_cancel_departure_resets_empty_contract_end_date(self):
+        """Cancelling a departure clears the contract end date when there was none before it."""
         self.emp_D.contract_date_end = False
 
         self.env['hr.employee.departure'].create([{
@@ -175,6 +182,7 @@ class TestDeparture(MailCase, TestHrCommon):
 
     @freeze_time('2025-11-17')
     def test_departure_of_an_ended_contract(self):
+        """A departure after the contract end defaults to that end date; without any contract it is refused."""
         # The end date was set on the contract to bound the last payslip, before ending the collaboration
         employee = self.env['hr.employee'].create({
             'name': 'Ended Contract Employee',

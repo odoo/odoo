@@ -130,6 +130,7 @@ class TestTimeRulePipeline(TransactionCase):
         ])
 
     def test_overtime_weekend(self):
+        """Attendance on a non-scheduled Saturday generates only overtime work entries."""
 
         self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
@@ -154,6 +155,7 @@ class TestTimeRulePipeline(TransactionCase):
         ])
 
     def test_flex_basic(self):
+        """A flexible-calendar attendance generates an attendance work entry of its full duration."""
 
         self.env['hr.attendance'].create({
             'employee_id': self.flex_emp.id,
@@ -166,6 +168,7 @@ class TestTimeRulePipeline(TransactionCase):
         ])
 
     def test_flex_multiple_attendances_same_day(self):
+        """Several flexible-calendar attendances on a day merge into one attendance work entry."""
 
         self.env['hr.attendance'].create([
             {'employee_id': self.flex_emp.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
@@ -191,6 +194,7 @@ class TestTimeRulePipeline(TransactionCase):
         })
 
     def test_no_overtime_public_holiday(self):
+        """A public holiday without attendance generates only the public holiday work entry, no overtime."""
 
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PUBTEST', 'count_as': 'absence',
@@ -356,6 +360,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_overtime_multiple_attendances_same_day(self):
+        """Two attendances totalling 10h on an 8h day give 8h attendance and 2h overtime work entries."""
 
         self.env['hr.attendance'].create([
             {
@@ -413,6 +418,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_flex_absence_leave_and_attendance(self):
+        """A flexible-calendar employee gets work entries for both a resource leave and a later attendance."""
 
         leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Sick', 'code': 'SICKFLEX', 'count_as': 'absence',
@@ -566,6 +572,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 14))
 
     def test_output_attendance_counts_in_overtime(self):
+        """Overtime output attendances are reported in the employee attendance data overtime hours."""
 
         self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
@@ -580,6 +587,7 @@ class TestTimeRulePipeline(TransactionCase):
 
     # Rule with no work_entry_type_id : detect excess but produce no output
     def test_no_output_when_rule_has_no_work_entry_type(self):
+        """A time rule without work entry type creates no output and keeps the full attendance."""
 
         self.time_rule.work_entry_type_id = False
         self.env['hr.attendance'].create({
@@ -594,6 +602,7 @@ class TestTimeRulePipeline(TransactionCase):
         ])
 
     def test_incomplete_attendance_no_outputs(self):
+        """An attendance without check-out creates no time rule output."""
 
         self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
@@ -670,6 +679,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertFalse(weekly_outputs, "The weekly output is removed when the excess drops to zero")
 
     def test_time_rule_recompute_scoped_to_date_range(self):
+        """Recomputing time rules for a new day keeps the outputs of other days."""
 
         # Day A: 14h -> 6h overtime output
         self.env['hr.attendance'].create({
@@ -696,7 +706,7 @@ class TestTimeRulePipeline(TransactionCase):
                         "Day A output time off must not be deleted by Day B recompute")
 
     def test_source_attendance_split_and_remainder(self):
-        """The attendance is never split: the excess is a time off linked to it."""
+        """Excess hours are split into an output attendance, source and output summing to the original."""
         att = self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
             'check_in': datetime(2022, 12, 12, 6),
@@ -718,6 +728,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(att.worked_hours, 14.0, places=5, msg="The attendance is unchanged")
 
     def test_deficit_rule(self):
+        """A less-than rule creates a deficit output attendance covering the unworked scheduled slot."""
 
         gap_type = self.env['hr.work.entry.type'].create({
             'name': 'Under Time', 'code': 'DEFTEST', 'count_as': 'absence', 'requires_allocation': False,
@@ -886,6 +897,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(self._leaves_hours(outputs), 7.2, places=4)
 
     def test_weekly_aggregate_overtime(self):
+        """A weekly rule creates one output for the hours above the weekly expected hours."""
 
         self.time_rule.active = False
         weekly_rule = self.env['hr.time.rule'].create({
@@ -1136,6 +1148,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="R2: 4h * 50% / 8h/day = 0.25 days")
 
     def test_employee_domain_filters_rule(self):
+        """A time rule only applies to employees matching its employee domain."""
 
         self.time_rule.employee_domain = f"[('id', '=', {self.cal_emp.id})]"
 
@@ -1380,6 +1393,7 @@ class TestTimeRulePipeline(TransactionCase):
                              "OT2 must end where OT1 begins (no gap between the two excess bands)")
 
     def test_rule_skips_excluded_weekday(self):
+        """A time rule does not apply on a weekday it is disabled for."""
 
         self.time_rule.apply_saturday = False
         # Saturday: no schedule -> would all be excess if rule fired
@@ -1395,6 +1409,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertFalse(output_atts, "Rule must not fire on excluded Saturday")
 
     def test_employee_tolerance_prevents_small_deficit(self):
+        """A deficit below the rule employee tolerance creates no output."""
 
         gap_type = self.env['hr.work.entry.type'].create({
             'name': 'Early Out', 'code': 'EARLOUT', 'count_as': 'absence',
@@ -1520,7 +1535,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertEqual(self.env['hr.attendance'].search_count([('employee_id', '=', self.cal_emp.id)]), 1)
 
     def test_source_zeroed_when_entire_attendance_is_excess(self):
-        """The whole attendance is excess: one output time off over it, the attendance is unchanged."""
+        """When all attendance hours are excess, the source itself becomes the overtime output."""
 
         att = self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
@@ -1537,6 +1552,7 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(att.worked_hours, 6.0, places=5, msg="The attendance is unchanged")
 
     def test_multiple_timing_windows_create_separate_outputs(self):
+        """Rules with distinct timing windows each create an output for the hours in their window."""
 
         self.time_rule.active = False
         morning_type = self.env['hr.work.entry.type'].create({'name': 'Morning OT', 'code': 'MOROT2', 'requires_allocation': False, 'count_as': 'working_time'})
@@ -1578,6 +1594,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="3h after schedule [17:00-20:00]")
 
     def test_pure_timing_window_no_threshold(self):
+        """A timing-window rule without expected hours turns all hours in the window into output."""
 
         self.time_rule.active = False
         self.env['hr.time.rule'].create({
@@ -1854,6 +1871,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="8h Fri OT + 3h Sat OT = 11h total")
 
     def test_midnight_crossing_with_same_day_followup(self):
+        """A night attendance is split per day: Monday part gives no overtime, Tuesday hours above 8h do."""
         self.env['hr.attendance'].create([
             {
                 'employee_id': self.cal_emp.id,
@@ -1876,6 +1894,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_total_overtime_reflects_output_attendances(self):
+        """The employee total overtime includes the hours of overtime output attendances."""
 
         self.env['hr.attendance'].create({
             'employee_id': self.cal_emp.id,
@@ -1947,6 +1966,7 @@ class TestTimeRulePipeline(TransactionCase):
         return leave, wt_type
 
     def test_working_time_leave_before_attendance_overlapping(self):
+        """An attendance over an existing working-time leave is accepted, the leave taking its slot in work entries."""
         _, wt_type = self._make_working_time_leave(
             datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 17),
         )
@@ -2278,6 +2298,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_overtime_duration_precision(self):
+        """A 5-second overtime is kept, not rounded away, in outputs and generated work entries."""
         # 5-second overtime must not be truncated by pipeline or generate_work_entries.
         self.time_rule.write({'active': False})
         self.env['hr.time.rule'].create({
@@ -2379,6 +2400,7 @@ class TestTimeRulePipeline(TransactionCase):
         )
 
     def test_alloc_idempotent_second_attendance_excess(self):
+        """A second excess attendance on the same day recomputes the credited allocation, not adds to it."""
         comp_type = self.env['hr.work.entry.type'].create({
             'name': 'Comp Excess Idem',
             'code': 'CEXIDE',
@@ -2512,6 +2534,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="1.0d - (4h * 100% / 8h_per_day) = 0.5d remaining")
 
     def test_deficit_alloc_creates_when_none_exists(self):
+        """A deficit without compensation allocation creates a validated negative allocation."""
         gap_type = self.env['hr.work.entry.type'].create({
             'name': 'Under Time No Alloc', 'code': 'UTNOAL',
             'count_as': 'absence', 'requires_allocation': False,
@@ -2777,6 +2800,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="virtual balance is 0 after 3h leave from 0.375d surplus")
 
     def test_deficit_takes_taken_leaves_into_account(self):
+        """A deficit deducts from the allocation days even when they are already consumed by a leave."""
         gap_type = self.env['hr.work.entry.type'].create({
             'name': 'Under Time Consumed', 'code': 'UTCON',
             'count_as': 'absence', 'requires_allocation': False,
@@ -2822,6 +2846,7 @@ class TestTimeRulePipeline(TransactionCase):
                                msg="1.0 - 0.5 = 0.5 (leave consumed 1.0, deficit takes 0.5 from raw balance)")
 
     def test_deficit_not_blocked_by_expired_allocation_leaves(self):
+        """A deficit deducts from the current allocation and leaves a consumed expired allocation untouched."""
         gap_type = self.env['hr.work.entry.type'].create({
             'name': 'Under Time Exp', 'code': 'UTEXP',
             'count_as': 'absence', 'requires_allocation': False,
@@ -2987,6 +3012,7 @@ class TestTimeRuleCronBehavior(TransactionCase):
             rule.write({'active': False})
 
     def test_day_and_week_cron_independence_overtime_attendance(self):
+        """Daily overtime is created at once, the weekly cron then converts the hours above the weekly limit."""
         day_rule = self.env['hr.time.rule'].create({
             'name': 'Daily > 4h',
             'working_hours_mode': 'day',
@@ -3034,6 +3060,7 @@ class TestTimeRuleCronBehavior(TransactionCase):
             week_rule.write({'active': False})
 
     def test_retroactive_attendance_triggers_immediate_reprocess(self):
+        """An attendance on a past date produces its time rule outputs immediately."""
         rule = self.env['hr.time.rule'].create({
             'name': 'All hours -> daily OT (retro)',
             'working_hours_mode': 'day',
@@ -3125,6 +3152,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
         return sum((l.date_to - l.date_from).total_seconds() / 3600 for l in self._outputs(leave, out_type))
 
     def test_past_leave_exceed_creates_output(self):
+        """A past leave above an exceed rule threshold gets an output leave for the excess hours."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h/day',
@@ -3142,6 +3170,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_past_leave_less_than_creates_output(self):
+        """A past leave below a less-than rule threshold gets an output leave."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Less than 8h/day',
@@ -3239,6 +3268,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_today_leave_exceed_fires_immediately(self):
+        """A leave of today above an exceed rule threshold gets its output immediately."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h/day (today)',
@@ -3257,6 +3287,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_write_check_out_extended_triggers_reprocess(self):
+        """Extending a validated attendance check-out reprocesses the rules and creates the excess output."""
 
         # the time rules see the attendances as Work
         att_src_wet = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
@@ -3302,6 +3333,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_write_date_extended_triggers_reprocess(self):
+        """Extending a leave end date reprocesses the rules and creates the excess output."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (write extend)',
@@ -3350,6 +3382,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_write_state_validate_triggers_rules(self):
+        """Validating a confirmed leave triggers the time rules and creates its outputs."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (state write)',
@@ -3371,6 +3404,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_output_leaves_not_reprocessed(self):
+        """Output leaves are not reprocessed by rules matching their type, so no nested outputs."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (no recurse)',
@@ -3393,11 +3427,13 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_no_active_rule_no_output(self):
+        """Without active time rule, a leave gets no output."""
 
         leave = self._make_leave(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 14))
         self.assertFalse(self._outputs(leave), "No active rule: no output must be created")
 
     def test_weekly_rule_current_week_deferred(self):
+        """A weekly rule is deferred for a leave in the current week."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Week exceed 20h (deferred)',
@@ -3457,6 +3493,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_skip_time_rules_context_prevents_trigger(self):
+        """The skip_time_rules context prevents leave outputs from being created."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (skip ctx)',
@@ -3475,6 +3512,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_multiple_employees_independent_outputs(self):
+        """Leave outputs are computed per employee, each against the rule threshold."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (multi-emp)',
@@ -3539,6 +3577,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule2.write({'active': False})
 
     def test_day_and_week_cron_independence_undertime_leave(self):
+        """On a leave, the day cron only fires day rules and the week cron keeps the day outputs."""
 
         day_rule = self.env['hr.time.rule'].create({
             'name': 'Less than 8h/day (cron indep)',
@@ -3581,6 +3620,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             week_rule.write({'active': False})
 
     def test_no_output_when_wet_not_in_conditions(self):
+        """A leave whose type is not in the rule conditions gets no output."""
 
         other_type = self.env['hr.work.entry.type'].create({
             'name': 'Leave Other (pipeline)', 'code': 'LVOTHER',
@@ -3603,6 +3643,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_employee_domain_filters_out_employee(self):
+        """A leave of an employee excluded by the rule employee domain gets no output."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (emp domain)',
@@ -3667,6 +3708,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_source_leave_unlink_output_child_remains(self):
+        """Deleting a source leave keeps its output leave, unlinked from the deleted source."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'Exceed 4h (unlink stale child)',
@@ -3691,6 +3733,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_user_leave_blocked_by_type_changed_output(self):
+        """A new leave overlapping a leave turned in place into an output is refused."""
 
         rule = self.env['hr.time.rule'].create({
             'name': 'All hours out (overlap block)',
@@ -3712,6 +3755,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule.write({'active': False})
 
     def test_day_and_week_cron_independence_undertime_attendance(self):
+        """On an attendance, the day cron only fires day rules and the week cron keeps the day outputs."""
 
         # the time rules see the attendances as Work
         src_wet = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
@@ -4004,6 +4048,7 @@ class TestTimeRulePipelineLeaves(TransactionCase):
             rule2.write({'active': False})
 
     def test_alloc_idempotent_second_leave_deficit(self):
+        """A second leave filling the deficit slot reverses the earlier deficit deduction, not stacks it."""
         comp_type = self.env['hr.work.entry.type'].create({
             'name': 'Comp Deficit Idem',
             'code': 'CDIDE',

@@ -401,6 +401,7 @@ class TestAccessRights(TestHrHolidaysAccessRightsCommon):
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_leave_double_validate(self):
+        """Double validation needs the leave manager then a time off officer; a plain employee approves neither."""
         self.work_entry_type.write({'leave_validation_type': 'both'})
         values = {
             'name': 'double HrManager',
@@ -425,6 +426,7 @@ class TestAccessRights(TestHrHolidaysAccessRightsCommon):
 
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_leave_double_validate_holiday_manager(self):
+        """A time off administrator can approve a double validation leave of another employee alone."""
         self.work_entry_type.write({'leave_validation_type': 'both'})
         values = {
             'name': 'double HrManager',

@@ -140,6 +140,7 @@ class TestSalaryDistribution(TransactionCase):
         })
 
     def test_accounts_added_on_the_employee_share_the_salary(self):
+        """Bank accounts added on an employee split the salary into equal percentages summing to 100."""
         employee = self.env['hr.employee'].create({'name': 'Johnny H.'})
         banks = self.env['res.partner.bank'].with_context(default_partner_id=employee.work_contact_id.id)
         with Form(employee) as employee_form:

@@ -89,6 +89,7 @@ class TestHrEmployeeHomeworking(common.TransactionCase):
 
     @freeze_time('2025-07-09')
     def test_presence_icon_follows_work_location_type(self):
+        """The presence icon follows the location type of the day, or the presence state without location."""
         for location_type in ('home', 'office', 'other'):
             with self.subTest(location_type=location_type):
                 self.work_home.location_type = location_type

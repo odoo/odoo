@@ -31,12 +31,14 @@ class TestOptionalHoliday(TestHrHolidaysCommon):
         })
 
     def test_optional_holiday_valid_leave_request(self):
+        """A leave of the optional holiday type can be requested on a date that is an optional holiday."""
         with Form(self.env['hr.leave'].with_context(default_employee_id=self.employee_emp_id), view="l10n_in_hr_holidays.hr_leave_view_form_inherit") as leave_form:
             leave_form.work_entry_type_id = self.work_entry_type
             leave_form.request_date_from = '2025-01-02'
             leave_form.request_date_to = '2025-01-02'
 
     def test_optional_holiday_invalid_leave_request(self):
+        """Requesting an optional holiday leave on a date that is not an optional holiday raises a ValidationError."""
         with self.assertRaises(ValidationError):
             with Form(self.env['hr.leave'].with_context(default_employee_id=self.employee_hruser_id), view="l10n_in_hr_holidays.hr_leave_view_form_inherit") as leave_form:
                 leave_form.work_entry_type_id = self.work_entry_type

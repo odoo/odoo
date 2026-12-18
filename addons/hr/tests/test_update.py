@@ -19,6 +19,7 @@ class TestUpdateEmployeesCommon(BaseCommon):
 class TestUpdateEmployeesWithoutUser(TestUpdateEmployeesCommon):
 
     def test_count_employees(self):
+        """The update count includes active employees with activity and no active internal user only."""
         company = self.add_company('base.test_company_template', {'name': 'OTHER COMPANY'})
         Employee = self.env['hr.employee']
         before = self._count()

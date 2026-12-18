@@ -47,6 +47,7 @@ class TestFrenchWorkEntries(TransactionCase):
         })
 
     def test_fill_gaps(self):
+        """Approving a French leave generates work entries on the part-timer's off days within the leave period."""
         company_calendar = self.env['resource.calendar'].create({
             'attendance_ids': [
                 (0, 0,

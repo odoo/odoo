@@ -19,6 +19,7 @@ class TestLiteUserCore(TransactionCase):
         cls.group_user_light = cls.env.ref('base.group_user')
 
     def test_provision_reuses_existing_user(self):
+        """Light user provisioning reuses the existing user whose login matches the work email."""
         user = self.env['res.users'].create({
             'name': 'Reuse', 'login': 'reuse@example.com',
             'group_ids': [(6, 0, self.group_user_light.ids)],
@@ -28,6 +29,7 @@ class TestLiteUserCore(TransactionCase):
         self.assertEqual(emp.user_id, user, "an existing user matching the email is reused, not duplicated")
 
     def test_employee_without_email_leads_to_no_user(self):
+        """Light user creation fails without work email and uses the email as login once set."""
         # here, we try but as default is to make user not required, no user is created when missing email.
         # Should fail when forcing to create user as missing email.
         # Should not fail nor create user when retrying with 'required'.

@@ -68,6 +68,7 @@ class TestResource(TestHrCommon):
         }
 
     def test_calendars_validity_within_period_default(self):
+        """A resource with a single calendar has it valid over the whole requested period."""
         calendars = self.employee_niv.resource_id._get_calendars_validity_within_period(
             datetime(2021, 7, 1, 8, tzinfo=UTC),
             datetime(2021, 7, 30, 17, tzinfo=UTC),
@@ -87,6 +88,7 @@ class TestResource(TestHrCommon):
         self.assertFalse(interval - niv_entry[niv_calendar], "Calendar validity should cover all interval")
 
     def test_calendars_validity_within_period_creation(self):
+        """The calendar stays valid over the whole period, including dates before the employee creation."""
         calendars = self.employee_niv.resource_id._get_calendars_validity_within_period(
             datetime(2020, 12, 1, 8, tzinfo=UTC),
             datetime(2021, 1, 31, 17, tzinfo=UTC),
@@ -131,6 +133,7 @@ class TestResource(TestHrCommon):
             self.assertEqual(resource[field], employee[field])
 
     def test_calendars_validity_within_period(self):
+        """Calendar validity is split per version, each calendar covering only its own sub-period."""
         self.employee.create_version(self.contract_cdi_values)
         tz = ZoneInfo(self.employee.tz)
         calendars = self.employee.resource_id._get_calendars_validity_within_period(
@@ -161,6 +164,7 @@ class TestResource(TestHrCommon):
                 self.assertFalse(interval_40h - richard_entries[calendar], "Calendar 40h validity should cover all interval 40h")
 
     def test_queries(self):
+        """Valid work intervals of 21 employees with several versions are computed in a fixed query count."""
         employees_test = self.env['hr.employee'].create([{
             'name': 'Employee ' + str(i),
         } for i in range(0, 20)])
@@ -177,6 +181,7 @@ class TestResource(TestHrCommon):
         self.assertEqual(len(work_intervals), 21)
 
     def test_get_valid_work_intervals(self):
+        """Valid work intervals sum the hours of each version's calendar across a version change."""
         self.employee.create_version(self.contract_cdi_values)
         start = datetime(2021, 10, 24, 2, tzinfo=ZoneInfo(self.employee.tz))
         end = datetime(2021, 11, 6, 23, 59, 59, tzinfo=ZoneInfo(self.employee.tz))
@@ -257,6 +262,7 @@ class TestResource(TestHrCommon):
             "Attendances should be read in the timezone of the version covering the period.")
 
     def test_alter_resource_calendar_of_resouce(self):
+        """Writing the resource calendar propagates it to the employee and its current version."""
         self.assertEqual(self.employee.resource_calendar_id, self.employee.resource_id.calendar_id)
         self.assertEqual(self.employee.version_id.resource_calendar_id, self.employee.resource_id.calendar_id)
         self.employee.resource_id.write({'calendar_id': self.calendar_40h})

@@ -28,6 +28,7 @@ class TestRecruitmentSurveyLinkExpiration(RecruitmentSurveyCommon):
         return survey_closed_text in res.content.decode('utf-8')
 
     def test_refuse_expires_survey(self) -> None:
+        """Refusing an applicant closes the survey links sent to them."""
         survey_url = self._send_new_survey_and_get_url()
         refuse_reason = self.env['hr.applicant.refuse.reason'].create(
             [{'name': 'Fired'}],
@@ -51,6 +52,7 @@ class TestRecruitmentSurveyLinkExpiration(RecruitmentSurveyCommon):
         )
 
     def test_unlink_expires_survey(self) -> None:
+        """Deleting an applicant sets the deadline of its survey answers to now."""
         self._send_new_survey_and_get_url()
         user_input = self.test_applicant.response_ids
         self.test_applicant.unlink()

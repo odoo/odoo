@@ -59,6 +59,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         cls.HrEmployeeLocation = cls.env['hr.employee.location']
 
     def test_set_location_with_weekly_option_changes_employee_location(self):
+        """The weekly option updates the employee's weekday location without creating a dated exception."""
         wizard = self.env['homework.location.wizard'].create({
             'work_location_id': self.work_home.id,
             'date': datetime(2023, 10, 4),  # wednesday
@@ -74,6 +75,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(len(created_worklocations), 0, 'should have created 0 worklocation records')
 
     def test_set_location_without_weekly_option_should_create_an_exception(self):
+        """Without the weekly option, the wizard creates one dated location exception for that day."""
         wizard = self.env['homework.location.wizard'].create({
             'work_location_id': self.work_home.id,
             'date': datetime(2023, 10, 4),  # wednesday
@@ -89,6 +91,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(created_worklocations.work_location_id.id, self.work_home.id)
 
     def test_create_exception_on_top_of_exception_keeps_a_single_record(self):
+        """A second exception on the same day replaces the first one instead of adding a record."""
         wizard = self.env['homework.location.wizard'].create({
             'work_location_id': self.work_home.id,
             'date': datetime(2023, 10, 4),  # wednesday
@@ -111,6 +114,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(created_worklocations.work_location_id.id, self.work_office_2.id)
 
     def test_set_same_location_as_default_one_should_not_create_exception(self):
+        """Setting a day to its default weekday location creates no exception."""
         wizard = self.env['homework.location.wizard'].create({
             'work_location_id': self.work_office_1.id,
             'date': datetime(2023, 10, 4),  # wednesday
@@ -125,6 +129,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(len(created_worklocations), 0, 'should have created 0 worklocation records')
 
     def test_set_default_day_location_as_exception_will_delete_exception(self):
+        """Setting back the default weekday location on a day with an exception deletes that exception."""
         # create exception for a certain day
         wizard = self.env['homework.location.wizard'].create({
             'work_location_id': self.work_home.id,
@@ -154,6 +159,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(len(created_worklocations), 0, 'should have deleted the worklocation record')
 
     def test_get_work_location_without_hr_rights(self):
+        """A user without HR rights can still read another employee's dated location exceptions."""
         other_employee = self.env['hr.employee'].create({
             'name': 'Other Employee',
             'wednesday_location_id': self.work_office_1.id,
@@ -170,6 +176,7 @@ class TestHrHomeworkingHrEmployeeLocation(common.TransactionCase):
         self.assertEqual(self.work_home.id, res[other_employee.id]['exceptions']['2026-01-07']['work_location_id'])
 
     def test_get_views_replace_hw_location_by_date(self):
+        """get_views replaces work_location_name by the location field of the current weekday."""
         view = self.env["ir.ui.view"].create({
             "arch": """<list><field name="work_location_name" /></list>""",
             "model": "hr.employee",

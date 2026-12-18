@@ -57,6 +57,7 @@ class TestVariableResourceCalendar(TransactionCase):
         )
 
     def test_attendance_intervals_duration_based_domain_filter(self):
+        """On a variable calendar, filtered-out duration-based attendances do not shift the remaining ones."""
         self.variable_calendar.attendance_ids = [(5, 0, 0)] + [
             (0, 0, {'date': date(2026, 1, 5), 'duration_hours': hours, 'hour_from': 0, 'hour_to': 0})
             for hours in [2, 4, 6]
@@ -107,6 +108,7 @@ class TestVariableResourceCalendar(TransactionCase):
         self.assertEqual(attendance.dayofweek, '1', "Attendance with no date should keep the manually set dayofweek")
 
     def test_change_calendar_type(self):
+        """Switching between fixed and variable schedule removes the attendances of the other type."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Test Attendance Unlinking',
             # By default it should be fixed schedule type
@@ -189,6 +191,7 @@ class TestVariableResourceCalendar(TransactionCase):
         ]
 
     def test_collision_overlap_adhoc_recurrence(self):
+        """An ad hoc attendance overlapping recurring ones is refused."""
         self.setup_collision()
         with self.assertRaises(UserError):
             self.env["resource.calendar.attendance"].create([
@@ -201,6 +204,7 @@ class TestVariableResourceCalendar(TransactionCase):
             ])
 
     def test_collision_overlap_recurrence_recurrence(self):
+        """A recurring attendance overlapping other recurring ones is refused."""
         self.setup_collision()
         with self.assertRaises(UserError):
             self.env["resource.calendar.attendance"].create([
@@ -216,6 +220,7 @@ class TestVariableResourceCalendar(TransactionCase):
             ])
 
     def test_collision_overlap_adhoc_adhoc(self):
+        """Two overlapping ad hoc attendances on the same date are refused."""
         self.env["resource.calendar.attendance"].create([
             {
                 'calendar_id': self.variable_calendar.id,
@@ -235,6 +240,7 @@ class TestVariableResourceCalendar(TransactionCase):
             ])
 
     def test_collision_overlap_recurrence_adhoc(self):
+        """An ad hoc attendance overlapping an occurrence of a daily recurrence is refused."""
         self.env["resource.calendar.attendance"].create([
             {
                 'calendar_id': self.variable_calendar.id,
@@ -315,6 +321,7 @@ class TestVariableResourceCalendar(TransactionCase):
         ])
 
     def test_exclusion_first_occurence(self):
+        """Excluding the first occurrence of a recurrence leaves no attendance on that date."""
         date_to_exclude = date(2025, 1, 1)
         recurrency = self.env["resource.calendar.attendance"].create([{
             'calendar_id': self.variable_calendar.id,
@@ -509,6 +516,7 @@ class TestVariableResourceCalendar(TransactionCase):
             "source recurrency must stop the day before the arg date, not the moved-to date")
 
     def test_convert_single_occurrence_recurrencies(self):
+        """A bounded recurrence reduced to one occurrence becomes ad hoc; forever or multi ones stay recurring."""
         shared_data = {
             'calendar_id': self.variable_calendar.id,
             'hour_from': 8,
@@ -546,6 +554,7 @@ class TestVariableResourceCalendar(TransactionCase):
         self.assertTrue(multi.recurrency, "Recurrency with remaining occurrences must not be converted")
 
     def test_calendar_clean_excluded_dates(self):
+        """Cleaning drops excluded dates that are no longer occurrences of the rescheduled recurrence."""
         recurrency = self.env['resource.calendar.attendance'].create({
             'calendar_id': self.variable_calendar.id,
             'date': date(2026, 1, 1),
@@ -570,6 +579,7 @@ class TestVariableResourceCalendar(TransactionCase):
         self.assertFalse(recurrency.recurrency_excluded_occurences, "Exclusion list should be cleaned of dates before the new start date, after until date and not falling in recurrency")
 
     def test_exclude_first_occurrence_skips_existing_excluded_days(self):
+        """Excluding the first occurrence moves the start past already excluded days to the next real one."""
         recurrency = self.env['resource.calendar.attendance'].create({
             'calendar_id': self.variable_calendar.id,
             'hour_from': 8,

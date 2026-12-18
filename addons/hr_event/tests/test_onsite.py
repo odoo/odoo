@@ -8,6 +8,7 @@ from odoo.tests import HttpCase, tagged
 @tagged('-at_install', 'post_install')
 class TestOnsite(HttpCase):
     def test_onsite_employee_registration(self):
+        """The onsite tour runs, with an extra event without employees that must not be proposed in resume lines."""
         self.env['hr.employee'].create({
             'name': 'Test Employee',
         })
