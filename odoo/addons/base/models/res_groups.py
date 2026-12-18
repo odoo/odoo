@@ -180,7 +180,13 @@ class ResGroups(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_settings_group(self):
-        classified = self.env['res.config.settings']._get_classified_fields()
+        settings = self.env['res.config.settings']
+        # skip settings of uninstalled modules, they are deleted along with their groups
+        fnames = [
+            name for name, field in settings._fields.items()
+            if field._module not in self.pool.uninstalling_modules
+        ]
+        classified = settings._get_classified_fields(fnames)
         for _name, _groups, implied_group in classified['group']:
             if implied_group.id in self.ids:
                 raise ValidationError(self.env._('You cannot delete a group linked with a settings field.'))
