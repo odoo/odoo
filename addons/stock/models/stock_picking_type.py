@@ -682,7 +682,7 @@ class StockPickingType(models.Model):
         self.ensure_one()
         code_names = {
             'outgoing': _('Delivery Note'),
-            'incoming': _('Goods Receipt Note'),
+            'incoming': _('Receipt Note'),
             'internal': _('Internal Move'),
         }
         return code_names.get(self.code)
