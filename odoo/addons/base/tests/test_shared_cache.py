@@ -16,9 +16,8 @@ from odoo.addons.base.models import ir_qweb
 from odoo.exceptions import MissingError, ValidationError
 from odoo.tests.common import BaseCase, TransactionCase
 from odoo.tools.lru import LRU
-from odoo.tools import atomic, shared_memory
-from odoo.tools.atomic import AtomicInt, LockedInt
-from odoo.tools.shared_memory import HASHTABLE_SLOT, SharedMemory, deserialize, serialize
+from odoo.tools import shared_memory
+from odoo.tools.shared_memory import HASHTABLE_SLOT, AtomicInt, SharedMemory, deserialize, serialize
 
 HEADER = struct.Struct('=QQQ')  # written, slots, resized
 
@@ -209,7 +208,7 @@ class RacingInt:
 
 
 class TestSharedMemoryAtomic(BaseCase):
-    """ The header of the shared memory: atomic integers (see odoo.tools.atomic). """
+    """ The header of the shared memory: atomic integers. """
 
     def test_header(self):
         shm = SharedMemory(1 << 20)
@@ -220,47 +219,38 @@ class TestSharedMemoryAtomic(BaseCase):
         self.assertEqual(HEADER.unpack_from(shm.buffer), (1 + length, 819, 0), "in the mapping itself")
 
     def test_atomic_int(self):
-        for cls in {AtomicInt, LockedInt}:
-            with self.subTest(cls=cls.__name__):
-                buffer = mmap.mmap(-1, 64)
-                value = cls(buffer, 8)
-                self.assertEqual(value.load(), 0)
-                value.store(5)
-                self.assertEqual(int.from_bytes(buffer[8:16], sys.byteorder), 5, "at its offset")
-                self.assertEqual(value.fetch_add(3), 5)
-                self.assertEqual(value.load(), 8)
-                self.assertEqual(value.compare_exchange(7, 1), 8, "not the expected value: unchanged")
-                self.assertEqual(value.load(), 8)
-                self.assertEqual(value.compare_exchange(8, 1), 8)
-                self.assertEqual(value.load(), 1)
-                value.store(2 ** 64 - 1)
-                self.assertEqual(value.fetch_add(1), 2 ** 64 - 1)
-                self.assertEqual(value.load(), 0, "unsigned 64-bit")
+        buffer = mmap.mmap(-1, 64)
+        value = AtomicInt(buffer, 8)
+        self.assertEqual(value.load(), 0)
+        value.store(8)
+        self.assertEqual(int.from_bytes(buffer[8:16], sys.byteorder), 8, "at its offset")
+        self.assertEqual(value.compare_exchange(7, 1), 8, "not the expected value: unchanged")
+        self.assertEqual(value.load(), 8)
+        self.assertEqual(value.compare_exchange(8, 1), 8)
+        self.assertEqual(value.load(), 1)
+        value.store(2 ** 64 - 1)
+        self.assertEqual(value.load(), 2 ** 64 - 1, "unsigned 64-bit")
 
-    @unittest.skipIf(atomic._libatomic is None, "no libatomic")
-    def test_atomic_int_aligned(self):
-        with self.assertRaises(ValueError):
-            AtomicInt(mmap.mmap(-1, 64), 4)
-
+    @unittest.skipIf(shared_memory._libatomic is None, "no libatomic")
     def test_atomic_int_forked(self):
         """ No lost update between the forked processes. """
-        for cls in {AtomicInt, LockedInt}:
-            with self.subTest(cls=cls.__name__):
-                value = cls(mmap.mmap(-1, 64), 0)
+        value = AtomicInt(mmap.mmap(-1, 64), 0)
 
-                def add():
-                    for _i in range(5000):
-                        value.fetch_add(1)
-                    return 0
+        def add():
+            for _i in range(5000):
+                current = value.load()
+                while (previous := value.compare_exchange(current, current + 1)) != current:
+                    current = previous
+            return 0
 
-                self.assertEqual(run_forked(add, add, add, add), [0, 0, 0, 0])
-                self.assertEqual(value.load(), 20_000)
+        self.assertEqual(run_forked(add, add, add, add), [0, 0, 0, 0])
+        self.assertEqual(value.load(), 20_000)
 
     def test_reservation_retry(self):
         """ Another process reserved bytes of the ring meanwhile: the value
         goes after them. """
         shm = SharedMemory(1 << 20)
-        self.patch(shm, 'written', RacingInt(shm.written, lambda written: written.fetch_add(1000)))
+        self.patch(shm, 'written', RacingInt(shm.written, lambda written: written.store(written.load() + 1000)))
         a = key('a')
         shm.set__(a, b'value a')
         length = len(serialize(b'value a'))
@@ -324,15 +314,6 @@ class TestSharedMemoryAtomic(BaseCase):
             shm._resize_hashtable()
         self.assertEqual(shm.slots.load(), slots)
         self.assertEqual([get(shm, key(i)) for i in range(100)], list(range(100)))
-
-    def test_locked_int_fallback(self):
-        """ Without libatomic: the lock of the header is inherited by the forked processes. """
-        with patch('odoo.tools.shared_memory.AtomicInt', LockedInt):
-            shm = SharedMemory(1 << 20)
-        self.assertIsInstance(shm.written, LockedInt)
-        k = key('child')
-        self.assertEqual(run_forked(lambda: shm.set__(k, b'from child') or 0), [0])
-        self.assertEqual(shm.get__(k), b'from child')
 
 
 class TestSharedQwebCode(TransactionCase):

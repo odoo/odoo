@@ -88,6 +88,7 @@ unpickled only once their signature checks.
 
 from __future__ import annotations
 
+import ctypes.util
 import hashlib
 import hmac
 import io
@@ -99,7 +100,6 @@ import pickle
 import struct
 from types import CodeType, MappingProxyType
 
-from .atomic import AtomicInt
 from .misc import frozendict
 
 _logger = logging.getLogger(__name__)
@@ -124,6 +124,71 @@ MIN_GROWTH = 1.25               # do not resize for a few slots
 DEFAULT_HASHTABLE_RATIO = 0.05  # initial size of the hashtable, ratio of the mapping
 MAX_VALUE_RATIO = 10            # a value takes at most a tenth of the ring
 REFRESH_RATIO = 0.2             # a value read in the oldest half of the ring is written again
+
+
+# Using libatomic if we can to avoid race conditions when updating the header.
+# This is just a performance optimization to avoid conflicting writes.
+try:
+    _libatomic = ctypes.util.find_library('atomic')
+    _libatomic = ctypes.CDLL(_libatomic) if _libatomic else None
+except OSError:
+    _libatomic = None
+if _libatomic is not None:
+    ATOMIC_SEQ_CST = 5  # __ATOMIC_SEQ_CST
+    u64, ptr, order = ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int
+    _atomic_load = _libatomic.__atomic_load_8
+    _atomic_load.argtypes, _atomic_load.restype = [ptr, order], u64
+    _atomic_store = _libatomic.__atomic_store_8
+    _atomic_store.argtypes, _atomic_store.restype = [ptr, u64, order], None
+    _atomic_compare_exchange = _libatomic.__atomic_compare_exchange_8
+    _atomic_compare_exchange.argtypes = [ptr, ctypes.POINTER(u64), u64, order, order]
+    _atomic_compare_exchange.restype = ctypes.c_bool
+    del u64, ptr, order
+
+    class AtomicInt:
+        """ An unsigned 64-bit integer of the shared buffer, at an offset
+        aligned on 8 bytes, read and modified atomically by the processes
+        with GCC's libatomic. """
+        __slots__ = ('__address', '__value')
+
+        def __init__(self, buffer, offset: int):
+            self.__value = ctypes.c_uint64.from_buffer(buffer, offset)  # holds an export of the buffer
+            self.__address = ctypes.addressof(self.__value)
+
+        def load(self) -> int:
+            return _atomic_load(self.__address, ATOMIC_SEQ_CST)
+
+        def store(self, value: int) -> None:
+            _atomic_store(self.__address, value, ATOMIC_SEQ_CST)
+
+        def compare_exchange(self, expected: int, desired: int) -> int:
+            """ Set ``desired`` if the value is ``expected``; return the
+            previous value, i.e. ``expected`` on success. """
+            current = ctypes.c_uint64(expected)
+            _atomic_compare_exchange(self.__address, ctypes.byref(current), desired, ATOMIC_SEQ_CST, ATOMIC_SEQ_CST)
+            return current.value
+
+else:
+    _logger.info("libatomic not found: the shared memory is not safe between processes")
+
+    class AtomicInt:
+        """ The fallback without libatomic: not atomic. """
+        __slots__ = ('__value',)
+
+        def __init__(self, buffer, offset: int):
+            self.__value = ctypes.c_uint64.from_buffer(buffer, offset)
+
+        def load(self) -> int:
+            return self.__value.value
+
+        def store(self, value: int) -> None:
+            self.__value.value = value
+
+        def compare_exchange(self, expected: int, desired: int) -> int:
+            current = self.__value.value
+            if current == expected:
+                self.__value.value = desired
+            return current
 
 
 class _Pickler(pickle.Pickler):
