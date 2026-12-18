@@ -705,6 +705,8 @@ class PurchaseOrder(models.Model):
         self = self.filtered(lambda order: order._approval_allowed())
         self.write({'state': 'purchase', 'date_approve': fields.Datetime.now()})
         self.filtered(lambda p: p.lock_confirmed_po == 'lock').write({'locked': True})
+        self.activity_feedback(['purchase.mail_act_purchase_approval'], user_id=self.env.uid)
+        self.activity_unlink(['purchase.mail_act_purchase_approval'])
         return {}
 
     def button_draft(self):
@@ -724,6 +726,7 @@ class PurchaseOrder(models.Model):
                 order.button_approve()
             else:
                 order.write({'state': 'to approve'})
+                order._schedule_approval_activities()
         return True
 
     def button_cancel(self):
@@ -735,6 +738,7 @@ class PurchaseOrder(models.Model):
         if purchase_orders_with_invoices:
             raise UserError(_("Unable to cancel purchase order(s): %s. You must first cancel their related vendor bills.", purchase_orders_with_invoices.mapped('display_name')))
         self.write({'state': 'cancel'})
+        self.activity_unlink(['purchase.mail_act_purchase_approval'])
 
     def button_lock(self):
         self.locked = True
@@ -1371,6 +1375,22 @@ class PurchaseOrder(models.Model):
     def _check_approval_allowed(self):
         if not self.env.su and not all(order._approval_allowed() for order in self):
             raise UserError(_("Only a purchase manager can approve this purchase order."))
+
+    def _schedule_approval_activities(self):
+        """Ask the purchase managers of the order's company to approve it, unless the
+        approval activity type has its own default user or role."""
+        self.ensure_one()
+        approval_type = self.env.ref('purchase.mail_act_purchase_approval')
+        if approval_type.default_user_id or approval_type.default_role_id:
+            self.activity_schedule('purchase.mail_act_purchase_approval')
+            return
+        managers = self.env['res.users'].sudo().search([
+            ('all_group_ids', 'in', self.env.ref('purchase.group_purchase_manager').id),
+            ('company_ids', 'in', self.company_id.id),
+            ('active', '=', True),
+        ])
+        for manager in managers:
+            self.activity_schedule('purchase.mail_act_purchase_approval', user_id=manager.id)
 
     def get_localized_date_planned(self, date_planned=False):
         """Returns the localized date planned in the timezone of the order's user or the

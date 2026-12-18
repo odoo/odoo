@@ -18,6 +18,13 @@
             <field name="res_model">purchase.order</field>
         </record>
 
+        <record id="mail_act_purchase_approval" model="mail.activity.type">
+            <field name="name">Purchase Approval</field>
+            <field name="summary">Purchase Approval</field>
+            <field name="icon">approval</field>
+            <field name="res_model">purchase.order</field>
+        </record>
+
         <!-- Sequences for purchase.order -->
         <record id="seq_purchase_order" model="ir.sequence">
             <field name="name">Purchase Order</field>
