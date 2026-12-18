@@ -1,11 +1,25 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from odoo import fields, models
 
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
+
+    related_invoice_id = fields.Many2one(
+        string="Related Invoice",
+        comodel_name='account.move',
+        copy=False,
+        check_company=True,
+    )
+
+    def _create_backorder_picking(self):
+        # The rest of the goods is delivered under the same invoice
+        backorder = super()._create_backorder_picking()
+        if self.related_invoice_id:
+            backorder.related_invoice_id = self.related_invoice_id
+        return backorder
 
     def _should_generate_commercial_invoice(self):
         super(StockPicking, self)._should_generate_commercial_invoice()
