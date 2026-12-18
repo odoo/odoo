@@ -43,6 +43,11 @@ export class X2ManyMediaViewer extends X2ManyField {
             document: window.document,
             resModel: this.props.record.model.config.resModel,
             resId: this.props.record.model.config.resId,
+            pendingAttachments: this.props.setAttachmentId
+                ? this.props.record.data[this.props.name].records
+                      .map((rec) => rec.data.attachment_id?.id)
+                      .filter(Boolean)
+                : [],
         };
     }
 
@@ -74,6 +79,13 @@ export class X2ManyMediaViewer extends X2ManyField {
             forceCreate: this.props.forceCreate,
             setAttachmentId: this.props.setAttachmentId,
         });
+        if (this.props.setAttachmentId && this.props.record.isNew) {
+            const context = this.props.record.context;
+            context.pending_attachment_ids = [
+                ...(context.pending_attachment_ids || []),
+                ...attachments.map((attachment) => attachment.id),
+            ];
+        }
     }
 
     async onAdd({ context, editable } = {}) {
