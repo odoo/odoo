@@ -260,17 +260,30 @@ class StockForecasted_Product_Product(models.AbstractModel):
         return [('location_id', 'in', location_ids), ('quantity', '>', 0), ('product_id', 'in', products.ids)]
 
     def _get_report_lines(self, product_template_ids, product_ids, wh_location_ids, wh_stock_location, read=True):
+        move_values = self.env.context.get('forecast_availability_move_values') or {}
+
+        def _get_move_state(move):
+            return move_values.get(move.id, {}).get('state', move.state)
+
+        def _get_move_reserved_qty(move):
+            if move.id in move_values:
+                return move_values[move.id]['quantity']
+            return move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id)
+
+        def _get_move_product_qty(move):
+            return move_values.get(move.id, {}).get('product_qty', move.product_qty)
+
         def _get_out_move_reserved_data(out, linked_moves, used_reserved_moves, currents, wh_stock_location, wh_stock_sub_location_ids):
             reserved_out = 0
             # the move to show when qty is reserved
             reserved_move = self.env['stock.move']
             for move in linked_moves:
-                if move.state not in ('partially_available', 'assigned'):
+                if _get_move_state(move) not in ('partially_available', 'assigned'):
                     continue
                 # count reserved stock.
-                reserved = move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id)
+                reserved = _get_move_reserved_qty(move)
                 # check if the move reserved qty was counted before (happens if multiple outs share pick/pack)
-                reserved = min(reserved - used_reserved_moves[move], out.product_qty)
+                reserved = min(reserved - used_reserved_moves[move], _get_move_product_qty(out))
                 if reserved and not reserved_move:
                     reserved_move = move
                 # add to reserved line data
@@ -280,7 +293,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 if move.location_id.id in wh_stock_sub_location_ids:
                     currents[out.product_id.id, wh_stock_location.id] -= reserved
                 currents[(out.product_id.id, move.location_id.id)] -= reserved
-                if move.product_id.uom_id.compare(reserved_out, out.product_qty) >= 0:
+                if move.product_id.uom_id.compare(reserved_out, _get_move_product_qty(out)) >= 0:
                     break
 
             return {
@@ -291,14 +304,14 @@ class StockForecasted_Product_Product(models.AbstractModel):
 
         def _get_out_move_taken_from_stock_data(out, currents, reserved_data, wh_stock_location, wh_stock_sub_location_ids):
             reserved_out = reserved_data['reserved']
-            demand_out = out.product_qty - reserved_out
+            demand_out = _get_move_product_qty(out) - reserved_out
             linked_moves = reserved_data['linked_moves']
             taken_from_stock_out = 0
             for move in linked_moves:
-                if move.state in ('draft', 'cancel', 'assigned', 'done'):
+                if _get_move_state(move) in ('draft', 'cancel', 'assigned', 'done'):
                     continue
-                reserved = move.uom_id._compute_quantity(move.quantity, move.product_id.uom_id)
-                demand = max(move.product_qty - reserved, 0)
+                reserved = _get_move_reserved_qty(move)
+                demand = max(_get_move_product_qty(move) - reserved, 0)
                 # to make sure we don't demand more than the out (useful when same pick/pack goes to multiple out)
                 demand = min(demand, demand_out)
                 if move.product_id.uom_id.is_zero(demand):
@@ -456,7 +469,7 @@ class StockForecasted_Product_Product(models.AbstractModel):
                 reserved_out = moves_data[out].get('reserved')
                 taken_from_stock_out = moves_data[out].get('taken_from_stock')
                 reserved_move = moves_data[out].get('reserved_move')
-                demand_out = out.product_qty
+                demand_out = _get_move_product_qty(out)
                 # Reconcile with the reserved stock.
                 if reserved_out > 0:
                     demand_out = max(demand_out - reserved_out, 0)
