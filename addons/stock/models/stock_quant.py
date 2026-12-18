@@ -686,6 +686,19 @@ class StockQuant(models.Model):
         else:
             self.user_id = self.env.user.id
 
+    def action_open_label_layout(self):
+        view = self.env.ref('stock.product_label_layout_form_picking')
+        return {
+            'name': _('Choose Labels Layout'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'product.label.layout',
+            'views': [(view.id, 'form')],
+            'target': 'new',
+            'context': {
+                'default_quant_ids': self.ids,
+            },
+        }
+
     @api.depends('location_id', 'lot_id', 'package_id', 'owner_id')
     def _compute_display_name(self):
         """name that will be displayed in the detailed operation"""
