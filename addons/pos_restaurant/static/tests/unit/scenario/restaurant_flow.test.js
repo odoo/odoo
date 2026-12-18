@@ -693,7 +693,7 @@ test("test_pos_restaurant_default_course: course allocation by category across o
     await Utils.clickDisplayedProduct("TEST 2");
 });
 
-test("test_course_restaurant_preparation_tour: 3 courses, fire sequentially, verify prep data", async () => {
+test("test_course_restaurant_preparation_tour: 3 courses, fire sequentially, verify prep data, split keeps courses fired status", async () => {
     const store = await setupAndMountPosApp({ set_tip_after_payment: false });
     addPreparationPrinterToConfig(store);
 
@@ -740,6 +740,15 @@ test("test_course_restaurant_preparation_tour: 3 courses, fire sequentially, ver
     expect(firedBadges.length).toBe(3);
 
     expect(order.preparationChanges.quantity).toBe(0);
+
+    await Utils.clickControlButton("Split");
+    await Utils.clickSplitOrderline("TEST");
+    await Utils.clickSplitAction("Split");
+
+    const splitOrder = store.getOrder();
+    expect(splitOrder.uuid).not.toBe(order.uuid);
+    expect(splitOrder.courses.every((course) => course.fired)).toBe(true);
+    expect(".actionpad .fire-btn").toHaveCount(0);
 });
 
 test("CategLabelCheck: order button shows category counts", async () => {
