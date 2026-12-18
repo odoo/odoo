@@ -241,3 +241,51 @@ test("Change gallery layout still works when img.decode() fails", async () => {
     expect(":iframe .o_masonry_col").toHaveCount(0);
     expect("[data-label='Mode'] .dropdown-toggle").toHaveText("Grid");
 });
+
+test("Duplicate an image in a masonry gallery", async () => {
+    await setupWbsiteBuilderWithImageWall();
+    const initialCount = queryAll(":iframe img").length;
+    const originalEl = queryOne(":iframe img[data-index='1']");
+    const nextEl = queryOne(":iframe img[data-index='2']");
+
+    await contains(":iframe img[data-index='1']").click();
+    await contains("[data-container-title='Image'] .oe_snippet_clone").click();
+    await waitFor(`:iframe img[data-index='${initialCount}']`);
+
+    expect(":iframe .o_masonry_col img").toHaveCount(initialCount + 1);
+    expect(originalEl.dataset.index).toBe("1");
+    expect(nextEl.dataset.index).toBe("3");
+});
+
+test("Duplicate an image with a link in a gallery", async () => {
+    await setupWbsiteBuilderWithImageWall();
+    const initialCount = queryAll(":iframe img").length;
+    await contains(":iframe img[data-index='1']").click();
+    await contains("[data-label='Media'] button[data-action-id='setLink']").click();
+    await contains("[data-label='Your URL'] [data-action-id='setUrl'] > input").fill(
+        "http://odoo.com",
+        { confirm: "blur" }
+    );
+
+    await contains("[data-container-title='Image'] .oe_snippet_clone").click();
+    await waitFor(`:iframe img[data-index='${initialCount}']`);
+
+    expect(":iframe a[href='http://odoo.com']").toHaveCount(2);
+    expect(":iframe a[href='http://odoo.com'] > img[data-index='1']").toHaveCount(1);
+    expect(":iframe a[href='http://odoo.com'] > img[data-index='2']").toHaveCount(1);
+});
+
+test("Duplicate an image in a slideshow gallery", async () => {
+    const builder = await setupWebsiteBuilderWithSnippet("s_image_gallery");
+    queryAll(":iframe img").forEach((imgEl) => (imgEl.src = dummyBase64Img));
+    builder.getEditor().shared.history.addStep();
+    const initialCount = queryAll(":iframe .carousel-item").length;
+
+    await contains(":iframe .carousel-item.active img").click();
+    await contains("[data-container-title='Image'] .oe_snippet_clone").click();
+    await waitFor(`:iframe img[data-index='${initialCount}']`);
+
+    expect(":iframe .carousel-item").toHaveCount(initialCount + 1);
+    expect(":iframe .carousel-item > img").toHaveCount(initialCount + 1);
+    expect(":iframe .carousel-item.active img").toHaveAttribute("data-index", "1");
+});

@@ -74,6 +74,7 @@ class ImageGalleryOption extends Plugin {
         on_cloned_handlers: ({ cloneEl }) => {
             const carousels = cloneEl.querySelectorAll(".s_image_gallery .carousel");
             this.addUniqueIds(carousels);
+            this.onImageCloned(cloneEl);
         },
         // Make sure s_image_gallery elements are not editable, while keeping
         // the media they contain editable (+ compatibility with older
@@ -469,6 +470,26 @@ class ImageGalleryOption extends Plugin {
             this.setImages(this.imageRemovedGalleryElement, mode, images);
             this.imageRemovedGalleryElement = undefined;
         }
+    }
+
+    onImageCloned(cloneEl) {
+        if (!cloneEl.matches(".s_image_gallery img")) {
+            return;
+        }
+        const galleryEl = cloneEl.closest(".s_image_gallery");
+
+        // If the original image is in a link, the copy was inserted in that
+        // same link. Take the copy out of it and put it in a duplicate of
+        // the link, so each image has its own link.
+        const linkEl = cloneEl.parentElement;
+        if (linkEl.tagName === "A" && linkEl.querySelectorAll("img").length > 1) {
+            const newLinkEl = linkEl.cloneNode(false);
+            linkEl.after(newLinkEl);
+            newLinkEl.append(cloneEl);
+        }
+
+        const itemEls = this.getImageHolder(galleryEl);
+        this.reorderGalleryItems(cloneEl.closest("a") || cloneEl, itemEls, "GalleryImageList");
     }
 
     updateCarouselThumbnail(mediaEl) {
