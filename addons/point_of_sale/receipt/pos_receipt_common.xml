@@ -6,7 +6,8 @@
                 <tbody name="company_info">
                     <tr>
                         <td class="text-start top w-60" >
-                            <div t-if="config.get('name')" t-out="config['name']"/>
+                            <div t-if="extra_data.get('session_name')" name="session_name" t-out="extra_data['session_name']"/>
+                            <div t-elif="config.get('name')" t-out="config['name']"/>
                             <div t-if="config.get('receipt_address')" t-out="config['receipt_address']"/>
                         </td>
 

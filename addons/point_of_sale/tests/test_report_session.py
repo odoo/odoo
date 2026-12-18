@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from datetime import timedelta
 
+from lxml import html
+
 import odoo
 
 from odoo import Command
@@ -15,6 +17,10 @@ class TestReportSession(TestPoSCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.config = cls.basic_config
+
+    def _get_pdf_report_text(self, session):
+        report_html = self.env['ir.actions.report']._render_qweb_html('point_of_sale.sale_details_report', session.ids)[0]
+        return ' '.join(html.fromstring(report_html).text_content().split())
 
     def test_report_session(self):
 
@@ -820,3 +826,166 @@ class TestReportSession(TestPoSCommon):
         report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=[session.id])
         cash = next(p for p in report['payments'] if p.get('id') == self.cash_pm1.id)
         self.assertEqual((cash['final_count'], cash['money_difference']), (180, 70))
+
+    def test_report_sale_details_presets(self):
+        product = self.create_product('Water', self.categ_basic, 10)
+        dine_in = self.env['pos.preset'].create({'name': 'Dine In'})
+        self.env['pos.preset'].create({'name': 'Takeaway'})
+
+        def create_order(session, preset, qty, paid=True):
+            order = self.env['pos.order'].create({
+                'company_id': self.env.company.id,
+                'session_id': session.id,
+                'partner_id': self.partner_a.id,
+                'preset_id': preset.id,
+                'lines': [Command.create({
+                    'name': "OL/0001",
+                    'product_id': product.id,
+                    'price_unit': 10,
+                    'qty': qty,
+                    'tax_ids': [],
+                    'price_subtotal': 10 * qty,
+                    'price_subtotal_incl': 10 * qty,
+                })],
+                'amount_paid': 0.0,
+                'amount_total': 10.0 * qty,
+                'amount_tax': 0.0,
+                'amount_return': 0.0,
+                'to_invoice': False,
+            })
+            if paid:
+                self.make_payment(order, self.bank_pm1, 10.0 * qty)
+            return order
+
+        def refund_order(session, order):
+            order.refund()
+            refund = session.order_ids.filtered(lambda o: o.state == 'draft')
+            self.make_payment(refund, self.bank_pm1, refund.amount_total)
+
+        def get_report(session):
+            report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=session.ids)
+            return {
+                'presets': [(p['name'], p['order_count'], p['total']) for p in report['presets']],
+                'refund': [(c['qty'], c['total_paid']) for c in report['refund_products']],
+                'cancel': [(c['qty'], c['total_paid']) for c in report['cancelled_products']],
+            }
+
+        self.config.open_ui()
+        session = self.config.current_session_id
+        dine_in_order = create_order(session, dine_in, 2)
+        create_order(session, self.env['pos.preset'], 3)
+        self.assertEqual(get_report(session), {
+            'presets': [('Dine In', 1, 20.0), ('No Preset', 1, 30.0)],
+            'refund': [],
+            'cancel': [],
+        })
+        report_text = self._get_pdf_report_text(session)
+        self.assertIn('Dine In (1 orders)', report_text)
+        self.assertIn('No Preset (1 orders)', report_text)
+        self.assertNotIn('Takeaway', report_text)
+        self.assertNotIn('Water', report_text, "Only the categories are shown, not the products")
+        self.assertIn(self.bank_pm1.name, report_text)
+        self.assertNotIn(f"{self.bank_pm1.name} {session.name}", report_text, "The session is only in the header")
+        session.close_session_from_ui()
+
+        self.config.open_ui()
+        session = self.config.current_session_id
+        refund_order(session, dine_in_order)
+        cancelled_order = create_order(session, dine_in, 1, paid=False)
+        cancelled_order.with_context(active_ids=cancelled_order.ids).action_pos_order_cancel()
+        self.assertEqual(get_report(session), {
+            'presets': [],
+            'refund': [(2.0, 20.0)],
+            'cancel': [(1.0, 10.0)],
+        })
+        self.assertNotIn('Presets', self._get_pdf_report_text(session))
+        session.close_session_from_ui()
+
+        self.config.open_ui()
+        session = self.config.current_session_id
+        refund_order(session, create_order(session, dine_in, 1))
+        self.assertEqual(get_report(session), {
+            'presets': [('Dine In', 1, 10.0)],
+            'refund': [(1.0, 10.0)],
+            'cancel': [],
+        })
+
+    def test_report_sale_details_untaxed_and_tax_amounts(self):
+        tax_excluded = self.env['account.tax'].create({'name': 'Tax 10% excl', 'amount': 10})
+        tax_included = self.env['account.tax'].create({
+            'name': 'Tax 10% incl',
+            'amount': 10,
+            'price_include_override': 'tax_included',
+        })
+        tax_group = self.env['account.tax'].create({
+            'name': 'Tax group 6% + 15%',
+            'amount_type': 'group',
+            'children_tax_ids': [Command.create({'name': 'Tax 6%', 'amount': 6}), Command.create({'name': 'Tax 15%', 'amount': 15})],
+        })
+        product_excluded = self.create_product('Tax excluded', self.categ_basic, 100, tax_ids=tax_excluded.ids)
+        product_included = self.create_product('Tax included', self.categ_basic, 110, tax_ids=tax_included.ids)
+        product_group = self.create_product('Tax group', self.categ_basic, 100, tax_ids=tax_group.ids)
+        product_untaxed = self.create_product('Untaxed', self.categ_basic, 50)
+        self.config.open_ui()
+        session = self.config.current_session_id
+
+        def create_order(lines, paid=True):
+            order = self.env['pos.order'].create({
+                'company_id': self.env.company.id,
+                'session_id': session.id,
+                'partner_id': self.partner_a.id,
+                'lines': [Command.create({
+                    'name': product.name,
+                    'product_id': product.id,
+                    'price_unit': product.lst_price,
+                    'qty': qty,
+                    'tax_ids': [Command.set(product.taxes_id.ids)],
+                    'price_subtotal': 0.0,
+                    'price_subtotal_incl': 0.0,
+                }) for product, qty in lines],
+                'amount_paid': 0.0,
+                'amount_total': 0.0,
+                'amount_tax': 0.0,
+                'amount_return': 0.0,
+                'to_invoice': False,
+            })
+            order.lines._onchange_amount_line_all()
+            order._compute_prices()
+            if paid:
+                self.make_payment(order, self.bank_pm1, order.amount_total)
+            return order
+
+        create_order([(product_excluded, 1), (product_included, 1), (product_group, 1), (product_untaxed, 1)])
+        refunded_order = create_order([(product_excluded, 2), (product_group, 2)])
+        refunded_order.refund()
+        refund = session.order_ids.filtered(lambda o: o.state == 'draft')
+        for line in refund.lines:
+            line.qty = -1
+        refund.lines._onchange_amount_line_all()
+        refund._compute_prices()
+        self.make_payment(refund, self.bank_pm1, refund.amount_total)
+        cancelled_order = create_order([(product_group, 3)], paid=False)
+        cancelled_order.with_context(active_ids=cancelled_order.ids).action_pos_order_cancel()
+
+        report = self.env['report.point_of_sale.report_saledetails'].get_sale_details(session_ids=session.ids)
+        self.assertEqual(report['amount_untaxed'], 550.0)
+        self.assertEqual(report['amount_tax'], 72.0)
+        self.assertEqual(report['currency']['total_paid'], 622.0)
+        self.assertEqual(report['total_paid'], 622.0)
+        self.assertEqual(
+            {tax['name']: (tax['base_amount'], tax['tax_amount']) for tax in report['net_taxes']},
+            {
+                'Tax 10% excl': (200.0, 20.0),
+                'Tax 10% incl': (100.0, 10.0),
+                'Tax 6%': (200.0, 12.0),
+                'Tax 15%': (200.0, 30.0),
+                'No Taxes': (50.0, 0.0),
+            },
+        )
+        self.assertEqual(report['net_taxes'][-1]['name'], 'No Taxes')
+        report_text = self._get_pdf_report_text(session)
+        self.assertIn('Untaxed amount', report_text)
+        self.assertIn('Total paid', report_text)
+        self.assertIn('Tax 6%', report_text)
+        self.assertIn('Tax 15%', report_text)
+        self.assertNotIn(tax_group.name, report_text, "The taxes of a group are reported separately")

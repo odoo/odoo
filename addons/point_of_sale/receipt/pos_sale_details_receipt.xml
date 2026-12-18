@@ -47,6 +47,22 @@
                             <t t-call="point_of_sale.pos_sale_details_receipt_product_line"/>
                         </t>
 
+                        <t t-if="len(extra_data['presets'])">
+                            <hr class="my-2" style="border: none; border-top: 2px dashed black;"/>
+                            <div class="text-large text-center text-bold">
+                                PRESETS:
+                            </div>
+                            <table class="w-100">
+                                <tbody>
+                                    <tr t-foreach="extra_data['presets']" t-as="preset" class="text-normal">
+                                        <td class="text-start w-70 text-break">
+                                            <t t-out="preset['name']"/> (<t t-out="preset['order_count']"/> orders)
+                                        </td>
+                                        <td class="text-end w-50" t-out="preset['total']" />
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
 
                         <hr class="my-2" style="border: none; border-top: 2px dashed black;"/>
                         <div class="text-large text-center text-bold">
@@ -61,18 +77,28 @@
                             </tbody>
                         </table>
 
-                        <hr class="my-2" style="border: none; border-top: 2px dashed black;"/>
-                        <div class="text-large text-center text-bold">
-                            TAXES:
-                        </div>
-                        <table class="w-100">
-                            <tbody>
-                                <tr t-foreach="extra_data['taxes']" t-as="tax" class="text-normal">
-                                    <td class="text-start w-70 text-break" t-out="tax['name']" />
-                                    <td class="text-end w-50 " t-out="tax['tax_amount']" />
-                                </tr>
-                            </tbody>
-                        </table>
+                        <t t-if="len(extra_data['taxes'])">
+                            <hr class="my-2" style="border: none; border-top: 2px dashed black;"/>
+                            <div class="text-large text-center text-bold">
+                                TAXES:
+                            </div>
+                            <table class="w-100">
+                                <thead>
+                                    <tr class="text-small text-bold" name="taxes_header">
+                                        <th class="w-33" />
+                                        <th class="text-end w-33">Untaxed</th>
+                                        <th class="text-end w-33">Tax</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="extra_data['taxes']" t-as="tax" class="text-normal" name="tax">
+                                        <td class="text-start w-33 text-break" t-out="tax['name']" />
+                                        <td class="text-end w-33" t-out="tax['base_amount']" />
+                                        <td class="text-end w-33" t-out="tax['tax_amount']" />
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
 
                         <hr class="my-2" style="border: none; border-top: 2px dashed black;"/>
                         <div class="text-large text-center text-bold">
@@ -80,7 +106,15 @@
                         </div>
                         <table class="w-100">
                             <tbody>
-                                <tr class="text-normal">
+                                <tr class="text-normal" name="amount_untaxed">
+                                    <td class="text-start w-70 text-break">Untaxed amount</td>
+                                    <td class="text-end w-50" t-out="extra_data['amount_untaxed']" />
+                                </tr>
+                                <tr class="text-normal" name="amount_tax">
+                                    <td class="text-start w-70 text-break">Taxes</td>
+                                    <td class="text-end w-50" t-out="extra_data['amount_tax']" />
+                                </tr>
+                                <tr class="text-normal" name="total_paid">
                                     <td class="text-start w-70 text-break">Total paid</td>
                                     <td class="text-end w-50 " t-out="extra_data['total_paid']" />
                                 </tr>
@@ -103,16 +137,6 @@
                                 <t t-out="category['total_quantity']" />x <t t-out="category['category_name']" />
                             </td>
                             <td t-out="category['total']" class="text-end text-bold text-large" />
-                        </tr>
-                    </tbody>
-                </table>
-                <table class="w-100">
-                    <tbody>
-                        <tr t-foreach="category['products']" t-as="line" class="text-normal">
-                            <td class="text-start w-70 text-break">
-                                <t t-out="line['quantity']"/>x <t t-out="line['name']" />
-                            </td>
-                            <td class="text-end w-50" t-out="line['total_paid']" />
                         </tr>
                     </tbody>
                 </table>

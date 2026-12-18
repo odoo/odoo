@@ -69,33 +69,6 @@
                                         <span t-out='currency["symbol"]'>$</span><span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">10000.00</span>
                                     </t>
                                 </td>
-                                <tr t-foreach="category['products']" t-as="line" class="border-bottom">
-                                    <td class="ps-5"><span t-out="line['product_name']">Laptop model x</span><span t-if="line['combo_products_label']" t-out="line['combo_products_label']"/></td>
-                                    <td/>
-                                    <td class="text-end">
-                                        <t t-if="line['barcode']">
-                                            <img t-att-src="'/report/barcode/Code128/'+line['barcode']" style="width:230px; height:23px" alt="Barcode"/>
-                                        </t>
-                                    </td>
-                                    <td class="text-end">
-                                        <span t-out="line['quantity']">5</span>
-                                        <t t-if='line["uom"] != "Units"'>
-                                            <span t-out='line["uom"]'>Unit</span>
-                                        </t>
-                                    </td>
-                                    <td class="text-end">
-                                        <t t-if="currency['position']">
-                                            <span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">567789</span><span t-out='currency["symbol"]'>$</span>
-                                        </t>
-                                        <t t-else="" >
-                                            <span t-out='currency["symbol"]'>$</span><span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">567789</span>
-                                        </t>
-
-                                        <t t-if='line["discount"] != 0'>
-                                            Disc: <span t-out='line["discount"]'>45</span>%
-                                        </t>
-                                    </td>
-                                </tr>
                             </tr>
                             <tr>
                                 <td><strong>Total</strong></td>
@@ -115,69 +88,6 @@
                     </table>
                 </div>
                 <div class="oe_structure"></div>
-                <div t-if="taxes" id="taxe_sales" style="page-break-inside: avoid;">
-                    <h6 class="bg-300 p-1 fw-bold w-50">Taxes on sales</h6>
-                    <table class="table table-sm table-borderless w-50" >
-                        <tbody>
-                        <tr t-foreach='taxes' t-as='tax' class="border-bottom">
-                            <td class="ps-2 fw-bold"><span t-out="tax['name']">Demo Name</span></td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
-                                </t>
-                                <t t-else="" >
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
-                                </t>
-
-                            </td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
-                                </t>
-                                <t t-else="" >
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
-                                </t>
-                            </td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <span t-out="tax['base_amount'] + tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
-                                </t>
-                                <t t-else="" >
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['base_amount'] + tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
-                                </t>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>Total</strong></td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <strong><span t-out='taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </t>
-                                <t t-else="" >
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span></strong>
-                                </t>
-                            </td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <strong><span t-out='taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </t>
-                                <t t-else="" >
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span></strong>
-                                </t>
-                            </td>
-                            <td class="text-end">
-                                <t t-if="currency['position']">
-                                    <strong><span t-out='taxes_info["base_amount"] + taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </t>
-                                <t t-else="" >
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='taxes_info["base_amount"] + taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span></strong>
-                                </t>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                    <div class="oe_structure"></div>
-                </div>
                 <div t-if="refund_products" id="refunds">
                     <h6 class="bg-300 p-1 fw-bold">Refunds</h6>
                     <table class="table table-sm table-borderless" >
@@ -197,32 +107,6 @@
                                         <span t-out='currency["symbol"]'>$</span><span t-out="category['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
                                     </t>
                                 </td>
-                                <tr t-foreach="category['products']" t-as="line" class="border-bottom">
-                                    <td class="ps-5"><span t-out="line['product_name']">Laptop</span><span t-if="line['combo_products_label']" t-out="line['combo_products_label']"/></td>
-                                    <td/>
-                                    <td class="text-end">
-                                        <t t-if="line['barcode']">
-                                            <img t-att-src="'/report/barcode/Code128/'+line['barcode']" style="width:230px; height:23px" alt="Barcode"/>
-                                        </t>
-                                    </td>
-                                    <td class="text-end">
-                                        <span t-out="line['quantity']">0</span>
-                                        <t t-if='line["uom"] != "Units"'>
-                                            <span t-out='line["uom"]'>Unit</span>
-                                        </t>
-                                    </td>
-                                    <td class="text-end">
-                                        <t t-if="currency['position']">
-                                            <span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span><span t-out='currency["symbol"]'>$</span>
-                                        </t>
-                                        <t t-else="" >
-                                            <span t-out='currency["symbol"]'>$</span><span t-out='line["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">0.00</span>
-                                        </t>
-                                        <t t-if='line["discount"] != 0'>
-                                            Disc: <span t-out='line["discount"]'>0</span>%
-                                        </t>
-                                    </td>
-                                </tr>
                             </tr>
                             <tr>
                                 <td><strong>Total</strong></td>
@@ -245,64 +129,56 @@
                     <div class="oe_structure"></div>
                 </div>
 
-                <div t-if="refund_taxes" id="taxe_refunds" style="page-break-inside: avoid;">
-                    <h6 class="bg-300 p-1 fw-bold w-50">Taxes on refunds</h6>
-                    <table class="table table-sm table-borderless w-50" >
+                <div t-if="presets" id="presets" style="page-break-inside: avoid;">
+                    <h6 class="bg-300 p-1 fw-bold w-50">Presets</h6>
+                    <table class="table table-sm table-borderless w-50">
                         <tbody>
-                        <tr t-foreach='refund_taxes' t-as='tax' class="border-bottom">
-                            <td class="ps-2 fw-bold"><span t-out="tax['name']">Tax Name</span></td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span>
-                                </span>
-                                <span t-else="">
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span>
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span>
-                                </span>
-                                <span t-else="">
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['base_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span>
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <span t-out="tax['base_amount'] + tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span>
-                                </span>
-                                <span t-else="">
-                                    <span t-out='currency["symbol"]'>$</span><span t-out="tax['base_amount'] + tax['tax_amount']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span>
-                                </span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><strong>Total</strong></td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <strong><span t-out='refund_taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </span>
-                                <span t-else="">
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='refund_taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span></strong>
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <strong><span t-out='refund_taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </span>
-                                <span t-else="">
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='refund_taxes_info["base_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span></strong>
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <span t-if="currency['position']">
-                                    <strong><span t-out='refund_taxes_info["base_amount"] + refund_taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span></strong>
-                                </span>
-                                <span t-else="">
-                                    <strong><span t-out='currency["symbol"]'>$</span><span t-out='refund_taxes_info["base_amount"] + refund_taxes_info["tax_amount"]' t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span></strong>
-                                </span>
-                            </td>
-                        </tr>
+                            <tr t-foreach="presets" t-as="preset" class="border-bottom">
+                                <td class="ps-2 fw-bold">
+                                    <span t-out="preset['name']">Dine In</span> (<span t-out="preset['order_count']">20</span> orders)
+                                </td>
+                                <td class="text-end"><span t-out="preset['total']" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">981.30</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="oe_structure"></div>
+                </div>
+                <div t-if="net_taxes" id="taxes" style="page-break-inside: avoid;">
+                    <h6 class="bg-300 p-1 fw-bold w-50">Taxes</h6>
+                    <table class="table table-sm table-borderless w-50">
+                        <thead>
+                            <tr>
+                                <th class="ps-2 text-start">Tax</th>
+                                <th class="text-end">Untaxed amount</th>
+                                <th class="text-end">Tax amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="net_taxes" t-as="tax" class="border-bottom" name="tax">
+                                <td class="ps-2 fw-bold"><span t-out="tax['name']">VAT 10%</span></td>
+                                <td class="text-end"><span t-out="tax['base_amount']" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">1000.00</span></td>
+                                <td class="text-end"><span t-out="tax['tax_amount']" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">100.00</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="oe_structure"></div>
+                </div>
+                <div id="total" style="page-break-inside: avoid;">
+                    <h6 class="bg-300 p-1 fw-bold w-50">Total</h6>
+                    <table class="table table-sm table-borderless w-50">
+                        <tbody>
+                            <tr class="border-bottom" name="amount_untaxed">
+                                <td class="ps-2 fw-bold">Untaxed amount</td>
+                                <td class="text-end"><span t-out="amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">100.00</span></td>
+                            </tr>
+                            <tr class="border-bottom" name="amount_tax">
+                                <td class="ps-2 fw-bold">Taxes</td>
+                                <td class="text-end"><span t-out="amount_tax" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">21.00</span></td>
+                            </tr>
+                            <tr name="total_paid">
+                                <td><strong>Total paid</strong></td>
+                                <td class="text-end"><strong><span t-out="currency['total_paid']" t-options="{'widget': 'monetary', 'display_currency': currency['user_currency']}">121.00</span></strong></td>
+                            </tr>
                         </tbody>
                     </table>
                     <div class="oe_structure"></div>
@@ -314,7 +190,7 @@
                         <table class="table table-sm table-borderless w-50" >
                             <tbody>
                             <tr t-foreach='payments' t-as='payment'>
-                                <td class="ps-2 fw-bold" ><span t-out="payment['name']">Payment Name Demo</span></td>
+                                <td class="ps-2 fw-bold" ><span t-out="payment.get('method_name') if state != 'multiple' else payment['name']">Payment Name Demo</span></td>
                                 <td class="text-end">
                                     <span t-if="currency['position']">
                                         <span t-out="payment['total']" t-options="{'widget': 'float', 'precision': currency['precision']}">123.45</span><span t-out='currency["symbol"]'>$</span>
