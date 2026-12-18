@@ -104,6 +104,7 @@ This addon provides an extensible, maintainable editor.
         ],
         'web.assets_unit_tests': [
             'html_editor/static/tests/**/*',
+            ('remove', 'html_editor/static/tests/tours/**/*'),
         ],
         'web.assets_unit_tests_setup': [
             'html_editor/static/src/public/**/*',
