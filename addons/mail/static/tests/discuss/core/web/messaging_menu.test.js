@@ -409,8 +409,6 @@ test("muting from channel actions closes them but keeps the messaging menu open"
     await hover(".o-mail-NotificationItem:contains(General)");
     await click(".o-mail-MessagingMenu-actions button");
     await hover(".o-mail-MessagingMenu-dropdownMenu .dropdown-item:text(Notification Settings)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await click(".o-dropdown-item:text('For 15 minutes')");
     await mailContains(".o-mail-MessagingMenu-dropdownMenu", { count: 0 });

@@ -359,7 +359,6 @@ test("activity with mail template: preview mail", async () => {
     await start();
     await openFormView("res.partner", partnerId);
     await waitFor(".o-mail-Activity:count(1)");
-    await waitFor(".o-mail-ActivityMailTemplate-preview:count(1)");
     await contains(".o-mail-ActivityMailTemplate-preview:count(1)").click();
     await expect.waitForSteps(["do_action"]);
 });
@@ -386,7 +385,6 @@ test("activity with mail template: send mail", async () => {
     await start();
     await openFormView("res.partner", partnerId);
     await waitFor(".o-mail-Activity:count(1)");
-    await waitFor(".o-mail-ActivityMailTemplate-send:count(1)");
     await contains(".o-mail-ActivityMailTemplate-send:count(1)").click();
     await expect.waitForSteps(["activity_send_mail"]);
 });
