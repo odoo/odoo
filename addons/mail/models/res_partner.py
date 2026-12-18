@@ -278,6 +278,12 @@ class ResPartner(models.Model):
                 res.from_method("_store_mention_fields"),
             ),
         )
+        self._store_role_mention_suggestions(store, search)
+        return store
+
+    @api.model
+    def _store_role_mention_suggestions(self, store: Store, search: str):
+        """ Add the roles whose name matches ``search`` to ``store``, when the user can read roles. """
         try:
             roles = self.env["res.role"].search([("name", "ilike", search)], limit=8)
             # Counts the role members: no write_date reflects it.
@@ -287,7 +293,6 @@ class ResPartner(models.Model):
             )
         except AccessError:
             pass
-        return store
 
     @api.model
     def _get_mention_suggestions_domain(self, search):

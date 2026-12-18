@@ -4,7 +4,6 @@ from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.tools import email_normalize, single_email_re
 from odoo.addons.mail.tools.discuss import Store
-from odoo.exceptions import AccessError
 
 
 class ResPartner(models.Model):
@@ -208,13 +207,5 @@ class ResPartner(models.Model):
                         version=False,
                     ),
                 )
-        try:
-            roles = self.env["res.role"].search([("name", "ilike", search)], limit=8)
-            # Counts the role members: no write_date reflects it.
-            store.add(
-                roles,
-                lambda res: (res.attr("name"), res.attr("user_ids_count", version=False)),
-            )
-        except AccessError:
-            pass
+        self._store_role_mention_suggestions(store, search)
         return store

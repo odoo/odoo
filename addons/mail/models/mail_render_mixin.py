@@ -330,11 +330,13 @@ class MailRenderMixin(models.AbstractModel):
 
     def _check_access_right_dynamic_template(self):
         if not self.env.su and not self.env.user.has_group('mail.group_mail_template_editor') and self._has_unsafe_expression():
-            group = self.env.ref('mail.group_mail_template_editor')
-            raise AccessError(
-                _('Only members of %(group_name)s group are allowed to edit templates containing sensible placeholders',
-                  group_name=group.name)
-            )
+            raise self._make_template_editor_access_error()
+
+    def _make_template_editor_access_error(self):
+        return AccessError(_(
+            'Only members of %(group_name)s group are allowed to edit templates containing sensible placeholders',
+            group_name=self.env.ref('mail.group_mail_template_editor').name,
+        ))
 
     # ------------------------------------------------------------
     # RENDERING
@@ -415,11 +417,7 @@ class MailRenderMixin(models.AbstractModel):
                 render_result = render_result[5:-6]
             except Exception as e:
                 if isinstance(e, QWebError) and isinstance(e.__cause__, PermissionError):
-                    group = self.env.ref('mail.group_mail_template_editor')
-                    raise AccessError(
-                        _('Only members of %(group_name)s group are allowed to edit templates containing sensible placeholders',
-                           group_name=group.name)
-                    ) from e
+                    raise self._make_template_editor_access_error() from e
                 elif isinstance(e, QWebError):
                     # We extract the message before the template dump to clean out the full template
                     # source, since it will be added later again
@@ -605,11 +603,7 @@ class MailRenderMixin(models.AbstractModel):
             return self._render_template_inline_template_regex(str(template_txt), model, res_ids)
 
         if self._is_restricted():
-            group = self.env.ref('mail.group_mail_template_editor')
-            raise AccessError(
-                _('Only members of %(group_name)s group are allowed to edit templates containing sensible placeholders',
-                  group_name=group.name)
-            )
+            raise self._make_template_editor_access_error()
 
         # prepare template variables
         variables = self._render_eval_context()

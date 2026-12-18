@@ -992,15 +992,7 @@ class MailMessage(models.Model):
             return messages.ids
 
         notifications = self.env['mail.notification'].sudo().search_fetch(notif_domain, ['mail_message_id'])
-        notifications.write({'read_date': self.env.cr.now()})
-
-        self.env.user._bus_send(
-            "mail.message/mark_as_read",
-            {
-                "message_ids": notifications.mail_message_id.ids,
-                "needaction_inbox_counter": self.env.user.partner_id._get_needaction_count(),
-            },
-        )
+        self._mark_notifications_as_read(notifications)
         return notifications.mail_message_id.ids
 
     def set_message_done(self):
@@ -1013,8 +1005,12 @@ class MailMessage(models.Model):
         ], ['mail_message_id'])
         if not notifications:
             return
+        self._mark_notifications_as_read(notifications)
+
+    @api.model
+    def _mark_notifications_as_read(self, notifications):
+        """ Mark the given ``mail.notification`` of the current user as read and notify it on the bus. """
         notifications.write({'read_date': self.env.cr.now()})
-        # notifies changes in messages through the bus.
         self.env.user._bus_send(
             "mail.message/mark_as_read",
             {
