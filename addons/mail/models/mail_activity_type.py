@@ -52,10 +52,6 @@ class MailActivityType(models.Model):
         'mail.activity.type', string='Suggest Next Activity',
         ui_domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]",
         help="Suggest this activity once the current one is marked as done.")
-    previous_type_ids = fields.Many2many(
-        'mail.activity.type', 'mail_activity_rel', 'recommended_id', 'activity_id',
-        ui_domain="['|', ('res_model', '=', False), ('res_model', '=', res_model)]",
-        string='Preceding Activities')
     category = fields.Selection([
         ('default', 'None'),
         ('upload_file', 'Upload Document'),
@@ -76,11 +72,6 @@ class MailActivityType(models.Model):
              "Own Activities: the synchronization user will only count their own activities of this type\n"
              "All Activities: the synchronization user will count all the activities of this type, whatever their owner")
 
-    #Fields for display purpose only
-    initial_res_model = fields.Selection(selection=_get_model_selection, string='Initial model', compute="_compute_initial_res_model", store=False,
-            help='Technical field to keep track of the model at the start of editing to support UX related behaviour')
-    res_model_change = fields.Boolean(string="Model has change", default=False, store=False)
-
     @api.constrains('res_model')
     def _check_activity_type_res_model(self):
         self.env['mail.activity.plan.template'].search(
@@ -89,11 +80,6 @@ class MailActivityType(models.Model):
     @api.onchange('res_model')
     def _onchange_res_model(self):
         self.mail_template_ids = self.sudo().mail_template_ids.filtered(lambda template: template.model_id.model == self.res_model)
-        self.res_model_change = self.initial_res_model and self.initial_res_model != self.res_model
-
-    def _compute_initial_res_model(self):
-        for activity_type in self:
-            activity_type.initial_res_model = activity_type.res_model
 
     @api.depends('delay_unit', 'delay_count')
     def _compute_delay_label(self):
