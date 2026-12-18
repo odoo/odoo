@@ -18,7 +18,6 @@ Source: https://www.paragraf.rs/propisi/pravilnik-o-kontnom-okviru-sadrzini-racu
     'data': [
         'data/account_tax_report_data.xml',
         'data/menuitem_data.xml',
-        'views/account_move.xml',
         'views/report_invoice.xml',
     ],
     'demo': [
