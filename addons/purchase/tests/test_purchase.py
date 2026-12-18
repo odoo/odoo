@@ -7,7 +7,7 @@ from psycopg2.errors import IntegrityError
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -971,6 +971,18 @@ class TestPurchase(AccountTestInvoicingCommon):
         self.assertEqual(po_1.user_id, user_1)
         self.assertEqual(po_1.payment_term_id, payment_term_id_1)
         self.assertEqual(po_1.incoterm_id, incoterm_id_1)
+
+    def test_merge_purchase_order_purchase_user(self):
+        """A purchase user without invoicing rights can merge RFQs."""
+        buyer = new_test_user(self.env, 'buyer', groups='purchase.group_purchase_user')
+        po_1, po_2 = self.env['purchase.order'].with_user(buyer).create([
+            {'partner_id': self.partner_a.id},
+            {'partner_id': self.partner_a.id},
+        ])
+        self.env.ref('purchase.action_merger').with_user(buyer).with_context(
+            active_model='purchase.order', active_ids=(po_1 | po_2).ids,
+        ).run()
+        self.assertEqual((po_1 | po_2).mapped('state'), ['draft', 'cancel'])
 
     def test_vendor_price_by_purchase_order_company(self):
         """
