@@ -7309,7 +7309,10 @@ class AccountMove(models.Model):
 
             new_message.attachment_ids = [Command.set(attachment_records.ids)]
             message_values['attachment_ids'] = [Command.link(attachment.id) for attachment in attachment_records]
-            return super()._message_post_after_hook(new_message, message_values)
+            result = super()._message_post_after_hook(new_message, message_values)
+            # The extra attachments are detached from the invoice, so they can't be its main attachment.
+            self.message_main_attachment_id -= self._from_files_data(extra_files_data)
+            return result
 
     def _creation_subtype(self):
         # EXTENDS mail mail.thread

@@ -703,6 +703,18 @@ class TestAccountIncomingSupplierInvoice(AccountTestInvoicingCommon, TestAccount
             },
         )
 
+    def test_26_chatter_email_gifs(self):
+        self.assert_attachment_import(
+            origin='chatter_email',
+            attachments_vals=[self.gif1_vals, self.gif2_vals],
+            expected_invoices={
+                1: {
+                    'gif1.gif': {'on_message': True},
+                    'gif2.gif': {'on_message': True},
+                },
+            },
+        )
+
     def test_30_chatter_upload_pdf_and_xml(self):
         self.assert_attachment_import(
             origin='chatter_upload',
