@@ -276,13 +276,11 @@ test("bancontact_pay_success_payment: paid orders are notified and validated", a
     const order3 = store.getOrder();
     await Utils.mockCallbackBancontactPay(store, "bancontact_success_6", "SUCCEEDED");
     const [partiallyPaid] = Utils.notifications();
-    expect(partiallyPaid.type).toBe("success");
-    expect(partiallyPaid.message).toInclude(
-        `The order ${order2.floatingOrderName} has been partially paid.`
-    );
+    expect(partiallyPaid.type).toBe("info");
+    expect(partiallyPaid.message).toBe(`Order ${order2.getName()} partially paid`);
     await Utils.closeNotifications();
 
-    // [E] settles the second order from another order: no auto validation. (…_7)
+    // [E] settles the second order from another order: validated in the background. (…_7)
     await Utils.clickFloatingOrder(order2.getName());
     await Utils.clickPaymentMethod(Utils.DISPLAY);
     await Utils.clickSendButton();
@@ -292,19 +290,15 @@ test("bancontact_pay_success_payment: paid orders are notified and validated", a
 
     await Utils.clickFloatingOrder(order3.getName());
     await Utils.mockCallbackBancontactPay(store, "bancontact_success_7", "SUCCEEDED");
+    await waitUntil(() => order2.state === "paid");
+    expect(store.getOrder()).toBe(order3);
     const [fullyPaid] = Utils.notifications();
     expect(fullyPaid.type).toBe("success");
-    expect(fullyPaid.message).toInclude(
-        `The order ${order2.floatingOrderName} has been fully paid.`
-    );
+    expect(fullyPaid.message).toBe(`Order ${order2.getName()} paid`);
     await Utils.closeNotifications();
-    expect(order2.state).toBe("draft");
 
     await Utils.clickFloatingOrder(order2.getName());
-    await Utils.clickValidatePayment();
     await waitFor(".feedback-screen");
-    await waitUntil(() => order2.state === "paid");
-    expect(order2.state).toBe("paid");
 
     // Forcing a payment done validates the order as well. (…_8)
     await Utils.clickNextOrder();
@@ -357,8 +351,10 @@ test("bancontact_pay_failed_payment: every failure status is reported to the cas
 
     await Utils.mockCallbackBancontactPay(store, "bancontact_failed_4", "FAILED");
     const [notification] = Utils.notifications();
-    expect(notification.type).toBe("warning");
-    expect(notification.message).toBe(`A payment for order ${order.floatingOrderName} has failed.`);
+    expect(notification.type).toBe("danger");
+    expect(notification.message).toBe(
+        `Payment failed for order ${order.getName()}: Payment failed`
+    );
 });
 
 test("bancontact_pay_failed_to_cancel_payment_error_422: the cancellation can be forced", async () => {

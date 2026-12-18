@@ -8,47 +8,17 @@ definePosModels();
 describe("getBancontactErrorMessage", () => {
     test("EXPIRED", async () => {
         const store = await setupPosEnv();
-        const order = await getFilledOrder(store);
-        order.floating_order_name = "test_order";
-
-        store.setOrder(null);
-        const actualUnselectedOrder = store.getBancontactErrorMessage("EXPIRED", order);
-        expect(actualUnselectedOrder).toBe("A payment for order test_order has expired.");
-
-        store.setOrder(order);
-        const actualCurrentOrder = store.getBancontactErrorMessage("EXPIRED", order);
-        expect(actualCurrentOrder).toBe("Payment expired");
+        expect(store.getBancontactErrorMessage("EXPIRED")).toBe("Payment expired");
     });
 
     test("CANCELLED", async () => {
         const store = await setupPosEnv();
-        const order = await getFilledOrder(store);
-        order.floating_order_name = "test_order";
-
-        store.setOrder(null);
-        const actualUnselectedOrder = store.getBancontactErrorMessage("CANCELLED", order);
-        expect(actualUnselectedOrder).toBe("A payment for order test_order was cancelled.");
-
-        store.setOrder(order);
-        const actualCurrentOrder = store.getBancontactErrorMessage("CANCELLED", order);
-        expect(actualCurrentOrder).toBe("Payment cancelled");
+        expect(store.getBancontactErrorMessage("CANCELLED")).toBe("Payment cancelled");
     });
 
     test("OTHER", async () => {
         const store = await setupPosEnv();
-        const order = await getFilledOrder(store);
-        order.floating_order_name = "test_order";
-
-        store.setOrder(null);
-        const actualUnselectedOrder = store.getBancontactErrorMessage(
-            "AUTHORIZATION_FAILED",
-            order
-        );
-        expect(actualUnselectedOrder).toBe("A payment for order test_order has failed.");
-
-        store.setOrder(order);
-        const actualCurrentOrder = store.getBancontactErrorMessage("AUTHORIZATION_FAILED", order);
-        expect(actualCurrentOrder).toBe("Payment failed");
+        expect(store.getBancontactErrorMessage("AUTHORIZATION_FAILED")).toBe("Payment failed");
     });
 });
 
@@ -78,7 +48,7 @@ describe("handleBancontactPayNotification", () => {
             paymentline.qr_code = "bancontact_qr_code";
             paymentline.bancontact_id = "bancontact_id";
             notificationMessage = null;
-            store.setOrder(orderSelected);
+            store.navigate("PaymentScreen", { orderUuid: orderSelected.uuid });
             orderSelected.selectPaymentline(paymentlineSelected);
             store.qrCode = {
                 paymentline: paymentlineSelected,
@@ -88,6 +58,9 @@ describe("handleBancontactPayNotification", () => {
             };
             store.autoValidateOrder = () => {
                 expect.step(`store.autoValidateOrder.${id}`);
+            };
+            store.validateOrderInBackground = () => {
+                expect.step(`store.validateOrderInBackground.${id}`);
             };
         };
 
@@ -163,9 +136,9 @@ describe("handleBancontactPayNotification", () => {
         expect(paymentline.payment_status).toBe("done");
         expect(paymentline.bancontact_id).toBe("bancontact_id");
         expect(paymentline.qr_code).toBe(null);
-        expect(notificationMessage).toInclude(`The order test_order_1 has been fully paid.`);
+        expect(notificationMessage).toBe(null);
         expect(store.qrCode).not.toBe(null);
-        expect.verifySteps([]);
+        expect.verifySteps(["store.validateOrderInBackground.5"]);
 
         // Other order selected - Partially paid
         order.toBeValidate = () => false;
@@ -178,7 +151,7 @@ describe("handleBancontactPayNotification", () => {
         expect(paymentline.payment_status).toBe("done");
         expect(paymentline.bancontact_id).toBe("bancontact_id");
         expect(paymentline.qr_code).toBe(null);
-        expect(notificationMessage).toInclude(`The order test_order_1 has been partially paid.`);
+        expect(notificationMessage).toBe("Order test_order_1 partially paid");
         expect(store.qrCode).not.toBe(null);
         expect.verifySteps([]);
     });
@@ -208,7 +181,7 @@ describe("handleBancontactPayNotification", () => {
             paymentline.qr_code = "bancontact_qr_code";
             paymentline.bancontact_id = "bancontact_id";
             notificationMessage = null;
-            store.setOrder(orderSelected);
+            store.navigate("PaymentScreen", { orderUuid: orderSelected.uuid });
             store.qrCode = {
                 paymentline: paymentlineSelected,
                 closer: () => {
@@ -258,7 +231,7 @@ describe("handleBancontactPayNotification", () => {
         expect(paymentline.payment_status).toBe("retry");
         expect(paymentline.bancontact_id).toBe(null);
         expect(paymentline.qr_code).toBe(null);
-        expect(notificationMessage).toBe(`A payment for order test_order_1 has failed.`);
+        expect(notificationMessage).toBe("Payment failed for order test_order_1: Payment failed");
         expect(store.qrCode).not.toBe(null);
         expect.verifySteps([]);
 

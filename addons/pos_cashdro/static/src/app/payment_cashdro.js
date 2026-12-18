@@ -1,7 +1,6 @@
 import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { CashdroService } from "@pos_cashdro/cashdro_service";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 
@@ -21,19 +20,7 @@ export class PaymentCashdro extends PaymentInterface {
 
     /** @returns {import("@point_of_sale/app/models/pos_payment").PosPayment | null} */
     get paymentLine() {
-        // Read the selected order directly: self-order's getOrder() creates one when none exists
-        const order = this.pos.models["pos.order"].getBy("uuid", this.pos.selectedOrderUuid);
-        if (!order) {
-            return null;
-        }
-
-        const cashdroPaymentLines = order.payment_ids.filter(
-            (line) => line.payment_method_id === this.payment_method_id
-        );
-
-        return cashdroPaymentLines.find((line) =>
-            ["waiting", "waitingCancel"].includes(line.payment_status)
-        );
+        return this.getProcessingLine();
     }
 
     /** @returns {string | null} */
@@ -51,20 +38,23 @@ export class PaymentCashdro extends PaymentInterface {
 
         if (this.operationId) {
             const isPaymentSuccessful = await this.waitForPaymentResponse();
-            this.paymentLine.handlePaymentResponse(isPaymentSuccessful);
+            const line = this.paymentLine;
+            if (line) {
+                this.handleLostPaymentResponse(line, isPaymentSuccessful);
+            }
         }
     }
 
     async isOperationAlreadyExecuting() {
         const executingOperationId = await this.cashdroService
             .getCurrentlyExecutingOperation()
-            .catch((error) => this.showError(_t("Cashdro error: %s", error.message)));
+            .catch((error) => this.showPaymentError(_t("Cashdro error: %s", error.message)));
         if (!executingOperationId) {
             return executingOperationId !== null;
         }
 
         if (this.pos.config.self_ordering_mode === "kiosk") {
-            this.showError(
+            this.showPaymentError(
                 _t("The cash machine is busy with another payment, please wait until it is free.")
             );
             return true;
@@ -84,7 +74,7 @@ export class PaymentCashdro extends PaymentInterface {
                 await this.cashdroService.waitForPaymentCompletion(executingOperationId);
                 return false;
             } catch {
-                this.showError(_t("Cancellation failed"));
+                this.showPaymentError(_t("Cancellation failed"));
             }
         }
 
@@ -94,7 +84,9 @@ export class PaymentCashdro extends PaymentInterface {
     async waitForPaymentResponse() {
         const paymentResult = await this.cashdroService
             .waitForPaymentCompletion(this.operationId)
-            .catch((error) => this.showError(_t("Cashdro payment failed: %s", error.message)));
+            .catch((error) =>
+                this.showPaymentError(_t("Cashdro payment failed: %s", error.message))
+            );
         if (!this.paymentLine || !paymentResult) {
             return false;
         }
@@ -128,7 +120,7 @@ export class PaymentCashdro extends PaymentInterface {
         const operationId = await this.cashdroService
             .sendPaymentRequest(amountInCents)
             .catch(async (error) => {
-                this.showError(_t("Cashdro payment failed: %s", error.message));
+                this.showPaymentError(_t("Cashdro payment failed: %s", error.message));
             });
 
         if (!this.paymentLine || !operationId) {
@@ -148,7 +140,7 @@ export class PaymentCashdro extends PaymentInterface {
         }
 
         await this.cashdroService.cancelPayment(this.operationId).catch((error) => {
-            this.showError(_t("Cashdro cancellation failed: %s", error.message));
+            this.showPaymentError(_t("Cashdro cancellation failed: %s", error.message));
         });
 
         const { promise, resolve } = Promise.withResolvers();
@@ -176,12 +168,8 @@ export class PaymentCashdro extends PaymentInterface {
         return this.pos.config.currency_id.round(amount);
     }
 
-    /** @param {string} message */
-    showError(message) {
-        this.dialog.add(AlertDialog, {
-            title: _t("Cash Machine Error"),
-            body: message,
-        });
+    get paymentErrorTitle() {
+        return _t("Cash Machine Error");
     }
 }
 

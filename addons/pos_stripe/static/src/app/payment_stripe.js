@@ -4,7 +4,6 @@ import { markup } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { loadJS } from "@web/core/assets";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 
@@ -16,7 +15,7 @@ export class PaymentStripe extends PaymentInterface {
 
     stripeUnexpectedDisconnect() {
         // Include a way to attempt to reconnect to a reader ?
-        this._showError(_t("Reader disconnected"));
+        this.showPaymentError(_t("Reader disconnected"));
     }
 
     async stripeFetchConnectionToken() {
@@ -29,7 +28,7 @@ export class PaymentStripe extends PaymentInterface {
             return data.secret;
         } catch (error) {
             const { message } = error.data || error;
-            this._showError(message, _t("Fetch Token"));
+            this.showPaymentError(message, { title: _t("Fetch Token") });
             this.terminal = false;
         }
     }
@@ -39,9 +38,9 @@ export class PaymentStripe extends PaymentInterface {
             simulated: this.payment_method_id.stripe_serial_number === "SIMULATOR",
         });
         if (discoverResult.error) {
-            this._showError(_t("Failed to discover: %s", discoverResult.error));
+            this.showPaymentError(_t("Failed to discover: %s", discoverResult.error));
         } else if (discoverResult.discoveredReaders.length === 0) {
-            this._showError(_t("No available Stripe readers."));
+            this.showPaymentError(_t("No available Stripe readers."));
         } else {
             // Need to stringify all Readers to avoid to put the array into a proxy Object not interpretable
             // for the Stripe SDK
@@ -49,7 +48,7 @@ export class PaymentStripe extends PaymentInterface {
         }
     }
 
-    async checkReader() {
+    async checkReader(line) {
         try {
             if (!this.terminal) {
                 const createStripeTerminal = await this.createStripeTerminal();
@@ -61,10 +60,9 @@ export class PaymentStripe extends PaymentInterface {
             logPosMessage("PaymentStripe", "checkReader", "Error while checking reader", false, [
                 error,
             ]);
-            this._showError(error);
+            this.showPaymentError(error, { line });
             return false;
         }
-        const line = this.pos.getOrder().getSelectedPaymentline();
         // Because the reader can only connect to one instance of the SDK at a time.
         // We need the disconnect this reader if we want to use another one
         if (
@@ -73,21 +71,23 @@ export class PaymentStripe extends PaymentInterface {
         ) {
             const disconnectResult = await this.terminal.disconnectReader();
             if (disconnectResult.error) {
-                this._showError(disconnectResult.error.message, disconnectResult.error.code);
+                this.showPaymentError(disconnectResult.error.message, {
+                    title: disconnectResult.error.code,
+                    line,
+                });
                 line.setPaymentStatus("retry");
                 return false;
             } else {
-                return await this.connectReader();
+                return await this.connectReader(line);
             }
         } else if (this.terminal.getConnectionStatus() == "not_connected") {
-            return await this.connectReader();
+            return await this.connectReader(line);
         } else {
             return true;
         }
     }
 
-    async connectReader() {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+    async connectReader(line) {
         this.pos.discoveredReaders = "[]";
         await this.discoverReaders();
         const discoveredReaders = JSON.parse(this.pos.discoveredReaders);
@@ -111,20 +111,21 @@ export class PaymentStripe extends PaymentInterface {
                         [error]
                     );
                     if (error.error) {
-                        this._showError(error.error.message, error.code);
+                        this.showPaymentError(error.error.message, { title: error.code, line });
                     } else {
-                        this._showError(error);
+                        this.showPaymentError(error, { line });
                     }
                     line.setPaymentStatus("retry");
                     return false;
                 }
             }
         }
-        this._showError(
+        this.showPaymentError(
             _t(
                 "Stripe readers %s not listed in your account",
                 this.payment_method_id.stripe_serial_number
-            )
+            ),
+            { line }
         );
     }
 
@@ -153,8 +154,7 @@ export class PaymentStripe extends PaymentInterface {
         return [false, false];
     }
 
-    async collectPayment(amount) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+    async collectPayment(amount, line) {
         const clientSecret = await this.fetchPaymentIntentClientSecret(
             line.payment_method_id,
             amount
@@ -175,7 +175,10 @@ export class PaymentStripe extends PaymentInterface {
             },
         });
         if (collectPaymentMethod.error) {
-            this._showError(collectPaymentMethod.error.message, collectPaymentMethod.error.code);
+            this.showPaymentError(collectPaymentMethod.error.message, {
+                title: collectPaymentMethod.error.code,
+                line,
+            });
             line.setPaymentStatus("retry");
             return false;
         } else {
@@ -185,7 +188,10 @@ export class PaymentStripe extends PaymentInterface {
             );
             line.transaction_id = collectPaymentMethod.paymentIntent.id;
             if (processPayment.error) {
-                this._showError(processPayment.error.message, processPayment.error.code);
+                this.showPaymentError(processPayment.error.message, {
+                    title: processPayment.error.code,
+                    line,
+                });
                 line.setPaymentStatus("retry");
                 return false;
             } else if (processPayment.paymentIntent) {
@@ -224,14 +230,14 @@ export class PaymentStripe extends PaymentInterface {
                 (orderLine) => orderLine.product_id.id === tipProduct.id
             );
             await this.pos.setTip(
-                (existingTip?.price_unit ?? 0) + currency.round(tip * currency.rounding)
+                (existingTip?.price_unit ?? 0) + currency.round(tip * currency.rounding),
+                { order: line.pos_order_id }
             );
             line.setAmount(paymentIntent.amount * currency.rounding);
         }
     }
 
-    async collectRefund(amount) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+    async collectRefund(amount, line) {
         line.setPaymentStatus("waitingCard");
 
         const paymentId = line.uiState.stripePaymentIdToRefund;
@@ -259,7 +265,9 @@ export class PaymentStripe extends PaymentInterface {
             });
             return true;
         } catch (error) {
-            this._showError(_t("Failed to load resource: net::ERR_INTERNET_DISCONNECTED."), error);
+            this.showPaymentError(_t("Failed to load resource: net::ERR_INTERNET_DISCONNECTED."), {
+                title: error,
+            });
             this.terminal = false;
             return false;
         }
@@ -311,7 +319,7 @@ export class PaymentStripe extends PaymentInterface {
         const url =
             "https://docs.stripe.com/terminal/features/collecting-tips/on-receipt#availability";
         const link = markup`<a href="${url}" target="_blank">${_t("Stripe's documentation")}</a>`;
-        this._showError(
+        this.showPaymentError(
             _t(
                 "Tips can't be added to this Stripe payment. Stripe only allows tips after payment (overcapture) for certain merchant categories and card brands. %(mccMessage)s To check whether your business is eligible, see %(link)s or contact Stripe support.",
                 { mccMessage, link }
@@ -351,7 +359,7 @@ export class PaymentStripe extends PaymentInterface {
             return data;
         } catch (error) {
             const { message } = error.data || error;
-            this._showError(message, _t("Capture Payment"));
+            this.showPaymentError(message, { title: _t("Capture Payment") });
             return false;
         }
     }
@@ -368,7 +376,7 @@ export class PaymentStripe extends PaymentInterface {
             return data.client_secret;
         } catch (error) {
             const { message } = error.data || error;
-            this._showError(message, _t("Fetch Secret"));
+            this.showPaymentError(message, { title: _t("Fetch Secret") });
             return false;
         }
     }
@@ -381,26 +389,29 @@ export class PaymentStripe extends PaymentInterface {
         const isRefund = line.amount < 0;
 
         if (isRefund && !line.uiState.stripePaymentIdToRefund) {
-            this._showError(_t("You cannot refund a non-Stripe payment via Stripe"));
+            this.showPaymentError(_t("You cannot refund a non-Stripe payment via Stripe"), {
+                line,
+            });
             return false;
         }
         if (!this.payment_method_id.stripe_serial_number) {
-            this._showError(
+            this.showPaymentError(
                 _t(
                     "No Stripe terminal is set on payment method %s. Please connect one.",
                     this.payment_method_id.name
-                )
+                ),
+                { line }
             );
             return false;
         }
 
         line.setPaymentStatus("waiting");
         try {
-            if (await this.checkReader()) {
+            if (await this.checkReader(line)) {
                 if (isRefund) {
-                    return await this.collectRefund(line.amount);
+                    return await this.collectRefund(line.amount, line);
                 } else {
-                    return await this.collectPayment(line.amount);
+                    return await this.collectPayment(line.amount, line);
                 }
             }
         } catch (error) {
@@ -411,7 +422,7 @@ export class PaymentStripe extends PaymentInterface {
                 false,
                 [error]
             );
-            this._showError(String(error));
+            this.showPaymentError(String(error), { line });
             return false;
         }
     }
@@ -432,15 +443,14 @@ export class PaymentStripe extends PaymentInterface {
         if (!this.terminal) {
             return true;
         } else if (this.terminal.getConnectionStatus() != "connected") {
-            this._showError(_t("Payment cancelled because not reader connected"));
+            this.showPaymentError(_t("Payment cancelled because not reader connected"));
             return true;
         } else {
             const cancelCollectPaymentMethod = await this.terminal.cancelCollectPaymentMethod();
             if (cancelCollectPaymentMethod.error) {
-                this._showError(
-                    cancelCollectPaymentMethod.error.message,
-                    cancelCollectPaymentMethod.error.code
-                );
+                this.showPaymentError(cancelCollectPaymentMethod.error.message, {
+                    title: cancelCollectPaymentMethod.error.code,
+                });
             }
             return true;
         }
@@ -448,14 +458,8 @@ export class PaymentStripe extends PaymentInterface {
 
     // private methods
 
-    _showError(msg, title) {
-        if (!title) {
-            title = _t("Stripe Error");
-        }
-        this.dialog.add(AlertDialog, {
-            title: title,
-            body: msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Stripe Error");
     }
 }
 

@@ -9,8 +9,8 @@ patch(PaymentScreen.prototype, {
             const waitingPaymentLine = this.currentOrder.payment_ids.find(
                 (paymentLine) =>
                     paymentLine.payment_method_id.payment_provider === "pine_labs" &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "pending"
+                    paymentLine.isProcessing() &&
+                    !paymentLine.payment_method_id.payment_interface.isPolling
             );
             if (waitingPaymentLine) {
                 waitingPaymentLine.setPaymentStatus("waitingCard");
@@ -20,7 +20,7 @@ patch(PaymentScreen.prototype, {
                     waitingPaymentLine.setPaymentStatus("done");
                 } else if (payment_status?.status === "TXN UPLOADED") {
                     waitingPaymentLine.setPaymentStatus("waitingCard");
-                } else {
+                } else if (waitingPaymentLine.getPaymentStatus() !== "force_done") {
                     waitingPaymentLine.setPaymentStatus("retry");
                 }
             }

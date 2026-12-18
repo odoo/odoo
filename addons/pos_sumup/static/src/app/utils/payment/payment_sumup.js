@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 
 export const POLLING_INTERVAL_MS = 5000;
@@ -40,7 +39,7 @@ export class PaymentSumup extends PaymentInterface {
 
         const response = await this.callPaymentMethod(method, params);
         if (response?.error) {
-            this._notifySumupError(response.error.message);
+            this._notifySumupError(response.error.message, line);
             return false;
         }
         if (isRefund) {
@@ -106,22 +105,19 @@ export class PaymentSumup extends PaymentInterface {
             return;
         }
         if (data.status === "failed") {
-            this._notifySumupError(data?.failure_reason || _t("Payment failed."));
+            this._notifySumupError(data?.failure_reason || _t("Payment failed."), line);
         }
         const resolve = this.pending.get(line.uuid)?.resolve;
         this._stopPolling(line);
         if (resolve) {
             resolve(data.status === "successful");
         } else {
-            line.handlePaymentResponse(data.status === "successful");
+            this.handleLostPaymentResponse(line, data.status === "successful");
         }
     }
 
-    _notifySumupError(body) {
-        this.dialog.add(AlertDialog, {
-            title: _t("SumUp Error"),
-            body,
-        });
+    _notifySumupError(body, line) {
+        this.showPaymentError(body, { title: _t("SumUp Error"), line });
     }
 }
 

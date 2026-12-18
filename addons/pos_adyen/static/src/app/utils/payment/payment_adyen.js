@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
 const { DateTime } = luxon;
@@ -65,12 +64,13 @@ export class PaymentAdyen extends PaymentInterface {
         // handle timeout
         var line = this.pendingAdyenline();
         if (line) {
-            line.setPaymentStatus("retry");
+            line.setPaymentStatus("force_done");
         }
-        this._show_error(
+        this.showPaymentError(
             _t(
                 "Could not connect to the Odoo server, please check your internet connection and try again."
-            )
+            ),
+            { line }
         );
 
         return Promise.reject(data); // prevent subsequent onFullFilled's from being called
@@ -104,7 +104,7 @@ export class PaymentAdyen extends PaymentInterface {
         };
     }
 
-    _adyenPayData(line = this.pos.getOrder().getSelectedPaymentline()) {
+    _adyenPayData(line = this.pendingAdyenline()) {
         const order = line.pos_order_id;
         var config = this.pos.config;
         var data = {
@@ -166,11 +166,10 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     _adyenPay(uuid) {
-        const order = this.pos.getOrder();
-        const line = order.payment_ids.find((paymentLine) => paymentLine.uuid === uuid);
+        const line = this.pos.models["pos.payment"].getBy("uuid", uuid);
 
         if (line.amount < 0 && !line.uiState.adyenRefundTransactionId) {
-            this._show_error(_t("Cannot refund non-Adyen transactions via Adyen."));
+            this.showPaymentError(_t("Cannot refund non-Adyen transactions via Adyen."), { line });
             return false;
         }
 
@@ -204,10 +203,11 @@ export class PaymentAdyen extends PaymentInterface {
             // Only valid response is a 200 OK HTTP response which is
             // represented by true.
             if (!ignore_error && data !== true) {
-                this._show_error(
+                this.showPaymentError(
                     _t(
                         "Cancelling the payment failed. Please cancel it manually on the payment terminal."
-                    )
+                    ),
+                    { line }
                 );
             }
             return true;
@@ -243,10 +243,10 @@ export class PaymentAdyen extends PaymentInterface {
         var line = this.pendingAdyenline();
 
         if (!response || (response.error && [401, 403].includes(response.error.status_code))) {
-            this._show_error(_t("Authentication failed. Please check your Adyen credentials."));
-            if (line) {
-                line.setPaymentStatus("force_done");
-            }
+            this.showPaymentError(
+                _t("Authentication failed. Please check your Adyen credentials."),
+                { line }
+            );
             return false;
         }
 
@@ -262,10 +262,9 @@ export class PaymentAdyen extends PaymentInterface {
                 msg = params.get("message");
             }
 
-            this._show_error(_t("An unexpected error occurred. Message from Adyen: %s", msg));
-            if (line) {
-                line.setPaymentStatus("force_done");
-            }
+            this.showPaymentError(_t("An unexpected error occurred. Message from Adyen: %s", msg), {
+                line,
+            });
             return false;
         } else {
             if (!line) {
@@ -331,7 +330,9 @@ export class PaymentAdyen extends PaymentInterface {
         if (isPaymentSuccessful) {
             this.handleSuccessResponse(line, paymentResponse, additionalResponse);
         } else {
-            this._show_error(_t("Message from Adyen: %s", additionalResponse.get("message")));
+            this.showPaymentError(_t("Message from Adyen: %s", additionalResponse.get("message")), {
+                line,
+            });
         }
         // when starting to wait for the payment response we create a promise
         // that will be resolved when the payment response is received.
@@ -342,7 +343,7 @@ export class PaymentAdyen extends PaymentInterface {
             this.paymentLineResolvers[line.uuid] = null;
             resolver(isPaymentSuccessful);
         } else {
-            line.handlePaymentResponse(isPaymentSuccessful);
+            this.handleLostPaymentResponse(line, isPaymentSuccessful);
         }
     }
 
@@ -408,7 +409,7 @@ export class PaymentAdyen extends PaymentInterface {
 
         const tip_amount = payment_result?.AmountsResp?.TipAmount ?? 0;
         if (config.adyen_ask_customer_for_tip && tip_amount > 0) {
-            this.pos.setTip(tip_amount);
+            this.pos.setTip(tip_amount, { order: line.pos_order_id });
             line.setAmount(payment_result.AmountsResp.AuthorizedAmount);
         }
 
@@ -417,14 +418,8 @@ export class PaymentAdyen extends PaymentInterface {
         line.cardholder_name = additional_response.get("cardHolderName") || "";
     }
 
-    _show_error(msg, title) {
-        if (!title) {
-            title = _t("Adyen Error");
-        }
-        this.dialog.add(AlertDialog, {
-            title: title,
-            body: msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Adyen Error");
     }
 }
 

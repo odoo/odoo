@@ -19,18 +19,7 @@ export class PaymentCashmatic extends PaymentInterface {
     }
 
     get paymentLine() {
-        const order = this.pos.getOrder();
-        if (!order) {
-            return null;
-        }
-
-        const cashmaticPaymentLines = order.payment_ids.filter(
-            (line) => line.payment_method_id === this.payment_method_id
-        );
-
-        return cashmaticPaymentLines.find((line) =>
-            ["waiting", "waitingCancel"].includes(line.payment_status)
-        );
+        return this.getProcessingLine();
     }
 
     async sendPaymentRequest() {
@@ -40,7 +29,7 @@ export class PaymentCashmatic extends PaymentInterface {
 
         this.cancelling = false;
         const amountInCents = Math.round(this.paymentLine.amount * CENTS_PER_UNIT);
-        const reference = this.pos.getOrder().name;
+        const reference = this.paymentLine.pos_order_id.name;
         let notDispensed;
         try {
             if (amountInCents < 0) {
@@ -55,7 +44,7 @@ export class PaymentCashmatic extends PaymentInterface {
                 );
             }
         } catch (error) {
-            this.showError(_t("Cashmatic payment failed: %s", error.message));
+            this.showPaymentError(_t("Cashmatic payment failed: %s", error.message));
             return false;
         }
 
@@ -75,7 +64,7 @@ export class PaymentCashmatic extends PaymentInterface {
             this.cancelling = true;
             notDispensed = await this.cashmaticService.cancelCurrentPayment();
         } catch (error) {
-            this.showError(_t("Cashmatic cancellation failed: %s", error.message));
+            this.showPaymentError(_t("Cashmatic cancellation failed: %s", error.message));
             return false;
         }
         if (notDispensed > 0) {
@@ -102,22 +91,26 @@ export class PaymentCashmatic extends PaymentInterface {
     }
 
     showDispenseError(notDispensed) {
-        this.showError(
-            _t(
-                "The cash machine could not dispense %s. Please give the remaining amount to the customer manually.",
-                this.pos.formatCurrency(
-                    this.cashmaticAmountToPosAmount(notDispensed),
-                    this.pos.config.currency_id.id
-                )
+        const message = _t(
+            "The cash machine could not dispense %s. Please give the remaining amount to the customer manually.",
+            this.pos.formatCurrency(
+                this.cashmaticAmountToPosAmount(notDispensed),
+                this.pos.config.currency_id.id
             )
         );
+        if (!this.isPaymentOrderDisplayed(this.paymentLine)) {
+            this.notification.add(message, {
+                title: this.paymentErrorTitle,
+                type: "danger",
+                sticky: true,
+            });
+            return;
+        }
+        this.dialog.add(AlertDialog, { title: this.paymentErrorTitle, body: message });
     }
 
-    showError(message) {
-        this.dialog.add(AlertDialog, {
-            title: _t("Cash Machine Error"),
-            body: message,
-        });
+    get paymentErrorTitle() {
+        return _t("Cash Machine Error");
     }
 }
 

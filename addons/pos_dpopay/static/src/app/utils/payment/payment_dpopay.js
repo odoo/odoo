@@ -1,7 +1,6 @@
 import { registry } from "@web/core/registry";
-import { handleRPCError, offlineErrorHandler } from "@point_of_sale/app/utils/error_handlers";
+import { handleRPCError } from "@point_of_sale/app/utils/error_handlers";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
@@ -24,7 +23,7 @@ export class PaymentDPOPay extends PaymentInterface {
 
     async sendPaymentRequest(line) {
         await super.sendPaymentRequest(...arguments);
-        return this._processPaymentRequest();
+        return this._processPaymentRequest(line);
     }
 
     async sendPaymentCancel(line) {
@@ -32,9 +31,8 @@ export class PaymentDPOPay extends PaymentInterface {
         return this._cancelPaymentRequest({ sourceId: line.transaction_id });
     }
 
-    async _processPaymentRequest() {
-        const order = this.pos.getOrder();
-        const paymentLine = order.getSelectedPaymentline();
+    async _processPaymentRequest(paymentLine) {
+        const order = paymentLine.pos_order_id;
         if (paymentLine.amount <= 0) {
             this._handleError(undefined, _t("Transaction amount must be greater than zero."));
             return false;
@@ -92,7 +90,7 @@ export class PaymentDPOPay extends PaymentInterface {
     }
 
     async _waitForPaymentToConfirm() {
-        const paymentLine = this.pos.getOrder().getSelectedPaymentline();
+        const paymentLine = this._pendingDPOPaymentLine();
         if (!paymentLine || paymentLine.payment_status === "retry") {
             return false;
         }
@@ -103,8 +101,9 @@ export class PaymentDPOPay extends PaymentInterface {
         const dpopayFetchPaymentStatus = async (resolve, reject) => {
             clearTimeout(this.pollingTimeout);
 
-            if (this.pos.router.currentScreen() !== "PaymentScreen") {
+            if (!paymentLine.isProcessing()) {
                 this._removePaymentHandler();
+                this.isPolling = false;
                 return;
             }
 
@@ -127,7 +126,8 @@ export class PaymentDPOPay extends PaymentInterface {
             );
         };
 
-        return new Promise(dpopayFetchPaymentStatus);
+        this.isPolling = true;
+        return new Promise(dpopayFetchPaymentStatus).finally(() => (this.isPolling = false));
     }
 
     async _attemptTransactionRecovery(paymentLine) {
@@ -174,15 +174,11 @@ export class PaymentDPOPay extends PaymentInterface {
     }
 
     async _paymentStatusRequestHandler(response, callBack, resolve, reject) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+        const line = this._pendingDPOPaymentLine();
 
         if (!response || response?.errorMessage) {
-            this._handleError(
-                response,
-                _t("Failed to retrieve payment status."),
-                response ? "retry" : "force_done"
-            );
-            return response ? resolve(false) : undefined;
+            this._handleError(response, _t("Failed to retrieve payment status."));
+            return resolve(false);
         }
 
         if (response.offline) {
@@ -210,12 +206,8 @@ export class PaymentDPOPay extends PaymentInterface {
             );
 
             if (!resp?.success) {
-                this._handleError(
-                    resp,
-                    _t("Failed to retrieve transaction result."),
-                    resp ? "retry" : "force_done"
-                );
-                return resp ? resolve(false) : undefined;
+                this._handleError(resp, _t("Failed to retrieve transaction result."));
+                return resolve(false);
             }
             this._saveTransactionResult(line, resp);
             return resolve(response);
@@ -257,7 +249,7 @@ export class PaymentDPOPay extends PaymentInterface {
             return true;
         }
 
-        this._showAlert(response?.errorMessage ?? _t("Failed to cancel payment."));
+        this.showPaymentError(response?.errorMessage ?? _t("Failed to cancel payment."));
         return !this.pollingInProgress;
     }
 
@@ -269,13 +261,15 @@ export class PaymentDPOPay extends PaymentInterface {
                 action,
             ]);
         } catch (error) {
-            const line = this._pendingDPOPaymentLine();
-            if (line) {
-                line.setPaymentStatus("force_done");
-            }
-
             if (error instanceof ConnectionLostError) {
-                offlineErrorHandler(this.env, error, error);
+                const line = this._pendingDPOPaymentLine();
+                line?.setPaymentStatus("force_done");
+                this.showPaymentError(
+                    _t(
+                        "Could not connect to the Odoo server, please check your internet connection and try again."
+                    ),
+                    { line }
+                );
             } else if (error instanceof RPCError) {
                 handleRPCError(error, this.pos.dialog);
             } else {
@@ -294,21 +288,18 @@ export class PaymentDPOPay extends PaymentInterface {
         );
     }
 
-    _handleError(response, fallbackMessage, status = "retry") {
+    _handleError(response, fallbackMessage) {
         const line = this._pendingDPOPaymentLine();
-        if (line) {
-            line.setPaymentStatus(status);
+        if (line && line.getPaymentStatus() !== "force_done") {
+            line.setPaymentStatus("retry");
         }
 
         this._removePaymentHandler();
-        this._showAlert(response?.errorMessage ?? fallbackMessage);
+        this.showPaymentError(response?.errorMessage ?? fallbackMessage, { line });
     }
 
-    _showAlert(message, title) {
-        this.pos.dialog.add(AlertDialog, {
-            title: title || _t("Dpo Pay Error"),
-            body: message,
-        });
+    get paymentErrorTitle() {
+        return _t("Dpo Pay Error");
     }
 
     _stopPendingPayment() {

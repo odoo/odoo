@@ -2,7 +2,6 @@
 
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { serializeDateTime } from "@web/core/l10n/dates";
 import { registry } from "@web/core/registry";
 
@@ -29,7 +28,7 @@ export class PaymentRazorpay extends PaymentInterface {
 
     async sendPaymentCancel(line) {
         await super.sendPaymentCancel(...arguments);
-        return this._razorpayCancel();
+        return this._razorpayCancel(line);
     }
 
     _callRazorpay(data, action) {
@@ -42,12 +41,13 @@ export class PaymentRazorpay extends PaymentInterface {
         // handle timeout
         const line = this.pendingRazorpayline();
         if (line) {
-            line.setPaymentStatus("retry");
+            line.setPaymentStatus("force_done");
         }
-        this._showError(
+        this.showPaymentError(
             _t(
                 "Could not connect to the Odoo server, please check your internet connection and try again."
-            )
+            ),
+            { line }
         );
 
         return Promise.reject(data); // prevent subsequent onFullFilled's from being called
@@ -57,16 +57,12 @@ export class PaymentRazorpay extends PaymentInterface {
      * This method handles the response that comes from Razorpay
      * when we make a request for payment/cancel.
      */
-    _razorpayHandleResponse(response) {
-        const line = this.pendingRazorpayline();
+    _razorpayHandleResponse(response, line) {
         if (response.error) {
-            line.setPaymentStatus("force_done");
+            line.setPaymentStatus("retry");
             this.payment_stopped
-                ? this._showError(_t("Transaction failed due to inactivity"))
-                : this._showError(response.error);
-            if (response.payment_messageCode === "P2P_DEVICE_CANCELED") {
-                line.setPaymentStatus("retry");
-            }
+                ? this.showPaymentError(_t("Transaction failed due to inactivity"), { line })
+                : this.showPaymentError(response.error, { line });
             this._removePaymentHandler();
             return Promise.resolve(false);
         }
@@ -75,16 +71,15 @@ export class PaymentRazorpay extends PaymentInterface {
         return this._waitForPaymentConfirmation();
     }
 
-    _razorpayCancel() {
-        const line = this.pendingRazorpayline();
+    _razorpayCancel(line) {
         const data = { p2pRequestId: line.razorpay_p2p_request_id };
         return this._callRazorpay(data, "razorpay_cancel_payment_request").then((data) => {
             // This proficiently tackles scenarios where payment initiation is in progress and close to the completion phase
             if (data.errorMessage) {
-                this._showError(data.errorMessage);
+                this.showPaymentError(data.errorMessage, { line });
                 return Promise.resolve(false);
             }
-            this._razorpayHandleResponse(data);
+            this._razorpayHandleResponse(data, line);
             return Promise.resolve(true);
         });
     }
@@ -93,7 +88,7 @@ export class PaymentRazorpay extends PaymentInterface {
         const paymentLine = this.pendingRazorpayline();
         if (response?.error) {
             paymentLine.setPaymentStatus("retry");
-            this._showError(response.error);
+            this.showPaymentError(response.error, { line: paymentLine });
             this._removePaymentHandler();
             return false;
         }
@@ -130,11 +125,13 @@ export class PaymentRazorpay extends PaymentInterface {
     }
 
     async _processRazorpay(cid) {
-        const order = this.pos.getOrder();
-        const line = order.getSelectedPaymentline();
+        const line = this.pos.models["pos.payment"].getBy("uuid", cid);
+        const order = line.pos_order_id;
 
         if (line.amount < 0 && !order.isRefund) {
-            this._showError(_t("Cannot process transactions with negative amount."));
+            this.showPaymentError(_t("Cannot process transactions with negative amount."), {
+                line,
+            });
             return Promise.resolve();
         }
 
@@ -163,29 +160,32 @@ export class PaymentRazorpay extends PaymentInterface {
                         (pi) => pi.transaction_id === line.uiState.transaction_id
                     );
                 if (Math.abs(line.amount) < refundedPaymentLine.amount) {
-                    this._showError(
+                    this.showPaymentError(
                         _t(
                             "A partial refund is not allowed because the transaction has not yet been settled."
-                        )
+                        ),
+                        { line }
                     );
                     return false;
                 }
                 data.refund_type = "void";
             } else if (paymentSettlementStatus === "SETTLED" && paymentStatus === "VOIDED") {
-                this._showError(
+                this.showPaymentError(
                     _t(
                         "Related transaction has already been voided. Please try using another payment method."
-                    )
+                    ),
+                    { line }
                 );
                 return false;
             } else if (
                 paymentSettlementStatus === "SETTLED" &&
                 paymentStatus === "AUTHORIZED_REFUNDED"
             ) {
-                this._showError(
+                this.showPaymentError(
                     _t(
                         "Related transaction has already been Refunded. Please try using another payment method."
-                    )
+                    ),
+                    { line }
                 );
                 return false;
             } else {
@@ -200,7 +200,7 @@ export class PaymentRazorpay extends PaymentInterface {
                 referenceId: line.payment_ref_no,
             };
             return this._callRazorpay(data, "razorpay_make_payment_request").then((data) =>
-                this._razorpayHandleResponse(data)
+                this._razorpayHandleResponse(data, line)
             );
         }
     }
@@ -222,7 +222,7 @@ export class PaymentRazorpay extends PaymentInterface {
      */
 
     async _waitForPaymentConfirmation() {
-        const paymentLine = this.pos.getOrder().getSelectedPaymentline();
+        const paymentLine = this.pendingRazorpayline();
         if (!paymentLine || paymentLine.payment_status == "retry") {
             return false;
         }
@@ -232,29 +232,39 @@ export class PaymentRazorpay extends PaymentInterface {
             //Clear previous timeout before setting a new one
             clearTimeout(this.pollingTimeout);
 
-            // If the user navigates to another screen, stop the polling
-            if (this.pos.router.currentScreen() !== "PaymentScreen") {
+            if (!paymentLine.isProcessing()) {
+                this.isPolling = false;
                 return;
             }
 
             //Within 90 seconds, inactivity will result in transaction cancellation and payment termination.
             if (this.payment_stopped) {
-                this._razorpayCancel().then(() => {
+                try {
+                    await this._razorpayCancel(paymentLine);
+                } catch {
+                    // Already reported by _handleOdooConnectionFailure
+                }
+                if (paymentLine.getPaymentStatus() !== "force_done") {
                     paymentLine.setPaymentStatus("retry");
-                    this.payment_stopped = false;
-                });
+                }
+                this.payment_stopped = false;
                 return resolve(false);
             }
 
-            const response = await this._callRazorpay(data, "razorpay_fetch_payment_status");
+            let response;
+            try {
+                response = await this._callRazorpay(data, "razorpay_fetch_payment_status");
+            } catch {
+                return resolve(false);
+            }
             if (response.error) {
-                return this._razorpayHandleResponse(response);
+                return resolve(await this._razorpayHandleResponse(response, paymentLine));
             }
 
             const resultCode = response?.status;
 
             if (resultCode === "QUEUED" && this.queued === false) {
-                this._showError(
+                this.showPaymentError(
                     _t(
                         "Payment has been queued. You may choose to wait for the payment to initiate on terminal or proceed to cancel this transaction"
                     )
@@ -265,7 +275,12 @@ export class PaymentRazorpay extends PaymentInterface {
                 resultCode === "AUTHORIZED" &&
                 response?.externalRefNumber !== paymentLine.payment_ref_no
             ) {
-                return this._razorpayHandleResponse({ error: _t("Reference number mismatched") });
+                return resolve(
+                    await this._razorpayHandleResponse(
+                        { error: _t("Reference number mismatched") },
+                        paymentLine
+                    )
+                );
             } else if (resultCode === "AUTHORIZED") {
                 this._updatePaymentLine(paymentLine, response);
                 paymentLine.razorpay_p2p_request_id = response?.p2pRequestId;
@@ -283,7 +298,8 @@ export class PaymentRazorpay extends PaymentInterface {
                 );
             }
         };
-        return new Promise(razorpayFetchPaymentStatus);
+        this.isPolling = true;
+        return new Promise(razorpayFetchPaymentStatus).finally(() => (this.isPolling = false));
     }
 
     _getPaymentDate(timeMillis) {
@@ -303,11 +319,8 @@ export class PaymentRazorpay extends PaymentInterface {
         this.queued = this.payment_stopped = false;
     }
 
-    _showError(error_msg, title) {
-        this.dialog.add(AlertDialog, {
-            title: title || _t("Razorpay Error"),
-            body: error_msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Razorpay Error");
     }
 }
 

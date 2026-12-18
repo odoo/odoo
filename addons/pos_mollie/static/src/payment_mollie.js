@@ -1,6 +1,5 @@
 import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { registry } from "@web/core/registry";
 
@@ -32,7 +31,8 @@ export class PaymentMollie extends PaymentInterface {
             const originalPaymentId = this._findOriginalPaymentId(line);
             if (!originalPaymentId) {
                 this._showMollieError(
-                    _t("You can only refund an order that was paid for with Mollie.")
+                    _t("You can only refund an order that was paid for with Mollie."),
+                    line
                 );
                 return false;
             }
@@ -63,10 +63,10 @@ export class PaymentMollie extends PaymentInterface {
             if (["canceled", "failed", "expired"].includes(status)) {
                 return true;
             }
-            this._showMollieError(error);
+            this._showMollieError(error, line);
             if (status && !this.paymentLineResolvers[line.uuid]) {
                 this._waitForPaymentConfirmation(line).then((isSuccessful) =>
-                    line.handlePaymentResponse(isSuccessful)
+                    this.handleLostPaymentResponse(line, isSuccessful)
                 );
             }
             return false;
@@ -82,7 +82,10 @@ export class PaymentMollie extends PaymentInterface {
                 this.pos.session.id,
             ]);
             if (!["open", "pending"].includes(data.status)) {
-                this._showMollieError(_t("Failed to initiate payment: %s", data.status));
+                this._showMollieError(
+                    _t("Failed to initiate payment: %s", data.status),
+                    paymentLine
+                );
                 return false;
             }
 
@@ -95,7 +98,7 @@ export class PaymentMollie extends PaymentInterface {
             await this.pos.data.synchronizeLocalDataInIndexedDB();
             return this._waitForPaymentConfirmation(paymentLine);
         } catch (error) {
-            this._showMollieError(error);
+            this._showMollieError(error, paymentLine);
             return false;
         }
     }
@@ -111,14 +114,17 @@ export class PaymentMollie extends PaymentInterface {
             ]);
 
             if (!["queued", "pending"].includes(data.status)) {
-                this._showMollieError(_t("Failed to initiate refund: %s", data.status));
+                this._showMollieError(
+                    _t("Failed to initiate refund: %s", data.status),
+                    refundPaymentLine
+                );
                 return false;
             }
 
             refundPaymentLine.transaction_id = data.payment_id;
             return true;
         } catch (error) {
-            this._showMollieError(error);
+            this._showMollieError(error, refundPaymentLine);
             return false;
         }
     }
@@ -199,11 +205,12 @@ export class PaymentMollie extends PaymentInterface {
         if (notification.status === "failed") {
             this._showMollieError(
                 notification.status_reason?.message ??
-                    _t("The payment failed for an unknown reason.")
+                    _t("The payment failed for an unknown reason."),
+                paymentLine
             );
         }
         if (notification.status === "expired") {
-            this._showMollieError(_t("The payment has timed out."));
+            this._showMollieError(_t("The payment has timed out."), paymentLine);
         }
 
         const resolver = this.paymentLineResolvers?.[paymentLine.uuid];
@@ -211,7 +218,7 @@ export class PaymentMollie extends PaymentInterface {
             this.paymentLineResolvers[paymentLine.uuid] = null;
             resolver(isSuccessful);
         } else {
-            paymentLine.handlePaymentResponse(isSuccessful);
+            this.handleLostPaymentResponse(paymentLine, isSuccessful);
         }
     }
 
@@ -225,10 +232,10 @@ export class PaymentMollie extends PaymentInterface {
         return error.message;
     }
 
-    _showMollieError(error) {
-        this.dialog.add(AlertDialog, {
+    _showMollieError(error, line) {
+        this.showPaymentError(this._extractErrorMessage(error), {
             title: _t("Mollie Error"),
-            body: this._extractErrorMessage(error),
+            line,
         });
     }
 }
