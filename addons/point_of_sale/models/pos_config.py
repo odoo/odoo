@@ -1429,10 +1429,23 @@ class PosConfig(models.Model):
         }
 
     @api.model
-    def install_pos_restaurant(self):
+    def install_pos_restaurant(self, with_bookings=False):
         pos_restaurant_module = self.env['ir.module.module'].search([('name', '=', 'pos_restaurant')])
-        pos_restaurant_module.button_immediate_install()
+        modules = pos_restaurant_module
+        if with_bookings:
+            modules |= self._get_pos_appointment_module_to_install()
+        modules.button_immediate_install()
         return {'installed_with_demo': pos_restaurant_module.demo}
+
+    @api.model
+    def install_pos_appointment(self):
+        if pos_appointment_module := self._get_pos_appointment_module_to_install():
+            pos_appointment_module.button_immediate_install()
+
+    @api.model
+    def _get_pos_appointment_module_to_install(self):
+        # pos_appointment is an enterprise module: it is missing on community-only databases
+        return self.env['ir.module.module'].search([('name', '=', 'pos_appointment'), ('state', '=', 'uninstalled')])
 
     def _get_available_pricelists(self):
         self.ensure_one()

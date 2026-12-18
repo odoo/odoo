@@ -3,5 +3,9 @@
     <data noupdate="1">
         <function model="pos.config" name="load_onboarding_restaurant_scenario" />
         <function model="pos.config" name="load_onboarding_bar_scenario" />
+        <!-- Demo restaurants take bookings: pos_restaurant_appointment links them to the demo Table type -->
+        <function model="ir.module.module" name="button_install">
+            <value model="ir.module.module" search="[('name', '=', 'pos_appointment'), ('state', '=', 'uninstalled')]"/>
+        </function>
     </data>
 </odoo>
