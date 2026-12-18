@@ -3439,3 +3439,12 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             '20250203': (100.0, 20.0, [(20.0, 100.0, 20.0)]),
             '20250205': (-70.0, -14.0, [(20.0, -70.0, -14.0)]),
         })
+
+    def test_bookkeeper_open_fr_accounting(self):
+        """
+        Tests that a bookkeeper can open the accounting app in a french company.
+        """
+        bookkeeper = new_test_user(self.env, login='pdp_bookkeeper', groups='account.group_account_user')
+        journal = self.company_data['default_journal_sale'].with_user(bookkeeper)
+        journal.invalidate_recordset(['kanban_dashboard'])
+        journal.kanban_dashboard
