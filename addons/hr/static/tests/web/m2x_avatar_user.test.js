@@ -175,14 +175,9 @@ test("avatar card displays the relevant employee info", async () => {
     const partnerId = env["res.partner"].create({ name: "John" });
     const userId = env["res.users"].create({ partner_id: partnerId });
     const otherCompanyId = env["res.company"].create({ name: "Other Company" });
-    const [department1Id, department2Id, department3Id] = env["hr.department"].create([
-        { name: "R&D" },
-        { name: "Sales" },
-        { name: "HR" },
-    ]);
     env["hr.employee"].create([
         {
-            department_id: department1Id,
+            job_title: "Developer",
             work_contact_id: partnerId,
             company_id: otherCompanyId,
         },
@@ -200,37 +195,37 @@ test("avatar card displays the relevant employee info", async () => {
         </kanban>`,
     });
     await mailClick(".o_m2o_avatar > img");
-    await mailContains(".o_avatar_card");
+    await mailContains(".o_card_user_infos", { text: "Developer" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await mailContains(".o_avatar_card", { count: 0 });
     env["hr.employee"].create([
         {
-            department_id: department2Id,
+            job_title: "Salesman",
             work_contact_id: partnerId,
             company_id: user.activeCompany.id,
         },
     ]);
     await mailClick(".o_m2o_avatar > img");
-    await mailContains(".o_avatar_card");
+    await mailContains(".o_card_user_infos", { text: "Salesman" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await mailContains(".o_avatar_card", { count: 0 });
     const employee3Id = env["hr.employee"].create([
         {
-            department_id: department3Id,
+            job_title: "HR Officer",
             work_contact_id: partnerId,
             company_id: user.activeCompany.id,
             user_id: userId,
         },
     ]);
     await mailClick(".o_m2o_avatar > img");
-    await mailContains(".o_avatar_card");
+    await mailContains(".o_card_user_infos", { text: "HR Officer" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await mailContains(".o_avatar_card", { count: 0 });
     env["hr.employee"].write(employee3Id, {
         active: false,
     });
     await mailClick(".o_m2o_avatar > img");
-    await mailContains(".o_avatar_card");
+    await mailContains(".o_card_user_infos", { text: "Salesman" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await mailContains(".o_avatar_card", { count: 0 });
 });
