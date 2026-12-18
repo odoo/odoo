@@ -15,21 +15,16 @@ registry.category("web_tour.tours").add("blog_autocomplete_with_date", {
             trigger: '#o_wblog_posts_loop span:has(i.fa-calendar-o):has(a[href="/blog"])',
         },
         {
-            content: "Click on search input",
-            trigger: "#wrap .o_searchbar_form input",
-            run: "click",
-        },
-        {
             content: "Enter search term",
-            trigger: "#o_search_modal input.search-query ",
+            trigger: "#wrap .o_searchbar_form input.search-query",
             run: "edit a",
         },
         {
-            trigger: "#o_search_modal .o_dropdown_menu .o_search_result_item",
+            trigger: "#wrap .o_searchbar_form .o_dropdown_menu .o_search_result_item",
         },
         {
             content: "Wait for suggestions then click on search icon",
-            trigger: "#o_search_modal button.oe_search_button",
+            trigger: "#wrap .o_searchbar_form:has(.o_dropdown_menu) button.oe_search_button",
             run: "click",
             expectUnloadPage: true,
         },
