@@ -36,24 +36,42 @@ class ResPartner(models.Model):
     def _search_get_detail(self, website, order, options):
         if options.get('searchType') != 'partners':
             return super()._search_get_detail(website, order, options)
+
+        def search_in_state_country(env, search_term):
+            # Match the state and country names, which are part of the shown location.
+            return Domain('id', 'in', env['res.partner'].sudo()._search(
+                Domain('state_id.name', 'ilike', search_term)
+                | Domain('country_id.name', 'ilike', search_term),
+            ))
+
+        search_fields = ['name', 'website_description']
+        search_extra = None
+        mapping = {'name': {'name': 'name', 'type': 'text', 'match': True}}
+        # Only search the address when the partner page shows it.
+        if website.is_view_active('website_partnership.contact_details'):
+            search_fields += ['street', 'street2', 'city', 'zip']
+            search_extra = search_in_state_country
+            # Before the description, so that a matching address is shown instead.
+            mapping['partner_location'] = {'name': 'partner_location', 'type': 'text', 'match': True}
+        mapping.update({
+            'website_url': {'name': 'website_url', 'type': 'text', 'truncate': False},
+            'description': {
+                'name': 'website_description',
+                'type': 'text',
+                'html': True,
+                'match': True,
+            },
+            'image_url': {'name': 'image_url', 'type': 'html'},
+        })
         return {
             'model': 'res.partner',
             'partner_search_type': 'partners',
             'base_domain': [self._search_get_partners_domain(website, options)],
             'requires_sudo': True,
-            'search_fields': ['name', 'website_description'],
+            'search_fields': search_fields,
+            'search_extra': search_extra,
             'fetch_fields': ['name', 'website_description'],
-            'mapping': {
-                'name': {'name': 'name', 'type': 'text', 'match': True},
-                'website_url': {'name': 'website_url', 'type': 'text', 'truncate': False},
-                'description': {
-                    'name': 'website_description',
-                    'type': 'text',
-                    'html': True,
-                    'match': True,
-                },
-                'image_url': {'name': 'image_url', 'type': 'html'},
-            },
+            'mapping': mapping,
             'icon': 'handshake',
             'group_name': self.env._("Partners"),
             'order': 'complete_name ASC, id ASC',
@@ -81,4 +99,12 @@ class ResPartner(models.Model):
                     partner.website_url if link_to_page
                     else f"/partners?{urlencode({'search': partner.name})}"
                 )
+                if 'partner_location' in mapping:
+                    data['partner_location'] = ", ".join(filter(None, [
+                        partner.street,
+                        partner.street2,
+                        " ".join(filter(None, [partner.zip, partner.city])),
+                        partner.state_id.name,
+                        partner.country_id.name,
+                    ]))
         return results_data

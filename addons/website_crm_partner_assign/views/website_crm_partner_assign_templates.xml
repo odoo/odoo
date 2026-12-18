@@ -198,16 +198,6 @@
     </xpath>
 </template>
 
-<template id="website_crm_partner_assign.search_result_items" inherit_id="website.search_result_items">
-    <xpath expr="//div[hasclass('o_search_result_description')]/p" position="after">
-        <div
-            t-elif="result.get('partner_location')"
-            class="o_search_result_location o_line_clamp o_line_clamp_1 small"
-            t-out="result['partner_location']"
-        />
-    </xpath>
-</template>
-
 <record id="website_partnership.companies_only_setting" model="ir.ui.view">
     <field name="active" eval="True"/>
 </record>

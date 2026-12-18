@@ -107,36 +107,5 @@ class ResPartner(models.Model):
         detail = super()._search_get_detail(website, order, options)
         if options.get('searchType') != 'partners':
             return detail
-
-        def search_in_state_country(env, search_term):
-            # Match the state and country names, which are part of the shown location.
-            return Domain('id', 'in', env['res.partner'].sudo()._search(
-                Domain('state_id.name', 'ilike', search_term)
-                | Domain('country_id.name', 'ilike', search_term),
-            ))
-
-        detail['search_fields'] = [*detail['search_fields'], 'street', 'street2', 'city', 'zip']
-        detail['search_extra'] = search_in_state_country
-        mapping = {}
-        for key, field_meta in detail['mapping'].items():
-            mapping[key] = field_meta
-            if key == 'name':
-                mapping['partner_location'] = {
-                    'name': 'partner_location', 'type': 'text', 'match': True,
-                }
-        detail['mapping'] = mapping
         detail['order'] = 'grade_sequence ASC, implemented_partner_count DESC, complete_name ASC, id ASC'
         return detail
-
-    def _search_render_results(self, fetch_fields, mapping, icon, limit):
-        results_data = super()._search_render_results(fetch_fields, mapping, icon, limit)
-        if self.env.context.get('website_partner_search_type') == 'partners':
-            for partner, data in zip(self, results_data):
-                data['partner_location'] = ", ".join(filter(None, [
-                    partner.street,
-                    partner.street2,
-                    " ".join(filter(None, [partner.zip, partner.city])),
-                    partner.state_id.name,
-                    partner.country_id.name,
-                ]))
-        return results_data
