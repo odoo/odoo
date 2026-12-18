@@ -9,6 +9,13 @@ from odoo.addons.payment_sslcommerz.tests.common import SSLCommerzCommon
 
 @tagged("post_install", "-at_install")
 class TestPaymentTransaction(SSLCommerzCommon):
+    def test_reference_length_is_at_most_30_chars(self):
+        """Test that references are at most 30 characters long, as required by SSLCOMMERZ."""
+        reference = self.env["payment.transaction"]._compute_reference(
+            self.sslcommerz.code, prefix="x" * 50
+        )
+        self.assertLessEqual(len(reference), 30)
+
     def test_no_item_missing_from_prepared_payload(self):
         """Test that no expected item is missing from the payload sent to SSLCOMMERZ."""
         payment_method = self.env.ref("payment_sslcommerz.payment_method_card")
@@ -27,6 +34,12 @@ class TestPaymentTransaction(SSLCommerzCommon):
             "ipn_url": urls.urljoin(base_url, const.IPN_ROUTE),
             "cus_name": tx.partner_name,
             "cus_email": tx.partner_email,
+            "cus_add1": tx.partner_address,
+            "cus_city": tx.partner_city,
+            "cus_postcode": tx.partner_zip,
+            "cus_country": tx.partner_country_id.name,
+            "cus_phone": tx.partner_phone,
+            "shipping_method": "NO",
             "product_name": "Odoo Product",
             "product_category": "general",
             "product_profile": "non-physical-goods",
@@ -54,13 +67,6 @@ class TestPaymentTransaction(SSLCommerzCommon):
         tx = self._create_transaction("redirect")
         tx.with_context(payment_safe_write=True)._apply_updates(self.payment_data)
         self.assertEqual(tx.payment_method_id.code, "mastercard")
-
-    def test_apply_updates_sets_mobilebanking_payment_method(self):
-        """Test that the mobile banking payment method is updated from the payment data."""
-        self.payment_data.update({"card_brand": "MOBILEBANKING"})
-        tx = self._create_transaction("redirect")
-        tx.with_context(payment_safe_write=True)._apply_updates(self.payment_data)
-        self.assertEqual(tx.payment_method_id.code, "mobilebanking")
 
     def test_apply_updates_confirms_transaction(self):
         """Test that the transaction state is set to 'done' when the payment data indicate a

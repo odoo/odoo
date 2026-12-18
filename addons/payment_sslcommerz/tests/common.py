@@ -23,4 +23,8 @@ class SSLCommerzCommon(PaymentCommon):
             "bank_tran_id": "230101012345",
             "currency_amount": cls.amount,
             "currency_type": cls.currency.name,
+            "verify_key": "status,tran_id,val_id",
         }
+        cls.payment_data["verify_sign"] = cls.sslcommerz._sslcommerz_calculate_signature(
+            cls.payment_data
+        )

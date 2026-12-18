@@ -51,6 +51,40 @@ class TestProcessingFlows(SSLCommerzCommon, PaymentHttpCommon):
         self.assertEqual(record_mock.call_count, 1)
 
     @mute_logger("odoo.addons.payment_sslcommerz.controllers.main")
+    def test_failed_payment_data_are_processed_without_validation(self):
+        """Test that the data of failed payments are processed as received, without being confirmed
+        with the Order Validation API, as SSLCOMMERZ sends no `val_id` for them."""
+        self._create_transaction("redirect")
+        url = self._build_url(const.IPN_ROUTE)
+        failed_data = {
+            "tran_id": self.reference,
+            "status": "FAILED",
+            "verify_key": "status,tran_id",
+        }
+        failed_data["verify_sign"] = self.sslcommerz._sslcommerz_calculate_signature(failed_data)
+        with (
+            patch(
+                "odoo.addons.payment.models.payment_transaction.PaymentTransaction."
+                "_send_api_request"
+            ) as api_mock,
+            patch(
+                "odoo.addons.payment.models.payment_transaction.PaymentTransaction._record"
+            ) as record_mock,
+        ):
+            self._make_http_post_request(url, data=failed_data)
+        self.assertEqual(api_mock.call_count, 0)
+        record_mock.assert_called_once_with(failed_data)
+
+    @mute_logger("odoo.addons.payment_sslcommerz.controllers.main", "odoo.addons.payment.utils")
+    def test_reject_notification_with_invalid_signature(self):
+        """Test that a notification is rejected when its signature is invalid."""
+        self._create_transaction("redirect")
+        url = self._build_url(const.IPN_ROUTE)
+        data = {**self.payment_data, "verify_sign": "invalid_signature"}
+        response = self._make_http_post_request(url, data=data)
+        self.assertEqual(response.status_code, 403)
+
+    @mute_logger("odoo.addons.payment_sslcommerz.controllers.main")
     def test_reject_notification_with_mismatching_reference(self):
         """Test that a notification is rejected when the verified reference doesn't match the
         transaction."""
@@ -63,16 +97,3 @@ class TestProcessingFlows(SSLCommerzCommon, PaymentHttpCommon):
         ):
             response = self._make_http_post_request(url, data=self.payment_data)
         self.assertEqual(response.status_code, 403)
-
-    @mute_logger("odoo.addons.payment_sslcommerz.controllers.main")
-    def test_missing_val_id_does_not_trigger_processing(self):
-        """Test that a notification without a val_id is not recorded, as it can't be verified
-        against the Order Validation API."""
-        self._create_transaction("redirect")
-        url = self._build_url(const.PAYMENT_RETURN_ROUTE)
-        data = {**self.payment_data, "val_id": ""}
-        with patch(
-            "odoo.addons.payment.models.payment_transaction.PaymentTransaction._record"
-        ) as record_mock:
-            self._make_http_post_request(url, data=data)
-        self.assertEqual(record_mock.call_count, 0)

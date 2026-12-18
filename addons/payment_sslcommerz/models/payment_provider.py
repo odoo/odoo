@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import hashlib
+
 from odoo import fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools import urls
@@ -43,6 +45,30 @@ class PaymentProvider(models.Model):
             return super()._get_default_payment_method_codes()
         return const.DEFAULT_PAYMENT_METHOD_CODES
 
+    # === BUSINESS METHODS === #
+
+    def _sslcommerz_calculate_signature(self, payment_data):
+        """Calculate the signature of the payment data sent by SSLCOMMERZ.
+
+        The signed fields are listed in `verify_key`. They are signed together with the MD5 hash of
+        the store password, sorted by key and joined in query format.
+
+        :param dict payment_data: The payment data sent by SSLCOMMERZ.
+        :return: The calculated signature, or None if the payment data list no signed fields.
+        :rtype: str | None
+        """
+        self.ensure_one()
+
+        if not (verify_key := payment_data.get("verify_key")):
+            return None
+
+        signed_data = {key: payment_data.get(key, "") for key in verify_key.split(",")}
+        signed_data["store_passwd"] = hashlib.md5(
+            self.sslcommerz_store_password.encode()
+        ).hexdigest()
+        signing_string = "&".join(f"{key}={value}" for key, value in sorted(signed_data.items()))
+        return hashlib.md5(signing_string.encode()).hexdigest()
+
     # === REQUEST HELPERS === #
 
     def _build_request_url(self, endpoint, **kwargs):
@@ -63,7 +89,7 @@ class PaymentProvider(models.Model):
 
         response_content = response.json()
 
-        if failed_reason := response_content.get("failedreason"):
-            raise ValidationError(failed_reason)
+        if response_content.get("status") == "FAILED":
+            raise ValidationError(response_content.get("failedreason"))
 
         return response_content

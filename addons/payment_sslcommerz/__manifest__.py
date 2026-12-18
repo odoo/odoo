@@ -12,6 +12,7 @@
         "data/payment_provider_data.xml",
         "views/payment_provider_views.xml",
     ],
+    "pre_init_hook": "pre_init_hook",
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",
     "author": "Odoo S.A.",
