@@ -221,6 +221,27 @@ class AccountMove(models.Model):
             and all(sale_line.is_downpayment for sale_line in self.line_ids.sale_line_ids)
         ) or False
 
+    def _link_credit_notes_to_invoice(self):
+        """Link each customer credit note of `self` to the invoice it credits, as the Credit Note
+        button of that invoice does: the one posted customer invoice that holds all the sales order
+        lines of the credit note. No link when several invoices, or none, hold them.
+        """
+        for credit_note in self.filtered(lambda move: move.move_type == "out_refund"):
+            sale_lines = credit_note.invoice_line_ids.filtered(
+                lambda line: line.display_type == "product"
+            ).sale_line_ids
+            if not sale_lines:
+                continue
+            invoices = sale_lines.invoice_lines.move_id.filtered(
+                lambda move: (
+                    move.move_type == "out_invoice"
+                    and move.state == "posted"
+                    and sale_lines <= move.invoice_line_ids.sale_line_ids
+                )
+            )
+            if len(invoices) == 1:
+                credit_note.reversed_entry_id = invoices
+
     def _get_sale_order_invoiced_amount(self, order):
         """Return the invoiced amounts for a given order.
 

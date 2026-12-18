@@ -364,11 +364,6 @@ class AccountMove(models.Model):
         return {'iva_values': iva_values,
                 'amount_total': amount_total}
 
-    def _refunds_origin_required(self):
-        if self.l10n_es_tbai_is_required:
-            return True
-        return super()._refunds_origin_required()
-
     def action_post(self):
         for move in self:
             if (move.is_refund()
