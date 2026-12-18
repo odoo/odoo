@@ -312,7 +312,6 @@ test("clear search icon appears with a search term and clears it on click", asyn
     await contains("button[title='Add Emojis']:count(1)").click();
     await waitFor(".o-EmojiPicker-search input:count(1)");
     await insertText(".o-EmojiPicker-search input", "ok");
-    await waitFor("[data-icon='cancel']:count(1)");
     await contains("[data-icon='cancel']:count(1)").click();
     await mailContains(".o-EmojiPicker-search input", { value: "" });
     await waitForNone("[data-icon='cancel']");

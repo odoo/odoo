@@ -311,7 +311,6 @@ test("Click on avatar opens its partner chat window", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message-sidebar .o-mail-Message-avatarContainer img:count(1)");
     await contains(".o-mail-Message-sidebar .o-mail-Message-avatarContainer img:count(1)").click();
     await waitFor(".o_avatar_card:count(1)");
     await waitFor(".o-mail-avatar-card-name:text('testPartner'):count(1)");
@@ -2422,8 +2421,6 @@ test("Correct breadcrumb when open discuss from chat window then see settings as
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Open in Discuss'):count(1)").click();
     await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");
@@ -2587,8 +2584,6 @@ test("Notification settings: basic rendering", async () => {
     await waitFor("button:text('All Messages'):count(1)");
     await waitFor("button:text('Mentions Only'):count(1)");
     await waitFor("button:text('Nothing'):count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await waitFor(".o-dropdown-item:text('For 15 minutes'):count(1)");
     await waitFor(".o-dropdown-item:text('For 1 hour'):count(1)");
@@ -2609,8 +2604,6 @@ test("Notification settings: mute conversation will change the style of sidebar"
     await waitFor(".o-mail-NotificationItem:has(:text('Mario Party')):count(1)");
     await waitForNone(".o-mail-NotificationItem[class*='opacity-50']:text('Mario Party')");
     await contains("[title='Notification Settings']:count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await contains(".o-dropdown-item:text('For 15 minutes'):count(1)").click();
     await waitFor(".o-mail-NotificationItem:has(:text('Mario Party')):count(1)");
@@ -2630,8 +2623,6 @@ test("Notification settings: change the mute duration of the conversation", asyn
     await waitFor(".o-mail-MessagingMenuItem:has(:text('Mario Party')):count(1)");
     await waitForNone(".o-mail-MessagingMenuItem[class*='opacity-50']:has(:text('Mario Party'))");
     await contains("[title='Notification Settings']:count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await contains(".o-dropdown-item:text('For 15 minutes'):count(1)").click();
     await contains("[title='Notification Settings']:count(1)").click();
@@ -2639,8 +2630,6 @@ test("Notification settings: change the mute duration of the conversation", asyn
         ".o-discuss-NotificationSettings span:text('Unmute Conversation'):count(1)"
     ).click();
     await contains("[title='Notification Settings']:count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await contains(".o-dropdown-item:text('For 1 hour'):count(1)").click();
 });
@@ -2655,8 +2644,6 @@ test("Notification settings: mute/unmute conversation works correctly", async ()
     await openDiscuss(channelId);
     await waitFor(`${actionPanel("Members")}:count(1)`); // wait for auto-open of this panel
     await click("[title='Notification Settings']");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:text('Mute Conversation'):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await click(".o-dropdown-item:text('For 15 minutes')");
     await click("[title='Notification Settings']");

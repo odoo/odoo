@@ -177,8 +177,6 @@ test("chat window: basic rendering", async () => {
     await waitFor("[title='Fold']:count(1)");
     await waitFor("[title*='Close Chat Window']:count(1)");
     await waitFor(".o-mail-ChatWindow .o-mail-Thread:has(:text('Welcome to #General!')):count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await waitFor(".o-dropdown-item:count(14)");
     await waitFor(".o-dropdown-item:text('Open in Discuss'):count(1)");
@@ -461,8 +459,6 @@ test("Close active thread action in chatwindow on ESCAPE", async () => {
     setupChatHub({ opened: [channelId] });
     await start();
     await waitFor(".o-mail-ChatWindow:count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
     await waitFor(`${actionPanel('Invite people')}:count(1)`);
@@ -476,8 +472,6 @@ test("ESC cancels thread rename", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     setupChatHub({ opened: [channelId] });
     await start();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await contains(".o-dropdown-item:text('Rename Thread'):count(1)").click();
     await waitFor(".o-mail-AutoresizeInput.o-focused[title='General']:count(1)");
@@ -847,8 +841,6 @@ test("folded chat window should hide member-list and settings buttons", async ()
     // Open Thread
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await waitFor(".o-dropdown-item:text('Members'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
@@ -861,8 +853,6 @@ test("folded chat window should hide member-list and settings buttons", async ()
     await waitForNone(".o-dropdown-item:text('Voice & Video Settings')");
     // Unfold chat window
     await contains(".o-mail-ChatBubble:count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await waitFor(".o-dropdown-item:text('Members'):count(1)");
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
@@ -928,8 +918,6 @@ test("chat window of channels should not have 'Open in Discuss' (mobile)", async
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await waitForNone(".o-dropdown-item:text('Open in Discuss')");
 });
@@ -1046,15 +1034,11 @@ test("Notification settings rendering in chatwindow", async () => {
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem-name:text('general'):count(1)").click();
     await waitFor(".o-mail-ChatWindow:count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Notification Settings'):count(1)").click();
     await waitFor("button:has(:text('All Messages')):count(1)");
     await waitFor("button:has(:text('Mentions Only')):count(2)"); // the extra is in the Use Default as subtitle
     await waitFor("button:has(:text('Nothing')):count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("button:has(:text('Mute Conversation')):count(1)");
     await hover("button:has(:text('Mute Conversation'))");
     await waitFor(".o-dropdown-item:text('For 15 minutes'):count(1)");
     await waitFor(".o-dropdown-item:text('For 1 hour'):count(1)");

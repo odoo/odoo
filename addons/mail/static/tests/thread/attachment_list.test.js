@@ -331,7 +331,6 @@ test("close attachment viewer", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentImage:count(1)");
     await contains(".o-mail-AttachmentImage:count(1)").click();
     await waitFor(".o-FileViewer:count(1)");
     await contains(".o-FileViewer button[aria-label='Close']:count(1)").click();
@@ -602,7 +601,6 @@ test("view and play audio attachment", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentCard:count(1)");
     await contains(".o-mail-AttachmentCard:count(1)").click();
     await waitFor(".o-FileViewer audio:count(1)");
 });

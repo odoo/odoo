@@ -444,7 +444,6 @@ test("Can compact chat hub", async () => {
     await hover(".o-mail-ChatHub-hiddenBtn");
     await contains("button[title='Chat Options']:count(1)").click();
     await contains(".o-dropdown-item:text('Hide all conversations'):count(1)").click();
-    await waitFor(".o-mail-ChatBubble i.oi[data-icon='forum']:count(1)");
     await contains(".o-mail-ChatBubble i.oi[data-icon='forum']:count(1)").click();
     await waitFor(".o-mail-ChatBubble:count(8)");
     // alternative compact: click hidden button

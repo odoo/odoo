@@ -40,8 +40,6 @@ test("can leave channel in mobile", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await waitFor(".o-dropdown-item:text('Leave Conversation'):count(1)");
 });

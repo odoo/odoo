@@ -269,8 +269,6 @@ test("keep new message separator when switching between chat window and discuss 
     await click(".o-mail-Message [title='Expand']");
     await click(".o-dropdown-item:contains('Mark as Unread')");
     await waitFor(".o-mail-Thread-newMessage:count(1)");
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await click("[title='Open Actions Menu']");
     await click(".o-dropdown-item:text('Open in Discuss')");
     await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });

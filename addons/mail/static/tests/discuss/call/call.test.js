@@ -184,8 +184,6 @@ test("a small screen keeps the microphone, the camera and a way out in its bar",
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    // The dropdown registers its click handler in a useEffect, so wait for it before clicking.
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -210,7 +208,6 @@ test("a small screen meeting has one More menu, not one per cluster", async () =
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -785,7 +782,6 @@ test("Create a direct message channel when clicking on start a meeting", async (
     await waitFor(".o-mail-MeetingSideActions button:count(2)");
     await waitFor(".o-mail-MeetingSideActions button[title='Members']:count(1)");
     await waitFor(".o-mail-MeetingSideActions button[title='Chat']:count(1)");
-    await waitFor(".o-discuss-CallActionList button[title='More']:count(1)");
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
     await waitFor("[name='fullscreen']:count(1)");
     await waitFor("[name='change-layout']:count(1)");
@@ -1554,7 +1550,6 @@ test("deafen and undeafen from the bar of a small screen", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
