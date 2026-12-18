@@ -6,13 +6,13 @@ from odoo.addons.sale.tests.common import SaleCommon
 
 class TestAnalyticToSaleToInvoice(SaleCommon):
     _test_user_groups = (
-        'product.group_product_manager',
-        'sales_team.group_sale_salesman',
-        'sales_team.group_sale_manager',
-        'analytic.group_analytic_accounting',
+        "product.group_product_manager",
+        "sales_team.group_sale_salesman",
+        "sales_team.group_sale_manager",
+        "analytic.group_analytic_accounting",
     )
 
-    _test_user_name = 'Test Sales & Analytic Manager'
+    _test_user_name = "Test Sales & Analytic Manager"
 
     @classmethod
     def default_env_context(cls):
@@ -473,11 +473,29 @@ class TestAnalyticToSaleToInvoice(SaleCommon):
             "Unit Price should be recomputed when AAL amount is changed.",
         )
 
+    def test_positive_cost_on_creation_sets_positive_so_line_price_unit(self):
+        aal = (
+            self
+            .env["account.analytic.line"]
+            .with_context(from_services_and_material=True)
+            .create({
+                "name": "Taxi to customer site",
+                "product_id": self.reinvoice_at_cost_product.id,
+                "unit_amount": 1,
+                "order_id": self.services_sale_order.id,
+                "cost": 42,
+            })
+        )
+
+        self.assertEqual(aal.so_line.price_unit, 42)
+
     def test_salesman_can_update_analytic_line_of_other_user(self):
         """A salesman with invoicing rights can update the quantity of an analytic line
         encoded by another user."""
         # sudo: the test user is not allowed to change the groups of other users
-        self.sale_user.sudo().group_ids += self.env.ref('sales_team.group_sale_salesman_all_leads') + self.env.ref('account.group_account_invoice')
+        self.sale_user.sudo().group_ids += self.env.ref(
+            "sales_team.group_sale_salesman_all_leads"
+        ) + self.env.ref("account.group_account_invoice")
 
         self.at_sale_price_aal.with_user(self.sale_user).unit_amount = 2
 
