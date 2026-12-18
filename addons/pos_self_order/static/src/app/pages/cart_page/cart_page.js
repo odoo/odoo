@@ -118,7 +118,7 @@ export class CartPage extends Component {
     }
 
     get orderNote() {
-        return this.selfOrder?.currentOrder?.general_customer_note || this.state?.orderNoteValue;
+        return this.state.orderNoteValue || this.selfOrder.currentOrder?.general_customer_note;
     }
 
     get lines() {
@@ -572,13 +572,15 @@ export class CartPage extends Component {
     }
 
     selectTableDependingOnMode(table) {
+        const order = this.selfOrder.currentOrder;
         if (this.selfOrder.config.self_ordering_pay_after === "each") {
-            this.selfOrder.currentOrder.floating_order_name = _t(
-                "Self-Order T %s",
-                table.table_number
-            );
+            // Keep the name typed by the customer when the preset asks for one
+            const preset = order.preset_id;
+            if (!order.floating_order_name || !(preset?.needsName || preset?.needsPartner)) {
+                order.floating_order_name = _t("Self-Order T %s", table.table_number);
+            }
         } else {
-            this.selfOrder.currentOrder.self_ordering_table_id = table;
+            order.self_ordering_table_id = table;
         }
     }
 
