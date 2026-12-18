@@ -349,8 +349,29 @@ export const expectSaleDetailsTicket = (ticket, expected) => {
     }
 
     if (expected.taxes) {
-        for (const tax of expected.taxes) {
-            expect(normalizeText(ticket.textContent)).toInclude(tax.name);
+        const rows = [...ticket.querySelectorAll("tr[name='tax']")].map((row) =>
+            [...row.querySelectorAll("td")].map((td) => normalizeText(td.textContent))
+        );
+        expect(rows.length).toBe(expected.taxes.length);
+        const header = [...ticket.querySelectorAll("tr[name='taxes_header'] th")].map((th) =>
+            normalizeText(th.textContent)
+        );
+        expect(header).toEqual(["", "Untaxed", "Tax"]);
+        expected.taxes.forEach((tax, index) => {
+            expect(rows[index][0]).toBe(tax.name);
+            expect(rows[index][1]).toInclude(tax.base_amount);
+            expect(rows[index][2]).toInclude(tax.tax_amount);
+        });
+    }
+
+    for (const [name, label] of [
+        ["amount_untaxed", "Untaxed amount"],
+        ["amount_tax", "Taxes"],
+    ]) {
+        if (expected[name]) {
+            const row = ticket.querySelector(`tr[name='${name}']`);
+            expect(normalizeText(row.textContent)).toInclude(label);
+            expect(normalizeText(row.textContent)).toInclude(expected[name]);
         }
     }
 

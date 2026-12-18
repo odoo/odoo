@@ -1,7 +1,7 @@
-import { test } from "@odoo/hoot";
+import { expect, test } from "@odoo/hoot";
 import { setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
-import { renderSaleDetailsReceipt, expectSaleDetailsTicket } from "../receipt_utils";
+import { renderSaleDetailsReceipt, expectSaleDetailsTicket, normalizeText } from "../receipt_utils";
 
 definePosModels();
 
@@ -24,7 +24,9 @@ const baseSaleDetails = {
         { name: "Cash", total: 100 },
         { name: "Bank", total: 50 },
     ],
-    taxes: [{ name: "VAT 15%", tax_amount: 19.57 }],
+    net_taxes: [{ id: 1, name: "VAT 15%", base_amount: 130.43, tax_amount: 19.57 }],
+    amount_untaxed: 130.43,
+    amount_tax: 19.57,
 };
 
 test("sale details ticket renders sold products by category", async () => {
@@ -79,7 +81,9 @@ test("sale details ticket renders taxes section", async () => {
     const { ticket } = renderSaleDetailsReceipt(store, baseSaleDetails);
 
     expectSaleDetailsTicket(ticket, {
-        taxes: [{ name: "VAT 15%" }],
+        taxes: [{ name: "VAT 15%", base_amount: "130.43", tax_amount: "19.57" }],
+        amount_untaxed: "130.43",
+        amount_tax: "19.57",
     });
 });
 
@@ -167,7 +171,8 @@ test("sale details ticket renders multiple categories", async () => {
         refund_products: [],
         cancelled_products: [],
         payments: [{ name: "Cash", total: 250 }],
-        taxes: [],
+        amount_untaxed: 250,
+        amount_tax: 0,
     };
 
     const { ticket } = renderSaleDetailsReceipt(store, details);
@@ -180,4 +185,51 @@ test("sale details ticket renders multiple categories", async () => {
         ],
         total_paid: "250.00",
     });
+});
+
+test("sale details ticket hides empty presets and taxes sections", async () => {
+    const store = await setupPosEnv();
+
+    const { ticket } = renderSaleDetailsReceipt(store, {
+        ...baseSaleDetails,
+        products: [],
+        presets: [],
+        net_taxes: [],
+    });
+
+    const headers = [...ticket.querySelectorAll(".text-large.text-center.text-bold")].map((h) =>
+        normalizeText(h.textContent)
+    );
+    expect(headers).not.toInclude("PRESETS:");
+    expect(headers).not.toInclude("TAXES:");
+    expect(headers).toInclude("TOTAL:");
+});
+
+test("sale details ticket renders presets section", async () => {
+    const store = await setupPosEnv();
+
+    const { ticket } = renderSaleDetailsReceipt(store, {
+        ...baseSaleDetails,
+        presets: [{ id: 1, name: "Dine In", order_count: 20, total: 981.3 }],
+    });
+
+    expect(normalizeText(ticket.textContent)).toInclude("PRESETS:");
+    expect(normalizeText(ticket.textContent)).toInclude("Dine In (20 orders)");
+});
+
+test("sale details ticket shows the session and the date at the bottom, not on the payments", async () => {
+    const store = await setupPosEnv();
+    store.session.name = "Shop/00001";
+
+    const { ticket } = renderSaleDetailsReceipt(store, {
+        ...baseSaleDetails,
+        payments: [{ name: "Cash Shop/00001", method_name: "Cash", total: 150 }],
+    });
+
+    const companyInfo = ticket.querySelector("tbody[name='company_info']");
+    expect(normalizeText(companyInfo.querySelector("[name='session_name']").textContent)).toBe(
+        "Shop/00001"
+    );
+    expect(normalizeText(ticket.querySelector("[name='print_date']").textContent)).not.toBe("");
+    expect(normalizeText(ticket.textContent).split("Shop/00001").length).toBe(2);
 });

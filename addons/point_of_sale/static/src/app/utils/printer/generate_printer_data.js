@@ -82,12 +82,19 @@ export class GeneratePrinterData {
 
         const processedPayments = saleDetails.payments.map((payment) => ({
             ...payment,
+            name: payment.method_name || payment.name,
             total: this.formatCurrency(payment.total),
         }));
 
-        const processedTaxes = saleDetails.taxes.map((tax) => ({
+        const processedTaxes = (saleDetails.net_taxes || []).map((tax) => ({
             ...tax,
+            base_amount: this.formatCurrency(tax.base_amount),
             tax_amount: this.formatCurrency(tax.tax_amount),
+        }));
+
+        const processedPresets = (saleDetails.presets || []).map((preset) => ({
+            ...preset,
+            total: this.formatCurrency(preset.total),
         }));
 
         return {
@@ -100,12 +107,16 @@ export class GeneratePrinterData {
                 ...this.commonExtraData,
                 total_paid: this.formatCurrency(saleDetails.currency.total_paid),
                 taxes: processedTaxes,
+                amount_untaxed: this.formatCurrency(saleDetails.amount_untaxed || 0),
+                amount_tax: this.formatCurrency(saleDetails.amount_tax || 0),
+                presets: processedPresets,
                 sold: processData(saleDetails.products),
                 refund: processData(saleDetails.refund_products),
                 cancel: processData(saleDetails.cancelled_products),
                 payments: processedPayments,
                 session_state: saleDetails.session_state,
                 date: new Date().toLocaleString(),
+                session_name: this.models["pos.session"].get(odoo.pos_session_id)?.name || "",
             },
         };
     }

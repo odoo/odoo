@@ -93,11 +93,19 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             currency_id = self.env.company.currency_id
 
         total = 0.0
+        total_tax = 0.0
         for o in orders:
             pricelist_currency = o.pricelist_id.currency_id
-            total += pricelist_currency._convert(
-                o.amount_total, currency_id, o.company_id, o.date_order or fields.Date.today()
-            ) if pricelist_currency != currency_id else o.amount_total
+            if pricelist_currency != currency_id:
+                date = o.date_order or fields.Date.today()
+                total += pricelist_currency._convert(o.amount_total, currency_id, o.company_id, date)
+                total_tax += pricelist_currency._convert(o.amount_tax, currency_id, o.company_id, date)
+            else:
+                total += o.amount_total
+                total_tax += o.amount_tax
+
+        presets = self._get_presets_details(orders, currency_id)
+        net_taxes = self._get_net_taxes_details(orders, currency_id)
 
         PosOrderLine = self.env['pos.order.line']
         lines = PosOrderLine.search([('order_id', 'in', orders.ids)])
@@ -280,6 +288,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
                     })
                 payments.insert(0, {
                     'name': cash_name,
+                    'method_name': _('Cash'),
                     'total': 0,
                     'final_count': final_count,
                     'money_counted': session.closing_balance,
@@ -412,6 +421,7 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             method_name = payment_method_name_by_id.get(pid)
             session_name = session_name_by_id.get(p['session'])
             p['name'] = f"{method_name} {session_name}"
+            p['method_name'] = method_name
             payments_per_method.setdefault(pid, {
                 'id': pid,
                 'name': method_name,
@@ -430,11 +440,15 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
                 'user_currency': currency_id,
             },
             'nbr_orders': len(orders),
+            'amount_untaxed': currency_id.round(total - total_tax),
+            'amount_tax': currency_id.round(total_tax),
             'date_start': date_start,
             'date_stop': date_stop,
             'session_name': pos_session_name or False,
             'config_names': config_names,
             'payments': payments,
+            'presets': presets,
+            'net_taxes': net_taxes,
             'company_name': self.env.company.name,
             'taxes': list(taxes['taxes'].values()),
             'taxes_info': taxes_info,
@@ -458,6 +472,66 @@ class ReportPoint_Of_SaleReport_Saledetails(models.AbstractModel):
             'cash_rounding_total': cash_rounding_total,
             'session_state': sessions[0].state if len(sessions) == 1 else 'multiple',
         }
+
+    def _get_net_taxes_details(self, orders, currency):
+        AccountTax = self.env['account.tax']
+        amounts_by_tax = {}
+        for order in orders:
+            if order.state == 'cancel':
+                continue
+            base_lines = order.lines._prepare_base_lines_for_taxes_computation()
+            AccountTax._add_tax_details_in_base_lines(base_lines, order.company_id)
+            AccountTax._round_base_lines_tax_details(base_lines, order.company_id)
+            sign = -1 if order.is_refund_or_negative() else 1
+            date = order.date_order or fields.Date.today()
+            for _base_line, amounts_by_key in AccountTax._aggregate_base_lines_tax_details(
+                base_lines, lambda base_line, tax_data: tax_data['tax'] if tax_data else AccountTax,
+            ):
+                for tax, amounts in amounts_by_key.items():
+                    tax_vals = amounts_by_tax.setdefault(tax, {'base_amount': 0.0, 'tax_amount': 0.0})
+                    for field in ('base_amount', 'tax_amount'):
+                        amount = sign * amounts[f'{field}_currency']
+                        if order.currency_id != currency:
+                            amount = order.currency_id._convert(amount, currency, order.company_id, date)
+                        tax_vals[field] += amount
+
+        return [
+            {
+                'id': tax.id,
+                'name': tax.name if tax else _('No Taxes'),
+                'base_amount': currency.round(vals['base_amount']),
+                'tax_amount': currency.round(vals['tax_amount']),
+            }
+            for tax, vals in sorted(
+                amounts_by_tax.items(),
+                key=lambda item: (not item[0], item[0].sequence, item[0].id),
+            )
+        ]
+
+    def _get_presets_details(self, orders, currency):
+        presets_totals = {}
+        for order in orders:
+            if order.state == 'cancel' or order.is_refund_or_negative():
+                continue
+            amount = order.amount_total
+            if order.currency_id != currency:
+                amount = order.currency_id._convert(amount, currency, order.company_id, order.date_order or fields.Date.today())
+            preset_vals = presets_totals.setdefault(order.preset_id, {'order_count': 0, 'total': 0.0})
+            preset_vals['order_count'] += 1
+            preset_vals['total'] += amount
+
+        return [
+            {
+                'id': preset.id,
+                'name': preset.name if preset else _('No Preset'),
+                'order_count': vals['order_count'],
+                'total': currency.round(vals['total']),
+            }
+            for preset, vals in sorted(
+                presets_totals.items(),
+                key=lambda item: (not item[0], item[0].sequence, item[0].id),
+            )
+        ]
 
     def _get_product_total_amount(self, line):
         # Lines of refund orders store their subtotals with the sign inverted: use the same sign
