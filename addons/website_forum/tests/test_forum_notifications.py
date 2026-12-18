@@ -43,7 +43,7 @@ class TestForumNotification(MailCase, TestForumCommon):
     def test_post_create_answer(self):
         """When creating an answer, the followers of the question / tags should be notified."""
         with self.mock_mail_gateway():
-            self.env["forum.post"].create(
+            answer = self.env["forum.post"].create(
                 {
                     "name": "answer",
                     "tag_ids": self.tag.ids,
@@ -57,6 +57,7 @@ class TestForumNotification(MailCase, TestForumCommon):
         self.assertEqual(len(self._mails), 2)
         self.assertEqual(len(self._new_mails), 1)
         self.assertIn("A new answer", self._new_mails.body_html)
+        self.assertIn(f'href="{answer.website_absolute_url}"', self._new_mails.body_html)
 
     @users("Armande")
     def test_post_comment_question(self):
