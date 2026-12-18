@@ -1629,6 +1629,10 @@ class DiscussChannel(models.Model):
     def _get_message_create_valid_field_names(self, *args, **kwargs):
         return MailThread._get_message_create_valid_field_names(self, *args, **kwargs)
 
+    def _get_message_subtype_id(self, *args, **kwargs):
+        # message_post and message_post_with_source
+        return MailThread._get_message_subtype_id(self, *args, **kwargs)
+
     def _message_compute_author(self, *args, **kwargs):
         return MailThread._message_compute_author(self, *args, **kwargs)
 
@@ -1658,12 +1662,15 @@ class DiscussChannel(models.Model):
         return MailThread._message_log_batch(self, *args, **kwargs)
 
     # pin: DiscussChannel.set_message_pin -> message_post_with_source
-    # -> _get_source_from_ref, _get_message_parameters_updated_for_rendering
+    # -> _prepare_message_from_source -> _get_source_from_ref, _get_message_parameters_updated_for_rendering
     def _get_message_parameters_updated_for_rendering(self, *args, **kwargs):
         return MailThread._get_message_parameters_updated_for_rendering(self, *args, **kwargs)
 
     def _get_source_from_ref(self, *args, **kwargs):
         return MailThread._get_source_from_ref(self, *args, **kwargs)
+
+    def _prepare_message_from_source(self, *args, **kwargs):
+        return MailThread._prepare_message_from_source(self, *args, **kwargs)
 
     def message_post_with_source(self, *args, **kwargs):
         return MailThread.message_post_with_source(self, *args, **kwargs)

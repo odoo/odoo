@@ -2332,10 +2332,7 @@ class MailThread(models.AbstractModel):
             author_guest_id = False
             author_id, email_from = self._message_compute_author(author_id, email_from)
 
-        if subtype_xmlid:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id(subtype_xmlid)
-        if not subtype_id:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note')
+        subtype_id = self._get_message_subtype_id(subtype_xmlid, subtype_id)
 
         # automatically subscribe recipients if asked to
         if self.env.context.get('mail_post_autofollow') and all_partner_ids:
@@ -2630,29 +2627,7 @@ class MailThread(models.AbstractModel):
 
         :return: created mail.mail records, as sudo
         """
-        template, view = self._get_source_from_ref(source_ref)
-        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
-            source_ref, source_template=template, source_view=view,
-            render_values=render_values, **kwargs
-        )
-
-        # preliminary value safety check
-        self._raise_for_invalid_parameters(
-            set(kwargs.keys()),
-            forbidden_names={
-                'body', 'composition_mode', 'incoming_email_cc', 'incoming_email_to',
-                'model', 'res_id', 'outgoing_email_to',
-                'values',
-            }
-        )
-
-        # with a view, render bodies in batch (template is managed by composer)
-        bodies = self.env['mail.render.mixin']._render_template_qweb_view(
-            view,
-            self._name,
-            self.ids,
-            add_context=render_values,
-        ) if view else {}
+        template, bodies, kwargs = self._prepare_message_from_source(source_ref, render_values, **kwargs)
 
         # Prepare composer values for creation
         composer_values = {
@@ -2718,35 +2693,10 @@ class MailThread(models.AbstractModel):
 
         :return: posted mail.message records
         """
-        template, view = self._get_source_from_ref(source_ref)
-        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
-            source_ref, source_template=template, source_view=view,
-            render_values=render_values, **kwargs
-        )
-
-        # preliminary value safety check
-        self._raise_for_invalid_parameters(
-            set(kwargs.keys()),
-            forbidden_names={
-                'body', 'composition_mode', 'incoming_email_cc', 'incoming_email_to',
-                'model', 'res_id', 'outgoing_email_to',
-                'values',
-            }
-        )
-
-        # with a view, render bodies in batch (template is managed by composer)
-        bodies = self.env['mail.render.mixin']._render_template_qweb_view(
-            view,
-            self._name,
-            self.ids,
-            add_context=render_values,
-        ) if view else {}
+        template, bodies, kwargs = self._prepare_message_from_source(source_ref, render_values, **kwargs)
 
         # Prepare composer values for creation
-        if subtype_xmlid:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id(subtype_xmlid)
-        if not subtype_id:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note')
+        subtype_id = self._get_message_subtype_id(subtype_xmlid, subtype_id)
 
         messages_all = self.env['mail.message']
         # message_post (aka no template) does not support batch
@@ -2868,10 +2818,7 @@ class MailThread(models.AbstractModel):
         if not model or not res_id:
             model, res_id = False, False
 
-        if subtype_xmlid:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id(subtype_xmlid)
-        if not subtype_id:
-            subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note')
+        subtype_id = self._get_message_subtype_id(subtype_xmlid, subtype_id)
 
         msg_values = {
             # author
@@ -3249,6 +3196,12 @@ class MailThread(models.AbstractModel):
         """Ease custom behavior when posting from a source by enabling inheritance"""
         return render_values, kwargs
 
+    def _get_message_subtype_id(self, subtype_xmlid, subtype_id):
+        """Return the subtype id to post with, ``subtype_xmlid`` first, note by default."""
+        if subtype_xmlid:
+            subtype_id = self.env['ir.model.data']._xmlid_to_res_id(subtype_xmlid)
+        return subtype_id or self.env['ir.model.data']._xmlid_to_res_id('mail.mt_note')
+
     def _get_source_from_ref(self, source_ref):
         """ From a source_reference, return either a mail template, either
         an ir ui view.
@@ -3304,6 +3257,38 @@ class MailThread(models.AbstractModel):
                   stype=type(source_ref),
                 ))
         return template, view
+
+    def _prepare_message_from_source(self, source_ref, render_values, **kwargs):
+        """ Resolve the source of ``message_*_with_source``, check its parameters
+        and render the bodies when the source is a view.
+
+        :return: a 3-items tuple ``(template, bodies, kwargs)``, ``bodies`` being
+          empty when the source is a template
+        """
+        template, view = self._get_source_from_ref(source_ref)
+        render_values, kwargs = self._get_message_parameters_updated_for_rendering(
+            source_ref, source_template=template, source_view=view,
+            render_values=render_values, **kwargs
+        )
+
+        # preliminary value safety check
+        self._raise_for_invalid_parameters(
+            set(kwargs.keys()),
+            forbidden_names={
+                'body', 'composition_mode', 'incoming_email_cc', 'incoming_email_to',
+                'model', 'res_id', 'outgoing_email_to',
+                'values',
+            }
+        )
+
+        # with a view, render bodies in batch (template is managed by composer)
+        bodies = self.env['mail.render.mixin']._render_template_qweb_view(
+            view,
+            self._name,
+            self.ids,
+            add_context=render_values,
+        ) if view else {}
+        return template, bodies, kwargs
 
     def _get_log_valid_parameters(self):
         """ Some fields should not be given when creating a mail.message from
