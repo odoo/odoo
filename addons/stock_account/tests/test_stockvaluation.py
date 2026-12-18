@@ -3090,6 +3090,29 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(debit_line.account_id, accounts_data['stock_valuation'])
         self.assertEqual(credit_line.account_id, accounts_data['stock_valuation'])
 
+    def test_periodic_inventory_loss_valuation_sign(self):
+        """ Check that an inventory adjustment decreasing the quantity of a periodic
+        product is shown as a loss in the stock valuation report: the account of
+        the inventory adjustment location is debited and the stock valuation
+        account is credited.
+        """
+        product = self.product_standard
+        loss_account = self._use_inventory_location_accounting()
+        self._make_in_move(product, 5)
+        self.env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': product.id,
+            'location_id': self.stock_location.id,
+            'inventory_quantity': 4,
+        }).action_apply_inventory()
+        self.assertEqual(product.qty_available, 4)
+        self.assertEqual(product.total_value, 40)
+
+        report = self.env['account.stock.valuation.report'].get_report_values()['data']
+        self.assertCountEqual(report['inventory_loss']['lines'], [
+            {'account_id': loss_account.id, 'debit': 10.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 10.0},
+        ])
+
     def test_valuation_at_date_robustness(self):
         """ Ensure that when we delete all the product.value for an item. The inventory at date for average cost
         method replay the valuation from the beginning of time and not from the last product.value. This is to avoid
