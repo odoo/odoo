@@ -1,0 +1,46 @@
+import { Plugin, shared } from "@html_editor/plugin";
+import { selectElements } from "@html_editor/utils/dom_traversal";
+import { registry } from "@web/core/registry";
+
+export class ProductCategoriesOptionPlugin extends Plugin {
+    static id = "productCategoriesOption";
+    static shared = shared(["getCategories"]);
+
+    /** @type {import("plugins").WebsiteResources} */
+    resources = {
+        so_content_addition_selectors: [".s_product_categories"],
+        dropzone_selectors: {
+            // The snippet only displays the categories: nothing can be dropped inside it
+            plugin: this,
+            get selector() {
+                return [
+                    ...this.plugin.getResource("so_content_addition_selectors"),
+                    ".s_card",
+                ].join(", ");
+            },
+            excludeAncestor: ".s_product_categories",
+        },
+        clean_for_save_processors: this.removeColumn.bind(this),
+    };
+
+    getCategories() {
+        this.categories ??= this.services.orm.call(
+            "product.public.category",
+            "get_available_snippet_categories",
+            [this.services.website.currentWebsiteId]
+        );
+        return this.categories;
+    }
+
+    /** Empty the columns in the saved content, as they are rendered when the page loads */
+    removeColumn(root) {
+        for (const snippetEl of selectElements(root, ".s_product_categories")) {
+            snippetEl.replaceChildren();
+        }
+        return root;
+    }
+}
+
+registry
+    .category("website-plugins")
+    .add(ProductCategoriesOptionPlugin.id, ProductCategoriesOptionPlugin);

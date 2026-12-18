@@ -129,7 +129,7 @@ class ProductPublicCategory(models.Model):
             # Only take the current category and its 4 closest parents to avoid having too long
             # URLs. This number should stay in sync with the category route computation.
             category_slugs = [slug(cat) for cat in category.parents_and_self[-5:]]
-            category.website_url = f"{SHOP_PATH}/category/{"/".join(category_slugs)}"
+            category.website_url = f"{SHOP_PATH}/category/{'/'.join(category_slugs)}"
         super(ProductPublicCategory, self - assignable_categories)._compute_website_url()
 
     @api.depends_context("company", "website_id")
@@ -229,6 +229,55 @@ class ProductPublicCategory(models.Model):
             for parent_category, child_count in child_count_by_parent
             if parent_category
         ]
+
+    @api.model
+    def _get_product_categories_snippet_top_categories(self, limit=None):
+        """Return the top-level categories that the snippet can display."""
+        # The builder renders the "Odoo Menu" template outside of a website route
+        website_id = self.env.website.id or self.env.context.get("host_id")
+        domain = self._get_available_category_domain(website_id)
+        return self.search(
+            domain & Domain("not_in_shop", "=", False) & Domain("parent_id", "=", False),
+            limit=limit,
+        )
+
+    @api.model
+    def _prepare_product_categories_snippet_data(self, category_ids):
+        """Return the data of the given categories that can be displayed, with their children."""
+        domain = self._get_available_category_domain(self.env.website.id)
+        domain &= Domain("not_in_shop", "=", False)
+        categories_with_children = self.search(
+            domain & (Domain("id", "in", category_ids) | Domain("parent_id", "in", category_ids))
+        )
+        categories = categories_with_children.filtered(
+            lambda category: category.id in category_ids
+        )
+        children_by_parent = categories_with_children.filtered(
+            lambda category: category.parent_id in categories
+        ).grouped("parent_id")
+        return {
+            category.id: {
+                "category": category._prepare_product_categories_snippet_category_data(),
+                "child_categories": [
+                    child._prepare_product_categories_snippet_category_data()
+                    for child in children_by_parent.get(category, [])
+                ],
+            }
+            for category in categories
+        }
+
+    def _prepare_product_categories_snippet_category_data(self):
+        """Return the data of the category displayed by the snippet."""
+        self.ensure_one()
+        return {
+            "id": self.id,
+            "name": self.name,
+            "url": self.env["ir.http"]._url_for(self.website_url),
+            "unpublished": (
+                self.env.user.has_group("website.group_website_designer")
+                and not self.has_published_products
+            ),
+        }
 
     @api.model
     def _get_available_category_domain(self, website_id):
