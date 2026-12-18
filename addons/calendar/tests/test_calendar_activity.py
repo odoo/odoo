@@ -177,6 +177,32 @@ class TestCalendarActivity(ActivityScheduleCase):
         self.assertEqual(event_from_activity.attendee_ids.partner_id, event_partners)
         self.assertEqual(event_from_activity.user_id, activity.user_id)
 
+    def test_recurrence_creates_single_activity(self):
+        """ When a meeting activity event is made recurrent, only the
+        first event gets to be the meeting activity on that record.
+        The other events of the recurrence are still linked to the record but
+        must not create additional activities to prevent flooding the chatter.
+        """
+        if not self.env['mail.activity.type'].search_count([('category', '=', 'meeting')]):
+            self.env['mail.activity.type'].create({'name': 'Meeting Activity Type', 'category': 'meeting'})
+        record = self.env['res.partner'].create({'name': 'Test'})
+        ActivityEvent = self.env['calendar.event'].with_context(default_res_model=record._name, default_res_id=record.id)
+        vals = {'name': 'Meeting', 'start': datetime(2025, 1, 1, 8), 'stop': datetime(2025, 1, 1, 9)}
+        recurrence_vals = {'rrule_type': 'daily', 'interval': 1, 'end_type': 'count', 'count': 3, 'event_tz': 'UTC'}
+        # Created as recurrent
+        created = ActivityEvent.create({**vals, 'recurrency': True, **recurrence_vals})
+        events = created.recurrence_id.calendar_event_ids
+        self.assertEqual(len(events), 3)
+        self.assertEqual(created.meeting_activity_ids.res_id, record.id)
+        self.assertEqual(self.env['mail.activity'].search_count([('calendar_event_id', 'in', events.ids)]), 1)
+        # Updated to be recurrent
+        updated = ActivityEvent.create(vals)
+        updated.write({'recurrency': True, **recurrence_vals})
+        events = updated.recurrence_id.calendar_event_ids
+        self.assertEqual(len(events), 3)
+        self.assertEqual(updated.meeting_activity_ids.res_id, record.id)
+        self.assertEqual(self.env['mail.activity'].search_count([('calendar_event_id', 'in', events.ids)]), 1)
+
     @users('employee')
     def test_synchronize_activity_timezone(self):
         activity_type = self.activity_type_todo.with_user(self.env.user)

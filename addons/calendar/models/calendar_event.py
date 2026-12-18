@@ -857,6 +857,10 @@ class CalendarEvent(models.Model):
 
         if meeting_activity_types:
             for values in vals_list:
+                # Recurrences cannot be linked to a meeting activity, only the original event is.
+                # This prevents flooding the related record with one activity per recurrence.
+                if values.get('recurrence_id'):
+                    continue
                 # created from calendar: try to create an activity on the related record
                 if values['meeting_activity_ids'] and not existing_event:
                     continue
