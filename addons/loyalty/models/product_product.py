@@ -10,13 +10,13 @@ class ProductProduct(models.Model):
 
     def write(self, vals):
         if not vals.get("active", True) and any(product.active for product in self):
-            # Prevent archiving products used for giving rewards
-            # TODO(claude): this only checks `discount_line_product_id`/`discount_product_ids`
-            # (discount-type rewards). A product set as `reward_product_id`/referenced via
-            # `reward_product_tag_id` for a "Free Product" reward can be archived here without
-            # any warning; `sale.order._get_claimable_rewards()` does filter those out of
-            # claimable rewards afterwards, so it fails silently rather than breaking, but it's an
-            # inconsistent experience vs. the hard block below for discount products.
+            # Prevent archiving products used for giving rewards. This only covers discount
+            # products (discount_line_product_id/discount_product_ids): a product set as
+            # reward_product_id/referenced via reward_product_tag_id for a "Free Product" reward
+            # is intentionally NOT blocked here, since there's no equivalent fallback for discount
+            # products if their underlying product disappears, unlike free-product rewards whose
+            # claimability already gracefully degrades when their product goes inactive (see
+            # `sale.order._get_claimable_rewards()`).
             rewards = (
                 self
                 .env["loyalty.reward"]

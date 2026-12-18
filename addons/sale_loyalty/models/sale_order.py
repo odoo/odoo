@@ -822,12 +822,9 @@ class SaleOrder(models.Model):
         return Domain.AND([
             [("active", "=", True)],
             self._get_programs_sale_ok_domain(prefix),
-            # TODO(loti): why only direct parent and not the whole chain? Or can there only be 1
-            # level of nesting?
-            self.env["loyalty.program"]._check_company_domain([
-                self.company_id.id,
-                self.company_id.parent_id.id,
-            ]),
+            # `parent_ids` includes the company itself and its full ancestor chain, so a program
+            # defined on any ancestor branch applies here too, regardless of nesting depth.
+            self.env["loyalty.program"]._check_company_domain(self.company_id.parent_ids.ids),
             Domain.OR([
                 [(f"{prefix}pricelist_ids", "=", False)],
                 [(f"{prefix}pricelist_ids", "in", [self.pricelist_id.id])],
@@ -1472,6 +1469,8 @@ class SaleOrder(models.Model):
                 ):  # TODO(loti): a bit ugly to do it like this.
                     new_coupon_points = all_point_changes[len(program_point_entries) :]
                     # next_order_coupons should be linked to the order's partner
+                    # TODO(loti): I kind of expect ewallets and loyalty cards to be linked to the
+                    # order's partner as well, but I guess they must be manually created?
                     partner_id = program.program_type == "next_order_coupons" and self.partner_id.id
                     # NOTE: Maybe we could batch the creation of coupons across multiple programs
                     # but this really only applies to gift cards.
@@ -1786,8 +1785,7 @@ class SaleOrder(models.Model):
                         line_price_total = self._get_order_line_price(line, "price_total")
                         points_per_unit = float_round(
                             (rule.reward_point_amount * line_price_total / line.product_uom_qty),
-                            # TODO(loti): should we use the currency's rounding instead?
-                            precision_digits=2,
+                            precision_rounding=program.currency_id.rounding,
                             rounding_method="DOWN",
                         )
                         if not points_per_unit:
@@ -1830,8 +1828,7 @@ class SaleOrder(models.Model):
 
                 points += float_round(
                     rule.reward_point_amount * amount_paid,
-                    # TODO(loti): should we use the currency's rounding instead?
-                    precision_digits=2,
+                    precision_rounding=program.currency_id.rounding,
                     rounding_method="DOWN",
                 )
             elif rule.reward_point_mode == "unit":

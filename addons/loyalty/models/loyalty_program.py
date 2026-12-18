@@ -466,13 +466,11 @@ class LoyaltyProgram(models.Model):
                     Command.clear(),
                     Command.create({
                         "mode": "with_code",
-                        # TODO(claude): only 4 hex chars of entropy (~65536 combinations) for
-                        # something explicitly meant to avoid a unique-constraint collision. Rule
-                        # codes share a global uniqueness namespace with loyalty card codes too
-                        # (see loyalty.rule._constrains_code_no_coupon_collision), so the
+                        # 8 hex chars (~4.3 billion combinations) to keep collisions negligible:
+                        # rule codes share a global uniqueness namespace with loyalty card codes
+                        # too (see loyalty.rule._constrains_code_no_coupon_collision), so the
                         # collision surface is bigger than just other promo_code programs.
-                        "code": "PROMO_CODE_"
-                        + str(uuid4())[:4],  # We should try not to trigger any unicity constraint
+                        "code": "PROMO_CODE_" + str(uuid4())[:8],
                         "minimum_qty": 0,
                     }),
                 ],

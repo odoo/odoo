@@ -659,3 +659,32 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
         reward_line = order.order_line.filtered("is_reward_line")
         self.assertTrue(reward_line)
         self.assertEqual(reward_line.product_uom_qty, 6)
+
+    def test_program_rules_money_points_rounded_with_program_currency(self):
+        """Points earned by a "money" rule must round according to the program's currency,
+        not a fixed precision - a program using a whole-number currency should never grant
+        fractional points.
+        """
+        whole_number_currency = self.env["res.currency"].create({
+            "name": "No Decimal Currency",
+            "symbol": "NDC",
+            "rounding": 1.0,
+        })
+        self.env["loyalty.program"].create({
+            "name": "Money per currency rounding",
+            "program_type": "loyalty",
+            "trigger": "auto",
+            "applies_on": "both",
+            "currency_id": whole_number_currency.id,
+            "rule_ids": [
+                Command.create({"reward_point_mode": "money", "reward_point_amount": 0.105})
+            ],
+            "reward_ids": [Command.create({"reward_type": "discount", "discount": 1})],
+        })
+        order = self._create_so(
+            order_line=[Command.create({"product_id": self.product_C.id})]
+        )  # 100, untaxed
+        order._update_programs_and_rewards()
+        # Raw: 0.105 * 100 = 10.5 points - would stay 10.5 with a fixed 2-decimal precision,
+        # but must round down to 10.0 with a whole-number program currency.
+        self.assertEqual(sum(order.coupon_point_ids.mapped("points")), 10.0)
