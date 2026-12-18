@@ -5,6 +5,7 @@ import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as StockPaymentScreen from "@pos_stock/../tests/pos/tours/utils/payment_screen_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
+import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 import { registry } from "@web/core/registry";
 
 const { DateTime } = luxon;
@@ -13,6 +14,8 @@ const nextYear = DateTime.now().year + 1;
 registry.category("web_tour.tours").add("test_edit_paid_order_stock", {
     steps: () =>
         [
+            // The shipping date must not shift to the previous day in negative UTC offsets
+            ProductScreen.setTimeZone("America/New_York"),
             Chrome.startPoS(),
             Dialog.confirm("Open Register"),
             ProductScreen.addOrderline("Desk Organizer"),
@@ -32,11 +35,12 @@ registry.category("web_tour.tours").add("test_edit_paid_order_stock", {
             ProductScreen.addOrderline("Desk Organizer"),
             ProductScreen.clickPayButton(),
             PaymentScreen.clickPaymentMethod("Cash"),
-            PaymentScreen.clickPartnerButton(),
-            PaymentScreen.clickCustomer("APartner Full"),
             // This will set today's date as shipping date
             StockPaymentScreen.clickShipLaterButton(),
+            // Ship later requires a customer: validating asks for one
             PaymentScreen.clickValidate(),
+            Dialog.confirm(),
+            PartnerList.clickPartner("APartner Full"),
             FeedbackScreen.isShown(),
             StockFeedbackScreen.checkTicketData({
                 is_shipping_date: true,
