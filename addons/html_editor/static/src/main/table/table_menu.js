@@ -7,11 +7,19 @@ import {
 } from "@html_editor/utils/dom_info";
 import { closestElement } from "@html_editor/utils/dom_traversal";
 import { getRowIndex } from "@html_editor/utils/table";
-import { Component, onMounted, onWillUnmount, useProps, signal, t, useListener } from "@odoo/owl";
+import {
+    Component,
+    onMounted,
+    onPatched,
+    onWillUnmount,
+    useProps,
+    signal,
+    t,
+    useListener,
+} from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
-import { useLayoutEffect } from "@web/owl2/utils";
 import { useCrossDocumentListener } from "../../utils/hooks";
 
 export class TableMenu extends Component {
@@ -58,28 +66,32 @@ export class TableMenu extends Component {
             this.menuRef()?.removeEventListener("pointerdown", onPointerDown);
         });
         useCrossDocumentListener(this.props.document, "pointerup", this.onPointerUp.bind(this));
-        useLayoutEffect(
-            () => {
-                const { type, target } = this.props;
-                this.tableGrid = this.props.buildTableGrid(closestElement(target, "table"));
-                const rowIndex = getRowIndex(target.parentElement);
-                const colIndex = this.tableGrid[rowIndex].indexOf(target);
-                this.anchorCell =
-                    type === "column" ? this.tableGrid[0][colIndex] : this.tableGrid[rowIndex][0];
-                if (type === "column") {
-                    this.isFirst = this.anchorCell.cellIndex === 0;
-                    this.isLast = !this.anchorCell.nextElementSibling;
-                } else {
-                    const tr = this.anchorCell.parentElement;
-                    this.isFirst = !tr.previousElementSibling;
-                    this.isLast = !tr.nextElementSibling;
-                    this.isTableHeader = [...tr.children][0].nodeName === "TH";
-                }
-                this.items = type === "column" ? this.colItems() : this.rowItems();
-                this.updatePosition();
-            },
-            () => [this.props.target]
-        );
+        let menuTarget;
+        const onTargetChange = () => {
+            const { type, target } = this.props;
+            if (target === menuTarget) {
+                return;
+            }
+            menuTarget = target;
+            this.tableGrid = this.props.buildTableGrid(closestElement(target, "table"));
+            const rowIndex = getRowIndex(target.parentElement);
+            const colIndex = this.tableGrid[rowIndex].indexOf(target);
+            this.anchorCell =
+                type === "column" ? this.tableGrid[0][colIndex] : this.tableGrid[rowIndex][0];
+            if (type === "column") {
+                this.isFirst = this.anchorCell.cellIndex === 0;
+                this.isLast = !this.anchorCell.nextElementSibling;
+            } else {
+                const tr = this.anchorCell.parentElement;
+                this.isFirst = !tr.previousElementSibling;
+                this.isLast = !tr.nextElementSibling;
+                this.isTableHeader = [...tr.children][0].nodeName === "TH";
+            }
+            this.items = type === "column" ? this.colItems() : this.rowItems();
+            this.updatePosition();
+        };
+        onMounted(onTargetChange);
+        onPatched(onTargetChange);
         if (this.props.document.defaultView.frameElement) {
             useListener(this.props.document, "scroll", () => {
                 this.updatePosition();
