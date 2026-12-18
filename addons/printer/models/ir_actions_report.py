@@ -24,7 +24,7 @@ def thermal_printer_format(data, rotate_landscape=True) -> bytes:
     with a width of 576px to fit the ePOS printer paper width"""
     img = Image.open(BytesIO(data)).convert("L")  # convert to grayscale
 
-    if rotate_landscape and img.width > img.height:
+    if rotate_landscape and img.width > EPOS_PAPER_WIDTH_DOTS:
         img = img.rotate(90, expand=True)  # ensure portrait mode
 
     ratio = EPOS_PAPER_WIDTH_DOTS / img.width
