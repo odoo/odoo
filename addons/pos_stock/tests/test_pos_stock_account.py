@@ -222,7 +222,7 @@ class TestPoSStock(TestPosStockCommon):
         orders.append(self.create_ui_order_data([(self.product4, 1)]))
 
         # sync orders
-        order = self.env['pos.order'].sync_from_ui(orders)
+        self.env['pos.order'].sync_from_ui(orders)
 
         # check values before closing the session
         self.assertEqual(1, self.pos_session.order_count)
