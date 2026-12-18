@@ -18,10 +18,7 @@
                         >
                             <img
                                 loading="lazy"
-                                t-att-src="(
-                                    accessoryProduct.image_uri
-                                    || `/web/image/product.product/${accessoryProduct.id}/image_128`
-                                )"
+                                t-att-src="accessoryProduct.image_uri || accessoryProduct.image_url"
                                 class="img border rounded"
                             />
                         </a>

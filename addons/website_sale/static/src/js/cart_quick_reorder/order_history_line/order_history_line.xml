@@ -7,7 +7,7 @@
                 <div class="o_cart_product_image">
                     <img
                         loading="lazy"
-                        t-att-src="`/web/image/product.product/${this.props.product_id}/image_128`"
+                        t-att-src="this.props.image_url"
                         class="img border rounded"
                         t-att-alt="this.props.name_short"
                     />

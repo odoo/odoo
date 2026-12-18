@@ -337,12 +337,14 @@ class SaleOrderLine(models.Model):
         }
 
         if not product_sudo:  # e.g. a line added from the backend with a description only
-            line_data["image_uri"] = "/web/static/img/placeholder.png"
+            line_data["image_url"] = "/web/static/img/placeholder.png"
             return line_data
 
         line_data.update({
             "product_id": product_sudo.id,
             "website_url": product_sudo.website_url,
+            # Its `unique` URL, which the browser caches
+            "image_url": self.order_id.website_id.image_url(product_sudo, "image_128"),
             "product_base_unit_price": product_sudo._get_base_unit_price(
                 cart_display_price / self.product_uom_qty
             )
@@ -386,6 +388,8 @@ class SaleOrderLine(models.Model):
             "name_short": self.name_short,
             "product_id": self.product_id.id,
             "product_tmpl_id": self.product_id.product_tmpl_id.id,
+            # Its `unique` URL, which the browser caches
+            "image_url": self.order_id.website_id.image_url(self.product_id, "image_128"),
             "combination_info_variant": self.product_id._get_combination_info_variant(),
             "product_uom_qty": self.product_uom_qty,
         }

@@ -15,6 +15,8 @@ export class OrderHistoryLine extends Component {
         id: t.number(),
         product_id: t.number(),
         product_tmpl_id: t.number(),
+        // The `unique` URL of the product's image, which the browser caches
+        image_url: t.string(),
         name_short: t.string(),
         uom_name: t.string().optional(),
         product_uom_qty: t.number(),

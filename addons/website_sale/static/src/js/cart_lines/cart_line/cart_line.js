@@ -38,8 +38,10 @@ export class CartLine extends Component {
         // Additional details shown in the cart summary, e.g. the event slot.
         short_summary: t.array(t.string()),
         website_url: t.string().optional(),
-        // The image to show instead of the product's one: its raw data for the unsellable lines,
-        // or a placeholder for the lines without product.
+        // The URL of the product's image, with its `unique` parameter so that the browser caches
+        // it, or a placeholder for the lines without product.
+        image_url: t.string(),
+        // The raw data of the product's image, shown instead for the unsellable lines.
         image_uri: t.string().optional(),
         is_sellable: t.boolean().optional(true),
         is_combo: t.boolean().optional(false),

@@ -1815,6 +1815,8 @@ class SaleOrder(models.Model):
                     if not accessory.website_published and accessory.image_128
                     else False
                 ),
+                # Its `unique` URL, which the browser caches
+                "image_url": self.website_id.image_url(accessory, "image_128"),
                 "description_sale": accessory.description_sale,
                 "combination_info": accessory._get_combination_info_variant(),
             }
