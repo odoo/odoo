@@ -483,7 +483,7 @@ registry.category("web_tour.tours").add("test_product_create_update_from_fronten
 
             ProductScreen.clickDisplayedProduct("Test Frontend Product Edited"),
             inLeftSide([
-                ...ProductScreen.selectedOrderlineHasDirect(
+                ...ProductScreen.ensureSelectedOrderlineHas(
                     "Test Frontend Product Edited",
                     "1",
                     "50.0"
@@ -850,6 +850,13 @@ registry.category("web_tour.tours").add("test_pos_ui_round_globally", {
             ProductScreen.clickDisplayedProduct("Test Product 1"),
             ProductScreen.clickDisplayedProduct("Test Product 2"),
             inLeftSide([
+                // On mobile, opening the cart does not select a line, so the numpad is hidden.
+                ...Order.doesNotHaveLine({ withClass: ".selected" }).map((step) => ({
+                    ...step,
+                    isActive: ["mobile"],
+                })),
+                { ...negateStep(Numpad.isVisible()), isActive: ["mobile"] },
+                ...ProductScreen.ensureSelectedOrderlineHas("Test Product 2"),
                 ...["+/-"].map(Numpad.click),
                 ...ProductScreen.selectedOrderlineHasDirect("Test Product 2", "-1.0"),
             ]),
@@ -869,6 +876,7 @@ registry.category("web_tour.tours").add("test_weight_product", {
             Dialog.confirm("Open Register"),
             ProductScreen.clickDisplayedProduct("Vanela Gathiya"),
             inLeftSide([
+                ...ProductScreen.ensureSelectedOrderlineHas("Vanela Gathiya"),
                 Numpad.click("Price"),
                 Numpad.click("4"),
                 Numpad.click("0"),
@@ -883,6 +891,7 @@ registry.category("web_tour.tours").add("test_weight_product", {
             ProductConfiguratorPopup.pickRadio("Leather"),
             Chrome.clickBtn("Add"),
             inLeftSide([
+                ...ProductScreen.ensureSelectedOrderlineHas("Configurable Chair"),
                 Numpad.click("Price"),
                 Numpad.click("4"),
                 Numpad.click("0"),

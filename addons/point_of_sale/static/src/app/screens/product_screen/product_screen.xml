@@ -6,8 +6,8 @@
                 class="leftpane d-flex flex-column pb-2 border-end bg-view">
                 <OrderSummary />
                 <div class="pads px-2">
-                    <div class="control-buttons d-flex justify-content-between gap-2 w-100 py-2">
-                        <ControlButtons t-if="!this.pos.ui.isMedium()" onClickMore.bind="this.displayAllControlPopup"/>
+                    <div t-if="!this.pos.ui.isMedium()" class="control-buttons d-flex justify-content-between gap-2 w-100 py-2">
+                        <ControlButtons onClickMore.bind="this.displayAllControlPopup"/>
                     </div>
                     <div class="subpads d-flex flex-column gap-2">
                         <Numpad t-if="!this.currentOrder?.isEmpty() and this.pos.getOrder()?.uiState.selected_orderline_uuid" class="'d-grid'" buttons="this.getNumpadButtons()" onClick.bind="this.onNumpadClick"/>

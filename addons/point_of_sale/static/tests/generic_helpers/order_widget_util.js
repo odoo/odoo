@@ -123,10 +123,18 @@ export function hasSubtotal(amount) {
     ];
 }
 export function hasTax(amount) {
-    return {
-        content: `order total tax is '${amount}'`,
-        trigger: `.order-summary .tax:contains("${amount}")`,
-    };
+    return [
+        {
+            isActive: ["desktop"],
+            content: `order total tax is '${amount}'`,
+            trigger: `.order-summary .tax:contains("${amount}")`,
+        },
+        {
+            isActive: ["mobile"],
+            content: `order total tax is '${amount}'`,
+            trigger: `.order-summary .tax:contains("${amount}"):not(:visible)`,
+        },
+    ];
 }
 export function hasInternalNote(note) {
     return [

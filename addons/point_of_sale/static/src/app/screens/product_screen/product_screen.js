@@ -486,6 +486,9 @@ export class ProductScreen extends Component {
     toggleProductMobileScreenDisplayMode() {
         this.pos.ui.stopCameraScan();
         this.pos.ui.toggleProductMobileScreenDisplayMode();
+        if (this.pos.ui.isProductScreenOnCart) {
+            this.currentOrder.deselectOrderline();
+        }
     }
 
     getProductImage(product) {
