@@ -1778,8 +1778,7 @@ class SaleOrder(models.Model):
                         line_price_total = self._get_order_line_price(line, "price_total")
                         points_per_unit = float_round(
                             (rule.reward_point_amount * line_price_total / line.product_uom_qty),
-                            # TODO(loti): should we use the currency's rounding instead?
-                            precision_digits=2,
+                            precision_rounding=program.currency_id.rounding,
                             rounding_method="DOWN",
                         )
                         if not points_per_unit:
@@ -1818,8 +1817,7 @@ class SaleOrder(models.Model):
 
                 points += float_round(
                     rule.reward_point_amount * amount_paid,
-                    # TODO(loti): should we use the currency's rounding instead?
-                    precision_digits=2,
+                    precision_rounding=program.currency_id.rounding,
                     rounding_method="DOWN",
                 )
             elif rule.reward_point_mode == "unit":
