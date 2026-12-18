@@ -1,4 +1,14 @@
 /* ------- List renderer ------- */
+
+@property --ListRenderer-shadow-start-color { syntax: "<color>"; inherits: false; initial-value: transparent; }
+@property --ListRenderer-shadow-end-color { syntax: "<color>"; inherits: false; initial-value: transparent; }
+
+@keyframes ListRenderer-scroll-shadow {
+    0% { --ListRenderer-shadow-start-color: transparent; --ListRenderer-shadow-end-color: var(--ListRenderer-shadow-color); }
+    2%, 98% { --ListRenderer-shadow-start-color: var(--ListRenderer-shadow-color); --ListRenderer-shadow-end-color: var(--ListRenderer-shadow-color); }
+    100% { --ListRenderer-shadow-start-color: var(--ListRenderer-shadow-color); --ListRenderer-shadow-end-color: transparent; }
+}
+
 .o_list_renderer {
     --ListRenderer-table-padding-x: var(--o-bs-table-cell-padding-x-sm);
     --ListRenderer-thead-padding-y: var(--o-bs-spacer-4);
@@ -27,6 +37,76 @@
 
     @media print {
         width: 100% !important;
+    }
+
+    @media screen and (max-width: 767.98px) {
+        &.table-responsive {
+            display: grid;
+            align-content: start;
+            container-type: inline-size;
+            scroll-timeline: --ListRenderer-scroll inline;
+            --ListRenderer-shadow-color: rgba(0, 0, 0, 0.17);
+            --ListRenderer-shadow-size: 30px;
+
+            > table:is(:only-child, :nth-child(2)), &::after {
+                grid-area: 2 / 1;
+            }
+
+            &::after {
+                content: "";
+                position: sticky;
+                inset-inline-start: 0;
+                z-index: calc(var(--sticky-header-zindex) + 1);
+                width: 100cqi;
+                pointer-events: none;
+                background: linear-gradient(
+                    to right,
+                    var(--ListRenderer-shadow-start-color),
+                    color-mix(in srgb, var(--ListRenderer-shadow-start-color) 63%, transparent) calc(var(--ListRenderer-shadow-size) * 0.2),
+                    color-mix(in srgb, var(--ListRenderer-shadow-start-color) 34%, transparent) calc(var(--ListRenderer-shadow-size) * 0.4),
+                    color-mix(in srgb, var(--ListRenderer-shadow-start-color) 11%, transparent) calc(var(--ListRenderer-shadow-size) * 0.67),
+                    transparent var(--ListRenderer-shadow-size),
+                    transparent calc(100% - var(--ListRenderer-shadow-size)),
+                    color-mix(in srgb, var(--ListRenderer-shadow-end-color) 11%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.67),
+                    color-mix(in srgb, var(--ListRenderer-shadow-end-color) 34%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.4),
+                    color-mix(in srgb, var(--ListRenderer-shadow-end-color) 63%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.2),
+                    var(--ListRenderer-shadow-end-color)
+                );
+                mask-image: linear-gradient(to bottom, transparent, black 1rem);
+            }
+
+            &::after, .o_list_table .o_list_actions_header {
+                @supports (animation-timeline: scroll()) {
+                    animation: ListRenderer-scroll-shadow linear both;
+                    animation-timeline: --ListRenderer-scroll;
+                }
+            }
+
+            .o_list_table .o_list_actions_header {
+                z-index: calc(var(--sticky-header-zindex) + 2) !important;
+                padding-right: calc(var(--o-bs-spacer-2) + 1.5rem);
+                background:
+                    linear-gradient(var(--o-webclient-background-color), transparent 1rem),
+                    linear-gradient(
+                        to right,
+                        transparent calc(100% - var(--ListRenderer-shadow-size)),
+                        color-mix(in srgb, var(--ListRenderer-shadow-end-color) 11%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.67),
+                        color-mix(in srgb, var(--ListRenderer-shadow-end-color) 34%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.4),
+                        color-mix(in srgb, var(--ListRenderer-shadow-end-color) 63%, transparent) calc(100% - var(--ListRenderer-shadow-size) * 0.2),
+                        var(--ListRenderer-shadow-end-color)
+                    ),
+                    var(--ListRenderer-thead-bg-color);
+            }
+
+            .o_optional_columns .btn {
+                border-color: var(--border-color);
+                box-shadow: -24px 0 16px -4px var(--o-webclient-background-color);
+
+                &:not(.o_invalid_optional_columns_button) {
+                    background-color: var(--o-view-background-color);
+                }
+            }
+        }
     }
 
     th, td {
