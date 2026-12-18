@@ -588,6 +588,37 @@ class TestTimeRuleAllocationLog(TransactionCase):
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="The day still lacks 4h")
 
+    def test_reevaluation_of_next_day_keeps_deficit_credit(self):
+        """Running the rules on a day keeps the deficit credit of an output ending at its start."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMMIDNIGHT',
+            'requires_allocation': False,
+        })
+        other_type = self.env['hr.work.entry.type'].create({
+            'name': 'Other Work', 'code': 'ULMOTHERMID',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        self.env['hr.attendance'].create({
+            'employee_id': self.emp.id,
+            'check_in': datetime(2022, 12, 12, 13),
+            'check_out': datetime(2022, 12, 12, 20),
+            'work_entry_type_id': other_type.id,
+        })
+        # Monday: 4h worked for 8h expected, the missing hours are placed after the occupied ones
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+        output = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)])
+        self.assertEqual((output.check_in, output.check_out), (datetime(2022, 12, 12, 20), datetime(2022, 12, 13)))
+
+        # Tuesday: 8h worked for 8h expected
+        self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 17))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="Monday is not evaluated again")
+        self.assertFalse(output.source_stale, "Monday is not evaluated again")
+
     def test_reevaluation_keeps_credit_of_cut_overtime(self):
         """Running a weekly rule again keeps the credit of the overtime a daily rule cut from an attendance.
 
