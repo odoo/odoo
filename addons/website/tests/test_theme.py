@@ -40,6 +40,15 @@ class TestTheme(common.TransactionCase):
         self.assertEqual(_get_header_template_key(), key,
                          "Ensuring it works also for non default template.")
 
+    def test_reset_footer_content_width(self):
+        """Switching theme resets the footer content width to "Regular"."""
+        website = self.env.ref('base.default_website')
+        ThemeUtils = self.env['theme.utils'].with_context(website_id=website.id)
+        ThemeUtils.enable_view('website.footer_content_width_small')
+        ThemeUtils._reset_default_config()
+        view = website.with_context(website_id=website.id).viewref('website.footer_content_width_small')
+        self.assertFalse(view.active)
+
     def test_theme_installed_on_current_website(self):
         """The theme in use is flagged for the current website only."""
         website = self.env.ref('base.default_website')

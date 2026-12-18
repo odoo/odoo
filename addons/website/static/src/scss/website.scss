@@ -773,6 +773,42 @@ $-header-nav-link-height: $nav-link-height;
     }
 }
 
+/* Footer content width, set by a class on <footer> so it is never saved in the
+   footer content. Blocks have no own content width option in the footer, so
+   every container follows it, whatever its default width. */
+#wrapwrap > footer {
+    /* Regular: same as `.container`. */
+    :is(#footer > section, .o_footer_copyright) > :is(.container, .container-fluid, .o_container_small) {
+        @media (min-width: 576px) { /* media-breakpoint-up(sm) */
+            max-width: var(--o-bs-container-max-width-sm);
+        }
+        @media (min-width: 768px) { /* media-breakpoint-up(md) */
+            max-width: var(--o-bs-container-max-width-md);
+        }
+        @media (min-width: 992px) { /* media-breakpoint-up(lg) */
+            max-width: var(--o-bs-container-max-width-lg);
+        }
+        @media (min-width: 1200px) { /* media-breakpoint-up(xl) */
+            max-width: var(--o-bs-container-max-width-xl);
+        }
+        @media (min-width: 1400px) { /* media-breakpoint-up(xxl) */
+            max-width: var(--o-bs-container-max-width-xxl);
+        }
+    }
+
+    /* Small: same as `.o_container_small`. */
+    &.o_footer_content_width_small :is(#footer > section, .o_footer_copyright) > :is(.container, .container-fluid, .o_container_small) {
+        @media (min-width: 992px) { /* media-breakpoint-up(lg) */
+            max-width: var(--o-bs-container-max-width-md);
+        }
+    }
+
+    /* Full: same as `.container-fluid`. */
+    &.o_footer_content_width_fluid :is(#footer > section, .o_footer_copyright) > :is(.container, .container-fluid, .o_container_small) {
+        max-width: none;
+    }
+}
+
 h2 {
     color: map-get($colors, 'o-cc1-h2');
 }
