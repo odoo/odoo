@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="html_editor.ReadonlySyntaxHighlighting">
+        <span class="o_readonly_code" t-ref="this.codeRef"/>
+        <CopyButton
+            t-if="this.props.showCopyButton"
+            className="'btn-sm border-0 py-1 px-0 o_readonly_code_copy d-print-none'"
+            content="this.props.value"
+            successText.translate="Code copied to the clipboard.
+        "/>
+    </t>
+</templates>

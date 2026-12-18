@@ -3160,3 +3160,32 @@ test("embedded file name stays editable after toggling its inline preview twice"
     expect('[data-embedded="file"] input').toBeVisible();
     expect('[data-embedded="file"] input').toBeFocused();
 });
+
+test("copy button is available in a readonly code block and copies its code", async () => {
+    patch(window.navigator.clipboard, {
+        async writeText(text) {
+            expect.step(text);
+        },
+    });
+    Partner._records = [
+        {
+            id: 1,
+            txt: `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="javascript">const a = 1;<br>const b = 2;</pre>`,
+        },
+    ];
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" readonly="1" options="{'embedded_components': True}"/>
+            </form>`,
+    });
+    const copyButton = await waitFor(`[name="txt"] .o_readonly pre .o_readonly_code_copy`);
+    await expectElementCount("pre > .o_readonly_code", 1);
+    expect(`pre .o_readonly_code`).toHaveText("const a = 1;\nconst b = 2;");
+
+    await click(copyButton);
+    expect.verifySteps(["const a = 1;\nconst b = 2;"]);
+});

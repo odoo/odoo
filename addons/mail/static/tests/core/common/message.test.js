@@ -125,6 +125,21 @@ test("code block embedded in an email message's body should be ignored", async (
     );
 });
 
+test("code block of a message has no copy button", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Jeanne" });
+    pyEnv["mail.message"].create({
+        body: `<pre data-embedded="readonlySyntaxHighlighting" data-language-id="plaintext">print('hello')</pre>`,
+        message_type: "comment",
+        model: "res.partner",
+        res_id: partnerId,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor("pre[data-embedded-mounted] .o_readonly_code:text(print('hello'))");
+    await waitForNone(".o_readonly_code_copy");
+});
+
 test("read more button of an email message shows its icon", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Jeanne" });
