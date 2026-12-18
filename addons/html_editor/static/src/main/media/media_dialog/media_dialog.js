@@ -207,7 +207,9 @@ export class MediaDialog extends Component {
             });
             return;
         }
-        await this.preProcessSave();
+        if ((await this.preProcessSave()) === false) {
+            return;
+        }
         const selectedMedia = this.selectedMedia[tab];
         // TODO In master: clean the save method so it performs the specific
         // adaptation before saving from the active media selector and find a
