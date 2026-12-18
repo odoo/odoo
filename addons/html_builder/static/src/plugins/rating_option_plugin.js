@@ -15,6 +15,7 @@ export class RatingOptionPlugin extends Plugin {
             CustomIconAction,
             ActiveIconsNumberAction,
             TotalIconsNumberAction,
+            RatingColorAction,
         },
     };
 }
@@ -79,7 +80,19 @@ export class CustomIconAction extends BuilderAction {
         editingElement.dataset.inactiveCustomIcon = oiInactiveCustomIcons;
         const filledKey = isCustomActive ? "activeCustomIconFilled" : "inactiveCustomIconFilled";
         editingElement.dataset[filledKey] = isFilled;
+        // The inactive icons keep the fill they had before the pick
+        if (isCustomActive && !editingElement.dataset.inactiveCustomIconFilled) {
+            editingElement.dataset.inactiveCustomIconFilled = !(
+                hasStandardIcons(editingElement) && haveSameIconColor(editingElement)
+            );
+        }
         editingElement.dataset.ratingIcon = "dark_mode";
+    }
+}
+export class RatingColorAction extends BuilderAction {
+    static id = "ratingColor";
+    apply({ editingElement }) {
+        renderIcons(editingElement.closest(".s_rating"));
     }
 }
 export class ActiveIconsNumberAction extends BuilderAction {
@@ -160,11 +173,14 @@ function renderIcons(editingElement) {
     const iconType = getIconType(editingElement);
     const activeIconName = getActiveCustomIcons(editingElement) || iconType;
     const inactiveIconName = getInactiveCustomIcons(editingElement) || iconType;
-    // A group with no picked fill keep it's default: filled if active, else hollow.
-    const activeIconClass =
-        editingElement.dataset.activeCustomIconFilled === "false" ? "oi" : "oi oi-filled";
-    const inactiveIconClass =
-        editingElement.dataset.inactiveCustomIconFilled === "true" ? "oi oi-filled" : "oi";
+    // A group with no picked fill is filled, except standard inactive icons
+    // of the active icons' color: hollow, so that both groups stay distinct.
+    const { activeCustomIconFilled, inactiveCustomIconFilled } = editingElement.dataset;
+    const activeIconClass = activeCustomIconFilled === "false" ? "oi" : "oi oi-filled";
+    const isInactiveFilled = inactiveCustomIconFilled
+        ? inactiveCustomIconFilled === "true"
+        : !(hasStandardIcons(editingElement) && haveSameIconColor(editingElement));
+    const inactiveIconClass = isInactiveFilled ? "oi oi-filled" : "oi";
 
     const activeIconEls = getActiveIcons(editingElement);
     const inactiveIconEls = getInactiveIcons(editingElement);
@@ -176,4 +192,13 @@ function renderIcons(editingElement) {
         inactiveIconEl.className = inactiveIconClass;
         inactiveIconEl.dataset.icon = inactiveIconName;
     });
+}
+function hasStandardIcons(editingElement) {
+    return getIconType(editingElement) !== "dark_mode";
+}
+function haveSameIconColor(editingElement) {
+    const [activeColor, inactiveColor] = ["active", "inactive"].map(
+        (group) => getComputedStyle(editingElement.querySelector(`.s_rating_${group}_icons`)).color
+    );
+    return activeColor === inactiveColor;
 }
