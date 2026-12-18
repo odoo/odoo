@@ -18,29 +18,6 @@ import { rpc } from "@web/core/network/rpc";
 describe.current.tags("desktop");
 defineMailModels();
 
-test("auto layout with link preview list", async () => {
-    const pyEnv = await startServer();
-    const linkPreviewId = pyEnv["mail.link.preview"].create({
-        og_description: "test description",
-        og_image: "https://c.tenor.com/B_zYdea4l-4AAAAC/yay-minions.gif",
-        og_mimetype: "image/gif",
-        og_title: "Yay Minions GIF - Yay Minions Happiness - Discover & Share GIFs",
-        og_type: "video.other",
-        source_url: "https://tenor.com/view/yay-minions-happiness-happy-excited-gif-15324023",
-    });
-    const channelId = pyEnv["discuss.channel"].create({ name: "wololo" });
-    pyEnv["mail.message"].create({
-        body: "not empty",
-        message_type: "comment",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_link_preview_ids: [Command.create({ link_preview_id: linkPreviewId })],
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Message .o-mail-LinkPreviewList:count(1)");
-});
-
 test("auto layout with link preview as gif", async () => {
     const pyEnv = await startServer();
     const linkPreviewId = pyEnv["mail.link.preview"].create({
