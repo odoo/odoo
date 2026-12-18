@@ -109,6 +109,16 @@ export class AttachmentList extends Component {
 
     /**
      * @param {import("models").Attachment} attachment
+     * @returns {string}
+     */
+    getUnlinkConfirmationBody(attachment) {
+        return _t('Ready to say goodbye to "%(name)s"?\nIt will be gone forever!', {
+            name: attachment.name,
+        });
+    }
+
+    /**
+     * @param {import("models").Attachment} attachment
      * @param {import("models").Attachment[]} [duplicates] every attachment the
      *  clicked one stands for, itself alone most of the time
      */
@@ -138,14 +148,11 @@ export class AttachmentList extends Component {
         }
         return new Promise((resolve) => {
             this.dialog.add(ConfirmationDialog, {
-                title: _t("Delete Attachment"),
-                body: _t(
-                    'Are you sure you want to delete "%(name)s"?\nThis action cannot be undone.',
-                    {
-                        name: attachment.name,
-                    }
-                ),
-                confirmLabel: _t("Delete Attachment"),
+                title: _t("Bye-bye, attachment!"),
+                body: this.getUnlinkConfirmationBody(attachment),
+                confirmLabel: _t("Delete"),
+                confirmClass: "btn-danger",
+                cancelLabel: _t("No, keep it"),
                 cancel: () => resolve(false),
                 confirm: () => {
                     this.onConfirmUnlink(duplicates);
