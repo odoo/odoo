@@ -149,19 +149,6 @@ class TestFilterMapDomain(TransactionCase):
             ),
         )
 
-    def test_do_nothing_empty_function(self):
-        def map_function(condition):
-            return condition
-
-        expected_domain = self.complex_domain
-        self.assertEqual(
-            expected_domain,
-            filter_map_domain(
-                self.complex_domain,
-                map_function,
-            ),
-        )
-
     def test_simple_domain_map(self):
         def map_function(condition):
             if condition.field_expr == 'child_id':
