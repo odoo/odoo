@@ -178,7 +178,8 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
             'move_type': 'in_invoice',
             'invoice_date': fields.Date.from_string('2014-12-18'),
             'amount_untaxed': 28.75,
-            'amount_tax': 6.33,
+            'amount_tax': 6.32,
+            'amount_total': 35.07,
             'invoice_line_ids': [{
                 'quantity': 5.0,
                 'price_unit': 1.0,
@@ -1193,3 +1194,36 @@ class TestItEdiImport(TestItEdi, TestAccountEdiProxyUser):
         ):
             invoice = self._assert_import_invoice('IT01234567890_FPR01.xml', [{'move_type': 'in_invoice'}])
             self.assertEqual(invoice.message_main_attachment_id.mimetype, 'application/pdf')
+
+    def _import_rounding_bill(self, document_data, xml_to_apply=''):
+        """ Import IT01234567890_FPR01.xml (5.00 + 1.10 VAT = 6.10) with extra DatiGeneraliDocumento nodes. """
+        bill = self._assert_import_invoice('IT01234567890_FPR01.xml', [{}], f"""
+            {xml_to_apply}
+            <xpath expr="//DatiGeneraliDocumento" position="inside">{document_data}</xpath>
+        """)
+        return bill, bill.line_ids.filtered(lambda line: line.display_type == 'rounding')
+
+    def test_import_rounding_document_total(self):
+        bill, rounding_line = self._import_rounding_bill('<ImportoTotaleDocumento>6.11</ImportoTotaleDocumento>')
+        self.assertRecordValues(bill, [{'amount_total': 6.11}])
+        self.assertRecordValues(rounding_line, [{'debit': 0.01, 'account_id': bill.invoice_line_ids.account_id.id}])
+
+    def test_import_rounding_arrotondamento(self):
+        bill, rounding_line = self._import_rounding_bill(
+            '<ImportoTotaleDocumento>6.10</ImportoTotaleDocumento><Arrotondamento>-0.10</Arrotondamento>',
+        )
+        self.assertRecordValues(bill, [{'amount_total': 6.0}])
+        self.assertRecordValues(rounding_line, [{'credit': 0.1, 'account_id': self.company.cash_rounding_profit_account_id.id}])
+        bill.invoice_line_ids[0].price_unit = 2.0
+        self.assertRecordValues(bill.line_ids.filtered(lambda line: line.display_type == 'rounding'), [{'credit': 0.1}])
+
+    def test_import_rounding_foreign_currency(self):
+        self.setup_other_currency('USD', rates=[('2014-01-01', 2.0)]).rate_ids.company_id = self.company
+        bill, rounding_line = self._import_rounding_bill('<ImportoTotaleDocumento>6.12</ImportoTotaleDocumento>', """
+            <xpath expr="//DatiGeneraliDocumento/Divisa" position="replace"><Divisa>USD</Divisa></xpath>
+            <xpath expr="//DatiRiepilogo/Imposta" position="replace"><Imposta>1.08</Imposta></xpath>
+        """)
+        self.assertRecordValues(bill.line_ids.filtered('tax_line_id') + rounding_line, [
+            {'amount_currency': 1.08, 'balance': 0.54},
+            {'amount_currency': 0.04, 'balance': 0.02},
+        ])
