@@ -164,109 +164,106 @@ class TestHrContractVersions(TransactionCase):
             expected_contract_versions[0]
         )
 
-    def test_1contract_5version_w_date_start(self):
-        # All versions of the contract should be retrieved
-        expected_contract_versions, _ = self.setup_1contract_5version()
-        self.assert_get_contract_versions(
-            date(2025, 3, 1),
-            None,
-            [expected_contract_versions]
-        )
-        # The last version of the contract should be retrieved
-        self.assert_get_contracts(
-            date(2025, 3, 1),
-            None,
-            True,
-            expected_contract_versions[-1]
-        )
-        # We need to retrieve the version closest and before the start date. (first version of the contract)
-        self.assert_get_contracts(
-            date(2025, 3, 1),
-            None,
-            False,
-            expected_contract_versions[0]
-        )
-        # We need to retrieve the version closest and before the start date. (second version of the contract)
-        self.assert_get_contracts(
-            date(2025, 4, 1),
-            None,
-            False,
-            expected_contract_versions[1]
-        )
+        with self.subTest(period='date_start'):
+            # All versions of the contract should be retrieved
+            self.assert_get_contract_versions(
+                date(2025, 3, 1),
+                None,
+                [expected_contract_versions]
+            )
+            # The last version of the contract should be retrieved
+            self.assert_get_contracts(
+                date(2025, 3, 1),
+                None,
+                True,
+                expected_contract_versions[-1]
+            )
+            # We need to retrieve the version closest and before the start date. (first version of the contract)
+            self.assert_get_contracts(
+                date(2025, 3, 1),
+                None,
+                False,
+                expected_contract_versions[0]
+            )
+            # We need to retrieve the version closest and before the start date. (second version of the contract)
+            self.assert_get_contracts(
+                date(2025, 4, 1),
+                None,
+                False,
+                expected_contract_versions[1]
+            )
 
-    def test_1contract_5version_w_date_start_date_end(self):
-        # all versions of the contract should be retrieved (even if versions are not in the range)
-        expected_contract_versions, _ = self.setup_1contract_5version()
-        self.assert_get_contract_versions(
-            date(2025, 5, 15),
-            date(2025, 6, 15),
-            [expected_contract_versions]
-        )
-        # We need to retrieve the version closest and before the end date.
-        self.assert_get_contracts(
-            date(2025, 4, 15),
-            date(2025, 6, 15),
-            True,
-            expected_contract_versions[2]
-        )
-        # We need to retrieve the version closest and before the start date.
-        self.assert_get_contracts(
-            date(2025, 4, 15),
-            date(2025, 6, 15),
-            False,
-            expected_contract_versions[1]
-        )
-        # We need to retrieve the version closest and before the end date.
-        self.assert_get_contracts(
-            date(2025, 6, 15),
-            date(2025, 7, 15),
-            True,
-            expected_contract_versions[3]
-        )
-        # We need to retrieve the version closest and before the start date.
-        self.assert_get_contracts(
-            date(2025, 6, 15),
-            date(2025, 8, 15),
-            False,
-            expected_contract_versions[2]
-        )
+        with self.subTest(period='date_start and date_end'):
+            # all versions of the contract should be retrieved (even if versions are not in the range)
+            self.assert_get_contract_versions(
+                date(2025, 5, 15),
+                date(2025, 6, 15),
+                [expected_contract_versions]
+            )
+            # We need to retrieve the version closest and before the end date.
+            self.assert_get_contracts(
+                date(2025, 4, 15),
+                date(2025, 6, 15),
+                True,
+                expected_contract_versions[2]
+            )
+            # We need to retrieve the version closest and before the start date.
+            self.assert_get_contracts(
+                date(2025, 4, 15),
+                date(2025, 6, 15),
+                False,
+                expected_contract_versions[1]
+            )
+            # We need to retrieve the version closest and before the end date.
+            self.assert_get_contracts(
+                date(2025, 6, 15),
+                date(2025, 7, 15),
+                True,
+                expected_contract_versions[3]
+            )
+            # We need to retrieve the version closest and before the start date.
+            self.assert_get_contracts(
+                date(2025, 6, 15),
+                date(2025, 8, 15),
+                False,
+                expected_contract_versions[2]
+            )
 
-    def test_1contract_5version_w_date_end(self):
-        # All versions of the contract should be retrieved
-        expected_contract_versions, _ = self.setup_1contract_5version()
-        self.assert_get_contract_versions(
-            None,
-            date(2025, 8, 31),
-            [expected_contract_versions]
-        )
-        # We need to retrieve the version closest and before the end date. (last version of the contract)
-        self.assert_get_contracts(
-            None,
-            date(2025, 8, 31),
-            True,
-            expected_contract_versions[-1]
-        )
-        # We need to retrieve the version closest and before the end date. (last version of the contract)
-        self.assert_get_contracts(
-            None,
-            date(2025, 7, 31),
-            True,
-            expected_contract_versions[-1]
-        )
-        # We need to retrieve the version closest and before the end date. (second to last version of the contract)
-        self.assert_get_contracts(
-            None,
-            date(2025, 7, 30),
-            True,
-            expected_contract_versions[-2]
-        )
-        # The first version of the contract should be retrieved
-        self.assert_get_contracts(
-            None,
-            date(2025, 8, 31),
-            False,
-            expected_contract_versions[0]
-        )
+        with self.subTest(period='date_end'):
+            # All versions of the contract should be retrieved
+            self.assert_get_contract_versions(
+                None,
+                date(2025, 8, 31),
+                [expected_contract_versions]
+            )
+            # We need to retrieve the version closest and before the end date. (last version of the contract)
+            self.assert_get_contracts(
+                None,
+                date(2025, 8, 31),
+                True,
+                expected_contract_versions[-1]
+            )
+            # We need to retrieve the version closest and before the end date. (last version of the contract)
+            self.assert_get_contracts(
+                None,
+                date(2025, 7, 31),
+                True,
+                expected_contract_versions[-1]
+            )
+            # We need to retrieve the version closest and before the end date. (second to last version of the contract)
+            self.assert_get_contracts(
+                None,
+                date(2025, 7, 30),
+                True,
+                expected_contract_versions[-2]
+            )
+            # The first version of the contract should be retrieved
+            self.assert_get_contracts(
+                None,
+                date(2025, 8, 31),
+                False,
+                expected_contract_versions[0]
+            )
 
     """ Timeline for this setup
         V  : versions
