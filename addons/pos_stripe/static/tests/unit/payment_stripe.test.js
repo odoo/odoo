@@ -40,7 +40,7 @@ beforeEach(() => {
             };
             return true;
         },
-        _showError(msg) {
+        showPaymentError(msg) {
             errors.push(msg);
         },
     });
@@ -214,7 +214,7 @@ test("skips tipping on the terminal when the order cannot take it", async () => 
         { set_tip_after_payment: false, self_ordering_mode: "kiosk" },
     ]) {
         Object.assign(store.config, config);
-        await method.payment_interface.collectPayment(line.amount);
+        await method.payment_interface.collectPayment(line.amount, line);
         skipped.push(skipTipping);
     }
     expect(skipped).toEqual([true, true, true]);

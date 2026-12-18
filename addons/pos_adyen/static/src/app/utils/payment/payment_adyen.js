@@ -1,8 +1,8 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
+import { ConnectionLostError } from "@web/core/network/rpc";
 const { DateTime } = luxon;
 
 const POLLING_INTERVAL_MS = 5000;
@@ -38,8 +38,7 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     sendPaymentAdjust(uuid) {
-        var order = this.pos.getOrder();
-        var line = order.getPaymentlineByUuid(uuid);
+        const line = this.pos.models["pos.payment"].getBy("uuid", uuid);
         var data = {
             originalReference: line.transaction_id,
             modificationAmount: {
@@ -56,32 +55,32 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     canBeAdjusted(uuid) {
-        var order = this.pos.getOrder();
-        var line = order.getPaymentlineByUuid(uuid);
+        const line = this.pos.models["pos.payment"].getBy("uuid", uuid);
         return ["mc", "visa", "amex", "discover"].includes(line.card_type);
     }
 
-    _handleOdooConnectionFailure(data = {}) {
-        // handle timeout
-        var line = this.pendingAdyenline();
-        if (line) {
-            line.setPaymentStatus("retry");
-        }
-        this._show_error(
-            _t(
-                "Could not connect to the Odoo server, please check your internet connection and try again."
-            )
+    _handleOdooConnectionFailure(data = {}, line) {
+        const connectionLost = data instanceof ConnectionLostError;
+        line?.setPaymentStatus(connectionLost ? "force_done" : "retry");
+        const connectionMessage = _t(
+            "Could not connect to the Odoo server, please check your internet connection and try again."
+        );
+        this.showPaymentError(
+            connectionLost
+                ? connectionMessage
+                : data.data?.message || data.message || connectionMessage,
+            { line }
         );
 
         return Promise.reject(data); // prevent subsequent onFullFilled's from being called
     }
 
-    _callAdyen(data, operation = false) {
+    _callAdyen(data, operation = false, line) {
         return this.callPaymentMethod("proxy_adyen_request", [
             [this.payment_method_id.id],
             data,
             operation,
-        ]).catch(this._handleOdooConnectionFailure.bind(this));
+        ]).catch((error) => this._handleOdooConnectionFailure(error, line));
     }
 
     _adyenGetSaleId() {
@@ -104,7 +103,7 @@ export class PaymentAdyen extends PaymentInterface {
         };
     }
 
-    _adyenPayData(line = this.pos.getOrder().getSelectedPaymentline()) {
+    _adyenPayData(line = this.pendingAdyenline()) {
         const order = line.pos_order_id;
         var config = this.pos.config;
         var data = {
@@ -166,17 +165,18 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     _adyenPay(uuid) {
-        const order = this.pos.getOrder();
-        const line = order.payment_ids.find((paymentLine) => paymentLine.uuid === uuid);
+        const line = this.pos.models["pos.payment"].getBy("uuid", uuid);
 
         if (line.amount < 0 && !line.uiState.adyenRefundTransactionId) {
-            this._show_error(_t("Cannot refund non-Adyen transactions via Adyen."));
+            this.showPaymentError(_t("Cannot refund non-Adyen transactions via Adyen."), { line });
             return false;
         }
 
         const data = line.amount < 0 ? this._adyenReversalData(line) : this._adyenPayData(line);
         line.setTerminalServiceId(this.most_recent_service_id);
-        return this._callAdyen(data).then((data) => this._adyenHandleResponse(data));
+        return this._callAdyen(data, false, line).then((data) =>
+            this._adyenHandleResponse(data, line)
+        );
     }
 
     _adyenCancel(line, ignore_error) {
@@ -200,21 +200,22 @@ export class PaymentAdyen extends PaymentInterface {
             },
         };
 
-        return this._callAdyen(data).then((data) => {
+        return this._callAdyen(data, false, line).then((data) => {
             // Only valid response is a 200 OK HTTP response which is
             // represented by true.
             if (!ignore_error && data !== true) {
-                this._show_error(
+                this.showPaymentError(
                     _t(
                         "Cancelling the payment failed. Please cancel it manually on the payment terminal."
-                    )
+                    ),
+                    { line }
                 );
             }
             return true;
         });
     }
 
-    _adyenCheckPaymentStatus(paymentServiceId, isRefund) {
+    _adyenCheckPaymentStatus(paymentServiceId, isRefund, line) {
         const data = {
             SaleToPOIRequest: {
                 MessageHeader: Object.assign(this._adyenCommonMessageHeader(), {
@@ -232,21 +233,19 @@ export class PaymentAdyen extends PaymentInterface {
             },
         };
 
-        return this._callAdyen(data, "payment_status");
+        return this._callAdyen(data, "payment_status", line);
     }
 
     /**
      * This method handles the response that comes from Adyen
      * when we first make a request to pay.
      */
-    _adyenHandleResponse(response) {
-        var line = this.pendingAdyenline();
-
+    _adyenHandleResponse(response, line) {
         if (!response || (response.error && [401, 403].includes(response.error.status_code))) {
-            this._show_error(_t("Authentication failed. Please check your Adyen credentials."));
-            if (line) {
-                line.setPaymentStatus("force_done");
-            }
+            this.showPaymentError(
+                _t("Authentication failed. Please check your Adyen credentials."),
+                { line }
+            );
             return false;
         }
 
@@ -262,17 +261,16 @@ export class PaymentAdyen extends PaymentInterface {
                 msg = params.get("message");
             }
 
-            this._show_error(_t("An unexpected error occurred. Message from Adyen: %s", msg));
-            if (line) {
-                line.setPaymentStatus("force_done");
-            }
+            this.showPaymentError(_t("An unexpected error occurred. Message from Adyen: %s", msg), {
+                line,
+            });
             return false;
         } else {
             if (!line) {
                 return false;
             }
             line.setPaymentStatus("waitingCard");
-            return this.waitForPaymentConfirmation();
+            return this.waitForPaymentConfirmation(line);
         }
     }
 
@@ -292,16 +290,15 @@ export class PaymentAdyen extends PaymentInterface {
         }
     }
 
-    waitForPaymentConfirmation() {
+    waitForPaymentConfirmation(paymentLine) {
         return new Promise((resolve) => {
-            const paymentLine = this.pendingAdyenline();
             const serviceId = paymentLine.terminalServiceId;
             this.paymentLineResolvers[paymentLine.uuid] = resolve;
 
             const intervalId = setInterval(async () => {
                 const isPaymentStillValid = () =>
                     this.paymentLineResolvers[paymentLine.uuid] &&
-                    this.pendingAdyenline()?.terminalServiceId === serviceId &&
+                    paymentLine.terminalServiceId === serviceId &&
                     paymentLine.payment_status === "waitingCard";
 
                 if (!isPaymentStillValid()) {
@@ -309,10 +306,20 @@ export class PaymentAdyen extends PaymentInterface {
                     return;
                 }
 
-                const response = await this._adyenCheckPaymentStatus(
-                    serviceId,
-                    !!paymentLine.uiState.adyenRefundTransactionId
-                );
+                let response;
+                try {
+                    response = await this._adyenCheckPaymentStatus(
+                        serviceId,
+                        !!paymentLine.uiState.adyenRefundTransactionId,
+                        paymentLine
+                    );
+                } catch {
+                    // Already reported by _handleOdooConnectionFailure
+                    clearInterval(intervalId);
+                    delete this.paymentLineResolvers[paymentLine.uuid];
+                    resolve(false);
+                    return;
+                }
                 if (response && isPaymentStillValid()) {
                     this._adyenHandlePaymentStatus(response, paymentLine, resolve, intervalId);
                 }
@@ -331,7 +338,9 @@ export class PaymentAdyen extends PaymentInterface {
         if (isPaymentSuccessful) {
             this.handleSuccessResponse(line, paymentResponse, additionalResponse);
         } else {
-            this._show_error(_t("Message from Adyen: %s", additionalResponse.get("message")));
+            this.showPaymentError(_t("Message from Adyen: %s", additionalResponse.get("message")), {
+                line,
+            });
         }
         // when starting to wait for the payment response we create a promise
         // that will be resolved when the payment response is received.
@@ -342,7 +351,7 @@ export class PaymentAdyen extends PaymentInterface {
             this.paymentLineResolvers[line.uuid] = null;
             resolver(isPaymentSuccessful);
         } else {
-            line.handlePaymentResponse(isPaymentSuccessful);
+            this.handleLostPaymentResponse(line, isPaymentSuccessful);
         }
     }
 
@@ -356,7 +365,7 @@ export class PaymentAdyen extends PaymentInterface {
         ]);
 
         if (!notification) {
-            this._handleOdooConnectionFailure();
+            this._handleOdooConnectionFailure({}, this.pendingAdyenline());
             return;
         }
 
@@ -417,14 +426,8 @@ export class PaymentAdyen extends PaymentInterface {
         line.cardholder_name = additional_response.get("cardHolderName") || "";
     }
 
-    _show_error(msg, title) {
-        if (!title) {
-            title = _t("Adyen Error");
-        }
-        this.dialog.add(AlertDialog, {
-            title: title,
-            body: msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Adyen Error");
     }
 }
 

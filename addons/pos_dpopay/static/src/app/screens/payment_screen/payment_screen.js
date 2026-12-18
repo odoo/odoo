@@ -9,19 +9,22 @@ patch(PaymentScreen.prototype, {
             const waitingPaymentLine = this.currentOrder.payment_ids.find(
                 (paymentLine) =>
                     paymentLine.payment_method_id.payment_provider === "dpopay" &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "pending"
+                    paymentLine.isProcessing() &&
+                    !paymentLine.payment_method_id.payment_interface.isPolling
             );
             if (waitingPaymentLine) {
+                const paymentInterface = waitingPaymentLine.payment_method_id.payment_interface;
                 waitingPaymentLine.setPaymentStatus("waitingCard");
-                const payment_status =
-                    await waitingPaymentLine.payment_method_id.payment_interface._waitForPaymentToConfirm();
-                if (payment_status?.resultCode === "00") {
-                    waitingPaymentLine.setPaymentStatus("done");
-                } else if (payment_status?.inProgress) {
+                const payment_status = await paymentInterface._waitForPaymentToConfirm(
+                    waitingPaymentLine
+                );
+                if (payment_status?.inProgress) {
                     waitingPaymentLine.setPaymentStatus("waitingCard");
                 } else {
-                    waitingPaymentLine.setPaymentStatus("retry");
+                    await paymentInterface.handleLostPaymentResponse(
+                        waitingPaymentLine,
+                        payment_status?.resultCode === "00"
+                    );
                 }
             }
         });

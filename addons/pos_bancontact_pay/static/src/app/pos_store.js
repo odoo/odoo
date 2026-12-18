@@ -32,12 +32,8 @@ patch(PosStore.prototype, {
             paymentline.setPaymentStatus("done");
             paymentline.qr_code = null;
 
-            // Other order selected
-            if (order !== currentOrder) {
-                const message = order.toBeValidate()
-                    ? `The order ${order.floatingOrderName} has been fully paid.\nYou just need to validate it.`
-                    : `The order ${order.floatingOrderName} has been partially paid.`;
-                this.notification.add(message, { type: "success" });
+            if (!this.isOrderDisplayed(order)) {
+                await this.handleTerminalPaymentResult(order, true);
                 return;
             }
 
@@ -63,32 +59,31 @@ patch(PosStore.prototype, {
             paymentline.bancontact_id = null;
             paymentline.qr_code = null;
 
-            const message = this.getBancontactErrorMessage(bancontact_status, order);
-            this.notification.add(message, { type: "warning" });
-
             // Close QR code if currently displayed
             if (paymentline.uuid === this.qrCode?.paymentline.uuid) {
                 this.closeQrCode();
             }
 
+            if (!this.isOrderDisplayed(order)) {
+                order.uiState.terminalPaymentError =
+                    this.getBancontactErrorMessage(bancontact_status);
+                await this.handleTerminalPaymentResult(order, false);
+                return;
+            }
+            this.notification.add(this.getBancontactErrorMessage(bancontact_status), {
+                type: "warning",
+            });
             return;
         }
     },
 
-    getBancontactErrorMessage(status, order) {
-        const isCurrentOrder = order === this.getOrder();
+    getBancontactErrorMessage(status) {
         if (status === "EXPIRED") {
-            return isCurrentOrder
-                ? _t("Payment expired")
-                : _t("A payment for order %s has expired.", order.floatingOrderName);
+            return _t("Payment expired");
         }
         if (status === "CANCELLED") {
-            return isCurrentOrder
-                ? _t("Payment cancelled")
-                : _t("A payment for order %s was cancelled.", order.floatingOrderName);
+            return _t("Payment cancelled");
         }
-        return isCurrentOrder
-            ? _t("Payment failed")
-            : _t("A payment for order %s has failed.", order.floatingOrderName);
+        return _t("Payment failed");
     },
 });

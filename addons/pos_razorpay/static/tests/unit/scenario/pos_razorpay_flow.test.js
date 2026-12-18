@@ -1,9 +1,10 @@
 /* global Sha1 */
 
 import { expect, test } from "@odoo/hoot";
-import { animationFrame, waitFor } from "@odoo/hoot-dom";
-import { contains, MockServer, onRpc } from "@web/../tests/web_test_helpers";
-import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
+import { advanceTime, animationFrame, waitFor } from "@odoo/hoot-dom";
+import { ConnectionLostError } from "@web/core/network/rpc";
+import { contains, MockServer, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { getFilledOrder, setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
 import * as RazorpayUiUtils from "@pos_razorpay/../tests/unit/ui_utils";
@@ -79,6 +80,27 @@ test("PosRazorpayCancelTour: a cancelled payment can be retried", async () => {
 
     expect(order.payment_ids[0].payment_status).toBe("done");
     expect(order.finalized).toBe(true);
+});
+
+test("a connection loss while polling clears the inactivity timer", async () => {
+    const store = await setupAndMountPosApp(RAZORPAY_CONFIG);
+    const razorpay = store.models["pos.payment.method"].get(7);
+    patchWithCleanup(razorpay.payment_interface, {
+        _callRazorpay(data, action, line) {
+            if (action === "razorpay_fetch_payment_status") {
+                return this._handleOdooConnectionFailure(new ConnectionLostError("/rpc"), line);
+            }
+            return super._callRazorpay(...arguments);
+        },
+    });
+    const order = await getFilledOrder(store);
+    const line = order.addPaymentline(razorpay).data;
+
+    expect(await line.pay()).toBe(false);
+    expect(line.payment_status).toBe("force_done");
+
+    await advanceTime(90000);
+    expect(razorpay.payment_interface.payment_stopped).toBe(false);
 });
 
 test("PosRazorpayRefundTour: a paid order is refunded through the terminal", async () => {

@@ -10,7 +10,7 @@ patch(TipScreen.prototype, {
             (this.currentOrder.isSynced || !this.pos.config.module_pos_restaurant) &&
             line.payment_method_id.payment_provider === "stripe"
         ) {
-            await line.payment_interface.capturePayment(line.transaction_id);
+            await line.payment_interface.capturePayment(line.transaction_id, null, {}, line);
         }
         return super.validateTip(...arguments);
     },

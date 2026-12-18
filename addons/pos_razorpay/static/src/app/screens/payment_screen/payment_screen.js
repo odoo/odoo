@@ -10,17 +10,18 @@ patch(PaymentScreen.prototype, {
             const pendingPaymentLine = this.currentOrder.payment_ids.find(
                 (paymentLine) =>
                     paymentLine.payment_method_id.payment_provider === "razorpay" &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "pending"
+                    paymentLine.isProcessing() &&
+                    !paymentLine.payment_method_id.payment_interface.isPolling
             );
             if (pendingPaymentLine) {
-                const payment_status =
-                    await pendingPaymentLine.payment_method_id.payment_interface._waitForPaymentConfirmation();
-                if (payment_status?.status === "AUTHORIZED") {
-                    pendingPaymentLine.setPaymentStatus("done");
-                } else {
-                    pendingPaymentLine.setPaymentStatus("force_done");
-                }
+                const paymentInterface = pendingPaymentLine.payment_method_id.payment_interface;
+                const payment_status = await paymentInterface._waitForPaymentConfirmation(
+                    pendingPaymentLine
+                );
+                await paymentInterface.handleLostPaymentResponse(
+                    pendingPaymentLine,
+                    payment_status?.status === "AUTHORIZED"
+                );
             }
         });
     },
