@@ -1575,6 +1575,7 @@ class AccountMove(models.Model):
             reconciliation_ref = '%s (%s)' % (counterpart_line.move_id.name, counterpart_line.move_id.ref)
         else:
             reconciliation_ref = counterpart_line.move_id.name
+        statement_lines = counterpart_line.move_id.statement_line_id | counterpart_line.payment_id.reconciled_statement_line_ids
         if counterpart_line.amount_currency and counterpart_line.currency_id != counterpart_line.company_id.currency_id:
             foreign_currency = counterpart_line.currency_id
         else:
@@ -1593,6 +1594,7 @@ class AccountMove(models.Model):
             'move_id': counterpart_line.move_id.id,
             'is_refund': counterpart_line.move_id.move_type in {'in_refund', 'out_refund'},
             'ref': reconciliation_ref,
+            'bank_label': ', '.join(statement_lines.filtered('payment_ref').mapped('payment_ref')),
             # these are necessary for the views to change depending on the values
             'is_exchange': partial_info['is_exchange'],
             # the invoicing users only manage the invoices and the payments, the other entries are part of the accounting
