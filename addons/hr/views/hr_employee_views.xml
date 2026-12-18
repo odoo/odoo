@@ -344,7 +344,8 @@
                                         </div>
                                     </group>
                                     <group name="hr_personal_group">
-                                        <field name="sex"/>
+                                        <field name="allowed_sex_values" invisible="1"/>
+                                        <field name="sex" widget="filterable_selection" options="{'whitelist_fname': 'allowed_sex_values'}"/>
                                         <field name="has_multiple_bank_accounts" invisible="1"/> <!-- drives invisible of the two bank account blocks below -->
                                         <field name="bank_account_ids" invisible="1"
                                             widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/> <!-- target of the label above and drives invisible of the bank account block -->
@@ -446,6 +447,13 @@
                                         <field name="spouse_complete_name" invisible="marital not in ['married', 'cohabitant']"/>
                                         <field name="spouse_birthdate" invisible="marital not in ['married', 'cohabitant']"/>
                                         <field name="children"/>
+                                        <label for="children_ids" colspan="2"/>
+                                        <field name="children_ids" nolabel="1" colspan="2">
+                                            <list name="children" editable="bottom">
+                                                <field name="name"/>
+                                                <field name="birthdate"/>
+                                            </list>
+                                        </field>
                                     </group>
                                     <group string="Documents" name="hr_document_group">
                                         <field name="id_card_name" invisible="1"/> <!-- filename of the id_card binary widget -->
