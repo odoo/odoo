@@ -18,6 +18,7 @@ class StockPutInPack(models.TransientModel):
     show_package_capacity = fields.Boolean(compute='_compute_show_package_capacity')
     package_count = fields.Integer(compute='_compute_package_count')
     pack_in_pack_message = fields.Text(help="Pack-in-pack warning message", compute='_compute_pack_in_pack_message', readonly=True)
+    expected_packages = fields.Integer(compute='_compute_expected_packages')
 
     @api.depends('move_line_ids')
     def _compute_package_type_id(self):
@@ -83,6 +84,11 @@ class StockPutInPack(models.TransientModel):
             else:
                 wizard.pack_in_pack_message = self.env._(
                     "Are you sure you want to put the following packages into another package?")
+
+    @api.depends('package_capacity', 'move_line_ids.quantity', 'show_package_capacity')
+    def _compute_expected_packages(self):
+        for rec in self:
+            rec.expected_packages = rec.show_package_capacity and len(rec.move_line_ids._compute_package_quantities(rec.package_capacity))
 
     @api.depends('package_ids')
     def _compute_package_count(self):
