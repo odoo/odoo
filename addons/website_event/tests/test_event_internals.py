@@ -3,7 +3,7 @@
 
 import logging
 import unittest
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from odoo.exceptions import UserError
 from odoo.fields import Command, Datetime as FieldsDatetime
@@ -143,6 +143,48 @@ class TestEventData(EventCase, MockVisitor):
                 (0, 0, {'question_id': self.event_question_2.id, 'value_answer_id': 7}),
                 (0, 0, {'question_id': self.event_question_3.id, 'value_text_box': 'Free Text'})]}
         ])
+
+    def test_process_attendees_form_date_answers(self):
+        event = self.env['event.event'].create({'name': 'Date questions'})
+        ticket = self.env['event.event.ticket'].create({'name': 'Entry', 'event_id': event.id})
+        date_question, datetime_question, optional_question = self.env['event.question'].create([{
+            'title': 'Visit date', 'question_type': 'date',
+            'event_ids': [Command.link(event.id)], 'is_mandatory_answer': True,
+        }, {
+            'title': 'Arrival time', 'question_type': 'datetime',
+            'event_ids': [Command.link(event.id)], 'once_per_order': True,
+        }, {
+            'title': 'Optional date', 'question_type': 'date',
+            'event_ids': [Command.link(event.id)],
+        }])
+        with MockRequest(self.env):
+            values = WebsiteEventController()._process_attendees_form(event, {
+                '1-event_ticket_id': str(ticket.id), '1-name': 'First attendee',
+                '2-event_ticket_id': str(ticket.id), '2-name': 'Second attendee',
+                f'1-date-{date_question.id}': '2027-03-15',
+                f'2-date-{date_question.id}': '2027-03-16',
+                f'0-datetime-{datetime_question.id}': '2027-03-15 00:30:00',
+                f'1-date-{optional_question.id}': '',
+            })
+            markup = self.env['ir.ui.view']._render_template('website_event.registration_event_question', {
+                'question': date_question, 'registration_index': 1,
+            })
+        self.assertIn('data-widget="datetime-picker"', str(markup))
+        self.assertIn('data-widget-type="date"', str(markup))
+        self.assertIn('required=', str(markup))
+        registrations = self.env['event.registration'].create([
+            {'event_id': event.id, **registration_values} for registration_values in values
+        ])
+        date_answers = registrations.registration_answer_ids.filtered(lambda answer: answer.question_id == date_question)
+        datetime_answers = registrations.registration_answer_ids.filtered(lambda answer: answer.question_id == datetime_question)
+        self.assertEqual(date_answers.mapped('value_date'), [date(2027, 3, 15), date(2027, 3, 16)])
+        self.assertEqual(datetime_answers.mapped('value_datetime'), [datetime(2027, 3, 15, 0, 30)] * 2)
+        self.assertFalse(any((date_answers | datetime_answers).mapped('value_text_box')))
+        self.assertNotIn(optional_question, registrations.registration_answer_ids.question_id)
+        answer = datetime_answers[:1]
+        self.assertNotEqual(answer.with_context(tz='UTC').display_name, answer.with_context(tz='America/New_York').display_name)
+        self.assertEqual(date_question.action_view_question_answers()['views'], [(False, 'list')])
+        self.assertEqual(datetime_question.action_view_question_answers()['views'], [(False, 'list')])
 
     def test_process_attendees_form_no_tickets(self):
         """Check that registering with no ticket works."""

@@ -61,6 +61,7 @@
             'website_event/static/tests/interactions/**/*',
         ],
         'web.assets_unit_tests_setup': [
+            'website_event/static/src/interactions/modal_registration.js',
             'website_event/static/src/snippets/**/*.js',
         ],
         'web.assets_frontend': [

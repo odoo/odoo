@@ -430,6 +430,11 @@ class WebsiteEventController(http.Controller):
                     'question_id': int(question_id),
                     'value_answer_id': int(value)
                 }
+            elif question_type in ('date', 'datetime'):
+                answer_values = {
+                    'question_id': int(question_id),
+                    f'value_{question_type}': value,
+                }
             else:
                 answer_values = {
                     'question_id': int(question_id),
