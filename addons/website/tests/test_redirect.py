@@ -66,3 +66,14 @@ class TestWebsiteRedirect(TransactionCase):
             pages = request.env.ref('base.default_website')._enumerate_pages()
             urls = [url['loc'] for url in pages]
             self.assertNotIn('/test', urls)
+
+    def test_routing_map_without_request(self):
+        self.env['website.rewrite'].create({
+            'name': 'Test Website Redirect',
+            'redirect_type': '308',
+            'url_from': '/website/info',
+            'url_to': '/test',
+        })
+        website = self.env.ref('base.default_website')
+        router = self.env['ir.http'].with_context(website_id=website.id).routing_map()
+        self.assertIn('/test', {rule.rule for rule in router.iter_rules()})
