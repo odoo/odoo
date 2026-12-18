@@ -573,7 +573,11 @@ class StockRoute(models.Model):
     product_ids = fields.Many2many(
         'product.template', 'stock_route_product', 'route_id', 'product_id',
         'Products', copy=False, check_company=True)
+    product_count = fields.Integer('Product Count', compute='_compute_product_count')
     categ_ids = fields.Many2many('product.category', 'stock_route_categ', 'route_id', 'categ_id', 'Product Categories', copy=False)
+    categ_count = fields.Integer('Category Count', compute='_compute_categ_count')
+    package_type_ids = fields.Many2many('stock.package.type')
+    package_type_count = fields.Integer('Package Type Count', compute='_compute_package_type_count')
     warehouse_domain_ids = fields.One2many('stock.warehouse', compute='_compute_warehouses')
     warehouse_ids = fields.Many2many(
         'stock.warehouse', 'stock_route_warehouse', 'route_id', 'warehouse_id',
@@ -584,6 +588,22 @@ class StockRoute(models.Model):
         for loc in self:
             domain = [('company_id', '=', loc.company_id.id)] if loc.company_id else []
             loc.warehouse_domain_ids = self.env['stock.warehouse'].search(domain)
+
+    @api.depends('product_ids', 'categ_ids')
+    def _compute_product_count(self):
+        for route in self:
+            products_via_category = self.env['product.template'].search([('categ_id', 'child_of', (route.categ_ids.ids))])
+            route.product_count = len(route.product_ids | products_via_category)
+
+    @api.depends('categ_ids')
+    def _compute_categ_count(self):
+        for route in self:
+            route.categ_count = len(route.categ_ids)
+
+    @api.depends('package_type_ids')
+    def _compute_package_type_count(self):
+        for route in self:
+            route.package_type_count = len(route.package_type_ids)
 
     def write(self, vals):
         if 'active' in vals:
@@ -618,6 +638,22 @@ class StockRoute(models.Model):
             for warehouse in self.env['stock.warehouse'].browse(warehouse_ids_to_sync):
                 warehouse._create_or_update_global_routes_rules()
         return res
+
+    def action_show_products(self):
+        action = self.env["ir.actions.actions"]._for_xml_id("stock.product_template_from_route_list_action")
+        products_via_category = self.env['product.template'].search([('categ_id', 'child_of', (self.categ_ids.ids))])
+        action['domain'] = [('id', 'in', (self.product_ids | products_via_category).ids)]
+        return action
+
+    def action_show_categories(self):
+        action = self.env["ir.actions.actions"]._for_xml_id("product.product_category_action_form")
+        action['domain'] = [('id', 'in', self.categ_ids.ids)]
+        return action
+
+    def action_show_package_types(self):
+        action = self.env["ir.actions.actions"]._for_xml_id("stock.action_package_type_view")
+        action['domain'] = [('id', 'in', self.package_type_ids.ids)]
+        return action
 
     @api.constrains('company_id')
     def _check_company_consistency(self):
