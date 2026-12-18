@@ -67,14 +67,6 @@ class MrpProduction(models.Model):
         return fields.Datetime.now()
 
     @api.model
-    def _get_default_date_finished(self):
-        if self.env.context.get('default_date_deadline'):
-            return fields.Datetime.to_datetime(self.env.context.get('default_date_deadline'))
-        date_start = fields.Datetime.now()
-        date_finished = date_start + relativedelta(hours=1)
-        return date_finished
-
-    @api.model
     def _get_default_is_locked(self):
         return not self.env.user.has_group('mrp.group_unlocked_by_default')
 
@@ -156,8 +148,8 @@ class MrpProduction(models.Model):
         index=True, required=True, tracking=True)
     previous_date_start = fields.Datetime()
     date_finished = fields.Datetime(
-        'End', copy=False, default=_get_default_date_finished,
-        compute='_compute_date_finished', store=True,
+        'End', copy=False,
+        compute='_compute_date_finished', store=True, readonly=False,
         help="Date you expect to finish production or actual date you finished production.")
     duration_expected = fields.Float("Expected Duration", help="Total expected duration (in minutes)", compute='_compute_duration_expected', store=True)
     duration = fields.Float("Real Duration", help="Total real duration (in minutes)", compute='_compute_duration', store=True)
@@ -1155,7 +1147,8 @@ class MrpProduction(models.Model):
                 if production.state == 'done' and production.date_start and production.date_finished < production.date_start:
                     production.with_context(force_date=True).date_start = production.date_finished
                 production.move_finished_ids.write({'date': production.date_finished})
-                production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
+                if production.state == 'done':
+                    production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
             if any(field in ['move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state != 'draft':
                 production.with_context(no_procurement=True)._autoconfirm_production()
                 if production in production_to_replan:
