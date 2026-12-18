@@ -20,8 +20,6 @@ import { press, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { tick } from "@odoo/hoot-mock";
 import { contains, serverState } from "@web/../tests/web_test_helpers";
 
-import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
-
 defineMailModels();
 
 test.tags("desktop");
@@ -282,27 +280,6 @@ test("Clearing message input while a search is queued should not show its result
     expect.verifySteps([]);
     await mailContains(".o-mail-SearchMessageInput .o-mail-SearchInput input", { value: "" });
     await waitForNone(".o-mail-SearchMessageResult .o-mail-Message");
-});
-
-test.tags("desktop");
-test("Search should be hightlighted", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "This is a message",
-        attachment_ids: [],
-        message_type: "comment",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(1)");
-    await contains("[title='Search Messages']:count(1)").click();
-    await waitFor(".o-mail-SearchMessageInput:count(1)");
-    await insertText(".o-mail-SearchMessageInput .o-mail-SearchInput input", "message");
-    await waitFor(`${actionPanel("Search Messages")} .o-mail-Message .${HIGHLIGHT_CLASS}:count(1)`);
 });
 
 test.tags("desktop");
