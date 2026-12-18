@@ -50,6 +50,7 @@ export class IrAttachment extends webModels.IrAttachment {
         const MailMessage = this.env["mail.message"];
 
         res.many("message_ids", (r) => r.one("thread", [], { as_thread: true }), {
+            mode: "ADD",
             value: (a) =>
                 MailMessage.browse(
                     MailMessage._filter([

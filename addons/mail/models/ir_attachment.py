@@ -139,7 +139,8 @@ class IrAttachment(models.Model):
 
     def _store_thread_message_fields(self, res: Store.FieldList, *, thread):
         """ Add only the attachment's messages of the thread they are requested in, so that it
-        can be located in the conversation.
+        can be located in the conversation. They are added to the messages already known: those
+        of other threads (e.g. the channel the attachment was posted in) must keep showing it.
         """
         res.many(
             "message_ids",
@@ -149,6 +150,7 @@ class IrAttachment(models.Model):
                 res.one("author_id", []),
                 res.one("thread", [], as_thread=True, version=lambda m: m.write_date),
             ),
+            mode="ADD",
             value=lambda a: a.message_ids.filtered(
                 lambda m: (m.model, m.res_id) == (thread._name, thread.id),
             ),

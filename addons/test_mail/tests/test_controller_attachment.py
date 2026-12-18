@@ -19,6 +19,7 @@ from odoo.tools import mute_logger
 from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.controllers.attachment import AttachmentController
 from odoo.addons.mail.tests.common_controllers import MailControllerAttachmentCommon
+from odoo.addons.mail.tools.discuss import Store
 from odoo.http.stream import STATIC_CACHE_LONG
 
 
@@ -170,6 +171,31 @@ class TestAttachmentController(MailControllerAttachmentCommon):
                 self.assertIn(attachment, message.attachment_ids)
                 self.assertNotIn(attachment, thread._get_mail_thread_data_attachments())
                 self.assertNotIn("o-mail-Message-edited", message.body)
+
+    def test_thread_attachments_keep_messages_of_other_threads(self):
+        """Loading the attachments of a thread only adds their messages on that thread: those
+        on other threads (e.g. the channel an attachment was posted in before being used on a
+        record) must not be removed, otherwise the attachment disappears from them."""
+        channel = self.env["discuss.channel"].create({"name": "General"})
+        record = self.env["mail.test.simple"].create({"name": "Record"})
+        attachment = self.env["ir.attachment"].create(
+            {"name": "report.txt", "res_model": channel._name, "res_id": channel.id},
+        )
+        channel_message = channel.message_post(body="Report", attachment_ids=attachment.ids)
+        attachment.write({"res_model": record._name, "res_id": record.id})
+
+        def get_attachment_data():
+            store = Store().add(
+                record,
+                lambda res: res.from_method("_store_thread_fields", request_list=["attachments"]),
+                as_thread=True,
+            )
+            return next(a for a in store.as_dict()["ir.attachment"] if a["id"] == attachment.id)
+
+        self.assertNotIn("message_ids", get_attachment_data())
+        record_message = record.message_post(body="Report", attachment_ids=attachment.ids)
+        self.assertEqual(get_attachment_data()["message_ids"], [("ADD", [record_message.id])])
+        self.assertEqual(attachment.message_ids, channel_message + record_message)
 
     def test_attachment_delete_not_found_or_access_error(self):
         """Test a 404 notifies the user or guest to remove an attachment they cannot read,
