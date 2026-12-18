@@ -491,15 +491,6 @@ export class DiscussChannel extends models.ServerModel {
         return DiscussChannel.browse(id);
     }
 
-    _store_rtc_update_fields(res, { added, removed } = {}) {
-        if (added) {
-            res.many("rtc_session_ids", "_store_rtc_session_fields", { mode: "ADD", value: added });
-        }
-        if (removed) {
-            res.many("rtc_session_ids", [], { mode: "DELETE", value: removed });
-        }
-    }
-
     _store_channel_fields(res) {
         /** @type {import("mock_models").BusBus} */
         const BusBus = this.env["bus.bus"];
@@ -631,10 +622,6 @@ export class DiscussChannel extends models.ServerModel {
     _store_open_chat_window_fields(res) {
         this._store_channel_fields(res);
         res.attr("open_chat_window", true);
-    }
-
-    _store_message_update_extra_fields(res) {
-        res.one("parent_id", "_store_message_fields");
     }
 
     _get_last_messages() {
@@ -1115,25 +1102,5 @@ export class DiscussChannel extends models.ServerModel {
             ["channel_id", "=", id],
             guest ? ["guest_id", "=", guest.id] : ["partner_id", "=", partner.id],
         ])[0];
-    }
-
-    _find_or_create_persona_for_channel(id, guest_name) {
-        const kwargs = getKwArgs(arguments, "id", "guest_name");
-        id = kwargs.id;
-        delete kwargs.id;
-        guest_name = kwargs.guest_name;
-
-        /** @type {import("mock_models").MailGuest} */
-        const MailGuest = this.env["mail.guest"];
-
-        if (this._find_or_create_member_for_self(id)) {
-            return;
-        }
-        const guestId =
-            MailGuest._get_guest_from_context()?.id ?? MailGuest.create({ name: guest_name });
-        this.write([id], {
-            channel_member_ids: [Command.create({ guest_id: guestId })],
-        });
-        MailGuest._set_auth_cookie(guestId);
     }
 }

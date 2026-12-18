@@ -262,7 +262,7 @@ class Base(models.AbstractModel):
             }
         return res
 
-    def _message_get_default_recipients(self, with_cc=False, all_tos=False):
+    def _message_get_default_recipients(self, with_cc=False):
         """ Compute and filter default recipients to mail on a recordset.
         Heuristics is to find a customer (res.partner record) holding a
         email. Then we fallback on email fields, beginning with field optionally
@@ -272,7 +272,6 @@ class Base(models.AbstractModel):
         :param with_cc: take into account CC-like field. By default those are
           not considered as valid for 'default recipients' e.g. in mailings,
           automated actions, ...
-        :param all_tos: DEPRECATED
         """
         def email_key(email):
             return email_normalize(email, strict=False) or email.strip()
