@@ -551,7 +551,7 @@ class PeppolRegistration(models.TransientModel):
             raise UserError(self.env._("A connection to '%s' already exists.", blocking_proxy_type))
 
         if self.use_parent_connection:
-            self.company_id.write({**self._get_peppol_registration_data()})
+            self.company_id.write(self._get_peppol_registration_data())
         self._ensure_can_connect(self.peppol_can_connect_data, selected_auth=selected_auth)
         if self.peppol_can_connect_data.get('auth_required'):
             return {

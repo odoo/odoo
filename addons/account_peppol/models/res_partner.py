@@ -2,8 +2,6 @@
 
 import logging
 import requests
-from lxml import etree
-from hashlib import md5
 from urllib import parse
 
 from odoo import api, fields, models
@@ -103,37 +101,13 @@ class ResPartner(models.Model):
     # -------------------------------------------------------------------------
 
     @api.model
-    def _get_participant_info(self, edi_identification):
-        # DEPRECATED: Peppol moved from CNAME to NAPTR DNS records
-        hash_participant = md5(edi_identification.lower().encode()).hexdigest()
-        endpoint_participant = parse.quote_plus(f"iso6523-actorid-upis::{edi_identification}")
-        edi_mode = self.env.company._get_peppol_edi_mode()
-        sml_zone = 'acc.edelivery' if edi_mode == 'test' else 'edelivery'
-        smp_url = f"http://B-{hash_participant}.iso6523-actorid-upis.{sml_zone}.tech.ec.europa.eu/{endpoint_participant}"
-
-        try:
-            response = requests.get(smp_url, timeout=TIMEOUT)
-            response.raise_for_status()
-        except requests.exceptions.RequestException as e:
-            _logger.debug(e)
-            return None
-        return etree.fromstring(response.content)
-
-    @api.model
     @handle_demo
     def _check_peppol_participant_exists(self, participant_info, edi_identification):
-        service_href = ''
-        if isinstance(participant_info, dict):
-            participant_identifier = participant_info.get('identifier', '')
-            if services := participant_info.get('services', []):
-                service_href = services[0].get('href', '')
-        else:
-            # DEPRECATED: we now use Odoo peppol API to fetch participant info and get a json response
-            # keeping this branch for compatibility
-            participant_identifier = participant_info.findtext('{*}ParticipantIdentifier') or ''
-            service_metadata = participant_info.find('.//{*}ServiceMetadataReference')
-            if service_metadata is not None:
-                service_href = service_metadata.attrib.get('href', '')
+        if not participant_info:
+            return False
+        participant_identifier = participant_info.get('identifier', '')
+        services = participant_info.get('services', [])
+        service_href = services[0].get('href', '') if services else ''
 
         # all Belgian companies are pre-registered on hermes-belgium, so they will
         # technically have an existing SMP url but they are not real Peppol participants
@@ -141,12 +115,7 @@ class ResPartner(models.Model):
         return edi_identification.lower() == participant_identifier.lower() and 'hermes-belgium' not in service_href
 
     @api.model
-    def _peppol_lookup_participant(self, edi_identification):
-        # TODO: Remove in master
-        return self._peppol_lookup_participant_formats_accepted(edi_identification, None)
-
-    @api.model
-    def _peppol_lookup_participant_formats_accepted(self, edi_identification, formats):
+    def _peppol_lookup_participant_formats_accepted(self, edi_identification, formats=None):
         """NAPTR DNS peppol participant lookup through Odoo's Peppol proxy"""
         company = self.env.company
         if (edi_mode := company._get_peppol_edi_mode()) == 'demo':
@@ -181,32 +150,8 @@ class ResPartner(models.Model):
 
         return decoded_response.get('result')
 
-    @api.model
-    def _check_document_type_support(self, participant_info, ubl_cii_format, process_type='billing', partner=None):
-        # DEPRECATED: TODO Remove in master
-        edi_builder = self._get_edi_builder(ubl_cii_format)
-        expected_customization_id = edi_builder._get_customization_id(process_type=process_type)
-        if isinstance(participant_info, dict):
-            service_document_ids = [service['document_id'] for service in participant_info.get('services', []) if service.get('document_id')]
-            if partner:
-                partner.peppol_supported_documents = service_document_ids
-            return any(expected_customization_id in document for document in service_document_ids)
-
-        # DEPRECATED: participant_info as XML fetched directly from SMP
-        service_references = participant_info.findall(
-            '{*}ServiceMetadataReferenceCollection/{*}ServiceMetadataReference'
-        )
-        for service in service_references:
-            if expected_customization_id in parse.unquote_plus(service.attrib.get('href', '')):
-                return True
-        return False
-
-    def _update_peppol_state_per_company(self, vals=None):
-        partners = self.env['res.partner']
-        if vals is None:
-            partners = self.filtered(lambda p: all([p.routing_identifier, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
-        elif {'routing_identifier', 'invoice_edi_format'}.intersection(vals.keys()):
-            partners = self.filtered(lambda p: p.country_code in PEPPOL_LIST)
+    def _update_peppol_state_per_company(self):
+        partners = self.filtered(lambda p: all([p.routing_identifier, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
 
         all_companies = None
         for partner in partners.sudo():

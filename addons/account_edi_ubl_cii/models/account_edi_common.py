@@ -1492,9 +1492,6 @@ class AccountEdiCommon(models.AbstractModel):
             ResPartner._import_retrieve_customer_from_name,
         ]
 
-    def _check_customer_endpoint_match(self, customer, peppol_eas, peppol_endpoint):
-        return customer.commercial_partner_id.routing_identifier == f'{peppol_eas}:{peppol_endpoint}'
-
     def _check_customer_vat_match(self, customer, vat, collected_values):
         """
         Compare the VAT from an EDI document against a partner's stored VAT:
@@ -1520,9 +1517,7 @@ class AccountEdiCommon(models.AbstractModel):
         customer = customer_values['customer']
         name = customer_values.get('name')
         vat = customer_values.get('vat')
-
-        sender_eas = customer_values.get('sender_eas')
-        sender_endpoint = customer_values.get('sender_endpoint')
+        sender_identifier = customer_values.get('sender_identifier')
 
         if vat:
             country = self._import_retrieve_country(collected_values)
@@ -1534,10 +1529,10 @@ class AccountEdiCommon(models.AbstractModel):
                     logs.append(_("Could not retrieve a partner corresponding to '%s' with the same VAT and country. A new partner was created.", name))
                     return False
 
-        if sender_eas and sender_endpoint:
+        if sender_identifier:
             if not customer.commercial_partner_id.routing_identifier:
-                customer.commercial_partner_id.routing_identifier = f'{sender_eas}:{sender_endpoint}'
-            elif not self._check_customer_endpoint_match(customer, sender_eas, sender_endpoint):
+                customer.commercial_partner_id.routing_identifier = sender_identifier
+            elif customer.commercial_partner_id.routing_identifier != sender_identifier:
                 logs.append(_("Could not retrieve a partner corresponding to '%s' with the same endpoint. A new partner was created.", name))
                 return False
         return True

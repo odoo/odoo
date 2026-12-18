@@ -83,9 +83,6 @@ class ResCompany(models.Model):
 
         return self.env['res.company']
 
-    def _have_unauthorized_peppol_parent_company(self):  # TODO : remove in master
-        return False
-
     def _reset_peppol_configuration(self, soft=False):
         """
         Reset all peppol configuration fields to their default value before registering.
@@ -320,7 +317,7 @@ class ResCompany(models.Model):
         external_provider = None
         error_msg = ''
         if (
-            (participant_info := self.partner_id._peppol_lookup_participant(edi_identification)) is not None
+            (participant_info := self.partner_id._peppol_lookup_participant_formats_accepted(edi_identification)) is not None
             and (is_company_on_peppol := self.partner_id._check_peppol_participant_exists(participant_info, edi_identification))
         ):
             error_msg = _(
