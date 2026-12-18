@@ -83,18 +83,19 @@ export class CustomContentKanbanLikeWidget extends Component {
     }
 
     async saveProductDocument(lineId, docId, isSelected) {
-        const sol = this.props.record.data.order_line.records.find(
-            sol => sol.resId === lineId
-        );
-        sol._noUpdateParent = true; // Ensure that no rpc will be made to save the changes
-        if (isSelected) {
-            // save is needed to ensure that no onChange call will be made
-            await sol.update({product_document_ids: [x2ManyCommands.link(docId)]}, { save: true });
-        } else {
-            // save is needed to ensure that no onChange call will be made
-            await sol.update({product_document_ids: [x2ManyCommands.unlink(docId)]}, { save: true });
-        }
-        await this.props.record.data.order_line._onUpdate({withoutOnchange: true});
+        const orderLines = this.props.record.data.order_line;
+        // The order lines are paginated, so the line may not be loaded: update it with a command
+        // on the list. This applied the update if the line is loaded, or when the order is saved.
+        await orderLines.model.mutex.exec(async () => {
+            await orderLines._applyCommands([
+                x2ManyCommands.update(lineId, {
+                    product_document_ids: [
+                        isSelected ? x2ManyCommands.link(docId) : x2ManyCommands.unlink(docId),
+                    ],
+                }),
+            ]);
+            await orderLines._onUpdate({ withoutOnchange: true });
+        });
         this.updateJson();
     };
 
