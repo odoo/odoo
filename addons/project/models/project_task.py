@@ -1793,7 +1793,7 @@ class ProjectTask(models.Model):
 
     def _message_post_after_hook(self, message):
         if message.attachment_ids and not self.displayed_image_id:
-            image_attachments = message.attachment_ids.filtered(lambda a: a.mimetype == 'image')
+            image_attachments = message.attachment_ids.filtered(lambda a: a.mimetype and a.mimetype.startswith('image/'))
             if image_attachments:
                 self.displayed_image_id = image_attachments[0]
 
