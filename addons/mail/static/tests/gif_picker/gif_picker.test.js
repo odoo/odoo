@@ -302,7 +302,8 @@ test("Pause GIF when thread is not focused", async () => {
     await click("img[data-src='https://media.tenor.com/6uIlQAHIkNoAAAAM/cry.gif']");
     await click("img[data-src='https://media.tenor.com/np49Y1vrJO8AAAAM/crying-cry.gif']:eq(0)");
     await contains(".o-mail-LinkPreviewImage");
-    queryFirst(".o-mail-Thread").blur();
+    await contains(".o-mail-Composer-input:focus");
+    queryFirst(".o-mail-Composer-input").blur();
     await contains(".o-mail-LinkPreviewImage img[data-paused]");
     await focus(".o-mail-Thread");
     await contains(".o-mail-LinkPreviewImage img:not([data-paused])");
