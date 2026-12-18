@@ -8,6 +8,7 @@ registry.category("website_custom_menus").add("website_links.menu_link_tracker",
     Component: LinkTrackerDialog,
     isDisplayed: (env) =>
         env.services.website.currentWebsite &&
+        env.services.website.isDesigner &&
         env.services.website.currentWebsite.metadata.mainObject &&
         !env.services.website.currentWebsite.metadata.isErrorPage &&
         env.services.website.contentWindow,
