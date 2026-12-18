@@ -278,7 +278,8 @@ class IrAccess(models.Model):
     # access domains and error messages
     #
 
-    @api.ormcache(cache='stable')
+    # TODO: share it with the other workers: return a marshallable value (a dict of tuples, not a frozendict of AccessInfo)
+    @api.ormcache(cache='stable', share=False)
     def _get_all_access(self) -> dict[str, tuple[AccessInfo, ...]]:
         """Return all the active access records as ``AccessInfo`` objects, grouped by model name."""
         accesses = self.sudo().search_fetch(

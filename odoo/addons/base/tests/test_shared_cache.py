@@ -1,10 +1,16 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-import mmap
+import ctypes
+import fcntl
+import marshal
 import os
+import random
+import signal
 import struct
-import sys
-import unittest
+import time
 import warnings
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 from functools import partial
 from unittest.mock import patch
 
@@ -16,15 +22,27 @@ from odoo.addons.base.models import ir_qweb
 from odoo.exceptions import MissingError, ValidationError
 from odoo.tests.common import BaseCase, TransactionCase
 from odoo.tools.lru import LRU
-from odoo.tools import atomic, shared_memory
-from odoo.tools.atomic import AtomicInt, LockedInt
-from odoo.tools.shared_memory import HASHTABLE_SLOT, SharedMemory, deserialize, serialize
+from odoo.tools.misc import OrderedSet, frozendict
+from odoo.tools.translate import StoredTranslations
+from odoo.tools import shared_memory
+from odoo.tools.shared_memory import HASH_SIZE, HASHTABLE_SLOT, HEADER_SIZE, KEY_LENGTH, TAIL_SIZE, SharedMemory, deserialize, serialize
 
-HEADER = struct.Struct('=QQQ')  # written, slots, resized
+HEADER = struct.Struct('=QQ')  # written, slots
 
 
 def key(name):
     return ('db', (1,), name)
+
+
+def data(k, value):
+    """ The bytes written in the ring for the ``value`` of ``k``, without its tail. """
+    k_bytes = repr(k).encode()
+    return KEY_LENGTH.pack(len(k_bytes)) + k_bytes + serialize(value)
+
+
+def entry(k, value):
+    """ The bytes written in the ring for ``value``, but its tail. """
+    return data(k, value) + bytes(TAIL_SIZE)
 
 
 def get(shm, k):
@@ -34,12 +52,17 @@ def get(shm, k):
         return None
 
 
+def slots_of(shm, k_hash, slots):
+    """ The offsets of the 3 candidate slots of the key hash ``k_hash``. """
+    return [HEADER_SIZE + HASHTABLE_SLOT.size * (probe % slots) for probe in shm._probes(k_hash)]
+
+
 def slot_of(shm, k):
     """ The offset of the slot holding the key ``k``. """
     _k_bytes, k_hash = shm._hash(k)
     return next(
-        slot for slot in shm._slots(k_hash, shm.slots.load())
-        if HASHTABLE_SLOT.unpack_from(shm.buffer, slot)[0] == k_hash
+        slot for slot in slots_of(shm, k_hash, shm.slots.value)
+        if HASHTABLE_SLOT.unpack_from(shm.buffer, slot)[0] == k_hash[:HASH_SIZE]
     )
 
 
@@ -88,58 +111,30 @@ class TestSharedMemory(BaseCase):
         self.assertTrue(all(found[60:]))
         self.assertEqual(other.get__(key('kept')), b'value', "the other caches are untouched")
 
-    def test_resize(self):
-        """ Small values: the hashtable grows once; the values of the old
-        hashtable are recovered until the write position passes the size of
-        both hashtables. """
-        shm = SharedMemory(1 << 20)
-        slots = shm.slots.load()
-        i = 0
-        while not shm.resized.load():
-            shm.set__(key(i), i)
-            i += 1
-        before = [n for n in range(i - 1) if get(shm, key(n)) == n]
-        new_slots, resized = shm.slots.load(), shm.resized.load()
-        self.assertEqual(resized, slots, "the old hashtable is still read")
-        self.assertGreater(new_slots, slots)
-        self.assertGreater(len(before), (i - 1) * 0.9, "recovered from the old hashtable")
-
-        n = i
-        while shm.resized.load() != new_slots:  # the old hashtable is not read anymore
-            shm.set__(key(('turn', n)), bytes(1000))
-            n += 1
-        self.assertLessEqual(n - i, (resized + new_slots) * HASHTABLE_SLOT.size // 1000 + 1)
-        for m in range(10 * new_slots):
-            shm.set__(key(('after', m)), m)
-        found = sum(get(shm, key(('after', m))) == m for m in range(10 * new_slots - 1000, 10 * new_slots))
-        self.assertGreater(found, 950)
-
     def test_damaged_value(self):
-        """ A value being written or overwritten by another process is a miss. """
+        """ A value with another tail, that does not unmarshal, or with another
+        key, is a miss. """
         shm = SharedMemory(1 << 20)
         a = key('a')
         shm.set__(a, b'value a')
-        offset = shm.buffer.rfind(b'value a')
-        shm.buffer[offset] = ord('V')
-        self.assertIsNone(get(shm, a))
-        shm.buffer[offset] = ord('v')
+        offset = shm.buffer.rfind(repr(a).encode()) + len(repr(a).encode()) - 3  # the 'a' of the serialized key
+        self.assertEqual(shm.buffer[offset], ord('a'))
+        shm.buffer[offset] = ord('b')
+        self.assertIsNone(get(shm, a), "another key")
+        shm.buffer[offset] = ord('a')
+        size = shm.buffer.rfind(b'value a') - 4  # the length of the bytes
+        self.assertEqual(shm.buffer[size], len(b'value a'))
+        shm.buffer[size] = 0xff
+        self.assertIsNone(get(shm, a), "not unmarshalled")
+        shm.buffer[size] = len(b'value a')
+        tail = shm.buffer.rfind(b'value a') + len(b'value a')  # pos + secret
+        pos = HASHTABLE_SLOT.unpack_from(shm.buffer, slot_of(shm, a))[2]
+        self.assertNotEqual(shm.buffer[tail:tail + TAIL_SIZE], pos.to_bytes(TAIL_SIZE, 'little'), "not the pos alone")
+        shm.buffer[tail] ^= 0xff
+        with patch.object(shared_memory, 'deserialize', side_effect=AssertionError("unmarshalled")):
+            self.assertIsNone(get(shm, a), "another tail, not unmarshalled")
+        shm.buffer[tail] ^= 0xff
         self.assertEqual(shm.get__(a), b'value a')
-
-    def test_forged_slot(self):
-        """ The slots may be overwritten by values (e.g. after the hashtable
-        grew over the ring): a slot forged with the public key hash, or the
-        slot of another server (another secret), is a miss. """
-        shm = SharedMemory(1 << 20)
-        other = SharedMemory(1 << 20)
-        a, b = key('a'), key('b')
-        other.set__(b, b'payload')
-        shm.set__(a, b'payload')
-        s = slot_of(shm, a)
-        _hash, length, pos, sign = HASHTABLE_SLOT.unpack_from(shm.buffer, s)
-        HASHTABLE_SLOT.pack_into(shm.buffer, s, shm._hash(b)[1], length, pos, sign)
-        for s in shm._slots(shm._hash(b)[1], shm.slots.load()):
-            shm.buffer[s:s + HASHTABLE_SLOT.size] = other.buffer[slot_of(other, b):slot_of(other, b) + HASHTABLE_SLOT.size]
-        self.assertIsNone(get(shm, b))
 
     def test_length_out_of_bounds(self):
         """ A length that cannot be the one of a value is a miss, without copying. """
@@ -147,19 +142,66 @@ class TestSharedMemory(BaseCase):
         a = key('a')
         shm.set__(a, b'value a')
         s = slot_of(shm, a)
-        k_hash, _length, pos, sign = HASHTABLE_SLOT.unpack_from(shm.buffer, s)
-        HASHTABLE_SLOT.pack_into(shm.buffer, s, k_hash, 200_000, pos, sign)  # more than 10 % of the ring
-        with patch.object(SharedMemory, 'sign__', side_effect=AssertionError("copied and hashed")):
+        k_hash, _length, pos = HASHTABLE_SLOT.unpack_from(shm.buffer, s)
+        HASHTABLE_SLOT.pack_into(shm.buffer, s, k_hash, 200_000, pos)  # more than 10 % of the ring
+        with patch.object(shared_memory, 'deserialize', side_effect=AssertionError("copied and unmarshalled")):
             self.assertIsNone(get(shm, a))
 
+    def test_equal_keys(self):
+        """ Equal keys are the same key, whatever their reference counts (the
+        references of marshal). """
+        shm = SharedMemory(1 << 20)
+        a = key((0, 258))
+        held = {a: 1}  # noqa: F841
+        shm.set__(a, b'value a')
+        self.assertEqual(shm.get__(key((0, 258))), b'value a')
+
     def test_not_shareable(self):
+        """ A value that can be neither marshalled nor pickled, or whose
+        unpickling needs a global out of PICKLE_GLOBALS, or a key whose repr
+        has an address: an error. """
         shm = SharedMemory(1 << 20)
         with self.assertRaises(TypeError):
-            shm.set__(key(object()), 1)
-        with self.assertRaises(TypeError):
-            shm.get__(key(object()))
-        with self.assertRaises(TypeError):
             shm.set__(key('a'), (i for i in ()))  # a generator
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), timedelta(days=1))  # datetime.timedelta
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), defaultdict(int))  # builtins.int
+        self.assertIsNone(get(shm, key('a')))
+        with self.assertRaisesRegex(TypeError, "not stable between processes"):
+            shm.set__(key(object()), 1)  # a key with an address
+
+    def test_pickled_values(self):
+        """ The values that marshal does not support are pickled. """
+        shm = SharedMemory(1 << 20)
+        values = {
+            'dict': {'a': (1, 'b')},
+            'frozendict': frozendict(a=frozendict(b=(1, 2)), c=[OrderedSet(['x'])]),
+            'OrderedSet': OrderedSet([3, 1, 2]),
+            'builtins': ({1}, frozenset({2}), 1j, range(3), slice(1, 2), bytearray(b'x'), defaultdict(list, a=[1])),
+            'fields': (Decimal('0.01'), date(2026, 12, 23), datetime(2026, 12, 23, 12), Markup('<b>a</b>'),
+                       StoredTranslations({'en_US': 'a', 'fr_FR': 'b'})),
+        }
+        for name, value in values.items():
+            shm.set__(key(name), value)
+        for name, value in values.items():
+            self.assertEqual(shm.get__(key(name)), value)
+        self.assertEqual(serialize(values['dict'])[:1], shared_memory.MARSHAL)
+        self.assertEqual(serialize(values['frozendict'])[:1], shared_memory.PICKLE)
+        self.assertIsInstance(shm.get__(key('frozendict'))['a'], type(frozendict()), "still a frozendict")
+        self.assertIsInstance(shm.get__(key('OrderedSet')), OrderedSet)
+        self.assertEqual([type(v) for v in shm.get__(key('fields'))], [type(v) for v in values['fields']], "same types")
+
+    def test_forged_pickle(self):
+        """ A pickled value that loads another global, e.g. forged: a miss,
+        without loading the global. """
+        shm = SharedMemory(1 << 20)
+        k = key('a')
+        k_bytes, k_hash = shm._hash(k)
+        shm._set__(k_hash, k_bytes + shared_memory.PICKLE + b"cos\nsystem\n(S'echo forged'\ntR.")
+        with patch('os.system') as system:
+            self.assertIsNone(get(shm, k))
+        system.assert_not_called()
 
     def test_shared_with_forked_processes(self):
         shm = SharedMemory(1 << 20)
@@ -169,7 +211,7 @@ class TestSharedMemory(BaseCase):
         self.assertEqual(shm.get__(k), b'from child')
 
     def test_code_object(self):
-        """ Code objects are pickled with marshal, at any depth. """
+        """ Code objects are shared, at any depth. """
         shm = SharedMemory(1 << 20)
         code = compile('result = 6 * 7', '<test>', 'exec')
         shm.set__(key('code'), ('x', {'code': code}))
@@ -184,107 +226,127 @@ class TestSharedMemory(BaseCase):
     def test_report(self):
         shm = SharedMemory(1 << 20)
         shm.set__(key('a'), b'value a')
-        self.assertEqual(shm.report(), "819 slots, ring 0/0 MB")
+        length = len(entry(key('a'), b'value a'))
+        self.assertEqual(shm.report(), f"1 alive values in 1638 slots (0.1%), ring {length} bytes/972.8 KB")
+        for i in range(2000):
+            shm.set__(key(i), bytes(1000))
+        alive = shm.alive_values()
+        with patch.object(shared_memory, 'REFRESH_RATIO', 1):  # the lookups do not write the old values again
+            found = sum(get(shm, k) is not None for k in [key('a'), *map(key, range(2000))])
+        self.assertEqual(alive, found, "the values that a lookup finds")
+        self.assertRegex(shm.report(), rf"^{alive} alive values in 1638 slots \(\d+\.\d%\), ring 972\.8 KB/972\.8 KB$")
 
 
-class RacingInt:
-    """ An atomic integer of the header, modified by "another process" just
-    before the next compare-and-swap of this one. """
-
-    def __init__(self, atomic, other_process):
-        self.atomic = atomic
-        self.other_process = other_process
-
-    def load(self):
-        return self.atomic.load()
-
-    def store(self, value):
-        self.atomic.store(value)
-
-    def compare_exchange(self, expected, desired):
-        if self.other_process:
-            self.other_process, other_process = None, self.other_process
-            other_process(self.atomic)
-        return self.atomic.compare_exchange(expected, desired)
+def fork(function):
+    """ Run ``function`` in a forked process, which exits after it; return
+    its pid. """
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', DeprecationWarning)  # multi-threaded process
+        pid = os.fork()
+    if not pid:
+        try:
+            function()
+        finally:
+            os._exit(0)
+    return pid
 
 
-class TestSharedMemoryAtomic(BaseCase):
-    """ The header of the shared memory: atomic integers (see odoo.tools.atomic). """
+class TestSharedMemoryHeader(BaseCase):
+    """ The header of the shared memory: integers of the mapping. """
 
     def test_header(self):
         shm = SharedMemory(1 << 20)
-        self.assertIsInstance(shm.written, AtomicInt)
-        self.assertEqual(HEADER.unpack_from(shm.buffer), (1, 819, 0), "written, slots, resized")
+        self.assertIsInstance(shm.written, ctypes.c_uint64)
+        self.assertEqual(HEADER.unpack_from(shm.buffer), (1, 1638))
         shm.set__(key('a'), b'value a')
-        length = len(serialize(b'value a'))
-        self.assertEqual(HEADER.unpack_from(shm.buffer), (1 + length, 819, 0), "in the mapping itself")
+        length = len(entry(key('a'), b'value a'))
+        self.assertEqual(HEADER.unpack_from(shm.buffer), (1 + length, 1638), "in the mapping itself")
 
-    def test_atomic_int(self):
-        for cls in {AtomicInt, LockedInt}:
-            with self.subTest(cls=cls.__name__):
-                buffer = mmap.mmap(-1, 64)
-                value = cls(buffer, 8)
-                self.assertEqual(value.load(), 0)
-                value.store(5)
-                self.assertEqual(int.from_bytes(buffer[8:16], sys.byteorder), 5, "at its offset")
-                self.assertEqual(value.fetch_add(3), 5)
-                self.assertEqual(value.load(), 8)
-                self.assertEqual(value.compare_exchange(7, 1), 8, "not the expected value: unchanged")
-                self.assertEqual(value.load(), 8)
-                self.assertEqual(value.compare_exchange(8, 1), 8)
-                self.assertEqual(value.load(), 1)
-                value.store(2 ** 64 - 1)
-                self.assertEqual(value.fetch_add(1), 2 ** 64 - 1)
-                self.assertEqual(value.load(), 0, "unsigned 64-bit")
+    def test_stress(self):
+        """ Processes reading and writing at the same time a small shared
+        memory: the ring turns (large values first, then small ones),
+        writers are late... A lookup returns the value written for the key,
+        or misses: never another value. """
+        shm = SharedMemory(256 * 1024, 0.3)
 
-    @unittest.skipIf(atomic._libatomic is None, "no libatomic")
-    def test_atomic_int_aligned(self):
-        with self.assertRaises(ValueError):
-            AtomicInt(mmap.mmap(-1, 64), 4)
+        def expected(i, version, size):
+            return (i, version, bytes([(i * 31 + version) % 256]) * size)
 
-    def test_atomic_int_forked(self):
-        """ No lost update between the forked processes. """
-        for cls in {AtomicInt, LockedInt}:
-            with self.subTest(cls=cls.__name__):
-                value = cls(mmap.mmap(-1, 64), 0)
+        def run(p):
+            rnd = random.Random(p)
+            wrong = hits = 0
+            for n in range(20_000):
+                i = rnd.randrange(400)
+                size = 2000 if n < 5000 else rnd.randrange(10, 200)
+                if rnd.random() < 0.3:
+                    shm.set__(key(i), expected(i, rnd.randrange(1000), size))
+                    continue
+                value = get(shm, key(i))
+                if value is not None:
+                    hits += 1
+                    i_, version, payload = value
+                    wrong += value != expected(i, version, len(payload)) or i_ != i
+            return 1 if wrong else 2 if hits < 1000 else 0
 
-                def add():
-                    for _i in range(5000):
-                        value.fetch_add(1)
-                    return 0
+        self.assertEqual(run_forked(*(partial(run, p) for p in range(6))), [0] * 6,
+                         "1: a wrong value, 2: too few hits")
 
-                self.assertEqual(run_forked(add, add, add, add), [0, 0, 0, 0])
-                self.assertEqual(value.load(), 20_000)
-
-    def test_reservation_retry(self):
-        """ Another process reserved bytes of the ring meanwhile: the value
-        goes after them. """
+    def test_write_lock_held(self):
+        """ Another process writes, or is stuck while it writes: a write
+        gives up after LOCK_TIMEOUT, and the lookups do not wait. """
         shm = SharedMemory(1 << 20)
-        self.patch(shm, 'written', RacingInt(shm.written, lambda written: written.fetch_add(1000)))
-        a = key('a')
-        shm.set__(a, b'value a')
-        length = len(serialize(b'value a'))
-        self.assertEqual(shm.written.load(), 1 + 1000 + length)
-        self.assertEqual(HASHTABLE_SLOT.unpack_from(shm.buffer, slot_of(shm, a))[2], 1001, "pos")
-        self.assertEqual(shm.get__(a), b'value a')
+        shm.set__(key('a'), b'value a')
+        locked_r, locked_w = os.pipe()
+        release_r, release_w = os.pipe()
+
+        def hold_the_lock():
+            fcntl.lockf(shm._lock_file, fcntl.LOCK_EX)
+            os.write(locked_w, b'x')
+            os.read(release_r, 1)
+
+        pid = fork(hold_the_lock)
+        try:
+            os.read(locked_r, 1)
+            start = time.monotonic()
+            shm.set__(key('b'), b'value b')
+            self.assertLess(time.monotonic() - start, 0.1, "the write gave up")
+            self.assertIsNone(get(shm, key('b')), "not written")
+            self.assertEqual(shm.get__(key('a')), b'value a', "the lookups do not wait")
+        finally:
+            os.write(release_w, b'x')
+            os.waitpid(pid, 0)
+            for fd in (locked_r, locked_w, release_r, release_w):
+                os.close(fd)
+        shm.set__(key('b'), b'value b')
+        self.assertEqual(shm.get__(key('b')), b'value b', "written once the lock is released")
+
+    def test_write_lock_of_a_killed_process(self):
+        """ A process killed while it writes does not keep the lock: the
+        kernel releases it. """
+        shm = SharedMemory(1 << 20)
+
+        def killed_while_writing():
+            fcntl.lockf(shm._lock_file, fcntl.LOCK_EX)
+            os.kill(os.getpid(), signal.SIGKILL)
+
+        os.waitpid(fork(killed_while_writing), 0)
+        shm.set__(key('a'), b'value a')
+        self.assertEqual(shm.get__(key('a')), b'value a')
 
     def test_reservation_next_turn(self):
         """ No room left at the end of the ring: the reservation skips it. """
         shm = SharedMemory(1 << 20)
-        slots = shm.slots.load()
-        shm.resized.store(slots)  # already resized
-        ring_size = shm._ring_size(slots)
-        shm.written.store(2 * ring_size - 5)
+        ring_size = shm._ring_size
+        shm.written.value = 2 * ring_size - 5
         a = key('a')
         shm.set__(a, b'value a')
-        self.assertEqual(shm.written.load(), 2 * ring_size + len(serialize(b'value a')))
+        self.assertEqual(shm.written.value, 2 * ring_size + len(entry(a, b'value a')))
         self.assertEqual(shm.get__(a), b'value a')
 
     def test_concurrent_writers(self):
-        """ The processes writing at the same time reserve distinct bytes. """
-        with patch('odoo.tools.shared_memory.DEFAULT_HASHTABLE_RATIO', 0.2):
-            shm = SharedMemory(16 << 20)  # ~2 % of the slots used: no collision
-        shm.resized.store(shm.slots.load())  # no resizing
+        """ The processes writing at the same time write distinct bytes: a
+        write gives up only after LOCK_TIMEOUT, which hardly happens. """
+        shm = SharedMemory(16 << 20, 0.2)  # ~2 % of the slots used: no collision
         values = {key((p, i)): bytes([i % 256]) * (50 + i) for p in range(4) for i in range(300)}
 
         def write(p):
@@ -293,47 +355,10 @@ class TestSharedMemoryAtomic(BaseCase):
             return 0
 
         self.assertEqual(run_forked(*(partial(write, p) for p in range(4))), [0, 0, 0, 0])
-        self.assertEqual(shm.written.load(), 1 + sum(len(serialize(v)) for v in values.values()))
-        self.assertEqual({k: get(shm, k) for k in values}, values)
-
-    def test_single_resizer(self):
-        """ The processes resizing at the same time: a single one does. """
-        shm = SharedMemory(1 << 20)
-        for i in range(100):
-            shm.set__(key(i), i)
-        slots = shm.slots.load()
-
-        def resize():
-            with patch.object(shared_memory._logger, 'info') as info:
-                shm._resize_hashtable()
-            return info.call_count
-
-        self.assertEqual(sum(run_forked(resize, resize, resize, resize)), 1)
-        self.assertEqual(shm.resized.load(), slots)
-        self.assertGreater(shm.slots.load(), slots)
-
-    def test_resized_by_another_process(self):
-        """ Another process resized between the check and the compare-and-swap:
-        the hashtable is left as it is. """
-        shm = SharedMemory(1 << 20)
-        for i in range(100):
-            shm.set__(key(i), i)
-        slots = shm.slots.load()
-        self.patch(shm, 'resized', RacingInt(shm.resized, lambda resized: resized.store(slots)))
-        with self.assertNoLogs(shared_memory._logger, 'INFO'):
-            shm._resize_hashtable()
-        self.assertEqual(shm.slots.load(), slots)
-        self.assertEqual([get(shm, key(i)) for i in range(100)], list(range(100)))
-
-    def test_locked_int_fallback(self):
-        """ Without libatomic: the lock of the header is inherited by the forked processes. """
-        with patch('odoo.tools.shared_memory.AtomicInt', LockedInt):
-            shm = SharedMemory(1 << 20)
-        self.assertIsInstance(shm.written, LockedInt)
-        k = key('child')
-        self.assertEqual(run_forked(lambda: shm.set__(k, b'from child') or 0), [0])
-        self.assertEqual(shm.get__(k), b'from child')
-
+        found = {k: v for k in values if (v := get(shm, k)) is not None}
+        self.assertEqual(found, {k: values[k] for k in found}, "no wrong value")
+        self.assertEqual(shm.written.value, 1 + sum(len(entry(k, v)) for k, v in found.items()), "no bytes written twice")
+        self.assertGreater(len(found), 0.95 * len(values))
 
 class TestSharedQwebCode(TransactionCase):
 
@@ -501,7 +526,7 @@ class TestSharedQwebCode(TransactionCase):
         self.render()
         self.assertEqual(self.compiled, [self.view.id], "kept for the transaction")
 
-    def test_not_found_template_is_picklable(self):
+    def test_not_found_template_is_marshallable(self):
         """ The error keeps its class (e.g. MissingError, see http_routing). """
         qweb = self.env['ir.qweb']
         code = qweb._compile_code(-1)
@@ -518,14 +543,14 @@ class TestSharedQwebCode(TransactionCase):
         self.assertFalse(self.wrote_shared())
 
     def wrote_shared(self):
-        return self.shm.written.load() != 1 or self.code_shm.written.load() != 1  # the positions of the rings
+        return self.shm.written.value != 1 or self.code_shm.written.value != 1  # the positions of the rings
 
     def test_compiled_code_shared_once(self):
         """ The cache 'templates' shares the version and the info of the
         template only, its code is in the memo. """
         self.render()
-        self.assertLess(self.shm.written.load() - 1, 1024)
-        self.assertGreater(self.code_shm.written.load() - 1, 1024)
+        self.assertLess(self.shm.written.value - 1, 1024)
+        self.assertGreater(self.code_shm.written.value - 1, 1024)
 
     def test_server_action_cannot_load_code(self):
         action_values = {'name': 'load', 'model_id': self.env.ref('base.model_res_partner').id, 'state': 'code'}
@@ -534,14 +559,34 @@ class TestSharedQwebCode(TransactionCase):
                 **action_values, 'code': "env['ir.qweb']._IrQweb__load_code(('', {}, 'x', None, None), 'x')",
             })
         action = self.env['ir.actions.server'].create({
-            **action_values, 'code': "env['ir.qweb']._load_code(('', {}, 'x', ('ValueError', 'm', ''), None), 'x')",
+            **action_values, 'code': "env['ir.qweb']._load_code(('', {}, 'x', ('builtins', 'ValueError', 'm', ''), None), 'x')",
         })
         with self.assertRaises(ValueError):  # AttributeError in safe_eval
             action.run()
 
+    def test_shared_key_of_the_invalidating_signalings(self):
+        """ The key of a value in the shared memory holds the sequences of all
+        the signalings that invalidate its cache: a signaling of 'groups'
+        invalidates the cache 'templates' (see _CACHES_BY_KEY). """
+        qweb = self.env['ir.qweb']
+        self.patch(self.env.transaction, '_wrote__', False)
+        cache = ormcache('arg', cache='templates')
+        cache(lambda self, arg: arg)
+        key = cache.key(qweb, 'a')
+        shared_key = cache.shared_key(qweb, key)
+        self.assertIsNotNone(shared_key)
+        caches = self.env.transaction._registry_caches__
+        for name in ('templates', 'groups'):
+            sequence, data = caches[name]
+            with patch.dict(caches, {name: (sequence + 1, data)}):
+                self.assertNotEqual(cache.shared_key(qweb, key), shared_key, f"signaling of {name!r}")
+        sequence, data = caches['assets']
+        with patch.dict(caches, {'assets': (sequence + 1, data)}):
+            self.assertEqual(cache.shared_key(qweb, key), shared_key, "the signaling of 'assets' does not invalidate 'templates'")
+
     def test_not_shareable(self):
-        """ Unpicklable value or unstable key in a shared cache: an error,
-        the method must use a cache that is not shared. """
+        """ A value that can not be shared, in a shared cache: an error, the
+        method must use a cache that is not shared, or share=False. """
         qweb = self.env['ir.qweb']
         self.patch(self.env.transaction, '_wrote__', False)
 
@@ -549,15 +594,16 @@ class TestSharedQwebCode(TransactionCase):
             return (char for char in arg)
         cache = ormcache('arg', cache='templates')
         cache(method)
-        with self.assertRaisesRegex(TypeError, "not picklable"):
+        with self.assertRaisesRegex(TypeError, "can not be shared"):
             cache.lookup(qweb, 'a')
 
         # the rollback of the savepoint of assertRaises marks the transaction as written
         self.patch(self.env.transaction, '_wrote__', False)
-        cache = ormcache('arg', cache='templates')
-        cache(lambda self, arg: 1)
-        with self.assertRaisesRegex(TypeError, "not stable between processes"):
-            cache.lookup(qweb, object())
+        cache = ormcache('arg', cache='templates', share=False)
+        cache(lambda self, arg: Markup(arg))
+        written = self.shm.written.value
+        self.assertEqual(cache.lookup(qweb, 'b'), Markup('b'), "share=False: not shared")
+        self.assertEqual(self.shm.written.value, written)
 
         cache = ormcache('arg', cache='templates.unshare')
         cache(lambda self, arg: Markup(arg))

@@ -595,7 +595,8 @@ class ResCompany(models.CachedModel):
                 if existing is None:
                     company[fname] = field.default(company)
 
-    @ormcache('self.id', cache='stable')
+    # not shared: a cache bucket of the process, filled by the caller
+    @ormcache('self.id', cache='stable', share=False)
     def _get_zeep_cache__(self):  # noqa: PLW3201
         """Return a cache bucket used by ``odoo.tools.zeep`` for XSDs/WSDLs."""
         return {}

@@ -74,16 +74,20 @@ class ormcache:
     are shared by the workers of the server: a worker looks up the values of
     its cache layers, then the shared memory, then computes the value; not while
     the registry loads, nor once the transaction wrote or invalidated the cache
-    (see :meth:`shared_key`). The values must be picklable, and the key
-    arguments must have a ``repr`` that is stable between processes, otherwise
-    the lookup raises ``TypeError``: a method that cannot be shared uses a cache
-    that is not, e.g. ``templates.unshare``.
+    (see :meth:`shared_key`). The arguments of the key must have a ``repr``
+    that is the same in every process (no address), and the values must be
+    marshallable or picklable with the globals of
+    ``odoo.tools.shared_memory.PICKLE_GLOBALS`` only (e.g. ``frozendict``,
+    ``OrderedSet``), otherwise the lookup raises ``TypeError``: a method that
+    cannot be shared uses ``share=False``, or a cache that is not, e.g.
+    ``templates.unshare``.
     """
     key: Callable[..., tuple]
 
-    def __init__(self, *args: str, cache: str = 'default', **kwargs):
+    def __init__(self, *args: str, cache: str = 'default', share: bool = True, **kwargs):
         self.args = args
         self.cache_name = cache
+        self.share = share
 
     def __call__[C: Callable](self, method: C) -> C:
         assert not hasattr(self, 'method'), "ormcache is already bound to a method"
@@ -207,6 +211,8 @@ class ormcache:
     def shared_key(self, model: BaseModel, key: tuple) -> tuple | None:
         """ Return the key of the value in the shared memory, or ``None`` if
         the shared memory must not be used. """
+        if not self.share:
+            return None
         transaction = model.env.transaction
         if transaction._wrote__:
             return None  # the values may depend on the writes: the transaction layers only
@@ -221,21 +227,24 @@ class ormcache:
             return None  # loading
         if not transaction._registry_caches__:
             return None  # the signaling was not checked
-        if '.' in self.cache_name:
-            from .registry import _CACHES_BY_KEY  # noqa: PLC0415
-            seq = tuple(
-                transaction._registry_caches__[name][0]
-                for name, deps in _CACHES_BY_KEY.items()
-                if self.cache_name in deps
-            )
-        else:
-            seq = transaction._registry_caches__[self.cache_name][0]
+        registry_caches = transaction._registry_caches__
+        seq = tuple(registry_caches[name][0] for name in self._signalings)
         # key[1] is the method, which is not the same object in another process
         return (
             transaction.registry.db_name, transaction._registry_sequence, seq,
-            self.method.__module__, self.method.__qualname__,
-            key[0], key[2:],
+            self._method_name, key[0], key[2:],
         )
+
+    @functools.cached_property
+    def _signalings(self) -> tuple[str, ...]:
+        """ The signalings that invalidate the cache, e.g. 'groups' for 'templates'. """
+        from .registry import _CACHES_BY_KEY  # noqa: PLC0415
+        return tuple(name for name, deps in _CACHES_BY_KEY.items() if self.cache_name in deps)
+
+    @functools.cached_property
+    def _method_name(self) -> str:
+        """ The name of the method, the same in every process. """
+        return f'{self.method.__module__}.{self.method.__qualname__}'
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)

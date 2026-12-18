@@ -1506,6 +1506,7 @@ class IrModelFields(models.Model):
             )
             """, [list(array) for array in zip(*to_remove)])
 
+    # TODO: share it with the other workers: return a shareable value (dicts, not a defaultdict of rows)
     @api.ormcache(cache='stable')
     def _all_manual_field_data(self):
         cr = self.env.cr

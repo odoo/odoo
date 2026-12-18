@@ -412,7 +412,7 @@ class WebsitePage(models.Model):
             'request.httprequest.path',
             'self.env.context.get("website_id") or self.env.context.get("host_id") or None',
             'request.env.lang',
-            cache='templates'
+            cache='templates.pages',
         ),
     )
     @api.model
