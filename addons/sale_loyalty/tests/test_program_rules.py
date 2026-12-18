@@ -72,6 +72,33 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
         self._claim_reward(order, self.immediate_promotion_program)
         self.assertEqual(len(order.order_line.ids), 3, "The promo offer should be applied as the initial amount required is now tax included")
 
+    def test_program_rules_minimum_amount_error_is_formatted(self):
+        """The error shown when a code does not reach the minimum amount of its
+        program displays the amount formatted for the user language, not the
+        raw float of the rule (e.g. "1500.0")."""
+        program = self.code_promotion_program_with_discount
+        program.rule_ids.minimum_amount = 1500
+        currency = program.currency_id
+        zeros = '0' * currency.decimal_places
+        amount_en = '1,500' + (f'.{zeros}' if zeros else '')
+        amount_fr = r'1\s500' + (f',{zeros}' if zeros else '')
+        order = self.empty_order
+        order.write({'order_line': [Command.create({
+            'product_id': self.product_C.id,
+            'product_uom_qty': 1.0,
+        })]})
+
+        with self.assertRaises(ValidationError) as error:
+            self._apply_promo_code(order, 'promotion_code_disc')
+        message = error.exception.args[0]
+        self.assertIn(f"{amount_en} {currency.name}", message)
+        self.assertNotIn("1500.0", message)
+
+        self.env['res.lang']._activate_lang('fr_FR')
+        with self.assertRaises(ValidationError) as error:
+            self._apply_promo_code(order.with_context(lang='fr_FR'), 'promotion_code_disc')
+        self.assertRegex(error.exception.args[0], f"{amount_fr} {currency.name}")
+
     def test_program_rules_min_amount_not_reached_and_specific_product(self):
         """
         Test that the discount isn't applied if the min amount isn't reached for the specified
