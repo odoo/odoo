@@ -9,7 +9,7 @@ import { startInteractionsWithSnippet } from "../helpers";
 
 setupInteractionWhiteList("website.search_bar");
 
-describe.current.tags("interaction_dev");
+describe.current.tags("interaction_dev", "desktop");
 
 function processSearchBarHTML(html) {
     const formEl = html.querySelector("[data-snippet='s_searchbar_input']");
