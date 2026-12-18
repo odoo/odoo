@@ -11,6 +11,7 @@ import { hasTouch } from "@web/core/browser/feature_detection";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { makeContext } from "@web/core/context";
 import { useDebugCategory } from "@web/core/debug/debug_context";
+import { ORM_SYNC_CHANNEL } from "@web/core/offline/offline_service";
 import { registry } from "@web/core/registry";
 import { SIZES } from "@web/core/ui/ui_service";
 import { user } from "@web/core/user";
@@ -164,6 +165,13 @@ export class FormController extends Component {
         this.ui = useService("ui");
         this.offlineService = useService("offline");
         useBus(this.ui.bus, "resize", this.render);
+        useBus(new BroadcastChannel(ORM_SYNC_CHANNEL), "message", ({ data: { key, result } }) => {
+            const { root } = this.model;
+            if (key === root.offlineId && !root.resId) {
+                this.offlineService.removeScheduledORM(key);
+                root.setOfflineSavedResId(result[0].id);
+            }
+        });
 
         this.archInfo = this.props.archInfo;
         const { create, edit } = this.archInfo.activeActions;

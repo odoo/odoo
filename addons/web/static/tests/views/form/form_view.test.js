@@ -373,6 +373,51 @@ test(`[Offline] save a form view offline (click save icon)`, async () => {
     expect(".o_data_cell:first").toHaveText("new foo");
 });
 
+test.tags("desktop");
+test(`[Offline] new record saved offline, then saved again when the connection is back`, async () => {
+    let offline = false;
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save_offline", () => {
+        expect.step("web_save_offline");
+    });
+    Partner._views = {
+        form: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="type_ids" widget="many2many_tags"/>
+            </form>`,
+    };
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+    await runAllTimers(); // execute first _syncORM triggered after a delay in the service startup
+
+    await contains(".o_field_widget[name=foo] input").edit("new partner");
+    await contains(".o_field_many2many_tags input").click();
+    await contains(".dropdown .dropdown-item:contains(gold)").click();
+    offline = true;
+    await contains(".o_form_button_save").click();
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await expect.waitForSteps(["web_save_offline"]);
+
+    await contains(".o_field_widget[name=int_field] input").edit("42");
+    await contains(".o_form_button_save").click();
+    const partners = MockServer.env["partner"].filter((p) => p.foo === "new partner");
+    expect(partners).toHaveLength(1);
+    expect(partners[0].type_ids).toEqual([12]);
+    expect(partners[0].int_field).toBe(42);
+});
+
 test(`[Offline] reopen a new record saved offline with all field types`, async () => {
     expect.errors(1); // 1x ConnectionLostError (onchange of the reopened new record)
     let offline = false;
