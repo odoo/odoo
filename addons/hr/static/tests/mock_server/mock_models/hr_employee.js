@@ -17,10 +17,8 @@ export class HrEmployee extends models.ServerModel {
     company_id = fields.Many2one({ relation: "res.company" });
 
     _store_avatar_card_fields(res) {
-        res.one("department_id", ["name"]);
         res.one("job_id", ["name"]);
         res.one("user_id", "_store_avatar_card_fields");
-        res.one("work_location_id", ["location_type", "name"]);
         res.many("employee_skill_ids", ["color", "display_name"]);
         res.extend([
             "active",
