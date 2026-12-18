@@ -64,8 +64,6 @@ export class PosOrder extends PosOrderAccounting {
             },
             requiredPartnerDetails: {},
             tip: { value: false, type: false },
-            last_general_customer_note: this.general_customer_note || "",
-            last_internal_note: this.internal_note || "",
         };
     }
 
@@ -855,11 +853,11 @@ export class PosOrder extends PosOrderAccounting {
             }
         }
 
-        if (this.uiState.last_general_customer_note !== this.general_customer_note) {
+        if ((this.last_general_customer_note || "") !== (this.general_customer_note || "")) {
             changes.general_customer_note = this.general_customer_note;
         }
 
-        if (this.uiState.last_internal_note !== this.internal_note) {
+        if ((this.last_internal_note || "") !== (this.internal_note || "")) {
             changes.internal_note = this.internal_note;
         }
 
@@ -935,8 +933,8 @@ export class PosOrder extends PosOrderAccounting {
         }
 
         // Update last known state to avoid re-sending changes
-        this.uiState.last_general_customer_note = this.general_customer_note;
-        this.uiState.last_internal_note = this.internal_note;
+        this.last_general_customer_note = this.general_customer_note;
+        this.last_internal_note = this.internal_note;
         this.lines.forEach((line) => {
             line.setHasChange(false);
             line.uiState.last_internal_note = line.getNote() || "";

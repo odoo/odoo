@@ -382,6 +382,7 @@ class PosOrderReceipt(models.AbstractModel):
         return changes
 
     def _generate_preparation_change_for_categories(self, prep_categ_ids):
+        reprint = self.env.context.get('reprint_preparation_receipt')
         changes = {
             "category_count": {},
             "added_quantity": [],
@@ -413,7 +414,7 @@ class PosOrderReceipt(models.AbstractModel):
                 continue
 
             quantity = orderline.prep_line_ids.quantity - orderline.prep_line_ids.cancelled
-            if self.env.context.get('reprint_preparation_receipt'):
+            if reprint:
                 quantity = 0
 
             quantity_diff = orderline.qty - quantity
@@ -448,10 +449,10 @@ class PosOrderReceipt(models.AbstractModel):
             line_data = self._generate_preparation_output_data(prep_line.pos_order_line_id, -quantity)
             changes["removed_quantity"].append(line_data)
 
-        if self.general_customer_note:
+        if self.general_customer_note and (reprint or self.general_customer_note != self.last_general_customer_note):
             changes["general_customer_note"] = self.general_customer_note
 
-        if self.internal_note:
+        if self.internal_note and (reprint or self.internal_note != self.last_internal_note):
             changes["internal_note"] = self.internal_note
 
         return changes
