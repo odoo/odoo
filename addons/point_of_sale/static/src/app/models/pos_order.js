@@ -735,6 +735,12 @@ export class PosOrder extends PosOrderAccounting {
         return this.config.preparationCategories;
     }
 
+    hasProductsInCategories(categoryIds) {
+        return this.lines.some((line) =>
+            line.product_id.parentPosCategIds.some((id) => categoryIds.has(id))
+        );
+    }
+
     dataMaker(prepOrPosLine, quantity, opts = {}) {
         const line = prepOrPosLine.pos_order_line_id || prepOrPosLine;
         const product = line.product_id;
@@ -791,6 +797,7 @@ export class PosOrder extends PosOrderAccounting {
             changes.categoryCount[category.id].count += delta;
         };
 
+        let hasPreparationProducts = false;
         for (const orderline of this.lines) {
             const product = orderline.product_id;
             const category = product.pos_categ_ids.find((c) =>
@@ -805,6 +812,7 @@ export class PosOrder extends PosOrderAccounting {
                 orderline.setHasChange(false);
                 continue;
             }
+            hasPreparationProducts = true;
 
             const quantityDiff = orderline.qty - orderline.prepQty;
             if (quantityDiff !== 0) {
@@ -855,12 +863,15 @@ export class PosOrder extends PosOrderAccounting {
             }
         }
 
-        if (this.uiState.last_general_customer_note !== this.general_customer_note) {
-            changes.general_customer_note = this.general_customer_note;
-        }
+        // Order notes are only sent along with products handled by a preparation printer
+        if (hasPreparationProducts) {
+            if (this.uiState.last_general_customer_note !== this.general_customer_note) {
+                changes.general_customer_note = this.general_customer_note;
+            }
 
-        if (this.uiState.last_internal_note !== this.internal_note) {
-            changes.internal_note = this.internal_note;
+            if (this.uiState.last_internal_note !== this.internal_note) {
+                changes.internal_note = this.internal_note;
+            }
         }
 
         const noteCount = ["general_customer_note", "internal_note"].reduce(
@@ -935,8 +946,10 @@ export class PosOrder extends PosOrderAccounting {
         }
 
         // Update last known state to avoid re-sending changes
-        this.uiState.last_general_customer_note = this.general_customer_note;
-        this.uiState.last_internal_note = this.internal_note;
+        if (opts.orderNotesSent ?? true) {
+            this.uiState.last_general_customer_note = this.general_customer_note;
+            this.uiState.last_internal_note = this.internal_note;
+        }
         this.lines.forEach((line) => {
             line.setHasChange(false);
             line.uiState.last_internal_note = line.getNote() || "";

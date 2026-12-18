@@ -410,10 +410,12 @@ export class GeneratePrinterData {
             );
         }
 
-        // Print a separate order note ticket only if no other tickets exist
+        // Print a separate order note ticket only if no other tickets exist, and only on
+        // printers concerned by the order, unless forced like the other changes above
         if (
             !receiptsData.length &&
-            (orderChange.internal_note || orderChange.general_customer_note)
+            (orderChange.internal_note || orderChange.general_customer_note) &&
+            (opts.forcePrint || this.order.hasProductsInCategories(categoryIdsSet))
         ) {
             receiptsData.push(this.preparePreparationGroupedData({ title: "", data: [] }));
         }
