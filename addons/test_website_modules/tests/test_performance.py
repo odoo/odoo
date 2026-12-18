@@ -381,7 +381,8 @@ class TestWebsiteAllPerformanceShop(TestWebsiteAllPerformance):
             queries['uom_uom'] += 1
 
         if self._has_demo_data():
-            queries['ir_attachment'] += -1
+            queries['product_ribbon'] += -1
+            queries['res_company'] += -1
             queries['product_template_attribute_value'] = 2
 
         self._check_url_hot_query('/shop', sum(queries.values()), queries)
