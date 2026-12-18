@@ -1591,15 +1591,24 @@ class AccountMove(models.Model):
         return extra_info, message_to_log
 
     def _l10n_it_edi_get_payment_info(self, tree):
-        """ Map XML payment data from node //DatiPagamento/DettaglioPagamento to dict """
+        """ Map XML payment data from node //DatiPagamento/DettaglioPagamento to dict.
+            Without DataScadenzaPagamento, the due date is the reference date
+            (or the document date) plus GiorniTerminiPagamento.
+        """
         payment_info = []
         amount_total = 0.0
-        for node in tree.xpath('//DatiPagamento/DettaglioPagamento'):
+        for node in tree.xpath('.//DatiPagamento/DettaglioPagamento'):
             amount = get_float(node, './ImportoPagamento')
+            due_date = get_date(node, './DataScadenzaPagamento')
+            if not due_date:
+                days = get_text(node, './GiorniTerminiPagamento')
+                reference_date = get_date(node, './DataRiferimentoTerminiPagamento') or self.invoice_date
+                if days.isdigit() and reference_date:
+                    due_date = fields.Date.add(reference_date, days=int(days))
             payment_info.append({
                 'account_number': get_text(node, './IBAN') or False,
                 'payment_mode': get_text(node, './ModalitaPagamento') or False,
-                'invoice_date_due': get_date(node, './DataScadenzaPagamento') or False,
+                'invoice_date_due': due_date,
                 'amount': amount,
                 'payment_code': get_text(node, './CodicePagamento') or False,
             })
@@ -1608,6 +1617,93 @@ class AccountMove(models.Model):
             'info': payment_info,
             'amount_total': amount_total,
         }
+
+    def _l10n_it_edi_apply_installments(self, installments):
+        """ Split the single payable line into one line per installment,
+            only if the installments add up to the amount to pay. """
+        self.ensure_one()
+        pay_line = self.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+        sign = -1
+        total = sign * pay_line.amount_currency
+        if (
+            self.move_type != 'in_invoice'
+            or not installments
+            or self.currency_id.compare_amounts(sum(amount for _due_date, amount in installments), total) != 0
+        ):
+            return
+
+        template = {
+            'display_type': 'payment_term',
+            'account_id': pay_line.account_id.id,
+            'partner_id': pay_line.partner_id.id,
+            'currency_id': pay_line.currency_id.id,
+            'name': pay_line.name,
+        }
+        residual = pay_line.balance
+        commands = []
+        for index, (due_date, amount) in enumerate(installments):
+            if index == len(installments) - 1:
+                balance = residual  # the last line takes the remainder: no cent lost
+            else:
+                balance = self.company_currency_id.round(pay_line.balance * amount / total)
+            residual -= balance
+            vals = {
+                'date_maturity': due_date,
+                'balance': balance,
+                'amount_currency': sign * amount,
+            }
+            if index == 0:
+                # the existing payable line becomes the first installment
+                commands.append(fields.Command.update(pay_line.id, vals))
+            else:
+                commands.append(fields.Command.create({**template, **vals}))
+        self.write({'line_ids': commands})
+
+    @api.depends(
+    'line_ids.display_type', 'line_ids.date_maturity',
+    'line_ids.balance', 'line_ids.amount_currency',
+    )
+    def _compute_needed_terms(self):
+        # EXTENDS 'account'
+        super()._compute_needed_terms()
+
+        for invoice in self.filtered(lambda inv: (
+                inv.move_type == 'in_invoice'
+                and not inv.invoice_payment_term_id
+                and inv.country_code == 'IT'
+                and inv.invoice_line_ids
+        )):
+
+            pay_lines = invoice.line_ids.filtered(
+                lambda line: line.display_type == 'payment_term'
+            ).sorted('date_maturity')
+
+            if len(pay_lines) < 2:
+                continue
+
+            total_currency = 0.0
+            total_company = 0.0
+            needed_terms = {}
+
+            for index, line in enumerate(pay_lines):
+                is_last = index == len(pay_lines) - 1
+
+                if is_last:
+                    amount_currency = invoice.amount_total_in_currency_signed - total_currency
+                    balance = invoice.amount_total_signed - total_company
+                else:
+                    amount_currency = line.amount_currency
+                    balance = line.balance
+                    total_currency += amount_currency
+                    total_company += balance
+
+                key = invoice._get_needed_term_entry(line.date_maturity)
+                needed_terms[key] = {
+                    'balance': balance,
+                    'amount_currency': amount_currency,
+                }
+
+            invoice.needed_terms = list(needed_terms.items())
 
     def _l10n_it_edi_get_partner_info(self, node):
         """ Map the XML partner data to dict from one of the nodes:
@@ -1823,6 +1919,8 @@ class AccountMove(models.Model):
 
             # Payment / Bank --------------------------------------
             payments_info = self._l10n_it_edi_get_payment_info(tree)
+            installments = {}
+
             if payments_info['info']:
                 message_to_log.append(_("Total amount from the XML File: %s", payments_info['amount_total']))
                 # Search / Create the bank account only on incoming docs,
@@ -1848,15 +1946,24 @@ class AccountMove(models.Model):
                 for payment_info in payments_info['info']:
                     # Set payment data on the bill
                     self.payment_reference = self.payment_reference or payment_info.get('payment_code', False)
-                    payment_due_dates.append(payment_info.get('invoice_date_due'))
+                    invoice_date_due = payment_info.get('invoice_date_due')
+                    payment_due_dates.append(invoice_date_due)
+                    if due_date := invoice_date_due:
+                        installments[due_date] = installments.get(due_date, 0.0) + payment_info['amount']
                     if (
                         not self.l10n_it_payment_method
                         and (payment_method := payment_info.get('payment_mode'))
                         and payment_method in self.env['account.payment.method.line']._get_l10n_it_payment_method_selection_code()
                     ):
                         self.l10n_it_payment_method = payment_method
+                if len(installments) < 2 or None in payment_due_dates:
+                    installments = {}  # nothing to split, or an installment has no date
+                else:
+                    installments = sorted(installments.items())
                 if payment_due_dates := [x for x in payment_due_dates if x]:
                     self.invoice_date_due = max(payment_due_dates)
+                    # The XML wins over the vendor's default payment terms.
+                    self.invoice_payment_term_id = False
 
             # Invoice lines ---------------------------------------
             tag_name = './/DettaglioLinee' if not extra_info['simplified'] else './/DatiBeniServizi'
@@ -1912,7 +2019,7 @@ class AccountMove(models.Model):
 
             for message in message_to_log:
                 self.sudo().message_post(body=message)
-
+        self._l10n_it_edi_apply_installments(installments)
         # Generate a PDF preview of the bill when the XML doesn't embed one, as for UBL/CII imports.
         self.env['account.edi.ubl']._import_attachments(self, tree)
         return self
