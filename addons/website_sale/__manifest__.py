@@ -79,6 +79,7 @@
         "templates/snippets/s_donation.xml",
         "templates/snippets/s_dynamic_snippet_products.xml",
         "templates/snippets/s_dynamic_snippet_categories.xml",
+        "templates/snippets/s_product_categories.xml",
         "templates/snippets/s_dynamic_snippet_products_preview_data.xml",
         "templates/snippets/s_dynamic_snippet_category_preview_data.xml",
         "templates/snippets/snippet_category_template_data.xml",
@@ -93,6 +94,7 @@
         "web.assets_frontend": [
             "website_sale/static/src/interactions/**/*",
             "website_sale/static/src/snippets/**/*.js",
+            ("remove", "website_sale/static/src/snippets/**/*.edit.js"),
             "website_sale/static/src/scss/product_tile.scss",
             "website_sale/static/src/scss/website_sale.css",
             "website_sale/static/src/scss/website_sale_frontend.css",
@@ -105,6 +107,8 @@
             "website_sale/static/src/snippets/s_dynamic_snippet_categories/000.css",
             "website_sale/static/src/snippets/s_dynamic_snippet_categories/000.xml",
             "website_sale/static/src/snippets/s_dynamic_snippet_products/000.xml",
+            "website_sale/static/src/snippets/s_product_categories/product_categories.xml",
+            "website_sale/static/src/snippets/s_product_categories/product_categories.css",
             "website/static/lib/multirange/multirange_custom.scss",
             "sale/static/src/scss/sale_portal.css",
             "website_sale/static/src/scss/product_configurator.scss",
@@ -172,6 +176,7 @@
         "website.assets_inside_builder_iframe": [
             "web/static/lib/bootstrap/scss/_variables.scss",
             "website_sale/static/src/website_builder/**/*.edit.*",
+            "website_sale/static/src/snippets/**/*.edit.js",
         ],
         "website.assets_inside_builder_iframe_tests": [
             "website_sale/static/src/website_builder/**/*.edit.xml"
@@ -192,6 +197,9 @@
             "website_sale/static/src/js/product_comparison_bottom_bar/*",
             "website_sale/static/src/snippets/s_dynamic_snippet_products/dynamic_snippet_products.js",
             "website_sale/static/src/snippets/s_dynamic_snippet_products/000.xml",
+            "website_sale/static/src/snippets/s_product_categories/product_categories.js",
+            "website_sale/static/src/snippets/s_product_categories/product_categories_menu.js",
+            "website_sale/static/src/snippets/s_product_categories/product_categories.xml",
             "website_sale/static/src/js/cart_lines/**/*",
             "website_sale/static/src/js/cart_quick_reorder/**/*",
             "website_sale/static/src/js/cart_summary/**/*",
