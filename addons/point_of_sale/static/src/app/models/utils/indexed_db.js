@@ -1,22 +1,19 @@
 import { logPosMessage } from "@point_of_sale/app/utils/pretty_console_log";
-import { _t } from "@web/core/l10n/translation";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 const BATCH_SIZE = 500; // Can be adjusted based on performance testing
 const TRANSACTION_TIMEOUT = 5000; // 5 seconds timeout for transactions
 const CONSOLE_COLOR = "#3ba9ff";
 
 export default class IndexedDB {
-    constructor(dbName, dbVersion, dbStores, whenReady, dialog) {
+    constructor(dbName, dbVersion, dbStores, whenReady, onConnectionLost) {
         this.db = null;
         this.dbName = dbName;
         this.dbVersion = dbVersion;
         this.dbStores = dbStores;
         this.dbInstance = null;
         this.activeTransactions = new Set();
-        this.dialog = dialog;
+        this.onConnectionLost = onConnectionLost;
         this._isReconnecting = false;
-        this._reloadDialogShown = false;
         this._isClosing = false;
         this.databaseEventListener(whenReady);
     }
@@ -53,7 +50,7 @@ export default class IndexedDB {
             // Known iOS/Safari WebKit bug: the IDB server process was killed by the OS.
             // No reconnect will succeed — only a page reload restores the daemon.
             if (err?.message?.includes("Connection to Indexed Database server lost")) {
-                this._showReloadDialog();
+                this.onConnectionLost();
             }
         };
         dbInstance.onsuccess = (event) => {
@@ -138,119 +135,63 @@ export default class IndexedDB {
     }
 
     async promises(storeName, arrData, method) {
-        if (!arrData?.length) {
-            return;
-        }
-
+        const errors = [];
         // Batch processing for large arrays to avoid performance issues
         // or transaction failures due to large data sets
         for (let i = 0; i < arrData.length; i += BATCH_SIZE) {
-            let timeoutId;
-            let finished = false;
-
             const batch = arrData.slice(i, i + BATCH_SIZE);
             const transaction = this.getNewTransaction([storeName], "readwrite");
-
             if (!transaction) {
-                return;
+                errors.push(new Error("Transaction could not be created"));
+                break;
             }
+            try {
+                await this.processBatch(transaction, storeName, batch, method);
+            } catch (error) {
+                errors.push(error);
+            }
+        }
+        return errors;
+    }
 
-            const doneMethod = () => {
-                finished = true;
-                clearTimeout(timeoutId);
-                this.activeTransactions.delete(transaction);
-            };
-
-            // Mark transaction as finished in all cases
-            transaction.oncomplete = doneMethod;
-            transaction.onabort = doneMethod;
-            transaction.onerror = doneMethod;
-            transaction.onsuccess = doneMethod;
-
-            const batchPromise = new Promise((resolve, reject) => {
-                const store = transaction.objectStore(storeName);
-                let completed = 0;
-                let hasError = false;
-
+    /**
+     * Settles on the completion of the transaction: only then is the data committed.
+     */
+    async processBatch(transaction, storeName, batch, method) {
+        let timeoutId;
+        try {
+            await new Promise((resolve, reject) => {
+                transaction.oncomplete = resolve;
+                transaction.onabort = () => reject(transaction.error);
                 timeoutId = setTimeout(() => {
-                    if (!finished) {
-                        logPosMessage(
-                            "IndexedDB",
-                            `promises.timeout.${method}`,
-                            `Transaction timeout for store: ${storeName}`,
-                            CONSOLE_COLOR,
-                            [],
-                            true
-                        );
-                        reject(new Error("IndexedDB transaction timeout"));
-                        try {
-                            transaction.abort();
-                        } catch (e) {
-                            logPosMessage(
-                                "IndexedDB",
-                                method,
-                                `Error aborting transaction: ${e.message}`,
-                                CONSOLE_COLOR
-                            );
-                        }
+                    reject(new Error("IndexedDB transaction timeout"));
+                    try {
+                        transaction.abort();
+                    } catch {
+                        // The transaction is already committing
                     }
                 }, TRANSACTION_TIMEOUT);
 
-                for (const data of batch) {
-                    try {
-                        let request;
+                const store = transaction.objectStore(storeName);
+                try {
+                    for (const data of batch) {
                         try {
-                            request = store[method](data);
-                        } catch (e) {
-                            if (e?.name === "DataCloneError") {
-                                request = store[method](JSON.parse(JSON.stringify(data)));
-                            } else {
-                                throw e;
+                            store[method](data);
+                        } catch (error) {
+                            if (error?.name !== "DataCloneError") {
+                                throw error;
                             }
-                        }
-
-                        request.onsuccess = () => {
-                            completed++;
-                            if (completed === batch.length && !hasError && !finished) {
-                                clearTimeout(timeoutId);
-                                resolve();
-                            }
-                        };
-
-                        request.onerror = (event) => {
-                            hasError = true;
-                            clearTimeout(timeoutId);
-                            logPosMessage(
-                                "IndexedDB",
-                                method,
-                                `Error processing ${method} for ${storeName}: ${event.target?.error}`,
-                                CONSOLE_COLOR
-                            );
-                            reject(event.target?.error || "Unknown error");
-                        };
-                    } catch (e) {
-                        hasError = true;
-                        clearTimeout(timeoutId);
-                        logPosMessage(
-                            "IndexedDB",
-                            method,
-                            `Error processing ${method} for ${storeName}: Invalid data format`,
-                            CONSOLE_COLOR,
-                            [],
-                            true
-                        );
-                        reject(e);
-                        try {
-                            transaction.abort();
-                        } catch {
-                            // transaction may already be aborted/completed
+                            store[method](JSON.parse(JSON.stringify(data)));
                         }
                     }
+                } catch (error) {
+                    reject(error);
+                    transaction.abort();
                 }
             });
-
-            // Batch failures are already logged, keep processing the next ones
-            await batchPromise.catch(() => {});
+        } finally {
+            clearTimeout(timeoutId);
+            this.activeTransactions.delete(transaction);
         }
     }
 
@@ -347,21 +288,6 @@ export default class IndexedDB {
         });
     }
 
-    _showReloadDialog() {
-        if (!this.dialog || this._reloadDialogShown) {
-            return;
-        }
-        this._reloadDialogShown = true;
-        this.dialog.add(AlertDialog, {
-            title: _t("Database Connection Lost"),
-            body: _t(
-                "The connection to the local database was lost. Reloading the page will restore it and prevent any loss of unsaved orders."
-            ),
-            confirmLabel: _t("Reload"),
-            confirm: () => window.location.reload(),
-        });
-    }
-
     reset() {
         return new Promise((resolve) => {
             this._isClosing = true;
@@ -411,11 +337,26 @@ export default class IndexedDB {
         });
     }
 
-    create(storeName, arrData) {
+    async write(method, storeName, arrData) {
         if (!arrData?.length) {
-            return;
+            return true;
         }
-        return this.promises(storeName, arrData, "put");
+        const errors = await this.promises(storeName, arrData, method);
+        if (errors.length) {
+            logPosMessage(
+                "IndexedDB",
+                `${method}.failed`,
+                `${errors.length} batch(es) failed on store ${storeName}: ${errors.join("; ")}`,
+                CONSOLE_COLOR,
+                [],
+                true
+            );
+        }
+        return !errors.length;
+    }
+
+    create(storeName, arrData) {
+        return this.write("put", storeName, arrData);
     }
     async readAllExceptStores(storeToIgnores = []) {
         const allStoreNames = this.dbStores.map((store) => store[1]);
@@ -483,10 +424,7 @@ export default class IndexedDB {
         );
     }
 
-    delete(storeName, uuids) {
-        if (!uuids?.length) {
-            return;
-        }
-        return this.promises(storeName, uuids, "delete");
+    delete(storeName, keys) {
+        return this.write("delete", storeName, keys);
     }
 }

@@ -57,10 +57,14 @@ export class Base extends WithLazyGetterTrap {
      */
     restoreState(uiState) {
         this.initState();
+        const { _dirty, ...restoredUiState } = uiState;
         this.uiState = {
             ...this.uiState,
-            ...uiState,
+            ...restoredUiState,
         };
+        if (_dirty) {
+            this._dirty = true;
+        }
     }
 
     isDirty() {
@@ -98,10 +102,10 @@ export class Base extends WithLazyGetterTrap {
     }
 
     serializeState() {
-        if (!this.uiState) {
+        if (!this.uiState && !this.isDirty()) {
             return;
         }
-        return { ...this.uiState };
+        return { ...this.uiState, _dirty: this.isDirty() };
     }
 
     backLink(link) {
