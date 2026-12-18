@@ -5014,6 +5014,37 @@ class TestViewCombined(ViewCase):
 
 
 @tagged('at_install', '-post_install')
+class TestCardIdPrecedence(ViewCase):
+    def test_card_id_replaces_inline_card(self):
+        card = self.assertValid(
+            '<card><templates><t t-name="card"><field name="email"/></t></templates></card>',
+            model='res.partner',
+        )
+        templates = '<templates><t t-name="card"><field name="city"/></t><t t-name="menu">Inline menu</t></templates>'
+        Partner = self.env['res.partner']
+
+        for inline in (templates, f'<card>{templates}</card>'):
+            with self.subTest(inline=inline):
+                kanban = self.assertValid(
+                    f'<kanban card_id="{card.id}"><field name="phone"/>{inline}</kanban>',
+                    model='res.partner',
+                )
+                arch = etree.fromstring(Partner.get_view(kanban.id, 'kanban')['arch'])
+                self.assertEqual(arch.xpath('//templates/t/@t-name'), ['card'])
+                self.assertEqual(arch.xpath('//templates//field/@name'), ['email'])
+                self.assertEqual(arch.xpath('/kanban/field/@name'), ['phone'])
+
+        calendar = self.assertValid(
+            f'<calendar date_start="create_date"><schedulecard card_id="{card.id}">'
+            f'<field name="phone"/>{templates}</schedulecard></calendar>',
+            model='res.partner',
+        )
+        arch = etree.fromstring(Partner.get_view(calendar.id, 'calendar')['arch'])
+        self.assertEqual(arch.xpath('//templates//field/@name'), ['email'])
+        self.assertFalse(arch.xpath('//schedulecard/field'))
+
+
+@tagged('at_install', '-post_install')
 class TestOptionalViews(ViewCase):
     """
     Tests ability to enable/disable inherited views, formerly known as

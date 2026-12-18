@@ -194,21 +194,23 @@ test(`templates with t-if using a field declared out of the templates`, async ()
     expect(`.not_displayed`).toHaveCount(0);
 });
 
-test("template in arch get favors vs card_id attribute", async () => {
+test("card_id attribute takes precedence over the inline templates", async () => {
     await mountCardPopover({
         popoverNode: parseXML(`
             <popover card_id="1">
                 <templates>
+                    <t t-name="popover-header"><span class="o_inline_header"/></t>
                     <t t-name="popover-body">
                         <div class="o_inline_body">
                             <field name="display_name"/>
                         </div>
                     </t>
+                    <t t-name="popover-footer"><button class="o_inline_footer"/></t>
                 </templates>
             </popover>
         `),
     });
-    expect(`.o_popover_body .o_inline_body`).toHaveCount(1);
-    expect(`.o_popover_body .o_custom_card_body`).toHaveCount(0);
-    expect(`.o_popover_body`).toHaveText("Jean Michel");
+    expect(`.o_inline_header, .o_inline_body, .o_inline_footer`).toHaveCount(0);
+    expect(`.o_popover_body`).toHaveText("jean@example.com");
+    expect(`.o_popover_footer .test-footer-btn`).toHaveCount(1);
 });
