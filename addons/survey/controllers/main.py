@@ -538,7 +538,7 @@ class Survey(http.Controller):
             return {}, {'error': access_data['validity_code']}
         survey_sudo, answer_sudo = access_data['survey_sudo'], access_data['answer_sudo']
 
-        if answer_sudo.state == 'done':
+        if answer_sudo.state != 'in_progress':
             return {}, {'error': 'unauthorized'}
 
         questions, page_or_question_id = survey_sudo._get_survey_questions(answer=answer_sudo,

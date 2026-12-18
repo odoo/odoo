@@ -114,6 +114,41 @@ class TestSurveyController(common.TestSurveyCommon, HttpCase):
 
                 user_input.invalidate_recordset() # TDE note: necessary as lots of sudo in controllers messing with cache
 
+    def test_submit_route_not_started(self):
+        """ Check that the submit route refuses answers to an attempt that was not started,
+        as the time limit of the survey only runs from the start of the attempt. """
+        survey = self.env['survey.survey'].create({
+            'title': 'Timed Certification',
+            'access_mode': 'public',
+            'users_login_required': False,
+            'questions_layout': 'one_page',
+            'certification': True,
+            'is_time_limited': True,
+            'time_limit': 1,
+        })
+        question = self._add_question(
+            None, 'What is the answer?', 'simple_choice', sequence=1, survey_id=survey.id,
+            labels=[{'value': 'Right', 'is_correct': True, 'answer_score': 1.0}, {'value': 'Wrong'}])
+        correct_answer = question.suggested_answer_ids.filtered('is_correct')
+
+        self._access_start(survey)
+        user_input = self.env['survey.user_input'].search([('survey_id', '=', survey.id)])
+        self.assertEqual(user_input.state, 'new')
+        post_data = {'question_id': question.id, question.id: correct_answer.id}
+
+        response = self._access_submit(survey, user_input.access_token, post_data)
+        self.assertEqual(response.json()['result'][1], {'error': 'unauthorized'})
+        user_input.invalidate_recordset()
+        self.assertEqual(user_input.state, 'new')
+        self.assertFalse(user_input.user_input_line_ids)
+
+        self._access_begin(survey, user_input.access_token)
+        response = self._access_submit(survey, user_input.access_token, post_data)
+        self.assertNotIn('error', response.json()['result'][1])
+        user_input.invalidate_recordset()
+        self.assertEqual(user_input.state, 'done')
+        self.assertTrue(user_input.scoring_success)
+
     def test_live_session_without_question(self):
         """Test that the live session ('Thank You' page) does not crash when no question is present."""
         survey = self.env['survey.survey'].with_user(self.survey_manager).create({
