@@ -261,3 +261,13 @@ test("should use background color classes for contrast and remove temporary impo
         config: { includePlugins: [ContrastPlugin] },
     });
 });
+
+test("should resolve CSS variable text colors instead of treating them as transparent", async () => {
+    defineStyle(`:root { --test-contrast-color: rgb(0, 0, 0); }`);
+    await testEditor({
+        contentBefore: '<p><font style="color: var(--test-contrast-color);">[abc]</font></p>',
+        contentBeforeEdit: '<p><font style="color: var(--test-contrast-color);">[abc]</font></p>',
+        contentAfter: '<p><font style="color: var(--test-contrast-color);">[abc]</font></p>',
+        config: { includePlugins: [ContrastPlugin] },
+    });
+});
