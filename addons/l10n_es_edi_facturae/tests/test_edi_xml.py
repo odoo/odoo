@@ -798,3 +798,7 @@ class TestEdiFacturaeXmls(AccountTestInvoicingCommon):
             result = wizard.action_send_and_print()
             self.assertEqual(result['type'], 'ir.actions.act_window_close')
             self.assertTrue(refund.l10n_es_edi_facturae_xml_file)
+
+    def test_generate_signed_xml_with_general_certificate(self):
+        self.certificate.scope = 'general'
+        self.test_generate_signed_xml()
