@@ -184,25 +184,9 @@ class TestRecruitmentSkills(TransactionCase):
             "After updating a skill on the applicant that already existed on the talent, the talent and the applicant should have the same skill",
         )
 
-    def test_delete_skill_on_applicant_with_talent_and_linked_applicants(self):
-        """
-        This test ensures that when a skill is deleted on an applicant,
-        the same skill is also deleted on the talent and linked applicants.
-        """
-        app_1_form = Form(self.t_applicant)
-        with app_1_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_1_form.save()
-
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        app_2 = self.create_applicant_from_talent(talent, self.t_job_2)
-
-        app_1_form.current_applicant_skill_ids.remove(0)
-
-        app_1_form.save()
-
+        # A skill deleted on the applicant is deleted on the talent and the linked applicants too
+        with Form(self.t_applicant) as app_1_form:
+            app_1_form.current_applicant_skill_ids.remove(0)
         self.assertFalse(self.t_applicant.applicant_skill_ids, "The applicant should not have any skills")
         self.assertFalse(
             talent.applicant_skill_ids,
@@ -234,33 +218,6 @@ class TestRecruitmentSkills(TransactionCase):
         self.assertEqual(app_skill, talent_skill, "Adding a skill on a talent should add the skill on its linked applicants as well")
         return
 
-    def test_updating_a_skill_on_a_talent_updates_applicants(self):
-        """
-        This test ensures that when a skill is updated on a talent, the skill is updated for linked applicants as well.
-        """
-        app_form = Form(self.t_applicant)
-        with app_form.current_applicant_skill_ids.new() as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_1
-        app_form.save()
-
-        talent = self.create_talent(self.t_applicant, self.t_talent_pool)
-        talent_form = Form(talent)
-        with talent_form.current_applicant_skill_ids.edit(0) as skill:
-            skill.skill_type_id = self.t_skill_type
-            skill.skill_id = self.t_skill_1
-            skill.skill_level_id = self.t_skill_level_2
-        talent_form.save()
-
-        expected = {"id": self.t_skill_1, "level": self.t_skill_level_2, "type": self.t_skill_type}
-
-        talent_skill = self.get_applicant_skill(talent)
-        app_skill = self.get_applicant_skill(self.t_applicant)
-
-        self.assertEqual(expected, talent_skill, "The skill on the talent should have updated")
-        self.assertEqual(expected, app_skill, "The skill on the applicant should have updated")
-
     def test_removing_a_skill_on_a_talent_removes_it_from_applicants(self):
         """
         This test ensures that when a skill is deleted on a talent, it is also removed for linked applicants as well.
@@ -273,6 +230,16 @@ class TestRecruitmentSkills(TransactionCase):
         app_form.save()
 
         talent = self.create_talent(self.t_applicant, self.t_talent_pool)
+        # A skill updated on the talent is updated on the linked applicants as well
+        with Form(talent) as talent_form:
+            with talent_form.current_applicant_skill_ids.edit(0) as skill:
+                skill.skill_type_id = self.t_skill_type
+                skill.skill_id = self.t_skill_1
+                skill.skill_level_id = self.t_skill_level_2
+        expected = {"id": self.t_skill_1, "level": self.t_skill_level_2, "type": self.t_skill_type}
+        self.assertEqual(expected, self.get_applicant_skill(talent), "The skill on the talent should have updated")
+        self.assertEqual(expected, self.get_applicant_skill(self.t_applicant), "The skill on the applicant should have updated")
+
         with Form(talent) as talent_form:
             talent_form.current_applicant_skill_ids.remove(0)
 
