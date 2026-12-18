@@ -311,7 +311,6 @@ test("Click on avatar opens its partner chat window", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message-sidebar .o-mail-Message-avatarContainer img:count(1)");
     await contains(".o-mail-Message-sidebar .o-mail-Message-avatarContainer img:count(1)").click();
     await waitFor(".o_avatar_card:count(1)");
     await waitFor(".o-mail-avatar-card-name:text('testPartner'):count(1)");
@@ -2422,8 +2421,6 @@ test("Correct breadcrumb when open discuss from chat window then see settings as
     await start();
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Open in Discuss'):count(1)").click();
     await waitFor(".o-mail-MessagingMenuItem:has(:text('General')):count(1)");

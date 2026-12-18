@@ -92,7 +92,6 @@ test("Can push-to-talk", async () => {
     await subscribed;
     await contains("[title='Start Call']:count(1)").click();
     await advanceTime(1000);
-    await waitFor(".o-discuss-Call:count(1)");
     await contains(".o-discuss-Call:count(1)").click();
     await advanceTime(1000);
     await keyDown("f");
