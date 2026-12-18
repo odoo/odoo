@@ -46,7 +46,7 @@ export class MessagingMenuItem extends Component {
             onClick: propStatic(types.function()),
         });
         this.hasTouch = hasTouch;
-        this.isActive = computed(() => this._isActive);
+        this.isActive = computed(() => this.computeIsActive());
         this.messageActions = useMessageActions({
             message: () => this.props.message,
             messageActive: this.isActive,
@@ -72,7 +72,7 @@ export class MessagingMenuItem extends Component {
         }
     }
 
-    get _isActive() {
+    computeIsActive() {
         return (
             this.store.discuss.isActive &&
             Boolean(this.props.message?.thread?.eq(this.store.discuss.thread))

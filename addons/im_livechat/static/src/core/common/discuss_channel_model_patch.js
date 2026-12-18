@@ -119,9 +119,9 @@ const discussChannelPatch = {
         }
         return super._computeCanHide(...arguments);
     },
-    get computedDisplayName() {
+    computeDisplayName() {
         if (this.channel_type !== "livechat") {
-            return super.computedDisplayName;
+            return super.computeDisplayName();
         }
         const selfMemberType = this.isTransient
             ? "visitor"
@@ -147,7 +147,7 @@ const discussChannelPatch = {
         }
         return memberNames.length
             ? formatList(memberNames, { style: "standard-narrow" })
-            : super.computedDisplayName;
+            : super.computeDisplayName();
     },
     /** @returns {import("models").Message|undefined} */
     computeLivechatWelcomeMessage() {},

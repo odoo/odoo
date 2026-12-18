@@ -295,9 +295,9 @@ export class DiscussChannel extends Record {
         }
         return undefined;
     }
-    correspondents = this.computed(() => this.computedCorrespondents);
+    correspondents = this.computed(() => this.computeCorrespondents());
     /** @returns {import("models").ChannelMember[]} */
-    get computedCorrespondents() {
+    computeCorrespondents() {
         return this.channel_member_ids.filter(({ persona }) => persona?.notEq(this.store.self));
     }
     get createDateSimple() {
@@ -307,8 +307,8 @@ export class DiscussChannel extends Record {
     discuss_category_id = fields.One("discuss.category", {
         inverse: "channel_ids",
     });
-    displayName = this.computed(() => this.computedDisplayName);
-    get computedDisplayName() {
+    displayName = this.computed(() => this.computeDisplayName());
+    computeDisplayName() {
         if (this.channel_type === "chat" && this.correspondent) {
             return this.correspondent.name;
         }

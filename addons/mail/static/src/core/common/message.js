@@ -168,7 +168,7 @@ export class Message extends Component {
         this.maybeHighlight = useSearchHighlight();
         this.openReactionMenu = this.openReactionMenu.bind(this);
         this.optionsDropdown = useDropdownState();
-        this.isActive = computed(() => Boolean(this._isActive));
+        this.isActive = computed(() => Boolean(this.computeIsActive()));
         useOnChange(
             () => [this.shadowBody()],
             (shadowBody) => {
@@ -519,8 +519,7 @@ export class Message extends Component {
         return _t("Message");
     }
 
-    /** The getter of the isActive. Meant to be patched */
-    get _isActive() {
+    computeIsActive() {
         return (
             this.state.isHovered ||
             this.state.isClicked ||

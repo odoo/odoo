@@ -61,7 +61,7 @@ const messagingMenuItemPatch = {
     hasThreadPreview() {
         return Boolean(this.threadPreview) && !this.store.ui.isSmall();
     },
-    get _isActive() {
+    computeIsActive() {
         return (
             this.store.discuss.isActive &&
             Boolean(this.props.channel?.thread?.eq(this.store.discuss.thread))

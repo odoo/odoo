@@ -80,10 +80,10 @@ const discussChannelPatch = {
         }
         return correspondent;
     },
-    get computedCorrespondents() {
-        return super.computedCorrespondents.filter(
-            (correspondent) => correspondent.livechat_member_type !== "bot"
-        );
+    computeCorrespondents() {
+        return super
+            .computeCorrespondents()
+            .filter((correspondent) => correspondent.livechat_member_type !== "bot");
     },
     async leaveChannel() {
         if (this.livechatShouldAskLeaveConfirmation) {
