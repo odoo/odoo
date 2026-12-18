@@ -1222,7 +1222,7 @@ class SaleOrder(models.Model):
     def _allow_nominative_programs(self):
         """Whether this order may use nominative programs."""
         self.ensure_one()
-        return True
+        return not self.partner_id.is_public
 
     def _update_programs_and_rewards(self):
         """Update applied programs' given points with the current state of the order.
@@ -1846,8 +1846,7 @@ class SaleOrder(models.Model):
                 program_result["error"] = self.env._(
                     "You don't have the required product quantities on your sales order."
                 )
-        # TODO(loti): the `is_public` check should be in `_allow_nominative_programs` IMO
-        elif self.partner_id.is_public and not self._allow_nominative_programs():
+        elif not self._allow_nominative_programs():
             program_result["error"] = self.env._("This program is not available for public users.")
         if "error" not in program_result:
             program_result["points"] = [points] + rule_points
