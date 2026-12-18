@@ -56,7 +56,7 @@ export class TimePeriodSelectionField extends SelectionField {
 export const timePeriodSelectionField = {
     ...selectionField,
     component: TimePeriodSelectionField,
-    displayName: _t("Time Perdiod Selection"),
+    displayName: _t("Time Period Selection"),
     supportedTypes: ["selection"],
 };
 

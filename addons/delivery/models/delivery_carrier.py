@@ -155,10 +155,10 @@ class DeliveryCarrier(models.Model):
     free_over = fields.Boolean(
         string="Free above",
         help="If the order total amount (shipping excluded) is above or equal to this value, the"
-        " customer benefits from a free shipping.",
+        " customer benefits from free shipping.",
     )
     amount = fields.Float(
-        help="Amount of the order to benefit from a free shipping, expressed in the company"
+        help="Amount of the order to benefit from free shipping, expressed in the company"
         " currency.",
         default=1000,
     )

@@ -22,8 +22,8 @@ class ProductProduct(models.Model):
         ):
             if uom != product.product_tmpl_id.uom_id:
                 raise UserError(_(
-                'As other units of measure (ex : %(problem_uom)s) '
-                'than %(uom)s have already been used for this product, the change of unit of measure can not be done.'
+                'Units of measure other than %(uom)s (e.g. %(problem_uom)s) have already been used '
+                'for this product, so its unit of measure cannot be changed. '
                 'If you want to change it, please archive the product and create a new one.',
                 problem_uom=uom.display_name, uom=product.product_tmpl_id.uom_id.display_name))
             repairs.uom_id = to_uom_id

@@ -78,7 +78,7 @@ class MrpWorkcenter(models.Model):
         'alternative_workcenter_id',
         ui_domain="[('id', '!=', id), '|', ('company_id', '=', company_id), ('company_id', '=', False)]",
         string="Alternative Workcenters", check_company=True,
-        help="Alternative workcenters that can be substituted to this one in order to dispatch production"
+        help="Alternative workcenters that can be substituted for this one in order to dispatch production"
     )
     tag_ids = fields.Many2many('mrp.workcenter.tag')
     capacity_ids = fields.One2many('mrp.workcenter.capacity', 'workcenter_id', string='Product Capacities',
@@ -639,7 +639,7 @@ class MrpWorkcenterProductivity(models.Model):
         if underperformance_timers:
             underperformance_type = self.env['mrp.workcenter.productivity.loss'].search([('loss_type', '=', 'performance')], limit=1)
             if not underperformance_type:
-                raise UserError(_("You need to define at least one unactive productivity loss in the category 'Performance'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
+                raise UserError(_("You need to define at least one inactive productivity loss in the category 'Performance'. Create one from the Manufacturing app, menu: Configuration / Productivity Losses."))
             underperformance_timers.write({'loss_id': underperformance_type.id})
 
 

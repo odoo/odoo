@@ -56,7 +56,7 @@ class StockPutawayRule(models.Model):
         'stock.location', 'Store to sublocation', check_company=True,
         ui_domain="[('id', 'child_of', location_in_id)]",
         required=True, ondelete='cascade')
-    sequence = fields.Integer('Priority', help="Give to the more specialized category, a higher priority to have them in top of the list.")
+    sequence = fields.Integer('Priority', help="Give to the more specialized category, a higher priority to have them at the top of the list.")
     company_id = fields.Many2one(
         'res.company', 'Company', required=True,
         default=lambda s: s.env.company.id, index=True)

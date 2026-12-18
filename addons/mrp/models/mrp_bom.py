@@ -47,7 +47,7 @@ class MrpBom(models.Model):
     uom_id = fields.Many2one(
         'uom.uom', 'Unit',
         default=_default_uom_id, required=True,
-        help="Unit of Measure (Unit of Measure) is the unit of measurement for the inventory control")
+        help="Unit of Measure is the unit of measurement for the inventory control")
     sequence = fields.Integer('Sequence')
     operation_ids = fields.One2many('mrp.routing.workcenter', 'bom_id', 'Operations', copy=True)
     operation_count = fields.Integer('Operations Count', compute='_compute_operation_count')
@@ -63,10 +63,10 @@ class MrpBom(models.Model):
     picking_type_id = fields.Many2one(
         'stock.picking.type', 'Operation Type', ui_domain="[('code', '=', 'mrp_operation')]",
         check_company=True,
-        help=u"When a procurement has a ‘produce’ route with a operation type set, it will try to create "
-             "a Manufacturing Order for that product using a BoM of the same operation type.If not,"
-             "the operation type is not taken into account in the BoM search. That allows "
-             "to define stock rules which trigger different manufacturing orders with different BoMs.")
+        help="When a procurement has a 'produce' route with an operation type set, it will try to create "
+             "a Manufacturing Order for that product using a BoM of the same operation type. If not,"
+             " the operation type is not taken into account in the BoM search. This allows "
+             "defining stock rules that trigger different manufacturing orders with different BoMs.")
     company_id = fields.Many2one(
         'res.company', 'Company', index=True,
         default=lambda self: self.env.company)
@@ -386,7 +386,7 @@ class MrpBom(models.Model):
         product_ids = [pid for bom in self.filtered(lambda bom: bom.type == "phantom")
                            for pid in (bom.product_id.ids or bom.product_tmpl_id.product_variant_ids.ids)]
         if self.env['stock.warehouse.orderpoint'].search_count([('product_id', 'in', product_ids)], limit=1):
-            raise ValidationError(_("You can not create a kit-type bill of materials for products that have at least one reordering rule."))
+            raise ValidationError(_("You cannot create a kit-type bill of materials for products that have at least one reordering rule."))
 
     @api.constrains('enable_batch_size', 'batch_size')
     def _check_valid_batch_size(self):
@@ -396,7 +396,7 @@ class MrpBom(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_except_running_mo(self):
         if self.env['mrp.production'].search_count([('bom_id', 'in', self.ids), ('state', 'not in', ['done', 'cancel'])], limit=1):
-            raise UserError(_('You can not delete a Bill of Material with running manufacturing orders.\nPlease close or cancel it first.'))
+            raise UserError(_('You cannot delete a Bill of Material with running manufacturing orders.\nPlease close or cancel it first.'))
 
     @api.model
     def _bom_find_domain(self, products, picking_type=None, company_id=False, bom_type=False):
@@ -698,7 +698,7 @@ class MrpBom(models.Model):
                 'product.product_product_27',
                 'Drawer',
                 False,
-                'Drawer with two routing possiblities',
+                'Drawer with two routing possibilities',
                 'FURN_8855',
                 False,
                 'product/static/img/product_product_27-image.jpg',
@@ -810,7 +810,7 @@ class MrpBomLine(models.Model):
 
     _bom_qty_zero = models.Constraint(
         'CHECK (product_qty>=0)',
-        'All product quantities must be greater or equal to 0.\nLines with 0 quantities can be used as optional lines. \nYou should install the mrp_byproduct module if you want to manage extra products on BoMs!',
+        'All product quantities must be greater than or equal to 0.\nLines with 0 quantities can be used as optional lines. \nYou should install the mrp_byproduct module if you want to manage extra products on BoMs!',
     )
 
     @api.depends('product_id', 'bom_id')
@@ -839,7 +839,7 @@ class MrpBomLine(models.Model):
                 errors[record.bom_product_tmpl_id.name].update(invalid_variants)
         if errors:
             error_lines = '\n\t'.join((f'{p}: {', '.join(v)}' for p, v in errors.items()))
-            raise ValidationError(_('Some product have invalid variants.\n\t%(error_message)s', error_message=error_lines))
+            raise ValidationError(_('Some products have invalid variants.\n\t%(error_message)s', error_message=error_lines))
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -968,7 +968,7 @@ class MrpBomByproduct(models.Model):
     sequence = fields.Integer("Sequence")
     cost_share = fields.Float(
         "Cost Share (%)", digits=(5, 2),  # decimal = 2 is important for rounding calculations!!
-        help="The percentage of the final production cost for this by-product line (divided between the quantity produced)."
+        help="The percentage of the final production cost for this by-product line (divided between the quantity produced). "
              "The total of all by-products' cost share must be less than or equal to 100.")
 
     @api.depends('product_id')

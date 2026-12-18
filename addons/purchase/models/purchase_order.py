@@ -914,7 +914,7 @@ class PurchaseOrder(models.Model):
 
         bunches_of_rfq_to_be_merge = list(rfqs_grouped.values())
         if all(len(rfq_bunch) == 1 for rfq_bunch in list(bunches_of_rfq_to_be_merge)):
-            raise UserError(_("In selected purchase order to merge these details must be same\nVendor, currency, destination, dropship address and agreement"))
+            raise UserError(_("In selected purchase order to merge these details must be the same\nVendor, currency, destination, dropship address and agreement"))
         bunches_of_rfq_to_be_merge = [rfqs for rfqs in bunches_of_rfq_to_be_merge if len(rfqs) > 1]
 
         merged_rfq_ids = []

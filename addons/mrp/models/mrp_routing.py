@@ -137,7 +137,7 @@ class MrpRoutingWorkcenter(models.Model):
     @api.constrains('blocked_by_operation_ids')
     def _check_no_cyclic_dependencies(self):
         if self._has_cycle('blocked_by_operation_ids'):
-            raise ValidationError(_("You cannot create cyclic dependency."))
+            raise ValidationError(_("You cannot create a cyclic dependency."))
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -49,7 +49,7 @@ class StockLocation(models.Model):
              "\n* Transit: Counterpart location that should be used for inter-company or inter-warehouses operations")
     location_id = fields.Many2one(
         'stock.location', 'Parent Location', index=True, check_company=True,
-        help="The parent location that includes this location. Example : The 'Dispatch Zone' is the 'Gate 1' parent location.")
+        help="The parent location that includes this location. Example: The 'Dispatch Zone' is the 'Gate 1' parent location.")
     child_ids = fields.One2many('stock.location', 'location_id', 'Contains')
     child_internal_location_ids = fields.Many2many(
         'stock.location',
@@ -62,7 +62,7 @@ class StockLocation(models.Model):
     company_id = fields.Many2one(
         'res.company', 'Company',
         default=lambda self: self.env.company, index=True,
-        help='Let this field empty if this location is shared between companies')
+        help='Leave this field empty if this location is shared between companies')
     replenish_location = fields.Boolean('Replenishments', copy=False, compute="_compute_replenish_location", readonly=False, store=True,
                                         help='Trigger replenishment suggestions for this location when required')
     removal_strategy_id = fields.Many2one(

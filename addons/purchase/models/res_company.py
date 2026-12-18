@@ -25,10 +25,10 @@ class ResCompany(models.Model):
     )
 
     po_lock = fields.Selection([
-        ('edit', 'Allow to edit purchase orders'),
+        ('edit', 'Allow editing purchase orders'),
         ('lock', 'Confirmed purchase orders are not editable')
         ], string="Purchase Order Modification", default="edit",
-        help='Purchase Order Modification used when you want to purchase order editable after confirm')
+        help='Whether purchase orders can still be edited once confirmed')
 
     po_double_validation = fields.Selection([
         ('one_step', 'Confirm purchase orders in one step'),

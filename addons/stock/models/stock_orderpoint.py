@@ -117,7 +117,7 @@ class StockWarehouseOrderpoint(models.Model):
     qty_to_order_manual = fields.Float('To Order Manual', digits='Product Unit')
     qty_to_order_to_max = fields.Float('To Order to Reach Max', compute='_compute_qty_to_order_to_max', digits='Product Unit')
 
-    days_to_order = fields.Float(compute='_compute_days_to_order', help="Numbers of days  in advance that replenishments demands are created.")
+    days_to_order = fields.Float(compute='_compute_days_to_order', help="Number of days in advance that replenishment demands are created.")
 
     unwanted_replenish = fields.Boolean('Unwanted Replenish', compute="_compute_unwanted_replenish")
     show_supply_warning = fields.Boolean(compute="_compute_show_supply_warning")
@@ -337,7 +337,7 @@ class StockWarehouseOrderpoint(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if any(val.get('snoozed_until', False) and val.get('trigger', self.default_get(['trigger'])['trigger']) == 'auto' for val in vals_list):
-            raise UserError(_("You can not create a snoozed orderpoint that is not manually triggered."))
+            raise UserError(_("You cannot create a snoozed orderpoint that is not manually triggered."))
         return super().create(vals_list)
 
     def write(self, vals):
