@@ -40,6 +40,10 @@ registry.category("web_tour.tours").add("test_favorite_management", {
             trigger: ".o_kanban_header:contains(Account Charts)",
         },
         {
+            trigger: ".o_favorite_menu .o_add_favorite",
+            run: "click",
+        },
+        {
             trigger: ".o_favorite_menu .o_accordion_values .o_input",
             run: "edit Apps2",
         },

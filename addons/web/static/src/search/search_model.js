@@ -1,4 +1,4 @@
-import { computed, EventBus, proxy, signal, toRaw, usePlugin } from "@odoo/owl";
+import { computed, EventBus, proxy, signal, toRaw, untrack, usePlugin } from "@odoo/owl";
 import { router } from "@web/core/browser/router";
 import { makeContext } from "@web/core/context";
 import { DebugModePlugin } from "@web/core/debug_mode_plugin";
@@ -14,7 +14,7 @@ import { domainFromTree } from "@web/core/tree_editor/domain_from_tree";
 import { user } from "@web/core/user";
 import { sortBy } from "@web/core/utils/arrays";
 import { useService } from "@web/core/utils/hooks";
-import { deepCopy } from "@web/core/utils/objects";
+import { deepCopy, deepEqual } from "@web/core/utils/objects";
 import { hashCode } from "@web/core/utils/strings";
 import { SearchArchParser } from "./search_arch_parser";
 import {
@@ -783,6 +783,33 @@ export class SearchModel extends EventBus {
     getPreFavoriteValues(params) {
         const { preFavorite } = this._getIrFilterDescription(params);
         return preFavorite;
+    }
+
+    /**
+     * Whether the current search has been obtained by selecting a favorite,
+     * without any other change to the (visible) query nor to the context and
+     * the order provided by the view (e.g. a pivot header expanded or a list
+     * column sorted on top of the favorite).
+     * @returns {boolean}
+     */
+    isCurrentSearchSavedAsFavorite() {
+        const activeItems = this.query
+            .map(({ searchItemId }) => this.searchItems[searchItemId])
+            .filter((searchItem) => !this.#isHidden(searchItem));
+        if (activeItems.length !== 1 || activeItems[0].type !== "favorite") {
+            return false;
+        }
+        const favorite = activeItems[0];
+        // the view (pivot, graph, list, ...) doesn't notify the search model when
+        // its state changes, but its current context and order by are read from
+        // the __getContext__ and __getOrderBy__ callbacks
+        const { context, orderBy } = untrack(() => this._getIrFilterContextAndOrderBy());
+        const toSort = (orderBy) =>
+            orderBy.map(({ name, asc }) => `${name}${asc === false ? " desc" : ""}`);
+        return (
+            deepEqual(context, favorite.context) &&
+            deepEqual(toSort(orderBy), toSort(favorite.orderBy))
+        );
     }
 
     /**
@@ -2541,13 +2568,13 @@ export class SearchModel extends EventBus {
         return rankInterval(intervalOptionId);
     }
     /**
-     *
+     * Returns the context and the order by to save in a favorite, including the
+     * ones provided by the view through the __getContext__ and __getOrderBy__
+     * callbacks.
      * @private
-     * @param {Object} [params={}]
-     * @returns {{ preFavorite: Object, irFilter: Object }}
+     * @returns {{ context: Object, orderBy: OrderTerm[] }}
      */
-    _getIrFilterDescription(params = {}) {
-        const { description, isDefault, isShared, embeddedActionId } = params;
+    _getIrFilterContextAndOrderBy() {
         const fns = this.env.__getContext__.callbacks;
         const localContext = Object.assign({}, ...fns.map((fn) => fn()));
         const gs = this.env.__getOrderBy__.callbacks;
@@ -2563,9 +2590,21 @@ export class SearchModel extends EventBus {
                 delete context[key];
             }
         }
+        const orderBy = localOrderBy || this._getOrderBy();
+        return { context, orderBy };
+    }
+
+    /**
+     *
+     * @private
+     * @param {Object} [params={}]
+     * @returns {{ preFavorite: Object, irFilter: Object }}
+     */
+    _getIrFilterDescription(params = {}) {
+        const { description, isDefault, isShared, embeddedActionId } = params;
+        const { context, orderBy } = this._getIrFilterContextAndOrderBy();
         const domain = this._getDomain({ raw: true, withGlobal: false }).toString();
         const groupBys = this._getGroupBy();
-        const orderBy = localOrderBy || this._getOrderBy();
         const userIds = isShared ? [] : [user.userId];
 
         const preFavorite = {
