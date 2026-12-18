@@ -49,7 +49,7 @@ class MailTrackingDurationMixinCase(MailCommon):
     def _create_records(cls, test_model_name, count=5, record_vals=None):
         return cls.env[test_model_name].create([
             {
-                'name': 'Test Record {idx}',
+                'name': f'Test Record {idx}',
                 **(record_vals or {}),
             }
             for idx in range(count)

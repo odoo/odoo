@@ -194,7 +194,7 @@ class MailFollowers(models.Model):
            sub_user.groups as groups,
            sub_user.uids as uids,
            sub_followers.res_id as res_id,
-           sub_followers.is_follower as _insert_followerslower
+           sub_followers.is_follower as is_follower
       FROM res_partner partner
       JOIN sub_followers ON sub_followers.pid = partner.id
                         AND (sub_followers.internal IS NOT TRUE OR partner.partner_share IS NOT TRUE)
@@ -224,7 +224,6 @@ class MailFollowers(models.Model):
             res = self.env.cr.fetchall()
         # partner_ids and records: no sub query for followers but check for follower status
         elif pids and records:
-            params = []
             query = """
     SELECT partner.id as pid,
            partner.active as active,
