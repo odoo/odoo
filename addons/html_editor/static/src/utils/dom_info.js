@@ -601,7 +601,7 @@ const allowedContent = {
     P: phrasingContent,
     PRE: phrasingContent,
     TD: flowContent,
-    TR: new Set(["TD"]),
+    TR: new Set(["TD", "TH"]),
 };
 
 export function isParagraphRelatedElement(node) {
