@@ -26,10 +26,10 @@
                                 <t t-call="product_matrix.extra_price"/>
                             </div>
                         </th>
-                        <td t-else=""
+                        <td t-elif="cell.is_possible_combination"
                             class="o_matrix_input_td text-end"
                             t-attf-class="{{cell_last?'o_matrix_pe':''}}">
-                            <div t-if="cell.is_possible_combination" class="input-group">
+                            <div class="input-group">
                                 <input
                                     type="number"
                                     class="o_input o_field_number o_matrix_input border-0 text-end"
@@ -39,11 +39,11 @@
                                     t-on-input="this.toggleOpacity"
                                 />
                             </div>
-                            <span t-else=""
-                                  class="text-muted overflow-auto">
-                                Not available
-                            </span>
                         </td>
+                        <td t-else=""
+                            class="o_matrix_input_td table-active"
+                            t-attf-class="{{cell_last?'o_matrix_pe':''}}"
+                            title="Not available"/>
                     </t>
                 </tr>
             </tbody>
