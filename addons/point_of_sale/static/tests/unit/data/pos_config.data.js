@@ -122,6 +122,8 @@ export class PosConfig extends models.ServerModel {
             trusted_config_ids: [],
             show_product_images: true,
             show_category_images: true,
+            auto_lock: true,
+            auto_lock_delay: 3,
             note_ids: [],
             module_pos_sms: false,
             use_closing_entry_by_product: false,
