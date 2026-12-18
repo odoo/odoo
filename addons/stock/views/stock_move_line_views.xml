@@ -183,6 +183,7 @@
                 <filter string="Incoming" name="incoming" domain="[('picking_id.picking_type_id.code', '=', 'incoming')]"/>
                 <filter string="Outgoing" name="outgoing" domain="[('picking_id.picking_type_id.code', '=', 'outgoing')]"/>
                 <filter string="Internal" name="internal" domain="[('picking_id.picking_type_id.code', '=', 'internal')]"/>
+                <filter string="Deliveries" name="deliveries" domain="[('location_dest_usage', 'in', ('customer', 'transit'))]"/>
                 <separator/>
                 <filter string="Scrapped" name="scrapped" domain="[('is_scrap', '=', True)]"/>
                 <separator/>
