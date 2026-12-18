@@ -29,7 +29,14 @@ Activates:
         'data/account_tax_report_data.xml',
         'data/ir_actions_server_data.xml',
         'views/account_tax.xml',
+        'views/report_invoice.xml',
+        'views/res_config_settings_views.xml',
     ],
+    'assets': {
+        'web.report_assets_common': [
+            'l10n_eg/static/src/css/report_invoice.css',
+        ],
+    },
     'demo': [
         'demo/demo_company.xml',
         'demo/demo_partner.xml',
