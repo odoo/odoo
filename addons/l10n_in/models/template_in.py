@@ -160,7 +160,9 @@ class AccountChartTemplate(models.AbstractModel):
                 and all(self.env['res.partner'].check_vat_in(vat) for vat in (parent.vat, company.vat))
                 and parent.vat != company.vat
             ):
-                AccountChartTemplate = self.env['account.chart.template'].with_company(company)
+                # The branch can be created by a data file: its journals use `account.` xmlids,
+                # which must not be reported as created by that file's module.
+                AccountChartTemplate = self.env['account.chart.template'].with_company(company).with_context(install_module=None)
                 journal_data = AccountChartTemplate._get_account_journal(template_code)
                 # Setting lower sequence to prioritize branch journals
                 journal_data['sale']['sequence'] = 1
