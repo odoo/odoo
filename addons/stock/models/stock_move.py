@@ -2750,27 +2750,13 @@ Please change the quantity done or the rounding precision in your settings.""",
         # - needed quantity per location per product
         # - forecasted quantity per location per product
 
+        rule_by_key = {}
         for move in self:
-            product_id = move.product_id
-            location = move.location_id
-            while location:
-                domain = [
-                    ('location_src_id', '=', location.id),
-                    ('location_dest_id', '=', move.location_dest_id.id),
-                    ('action', '!=', 'push')
-                ]
-                warehouse = move.warehouse_id or move.picking_type_id.warehouse_id
-                rule = self.env['stock.rule']
-                if picking_type_code:
-                    domain.append(('picking_type_id.code', '=', picking_type_code))
-                elif move.picking_type_id:
-                    # Several rules can match, prefer one of the same operation type as the move.
-                    rule = self.env['stock.rule']._search_rule(False, move.packaging_uom_id, product_id, warehouse, domain + [('picking_type_id.code', '=', move.picking_type_id.code)])
-                if not rule:
-                    rule = self.env['stock.rule']._search_rule(False, move.packaging_uom_id, product_id, warehouse, domain)
-                if rule:
-                    break
-                location = location.location_id
+            warehouse = move.warehouse_id or move.picking_type_id.warehouse_id
+            key = (move.product_id, move.location_id, move.location_dest_id, warehouse, move.packaging_uom_id, move.picking_type_id.code)
+            if key not in rule_by_key:
+                rule_by_key[key] = move._find_procure_rule(warehouse, picking_type_code)
+            rule = rule_by_key[key]
             if not rule:
                 move.procure_method = 'make_to_stock'
                 continue
@@ -2780,6 +2766,28 @@ Please change the quantity done or the rounding precision in your settings.""",
                 move.procure_method = rule.procure_method
             else:
                 move.procure_method = 'make_to_stock'
+
+    def _find_procure_rule(self, warehouse, picking_type_code=False):
+        self.ensure_one()
+        location = self.location_id
+        while location:
+            domain = [
+                ('location_src_id', '=', location.id),
+                ('location_dest_id', '=', self.location_dest_id.id),
+                ('action', '!=', 'push'),
+            ]
+            rule = self.env['stock.rule']
+            if picking_type_code:
+                domain.append(('picking_type_id.code', '=', picking_type_code))
+            elif self.picking_type_id:
+                # Several rules can match, prefer one of the same operation type as the move.
+                rule = self.env['stock.rule']._search_rule(False, self.packaging_uom_id, self.product_id, warehouse, domain + [('picking_type_id.code', '=', self.picking_type_id.code)])
+            if not rule:
+                rule = self.env['stock.rule']._search_rule(False, self.packaging_uom_id, self.product_id, warehouse, domain)
+            if rule:
+                return rule
+            location = location.location_id
+        return self.env['stock.rule']
 
     def _apply_allocation(self):
         """ If the moves go to the allocated location, update their destination
