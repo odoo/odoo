@@ -22,6 +22,7 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
+import { user } from "@web/core/user";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
@@ -112,6 +113,7 @@ const chatterPatch = {
         /** @type {Map<string, Function>} */
         this.uploadHandlers = new Map();
         this.isMobileOS = isMobileOS();
+        this.user = user;
         useCustomDropzone(
             this.rootRef,
             MailAttachmentDropzone,
