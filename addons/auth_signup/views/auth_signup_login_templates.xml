@@ -17,8 +17,9 @@
                             required="required" t-att-autofocus="'autofocus' if autofocus else None" placeholder="••••••••••"/>
                         <label for="password" class="form-label">Password</label>
                     </div>
-                    <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-label="Show password">
-                        <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                    <div class="o_show_password_status visually-hidden" aria-live="polite"></div>
+                    <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-controls="password" aria-label="Show password">
+                        <i class="oi" data-icon="visibility" role="img" aria-hidden="true"/>
                     </button>
                 </div>
             </div>
@@ -31,8 +32,9 @@
                                 autocomplete="new-password" required="required" placeholder="••••••••••"/>
                             <label for="confirm_password" class="form-label">Confirm Password</label>
                         </div>
-                        <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-label="Show password">
-                            <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                        <div class="o_show_password_status visually-hidden" aria-live="polite"></div>
+                        <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-label="Show password" aria-controls="confirm_password">
+                            <i class="oi" data-icon="visibility" role="img" aria-hidden="true"/>
                         </button>
                     </div>
                 </div>
