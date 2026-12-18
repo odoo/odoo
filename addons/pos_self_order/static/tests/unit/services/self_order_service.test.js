@@ -4,6 +4,7 @@ import { location } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
 import { definePosSelfModels } from "../data/generate_model_definitions";
+import { createTestProduct } from "@point_of_sale/../tests/unit/utils";
 import {
     addComboProduct,
     getFilledSelfOrder,
@@ -1403,4 +1404,32 @@ test("payment status notification keeps the partner of the order", async () => {
     expect(order.state).toBe("paid");
     expect(order.partner_id?.id).toBe(signedPartnerId);
     expect(order.partner_id?.name).toBe("Demo User");
+});
+
+test("free delivery helpers", async () => {
+    const store = await setupSelfPosEnv();
+    const order = store.currentOrder;
+    const { variant: deliveryProduct } = createTestProduct(store, { name: "Delivery", price: 0 });
+    order.preset_id = store.models["pos.preset"].create({
+        name: "Delivery preset",
+        identification: "address",
+        service_at: "delivery",
+        use_timing: false,
+        attendance_ids: [],
+        delivery_product_id: deliveryProduct,
+        delivery_product_price: 7,
+        free_delivery_min_amount: 600,
+    });
+
+    expect(store.getFreeDeliveryInfo()).toEqual({ missingAmount: 600, minAmount: 600 });
+    expect(store.getDeliveryFee(600)).toBe(null);
+
+    await getFilledSelfOrder(store);
+    expect(store.getFreeDeliveryInfo()).toEqual({ missingAmount: 5, minAmount: 600 });
+    expect(store.getDeliveryFee(5)).toBe(7);
+    expect(order.lines.some((line) => line.isDeliveryLine)).toBe(false);
+
+    await store.addToCart(store.models["product.template"].get(5), 1);
+    expect(store.getFreeDeliveryInfo()).toEqual({ missingAmount: 0, minAmount: 600 });
+    expect(store.getDeliveryFee(0)).toBe(null);
 });

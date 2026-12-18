@@ -3,6 +3,7 @@ import { Component, proxy, signal } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_widget";
+import { FreeDeliveryWidget } from "@pos_self_order/app/components/free_delivery_widget/free_delivery_widget";
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
 import { useScrollShadow } from "../../utils/scroll_shadow_hook";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
@@ -16,16 +17,19 @@ import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_po
 import { getOrderLineValues } from "@pos_self_order/app/services/card_utils";
 import { formatCurrency } from "@web/core/currency";
 import { deserializeDateTime } from "@web/core/l10n/dates";
+import { usePopover } from "@web/core/popover/popover_hook";
+import { Tooltip } from "@web/core/tooltip/tooltip";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
-    static components = { OrderWidget };
+    static components = { OrderWidget, FreeDeliveryWidget };
 
     scrollContainerRef = signal.ref();
 
     setup() {
         this.selfOrder = useSelfOrder();
         this.dialog = useService("dialog");
+        this.totalInfoPopover = usePopover(Tooltip, { position: "top" });
         this.router = useService("router");
         this.ui = useService("ui");
         this.state = proxy({
@@ -34,16 +38,6 @@ export class CartPage extends Component {
         });
 
         this.scrollShadow = useScrollShadow(this.scrollContainerRef);
-        useLayoutEffect(
-            () => this.selfOrder.ensureDeliveryLine(),
-            () => {
-                const order = this.selfOrder.currentOrder;
-                const nonDeliveryTotal = order.lines
-                    .filter((l) => !l.isDeliveryLine && !l.isTipLine())
-                    .reduce((sum, l) => sum + (l.qty || 0) * (l.price_unit || 0), 0);
-                return [order.preset_id?.id, nonDeliveryTotal];
-            }
-        );
         useLayoutEffect(
             () => this.selfOrder.currentOrder.recomputeServiceFees(),
             () => {
@@ -140,7 +134,7 @@ export class CartPage extends Component {
                     (l) => order.uiState.lineChanges[l.uuid] && !l.combo_parent_id && !l.isTipLine()
                 );
         }
-        return lines;
+        return lines.filter((line) => !line.isDeliveryLine);
     }
 
     get serviceFeePrice() {
@@ -674,6 +668,19 @@ export class CartPage extends Component {
             )?.custom_value
         );
     }
+
+    toggleTotalInfo(ev) {
+        if (this.totalInfoPopover.isOpen()) {
+            this.totalInfoPopover.close();
+        } else {
+            this.totalInfoPopover.open(ev.currentTarget, {
+                tooltip: _t("Tips included: %(amount)s", {
+                    amount: this.selfOrder.formatMonetary(this.tipAmount),
+                }),
+            });
+        }
+    }
+
     get displayTaxes() {
         return !this.selfOrder.isTaxesIncludedInPrice();
     }

@@ -122,15 +122,33 @@
                 </div>
             </div>
             <div class="o_self_footer border-top border-bottom bg-white py-2 py-lg-3" t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom}">
-                <div class="container o_self_container order-price d-flex flex-column gap-0 gap-lg-1 align-items-end px-md-4" >
-                    <t t-set="service_fee" t-value="this.serviceFeePrice"/>
-                    <div t-if="service_fee" class="o_self_service_fee fs-4 o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">
-                        Service fee: <t t-out="this.selfOrder.formatMonetary(service_fee)"/>
+                <div class="container o_self_container d-flex align-items-start gap-3 px-md-4">
+                    <t t-set="free_delivery" t-value="this.selfOrder.getFreeDeliveryInfo()"/>
+                    <div t-if="free_delivery" class="ps-sm-2">
+                        <FreeDeliveryWidget missingAmount="free_delivery.missingAmount" minAmount="free_delivery.minAmount"/>
                     </div>
-                    <t t-set="total" t-value="this.totalPriceAndTax"/>
-                    <div class="fs-3 fw-bold o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4">Total: <span class="text-primary"><t t-out="this.selfOrder.formatMonetary(total.priceWithTax)" /></span><span t-if="this.tipAmount" class="fs-6 fw-normal text-muted">&#160;(Tips included)</span></div>
-                    <div class="fs-4 o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted" t-if="this.displayTaxes">Taxes: <t t-out="this.selfOrder.formatMonetary(total.tax)" /></div>
-                 </div>
+                    <div class="order-price d-flex flex-column gap-0 gap-lg-1 align-items-end ms-auto">
+                        <t t-set="service_fee" t-value="this.serviceFeePrice"/>
+                        <div t-if="service_fee" class="o_self_service_fee small o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">
+                            Service fee: <t t-out="this.selfOrder.formatMonetary(service_fee)"/>
+                        </div>
+                        <t t-set="total" t-value="this.totalPriceAndTax"/>
+                        <div class="fs-3 fw-bold o-so-tabular-nums text-nowrap mb-0 pe-sm-2 pe-kiosk-p-4">
+                            Total: <span class="text-primary"><t t-out="this.selfOrder.formatMonetary(total.priceWithTax)"/></span>
+                            <button
+                                t-if="this.tipAmount"
+                                type="button"
+                                class="btn btn-link p-0 ms-1 align-baseline text-muted"
+                                aria-label="Total details"
+                                t-on-click="this.toggleTotalInfo">
+                                <i class="oi" data-icon="info" aria-hidden="true"/>
+                            </button>
+                        </div>
+                        <t t-set="delivery_fee" t-value="this.selfOrder.getDeliveryFee(free_delivery?.missingAmount)"/>
+                        <div t-if="delivery_fee > 0" class="small o-so-tabular-nums text-nowrap mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">(+ <t t-out="this.selfOrder.formatMonetary(delivery_fee)"/> delivery fee)</div>
+                        <div class="small o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted" t-if="this.displayTaxes">Taxes: <t t-out="this.selfOrder.formatMonetary(total.tax)" /></div>
+                    </div>
+                </div>
             </div>
             <OrderWidget t-if="this.selfOrder.ordering" removeTopClasses="true">
                 <t t-set-slot="left">

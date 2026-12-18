@@ -65,7 +65,13 @@
                 </div>
             </div>
             <div t-att-class="{'o_self_shadow_bottom': this.scrollShadow.bottom}">
-                <OrderWidget t-if="this.selfOrder.ordering">
+                <t t-set="free_delivery" t-value="this.selfOrder.ordering and this.selfOrder.getFreeDeliveryInfo()"/>
+                <div t-if="free_delivery" class="bg-view border-top">
+                    <div class="container o_self_container pt-2 px-kiosk-p-4">
+                        <FreeDeliveryWidget missingAmount="free_delivery.missingAmount" minAmount="free_delivery.minAmount" showProgress="true"/>
+                    </div>
+                </div>
+                <OrderWidget t-if="this.selfOrder.ordering" removeTopClasses="!!free_delivery">
                     <t t-set-slot="left">
                         <button
                             t-if="this.showBackButton"
