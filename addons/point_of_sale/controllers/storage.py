@@ -1,0 +1,49 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import re
+
+from odoo import http
+from odoo.http import request
+from odoo.http.stream import Stream
+
+# Files of the local storage of the PoS, served under /pos/storage/ (see
+# static/src/app/storage_next/README.md). They cannot be bundled: the SQLite bindings find
+# sqlite3.wasm through import.meta.url. Being under /pos/, they are cached by the PoS service
+# worker, so the storage worker also starts offline.
+STORAGE_FOLDERS = {
+    # folder: (addon path, allowed file names; None: any name matching STORAGE_FILE_NAME)
+    'lib': ('point_of_sale/static/lib/sqlite-wasm', {'index.mjs', 'sqlite3.wasm'}),
+    'worker': ('point_of_sale/static/src/app/storage_next/worker', None),
+    'protocol': ('point_of_sale/static/src/app/storage_next/protocol', None),
+}
+STORAGE_FILE_NAME = re.compile(r'[a-z_]+\.js')
+STORAGE_MIMETYPES = {
+    # Set explicitly: a module served without a JavaScript type is refused by the browser,
+    # and the mimetypes of the system do not always know .mjs
+    '.js': 'text/javascript',
+    '.mjs': 'text/javascript',
+    '.wasm': 'application/wasm',
+}
+# For a worker, the policy of its own script applies: it imports its modules and fetches
+# sqlite3.wasm from this server, then compiles it
+STORAGE_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'"
+
+
+class PosStorageController(http.Controller):
+
+    # Public: these files are already public under /point_of_sale/static/. A login redirect
+    # would be cached by the service worker in place of the file, and break the PoS offline.
+    @http.route('/pos/storage/<any(lib,worker,protocol):folder>/<string:name>', type='http', auth='public', replica=True)
+    def pos_storage_file(self, folder, name):
+        addon_path, names = STORAGE_FOLDERS[folder]
+        allowed = name in names if names is not None else STORAGE_FILE_NAME.fullmatch(name)
+        if not allowed:
+            raise request.not_found()
+        try:
+            stream = Stream.from_path(f'{addon_path}/{name}')
+        except FileNotFoundError:
+            raise request.not_found()
+        stream.mimetype = STORAGE_MIMETYPES[name[name.rindex('.'):]]
+        # Revalidated on each load (ETag): a new version of the file is never missed
+        stream.max_age = 0
+        return stream.get_response(content_security_policy=STORAGE_CSP)

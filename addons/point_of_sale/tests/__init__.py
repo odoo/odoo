@@ -7,6 +7,7 @@ from . import test_digest
 from . import test_performances
 from . import test_point_of_sale
 from . import test_pos_controller
+from . import test_pos_storage
 from . import test_pos_invoice_consolidation
 from . import test_pos_cash_difference_tax
 from . import test_pos_cash_rounding
