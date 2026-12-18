@@ -21,7 +21,7 @@ RE_HOOT_TEST_FAILED = re.compile(r'''\[HOOT\] Test (["'`])(?P<name>@[^/]+/.+)\1 
 RE_PARAM_SEPARATOR = re.compile(r',(?=-?@|\w+=)')
 RE_PARAM_OPTION = re.compile(r'(\w+)=(.*)')
 # options given as `key=value` test parameters, with the function parsing their value
-PARAM_OPTIONS = {'windows': int}
+PARAM_OPTIONS = {'timeout': int, 'windows': int}
 
 
 def unit_test_error_checker(message):
@@ -134,6 +134,9 @@ class HootSuite(HootCommon):
         self.assertEqual(_get_options([('+', '@web/core,-@web/core/autocomplete')]), {})
         self.assertEqual(_get_options([('+', '@web/core,windows=8')]), {'windows': 8})
         self.assertEqual(
+            _get_options([('+', 'timeout=0,@web/core,windows=8')]), {'timeout': 0, 'windows': 8},
+        )
+        self.assertEqual(
             _get_options([('+', 'windows=8,@web/core'), ('+', 'windows=4')]), {'windows': 4},
         )
         with self.assertRaisesRegex(ValueError, "Unknown test option 'tabs'"):
@@ -164,7 +167,7 @@ class HootSuite(HootCommon):
         check(['web'], [('-', f'-{autocomplete},-{autocomplete}2')], [autocomplete, f'{autocomplete}2'])
         check(['web'], [('+', f'{autocomplete},{autocomplete},with,commas')], [autocomplete, f'{autocomplete},with,commas'])
         check(['web'], [('-', f'-{autocomplete},-{autocomplete},with,commas')], [autocomplete, f'{autocomplete},with,commas'])
-        check(['web'], [('+', f'windows=8,{core},windows=4,-{autocomplete}')], [core, f'-{autocomplete}'])
+        check(['web'], [('+', f'timeout=0,windows=8,{core},windows=4,-{autocomplete}')], [core, f'-{autocomplete}'])
 
     def test_get_addons_from_asset_bundle(self):
         self.assertIn('web', self._get_addons_from_asset_bundle('web.assets_unit_tests'))
@@ -224,8 +227,16 @@ class CrossModuleHoot(HootCommon, odoo.tests.CrossModule):
         filters = self._get_hoot_filters(addons_from_asset_bundle, modules)
         if not filters:
             return
-        params = {'headless': '', 'loglevel': 2, 'preset': preset, 'timeout': 15000, 'id': filters, **params}
-        windows = max(1, _get_options(self._test_params).get('windows', 1))
+        options = _get_options(self._test_params)
+        params = {
+            'headless': '',
+            'loglevel': 2,
+            'preset': preset,
+            'timeout': options.get('timeout', 15000),
+            'id': filters,
+            **params,
+        }
+        windows = max(1, options.get('windows', 1))
         if windows > 1:
             params['shard'] = uuid.uuid4().hex
         query = urlencode(params, doseq=True, safe='@/')
