@@ -8,7 +8,7 @@ import { onRpc } from "@web/../tests/web_test_helpers";
 
 setupInteractionWhiteList("website.search_bar");
 
-describe.current.tags("interaction_dev");
+describe.current.tags("interaction_dev", "desktop");
 
 const searchTemplate = /* html */ `
     <form method="get" class="o_searchbar_form s_searchbar_input" action="/website/search" data-snippet="s_searchbar_input">
