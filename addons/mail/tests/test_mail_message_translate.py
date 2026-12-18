@@ -65,15 +65,12 @@ class TestTranslationController(HttpCase):
     @mock_response
     def _patched_post(self, url, data, params, timeout=5):
         self.request_count += 1
-        if f"/v2/detect?key={self.api_key}" in url:
-            result = {
-                "language": SAMPLE["src"],
-                "isReliable": True,
-                "confidence": 0.98,
-            }
-            return {"detections": [[result]]}
         if f"/v2/?key={self.api_key}" in url:
-            return {"translations": [{"translatedText": SAMPLE[data.get("target")]}]}
+            translation = {
+                "translatedText": SAMPLE.get(data["target"], data["q"]),
+                "detectedSourceLanguage": SAMPLE["src"],
+            }
+            return {"translations": [translation]}
 
     def _mock_translation_request(self, data, user=None, cookies=None):
         with patch.object(requests, "post", self._patched_post):
@@ -103,6 +100,18 @@ class TestTranslationController(HttpCase):
         )
         self.assertFalse(self.env["mail.message.translation"].search_count([]))
 
+    def test_translation_detects_source_lang(self):
+        """The source language is detected by the translation request itself."""
+        self.authenticate("admin", "admin")
+        with patch.object(requests, "post", wraps=self._patched_post) as mock_post:
+            result = self.make_jsonrpc_request("/mail/message/translate", {"message_id": self.message.id})
+        self.assertEqual(
+            [call.kwargs["data"] for call in mock_post.call_args_list],
+            [{"q": self.message.body, "target": "fr"}],
+        )
+        self.assertEqual(result["body"], SAMPLE["fr"])
+        self.assertEqual(result["lang_name"], SAMPLE["lang"]["fr"])
+
     def test_translation_multi_users(self):
         user_fr = new_test_user(self.env, "user_test_fr", groups="base.group_user", lang="fr_FR")
         user_en = new_test_user(self.env, "user_test_en", groups="base.group_user", lang="en_US")
@@ -119,8 +128,8 @@ class TestTranslationController(HttpCase):
             self.assertEqual(result["lang_name"], SAMPLE["lang"][target_lang])
         # There is one translation record per target language.
         self.assertEqual(self.env["mail.message.translation"].search_count([]), 2)
-        # No API request should be sent if a translation value or source already exists.
-        self.assertEqual(self.request_count, 3)
+        # No API request should be sent if a translation value already exists.
+        self.assertEqual(self.request_count, 2)
 
     def test_message_in_reader_language(self):
         """A message already in the reader's language is not translated, and its language is
@@ -134,6 +143,15 @@ class TestTranslationController(HttpCase):
         result = self._mock_translation_request({"message_id": self.message.id}, user=user_es)
         self.assertIsNone(result)
         self.assertEqual(self.request_count, 1)
+        # The language known from a translation in another language is not detected again.
+        message = self.message.copy()
+        self.authenticate("admin", "admin")
+        self._mock_translation_request({"message_id": message.id}, user=self.env.ref("base.user_admin"))
+        self.assertEqual(self.request_count, 2)
+        self.authenticate("user_test_es", "user_test_es")
+        result = self._mock_translation_request({"message_id": message.id}, user=user_es)
+        self.assertIsNone(result)
+        self.assertEqual(self.request_count, 2)
 
     def test_translation_regional_lang(self):
         self.env["res.lang"]._activate_lang("zh_CN")

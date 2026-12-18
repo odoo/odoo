@@ -55,11 +55,15 @@ class GoogleTranslateController(Controller):
             translation = self._get_committed_translation(message, target_lang)
         if not translation:
             try:
-                source_lang = self._detect_source_lang(message)
-                # A message already in the target language is stored as is, so its language is detected once.
+                # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
+                source_translation = request.env["mail.message.translation"].sudo().search_read(
+                    [("message_id", "=", message.id)], ["source_lang"], limit=1,
+                )
+                source_lang = source_translation[0]["source_lang"] if source_translation else False
+                # A message known to be in the target language is not sent again.
                 body = message.body
                 if source_lang != target_lang:
-                    body = self._get_translation(str(message.body), source_lang, target_lang)
+                    body, source_lang = self._get_translation(str(message.body), target_lang)
                 # sudo: mail.message.translation - create translation of a message that can be read with standard ACL
                 vals = {
                     "body": body,
@@ -91,22 +95,16 @@ class GoogleTranslateController(Controller):
             ))
             return cr.dictfetchone()
 
-    def _detect_source_lang(self, message):
-        # sudo: mail.message.translation - searching translations of a message that can be read with standard ACL
-        translation = request.env["mail.message.translation"].sudo().search([("message_id", "=", message.id)], limit=1)
-        if translation:
-            return translation.source_lang
-        response = self._post(endpoint="detect", data={"q": str(message.body)})
-        return response.json()["data"]["detections"][0][0]["language"]
+    def _get_translation(self, body, target_lang):
+        # Without a source language, Google detects it and returns it with the translation.
+        response = self._post(data={"q": body, "target": target_lang})
+        translation = response.json()["data"]["translations"][0]
+        return translation["translatedText"], translation["detectedSourceLanguage"]
 
-    def _get_translation(self, body, source_lang, target_lang):
-        response = self._post(data={"q": body, "target": target_lang, "source": source_lang})
-        return response.json()["data"]["translations"][0]["translatedText"]
-
-    def _post(self, endpoint="", data=None):
+    def _post(self, data=None):
         # sudo: ir.config_parameter - reading google translate api key, using it to make the request
         api_key = request.env["ir.config_parameter"].sudo().get_str("mail.google_translate_api_key")
-        url = f"https://translation.googleapis.com/language/translate/v2/{endpoint}?key={api_key}"
+        url = f"https://translation.googleapis.com/language/translate/v2/?key={api_key}"
         response = requests.post(url, data=data, timeout=3)
         response.raise_for_status()
         return response
