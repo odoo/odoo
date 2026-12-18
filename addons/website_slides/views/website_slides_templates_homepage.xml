@@ -278,7 +278,7 @@
         <h2 t-if="not search_term and not search_slide_category and not search_my and not search_tags and channels" class="h5 mb-3">All Courses</h2>
         <t t-call="website_slides.courses_search_tags"/>
         <div t-if="not channels and not search_term and not search_slide_category and not search_my and not search_tags" class="text-center">
-            <p class="h3">No Course created yet.</p>
+            <p class="h3">No course created yet.</p>
             <p groups="website_slides.group_website_slides_officer">Click on "New" in the top-right corner to write your first course.</p>
         </div>
         <div t-elif="search_term and not channels" class="alert alert-info mb-5">
