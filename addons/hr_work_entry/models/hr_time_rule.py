@@ -782,10 +782,12 @@ class HrTimeRule(models.Model):
 
                 # credit displaced rules (acc) that had their classification overwritten.
                 # they produced no output record but still earn allocation for the hours they claimed.
+                acc_credits = []  # (alloc index, interval), logged on the output holding the interval
                 for iv in intervals:
                     if iv.end > iv.start:
                         hours = (iv.end - iv.start).total_seconds() / 3600
                         for prev_rule in iv.acc:
+                            acc_credits.append((len(excess_alloc), iv))
                             excess_alloc.append([employee, prev_rule, hours, source, source])
 
                 output_intervals = self._resolve_output_intervals(intervals)
@@ -929,6 +931,11 @@ class HrTimeRule(models.Model):
                     iv_end_utc = _to_utc(iv.end, tz)
                     # new output record being created; log_source resolved to it after create()
                     pending_log_sources.append((len(excess_alloc), len(create_vals)))
+                    # the credits of the rules it displaced go on it too, so the source keeps only its own
+                    pending_log_sources.extend(
+                        (alloc_idx, len(create_vals)) for alloc_idx, acc_iv in acc_credits
+                        if iv.start <= acc_iv.start and acc_iv.end <= iv.end
+                    )
                     iv_gets_break = not break_pool_secs or (iv.wet == src_wet and iv.pp == src_pp)
                     vals = source._get_time_rule_output_vals(iv.rule, iv_start_utc, iv_end_utc, iv.pp)
                     if iv_gets_break and src_break_h and break_span_secs:
