@@ -3765,13 +3765,13 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(closing_lines.move_id.company_id.id, self.branch.id)
 
     def test_cron_post_stock_valuation_domain(self):
-        """ Cron must process daily/periodic every day and add monthly/periodic
-        on the last day of the month. Real-time and manual companies must be skipped.
+        """ Cron must process daily companies every day and add monthly ones
+        on the last day of the month, whatever their valuation. Manual companies must be skipped.
         The last day of the month is the one of the company timezone.
         """
         # SETUP: res.company master-data (create implies res.partner create) -> sudo
         Company = self.env['res.company'].sudo()
-        daily_periodic, monthly_periodic, daily_realtime, manual_periodic, monthly_tokyo = Company.create([
+        daily_periodic, monthly_periodic, daily_realtime, monthly_realtime, manual_periodic, monthly_tokyo = Company.create([
             {
                 'name': 'Daily Periodic',
                 'inventory_period': 'daily',
@@ -3788,6 +3788,11 @@ class TestStockValuation(TestStockValuationCommon):
                 'inventory_valuation': 'real_time',
             },
             {
+                'name': 'Monthly Realtime',
+                'inventory_period': 'monthly',
+                'inventory_valuation': 'real_time',
+            },
+            {
                 'name': 'Manual Periodic',
                 'inventory_period': 'manual',
                 'inventory_valuation': 'periodic',
@@ -3801,7 +3806,7 @@ class TestStockValuation(TestStockValuationCommon):
 
         called_ids = []
 
-        def fake_close(records, auto_post=False, raise_error_if_closed=True):
+        def fake_close(records, auto_post=False, raise_error_if_closed=True, include_accruals=False):
             called_ids.append(records.id)
             return {'res_id': False}
 
@@ -3811,7 +3816,8 @@ class TestStockValuation(TestStockValuationCommon):
                 Company._cron_post_stock_valuation()
                 self.assertIn(daily_periodic.id, called_ids)
                 self.assertNotIn(monthly_periodic.id, called_ids)
-                self.assertNotIn(daily_realtime.id, called_ids)
+                self.assertIn(daily_realtime.id, called_ids)
+                self.assertNotIn(monthly_realtime.id, called_ids)
                 self.assertNotIn(manual_periodic.id, called_ids)
 
             with freeze_time('2026-03-31'):
@@ -3819,7 +3825,8 @@ class TestStockValuation(TestStockValuationCommon):
                 Company._cron_post_stock_valuation()
                 self.assertIn(daily_periodic.id, called_ids)
                 self.assertIn(monthly_periodic.id, called_ids)
-                self.assertNotIn(daily_realtime.id, called_ids)
+                self.assertIn(daily_realtime.id, called_ids)
+                self.assertIn(monthly_realtime.id, called_ids)
                 self.assertNotIn(manual_periodic.id, called_ids)
 
             with freeze_time('2026-02-28'):
@@ -3827,7 +3834,8 @@ class TestStockValuation(TestStockValuationCommon):
                 Company._cron_post_stock_valuation()
                 self.assertIn(daily_periodic.id, called_ids)
                 self.assertIn(monthly_periodic.id, called_ids)
-                self.assertNotIn(daily_realtime.id, called_ids)
+                self.assertIn(daily_realtime.id, called_ids)
+                self.assertIn(monthly_realtime.id, called_ids)
                 self.assertNotIn(manual_periodic.id, called_ids)
 
             with freeze_time('2026-03-30 16:00:00'):  # 2026-03-31 01:00 in Tokyo
