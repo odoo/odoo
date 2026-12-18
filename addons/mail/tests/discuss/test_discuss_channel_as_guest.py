@@ -63,7 +63,7 @@ class TestMailPublicPage(HttpCaseWithUserPortal):
     def _open_group_page_as_user(self, login):
         user = self.env["res.users"].search([("login", "=", login)])
         url = (
-            f"/discuss/channel/{self.channel.id}?debug=tests"
+            f"/discuss/channel/{self.group.id}?debug=tests"
             if user._is_internal()
             else self.group.invitation_url
         )
@@ -121,7 +121,7 @@ class TestMailPublicPage(HttpCaseWithUserPortal):
 
     def test_mail_group_public_page_as_guest(self):
         self.start_tour(self.group.invitation_url, "discuss_channel_as_guest_tour.js")
-        guest = self.env['mail.guest'].search([('channel_ids', 'in', self.channel.id)], limit=1, order='id desc')
+        guest = self.env['mail.guest'].search([('channel_ids', 'in', self.group.id)], limit=1, order='id desc')
         self.start_tour(self.group.invitation_url, self.tour, cookies={guest._cookie_name: guest._format_auth_cookie()})
 
     def test_mail_group_public_page_inviter(self):
