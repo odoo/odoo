@@ -494,6 +494,30 @@ class TestAccountMovePaymentsWidget(AccountTestInvoicingCommon):
                 widget_vals = invoice.with_user(user).invoice_payments_widget
                 self.assertEqual({vals['move_id']: vals['can_open_move'] for vals in widget_vals['content']}, expected)
 
+    def test_payments_widget_bank_label(self):
+        """ The label of the bank transaction is shown, also when it is matched through a payment. """
+        def reconcile_with_bank(line, payment_ref):
+            st_line = self.env['account.bank.statement.line'].create({
+                'journal_id': self.company_data['default_journal_bank'].id,
+                'payment_ref': payment_ref,
+                'amount': line.balance,
+                'partner_id': self.partner_a.id,
+            })
+            _liquidity_line, st_suspense_line, _other_lines = st_line._seek_for_lines()
+            st_suspense_line.account_id = line.account_id
+            (st_suspense_line + line).reconcile()
+
+        invoice = self.init_invoice('out_invoice', amounts=[3000.0], post=True)
+        payment = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'amount': 1000.0,
+        })._create_payments()
+        reconcile_with_bank(payment._seek_for_lines()[0], 'through payment')
+        reconcile_with_bank(invoice.line_ids.filtered(lambda line: line.account_id == self.receivable_account), 'direct')
+
+        invoicing_user = new_test_user(self.env, login='invoicing_user', groups='base.group_user,account.group_account_invoice')
+        widget_vals = invoice.with_user(invoicing_user).invoice_payments_widget
+        self.assertCountEqual([vals['bank_label'] for vals in widget_vals['content']], ['through payment', 'direct'])
+
     def test_outstanding_payments_draft_partner_change(self):
         ''' Test the outstanding widget follows the partner of a draft invoice. '''
         refund = self._create_invoice_one_line(move_type='out_refund', partner_id=self.partner_b, price_unit=1000.0, post=True)
