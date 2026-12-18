@@ -38,10 +38,10 @@ export class CartQuickReorder extends Component {
         useListener(this.offCanvasRef, "hidden.bs.offcanvas", () => {
             this.isOpen = false;
         });
-        // The order history leaves out the products of the cart: load it again when the cart
-        // changes while the sidebar is open, i.e. after a reorder, and close it once it's empty.
+        // The order history leaves out the products of the cart: load it again when they change
+        // while the sidebar is open, i.e. after a reorder, and close it once it's empty.
         useOnChange(
-            () => [this.cart.state.lines],
+            () => [...(this.cart.state.lines.product_ids ?? [])],
             () => {
                 if (this.isOpen) {
                     this.loadOrderHistory({ closeIfEmpty: true });

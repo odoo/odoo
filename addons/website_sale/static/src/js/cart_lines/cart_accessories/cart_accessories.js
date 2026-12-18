@@ -10,10 +10,10 @@ export class CartAccessories extends Component {
     setup() {
         this.state = proxy({ accessories: [] });
         this.keepLast = new KeepLast();
-        // Loaded without delaying the cart, then again when its lines change, as the accessories
-        // leave out its products
+        // Loaded without delaying the cart, then again when its products change, as the
+        // accessories leave them out
         useOnChange(
-            () => [this.cart.state.lines],
+            () => [...(this.cart.state.lines.product_ids ?? [])],
             () => {
                 this.loadAccessories();
             }

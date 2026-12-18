@@ -1776,6 +1776,9 @@ class SaleOrder(models.Model):
     def _get_cart_lines_data(self) -> dict:
         return {
             "cart_lines": [line._get_cart_line_data() for line in self.website_order_line],
+            # The products of the cart, which the accessories and the order history leave out:
+            # they're loaded again when these change, rather than on each cart update.
+            "product_ids": sorted(self.website_order_line.product_id.ids),
         }
 
     def _get_cart_totals_data(self) -> dict:
