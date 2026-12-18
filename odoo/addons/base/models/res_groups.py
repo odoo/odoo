@@ -180,6 +180,8 @@ class ResGroups(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_settings_group(self):
+        if self.env.context.get('force_delete'):
+            return
         classified = self.env['res.config.settings']._get_classified_fields()
         for _name, _groups, implied_group in classified['group']:
             if implied_group.id in self.ids:
