@@ -149,10 +149,41 @@ class MailFollowers(models.Model):
         self.env['res.users'].flush_model(['notification_type', 'active', 'partner_id', 'group_ids'])
         self.env['res.partner'].flush_model(['active', 'email_normalized', 'name', 'partner_share'])
         self.env['res.groups'].flush_model(['user_ids'])
+        partner_columns = SQL("""
+    SELECT partner.id as pid,
+           partner.active as active,
+           partner.email_normalized AS email_normalized,
+           partner.lang as lang,
+           partner.name as name,
+           partner.partner_share as pshare,
+           sub_user.uid as uid,
+           COALESCE(sub_user.share, FALSE) as ushare,
+           COALESCE(sub_user.notification_type, 'email') as notif,
+           sub_user.groups as groups,
+           sub_user.uids as uids""")
+        user_join = SQL("""
+ LEFT JOIN LATERAL (
+        SELECT users.id AS uid,
+               users.share AS share,
+               users.notification_type AS notification_type,
+               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
+               ARRAY_AGG(users.id) OVER (
+                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
+                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+               ) AS uids
+          FROM res_users users
+     LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
+         WHERE users.partner_id = partner.id AND users.active
+      GROUP BY users.id,
+               users.share,
+               users.notification_type
+      ORDER BY users.share ASC NULLS FIRST, users.id ASC
+         FETCH FIRST ROW ONLY
+         ) sub_user ON TRUE""")
         # if we have records and a subtype: we have to fetch followers, unless being
         # in user notification mode (contact only pids)
         if message_type != 'user_notification' and records and subtype_id:
-            query = """
+            query = SQL("""
     WITH sub_followers AS (
         SELECT fol.partner_id AS pid,
                fol.id AS fid,
@@ -166,10 +197,10 @@ class MailFollowers(models.Model):
                    subtype.internal AS internal
               FROM mail_followers_mail_message_subtype_rel m
          LEFT JOIN mail_message_subtype subtype ON subtype.id = m.mail_message_subtype_id
-             WHERE m.mail_followers_id = fol.id AND m.mail_message_subtype_id = %s
+             WHERE m.mail_followers_id = fol.id AND m.mail_message_subtype_id = %(subtype_id)s
             ) subrel ON TRUE
-         WHERE fol.res_model = %s
-               AND fol.res_id IN %s
+         WHERE fol.res_model = %(res_model)s
+               AND fol.res_id IN %(res_ids)s
 
      UNION ALL
 
@@ -180,98 +211,41 @@ class MailFollowers(models.Model):
                FALSE as subtype_follower,
                FALSE as internal
           FROM res_partner
-         WHERE res_partner.id = ANY(%s)
+         WHERE res_partner.id = ANY(%(pids)s)
     )
-    SELECT partner.id as pid,
-           partner.active as active,
-           partner.email_normalized AS email_normalized,
-           partner.lang as lang,
-           partner.name as name,
-           partner.partner_share as pshare,
-           sub_user.uid as uid,
-           COALESCE(sub_user.share, FALSE) as ushare,
-           COALESCE(sub_user.notification_type, 'email') as notif,
-           sub_user.groups as groups,
-           sub_user.uids as uids,
+    %(partner_columns)s,
            sub_followers.res_id as res_id,
            sub_followers.is_follower as _insert_followerslower
       FROM res_partner partner
       JOIN sub_followers ON sub_followers.pid = partner.id
                         AND (sub_followers.internal IS NOT TRUE OR partner.partner_share IS NOT TRUE)
- LEFT JOIN LATERAL (
-        SELECT users.id AS uid,
-               users.share AS share,
-               users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
-               ARRAY_AGG(users.id) OVER (
-                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
-                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-               ) AS uids
-          FROM res_users users
-     LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
-         WHERE users.partner_id = partner.id AND users.active
-      GROUP BY users.id,
-               users.share,
-               users.notification_type
-      ORDER BY users.share ASC NULLS FIRST, users.id ASC
-         FETCH FIRST ROW ONLY
-         ) sub_user ON TRUE
+    %(user_join)s
 
-     WHERE sub_followers.subtype_follower OR partner.id = ANY(%s)
-"""
-            params = [subtype_id, records._name, tuple(records.ids), list(pids or []), list(pids or [])]
-            self.env.cr.execute(query, tuple(params))
-            res = self.env.cr.fetchall()
+     WHERE sub_followers.subtype_follower OR partner.id = ANY(%(pids)s)
+""", partner_columns=partner_columns, pids=list(pids or []), res_ids=tuple(records.ids), res_model=records._name,
+                subtype_id=subtype_id, user_join=user_join)
+            res = self.env.execute_query(query)
         # partner_ids and records: no sub query for followers but check for follower status
         elif pids and records:
-            params = []
-            query = """
-    SELECT partner.id as pid,
-           partner.active as active,
-           partner.email_normalized AS email_normalized,
-           partner.lang as lang,
-           partner.name as name,
-           partner.partner_share as pshare,
-           sub_user.uid as uid,
-           COALESCE(sub_user.share, FALSE) as ushare,
-           COALESCE(sub_user.notification_type, 'email') as notif,
-           sub_user.groups as groups,
-           sub_user.uids as uids,
+            query = SQL("""
+    %(partner_columns)s,
            ARRAY_AGG(fol.res_id) FILTER (WHERE fol.res_id IS NOT NULL) AS res_ids
       FROM res_partner partner
  LEFT JOIN mail_followers fol ON fol.partner_id = partner.id
-                              AND fol.res_model = %s
-                              AND fol.res_id IN %s
- LEFT JOIN LATERAL (
-        SELECT users.id AS uid,
-               users.share AS share,
-               users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
-               ARRAY_AGG(users.id) OVER (
-                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
-                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-               ) AS uids
-          FROM res_users users
-     LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
-         WHERE users.partner_id = partner.id AND users.active
-      GROUP BY users.id,
-               users.share,
-               users.notification_type
-      ORDER BY users.share ASC NULLS FIRST, users.id ASC
-         FETCH FIRST ROW ONLY
-         ) sub_user ON TRUE
+                              AND fol.res_model = %(res_model)s
+                              AND fol.res_id IN %(res_ids)s
+    %(user_join)s
 
-     WHERE partner.id IN %s
+     WHERE partner.id IN %(pids)s
   GROUP BY partner.id,
            sub_user.uid,
            sub_user.share,
            sub_user.notification_type,
            sub_user.groups,
            sub_user.uids
-"""
-            params = [records._name, tuple(records.ids), tuple(pids)]
-            self.env.cr.execute(query, tuple(params))
-            simplified_res = self.env.cr.fetchall()
+""", partner_columns=partner_columns, pids=tuple(pids), res_ids=tuple(records.ids), res_model=records._name,
+                user_join=user_join)
+            simplified_res = self.env.execute_query(query)
             # simplified query contains res_ids -> flatten it by making it a list
             # with res_id and add follower status
             res = []
@@ -285,51 +259,22 @@ class MailFollowers(models.Model):
                 res += flattened
         # only partner ids: no follower status involved, fetch only direct recipients information
         elif pids:
-            query = """
-    SELECT partner.id as pid,
-           partner.active as active,
-           partner.email_normalized AS email_normalized,
-           partner.lang as lang,
-           partner.name as name,
-           partner.partner_share as pshare,
-           sub_user.uid as uid,
-           COALESCE(sub_user.share, FALSE) as ushare,
-           COALESCE(sub_user.notification_type, 'email') as notif,
-           sub_user.groups as groups,
-           sub_user.uids as uids,
+            query = SQL("""
+    %(partner_columns)s,
            0 as res_id,
            FALSE as is_follower
       FROM res_partner partner
- LEFT JOIN LATERAL (
-        SELECT users.id AS uid,
-               users.share AS share,
-               users.notification_type AS notification_type,
-               ARRAY_AGG(groups_rel.gid) FILTER (WHERE groups_rel.gid IS NOT NULL) AS groups,
-               ARRAY_AGG(users.id) OVER (
-                   ORDER BY users.share ASC NULLS FIRST, users.id ASC
-                   ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
-               ) AS uids
-          FROM res_users users
-     LEFT JOIN res_groups_users_rel groups_rel ON groups_rel.uid = users.id
-         WHERE users.partner_id = partner.id AND users.active
-      GROUP BY users.id,
-               users.share,
-               users.notification_type
-      ORDER BY users.share ASC NULLS FIRST, users.id ASC
-         FETCH FIRST ROW ONLY
-         ) sub_user ON TRUE
+    %(user_join)s
 
-     WHERE partner.id IN %s
+     WHERE partner.id IN %(pids)s
   GROUP BY partner.id,
            sub_user.uid,
            sub_user.share,
            sub_user.notification_type,
            sub_user.groups,
            sub_user.uids
-"""
-            params = [tuple(pids)]
-            self.env.cr.execute(query, tuple(params))
-            res = self.env.cr.fetchall()
+""", partner_columns=partner_columns, pids=tuple(pids), user_join=user_join)
+            res = self.env.execute_query(query)
         else:
             res = []
 
