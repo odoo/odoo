@@ -296,7 +296,7 @@ class ResSession(models.Model):
             session_map[session_identifier, user.id] = device_ids.sorted('last_activity', reverse=True)
 
         for session in self:
-            device_ids = session_map[session.session_identifier, session.user_id.id]
+            device_ids = session_map[session.session_identifier, session.user_id._origin.id]
             session.device_ids = device_ids
 
             # If a `res.session` record exists, there is at least one `res.device` record
