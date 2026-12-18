@@ -13,18 +13,13 @@ import { waitForNone } from "@odoo/hoot-dom";
 describe.current.tags("desktop");
 defineLivechatModels();
 
-test("Visitor cannot use @ mentions in livechat", async () => {
+test("Visitor has no composer suggestions in livechat", async () => {
     await loadDefaultEmbedConfig();
     await start({ authenticateAs: false, waitUntilSubscribe: false });
     await click(".o-livechat-LivechatButton");
     await contains(".o-mail-Message", { text: "Hello, how may I help you?" });
     const editor = await waitForComposerEditor(".o-mail-Composer");
-    expect(
-        editor.shared.suggestion
-            .getSources()
-            .map(({ delimiter }) => delimiter)
-            .sort()
-    ).toEqual(["/", "::"]);
+    expect(editor.shared.suggestion.getSources()).toEqual([]);
     await insertTextInComposer(".o-mail-Composer", "@");
     await waitForNone(".o-mail-Composer-suggestion");
 });
