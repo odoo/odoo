@@ -548,6 +548,7 @@ class TestComposerForm(TestMailComposer):
         })
         template_no_sender = template_complete.copy({"email_from": ""})
         template_no_subject = template_no_sender.copy({"subject": ""})
+        template_no_lang = template_no_subject.copy({"lang": ""})
         forms = {
             'comment': Form(self.env['mail.compose.message'].with_context(default_composition_mode='comment')),
             'mass_mail': Form(self.env['mail.compose.message'].with_context(default_composition_mode='mass_mail')),
@@ -566,6 +567,10 @@ class TestComposerForm(TestMailComposer):
                 # Switch to Template without Subject
                 form.template_id = template_no_subject
                 self.assertEqual(form.subject, template_complete.subject, "subject should be kept unchanged")
+
+                # Switch to Template without Language
+                form.template_id = template_no_lang
+                self.assertFalse(form.lang, "lang of the previous template should not be kept")
 
 @tagged('mail_composer')
 class TestComposerInternals(TestMailComposer):
