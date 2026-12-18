@@ -18,9 +18,47 @@ export class CustomerDisplayPlugin extends Plugin {
         this.deviceId = uuidv4();
         this.currentTheme = new URLSearchParams(location.search).get("theme") || "light";
 
+        this.sendingAction = Promise.resolve();
+
         // Fallback communication channel used when the system connection is unavailable (e.g., network loss).
         // NOTE: Works only between contexts within the same browser (tabs/windows sharing the same origin).
         this.channel = new BroadcastChannel("UPDATE_CUSTOMER_DISPLAY");
+        this.actionChannel = new BroadcastChannel("CUSTOMER_DISPLAY_ACTION");
+    }
+
+    /**
+     * Sends an action taken by the customer to the terminal, which decides
+     * what to do with it.
+     *
+     * @param {string} type - e.g. `"tip"`, see the terminal's `onAction`
+     * @param {Object} data
+     */
+    sendAction(type, data) {
+        // One action at a time, otherwise on a slow network an action can overtake an
+        // earlier one (e.g. a Settle arriving before the percentage chosen just before).
+        this.sendingAction = this.sendingAction.then(() => this._sendAction(type, data));
+        return this.sendingAction;
+    }
+
+    async _sendAction(type, data) {
+        const message = { type, data };
+        try {
+            await rpc("/pos_customer_display/action", {
+                config_id: session.config_id,
+                identifier: session.identifier,
+                access_token: session.access_token,
+                payload: message,
+            });
+        } catch (error) {
+            logPosMessage(
+                "CustomerDisplay",
+                "sendAction",
+                `Failed to send the ${type} action to the terminal`,
+                CONSOLE_COLOR,
+                [error]
+            );
+            this.actionChannel.postMessage(message);
+        }
     }
 
     /**
@@ -31,19 +69,27 @@ export class CustomerDisplayPlugin extends Plugin {
         const onNotified = getOnNotified(bus, session.access_token);
         onNotified(
             `REGISTER_CUSTOMER_DISPLAY_DEVICE-${session.identifier}`,
-            ({ action }) => action === "PING" && this._announce("ADD")
+            ({ action }) => action === "PING" && this._onPing()
         );
 
         onNotified(
             `UPDATE_CUSTOMER_DISPLAY-${session.identifier}`,
             this._onDataReceived.bind(this)
         );
-        this.channel.onmessage = this._onDataReceived.bind(this);
+        this.channel.onmessage = ({ data }) => this._onDataReceived(data);
 
         this._announce("ADD");
 
         // `pagehide` also covers the tab being frozen or closed on mobile.
         window.addEventListener("pagehide", () => this._announce("REMOVE", true));
+    }
+
+    _onPing() {
+        // The terminal restarted: drop its tip screen, it sends it again if still open.
+        if (this.data().tipScreen) {
+            this.data.set({ ...this.data(), tipScreen: false });
+        }
+        this._announce("ADD");
     }
 
     _announce(action, unloading = false) {
@@ -87,12 +133,10 @@ export class CustomerDisplayPlugin extends Plugin {
             );
             return;
         }
-        if (parsedData.clearData) {
-            this.data.set({});
-            return;
-        }
-        this._applyTheme(parsedData.displayTheme);
-        this.data.set({ ...this.data(), ...parsedData });
+        // `clearData`: replace the shown data instead of merging into it.
+        const { clearData, ...data } = parsedData;
+        this._applyTheme(data.displayTheme);
+        this.data.set(clearData ? data : { ...this.data(), ...data });
     }
 
     _applyTheme(theme) {
