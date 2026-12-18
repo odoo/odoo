@@ -77,7 +77,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <field name="company_id" invisible="1"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id, consume_unbuild_id -->
+                    <field name="company_id" invisible="1"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id -->
                     <field name="product_id" invisible="1" readonly="state == 'done'"/> <!-- used in the python-declared domain of lot_ids -->
                     <field name="sequence" invisible="1"/> <!-- kept loaded for record data though not shown in this form -->
                     <field name="location_id" invisible="1"/> <!-- passed as default_location_id in the context of move_line_ids -->
@@ -94,7 +94,7 @@
                         readonly="state in ['done', 'cancel']"
                         context="{'default_uom_id': uom_id, 'default_picking_id': picking_id, 'default_move_id': id, 'default_product_id': product_id, 'default_location_id': location_id, 'default_location_dest_id': location_dest_id, 'default_company_id': company_id}">
                         <list editable="bottom" decoration-muted="state in ('done', 'cancel')">
-                            <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id, consume_unbuild_id -->
+                            <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id -->
                             <field name="state" column_invisible="True"/> <!-- drives readonly of product_id, picking_id and 2 more -->
                             <field name="tracking" column_invisible="True"/> <!-- drives required of lot_id -->
                             <field name="uom_id" column_invisible="True"/> <!-- passed as default_uom_id in the context of move_line_ids -->
@@ -132,7 +132,7 @@
         <field name="priority">1000</field>
         <field name="arch" type="xml">
             <list delete="0" create="0" decoration-muted="state in ['done', 'cancel']" decoration-warning="quantity - product_uom_qty &gt; 0.0001" decoration-success="state not in ['done', 'cancel'] and quantity - product_uom_qty &lt; 0.0001" js_class="subcontracting_portal_move_list_view">
-                <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id, consume_unbuild_id -->
+                <field name="company_id" column_invisible="True"/> <!-- used in the python-declared domain of bom_line_id, byproduct_id -->
                 <field name="sequence" column_invisible="True"/> <!-- kept loaded for record data though not shown in this list -->
                 <field name="unit_factor" column_invisible="True"/> <!-- input of the should_consume_qty compute of the component lines -->
                 <field name="date" column_invisible="True"/> <!-- filled from the default_date of the context when a line is added here -->
