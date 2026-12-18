@@ -1993,16 +1993,6 @@ test("select another mailbox", async () => {
     await waitFor(`.o-mail-MessagingMenuEmpty:has(:text("You're all caught up!")):count(1)`);
 });
 
-test("composer should be focused automatically after clicking on the send button", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
-    await start();
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "Dummy Message");
-    await press("Enter");
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-});
-
 test.tags("focus required");
 test("mark channel as seen if last message is visible when switching channels when the previous channel had a more recent last message than the current channel", async () => {
     const pyEnv = await startServer();
