@@ -1,11 +1,12 @@
 import { test, expect, queryOne, waitFor } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
 import { isVisible } from "@html_editor/utils/dom_info";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { contains, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { definePosModels } from "../data/generate_model_definitions";
 import { mountPosDialog, setupPosEnv } from "../utils";
 import { setupCustomerDisplay, CustomerDisplayAssertions as Assert } from "./utils";
 import { QrCodeCustomerDisplay } from "@point_of_sale/app/customer_display/customer_display_qr_code_popup";
+import { CustomerDisplay } from "@point_of_sale/customer_display/customer_display";
 import { PosOrderline } from "@point_of_sale/app/models/pos_order_line";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { ScaleInterface } from "@point_of_sale/app/utils/scale/scale_interface";
@@ -24,6 +25,31 @@ test("customer display QR popup shows QR dialog from UI button", async () => {
 
     const qrImage = queryOne("#CustomerDisplayqrCode");
     expect(qrImage.getAttribute("src").includes("data:image")).toBe(true);
+});
+
+test.tags("desktop");
+test("customer display drops a payload older than the last one it applied", async () => {
+    await setupPosEnv();
+    const { customerDisplay: display } = await mountWithCleanup(CustomerDisplay);
+    const receive = (payload, sequence, from = "terminal") =>
+        display.network.onPeerMessage(from, {
+            type: "customer_display_update",
+            messageId: `${from}-${sequence}`,
+            payload,
+            sequence,
+        });
+
+    receive({ title: "Second" }, 2);
+    // A relayed copy of an older payload arriving after a newer one over WebRTC.
+    receive({ title: "First" }, 1);
+    expect(display.data().title).toBe("Second");
+
+    // Another sender (the terminal reloaded) counts from 1 again.
+    receive({ title: "Reloaded" }, 1, "terminal2");
+    expect(display.data().title).toBe("Reloaded");
+
+    receive({ clearData: true }, 2, "terminal2");
+    expect(display.data()).toEqual({});
 });
 
 test("customer display renders selected line, notes and total", async () => {
