@@ -27,7 +27,7 @@ export class ProductCard extends Component {
     }
 
     get isProductSnoozed() {
-        return this.selfOrder.isProductSnoozed(this.props.product);
+        return this.selfOrder.isProductSnoozed(this.productTmpl);
     }
 
     get productTmpl() {
