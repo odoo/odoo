@@ -491,11 +491,13 @@ class StockMove(models.Model):
 
         if recompute_date and (moves_already_sold or any(m.is_out for m in self)):
             self.filtered(lambda m: m.is_in)._set_value(skip_check=True)
-            return self.product_id._correct_inventory_valuation(recompute_date)
+            for company, moves in self.grouped('company_id').items():
+                changed_moves |= moves.product_id.with_context(allowed_company_ids=company.ids)._correct_inventory_valuation(recompute_date)
+            return changed_moves
 
         self = self.sorted(key=lambda m: (m.date, m.id))  # noqa: PLW0642
-        products_to_recompute = set()
-        lots_to_recompute = set()
+        products_to_recompute = defaultdict(set)
+        lots_to_recompute = defaultdict(set)
         fifo_qty_already_processed = defaultdict(float)
         edited_move_ids = OrderedSet()
         for move in self:
@@ -512,13 +514,13 @@ class StockMove(models.Model):
             move = move.with_company(move.company_id)
             old_value = move.value
             if move.is_in:
-                products_to_recompute.add(move.product_id.id)
+                products_to_recompute[move.company_id].add(move.product_id.id)
                 if move.product_id.lot_valuated:
                     if any(not ml.lot_id for ml in move.move_line_ids):
                         raise UserError(self.env._(
                             "A lot/serial number is required for product '%s' as it has lot valuation enabled.",
                             move.product_id.display_name))
-                    lots_to_recompute.update(move.move_line_ids.lot_id.ids)
+                    lots_to_recompute[move.company_id].update(move.move_line_ids.lot_id.ids)
                 move.value = move.sudo()._get_value()
                 if old_value != move.value:
                     edited_move_ids.add(move.id)
@@ -527,9 +529,9 @@ class StockMove(models.Model):
             if not move.is_out:
                 continue
             if move.product_id.cost_method == 'fifo' or (move.product_id.cost_method == 'average' and move.product_id.lot_valuated):
-                products_to_recompute.add(move.product_id.id)
+                products_to_recompute[move.company_id].add(move.product_id.id)
             if move.product_id.lot_valuated and move.product_id.cost_method != 'standard':
-                lots_to_recompute.update(move.move_line_ids.lot_id.ids)
+                lots_to_recompute[move.company_id].update(move.move_line_ids.lot_id.ids)
             if move.product_id.cost_method == 'fifo':
                 if not move.product_id.lot_valuated:
                     valued_qty = move._get_valued_qty()
@@ -558,9 +560,11 @@ class StockMove(models.Model):
             if old_value != move.value:
                 edited_move_ids.add(move.id)
 
-        # Recompute the standard price
-        self.env['product.product'].browse(products_to_recompute)._update_standard_price()
-        self.env['stock.lot'].browse(lots_to_recompute)._update_standard_price()
+        # Recompute the standard price in the company of the moves, as it is company dependent
+        for company, product_ids in products_to_recompute.items():
+            self.env['product.product'].with_context(allowed_company_ids=company.ids).browse(product_ids)._update_standard_price()
+        for company, lot_ids in lots_to_recompute.items():
+            self.env['stock.lot'].with_context(allowed_company_ids=company.ids).browse(lot_ids)._update_standard_price()
         self.env['stock.move'].browse(edited_move_ids)._update_accounting_entries()
         return changed_moves
 
