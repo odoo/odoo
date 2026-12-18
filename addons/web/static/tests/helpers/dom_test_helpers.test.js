@@ -1,6 +1,6 @@
-import { expect, onError, test } from "@odoo/hoot";
+import { destroy, expect, test } from "@odoo/hoot";
 import { on } from "@odoo/hoot-dom";
-import { Component, useRef, xml } from "@odoo/owl";
+import { App, Component, useRef, xml } from "@odoo/owl";
 import { contains, getMockEnv, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -108,7 +108,7 @@ test("contains: all actions", async () => {
 test("only one drag sequence is allowed at a time", async () => {
     expect.assertions(3);
 
-    await mountWithCleanup(
+    const component = await mountWithCleanup(
         class extends Component {
             static components = {};
             static props = {};
@@ -152,10 +152,9 @@ test("only one drag sequence is allowed at a time", async () => {
     expect.verifySteps(["dragend", "dragstart"]);
 
     throwOnDragEnd = true;
-    onError((ev) => {
-        ev.preventDefault();
-        expect(ev.error).toMatch("dragend error", {
-            message: "drag sequence should be automatically canceled after test",
-        });
+    expect(() => destroy(component)).toThrow("dragend error", {
+        message: "drag sequence should be automatically canceled on destroy",
     });
+    // Owl only forgets an app once its destruction ends without error
+    App.apps.delete(component.__owl__.app);
 });
