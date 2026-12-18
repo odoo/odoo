@@ -33,7 +33,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
     def test_departure_without_leave_and_allocation_employee(self):
         self._check_action_departure()
 
-    def test_departure_leave_before_departure_date(self):
+    def test_departure_leave_before_and_after_departure_date(self):
         leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee.id,
             'work_entry_type_id': self.work_entry_type.id,
@@ -41,17 +41,13 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
             'request_date_to': self.departure_date,
         })
         leave.state = 'validate'
-
-        self._check_action_departure()
-
-    def test_departure_leave_after_departure_date(self):
-        leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
+        leave_after_departure = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee.id,
             'work_entry_type_id': self.work_entry_type.id,
             'request_date_from': self.departure_date + timedelta(days=6),
             'request_date_to': self.departure_date + timedelta(days=8),
         })
-        leave.state = 'validate'
+        leave_after_departure.state = 'validate'
 
         self._check_action_departure()
 
