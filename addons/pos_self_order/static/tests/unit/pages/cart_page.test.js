@@ -37,6 +37,7 @@ test("changeQuantity", async () => {
 test("pay", async () => {
     const store = await setupSelfPosEnv();
     const order = await getFilledSelfOrder(store);
+    order.preset_id = store.config.default_preset_id;
     const comp = await mountWithCleanup(CartPage, {});
 
     await comp.pay();
@@ -48,6 +49,7 @@ test("pay", async () => {
 test("canChangeQuantity", async () => {
     const store = await setupSelfPosEnv();
     const order = await getFilledSelfOrder(store);
+    order.preset_id = store.config.default_preset_id;
     const line = order.lines[0];
     const comp = await mountWithCleanup(CartPage, {});
 
