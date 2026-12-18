@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from ast import literal_eval
+
 from odoo import api, fields, models, _
 from odoo.fields import Domain
 
@@ -28,7 +30,14 @@ class CrmLead(models.Model):
 
     def action_sale_quotations_new(self):
         if not self.partner_id:
-            return self.env["ir.actions.actions"]._for_xml_id("sale_crm.crm_quotation_partner_action")
+            # This action's "action_apply" calls "action_new_quotation" which relies on the keys
+            # returned by "_get_order_creation_context": make sure they're propagated to the action's context.
+            action = self.env["ir.actions.actions"]._for_xml_id("sale_crm.crm_quotation_partner_action")
+            action['context'] = dict(
+                literal_eval(action['context']),
+                **self.env["sale.order"]._get_order_creation_context(),
+            )
+            return action
         else:
             return self.action_new_quotation()
 
