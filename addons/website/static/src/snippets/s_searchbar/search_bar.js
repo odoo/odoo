@@ -5,7 +5,6 @@ import { markup } from "@odoo/owl";
 import { rpc } from "@web/core/network/rpc";
 import { getTemplate } from "@web/core/templates";
 import { KeepLast } from "@web/core/utils/concurrency";
-import { utils as ui } from "@web/core/ui/ui_service";
 import { renderToElement } from "@web/core/utils/render";
 
 export class SearchBar extends Interaction {
@@ -246,11 +245,7 @@ export class SearchBar extends Interaction {
         if (ev.target.closest(".modal")) {
             return;
         }
-        const isTooSmall =
-            ui.isSmall() || this.searchInputGroup.getBoundingClientRect().width < 280;
-        const forceModalTrigger = this.searchInputGroup.hasAttribute("data-force-modal-trigger");
-
-        if (isTooSmall || forceModalTrigger) {
+        if (this.searchInputGroup.hasAttribute("data-force-modal-trigger")) {
             this.openSearchModal();
         }
     }
