@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from odoo import _, models
 from odoo.tools import formatLang, html2plaintext
 from odoo.tools.misc import NON_BREAKING_SPACE
@@ -437,10 +439,131 @@ class AccountEdiUBLPint(models.AbstractModel):
         AccountTax._round_raw_total_excluded(vals['base_lines'], company, in_foreign_currency=False)
         AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
         AccountTax._add_and_round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company)
-        AccountTax._round_raw_gross_total_excluded_and_discount(vals['base_lines'], company, in_foreign_currency=False)
+        self._ubl_round_gross_total_excluded_and_discount_per_tax_category(vals)
+        self._ubl_round_gross_total_excluded_and_discount_per_tax_category(vals, in_foreign_currency=False)
 
         return vals
+
+    def _ubl_round_gross_total_excluded_and_discount_per_tax_category(self, vals, in_foreign_currency=True):
+        """ Round 'gross_total_excluded[_currency]' / 'discount_amount[_currency]' per tax category rather
+        than over the whole document (see '_ubl_add_line_extension_amount_node' and
+        '_ubl_add_line_allowance_charge_nodes_for_discount'), so a rounding correction never crosses a VAT
+        rate and only ever lands on a line that still has room for it under PEPPOL-EN16931-R120, discounted
+        or not. What a category can't place that way surfaces in PayableRoundingAmount instead.
+
+        :param vals:                    The values used to render the UBL document.
+        :param in_foreign_currency:     True if to be applied on amounts expressed in foreign currency,
+                                        False for amounts expressed in company currency.
+        """
+        AccountTax = self.env['account.tax']
+        company = vals['company']
+        base_lines = vals['base_lines']
+        if not base_lines:
+            return
+
+        suffix = '_currency' if in_foreign_currency else ''
+        suffix_currency = base_lines[0]['currency_id'] if in_foreign_currency else company.currency_id
+        max_line_tolerance = suffix_currency.rounding
+        r120_tolerance = 0.02
+
+        def has_r120_room(base_line, base_field):
+            tax_details = base_line['tax_details']
+            deviation = tax_details[f'{base_field}{suffix}'] - tax_details[f'raw_{base_field}{suffix}']
+            return r120_tolerance - abs(deviation) >= max_line_tolerance
+
+        def distribute(delta_amount, lines, field):
+            if not lines:
+                return
+            target_factors = [{'factor': 1.0, 'base_line': bl} for bl in lines]
+            amounts_to_distribute = AccountTax._distribute_delta_amount_smoothly(
+                precision_digits=suffix_currency.decimal_places,
+                delta_amount=delta_amount,
+                target_factors=target_factors,
+            )
+            for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
+                target_factor['base_line']['tax_details'][field] += amount_to_distribute
+
+        for base_line in base_lines:
+            tax_details = base_line['tax_details']
+            tax_details[f'gross_total_excluded{suffix}'] = suffix_currency.round(tax_details[f'raw_gross_total_excluded{suffix}'])
+            tax_details[f'discount_amount{suffix}'] = suffix_currency.round(tax_details[f'raw_discount_amount{suffix}'])
+
+        renderable_base_lines = [
+            base_line for base_line in base_lines
+            if not (
+                (self._ubl_is_early_payment_base_line(base_line) and not self._ubl_should_export_early_payment_discount_as_line(vals))
+                or (self._ubl_is_global_discount_base_line(base_line) and not self._ubl_should_export_global_discount_as_line(vals))
+                or (self._ubl_is_cash_rounding_base_line(base_line) and not self._ubl_should_export_cash_rounding_as_line(vals))
+            )
+        ]
+
+        groups = defaultdict(list)
+        for base_line in renderable_base_lines:
+            grouping_key = None
+            matched_tax_data = None
+            for tax_data in base_line['tax_details']['taxes_data']:
+                grouping_key = self._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, suffix_currency)
+                if grouping_key is not None:
+                    matched_tax_data = tax_data
+                    break
+            key = tuple(sorted(grouping_key.items())) if grouping_key else None
+            groups[key].append((base_line, matched_tax_data))
+
+        for group_lines_with_tax_data in groups.values():
+            group_lines = [base_line for base_line, _tax_data in group_lines_with_tax_data]
+            nonzero_lines = [
+                base_line for base_line in group_lines
+                if not suffix_currency.is_zero(base_line['tax_details'][f'raw_gross_total_excluded{suffix}'])
+            ]
+            gross_correctable_lines = [bl for bl in nonzero_lines if has_r120_room(bl, 'gross_total_excluded')]
+            discounted_lines = [base_line for base_line in nonzero_lines if base_line['discount']]
+            discount_correctable_lines = [bl for bl in discounted_lines if has_r120_room(bl, 'discount_amount')]
+
+            current_gross_total_excluded = sum(bl['tax_details'][f'gross_total_excluded{suffix}'] for bl in group_lines)
+            current_discount_amount = sum(bl['tax_details'][f'discount_amount{suffix}'] for bl in group_lines)
+            raw_discount_amount_sum = sum(bl['tax_details'][f'raw_discount_amount{suffix}'] for bl in group_lines)
+            expected_total_excluded = sum(
+                tax_data[f'base_amount{suffix}']
+                if tax_data is not None and suffix_currency.is_zero(
+                    tax_data[f'raw_base_amount{suffix}'] - bl['tax_details'][f'raw_total_excluded{suffix}']
+                )
+                else bl['tax_details'][f'total_excluded{suffix}'] + bl['tax_details'][f'delta_total_excluded{suffix}']
+                for bl, tax_data in group_lines_with_tax_data
+            )
+            expected_gross_total_excluded = expected_total_excluded + suffix_currency.round(raw_discount_amount_sum)
+            delta_amount = expected_gross_total_excluded - current_gross_total_excluded
+            max_absorbable = len(gross_correctable_lines) * max_line_tolerance
+            capped_delta_amount = max(-max_absorbable, min(max_absorbable, delta_amount))
+
+            distribute(capped_delta_amount, gross_correctable_lines, f'gross_total_excluded{suffix}')
+
+            if not discount_correctable_lines:
+                continue
+
+            expected_discount_amount = (current_gross_total_excluded + capped_delta_amount) - expected_total_excluded
+            distribute(expected_discount_amount - current_discount_amount, discount_correctable_lines, f'discount_amount{suffix}')
+
+    def _ubl_add_line_extension_amount_node(self, vals, in_foreign_currency=True):
+        """ Unlike the generic implementation, a line without a discount can still carry its own
+        per-category rounding correction here (see
+        '_ubl_round_gross_total_excluded_and_discount_per_tax_category'), so 'gross_total_excluded' is
+        always trusted, not only on a line that has a discount to reconcile it against.
+        """
+        line_node = vals['line_node']
+        base_line = vals['line_vals']['base_line']
+        currency = base_line['currency_id'] if in_foreign_currency else vals['company_currency']
+        suffix = '_currency' if in_foreign_currency else ''
+        tax_details = base_line['tax_details']
+
+        gross_total_excluded = tax_details[f'gross_total_excluded{suffix}']
+        for allowance_charge_node in line_node['cac:AllowanceCharge']:
+            sign = 1 if allowance_charge_node['cbc:ChargeIndicator']['_text'] == 'true' else -1
+            gross_total_excluded += sign * allowance_charge_node['cbc:Amount']['_text']
+
+        line_node['cbc:LineExtensionAmount'] = {
+            '_text': FloatFmt(gross_total_excluded, min_dp=currency.decimal_places),
+            'currencyID': currency.name,
+        }
 
     def _export_document_node_constraints(self, vals):
         """
