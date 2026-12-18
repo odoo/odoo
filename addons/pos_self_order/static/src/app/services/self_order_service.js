@@ -27,6 +27,14 @@ import { initLNA } from "@point_of_sale/app/utils/init_lna";
 
 const { DateTime } = luxon;
 
+/**
+ * Whether the name contains at least a first and a last name, as some payment providers reject a
+ * customer without a last name.
+ */
+export function isFullName(name) {
+    return (name || "").trim().split(/\s+/).length >= 2;
+}
+
 export class SelfOrder extends Reactive {
     constructor(...args) {
         super();
@@ -668,7 +676,7 @@ export class SelfOrder extends Reactive {
 
         return (
             (!preset.needsSlot || DateTime.fromSQL(slot).isValid) &&
-            (!preset.needsName || name) &&
+            (!(preset.needsName || preset.needsPartner) || isFullName(name)) &&
             (!preset.needsEmail || selectedPartner || isValidEmail(email)) &&
             (!preset.needsPartner || validPartnerInfos) &&
             (!phone || selectedPartner || isValidPhone(phone))
