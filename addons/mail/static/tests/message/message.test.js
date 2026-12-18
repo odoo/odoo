@@ -2495,73 +2495,27 @@ test("Mark as unread", async () => {
     await waitFor(".o-mail-MessagingMenuItem .o-discuss-badge:text('1'):count(1)");
 });
 
-test("Avatar of unknown author for email message", async () => {
-    const pyEnv = await startServer();
-    pyEnv["mail.message"].create({
-        body: "<p>Want to know features and benefits of using the new software.</p>",
-        email_from: "md@oilcompany.fr",
-        message_type: "email",
-        subject: "Need Details",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-        author_id: null,
+for (const [kind, messageType, avatar] of [
+    ["email", "email", "mail/static/src/img/email_icon.png"],
+    ["not email", "comment", "/mail/static/src/img/smiley/avatar.jpg"],
+]) {
+    test(`Avatar and email_from of unknown author for ${kind} message`, async () => {
+        const pyEnv = await startServer();
+        pyEnv["mail.message"].create({
+            author_id: null,
+            body: "<p>Want to know features and benefits of using the new software.</p>",
+            email_from: "md@oilcompany.fr",
+            message_type: messageType,
+            subject: "Need Details",
+            model: "res.partner",
+            res_id: serverState.partnerId,
+        });
+        await start();
+        await openFormView("res.partner", serverState.partnerId);
+        await waitFor(`.o-mail-Message-avatar[data-src*='${avatar}']:count(1)`);
+        await waitFor(".o-mail-Message-author:text('md@oilcompany.fr'):count(1)");
     });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await waitFor(
-        ".o-mail-Message-avatar[data-src*='mail/static/src/img/email_icon.png']:count(1)"
-    );
-});
-
-test("Show email_from of message without author for email message", async () => {
-    const pyEnv = await startServer();
-    pyEnv["mail.message"].create({
-        author_id: null,
-        body: "<p>Want to know features and benefits of using the new software.</p>",
-        email_from: "md@oilcompany.fr",
-        message_type: "email",
-        subject: "Need Details",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-    });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await waitFor(".o-mail-Message-author:text('md@oilcompany.fr'):count(1)");
-});
-
-test("Avatar of unknown author for not email message", async () => {
-    const pyEnv = await startServer();
-    pyEnv["mail.message"].create({
-        body: "<p>Want to know features and benefits of using the new software.</p>",
-        email_from: "md@oilcompany.fr",
-        message_type: "comment",
-        subject: "Need Details",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-        author_id: null,
-    });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await waitFor(
-        ".o-mail-Message-avatar[data-src*='/mail/static/src/img/smiley/avatar.jpg']:count(1)"
-    );
-});
-
-test("Show email_from of message without author for not email message", async () => {
-    const pyEnv = await startServer();
-    pyEnv["mail.message"].create({
-        author_id: null,
-        body: "<p>Want to know features and benefits of using the new software.</p>",
-        email_from: "md@oilcompany.fr",
-        message_type: "comment",
-        subject: "Need Details",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-    });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await waitFor(".o-mail-Message-author:text('md@oilcompany.fr'):count(1)");
-});
+}
 
 test("Message actions for 'email_outgoing' messages", async () => {
     const pyEnv = await startServer();
