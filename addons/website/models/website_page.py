@@ -422,7 +422,7 @@ class WebsitePage(models.Model):
 
         website = self.env.website
         website_domain = website.website_domain()
-        page_domain = Domain('url', '=ilike', req_page) & website_domain
+        page_domain = Domain('url', '=ilike', escape_like_value(req_page)) & website_domain
         direct_query = self._search(page_domain, order='website_id asc', limit=1)
         other_language_query = self._search(website_domain, order='website_id asc', limit=1)
         other_language_query.add_where(SQL("""
