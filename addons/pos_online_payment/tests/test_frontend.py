@@ -481,6 +481,26 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
         with self.assertRaises(JsonRpcException), mute_logger('odoo.http'):
             self._fake_request_pos_order_pay_transaction_page(order.id, route_values)
 
+    def test_online_payment_single_word_partner_name(self):
+        """ Some providers require a last name: a single-word name is repeated as the last name on the transaction. """
+        order = self._open_session_fake_cashier_unpaid_order()
+        order.partner_id = self.env['res.partner'].create({'name': 'Customer'})
+        payment_context = self._fake_open_pos_order_pay_page(order.id, order.access_token)
+        route_values = {
+            'amount': payment_context['amount'],
+            'access_token': payment_context['access_token'],
+            'landing_route': payment_context['landing_route'],
+            'provider_id': self.provider.id,
+            'payment_method_id': self.payment_method_id,
+            'token_id': None,
+            'flow': 'direct',
+            'tokenization_requested': False,
+        }
+        processing_values = self._fake_request_pos_order_pay_transaction_page(order.id, route_values)
+
+        self.assertEqual(self._get_tx(processing_values['reference']).partner_name, 'Customer Customer')
+        self.assertEqual(order.partner_id.name, 'Customer', "The partner should keep its name")
+
     @classmethod
     def tearDownClass(cls):
         # Restore company values after the tests
