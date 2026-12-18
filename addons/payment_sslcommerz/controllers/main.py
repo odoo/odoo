@@ -8,6 +8,7 @@ from odoo import http
 from odoo.exceptions import ValidationError
 from odoo.http import request
 
+from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_sslcommerz import const
 
@@ -37,11 +38,7 @@ class SSLCommerzController(http.Controller):
         :param dict data: The payment data.
         """
         _logger.info("Handling redirection from SSLCOMMERZ with data:\n%s", pprint.pformat(data))
-        if val_id := data.get("val_id"):
-            self._verify_and_process(data.get("tran_id"), val_id)
-        else:
-            _logger.warning("Received payment data with missing val_id.")
-
+        self._verify_and_process(data)
         return request.redirect("/payment/status")
 
     @http.route(const.IPN_ROUTE, type="http", auth="public", methods=["POST"], csrf=False)
@@ -54,27 +51,31 @@ class SSLCommerzController(http.Controller):
         :rtype: str
         """
         _logger.info("Notification received from SSLCOMMERZ with data:\n%s", pprint.pformat(data))
-        if val_id := data.get("val_id"):
-            self._verify_and_process(data.get("tran_id"), val_id)
-        else:
-            _logger.warning("Received notification data with missing val_id.")
-
+        self._verify_and_process(data)
         return ""  # Acknowledge the notification.
 
-    def _verify_and_process(self, tx_ref, val_id):
-        """Verify the payment data with the Order Validation API and process it.
+    def _verify_and_process(self, data):
+        """Verify the payment data and process them.
 
-        :param str tx_ref: The reference of the related transaction.
-        :param str val_id: The validation ID of the transaction, as provided by SSLCOMMERZ.
+        The signature of the payment data is checked first. The payment data of successful payments
+        are then confirmed with the Order Validation API before being processed, while those of
+        failed or canceled payments are processed as received.
+
+        :param dict data: The payment data sent by SSLCOMMERZ.
         :return: None
+        :raise Forbidden: If the signatures don't match, or if the validated payment data don't
+                          belong to the transaction.
         """
-        tx_sudo = (
-            self
-            .env["payment.transaction"]
-            .sudo()
-            ._search_by_reference("sslcommerz", {"reference": tx_ref})
-        )
+        tx_sudo = self.env["payment.transaction"].sudo()._search_by_reference("sslcommerz", data)
         if not tx_sudo:
+            return
+
+        received_signature = data.get("verify_sign")
+        expected_signature = tx_sudo.provider_id._sslcommerz_calculate_signature(data)
+        payment_utils.verify_signature(received_signature, expected_signature)
+
+        if data["status"] not in const.PAYMENT_STATUS_MAPPING["done"]:
+            tx_sudo._record(data)
             return
 
         try:
@@ -83,7 +84,7 @@ class SSLCommerzController(http.Controller):
                 "/validator/api/validationserverAPI.php",
                 data={
                     "action": "checkValidation",
-                    "val_id": val_id,
+                    "val_id": data["val_id"],
                     "store_id": tx_sudo.provider_id.sslcommerz_store_id,
                     "store_passwd": tx_sudo.provider_id.sslcommerz_store_password,
                 },
@@ -91,6 +92,6 @@ class SSLCommerzController(http.Controller):
         except ValidationError:
             _logger.error("Unable to process the payment data.")
         else:
-            if verified_data.get("tran_id") != tx_sudo.reference:
+            if verified_data["tran_id"] != tx_sudo.reference:
                 raise Forbidden
             tx_sudo._record(verified_data)

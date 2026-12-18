@@ -13,7 +13,7 @@ PAYMENT_RETURN_ROUTE = "/payment/sslcommerz/return"
 IPN_ROUTE = "/payment/sslcommerz/ipn"
 
 # The currencies supported by SSLCOMMERZ, in ISO 4217 format.
-SUPPORTED_CURRENCIES = {
+SUPPORTED_CURRENCIES = frozenset({
     "AED",
     "AUD",
     "BDT",
@@ -35,14 +35,15 @@ SUPPORTED_CURRENCIES = {
     "SGD",
     "THB",
     "USD",
-}
+})
 
 # The codes of the default primary payment methods to activate
-DEFAULT_PAYMENT_METHOD_CODES = {"card", "mobilebanking", "netbanking"}
+DEFAULT_PAYMENT_METHOD_CODES = frozenset({"card", "mobilebanking", "netbanking"})
 
 # Mapping of payment method codes to SSLCOMMERZ codes.
 PAYMENT_METHODS_MAPPING = frozendict({
     "card": "visacard,mastercard,amexcard",
+    "mobilebanking": "mobilebank",
     "netbanking": "internetbank",
 })
 
