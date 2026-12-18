@@ -1,8 +1,9 @@
-import { Component, onWillStart, signal } from "@odoo/owl";
+import { Component, onWillStart, signal, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { useService } from "@web/core/utils/hooks";
 import { LanguagePopup } from "@pos_self_order/app/components/language_popup/language_popup";
 import { useCarousel } from "@pos_self_order/app/utils/carousel_hook";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class LandingPage extends Component {
     static template = "pos_self_order.LandingPage";
@@ -11,7 +12,7 @@ export class LandingPage extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.dialog = useService("dialog");
 
         onWillStart(() => {

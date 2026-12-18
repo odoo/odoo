@@ -1,9 +1,9 @@
-import { Component, onMounted, onWillUnmount, proxy } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { rpc } from "@web/core/network/rpc";
-import { useService } from "@web/core/utils/hooks";
 import { ask } from "@point_of_sale/app/utils/make_awaitable_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 // This component is only use in Kiosk mode
 export class PaymentPage extends Component {
@@ -12,7 +12,7 @@ export class PaymentPage extends Component {
     setup() {
         this.selfOrder = useSelfOrder();
         this.selfOrder.isOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.state = proxy({
             selection: true,
             paymentMethodId: null,

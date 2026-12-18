@@ -19,11 +19,12 @@ import { compareCategories } from "@point_of_sale/app/models/pos_category";
 import { session } from "@web/session";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { PosTicketPrinterPlugin } from "@point_of_sale/app/plugins/pos_ticket_printer_plugin";
+import { SelfOrderRouterPlugin } from "./self_order_router_plugin";
 
 const { DateTime } = luxon;
 
 export class SelfOrder {
-    static serviceDependencies = ["notification", "router", "barcode", "bus_service", "dialog"];
+    static serviceDependencies = ["notification", "barcode", "bus_service", "dialog"];
 
     constructor(...args) {
         const self = proxy(this);
@@ -540,7 +541,7 @@ export class SelfOrder {
         return (
             isDraft ||
             (isPaid && isZeroAmount && isKiosk) ||
-            (isPaid && this.router.activeSlot === "confirmation")
+            (isPaid && this.router.activeSlot() === "confirmation")
         );
     }
 
@@ -681,7 +682,10 @@ export class SelfOrder {
             clearTimeout(this.idleTimout);
             this.timeoutPopup?.();
             this.idleTimout = setTimeout(() => {
-                if (this.router.activeSlot !== "payment" && this.router.activeSlot !== "default") {
+                if (
+                    this.router.activeSlot() !== "payment" &&
+                    this.router.activeSlot() !== "default"
+                ) {
                     this.timeoutPopup = this.dialog.add(TimeoutPopup, {
                         onTimeout: () => {
                             this.dialog.closeAll();
@@ -935,7 +939,7 @@ export class SelfOrder {
                     .find(Boolean);
             }
             if (openOrder) {
-                if (this.router.activeSlot !== "confirmation") {
+                if (this.router.activeSlot() !== "confirmation") {
                     this.selectedOrderUuid = openOrder.uuid;
 
                     // Remove all other open orders in draft and add orderline in the current order
@@ -1300,7 +1304,8 @@ export class SelfOrder {
 export const selfOrderService = {
     dependencies: SelfOrder.serviceDependencies,
     async start(env, services) {
-        return new SelfOrder(env, services).ready;
+        const router = usePlugin(SelfOrderRouterPlugin);
+        return new SelfOrder(env, { ...services, router }).ready;
     },
 };
 

@@ -13,7 +13,7 @@ import { registry } from "@web/core/registry";
 import { selfOrderIndex } from "@pos_self_order/app/self_order_index";
 import { createTestProduct, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { unpatchSelf } from "@pos_self_order/app/plugins/pos_data_plugin";
-import { SelfOrderRouter } from "@pos_self_order/app/services/self_order_router_service";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 import { PosSession } from "@point_of_sale/../tests/unit/data/pos_session.data";
 
 function checkPosOrder(deviceType, order) {
@@ -169,15 +169,15 @@ export const setupSelfPosEnv = async (
             config_id: 1,
         },
     });
-    patchWithCleanup(SelfOrderRouter.prototype, {
+    patchWithCleanup(SelfOrderRouterPlugin.prototype, {
         navigate(routeName, routeParams = {}, historyState = {}) {
-            const { route } = this.registeredRoutes[routeName];
+            const { route } = this.registeredRoutes()[routeName];
             const pathName = route.replace(
                 /\{\w+:(\w+)\}/g,
                 (match, paramName) => routeParams[paramName]
             );
-            this.path = pathName;
-            this.historyPage = pathName;
+            this.path.set(pathName);
+            this.historyPage.set(pathName);
             window.history.replaceState(historyState, "");
         },
     });
@@ -214,15 +214,15 @@ export const setupSelfPosEnv = async (
         store.computeAvailableCategories();
     }
 
-    patchWithCleanup(SelfOrderRouter.prototype, {
+    patchWithCleanup(SelfOrderRouterPlugin.prototype, {
         navigate(routeName, routeParams = {}, historyState = {}) {
-            const { route } = this.registeredRoutes[routeName];
+            const { route } = this.registeredRoutes()[routeName];
             const pathName = route.replace(
                 /\{\w+:(\w+)\}/g,
                 (match, paramName) => routeParams[paramName]
             );
-            this.path = pathName;
-            this.historyPage = pathName;
+            this.path.set(pathName);
+            this.historyPage.set(pathName);
             window.history.replaceState(historyState, "");
         },
     });

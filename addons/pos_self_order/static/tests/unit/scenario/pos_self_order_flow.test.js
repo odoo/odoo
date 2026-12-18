@@ -3,7 +3,7 @@ import { mockDate } from "@odoo/hoot-mock";
 import { defineParams, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupSelfPosEnv } from "@pos_self_order/../tests/unit/utils";
 import { definePosSelfModels } from "@pos_self_order/../tests/unit/data/generate_model_definitions";
-import { SelfOrderRouter } from "@pos_self_order/app/services/self_order_router_service";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 import * as Utils from "@pos_self_order/../tests/unit/ui_utils";
 
 definePosSelfModels();
@@ -1407,7 +1407,7 @@ test("self_order_mobile_no_access_token: no access token hides order button", as
 
 test("self_order_preset_dine_in_tour: dine in preset with table identifier", async () => {
     await setupSelfPosEnv("mobile", "table", "each", {}, true);
-    patchWithCleanup(SelfOrderRouter.prototype, {
+    patchWithCleanup(SelfOrderRouterPlugin.prototype, {
         getTableIdentifier() {
             return "2";
         },

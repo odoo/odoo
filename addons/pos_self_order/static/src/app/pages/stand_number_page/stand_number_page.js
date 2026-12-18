@@ -1,8 +1,8 @@
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useService } from "@web/core/utils/hooks";
 import { Numpad } from "@point_of_sale/app/components/numpad/numpad";
 import { _t } from "@web/core/l10n/translation";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class StandNumberPage extends Component {
     static template = "pos_self_order.StandNumberPage";
@@ -11,7 +11,7 @@ export class StandNumberPage extends Component {
     setup() {
         this.selfOrder = useSelfOrder();
         this.selfOrder.isOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
         this.state = proxy({
             standNumber: "",
         });

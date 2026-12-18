@@ -1,9 +1,9 @@
-import { Component, proxy, types, useProps } from "@odoo/owl";
+import { Component, proxy, types, useProps, usePlugin } from "@odoo/owl";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
-import { useService } from "@web/core/utils/hooks";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { ProductInterface } from "@pos_self_order/app/components/product_interface/product_interface";
 import { ProductTemplate } from "@point_of_sale/app/models/product_template";
+import { SelfOrderRouterPlugin } from "@pos_self_order/app/services/self_order_router_plugin";
 
 export class OptionalProductPage extends Component {
     static template = "pos_self_order.OptionalProductPage";
@@ -15,7 +15,7 @@ export class OptionalProductPage extends Component {
 
     setup() {
         this.selfOrder = useSelfOrder();
-        this.router = useService("router");
+        this.router = usePlugin(SelfOrderRouterPlugin);
 
         this.state = proxy({
             optionalProductQtyById: history.state?.optionalProductQtys || {},
