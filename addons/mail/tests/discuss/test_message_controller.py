@@ -49,6 +49,34 @@ class TestMessageController(HttpCase, MailCommon):
         cls.guest = cls.env["mail.guest"].create({"name": "Guest"})
         cls.channel._add_members(guests=cls.guest)
 
+    def _get_attachment_data(self, attachment, name):
+        return {
+            "checksum": False,
+            "create_date": fields.Datetime.to_string(attachment.create_date),
+            "file_size": 0,
+            "has_thumbnail": False,
+            "id": attachment.id,
+            "mimetype": "application/octet-stream",
+            "name": name,
+            "ownership_token": attachment._get_ownership_token(),
+            "raw_access_token": attachment._get_raw_access_token(),
+            "res_name": "Test channel",
+            "res_model": attachment.res_model,
+            "thread": {"id": self.channel.id, "model": "discuss.channel"},
+            "thumbnail_access_token": attachment._get_thumbnail_token(),
+            "voice_ids": [],
+            "type": "binary",
+            "url": False,
+            "access_token": False,
+            "description": False,
+            "image_src": False,
+            "image_height": 0,
+            "image_width": 0,
+            "original_id": False,
+            "public": False,
+            "res_id": attachment.res_id,
+        }
+
     @mute_logger("odoo.addons.http_routing.models.ir_http", "odoo.http")
     def test_channel_message_attachments(self):
         self.authenticate(None, None)
@@ -98,32 +126,7 @@ class TestMessageController(HttpCase, MailCommon):
         )
         self.assertEqual(res2.status_code, 200)
         data1 = res2.json()["result"]
-        attachments_fields = {
-                    "checksum": False,
-                    "create_date": fields.Datetime.to_string(self.attachments[0].create_date),
-                    "file_size": 0,
-                    "has_thumbnail": False,
-                    "id": self.attachments[0].id,
-                    "mimetype": "application/octet-stream",
-                    "name": "File 1",
-                    "ownership_token": self.attachments[0]._get_ownership_token(),
-                    "raw_access_token": self.attachments[0]._get_raw_access_token(),
-                    "res_name": "Test channel",
-                    "res_model": self.attachments[0].res_model,
-                    "thread": {"id": self.channel.id, "model": "discuss.channel"},
-                    "thumbnail_access_token": self.attachments[0]._get_thumbnail_token(),
-                    "voice_ids": [],
-                    'type': 'binary',
-                    'url': False,
-                    "access_token": False,
-                    "description": False,
-                    "image_src": False,
-                    "image_height": 0,
-                    "image_width": 0,
-                    "original_id": False,
-                    "public": False,
-                    "res_id": self.attachments[0].res_id,
-                }
+        attachments_fields = self._get_attachment_data(self.attachments[0], "File 1")
         if "documents.document" in self.env:
             attachments_fields["linked_document_id"] = self.attachments[0].linked_document_id.id
         pop_store_version(data1["store_data"])
@@ -181,86 +184,14 @@ class TestMessageController(HttpCase, MailCommon):
         self.assertEqual(
             data2["ir.attachment"],
             self._filter_attachments_fields(
-                {
-                    "checksum": False,
-                    "create_date": fields.Datetime.to_string(self.attachments[0].create_date),
-                    "file_size": 0,
-                    "has_thumbnail": False,
-                    "id": self.attachments[0].id,
-                    "mimetype": "application/octet-stream",
-                    "name": "File 1",
-                    "ownership_token": self.attachments[0]._get_ownership_token(),
-                    "raw_access_token": self.attachments[0]._get_raw_access_token(),
-                    "res_name": "Test channel",
-                    "res_model": self.attachments[0].res_model,
-                    "thread": {"id": self.channel.id, "model": "discuss.channel"},
-                    "thumbnail_access_token": self.attachments[0]._get_thumbnail_token(),
-                    "voice_ids": [],
-                    'type': 'binary',
-                    'url': False,
-                    "access_token": False,
-                    "description": False,
-                    "image_src": False,
-                    "image_height": 0,
-                    "image_width": 0,
-                    "original_id": False,
-                    "public": False,
-                    "res_id": self.attachments[0].res_id,
-                },
-                {
-                    "checksum": False,
-                    "create_date": fields.Datetime.to_string(self.attachments[1].create_date),
-                    "file_size": 0,
-                    "has_thumbnail": False,
-                    "id": self.attachments[1].id,
-                    "mimetype": "application/octet-stream",
-                    "name": "File 2",
-                    "ownership_token": self.attachments[1]._get_ownership_token(),
-                    "raw_access_token": self.attachments[1]._get_raw_access_token(),
-                    "res_name": "Test channel",
-                    "res_model": self.attachments[1].res_model,
-                    "thread": {"id": self.channel.id, "model": "discuss.channel"},
-                    "thumbnail_access_token": self.attachments[1]._get_thumbnail_token(),
-                    "voice_ids": [],
-                    'type': 'binary',
-                    'url': False,
-                    "access_token": False,
-                    "description": False,
-                    "image_src": False,
-                    "image_height": 0,
-                    "image_width": 0,
-                    "original_id": False,
-                    "public": False,
-                    "res_id": self.attachments[1].res_id,
-                },
+                self._get_attachment_data(self.attachments[0], "File 1"),
+                self._get_attachment_data(self.attachments[1], "File 2"),
             ),
             "guest should be allowed to add attachment with token when updating message",
         )
 
     @mute_logger("odoo.addons.http_routing.models.ir_http", "odoo.http")
     def test_mail_partner_from_email_unauthenticated(self):
-        self.authenticate(None, None)
-        self.opener.cookies[self.guest._cookie_name] = self.guest._format_auth_cookie()
-        res1 = self.url_open(
-            url="/mail/partner/from_email",
-            data=json.dumps(
-                {
-                    "params": {
-                        "thread_model": "discuss.channel",
-                        "thread_id": self.channel.id,
-                        "emails": ["john@test.be"],
-                    },
-                }
-            ),
-            headers={"Content-Type": "application/json"},
-        )
-        self.assertEqual(res1.status_code, 200)
-        self.assertEqual(
-            0,
-            self.env["res.partner"].search_count([('email', '=', "john@test.be")]),
-            "guest should not be allowed to create a partner from an email",
-        )
-
         self.authenticate(None, None)
         self.opener.cookies[self.guest._cookie_name] = self.guest._format_auth_cookie()
         res1 = self.url_open(
