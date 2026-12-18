@@ -200,7 +200,7 @@ class PdpResponseWizard(models.TransientModel):
             {
                 "amount_changed": False,
                 "type_code": "MEN",
-                "amount": self._round_format_number_2(-move.direction_sign * (tax_details['base_amount'] + tax_details['tax_amount'])),
+                "amount": self._round_format_number_2(-move.direction_sign * (tax_details['total_excluded'] + tax_details['tax_amount'])),
                 "currency": "EUR",
                 "tax_percent": self._round_format_number_2(key['amount']),
             } for key, tax_details in full_tax_details.items() if key
@@ -210,7 +210,7 @@ class PdpResponseWizard(models.TransientModel):
             {
                 "amount_changed": False,
                 "type_code": "ESC",
-                "amount": self._round_format_number_2(move.direction_sign * (tax_details['base_amount'] + tax_details['tax_amount'])),
+                "amount": self._round_format_number_2(move.direction_sign * (tax_details['total_excluded'] + tax_details['tax_amount'])),
                 "currency": "EUR",
                 "tax_percent": self._round_format_number_2(key['amount']),
             } for key, tax_details in epd_tax_details.items() if key
@@ -232,7 +232,7 @@ class PdpResponseWizard(models.TransientModel):
         tax_details = self._get_tax_details(base_lines)
 
         to_pay = {
-            key['amount']: -move.direction_sign * (tax_details['base_amount'] + tax_details['tax_amount'])
+            key['amount']: -move.direction_sign * (tax_details['total_excluded'] + tax_details['tax_amount'])
             for key, tax_details in tax_details.items()
         }
         already_collected_amounts = move._pdp_get_paid_lifecycle_amounts()
