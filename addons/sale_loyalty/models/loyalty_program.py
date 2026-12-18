@@ -33,10 +33,9 @@ class LoyaltyProgram(models.Model):
             domain = rule._get_valid_product_domain()
             if domain:
                 rule_products[rule] = products.filtered_domain(domain)
-            elif not domain and rule.program_type != "gift_card":
-                # TODO(loti): why not gift card? (see
-                # https://www.odoo.com/odoo/project.task/3415384) Probably also true for eWallet,
-                # but fixed in sale/SO model (fix in SO seems nicer)
+            elif not domain and not rule.program_id.is_payment_program:
+                # A gift_card/ewallet rule with no product restriction must never match: that
+                # would let it earn points (i.e. credit its card) on any purchase.
                 rule_products[rule] = products
             else:
                 continue

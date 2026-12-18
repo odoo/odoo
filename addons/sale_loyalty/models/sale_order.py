@@ -1638,7 +1638,7 @@ class SaleOrder(models.Model):
         productless_order_lines_per_rule = {
             rule: productless_order_lines
             for rule in programs.rule_ids
-            if rule._get_valid_product_domain().is_true() and rule.program_type != "gift_card"
+            if rule._get_valid_product_domain().is_true() and not rule.program_id.is_payment_program
         }
         return products_qties, products_per_rule, productless_order_lines_per_rule
 
@@ -1726,12 +1726,6 @@ class SaleOrder(models.Model):
         rule_points = []
         program_result = {}
         for rule in program.rule_ids:
-            # Prevent bottomless ewallet spending: without a trigger product, the rule would
-            # otherwise grant points on any purchase. Gift cards don't need the same guard: a
-            # gift_card rule with no product restriction is already excluded entirely by
-            # `_get_valid_products()`/`_get_program_check_amounts()` (see loyalty_program.py).
-            if program.program_type == "ewallet" and not program.trigger_product_ids:
-                break
             if rule.mode == "with_code" and rule not in self.code_enabled_rule_ids:
                 continue
             code_matched = True
