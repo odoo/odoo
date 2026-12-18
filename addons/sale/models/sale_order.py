@@ -1704,6 +1704,17 @@ class SaleOrder(models.Model):
 
         return True
 
+    def _action_confirm_demo(self):
+        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
+        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        if orders_to_reset:
+            if invoices := orders_to_reset.invoice_ids:
+                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.with_context(force_delete=True).unlink()
+            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+        return self.action_confirm()
+
     def _should_be_locked(self):
         self.ensure_one()
         # Public user can confirm SO, so we check the group on any record creator.
@@ -2869,7 +2880,7 @@ class SaleOrder(models.Model):
     # === DASHBOARD METHODS ===#
 
     @api.model
-    def retrieve_sale_dashboard(self, period_days):
+    def retrieve_sale_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the Sales dashboard for a given period (number of days).
 
         :param int period_days: The number of days used to filter orders.
@@ -2883,7 +2894,14 @@ class SaleOrder(models.Model):
             "to_fulfill": 0,
             "to_confirm": 0,
             "to_invoice": 0,
-            "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "orders": {"label": self.env._("Sales Orders")},
+                "sales_amount": {"label": self.env._("Sales Revenue")},
+            },
         }
 
         confirmed_domain = Domain("state", "=", "sale")
@@ -2892,6 +2910,9 @@ class SaleOrder(models.Model):
         previous_totals = self._get_sale_period_totals(period_days, confirmed_domain, previous=True)
 
         self._fill_dashboard_gains(dashboard_data, current_totals, previous_totals)
+        dashboard_data["sales_amount"]["total"] = format_amount(
+            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
+        )
 
         dashboard_data.update({
             "to_upsell": self.search_count(

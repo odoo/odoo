@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.CreatePollOptionDialog">
-        <div class="o-mail-CreatePollOptionDialog d-flex gap-2 mb-3">
+        <div class="o-mail-CreatePollOptionDialog d-flex gap-2 mb-3" t-att-data-option-id="this.props.model.id">
+            <i class="o-mail-CreatePollOptionDialog-handle o_hover_text_color oi d-flex align-items-center" data-icon="drag_indicator" aria-hidden="true"/>
             <div class="input-group gap-2">
                 <Dropdown t-if="this.props.model.emoji" menuClass="'bg-body border rounded-3 py-1 shadow-sm'">
                     <button class="o-mail-CreatePollOptionDialog-emoji btn btn-outline-secondary d-flex align-items-center justify-content-center opacity-trigger-hover rounded-3" type="button" t-ref="this.pickerRef" t-on-click.capture="(ev) => this.onClickEmojiDropdownButton(ev)">

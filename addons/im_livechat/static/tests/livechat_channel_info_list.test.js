@@ -9,9 +9,9 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, press, test } from "@odoo/hoot";
+import { describe, expect, mockDate, press, test } from "@odoo/hoot";
 import { queryOne, waitFor, waitForNone } from "@odoo/hoot-dom";
-import { Command, serverState } from "@web/../tests/web_test_helpers";
+import { Command, mockService, onRpc, serverState } from "@web/../tests/web_test_helpers";
 import { serializeDate, today } from "@web/core/l10n/dates";
 import { getOrigin } from "@web/core/utils/urls";
 
@@ -129,7 +129,7 @@ test("shows country and language in channel info list", async () => {
     );
 });
 
-test("editing livechat note is synced between tabs", async () => {
+test("editing livechat note and visitor language is synced between tabs", async () => {
     const pyEnv = await startServer();
     pyEnv["res.users"].write([serverState.userId], {
         group_ids: [serverState.groupLivechatId],
@@ -143,6 +143,10 @@ test("editing livechat note is synced between tabs", async () => {
     const guestId = pyEnv["mail.guest"].create({
         name: "Visitor #20",
     });
+    const [englishId] = pyEnv["res.lang"].create([
+        { active: true, code: "en_US", name: "English (US)" },
+        { active: false, code: "fr_FR", name: "French" },
+    ]);
     const channelId = pyEnv["discuss.channel"].create({
         channel_member_ids: [
             Command.create({ partner_id: serverState.partnerId, livechat_member_type: "agent" }),
@@ -150,6 +154,7 @@ test("editing livechat note is synced between tabs", async () => {
         ],
         country_id: countryId,
         channel_type: "livechat",
+        livechat_lang_id: englishId,
         livechat_note: "<p>Initial note</p>",
     });
     const tab1 = await start({ asTab: true });
@@ -169,6 +174,12 @@ test("editing livechat note is synced between tabs", async () => {
     await contains(`${tab2.selector} ${actionPanel("Information")} textarea`, {
         value: "Updated note",
     }); // Note should be synced with bus
+    const langInput = `${actionPanel("Information")} .o-livechat-ChannelInfoList-lang input`;
+    await waitFor(`${tab1.selector} ${langInput}:value(English (US))`);
+    await waitFor(`${tab2.selector} ${langInput}:value(English (US))`);
+    await click(`${tab1.selector} ${langInput}`);
+    await click(".o_select_menu_item:text('French')");
+    await waitFor(`${tab2.selector} ${langInput}:value(French)`);
 });
 
 test("shows live chat status in discuss sidebar", async () => {
@@ -408,4 +419,141 @@ test("auto-open of livechat info & members panels should combine", async () => {
     await click(".o-mail-NotificationItem:has(:text('General'))");
     await waitFor(`${actionPanel("Members")}:count(1)`);
     await waitForNone(actionPanel("Information"));
+});
+
+test("Show recent conversations in channel info list", async () => {
+    mockDate("2026-01-04 12:00:00");
+    const pyEnv = await startServer();
+    const customerPartnerId = pyEnv["res.partner"].create({
+        name: "Batman",
+        user_ids: [pyEnv["res.users"].create({ name: "Batman" })],
+    });
+    const channelIds = pyEnv["discuss.channel"].create([
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "3: same interest older id",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-02 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "2: same interest newer id",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-02 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "1: newest ongoing",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-03 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "4: oldest ongoing",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-01 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "5: newest closed",
+            livechat_end_dt: "2026-01-03 00:00:00",
+            last_interest_dt: "2026-01-03 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            description: "6: oldest closed",
+            livechat_end_dt: "2026-01-01 00:00:00",
+            last_interest_dt: "2026-01-01 00:00:00",
+        },
+        {
+            channel_member_ids: [],
+            channel_type: "livechat",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-01 00:00:00",
+        },
+    ]);
+    pyEnv["discuss.channel.member"].create(
+        channelIds.map((c) => ({
+            channel_id: c,
+            livechat_member_type: "visitor",
+            partner_id: customerPartnerId,
+        }))
+    );
+    const recentChannelsAction = {
+        type: "ir.actions.act_window",
+        name: "Recent conversations",
+        res_model: "discuss.channel",
+        views: [[false, "list"]],
+    };
+    onRpc("discuss.channel", "action_recent_channels", ({ args }) => {
+        expect(args).toEqual([channelIds.at(-1)]);
+        expect.step("action_recent_channels");
+        return recentChannelsAction;
+    });
+    mockService("action", {
+        doAction(action, options) {
+            if (action.name !== "Recent conversations") {
+                return super.doAction(...arguments);
+            }
+            expect(action).toEqual(recentChannelsAction);
+            expect(options).toEqual({ newWindow: true });
+            expect.step("doAction");
+        },
+    });
+    await start();
+    await openDiscuss(channelIds.at(-1));
+    await waitFor(".o-livechat-LivechatChannelInfoList-recentConversation a.btn:count(5)");
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn span:text('Conversation ongoing'):count(4)"
+    );
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn:eq(0) span:text('1: newest ongoing')"
+    );
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn:eq(1) span:text('2: same interest newer id')"
+    );
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn:eq(2) span:text('3: same interest older id')"
+    );
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn:eq(3) span:text('4: oldest ongoing')"
+    );
+    await waitFor(
+        ".o-livechat-LivechatChannelInfoList-recentConversation a.btn:eq(4) span:text('5: newest closed')"
+    );
+    await click(".o-livechat-LivechatChannelInfoList-recentConversation button:text('View all')");
+    await expect.waitForSteps(["action_recent_channels", "doAction"]);
+});
+
+test("Hide 'View all' when there are at most five recent conversations", async () => {
+    mockDate("2026-01-04 12:00:00");
+    const pyEnv = await startServer();
+    const guestId = pyEnv["mail.guest"].create({ name: "Visitor" });
+    const channelIds = pyEnv["discuss.channel"].create(
+        Array.from({ length: 6 }, () => ({
+            channel_member_ids: [],
+            channel_type: "livechat",
+            livechat_status: "in_progress",
+            last_interest_dt: "2026-01-03 00:00:00",
+        }))
+    );
+    pyEnv["discuss.channel.member"].create(
+        channelIds.map((c) => ({
+            channel_id: c,
+            guest_id: guestId,
+            livechat_member_type: "visitor",
+        }))
+    );
+    await start();
+    await openDiscuss(channelIds.at(-1));
+    await waitFor(".o-livechat-LivechatChannelInfoList-recentConversation a.btn:count(5)");
+    await waitForNone(
+        ".o-livechat-LivechatChannelInfoList-recentConversation button:text('View all')"
+    );
 });

@@ -3,9 +3,7 @@
 import logging
 import random
 import string
-from urllib.parse import quote_plus
-
-from werkzeug import urls
+from urllib.parse import quote_plus, urlsplit
 
 from odoo import tools, models, fields, api, _
 from odoo.addons.mail.tools import link_preview
@@ -13,6 +11,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import OrderedSet
 from odoo.tools.mail import validate_url
+from odoo.tools.urls import query_update
 
 LINK_TRACKER_UNIQUE_FIELDS = ('url', 'campaign_id', 'medium_id', 'source_id', 'utm_reference', 'label')
 
@@ -70,11 +69,11 @@ class LinkTracker(models.Model):
     @api.depends("url")
     def _compute_absolute_url(self):
         for tracker in self:
-            url = urls.url_parse(tracker.url)
+            url = urlsplit(tracker.url)
             if url.scheme:
                 tracker.absolute_url = tracker.url
             else:
-                tracker.absolute_url = tools.urls.urljoin(tracker.get_base_url(), url.to_url())
+                tracker.absolute_url = tools.urls.urljoin(tracker.get_base_url(), url.geturl())
 
     @api.depends('link_click_ids.link_id')
     def _compute_count(self):
@@ -123,13 +122,13 @@ class LinkTracker(models.Model):
         no_external_tracking = self.env['ir.config_parameter'].sudo().get_bool('link_tracker.no_external_tracking')
 
         for tracker in self:
-            base_domain = urls.url_parse(tracker.get_base_url()).netloc
-            parsed = urls.url_parse(tracker.url)
+            base_domain = urlsplit(tracker.get_base_url()).netloc
+            parsed = urlsplit(tracker.url)
             if no_external_tracking and parsed.netloc and parsed.netloc != base_domain:
-                tracker.redirected_url = parsed.to_url()
+                tracker.redirected_url = parsed.geturl()
                 continue
 
-            query = parsed.decode_query()
+            utms = {}
             for key, field_name, _cook in self.env['utm.mixin'].tracking_fields():
                 field = self._fields[field_name]
                 attr = tracker[field_name]
@@ -138,13 +137,13 @@ class LinkTracker(models.Model):
                 elif field.type == 'reference' and attr:
                     attr = f'{attr._name},{attr.id}'
                 if attr:
-                    query[key] = attr
+                    utms[key] = attr
 
-            query = urls.url_encode(query)
+            parsed = query_update(parsed, utms)
             # '...' is detected as malicious by some nginx
             # configuration, encoding it solve the issue
-            query = query.replace('...', '%2E%2E%2E')
-            tracker.redirected_url = parsed.replace(query=query).to_url()
+            query = parsed.query.replace('...', '%2E%2E%2E')
+            tracker.redirected_url = parsed._replace(query=query).geturl()
 
     @api.model
     @api.depends('url')

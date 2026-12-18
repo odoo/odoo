@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import ast
 import json
 from datetime import timedelta
 from zoneinfo import ZoneInfo
@@ -498,6 +499,7 @@ class DiscussChannel(models.Model):
         res[None].attr("livechat_end_dt", predicate=is_livechat_channel)
         res[None].one("chatbot_current_step_id", [], predicate=is_livechat_channel)
         res["internal_users"].attr("description", predicate=is_livechat_channel)
+        res["internal_users"].one("livechat_lang_id", ["name", "code"], predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_note", predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_status", predicate=is_livechat_channel)
         res["internal_users"].attr("livechat_looking_for_help_since_dt", predicate=is_livechat_channel)
@@ -776,6 +778,38 @@ class DiscussChannel(models.Model):
             "_store_chatbot_message_fields",
             value=lambda channel: messages_by_channel.get(channel, self.env["chatbot.message"]),
         )
+
+    def _get_same_visitor_domain(self):
+        self.ensure_one()
+        return Domain(
+            "livechat_channel_member_history_ids",
+            "any",
+            Domain("livechat_member_type", "=", "visitor")
+            & (
+                Domain("partner_id", "in", self.livechat_customer_history_ids.partner_id.ids)
+                | Domain("guest_id", "in", self.livechat_customer_history_ids.guest_id.ids)
+            ),
+        )
+
+    def _get_recent_channels_domain(self):
+        self.ensure_one()
+        return (
+            Domain("id", "!=", self.id)
+            & Domain("channel_type", "=", "livechat")
+            & Domain("last_interest_dt", ">=", "now -7d")
+            & self._get_same_visitor_domain()
+        )
+
+    def action_recent_channels(self):
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("im_livechat.discuss_channel_action")
+        action["context"] = {
+            **ast.literal_eval(action["context"].strip()),
+            "search_default_filter_session_date": None,
+        }
+        action["domain"] = self._get_recent_channels_domain()
+        action["name"] = self.env._("Recent conversations")
+        return action
 
     def _apply_livechat_feedback(self, rate, reason=None):
         """Post customer feedback and apply its rating to the live chat session.
@@ -1067,17 +1101,27 @@ class DiscussChannel(models.Model):
             # as member, remove bot from channel, rename channel and finally broadcast the channel to the new operator).
             channel_sudo = self.sudo()
             bot_member = channel_sudo.channel_member_ids.filtered(lambda m: m.livechat_member_type == "bot")
+            # read before adding the operator: overrides of _add_members may remove the bot
+            bot_partner = bot_member.partner_id
 
             # next, add the human_operator to the channel and post a "Operator invited to the channel" notification
             create_member_params = {'livechat_member_type': 'agent'}
             if chatbot_script_step.operator_expertise_ids:
                 create_member_params['agent_expertise_ids'] = chatbot_script_step.operator_expertise_ids.ids
                 channel_sudo.livechat_expertise_ids |= chatbot_script_step.operator_expertise_ids
-            channel_sudo._add_members(
+            agent_member = channel_sudo._add_members(
                 create_member_params=create_member_params,
-                inviting_partner=bot_member.partner_id,
+                inviting_partner=bot_partner,
+                post_joined_message=False,
                 users=human_operator,
                 skip_chatbot_current_step_reset=True,
+            )
+            channel_sudo.message_post(
+                author_id=bot_partner.id,
+                body=Markup('<div class="o_mail_notification" data-oe-type="channel-joined">%s</div>')
+                % channel_sudo._get_member_join_notification(agent_member),
+                message_type="notification",
+                subtype_xmlid="mail.mt_important_notification",
             )
             bot_member.exists().unlink()
 

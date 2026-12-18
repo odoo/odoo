@@ -13,7 +13,8 @@ import {
     contains,
     onRpc,
 } from "@web/../tests/web_test_helpers";
-import { queryAll, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { advanceTime, queryAll, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { OPEN_DELAY } from "@web/core/tooltip/tooltip_plugin";
 import { patch } from "@web/core/utils/patch";
 import { ResPartner } from "../../mock_server/mock_models/res_partner";
 
@@ -192,6 +193,7 @@ test("many2many_tags_email avatar card shows the name and normalized email", asy
         `,
     });
     await hover(".o_field_widget[name='partner_ids'] .o_tag:text('Willie Burke')");
+    await advanceTime(OPEN_DELAY);
     await waitFor(".o-mail-avatar-card-name:text('Willie Burke'):count(1)");
     await waitFor(
         ".o_card_user_infos a[href='mailto:willie.burke80@example.com']:text('willie.burke80@example.com'):count(1)"

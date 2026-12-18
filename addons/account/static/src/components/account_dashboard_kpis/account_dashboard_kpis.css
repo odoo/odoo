@@ -27,12 +27,16 @@
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
 
-    > .o_account_dashboard_kpi_card {
+    > .o_widget {
+        display: contents;
+    }
+
+    .o_account_dashboard_kpi_card {
         display: none;
     }
 
-    > [data-kpi-id="invoice_layout"],
-    &.o_account_dashboard_kpis_without_invoice_layout > .o_account_dashboard_kpi_card[data-kpi-id="invoices"] {
+    [data-kpi-id="invoice_layout"],
+    &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="invoices"] {
         display: flex;
     }
 }
@@ -42,11 +46,11 @@
    conditions cannot read custom properties. */
 @container (min-width: calc(26rem + 16px)) {
     .o_account_dashboard_kpis {
-        > [data-kpi-id="invoices"] {
+        [data-kpi-id="invoices"] {
             display: flex;
         }
 
-        &.o_account_dashboard_kpis_without_invoice_layout > .o_account_dashboard_kpi_card[data-kpi-id="expenses"] {
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="expenses"] {
             display: flex;
         }
     }
@@ -54,11 +58,11 @@
 
 @container (min-width: calc(39rem + 32px)) {
     .o_account_dashboard_kpis {
-        > [data-kpi-id="expenses"] {
+        [data-kpi-id="expenses"] {
             display: flex;
         }
 
-        &.o_account_dashboard_kpis_without_invoice_layout > .o_account_dashboard_kpi_card[data-kpi-id="receivable"] {
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="receivable"] {
             display: flex;
         }
     }
@@ -66,11 +70,11 @@
 
 @container (min-width: calc(52rem + 48px)) {
     .o_account_dashboard_kpis {
-        > [data-kpi-id="receivable"] {
+        [data-kpi-id="receivable"] {
             display: flex;
         }
 
-        &.o_account_dashboard_kpis_without_invoice_layout > .o_account_dashboard_kpi_card[data-kpi-id="payable"] {
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="payable"] {
             display: flex;
         }
     }
@@ -78,11 +82,11 @@
 
 @container (min-width: calc(65rem + 64px)) {
     .o_account_dashboard_kpis {
-        > [data-kpi-id="payable"] {
+        [data-kpi-id="payable"] {
             display: flex;
         }
 
-        &.o_account_dashboard_kpis_without_invoice_layout > .o_account_dashboard_kpi_card[data-kpi-id="cash"] {
+        &.o_account_dashboard_kpis_without_invoice_layout .o_account_dashboard_kpi_card[data-kpi-id="cash"] {
             display: flex;
         }
     }
@@ -90,7 +94,7 @@
 
 @container (min-width: calc(78rem + 80px)) {
     .o_account_dashboard_kpis {
-        > [data-kpi-id="cash"] {
+        [data-kpi-id="cash"] {
             display: flex;
         }
     }
@@ -100,38 +104,38 @@
     .o_account_dashboard_kpis {
         --o-account-dashboard-kpi-card-min-width: 12rem;
 
-        > [data-kpi-id="invoice_layout"] {
+        [data-kpi-id="invoice_layout"] {
             display: none;
         }
     }
 
     /* Shift priorities because Invoice Layout is unavailable on mobile. */
     @container (min-width: 12rem) {
-        .o_account_dashboard_kpis > [data-kpi-id="invoices"] {
+        .o_account_dashboard_kpis [data-kpi-id="invoices"] {
             display: flex;
         }
     }
 
     @container (min-width: calc(24rem + 16px)) {
-        .o_account_dashboard_kpis > [data-kpi-id="expenses"] {
+        .o_account_dashboard_kpis [data-kpi-id="expenses"] {
             display: flex;
         }
     }
 
     @container (min-width: calc(36rem + 32px)) {
-        .o_account_dashboard_kpis > [data-kpi-id="receivable"] {
+        .o_account_dashboard_kpis [data-kpi-id="receivable"] {
             display: flex;
         }
     }
 
     @container (min-width: calc(48rem + 48px)) {
-        .o_account_dashboard_kpis > [data-kpi-id="payable"] {
+        .o_account_dashboard_kpis [data-kpi-id="payable"] {
             display: flex;
         }
     }
 
     @container (min-width: calc(60rem + 64px)) {
-        .o_account_dashboard_kpis > [data-kpi-id="cash"] {
+        .o_account_dashboard_kpis [data-kpi-id="cash"] {
             display: flex;
         }
     }

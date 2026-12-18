@@ -1,4 +1,4 @@
-import { render, useLayoutEffect, useSubEnv } from "@web/owl2/utils";
+import { render, useLayoutEffect } from "@web/owl2/utils";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
 import { user } from "@web/core/user";
@@ -232,7 +232,6 @@ export class KanbanController extends Component {
                 : "x_active" in this.props.fields
                 ? !this.props.fields.x_active.readonly
                 : false;
-        useSubEnv({ model: this.model });
         this.exportRecords = useExportRecords(this.env, this.props.context, () =>
             this.getExportableFields()
         );
@@ -327,15 +326,6 @@ export class KanbanController extends Component {
                 onRecordSaved: this.onRecordSaved.bind(this),
                 onSavedMulti: this.onSavedMulti.bind(this),
             },
-        };
-    }
-
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
         };
     }
 
@@ -458,7 +448,7 @@ export class KanbanController extends Component {
                 additionalContext: root.context,
                 onClose: async ({ noReload } = {}) => {
                     if (!noReload) {
-                        await root.load();
+                        await this.model.load();
                         this.model.useSampleModel = false;
                         render(this, true); // FIXME WOWL reactivity
                     }

@@ -1061,7 +1061,7 @@ class PurchaseOrder(models.Model):
         return result
 
     @api.model
-    def retrieve_dashboard(self):
+    def retrieve_dashboard(self, domain=None):
         """ This function returns the values to populate the custom dashboard in
             the purchase order views.
         """
@@ -1145,6 +1145,7 @@ class PurchaseOrder(models.Model):
         avg_my_deliveries_seconds = my_deliveries_seconds / my_deliveries_count if my_deliveries_count else 0
         result['global']['days_to_order'] = float_repr(avg_global_deliveries_seconds / 60 / 60 / 24, precision_digits=2)
         result['my']['days_to_order'] = float_repr(avg_my_deliveries_seconds / 60 / 60 / 24, precision_digits=2)
+        result['multiuser'] = result['global'] != result['my']
 
         return result
 

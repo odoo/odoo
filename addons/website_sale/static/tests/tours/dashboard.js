@@ -34,6 +34,10 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
                 ".o_dashboard_card[title='Orders to Confirm'] .o_dashboard_card_data:contains('1')",
         },
         {
+            content: "Wait for the list to reload",
+            trigger: ".o_list_view:not(:has(.o_data_row_selected))",
+        },
+        {
             content: "Select the second order",
             trigger: ".o_list_table .o_data_row .o-checkbox input",
             run: "click",
@@ -62,6 +66,9 @@ registry.category("web_tour.tours").add("test_dashboard_refresh", {
         },
         {
             trigger: ".o_dashboard_card[title='Orders to Invoice'].active",
+        },
+        {
+            trigger: ".o_list_table .o_data_row:contains('Sales Order')",
         },
         {
             content: "Select the first order",

@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import re
-import werkzeug.urls
+from urllib.parse import urlsplit
 
 from odoo import api, fields, models, tools
 
@@ -17,9 +17,10 @@ class MailMail(models.Model):
     def _get_tracking_url(self):
         token = self._generate_mail_recipient_token(self.id)
         # Build the tracking URL on the recipient's website, like the rendered body (multi-website setups).
+        # Recipient is used only for its base URL: sending does not depend on access to it.
         record = self.env[self.model].browse(self.res_id) if (self.mailing_id and self.model and self.res_id) else self
         return tools.urls.urljoin(
-            record.get_base_url(),
+            record.sudo().get_base_url(),
             f'mail/track/{self.id}/{token}/blank.gif'
         )
 
@@ -40,16 +41,17 @@ class MailMail(models.Model):
         # super() already cleans pseudo-void content from editor
         body = super()._prepare_outgoing_body()
 
-        if body and self.mailing_id and self.mailing_trace_ids:
+        # traces track sending, as notifications: sending does not depend on mass mailing rights
+        if body and self.mailing_id and (traces_sudo := self.sudo().mailing_trace_ids):
             Wrapper = body.__class__
             for match in set(re.findall(tools.mail.URL_REGEX, body)):
                 href = match[0]
                 url = match[1]
 
-                parsed = werkzeug.urls.url_parse(url, scheme='http')
+                parsed = urlsplit(url, scheme='http')
 
                 if parsed.scheme.startswith('http') and parsed.path.startswith('/r/'):
-                    new_href = href.replace(url, f"{url}/m/{self.mailing_trace_ids[0].id}")
+                    new_href = href.replace(url, f"{url}/m/{traces_sudo[0].id}")
                     body = body.replace(Wrapper(href), Wrapper(new_href))
 
             # generate tracking URL
@@ -71,9 +73,11 @@ class MailMail(models.Model):
 
         # The body was rendered with the recipient's base URL (per-website in multi-website
         # setups), so build the links on that same base URL for the substitutions below to match.
-        recipient = self.env[self.model].browse(self.res_id) if self.model else self.mailing_id
-        base_url = recipient.get_base_url()
-        mailing = self.mailing_id.with_context(mailing_recipient_record=recipient)
+        # Recipient is used only for its base URL: sending does not depend on access to it.
+        # sudo: linked document: avoid ACL issue, used only to generate links before sending
+        recipient_su = (self.env[self.model].browse(self.res_id) if self.model else self.mailing_id).sudo()
+        base_url = recipient_su.get_base_url()
+        mailing = self.mailing_id.with_context(mailing_recipient_record=recipient_su)
         for email_values in email_list:
             if not email_values['email_to']:
                 continue
@@ -111,8 +115,10 @@ class MailMail(models.Model):
         return email_list
 
     def _postprocess_sent_message(self, success_pids, success_emails, failure_reason=False, failure_type=None):
+        # traces track sending, as notifications: sending does not depend on mass mailing rights
+        traces_sudo = self.filtered('mailing_id').sudo().mailing_trace_ids
         if failure_type:  # we consider that a recipient error is a failure with mass mailing and show them as failed
-            self.filtered('mailing_id').mailing_trace_ids.set_failed(failure_reason=failure_reason, failure_type=failure_type)
+            traces_sudo.set_failed(failure_reason=failure_reason, failure_type=failure_type)
         else:
-            self.filtered('mailing_id').mailing_trace_ids.set_sent()
+            traces_sudo.set_sent()
         return super()._postprocess_sent_message(success_pids, success_emails, failure_reason=failure_reason, failure_type=failure_type)

@@ -56,11 +56,13 @@ class PortalWebClientController(WebclientController):
         )
         if not thread:
             return
-        if portal_partner := get_portal_partner(
-            thread,
-            _hash=None,
-            pid=None,
-            token=access_params.get("token"),
+        if request.env.user._is_public() and (
+            portal_partner := get_portal_partner(
+                thread,
+                _hash=None,
+                pid=None,
+                token=access_params.get("token"),
+            )
         ):
             request.update_context(
                 portal_data={"portal_partner": portal_partner, "portal_thread": thread},

@@ -28,15 +28,5 @@ export class HelpCompiler extends ViewCompiler {
         }
         return compiled;
     }
-
-    compileWidget(el) {
-        const widget = createElement("HelpWidget", {
-            widgetInfo: `__comp__.helpArchInfo.widgetNodes['${el.getAttribute("widget_id")}']`,
-        });
-        if (el.hasAttribute("class")) {
-            widget.setAttribute("className", `'${el.getAttribute("class")}'`);
-        }
-        return widget;
-    }
 }
 HelpCompiler.OWL_DIRECTIVE_WHITELIST = CardCompiler.OWL_DIRECTIVE_WHITELIST;

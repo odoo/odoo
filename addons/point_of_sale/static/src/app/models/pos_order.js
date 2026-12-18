@@ -353,8 +353,10 @@ export class PosOrder extends PosOrderAccounting {
             const newQty = comboRemainingFree[comboId] - childQty;
             const baseData = { combo_item_id: cLine.combo_item_id };
 
-            if (cLine.attribute_value_ids) {
-                baseData.configuration = { attribute_value_ids: cLine.attribute_value_ids };
+            if (cLine.attribute_value_ids?.length) {
+                baseData.configuration = {
+                    attribute_value_ids: cLine.attribute_value_ids.map((a) => a.id),
+                };
             }
 
             if (newQty >= 0) {
@@ -376,7 +378,7 @@ export class PosOrder extends PosOrderAccounting {
      */
     removeOrderline(line, deep = true) {
         // Remove tip
-        if (this.config.iface_tipproduct && this.config.tip_product_id.id === line.product_id.id) {
+        if (this.config.iface_tipproduct && line.isTipLine()) {
             this.setTip(false);
         }
 

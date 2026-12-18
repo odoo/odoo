@@ -1,7 +1,7 @@
 import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import { patch } from "@web/core/utils/patch";
 import { accountTaxHelpers } from "@account/helpers/account_tax";
-import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
+import { formatMonetary } from "@web/views/fields/formatters";
 
 patch(PosOrder.prototype, {
     get isInCompany() {
@@ -34,7 +34,9 @@ patch(PosOrder.prototype, {
                     "tax_amount_sgst",
                     "tax_amount_cess",
                 ]) {
-                    item[key] = formatCurrency(item[key], this.currency);
+                    item[key] = formatMonetary(item[key], {
+                        currencyId: this.currency.id,
+                    });
                 }
             }
         }

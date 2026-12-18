@@ -2,11 +2,9 @@
 
 import itertools
 from collections import defaultdict
-from urllib.parse import parse_qs, parse_qsl, urlencode, urlparse, urlsplit
+from urllib.parse import parse_qs, urlencode, urlparse, urlsplit
 
-from werkzeug.datastructures import MultiDict
 from werkzeug.exceptions import Forbidden, NotFound
-from werkzeug.urls import url_encode, url_parse
 
 from odoo import fields
 from odoo.exceptions import ValidationError
@@ -15,6 +13,7 @@ from odoo.http import request, route
 from odoo.http.stream import content_disposition
 from odoo.tools import SQL, clean_context, float_round, lazy, str2bool
 from odoo.tools.translate import LazyTranslate
+from odoo.tools.urls import query_update
 
 from odoo.addons.payment.controllers import portal as payment_portal
 from odoo.addons.sale.controllers import portal as sale_portal
@@ -976,30 +975,29 @@ class WebsiteSale(payment_portal.PaymentPortal):
             and website.is_view_active("website_sale.filter_products_price")
         ):
             # Convert prices to the new currency in the query params of the referrer
-            decoded_url = url_parse(redirect_url)
-            args = MultiDict(parse_qsl(decoded_url.query, keep_blank_values=True))
-            min_price = args.get("min_price")
-            max_price = args.get("max_price")
-            if min_price or max_price:
-                try:
-                    min_price = float(min_price)
-                    args["min_price"] = min_price and str(
+            # do not touch the rest
+            def convert_prices(query, _params):
+                args = []
+                converted = []
+                for k, v in query:
+                    if k not in ('min_price', 'max_price'):
+                        args.append((k, v))
+                        continue
+                    if not v or k in converted:
+                        continue
+                    converted.append(k)  # only try to convert the first occurrence
+                    try:
+                        price = float(v)
+                    except (ValueError, TypeError):
+                        continue
+                    args.append((k, price and str(
                         prev_currency._convert(
-                            min_price, website.currency_id, website.company_id, round=False
+                            price, website.currency_id, website.company_id, round=False
                         )
-                    )
-                except (ValueError, TypeError):
-                    pass
-                try:
-                    max_price = float(max_price)
-                    args["max_price"] = max_price and str(
-                        prev_currency._convert(
-                            max_price, website.currency_id, website.company_id, round=False
-                        )
-                    )
-                except (ValueError, TypeError):
-                    pass
-            redirect_url = decoded_url.replace(query=url_encode(args)).to_url()
+                    )))
+                return args
+
+            redirect_url = query_update(redirect_url, update=convert_prices)
 
         return request.redirect(redirect_url or SHOP_PATH)
 
@@ -1710,7 +1708,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if order_sudo.amount_total and not tx_sudo:
             return request.redirect(SHOP_PATH)
 
-        if not order_sudo.amount_total and not tx_sudo and order_sudo.state == "draft":
+        if not order_sudo.amount_total and order_sudo.state == "draft":
             # Customer didn't go through /shop/payment/transaction since there is nothing to pay,
             # confirm the order if it is valid.
             if redirect := self.env["website.checkout.step"].validate_checkout_progress(

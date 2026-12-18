@@ -9,7 +9,7 @@ from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request
-from odoo.tools import float_round
+from odoo.tools import float_round, format_amount
 
 from odoo.addons.website_sale.models.website import (
     FISCAL_POSITION_SESSION_CACHE_KEY,
@@ -1462,7 +1462,7 @@ class SaleOrder(models.Model):
         return super()._clear_alerts()
 
     @api.model
-    def retrieve_ecommerce_dashboard(self, period_days):
+    def retrieve_ecommerce_dashboard(self, domain=None, period_days=7):
         """Retrieve statistics for the eCommerce dashboard for a given period(number of days).
 
         :param int period_days: The selected days used to filter orders and visitors.
@@ -1476,7 +1476,14 @@ class SaleOrder(models.Model):
             "to_fulfill": 0,
             "to_confirm": 0,
             "to_invoice": 0,
-            "currency_id": self.env.company.currency_id.id,
+            "cards": {
+                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
+                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
+                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "visitors": {"label": self.env._("Visitors")},
+                "orders": {"label": self.env._("Orders")},
+                "sales": {"label": self.env._("Sales")},
+            },
         }
 
         ecommerce_orders_domain = Domain("website_id", "!=", False) & Domain("state", "=", "sale")
@@ -1506,6 +1513,9 @@ class SaleOrder(models.Model):
         }
 
         self._fill_dashboard_gains(dashboard_data, current_period_totals, previous_period_totals)
+        dashboard_data["sales"]["total"] = format_amount(
+            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
+        )
 
         dashboard_data.update({
             "to_fulfill": self.search_count(

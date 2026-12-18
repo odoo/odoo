@@ -33,6 +33,7 @@ import {
 } from "../mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { BOUNCE_DURATION } from "@mail/core/common/chat_bubble";
+import { CONVERSATION_SEARCH_DELAY } from "@mail/discuss/core/public_web/discuss_command_palette";
 
 import { rpc } from "@web/core/network/rpc";
 import { range } from "@web/core/utils/numbers";
@@ -63,10 +64,12 @@ test("No duplicated chat bubbles", async () => {
     // Make bubble of "John" chat
     triggerHotkey("control+k");
     await insertText(".o_command_palette_search input", "@");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await waitFor(".o_command_name:count(2)");
     await waitFor(".o_command:eq(0):text(John):count(1)");
     await waitFor(".o_command:eq(1):text(Mitchell Admin):count(1)");
     await insertText(".o_command_palette_search input[placeholder='Search conversations']", "John");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await waitFor(".o_command_name:count(2)");
     await waitFor(".o_command:eq(0):text(John):count(1)");
     await waitFor(".o_command:eq(1):has(:text(Create Channel)):count(1)");
@@ -80,8 +83,10 @@ test("No duplicated chat bubbles", async () => {
     // Make bubble of "John" chat again
     triggerHotkey("control+k");
     await insertText(".o_command_palette_search input", "@");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await waitFor(".o_command_name:count(2)");
     await insertText(".o_command_palette_search input[placeholder='Search conversations']", "John");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await waitFor(".o_command_name:count(2)");
     await waitFor(".o_command:eq(0):text(John):count(1)");
     await waitFor(".o_command:eq(1):has(:text(Create Channel)):count(1)");

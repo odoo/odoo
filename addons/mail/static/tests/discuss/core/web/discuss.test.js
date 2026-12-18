@@ -16,7 +16,8 @@ import {
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
 import { Store } from "@mail/../tests/mock_server/store";
-import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
+import { CONVERSATION_SEARCH_DELAY } from "@mail/discuss/core/public_web/discuss_command_palette";
+import { advanceTime, describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { Command, contains, getService, onRpc, serverState } from "@web/../tests/web_test_helpers";
 
 import { serializeDateTime, today } from "@web/core/l10n/dates";
@@ -98,6 +99,7 @@ test("can create a read-only channel", async () => {
     await openDiscuss();
     await triggerHotkey("control+k");
     await insertText(".o_command_palette input", "abc");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await contains("a:text('Create Channel abc'):count(1)").click();
     await contains("input[type='checkbox'][name='readonly']:count(1)").click();
     await triggerHotkey("Enter");
@@ -320,6 +322,7 @@ test("Create channel must have a name", async () => {
     await openDiscuss();
     await triggerHotkey("control+k");
     await insertText(".o_command_palette input", "abc");
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await contains(".o-mail-DiscussCommand-nameContainer:text('Create Channel'):count(1)").click();
     await insertText("input[placeholder='Channel name']:value(abc)", "", { replace: true });
     await triggerHotkey("Enter");

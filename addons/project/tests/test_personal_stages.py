@@ -2,7 +2,7 @@
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import HttpCase, tagged, new_test_user
+from odoo.tests import tagged, new_test_user
 
 from .test_project_base import TestProjectCommon
 
@@ -46,6 +46,11 @@ class TestPersonalStages(TestProjectCommon):
         self.task_2.with_user(self.user_projectmanager).personal_stage_type_id = self.manager_stages[1]
         self.assertEqual(self.task_1.with_user(self.user_projectmanager).personal_stage_type_id, task_1_manager_stage,
             'Modifying the personal stage on task 2 for Project Manager should not have affected the stage on task 1.')
+
+        task = self.env['project.task'].with_user(self.user_projectuser).with_context(
+            default_personal_stage_type_ids=[self.user_stages[1].id],
+        ).create({'name': 'Personal task'})
+        self.assertEqual(task.personal_stage_type_id, self.user_stages[1])
 
     def test_personal_stage_search(self):
         self.task_2.user_ids += self.user_projectuser
@@ -393,10 +398,3 @@ class TestPersonalStages(TestProjectCommon):
             groups="base.group_public",
         )
         self.assertEqual(0, ProjectTaskType.search_count([("user_id", "=", public_user.id)]), "Public users should never have personal stages when created")
-
-@tagged('-at_install', 'post_install')
-class TestPersonalStageTour(HttpCase, TestProjectCommon):
-
-    def test_personal_stage_tour(self):
-        # Test customizing personal stages as a project user
-        self.start_tour('/odoo', 'personal_stage_tour', login="armandel")

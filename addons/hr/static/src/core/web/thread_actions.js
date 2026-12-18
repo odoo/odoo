@@ -5,8 +5,7 @@ registerThreadAction("hr-view-profile", {
     condition: ({ ancestors, channel }) =>
         channel?.channel_type === "chat" &&
         ancestors.inChatWindow &&
-        channel.correspondent?.partner_id?.employeeId &&
-        !ancestors.inMessagingMenu,
+        channel.correspondent?.partner_id?.employeeId,
     icon: "badge",
     iconClass: "oi-filled",
     name: _t("View Profile"),

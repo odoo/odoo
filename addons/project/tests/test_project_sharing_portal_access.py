@@ -148,6 +148,24 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
             with self.assertRaises(AccessError, msg=f"Field {field} should be inaccessible"):
                 task.read([field])
 
+        self.project_portal.allow_task_dependencies = True
+        self.task_portal.depend_on_ids = self.task_cow
+        task.invalidate_recordset()
+        self.assertEqual((task.depend_on_count, task.depend_on_ids), (1, self.env['project.task']))
+
+        message = self.task_portal.message_post(body="Hello", message_type="comment", subtype_xmlid="mail.mt_comment")
+        self.env['mail.message.reaction'].create({
+            'message_id': message.id,
+            'content': '👀',
+            'partner_id': self.user_projectuser.partner_id.id,
+        })
+        message = message.with_user(self.user_portal)
+        [values] = message._portal_message_format(message._portal_get_default_format_properties_names())
+        self.assertEqual(
+            values['reactions'][0]['partners'],
+            [{'id': self.user_projectuser.partner_id.id, 'name': self.user_projectuser.partner_id.name}],
+        )
+
     def test_write_task_with_portal_user(self):
         task = self.task_portal.with_user(self.user_portal)
         task.check_access('write')
@@ -256,7 +274,7 @@ class TestProjectSharingSessionInfo(HttpCase, TestProjectSharingCommon):
         self.assertEqual(response.status_code, 200)
         return json.loads(search(r'odoo\.__session_info__ = (.*);', response.text).group(1))
 
-    def test_portal_can_advanced_edit_in_session_info(self):
+    def test_portal_session_info(self):
         password = 'chell_portal_user'
         self.user_portal.password = password
         collaborator = self.project_portal.collaborator_ids.filtered(
@@ -273,3 +291,7 @@ class TestProjectSharingSessionInfo(HttpCase, TestProjectSharingCommon):
                     "The project sharing kanban hides its quick create based on this flag, "
                     "since the quick create assigns the stage of the column it is opened from.",
                 )
+
+        for allow_milestones in (True, False):
+            self.project_portal.allow_milestones = allow_milestones
+            self.assertEqual(self._get_session_info()['user_context']['allow_milestones'], allow_milestones)

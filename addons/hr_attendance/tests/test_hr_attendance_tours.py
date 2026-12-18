@@ -33,7 +33,7 @@ class TestHrAttendanceTours(HttpCase):
         } for start, stop in spans])
 
     def test_review_tour(self):
-        new_test_user(self.env, login='att_manager', groups='base.group_user,hr_attendance.group_hr_attendance_user')
+        new_test_user(self.env, login='att_manager', groups='hr.group_hr_user,hr_attendance.group_hr_attendance_user')
 
         def kiosk_day(name, *spans):
             employee = self.env['hr.employee'].create({'name': f'Tour {name} Employee', 'tz': 'UTC'})

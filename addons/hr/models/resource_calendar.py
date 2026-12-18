@@ -59,8 +59,7 @@ class ResourceCalendar(models.Model):
             resource
             for resources in (resources_per_tz or {}).values()
             for resource in resources
-            # sudo: resource.resource - hr.employee is restricted to HR officers
-            if resource.sudo().employee_id and resource._is_flexible()
+            if resource._is_flexible_employee()
         }
         if not flexible_employees:
             return result

@@ -150,7 +150,7 @@ export class FormatPlugin extends Plugin {
             // On macOS, ⌘ + Space opens Spotlight and never reaches the editor.
             ...(isMacOS() ? [] : [{ hotkey: "control+space", commandId: "removeFormat" }]),
         ],
-        toolbar_groups: withSequence(20, { id: "decoration" }),
+        toolbar_groups: withSequence(20, { id: "decoration", description: _t("Decoration") }),
         toolbar_items: [
             {
                 id: "bold",
@@ -453,8 +453,13 @@ export class FormatPlugin extends Plugin {
      */
     isFormatActive(format, targetedNodes = this.dependencies.selection.getTargetedNodes()) {
         const isFormatted = this.getFormatSpec(format).isFormatted;
+        const formattableNodes = this.getFormattableNodes(targetedNodes);
+        const selection = this.dependencies.selection.getSelectionData().deepEditableSelection;
+        if (!formattableNodes.length && selection.isCollapsed) {
+            return isFormatted(selection.anchorNode, { editable: this.editable });
+        }
         let hasFormatted = false;
-        for (const node of this.getFormattableNodes(targetedNodes)) {
+        for (const node of formattableNodes) {
             if (isFormatted(node, { editable: this.editable })) {
                 hasFormatted = true;
             } else if (!/^\s+$/.test(node.nodeValue)) {

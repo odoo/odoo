@@ -8,7 +8,8 @@ import {
     startServer,
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, mockDate, test, waitFor, waitForNone } from "@odoo/hoot";
+import { CONVERSATION_SEARCH_DELAY } from "@mail/discuss/core/public_web/discuss_command_palette";
+import { advanceTime, describe, mockDate, test, waitFor, waitForNone } from "@odoo/hoot";
 import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 import { range } from "@web/core/utils/numbers";
 
@@ -26,6 +27,7 @@ test("can open DM from @username in command palette", async () => {
         ".o_command_palette_search input[placeholder='Search conversations']",
         "Mario"
     );
+    await advanceTime(CONVERSATION_SEARCH_DELAY);
     await contains(".o_command.focused:has(:text('Mario')):count(1)").click();
     await waitFor(".o-mail-ChatWindow-displayName:text('Mario'):count(1)");
 });

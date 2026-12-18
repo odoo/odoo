@@ -68,6 +68,11 @@ export class MediaVideo extends Interaction {
             return;
         }
 
+        // Without a description, iframes get a default title.
+        if (playerEl && !playerEl.title) {
+            playerEl.title = _t("Media video");
+        }
+
         if (playerEl?.hasAttribute("src")) {
             const promise = setupAutoplay(
                 playerEl.getAttribute("src"),

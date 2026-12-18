@@ -7,9 +7,19 @@ import {
     startServer,
     triggerEvents,
 } from "@mail/../tests/mail_test_helpers";
-import { advanceTime, describe, mockTouch, test, waitFor, waitForNone } from "@odoo/hoot";
+import {
+    advanceTime,
+    describe,
+    expect,
+    mockTouch,
+    queryAllValues,
+    test,
+    waitFor,
+    waitForNone,
+} from "@odoo/hoot";
 
 import { Command, contains } from "@web/../tests/web_test_helpers";
+import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -75,6 +85,33 @@ test("autofocus question on poll opening and user-added options", async () => {
     await waitFor(".o-mail-CreatePollOptionDialog:eq(2) input:focus:count(1)");
 });
 
+test("poll options can be reordered", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Composer button[title='More Actions']:count(1)").click();
+    await contains(".o-dropdown-item:text('Create Poll'):count(1)").click();
+    await waitFor(".modal-header:text('Create Poll'):count(1)");
+    await contains(".o-mail-CreatePollOptionDialog:eq(0) input").edit("Red");
+    await contains(".o-mail-CreatePollOptionDialog:eq(1) input").edit("Green");
+    await contains("button:text('Add another option'):count(1)").click();
+    await contains(".o-mail-CreatePollOptionDialog:eq(2) input").edit("Blue");
+    const dragOption = (fromIndex, toIndex) =>
+        contains(
+            `.o-mail-CreatePollOptionDialog:eq(${fromIndex}) .o-mail-CreatePollOptionDialog-handle`
+        ).dragAndDrop(`.o-mail-CreatePollOptionDialog:eq(${toIndex})`);
+    const expectOptions = (labels) =>
+        expect(queryAllValues(".o-mail-CreatePollOptionDialog input")).toEqual(labels);
+    expectOptions(["Red", "Green", "Blue"]);
+    await dragOption(0, 2);
+    expectOptions(["Green", "Blue", "Red"]);
+    await dragOption(1, 0);
+    expectOptions(["Blue", "Green", "Red"]);
+    await dragOption(2, 1);
+    expectOptions(["Blue", "Red", "Green"]);
+});
+
 test("full label of a truncated poll option is shown in a tooltip", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -96,6 +133,7 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await start();
     await openDiscuss(channelId);
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await hover(".o-mail-PollOption span:text('Short')");
     await advanceTime(1000);
@@ -104,9 +142,11 @@ test("full label of a truncated poll option is shown in a tooltip", async () => 
     await waitFor(".o-mail-PollOption div > span.text-truncate:count(2)");
     await waitForNone(".o-tooltip");
     await hover(`.o-mail-PollOption span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await contains(".o-mail-Poll a:text('0 votes'):count(1)").click();
     await hover(`.o-mail-PollVotesPanel span:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
 });
 
@@ -133,6 +173,7 @@ test("full label of a truncated winning option is shown in a tooltip", async () 
     await start();
     await openDiscuss(channelId);
     await hover(`.o-mail-PollResult p:text('${longLabel}')`);
+    await advanceTime(OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
 });
 
@@ -163,6 +204,7 @@ test("tap on the info button of a truncated poll option shows its full label", a
         "touchend",
         "click",
     ]);
+    await advanceTime(SHOW_AFTER_DELAY + OPEN_DELAY);
     await waitFor(`.o-tooltip:text('${longLabel}'):count(1)`);
     await waitFor(".o-mail-PollOption input:not(:checked):count(2)");
     await contains(`.o-mail-PollOption span:text('${longLabel}'):count(1)`).click();

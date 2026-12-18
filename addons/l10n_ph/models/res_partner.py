@@ -115,7 +115,11 @@ class ResPartner(models.Model):
     @api.depends('name', 'l10n_ph_entity_type', 'fiscal_country_codes')
     def _l10n_ph_compute_split_name(self):
         for partner in self:
-            if 'PH' not in partner.fiscal_country_codes or partner.l10n_ph_entity_type == 'corporation' or not partner.name:
+            if (
+                'PH' not in (partner.fiscal_country_codes or '')
+                or partner.l10n_ph_entity_type == 'corporation'
+                or not partner.name
+            ):
                 partner.l10n_ph_first_name = False
                 partner.l10n_ph_middle_name = False
                 partner.l10n_ph_last_name = False

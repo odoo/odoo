@@ -23,11 +23,7 @@ export class PivotController extends Component {
     rootRef = signal.ref();
 
     setup() {
-        this.model = useModelWithSampleData(
-            this.props.Model,
-            this.props.modelParams,
-            this.modelOptions
-        );
+        this.model = useModelWithSampleData(this.props.Model, this.props.modelParams);
 
         const { setScrollFromState } = useSetupAction({
             rootRef: this.rootRef,
@@ -57,15 +53,6 @@ export class PivotController extends Component {
         }
         const { metaData, useSampleModel } = this.model;
         return useSampleModel || !this.model.hasData() || !metaData.activeMeasures.length;
-    }
-
-    get modelOptions() {
-        return {
-            lazy:
-                !this.env.config.isReloadingController &&
-                !this.env.inDialog &&
-                !!this.props.display.controlPanel,
-        };
     }
 
     /**

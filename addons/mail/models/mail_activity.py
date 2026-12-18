@@ -177,14 +177,16 @@ class MailActivity(models.Model):
 
     @api.depends('res_model', 'res_id')
     def _compute_res_name(self):
-        for activity in self:
-            name = False
-            if activity.res_model and activity.res_id:
-                try:  # noqa: SIM105
-                    name = self.env[activity.res_model].browse(activity.res_id).display_name
+        linked = self.filtered(lambda activity: activity.res_model and activity.res_id)
+        for res_model, activities in linked.grouped('res_model').items():
+            records = self.env[res_model].browse(set(activities.mapped('res_id')))
+            records_per_id = records.grouped('id')
+            for activity in activities:
+                try:
+                    activity.res_name = records_per_id[activity.res_id].display_name
                 except MissingError:
-                    pass
-            activity.res_name = name
+                    activity.res_name = False
+        (self - linked).res_name = False
 
     @api.depends('active', 'date_deadline')
     def _compute_state(self):

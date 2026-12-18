@@ -719,7 +719,11 @@ class ProductProduct(models.Model):
 
     def action_product_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id("stock.stock_forecasted_product_product_action")
         return action
@@ -755,7 +759,16 @@ class ProductProduct(models.Model):
 
     def _get_dates_info(self, date, location, route_ids=False):
         rules = self._get_rules_from_location(location, route_ids=route_ids)
-        delays, _ = rules._get_lead_days(self, bypass_delay_description=True)
+        values = {}
+        supplier_id = self.env.context.get('orderpoint_supplier_id')
+        qty_to_order = self.env.context.get('orderpoint_qty_to_order')
+        if supplier_id:
+            values['supplierinfo'] = self.env['product.supplierinfo'].browse(supplier_id)
+        elif qty_to_order and self:
+            supplierinfo = self._select_seller(quantity=qty_to_order).get('supplierinfo')
+            if supplierinfo:
+                values['supplierinfo'] = supplierinfo
+        delays, _ = rules._get_lead_days(self, bypass_delay_description=True, **values)
         return {
             'date_planned': date,
             'date_order': date - relativedelta(days=delays['purchase_delay']),
@@ -1315,7 +1328,11 @@ class ProductTemplate(models.Model):
 
     def action_product_tmpl_forecast_report(self):
         self.ensure_one()
-        if not self.env.user._get_default_warehouse_id():
+        warehouse = self.env.user._get_default_warehouse_id()
+        if not warehouse:
+            # If more than one company is selected, we also display their warehouse so check these as well.
+            warehouse = self.env['stock.warehouse'].search([('company_id', 'in', self.env.context.get('allowed_company_ids', []))], limit=1)
+        if not warehouse:
             self.env['stock.warehouse']._warehouse_redirect_warning()
         action = self.env["ir.actions.actions"]._for_xml_id('stock.stock_forecasted_product_template_action')
         return action

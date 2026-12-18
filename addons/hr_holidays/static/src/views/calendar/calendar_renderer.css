@@ -1,9 +1,5 @@
-.o_timeoff_calendar {
-    flex-grow: 1;
-    flex-basis: 0;
-    min-width: 0;
-
-    .o_calendar_renderer .o_calendar_widget {
+:is(.o_time_off_calendar_dashboard_view, .o_time_off_management_calendar_view, .o_time_off_report_calendar_view) {
+    .o_calendar_widget {
         .hr_mandatory_day {
             .o_calendar_day_top_number {
                 font-weight: 600;

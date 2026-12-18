@@ -119,6 +119,7 @@ test(`component is destroyed while sync microsoft calendar`, async () => {
     await switchView("calendar");
     expect.verifySteps(["sync_data"]);
 
+    await switchView("list");
     await switchView("calendar");
     expect.verifySteps(["sync_data"]);
 

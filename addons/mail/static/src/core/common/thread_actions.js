@@ -47,7 +47,7 @@ export function describeThreadActionGroup(id, definition) {
 
 registerThreadAction("fold-chat-window", {
     availableOffline: true,
-    condition: ({ ancestors }) => ancestors.inChatWindow && !ancestors.inMessagingMenu,
+    condition: ({ ancestors }) => ancestors.inChatWindow,
     icon: "remove",
     name: _t("Fold"),
     onSelected: ({ channel }) => channel.chatWindow.fold(),
@@ -65,7 +65,7 @@ registerThreadAction("rename-thread", {
 });
 registerThreadAction("close", {
     availableOffline: true,
-    condition: ({ ancestors }) => ancestors.inChatWindow && !ancestors.inMessagingMenu,
+    condition: ({ ancestors }) => ancestors.inChatWindow,
     icon: "close_small",
     name: _t("Close Chat Window (ESC)"),
     onSelected: ({ channel }) => channel.chatWindow.requestClose(),

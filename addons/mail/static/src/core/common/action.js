@@ -1,7 +1,6 @@
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
-import { isRecord, STORE_SYM } from "@mail/model/misc";
 import { computedShallowEqual } from "@mail/utils/common/signal";
-import { Component, computed, markRaw, proxy, signal, t, useProps, useScope, xml } from "@odoo/owl";
+import { Component, computed, markRaw, proxy, signal, t, useProps, xml } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { DropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { useService } from "@web/core/utils/hooks";
@@ -33,14 +32,11 @@ function toArray(val) {
     return Array.isArray(val) ? val : [val];
 }
 
-/** @typedef {import("@mail/model/record").Record} Record */
-/** @typedef {Component|Record} ActionOwner */
-
 /**
  * @typedef {Object} ActionRootRefParam
- * @property {import("@odoo/owl").Signal<HTMLElement>} [rootRef] Signal pointing at the owner's root
- *   element, used to anchor popovers and `querySelector` action buttons. The concrete element type is up
- *   to the caller.
+ * @property {import("@odoo/owl").Signal<HTMLElement>} [rootRef] Signal pointing at the root element
+ *   of the component using the actions, used to anchor popovers and `querySelector` action buttons.
+ *   The concrete element type is up to the caller.
  */
 
 /**
@@ -57,14 +53,15 @@ function toArray(val) {
 /**
  * @template Action_T
  * @template UseActions_T
- * @typedef {ActionRootRefParam & {actions: UseActions_T, action: Action_T, ancestors: Readonly<Record<string, any>>, store: import("models").Store, owner: ActionOwner}} ActionParams
+ * @typedef {ActionRootRefParam & {actions: UseActions_T, action: Action_T, ancestors: Readonly<Record<string, any>>, store: import("models").Store}} ActionParams
  */
 
 /** @typedef {number} ActionGroupId id of group is a number that also represents its sequence between groups! */
 
 /**
  * Kinds of container in which the panel of an action is shown, @see PanelContainer:
- * - PANEL: in the panel of the owner of the action, e.g. beside or in place of the conversation;
+ * - PANEL: in the panel of the component using the action, e.g. beside or in place of the
+ *   conversation;
  * - DROPDOWN: in a dropdown of the button of the action;
  * - POPOVER: in a popover on the button of the action;
  * - DIALOG: in a dialog.
@@ -178,9 +175,10 @@ export class Action {
     actions;
     /** @type {ActionDefinition<ActionParams_T>}  User-defined explicit definition of this action */
     definition;
-    /** @type {ActionOwner} Entity that is using this action */
-    owner;
-    /** @type {Readonly<Record<string, any>>} Named ancestors of the owner, @see useAncestors */
+    /**
+     * @type {Readonly<Record<string, any>>} Named ancestors of the component using this action
+     * @see useAncestors
+     * */
     ancestors;
     /** @type {string} Unique id of this action. */
     id;
@@ -197,33 +195,32 @@ export class Action {
      *
      * @param {Object} params0
      * @param {UseActionClass_T} [params0.actions]
-     * @param {Readonly<Record<string, any>>} [params0.ancestors] Named ancestors of the owner,
-     *   defaults to the ones of `actions`. Required for actions made with new Action() by hand
-     *   in components that depend on the ancestors.
-     * @param {ActionOwner} params0.owner
+     * @param {Readonly<Record<string, any>>} [params0.ancestors] Named ancestors of the component
+     *   using this action, defaults to the ones of `actions`. Required for actions made with
+     *   new Action() by hand in components that depend on the ancestors.
      * @param {string} params0.id
      * @param {ActionDefinition<ActionParams, Action>} params0.definition
      * @param {import("models").Store} [params0.store]
      * @param {import("@odoo/owl").Signal<HTMLElement>} [params0.rootRef] @see ActionRootRefParam
      */
-    constructor({ actions, ancestors, owner, id, definition, store, rootRef }) {
+    constructor({ actions, ancestors, id, definition, store, rootRef }) {
         this.actions = actions;
         this.ancestors = ancestors ?? actions?.ancestors ?? {};
         this.definition = definition;
         this.id = id;
-        this.owner = owner;
         this.rootRef = rootRef;
-        this.store =
-            store ??
-            (owner[STORE_SYM] ? owner : isRecord(owner) ? owner.store : useService("mail.store"));
+        this.store = store ?? actions?.store ?? useService("mail.store");
         // Memoize the hot per-action getters as owl computeds: a reactive
         // change then only re-evaluates the actions that actually read it,
-        // instead of every action of the owner on every render.
+        // instead of every action of `this.actions` on every render.
         this._conditionComputed = computed(() => this._computeCondition());
         this._sequenceComputed = computed(() => this._computeSequence());
         this._sequenceGroupComputed = computed(() => this._computeSequenceGroup());
         this._sequenceQuickComputed = computed(() => this._computeSequenceQuick());
-        /** Open state of the panel when its container is not the panel of the owner, @see PANEL */
+        /**
+         * Open state of the panel when its container is not the panel of the component,
+         * @see PANEL
+         */
         this.overlayState = new DropdownState({
             onOpen: () => this._onOverlayOpen(),
             onClose: () => this._onOverlayClose(),
@@ -236,7 +233,6 @@ export class Action {
             action: this,
             ancestors: this.ancestors,
             store: this.store,
-            owner: this.owner,
             rootRef: this.rootRef,
         };
     }
@@ -267,18 +263,18 @@ export class Action {
     }
 
     /**
-     * Opens the panel of this action in the given container, by default in the panel of its
-     * owner. A dropdown shows the panel by itself, from the open state of the panel.
+     * Opens the panel of this action in the given container, by default in the panel of the
+     * component using it. A dropdown shows the panel by itself, from the open state of the panel.
      *
      * @param {object} [param0]
      * @param {PanelContainer} [param0.container] Container picked by the place showing the action,
      *   when the action is selected there, @see PanelContainer
-     * @param {boolean} [param0.keepPrevious] Whether the panel shown in the panel of the owner
-     *   should be kept so that closing this one goes back to it.
+     * @param {boolean} [param0.keepPrevious] Whether the panel already shown in that panel should
+     *   be kept so that closing this one goes back to it.
      */
     openPanel({ container = PANEL, keepPrevious } = {}) {
         if (container.type !== PANEL.type) {
-            // Only one overlay of the owner is open at a time.
+            // Only one overlay of `this.actions` is open at a time.
             this.actions?.closeOverlays();
             this.overlayState.open();
             this.overlay.close = this._openOverlay(container);
@@ -638,7 +634,7 @@ export class Action {
 
     /** @param {Action} action @returns {true|undefined} */
     _setup(action) {}
-    /** setup is executed when the owner is being setup. */
+    /** Runs in the setup of the component using this action, so it may use hooks. */
     setup() {
         return this._setup(this.params) ?? this.definition.setup?.call(this, this.params);
     }
@@ -671,11 +667,9 @@ export class Action {
 export class UseActions {
     /** @type {Action_T} */
     ActionClass = Action;
-    /** @type {Component} */
-    component;
     /** @type {Readonly<Record<string, any>>} Named ancestors of the component, @see useAncestors */
     ancestors = {};
-    /** @type {Map<string, Action_T>} */
+    /** @type {Map<string|number, Action_T>} */
     moreActions = new Map();
     /** @type {Map<ActionGroupId, ActionGroupDescription>} */
     actionGroupDescriptions = new Map();
@@ -685,17 +679,18 @@ export class UseActions {
     store;
     /** @type {Action_T[]} Actions whose panel closing the current one goes back to, @see panelAction */
     panelStack = [];
-    /** @type {Action_T|null} Action whose panel is shown in the panel of the owner, @see PANEL */
+    /**
+     * @type {Action_T|null} Action whose panel is shown in the panel of the component using the actions.
+     * @see PANEL
+     */
     panelAction = null;
 
     /**
-     * @param {Component} component
      * @param {import("models").Store} store
      * @param {Action_T[]} transformedActions
      */
-    constructor(component, store, transformedActions) {
+    constructor(store, transformedActions) {
         const self = proxy(this);
-        this.component = component;
         this.store = store;
         this.transformedActions = transformedActions;
         // Memoized lists: with per-action memoized condition/sequence these
@@ -712,22 +707,23 @@ export class UseActions {
     /**
      * @typedef {Object} MoreActionSpecificDefinition
      * @property {Action_T[]|Array<Action_T[]>} actions
+     * @property {string|number} [id="more"] tells apart the more-actions of these actions, and
+     *   names this one `more-action:<id>`
      */
     /** @typedef {ActionDefinition<ActionParams_T, Action_T> & MoreActionSpecificDefinition} MoreActionDefinition */
     /**
+     * @param {Object} [actionsParams] the params given to the hook of these actions
      * @param {MoreActionDefinition} [data]
      * @returns {Action_T}
      */
-    more(actionsParams = {}, data = {}, id) {
+    more(actionsParams = {}, { id = "more", ...data } = {}) {
         let moreAction = this.moreActions.get(id);
         if (moreAction) {
-            moreAction = this.moreActions.get(id);
             moreAction.definition.actionsSignal.set(data.actions);
         } else {
             moreAction = new this.ActionClass({
                 ...actionsParams,
                 ancestors: this.ancestors,
-                owner: this.component,
                 id: `more-action:${id}`,
                 definition: {
                     ...data,
@@ -741,7 +737,7 @@ export class UseActions {
                 },
                 store: this.store,
             });
-            this.moreActions.set(data.id, moreAction);
+            this.moreActions.set(id, moreAction);
         }
         return moreAction;
     }
@@ -759,18 +755,18 @@ export class UseActions {
         return this.actions.find((action) => action.id === id);
     }
 
-    /** @returns {Panel|undefined} shown in the panel of the owner, @see panelAction */
+    /** @returns {Panel|undefined} shown in the panel of the component, @see panelAction */
     get activePanel() {
         return this.panelAction?.condition ? this.panelAction.getPanel() : undefined;
     }
 
-    /** Closes the panel shown in the panel of the owner, and those open in another container. */
+    /** Closes the panel shown in the panel of the component, and those open in another container. */
     closePanels() {
         this.closeOverlays();
         this.panelAction?.closePanel();
     }
 
-    /** Closes the panels open in another container than the panel of the owner, @see PANEL */
+    /** Closes the panels open in another container than the panel of the component, @see PANEL */
     closeOverlays() {
         for (const action of this.actions) {
             if (action.overlayState.isOpen) {
@@ -831,11 +827,10 @@ export class UseActions {
  * @template {typeof UseActions} UseActionClass_T
  * @param {Object} param0
  * @param {typeof UseActionClass_T} param0.UseActionClass
- * @param {Component} params0.component
  * @returns {InstanceType<UseActionClass_T>}
  */
-function useActionState({ UseActionClass, component }) {
-    return proxy(new UseActionClass(component, useService("mail.store")));
+function useActionState({ UseActionClass }) {
+    return proxy(new UseActionClass(useService("mail.store")));
 }
 
 /**
@@ -849,8 +844,7 @@ function useActionState({ UseActionClass, component }) {
  * @returns {InstanceType<UseActionClass_T>}
  */
 export function useAction(actionRegistry, UseActionClass, ActionClass, actionClassParams) {
-    const component = useScope().component;
-    const actions = useActionState({ UseActionClass, component });
+    const actions = useActionState({ UseActionClass });
     actions.ancestors = useAncestors();
     actions.actionGroupDescriptions = new Map(
         actionRegistry
@@ -870,7 +864,6 @@ export function useAction(actionRegistry, UseActionClass, ActionClass, actionCla
             ([id, definition]) =>
                 new ActionClass({
                     actions,
-                    owner: component,
                     id,
                     definition,
                     ...actionClassParams,

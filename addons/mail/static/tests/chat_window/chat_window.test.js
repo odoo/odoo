@@ -29,7 +29,7 @@ import {
     insertTextInComposer,
     setSelectionInComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
-import { describe, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, disableAnimations, expect, press, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate, tick } from "@odoo/hoot-mock";
 import {
     Command,
@@ -465,9 +465,9 @@ test("Close active thread action in chatwindow on ESCAPE", async () => {
     await waitFor(".o-mail-ChatWindow-moreActions:text('General'):count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    await waitFor(`${actionPanel('Invite people to the channel "General"')}:count(1)`);
+    await waitFor(`${actionPanel('Invite people')}:count(1)`);
     triggerHotkey("Escape");
-    await waitForNone(actionPanel('Invite people to the channel "General"'));
+    await waitForNone(actionPanel('Invite people'));
     await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
@@ -1176,6 +1176,7 @@ test("Ctrl+k opens the @ command palette", async () => {
 });
 
 test("Ctrl+ArrowDown in a chat window jumps to present and marks as read", async () => {
+    disableAnimations();
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
     const channelId = pyEnv["discuss.channel"].create({

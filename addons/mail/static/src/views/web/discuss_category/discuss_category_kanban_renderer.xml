@@ -26,6 +26,7 @@
                             readonly="this.props.readonly"
                             record="record"
                             selectionAvailable="this.state.selectionAvailable"
+                            hasSelectedRecords="this.hasSelectedRecords"
                         />
                         <!-- kanban ghost cards are used to properly space last elements. -->
                         <t t-foreach="[,,,,,,]" t-as="i" t-key="i_index">

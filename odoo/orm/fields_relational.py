@@ -390,19 +390,24 @@ class Many2one(_Relational['IdType']):
         prefetch_ids = Prefetch.relational(self, records, ids)
         return records.pool[self.comodel_name](records.env, ids, prefetch_ids)
 
+    @staticmethod
+    def get_display_name(record) -> str | None:
+        # If access is denied, fall back to a default placeholder
+        # indicating that the related record is not accessible.
+        try:
+            if record.has_access('read'):
+                return record.display_name
+            record.sudo().display_name  # potentially trigger missing error
+            return record.env._("Restricted record")
+        except MissingError:
+            # Should not happen, unless the foreign key is missing.
+            return None
+
     def convert_to_read(self, value, record, use_display_name=True) -> IdType | tuple[IdType, str] | typing.Literal[False]:
         if use_display_name and value:
-            # evaluate display_name as superuser, because the visibility of a
-            # many2one field value (id and name) depends on the current record's
-            # access rights, and not the value's access rights.
-            try:
-                # performance: value.sudo() prefetches the same records as value
-                return (value.id, value.sudo().display_name)
-            except MissingError:
-                # Should not happen, unless the foreign key is missing.
-                return False
-        else:
-            return value.id
+            name = self.get_display_name(value)
+            return False if name is None else (value.id, name)
+        return value.id
 
     def convert_to_write(self, value, record) -> IdType | typing.Literal[False]:
         if type(value) is int or type(value) is NewId:
@@ -475,10 +480,13 @@ class Many2one(_Relational['IdType']):
 
     def _update_inverses(self, records: BaseModel, value):
         """ Add `records` to the cached values of the inverse fields (o2m) of `self`. """
-        if value is None:
+        if value is None or not (inverse_fields := records.pool.field_inverses[self]):
             return
         corecord = self.convert_to_record(value, records)
-        for invf in records.pool.field_inverses[self]:
+        if corecord.id:
+            # the inverse of a real record only contains real records
+            records = records.filtered('id')
+        for invf in inverse_fields:
             valid_records = records.filtered_domain(invf.get_comodel_domain(corecord))
             if not valid_records:
                 continue

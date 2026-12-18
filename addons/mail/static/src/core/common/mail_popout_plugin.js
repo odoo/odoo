@@ -180,14 +180,7 @@ export class PopoutManager {
         }
         await this.reset({ useAlternativeAssets });
         externalWindow.document.host = { ...externalWindow.document.host, id: this.#id };
-        const rootEnv = Object.assign({}, this.#env, {
-            /**
-             * Some sub components may need a reference to the external window to
-             * access window information such as its dimensions, or to attach event listeners.
-             */
-            pipWindow: externalWindow,
-            rootId: this.#id,
-        });
+        const rootEnv = Object.assign({}, this.#env, { rootId: this.#id });
         this.#root = this.#createRoot(OverlayWrapper, {
             env: rootEnv,
             props: { component, componentProps: props, pipWindow: externalWindow },

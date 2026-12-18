@@ -1,9 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import re
-import requests
+from urllib.parse import urlsplit
 
-from werkzeug.urls import url_parse
+import requests
 
 from odoo import api, models
 from odoo.tools import BinaryBytes, file_open
@@ -263,7 +263,7 @@ class WebsiteAssets(models.AbstractModel):
                         url, font_format = re.match(r'src: url\(([^\)]+)\) (.+)', statement).groups()
                         # https://fonts.gstatic.com/s/modak/v18/EJRYQgs1XtIEskMB-hRp7w.woff2
                         # -> s-modak-v18-EJRYQgs1XtIEskMB-hRp7w.woff2
-                        name = url_parse(url).path.lstrip('/').replace('/', '-')
+                        name = urlsplit(url).path.lstrip('/').replace('/', '-')
                         attachment = attachment_by_url.get(url)
                         if not attachment:
                             req = session.get(url, timeout=5)

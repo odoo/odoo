@@ -7,11 +7,12 @@ import re
 import uuid
 from babel.dates import parse_time
 from datetime import datetime, timedelta, UTC
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 from markupsafe import Markup
 
-from werkzeug.urls import url_encode, url_parse
+from werkzeug.urls import url_encode
 
 from odoo import api, fields, models
 from odoo.fields import Command, Domain
@@ -729,12 +730,12 @@ class CalendarEvent(models.Model):
         for vals in vals_list:
             if not vals.get('videocall_location'):
                 continue
-            url = url_parse(vals['videocall_location'])
+            url = urlsplit(vals['videocall_location'])
             if url.scheme in ('http', 'https'):
                 continue
             # relative url to convert to absolute
-            base = url_parse(self.get_base_url())
-            vals['videocall_location'] = url.replace(scheme=base.scheme, netloc=base.netloc).to_url()
+            base = urlsplit(self.get_base_url())
+            vals['videocall_location'] = url._replace(scheme=base.scheme, netloc=base.netloc).geturl()
 
     @api.depends('videocall_location')
     def _compute_videocall_source(self):

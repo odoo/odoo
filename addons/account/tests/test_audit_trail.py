@@ -320,6 +320,24 @@ class TestAuditTrail(AccountTestInvoicingCommon, MailCase):
         })
         partner.unlink()
 
+    def test_unlink_email_inaccessible_move(self):
+        """ Deleting a standalone email cascades to its message: checking audit
+        trail should not depend on access to the move (e.g. other company). """
+        move = self.init_invoice('out_invoice', amounts=[100], company=self.setup_other_company()['company'], post=True)
+        mail = self.env['mail.mail'].sudo().create({
+            'body_html': '<p>Standalone</p>',
+            'model': move._name,
+            'res_id': move.id,
+        })
+        message = mail.mail_message_id
+        admin = self.env.ref('base.user_admin')
+        mail = mail.with_user(admin).with_context(allowed_company_ids=admin.company_id.ids)
+        self.assertFalse(move.with_env(mail.env).has_access('read'))
+
+        self.env.invalidate_all()  # deletion requests start with a cold cache
+        mail.unlink()
+        self.assertFalse(message.exists())
+
     def test_unauthorized_account_audit_trail(self):
         account = (
             self.env['account.account']

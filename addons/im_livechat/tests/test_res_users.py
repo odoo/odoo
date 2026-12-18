@@ -61,6 +61,14 @@ class TestLiveChatResUsers(TransactionCase):
             "livechat_lang_ids": [],
         })
 
+    def test_livechat_lang_ids_accept_languages_not_installed(self):
+        user = new_test_user(self.env, login="livechat_operator")
+        fr_lang = self.env.ref("base.lang_fr")
+        self.assertFalse(fr_lang.active)
+        user.with_user(user).write({"livechat_lang_ids": [Command.link(fr_lang.id)]})
+        self.env.invalidate_all()
+        self.assertEqual(user.livechat_lang_ids, fr_lang)
+
     def test_livechat_expertise_ids_write_keeps_previous_tags(self):
         user = new_test_user(self.env, login="livechat_operator")
         expertise_1, expertise_2 = self.env["im_livechat.expertise"].create([

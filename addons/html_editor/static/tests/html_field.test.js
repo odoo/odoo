@@ -286,6 +286,29 @@ test("html field in readonly with embedded components", async () => {
     expect.verifySteps(["destroyed"]);
 });
 
+test("html field in readonly with an embedded YouTube playlist", async () => {
+    const list = "playlistId";
+    Partner._records = [
+        {
+            id: 1,
+            txt: `<div data-embedded="video" data-embedded-props='{"platform":"youtube","videoId":"","params":{"list":"${list}"}}'></div>`,
+        },
+    ];
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" readonly="1" options="{'embedded_components': True}"/>
+            </form>`,
+    });
+    expect(`[name="txt"] [data-embedded="video"] iframe`).toHaveAttribute(
+        "data-src",
+        `https://www.youtube.com/embed/videoseries?list=${list}`
+    );
+});
+
 test("html field in readonly with embedded components and editable descendants", async () => {
     const Wrapper = EmbeddedWrapperMixin("editable");
     // patchWithCleanup Array => cleanup keeps the last array entry set to undefined,
@@ -1286,6 +1309,42 @@ test("should display overlay on video hover and handle video replacement and rem
     await expectElementCount('div[data-embedded="video"]', 0);
 });
 
+test.tags("mobile");
+test("video options button available on mobile", async () => {
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+
+    // Insert video
+    await insertText(htmlEditor, "/video");
+    await waitFor(".o-we-powerbox");
+    await click(".o-we-powerbox .o-we-command-name:contains('Media')");
+    await contains(".modal-body .nav-link:contains('Videos')").click();
+    await waitFor("textarea[id='o_video_text']");
+
+    const input = queryOne("textarea[id='o_video_text']");
+    input.value = "https://www.youtube.com/embed/nbso3NVz3p8?rel=0&autoplay=0";
+    manuallyDispatchProgrammaticEvent(input, "input", {
+        inputType: "insertText",
+    });
+    await waitFor(".o_video_dialog_options", { timeout: 1500 });
+    await click(queryOne(".modal-footer").firstChild);
+    await waitFor("div[data-embedded='video'] iframe");
+
+    await expectElementCount("div[data-embedded='video'] .video-options-button", 1);
+
+    await click("div[data-embedded='video'] .video-options-button");
+    await waitFor(".o-dropdown-item");
+    expect(queryAllTexts(".o-dropdown-item")).toEqual(["Replace", "Remove"]);
+});
+
 test("should preserve vertical video setting when reopening media dialog", async () => {
     const videoId = "nbso3NVz3p8";
     const videoURL = `https://www.youtube.com/watch?v=${videoId}`;
@@ -1330,10 +1389,10 @@ test("should preserve vertical video setting when reopening media dialog", async
 
     // Hover on VideoBlock shows overlay
     await hover(queryOne("div[data-embedded='video']"));
-    await expectElementCount(".video-overlay", 1);
+    await expectElementCount(".video-options-button", 1);
 
-    // Click on overlay and choose Replace
-    await click(".video-overlay button");
+    // Click on video options button and choose Replace
+    await click(".video-options-button");
     await waitFor(".o-dropdown-item");
     expect(queryAllTexts(".o-dropdown-item")[0]).toBe("Replace");
     await click(".o-dropdown-item [data-icon='swap_horiz']");

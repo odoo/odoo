@@ -1,9 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import werkzeug.exceptions
-import werkzeug.urls
+from urllib.parse import parse_qsl, urlsplit
 
-from werkzeug.urls import url_parse
+import werkzeug.exceptions
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -100,7 +99,7 @@ class WebsiteMenu(models.Model):
                 if request and menu.url.startswith('#') and len(menu.url) > 1 and \
                         menu.url not in ['#top', '#bottom']:
                     # Working on case 2.: prefix anchor with referer URL
-                    referer_url = werkzeug.urls.url_parse(request.httprequest.headers.get('Referer', '')).path
+                    referer_url = urlsplit(request.httprequest.headers.get('Referer', '')).path
                     url = referer_url + menu.url
                 menu.manual_url = url
             else:
@@ -120,7 +119,7 @@ class WebsiteMenu(models.Model):
                             menu.page_id = None
                             menu.manual_url = menu.url
                         except werkzeug.exceptions.NotFound:
-                            if url_parse(menu.url).netloc:
+                            if urlsplit(menu.url).netloc:
                                 # External url
                                 menu.page_id = None
                                 menu.manual_url = menu.url
@@ -314,10 +313,10 @@ class WebsiteMenu(models.Model):
             # Also, mega menu are never considered active.
             return False
 
-        request_url = url_parse(request.httprequest.url)
+        request_url = urlsplit(request.httprequest.url)
 
         if not self.child_id:
-            menu_url = url_parse(self._clean_url())
+            menu_url = urlsplit(self._clean_url())
             unslug_url = self.env['ir.http']._unslug_url
             if unslug_url(menu_url.path) == unslug_url(request_url.path):
                 # By default we compare the unslug version of the current URL
@@ -326,8 +325,8 @@ class WebsiteMenu(models.Model):
                 if self.page_id and menu_url.path != request_url.path:
                     return False
                 if not (
-                    set(menu_url.decode_query().items(multi=True))
-                    <= set(request_url.decode_query().items(multi=True))
+                    set(parse_qsl(menu_url.query, keep_blank_values=True))
+                    <= set(parse_qsl(request_url.query, keep_blank_values=True))
                 ):
                     # correct path but query arguments does not match
                     return False

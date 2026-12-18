@@ -5,6 +5,7 @@ import io
 import logging
 import re
 import requests
+from urllib.parse import urlsplit, urlencode, parse_qsl
 
 from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
@@ -410,8 +411,8 @@ class SlideSlide(models.Model):
             embed_code_external = False
             if slide.slide_category == 'video':
                 if slide.video_source_type == 'youtube':
-                    query_params = urls.url_parse(slide.video_url).query
-                    query_params = query_params + '&theme=light' if query_params else 'theme=light'
+                    query_params = parse_qsl(urlsplit(slide.video_url).query)
+                    query_params = urlencode(query_params + [('theme', 'light')])
                     embed_code = Markup('<iframe src="//www.youtube-nocookie.com/embed/%s?%s" allowFullScreen="true" frameborder="0" title="%s"></iframe>') % (slide.youtube_id, query_params, slide.name)
                 elif slide.video_source_type == 'google_drive':
                     embed_code = Markup('<iframe src="//drive.google.com/file/d/%s/preview" allowFullScreen="true" frameborder="0" title="%s"></iframe>') % (slide.google_drive_id, slide.name)
@@ -755,7 +756,7 @@ class SlideSlide(models.Model):
         self.ensure_one()
 
         url_entry = url
-        if not urls.url_parse(url).netloc:
+        if not urlsplit(url).netloc:
             url_entry = False
 
         embed_entry = self.env['slide.embed'].search([

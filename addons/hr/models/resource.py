@@ -77,6 +77,12 @@ class ResourceResource(models.Model):
             if resource.calendar_id != resource.employee_id.resource_calendar_id:
                 resource.employee_id.resource_calendar_id = resource.calendar_id
 
+    def _is_flexible_employee(self):
+        """ Return whether the resource is an employee with a flexible calendar (type ``undefined``). """
+        self.ensure_one()
+        # sudo: resource.resource - hr.employee is restricted to HR officers
+        return bool(self.sudo().employee_id) and self._is_flexible()
+
     def _get_resource_without_contract(self):
         """Return the resources that are not employees, or whose employee never had a contract.
 

@@ -4,10 +4,9 @@ import hmac
 import json
 import time
 from typing import Literal
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, urlsplit
 
 import requests
-import werkzeug.urls
 
 
 class OdooEdiProxyAuth(requests.auth.AuthBase):
@@ -26,7 +25,7 @@ class OdooEdiProxyAuth(requests.auth.AuthBase):
 
     def __get_payload(self, request, msg_timestamp):
         # craft the message (timestamp|url path|id_client|query params|body content)
-        parsed_url = werkzeug.urls.url_parse(request.path_url)
+        parsed_url = urlsplit(request.path_url)
 
         body = request.body
         if isinstance(body, bytes):

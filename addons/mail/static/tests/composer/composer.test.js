@@ -1183,12 +1183,14 @@ test('can quickly add emoji with ":" keyword', async () => {
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":sweat");
+    await advanceTime(100); // emoji suggestion debounce
     await waitFor(".o-we-SuggestionList:count(1)");
     await click(".o-navigable:text('😅 :sweat_smile:')");
     await containsTextInComposer(".o-mail-Composer", "😅");
     await waitForNone(".o-we-SuggestionList");
     // check at least 2 chars to trigger it, so that emoji substitution like :p are still easy to use
     await insertTextInComposer(".o-mail-Composer", " :sw");
+    await advanceTime(100); // emoji suggestion debounce
     await waitFor(".o-we-SuggestionList:count(1)");
     await waitFor(".o-navigable:text('😅 :sweat_smile:'):count(1)");
     await insertTextInComposer(".o-mail-Composer", ":s", { replace: true });

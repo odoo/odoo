@@ -1,6 +1,7 @@
 import { Component, signal, t, useProps } from "@odoo/owl";
 
-import { useModel } from "@web/model/model";
+import { useLayoutEffect } from "@web/owl2/utils";
+import { useModelWithSampleData } from "@web/model/model";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { useSetupAction } from "@web/search/action_hook";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
@@ -42,7 +43,7 @@ export class HierarchyController extends Component {
         }
         addFieldDependencies(activeFields, fields, additionalFields);
         const modelConfig = this.props.state?.modelState?.config || {};
-        this.model = useModel(this.props.Model, {
+        this.model = useModelWithSampleData(this.props.Model, {
             config: modelConfig,
             resModel: this.props.resModel,
             activeFields,
@@ -56,16 +57,25 @@ export class HierarchyController extends Component {
             afterExecuteAction: this.afterExecuteActionButton.bind(this),
             reload: this.model.reload.bind(this.model),
         });
-        useSetupAction({
+        const { setScrollFromState } = useSetupAction({
             rootRef: this.rootRef,
             getLocalState: () => ({
                 modelState: this.model.exportState(),
             }),
         });
+        useLayoutEffect(
+            (isReady) => {
+                if (isReady) {
+                    setScrollFromState();
+                }
+            },
+            () => [this.model.isReady()]
+        );
         this.searchBarToggler = useSearchBarToggler();
     }
+
     get displayNoContent() {
-        return this.model.resIds.length === 0;
+        return this.model.isReady() && this.model.resIds.length === 0;
     }
 
     async openRecord(node, newWindow) {

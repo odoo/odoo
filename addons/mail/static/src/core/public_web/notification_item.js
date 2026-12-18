@@ -5,6 +5,7 @@ import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 
 import { ActionSwiper, onSwipeType } from "@web/core/action_swiper/action_swiper";
+import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { useService } from "@web/core/utils/hooks";
 
@@ -58,7 +59,19 @@ export class NotificationItem extends Component {
         }
         const startOfToday = this.store.startOfToday;
         if (this.props.datetime.hasSame(startOfToday, "day")) {
-            return this.props.datetime.toLocaleString(DateTime.TIME_SIMPLE);
+            const minutes = Math.floor(
+                this.store.startOfMinute.diff(this.props.datetime, "minutes").minutes
+            );
+            if (minutes >= 60) {
+                return _t("%(hours)sh", { hours: Math.floor(minutes / 60) });
+            }
+            return minutes > 0 ? _t("%(minutes)sm", { minutes }) : _t("< 1m");
+        }
+        if (this.props.datetime.hasSame(startOfToday.minus({ days: 1 }), "day")) {
+            return _t("Yesterday");
+        }
+        if (startOfToday.diff(this.props.datetime.startOf("day"), "days").days < 7) {
+            return this.props.datetime.toLocaleString({ weekday: "short" });
         }
         if (this.props.datetime.hasSame(startOfToday, "year")) {
             return this.props.datetime?.toLocaleString({ month: "short", day: "numeric" });

@@ -1207,3 +1207,19 @@ test("activity view: apply limit on fetching records", async () => {
 
     expect.verifySteps(["web_search_read"]);
 });
+
+test("activity views make their control panel available directly", async () => {
+    const def = Promise.withResolvers();
+    onRpc("get_activity_data", () => def.promise);
+    registerArchs(archs);
+    await start();
+    await openView({
+        res_model: "mail.test.activity",
+        views: [[false, "activity"]],
+    });
+    await waitFor(".o_activity_view .o_control_panel .o_searchview");
+    expect(".o_activity_view .o_activity_view_table").toHaveCount(0);
+
+    def.resolve();
+    await waitFor(".o_activity_view .o_activity_view_table");
+});

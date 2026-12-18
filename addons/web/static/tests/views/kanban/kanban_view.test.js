@@ -29,7 +29,7 @@ import {
     test,
     tick,
 } from "@odoo/hoot";
-import { onMounted, onPatched } from "@odoo/owl";
+import { Component, onMounted, onPatched, t, useProps, xml } from "@odoo/owl";
 import { addNewRule } from "@web/../tests/core/tree_editor/condition_tree_editor_test_helpers";
 import {
     MockServer,
@@ -283,6 +283,37 @@ test("kanban rendering with class and style attributes", async () => {
     expect(".myCustomClass").toHaveCount(1, {
         message: "class attribute should ONLY be passed to the view controller",
     });
+});
+
+test("widgets get their t-att attributes in extractProps", async () => {
+    class MyWidget extends Component {
+        static template = xml`<span t-out="this.props.label"/>`;
+        props = useProps({
+            label: t.string(),
+        });
+    }
+    registry.category("view_widgets").add("my_widget", {
+        component: MyWidget,
+        extractProps: (widgetInfo, dynamicInfo, { label }) => ({ label }),
+    });
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo" invisible="1"/>
+                        <widget name="my_widget" t-att-label="record.foo.value"
+                                class="my_static" t-att-class="{ my_dynamic: record.foo.value === 'yop' }"
+                                t-attf-style="color: {{ record.foo.value === 'yop' ? 'red' : 'blue' }};"/>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_widget_my_widget:first").toHaveText("yop");
+    expect(".o_widget_my_widget:first").toHaveStyle({ color: "rgb(255, 0, 0)" });
+    expect(".o_widget_my_widget:first").toHaveClass("my_static my_dynamic");
 });
 
 test("kanban records are clickable by default", async () => {
@@ -7933,7 +7964,7 @@ test("selection can be enabled with the 'alt' key", async () => {
     await keyDown("alt");
     await animationFrame();
     expect(".o_kanban_record").toHaveClass("o_record_selection_available");
-    expect(".o_kanban_record > .o_record_selection_tooltip").toHaveText("Click to select");
+    expect(".o_kanban_record > .o_record_selection_btn").toHaveAttribute("aria-pressed", "false");
     await contains(".o_kanban_record:nth-of-type(1)").click();
     expect(".o_selection_box").toHaveCount(1);
     await keyUp("alt");
@@ -7943,6 +7974,46 @@ test("selection can be enabled with the 'alt' key", async () => {
         message: "selection counter has the right number of selected items",
     });
     expect(".o_record_selected").toHaveCount(2);
+});
+
+test("selection mode: the card is the only Tab stop", async () => {
+    await mountView({
+        type: "kanban",
+        resModel: "partner",
+        arch: `
+            <kanban>
+                <templates>
+                    <t t-name="card">
+                        <field name="foo"/>
+                        <a href="#" class="o_test_link">Link</a>
+                    </t>
+                </templates>
+            </kanban>`,
+    });
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
+
+    await keyDown("alt");
+    await contains(getKanbanRecord({ index: 0 })).click();
+    await keyUp("alt");
+    await animationFrame();
+    expect(".o_record_selected").toHaveCount(1);
+    expect(getKanbanRecord({ index: 0 })).toHaveAttribute("tabindex", "0");
+    expect(".o_kanban_record:first .o_record_selection_btn").toHaveAttribute("tabindex", "-1");
+    expect(".o_test_link:first").toHaveAttribute("tabindex", "-1");
+
+    await pointerDown(getKanbanRecord({ index: 0 }));
+    expect(getKanbanRecord({ index: 0 })).toBeFocused();
+    await press("Tab");
+    expect(getKanbanRecord({ index: 1 })).toBeFocused();
+    await press("ArrowRight");
+    expect(getKanbanRecord({ index: 2 })).toBeFocused();
+    await press("space");
+    await animationFrame();
+    expect(getKanbanRecord({ index: 2 })).toHaveClass("o_record_selected");
+
+    await contains(".o_unselect_all").click();
+    expect(".o_record_selected").toHaveCount(0);
+    expect(".o_test_link:first").not.toHaveAttribute("tabindex");
 });
 
 test.tags("desktop");

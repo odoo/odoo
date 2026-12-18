@@ -31,10 +31,7 @@ export class CaledarListController extends ListController {
     }
 
     get modelOptions() {
-        return {
-            ...super.modelOptions,
-            lazy: false,
-        };
+        return { lazy: false };
     }
     async onDeleteSelectedRecords() {
         this.archiveOrUnlinkCalendarEvents({

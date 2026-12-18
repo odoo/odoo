@@ -44,6 +44,25 @@ export function toInterpolatedStringExpression(str) {
 }
 
 /**
+ * Returns the name of the attribute that an arch attribute sets, and the
+ * expression of its value: computed for `t-att-` and `t-attf-`, the string
+ * value otherwise. The name of the other Owl directives keeps its `t-` prefix.
+ *
+ * @param {string} name
+ * @param {string} value
+ * @returns {[string, string]}
+ */
+export function toAttributeExpression(name, value) {
+    if (name.startsWith("t-attf-")) {
+        return [name.slice(7), toInterpolatedStringExpression(value)];
+    }
+    if (name.startsWith("t-att-")) {
+        return [name.slice(6), `(${value})`];
+    }
+    return [name, JSON.stringify(value)];
+}
+
+/**
  * @param {Element} el
  * @param {string} attr
  * @param {string} string
@@ -437,12 +456,27 @@ export class ViewCompiler {
         if (el.hasAttribute("name")) {
             props.name = `'${el.getAttribute("name")}'`;
         }
-        if (el.hasAttribute("class")) {
-            props.className = `'${el.getAttribute("class")}'`;
-        }
         props.widgetInfo = `__comp__.props.archInfo.widgetNodes['${widgetId}']`;
         const widget = createElement("Widget", props);
-        return assignOwlDirectives(widget, el);
+        const classNames = [];
+        const dynamicProps = [];
+        for (const { name, value } of el.attributes) {
+            const [attr, expr] = toAttributeExpression(name, value);
+            if (attr === "class") {
+                classNames.push(expr);
+            } else if (attr === "style") {
+                widget.setAttribute("style", expr);
+            } else if (attr.startsWith("t-")) {
+                widget.setAttribute(name, value);
+            } else if (attr !== name) {
+                dynamicProps.push(`${JSON.stringify(attr)}: ${expr}`);
+            }
+        }
+        if (classNames.length) {
+            widget.setAttribute("className", `[${classNames.join(", ")}]`);
+        }
+        widget.setAttribute("dynamicProps", `{${dynamicProps.join(", ")}}`);
+        return widget;
     }
 
     validateNode(node) {

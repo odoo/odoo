@@ -11,8 +11,7 @@ import {
     startServer,
     MENU_ACTIVE_IDS,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
-import { mockDate } from "@odoo/hoot-mock";
+import { advanceTime, describe, mockDate, test, waitFor, waitForNone } from "@odoo/hoot";
 import {
     Command,
     contains,
@@ -65,7 +64,7 @@ test("can invite users in channel from chat window", async () => {
     await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    const invitePanel = actionPanel('Invite people to the channel "TestChannel"');
+    const invitePanel = actionPanel('Invite people');
     await waitFor(`${invitePanel}:count(1)`);
     await contains(
         ".o-discuss-ChannelInvitation-selectable:has(:text('TestPartner')):count(1)"
@@ -323,6 +322,7 @@ test("invite email from chat invites it to the new group chat", async () => {
     await openDiscuss(chatId);
     await click(".o-mail-DiscussContent-header button[title='Invite People']");
     await insertText(".o-discuss-ChannelInvitation-search", "john@test.com");
+    await advanceTime(250); // search debounce
     await click(".o-discuss-ChannelInvitation-selectable:has(:text('john@test.com'))");
     await click("button:text('Create Group Chat'):enabled");
     await waitFor(".o-discuss-ChannelMember:has(:text('john@test.com')):count(1)");

@@ -6,7 +6,6 @@ import secrets
 from urllib.parse import quote_plus, unquote_plus, urlencode, urlsplit
 from zoneinfo import ZoneInfo
 
-import werkzeug.urls
 from werkzeug.exceptions import BadRequest
 
 from odoo import SUPERUSER_ID, _, api
@@ -282,7 +281,7 @@ class OAuthController(Controller):
             resp.autocorrect_location_header = False
 
             # Since /web is hardcoded, verify user has right to land on it
-            if werkzeug.urls.url_parse(resp.location).path == '/web' and not request.env.user._is_internal():
+            if urlsplit(resp.location).path == '/web' and not request.env.user._is_internal():
                 resp.location = '/'
             return resp
         except AttributeError:  # TODO juc master: useless since ensure_db()

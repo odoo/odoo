@@ -1,6 +1,30 @@
 import { registry } from "@web/core/registry";
 import { stepUtils } from "@web_tour/tour_utils";
 
+function editDescription(text) {
+    return [
+        {
+            trigger: "div.note-editable.odoo-editor-editable",
+            run: "click",
+        },
+        {
+            trigger: "div.note-editable[spellcheck='true'].odoo-editor-editable .o-paragraph",
+            run: `editor ${text}`,
+        },
+        {
+            trigger: `div.note-editable.odoo-editor-editable .o-paragraph:contains(${text})`,
+        },
+        {
+            trigger: ".o_form_renderer",
+            run: "click",
+        },
+        {
+            trigger: ".o_form_dirty",
+        },
+        ...stepUtils.saveForm(),
+    ];
+}
+
 registry.category("web_tour.tours").add('project_test_tour', {
     steps: () => [
     stepUtils.showAppsMenuItem(), {
@@ -118,37 +142,124 @@ registry.category("web_tour.tours").add('project_test_tour', {
         content: 'Close the sub-tasks list',
         id: "quick_create_tasks",
         run: "click",
-    }, {
-        trigger: '.o_field_text[name="name"] textarea',
-        content: 'Set task name',
-        run: "edit New task",
-    }, {
-        trigger: 'div[name="user_ids"].o_field_many2many_tags_avatar input',
-        content: 'Assign the task to you',
-        run: 'click',
-    }, {
-        trigger: 'ul.ui-autocomplete a .o_avatar_many2x_autocomplete',
-        content: 'Assign the task to you',
+    },
+    {
+        trigger: '.o_kanban_record span:contains("New task")',
         run: "click",
-    }, {
+    },
+    {
+        trigger: 'button[name="description_page"]',
+        run: "click",
+    },
+    ...[1, 2].flatMap((version) => editDescription(`Description ${version}`)),
+    {
+        content: "Leave the description, its editor destroyed",
         trigger: 'button[name="sub_tasks_page"]',
-        content: 'Open sub-tasks notebook section',
-        run: 'click',
-    }, {
-        trigger: '.o_field_subtasks_one2many .o_list_renderer .o_field_x2many_list_row_add button',
-        content: 'Add a subtask',
-        run: 'click',
-    }, {
-        trigger: '.o_field_subtasks_one2many div[name="name"] input',
-        content: 'Set subtask name',
-        run: "edit new subtask",
-    },
-    {
-        trigger: '.o_field_many2many_tags_avatar .o_m2m_avatar',
-    },
-    {
-        trigger: 'button[special="save"]',
-        content: 'Save task',
         run: "click",
+    },
+    {
+        trigger: "[name=child_ids]",
+    },
+    {
+        trigger: 'button[name="description_page"]',
+        run: "click",
+    },
+    ...editDescription("Description 3"),
+    {
+        trigger: ".o_form_view .o_cp_action_menus button[aria-label='Actions menu']",
+        run: "click",
+    },
+    {
+        trigger: ".o_popover .o_menu_item:has(i[data-icon='history']):contains(Version history)",
+        run: "click",
+    },
+    {
+        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:count(4)",
+    },
+    {
+        content: "Select the revision of the first edit",
+        trigger: ".modal .html-history-dialog.html-history-loaded .o_revision_panel .list-group-item:nth-child(3)",
+        run: "click",
+    },
+    {
+        trigger: ".modal .history-container .history-content-view .history-view-inner:contains(Description 1)",
+    },
+    {
+        trigger: ".modal button.btn-primary:contains(restore history)",
+        run: "click",
+    },
+    {
+        trigger: ".modal:has(.modal-title:contains(Are you sure you want to restore this version ?)) button.btn-primary:text(Restore)",
+        run: "click",
+    },
+    {
+        trigger: "div.note-editable.odoo-editor-editable:contains(Description 1)",
+    },
+    ...stepUtils.saveForm(),
+    {
+        trigger: ".o_breadcrumb .o_back_button",
+        run: "click",
+    },
+    {
+        trigger: ".breadcrumb-item a:contains('Projects')",
+        run: "click",
+    },
+    {
+        trigger: ".o_project_kanban",
+    },
+    {
+        trigger: ".o_switch_view.o_list",
+        run: "click",
+    },
+    {
+        trigger: "tr.o_data_row td[name='name']:contains('New Project')",
+        run: "click",
+    },
+    {
+        trigger: ".nav-link:contains('Settings')",
+        run: "click",
+    },
+    {
+        trigger: "div[name='allow_milestones'] input",
+        run: "click",
+    },
+    ...stepUtils.saveForm(),
+    {
+        trigger: "button[name='action_view_tasks']",
+        run: "click",
+    },
+    {
+        content: "Open the embedded actions",
+        trigger: ".o_control_panel_navigation button i[data-icon='tune']",
+        run: "click",
+    },
+    {
+        trigger: "span.o-dropdown-item:contains('Top Menu')",
+        run: "click",
+    },
+    {
+        content: "Put the updates in the embedded actions",
+        trigger: ".o-dropdown-item div span:contains('Updates')",
+        run: "click",
+    },
+    {
+        trigger: ".o_embedded_actions button span:contains('Updates')",
+        run: "click",
+    },
+    {
+        trigger: ".o_list_button_add",
+        run: "click",
+    },
+    {
+        trigger: "div.o_field_widget[name=name] input",
+        run: "edit New update",
+    },
+    ...stepUtils.saveForm(),
+    {
+        trigger: ".o_back_button",
+        run: "click",
+    },
+    {
+        trigger: ".o_data_row td[name='name']:contains('New update')",
     },
 ]});

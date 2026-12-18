@@ -1072,6 +1072,41 @@ export class SearchModel extends EventBus {
     }
 
     /**
+     * Toggle several simple filters with a single notification.
+     *
+     * @param {number[]} searchItemIds
+     * @param {Object} [options]
+     * @param {boolean} [options.clear=false] clear the query first
+     */
+    toggleSearchItems(searchItemIds, { clear = false } = {}) {
+        this.blockNotification = true;
+        if (clear) {
+            this.clearQuery();
+        }
+        for (const searchItemId of searchItemIds) {
+            this.toggleSearchItem(searchItemId);
+        }
+        this.blockNotification = false;
+        this._notify();
+    }
+
+    /**
+     * Replace the query by the default favorite, or the default filters of the action.
+     */
+    restoreDefaultSearchItems() {
+        const favorites = Object.values(this.searchItems).filter(
+            (item) => item.type === "favorite" && item.isDefault
+        );
+        const defaultFavorite =
+            favorites.find((item) => item.groupNumber === FAVORITE_PRIVATE_GROUP) || favorites[0];
+        this.blockNotification = true;
+        this.clearQuery();
+        this._activateDefaultSearchItems(defaultFavorite?.id);
+        this.blockNotification = false;
+        this._notify();
+    }
+
+    /**
      * Used to toggle a query element.
      * This can impact the query in various form, e.g. add/remove other query elements
      * in case the filter is of type 'filter'.
