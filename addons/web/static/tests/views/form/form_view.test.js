@@ -560,6 +560,9 @@ test(`[Offline] new record isn't saved offline when clicking on an action button
     await contains(".do_something").click();
     await animationFrame();
     expect.verifyErrors([/Connection to .* couldn't be established/]);
+    expect(".o_notification").toHaveText(
+        "You are offline: this action needs the connection. Your changes are not saved, try again once you are back online."
+    );
 
     offline = false;
     await runAllTimers(); // execute checkConnection
