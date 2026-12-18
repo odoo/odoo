@@ -152,8 +152,11 @@ export class PosPayment extends Base {
     }
 
     handlePaymentResponse(isPaymentSuccessful) {
-        const status = isPaymentSuccessful ? "done" : "retry";
-        this.setPaymentStatus(status);
+        if (isPaymentSuccessful) {
+            this.setPaymentStatus("done");
+        } else if (this.getPaymentStatus() !== "force_done") {
+            this.setPaymentStatus("retry");
+        }
         return isPaymentSuccessful;
     }
 

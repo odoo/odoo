@@ -1,4 +1,4 @@
-import { Component, useProps, signal, t, useEffect, xml, usePlugin } from "@odoo/owl";
+import { Component, onMounted, onPatched, useProps, signal, t, xml, usePlugin } from "@odoo/owl";
 import { useIsChildLarger } from "@point_of_sale/app/hooks/hooks";
 import { useService } from "@web/core/utils/hooks";
 import { Dialog } from "@web/core/dialog/dialog";
@@ -60,14 +60,9 @@ export class ListContainer extends Component {
         this.ui = usePlugin(PosUiPlugin);
         this.dialog = useService("dialog");
 
-        useEffect(() => {
-            if (!this.container()) {
-                return;
-            }
-            if (this.props.items.length >= 0) {
-                this.sizing.reload();
-            }
-        });
+        // An effect can run before the DOM is patched, so measure after each patch
+        onMounted(() => this.sizing.reload());
+        onPatched(() => this.sizing.reload());
     }
     shouldBeInvisible(itemIndex) {
         return itemIndex >= this.sizing.maxItems;

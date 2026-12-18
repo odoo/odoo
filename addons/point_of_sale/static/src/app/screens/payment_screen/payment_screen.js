@@ -313,7 +313,7 @@ export class PaymentScreen extends Component {
         }
 
         const tipAmount = this.computeNewTip({ value: newValue, type, currentTipAmount });
-        await this.pos.setTip(tipAmount, type, newValue);
+        await this.pos.setTip(tipAmount, { type, value: newValue });
 
         const pLine =
             this.selectedPaymentLine &&
@@ -400,31 +400,7 @@ export class PaymentScreen extends Component {
     }
 
     async sendPaymentRequest(line) {
-        const paymentMethod = line.payment_method_id;
-        const { status: canSend, message } = paymentMethod.getPaymentInterfaceStates({
-            order: line.pos_order_id,
-            paymentline: line,
-        });
-
-        if (!canSend) {
-            this.dialog.add(AlertDialog, { title: _t("Oh snap !"), body: _t(message) });
-            return;
-        }
-
-        this.numberBuffer.capture();
-        let isPaymentSuccessful = false;
-        if (line.payment_method_id.useBankQrCode) {
-            const resp = await this.pos.showQR(line);
-            isPaymentSuccessful = line.handlePaymentResponse(resp);
-        } else {
-            isPaymentSuccessful = await line.pay();
-        }
-
-        // Automatically validate the order when after an electronic payment,
-        // the current order is fully paid and due is zero.
-        if (isPaymentSuccessful) {
-            await this.pos.autoValidateOrder();
-        }
+        await this.pos.sendPaymentRequest(line);
     }
 
     async sendPaymentCancel(line) {
@@ -449,7 +425,7 @@ export class PaymentScreen extends Component {
             _t("Are you sure you want to force the ongoing payment?"),
             async () => {
                 line.forceDone();
-                await this.pos.autoValidateOrder();
+                await this.pos.autoValidateOrder({ order: line.pos_order_id });
             }
         );
     }

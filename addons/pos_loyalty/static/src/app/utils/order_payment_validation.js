@@ -4,6 +4,10 @@ import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 
 patch(OrderPaymentValidation.prototype, {
+    canValidateInBackground() {
+        const sellsCard = this.order.getOrderlines().some((line) => line.payment_program_id);
+        return !sellsCard && super.canValidateInBackground(...arguments);
+    },
     async finalizeValidation() {
         const result = await super.finalizeValidation(...arguments);
         if (result !== false && this.order.finalized && this.order.isSynced) {

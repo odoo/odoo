@@ -1,3 +1,6 @@
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
+import { _t } from "@web/core/l10n/translation";
+
 /**
  * Implement this interface to support a new payment method in the POS:
  *
@@ -74,6 +77,42 @@ export class PaymentInterface {
     async sendPaymentCancel(line) {}
 
     onForceDone() {}
+
+    getProcessingLine() {
+        return this.pos.models["pos.payment"].find(
+            (line) => line.payment_method_id.id === this.payment_method_id.id && line.isProcessing()
+        );
+    }
+
+    // For an answer whose request is no longer awaited, e.g. received after a page reload
+    async handleLostPaymentResponse(line, isPaymentSuccessful) {
+        const isSuccessful = line.handlePaymentResponse(isPaymentSuccessful);
+        if (line.isProcessing() || !this.pos.handleTerminalPaymentResult) {
+            return isSuccessful;
+        }
+        await this.pos.handleTerminalPaymentResult(line.pos_order_id, isSuccessful);
+        return isSuccessful;
+    }
+
+    get paymentErrorTitle() {
+        return _t("Payment Error");
+    }
+
+    // Self-order has no isOrderDisplayed: its order is always the one on screen
+    isPaymentOrderDisplayed(line) {
+        return !line || !this.pos.isOrderDisplayed || this.pos.isOrderDisplayed(line.pos_order_id);
+    }
+
+    showPaymentError(
+        message,
+        { title = this.paymentErrorTitle, line = this.getProcessingLine() } = {}
+    ) {
+        if (!this.isPaymentOrderDisplayed(line)) {
+            line.pos_order_id.uiState.terminalPaymentError = message;
+            return;
+        }
+        this.dialog.add(AlertDialog, { title, body: message });
+    }
 
     /**
      * Called when the payment screen in the POS is closed (by
