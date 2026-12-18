@@ -21,6 +21,7 @@ class AccountMove extends models.Model {
                     {
                         amount: 100,
                         amount_company_currency: "$100.00",
+                        bank_label: "Invoice 4711",
                         company_name: "Other Company",
                         currency_id: 1,
                         date: "2026-09-16",
@@ -83,7 +84,8 @@ test("payment popover can unreconcile a payment", async () => {
     });
 
     await contains(".js_payment_info").click();
-    expect(".account_payment_popover").toHaveText(/BNK1\/2026\/00001/);
+    expect(".account_payment_popover").not.toHaveText(/BNK1\/2026\/00001/);
+    expect(".account_payment_popover").toHaveText(/Invoice 4711/);
 
     await contains(".js_unreconcile_payment").click();
     expect.verifySteps(["unreconcile"]);
