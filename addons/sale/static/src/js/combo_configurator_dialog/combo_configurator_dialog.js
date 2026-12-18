@@ -140,6 +140,10 @@ export class ComboConfiguratorDialog extends Component {
         });
     }
 
+    get isMinusButtonDisabled() {
+        return this.state.quantity === 1;
+    }
+
     /**
      * Return the selected or provided combo item.
      *
