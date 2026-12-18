@@ -758,7 +758,8 @@ class HrEmployee(models.Model):
                 if version.is_flexible:
                     hours_day = version.hours_per_day or 24
                 else:
-                    hours_day = version.resource_calendar_id._get_duration_based_work_hours_on_date(target_date)
+                    # the attendances of the day, worked or not, are laid out together around midday
+                    hours_day = version.resource_calendar_id._get_duration_based_work_hours_on_date(target_date, span=True)
                 datetimes = [12.0 - hours_day / 2.0, 12.0, 12.0 + hours_day / 2.0]
                 if day_period:
                     return (datetimes[0], datetimes[1]) if day_period == 'morning' else (datetimes[1], datetimes[2])
