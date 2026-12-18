@@ -72,7 +72,7 @@ test("tip ticket renders logo when configured", async () => {
     const store = await setupPosEnv();
     const data =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z9DwHwAGBQKA3H7sNwAAAABJRU5ErkJggg==";
-    store.config.logo = {
+    store.config.receipt_logo = {
         content: data,
     };
     const order = store.addNewOrder();
@@ -95,7 +95,7 @@ test("tip ticket renders logo when configured", async () => {
 
 test("tip ticket does not render logo when not configured", async () => {
     const store = await setupPosEnv();
-    store.config.logo = false;
+    store.config.receipt_logo = false;
     const order = store.addNewOrder();
     const product = store.models["product.template"].get(5);
 
