@@ -43,6 +43,12 @@ class AccountMoveSendWizard(models.TransientModel):
         selection=lambda self: self.env['res.partner']._fields['invoice_edi_format'].selection,
         compute='_compute_invoice_edi_format',
     )
+    generated_document_checkboxes = fields.Json(
+        compute='_compute_generated_document_checkboxes',
+        precompute=True,
+        readonly=False,
+        store=True,
+    )
     pdf_report_id = fields.Many2one(
         comodel_name='ir.actions.report',
         string="Invoice report",
@@ -182,6 +188,14 @@ class AccountMoveSendWizard(models.TransientModel):
     def _compute_invoice_edi_format(self):
         for wizard in self:
             wizard.invoice_edi_format = self._get_default_invoice_edi_format(wizard.move_id, sending_methods=wizard.sending_methods or {})
+
+    @api.depends('move_id', 'invoice_edi_format')
+    def _compute_generated_document_checkboxes(self):
+        for wizard in self:
+            wizard.generated_document_checkboxes = self._get_generated_documents(
+                wizard.move_id,
+                invoice_edi_format=wizard.invoice_edi_format,
+            )
 
     @api.depends('move_id')
     def _compute_pdf_report_id(self):
@@ -370,6 +384,8 @@ class AccountMoveSendWizard(models.TransientModel):
                 'mail_subject': self.subject,
                 'mail_partner_ids': self.mail_partner_ids.ids,
             })
+        if not self.sending_methods:
+            send_settings['generated_documents'] = self._get_selected_checkboxes(self.generated_document_checkboxes)
         if self.display_attachments_widget:
             send_settings['mail_attachments_widget'] = self.mail_attachments_widget
         return send_settings
