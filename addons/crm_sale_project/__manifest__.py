@@ -1,6 +1,6 @@
 {
-    'name': 'CRM - Project',
-    'summary': 'Project Generation from Opportunities',
+    'name': 'Projects from Opportunities',
+    'summary': 'Create projects from opportunities',
     'category': 'Sales/CRM',
     'depends': [
         'sale_project',
