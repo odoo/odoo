@@ -21,7 +21,6 @@ function getTocAndHeadingId(headingEl) {
 
 export class TableOfContentOptionPlugin extends Plugin {
     static id = "tableOfContentOption";
-    static dependencies = ["remove"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         builder_actions: {
@@ -39,6 +38,10 @@ export class TableOfContentOptionPlugin extends Plugin {
             draggable: false,
         },
         is_unremovable_selectors: ".s_table_of_content_navbar_wrap, .s_table_of_content_main",
+        remove_when_empty_selectors: {
+            selector: ".s_table_of_content_main",
+            remove: ".s_table_of_content",
+        },
         content_not_editable_selectors: ".s_table_of_content_navbar",
         anchor_allowed_selectors: ".s_table_of_content_main > *",
         anchor_excluded_selectors:
@@ -66,11 +69,6 @@ export class TableOfContentOptionPlugin extends Plugin {
                 className.startsWith("table_of_content_link_depth_")
             ),
         }));
-        if (tableOfContentMain.children.length === 0) {
-            // Remove the table of content if empty content.
-            this.dependencies.remove.removeElement(tableOfContent);
-            return;
-        }
         const targetedElements = "h1, h2, h3, h4, h5, h6";
         // Depth for each heading based on hierarchy
         const depthStack = [];

@@ -29,7 +29,7 @@ const cardImageSelector = ".o_card_img_wrapper > .o_card_img";
 
 export class CardImageOptionPlugin extends Plugin {
     static id = "cardImageOption";
-    static dependencies = ["remove", "history", "builderOptions"];
+    static dependencies = ["history", "builderOptions"];
     static shared = shared(["adaptRatio", "getDelta"]);
     /** @type {import("plugins").WebsiteResources} */
     resources = {
@@ -106,7 +106,7 @@ export class SetCoverImagePositionAction extends BuilderAction {
 }
 export class RemoveCoverImageAction extends BuilderAction {
     static id = "removeCoverImage";
-    static dependencies = ["builderOptions", "remove"];
+    static dependencies = ["builderOptions"];
     apply({ editingElement }) {
         const imageWrapperEl = editingElement.querySelector(".o_card_img_wrapper");
         imageWrapperEl.remove();

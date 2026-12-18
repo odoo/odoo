@@ -11,7 +11,7 @@ declare module "plugins" {
     import { MediaWebsitePlugin } from "@html_builder/core/media_website_plugin";
     import { OperationPlugin } from "@html_builder/core/operation_plugin";
     import { get_overlay_buttons, OverlayButtonsPlugin } from "@html_builder/core/overlay_buttons/overlay_buttons_plugin";
-    import { is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
+    import { is_node_empty_predicates, is_unremovable_selectors, remove_when_empty_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin} from "@html_builder/core/remove_plugin";
     import { on_saved_handlers, on_will_save_handlers, dirty_trackers, on_ready_to_save_document_handlers, SavePlugin } from "@html_builder/core/save_plugin";
     import { submit_button_selectors } from "@html_builder/core/save_snippet_plugin";
     import { after_setup_editor_overrides, on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
@@ -170,6 +170,7 @@ declare module "plugins" {
         lower_panel_entries: lower_panel_entries;
         mark_color_level_selector_params: mark_color_level_selector_params;
         no_parent_containers: no_parent_containers;
+        remove_when_empty_selectors: remove_when_empty_selectors;
         savable_selectors: savable_selectors;
         so_content_addition_selectors: so_content_addition_selectors;
         so_snippet_addition_selectors: so_snippet_addition_selectors;

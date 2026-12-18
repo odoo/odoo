@@ -10,7 +10,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 
 export class LayoutOptionPlugin extends Plugin {
     static id = "LayoutOption";
-    static dependencies = ["clone", "selection"];
+    static dependencies = ["selection"];
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         on_cloned_handlers: this.onCloned.bind(this),

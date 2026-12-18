@@ -6,6 +6,7 @@ import { isUnremovableQWebElement } from "@html_editor/others/qweb_plugin";
 import { isEditable } from "@html_builder/utils/utils";
 import { closestElement, selectElements } from "@html_editor/utils/dom_traversal";
 import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
+import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils";
 
 /** @typedef {import("plugins").CSSSelector} CSSSelector */
 
@@ -21,6 +22,10 @@ import { BootstrapInstance } from "@web/core/utils/bootstrap_plugin";
  * @typedef {((el: HTMLElement) => boolean | undefined)[]} is_node_empty_predicates
  *
  * @typedef {CSSSelector[]} is_unremovable_selectors
+ * @typedef {{
+ *      selector: CSSSelector,
+ *      remove: CSSSelector,
+ * }[]} remove_when_empty_selectors
  */
 
 const removableNodePredicates = [
@@ -69,6 +74,7 @@ export class RemovePlugin extends Plugin {
                 return true;
             }
         },
+        normalize_processors: this.removeParentsOfEmptyElements.bind(this),
     };
     static shared = shared(["removeElement", "isEmptyAndRemovable"]);
 
@@ -219,6 +225,29 @@ export class RemovePlugin extends Plugin {
         }
 
         return nextTargetEl;
+    }
+
+    /**
+     * Removes the blocks registered in `remove_when_empty_selectors` whose
+     * content has no children left.
+     *
+     * @param {HTMLElement} root
+     * @returns {HTMLElement}
+     */
+    removeParentsOfEmptyElements(root) {
+        for (const { selector, remove } of this.getResource("remove_when_empty_selectors")) {
+            applyFunDependOnSelectorAndExclude(
+                (el) => {
+                    const toRemoveEl = el.closest(remove);
+                    if (el.children.length === 0 && toRemoveEl) {
+                        this.removeElement(toRemoveEl);
+                    }
+                },
+                root,
+                { selector }
+            );
+        }
+        return root;
     }
 
     getOptionsContainersElements() {
