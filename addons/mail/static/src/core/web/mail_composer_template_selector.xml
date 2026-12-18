@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates>
     <t t-name="mail.MailComposerTemplateSelector">
-        <Dropdown t-if="props.record.data.can_edit_body" menuClass="'mail-composer-template-dropdown'">
+        <Dropdown menuClass="'mail-composer-template-dropdown'">
             <button class="btn btn-light w-auto mail-composer-template-dropdown-btn" data-hotkey="t">
                 <i class="fa fa-fw fa-ellipsis-v"/>
             </button>
@@ -19,8 +19,8 @@
                 <DropdownItem t-if="state.templates.length >= this.limit" onSelected="() => this.onSelectTemplateSearchMoreBtnClick()">
                     <a href="#">Search More...</a>
                 </DropdownItem>
-                <div class="dropdown-divider"/>
-                <Dropdown menuClass="'mail-composer-template-dropdown'">
+                <div t-if="props.record.data.can_edit_body" class="dropdown-divider"/>
+                <Dropdown t-if="props.record.data.can_edit_body" menuClass="'mail-composer-template-dropdown'">
                     <div>Save as Template</div>
                     <t t-set-slot="content">
                         <div class="px-3 pb-1 text-muted">Overwrite Template</div>
