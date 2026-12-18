@@ -6,7 +6,6 @@ import {
     proxy,
     shallowEqual,
     signal,
-    t,
     untrack,
     useEffect,
     useListener,
@@ -342,36 +341,6 @@ export function useVisible(ref, cb, { ready = true } = {}) {
     );
     onWillUnmount(unobserve);
     return state;
-}
-
-export class MessageSelectionState {
-    selectedMessageId;
-    /** @type {import("@odoo/owl").Signal<Set<number>>} */
-    data = signal.Set(new Set(), { type: t.number() });
-
-    clearSelected() {
-        this.data().delete(this.selectedMessageId);
-    }
-
-    /** @param {import("models").Message} message */
-    isSelected(message) {
-        return this.data().has(message.id);
-    }
-
-    /** @param {import("models").Message} message */
-    setSelected(message) {
-        this.clearSelected();
-        this.data().add(message.id);
-        this.selectedMessageId = message.id;
-    }
-
-    get size() {
-        return this.data().size;
-    }
-}
-
-export function useMessageSelection() {
-    return new MessageSelectionState();
 }
 
 export function useMicrophoneVolume() {
