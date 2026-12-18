@@ -90,7 +90,7 @@ class ResourceCalendar(models.Model):
         help='Work time rate versus the full time working schedule: above 100 % when working more than the full time.')
     calendar_type = fields.Selection([
         ('fixed', 'Fixed'),
-        ('variable', 'Variable'),
+        ('variable', 'Flexible'),
         ('undefined', 'Undefined')],
         string='Calendar Type', default='fixed', required=True,
         help="""
