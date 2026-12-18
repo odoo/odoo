@@ -167,11 +167,7 @@ class AccountDocumentImportMixin(models.AbstractModel):
 
         # Call _extend_with_attachments at the end, because it commits the transaction.
         for record, file_data_group in zip(records, file_data_groups):
-            record_extended = record._extend_with_attachments(file_data_group, new=True)
-            if not record_extended:
-                record.message_post(
-                    body=self.env._("There was an error while importing the bill, you can find attached the incoming XML"),
-                )
+            record._extend_with_attachments(file_data_group, new=True)
 
         return records
 
@@ -300,7 +296,9 @@ class AccountDocumentImportMixin(models.AbstractModel):
         :param self:        An invoice on which to apply the attachments.
         :param files_data:  A list of file_data dicts, each representing an in-DB or extracted attachment.
         :param new:         If true, indicates that the invoice was newly created, will be passed to the decoder.
-        :return:            True if at least one document is successfully imported.
+        :return:            True if a document was successfully imported, a falsy value otherwise.
+                            Whenever the user should know, `_notify_attachment_not_imported`
+                            informs them why the document was not imported.
 
         ⚠️ Because this method commits the cursor, try to:
         (1) do as much work as possible before calling this method, and
@@ -328,20 +326,22 @@ class AccountDocumentImportMixin(models.AbstractModel):
                 "Attachment(s) %s not imported: no suitable decoder found.",
                 [file_data['name'] for file_data in files_data],
             )
-            return
+            # Unlike other files, an XML is meant to be imported, so not being able to is an error
+            if xml_file_data := next(filter(self._is_xml_file_data, files_data), None):
+                if xml_file_data['xml_tree'] is None:
+                    reason = self.env._("The file could not be read.")
+                else:
+                    reason = self.env._("The format isn't supported.")
+                self._notify_attachment_not_imported(xml_file_data, reason)
+            return False
 
         try:
             with rollbackable_transaction(self.env.cr):
                 reason_cannot_decode = file_data['decoder_info']['decoder'](self, file_data, new)
                 if reason_cannot_decode:
-                    self.message_post(
-                        body=self.env._(
-                            "Attachment %(filename)s not imported: %(reason)s",
-                            filename=file_data['name'],
-                            reason=reason_cannot_decode,
-                        )
-                    )
-                    return
+                    reason, notify_mode = reason_cannot_decode
+                    self._notify_attachment_not_imported(file_data, reason, notify_mode=notify_mode)
+                    return False
         except RedirectWarning:
             raise
         except Exception as e:
@@ -358,6 +358,35 @@ class AccountDocumentImportMixin(models.AbstractModel):
             return
         return True
 
+    @api.model
+    def _is_xml_file_data(self, file_data):
+        """ Whether the file was uploaded as an XML, as opposed to a PDF or an image possibly embedding one. """
+        origin_attachment = file_data['origin_attachment']
+        return origin_attachment.name.endswith('.xml') or origin_attachment.mimetype.endswith('/xml')
+
+    def _notify_attachment_not_imported(self, file_data, reason, notify_mode='chatter'):
+        """ Inform the user that an attachment was not imported.
+
+        An XML is uploaded to be imported, so not importing it is always posted on the chatter.
+        A PDF or an image is attached first and imported when possible, so the decoder may ask
+        for a simple notification instead.
+
+        :param file_data:   The file_data dict of the attachment that was not imported.
+        :param reason:      The reason, returned by the decoder or explaining why none applies.
+        :param notify_mode: 'chatter' to post the reason on the chatter, 'notification' to send
+                            it as a simple notification.
+        """
+        self.ensure_one()
+        message = self.env._(
+            "Attachment %(filename)s not imported: %(reason)s",
+            filename=file_data['name'],
+            reason=reason,
+        )
+        if notify_mode == 'notification' and not self._is_xml_file_data(file_data):
+            self.env.user._bus_send('simple_notification', {'type': 'warning', 'message': message})
+        else:
+            self.message_post(body=message)
+
     def _get_edi_decoder(self, file_data, new=False):
         """ Main method that should be overridden to implement decoders for various file types.
 
@@ -365,7 +394,9 @@ class AccountDocumentImportMixin(models.AbstractModel):
         :param new:       (optional) whether the business document was newly created.
         :return:          A dict with the following keys:
             - decoder:     The decoder function to use. This function should return either None
-                           if decoding was successful, or a string explaining why decoding failed.
+                           if decoding was successful, or a (reason, notify_mode) tuple explaining
+                           why decoding failed and how to inform the user, see
+                           `_notify_attachment_not_imported` for the available modes.
             - priority:    The priority of the decoder.
         """
         pass
