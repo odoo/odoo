@@ -36,6 +36,11 @@ class AccountMoveLine(models.Model):
                     and l.account_id.id == vals['account_id']
                     and l.cogs_origin_id.id == vals['cogs_origin_id']
                 )
+                accounts = cogs_line.product_id.with_company(account_move.company_id)._get_product_accounts()
+                if accounts['stock_valuation'] == accounts['expense']:
+                    # Edge case where the stock and expense accounts are the same: both COGS
+                    # lines cancel out on that account, so skip them and keep their old value.
+                    continue
                 if not locked and cogs_line:
                     vals['balance'] += cogs_line.balance
                     cogs_line.with_context(check_move_validity=False).write(vals)

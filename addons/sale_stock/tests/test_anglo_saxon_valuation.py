@@ -706,6 +706,43 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         self.assertEqual(delivery_move.value, -10)
         self.assertEqual(sum(self._get_expense_move_lines().mapped('balance')), 10)
 
+    def test_avco_revaluation_with_shared_cogs_account(self):
+        """
+        Revaluing must not fail when the stock and expense accounts are the same.
+
+        Receive 1 @ 8, then sell, deliver and invoice 1: the COGS pair is booked at 8,
+        both lines on the stock valuation account. The value of that reception is then
+        lowered to 6: the delivery move is revalued to 6, but the two COGS lines keep
+        their old value since they cancel out on that account.
+        """
+        self.product_avco_auto.invoice_policy = 'delivery'
+        self.product_avco_auto.property_account_expense_id = self.account_stock_valuation
+        in_move = self._make_in_move(self.product_avco_auto, 1, 8)
+
+        sale_order = self._so_deliver(self.product_avco_auto, 1, 12)
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+
+        cogs_lines = invoice.line_ids.filtered(
+            lambda line: line.display_type == 'cogs').sorted('price_unit', reverse=True)
+        self.assertRecordValues(cogs_lines, [
+            {'account_id': self.account_stock_valuation.id, 'balance': -8},
+            {'account_id': self.account_stock_valuation.id, 'balance': 8},
+        ])
+
+        in_move.value_manual = 6
+
+        self.assertEqual(sale_order.picking_ids.move_ids.value, -6)
+        self.assertEqual(
+            invoice.line_ids.filtered(lambda line: line.display_type == 'cogs'),
+            cogs_lines,
+        )
+        # Same account on both sides: the COGS lines keep their old value.
+        self.assertRecordValues(cogs_lines, [
+            {'balance': -8, 'price_unit': 8},
+            {'balance': 8, 'price_unit': -8},
+        ])
+
     def test_fifo_ordered_invoice_post_partial_delivery(self):
         """Receive 1@8, 1@10, so 2@12, standard price 12, deliver 1, invoice 2: the COGS amount
         should be 20: 1 really delivered at 10 and the other valued at the standard price 10."""
