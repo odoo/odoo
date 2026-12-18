@@ -377,93 +377,38 @@ test("[technical] does not crash when the viewer is closed before image load", a
     }).not.toThrow();
 });
 
-test("plain text file is viewable", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "channel1",
+for (const [kind, name, mimetype, viewable] of [
+    ["plain text", "test.txt", "text/plain", true],
+    ["HTML", "test.html", "text/html", true],
+    ["ODT", "test.odt", "application/vnd.oasis.opendocument.text", false],
+    [
+        "DOCX",
+        "test.docx",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        false,
+    ],
+]) {
+    test(`${kind} file is ${viewable ? "" : "not "}viewable`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({
+            channel_type: "channel",
+            name: "channel1",
+        });
+        const attachmentId = pyEnv["ir.attachment"].create({ name, mimetype });
+        pyEnv["mail.message"].create({
+            attachment_ids: [attachmentId],
+            body: "<p>Test</p>",
+            model: "discuss.channel",
+            res_id: channelId,
+            message_type: "comment",
+        });
+        await start();
+        await openDiscuss(channelId);
+        await waitFor(
+            `.o-mail-AttachmentContainer${viewable ? ".o-viewable" : ":not(.o-viewable)"}:count(1)`
+        );
     });
-    const attachmentId = pyEnv["ir.attachment"].create({
-        name: "test.txt",
-        mimetype: "text/plain",
-    });
-    pyEnv["mail.message"].create({
-        attachment_ids: [attachmentId],
-        body: "<p>Test</p>",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentContainer.o-viewable:count(1)");
-});
-
-test("HTML file is viewable", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "channel1",
-    });
-    const attachmentId = pyEnv["ir.attachment"].create({
-        name: "test.html",
-        mimetype: "text/html",
-    });
-    pyEnv["mail.message"].create({
-        attachment_ids: [attachmentId],
-        body: "<p>Test</p>",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentContainer.o-viewable:count(1)");
-});
-
-test("ODT file is not viewable", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "channel1",
-    });
-    const attachmentId = pyEnv["ir.attachment"].create({
-        name: "test.odt",
-        mimetype: "application/vnd.oasis.opendocument.text",
-    });
-    pyEnv["mail.message"].create({
-        attachment_ids: [attachmentId],
-        body: "<p>Test</p>",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentContainer:not(.o-viewable):count(1)");
-});
-
-test("DOCX file is not viewable", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "channel1",
-    });
-    const attachmentId = pyEnv["ir.attachment"].create({
-        name: "test.docx",
-        mimetype: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    });
-    pyEnv["mail.message"].create({
-        attachment_ids: [attachmentId],
-        body: "<p>Test</p>",
-        model: "discuss.channel",
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-AttachmentContainer:not(.o-viewable):count(1)");
-});
+}
 
 test("should not view attachment from click on non-viewable attachment in list containing a viewable attachment", async () => {
     const pyEnv = await startServer();
