@@ -1791,8 +1791,6 @@ class SaleOrder(models.Model):
                         if not points_per_unit:
                             continue
                         rule_points.extend([points_per_unit] * int(line.product_uom_qty))
-            # TODO(loti): this comment seems oddly placed...
-            # All checks have been passed we can now compute the points to give
             elif rule.reward_point_mode == "order":
                 points += rule.reward_point_amount
             elif rule.reward_point_mode == "money":
