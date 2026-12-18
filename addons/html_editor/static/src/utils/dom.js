@@ -194,14 +194,17 @@ export function cleanEmptyAncestors(node, cursors, exclude = () => false) {
  */
 export function cleanTextNode(node, char, cursors) {
     const removedIndexes = [];
-    node.textContent = node.textContent.replaceAll(char, (_, offset) => {
+    const newText = node.textContent.replaceAll(char, (_, offset) => {
         removedIndexes.push(offset);
         return "";
     });
-    if (isEmptyTextNode(node)) {
+    if (isEmptyTextNode(node.ownerDocument.createTextNode(newText))) {
+        // Remove the node as it is, without changing its text first: the
+        // removal must describe the node that is really removed.
         cursors?.update(callbacksForCursorUpdate.remove(node));
         node.remove();
     } else {
+        node.textContent = newText;
         cursors?.update((cursor) => {
             if (cursor.node === node) {
                 cursor.offset -= removedIndexes.filter((index) => cursor.offset > index).length;

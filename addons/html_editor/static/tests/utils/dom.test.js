@@ -167,6 +167,21 @@ describe("splitAroundUntil", () => {
 });
 
 describe("cleanTextNode", () => {
+    test("should remove an emptied text node without changing its text", async () => {
+        const p = document.createElement("p");
+        const text = document.createTextNode("\ufeff");
+        p.append(text);
+        const observer = new MutationObserver(() => {});
+        observer.observe(p, { childList: true, characterData: true, subtree: true });
+        cleanTextNode(text, "\ufeff");
+        const records = observer.takeRecords();
+        observer.disconnect();
+        // Only the removal is observed, and it describes the node as it was.
+        expect(records.map((record) => record.type)).toEqual(["childList"]);
+        expect(records[0].removedNodes[0]).toBe(text);
+        expect(text.data).toBe("\ufeff");
+        expect(p.childNodes.length).toBe(0);
+    });
     test("should remove ZWS before cursor and preserve it", async () => {
         const { editor, el } = await setupEditor("<p>\u200B[]text</p>");
         const cursors = editor.shared.selection.preserveSelection();
