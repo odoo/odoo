@@ -749,6 +749,29 @@ class TestPdpMessage(TestL10nFrPdpCommon, TestAccountMoveSendCommon):
                 }})
         self.assertFalse(move.pdp_lifecycle_residual)
 
+    def test_paid_lifecycle_down_payment_tax_base(self):
+        tax = self.env['account.chart.template'].ref('tva_acq_specifique')
+        move = self._create_french_invoice(invoice_line_ids=[
+            Command.create({'product_id': self.product_a.id, 'price_unit': 1000.0, 'tax_ids': [Command.set(tax.ids)]}),
+            Command.create({
+                'name': 'Down payment',
+                'price_unit': 300.0,
+                'quantity': -1.0,
+                'tax_ids': [Command.set(tax.ids)],
+                'extra_tax_data': {
+                    'quantity': -1.0,
+                    'discount': 0.0,
+                    'price_unit': 300.0,
+                    'currency_id': self.env.company.currency_id.id,
+                    'manual_tax_amounts': {str(tax.id): {'base_amount': -300.01, 'base_amount_currency': -300.01}},
+                },
+            }),
+        ])
+        self.assertEqual(move.amount_total, 759.5)
+        self.assertEqual(self.env['pdp.response.wizard']._get_payments_data_fully_paid(move), [
+            {'amount_changed': False, 'type_code': 'MEN', 'amount': '759.50', 'currency': 'EUR', 'tax_percent': '8.50'},
+        ])
+
     def test_paid_lifecycle_fully_paid_credit_note(self):
         invoice = self._create_french_invoice()
         invoice.action_post()
