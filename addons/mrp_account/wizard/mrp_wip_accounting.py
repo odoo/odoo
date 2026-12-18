@@ -81,12 +81,22 @@ class MrpAccountWipAccounting(models.TransientModel):
             date = datetime.now().replace(hour=23, minute=59, second=59)
         compo_value_by_account = defaultdict(float)
         company_valuation_account = self.env['product.category']._fields['property_stock_valuation_account_id'].get_company_dependent_fallback(self.env['product.category'])
-        for ml in productions.move_raw_ids.move_line_ids:
-            if not ml.picked or not ml.quantity or ml.date > date:
-                continue
-            unit_cost = ml.product_id.lot_valuated and ml.lot_id and ml.lot_id.standard_price or ml.product_id.standard_price
-            account = ml.product_id._get_product_accounts()['stock_valuation']
-            compo_value_by_account[account] += ml.quantity_product_uom * unit_cost
+
+        def add_component_value(ml):
+            if ml.quantity and ml.date <= date:
+                unit_cost = ml.product_id.lot_valuated and ml.lot_id and ml.lot_id.standard_price or ml.product_id.standard_price
+                account = ml.product_id._get_product_accounts()['stock_valuation']
+                compo_value_by_account[account] += ml.quantity_product_uom * unit_cost
+
+        productions_with_picked_moves = productions.filtered(lambda mo: any(move.picked for move in mo.move_raw_ids))
+        # MOs with picked components: only the picked quantities are in WIP
+        for ml in productions_with_picked_moves.move_raw_ids.move_line_ids:
+            if ml.picked:
+                add_component_value(ml)
+        # MOs without any picked component: the reserved quantities are considered in WIP
+        for ml in (productions - productions_with_picked_moves).move_raw_ids.move_line_ids:
+            add_component_value(ml)
+
         sum_compo_value = sum(compo_value_by_account.values())
         overhead_value = productions.workorder_ids._cal_cost(date)
         if not compo_value_by_account:
