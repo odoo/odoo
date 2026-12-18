@@ -47,9 +47,9 @@
                 </div>
             </div>
             <div class="card" t-if="traceback">
-                <h4 class="card-header">
+                <h2 class="h4 card-header">
                     <a data-bs-toggle="collapse" href="#error_traceback">Traceback</a>
-                </h4>
+                </h2>
                 <div id="error_traceback" t-attf-class="collapse #{not error_message and not qweb_exception and 'show'}">
                     <div class="card-body">
                         <pre id="exception_traceback" t-out="traceback"/>
