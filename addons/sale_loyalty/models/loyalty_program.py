@@ -11,17 +11,15 @@ class LoyaltyProgram(models.Model):
 
     def _compute_order_count(self):
         # An order should count only once PER program but may appear in multiple programs
-        read_group_res = self.env["sale.order.line"]._read_group(
-            domain=[("reward_id", "in", self.reward_ids.ids)],
-            groupby=["order_id"],
-            aggregates=["reward_id:array_agg"],
-        )
-        for program in self:  # TODO(loti): ugly and unclear. Find a better way.
-            program_reward_ids = program.reward_ids.ids
-            program.order_count = sum(
-                any(id_ in reward_ids for id_ in program_reward_ids)
-                for __, reward_ids in read_group_res
+        order_count_per_program = dict(
+            self.env["sale.order.line"]._read_group(
+                domain=[("reward_id.program_id", "in", self.ids)],
+                groupby=["reward_id.program_id"],
+                aggregates=["order_id:count_distinct"],
             )
+        )
+        for program in self:
+            program.order_count = order_count_per_program.get(program, 0)
 
     def _compute_total_order_count(self):
         super()._compute_total_order_count()
