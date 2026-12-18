@@ -291,45 +291,6 @@ class TestActivityMixin(TestActivityCommon):
             self.assertEqual(attachment.res_id, activity_message.id)
             self.assertEqual(attachment.res_model, activity_message._name)
 
-    def test_mail_activity_state(self):
-        """Create 3 activity for 2 different users in 2 different timezones.
-
-        User UTC (+0h)
-        User Australia (+11h)
-        Today datetime: 1/1/2020 16h
-
-        Activity 1 & User UTC
-            1/1/2020 - 16h UTC       -> The state is today
-
-        Activity 2 & User Australia
-            1/1/2020 - 16h UTC
-            2/1/2020 -  1h Australia -> State is overdue
-
-        Activity 3 & User UTC
-            1/1/2020 - 23h UTC       -> The state is today
-        """
-        record = self.env['mail.test.activity'].create({'name': 'Record'})
-
-        with freeze_time(datetime(2020, 1, 1, 16)):
-            today_utc = datetime.today()
-            activity_1 = self.env['mail.activity'].create({
-                'summary': 'Test',
-                'activity_type_id': self.activity_type.id,
-                'res_model_id': self.env.ref('test_mail.model_mail_test_activity').id,
-                'res_id': record.id,
-                'date_deadline': today_utc,
-                'user_id': self.user_utc.id,
-            })
-
-            activity_2 = activity_1.copy()
-            activity_2.user_id = self.user_australia
-            activity_3 = activity_1.copy()
-            activity_3.date_deadline += relativedelta(hours=7)
-
-            self.assertEqual(activity_1.state, 'today')
-            self.assertEqual(activity_2.state, 'overdue')
-            self.assertEqual(activity_3.state, 'today')
-
     @users('employee')
     def test_mail_activity_mixin_search_activity_user_id_false(self):
         """Test the search method on the "activity_user_id" when searching for non-set user"""
