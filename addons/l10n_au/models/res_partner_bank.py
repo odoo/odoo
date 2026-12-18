@@ -14,3 +14,10 @@ class ResPartnerBank(models.Model):
         if account_type == 'bank' and re.match(r"^(?=.*[1-9])[ \-\d]{0,9}$", account_number or ''):
             return 'aba'
         return account_type
+
+    @api.depends('clearing_number', 'clearing_label_id')
+    def _compute_display_name(self):
+        super()._compute_display_name()
+        for account in self._filtered_access('read'):
+            if bsb := account._get_clearing_number('AU'):
+                account.display_name = f'{bsb} - {account.display_name}'
