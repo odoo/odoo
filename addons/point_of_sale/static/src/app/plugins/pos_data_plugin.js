@@ -4,7 +4,7 @@ import { ORM } from "@web/core/orm_plugin";
 import { Mutex } from "@web/core/utils/concurrency";
 import { debounce } from "@web/core/utils/timing";
 import IndexedDB from "../models/utils/indexed_db";
-import { DataServiceOptions } from "../models/data_service_options";
+import { PosDataPluginOptions } from "./pos_data_plugin_options";
 import { getOnNotified, uuidv4 } from "@point_of_sale/utils";
 import {
     ConnectionLostError,
@@ -64,7 +64,7 @@ export class PosDataPlugin extends Plugin {
 
         this.mutex = markRaw(new Mutex());
         this.indexedDBMutex = markRaw(new Mutex());
-        this.opts = new DataServiceOptions();
+        this.opts = new PosDataPluginOptions();
         this.debouncedSynchronizeLocalDataInIndexedDB = debounce(
             this.synchronizeLocalDataInIndexedDB.bind(this),
             300
@@ -253,7 +253,7 @@ export class PosDataPlugin extends Plugin {
     async initIndexedDB(relations) {
         this.requestPersistentStorage();
         // This method initializes indexedDB with all models loaded into the PoS. The default key is ID.
-        // But some models have another key configured in data_service_options.js. These models are
+        // But some models have another key configured in pos_data_plugin_options.js. These models are
         // generally those that can be created in the frontend.
         const allModelNames = Array.from(
             new Set([...Object.keys(relations), ...Object.keys(this.opts.databaseTable)])
