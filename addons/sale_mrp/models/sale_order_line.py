@@ -136,7 +136,9 @@ class SaleOrderLine(models.Model):
         # Specific case when we change the qty on a SO for a kit product.
         # We don't try to be too smart and keep a simple approach: we use the quantity of entire
         # kits that are currently in delivery
-        bom = self.env['mrp.bom'].sudo()._bom_find(self.product_id, bom_type='phantom', company_id=self.company_id.id)[self.product_id]
+        bom = self.env['mrp.bom']
+        if self.move_ids or previous_product_uom_qty:
+            bom = bom.sudo()._bom_find(self.product_id, bom_type='phantom', company_id=self.company_id.id)[self.product_id]
         if bom and self.move_ids:
             moves = self.move_ids.filtered(lambda r: r.state != 'cancel' and r.location_dest_usage != 'inventory')
             filters = self._get_incoming_outgoing_moves_filter()
