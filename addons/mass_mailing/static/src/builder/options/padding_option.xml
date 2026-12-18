@@ -7,17 +7,19 @@
             <BuilderNumberInput
                 title="this.env.langDir.builder === 'ltr' ? left : right"
                 styleAction="sameLangDir ? 'padding-left' : 'padding-right'"
+                min="0"
                 unit="'px'"/>
             <BuilderNumberInput
                 title="this.env.langDir.builder === 'ltr' ? right : left"
                 styleAction="sameLangDir ? 'padding-right' : 'padding-left'"
+                min="0"
                 unit="'px'"/>
         </BuilderRow>
     </t>
     <t t-name="mass_mailing.VerticalPaddingOption">
         <BuilderRow label.translate="Padding ↕">
-            <BuilderNumberInput title.translate="Top" styleAction="'padding-top'" unit="'px'"/>
-            <BuilderNumberInput title.translate="Bottom" styleAction="'padding-bottom'" unit="'px'"/>
+            <BuilderNumberInput title.translate="Top" styleAction="'padding-top'" min="0" unit="'px'"/>
+            <BuilderNumberInput title.translate="Bottom" styleAction="'padding-bottom'" min="0" unit="'px'"/>
         </BuilderRow>
     </t>
 </templates>

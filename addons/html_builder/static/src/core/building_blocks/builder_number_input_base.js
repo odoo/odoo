@@ -1,4 +1,5 @@
 import { t, useProps } from "@odoo/owl";
+import { normalizeDecimalSeparator, toDecimalDisplay } from "../utils";
 import { BuilderInputBase, textInputBaseProps } from "./builder_input_base";
 
 export class BuilderNumberInputBase extends BuilderInputBase {
@@ -24,11 +25,13 @@ export class BuilderNumberInputBase extends BuilderInputBase {
                 return;
             }
             const step = this.props.step || 1;
-            const values = e.target.value.split(" ").map((number) => parseFloat(number) || 0);
+            const values = e.target.value
+                .split(" ")
+                .map((number) => parseFloat(normalizeDecimalSeparator(number)) || 0);
             values.forEach((value, i) => {
                 values[i] = this.props.clampValue(value + (e.key === "ArrowUp" ? step : -step));
             });
-            const value = values.join(" ");
+            const value = toDecimalDisplay(values.join(" "));
             e.target.value = value;
             this.props.preview(value);
             this.props.onKeydownArrow?.(e);
@@ -38,14 +41,12 @@ export class BuilderNumberInputBase extends BuilderInputBase {
     }
 
     onBeforeInput(e) {
-        if (!this.props.composable) {
-            return;
-        }
-
         // We prevent the input if the user write an invalid char in the input.
         // If the user paste an incorrect input, it will be fixed when parsing
-        // the input after.
-        if (!e.data || e.data.length !== 1 || /[0-9\-.,\s]/.test(e.data)) {
+        // the input after. Spaces separate values, so only composable inputs
+        // accept them.
+        const allowedChar = this.props.composable ? /[0-9\-.,٫\s]/ : /[0-9\-.,٫]/;
+        if (!e.data || e.data.length !== 1 || allowedChar.test(e.data)) {
             return;
         }
 
