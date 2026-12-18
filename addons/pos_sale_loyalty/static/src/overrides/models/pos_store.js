@@ -9,8 +9,8 @@ patch(PosStore.prototype, {
         return super.updateRewards();
     },
 
-    async settleSO(sale_order, orderFiscalPos) {
-        await super.settleSO(sale_order, orderFiscalPos);
+    async settleSO(sale_order) {
+        await super.settleSO(sale_order);
         // Re-apply loyalty once, since it was suppressed during settle.
         this.updateRewards();
     },

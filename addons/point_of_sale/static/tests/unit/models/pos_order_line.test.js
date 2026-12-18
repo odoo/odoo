@@ -295,7 +295,16 @@ describe("Test taxes after fiscal position", () => {
         dataDict["pos.order"][0]["fiscal_position_id"] = 2;
         const data = models.loadConnectedData(dataDict);
         const orderLine = data["pos.order.line"][0];
-        const lineValues = orderLine.prepareBaseLineForTaxesComputationExtraValues();
+        const order = orderLine.order_id;
+
+        // Loaded line taxes are already after fiscal position
+        let lineValues = orderLine.prepareBaseLineForTaxesComputationExtraValues();
+        expect(lineValues.tax_ids.map((t) => t.id)).toEqual([1]);
+
+        // Changing the fiscal position remaps them from the product taxes
+        order.setFiscalPosition(false);
+        order.setFiscalPosition(models["account.fiscal.position"].get(2));
+        lineValues = orderLine.prepareBaseLineForTaxesComputationExtraValues();
         expect(lineValues.tax_ids.length).toBe(0);
     });
     test("Taxed Orderline orderline after fiscal position", async () => {

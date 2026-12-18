@@ -1,6 +1,6 @@
 import { test, describe, expect } from "@odoo/hoot";
 import { tick } from "@odoo/hoot-mock";
-import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
+import { createMappedTaxes, setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import {
     addProductLineToOrder,
@@ -112,6 +112,37 @@ describe("pos.order - loyalty", () => {
         const taxIds = rewardLine.tax_ids.map((tax) => tax.id);
         expect(taxIds).toInclude(percentTax.id);
         expect(taxIds).not.toInclude(fixedTax.id);
+    });
+
+    test("reward lines are rebuilt when the fiscal position changes", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const { fp1, fp2, tax, taxFp1, taxFp2 } = createMappedTaxes(store);
+        const order = store.addNewOrder({ fiscal_position_id: false });
+
+        // Program 8 is an auto cheapest discount (reward 4), restricted to pricelist 1.
+        deactivateAllProgramsExcept(store, [8]);
+        order.setPricelist(models["product.pricelist"].get(1));
+        models["product.template"].get(5).taxes_id = [tax];
+        models["loyalty.reward"].get(4).all_discount_product_ids = [
+            models["product.product"].get(5),
+        ];
+
+        await addProductLineToOrder(store, order, { templateId: 5, productId: 5 });
+        order.recomputeRewards();
+        const rewardTaxIds = () =>
+            order
+                .getOrderlines()
+                .filter((line) => line.is_reward_line)
+                .map((line) => line.tax_ids.map((t) => t.id));
+        expect(rewardTaxIds()).toEqual([[tax.id]]);
+
+        order.setFiscalPosition(fp1);
+        expect(rewardTaxIds()).toEqual([[taxFp1.id]]);
+        order.setFiscalPosition(fp2);
+        expect(rewardTaxIds()).toEqual([[taxFp2.id]]);
+        order.setFiscalPosition(false);
+        expect(rewardTaxIds()).toEqual([[tax.id]]);
     });
 
     test("a specific discount reward line excludes fixed tax", async () => {

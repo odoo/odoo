@@ -52,7 +52,6 @@ class PosOrderLine(models.Model):
         string='Taxes',
         readonly=True,
     )
-    tax_ids_after_fiscal_position = fields.Many2many('account.tax', compute='_get_tax_ids_after_fiscal_position', string='Taxes to Apply')
     product_uom_id = fields.Many2one('uom.uom', string='Product Unit', related='product_id.uom_id')
     currency_id = fields.Many2one('res.currency', related='order_id.currency_id')
     full_product_name = fields.Char('Full Product Name')
@@ -164,12 +163,10 @@ class PosOrderLine(models.Model):
 
     def _compute_amount_line_all(self, qty=None):
         self.ensure_one()
-        fpos = self.order_id.fiscal_position_id
-        tax_ids_after_fiscal_position = fpos.map_tax(self.tax_ids)
         price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
         line_qty = qty or self.qty
         line_qty = -abs(line_qty) if self.order_id.is_refund_or_negative() else line_qty  # All lines quantity must be negative in refund
-        taxes = tax_ids_after_fiscal_position.compute_all(
+        taxes = self.tax_ids.compute_all(
             price,
             self.order_id.currency_id,
             line_qty,
@@ -187,9 +184,10 @@ class PosOrderLine(models.Model):
             price = self.order_id.pricelist_id._get_product_price(
                 self.product_id, self.qty or 1.0, currency=self.currency_id,
             )
-            self.tax_ids = self.product_id.taxes_id.filtered_domain(self.env['account.tax']._check_company_domain(self.company_id))
-            tax_ids_after_fiscal_position = self.order_id.fiscal_position_id.map_tax(self.tax_ids)
-            self.price_unit = self.env['account.tax']._fix_tax_included_price_company(price, self.tax_ids, tax_ids_after_fiscal_position, self.company_id)
+            product_tax_ids = self.product_id.taxes_id._filter_taxes_by_company(self.company_id)
+            # combo lines carry no taxes, their combo item lines do
+            self.tax_ids = self.product_id.type != 'combo' and self.order_id.fiscal_position_id.map_tax(product_tax_ids)
+            self.price_unit = self.env['account.tax']._fix_tax_included_price_company(price, product_tax_ids, self.tax_ids, self.company_id)
             self._onchange_qty()
 
     @api.onchange('qty', 'discount', 'price_unit', 'tax_ids')
@@ -205,15 +203,20 @@ class PosOrderLine(models.Model):
         if self.product_id:
             price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
             self.price_subtotal = self.price_subtotal_incl = price * self.qty
-            if (self.tax_ids):
-                taxes = self.tax_ids_after_fiscal_position.compute_all(price, self.order_id.currency_id, self.qty, product=self.product_id, partner=False)
+            if self.tax_ids:
+                taxes = self.tax_ids.compute_all(price, self.order_id.currency_id, self.qty, product=self.product_id, partner=False)
                 self.price_subtotal = taxes['total_excluded']
                 self.price_subtotal_incl = taxes['total_included']
 
-    @api.depends('order_id', 'order_id.fiscal_position_id', 'tax_ids')
-    def _get_tax_ids_after_fiscal_position(self):
-        for line in self:
-            line.tax_ids_after_fiscal_position = line.order_id.fiscal_position_id.map_tax(line.tax_ids)
+    def _get_taxes_before_fiscal_position(self):
+        """ Taxes remapped when the fiscal position changes, None to keep the line taxes. """
+        self.ensure_one()
+        if (not self.product_id or self.refunded_orderline_id
+                or self.product_id in self.env['pos.preset'].search([]).service_fee_product_id):
+            return None
+        if self.product_id.type == 'combo':
+            return self.env['account.tax']
+        return self.product_id.taxes_id._filter_taxes_by_company(self.company_id)
 
     def _prepare_reference_vals(self):
         return {
@@ -253,7 +256,7 @@ class PosOrderLine(models.Model):
 
     def _get_discount_amount(self):
         self.ensure_one()
-        original_price = self.tax_ids_after_fiscal_position.compute_all(self.price_unit, self.currency_id, self.qty, product=self.product_id, partner=self.order_id.partner_id)['total_included']
+        original_price = self.tax_ids.compute_all(self.price_unit, self.currency_id, self.qty, product=self.product_id, partner=self.order_id.partner_id)['total_included']
         # Use magnitudes and reapply the line sign
         sign = -1 if self.price_unit * self.qty < 0 else 1
         return sign * (abs(original_price) - abs(self.price_subtotal_incl))
@@ -270,7 +273,7 @@ class PosOrderLine(models.Model):
 
     def _get_price_no_discount(self, config_id):
         def get_total(line):
-            data = self.tax_ids_after_fiscal_position.compute_all(line.price_unit, line.currency_id, self.qty, product=line.product_id, partner=line.order_id.partner_id)
+            data = self.tax_ids.compute_all(line.price_unit, line.currency_id, self.qty, product=line.product_id, partner=line.order_id.partner_id)
             return (
                 data['total_included']
                 if config_id.iface_tax_included == "total"
@@ -320,7 +323,7 @@ class PosOrderLine(models.Model):
                     currency_id=record.order_id.currency_id,
                     rate=record.order_id.currency_rate,
                     product_id=line.product_id,
-                    tax_ids=line.tax_ids_after_fiscal_position,
+                    tax_ids=line.tax_ids,
                     price_unit=line.price_unit,
                     quantity=quantity,
                     discount=line.discount,

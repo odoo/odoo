@@ -14,7 +14,7 @@ patch(PosStore.prototype, {
         }
         return super.addLineToCurrentOrder(vals, opt, configure);
     },
-    async settleSO(saleOrder, orderFiscalPos) {
+    async settleSO(saleOrder) {
         // A ticket whose sale period is over is not loaded at session start
         const ticketIds = saleOrder.order_line
             .map((soLine) => soLine.raw.event_ticket_id)

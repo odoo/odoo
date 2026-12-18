@@ -60,3 +60,6 @@ class PosOrderLine(models.Model):
         if self.is_reward_line:
             return abs(self.price_subtotal_incl)
         return super()._get_discount_amount_for_report()
+
+    def _get_taxes_before_fiscal_position(self):
+        return None if self.is_reward_line else super()._get_taxes_before_fiscal_position()

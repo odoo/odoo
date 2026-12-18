@@ -35,6 +35,23 @@ export class PosOrderAccounting extends Base {
         this._prices.unit = this._constructPriceData({ baseLineOpts: { quantity: 1 } });
     }
 
+    mapTaxes(taxes, fiscalPosition = this.fiscal_position_id) {
+        return fiscalPosition ? fiscalPosition.getTaxesAfterFiscalPosition(taxes) : [...taxes];
+    }
+
+    // Lines hold the mapped taxes: remap them before setting the fiscal position.
+    setFiscalPosition(fiscalPosition) {
+        if (this.fiscal_position_id?.id !== fiscalPosition?.id) {
+            for (const line of this.lines) {
+                const taxes = line.getTaxesBeforeFiscalPosition();
+                if (taxes) {
+                    line.tax_ids = this.mapTaxes(taxes, fiscalPosition || false);
+                }
+            }
+        }
+        this.fiscal_position_id = fiscalPosition || false;
+    }
+
     get paymentAmountInCurrency() {
         return this.formatAmountInCurrency(this.totalDue, this.orderCurrency);
     }

@@ -324,7 +324,7 @@ class CommonPosTest(AccountTestInvoicingCommon):
         })
 
         # Re-trigger prices computation
-        order.lines._onchange_amount_line_all()
+        order._onchange_fiscal_position_id()
         order._compute_prices()
 
         if data.get('payment_data'):

@@ -68,7 +68,7 @@ test("getProductInfo: VAT uses pricelist price and fiscal-position-mapped tax", 
 
     const order = store.addNewOrder();
     order.pricelist_id = pricelist;
-    order.fiscal_position_id = fp;
+    order.setFiscalPosition(fp);
 
     const productInfo = await store.getProductInfo(productTemplate, 1, 0);
 

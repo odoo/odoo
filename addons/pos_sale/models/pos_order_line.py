@@ -52,3 +52,8 @@ class PosOrderLine(models.Model):
             'sale_order_line_id': False,  # Remove the sale order line id to be coherent with frontend refund
         })
         return data
+
+    def _get_taxes_before_fiscal_position(self):
+        # The taxes of the sale order line, they may differ from the product ones
+        taxes = super()._get_taxes_before_fiscal_position()
+        return self.sale_order_line_id.tax_ids if taxes is not None and self.sale_order_line_id else taxes

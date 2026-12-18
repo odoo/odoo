@@ -126,15 +126,25 @@ export class PosOrderlineAccounting extends Base {
     }
 
     get taxGroupLabels() {
-        let taxes_id = this.tax_ids;
-        if (this.order_id?.fiscal_position_id) {
-            taxes_id = this.order_id.fiscal_position_id.getTaxesAfterFiscalPosition(this.tax_ids);
-        }
         return [
             ...new Set(
-                taxes_id?.map((tax) => tax.tax_group_id.pos_receipt_label).filter((label) => label)
+                this.tax_ids
+                    ?.map((tax) => tax.tax_group_id.pos_receipt_label)
+                    .filter((label) => label)
             ),
         ].join(" ");
+    }
+
+    /**
+     * @returns {Object[]|null} taxes remapped when the fiscal position changes, null to keep the line taxes
+     */
+    getTaxesBeforeFiscalPosition() {
+        const keepTaxes =
+            !this.product_id ||
+            this.refunded_orderline_id ||
+            this.product_id.id === this.config.discount_product_id?.id ||
+            this.isServiceFeeLine();
+        return keepTaxes ? null : this.product_id.taxes_id;
     }
 
     delete(record, opts = {}) {
@@ -201,7 +211,6 @@ export class PosOrderlineAccounting extends Base {
      * Prepare extra values for the base line used in taxes computation.
      */
     prepareBaseLineForTaxesComputationExtraValues(customValues = {}) {
-        const order = this.order_id;
         const currency = this.config.currency_id;
         const extraValues = { currency_id: currency };
         const product = this.getProduct();
@@ -219,10 +228,6 @@ export class PosOrderlineAccounting extends Base {
             is_refund: this.isRefund(),
             ...customValues,
         };
-        if (order?.fiscal_position_id && product !== this.config.discount_product_id) {
-            // Recompute taxes based on product and fiscal position.
-            values.tax_ids = order.fiscal_position_id.getTaxesAfterFiscalPosition(values.tax_ids);
-        }
         return values;
     }
 

@@ -506,4 +506,8 @@ patch(PosOrder.prototype, {
         super.setPricelist(pricelist);
         this.recomputeRewards();
     },
+    setFiscalPosition(fiscalPosition) {
+        super.setFiscalPosition(fiscalPosition);
+        this.recomputeRewards();
+    },
 });
