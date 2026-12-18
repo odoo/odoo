@@ -7,7 +7,7 @@ from lxml import html
 from odoo.exceptions import AccessError
 from odoo.fields import Command
 from odoo.http.session import session_store
-from odoo.tests import HttpCase, common, tagged
+from odoo.tests import Form, HttpCase, common, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
@@ -325,6 +325,62 @@ class TestPage(common.TransactionCase):
         websites.write({'cookies_bar': False})
         self.assertFalse(self.env['website.page'].search(domain))
         self.assertFalse(websites.cookie_policy_id)
+
+
+@tagged('-at_install', 'post_install')
+class TestPagePropertiesInaccessibleParent(common.TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.website = cls.env.ref('base.default_website')
+        cls.home = cls._create_page('Home', '/home', is_published=True)
+        cls.child_1 = cls._create_page('Child 1', '/child-1', parent_id=cls.home.id)
+        cls.child_2 = cls._create_page('Child 2', '/child-2', parent_id=cls.child_1.id, is_published=True)
+        cls.child_3 = cls._create_page('Child 3', '/child-3', parent_id=cls.child_2.id, is_published=True)
+
+    @classmethod
+    def _create_page(cls, name, url, **values):
+        return cls.env['website.page'].create({
+            'name': name,
+            'type': 'qweb',
+            'arch': '<div/>',
+            'url': url,
+            **values,
+        })
+
+    def _properties(self, page, website=None):
+        return self.env['website.page.properties'].create({
+            'target_model_id': page.id,
+            'website_id': (website or self.website).id,
+        })
+
+    def test_unpublished_parent(self):
+        self.assertFalse(self._properties(self.child_1).has_inaccessible_parent, "Home is published")
+        self.assertTrue(self._properties(self.child_2).has_inaccessible_parent, "Child 1 is not published")
+        self.assertTrue(self._properties(self.child_3).has_inaccessible_parent, "Child 1 is in the breadcrumb of Child 3 too")
+
+    def test_restricted_parent(self):
+        for visibility, warning in (('connected', True), ('restricted_group', True), ('password', False)):
+            with self.subTest(visibility=visibility):
+                self.home.visibility = visibility
+                self.assertEqual(self._properties(self.child_1).has_inaccessible_parent, warning)
+
+    def test_archived_parent(self):
+        self.child_1.active = False
+        self.assertFalse(self._properties(self.child_2).has_inaccessible_parent, "Archived pages are not in the breadcrumb")
+
+    def test_parent_published_on_other_website(self):
+        other_website = self.env['website'].create({'name': 'Other website'})
+        self.home.website_id = other_website
+        self.assertTrue(self._properties(self.child_1).has_inaccessible_parent, "Home is not published on this website")
+        self.assertFalse(self._properties(self.child_1, other_website).has_inaccessible_parent)
+
+    def test_parent_picked_in_dialog(self):
+        with Form(self._properties(self.child_2)) as form:
+            self.assertTrue(form.has_inaccessible_parent)
+            form.parent_id = self.home
+            self.assertFalse(form.has_inaccessible_parent, "The warning follows the parent picked in the dialog")
 
 
 @tagged('-at_install', 'post_install')

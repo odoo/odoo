@@ -206,6 +206,7 @@ class WebsitePageProperties(models.TransientModel):
         help="Improve navigation and hierarchy of site by adding parent page in breadcrumbs format.")
     parent_id = fields.Many2one(related='target_model_id.parent_id', readonly=False,
         ui_domain="['|', ('website_id', '=?', website_id), ('website_id', '=', False), ('id', '!=', target_model_id)]")
+    has_inaccessible_parent = fields.Boolean(compute='_compute_has_inaccessible_parent')
     old_url = fields.Char()
     redirect_old_url = fields.Boolean(default=False, store=False)
     redirect_type = fields.Selection(
@@ -245,6 +246,18 @@ class WebsitePageProperties(models.TransientModel):
     def _compute_has_parent_page(self):
         for page in self:
             page.has_parent_page = bool(page.parent_id)
+
+    @api.depends('parent_id')
+    def _compute_has_inaccessible_parent(self):
+        for record in self:
+            # the RPC context has host_id, not website_id
+            parent = record.parent_id.with_context(website_id=record.website_id.id)
+            record.has_inaccessible_parent = any(
+                # a password page stays linked, to its password form
+                not page.website_published or page.visibility not in ('public', 'password')
+                # parent_ids skips archived pages, a Many2one does not
+                for page in parent.filtered('active') + parent.parent_ids
+            )
 
     @api.onchange('has_parent_page')
     def _onchange_has_parent_page(self):
