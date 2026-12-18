@@ -3,6 +3,8 @@
 from unittest.mock import patch
 from urllib.parse import quote as url_quote
 
+from freezegun import freeze_time
+
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
@@ -108,6 +110,35 @@ class TestPaymentTransaction(MercadoPagoCommon, PaymentHttpCommon):
                     "reference": {"id": self.MP_PAYMENT_ID},
                 },
             },
+        )
+
+    @freeze_time("2026-11-17 09:37:52")
+    def test_preference_update_payload_sets_cash_payment_expiration_date(self):
+        """Test that cash payment vouchers expire after the number of days set on the provider."""
+        self.provider.mercado_pago_cash_payment_days_to_settle = 5
+        tx = self._create_transaction(flow="redirect")
+        self.assertDictEqual(
+            tx._mercado_pago_prepare_preference_update_request_payload(),
+            {"expires": True, "date_of_expiration": "2026-11-22T09:37:52.000+00:00"},
+        )
+
+    @freeze_time("2026-11-17 09:37:52")
+    def test_preference_is_updated_with_cash_payment_expiration_date(self):
+        """Test that the preference is updated with the cash payment expiration date once
+        created."""
+        tx = self._create_transaction(flow="redirect")
+        preference_data = {"id": "pref-123", "init_point": "https://dummy.com/checkout"}
+        with patch(
+            "odoo.addons.payment.models.payment_transaction.PaymentTransaction._send_api_request",
+            return_value=preference_data,
+        ) as request_mock:
+            tx._get_specific_rendering_values({})
+        self.assertEqual(request_mock.call_count, 2)
+
+        update_call = request_mock.call_args_list[1]
+        self.assertEqual(update_call.args, ("PUT", "/checkout/preferences/pref-123"))
+        self.assertDictEqual(
+            update_call.kwargs["json"], tx._mercado_pago_prepare_preference_update_request_payload()
         )
 
     @mute_logger("odoo.addons.payment.models.payment_transaction")
