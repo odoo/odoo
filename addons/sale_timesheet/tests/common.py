@@ -10,28 +10,6 @@ class TestCommonSaleTimesheet(TestSaleProjectCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_data_2 = cls.setup_other_company()
-
-        cls.user_employee_company_B = mail_new_test_user(
-            cls.env,
-            name='Gregor Clegane Employee',
-            login='gregor',
-            email='gregor@example.com',
-            notification_type='email',
-            groups='base.group_user',
-            company_id=cls.company_data_2['company'].id,
-            company_ids=[cls.company_data_2['company'].id],
-        )
-        cls.user_manager_company_B = mail_new_test_user(
-            cls.env,
-            name='Cersei Lannister Manager',
-            login='cersei',
-            email='cersei@example.com',
-            notification_type='email',
-            groups='base.group_user',
-            company_id=cls.company_data_2['company'].id,
-            company_ids=[cls.company_data_2['company'].id, cls.env.company.id],
-        )
         # What's important here is that this user does not have access to read Sales data,
         # but can still log time on a timesheet.
         cls.user_employee_without_sales_access = mail_new_test_user(
@@ -52,18 +30,6 @@ class TestCommonSaleTimesheet(TestSaleProjectCommon):
             'hourly_cost': 45,
         })
 
-        cls.employee_company_B = cls.env['hr.employee'].create({
-            'name': 'Gregor Clegane',
-            'user_id': cls.user_employee_company_B.id,
-            'hourly_cost': 15,
-        })
-
-        cls.manager_company_B = cls.env['hr.employee'].create({
-            'name': 'Cersei Lannister',
-            'user_id': cls.user_manager_company_B.id,
-            'hourly_cost': 45,
-        })
-        
         cls.employee_without_sales_access = cls.env['hr.employee'].create({
             'name': 'Tyrion Lannister',
             'user_id': cls.user_employee_without_sales_access.id,
@@ -73,12 +39,6 @@ class TestCommonSaleTimesheet(TestSaleProjectCommon):
         # Account and project
         cls.analytic_account_sale.name = 'Project for selling timesheet - AA'
         cls.analytic_plan, _other_plans = cls.env['account.analytic.plan']._get_all_plans()
-        cls.analytic_account_sale_company_B = cls.env['account.analytic.account'].create({
-            'name': 'Project for selling timesheet Company B - AA',
-            'code': 'AA-2030',
-            'plan_id': cls.analytic_plan.id,
-            'company_id': cls.company_data_2['company'].id,
-        })
 
         # Create projects
         Project = cls.env['project.project']
@@ -277,6 +237,47 @@ class TestCommonSaleTimesheet(TestSaleProjectCommon):
             'project_id': False,
             'invoice_policy': 'delivery',
             'service_type': 'timesheet',
+        })
+
+    @classmethod
+    def _setup_company_b(cls):
+        cls.company_data_2 = cls.setup_other_company()
+
+        cls.user_employee_company_B = mail_new_test_user(
+            cls.env,
+            name='Gregor Clegane Employee',
+            login='gregor',
+            email='gregor@example.com',
+            notification_type='email',
+            groups='base.group_user',
+            company_id=cls.company_data_2['company'].id,
+            company_ids=[cls.company_data_2['company'].id],
+        )
+        cls.user_manager_company_B = mail_new_test_user(
+            cls.env,
+            name='Cersei Lannister Manager',
+            login='cersei',
+            email='cersei@example.com',
+            notification_type='email',
+            groups='base.group_user',
+            company_id=cls.company_data_2['company'].id,
+            company_ids=[cls.company_data_2['company'].id, cls.env.company.id],
+        )
+        cls.employee_company_B = cls.env['hr.employee'].create({
+            'name': 'Gregor Clegane',
+            'user_id': cls.user_employee_company_B.id,
+            'hourly_cost': 15,
+        })
+        cls.manager_company_B = cls.env['hr.employee'].create({
+            'name': 'Cersei Lannister',
+            'user_id': cls.user_manager_company_B.id,
+            'hourly_cost': 45,
+        })
+        cls.analytic_account_sale_company_B = cls.env['account.analytic.account'].create({
+            'name': 'Project for selling timesheet Company B - AA',
+            'code': 'AA-2030',
+            'plan_id': cls.analytic_plan.id,
+            'company_id': cls.company_data_2['company'].id,
         })
 
     def setUp(self):
