@@ -6,11 +6,9 @@
         <field name="model">res.partner.grade</field>
         <field name="inherit_id" ref="website_partnership.view_partner_grade_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[hasclass('oe_title')]" position="after">
-                <group>
-                    <field name="partner_weight"/>
-                </group>
-            </xpath>    
+            <field name="default_pricelist_id" position="before">
+                <field name="partner_weight"/>
+            </field>
         </field>
     </record>
 </odoo>
