@@ -753,3 +753,16 @@ class TestDevice(TestHttpBase):
         self.assertNotIn('error', result, result.get('error', {}).get('data', {}).get('message'))
         [admin_session] = result['result'][0]['session_ids']
         self.assertEqual(admin_session['user_agent'], USER_AGENT_linux_chrome)
+
+    def test_ensure_session_information_in_onchange(self):
+        # The sessions of a user are read on a new record during an onchange
+        # of the user form: `session.user_id` is then a new record.
+        self.authenticate(self.user_admin.login, self.user_admin.login)
+        self.hit('2024-01-01 08:00:00', '/test_http/greeting-user?readonly=0',
+                 headers={'User-Agent': USER_AGENT_linux_chrome})
+
+        result = self.user_admin.onchange(
+            {'name': 'Mitchell Admin 2'}, ['name'],
+            {'name': {}, 'session_ids': {'fields': {'user_agent': {}}}},
+        )
+        self.assertEqual(result['value'], {}, "The sessions are not changed by the onchange")
