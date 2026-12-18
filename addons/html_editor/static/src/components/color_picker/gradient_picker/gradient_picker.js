@@ -45,9 +45,13 @@ export class GradientPicker extends Component {
         this.onToggleRepeatingBound = this.onToggleRepeating.bind(this);
         this.isMobileOS = isMobileOS();
 
-        // Apply the previewed custom color when the popover is closed.
+        // Apply the previewed custom color when the popover is closed. An
+        // unchanged gradient is not applied again: it would replace the
+        // original value (e.g. palette colors) by its parsed colors.
         this.props.setOnCloseCallback?.(() => {
-            this.onColorGradientChange();
+            if (this.cssGradients[this.state.type] !== this.initialGradient) {
+                this.onColorGradientChange();
+            }
         });
 
         this.props.setOperationCallbacks?.({
@@ -63,6 +67,7 @@ export class GradientPicker extends Component {
         if (this.props.selectedGradient && isColorGradient(this.props.selectedGradient)) {
             // initialization of the gradient with the selected value
             this.setGradientFromString(this.props.selectedGradient);
+            this.initialGradient = this.cssGradients[this.state.type];
         } else {
             // initialization of the gradient with default value
             this.onColorGradientPreview();
