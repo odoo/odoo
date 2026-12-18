@@ -4,8 +4,6 @@ from collections import defaultdict
 from datetime import date, datetime, time, timedelta, UTC
 from zoneinfo import ZoneInfo
 
-from dateutil.relativedelta import relativedelta
-
 from odoo import api, models
 from odoo.tools.date_utils import sum_intervals
 from odoo.tools.intervals import Intervals
@@ -445,8 +443,8 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
         Rules are those of the current companies (or without company), filtered by
         ``rule_operator`` and period. Daily rules are evaluated on each employee's covering date
-        range, weekly rules on that range widened to whole weeks; both results are applied
-        together through :meth:`_apply_record_output`.
+        range. Weekly rules are evaluated by week start, on that range widened to the whole weeks
+        of their start. All the results are applied together through :meth:`_apply_record_output`.
 
         :param list affected: ``(employee, date_from, date_to)`` tuples: dates in the employee's
             timezone, or UTC datetimes (naive or aware), evaluated on their dates in the
@@ -495,22 +493,19 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             r[0] = df if r[0] is None else min(r[0], df)
             r[1] = dt if r[1] is None else max(r[1], dt)
 
-        weekly_starts = {int(r.week_start or '0') for r in week_rules}
-        week_rules_ranges = {}
-        if weekly_starts:
-            for employee, (df, dt) in day_rules_ranges.items():
-                wdf, wdt = df, dt
-                for ws in weekly_starts:
-                    wdf = min(wdf, wdf - relativedelta(days=(wdf.weekday() - ws) % 7))
-                    wdt = max(wdt, wdt + relativedelta(days=(ws - 1 - wdt.weekday()) % 7))
-                week_rules_ranges[employee] = (wdf, wdt)
-
-        day_excess, day_deficit, day_active_iv = self._collect_time_rule_outputs(day_rules, day_rules_ranges)
-        week_excess, week_deficit, week_active_iv = self._collect_time_rule_outputs(week_rules, week_rules_ranges)
-
-        merged_excess = self._merge_rule_outputs(day_excess, week_excess)
-        merged_deficit = self._merge_rule_outputs(day_deficit, week_deficit)
-        merged_active_iv = self._merge_active_iv(day_active_iv, week_active_iv)
+        merged_excess, merged_deficit, merged_active_iv = self._collect_time_rule_outputs(day_rules, day_rules_ranges)
+        # Each week start is evaluated on its own whole weeks, as in the weekly cron. A range
+        # widened to the weeks of another start would only cover part of some weeks.
+        for start_rules in week_rules.grouped(lambda r: r.week_start or '0').values():
+            rule = start_rules[0]
+            week_rules_ranges = {
+                employee: (rule._get_period(df)[0], rule._get_period(dt)[1])
+                for employee, (df, dt) in day_rules_ranges.items()
+            }
+            week_excess, week_deficit, week_active_iv = self._collect_time_rule_outputs(start_rules, week_rules_ranges)
+            merged_excess = self._merge_rule_outputs(merged_excess, week_excess)
+            merged_deficit = self._merge_rule_outputs(merged_deficit, week_deficit)
+            merged_active_iv = self._merge_active_iv(merged_active_iv, week_active_iv)
         self._apply_record_output(day_rules | week_rules, merged_excess, merged_deficit, merged_active_iv)
 
     def _trigger_time_rules(self):
