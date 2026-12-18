@@ -121,3 +121,17 @@ class TestRecruitment(TransactionCase):
         self.env['hr.applicant'].create(applicant_data)
         partner_count = self.env['res.partner'].search_count([('email', '=', 'test@thisisatest.com')])
         self.assertEqual(partner_count, 1)
+
+    def test_batch_stage_update_preserves_last_stage_id(self):
+        stage_1, stage_2, stage_3 = self.env['hr.recruitment.stage'].create([
+            {'name': 'Stage 1'},
+            {'name': 'Stage 2'},
+            {'name': 'Stage 3'},
+        ])
+        app_1, app_2 = self.env['hr.applicant'].create([
+            {'name': 'Applicant 1', 'stage_id': stage_1.id},
+            {'name': 'Applicant 2', 'stage_id': stage_2.id},
+        ])
+        (app_1 | app_2).write({'stage_id': stage_3.id})
+        self.assertEqual(app_1.last_stage_id, stage_1)
+        self.assertEqual(app_2.last_stage_id, stage_2)

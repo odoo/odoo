@@ -406,9 +406,14 @@ class Applicant(models.Model):
             vals['date_last_stage_update'] = fields.Datetime.now()
             if 'kanban_state' not in vals:
                 vals['kanban_state'] = 'normal'
-            for applicant in self:
-                vals['last_stage_id'] = applicant.stage_id.id
-                res = super(Applicant, self).write(vals)
+            applicants_by_old_stage = self.grouped('stage_id')
+            if len(applicants_by_old_stage) == 1:
+                vals['last_stage_id'] = next(iter(applicants_by_old_stage)).id
+                res = super().write(vals)
+            else:
+                res = super().write(vals)
+                for old_stage, applicants in applicants_by_old_stage.items():
+                    super(Applicant, applicants).write({'last_stage_id': old_stage.id})
         else:
             res = super(Applicant, self).write(vals)
         if 'interviewer_ids' in vals:
