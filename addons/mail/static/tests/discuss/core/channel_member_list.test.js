@@ -243,6 +243,7 @@ test("Channel member count update after user joined", async () => {
     await contains(".o-discuss-ChannelInvitation button:text('Invite'):enabled:count(1)").click();
     await waitForNone(".o-discuss-ChannelInvitation");
     await waitFor(`${actionPanel("Members")} h6:text('Online - 2'):count(1)`);
+    await waitFor(".o-discuss-ChannelMember:text('Harry'):count(1)");
 });
 
 test("Channel member count update after user left", async () => {
@@ -259,10 +260,12 @@ test("Channel member count update after user left", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-discuss-ChannelMember:count(2)");
+    await waitFor(".o-discuss-ChannelMember:text('Dobby'):count(1)");
     await withUser(userId, () =>
         getService("orm").call("discuss.channel", "action_unfollow", [channelId])
     );
     await waitFor(".o-discuss-ChannelMember:count(1)");
+    await waitForNone(".o-discuss-ChannelMember:text('Dobby')");
 });
 
 test("Can search member", async () => {
