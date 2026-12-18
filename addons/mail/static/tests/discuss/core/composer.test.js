@@ -110,55 +110,36 @@ test("send a message in a channel", async () => {
     await containsTextInComposer(".o-mail-Composer", "");
 });
 
-test("trim boundary empty formatting on send", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
+for (const useAdvancedComposer of [false, true]) {
+    const modePrefix = useAdvancedComposer ? "advanced composer: " : "";
+    if (useAdvancedComposer) {
+        test.tags("advanced composer");
+    }
+    test(`${modePrefix}trim boundary empty formatting on send`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({
+            name: "General",
+            channel_type: "channel",
+        });
+        let body;
+        onRpcBefore("/mail/message/post", (args) => {
+            expect.step("/mail/message/post");
+            body = args.post_data.body;
+        });
+        await start();
+        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        await openDiscuss(channelId);
+        await focus(".o-mail-Composer-html");
+        triggerHotkey("Enter");
+        await insertTextInComposer(".o-mail-Composer", "Hello World");
+        triggerHotkey("shift+Enter");
+        await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
+        await expect.waitForSteps(["/mail/message/post"]);
+        // Expected editor shape before trimming: '<div><br></div><div">Hello World<br/></div>'
+        expect(body).toBe("<div>Hello World</div>");
+        await waitFor(".o-mail-Message[data-persistent]:contains(Hello):count(1)");
     });
-    let body;
-    onRpcBefore("/mail/message/post", (args) => {
-        expect.step("/mail/message/post");
-        body = args.post_data.body;
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    triggerHotkey("Enter");
-    await insertTextInComposer(".o-mail-Composer", "Hello World");
-    triggerHotkey("shift+Enter");
-    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await expect.waitForSteps(["/mail/message/post"]);
-    // Expected editor shape before trimming: '<div><br></div><div">Hello World<br/></div>'
-    expect(body).toBe("<div>Hello World</div>");
-    await waitFor(".o-mail-Message[data-persistent]:contains(Hello):count(1)");
-});
-
-test.tags("advanced composer");
-test("advanced composer: trim boundary empty formatting on send", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-        channel_type: "channel",
-    });
-    let body;
-    onRpcBefore("/mail/message/post", (args) => {
-        expect.step("/mail/message/post");
-        body = args.post_data.body;
-    });
-    await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    triggerHotkey("Enter");
-    await insertTextInComposer(".o-mail-Composer", "Hello World");
-    triggerHotkey("shift+Enter");
-    await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await expect.waitForSteps(["/mail/message/post"]);
-    // Expected editor shape before trimming: '<div><br></div><div">Hello World<br/></div>'
-    expect(body).toBe("<div>Hello World</div>");
-    await waitFor(".o-mail-Message[data-persistent]:contains(Hello):count(1)");
-});
+}
 
 test("keep mentions when channel post is deferred", async () => {
     const pyEnv = await startServer();

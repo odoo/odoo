@@ -85,31 +85,24 @@ test('chat window: post message on channel with "CTRL-Enter" keyboard shortcut f
     await waitFor(".o-mail-Message:count(1)");
 });
 
-test("chat window: undo and redo in the composer", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    setupChatHub({ opened: [channelId] });
-    await start();
-    await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
-    await press(["control", "z"]);
-    await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "");
-    await press(["control", "y"]);
-    await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
-});
-
-test.tags("advanced composer");
-test("chat window: undo and redo in the advanced composer", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    setupChatHub({ opened: [channelId] });
-    await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
-    await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
-    await press(["control", "z"]);
-    await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "");
-    await press(["control", "y"]);
-    await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
-});
+for (const useAdvancedComposer of [false, true]) {
+    const composerName = useAdvancedComposer ? "advanced composer" : "composer";
+    if (useAdvancedComposer) {
+        test.tags("advanced composer");
+    }
+    test(`chat window: undo and redo in the ${composerName}`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+        setupChatHub({ opened: [channelId] });
+        await start();
+        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        await insertTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
+        await press(["control", "z"]);
+        await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "");
+        await press(["control", "y"]);
+        await containsTextInComposer(".o-mail-ChatWindow .o-mail-Composer", "Hello");
+    });
+}
 
 test.tags("advanced composer");
 test("chat window: format the composer text with a hotkey", async () => {

@@ -202,63 +202,40 @@ test("can reply to logged note in chatter", async () => {
     await waitForNone(".o-dropdown-item:contains('Reply')");
 });
 
-test("reply to logged note in chatter keeps prefilled mention", async () => {
-    const pyEnv = await startServer();
-    const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
-    pyEnv["mail.message"].create({
-        author_id: partnerBId,
-        body: "Test message from B",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-        subtype_id: pyEnv["mail.message.subtype"].search([
-            ["subtype_xmlid", "=", "mail.mt_note"],
-        ])[0],
+for (const useAdvancedComposer of [false, true]) {
+    const modePrefix = useAdvancedComposer ? "advanced composer: " : "";
+    if (useAdvancedComposer) {
+        test.tags("advanced composer");
+    }
+    test(`${modePrefix}reply to logged note in chatter keeps prefilled mention`, async () => {
+        const pyEnv = await startServer();
+        const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
+        pyEnv["mail.message"].create({
+            author_id: partnerBId,
+            body: "Test message from B",
+            model: "res.partner",
+            res_id: serverState.partnerId,
+            subtype_id: pyEnv["mail.message.subtype"].search([
+                ["subtype_xmlid", "=", "mail.mt_note"],
+            ])[0],
+        });
+        await start();
+        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        await openFormView("res.partner", serverState.partnerId);
+        await hover(".o-mail-Message:contains('Test message from B')");
+        await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
+        await click(".o-dropdown-item:text('Reply')");
+        await waitFor("button.active:text('Log note'):count(1)");
+        await waitFor(".o-mail-Composer.o-focused .o-mail-Composer-html:count(1)");
+        await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Partner B'):count(1)");
+        await insertTextInComposer(".o-mail-Composer", "Hello");
+        await waitFor(".o-mail-Composer-send:enabled:count(1)");
+        await click(".o-mail-Composer-send:enabled");
+        await waitFor(
+            ".o-mail-Message:contains('Hello') a.o_mail_redirect:text('@Partner B'):count(1)"
+        );
     });
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await hover(".o-mail-Message:contains('Test message from B')");
-    await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
-    await click(".o-dropdown-item:text('Reply')");
-    await waitFor("button.active:text('Log note'):count(1)");
-    await waitFor(".o-mail-Composer.o-focused .o-mail-Composer-html:count(1)");
-    await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Partner B'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "Hello");
-    await waitFor(".o-mail-Composer-send:enabled:count(1)");
-    await click(".o-mail-Composer-send:enabled");
-    await waitFor(
-        ".o-mail-Message:contains('Hello') a.o_mail_redirect:text('@Partner B'):count(1)"
-    );
-});
-
-test.tags("advanced composer");
-test("advanced composer: reply to logged note in chatter keeps prefilled mention", async () => {
-    const pyEnv = await startServer();
-    const partnerBId = pyEnv["res.partner"].create({ name: "Partner B" });
-    pyEnv["mail.message"].create({
-        author_id: partnerBId,
-        body: "Test message from B",
-        model: "res.partner",
-        res_id: serverState.partnerId,
-        subtype_id: pyEnv["mail.message.subtype"].search([
-            ["subtype_xmlid", "=", "mail.mt_note"],
-        ])[0],
-    });
-    await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
-    await openFormView("res.partner", serverState.partnerId);
-    await hover(".o-mail-Message:contains('Test message from B')");
-    await click(".o-mail-Message:contains('Test message from B') [title='Expand']");
-    await click(".o-dropdown-item:text('Reply')");
-    await waitFor("button.active:text('Log note'):count(1)");
-    await waitFor(".o-mail-Composer.o-focused .o-mail-Composer-html:count(1)");
-    await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Partner B'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "Hello");
-    await waitFor(".o-mail-Composer-send:enabled:count(1)");
-    await click(".o-mail-Composer-send:enabled");
-    await waitFor(
-        ".o-mail-Message:contains('Hello') a.o_mail_redirect:text('@Partner B'):count(1)"
-    );
-});
+}
 
 test("Replying to a message containing line breaks should be correctly inlined", async () => {
     const pyEnv = await startServer();

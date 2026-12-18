@@ -668,91 +668,54 @@ test("Scroll bar to the top when edit starts", async () => {
     await mailContains(".o-mail-Message .o-mail-Composer-html", { scroll: 0 });
 });
 
-test("mentions and special mentions are kept when editing message", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
-    });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: '<div>Hello <a class="o_mail_redirect" target="_blank">@Mitchell Admin</a> and <a href="#" class="o-discuss-mention">@everyone</a></div>',
-        model: "discuss.channel",
-        partner_ids: [serverState.partnerId],
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
-        contains: [
-            ["a.o_mail_redirect:text('@Mitchell Admin')"],
-            ["a.o-discuss-mention:text('@everyone')"],
-        ],
-    });
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await containsTextInComposer(
-        ".o-mail-Message .o-mail-Composer",
-        "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
-    );
-    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
-    await click(".o-mail-Message button:text('save')");
-    await mailContains(
-        ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
-        {
+for (const useAdvancedComposer of [false, true]) {
+    const modePrefix = useAdvancedComposer ? "advanced composer: " : "";
+    if (useAdvancedComposer) {
+        test.tags("advanced composer");
+    }
+    test(`${modePrefix}mentions and special mentions are kept when editing message`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({
+            name: "general",
+            channel_type: "channel",
+        });
+        pyEnv["mail.message"].create({
+            author_id: serverState.partnerId,
+            body: '<div>Hello <a class="o_mail_redirect" target="_blank">@Mitchell Admin</a> and <a href="#" class="o-discuss-mention">@everyone</a></div>',
+            model: "discuss.channel",
+            partner_ids: [serverState.partnerId],
+            res_id: channelId,
+            message_type: "comment",
+        });
+        await start();
+        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        await openDiscuss(channelId);
+        await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
             contains: [
                 ["a.o_mail_redirect:text('@Mitchell Admin')"],
                 ["a.o-discuss-mention:text('@everyone')"],
             ],
-        }
-    );
-});
-
-test.tags("advanced composer");
-test("advanced composer: mentions and special mentions are kept when editing message", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "general",
-        channel_type: "channel",
+        });
+        await hover(".o-mail-Message");
+        await click(".o-mail-Message [title='Expand']");
+        await click(".o-dropdown-item:text('Edit')");
+        await containsTextInComposer(
+            ".o-mail-Message .o-mail-Composer",
+            "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
+        );
+        await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
+        await click(".o-mail-Message button:text('save')");
+        await mailContains(
+            ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
+            {
+                contains: [
+                    ["a.o_mail_redirect:text('@Mitchell Admin')"],
+                    ["a.o-discuss-mention:text('@everyone')"],
+                ],
+            }
+        );
     });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: '<div>Hello <a class="o_mail_redirect" target="_blank">@Mitchell Admin</a> and <a href="#" class="o-discuss-mention">@everyone</a></div>',
-        model: "discuss.channel",
-        partner_ids: [serverState.partnerId],
-        res_id: channelId,
-        message_type: "comment",
-    });
-    await start();
-    getService("mail.store").settings.useAdvancedComposer = true;
-    await openDiscuss(channelId);
-    await mailContains(".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone'))", {
-        contains: [
-            ["a.o_mail_redirect:text('@Mitchell Admin')"],
-            ["a.o-discuss-mention:text('@everyone')"],
-        ],
-    });
-    await hover(".o-mail-Message");
-    await click(".o-mail-Message [title='Expand']");
-    await click(".o-dropdown-item:text('Edit')");
-    await containsTextInComposer(
-        ".o-mail-Message .o-mail-Composer",
-        "Hello \uFEFF@Mitchell Admin\uFEFF and \uFEFF@everyone\uFEFF"
-    );
-    await insertTextInComposer(".o-mail-Message .o-mail-Composer", " abc");
-    await click(".o-mail-Message button:text('save')");
-    await mailContains(
-        ".o-mail-Message:has(:text('Hello @Mitchell Admin and @everyone abc (edited)'))",
-        {
-            contains: [
-                ["a.o_mail_redirect:text('@Mitchell Admin')"],
-                ["a.o-discuss-mention:text('@everyone')"],
-            ],
-        }
-    );
-});
+}
 
 test("can add new mentions when editing message", async () => {
     const pyEnv = await startServer();
