@@ -89,11 +89,19 @@
                                 </t>
                             </td>
                         </tr>
-                        <tr>
+                        <tr t-if="!this.props.bank_label">
                             <td class="fw-bolder align-top">Memo:</td>
                             <td class="ps-1">
                                 <div class="o_memo_content o_line_clamp o_line_clamp_3" t-att-data-tooltip="this.props.ref" data-tooltip-position="left">
                                     <t t-out="this.props.ref"/>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr t-else="">
+                            <td class="fw-bolder align-top text-nowrap">Bank Label:</td>
+                            <td class="ps-1">
+                                <div class="o_memo_content o_line_clamp o_line_clamp_3" t-att-data-tooltip="this.props.bank_label" data-tooltip-position="left">
+                                    <t t-out="this.props.bank_label"/>
                                 </div>
                             </td>
                         </tr>
