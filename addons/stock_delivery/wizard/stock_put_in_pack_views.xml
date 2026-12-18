@@ -12,9 +12,19 @@
                 <field name="package_carrier_type" invisible="1"/>
 
                 <label for="shipping_weight" invisible="not package_carrier_type or (not package_type_id and not result_package_id)"/>
-                <div class="o_row" invisible="not package_carrier_type or (not package_type_id and not result_package_id)" name="package_weight">
-                    <field name="shipping_weight"/>
-                    <field name="weight_uom_name"/>
+                <div class="d-flex align-items-baseline gap-2" invisible="not package_carrier_type or (not package_type_id and not result_package_id)" name="package_weight">
+                    <div style="width: 15%;">
+                        <field name="shipping_weight"/>
+                    </div>
+                    <div>
+                        <field name="weight_uom_name" class="oe_inline"/>
+                        <span>
+                        / package
+                        </span>
+                        <span class="text-muted" invisible="not last_package_quantity">
+                            (Last package has only <field name="last_package_quantity" class="oe_inline"/> <field name="package_uom" class="oe_inline"/>, its shipping weight is calculated based on the ratio)
+                        </span>
+                    </div>
                 </div>
             </field>
             <field name="package_type_id" position="attributes">

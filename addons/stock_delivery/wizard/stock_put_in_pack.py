@@ -9,11 +9,21 @@ class StockPutInPack(models.TransientModel):
     shipping_weight = fields.Float('Shipping Weight', compute='_compute_shipping_weight', store=True, readonly=False)
     weight_uom_name = fields.Char(string='Weight unit of measure label', compute='_compute_weight_uom_name')
     package_carrier_type = fields.Char('Carrier Type')
+    last_package_quantity = fields.Float(compute='_compute_last_package_quantity')
 
     def _compute_weight_uom_name(self):
         self.weight_uom_name = self.env['product.template']._get_weight_uom_id_from_ir_config_parameter().name
 
-    @api.depends('package_type_id', 'result_package_id')
+    @api.depends('package_capacity', 'move_line_ids.quantity', 'show_package_capacity', 'result_package_id')
+    def _compute_last_package_quantity(self):
+        """ Quantity of the last package when it isn't full, 0 otherwise. """
+        for wizard in self:
+            quantities = []
+            if wizard.show_package_capacity and not wizard.result_package_id:
+                quantities = wizard.move_line_ids._compute_package_quantities(wizard.package_capacity)
+            wizard.last_package_quantity = quantities[-1] if len(quantities) > 1 and quantities[-1] < wizard.package_capacity else 0
+
+    @api.depends('package_type_id', 'result_package_id', 'package_capacity')
     def _compute_shipping_weight(self):
         for wizard in self:
             # Add package weights to shipping weight, package base weight is defined in package.type
@@ -24,7 +34,8 @@ class StockPutInPack(models.TransientModel):
                 total_weight += wizard.result_package_id.shipping_weight
 
             for ml in wizard.move_line_ids:
-                qty = ml.uom_id._compute_quantity(ml.quantity, ml.product_id.uom_id)
+                # When split by package capacity, the weight is the one of a single full package.
+                qty = ml.uom_id._compute_quantity(wizard.package_capacity or ml.quantity, ml.product_id.uom_id)
                 total_weight += qty * ml.product_id.weight
             for package in wizard.package_ids:
                 total_weight += package.shipping_weight

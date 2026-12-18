@@ -1205,6 +1205,7 @@ class StockMoveLine(models.Model):
                 package_id = done_pack.id
             if packages_to_pack:
                 return packages_to_pack.action_put_in_pack(package_id=package_id, package_type_id=package_type_id, package_name=package_name)
+        return None
 
     def _get_lines_and_packages_to_pack(self, picked_first=True):
         """ Get all move lines & packages that need to be put in a pack.
@@ -1353,8 +1354,8 @@ class StockMoveLine(models.Model):
         """
         self.ensure_one()
 
-        # Raise an error if package capacity is bigger than all quantity.
-        if not (0 < chunk_capacity <= self.quantity):
+        package_quantities = self._compute_package_quantities(chunk_capacity)
+        if not package_quantities:
             raise ValidationError(_('Package size must be greater than zero and not exceed the initial quantity.'))
 
         if package_id:
@@ -1363,23 +1364,30 @@ class StockMoveLine(models.Model):
 
         splitted_move_lines = self
         move_line_to_split = self
-        remaining_quantity = self.quantity
 
-        while remaining_quantity > 0:
+        for chunk_size in package_quantities:
             # Create a package with the package type if provided.
             package = self.env['stock.package'].create(
                 {'package_type_id': package_type_id} if package_type_id else {}
             )
 
-            quantity_to_split = min(remaining_quantity, chunk_capacity)
-            split_move_line = move_line_to_split._split(quantity_to_split, package.id)
-            splitted_move_lines += move_line_to_split
+            split_move_line = move_line_to_split._split(chunk_size, package.id)
+            splitted_move_lines |= move_line_to_split
             if split_move_line:
                 move_line_to_split = split_move_line
 
-            remaining_quantity -= quantity_to_split
-
         return splitted_move_lines
+
+    def _compute_package_quantities(self, chunk_capacity):
+        # Raise an error if package capacity is bigger than all quantity.
+        if not (0 < chunk_capacity <= self.quantity):
+            return []
+        package_quantities = []
+        remaining_quantity = self.quantity
+        while remaining_quantity > 0:
+            package_quantities.append(min(remaining_quantity, chunk_capacity))
+            remaining_quantity -= package_quantities[-1]
+        return package_quantities
 
     # ===== Batch business methods =====
 
