@@ -49,4 +49,17 @@ class HrWorkEntryType(models.Model):
                     leave_data[1]['overtime_deductible'] = True
                 else:
                     leave_data[1]['overtime_deductible'] = False
+            if self.env.context.get('from_dashboard') and employee.company_id.country_id:
+                # Prefer the localized overtime card when both types share the same balance.
+                visible_types = self.browse(card[3] for card in res[employee] if card[1]['max_leaves'])
+                overtime_types = visible_types & deductible_time_off_types
+                local_codes = {
+                    entry_type.code for entry_type in overtime_types
+                    if entry_type.code and entry_type.country_id == employee.company_id.country_id
+                }
+                duplicate_ids = {
+                    entry_type.id for entry_type in overtime_types
+                    if not entry_type.country_id and entry_type.code in local_codes
+                }
+                res[employee] = [card for card in res[employee] if card[3] not in duplicate_ids]
         return res
