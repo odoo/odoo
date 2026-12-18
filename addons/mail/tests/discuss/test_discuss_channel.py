@@ -42,6 +42,51 @@ class TestChannelInternals(MailCommon, HttpCase):
         )
         cls.partner_employee_nomail = cls.user_employee_nomail.partner_id
 
+    def _assert_command_help(self, channel, intro):
+        def notifications():
+            self.env.cr.execute("SELECT currval('mail_message_id_seq')")
+            message_id = self.env.cr.fetchone()[0]
+            return [
+                BusResult(
+                    self.env.user,
+                    "mail.record/insert",
+                    {
+                        "mail.message": [
+                            {
+                                "author_id": self.partner_root.id,
+                                "body": [
+                                    "markup",
+                                    (
+                                        f"<span class='o_mail_notification'>{intro}"
+                                        "<br><br><b>@username</b> to mention someone"
+                                        "<br><b>@role</b> to notify multiple people"
+                                        "<br><b>/command</b> to run a command"
+                                        "<br><b>::shortcut</b> to insert a canned response"
+                                        "<br><b>:emoji:</b> to insert an emoji"
+                                        "</span>"
+                                    ),
+                                ],
+                                "id": message_id,
+                                "is_transient": True,
+                                "subtype_id": self.env.ref("mail.mt_note").id,
+                                "thread": {"id": channel.id, "model": "discuss.channel"},
+                            },
+                        ],
+                        "mail.thread": [
+                            {
+                                "id": channel.id,
+                                "messages": [["ADD", [message_id]]],
+                                "model": "discuss.channel",
+                                "transientMessages": [["ADD", [message_id]]],
+                            },
+                        ],
+                    },
+                ),
+            ]
+
+        with self.assertBus(notifications):
+            channel.execute_command_help()
+
     def _new_chat_notifications(self, correspondent_user):
         # the author is notified twice, by discuss.channel.create and by _broadcast
         return [
@@ -1211,51 +1256,7 @@ class TestChannelInternals(MailCommon, HttpCase):
         """Ensures the command '/help' works in a channel"""
         channel = self.env["discuss.channel"].browse(self.test_channel.ids)
         channel.name = "<strong>R&D</strong>"
-
-        def notifications():
-            self.env.cr.execute("SELECT currval('mail_message_id_seq')")
-            message_id = self.env.cr.fetchone()[0]
-            return [
-                BusResult(
-                    self.env.user,
-                    "mail.record/insert",
-                    {
-                        "mail.message": [
-                            {
-                                "author_id": self.partner_root.id,
-                                "body": [
-                                    "markup",
-                                    (
-                                        "<span class='o_mail_notification'>"
-                                        "You are in <b>#&lt;strong&gt;R&amp;D&lt;/strong&gt;</b>."
-                                        "<br><br><b>@username</b> to mention someone"
-                                        "<br><b>@role</b> to notify multiple people"
-                                        "<br><b>/command</b> to run a command"
-                                        "<br><b>::shortcut</b> to insert a canned response"
-                                        "<br><b>:emoji:</b> to insert an emoji"
-                                        "</span>"
-                                    ),
-                                ],
-                                "id": message_id,
-                                "is_transient": True,
-                                "subtype_id": self.env.ref("mail.mt_note").id,
-                                "thread": {"id": channel.id, "model": "discuss.channel"},
-                            },
-                        ],
-                        "mail.thread": [
-                            {
-                                "id": channel.id,
-                                "messages": [["ADD", [message_id]]],
-                                "model": "discuss.channel",
-                                "transientMessages": [["ADD", [message_id]]],
-                            },
-                        ],
-                    },
-                ),
-            ]
-
-        with self.assertBus(notifications):
-            channel.execute_command_help()
+        self._assert_command_help(channel, "You are in <b>#&lt;strong&gt;R&amp;D&lt;/strong&gt;</b>.")
 
     def test_channel_command_help_in_group(self):
         """Ensures the command '/help' works in a group"""
@@ -1271,53 +1272,15 @@ class TestChannelInternals(MailCommon, HttpCase):
             'channel_partner_ids': [Command.set(test_user.partner_id.ids)],
         })
         test_group._add_members(users=self.user_employee_nomail)
-
-        def notifications():
-            self.env.cr.execute("SELECT currval('mail_message_id_seq')")
-            message_id = self.env.cr.fetchone()[0]
-            return [
-                BusResult(
-                    self.env.user,
-                    "mail.record/insert",
-                    {
-                        "mail.message": [
-                            {
-                                "author_id": self.partner_root.id,
-                                "body": [
-                                    "markup",
-                                    (
-                                        "<span class='o_mail_notification'>"
-                                        "You are in a private conversation with "
-                                        f"<a href='/mail/view?model=res.partner&amp;res_id={test_user.partner_id.id}' data-oe-model='res.partner' data-oe-id='{test_user.partner_id.id}' class='o_mail_redirect'>@Mario</a> "
-                                        f"and <a href='/mail/view?model=res.partner&amp;res_id={self.partner_employee_nomail.id}' data-oe-model='res.partner' data-oe-id='{self.partner_employee_nomail.id}' class='o_mail_redirect'>@&lt;strong&gt;Evita Employee NoEmail&lt;/strong&gt;</a>."
-                                        "<br><br><b>@username</b> to mention someone"
-                                        "<br><b>@role</b> to notify multiple people"
-                                        "<br><b>/command</b> to run a command"
-                                        "<br><b>::shortcut</b> to insert a canned response"
-                                        "<br><b>:emoji:</b> to insert an emoji"
-                                        "</span>"
-                                    ),
-                                ],
-                                "id": message_id,
-                                "is_transient": True,
-                                "subtype_id": self.env.ref("mail.mt_note").id,
-                                "thread": {"id": test_group.id, "model": "discuss.channel"},
-                            },
-                        ],
-                        "mail.thread": [
-                            {
-                                "id": test_group.id,
-                                "messages": [["ADD", [message_id]]],
-                                "model": "discuss.channel",
-                                "transientMessages": [["ADD", [message_id]]],
-                            },
-                        ],
-                    },
-                ),
-            ]
-
-        with self.assertBus(notifications):
-            test_group.execute_command_help()
+        self._assert_command_help(
+            test_group,
+            "You are in a private conversation with "
+            f"<a href='/mail/view?model=res.partner&amp;res_id={test_user.partner_id.id}' data-oe-model='res.partner' "
+            f"data-oe-id='{test_user.partner_id.id}' class='o_mail_redirect'>@Mario</a> "
+            f"and <a href='/mail/view?model=res.partner&amp;res_id={self.partner_employee_nomail.id}' "
+            f"data-oe-model='res.partner' data-oe-id='{self.partner_employee_nomail.id}' class='o_mail_redirect'>"
+            "@&lt;strong&gt;Evita Employee NoEmail&lt;/strong&gt;</a>.",
+        )
 
     @users('employee')
     def test_message_update_content_bus(self):
