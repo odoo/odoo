@@ -9,6 +9,40 @@ from odoo.addons.bus.tests.common import BusCase, BusResult
 
 
 class TestMailPresence(BusCase, HttpCase):
+    def _offline_bus_results(self, user_or_guest, status_time):
+        record_version = user_or_guest.write_date.isoformat(timespec="microseconds")
+        status_version = status_time.isoformat(timespec="microseconds")
+        return [
+            BusResult(
+                (user_or_guest, "presence"),
+                "mail.record/insert",
+                {
+                    user_or_guest._name: [
+                        {
+                            "id": user_or_guest.id,
+                            "im_status": "offline",
+                            "__version__": record_version,
+                            "__field_versions__": {"im_status": status_version},
+                        },
+                    ],
+                },
+            ),
+            BusResult(
+                user_or_guest,
+                "mail.record/insert",
+                {
+                    user_or_guest._name: [
+                        {
+                            "id": user_or_guest.id,
+                            "presence_status": "offline",
+                            "__version__": record_version,
+                            "__field_versions__": {"presence_status": status_version},
+                        },
+                    ],
+                },
+            ),
+        ]
+
     def test_bus_presence_auto_vacuum(self):
         user = new_test_user(self.env, login="bob_user")
         more_than_away_timer_ago = datetime.now() - timedelta(seconds=PRESENCE_OUTDATED_TIMER + 1)
@@ -42,40 +76,7 @@ class TestMailPresence(BusCase, HttpCase):
         bob = new_test_user(self.env, login="bob_userg", groups="base.group_user")
         self.env["mail.presence"]._update_presence(inactivity_period=0, user_or_guest=bob)
         unlink_time = datetime(2026, 1, 1, 10, 0, 0)
-        expected_version = unlink_time.isoformat(timespec="microseconds")
-        with self.assertBus(
-            [
-                BusResult(
-                    (bob, "presence"),
-                    "mail.record/insert",
-                    {
-                        "res.users": [
-                            {
-                                "id": bob.id,
-                                "im_status": "offline",
-                                "__version__": bob.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {"im_status": expected_version},
-                            },
-                        ],
-                    },
-                ),
-                BusResult(
-                    bob,
-                    "mail.record/insert",
-                    {
-                        "res.users": [
-                            {
-                                "id": bob.id,
-                                "presence_status": "offline",
-                                "__version__": bob.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {"presence_status": expected_version},
-                            },
-                        ],
-                    },
-                ),
-            ],
-            show_store_versioning=True,
-        ):
+        with self.assertBus(self._offline_bus_results(bob, unlink_time), show_store_versioning=True):
             with self.mock_datetime_and_now(unlink_time):
                 self.env["mail.presence"].search([("user_id", "=", bob.id)]).unlink()
 
@@ -106,43 +107,7 @@ class TestMailPresence(BusCase, HttpCase):
         with self.mock_datetime_and_now(t0 + timedelta(minutes=5)):
             bob.manual_im_status = "busy"
         close_time = t0 + timedelta(minutes=10)
-        with self.assertBus(
-            [
-                BusResult(
-                    (bob, "presence"),
-                    "mail.record/insert",
-                    {
-                        "res.users": [
-                            {
-                                "id": bob.id,
-                                "im_status": "offline",
-                                "__version__": bob.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {
-                                    "im_status": close_time.isoformat(timespec="microseconds"),
-                                },
-                            },
-                        ],
-                    },
-                ),
-                BusResult(
-                    bob,
-                    "mail.record/insert",
-                    {
-                        "res.users": [
-                            {
-                                "id": bob.id,
-                                "presence_status": "offline",
-                                "__version__": bob.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {
-                                    "presence_status": close_time.isoformat(timespec="microseconds"),
-                                },
-                            },
-                        ],
-                    },
-                ),
-            ],
-            show_store_versioning=True,
-        ):
+        with self.assertBus(self._offline_bus_results(bob, close_time), show_store_versioning=True):
             with self.mock_datetime_and_now(close_time):
                 self.env(user=bob)["ir.websocket"]._on_websocket_closed({"session_id": "A" * 84})
 
@@ -166,42 +131,6 @@ class TestMailPresence(BusCase, HttpCase):
             "session_id": "A" * 84,
             guest._cookie_name: guest._format_auth_cookie(),
         }
-        with self.assertBus(
-            [
-                BusResult(
-                    (guest, "presence"),
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            {
-                                "id": guest.id,
-                                "im_status": "offline",
-                                "__version__": guest.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {
-                                    "im_status": close_time.isoformat(timespec="microseconds"),
-                                },
-                            },
-                        ],
-                    },
-                ),
-                BusResult(
-                    guest,
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            {
-                                "id": guest.id,
-                                "presence_status": "offline",
-                                "__version__": guest.write_date.isoformat(timespec="microseconds"),
-                                "__field_versions__": {
-                                    "presence_status": close_time.isoformat(timespec="microseconds"),
-                                },
-                            },
-                        ],
-                    },
-                ),
-            ],
-            show_store_versioning=True,
-        ):
+        with self.assertBus(self._offline_bus_results(guest, close_time), show_store_versioning=True):
             with self.mock_datetime_and_now(close_time):
                 self.env["ir.websocket"]._on_websocket_closed(cookies)
