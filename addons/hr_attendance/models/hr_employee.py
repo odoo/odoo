@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from dateutil.relativedelta import relativedelta
 from odoo.tools.intervals import Intervals
 from odoo import SUPERUSER_ID, models, fields, api, exceptions
-from odoo.tools import BinaryBytes
+from odoo.tools import BinaryBytes, format_date
 from odoo.tools.date_utils import sum_intervals
 
 
@@ -192,7 +192,7 @@ class HrEmployee(models.Model):
                 hours = sum(current_month_attendances.mapped('worked_hours'))
                 overtime_hours = sum(current_month_attendances.mapped('overtime_hours'))
                 employee.hours_last_month = round(hours, 2)
-                employee.hours_last_month_display = self.env._("%(hours)g h in %(month)s") % {'hours': employee.hours_last_month, 'month': now_tz.strftime('%b')}
+                employee.hours_last_month_display = self.env._("%(hours)g h in %(month)s") % {'hours': employee.hours_last_month, 'month': format_date(self.env, now_tz.date(), date_format='LLL')}
                 employee.hours_last_month_overtime = round(overtime_hours, 2)
 
     @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.break_duration')
