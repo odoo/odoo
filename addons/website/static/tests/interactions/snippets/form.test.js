@@ -14,7 +14,8 @@ import {
 } from "@odoo/hoot-dom";
 import { advanceTime, mockDate, runAllTimers } from "@odoo/hoot-mock";
 
-import { contains, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { session } from "@web/session";
 import { startInteractionsWithSnippet } from "../helpers";
 
 setupInteractionWhiteList(["website.form", "website.post_link", "website.form.add_other_option"]);
@@ -714,6 +715,23 @@ test("doesn't contains conditional visibility(text input)", async () => {
     await fill("test string");
     await advanceTime(400); // Debounce delay.
     expect(fieldB).not.toBeVisible();
+});
+
+test("phone holding only the prefilled country code is not set for visibility", async () => {
+    patchWithCleanup(session, { geoip_phone_code: "32" });
+    await startInteractions(
+        formWithVisibilityRulesOnText("set").replace('type="text" name="a"', 'type="tel" name="a"')
+    );
+    const fieldB = ".s_website_form_field:has(input[name=b])";
+    expect("input[name=a]").toHaveValue("+32");
+
+    await contains("input[name=a]").edit("+32", { confirm: false });
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).not.toBeVisible();
+
+    await contains("input[name=a]").edit("+32 470", { confirm: false });
+    await advanceTime(400); // Debounce delay.
+    expect(fieldB).toBeVisible();
 });
 
 test("form prefilled conditional", async () => {
