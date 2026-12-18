@@ -1790,8 +1790,6 @@ class SaleOrder(models.Model):
                         )
                         if not points_per_unit:
                             continue
-                        # TODO(loti): this isn't really a split per unit (since unit is money
-                        # and not uom_qty). Is this intended?
                         rule_points.extend([points_per_unit] * int(line.product_uom_qty))
             # TODO(loti): this comment seems oddly placed...
             # All checks have been passed we can now compute the points to give
