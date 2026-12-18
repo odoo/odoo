@@ -60,8 +60,8 @@ def _mock_call_nemhandel_proxy(func, self, endpoint, params=None):
 
 def _mock_button_verify_partner_endpoint(func, self, *args, **kwargs):
     self.ensure_one()
-    if self.nemhandel_identifier_type and self.nemhandel_identifier_value:
-        self.nemhandel_verification_state = 'valid'
+    if self.nemhandel_identifier_type and self.nemhandel_identifier_value and self.nemhandel_verification_state != 'valid':
+        self.sudo().nemhandel_verification_state = 'valid'
 
 
 def _mock_user_creation(func, self, *args, **kwargs):
