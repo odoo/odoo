@@ -1,6 +1,8 @@
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { serializeDate } from "@web/core/l10n/dates";
+import { _t } from "@web/core/l10n/translation";
+import { omit } from "@web/core/utils/objects";
 import { formView } from "@web/views/form/form_view";
 import { FormController } from "@web/views/form/form_controller";
 import { FormRenderer } from "@web/views/form/form_renderer";
@@ -16,6 +18,9 @@ export class EmployeeFormController extends FormController {
     }
 
     async onWillSaveRecord(record, changes) {
+        // "Change all" may have been chosen for a previous save that failed
+        this._clearMultiUpdateContext(record);
+
         const contractDateStart = record.data.contract_date_start;
         const contractDateEnd = record.data.contract_date_end;
         const previousContractDateStart = record._values?.contract_date_start;
@@ -49,21 +54,25 @@ export class EmployeeFormController extends FormController {
                     [record._config.resId],
                     {
                         'version_changes': version_changes,
+                        // old values must be read on the version being edited, not the current one
+                        context: { version_id: record._values.version_id.id },
                     }
                 )
-                const proceed = await new Promise((resolve) => {
+                // Nothing to ask if there is no real change, e.g. a field set back to its old value
+                const hasChanges = version_changes_to_display.length > 0;
+                const proceed = !hasChanges || await new Promise((resolve) => {
                     this.dialogService.add(MultiVersionUpdateConfirmationDialog, {
-                        title: "Apply changes to next versions?",
+                        title: _t("Apply changes to next versions?"),
                         version_changes: version_changes_to_display,
                         cancel: () => resolve(false),
                         change_current: () => resolve(true),
-                        change_multi: async () => {
-                            let versions_to_update = ver_ids.slice(ver_ids.indexOf(record._values.version_id.id))
-                            await this.orm.call("hr.version", "write", [versions_to_update.slice(1), version_changes]);
+                        change_multi: () => {
+                            // The save changes the next versions too, so that nothing is changed if it fails
                             this.model._updateConfig(record.config, {
                                 context: {
                                     ...record.config.context,
-                                    multi_update_version_ids: versions_to_update,
+                                    multi_update_version_ids: ver_ids.slice(ver_ids.indexOf(record._values.version_id.id)),
+                                    multi_update_field_names: Object.keys(version_changes),
                                 },
                             }, { reload: false });
                             resolve(true);
@@ -121,15 +130,25 @@ export class EmployeeFormController extends FormController {
         return true;
     }
 
-    async onRecordSaved(record, changes) {
-        await super.onRecordSaved(record, changes);
+    async beforeUnload(ev) {
+        if (this.model.root) {
+            // Closing the page saves without asking which versions to change: only change the edited one
+            this._clearMultiUpdateContext(this.model.root);
+        }
+        return super.beforeUnload(ev);
+    }
+
+    _clearMultiUpdateContext(record) {
         if (record.config?.context?.multi_update_version_ids) {
             record.model._updateConfig(record.config, {
-                context: Object.fromEntries(
-                    Object.entries(record.config.context).filter(([key]) => key !== "multi_update_version_ids")
-                ),
+                context: omit(record.config.context, "multi_update_version_ids", "multi_update_field_names"),
             }, { reload: false });
         }
+    }
+
+    async onRecordSaved(record, changes) {
+        await super.onRecordSaved(record, changes);
+        this._clearMultiUpdateContext(record);
 
         if (this.pendingNewContract) {
             const version_id = await this.orm.call("hr.employee", "create_version", [

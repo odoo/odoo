@@ -32,6 +32,13 @@ from .hr_employee_location import DAYS
 # field for users that don't have access to `hr.employee`.
 _ALLOW_READ_HR_EMPLOYEE = object()
 
+# Field types the multi-version update dialog shows with their old and new
+# values, formatted by mail.track.mixin._create_mail_tracking_values
+_TRACKABLE_FIELD_TYPES = {
+    'integer', 'float', 'char', 'text', 'monetary', 'datetime', 'date',
+    'boolean', 'selection', 'many2one', 'many2many',
+}
+
 
 class HrEmployee(models.Model):
     """
@@ -520,7 +527,13 @@ class HrEmployee(models.Model):
         for (employee, version_id, vals) in zip(result, versions, data_list):
             version = self.env['hr.version'].browse(version_id)
             version.employee_id = employee.id
-            version.write({**vals.get('inherited', {})['hr.version'], 'employee_id': employee.id})
+            version_vals = {
+                field_name: value
+                for field_name, value in vals.get('inherited', {})['hr.version'].items()
+                # the lines were already created with the version: don't create them twice
+                if self._fields[field_name].type != 'one2many'
+            }
+            version.write({**version_vals, 'employee_id': employee.id})
         return result
 
     def _has_field_access(self, field, operation):
@@ -556,7 +569,16 @@ class HrEmployee(models.Model):
             template_company = self.contract_template_id.company_id
             whitelist = self.contract_template_id.with_company(template_company)._get_whitelist_fields_from_template()
             for field in self.contract_template_id._fields:
-                if field in whitelist and not self.env['hr.version']._fields[field].related:
+                version_field = self.env['hr.version']._fields[field]
+                if field not in whitelist or version_field.related:
+                    continue
+                if version_field.type == 'one2many':
+                    # copy the lines: a line belongs to one version only, so the template would lose its own lines
+                    self[field] = [Command.clear()] + [
+                        Command.create({name: value for name, value in values.items() if name != version_field.inverse_name})
+                        for values in self.contract_template_id[field].copy_data()
+                    ]
+                else:
                     self[field] = self.contract_template_id[field]
 
     @api.onchange('contract_date_start')
@@ -3220,25 +3242,115 @@ class HrEmployee(models.Model):
                 })
         return working_periods
 
+    def web_save(self, vals, specification, next_id=None):
+        """Save the employee form, on the next versions too if the user clicked on "Change all".
+
+        All the versions are saved together: if the save fails, none of them is
+        changed. The form gives in the context the versions to change, the edited
+        one first (``multi_update_version_ids``), and the fields to change on the
+        next ones (``multi_update_field_names``).
+        """
+        field_names = self.env.context.get('multi_update_field_names') or []
+        version_changes = {field_name: vals[field_name] for field_name in field_names if field_name in vals}
+        if not version_changes:
+            return super().web_save(vals, specification, next_id=next_id)
+
+        version_changes = self.version_id._remove_unchanged_fields(version_changes)
+        next_version_ids = self.env.context['multi_update_version_ids'][1:]
+        # this context is only for the edited version
+        next_versions = self.with_context({
+            key: value for key, value in self.env.context.items()
+            if key not in ('version_id', 'multi_update_version_ids', 'multi_update_field_names')
+        }).version_ids.filtered(lambda version: version.id in next_version_ids)
+        properties_changes = {
+            field_name: self.version_id._get_changed_properties(field_name, version_changes.pop(field_name))
+            for field_name in list(version_changes)
+            if self.env['hr.version']._fields[field_name].type == 'properties'
+        }
+        writes = next_versions._prepare_multi_version_changes(version_changes)
+        super().web_save(vals, {}, next_id=next_id)
+        for versions, values in writes:
+            versions.write(values)
+        # after the other fields, because they can change which properties a version has (e.g. the salary structure)
+        for field_name, changed_values in properties_changes.items():
+            next_versions._write_changed_properties(field_name, changed_values)
+        # read the form at the end, because saving the next versions can change what it shows
+        record = self.browse(next_id) if next_id else self
+        return record.web_read(specification)
+
     def get_multi_version_changes(self, version_changes):
         """Return a human-readable preview of changes to apply on several versions (web client).
 
-        :param dict version_changes: ``{field_name: new_value}`` (ids for
-            relational fields)
-        :return: ``{'(Field label)': (old_value, new_value)}`` with values
-            formatted as in tracking messages, old values read on ``self``
-        :rtype: dict
+        :param dict version_changes: ``{field_name: new_value}`` (id for
+            many2one fields, commands for x2many fields)
+        :return: one ``{'label': '(Field label)', 'values': (old_value, new_value)}``
+            per field that really changed, with values formatted as in tracking
+            messages, old values read on ``self``. ``values`` is ``False`` for
+            other field types (json, html, one2many...), shown as a plain
+            "Value changed". Properties fields have one item per changed
+            property, with the label of the property
+        :rtype: list[dict]
         """
-        version_changes_to_display = {}
+        # the names of the records are read with sudo below
+        self.check_access('write')
+        version_changes = self.version_id._remove_unchanged_fields(version_changes)
+        version_changes_to_display = []
         for field_name in version_changes:
             new_value = version_changes[field_name]
             field = self.env['hr.version']._fields[field_name]
+            col_info = self._track_get_fields_info([field_name])[field_name]
+            if field.type == 'properties':
+                version_changes_to_display += self._get_properties_changes(field_name, new_value, col_info)
+                continue
+            label = '(' + col_info['string'] + ')'
+            if field.type not in _TRACKABLE_FIELD_TYPES:
+                version_changes_to_display.append({'label': label, 'values': False})
+                continue
+            old_value = self[field_name]
+            if field.type == 'many2many':
+                # the form sends commands ([4, id] to add, [3, id] to remove...): apply them to the current value
+                new_value = self.env['hr.version'].new({
+                    field_name: [Command.set(old_value.ids), *new_value],
+                })[field_name]
+            elif field.relational:
+                new_value = self.env[field.comodel_name].browse(new_value)
             if field.relational:
-                new_value = self.env[field.comodel_name].search([('id', 'in', new_value)])
-            tracking_values = self._create_mail_tracking_values(
-                self[field_name], new_value,
-                field_name, self._track_get_fields_info([field_name])[field_name],
-            )
-            display_field_name = '(' + tracking_values['field_label'] + ')'
-            version_changes_to_display[display_field_name] = (tracking_values['old_value'], tracking_values['new_value'])
+                # like in the form, show the name of a record of a company that is not selected
+                old_value, new_value = old_value.sudo(), new_value.sudo()
+            tracking_values = self._create_mail_tracking_values(old_value, new_value, field_name, col_info)
+            version_changes_to_display.append({
+                'label': label,
+                'values': (tracking_values['old_value'], tracking_values['new_value']),
+            })
         return version_changes_to_display
+
+    def _get_properties_changes(self, field_name, properties, col_info):
+        """Return the preview of the changed ``properties`` (see :meth:`get_multi_version_changes`).
+
+        :param str field_name: name of the properties field
+        :param list properties: all the properties, as sent by the form
+        :param dict col_info: description of the field, from ``_track_get_fields_info``
+        :return: one ``{'label': '(Property label)', 'values': (old_value, new_value)}``
+            per changed property, ``values`` is ``False`` for the types that
+            cannot be formatted
+        :rtype: list[dict]
+        """
+        changed_names = self.version_id._get_changed_properties(field_name, properties)
+        old_values = {
+            old_property['name']: old_property.get('value')
+            for old_property in self.read([field_name])[0][field_name] or []
+        }
+        changes = []
+        for new_property in properties or []:
+            if new_property['name'] not in changed_names:
+                continue
+            label = '(' + new_property['string'] + ')'
+            if new_property['type'] not in _TRACKABLE_FIELD_TYPES - {'many2many'}:
+                changes.append({'label': label, 'values': False})
+                continue
+            tracking_values = self._create_mail_tracking_values(
+                old_values.get(new_property['name']), new_property.get('value'), field_name,
+                {**col_info, **{key: new_property.get(key) for key in ('type', 'selection', 'currency_field')}},
+            )
+            changes.append({'label': label, 'values': (tracking_values['old_value'], tracking_values['new_value'])})
+        return changes

@@ -1,13 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
+from copy import deepcopy
 from datetime import date, datetime, time
 from dateutil.relativedelta import relativedelta
 from babel.dates import format_date, get_date_format
 from zoneinfo import ZoneInfo
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import api, Command, fields, models
 from odoo.fields import Domain
 from odoo.addons.base.models.res_partner import _tz_get
 from odoo.exceptions import ValidationError
@@ -1017,6 +1018,154 @@ class HrVersion(models.Model):
         """
         self.ensure_one()
         return True
+
+    def _remove_unchanged_fields(self, version_changes):
+        """Return the ``version_changes`` without the fields that still have the same value.
+
+        When a field is changed and then set back to its old value, the form
+        still sends it. Must be called on the edited version, before it is saved.
+
+        :param dict version_changes: ``{field_name: new_value}``, as sent by the form
+        :rtype: dict
+        """
+        self.ensure_one()
+
+        def is_changed(field_name, new_value):
+            field = self._fields[field_name]
+            if field.type in ('one2many', 'many2many', 'properties'):
+                # the form only sends the changed lines of x2many fields, and
+                # properties are compared one by one in _get_changed_properties
+                return True
+            old_value = field.convert_to_cache(self[field_name], self, validate=False)
+            return (field.convert_to_cache(new_value, self) or False) != (old_value or False)
+
+        return {
+            field_name: new_value
+            for field_name, new_value in version_changes.items()
+            if is_changed(field_name, new_value)
+        }
+
+    def _prepare_multi_version_changes(self, version_changes):
+        """Prepare the changes made on an older version to be written on the next versions (``self``).
+
+        Most fields get the same value on all the versions. One2many fields need
+        one write per version, because each version has its own lines (see
+        :meth:`_get_matching_line_commands`).
+
+        Must be called before the changes are saved on the older version: its
+        lines are only the same as those of ``self`` while they have their old
+        values.
+
+        :param dict version_changes: ``{field_name: new_value}``, as sent by the
+            form (commands for x2many fields)
+        :return: the writes to do, as ``(versions, values)``
+        :rtype: list
+        """
+        one2many_changes = {
+            field_name: commands
+            for field_name, commands in version_changes.items()
+            if self._fields[field_name].type == 'one2many'
+        }
+        other_changes = {
+            field_name: value
+            for field_name, value in version_changes.items()
+            if field_name not in one2many_changes
+        }
+        writes = []
+        if one2many_changes:
+            writes += [
+                (version, {
+                    field_name: version._get_matching_line_commands(field_name, commands)
+                    for field_name, commands in one2many_changes.items()
+                })
+                for version in self
+            ]
+        if other_changes:
+            writes.append((self, other_changes))
+        return writes
+
+    def _get_matching_line_commands(self, field_name, commands):
+        """Adapt the one2many ``commands`` made on an older version so they can be written on ``self``.
+
+        Each version has its own lines, so a command that edits or deletes a
+        line of the older version needs the id of the same line on ``self``:
+        the one with exactly the same values. If there is none, because the line
+        was already changed or deleted on ``self``, the command is skipped.
+        New lines are added as they are.
+
+        Example, when line 22 of ``self`` is the copy of line 13::
+
+            [(1, 13, {'amount': 150})]  ->  [(1, 22, {'amount': 150})]
+
+        :param str field_name: name of the one2many field
+        :param list commands: commands made on the older version
+        :return: the commands to write on ``self``
+        :rtype: list
+        """
+        self.ensure_one()
+        field = self._fields[field_name]
+
+        def line_values(line):
+            # what the line contains, to compare the lines of two versions. In sudo because
+            # copy_data reads all the fields, and fails on those the user has no access to
+            values = line.sudo().copy_data()[0]
+            # the version is always different between the two lines: don't compare it
+            values.pop(field.inverse_name, None)
+            return values
+
+        values_by_line = {line: line_values(line) for line in self[field_name]}
+        version_commands = []
+        for command in commands:
+            # only these commands point to a line of the older version: keep the others (e.g. new lines) as they are
+            if command[0] not in (Command.UPDATE, Command.DELETE, Command.UNLINK):
+                version_commands.append(command)
+                continue
+            older_line_values = line_values(self.env[field.comodel_name].browse(command[1]))
+            for line, values in values_by_line.items():
+                if values == older_line_values:
+                    version_commands.append((command[0], line.id, *command[2:]))
+                    # don't match this line again with another command
+                    del values_by_line[line]
+                    break
+        return version_commands
+
+    def _get_changed_properties(self, field_name, properties):
+        """Return which of the ``properties`` sent by the form have a new value.
+
+        A properties field holds several values (e.g. the salary inputs), and the
+        form always sends all of them, even if only one was changed. Must be
+        called on the edited version, before it is saved.
+
+        :param str field_name: name of the properties field
+        :param list properties: all the properties, as sent by the form
+        :return: ``{property_name: new_value}``, only for the changed properties
+        :rtype: dict
+        """
+        self.ensure_one()
+        old_values = self[field_name]._values
+        # copy the list, because convert_to_cache modifies it
+        new_values = self._fields[field_name].convert_to_cache(deepcopy(properties), self) or {}
+        return {
+            name: value
+            for name, value in new_values.items()
+            if (value or False) != (old_values.get(name) or False)
+        }
+
+    def _write_changed_properties(self, field_name, changed_values):
+        """Write the ``changed_values`` on each version of ``self``, and keep its other properties.
+
+        The versions can have different properties (e.g. another salary
+        structure): a property that a version doesn't have is skipped.
+
+        :param str field_name: name of the properties field
+        :param dict changed_values: see :meth:`_get_changed_properties`
+        """
+        for version in self:
+            version_properties = version.read([field_name])[0][field_name] or []
+            names = {version_property['name'] for version_property in version_properties}
+            values = {name: value for name, value in changed_values.items() if name in names}
+            if values:
+                version.write({field_name: {**version[field_name]._values, **values}})
 
     def action_open_version(self):
         self.ensure_one()

@@ -3,6 +3,7 @@
 from datetime import date, datetime
 from psycopg2.errors import CheckViolation
 
+from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import freeze_time
 from odoo.exceptions import AccessError, ValidationError
@@ -1059,10 +1060,154 @@ class TestHrVersion(TestHrCommon):
             'job_id': job_manager.id,
             'job_title': 'New Title',
         })
-        self.assertEqual(changes, {
-            '(Job)': ('Developer', 'Manager'),
-            '(Job Title)': ('Old Title', 'New Title'),
+        self.assertEqual(changes, [
+            {'label': '(Job)', 'values': ('Developer', 'Manager')},
+            {'label': '(Job Title)', 'values': ('Old Title', 'New Title')},
+        ])
+
+    def test_multi_version_changes_untrackable_field(self):
+        """A changed html field is listed as changed, without old and new values."""
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'job_title': 'Old Title',
         })
+
+        # Tracking cannot format html (nor json, like the analytic distribution):
+        # the field is only flagged as changed, the other fields keep their values
+        changes = employee.get_multi_version_changes({
+            'job_title': 'New Title',
+            'departure_description': '<p>New description</p>',
+        })
+        self.assertEqual(changes, [
+            {'label': '(Job Title)', 'values': ('Old Title', 'New Title')},
+            {'label': '(Additional Information)', 'values': False},
+        ])
+
+    def test_multi_version_changes_many2many(self):
+        """A many2many change shows the records before and after the form's commands."""
+        country = self.env['res.country'].create({'name': 'Testland', 'code': 'XT'})
+        state_a = self.env['res.country.state'].create({'name': 'State A', 'code': 'A', 'country_id': country.id})
+        self.env['res.country.state'].create({'name': 'State B', 'code': 'B', 'country_id': country.id})
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'private_country_id': country.id,
+        })
+
+        # The allowed states are the states of the private country, A and B.
+        # The form sends a command to remove A, so only B is left
+        changes = employee.get_multi_version_changes({
+            'allowed_country_state_ids': [Command.unlink(state_a.id)],
+        })
+        self.assertEqual(changes, [
+            {'label': '(Allowed Country State)', 'values': ('State A (XT), State B (XT)', 'State B (XT)')},
+        ])
+
+    def test_multi_version_changes_archived_or_other_company(self):
+        """The names of archived records and of records of a company that is not selected are shown."""
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        sales, support = self.env['hr.department'].create([
+            {'name': 'Sales', 'company_id': other_company.id},
+            {'name': 'Support', 'company_id': other_company.id},
+        ])
+        archived_job = self.env['hr.job'].create({'name': 'Archived Job', 'active': False})
+        employee = self.env['hr.employee'].create({'name': 'John Doe', 'department_id': sales.id})
+        self.env.invalidate_all()
+
+        changes = employee.with_user(self.res_users_hr_officer).get_multi_version_changes({
+            'department_id': support.id,
+            'job_id': archived_job.id,
+        })
+        self.assertEqual(changes, [
+            {'label': '(Department)', 'values': ('Sales', 'Support')},
+            {'label': '(Job)', 'values': ('None', 'Archived Job')},
+        ])
+
+    def test_change_all_ignores_unchanged_fields(self):
+        """A field set back to its old value is not in the dialog, and not copied to the next versions."""
+        belgium, france = self.env.ref('base.be'), self.env.ref('base.fr')
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2026-01-01',
+            'job_title': 'Developer',
+            'country_id': belgium.id,
+            'passport_expiration_date': '2030-01-01',
+            'distance_home_work': 10,
+        })
+        version_1 = employee.version_id
+        version_2 = employee.create_version({'date_version': '2026-04-01'})
+        version_2.write({
+            'job_title': 'Manager',
+            'country_id': france.id,
+            'passport_expiration_date': '2035-01-01',
+        })
+
+        # the form sends all the fields the user touched, even if only the distance has a new value
+        employee_form = employee.with_context(version_id=version_1.id)
+        changes = {
+            'job_title': 'Developer',
+            'country_id': belgium.id,
+            'passport_expiration_date': '2030-01-01',
+            'passport_id': False,
+            'distance_home_work': 20,
+        }
+        self.assertEqual(
+            employee_form.get_multi_version_changes(changes),
+            [{'label': '(Home-Work Distance)', 'values': ('10', '20')}],
+        )
+        employee_form.with_context(
+            multi_update_version_ids=(version_1 + version_2).ids,
+            multi_update_field_names=list(changes),
+        ).web_save(changes, {})
+        self.assertRecordValues(version_1 + version_2, [
+            {'job_title': 'Developer', 'country_id': belgium.id, 'distance_home_work': 20},
+            {'job_title': 'Manager', 'country_id': france.id, 'distance_home_work': 20},
+        ])
+        self.assertEqual(version_2.passport_expiration_date, date(2035, 1, 1))
+
+    def test_change_all_only_if_save_succeeds(self):
+        """The next versions are only changed by "Change all" if the edited version can be saved."""
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2026-01-01',
+            'job_title': 'Old Title',
+        })
+        version_2 = employee.create_version({'date_version': '2026-04-01'})
+        version_3 = employee.create_version({'date_version': '2026-07-01'})
+        versions = employee.version_ids
+        # the user edits version 2 in the form and clicks on "Change all"
+        form_employee = employee.with_user(self.res_users_hr_officer).with_context(
+            version_id=version_2.id,
+            multi_update_version_ids=(version_2 + version_3).ids,
+            multi_update_field_names=['job_title'],
+        )
+
+        # a PIN can only contain digits: the save is refused
+        with self.assertRaises(ValidationError):
+            form_employee.web_save({'job_title': 'New Title', 'pin': 'abc'}, {})
+        self.assertEqual(versions.mapped('job_title'), ['Old Title', 'Old Title', 'Old Title'])
+
+        form_employee.web_save({'job_title': 'New Title', 'pin': '1234'}, {})
+        self.assertEqual(versions.mapped('job_title'), ['Old Title', 'New Title', 'New Title'])
+
+    def test_change_all_returns_values_after_saving_all_versions(self):
+        """After "Change all", the form gets values read once all the versions are saved."""
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2026-01-01',
+            'job_title': 'Old Title',
+        })
+        version_1 = employee.version_id
+        version_2 = employee.create_version({'date_version': '2026-04-01'})
+
+        [form_values] = employee.with_context(
+            version_id=version_1.id,
+            multi_update_version_ids=(version_1 + version_2).ids,
+            multi_update_field_names=['job_title'],
+        ).web_save({'job_title': 'New Title'}, {'version_ids': {'fields': {'job_title': {}}}})
+        self.assertEqual(form_values['version_ids'], [
+            {'id': version_1.id, 'job_title': 'New Title'},
+            {'id': version_2.id, 'job_title': 'New Title'},
+        ])
 
     def test_version_id_context_multi_employees(self):
         """The ``version_id`` context key applies to its employee in a multi-employee recordset."""

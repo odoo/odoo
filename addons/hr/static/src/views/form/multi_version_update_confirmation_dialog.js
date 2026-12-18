@@ -11,7 +11,7 @@ export class MultiVersionUpdateConfirmationDialog extends Component {
         change_current: t.function().optional(),
         change_multi: t.function().optional(),
         cancel: t.function().optional(),
-        version_changes: t.object().optional(),
+        version_changes: t.array().optional(),
     });
 
     currentButtonRef = signal.ref(HTMLButtonElement);
