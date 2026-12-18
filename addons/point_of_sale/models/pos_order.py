@@ -364,6 +364,8 @@ class PosOrder(models.Model):
     floating_order_name = fields.Char(string='Order Name')
     general_customer_note = fields.Text(string='General Customer Note')
     internal_note = fields.Text(string='Internal Note')
+    last_general_customer_note = fields.Text(string='Last Sent General Customer Note', copy=False)
+    last_internal_note = fields.Text(string='Last Sent Internal Note', copy=False)
     nb_print = fields.Integer(string='Number of Print', readonly=True, copy=False, default=0)
     pos_reference = fields.Char(string='Receipt Number', readonly=True, copy=False, index=True)
     sale_journal = fields.Many2one('account.journal', related='session_id.config_id.journal_id', string='Sales Journal', store=True, readonly=True, ondelete='restrict')

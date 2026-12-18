@@ -808,7 +808,7 @@ export class SelfOrder {
         }
 
         this.currentOrder.general_customer_note =
-            this.currentOrder.uiState.last_general_customer_note;
+            this.currentOrder.uiState.synced_general_customer_note;
         this.currentOrder.recomputeChanges();
         if (Math.max(this.currentOrder.lines.map((l) => l.qty)) <= 0) {
             this.router.navigate("default");

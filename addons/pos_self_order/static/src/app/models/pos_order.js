@@ -10,6 +10,7 @@ patch(PosOrder.prototype, {
         this.uiState = {
             ...this.uiState,
             lineChanges: this.uiState.lineChanges || {},
+            synced_general_customer_note: this.general_customer_note || "",
         };
     },
     get unsentLines() {
@@ -39,14 +40,13 @@ patch(PosOrder.prototype, {
         }, {});
     },
     get hasGeneralNoteChange() {
-        return (
-            (this.general_customer_note || "") !== (this.uiState.last_general_customer_note || "")
-        );
+        return (this.general_customer_note || "") !== this.uiState.synced_general_customer_note;
     },
     get isTakeaway() {
         return this.preset_id?.service_at !== "table" && this.config.use_presets;
     },
     recomputeChanges() {
+        this.uiState.synced_general_customer_note = this.general_customer_note || "";
         const lines = this.lines;
         for (const line of lines) {
             if (!line.isSynced) {

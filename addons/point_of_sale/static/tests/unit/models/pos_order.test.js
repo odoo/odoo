@@ -20,8 +20,6 @@ test("uiState", async () => {
         },
         requiredPartnerDetails: {},
         tip: { type: false, value: false },
-        last_general_customer_note: "",
-        last_internal_note: "",
     });
 });
 
@@ -82,8 +80,8 @@ test("updateLastOrderChange", async () => {
     firstLine.setNote("Internal line note");
     firstLine.setCustomerNote("Customer line note");
     order.updateLastOrderChange();
-    expect(order.uiState.last_general_customer_note).toBe("Customer note");
-    expect(order.uiState.last_internal_note).toBe("Internal note");
+    expect(order.last_general_customer_note).toBe("Customer note");
+    expect(order.last_internal_note).toBe("Internal note");
     expect(firstLine.uiState.last_internal_note).toBe("Internal line note");
     expect(firstLine.uiState.last_customer_note).toBe("Customer line note");
 

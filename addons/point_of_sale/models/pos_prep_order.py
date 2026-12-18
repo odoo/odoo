@@ -54,6 +54,12 @@ class PosPrepOrder(models.Model):
         for prep_line in order.prep_order_ids.prep_line_ids.filtered(lambda l: not l.pos_order_line_id):
             prep_line.cancelled = prep_line.quantity
 
+        if (order.last_general_customer_note, order.last_internal_note) != (order.general_customer_note, order.internal_note):
+            order.write({
+                'last_general_customer_note': order.general_customer_note,
+                'last_internal_note': order.internal_note,
+            })
+
     # Used to override inside `pos_deposit`
     @api.model
     def _get_lines_to_prepare(self, order):
