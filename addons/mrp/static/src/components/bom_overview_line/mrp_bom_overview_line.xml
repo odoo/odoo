@@ -12,7 +12,7 @@
                     </span>
                 </t>
                 <a href="#" t-on-click.prevent="() => this.goToAction(this.data.link_id, this.data.link_model)" t-out="this.data.name"/>
-                <t t-if="this.data.phantom_bom">
+                <t t-if="this.data.bom_type == 'phantom'">
                     <div class="oi" data-icon="oi_dropbox" title="This is a BoM of type Kit!" role="img" aria-label="This is a BoM of type Kit!"/>
                 </t>
             </div>
