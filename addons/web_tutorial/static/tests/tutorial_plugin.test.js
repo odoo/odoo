@@ -562,16 +562,25 @@ test("Next does the step for the user", async () => {
     expect(".o_field_widget[name=name] input").toBeFocused();
     expect.verifySteps(["mark_done 2"]);
     await waitForPointer("Fill in the Email field.");
+    await contains(".o_field_widget[name=email] input").click();
+    await contains(".o_tutorial_next").click();
+    await waitForPointer("Here you can check it");
+    expect.verifySteps(["mark_done 3"]);
 });
 
-test("focusing a field does it", async () => {
+test("leaving a field does it, the pointer staying on it while focused", async () => {
     await mountWebClient();
     await getService("action").doAction(1);
     await contains(".o_list_button_add").click();
     await waitForPointer("Give it a name");
-    await contains(".o_field_widget[name=name] input").click();
+    await contains(".o_field_widget[name=name] input").edit("Bob", { confirm: false });
+    await animationFrame();
+    expect(String(pointerState.content)).toBe("Give it a name");
+    expect(pointerState.trigger).toBe(queryOne(".o_field_widget[name=name] input"));
+    expect.verifySteps(["mark_done 1"]);
+    await contains(".o_field_widget[name=email] input").click();
     await waitForPointer("Fill in the Email field.");
-    expect.verifySteps(["mark_done 1", "mark_done 2"]);
+    expect.verifySteps(["mark_done 2"]);
 });
 
 test("the steps can be done in any order", async () => {
@@ -583,6 +592,7 @@ test("the steps can be done in any order", async () => {
     await animationFrame();
     expect(String(pointerState.content)).toBe("Give it a name");
     await contains(".o_field_widget[name=name] input").click();
+    await contains(".o_field_widget[name=email] input").click();
     await waitForPointer("Here you can check it");
     expect.verifySteps(["mark_done 1", "mark_done 3", "mark_done 2"]);
 });
@@ -593,7 +603,6 @@ test("a started chapter goes on in the form opened again, keeping its done steps
     await contains(".o_data_row .o_data_cell").click();
     await waitForPointer("Give it a name");
     await contains(".o_field_widget[name=name] input").click();
-    await waitForPointer("Fill in the Email field.");
     await contains(".o_back_button, .breadcrumb-item a").click();
     await waitForPointer("Create a partner");
     await contains(".o_tutorial_next").click();
@@ -615,7 +624,7 @@ test("a skippable step goes on with Next, and the tutorial is finished with its 
     await waitForNone(".o_tutorial_pointer_content");
 });
 
-test("the message ending a tutorial on a field stays shown after the click focusing it", async () => {
+test("the message ending a tutorial on a field stays shown after the click leaving it", async () => {
     setChapters(getPartnerChapters().map((steps) => steps.filter((step) => step.type !== "method")));
     setDone(1, 2);
     await mountWebClient();
@@ -623,6 +632,7 @@ test("the message ending a tutorial on a field stays shown after the click focus
     await contains(".o_data_row .o_data_cell").click();
     await waitForPointer("Fill in the Email field.");
     await contains(".o_field_widget[name=email] input").click();
+    await contains(".o_field_widget[name=name] input").click();
     expect.verifySteps(["tutorial done 1"]);
     await runAllTimers();
     await waitFor(".o_reward_msg_container");
@@ -788,6 +798,7 @@ test("a previous view proposes its last done step again, going on from there", a
     expect.verifySteps([]);
 
     await contains(".o_field_widget[name=email] input").click();
+    await contains(".o_field_widget[name=name] input").click();
     expect.verifySteps(["mark_undone 3"]);
     await getService("action").doAction(4);
     await waitForPointer("Name the note");
@@ -912,6 +923,7 @@ test("a dialog of the action of a chapter is a view of it", async () => {
     await getService("action").doAction(3);
     await waitForPointer("Give it a name");
     await contains(".modal .o_field_widget[name=name] input").click();
+    await contains(".modal .o_field_widget[name=email] input").click();
     expect.verifySteps(["tutorial done 1"]);
 });
 
@@ -924,6 +936,7 @@ test("the pointer goes back to the last done step that can be done again", async
     await contains(".o_data_row .o_data_cell").click();
     await waitForPointer("Give it a name");
     await contains(".o_field_widget[name=name] input").click();
+    await contains(".o_field_widget[name=email] input").click();
     expect.verifySteps(["mark_undone 3"]);
     await animationFrame();
     expect(String(pointerState.content)).toBe("Give it a name");
@@ -959,8 +972,9 @@ test("each save of the progress waits for the previous one, for the server to ap
     await contains(".o_data_row .o_data_cell").click();
     await waitForPointer("Give it a name");
     await contains(".o_field_widget[name=name] input").click();
-    await waitForPointer("Fill in the Email field.");
     await contains(".o_field_widget[name=email] input").click();
+    await waitForPointer("Fill in the Email field.");
+    await contains(".o_field_widget[name=name] input").click();
     await waitForPointer("Here you can check it");
     expect.verifySteps(["mark_done 2"]);
     resolve();
@@ -981,8 +995,9 @@ test("a failed save of the progress is ignored, the next ones going on", async (
     await contains(".o_data_row .o_data_cell").click();
     await waitForPointer("Give it a name");
     await contains(".o_field_widget[name=name] input").click();
-    await waitForPointer("Fill in the Email field.");
     await contains(".o_field_widget[name=email] input").click();
+    await waitForPointer("Fill in the Email field.");
+    await contains(".o_field_widget[name=name] input").click();
     await waitForPointer("Here you can check it");
     await animationFrame();
     expect.verifySteps(["mark_done 2", "mark_done 3"]);
@@ -1237,6 +1252,7 @@ test("the fields of a kanban chapter are the ones of its form when opened withou
     expect(".o_tutorial_progress").toHaveText("Step 2/4");
 
     await contains(".o_field_widget[name=name] input").click();
+    await contains(".o_field_widget[name=email] input").click();
     await waitForPointer("Fill in the Email field.");
     expect.verifySteps(["mark_done 1", "mark_done 2"]);
 });
