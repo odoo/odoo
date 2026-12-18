@@ -49,6 +49,7 @@ DebitNote = {
     'cac:Signature': cac.Signature,
     'cac:AccountingSupplierParty': cac.SupplierParty,
     'cac:AccountingCustomerParty': cac.CustomerParty,
+    'cac:PayeeParty': cac.Party,
     'cac:SellerSupplierParty': cac.SupplierParty,
     'cac:TaxRepresentativeParty': cac.Party,
     'cac:PrepaidPayment': cac.PrepaidPayment,

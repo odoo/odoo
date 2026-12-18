@@ -419,6 +419,9 @@ class AccountEdiUBL(models.AbstractModel):
     def _ubl_add_values_delivery(self, vals, delivery):
         vals['delivery'] = delivery
 
+    def _ubl_add_values_payee(self, vals, payee):
+        vals['payee'] = payee
+
     # -------------------------------------------------------------------------
     # EXPORT: Building nodes
     # -------------------------------------------------------------------------
@@ -1078,6 +1081,47 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_accounting_customer_party_tax_scheme_nodes(sub_vals)
         self._ubl_add_accounting_customer_party_legal_entity_nodes(sub_vals)
         self._ubl_add_accounting_customer_party_contact_node(sub_vals)
+
+    def _ubl_add_payee_party_endpoint_id_node(self, vals):
+        self._ubl_add_party_endpoint_id_node(vals)
+
+    def _ubl_add_payee_party_identification_nodes(self, vals):
+        self._ubl_add_party_identification_nodes(vals)
+
+    def _ubl_add_payee_party_name_node(self, vals):
+        self._ubl_add_party_name_node(vals)
+
+    def _ubl_add_payee_party_postal_address_node(self, vals):
+        self._ubl_add_party_postal_address_node(vals)
+
+    def _ubl_add_payee_party_tax_scheme_nodes(self, vals):
+        self._ubl_add_party_tax_scheme_nodes(vals)
+
+    def _ubl_add_payee_party_legal_entity_nodes(self, vals):
+        self._ubl_add_party_legal_entity_nodes(vals)
+
+    def _ubl_add_payee_party_contact_node(self, vals):
+        self._ubl_add_party_contact_node(vals)
+
+    def _ubl_add_payee_party_child_nodes(self, vals):
+        # To override by local method for fields required
+        self._ubl_add_payee_party_endpoint_id_node(vals)
+        self._ubl_add_payee_party_identification_nodes(vals)
+        self._ubl_add_payee_party_name_node(vals)
+        self._ubl_add_payee_party_postal_address_node(vals)
+        self._ubl_add_payee_party_tax_scheme_nodes(vals)
+        self._ubl_add_payee_party_legal_entity_nodes(vals)
+        self._ubl_add_payee_party_contact_node(vals)
+
+    def _ubl_add_payee_party_node(self, vals):
+        party_node = vals['document_node']['cac:PayeeParty'] = {}
+        sub_vals = {
+            **vals,
+            'party_vals': {'partner': vals['payee']},  # TODO : will crash if not added in init_export_invoice
+            'party_node': party_node,
+        }
+        if sub_vals['party_vals']['partner']:
+            self._ubl_add_payee_party_child_nodes(sub_vals)
 
     def _ubl_add_delivery_party_endpoint_id_node(self, vals):
         self._ubl_add_party_endpoint_id_node(vals)
@@ -1971,6 +2015,7 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_billing_reference_nodes(vals)
         self._ubl_add_accounting_supplier_party_node(vals)
         self._ubl_add_accounting_customer_party_node(vals)
+        self._ubl_add_payee_party_node(vals)
         self._ubl_add_delivery_nodes(vals)
         self._ubl_add_payment_means_nodes(vals)
         self._ubl_add_payment_terms_nodes(vals)
@@ -1998,6 +2043,7 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_billing_reference_nodes(vals)
         self._ubl_add_accounting_supplier_party_node(vals)
         self._ubl_add_accounting_customer_party_node(vals)
+        self._ubl_add_payee_party_node(vals)
         self._ubl_add_delivery_nodes(vals)
         self._ubl_add_payment_means_nodes(vals)
         self._ubl_add_payment_terms_nodes(vals)
@@ -2024,6 +2070,7 @@ class AccountEdiUBL(models.AbstractModel):
         self._ubl_add_billing_reference_nodes(vals)
         self._ubl_add_accounting_supplier_party_node(vals)
         self._ubl_add_accounting_customer_party_node(vals)
+        self._ubl_add_payee_party_node(vals)
         self._ubl_add_delivery_nodes(vals)
         self._ubl_add_payment_means_nodes(vals)
         self._ubl_add_payment_terms_nodes(vals)
@@ -2207,6 +2254,9 @@ class AccountEdiUBL(models.AbstractModel):
 
         return preprocessed_base_lines
 
+    def _get_invoice_export_payee_value(self, invoice):
+        return self.env['res.partner']
+
     def _init_invoice_export_values(self, invoice):
         vals = {'invoice': invoice.with_context(lang=invoice.partner_id.lang)}
 
@@ -2222,9 +2272,12 @@ class AccountEdiUBL(models.AbstractModel):
             supplier = invoice.partner_id
             delivery = customer.child_ids.filtered(lambda p: p.type == 'delivery')[:1] or customer
 
+        payee = self._get_invoice_export_payee_value(invoice)
+
         self._ubl_add_values_supplier(vals, supplier)
         self._ubl_add_values_customer(vals, customer)
         self._ubl_add_values_delivery(vals, delivery)
+        self._ubl_add_values_payee(vals, payee)
 
         vals['base_lines'], vals['tax_lines'] = invoice._get_rounded_base_and_tax_lines()
 
