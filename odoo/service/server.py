@@ -5,6 +5,7 @@ import collections
 import contextlib
 import contextvars
 import errno
+import gc
 import logging
 import os
 import os.path
@@ -60,7 +61,8 @@ from odoo.http.server import HTTPSocket
 from odoo.modules.registry import Registry
 from odoo.orm.cache import log_ormcache_stats
 from odoo.release import nt_service_name
-from odoo.tools import OrderedSet, config, gc, osutil, profiler
+from odoo.tools import OrderedSet, config, osutil, profiler
+from odoo.tools.gc import disabling_gc
 from odoo.tools.misc import dumpstacks, mute_logger, stripped_sys_argv
 from odoo.tools.osutil import memory_info
 
@@ -1131,6 +1133,10 @@ class PreforkServer(CommonServer):
         # Empty the cursor pool, we dont want them to be shared among forked workers.
         sql_db.close_all()
 
+        # Freeze preloaded objects before fork() so worker GC keeps their pages shared.
+        gc.collect()
+        gc.freeze()
+
         if os.environ.get('ODOO_READY_SIGHUP_PID'):
             os.kill(int(os.environ.pop('ODOO_READY_SIGHUP_PID')), signal.SIGHUP)
 
@@ -1433,7 +1439,7 @@ server_phoenix = False
 
 def load_server_wide_modules():
     from odoo.modules.module import load_openerp_module  # noqa: PLC0415
-    with gc.disabling_gc():
+    with disabling_gc():
         for m in config['server_wide_modules']:
             try:
                 load_openerp_module(m)
