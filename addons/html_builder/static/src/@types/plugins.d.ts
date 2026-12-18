@@ -1,7 +1,7 @@
 declare module "plugins" {
     import { anchor_allowed_selectors, anchor_excluded_selectors, AnchorPlugin } from "@html_builder/core/anchor/anchor_plugin";
     import { builder_components, BuilderComponentPlugin } from "@html_builder/core/builder_component_plugin";
-    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
+    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, is_removable_predicates, is_unremovable_selectors, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, removable_in_not_editable_selectors, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
     import { BuilderOverlayPlugin } from "@html_builder/core/builder_overlay/builder_overlay_plugin";
     import { CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
     import { ClonePlugin, on_cloned_handlers, on_will_clone_handlers } from "@html_builder/core/clone_plugin";
@@ -11,7 +11,7 @@ declare module "plugins" {
     import { MediaWebsitePlugin } from "@html_builder/core/media_website_plugin";
     import { OperationPlugin } from "@html_builder/core/operation_plugin";
     import { get_overlay_buttons, OverlayButtonsPlugin } from "@html_builder/core/overlay_buttons/overlay_buttons_plugin";
-    import { is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
+    import { is_node_empty_predicates, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
     import { on_saved_handlers, on_will_save_handlers, dirty_trackers, on_ready_to_save_document_handlers, SavePlugin } from "@html_builder/core/save_plugin";
     import { submit_button_selectors } from "@html_builder/core/save_snippet_plugin";
     import { after_setup_editor_overrides, on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
@@ -128,6 +128,7 @@ declare module "plugins" {
         is_element_in_invisible_panel_predicates: is_element_in_invisible_panel_predicates;
         should_ignore_background_color_for_shapes_predicates: should_ignore_background_color_for_shapes_predicates;
         is_node_empty_predicates: is_node_empty_predicates;
+        is_removable_predicates: is_removable_predicates;
         is_valid_for_sibling_dropzone_predicates: is_valid_for_sibling_dropzone_predicates;
         ignore_ctrl_a_predicates: ignore_ctrl_a_predicates;
         should_optimize_image_predicates: should_optimize_image_predicates;
@@ -170,6 +171,7 @@ declare module "plugins" {
         lower_panel_entries: lower_panel_entries;
         mark_color_level_selector_params: mark_color_level_selector_params;
         no_parent_containers: no_parent_containers;
+        removable_in_not_editable_selectors: removable_in_not_editable_selectors;
         savable_selectors: savable_selectors;
         so_content_addition_selectors: so_content_addition_selectors;
         so_snippet_addition_selectors: so_snippet_addition_selectors;

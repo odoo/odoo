@@ -1,13 +1,13 @@
 import { proxy } from "@odoo/owl";
 import { Plugin, shared } from "@html_editor/plugin";
 import { uniqueId } from "@web/core/utils/functions";
-import { isRemovable } from "./remove_plugin";
-import { getElementsWithOption, isElementInViewport } from "@html_builder/utils/utils";
+import { getElementsWithOption, isEditable, isElementInViewport } from "@html_builder/utils/utils";
 import { OptionsContainer } from "@html_builder/sidebar/option_container";
 import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
 import { scrollTo } from "@html_builder/utils/scrolling";
 import { _t } from "@web/core/l10n/translation";
 import { closestElement } from "@html_editor/utils/dom_traversal";
+import { isUnremovableQWebElement } from "@html_editor/others/qweb_plugin";
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { BorderConfigurator } from "@html_builder/plugins/border_configurator_option";
 import { ShadowOption } from "@html_builder/plugins/shadow_option";
@@ -78,6 +78,9 @@ import { omit } from "@web/core/utils/objects";
  * @typedef {CSSSelector[]} no_parent_containers
  * @typedef {((el: HTMLElement) => boolean | undefined)[]} should_keep_overlay_options_predicates
  * @typedef {{[key: string]: string}[]} builder_options_render_context
+ * @typedef {((el: HTMLElement) => boolean | undefined)[]} is_removable_predicates
+ * @typedef {CSSSelector[]} is_unremovable_selectors
+ * @typedef {CSSSelector[]} removable_in_not_editable_selectors
  */
 /**
  * @typedef {((
@@ -122,6 +125,7 @@ export class BuilderOptionsPlugin extends Plugin {
         "getPageContainers",
         "getRemoveDisabledReason",
         "getCloneDisabledReason",
+        "isRemovable",
         "setNextTarget",
         "getBuilderOptionContext",
         "getBuilderOptions",
@@ -130,6 +134,7 @@ export class BuilderOptionsPlugin extends Plugin {
     /** @type {import("plugins").BuilderResources} */
     resources = {
         history_commit_data_properties: ["currentTarget", "nextTarget"],
+        is_removable_predicates: this.isRemovableByDefault.bind(this),
         on_will_reset_history_handlers: () => {
             this.targetState = {};
         },
@@ -208,6 +213,10 @@ export class BuilderOptionsPlugin extends Plugin {
         );
         this.builderContainerTitle = withIds(this.getResource("container_title"));
         this.lastContainers = [];
+        this.unremovableSelector = this.getResource("is_unremovable_selectors").join(",");
+        this.removableInNotEditableSelector = this.getResource(
+            "removable_in_not_editable_selectors"
+        ).join(",");
 
         // Selector of elements that should not update/have containers when they
         // are clicked.
@@ -410,7 +419,7 @@ export class BuilderOptionsPlugin extends Plugin {
                         : {},
                     hideOverlay: Options.length && Options.every((Option) => Option.hideOverlay),
                     hasOverlayOptions: this.hasOverlayOptions(element),
-                    isRemovable: isRemovable(element),
+                    isRemovable: this.isRemovable(element),
                     removeDisabledReason: this.getRemoveDisabledReason(element),
                     isClonable: this.isClonable(element),
                     cloneDisabledReason: this.getCloneDisabledReason(element),
@@ -590,7 +599,29 @@ export class BuilderOptionsPlugin extends Plugin {
      */
     isClonable(el) {
         // TODO and isDraggable
-        return el.matches(this.clonableSelector) || isRemovable(el);
+        return (
+            el.matches(this.clonableSelector) || (isEditable(el.parentNode) && this.isRemovable(el))
+        );
+    }
+
+    isRemovable(el) {
+        return this.checkPredicates("is_removable_predicates", el) ?? true;
+    }
+
+    isRemovableByDefault(el) {
+        const isAllowedInNotEditable =
+            this.removableInNotEditableSelector && el.matches(this.removableInNotEditableSelector);
+        if (!isEditable(el.parentNode) && !isAllowedInNotEditable) {
+            return false;
+        }
+        if (
+            el.classList.contains("oe_unremovable") ||
+            isUnremovableQWebElement(el) ||
+            el.parentNode.matches('[data-oe-type="image"]') ||
+            (this.unremovableSelector && el.matches(this.unremovableSelector))
+        ) {
+            return false;
+        }
     }
 
     /**
