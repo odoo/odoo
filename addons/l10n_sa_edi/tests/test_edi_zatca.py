@@ -651,6 +651,26 @@ class TestEdiZatca(TestSaEdiCommon):
         for field_name in expected_error_fields:
             self.assertIn(field_name, error_message, f"Error message should contain '{field_name}'")
 
+    def test_csr_validation_with_multibyte_characters(self):
+        """The 64 limit applies to UTF-8 bytes: this Arabic name has fewer than 64 characters but more than 64 bytes."""
+        company = self.env['res.company'].create(self._get_company_vals({
+            'name': "مجموعة النخبة العالمية للاستشارات الفنية",
+            'l10n_sa_api_mode': 'sandbox',
+            'currency_id': self.env.ref('base.SAR').id,
+        }))
+        company.l10n_sa_private_key = self.env['res.company']._l10n_sa_generate_private_key()
+        journal = self.env['account.journal'].create({
+            'name': 'Sales',
+            'code': 'SAL',
+            'type': 'sale',
+            'company_id': company.id,
+        })
+        journal._l10n_sa_edi_set_csr_fields()
+
+        with self.assertRaises(UserError) as context:
+            journal._l10n_sa_get_csr_str()
+        self.assertRegex(str(context.exception), r"Please make sure the following fields are shorter than 64 bytes.*Company Name")
+
     def test_invoice_cash_rounding_payable_amount(self):
         """Test that payable_amount is correctly computed when using cash rounding"""
         cash_rounding = self.env['account.cash.rounding'].create({
