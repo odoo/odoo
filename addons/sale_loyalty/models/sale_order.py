@@ -1503,11 +1503,9 @@ class SaleOrder(models.Model):
                     # Probably yes, because we may call _get_real_points_for_coupon before unlinking
 
         # Programs applied using a coupon
-        applied_coupon_per_program = defaultdict(lambda: self.env["loyalty.card"])
-        for coupon in self.applied_coupon_ids:
-            applied_coupon_per_program[coupon.program_id] |= (
-                coupon  # TODO(loti): can probably be done by some sort of grouping.
-            )
+        applied_coupon_per_program = defaultdict(
+            lambda: self.env["loyalty.card"], self.applied_coupon_ids.grouped("program_id")
+        )
         for program in coupon_programs:
             if program not in domain_matching_programs or (
                 program.applies_on == "current" and "error" in all_programs_status[program]
