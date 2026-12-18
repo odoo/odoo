@@ -1069,3 +1069,30 @@ class TestSaleService(TestCommonSaleTimesheet):
             sol,
             "last_sol_of_customer should match the expected sale order line.",
         )
+
+    def test_timesheet_total_duration_in_hours(self):
+        """ The total duration on SO and invoice is always expressed in hours and not rounded,
+        whatever the company encoding UoM (conversion is done by the widget timesheet_uom). """
+        self.env.company.timesheet_encode_uom_id = self.env.ref('uom.product_uom_day')
+        self.env['sale.order.line'].create({
+            'name': self.product_delivery_timesheet3.name,
+            'product_id': self.product_delivery_timesheet3.id,
+            'product_uom_qty': 10,
+            'price_unit': self.product_delivery_timesheet3.list_price,
+            'order_id': self.sale_order.id,
+        })
+        self.sale_order.action_confirm()
+        sol = self.sale_order.order_line
+        self.env['account.analytic.line'].create({
+            'name': 'Test Line',
+            'project_id': sol.project_id.id,
+            'task_id': sol.task_id.id,
+            'unit_amount': 8.5,
+            'employee_id': self.employee_manager.id,
+        })
+        invoice = self.sale_order._create_invoices()
+
+        self.assertAlmostEqual(self.sale_order.timesheet_total_duration, 8.5,
+            msg="SO duration should be in hours (not days) and not rounded")
+        self.assertAlmostEqual(invoice.timesheet_total_duration, 8.5,
+            msg="Invoice duration should be in hours (not days) and not rounded")

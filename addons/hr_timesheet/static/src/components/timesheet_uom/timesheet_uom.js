@@ -4,7 +4,7 @@ import { FloatFactorField } from "@web/views/fields/float_factor/float_factor_fi
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { getTimesheetWidget } from "@hr_timesheet/utils/timesheet_uom";
 
-import { Component, useProps } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 export class TimesheetUOM extends Component {
     static template = "hr_timesheet.TimesheetUOM";
@@ -14,10 +14,18 @@ export class TimesheetUOM extends Component {
     props = useProps({
         ...standardFieldProps,
         record: standardFieldProps.record.optional(),
+        withLabel: t.boolean().optional(),
+        oneDecimalDays: t.boolean().optional(),
     });
 
     get timesheetWidget() {
         return getTimesheetWidget();
+    }
+
+    /** @returns {boolean}  */
+    get showLabel() {
+        const useDaysAsUnit = this.timesheetWidget === "float_toggle";
+        return this.props.withLabel && useDaysAsUnit;
     }
 
     /**
@@ -34,12 +42,22 @@ export class TimesheetUOM extends Component {
             return this.props;
         }
         const factor = user.activeCompany.timesheet_uom_factor || this.props.factor;
-        return { ...this.props, factor, digits: [0, 2], trailingZeros: false };
+        const useOneDecimal = this.props.oneDecimalDays && this.timesheetWidget === "float_toggle";
+        return {
+            ...this.props,
+            factor,
+            digits: useOneDecimal ? [0, 1] : [0, 2],
+            trailingZeros: false,
+        };
     }
 }
 
 export const timesheetUOM = {
     component: TimesheetUOM,
+    extractProps: ({ options }) => ({
+        withLabel: options.with_label,
+        oneDecimalDays: options.one_decimal_days,
+    }),
 };
 
 registry.category("fields").add("timesheet_uom", timesheetUOM);
