@@ -385,7 +385,7 @@ class PurchaseOrder(models.Model):
             duplicate_ids = order_to_duplicate_orders.get(order.id, [])
             order.duplicated_order_ids = [Command.set(duplicate_ids)]
         (self - draft_orders).duplicated_order_ids = False
-
+    # blabla
     def _fetch_duplicate_orders(self):
         """ Fetch duplicated orders.
 
