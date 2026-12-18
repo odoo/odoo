@@ -370,25 +370,14 @@ class MailActivity(models.Model):
 
         # send notifications about activity creation
         today = fields.Date.context_today(activities)
-        todo_activities = activities.filtered(lambda act: act.active and act.date_deadline <= today and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
-                user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": len(user_activities)})
+        self._notify_todo_count_diff({}, activities._get_todo_count_by_user(today))
         return activities
 
     def write(self, vals):
         today = fields.Date.context_today(self)
-
-        def get_user_todo_activity_count(activities):
-            return {
-                user: len(user_activities.filtered(lambda a: a.active and a.date_deadline <= today))
-                for user, user_activities in activities.grouped('user_id').items()
-                if user
-            }
-
         original_user_todo_activity_count = None
         if 'date_deadline' in vals or 'active' in vals or 'user_id' in vals:
-            original_user_todo_activity_count = get_user_todo_activity_count(self)
+            original_user_todo_activity_count = self._get_todo_count_by_user(today)
 
         new_user_activities = self.env['mail.activity']
         if vals.get('user_id'):
@@ -410,24 +399,13 @@ class MailActivity(models.Model):
 
         # update activity counter
         if original_user_todo_activity_count is not None:
-            new_user_todo_activity_count = get_user_todo_activity_count(self)
-            users = new_user_todo_activity_count.keys() | original_user_todo_activity_count.keys()
-            # sorting users by id to ensure deterministic order because keys views are set-like
-            for user in sorted(users, key=lambda user: user.id):
-                count_diff = new_user_todo_activity_count.get(user, 0) - original_user_todo_activity_count.get(user, 0)
-                if count_diff > 0:
-                    user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": count_diff})
-                elif count_diff < 0:
-                    user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": count_diff})
+            self._notify_todo_count_diff(original_user_todo_activity_count, self._get_todo_count_by_user(today))
 
         return res
 
     @api.ondelete(at_uninstall=False)
     def _unlink_notify_activities(self):
-        todo_activities = self.filtered(lambda act: act.active and act.date_deadline <= fields.Date.today() and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
-                user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": -len(user_activities)})
+        self._notify_todo_count_diff(self._get_todo_count_by_user(fields.Date.today()), {})
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, *, bypass_access=False, **kwargs):
@@ -1066,6 +1044,32 @@ class MailActivity(models.Model):
             data_by_model[activity.res_model]['activities'] += activity
             data_by_model[activity.res_model]['record_ids'].append(activity.res_id)
         return data_by_model
+
+    def _get_todo_count_by_user(self, today):
+        """ Count the active activities of ``self`` due by ``today``, per responsible user.
+
+        :param date today: the last deadline counted as to do
+        """
+        return {
+            user: len(user_activities.filtered(lambda a: a.active and a.date_deadline <= today))
+            for user, user_activities in self.grouped('user_id').items()
+            if user
+        }
+
+    @api.model
+    def _notify_todo_count_diff(self, old_count_by_user, new_count_by_user):
+        """ Send each user the change of their to-do activity count.
+
+        :param dict old_count_by_user: see ``_get_todo_count_by_user``
+        :param dict new_count_by_user: see ``_get_todo_count_by_user``
+        """
+        # sorting users by id to ensure deterministic order because keys views are set-like
+        for user in sorted(old_count_by_user.keys() | new_count_by_user.keys(), key=lambda user: user.id):
+            count_diff = new_count_by_user.get(user, 0) - old_count_by_user.get(user, 0)
+            if count_diff > 0:
+                user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": count_diff})
+            elif count_diff < 0:
+                user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": count_diff})
 
     @api.autovacuum
     def _gc_delete_old_overdue_activities(self):
