@@ -167,53 +167,23 @@ test("url", async () => {
     await waitFor(`.o-mail-Message a:contains(${messageBody}):count(1)`);
 });
 
-test("url with comma at the end", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    const messageBody = "Go to https://odoo.com, it's great!";
-    await insertTextInComposer(".o-mail-Composer", messageBody);
-    await press("Enter");
-    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
-    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
-});
-
-test("url with dot at the end", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    const messageBody = "Go to https://odoo.com. It's great!";
-    await insertTextInComposer(".o-mail-Composer", messageBody);
-    await press("Enter");
-    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
-    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
-});
-
-test("url with semicolon at the end", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    const messageBody = "Go to https://odoo.com; it's great!";
-    await insertTextInComposer(".o-mail-Composer", messageBody);
-    await press("Enter");
-    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
-    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
-});
-
-test("url with ellipsis at the end", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    const messageBody = "Go to https://odoo.com... it's great!";
-    await insertTextInComposer(".o-mail-Composer", messageBody);
-    await press("Enter");
-    await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
-    await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
-});
+for (const [punctuation, messageBody] of [
+    ["comma", "Go to https://odoo.com, it's great!"],
+    ["dot", "Go to https://odoo.com. It's great!"],
+    ["semicolon", "Go to https://odoo.com; it's great!"],
+    ["ellipsis", "Go to https://odoo.com... it's great!"],
+]) {
+    test(`url with ${punctuation} at the end`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+        await start();
+        await openDiscuss(channelId);
+        await insertTextInComposer(".o-mail-Composer", messageBody);
+        await press("Enter");
+        await waitFor(".o-mail-Message a:contains(https://odoo.com):count(1)");
+        await waitFor(`.o-mail-Message-content:contains("${messageBody}"):count(1)`);
+    });
+}
 
 test("url with number in subdomain", async () => {
     const pyEnv = await startServer();
