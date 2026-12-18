@@ -3,6 +3,7 @@
 import json
 import math
 import re
+from urllib.parse import urlencode
 
 from werkzeug import urls
 from werkzeug.exceptions import Forbidden
@@ -1039,7 +1040,7 @@ class CustomerPortal(Controller):
                 request.env['res.users']._check_credentials(credential, {'interactive': True})
                 request.env.user.sudo()._deactivate_portal_user(**post)
                 logout(request.session)
-                return request.redirect('/web/login?message=%s' % urls.url_quote(_('Account deleted!')))
+                return request.redirect('/web/login?' + urlencode({'message': _('Account deleted!')}))
             except AccessDenied:
                 values['errors'] = {'deactivate': 'password'}
             except UserError as e:
