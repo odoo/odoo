@@ -892,50 +892,7 @@ class TestChannelRTC(MailCommon, HttpCase):
         def notifications():
             rtc_session = self.member_of_test_user_in_group_a.sudo().rtc_session_ids
             return [
-                BusResult(
-                    self.test_user,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_test_user_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_test_user_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_test_user_in_group_a),
-                        ],
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner),
-                        ),
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner, common=False, internal=True),
-                        ),
-                        "res.users": self._filter_users_fields(
-                            self._res_for_user(self.test_user, internal=True),
-                        ),
-                    },
-                ),
+                *self._invitation_cancelled_notifications(self.member_of_test_user_in_group_a),
                 BusResult(
                     self.channel_group_a,
                     "mail.record/insert",
@@ -977,47 +934,7 @@ class TestChannelRTC(MailCommon, HttpCase):
         def notifications_2():
             rtc_session = self.member_of_guest_in_group_a.sudo().rtc_session_ids
             return [
-                BusResult(
-                    self.guest,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_guest_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_guest_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_guest_in_group_a),
-                        ],
-                        "mail.guest": [
-                            self._res_for_guest(self.guest),
-                        ],
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            self._res_for_guest(self.guest, common=False, internal=True),
-                        ],
-                    },
-                ),
+                *self._invitation_cancelled_notifications(self.member_of_guest_in_group_a),
                 BusResult(
                     self.channel_group_a,
                     "mail.record/insert",
@@ -1057,103 +974,11 @@ class TestChannelRTC(MailCommon, HttpCase):
     @mute_logger("odoo.models.unlink")
     @freeze_time("2023-03-15 12:34:56")
     def test_21_leave_call_should_cancel_pending_invitations(self):
-        self.channel_group_a._add_members(guests=self.guest)
         self.member_of_employee_in_group_a.sudo()._rtc_join_call()
-        with self.assertBus(
-            [
-                BusResult(
-                    self.test_user,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_test_user_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_test_user_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_test_user_in_group_a),
-                        ],
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner),
-                        ),
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "res.partner": self._filter_partners_fields(
-                            self._res_for_partner(self.test_partner, common=False, internal=True),
-                        ),
-                        "res.users": self._filter_users_fields(
-                            self._res_for_user(self.test_user, internal=True),
-                        ),
-                    },
-                ),
-            ],
-        ):
+        with self.assertBus(self._invitation_cancelled_notifications(self.member_of_test_user_in_group_a)):
             self.member_of_test_user_in_group_a.sudo()._rtc_leave_call()
 
-        with self.assertBus(
-            [
-                BusResult(
-                    self.guest,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel.member": [
-                            self._res_for_member(
-                                self.member_of_guest_in_group_a,
-                                rtc_inviting_session_id=False,
-                            ),
-                        ],
-                    },
-                ),
-                BusResult(
-                    self.channel_group_a,
-                    "mail.record/insert",
-                    {
-                        "discuss.channel": [
-                            {
-                                "id": self.channel_group_a.id,
-                                "invited_member_ids": [
-                                    ("DELETE", self.member_of_guest_in_group_a.ids),
-                                ],
-                            },
-                        ],
-                        "discuss.channel.member": [
-                            self._res_for_member(self.member_of_guest_in_group_a),
-                        ],
-                        "mail.guest": [
-                            self._res_for_guest(self.guest),
-                        ],
-                    },
-                ),
-                BusResult(
-                    (self.channel_group_a, "internal_users"),
-                    "mail.record/insert",
-                    {
-                        "mail.guest": [
-                            self._res_for_guest(self.guest, common=False, internal=True),
-                        ],
-                    },
-                ),
-            ],
-        ):
+        with self.assertBus(self._invitation_cancelled_notifications(self.member_of_guest_in_group_a)):
             self.member_of_guest_in_group_a.sudo()._rtc_leave_call()
 
     @users("employee")
@@ -1585,6 +1410,36 @@ class TestChannelRTC(MailCommon, HttpCase):
         settings.set_volume_setting(False, 0.7, guest_id=self.guest.id)
         self.assertEqual(settings.volume_settings_ids.guest_id, self.guest)
         self.assertEqual(settings.volume_settings_ids.volume, 0.7)
+
+    def _invitation_cancelled_notifications(self, member):
+        if member.guest_id:
+            persona = {"mail.guest": [self._res_for_guest(member.guest_id)]}
+            internal = {"mail.guest": [self._res_for_guest(member.guest_id, common=False, internal=True)]}
+        else:
+            persona = {"res.partner": self._filter_partners_fields(self._res_for_partner(member.partner_id))}
+            internal = {
+                "res.partner": self._filter_partners_fields(
+                    self._res_for_partner(member.partner_id, common=False, internal=True),
+                ),
+                "res.users": self._filter_users_fields(self._res_for_user(member.partner_id.user_ids, internal=True)),
+            }
+        return [
+            BusResult(
+                member.guest_id or member.partner_id.user_ids,
+                "mail.record/insert",
+                {"discuss.channel.member": [self._res_for_member(member, rtc_inviting_session_id=False)]},
+            ),
+            BusResult(
+                member.channel_id,
+                "mail.record/insert",
+                {
+                    "discuss.channel": [{"id": member.channel_id.id, "invited_member_ids": [("DELETE", member.ids)]}],
+                    "discuss.channel.member": [self._res_for_member(member)],
+                    **persona,
+                },
+            ),
+            BusResult((member.channel_id, "internal_users"), "mail.record/insert", internal),
+        ]
 
     def _res_for_guest(self, guest, common=True, internal=False):
         res = {"id": guest.id}
