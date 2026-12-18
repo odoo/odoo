@@ -875,8 +875,9 @@ class PosOrder(models.Model):
         if len(self.company_id) > 1:
             raise UserError(_("You cannot invoice orders belonging to different companies."))
         self.write({'to_invoice': True})
-        if self.company_id.anglo_saxon_accounting and self.session_id.update_stock_at_closing and self.session_id.state != 'closed':
-            self._create_order_picking()
+        for order in self:
+            if order.company_id.anglo_saxon_accounting and order.session_id.update_stock_at_closing and order.session_id.state != 'closed':
+                order._create_order_picking()
         return self._generate_pos_order_invoice()
 
     def _generate_pos_order_invoice(self):
