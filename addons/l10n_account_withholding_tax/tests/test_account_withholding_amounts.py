@@ -270,22 +270,22 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             .with_context(active_model='account.move', active_ids=invoice.ids)\
             .create({})
         self.assertRecordValues(wizard.withholding_line_ids, [{
-            'original_base_amount': 1130.44,
-            'base_amount': 1130.44,
+            'original_base_amount': 1130.43,
+            'base_amount': 1130.43,
             'amount': 113.04,
         }])
-        self.assertRecordValues(wizard, [{'withholding_net_amount': 1017.4}])
+        self.assertRecordValues(wizard, [{'withholding_net_amount': 1017.39}])
 
         payment = wizard._create_payments()
         self.assertRecordValues(payment, [{
-            'amount': 1130.44,
+            'amount': 1130.43,
         }])
         self.assertRecordValues(payment.move_id.line_ids, [
-            {'balance': 1017.4,    'tax_ids': []},
-            {'balance': -1130.44,   'tax_ids': []},
+            {'balance': 1017.39,    'tax_ids': []},
+            {'balance': -1130.43,   'tax_ids': []},
             {'balance': 113.04,     'tax_ids': []},
-            {'balance': 1130.44,    'tax_ids': []},
-            {'balance': -1130.44,   'tax_ids': wth_tax_affecting.ids},
+            {'balance': 1130.43,    'tax_ids': []},
+            {'balance': -1130.43,   'tax_ids': wth_tax_affecting.ids},
         ])
 
     def test_case_h(self):
@@ -311,15 +311,15 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             'base_amount': 1000.00,
             'amount': 100.00,
         }])
-        self.assertRecordValues(wizard, [{'withholding_net_amount': 1030.44}])
+        self.assertRecordValues(wizard, [{'withholding_net_amount': 1030.43}])
 
         payment = wizard._create_payments()
         self.assertRecordValues(payment, [{
-            'amount': 1130.44,
+            'amount': 1130.43,
         }])
         self.assertRecordValues(payment.move_id.line_ids, [
-            {'balance': 1030.44,    'tax_ids': []},
-            {'balance': -1130.44,   'tax_ids': []},
+            {'balance': 1030.43,    'tax_ids': []},
+            {'balance': -1130.43,   'tax_ids': []},
             {'balance': 100.00,     'tax_ids': []},
             {'balance': 1000.00,    'tax_ids': []},
             {'balance': -1000.00,   'tax_ids': wth_tax_affecting.ids},
@@ -344,22 +344,22 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             .with_context(active_model='account.move', active_ids=invoice.ids)\
             .create({})
         self.assertRecordValues(wizard.withholding_line_ids, [{
-            'original_base_amount': 1000.01,
-            'base_amount': 1000.01,
+            'original_base_amount': 1000.00,
+            'base_amount': 1000.00,
             'amount': 100.00,
         }])
-        self.assertRecordValues(wizard, [{'withholding_net_amount': 1030.44}])
+        self.assertRecordValues(wizard, [{'withholding_net_amount': 1030.43}])
 
         payment = wizard._create_payments()
         self.assertRecordValues(payment, [{
-            'amount': 1130.44,
+            'amount': 1130.43,
         }])
         self.assertRecordValues(payment.move_id.line_ids, [
-            {'balance': 1030.44,    'tax_ids': []},
-            {'balance': -1130.44,   'tax_ids': []},
+            {'balance': 1030.43,    'tax_ids': []},
+            {'balance': -1130.43,   'tax_ids': []},
             {'balance': 100.00,     'tax_ids': []},
-            {'balance': 1000.01,    'tax_ids': []},
-            {'balance': -1000.01,   'tax_ids': wth_tax_affecting.ids},
+            {'balance': 1000.00,    'tax_ids': []},
+            {'balance': -1000.00,   'tax_ids': wth_tax_affecting.ids},
         ])
 
     def test_case_j(self):
@@ -385,15 +385,15 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             'base_amount': 869.57,
             'amount': 86.96,
         }])
-        self.assertRecordValues(wizard, [{'withholding_net_amount': 1043.48}])
+        self.assertRecordValues(wizard, [{'withholding_net_amount': 1043.47}])
 
         payment = wizard._create_payments()
         self.assertRecordValues(payment, [{
-            'amount': 1130.44,
+            'amount': 1130.43,
         }])
         self.assertRecordValues(payment.move_id.line_ids, [
-            {'balance': 1043.48,    'tax_ids': []},
-            {'balance': -1130.44,   'tax_ids': []},
+            {'balance': 1043.47,    'tax_ids': []},
+            {'balance': -1130.43,   'tax_ids': []},
             {'balance': 86.96,      'tax_ids': []},
             {'balance': 869.57,     'tax_ids': []},
             {'balance': -869.57,    'tax_ids': wth_tax_affecting.ids},

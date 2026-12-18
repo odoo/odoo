@@ -61,7 +61,6 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
         res = defaultdict(int)
         res.update({
             "account_tax": 2,
-            "account_tax_repartition_line": 2,
             "ir_ui_view": 2,
             "product_attribute": 1,
             "product_attribute_value": 3,
@@ -94,7 +93,6 @@ class TestWebsiteSalePerformanceNoPricelist(WebsiteSaleCommon, UtilPerf, Product
         res = defaultdict(int)
         res.update({
             "account_tax": 2,
-            "account_tax_repartition_line": 2,
             "ir_attachment": 1,
             "ir_ui_view": 1,
             "product_attribute": 1,

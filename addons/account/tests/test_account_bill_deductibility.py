@@ -292,9 +292,9 @@ class TestAccountBillPartialDeductibility(AccountTestInvoicingCommon):
                 {'display_type': 'product',                      'name': 'Partial item',         'balance': 50.0,  'tax_ids': [self.tax_purchase_a.id]},  # noqa: E241
                 {'display_type': 'non_deductible_product',       'name': 'Partial item',         'balance': -12.5, 'tax_ids': [self.tax_purchase_a.id]},  # noqa: E241
                 {'display_type': 'non_deductible_product_total', 'name': 'private part',         'balance': 12.5,  'tax_ids': []},  # noqa: E241
-                {'display_type': 'non_deductible_tax',           'name': 'private part (taxes)', 'balance': 1.88,  'tax_ids': []},  # noqa: E241
+                {'display_type': 'non_deductible_tax',           'name': 'private part (taxes)', 'balance': 1.87,  'tax_ids': []},  # noqa: E241
                 {'display_type': 'tax',                          'name': '15%',                  'balance': 5.63,  'tax_ids': []},  # noqa: E241
-                {'display_type': 'payment_term',                 'name': False,                  'balance': -57.51, 'tax_ids': []},  # noqa: E241
+                {'display_type': 'payment_term',                 'name': False,                  'balance': -57.5, 'tax_ids': []},  # noqa: E241
             ],
             {}
         )
@@ -420,7 +420,8 @@ class TestAccountBillPartialDeductibility(AccountTestInvoicingCommon):
                 line_form.tax_ids.add(self.tax_purchase_a)
             tax_group = bill_form.tax_totals['subtotals'][0]['tax_groups'][0]
             self.assertEqual(tax_group['non_deductible_tax_amount_currency'], -3.75)
-            self.assertEqual(tax_group['non_deductible_tax_amount'], -1.88)
+            # The tax amount in company currency is 15 / 2 = 7.5: 1.87 non deductible + 5.63 deductible.
+            self.assertEqual(tax_group['non_deductible_tax_amount'], -1.87)
         bill = bill_form.save()
 
         self.assertInvoiceValues(
@@ -429,9 +430,9 @@ class TestAccountBillPartialDeductibility(AccountTestInvoicingCommon):
                 {'display_type': 'product',                      'amount_currency': 100.0,  'balance': 50.0},  # noqa: E241
                 {'display_type': 'non_deductible_product',       'amount_currency': -25.0,  'balance': -12.5},  # noqa: E241
                 {'display_type': 'non_deductible_product_total', 'amount_currency': 25.0,   'balance': 12.5},  # noqa: E241
-                {'display_type': 'non_deductible_tax',           'amount_currency': 3.75,   'balance': 1.88},  # noqa: E241
+                {'display_type': 'non_deductible_tax',           'amount_currency': 3.75,   'balance': 1.87},  # noqa: E241
                 {'display_type': 'tax',                          'amount_currency': 11.25,  'balance': 5.63},  # noqa: E241
-                {'display_type': 'payment_term',                 'amount_currency': -115.0, 'balance': -57.51},  # noqa: E241
+                {'display_type': 'payment_term',                 'amount_currency': -115.0, 'balance': -57.5},  # noqa: E241
             ],
             {}
         )

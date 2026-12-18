@@ -1302,7 +1302,10 @@ class ProductTemplate(models.Model):
 
         # Changes Fiscal Position when necessary
         price_after_fp = product._get_tax_included_unit_price_from_price(
-            price, product_taxes, product_taxes_after_fp=taxes
+            price,
+            product_taxes,
+            currency=currency,
+            product_taxes_after_fp=taxes,
         )
         # Adapts the price to the needed tax mode
         tax_included_price = product._adapt_price_unit_to_document_tax_mode(
@@ -1310,6 +1313,7 @@ class ProductTemplate(models.Model):
             product_taxes=taxes,
             product_uom=product.uom_id,
             document_tax_mode=website_tax_mode,
+            currency=currency,
         )
 
         return float_round(

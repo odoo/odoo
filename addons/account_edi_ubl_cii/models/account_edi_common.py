@@ -307,6 +307,7 @@ class AccountEdiCommon(models.AbstractModel):
 
         vals['base_lines'] = self.env['account.tax']._reduce_base_lines_with_grouping_function(
             base_lines=vals['base_lines'],
+            company=vals['invoice'].company_id,
             grouping_function=grouping_function,
             aggregate_function=aggregate_function,
             filter_function=filter_function,
@@ -2004,8 +2005,7 @@ class AccountEdiCommon(models.AbstractModel):
                 **base_line_kwargs,
             ))
 
-        AccountTax._add_tax_details_in_base_lines(base_lines, company)
-        AccountTax._round_base_lines_tax_details(base_lines, company)
+        AccountTax._add_tax_details(base_lines, company)
 
         # Remove lines having a zero amount.
         collected_values['base_lines'] = [
@@ -2084,28 +2084,21 @@ class AccountEdiCommon(models.AbstractModel):
             if not taxes:
                 continue
 
-            delta_tax_amount_currency = taxes_to_tax_amount_currency[taxes] - sum(
-                tax_data['tax_amount_currency']
-                for _base_line, taxes_data in values['base_line_x_taxes_data']
-                for tax_data in taxes_data
-            )
-            target_factors = [
-                {
-                    'factor': tax_data['raw_tax_amount_currency'],
-                    'tax_data': tax_data,
-                }
-                for _base_line, taxes_data in values['base_line_x_taxes_data']
-                for tax_data in taxes_data
+            taxes_data = [
+                tax_data
+                for _base_line, base_line_taxes_data in values['base_line_x_taxes_data']
+                for tax_data in base_line_taxes_data
             ]
-            amounts_to_distribute = AccountTax._distribute_delta_amount_smoothly(
-                precision_digits=currency.decimal_places,
-                delta_amount=delta_tax_amount_currency,
-                target_factors=target_factors,
-                allow_negative_factors=True,
+            delta_tax_amount_currency = taxes_to_tax_amount_currency[taxes] - sum(
+                tax_data['tax_amount_currency'] for tax_data in taxes_data
             )
-            for target_factor, amount_to_distribute in zip(target_factors, amounts_to_distribute):
-                tax_data = target_factor['tax_data']
-                tax_data['tax_amount_currency'] += amount_to_distribute
+            parts = AccountTax._distribute_delta(
+                delta_tax_amount_currency,
+                [tax_data['raw_tax_amount_currency'] for tax_data in taxes_data],
+                rounding=currency.rounding,
+            )
+            for tax_data, part in zip(taxes_data, parts):
+                tax_data['tax_amount_currency'] += part
 
         AccountTax._add_accounting_data_in_base_lines_tax_details(base_lines, invoice.company_id, include_caba_tags=invoice.always_tax_exigible)
         tax_results = AccountTax._prepare_tax_lines(base_lines, invoice.company_id, tax_lines=tax_lines)

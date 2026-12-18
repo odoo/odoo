@@ -859,17 +859,24 @@ class SaleOrderLine(models.Model):
     def _reset_price_unit(self):
         self.ensure_one()
 
-        line = self.with_company(self.company_id)
+        company = self.company_id or self.env.company
+        line = self.with_company(company)
+        currency = self.currency_id or company.currency_id
         price = line._get_display_price()
         product_taxes = line.product_id.taxes_id._filter_taxes_by_company(line.company_id)
         price_unit = line.product_id._get_tax_included_unit_price_from_price(
             price,
             product_taxes=product_taxes,
+            currency=currency,
             fiscal_position=line.order_id.fiscal_position_id,
             document_tax_mode=line.document_tax_mode,
         )
         price_unit = line.product_id._adapt_price_unit_to_document_tax_mode(
-            price_unit, product_taxes, line.product_uom_id, line.document_tax_mode
+            price_unit,
+            product_taxes,
+            line.product_uom_id,
+            line.document_tax_mode,
+            currency=currency,
         )
         line.update({"price_unit": price_unit, "technical_price_unit": price_unit})
 
@@ -1854,8 +1861,7 @@ class SaleOrderLine(models.Model):
     def _get_taxed_base_line(self, base_line):
         company = self.company_id or self.env.company
         AccountTax = self.env["account.tax"]
-        AccountTax._add_tax_details_in_base_line(base_line, company)
-        AccountTax._round_base_lines_tax_details([base_line], company)
+        AccountTax._add_tax_details([base_line], company)
 
     # === CONSTRAINT METHODS ===#
 
@@ -2440,8 +2446,7 @@ class SaleOrderLine(models.Model):
             quantity=1, discount=0, price_unit=price, special_mode="total_excluded"
         )
         company = self.company_id or self.env.company
-        self.env["account.tax"]._add_tax_details_in_base_line(base_line, company)
-        self.env["account.tax"]._round_base_lines_tax_details([base_line], company)
+        self.env["account.tax"]._add_tax_details([base_line], company)
         tax_details = base_line["tax_details"]
         self.price_unit = tax_details["raw_total_excluded_currency"] + sum(
             tax_data["raw_tax_amount_currency"]

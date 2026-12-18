@@ -85,12 +85,13 @@ class AccountTax(models.Model):
     # -----------------------
 
     @api.model
-    def _add_tax_details_in_base_line(self, base_line, company, rounding_method=None):
+    def _get_taxes_engine_base_line_sorted_taxes(self, global_context, base_line):
         """
-        Withholding taxes should not affect the tax computation unless explicitly required (via a specific key in the base line).
-        This requires to adapt the tax computation slightly to achieve this behavior.
+        Withholding taxes should not affect the tax computation unless explicitly required
+        (via the 'calculate_withholding_taxes' parameter of '_add_tax_details').
         """
         # EXTENDS 'account'
-        if not base_line.get('calculate_withholding_taxes'):
-            base_line['filter_tax_function'] = lambda t: not t.is_withholding_tax
-        super()._add_tax_details_in_base_line(base_line, company, rounding_method=rounding_method)
+        sorted_taxes, group_per_tax = super()._get_taxes_engine_base_line_sorted_taxes(global_context, base_line)
+        if not global_context.get('calculate_withholding_taxes'):
+            sorted_taxes = sorted_taxes.filtered(lambda t: not t.is_withholding_tax)
+        return sorted_taxes, group_per_tax

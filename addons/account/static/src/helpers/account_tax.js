@@ -1831,6 +1831,7 @@ export const accountTaxHelpers = {
             base_line.manual_total_excluded =
                 tax_details.total_excluded + tax_details.delta_total_excluded;
             base_line.manual_tax_amounts = {};
+
             for (const tax_data of taxes_data) {
                 if (tax_data.is_reverse_charge) {
                     continue;

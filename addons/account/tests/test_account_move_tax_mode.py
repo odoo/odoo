@@ -540,6 +540,26 @@ class TestAccountMoveTaxMode(TestDocumentTaxModeCommon):
         invoice = self._create_invoice_one_line(product_id=self.test_product_b)
         self._test_tax_mode_change_with_product_with_mixed_taxes_company_tax_included(invoice, 'invoice')
 
+    def test_adapt_price_unit_to_document_tax_mode_with_override_taxes(self):
+        # Company tax excluded: the overridden tax excluded stays excluded in a tax included document.
+        price_unit = self.test_product_a._adapt_price_unit_to_document_tax_mode(
+            1000.0,
+            self.tax_10_default | self.tax_10_override_exclude,
+            self.test_product_a.uom_id,
+            'tax_included',
+        )
+        self.assertAlmostEqual(price_unit, 1100.0)
+
+        # Company tax included: the overridden tax included stays included in a tax excluded document.
+        self.env.company.account_price_include = 'tax_included'
+        price_unit = self.test_product_b._adapt_price_unit_to_document_tax_mode(
+            1200.0,
+            self.tax_10_default | self.tax_10_override_include,
+            self.test_product_b.uom_id,
+            'tax_excluded',
+        )
+        self.assertAlmostEqual(price_unit, 1100.0)
+
     def test_account_move_tax_mode_change_manual_price_unit_with_product(self):
         invoice = self.invoice_one_line_with_product
         self._test_tax_mode_change_manual_price_unit_with_product(invoice, 'invoice')

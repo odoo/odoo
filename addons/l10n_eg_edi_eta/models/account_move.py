@@ -616,8 +616,7 @@ class AccountMove(models.Model):
         base_lines = [self._prepare_product_base_line_for_taxes_computation(aml) for aml in base_amls]
         tax_amls = self.line_ids.filtered('tax_repartition_line_id')
         tax_lines = [self._prepare_tax_line_for_taxes_computation(aml) for aml in tax_amls]
-        AccountTax._add_tax_details_in_base_lines(base_lines, self.company_id)
-        AccountTax._round_base_lines_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
+        AccountTax._add_tax_details(base_lines, self.company_id, tax_lines=tax_lines)
         return self._l10n_eg_edi_dispatch_negative_lines(base_lines)
 
     def _l10n_eg_edi_dispatch_negative_lines(self, base_lines):
@@ -653,12 +652,12 @@ class AccountMove(models.Model):
                     new_base_lines += group_base_lines
                     continue
                 group_base_lines = AccountTax._dispatch_global_discount_lines(group_base_lines, self.company_id)
-                AccountTax._squash_global_discount_lines(group_base_lines, self.company_id)
+                group_base_lines = AccountTax._squash_global_discount_lines(group_base_lines, self.company_id)
                 new_base_lines += group_base_lines
             return new_base_lines
 
         base_lines = AccountTax._dispatch_return_of_merchandise_lines(base_lines, self.company_id)
-        AccountTax._squash_return_of_merchandise_lines(base_lines, self.company_id)
+        base_lines = AccountTax._squash_return_of_merchandise_lines(base_lines, self.company_id)
         # Marked after the returns, so the excess of a return larger than its line is split too. As in l10n_mx_edi, a
         # negative down payment is a discount, while a sale discount line is positive on a credit note and stays a line.
         for base_line in base_lines:

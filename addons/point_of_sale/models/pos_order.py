@@ -492,8 +492,7 @@ class PosOrder(models.Model):
     def _get_order_tax_totals(self):
         self.ensure_one()
         base_lines = self.lines._prepare_base_lines_for_taxes_computation()
-        self.env['account.tax']._add_tax_details_in_base_lines(base_lines, self.company_id)
-        self.env['account.tax']._round_base_lines_tax_details(base_lines, self.company_id)
+        self.env['account.tax']._add_tax_details(base_lines, self.company_id)
 
         cash_rounding = None
         payment_methods = self.payment_ids
@@ -1334,6 +1333,7 @@ class PosOrder(models.Model):
         company = self.company_id
         reduced_base_lines = AccountTax._reduce_base_lines_with_grouping_function(
             base_lines,
+            company,
             grouping_function=self._grouping_function,
             aggregate_function=aggregate_function,
         )
@@ -1458,8 +1458,7 @@ class PosOrder(models.Model):
         # 1. Collect base_lines with PER-ORDER rounding + accounting data
         for order in self:
             lines = order.lines._prepare_base_lines_for_taxes_computation()
-            AccountTax._add_tax_details_in_base_lines(lines, company)
-            AccountTax._round_base_lines_tax_details(lines, company)
+            AccountTax._add_tax_details(lines, company)
             AccountTax._add_accounting_data_in_base_lines_tax_details(
                 lines,
                 company,
