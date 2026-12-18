@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import re
 from odoo import api, fields, models
 
 
@@ -17,6 +18,13 @@ class WebsitePagePropertiesBase(models.TransientModel):
     is_published = fields.Boolean(compute='_compute_is_published', inverse='_inverse_is_published')
     published_date = fields.Datetime(compute='_compute_published_date', inverse='_inverse_published_date', readonly=False)
     publish_on = fields.Datetime(compute='_compute_publish_on', inverse='_inverse_publish_on', readonly=False)
+    # Language of the visited page, in which its translated slug is edited
+    lang = fields.Char()
+    can_edit_seo_name = fields.Boolean(compute='_compute_can_edit_seo_name')
+    seo_name = fields.Char(
+        compute='_compute_seo_name', inverse='_inverse_seo_name', readonly=False,
+        help="This value will be escaped to be compliant with all major browsers and used in url. "
+             "Keep it empty to use the default name of the record.")
 
     def action_unschedule(self):
         for record in self:
@@ -74,6 +82,43 @@ class WebsitePagePropertiesBase(models.TransientModel):
                 target.publish_on = record.publish_on
                 if record.publish_on:
                     target.is_published = False
+
+    def _get_seo_target(self):
+        """ Return the target record in the language of the visited page, or
+        False if it has no custom URL (`seo_name`): pages have a fully
+        customizable URL instead. """
+        self.ensure_one()
+        target = self.target_model_id
+        if not target or target._name in ('website.page', 'ir.ui.view') or 'seo_name' not in target._fields:
+            return False
+        return target.with_context(lang=self.lang or self.env.lang)
+
+    @api.depends('target_model_id', 'url', 'lang')
+    def _compute_can_edit_seo_name(self):
+        slugify = self.env['ir.http']._slugify
+        for record in self:
+            target = record._get_seo_target()
+            if not target:
+                record.can_edit_seo_name = False
+                continue
+
+            # As in the SEO optimizer, the URL is only customizable if it
+            # contains the slug of the record (e.g. "/blog/news-1/my-post-2"),
+            # made of its custom or its default name.
+            names = {slugify(name or '') for name in (target.seo_name, target.display_name)} - {''}
+            record.can_edit_seo_name = bool(names and re.search(
+                rf"/(?:{'|'.join(map(re.escape, names))})-{target.id}(?:[/?#]|$)",
+                record.url or '',
+            ))
+
+    @api.depends('can_edit_seo_name')
+    def _compute_seo_name(self):
+        for record in self:
+            record.seo_name = record.can_edit_seo_name and record._get_seo_target().seo_name
+
+    def _inverse_seo_name(self):
+        for record in self.filtered('can_edit_seo_name'):
+            record._get_seo_target().seo_name = self.env['ir.http']._slugify(record.seo_name or '') or False
 
     @api.depends('url', 'website_id')
     def _compute_menu_ids(self):

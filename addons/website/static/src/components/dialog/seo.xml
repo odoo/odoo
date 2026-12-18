@@ -328,14 +328,36 @@
                     <textarea id="website_meta_description" t-model.proxy="this.seoContext.description" t-att-disabled="!this.props.canEditDescription" name="website_meta_description" placeholder="Describe the content of this page" class="form-control rounded" rows="3" t-att-aria-describedby="this.descriptionWarning ? 'website_meta_description_warning' : undefined"/>
                 </div>
                 <div t-if='this.props.canEditUrl'>
-                    <label class="h5" for="website_seo_name">
-                        Custom Url <i class="oi oi-sm align-top text-muted" data-icon="help" role="img" data-tooltip-position="bottom" t-att-data-tooltip="this.props.seoNameHelp"/>
+                    <label class="h5" for="website_custom_url">
+                        Custom Url <i class="oi oi-sm align-top text-muted" data-icon="help" role="img" data-tooltip-position="bottom" t-att-data-tooltip="this.props.customUrlHelp"/>
                     </label>
                     <div class="input-group">
-                        <span class="seo_name_pre border rounded-start px-2 py-1 bg-100 text-nowrap" t-out="this.seoNamePre"/>
-                        <input id="website_seo_name" type="text" class="form-control" t-att-placeholder="this.props.seoNameDefault"
-                               t-on-input="this._updateInputValue" t-att-value="this.seoContext.seoName"/>
-                        <span class="seo_name_post border rounded-end px-2 py-1 bg-100 text-nowrap" title="Unalterable unique identifier" t-out="this.seoNamePost"/>
+                        <!-- The URL of a page is fully customizable, the one of a record only through its slug -->
+                        <t t-if="this.isWebsitePage">
+                            <span class="input-group-text bg-100" t-out="this.pageUrlPre"/>
+                            <input id="website_custom_url" type="text" class="form-control" t-model.proxy="this.seoContext.pageUrl" t-att-placeholder="this.previousPageUrl"/>
+                        </t>
+                        <t t-else="">
+                            <span class="seo_name_pre border rounded-start px-2 py-1 bg-100 text-nowrap" t-out="this.seoNamePre"/>
+                            <input id="website_custom_url" type="text" class="form-control" t-att-placeholder="this.props.seoNameDefault"
+                                   t-on-input="this._updateInputValue" t-att-value="this.seoContext.seoName"/>
+                            <span class="seo_name_post border rounded-end px-2 py-1 bg-100 text-nowrap" title="Unalterable unique identifier" t-out="this.seoNamePost"/>
+                        </t>
+                    </div>
+                    <!-- Old slugs are redirected by the routing, only pages need a redirection -->
+                    <div t-if="this.isWebsitePage and this.isPageUrlChanged()" class="o_seo_redirect d-flex flex-column gap-2 mt-2">
+                        <!-- Only the URL of the default language can be redirected -->
+                        <div t-if="this.props.isDefaultLang" class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="form-check form-switch mb-0">
+                                <input id="website_redirect_old_url" class="form-check-input" type="checkbox" t-model.proxy="this.seoContext.redirectOldUrl"/>
+                                <label class="form-check-label" for="website_redirect_old_url">Redirect Old URL</label>
+                            </div>
+                            <select t-if="this.seoContext.redirectOldUrl" class="form-select w-auto" aria-label="Redirection type" t-model.proxy="this.seoContext.redirectType">
+                                <option value="301">301 Moved permanently</option>
+                                <option value="302">302 Moved temporarily</option>
+                            </select>
+                        </div>
+                        <PageDependencies resIds="[this.props.seoObject.id]" resModel="this.props.seoObject.model" mode="'popover'"/>
                     </div>
                 </div>
             </div>
@@ -367,8 +389,10 @@
             canEditSeo="this.canEditSeo"
             canEditUrl="this.canEditUrl"
             canEditTitle="this.canEditTitle"
-            seoNameHelp="this.seoNameHelp"
+            customUrlHelp="this.customUrlHelp"
             seoNameDefault="this.seoNameDefault"
+            seoObject="this.object"
+            isDefaultLang="this.isDefaultLang"
             isIndexed="this.isIndexed"
             defaultTitle="this.defaultTitle"
             previewDescription="this.previewDescription"
