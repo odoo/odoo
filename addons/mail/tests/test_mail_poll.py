@@ -22,8 +22,7 @@ class TestMailPoll(MailCommon, HttpCase):
         super().setUpClass()
         cls.test_record = cls.env["discuss.channel"].create({"name": "General"})
 
-    def test_only_one_option_allowed_on_single_option_polls(self):
-        self.authenticate(self.user_employee.login, self.user_employee.login)
+    def _create_poll(self, **values):
         poll_id = self.make_jsonrpc_request(
             "/mail/poll/create",
             {
@@ -32,9 +31,14 @@ class TestMailPoll(MailCommon, HttpCase):
                 "question": "What is your favorite food?",
                 "thread_id": self.test_record.id,
                 "thread_model": self.test_record._name,
+                **values,
             },
         )
-        poll = self.env["mail.poll"].search([("id", "=", poll_id)])
+        return self.env["mail.poll"].browse(poll_id)
+
+    def test_only_one_option_allowed_on_single_option_polls(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        poll = self._create_poll(question="What is your favorite food?")
         self.assertEqual(poll.option_ids.mapped("option_emoji"), ["🍔", "🍕", "🌮"])
         with (
             self.assertRaises(JsonRpcException) as error_catcher,
@@ -55,18 +59,7 @@ class TestMailPoll(MailCommon, HttpCase):
 
     def test_multiple_options_allowed_on_multi_option_polls(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {
-                "allow_multiple_options": True,
-                "duration": 1,
-                "options": self.POLL_OPTIONS,
-                "question": "What is your favorite food?",
-                "thread_id": self.test_record.id,
-                "thread_model": self.test_record._name,
-            },
-        )
-        poll = self.env["mail.poll"].search([("id", "=", poll_id)])
+        poll = self._create_poll(allow_multiple_options=True)
         self.make_jsonrpc_request(
             "/mail/poll/vote", {"poll_id": poll.id, "option_ids": poll.option_ids.ids}
         )
@@ -76,19 +69,7 @@ class TestMailPoll(MailCommon, HttpCase):
 
     def test_vote_percentage_computation(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
-        channel = self.env["discuss.channel"].create({"name": "General"})
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {
-                "allow_multiple_options": True,
-                "duration": 1,
-                "options": self.POLL_OPTIONS,
-                "question": "What is your favorite food?",
-                "thread_id": channel.id,
-                "thread_model": "discuss.channel",
-            },
-        )
-        poll = self.env["mail.poll"].search([("id", "=", poll_id)])
+        poll = self._create_poll(allow_multiple_options=True)
         cases = [
             [{"option": poll.option_ids[0], "votes": 1, "expected_percentage": 100}],
             [
@@ -141,22 +122,13 @@ class TestMailPoll(MailCommon, HttpCase):
     def test_poll_ui(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
         channel = self.test_record
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {
-                "duration": 1,
-                "options": self.POLL_OPTIONS,
-                "question": "???",
-                "thread_id": channel.id,
-                "thread_model": channel._name,
-            },
-        )
-        # Posting enough message so that the poll message isn't loaded when
+        poll = self._create_poll(question="???")
+        # Posting enough messages so that the poll message isn't loaded when
         # opening the channel.
         for i in range(50):
             channel.message_post(body=f"message_{i}", message_type="comment")
         self.start_tour(
-            f"/odoo/discuss?active_id={channel.id}&test_poll_id={poll_id}",
+            f"/odoo/discuss?active_id={channel.id}&test_poll_id={poll.id}",
             "mail_poll_tour.js",
             login=self.user_employee.login,
         )
@@ -164,17 +136,7 @@ class TestMailPoll(MailCommon, HttpCase):
     def test_notify_by_web_push_prepare_payload(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
         with self.mock_datetime_and_now("2026-09-10 12:00:00"):
-            poll_id = self.make_jsonrpc_request(
-                "/mail/poll/create",
-                {
-                    "duration": 10,
-                    "options": self.POLL_OPTIONS,
-                    "question": "What is your favorite food?",
-                    "thread_id": self.test_record.id,
-                    "thread_model": self.test_record._name,
-                },
-            )
-            poll = self.env["mail.poll"].browse(poll_id)
+            poll = self._create_poll(duration=10, question="What is your favorite food?")
             payload = self.env["discuss.channel"]._notify_by_web_push_prepare_payload(
                 poll.start_message_id,
             )
@@ -186,17 +148,7 @@ class TestMailPoll(MailCommon, HttpCase):
                 "/mail/poll/vote",
                 {"poll_id": poll.id, "option_ids": poll.option_ids[0].ids},
             )
-            no_winner_poll_id = self.make_jsonrpc_request(
-                "/mail/poll/create",
-                {
-                    "duration": 10,
-                    "options": self.POLL_OPTIONS,
-                    "question": "What is your favorite dessert?",
-                    "thread_id": self.test_record.id,
-                    "thread_model": self.test_record._name,
-                },
-            )
-            no_winner_poll = self.env["mail.poll"].browse(no_winner_poll_id)
+            no_winner_poll = self._create_poll(duration=10, question="What is your favorite dessert?")
             self.frozen_datetime_mock.tick(timedelta(minutes=10))
             self.env["mail.poll"]._end_expired_polls()
         payload = self.env["discuss.channel"]._notify_by_web_push_prepare_payload(
@@ -217,17 +169,7 @@ class TestMailPoll(MailCommon, HttpCase):
 
     def test_do_not_end_expired_polls_twice(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {
-                "duration": 0,
-                "options": self.POLL_OPTIONS,
-                "question": "What is your favorite food?",
-                "thread_id": self.test_record.id,
-                "thread_model": self.test_record._name,
-            },
-        )
-        poll = self.env["mail.poll"].browse(poll_id)
+        poll = self._create_poll(duration=0)
         self.assertFalse(poll.end_message_id.exists())
         self.env["mail.poll"]._end_expired_polls()
         self.assertTrue(poll.end_message_id.exists())
@@ -237,47 +179,24 @@ class TestMailPoll(MailCommon, HttpCase):
 
     def test_create_poll_requires_two_options(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
-        poll_values = {
-            "duration": 1,
-            "question": "What is your favorite food?",
-            "thread_id": self.test_record.id,
-            "thread_model": self.test_record._name,
-        }
         for options in ([], self.POLL_OPTIONS[:1]):
             with self.subTest(options=options):
                 with (
                     self.assertRaises(JsonRpcException) as error_catcher,
                     self.assertLogs("odoo.http", level="WARNING") as log_catcher,
                 ):
-                    self.make_jsonrpc_request(
-                        "/mail/poll/create",
-                        {**poll_values, "options": options},
-                    )
+                    self._create_poll(options=options)
                 self.assertEqual(error_catcher.exception.args[0], "odoo.exceptions.ValidationError")
                 self.assertIn(
                     "WARNING:odoo.http:At least two options are required",
                     log_catcher.output,
                 )
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {**poll_values, "options": self.POLL_OPTIONS[:2]},
-        )
-        poll = self.env["mail.poll"].browse(poll_id)
+        poll = self._create_poll(options=self.POLL_OPTIONS[:2])
         self.assertEqual(poll.option_ids.mapped("option_label"), ["Burger", "Pizza"])
 
     def test_end_expired_polls_without_options(self):
         self.authenticate(self.user_employee.login, self.user_employee.login)
-        poll_id = self.make_jsonrpc_request(
-            "/mail/poll/create",
-            {
-                "duration": 0,
-                "options": self.POLL_OPTIONS[:2],
-                "question": "What is your favorite food?",
-                "thread_id": self.test_record.id,
-                "thread_model": self.test_record._name,
-            },
-        )
-        poll = self.env["mail.poll"].browse(poll_id)
+        poll = self._create_poll(duration=0, options=self.POLL_OPTIONS[:2])
         poll.option_ids.unlink()  # Deleting the options bypasses the constraint
         self.env["mail.poll"]._end_expired_polls()
         self.assertTrue(poll.end_message_id)
