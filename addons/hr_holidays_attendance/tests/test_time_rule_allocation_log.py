@@ -561,6 +561,29 @@ class TestTimeRuleAllocationLog(TransactionCase):
         ])
         self.assertFalse(logs, "Log entry must be removed after reversal")
 
+    def test_reevaluation_of_vanished_deficit(self):
+        """Running the rules again on a day that has no deficit anymore reverses its deficit credit.
+
+        Its outputs are marked for a review.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMVAN',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        # 4h worked for 8h expected
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+        output = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)])
+
+        # a forgotten attendance completes the day
+        self._make_att(datetime(2022, 12, 12, 3), datetime(2022, 12, 12, 7))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2.0, places=5, msg="No deficit anymore")
+        self.assertTrue(output.source_stale, "No deficit anymore")
+
     def test_reevaluation_by_other_rules_keeps_deficit_credit(self):
         """Running other rules on a day keeps the deficit credit of a rule that does not run."""
         undertime_type = self.env['hr.work.entry.type'].create({
@@ -587,6 +610,157 @@ class TestTimeRuleAllocationLog(TransactionCase):
             self.env['hr.attendance']._cron_process_week_time_rules()
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="The day still lacks 4h")
+
+    def test_reevaluation_deducts_shrunk_deficit(self):
+        """Running the rules again on a day that still has a deficit deducts the current deficit.
+
+        An output covering more than the deficit is flagged for a review.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMSHRINK',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        # 4h worked for 8h expected
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+
+        # one more hour worked on the same day
+        self._make_att(datetime(2022, 12, 12, 7), datetime(2022, 12, 12, 8))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.625, places=5, msg="2 days - 3h / 8h")
+        output = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)])
+        self.assertTrue(output.source_stale, "The 4h output covers more than the 3h deficit")
+
+    def test_reevaluation_deducts_grown_deficit(self):
+        """Running the rules again on a day whose deficit grows places and deducts the new hours."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMGROW',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        # 4h worked for 8h expected
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+
+        # the attendance ends one hour earlier
+        att.check_out = datetime(2022, 12, 12, 11)
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.375, places=5, msg="2 days - 5h / 8h")
+        outputs = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)], order='check_in')
+        self.assertEqual(
+            [(o.check_in, o.check_out) for o in outputs],
+            [
+                (datetime(2022, 12, 12, 11), datetime(2022, 12, 12, 12)),
+                (datetime(2022, 12, 12, 13), datetime(2022, 12, 12, 17)),
+            ],
+            "The new hour of the deficit gets its own output",
+        )
+
+    def test_reevaluation_keeps_credit_of_orphan_deficit_output(self):
+        """Running the rules again keeps the credit of a deficit output whose source was deleted.
+
+        Only the hours of the deficit it does not cover are deducted.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMORPHAN',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        # 6h worked for 8h expected, the 15:00-17:00 output comes from the second attendance
+        _morning, afternoon = self.env['hr.attendance'].create([
+            {'employee_id': self.emp.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
+            {'employee_id': self.emp.id, 'check_in': datetime(2022, 12, 12, 13), 'check_out': datetime(2022, 12, 12, 15)},
+        ])
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.75, places=5, msg="2 days - 2h / 8h")
+
+        afternoon.unlink()
+        # one more hour worked on the same day, 3h are missing
+        self._make_att(datetime(2022, 12, 12, 6), datetime(2022, 12, 12, 7))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.625, places=5, msg="2 days - 3h / 8h")
+
+    def test_reevaluation_deducts_deficit_of_each_rule(self):
+        """Running the rules again deducts the deficit of each rule.
+
+        The outputs of another rule with the same work entry type don't cover it.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMSHARED',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type, name='Morning Undertime', sequence=10, timing_start=0, timing_stop=12.5)
+        self._make_deficit_rule(undertime_type, name='Afternoon Undertime', sequence=20, timing_start=12.5, timing_stop=24)
+        alloc = self._make_deficit_allocation(days=2.0)
+        # morning: 2h worked for 4h expected
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 10))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.75, places=5, msg="2 days - 2h / 8h")
+
+        # afternoon: 2h worked for 4h expected
+        self._make_att(datetime(2022, 12, 12, 13), datetime(2022, 12, 12, 15))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - (2h + 2h) / 8h")
+        outputs = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)], order='check_in')
+        self.assertEqual(
+            [(o.check_in, o.check_out) for o in outputs],
+            [
+                (datetime(2022, 12, 12, 10), datetime(2022, 12, 12, 12)),
+                (datetime(2022, 12, 12, 15), datetime(2022, 12, 12, 17)),
+            ],
+            "Each rule places its own deficit",
+        )
+
+    def test_reevaluation_places_deficit_after_occupied_hours(self):
+        """The missing hours that other records occupy are placed after them, once.
+
+        Running the rules again counts the output hours placed outside the deficit for its first
+        missing hours.
+        """
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMOCCUP',
+            'requires_allocation': False,
+        })
+        other_type = self.env['hr.work.entry.type'].create({
+            'name': 'Other Work', 'code': 'ULMOTHER',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        alloc = self._make_deficit_allocation(days=2.0)
+        self.env['hr.attendance'].create({
+            'employee_id': self.emp.id,
+            'check_in': datetime(2022, 12, 12, 11),
+            'check_out': datetime(2022, 12, 12, 13),
+            'work_entry_type_id': other_type.id,
+        })
+        # 3h worked for 8h expected, the missing 11:00-12:00 hour is occupied
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 11))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.375, places=5, msg="2 days - 5h / 8h")
+        outputs = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)], order='check_in')
+        expected_spans = [
+            (datetime(2022, 12, 12, 13), datetime(2022, 12, 12, 14)),
+            (datetime(2022, 12, 12, 14), datetime(2022, 12, 12, 18)),
+        ]
+        self.assertEqual(
+            [(o.check_in, o.check_out) for o in outputs], expected_spans,
+            "The missing hours follow the occupied ones, without overlapping",
+        )
+
+        att.action_validate()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.375, places=5, msg="The day has the same deficit")
+        outputs = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)], order='check_in')
+        self.assertEqual(
+            [(o.check_in, o.check_out) for o in outputs], expected_spans,
+            "The existing outputs cover the deficit, no output is placed again",
+        )
 
     def test_reevaluation_of_next_day_keeps_deficit_credit(self):
         """Running the rules on a day keeps the deficit credit of an output ending at its start."""
@@ -618,6 +792,32 @@ class TestTimeRuleAllocationLog(TransactionCase):
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="Monday is not evaluated again")
         self.assertFalse(output.source_stale, "Monday is not evaluated again")
+
+    def test_reevaluation_deducts_weekly_deficit(self):
+        """Running a weekly deficit rule again on the same deficit keeps its deduction and outputs."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMWEEKLY',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type, quantity_period='week', working_hours_mode='schedule_week')
+        alloc = self._make_deficit_allocation(days=2.0)
+        # Monday: 8h worked for 40h expected on the week
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16))
+        # the weekly rules of the week starting on Monday 12 run on the next Monday
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, -2.0, places=5, msg="2 days - 32h / 8h")
+        outputs = self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)])
+
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, -2.0, places=5, msg="The week has the same deficit")
+        self.assertEqual(
+            self.env['hr.attendance'].search([('work_entry_type_id', '=', undertime_type.id)]), outputs,
+            "The existing outputs cover the deficit, no output is placed again",
+        )
 
     def test_reevaluation_keeps_credit_of_cut_overtime(self):
         """Running a weekly rule again keeps the credit of the overtime a daily rule cut from an attendance.

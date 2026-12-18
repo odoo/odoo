@@ -107,9 +107,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         """Return the sources among ``self`` whose result the evaluation computes again.
 
         These are the records no rule has reclassified, the deficit outputs of the evaluated rules,
-        and the excess outputs of the evaluated rules that their rule or an earlier one takes
-        again, even if a later rule takes them over. The other excess outputs keep their result,
-        to which the later rules add theirs.
+        computed again from the deficit of their sources, and the excess outputs of the evaluated
+        rules that their rule or an earlier one takes again, even if a later rule takes them over.
+        The other excess outputs keep their result, to which the later rules add theirs.
 
         :param rules: the evaluated ``hr.time.rule`` records
         :param dict excess: ``{employee: {source: [_Iv]}}``
@@ -131,6 +131,32 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             return any((taker.sequence, taker.id) <= (rule.sequence, rule.id) for taker in taken_by[source])
 
         return self.filtered(computed_again)
+
+    def _get_time_rule_deficit_outputs_vanished(self, rules, deficit):
+        """Return the deficit outputs among ``self`` whose period has no deficit of their rule anymore.
+
+        Only the outputs of the evaluated rules are returned. Their credits are computed again and
+        the evaluation gives none, but the outputs stay.
+
+        :param rules: the evaluated ``hr.time.rule`` records
+        :param dict deficit: ``{employee: {source: [(start, stop, rule)]}}``, naive local times
+        :rtype: recordset of this model
+        """
+        deficit_periods = {
+            (employee.id, rule, rule._get_period(start.date()))
+            for employee, by_source in deficit.items()
+            for intervals in by_source.values()
+            for start, _stop, rule in intervals
+        }
+
+        def vanished(output):
+            rule = output.time_rule_id
+            if rule not in rules or rule.threshold_operator != 'less_than' or not rule.work_entry_type_id:
+                return False
+            day = _to_local_date(output.employee_id, output[self._time_rule_span_start_field])
+            return (output.employee_id.id, rule, rule._get_period(day)) not in deficit_periods
+
+        return self.filtered(vanished)
 
     def _get_pipeline_intervals_local(self, schedule):
         """Return the segments of the record that enter the pipeline.
@@ -194,10 +220,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         raise NotImplementedError
 
     def _get_time_rule_deficit_already_covered(self, rule, start_utc, end_utc):
-        """Return the hours already covered by outputs of the rule's type in ``[start_utc, end_utc]``.
+        """Return the hours covered by outputs of the rule's type in ``[start_utc, end_utc]``.
 
-        Makes deficit outputs idempotent: the hours placed by a previous run are deducted, so
-        no duplicate records are created.
+        No longer used by the time rules, see :meth:`_get_time_rule_deficit_outputs`.
 
         :param rule: the ``hr.time.rule``
         :param datetime start_utc: naive UTC
@@ -224,6 +249,30 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             for r in existing
         ])
         return sum_intervals(existing_iv & window)
+
+    def _get_time_rule_deficit_outputs(self, rule, start_utc, end_utc):
+        """Return the outputs of ``rule`` overlapping ``[start_utc, end_utc]``, sorted by start.
+
+        :param rule: the ``hr.time.rule``
+        :param datetime start_utc: naive UTC
+        :param datetime end_utc: naive UTC
+        :return: records of this model
+        """
+        domain = [
+            ('employee_id', '=', self.employee_id.id),
+            ('time_rule_id', '=', rule.id),
+            (self._time_rule_span_start_field, '<', end_utc),
+            (self._time_rule_span_end_field, '>', start_utc),
+        ]
+        domain.extend(self._get_source_extra_fields_domain())
+        return self.env[self._name].sudo().search(domain, order=self._time_rule_span_start_field)
+
+    def _mark_time_rule_outputs_stale(self):
+        """Mark these outputs for a review.
+
+        Does nothing by default. ``hr.attendance`` sets ``source_stale``.
+        """
+        pass
 
     def _get_time_rule_output_vals(self, rule, df, dt, pp):
         """Return the creation values of an output record of ``rule``; must be implemented.
@@ -299,7 +348,8 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         Employees sharing the same range are evaluated in one ``_evaluate_rules`` call. The outputs
         their rule gives back as they are (:meth:`_get_time_rule_outputs_kept`) are left out of the
         result, then :meth:`_on_sources_collected` is called on the sources whose result is
-        computed again.
+        computed again. The deficit outputs whose period has no deficit anymore are marked for a
+        review (:meth:`_get_time_rule_deficit_outputs_vanished`).
 
         :param rules: ``hr.time.rule`` records
         :param dict ranges_by_employee: ``{employee: (date_from, date_to)}``, dates in the
@@ -337,6 +387,7 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             for output in sources._get_time_rule_outputs_kept(excess, active_iv):
                 del excess[output.employee_id][output]
             self._on_sources_collected(sources._get_time_rule_sources_computed_again(rules, excess))
+            sources._get_time_rule_deficit_outputs_vanished(rules, deficit)._mark_time_rule_outputs_stale()
 
             for emp, by_src in excess.items():
                 for src, items in by_src.items():
