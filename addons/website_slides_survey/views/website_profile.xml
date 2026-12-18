@@ -4,7 +4,7 @@
         <xpath expr="//div[@id='profile_about_badge']" position="before">
             <t t-if="channel">
                 <div class="mb32">
-                    <h5 class="border-bottom pb-1">Certifications</h5>
+                    <h2 class="h5 border-bottom pb-1">Certifications</h2>
                     <t t-call="website_slides_survey.display_certificate"/>
                 </div>
             </t>
@@ -19,8 +19,8 @@
         </xpath>
         <xpath expr="//div[hasclass('o_wprofile_tabs_content')]" position="inside">
             <div t-if="show_certification_tab" role="tabpanel" t-attf-class="tab-pane #{ 'show active' if active_tab == 'certification' else '' }" id="profile_tab_content_certification">
-                <h5 class="d-flex justify-content-between align-items-end border-bottom pb-1">
-                    Certification Attempts
+                <div class="h5 d-flex justify-content-between align-items-end border-bottom pb-1">
+                    <h2 class="h5 mb-0">Certification Attempts</h2>
                     <form method="post">
                         <div class="input-group" role="search">
                             <input type="text" class="form-control oe_search_box border-0 bg-light" name="certification_search" t-att-value="certification_search_terms or ''" placeholder="Search Attempts..."/>
@@ -32,7 +32,7 @@
                             </div>
                         </div>
                     </form>
-                </h5>
+                </div>
                 <t t-if="not user_inputs">
                     <p t-if="certification_search_terms">No certification found for the given search term.</p>
                     <p t-else="">You have not taken any certification yet.</p>
@@ -71,7 +71,7 @@
                         <div class="card-body o_wprofile_slides_course_card_body p-0 d-flex" t-attf-onclick="location.href='/slides/#{slug(certificate.slide_id.channel_id)}';">
                             <div class="ps-5 pe-4 rounded-start" t-attf-style="background-image: url(#{website.image_url(certificate.slide_id, 'image_128')}); background-position: center"/>
                             <div class="p-2 w-100">
-                                <h5 class="mt-0 mb-1" t-out="certificate.survey_id.title"/>
+                                <h3 class="h5 mt-0 mb-1" t-out="certificate.survey_id.title"/>
                                 <div t-if="user.id == uid">
                                     <small class="fw-bold">Score: <span t-out="certificate.scoring_percentage"/> %</small>
                                     <div class="float-end">
