@@ -61,11 +61,13 @@ import operator
 import types
 import typing
 import warnings
+from collections.abc import Mapping
 from datetime import date, datetime, time, timedelta, UTC
 
 from odoo.exceptions import AccessError, MissingError, UserError
 from odoo.tools import SQL, OrderedSet, classproperty, partition, str2bool
 from odoo.tools.date_utils import parse_date, parse_iso_date
+from odoo.tools.safe_eval import expr_eval
 from .identifiers import NewId
 from .query import Query, TableSQL
 from .utils import COLLECTION_TYPES, parse_field_expr
@@ -1989,6 +1991,84 @@ def _operator_parent_of_domain(comodel: BaseModel, parent):
             parent_ids.update(comodel._ids)
             comodel = comodel[parent].filtered(lambda p: p.id not in parent_ids)
     return parent_ids
+
+
+class ExprContext(Mapping):
+    def __init__(self, model: BaseModel):
+        self.env = model.env
+
+    def __getitem__(self, key):
+        env = self.env
+        match key:
+            case 'user':
+                value = env.user
+            case 'company':
+                value = env.company
+            case 'companies':
+                value = env.companies
+            case 'partner_id':
+                value = env.user.partner_id
+            case 'groups':
+                value = env.groups
+            case 'website':
+                value = env.website
+            case 'context':
+                return env.context
+            case _:
+                raise KeyError(key)
+        return value.with_env(env)
+
+    def __iter__(self):
+        return iter(('user', 'company', 'companies', 'partner_id', 'groups', 'website', 'context'))
+
+    def __len__(self):
+        return 7
+
+
+@operator_optimization(['in.expr', 'child_of.expr', 'parent_of.expr'], OptimizationLevel.DYNAMIC_VALUES)
+def _operator_expr_eval(condition, model):
+    """Evaluate a dynamic value given by the expression.
+
+    The operators ``in.expr``, ``child_of.expr`` and ``parent_of.expr`` take a
+    string expression as value, evaluated using `expr_eval` (see `ExprContext`)
+    with the following names:
+
+    - ``user``, ``company``, ``companies``, ``groups``, ``website``: records of
+      the environment (in current environment)
+    - ``partner_id``: the partner of the user
+    - ``groups``: all the groups of the user
+    - ``context``: the context of the environment
+
+    The result of the evaluation determines the new condition:
+
+    - a recordset is replaced by its ids, it must be a record of the field's
+      comodel (or of the model for the ``id`` field)
+    - a non-empty collection is used as-is
+    - an empty or falsy value gives a false domain
+
+    Example: ``('user_id', 'in.expr', 'user')``
+    becomes ``('user_id', 'in', user.ids)``.
+    """
+    expr = condition.value
+    if not expr or not isinstance(expr, str):
+        condition._raise(f"Invalid expression: {expr!r}")
+    try:
+        value = expr_eval(expr, context=ExprContext(model))
+    except Exception:  # noqa: BLE001
+        condition._raise(f"Invalid expression: {expr!r}")
+        assert False, 'unreachable'
+    from .models import BaseModel  # noqa: PLC0415
+    if isinstance(value, BaseModel):
+        field = condition._field(model)
+        if (field.model_name if field.name == 'id' else field.comodel_name if field.relational else '') != value._name:
+            condition._raise(f"Cannot compare {field} and {value}")
+        value = value.ids
+    elif not value:
+        return Domain.FALSE
+    elif not isinstance(value, COLLECTION_TYPES):
+        condition._raise('dynamic value is not a collection')
+    operator, _dot, _expr = condition.operator.rpartition('.')
+    return DomainCondition(condition.field_expr, operator, value)
 
 
 @operator_optimization(['access'], level=OptimizationLevel.DYNAMIC_VALUES)
