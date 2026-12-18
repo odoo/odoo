@@ -108,8 +108,8 @@ export class CartService {
         });
         // "loaded" once the cart data is in the state, "failed" if its last load failed
         this.cartLoadStatus = "unloaded";
-        // The cart data requested by the cart page before its scripts loaded, see `website_sale.cart`
-        this.prefetchedCartData = odoo.__cart_data__;
+        // The cart data rendered in the cart page, see `website_sale.cart`
+        this.pageCartData = odoo.__cart_data__;
         delete odoo.__cart_data__;
 
         // Register the notification container
@@ -810,11 +810,8 @@ export class CartService {
     }
 
     /**
-     * Fetch the cart data from `/shop/cart/data`, unless the cart page already requested it while
-     * loading (see `website_sale.cart`), for the first load only.
-     *
-     * The prefetched data is `null` if its request failed, which is then sent again to report the
-     * error.
+     * Fetch the cart data from `/shop/cart/data`, unless the cart page rendered it (see
+     * `website_sale.cart`), for the first load only.
      *
      * @param {Boolean} fromConfirmationPage - Whether to load the last confirmed order instead of
      *      the current cart.
@@ -822,10 +819,10 @@ export class CartService {
      * @returns {Promise<Object>} The cart data.
      */
     async _fetchCartData(fromConfirmationPage) {
-        if (this.prefetchedCartData) {
-            const prefetchedData = await this.prefetchedCartData;
-            this.prefetchedCartData = null;
-            return prefetchedData ?? (await this.rpc("/shop/cart/data"));
+        if (this.pageCartData) {
+            const pageCartData = this.pageCartData;
+            this.pageCartData = null;
+            return pageCartData;
         }
         return await this.rpc("/shop/cart/data", { from_confirmation_page: fromConfirmationPage });
     }

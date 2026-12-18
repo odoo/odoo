@@ -147,18 +147,11 @@
     <template id="website_sale.cart" name="Shopping Cart">
         <t t-set="head">
             <t t-out="head"/>
-            <!-- Load the cart data while the page loads (stylesheets, images, scripts), rather than
-                once its scripts have been lazy loaded after the `load` event: the `cart` service
-                then uses this request instead of making its own. -->
+            <!-- The cart data, for the first load of the `cart` service, as its components are
+                lazy loaded after the `load` event: requesting it then would delay the cart by a
+                round trip. Its dates are serialized as by the JSON-RPC routes. -->
             <script>
-                odoo.__cart_data__ = fetch("/shop/cart/data", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: {} }),
-                })
-                    .then((response) => response.json())
-                    .then(({ result }) => result)
-                    .catch(() => null);
+                odoo.__cart_data__ = <t t-out="json.dumps(cart_data, default=str)"/>;
             </script>
         </t>
         <t t-set="oe_structure">

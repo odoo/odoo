@@ -65,6 +65,8 @@ class Cart(PaymentPortal):
             values.update(self._get_express_shop_payment_values(order_sudo))
             if self.env.website.google_analytics_key:
                 values["cart_tracking_info"] = order_sudo._get_order_tracking_info()
+        # Rendered in the page for the first load of the `cart` service, see `/shop/cart/data`
+        values["cart_data"] = order_sudo._get_cart_data()
 
         values.update(self.env.website._get_checkout_step_values("/shop/cart", order_sudo))
         values.update(self._cart_values(**post))
