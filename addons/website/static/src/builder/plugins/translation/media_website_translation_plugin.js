@@ -19,10 +19,9 @@ export class MediaWebsiteTranslationPlugin extends MediaWebsitePlugin {
         if (mediaEl.matches(translateDocumentOptionSelector)) {
             return true;
         }
-        // An element marked `.o_translatable_attribute` means that it went
-        // through `findOEditable` and `buildTranslationInfoMap` in the
-        // TranslationPlugin. We can rely on that information.
-        return mediaEl.classList.contains("o_translatable_attribute");
+        // An element marked `.o_savable_attribute` means that it went
+        // through the TranslationPlugin. We can rely on that information.
+        return mediaEl.classList.contains("o_savable_attribute");
     }
 }
 

@@ -3,10 +3,12 @@ import { registry } from "@web/core/registry";
 import { withSequence } from "@html_editor/utils/resource";
 import { makeContentsInline, unwrapContents } from "@html_editor/utils/dom";
 import { closestElement } from "@html_editor/utils/dom_traversal";
+import {
+    PropertyAndAttributeValueAction,
+    SelectTextareaValueAction,
+} from "@website/builder/plugins/form/form_option_plugin";
 
 /**
- * @typedef {Map<HTMLElement, ElementTranslationInfo} ElToTranslationInfoMap
- *
  * @typedef {{[attributeName: string]: AttributeTranslationInfo}} ElementTranslationInfo
  *
  * @typedef {Object} AttributeTranslationInfo
@@ -18,89 +20,31 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
  * @property {string} translation
  */
 
-/**
- * @typedef {((editableEls: HTMLElement[]) => void)[]} on_nodes_marked_translatable_handlers
- */
-
-const TRANSLATED_ATTRS = [
-    "placeholder",
-    "title",
-    "alt",
-    "aria-label",
-    "value",
-    "data-video-description",
-    "data-oe-translate-src",
-    "data-oe-translate-srcset",
-];
-const TRANSLATION_ATTRIBUTES_SELECTOR = TRANSLATED_ATTRS.map(
-    (att) => `[${att}*="data-oe-translation-source-sha="]`
-).join(", ");
-
-export function getTranslationAttributeEls(rootEl) {
-    const translationSavableEls = rootEl.querySelectorAll(TRANSLATION_ATTRIBUTES_SELECTOR);
-    const textAreaEls = Array.from(rootEl.querySelectorAll("textarea")).find((el) =>
-        el.textContent.includes("data-oe-translation-source-sha")
-    );
-    return Array.from(translationSavableEls).concat(textAreaEls || []);
-}
-
-/**
- *
- * @param {HTMLElement} containerEl
- * @returns {HTMLElement[]}
- */
-function findOEditable(containerEl) {
-    const isOEditable = (node) => {
-        // Ideally, we should entirely rely on the contenteditable mechanism.
-        // The problem is that the translatable attributes are not branded DOM
-        // nodes hence the o_savable_attribute hack.
-        if (
-            node.isContentEditable ||
-            (node.classList.contains("o_savable_attribute") &&
-                (!node.closest(".o_not_editable") || node.classList.contains("o_editable_media")))
-        ) {
-            return true;
-        }
-        return false;
-    };
-    const allDescendantEls = containerEl.querySelectorAll("*");
-    return Array.from(allDescendantEls).filter(isOEditable);
-}
-
 export class TranslationPlugin extends Plugin {
     static id = "translation";
-    static dependencies = ["builderActions"];
-    static shared = shared(["hasTranslatedAttribute", "getDirtyAttributeTranslationsInfo"]);
+    static dependencies = ["valueHistory"];
+    static shared = shared([
+        "getDirtyAttributeTranslationsInfo",
+        "readTranslatedAttribute",
+        "writeTranslatedAttribute",
+    ]);
 
     /** @type {import("plugins").WebsiteResources} */
     resources = {
         on_replicated_handlers: ({ sourceEl, targetEl }) => {
             targetEl.classList.toggle("o_dirty", sourceEl.classList.contains("o_dirty"));
         },
-        after_setup_editor_overrides: () => {
-            const translationSavableEls = getTranslationAttributeEls(
-                this.services.website.pageDocument
-            );
-            for (const translationSavableEl of translationSavableEls) {
-                translationSavableEl.classList.add("o_savable_attribute");
-            }
-            // Apply data-oe-readonly on wrapping editor
-            const editableElSelector = ".o_savable, .o_savable_attribute";
-            const editableEls = [
-                ...this.services.website.pageDocument.querySelectorAll(".o_savable"),
-            ];
-            for (const editableEl of editableEls) {
-                if (editableEl.querySelector(editableElSelector)) {
-                    editableEl.setAttribute("data-oe-readonly", "true");
-                    editableEl.classList.remove("o_savable");
-                }
-            }
-            return true;
-        },
-        on_editor_started_handlers: withSequence(5, () => {
-            this.prepareTranslation();
+        on_editor_started_handlers: withSequence(-5, () => {
+            this.handleSelectTranslation(this.editable);
+            this.prepareTranslatedAttributes();
+            this.markSavableAttributes();
         }),
-        system_classes: ["o_savable_attribute"],
+        builder_options_pre_processors: this.preProcessBuilderOptions.bind(this),
+        dirty_trackers: {
+            selector: ".o_savable_attribute",
+            dirtyClass: "oe_translated",
+            match: "self",
+        },
         fragment_to_insert_processors: withSequence(20, (fragment) => {
             makeContentsInline(fragment);
             for (const el of fragment.querySelectorAll(this.nonTranslatedSelector)) {
@@ -112,6 +56,7 @@ export class TranslationPlugin extends Plugin {
             predicate: (node) => closestElement(node, ".o_translation_select"),
             plaintext: true,
         },
+        builder_actions: { PropertyAndAttributeValueAction, SelectTextareaValueAction },
     };
 
     setup() {
@@ -119,108 +64,124 @@ export class TranslationPlugin extends Plugin {
             `:not(${this.config.translatedElements.join(", ")})` + `:not(.o_translate_inline)`;
     }
 
-    prepareTranslation() {
-        this.editableEls = findOEditable(this.editable);
-        this.buildTranslationInfoMap(this.editableEls);
-        this.handleSelectTranslation(this.editable);
-        this.markTranslatableNodes();
-        for (const [translatedEl] of this.elToTranslationInfoMap) {
-            if (translatedEl.matches("input[type=hidden].o_translatable_input_hidden")) {
-                translatedEl.setAttribute("type", "text");
+    preProcessBuilderOptions(optionsEl) {
+        this.translateAttrTargets = [];
+        for (const optionForAttributeEl of optionsEl.querySelectorAll("[translateAttr]")) {
+            const attrs = optionForAttributeEl.getAttribute("translateAttr").split(" ");
+            optionForAttributeEl.removeAttribute("translateAttr");
+            const attrSelector = attrs
+                .map((attr) => `[data-savable-attributes~="${attr}"]`)
+                .join("");
+
+            const target = optionForAttributeEl.getAttribute("translateAttrTarget");
+            optionForAttributeEl.removeAttribute("translateAttrTarget");
+
+            const selector = optionForAttributeEl.getAttribute("selector");
+            optionForAttributeEl.setAttribute(
+                "selector",
+                selector + (target ? `:has(:is(${target})${attrSelector})` : attrSelector)
+            );
+            optionForAttributeEl.setAttribute("editableOnly", "false");
+            this.translateAttrTargets.push({ attrs, selector, target });
+        }
+        return optionsEl;
+    }
+
+    /**
+     * On each element, prepare the translated attributes:
+     *  - extract the original translations and the translation informations
+     *    from the attribute itself, the `data-oe-translate-XXX` attribute, or
+     *    the `textContent` of textarea (which we consider as fake attribute)
+     *  - write the translations in their attributes
+     *  - write the info map (which is a `ElementTranslationInfo`) as json
+     *    in `data-translated-attributes-info`
+     */
+    prepareTranslatedAttributes() {
+        const translationRegex =
+            /^\s*(?<startTag><span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>)(?<content>[\s\S]*?)(?<endTag><\/span>)\s*$/;
+        for (const el of this.editable.querySelectorAll("*")) {
+            const translatedAttributesInfo = {};
+            const allAttrs = el.matches("textarea")
+                ? [...el.getAttributeNames(), "textContent"]
+                : el.getAttributeNames();
+            for (const attr of allAttrs) {
+                if (attr.startsWith("data-oe-translate-")) {
+                    // The `data-oe-translate-XX` attributes are handled when handling the `XX` attributes
+                    continue;
+                }
+                const oeTranslatedAttr = "data-oe-translate-" + attr;
+                const hasOeTranslated = el.hasAttribute(oeTranslatedAttr);
+                const isTextContent = attr === "textContent";
+                const match = (
+                    isTextContent
+                        ? el.textContent
+                        : el.getAttribute(hasOeTranslated ? oeTranslatedAttr : attr)
+                ).match(translationRegex);
+                if (!match) {
+                    continue;
+                }
+                const { content, startTag, endTag } = match.groups;
+                const translation = hasOeTranslated ? el.getAttribute(attr) : content;
+                const info = new DOMParser()
+                    .parseFromString(startTag + endTag, "text/html")
+                    .querySelector("[data-oe-translation-source-sha]").dataset;
+                translatedAttributesInfo[attr] = { ...info, translation };
+                if (hasOeTranslated) {
+                    el.removeAttribute(oeTranslatedAttr);
+                } else if (isTextContent) {
+                    el.textContent = translation;
+                } else {
+                    el.setAttribute(attr, translation);
+                }
+                if (isTextContent || attr === "value") {
+                    el.value = translation;
+                }
+                el.classList.remove("o_text_content_invisible");
+            }
+            if (Object.keys(translatedAttributesInfo).length) {
+                el.dataset.translatedAttributesInfo = JSON.stringify(translatedAttributesInfo);
             }
         }
     }
+
     /**
-     * Creates a map that links html elements to their attributes to translate.
-     * It has the form `Map<HTMLElement, ElementTranslationInfo>`:
-     *
-     *     Map(
-     *         translateEl1 => {
-     *             attribute1: {
-     *                 oeModel: "ir.ui.view",
-     *                 oeId: "5",
-     *                 oeField: "arch_db",
-     *                 oeTranslationState: "translated",
-     *                 oeTranslationSourceSha: "123",
-     *                 translation: "traduction",
-     *             },
-     *         }
-     *     );
-     *
-     * @param {HTMLElement[]} editableEls
+     * For elements with translated attributes which can be edited, add the
+     * class `o_savable_attribute`, list the savable attributes in
+     * `data-savable-attributes`, and set the `data-oe-translation-state`.
      */
-    buildTranslationInfoMap(editableEls) {
-        /** @type {ElToTranslationInfoMap} */
-        this.elToTranslationInfoMap = new Map();
-        const translationRegex =
-            /^\s*<span [^>]*data-oe-translation-source-sha="([^"]+)"[^>]*>([\s\S]*?)<\/span>\s*$/;
-        const isEmpty = (el) => !el.hasChildNodes() || el.innerHTML.trim() === "";
-        const matchTag = (el) => el.matches("input, select, textarea, img, div.media_iframe_video");
-
-        // Placeholder attributes on non-form elements (i.e. not input, select,
-        // textarea) are intended for content editors, not visible text
-        // for end-users. For example, blog post title is such a placeholder.
-        const placeholderEls = editableEls.filter(
-            (el) =>
-                el.getAttribute("placeholder")?.includes("data-oe-translation-source-sha=") &&
-                !matchTag(el)
-        );
-        for (const el of placeholderEls) {
-            const translation = el.getAttribute("placeholder");
-            const match = translation.match(translationRegex);
-            el.setAttribute("placeholder", match[2]);
-        }
-
-        for (const translatedAttr of TRANSLATED_ATTRS) {
-            const filteredEditableEls = editableEls.filter(
-                (editableEl) =>
-                    editableEl.hasAttribute(translatedAttr) &&
-                    editableEl
-                        .getAttribute(translatedAttr)
-                        .includes("data-oe-translation-source-sha=") &&
-                    (isEmpty(editableEl) || matchTag(editableEl))
+    markSavableAttributes() {
+        for (const el of this.editable.querySelectorAll("[data-translated-attributes-info]")) {
+            const info = JSON.parse(el.dataset.translatedAttributesInfo);
+            const translatedAttributes = Object.keys(info);
+            const savableAttributes = translatedAttributes.filter((translatedAttr) =>
+                this.translateAttrTargets.some(
+                    ({ attrs, selector, target }) =>
+                        attrs.includes(translatedAttr) &&
+                        (target
+                            ? el.matches(target) && el.closest(selector)
+                            : el.matches(selector)) &&
+                        attrs.every((attr) => translatedAttributes.includes(attr))
+                )
             );
-            for (const filteredEditableEl of filteredEditableEls) {
-                const translation = filteredEditableEl.getAttribute(translatedAttr);
-                const match = translation.match(translationRegex);
-                if (translatedAttr.startsWith("data-oe-translate-")) {
-                    filteredEditableEl.removeAttribute(translatedAttr);
-                    const originalAttr = translatedAttr.split("data-oe-translate-")[1];
-                    // Use the original attribute in the translation map to make
-                    // it easier to update later.
-                    this.setupTranslationMap(filteredEditableEl, translation, originalAttr);
-                } else {
-                    this.setupTranslationMap(filteredEditableEl, translation, translatedAttr);
-                    filteredEditableEl.setAttribute(translatedAttr, match[2]);
-                }
-                if (translatedAttr === "value") {
-                    filteredEditableEl.value = match[2];
-                }
-                filteredEditableEl.classList.add("o_translatable_attribute");
-                if (filteredEditableEl.matches("textarea, input")) {
+            if (
+                savableAttributes.length &&
+                (!el.closest(".o_not_editable") || el.classList.contains("o_editable_media"))
+            ) {
+                el.dataset.savableAttributes = savableAttributes.join(" ");
+                el.classList.add("o_savable_attribute");
+                if (el.matches("textarea, input")) {
                     // We want those elements to be translated by the sidebar,
                     // not by editing the input.
-                    filteredEditableEl.setAttribute("readonly", "");
+                    el.setAttribute("readonly", "");
                 }
+                if (el.matches("input[type=hidden].o_translatable_input_hidden")) {
+                    el.setAttribute("type", "text");
+                }
+                const hasTranslated = savableAttributes.some(
+                    (attr) => info[attr].oeTranslationState === "translated"
+                );
+                el.dataset.oeTranslationState = hasTranslated ? "translated" : "to_translate";
             }
-        }
-        const textEditEls = editableEls.filter(
-            (editableEl) =>
-                editableEl.matches("textarea") &&
-                editableEl.textContent.includes("data-oe-translation-source-sha")
-        );
-        for (const textEditEl of textEditEls) {
-            const translation = textEditEl.textContent;
-            this.setupTranslationMap(textEditEl, translation, "textContent");
-            const match = translation.match(translationRegex);
-            textEditEl.value = match[2];
-            // Update the text content of textarea too
-            textEditEl.innerText = match[2];
-            textEditEl.classList.add("o_translatable_text");
-            // We want those elements to be translated by the sidebar,
-            // not by editing the input.
-            textEditEl.setAttribute("readonly", "");
-            textEditEl.classList.remove("o_text_content_invisible");
         }
     }
 
@@ -246,67 +207,32 @@ export class TranslationPlugin extends Plugin {
         }
     }
 
-    markTranslatableNodes() {
-        // attributes
-        for (const [translateEl, translationInfo] of this.elToTranslationInfoMap) {
-            for (const translationData of Object.values(translationInfo)) {
-                // If a node has an already translated attribute, we don't need
-                // to update its state, since it can be set again as
-                // "to_translate" by other attributes...
-                if (translateEl.dataset.oeTranslationState !== "translated") {
-                    translateEl.setAttribute(
-                        "data-oe-translation-state",
-                        translationData.oeTranslationState || "to_translate"
-                    );
-                }
-            }
+    readTranslatedAttribute(el, attr) {
+        return attr === "textContent" ? el.textContent : el.getAttribute(attr);
+    }
+    writeTranslatedAttribute(el, attr, value) {
+        if (attr === "textContent") {
+            el.textContent = value;
+        } else {
+            el.setAttribute(attr, value);
         }
-        this.trigger("on_nodes_marked_translatable_handlers", this.editableEls);
-    }
-
-    parseTranslationEl(translationHtml) {
-        return new DOMParser()
-            .parseFromString(translationHtml, "text/html")
-            .querySelector("[data-oe-translation-source-sha]");
-    }
-    /**
-     * @param {HTMLElement} translateEl - the element whose attribute
-     * translations we want to check.
-     * @param {string} attrName - attribute to translate
-     * @returns {boolean} whether the given attribute is in the translation map
-     */
-    hasTranslatedAttribute(translateEl, attrName) {
-        return attrName in this.elToTranslationInfoMap.get(translateEl);
-    }
-    /**
-     * @param {HTMLElement} translateEl - element on which the translatable
-     * attribute is
-     * @param {string} translation - current translation
-     * @param {string} attrName - attribute to translate
-     */
-    setupTranslationMap(translateEl, translation, attrName) {
-        const translationEl = this.parseTranslationEl(translation);
-        if (!this.elToTranslationInfoMap.get(translateEl)) {
-            this.elToTranslationInfoMap.set(translateEl, {});
+        if (attr === "textContent" || attr === "value") {
+            this.dependencies.valueHistory.setValue(el, value);
         }
-        this.elToTranslationInfoMap.get(translateEl)[attrName] = translationEl.dataset;
-        this.elToTranslationInfoMap.get(translateEl)[attrName].translation =
-            translationEl.innerHTML;
     }
 
     /**
      * Gets the modified translations info
-     * @returns {AttributeTranslationInfo[]}
+     * @returns {{AttributeTranslationInfo}[]}
      */
     getDirtyAttributeTranslationsInfo() {
         const dirtyInfo = [];
-        for (const [translateEl, translationInfo] of this.elToTranslationInfoMap) {
-            for (const [attr, data] of Object.entries(translationInfo)) {
-                const translation = this.dependencies.builderActions
-                    .getAction("translateAttribute")
-                    .getValue({ editingElement: translateEl, params: { mainParam: attr } });
-                if (data.translation !== translation) {
-                    dirtyInfo.push({ ...data, translation });
+        for (const el of this.editable.querySelectorAll("[data-translated-attributes-info]")) {
+            const translatedAttributesInfo = JSON.parse(el.dataset.translatedAttributesInfo);
+            for (const [attr, info] of Object.entries(translatedAttributesInfo)) {
+                const translation = this.readTranslatedAttribute(el, attr);
+                if (info.translation !== translation) {
+                    dirtyInfo.push({ ...info, translation });
                 }
             }
         }

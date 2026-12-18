@@ -78,6 +78,7 @@ import { omit } from "@web/core/utils/objects";
  * @typedef {CSSSelector[]} no_parent_containers
  * @typedef {((el: HTMLElement) => boolean | undefined)[]} should_keep_overlay_options_predicates
  * @typedef {{[key: string]: string}[]} builder_options_render_context
+ * @typedef {((optionsEl: HTMLElement) => HTMLElement)[]} builder_options_pre_processors
  */
 /**
  * @typedef {((
@@ -237,7 +238,7 @@ export class BuilderOptionsPlugin extends Plugin {
      */
     checkElement(el, { editableOnly = true, exclude = "" }) {
         // Unless specified otherwise, the element should be in an editable.
-        if (editableOnly && !(el.closest(".o_savable") || el.closest(".o_savable_attribute"))) {
+        if (editableOnly && !el.closest(".o_savable")) {
             return false;
         }
         // Check that the element is not to be excluded.
@@ -647,7 +648,10 @@ export class BuilderOptionsPlugin extends Plugin {
 
         const optionsRenderContext = this.getResource("builder_options_render_context");
         const renderContext = Object.assign({}, ...optionsRenderContext);
-        const template = renderToElement(this.config.builderOptionsTemplate, renderContext);
+        const template = this.processThrough(
+            "builder_options_pre_processors",
+            renderToElement(this.config.builderOptionsTemplate, renderContext)
+        );
         return Array.from(template.children, (node) => this.createOptionClassFromXML(node));
     }
 

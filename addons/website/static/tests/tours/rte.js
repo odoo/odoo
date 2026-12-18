@@ -213,12 +213,12 @@ registerWebsitePreviewTour(
         },
         {
             content: "translate placeholder",
-            trigger: `.o_hb_options_container [data-action-id='translateAttribute'][data-action-param='placeholder'] input`,
+            trigger: `.o_hb_options_container [data-attribute-action='placeholder'] input`,
             run: "edit test Parseltongue placeholder",
         },
         {
             content: "translate default value",
-            trigger: `.o_hb_options_container [data-action-id='translateAttribute'][data-action-param='value'] input`,
+            trigger: `.o_hb_options_container [data-action-id='propertyAndAttributeValue'] input`,
             run: "edit test Parseltongue default value",
         },
         {
