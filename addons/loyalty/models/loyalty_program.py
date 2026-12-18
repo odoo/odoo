@@ -605,14 +605,7 @@ class LoyaltyProgram(models.Model):
                 program.rule_ids.active = program.active
                 program.reward_ids.active = program.active
                 program.communication_plan_ids.active = program.active
-                # TODO(claude): the `with_context(active_test=True)` here looks like it's meant to
-                # undo the outer `active_test=False`, but `active_test` only affects implicit
-                # domains on search/One2many/Many2many - a plain Many2one traversal like
-                # `.discount_line_product_id` isn't filtered by it either way, so this looks like a
-                # no-op that doesn't do what it visually suggests.
-                program.reward_ids.with_context(
-                    active_test=True
-                ).discount_line_product_id.active = program.active
+                program.reward_ids.discount_line_product_id.active = program.active
 
         return res
 
