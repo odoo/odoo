@@ -2044,13 +2044,11 @@ class SaleOrder(models.Model):
             # orders, so it doesn't make much sense to check this.
             # And it kind of makes sense to only use "current" for rules with codes since we can't
             # really apply a rule for a future order
+            # `program.is_nominative` is always False here: it requires program_type in
+            # ("ewallet", "loyalty"), and both are already rejected earlier in this method
+            # ("This program cannot be applied with code.").
             apply_result = self._try_apply_program(program, coupon)
-            if "error" in apply_result and (
-                not program.is_nominative or (program.is_nominative and not coupon)
-                # TODO(loti): not sure this code is reachable if nominative and no coupon, because
-                # nominative programs can't be rule-enabled afaik, and we would have returned an
-                # error if neither rule nor coupon exist.
-            ):
+            if "error" in apply_result:
                 if rule:
                     self.code_enabled_rule_ids -= rule
                 if coupon and not apply_result.get("already_applied", False):
