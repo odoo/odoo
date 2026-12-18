@@ -647,7 +647,7 @@ export const EMOJI_REGEX = new RegExp(
  * @returns {Element} the same element
  */
 export function decorateEmojis(element) {
-    if (!emojiLoader.loaded) {
+    if (!emojiLoader.loaded || element.textContent.search(EMOJI_REGEX) === -1) {
         return element;
     }
     const nodes = element.ownerDocument.evaluate(
@@ -659,6 +659,9 @@ export function decorateEmojis(element) {
     );
     for (let i = 0; i < nodes.snapshotLength; i++) {
         const node = nodes.snapshotItem(i);
+        if (node.textContent.search(EMOJI_REGEX) === -1) {
+            continue;
+        }
         const span = document.createElement("span");
         setElementContent(
             span,
