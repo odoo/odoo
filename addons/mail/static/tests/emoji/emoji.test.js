@@ -23,6 +23,14 @@ describe.current.tags("desktop");
 defineMailModels();
 preloadBundle("web.assets_emoji");
 
+async function openEmojiPicker() {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("button[title='Add Emojis']:count(1)").click();
+}
+
 test("emoji picker correctly handles translations with special characters", async () => {
     // Reset emoji loader to reload translations *for* the current test
     patch(emojiLoader, {
@@ -37,11 +45,7 @@ test("emoji picker correctly handles translations with special characters", asyn
             "heavy dollar sign": `Symbole du dollar\nlourd`,
         },
     });
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await insertText(".o-EmojiPicker-search input", "ici");
     await waitFor(`.o-Emoji[title='Bouton "ici" japonais']:count(1)`);
     await insertText(".o-EmojiPicker-search input", "dollar", { replace: true });
@@ -49,11 +53,7 @@ test("emoji picker correctly handles translations with special characters", asyn
 });
 
 test("search emoji from keywords", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await insertText(".o-EmojiPicker-search input", "mexican");
     await waitFor(".o-Emoji:text('🌮'):count(1)");
     await insertText(".o-EmojiPicker-search input", "9", { replace: true });
@@ -63,31 +63,19 @@ test("search emoji from keywords", async () => {
 });
 
 test("search emoji from keywords should be case insensitive", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await insertText(".o-EmojiPicker-search input", "ok");
     await waitFor(".o-Emoji:text('🆗'):count(1)"); // all search terms are uppercase OK
 });
 
 test("search emoji from keywords with special regex character", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await insertText(".o-EmojiPicker-search input", "(blood");
     await waitFor(".o-Emoji:text('🆎'):count(1)");
 });
 
 test("updating search emoji should scroll top", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await mailContains(".o-EmojiPicker-content", { scroll: 0 });
     await scroll(".o-EmojiPicker-content", 150);
     await insertText(".o-EmojiPicker-search input", "m");
@@ -95,11 +83,7 @@ test("updating search emoji should scroll top", async () => {
 });
 
 test("Press Escape in emoji picker closes the emoji picker", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     triggerHotkey("Escape");
     await waitForNone(".o-EmojiPicker");
 });
@@ -140,11 +124,7 @@ test("Basic keyboard navigation", async () => {
 });
 
 test("recent category (basic)", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await waitForNone(".o-EmojiPicker-navbar [title='Frequently used']");
     await contains(".o-EmojiPicker-content .o-Emoji:text('😀'):count(1)").click();
     await contains("button[title='Add Emojis']:count(1)").click();
@@ -156,11 +136,7 @@ test("recent category (basic)", async () => {
 });
 
 test("search emojis prioritize frequently used emojis", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await waitForNone(".o-EmojiPicker-navbar [title='Frequently used']");
     await contains(".o-EmojiPicker-content .o-Emoji:text('🤥'):count(1)").click();
     await contains("button[title='Add Emojis']:count(1)").click();
@@ -171,11 +147,7 @@ test("search emojis prioritize frequently used emojis", async () => {
 });
 
 test("search matches only frequently used emojis", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await waitForNone(".o-EmojiPicker-navbar [title='Frequently used']");
     await contains(".o-EmojiPicker-content .o-Emoji:text('🥦'):count(1)").click();
     await contains("button[title='Add Emojis']:count(1)").click();
@@ -190,11 +162,7 @@ test("search matches only frequently used emojis", async () => {
 });
 
 test("emoji usage amount orders frequent emojis", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await click("button[title='Add Emojis']");
+    await openEmojiPicker();
     await click(".o-EmojiPicker-content .o-Emoji:text('😀')");
     await click("button[title='Add Emojis']");
     await click(".o-EmojiPicker-content .o-Emoji:text('👽')");
@@ -214,20 +182,12 @@ test("emoji usage amount orders frequent emojis", async () => {
 });
 
 test("first category should be highlighted by default", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await waitFor(".o-EmojiPicker-navbar :nth-child(1 of .o-Emoji).o-active");
 });
 
 test("selecting an emoji while holding down the Shift key prevents the emoji picker from closing", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await click("button[title='Add Emojis']");
+    await openEmojiPicker();
     await click(".o-EmojiPicker-content .o-Emoji:text('👺')", { shiftKey: true });
     await waitFor(".o-EmojiPicker-navbar [title='Smileys & Emotion']:count(1)");
     await waitFor(".o-EmojiPicker:count(1)");
@@ -264,11 +224,7 @@ test("Emoji picker shows failure to load emojis", async () => {
 });
 
 test("Frequently used category only appears when the emoji picker is reopened", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await contains(".o-EmojiPicker-content .o-Emoji:text('😀'):count(1)").click({
         shiftKey: true,
     });
@@ -305,11 +261,7 @@ test("Frequently used category only appears when the emoji picker is reopened", 
 });
 
 test("clear search icon appears with a search term and clears it on click", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
+    await openEmojiPicker();
     await waitFor(".o-EmojiPicker-search input:count(1)");
     await insertText(".o-EmojiPicker-search input", "ok");
     await waitFor("[data-icon='cancel']:count(1)");
