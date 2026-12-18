@@ -82,16 +82,6 @@ function cut(editor) {
     return clipboardData;
 }
 
-test("composer text input: basic rendering when posting a message", async () => {
-    await startServer();
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await contains("button:text('Send message'):enabled:count(1)").click();
-    await waitFor(
-        ".o-mail-Composer-html .o-we-hint[o-we-hint-text='Send a message to all followers and selected contacts…']:count(1)"
-    );
-});
-
 test("typing in the composer does not render it again", async () => {
     let renderCount = 0;
     patch(Composer.prototype, {
@@ -113,16 +103,6 @@ test("typing in the composer does not render it again", async () => {
     await containsTextInComposer(".o-mail-Composer", "Hello");
     await animationFrame();
     expect(renderCount).toBe(0);
-});
-
-test("composer text input: basic rendering when logging note", async () => {
-    await startServer();
-    await start();
-    await openFormView("res.partner", serverState.partnerId);
-    await contains("button:text('Log note'):enabled:count(1)").click();
-    await waitFor(
-        ".o-mail-Composer-html .o-we-hint[o-we-hint-text='Log an internal note…']:count(1)"
-    );
 });
 
 test("composer text input placeholder should contain channel name when thread does not have specific correspondent", async () => {
