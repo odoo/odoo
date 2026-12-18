@@ -1435,6 +1435,51 @@ class TestLoyalty(TestSaleCouponCommon):
         claimable_rewards = sale_order._get_claimable_rewards()
         self.assertFalse(claimable_rewards.get(loyalty_card))
 
+    def test_free_product_reward_amount_uses_pricelist_price(self):
+        """reward_amount for a free-product reward must reflect what the order's pricelist would
+        have charged for that product, not its generic list price.
+        """
+        pricelist = self.env["product.pricelist"].create({
+            "name": "20% off everything",
+            "item_ids": [
+                Command.create({
+                    "compute_price": "discount",
+                    "base": "list_price",
+                    "price_discount": 20,
+                    "applied_on": "3_global",
+                })
+            ],
+        })
+        loyalty_program = self.env["loyalty.program"].create({
+            "name": "Loyalty Program",
+            "program_type": "promotion",
+            "trigger": "auto",
+            "rule_ids": [
+                Command.create({
+                    "reward_point_mode": "unit",
+                    "reward_point_amount": 1,
+                    "product_ids": [self.product_a.id],
+                })
+            ],
+            "reward_ids": [
+                Command.create({
+                    "reward_type": "product",
+                    "reward_product_id": self.product_B.id,
+                    "reward_product_qty": 1,
+                    "required_points": 1,
+                })
+            ],
+        })
+        sale_order = self._create_so(
+            pricelist_id=pricelist.id,
+            order_line=[Command.create({"product_id": self.product_a.id})],
+        )
+        sale_order._update_programs_and_rewards()
+        self._claim_reward(sale_order, loyalty_program)
+        # product_B's list_price is 5, but the pricelist's 20% discount brings it to 4 - the
+        # reward's value should reflect that 4, not the raw list_price of 5.
+        self.assertEqual(sale_order.reward_amount, -4.0)
+
     def test_free_product_sol_is_zero_price(self):
         loyalty_program = self.env["loyalty.program"].create({
             "name": "Loyalty Program",

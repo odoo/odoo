@@ -29,7 +29,10 @@ class SaleOrder(models.Model):
     coupon_point_ids = fields.One2many(
         comodel_name="sale.order.coupon.points", inverse_name="order_id", copy=False
     )
-    reward_amount = fields.Float(compute="_compute_reward_total")
+    reward_amount = fields.Float(
+        help="Total value of the rewards applied to the order, always negative or zero.",
+        compute="_compute_reward_total",
+    )
 
     # Display Fields
     gift_card_count = fields.Integer(compute="_compute_gift_card_count")
@@ -44,11 +47,13 @@ class SaleOrder(models.Model):
                 if line.reward_id.reward_type != "product":
                     reward_amount += line.price_subtotal
                 else:
-                    # Free product are 'regular' product lines with a price_unit of 0
-                    # TODO(loti): seems a bit bold to use lst_price. Why not use the pricelist for
-                    # a more realistic value?
-                    reward_amount -= line.product_id.lst_price * line.product_uom_qty
-            # TODO(loti): so this is <= 0? Might be worth mentioning.
+                    # Free product are 'regular' product lines with a price_unit of 0, so use
+                    # what the order's pricelist would otherwise have charged for it.
+                    # `_get_pricelist_price` (not `_get_display_price`, which deliberately
+                    # returns the pre-discount price for plain percentage pricelist rules, so
+                    # that it can be shown separately in the `discount` field) is the actual net
+                    # price the pricelist computes.
+                    reward_amount -= line._get_pricelist_price() * line.product_uom_qty
             order.reward_amount = reward_amount
 
     def _compute_extra_total_fields(self):
