@@ -364,21 +364,33 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         """
         sender = '0225:334175221_33417522105821'
 
+        # Vendor address equal to the sender's: the vendor is kept
         invoice = self._import_invoice_from_pdp(
             'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-match', sender=sender,
         )
         self.assertEqual(invoice.partner_id, self.partner_a)
         self.assertTrue(invoice.pdp_can_send_response)
 
-        self.partner_a.peppol_eas = False
-        self.partner_a.peppol_endpoint = False
-        invoice = self._import_invoice_from_pdp(
-            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-fill', sender=sender,
-        )
-        self.assertEqual(invoice.partner_id, self.partner_a)
-        self.assertRecordValues(self.partner_a, [{'peppol_eas': '0225', 'peppol_endpoint': '334175221_33417522105821'}])
-        self.assertTrue(invoice.pdp_can_send_response)
+        # Vendor address empty or incomplete: it is completed with the sender's
+        for uuid, vendor_address in (
+            ('sender-uuid-fill', {'peppol_eas': False, 'peppol_endpoint': False}),
+            ('sender-uuid-fill-no-endpoint', {'peppol_eas': '0225', 'peppol_endpoint': False}),
+            ('sender-uuid-fill-no-eas', {'peppol_eas': False, 'peppol_endpoint': '968515759_96851575905823'}),
+        ):
+            with self.subTest(vendor_address=vendor_address):
+                self.partner_a.write(vendor_address)
+                invoice = self._import_invoice_from_pdp(
+                    'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', uuid, sender=sender,
+                )
+                self.assertEqual(invoice.partner_id, self.partner_a)
+                self.assertRecordValues(self.partner_a, [{'peppol_eas': '0225', 'peppol_endpoint': '334175221_33417522105821'}])
+                self.assertTrue(invoice.pdp_can_send_response)
+                self.assertIn(
+                    "was completed with the sender address 0225:334175221_33417522105821",
+                    ''.join(invoice.message_ids.mapped('body')),
+                )
 
+        # Vendor address different and no partner with the sender's: a new partner is created
         self.partner_a.peppol_endpoint = '968515759_96851575905823'
         invoice = self._import_invoice_from_pdp(
             'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-mismatch', sender=sender,
@@ -386,10 +398,100 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self.assertNotEqual(invoice.partner_id, self.partner_a)
         self.assertRecordValues(invoice.partner_id, [{
             'name': 'SUPER FRENCH PARTNER',
+            'is_company': True,
             'peppol_eas': '0225',
             'peppol_endpoint': '334175221_33417522105821',
         }])
+        self.assertRecordValues(self.partner_a, [{'peppol_eas': '0225', 'peppol_endpoint': '968515759_96851575905823'}])
         self.assertTrue(invoice.pdp_can_send_response)
+        self.assertIn(
+            "with the same endpoint. A new partner was created.",
+            ''.join(invoice.message_ids.mapped('body')),
+        )
+
+        # Next bill from the same sender: the partner created above is reused
+        new_partner = invoice.partner_id
+        invoice = self._import_invoice_from_pdp(
+            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-reuse', sender=sender,
+        )
+        self.assertEqual(invoice.partner_id, new_partner)
+        self.assertRecordValues(self.partner_a, [{'peppol_eas': '0225', 'peppol_endpoint': '968515759_96851575905823'}])
+        self.assertIn(
+            "was retrieved through the sender address 0225:334175221_33417522105821",
+            ''.join(invoice.message_ids.mapped('body')),
+        )
+
+    def test_import_retrieve_partner_from_sender_identifier_siret_address(self):
+        """ A complete address of the retrieved partner is never overwritten, even when it is not a '0225' one:
+        a new partner is created with the sender identifier of the envelope.
+        """
+        self.partner_a.write({'peppol_eas': '0009', 'peppol_endpoint': '33417522105821'})
+        invoice = self._import_invoice_from_pdp(
+            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-siret',
+            sender='0225:334175221_33417522105821',
+        )
+        self.assertNotEqual(invoice.partner_id, self.partner_a)
+        self.assertRecordValues(self.partner_a, [{'peppol_eas': '0009', 'peppol_endpoint': '33417522105821'}])
+        self.assertIn(
+            "with the same endpoint. A new partner was created.",
+            ''.join(invoice.message_ids.mapped('body')),
+        )
+
+    def test_import_retrieve_partner_from_sender_identifier_several_partners(self):
+        """ Among several partners with the sender identifier of the envelope, the one used on the bill is chosen
+        with the same order as the retrieval from the VAT. The company is created first, so that, with equal
+        names, the default order would choose the individual.
+        """
+        self.partner_a.peppol_endpoint = '968515759_96851575905823'
+        company, _individual = self.env['res.partner'].create([
+            {
+                'name': 'SUPER FRENCH PARTNER',
+                'is_company': True,
+                'peppol_eas': '0225',
+                'peppol_endpoint': '334175221_33417522105821',
+            },
+            {
+                'name': 'SUPER FRENCH PARTNER',
+                'is_company': False,
+                'peppol_eas': '0225',
+                'peppol_endpoint': '334175221_33417522105821',
+            },
+        ])
+        invoice = self._import_invoice_from_pdp(
+            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-several',
+            sender='0225:334175221_33417522105821',
+        )
+        self.assertEqual(invoice.partner_id, company)
+
+    def test_import_retrieve_partner_from_sender_identifier_archived_or_other_company(self):
+        """ The partners with the sender identifier of the envelope that are archived or belong to another company
+        are not used on the bill: a new partner is created.
+        """
+        self.partner_a.peppol_endpoint = '968515759_96851575905823'
+        other_company = self.env['res.company'].create({'name': 'Other company'})
+        archived_partner, other_company_partner = self.env['res.partner'].create([
+            {
+                'name': 'SUPER FRENCH PARTNER',
+                'active': False,
+                'peppol_eas': '0225',
+                'peppol_endpoint': '334175221_33417522105821',
+            },
+            {
+                'name': 'SUPER FRENCH PARTNER',
+                'company_id': other_company.id,
+                'peppol_eas': '0225',
+                'peppol_endpoint': '334175221_33417522105821',
+            },
+        ])
+        invoice = self._import_invoice_from_pdp(
+            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-archived-or-other-company',
+            sender='0225:334175221_33417522105821',
+        )
+        self.assertNotIn(invoice.partner_id, self.partner_a + archived_partner + other_company_partner)
+        self.assertIn(
+            "with the same endpoint. A new partner was created.",
+            ''.join(invoice.message_ids.mapped('body')),
+        )
 
 # Tests below tests unusuals invoice line.
 # Since ubl 2.1 doesn't include the peppol rule https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R120/
