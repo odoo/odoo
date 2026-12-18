@@ -47,7 +47,6 @@ import { useMessageActions } from "./message_actions";
 import { discussComponentRegistry } from "./discuss_component_registry";
 import { NotificationMessage } from "./notification_message";
 import {
-    MessageSelectionState,
     propComputed,
     propStatic,
     useForwardRefsToParent,
@@ -122,7 +121,7 @@ export class Message extends Component {
             isReadOnly: propComputed(t.boolean().optional()),
             message: t.instanceOf(this.store["mail.message"]),
             messageRefs: t.instanceOf(Map).optional(),
-            messageSelection: t.instanceOf(MessageSelectionState).optional(),
+            messageSelection: t.signal(t.or([t.number(), t.literal(null)])).optional(),
             onParentMessageClick: propStatic(onParentMessageClickType(this.store).optional()),
             previousMessage: t.instanceOf(this.store["mail.message"]).optional(),
             showDates: t.boolean().optional(true),
@@ -140,7 +139,7 @@ export class Message extends Component {
         this.rootRef = signal.ref(HTMLDivElement);
         this.rightClickMenu = useRightClickMenu(this.rootRef, {
             extraMenuProps: () => ({ message: this.message, thread: this.props.thread }),
-            onClose: () => this.props.messageSelection?.clearSelected(),
+            onClose: () => this.props.messageSelection?.set(null),
             onContextMenu: (...args) => this.onContextMenu(...args),
         });
         this.coreRef = signal.ref(HTMLDivElement);
@@ -377,6 +376,8 @@ export class Message extends Component {
         return actions;
     });
 
+    isSelected = computed(() => this.props.messageSelection?.() === this.props.message.id);
+
     get attClass() {
         return {
             "user-select-none o-disable-safari-native-long-press o-isMobileOS": isMobileOS(),
@@ -384,7 +385,7 @@ export class Message extends Component {
             "o-selfAuthored": this.message.isSelfAuthored && !this.ancestors.inMessageCardList,
             "o-selected":
                 this.props.message.composerAsReplyToMessage?.thread.eq(this.props.thread) ||
-                this.props.messageSelection?.isSelected(this.props.message),
+                this.isSelected(),
             "o-squashed": this.props.squashed,
             "mt-2": !this.props.squashed && this.props.thread && !this.ancestors.inMessageCardList,
             "px-1": this.ancestors.inChatWindow,
@@ -631,7 +632,7 @@ export class Message extends Component {
     }
 
     onOpenRightClickMenu() {
-        this.props.messageSelection?.setSelected(this.props.message);
+        this.props.messageSelection?.set(this.props.message.id);
     }
 
     /** @param {HTMLElement} bodyEl */
