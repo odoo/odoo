@@ -118,8 +118,10 @@ describe("Popup options: empty page before edit", () => {
     test("closing a duplicated popup hides it", async () => {
         await insertCategorySnippet({ group: "content", snippet: "s_popup" });
         await contains(":iframe .s_popup .modal section").click();
-        await contains("[data-container-title='Popup'] .oe_snippet_clone").click();
-        await waitFor(":iframe .s_popup:nth-child(2)");
+        // Bootstrap ignores a close until the cloned popup is fully shown.
+        await expectToTriggerEvent(":iframe body", "shown.bs.modal", () =>
+            contains("[data-container-title='Popup'] .oe_snippet_clone").click()
+        );
         expect(":iframe .s_popup").toHaveCount(2);
         const [originalPopupEl, clonedPopupEl] = queryAll(":iframe .s_popup");
         await expectToTriggerEvent(clonedPopupEl.querySelector(".modal"), "hidden.bs.modal", () =>
