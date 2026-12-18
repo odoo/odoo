@@ -203,6 +203,8 @@ export class PosTicketPrinterPlugin extends Plugin {
         download = false,
         printer = this.defaultPrinter,
         fallbacks = this.config.receipt_printer_ids,
+        // Called once printed, also when printed again from the retry popup
+        onPrinted = null,
     } = {}) {
         if (this.hasReceiptPrinters && !printer) {
             printer = await this.selectPrinter();
@@ -219,7 +221,11 @@ export class PosTicketPrinterPlugin extends Plugin {
         }
 
         if (!printersToTry.length && !download) {
-            webFallback && this.printWeb(iframe);
+            if (webFallback) {
+                this.printWeb(iframe);
+                // Counted as printed: the browser dialog doesn't tell if it was printed or cancelled
+                await onPrinted?.();
+            }
             return;
         }
 
@@ -255,6 +261,9 @@ export class PosTicketPrinterPlugin extends Plugin {
             );
         }
 
+        if (status.successful) {
+            await onPrinted?.();
+        }
         return status;
     }
 
@@ -306,11 +315,13 @@ export class PosTicketPrinterPlugin extends Plugin {
     } = {}) {
         const data = this.getOrderReceiptData(order, { basic, simplified });
         const iframe = await this.generateIframe("point_of_sale.pos_order_receipt", data);
-        const result = await this.printWithFallback({ iframe, webFallback });
+        const result = await this.printWithFallback({
+            iframe,
+            webFallback,
+            onPrinted: printBillActionTriggered ? null : () => this.markReceiptAsPrinted(order),
+        });
 
-        if (!printBillActionTriggered && result) {
-            await this.markReceiptAsPrinted(order);
-        } else if (!order.nb_print) {
+        if (!order.nb_print) {
             order.nb_print = 0;
         }
 

@@ -20,3 +20,6 @@ class PosConfig(models.Model):
             ]
 
         return data
+
+    def _has_fiscal_registration(self):
+        return self.l10n_es_edi_verifactu_required or super()._has_fiscal_registration()

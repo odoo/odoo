@@ -153,14 +153,14 @@
                         </group>
                     </page>
                     <page string="Payments" name="payments">
-                        <field name="payment_ids" colspan="4" nolabel="1" readonly="account_move or state == 'done' or nb_print > 0">
+                        <field name="payment_ids" colspan="4" nolabel="1" readonly="not can_edit_payment and (state != 'draft' or nb_print > 0)">
                             <list string="Payments" create="1" editable="bottom" open_form_view="True">
                                 <field name="currency_id" column_invisible="True" /> <!-- currency of the amount monetary column of this payments list -->
                                 <field name="foreign_currency_id" column_invisible="True" /> <!-- currency_field option of the amount_currency monetary column -->
                                 <field name="payment_date"/>
-                                <field name="payment_method_id" domain="[('id', 'in', parent.available_payment_method_ids)]" />
-                                <field name="amount"/>
-                                <field name="amount_currency" readonly="0" widget="monetary" options="{'currency_field': 'foreign_currency_id'}"/>
+                                <field name="payment_method_id" domain="[('id', 'in', parent.available_payment_method_ids)]" readonly="is_edit_locked"/>
+                                <field name="amount" readonly="is_edit_locked"/>
+                                <field name="amount_currency" readonly="is_edit_locked" widget="monetary" options="{'currency_field': 'foreign_currency_id'}"/>
                                 <field name="payment_method_payment_mode" optional="hide"/>
                                 <field name="card_no" invisible="not card_no"/>
                                 <field name="card_brand" string="Card's Brand" invisible="not card_brand or not card_no"/>

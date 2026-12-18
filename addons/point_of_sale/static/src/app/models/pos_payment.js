@@ -63,6 +63,16 @@ export class PosPayment extends Base {
         return this.payment_method_id.useTerminal;
     }
 
+    // Processed by a payment provider, see `pos.payment._is_edit_locked`
+    get isEditLocked() {
+        return Boolean(this.payment_provider);
+    }
+
+    // Can't be removed or changed while editing its paid order
+    get isLockedInPaidOrder() {
+        return this.isEditLocked && this.isSynced && this.pos_order_id?.state === "paid";
+    }
+
     get useQr() {
         return this.payment_method_id.useQr;
     }

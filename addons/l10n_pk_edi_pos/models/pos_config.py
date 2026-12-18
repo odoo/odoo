@@ -60,3 +60,6 @@ class PosConfig(models.Model):
             products |= default_fee_product
         configs = self.env['pos.config'].search([])
         return products | configs.l10n_pk_edi_pos_service_fee_product_id
+
+    def _has_fiscal_registration(self):
+        return self.l10n_pk_edi_pos_enabled or super()._has_fiscal_registration()

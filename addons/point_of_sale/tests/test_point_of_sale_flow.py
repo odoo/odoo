@@ -7,7 +7,7 @@ from odoo import fields
 from odoo.fields import Command
 from datetime import datetime, timedelta
 from odoo.addons.point_of_sale.tests.common import CommonPosTest
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form
 
 
@@ -1899,3 +1899,62 @@ class TestPointOfSaleFlow(CommonPosTest):
             {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': transfer_line.ids, 'amount_residual': 0.0},
             {'account_id': receivable_account.id, 'reconciled': False, 'reconciled_lines_ids': [], 'amount_residual': 20.0},
         ])
+
+    def test_edit_payment_of_paid_order(self):
+        order, _ = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_no_tax.product_variant_id.id}],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 6},
+                {'payment_method_id': self.cash_payment_method.id},
+            ],
+        })
+        terminal_payment = order.payment_ids.filtered(lambda p: p.payment_method_id == self.bank_payment_method)
+        other_payment = order.payment_ids - terminal_payment
+
+        with patch.object(self.env.registry['pos.payment'], '_is_edit_locked', lambda self: self.payment_method_id.type == 'bank'):
+            # A provider payment can't be removed nor moved to another method
+            for command in (Command.delete(terminal_payment.id), Command.update(terminal_payment.id, {'payment_method_id': self.cash_payment_method.id})):
+                with self.assertRaises(UserError):
+                    order.write({'payment_ids': [command]})
+            # and its order can't be edited once printed
+            order.nb_print = 1
+            self.assertFalse(order.can_edit_payment)
+
+            # but the amount adjusted by a terminal for a tip added after payment is saved
+            self.env['pos.order'].sync_from_ui([{
+                'uuid': order.uuid,
+                'amount_return': 0,
+                'lines': [],
+                'payment_ids': [[Command.UPDATE, terminal_payment.id, {'amount': 7}]],
+            }])
+            self.assertEqual(terminal_payment.amount, 7)
+            terminal_payment.amount = 6
+            order.nb_print = 0
+
+        # Locked by a tax service: the edit of the PoS is ignored, the backend one raises
+        edit_command = [Command.UPDATE, other_payment.id, {'payment_method_id': self.bank_payment_method.id}]
+        with patch.object(self.env.registry['pos.config'], '_has_fiscal_registration', lambda self: True):
+            self.env['pos.order'].sync_from_ui([{
+                'uuid': order.uuid,
+                'amount_return': 0,
+                'lines': [],
+                'payment_ids': [edit_command],
+            }])
+            self.assertEqual(other_payment.payment_method_id, self.cash_payment_method)
+            with self.assertRaises(UserError):
+                order.write({'payment_ids': [edit_command]})
+        self.assertFalse(order.refund_orders_count)
+
+        # Printed: the order is refunded, the edit and the other changes are applied on a copy
+        order.nb_print = 1
+        admin = self.env.ref('base.user_admin')
+        order.write({
+            'user_id': admin.id,
+            'payment_ids': [Command.update(other_payment.id, {'payment_method_id': self.bank_payment_method.id})],
+        })
+        self.assertEqual(other_payment.payment_method_id, self.cash_payment_method)
+        replacement = self.env['pos.order'].search([('id', '>', order.id)], order='id desc', limit=1)
+        self.assertRecordValues(replacement, [{'state': 'paid', 'amount_paid': 10, 'nb_print': 0, 'user_id': admin.id}])
+        self.assertEqual(replacement.payment_ids.payment_method_id, self.bank_payment_method)
+        # The refund can't be edited
+        self.assertFalse(order.lines.refund_orderline_ids.order_id.can_edit_payment)

@@ -74,6 +74,27 @@ class TestPosMultiCurrencyPayment(TestPosAccounting):
         self.assertEqual(move.amount_residual, 0.0)
         self.assertTrue(all(line.reconciled for line in term_lines))
 
+    def test_session_closing_after_editing_printed_foreign_cash_order(self):
+        """ Editing a printed order refunds it and copies it: the refund pays back in the foreign
+        currency, so only the copy's payment is left in it at closing """
+        session = self.open_pos_session()
+        order = self.create_pos_order(
+            payment_method=self._fx_payment(self.cash_pm),
+            products=[[self.product_6, {}]],
+        )
+        order.nb_print = 1
+        order._replace_printed_order({})
+        self.close_session()
+        st_lines = self.env['account.bank.statement.line'].search([('pos_session_id', '=', session.id)])
+        self.assertEqual(st_lines.foreign_currency_id, self.fx_currency)
+        self.assertAlmostEqual(sum(st_lines.mapped('amount_currency')), 21.2)
+        # The sale and the refund moves
+        for move in session.move_ids:
+            term_lines = move.line_ids.filtered(lambda line: line.display_type == 'payment_term')
+            self.assertEqual(term_lines.currency_id, move.currency_id)
+            self.assertEqual(move.amount_residual, 0.0)
+            self.assertTrue(all(line.reconciled for line in term_lines))
+
     def test_session_closing_with_foreign_bank_payment_settling_the_order(self):
         """ The POS books the exact amount due in the company currency when a payment
         settles the order in the foreign currency, so amount != amount_currency converted.
