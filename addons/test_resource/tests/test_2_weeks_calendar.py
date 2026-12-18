@@ -75,6 +75,7 @@ class Test2WeeksCalendar(TransactionCase):
         ])
 
     def test_2_weeks_fixed(self):
+        """Work hours on a fixed two-week calendar follow the week type, leaves only counting on worked days."""
         jules_tz = ZoneInfo(self.jules.tz)
         # 2 weeks calendar week 1
         hours = self.two_weeks_cal_fixed.get_work_hours_count(
@@ -132,6 +133,7 @@ class Test2WeeksCalendar(TransactionCase):
         leave.unlink()
 
     def test_2_weeks_duration(self):
+        """Work hours on a duration-based two-week calendar follow the week type and its leaves."""
         aaron_tz = ZoneInfo(self.aaron.tz)
         # 2 weeks calendar week 1
         hours = self.two_weeks_cal_duration.get_work_hours_count(
@@ -218,6 +220,7 @@ class Test2WeeksCalendar(TransactionCase):
         self.assertAlmostEqual(resource_calendar.work_time_rate, 0.9, 2)
 
     def test_work_data_2_weeks(self):
+        """Work days and hours of a two-week calendar resource add up over one, two and 261 weeks."""
         jules_tz = ZoneInfo(self.jules.tz)
         # Jules with 2 weeks calendar
         # 02-04-2018 00:00:00 - 6-04-2018 23:59:59

@@ -22,6 +22,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
         })
 
     def test_attendance_officer_cannot_self_edit(self):
+        """An attendance officer cannot create an attendance for their own employee."""
         with self.assertRaises(AccessError):
             self.env['hr.attendance'].with_user(self.attendance_officer_user).create({
                 'employee_id': self.attendance_officer.id,

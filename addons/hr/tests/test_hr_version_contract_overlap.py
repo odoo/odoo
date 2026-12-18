@@ -25,9 +25,11 @@ class TestHrVersionContractOverlap(TestHrCommon):
         return version
 
     def test_no_contract(self):
+        """An employee without contract has no version overlapping the period."""
         self.assert_versions(date(2026, 1, 1), date(2026, 12, 31), self.env['hr.version'])
 
     def test_single_version_covers_whole_contract(self):
+        """A single version covers its whole contract, also before its own effective date."""
         # single version effective on 03-01 but contract starts 01-01: it must
         # cover the whole contract, before and after its date_version.
         version = self.employee.version_id
@@ -42,6 +44,7 @@ class TestHrVersionContractOverlap(TestHrCommon):
         self.assert_versions(date(2026, 7, 1), date(2026, 7, 31), self.env['hr.version'])
 
     def test_two_versions_same_contract(self):
+        """Two versions of one contract each cover their own sub-period, both when the period spans them."""
         # an amendment effective 03-01 on the same contract.
         v1 = self.employee.version_id
         v1.write({'date_version': date(2026, 1, 1), 'contract_date_start': date(2026, 1, 1)})
@@ -51,6 +54,7 @@ class TestHrVersionContractOverlap(TestHrCommon):
         self.assert_versions(date(2026, 2, 15), date(2026, 3, 15), v1 | v2)
 
     def test_first_version_anchored_to_contract_start(self):
+        """The earliest version of a contract covers the contract head before its effective date."""
         # both date_versions are after contract_date_start, the earliest still covers the head of the contract.
         v1 = self.employee.version_id
         v1.write({'date_version': date(2026, 2, 1), 'contract_date_start': date(2026, 1, 1)})
@@ -59,6 +63,7 @@ class TestHrVersionContractOverlap(TestHrCommon):
         self.assert_versions(date(2026, 4, 1), date(2026, 4, 30), v2)
 
     def test_two_contracts_not_collapsed(self):
+        """Versions of two successive contracts are kept apart and both returned when the period spans them."""
         v1 = self.employee.version_id
         v1.write({'date_version': date(2026, 1, 1), 'contract_date_start': date(2026, 1, 1),
                   'contract_date_end': date(2026, 3, 31)})
@@ -68,6 +73,7 @@ class TestHrVersionContractOverlap(TestHrCommon):
         self.assert_versions(date(2026, 1, 1), date(2026, 4, 30), v1 | v2)
 
     def test_archived_version_ignored(self):
+        """An archived amendment never ends the previous version, with or without active_test."""
         # an archived amendment does not end the previous version, even without active_test (as during a
         # recomputation).
         v1 = self.employee.version_id

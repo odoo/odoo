@@ -142,6 +142,7 @@ class TestHrContractVersions(TransactionCase):
         return contract_versions, versions_not_in_contract
 
     def test_1contract_5version(self):
+        """Without dates, a 5-version contract returns all its versions, and its last or first version."""
         # All versions of the contract should be retrieved
         expected_contract_versions, _ = self.setup_1contract_5version()
         self.assert_get_contract_versions(
@@ -165,6 +166,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_1contract_5version_w_date_start(self):
+        """With a start date, the first-version lookup returns the version in force at that date."""
         # All versions of the contract should be retrieved
         expected_contract_versions, _ = self.setup_1contract_5version()
         self.assert_get_contract_versions(
@@ -195,6 +197,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_1contract_5version_w_date_start_date_end(self):
+        """With a period, contract lookups return the versions in force at the period end or start."""
         # all versions of the contract should be retrieved (even if versions are not in the range)
         expected_contract_versions, _ = self.setup_1contract_5version()
         self.assert_get_contract_versions(
@@ -232,6 +235,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_1contract_5version_w_date_end(self):
+        """With an end date, the last-version lookup returns the version in force at that date."""
         # All versions of the contract should be retrieved
         expected_contract_versions, _ = self.setup_1contract_5version()
         self.assert_get_contract_versions(
@@ -289,6 +293,7 @@ class TestHrContractVersions(TransactionCase):
         return contract_1_version, contract_2_version
 
     def test_2contract_1version_each(self):
+        """Without dates, two single-version contracts are both returned by every lookup."""
         # all versions of all contracts
         contract_1_version, contract_2_version = self.setup_2contract_1version_each()
         self.assert_get_contract_versions(
@@ -312,6 +317,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_2contract_1version_each_w_date_start(self):
+        """With a start date, only contracts still running at that date are returned."""
         # all versions of all contracts
         contract_1_version, contract_2_version = self.setup_2contract_1version_each()
         self.assert_get_contract_versions(
@@ -341,6 +347,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_2contract_1version_each_w_date_start_date_end(self):
+        """With a period, only contracts overlapping it are returned, none in the gap between contracts."""
         # no versions, because no contract active in the range, even if versions are in the range
         contract_1_version, contract_2_version = self.setup_2contract_1version_each()
         self.assert_get_contract_versions(
@@ -398,6 +405,7 @@ class TestHrContractVersions(TransactionCase):
         )
 
     def test_2contract_1version_each_w_date_end(self):
+        """With an end date, only contracts started by that date are returned."""
         # all versions of all contracts
         contract_1_version, contract_2_version = self.setup_2contract_1version_each()
         self.assert_get_contract_versions(
@@ -464,6 +472,7 @@ class TestHrContractVersions(TransactionCase):
         return contract_1_versions, contract_2_versions, versions_not_in_contract
 
     def test_2contract_3version_each(self):
+        """Two multi-version contracts return, per contract, the versions in force for each kind of period."""
         # all versions of all contracts
         contract_1_version, contract_2_version, _ = self.setup_2contract_3version_each()
         self.assert_get_contract_versions(

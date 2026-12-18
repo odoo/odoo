@@ -93,6 +93,7 @@ class TestRecruitmentSurvey(common.TransactionCase):
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_send_survey(self):
+        """Sending a survey creates the applicant answer; access depends on interviewer role and survey restriction."""
         Answer = self.env['survey.user_input']
         invite_recruitment = self._prepare_invite(self.survey_sysadmin, self.job_applicant_sysadmin)
         invite_recruitment.action_invite()
@@ -137,6 +138,7 @@ class TestRecruitmentSurvey(common.TransactionCase):
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_print_survey(self):
+        """Printing an applicant survey gives a URL with the answer token, for managers and assigned interviewers."""
         action_print = self.job_applicant_sysadmin.action_print_survey()
         self.assertEqual(action_print['type'], 'ir.actions.act_url')
         self.job_applicant_sysadmin.response_ids = self.env['survey.user_input'].create({'survey_id': self.survey_sysadmin.id})
@@ -159,6 +161,7 @@ class TestRecruitmentSurvey(common.TransactionCase):
 
     @mute_logger('odoo.addons.base.models.ir_access')
     def test_bulk_send_surveys(self):
+        """Bulk sending surveys to several applicants creates one answer per applicant for its job survey."""
         Answer = self.env['survey.user_input']
 
         applicants = self.job_applicant_sysadmin | self.job_applicant_developer

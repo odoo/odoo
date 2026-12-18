@@ -29,6 +29,7 @@ class TestHrOrgChart(TestHrCommon):
         ])
 
     def test_employee_deletion(self):
+        """Changing the department of a self-managed, self-coached employee does not delete it."""
         self.cr.flush()  # detect tracking issues
         # Tests an issue with the form view where the employee could be deleted
         self.employee_georges.write({
@@ -43,6 +44,7 @@ class TestHrOrgChart(TestHrCommon):
             self.fail('The employee should not have been deleted')
 
     def test_indirect_subordinates(self):
+        """subordinate_ids includes the indirect subordinates on top of the direct children."""
         self.res_users_hr_officer.employee_ids = self.employee_georges
         self.employee_paul.parent_id = self.employee_georges
         self.employee_pierre.parent_id = self.employee_paul
@@ -53,6 +55,7 @@ class TestHrOrgChart(TestHrCommon):
         )
 
     def test_is_subordinate(self):
+        """is_subordinate and its search follow the current user's direct and indirect reports."""
         self.res_users_hr_officer.employee_ids = self.employee_georges
         self.employee_paul.parent_id = self.employee_georges
         employees = self.employee_paul + self.employee_pierre
@@ -97,6 +100,7 @@ class TestHrOrgChart(TestHrCommon):
         self.assertEqual(_filtered_is_subordinate(False), employees)
 
     def test_hierarchy_read(self):
+        """hierarchy_read returns the requested employees with their managers and, for roots, child ids."""
         HrEmployee = self.env['hr.employee']
         employees = self.employee_georges + self.employee_paul + self.employee_pierre
         specification = {'id': {}}
@@ -157,6 +161,7 @@ class TestHrOrgChart(TestHrCommon):
         self.assertIn(get_expected_dict(self.employee_georges), result)
 
     def test_cycles_hierarchy_read(self):
+        """cycles_in_hierarchy_read returns employees in or under a manager cycle, and none without cycle."""
         HrEmployee = self.env['hr.employee']
         employees = self.employee_georges + self.employee_paul + self.employee_pierre
         domain = [('company_id', 'in', self.env.companies.ids)]

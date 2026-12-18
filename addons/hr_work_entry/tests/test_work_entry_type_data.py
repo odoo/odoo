@@ -10,6 +10,7 @@ from odoo.tests.common import TransactionCase
 class TestWorkEntryTypeData(TransactionCase):
 
     def test_ensure_work_entry_type_definition(self):
+        """On alpha versions, non-Swiss work entry types are only defined in hr_work_entry or test modules."""
         # Make sure work entry types are defined in hr_work_entry in master (and not in other modules)
         # In the case this tests breaks during a forward port, move the work entry type definition
         # to hr_work_entry and make a upgrade script accordingly.
@@ -26,6 +27,7 @@ class TestWorkEntryTypeData(TransactionCase):
             raise ValidationError("Some work entry types are defined outside of module hr_work_entry.\n%s" % '\n'.join(invalid_xmlids))
 
     def test_ensure_global_work_entry_type_redifinition_by_country(self):
+        """Each installed l10n payroll module redefines the generic work entry codes for its country."""
         generic_codes = {
             '002.00',  # Attendance
             '040.00',  # Overtime

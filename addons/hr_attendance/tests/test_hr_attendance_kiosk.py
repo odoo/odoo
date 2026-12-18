@@ -53,6 +53,7 @@ class TestHrAttendanceKiosk(HttpCase):
         })
 
     def test_employee_count_kiosk(self):
+        """The kiosk page renders the kiosk company name and its per-department employee count."""
         # the mock need to return a None value which can be converted into a Reponse object
         with patch.object(Request, "render", return_value=None) as render:
             self.url_open(self.company_B.attendance_kiosk_url)
@@ -64,6 +65,7 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertEqual(kiosk_info['departments'][0]['count'], 1)
 
     def test_employee_infos_on_kiosk(self):
+        """The kiosk employees_infos route returns employees matching a department and name domain."""
         with patch.object(Request, "render", return_value=None) as render:
             self.url_open(self.company_B.attendance_kiosk_url)
         _template, kiosk_info = render.call_args[0]
@@ -89,6 +91,7 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertTrue(result['records'])
 
     def test_update_break_duration_checks_identification_and_attendance(self):
+        """Kiosk break update needs a valid token, PIN or barcode and the employee's own attendance."""
         attendance = self._create_checked_out_attendance()
         self.company_B.attendance_kiosk_use_pin = True
 
@@ -118,6 +121,7 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertEqual(attendance.break_duration, 0.5)
 
     def test_update_break_duration_only_updates_last_closed_attendance(self):
+        """Kiosk break update is refused on older or open attendances and fails when too long."""
         previous_attendance = self._create_checked_out_attendance()
         now = fields.Datetime.now()
         latest_attendance = self.env['hr.attendance'].create({
@@ -168,6 +172,7 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertRecordValues(afternoon, [{'break_duration': 0.1, 'overtime_hours': 0.0, 'state': 'validated'}])
 
     def test_update_break_duration_does_not_change_refused_attendance(self):
+        """Kiosk break update leaves a refused attendance unchanged."""
         attendance = self._create_checked_out_attendance()
         attendance.with_context(skip_time_rules=True).write({'state': 'refused'})
 
@@ -181,6 +186,7 @@ class TestHrAttendanceKiosk(HttpCase):
         self.assertFalse(attendance.break_duration)
 
     def test_set_settings_writes_token_company(self):
+        """Kiosk set_settings writes the mode on the company of the token, not on the user's main company."""
         admin = self.env.ref('base.user_admin')
         admin.company_ids |= self.company_B
         main_company = admin.company_id

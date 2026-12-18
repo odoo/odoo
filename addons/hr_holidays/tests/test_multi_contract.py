@@ -21,6 +21,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         ])
 
     def test_move_contract_in_leave(self):
+        """Moving a contract start into an approved leave raises a validation error."""
         # test move contract dates such that a leave is across two contracts
         start = datetime.strptime('2015-11-05 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2015-12-15 18:00:00', '%Y-%m-%d %H:%M:%S')
@@ -33,6 +34,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
             self.contract_cdi.contract_date_start = datetime.strptime('2015-11-17', '%Y-%m-%d').date()
 
     def test_create_contract_in_leave(self):
+        """Creating a contract starting inside an approved leave raises a validation error."""
         # test create contract such that a leave is across two contracts
         start = datetime.strptime('2015-11-05 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2015-12-15 18:00:00', '%Y-%m-%d %H:%M:%S')
@@ -52,6 +54,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
             })
 
     def test_leave_outside_contract(self):
+        """Leaves outside or partly outside a contract can be created without error."""
         # Leave outside contract => should not raise
         start = datetime.strptime('2014-10-18 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2014-10-20 09:00:00', '%Y-%m-%d %H:%M:%S')
@@ -69,6 +72,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
 
     def test_no_leave_overlapping_contracts(self):
+        """A leave cannot span two contracts but can lie within either one."""
         with self.assertRaises(ValidationError):
             # Overlap two contracts
             start = datetime.strptime('2015-11-12 07:00:00', '%Y-%m-%d %H:%M:%S')
@@ -86,12 +90,14 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
 
     def test_leave_request_next_contracts(self):
+        """A leave in a future contract counts its hours with that contract's schedule."""
         start = datetime.strptime('2015-11-23 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2015-11-24 18:00:00', '%Y-%m-%d %H:%M:%S')
         leave = self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
         self.assertEqual(leave.number_of_hours, 14, "It should count hours according to the future contract.")
 
     def test_leave_multi_contracts_same_schedule(self):
+        """A new contract starting inside an approved leave can be created without error."""
         # TODO DBE / ARPI : Is this test still valid ?
         # Allow leaves overlapping multiple contracts if same
         # resource calendar
@@ -109,6 +115,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         })
 
     def test_leave_same_contract_multiple_versions_with_different_schedules(self):
+        """A leave cannot span two versions with different schedules but can lie within either one."""
         self.contract_cdi.contract_date_end = date(2022, 7, 30)
         self.jules_emp.create_version({
             'date_version': date(2022, 6, 10),
@@ -129,6 +136,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         leave.action_approve()
 
     def test_leave_multi_contracts_split(self):
+        """A new contract with another schedule splits an approved leave: old part validated, new part to approve."""
         # Check that setting a contract as running correctly
         # splits the existing time off for this employee that
         # are ovelapping with another contract with another
@@ -161,6 +169,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(second_leave.number_of_days, 11)
 
     def test_leave_multi_versions_split(self):
+        """A leave is split on version periods, not on the contract dates shared by those versions."""
         # Check that the split of an existing time off is done on the version
         # periods, not on the contract dates shared by all the versions
         self.jules_emp.create_version({
@@ -194,6 +203,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         )
 
     def test_new_version_without_contract_with_leaves(self):
+        """An employee without contract can get a new version with another schedule without refusing leaves."""
         # An employee without contract, having time off, can get a new
         # version with another working schedule
         employee = self.env['hr.employee'].create({
@@ -210,6 +220,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertNotEqual(leave.state, 'refuse')
 
     def test_multi_contracts_draft(self):
+        """A leave entirely in a new contract with another schedule goes back to approval, unsplit."""
         # Check that setting a contract as running correctly
         # make the existing time off to draft for this employee
         # which is after another contract with another
@@ -235,6 +246,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(leave.number_of_days, 4)
 
     def test_update_calendar_preserves_leave_request_dates(self):
+        """Changing the version schedule recomputes leave durations but keeps their requested dates."""
         duration_calendar = self.env['resource.calendar'].create({
             'name': 'Tuesday to Friday',
             'attendance_ids': [
@@ -529,6 +541,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(leave.number_of_hours, 6)
 
     def test_cancelled_leave_next_version_calendar_change(self):
+        """A cancelled leave is untouched when the schedule of the next version changes."""
         # A cancelled time off shouldn't be impacted when the working schedule of the next version changes
         employee = self.env['hr.employee'].create({
             'name': 'Employee with two versions',

@@ -273,6 +273,7 @@ class TestRecruitmentSkills(TransactionCase):
         self.assertFalse(self.t_applicant.applicant_skill_ids, "The applicant should not have any skills")
 
     def test_create_employee_from_skilled_applicant(self):
+        """Creating an employee from an applicant copies the applicant skills with their types and levels."""
         applicant = self.t_applicant
         applicant.write({
             "applicant_skill_ids": [

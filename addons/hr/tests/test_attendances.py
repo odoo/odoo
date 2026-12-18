@@ -55,6 +55,7 @@ class TestAttendances(TestHrCommon):
         cls.employee.resource_calendar_id = contract_now.resource_calendar_id
 
     def test_incoming_overlapping_contract(self):
+        """Expected attendances per month follow the calendar of the version in force across successive versions."""
         tz = ZoneInfo("Europe/Brussels")
         check_in_tz = datetime.combine(datetime(2024, 6, 1), datetime.min.time()).astimezone(tz)
         check_out_tz = datetime.combine(datetime(2024, 6, 30), datetime.max.time()).astimezone(tz)

@@ -46,6 +46,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_translation_only(self):
+        """filter_map_domain renames fields, operators and values of every leaf, keeping the structure."""
         def map_function(condition):
             field_expr, operator, value = (
                 condition.field_expr,
@@ -93,6 +94,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_filter_only(self):
+        """Leaves mapped to None are dropped and the remaining domain is simplified."""
         def map_function(condition):
             if condition.field_expr in [
                 'manager_email',
@@ -122,6 +124,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_filter_all(self):
+        """Dropping every leaf yields the TRUE domain."""
         def map_function(condition):
             return None
 
@@ -135,6 +138,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_do_nothing(self):
+        """A map function matching no leaf returns the domain unchanged."""
         def map_function(condition):
             if condition.field_expr == 'will_never_exist':
                 return None
@@ -150,6 +154,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_simple_domain_map(self):
+        """A list domain is converted to a Domain and its single leaf is mapped."""
         def map_function(condition):
             if condition.field_expr == 'child_id':
                 return Domain('parent_id', condition.operator, condition.value)
@@ -164,6 +169,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_simple_domain_filter(self):
+        """Dropping the single leaf of a list domain yields the TRUE domain."""
         def map_function(condition):
             if condition.field_expr == 'child_id':
                 return None
@@ -178,6 +184,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_domain_falsy_values(self):
+        """Leaves with falsy values (empty list, None, empty string, False, 0) are mapped and filtered."""
         def map_function(condition):
             field_expr, operator, value = (
                 condition.field_expr,
@@ -230,6 +237,7 @@ class TestFilterMapDomain(TransactionCase):
         )
 
     def test_swap_fields(self):
+        """Two fields can be swapped with each other in a single mapping pass."""
         def map_function(condition):
             if condition.field_expr == 'employee_id':
                 return Domain('manager_id', condition.operator, condition.value)
@@ -434,6 +442,7 @@ class TestFilterMapDomain(TransactionCase):
 
     # second part from old test_filter_domain_leaf
     def test_filter_domain_leaf_map(self):
+        """Dropping all leaves of an OR/NOT branch keeps only the other, mapped, leaf."""
         def map_function(condition):
             if condition.field_expr != 'field3':
                 return None

@@ -8,6 +8,7 @@ from odoo.tests import TransactionCase
 class TestHrMaintenance(TransactionCase):
 
     def test_employee_departure_maintenance(self):
+        """Registering an employee departure unassigns their equipment."""
         self.new_employee = self.env['hr.employee'].create({
             'name': 'New Employee',
             'date_version': date(2025, 1, 1),

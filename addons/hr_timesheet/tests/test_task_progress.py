@@ -25,12 +25,14 @@ class TestTaskProgress(TestCommonTimesheet):
         return round(progress, 2)
 
     def test_progress_average_is_weighted_by_allocated_hours(self):
+        """The average task progress is weighted by allocated hours, not a plain mean of task progresses."""
         self.assertEqual(
             self._get_average_progress(), 0.01,
             "1 hour spent out of the 100 allocated ones is 1% done, not the 50% average of both tasks' progress",
         )
 
     def test_progress_average_ignores_tasks_without_allocated_hours(self):
+        """Tasks without allocated hours do not weigh on the average task progress."""
         self.env['account.analytic.line'].create({
             'name': 'Timesheet on a task with no allocated time',
             'project_id': self.project_customer.id,

@@ -80,6 +80,7 @@ class TestRecruitmentAllowedRecruiters(TransactionCase):
         return self.env['hr.employee'].search(domain)
 
     def test_recruiter_with_company(self):
+        """The job recruiter domain allows officers of the job company and excludes managers of another company."""
         # Test job with company A - should allow the officer of company A but not the manager of company B
         job_a = self.env['hr.job'].create({
             'name': 'Job Position Company A',
@@ -95,6 +96,7 @@ class TestRecruitmentAllowedRecruiters(TransactionCase):
         self.assertNotIn(self.manager_employee_company_b, allowed_recruiter_ids)
 
     def test_applicant_access_rights(self):
+        """Applicant recruiter choices include same-company officers, not interviewers or other-company managers."""
         job = self.env['hr.job'].create({
             'name': "Job Position at Company A",
             'company_id': self.company_a.id,

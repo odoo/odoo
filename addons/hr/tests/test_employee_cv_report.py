@@ -22,6 +22,7 @@ class SkillsTestReport(HttpCase):
 
     @mute_logger("odoo.http")
     def test_cv_report_traceback(self):
+        """A CV report template error is rendered with its KeyError traceback in the HTTP response."""
         template = """
         <t t-name="hr.report_employee_cv">
             <t t-set="full_width" t-value="True"/>

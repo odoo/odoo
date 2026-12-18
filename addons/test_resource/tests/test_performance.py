@@ -31,6 +31,7 @@ class TestResourcePerformance(TransactionCase):
 
     @warmup
     def test_performance_attendance_intervals_batch(self):
+        """Attendance intervals of 100 resources over a year stay within the query budget."""
         # Tests the performance of _attendance_intervals_batch with a batch of 100 resources
         # +1 detecting a flexible resource now requires reading the calendar's attendance_ids
         # +1 the attendances of a fixed calendar are read from the calendar instead of searched by date:
