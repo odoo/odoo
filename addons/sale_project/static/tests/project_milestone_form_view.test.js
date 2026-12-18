@@ -10,9 +10,9 @@ defineProjectModels();
 
 beforeEach(() => {
     ProjectMilestone._records = [
-        { id: 1, product_uom_qty: -1, quantity_percentage: -25 },
-        { id: 2, product_uom_qty: 5, quantity_percentage: 125 },
-        { id: 3, product_uom_qty: 2, quantity_percentage: 0.02 },
+        { id: 1, quantity_percentage: -25 },
+        { id: 2, quantity_percentage: 125 },
+        { id: 3, quantity_percentage: 0.02 },
     ];
 });
 
@@ -21,7 +21,6 @@ const mountViewParams = {
     type: "form",
     arch: `
         <form>
-            <field name="product_uom_qty" decoration-danger="quantity_percentage &lt; 0 or 1 &lt; quantity_percentage"/>
             <field name="quantity_percentage" decoration-danger="quantity_percentage &lt; 0 or 1 &lt; quantity_percentage"/>
         </form>
     `,
@@ -37,14 +36,11 @@ async function _testElementClass(resId, shouldHaveClass) {
     await mountView(mountViewParams);
 
     const quantityElement = queryFirst('#quantity_percentage_0').parentElement;
-    const productUomQtyElement = queryFirst('#product_uom_qty_0').parentElement;
 
     if (shouldHaveClass) {
         expect(quantityElement).toHaveClass("text-danger");
-        expect(productUomQtyElement).toHaveClass("text-danger");
     } else {
         expect(quantityElement).not.toHaveClass("text-danger");
-        expect(productUomQtyElement).not.toHaveClass("text-danger");
     }
 }
 

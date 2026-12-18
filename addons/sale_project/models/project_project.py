@@ -2,7 +2,7 @@
 
 import ast
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.fields import Domain
 from odoo.models import Query
 from odoo.tools import SQL, OrderedSet
@@ -426,7 +426,7 @@ class ProjectProject(models.Model):
         task_sql = task_query.select(SQL("%s AS id", task_query.table.project_id), task_query.table.sale_line_id)
 
         ProjectMilestone = self.env['project.milestone']
-        milestone_domain = [('project_id', 'in', self.ids), ('allow_billable', '=', True), ('sale_line_id', '!=', False)]
+        milestone_domain = [('project_id', 'in', self.ids), ('allow_billable', '=', True)]
         if ProjectMilestone._name in domain_per_model:
             milestone_domain = Domain.AND([
                 domain_per_model[ProjectMilestone._name],
@@ -434,9 +434,10 @@ class ProjectProject(models.Model):
                 billable_project_domain,
             ])
         milestone_query = ProjectMilestone._search(milestone_domain)
+        sale_line = milestone_query.table._sudo()._join('sale_line_ids', kind='JOIN', only_ids=True)
         milestone_sql = milestone_query.select(
             SQL("%s AS id", milestone_query.table.project_id),
-            milestone_query.table.sale_line_id,
+            SQL("%s AS sale_line_id", sale_line.id, to_flush=ProjectMilestone._fields['sale_line_ids']),
         )
 
         SaleOrderLine = self.env['sale.order.line']
@@ -480,8 +481,7 @@ class ProjectProject(models.Model):
             milestone = self.env['project.milestone'].create({
                 'name': default_line.name,
                 'project_id': self.id,
-                'sale_line_id': line_id,
-                'quantity_percentage': 1,
+                'sale_line_ids': [Command.link(line_id)],
             })
             if default_line.product_id.service_tracking == 'task_in_project':
                 default_line.task_id.milestone_id = milestone.id

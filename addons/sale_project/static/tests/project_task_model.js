@@ -10,7 +10,6 @@ export class ProjectTask extends projectModels.ProjectTask {
 export class ProjectMilestone extends projectModels.ProjectMilestone {
     _name = "project.milestone";
 
-    product_uom_qty = fields.Float({ string: "Quantity" });
     quantity_percentage = fields.Float({ string: "Percentage" });
 }
 
