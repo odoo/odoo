@@ -35,6 +35,7 @@ import {
     getPreviewIframeDocument,
     replacePreviewIframeLogo,
     scalePreviewIframe,
+    scalePreviewIframeOnceImagesLoaded,
 } from "@website/client_actions/configurator/preview_iframe";
 
 export const ROUTES = {
@@ -1221,31 +1222,7 @@ export class ThemeSelectionScreen extends ApplyConfiguratorScreen {
         this.replacePreviewIframeHeading(iframe);
         replacePreviewIframeLogo(iframe, this.state.logo);
         iframe.parentElement.classList.add("o_preview_loaded");
-        scalePreviewIframe(iframe);
-        // The ImageLazyLoading interaction gives lazy images min-height: 1px
-        // until they load, so the initial measurement underestimates the page height.
-        const iframeDoc = getPreviewIframeDocument(iframe);
-        if (!iframeDoc) {
-            return;
-        }
-        const lazyImgs = [...iframeDoc.querySelectorAll('img[loading="lazy"]')];
-        for (const img of lazyImgs) {
-            img.loading = "eager";
-        }
-        const pending = lazyImgs.filter((img) => !img.complete);
-        if (!pending.length) {
-            return;
-        }
-        await Promise.all(
-            pending.map(
-                (img) =>
-                    new Promise((resolve) => {
-                        img.addEventListener("load", resolve, { once: true });
-                        img.addEventListener("error", resolve, { once: true });
-                    })
-            )
-        );
-        scalePreviewIframe(iframe);
+        await scalePreviewIframeOnceImagesLoaded(iframe);
     }
 
     async chooseTheme(themeName) {
