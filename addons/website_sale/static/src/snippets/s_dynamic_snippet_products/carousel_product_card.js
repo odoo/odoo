@@ -23,8 +23,8 @@ export class CarouselProductCard extends Interaction {
         }
         await this.waitFor(rpc('/shop/products/recently_viewed_delete', rpcParams));
         const dynamicSnippetProducts = this.el.closest('.s_dynamic_snippet_products');
-        this.services['public.interactions'].stopInteractions(dynamicSnippetProducts);
-        this.services['public.interactions'].startInteractions(dynamicSnippetProducts);
+        this.interactions.stopInteractions(dynamicSnippetProducts);
+        this.interactions.startInteractions(dynamicSnippetProducts);
     }
 }
 

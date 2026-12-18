@@ -140,6 +140,7 @@ export class Interaction {
         this.env = env;
         /** @type {import("services").ServiceFactories} */
         this.services = env.services;
+        this.interactions = this.__colibri__.core;
     }
 
     /**
@@ -430,7 +431,7 @@ export class Interaction {
         if (removeOnClean) {
             this.registerCleanup(() => el.remove());
         }
-        this.services["public.interactions"].startInteractions(el);
+        this.interactions.startInteractions(el);
         this.__colibri__.refreshNodes();
     }
 
@@ -443,7 +444,7 @@ export class Interaction {
      */
     removeChildren(el, insertBackOnClean = true) {
         for (const child of el.children) {
-            this.services["public.interactions"].stopInteractions(child);
+            this.interactions.stopInteractions(child);
         }
         const children = [...el.childNodes];
         el.replaceChildren();

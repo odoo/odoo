@@ -6,6 +6,7 @@ import {
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import { registry } from "@web/core/registry";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 let activeInteractions = null;
 const elementRegistry = registry.category("public.interactions");
@@ -60,7 +61,7 @@ export async function startInteractions(
         }
     }
     await makeTestApp();
-    const core = getService("public.interactions");
+    const core = getService(InteractionPlugin);
     if (options.waitForStart) {
         await core.isReady;
     }

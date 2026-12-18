@@ -81,10 +81,10 @@ export class Checkout extends Interaction {
             const deliveryFormHtml = markup(await this.waitFor(rpc('/shop/delivery_methods')));
             // The delivery methods are regenerated below, so we need to stop and start interactions
             // to make sure the regenerated delivery methods are properly handled.
-            this.services['public.interactions'].stopInteractions(this.el);
+            this.interactions.stopInteractions(this.el);
             // Update the available delivery methods.
             setElementContent(document.getElementById('o_delivery_form'), deliveryFormHtml);
-            this.services['public.interactions'].startInteractions(this.el);
+            this.interactions.startInteractions(this.el);
             await this.waitFor(this._prepareDeliveryMethods());
         }
         this._enableMainButton();  // Try to enable the main button.

@@ -5,6 +5,7 @@ import { jsToPyLocale, pyToJsLocale } from "@web/core/l10n/utils";
 import { MainComponentsContainer } from "@web/core/main_components_container";
 import { mountComponent } from "@web/env";
 import lazyloader from "@web/public/lazyloader";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 const { Settings } = luxon;
 
@@ -25,10 +26,10 @@ const lang = cookie.get("frontend_lang") || getLang(); // FIXME the cookie value
 export async function createPublicRoot() {
     await lazyloader.allScriptsLoaded;
     await whenReady();
-    const { env, root } = await mountComponent(MainComponentsContainer, document.body, {
+    const { app, root } = await mountComponent(MainComponentsContainer, document.body, {
         name: "Odoo public",
     });
-    env.services["public.interactions"].isReady.then(() => {
+    app.pluginManager.getPlugin(InteractionPlugin).isReady.then(() => {
         document.body.setAttribute("is-ready", "true");
     });
 

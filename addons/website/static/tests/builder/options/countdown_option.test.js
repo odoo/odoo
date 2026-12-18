@@ -1,6 +1,7 @@
 import { expect, test } from "@odoo/hoot";
 import { queryFirst, waitFor } from "@odoo/hoot-dom";
 import { contains, getService } from "@web/../tests/web_test_helpers";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 import {
     defineWebsiteModels,
     setupWebsiteBuilderWithSnippet,
@@ -83,7 +84,7 @@ test("cloned countdown starts its interaction", async () => {
     await contains(":iframe .s_countdown").click();
     await contains(".oe_snippet_clone").click();
     await waitFor(":iframe .s_countdown:eq(1) canvas");
-    expect(getService("public.interactions").interactions).toHaveLength(2);
+    expect(getService(InteractionPlugin).interactions).toHaveLength(2);
     const canvas = queryFirst(":iframe .s_countdown:eq(1) canvas");
     const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
     expect(new Uint32Array(data.buffer).some(Boolean)).toBe(true, {

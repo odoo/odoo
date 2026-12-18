@@ -452,8 +452,8 @@ export class SurveySessionManage extends Interaction {
         // Fade in the new content, wait for the interactions to be ready and then
         // stop the interaction on the old content (the one execuing this code)
         fadeIn(newContent, this.fadeInOutTime);
-        await this.services["public.interactions"].startInteractions(newContent);
-        this.services["public.interactions"].stopInteractions(this.el);
+        await this.interactions.startInteractions(newContent);
+        this.interactions.stopInteractions(this.el);
     }
 
     /**

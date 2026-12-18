@@ -1,11 +1,12 @@
+import { usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 import { EventBus } from "@website/utils/misc";
 
 export const websiteCookiesService = {
-    dependencies: ["public.interactions"],
-    start(env, deps) {
+    start() {
         const bus = new EventBus();
-        const publicInteractions = deps["public.interactions"];
+        const publicInteractions = usePlugin(InteractionPlugin);
         /**
          * Updates the element's iframe according to whether the cookies should
          * be approved (marked by `_post_processing_att` server-side).

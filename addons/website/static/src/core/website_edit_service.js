@@ -1,4 +1,4 @@
-import { onWillDestroy } from "@odoo/owl";
+import { onWillDestroy, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Colibri } from "@web/public/colibri";
 import { Interaction } from "@web/public/interaction";
@@ -7,6 +7,7 @@ import { setupIgnoreDOMMutations } from "@website/js/content/auto_hide_menu";
 import { omit } from "@web/core/utils/objects";
 import { Cache } from "@web/core/utils/cache";
 import { rpc } from "@web/core/network/rpc";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 export function buildEditableInteractions(builders) {
     const result = [];
@@ -49,8 +50,8 @@ export function buildEditableInteractions(builders) {
 }
 
 export const websiteEditService = {
-    dependencies: ["public.interactions"],
-    start(env, { ["public.interactions"]: publicInteractions }) {
+    start() {
+        const publicInteractions = usePlugin(InteractionPlugin);
         let editableInteractions = null;
         let previewInteractions = null;
         const patches = [];

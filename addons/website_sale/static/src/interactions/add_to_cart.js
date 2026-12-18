@@ -45,8 +45,8 @@ export class AddToCart extends Interaction {
         }
         if (button.closest('.o_carousel_product_card')?.dataset?.add2cartRerender === 'True') {
             const dynamicSnippetProducts = button.closest('.s_dynamic_snippet_products');
-            this.services['public.interactions'].stopInteractions(dynamicSnippetProducts);
-            this.services['public.interactions'].startInteractions(dynamicSnippetProducts);
+            this.interactions.stopInteractions(dynamicSnippetProducts);
+            this.interactions.startInteractions(dynamicSnippetProducts);
         }
 
         return quantity;

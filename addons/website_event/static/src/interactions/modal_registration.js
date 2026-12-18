@@ -87,7 +87,7 @@ export class ModalRegistration extends Interaction {
     onClick() {
         this.enableRegistrationFormSubmit();
         this.el.remove();
-        this.services["public.interactions"].stopInteractions(this.el);
+        this.interactions.stopInteractions(this.el);
     }
 
     /**
@@ -106,7 +106,7 @@ export class ModalRegistration extends Interaction {
             this.enableRegistrationFormSubmit();
 
             this.el.remove();
-            this.services["public.interactions"].stopInteractions(this.el);
+            this.interactions.stopInteractions(this.el);
             return;
         }
         if (this.recaptchaToken.token) {

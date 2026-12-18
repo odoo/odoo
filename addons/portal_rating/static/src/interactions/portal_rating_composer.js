@@ -66,7 +66,7 @@ export class RatingPopupComposer extends Interaction {
         }, modalEl);
 
         if (this.composerEl) {
-            this.services["public.interactions"].stopInteractions(this.composerEl);
+            this.interactions.stopInteractions(this.composerEl);
         }
 
         // Instantiate the "Portal Composer" widget and insert it into the modal

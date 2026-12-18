@@ -39,7 +39,7 @@ export class HtmlMigrationsInteraction extends Interaction {
             return;
         }
         this.isUpgrading = true;
-        this.services["public.interactions"].stopInteractions(this.container);
+        this.interactions.stopInteractions(this.container);
         const htmlUpgradeManager = new HtmlUpgradeManager();
         const initialValue = markup(this.container.innerHTML);
         const upgradedValue = htmlUpgradeManager.processForUpgrade(initialValue);
@@ -49,7 +49,7 @@ export class HtmlMigrationsInteraction extends Interaction {
         for (const el of this.container.querySelectorAll(VERSION_SELECTOR)) {
             delete el.dataset.oeVersion;
         }
-        this.services["public.interactions"].startInteractions(this.container);
+        this.interactions.startInteractions(this.container);
         this.isUpgrading = false;
         this.isComplete = true;
     }

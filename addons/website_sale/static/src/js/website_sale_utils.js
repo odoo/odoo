@@ -161,7 +161,7 @@ async function updateShopContent(interaction, {
         const data = await interaction.waitFor(rpc('/shop/reload', paramsObject));
         const updatedShopPage = createElementWithContent("div", markup(data.html));
         const shopPageEl = document.querySelector('.o_wsale_products_page');
-        interaction.services['public.interactions'].stopInteractions(shopPageEl);
+        interaction.interactions.stopInteractions(shopPageEl);
 
         updateElementContent(
             updatedShopPage,
@@ -207,7 +207,7 @@ async function updateShopContent(interaction, {
             setElementContent(applyBtn, data.product_count)
         }
         history.pushState({}, '', targetUrl);
-        interaction.services['public.interactions'].startInteractions(shopPageEl);
+        interaction.interactions.startInteractions(shopPageEl);
         productGridWrapper?.classList.remove('opacity-50');
     } catch {
         redirect(targetUrl);

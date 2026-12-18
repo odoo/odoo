@@ -107,8 +107,8 @@ export class BlogTableOfContents extends Interaction {
         this.navEl.appendChild(listGroupEl);
         this.navMobileEl.appendChild(listGroupMobileEl);
         // Start the "AnchorSlide" interaction to make the ToC links work.
-        this.waitFor(this.services["public.interactions"].startInteractions(listGroupEl));
-        this.waitFor(this.services["public.interactions"].startInteractions(listGroupMobileEl));
+        this.waitFor(this.interactions.startInteractions(listGroupEl));
+        this.waitFor(this.interactions.startInteractions(listGroupMobileEl));
 
         this.refreshOffsets();
         this.process();

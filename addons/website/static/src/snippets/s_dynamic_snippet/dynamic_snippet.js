@@ -173,18 +173,18 @@ export class DynamicSnippet extends Interaction {
         this.renderContent();
         // TODO What was this about ? Rendered content is already started.
         // for (const childEl of this.el.children) {
-        //     this.services["public.interactions"].startInteractions(childEl);
+        //     this.interactions.startInteractions(childEl);
         // }
     }
 
     renderContent() {
         const templateAreaEl = this.el.querySelector(".dynamic_snippet_template");
-        this.services["public.interactions"].stopInteractions(templateAreaEl);
+        this.interactions.stopInteractions(templateAreaEl);
         templateAreaEl.replaceChildren(this.renderedContentNode);
         // TODO this is probably not the only public widget which creates DOM
         // which should be attached to another public widget. Maybe a generic
         // method could be added to properly do this operation of DOM addition.
-        this.services["public.interactions"].startInteractions(templateAreaEl);
+        this.interactions.startInteractions(templateAreaEl);
         // Same as above and probably should be done automatically for any
         // bootstrap behavior (apparently needed since BS 5.3): start potential
         // carousel in new content (according to their data-bs-ride and other

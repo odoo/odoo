@@ -17,7 +17,6 @@ declare module "services" {
     import { tooltipService } from "@web/core/tooltip/tooltip_plugin";
     import { uiService } from "@web/core/ui/ui_plugin";
     import { sortableService } from "@web/core/utils/sortable_plugin";
-    import { publicInteractionService } from "@web/public/interaction_service";
     import { viewService } from "@web/views/view_plugin";
     import { actionService } from "@web/webclient/actions/action_plugin";
     import { profilingService } from "@web/webclient/debug/profiling/profiling_service";
@@ -31,7 +30,6 @@ declare module "services" {
     };
 
     export interface Services {
-        "public.interactions": typeof publicInteractionService;
         action: typeof actionService;
         command: typeof commandService;
         datetime_picker: typeof datetimePickerService;

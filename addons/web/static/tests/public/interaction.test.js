@@ -519,7 +519,7 @@ describe("adding listeners", () => {
                     def.promise.then(() => {
                         expect.step(
                             "bufferedClicks: " +
-                                this.services["public.interactions"].bufferedClicks.size
+                                this.interactions.bufferedClicks.size
                         );
                         this.el.querySelector(".running").classList.remove("running");
                     });

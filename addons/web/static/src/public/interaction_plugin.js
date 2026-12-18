@@ -1,4 +1,4 @@
-import { Scope, useApp, useScope } from "@odoo/owl";
+import { Plugin, Scope, useApp, useScope } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { addLoadingEffect, isClickable } from "@web/core/utils/ui";
 import { Colibri } from "./colibri";
@@ -7,6 +7,7 @@ import lazyloader from "./lazyloader";
 import { BUTTON_HANDLER_SELECTOR, PairSet } from "./utils";
 import { useRootCreator } from "@web/core/utils/hooks";
 import { useEnv } from "@web/owl2/utils";
+import { services } from "@web/core/services";
 
 /**
  * Website Core
@@ -36,29 +37,27 @@ lazyloader.registerPageReadinessDelay(waitForInteractionsSetup.promise);
 
 class InteractionScope extends Scope {}
 
-class InteractionService {
-    /**
-     *
-     * @param {HTMLElement} el
-     */
-    constructor(el) {
-        this.createRoot = useRootCreator();
-        this.scope = useScope();
-        this.Interactions = [];
-        this.el = el;
-        this.isActive = false;
-        this.initialSetupDone = false;
-        // relation el <--> Interaction
-        this.activeInteractions = new PairSet();
-        this.env = useEnv();
-        this.interactions = [];
-        this.roots = [];
-        this.owlApp = useApp();
-        this.proms = [];
-        this.registry = null;
-        this.shouldBuffer = false;
-        this.bufferedClicks = new Map();
-        this.bufferTargets = new Map();
+export class InteractionPlugin extends Plugin {
+    createRoot = useRootCreator();
+    scope = useScope();
+    Interactions = [];
+    el;
+    initialSetupDone = false;
+    activeInteractions = new PairSet(); // relation el <--> Interaction
+    env = useEnv();
+    interactions = [];
+    roots = [];
+    owlApp = useApp();
+    proms = [];
+    shouldBuffer = false;
+    bufferedClicks = new Map();
+    bufferTargets = new Map();
+
+    setup() {
+        // fallback if #wrapwrap is not present in the dom
+        this.el = document.querySelector("#wrapwrap") || document.querySelector("body");
+        const Interactions = registry.category("public.interactions").getAll();
+        this.activate(Interactions);
     }
 
     /**
@@ -192,7 +191,7 @@ class InteractionService {
                 continue;
             }
             for (const _el of targets) {
-                this._startInteraction(_el, I, proms);
+                this.#startInteraction(_el, I, proms);
             }
         }
         if (!this.initialSetupDone) {
@@ -200,15 +199,12 @@ class InteractionService {
             this.shouldBuffer = true;
             this.initialSetupDone = true;
         }
-        if (el === this.el) {
-            this.isActive = true;
-        }
         const prom = Promise.all(proms);
         this.proms.push(prom);
         return prom;
     }
 
-    _startInteraction(el, I, proms) {
+    #startInteraction(el, I, proms) {
         if (this.activeInteractions.has(el, I)) {
             return;
         }
@@ -273,9 +269,6 @@ class InteractionService {
             }
         }
         this.roots = roots;
-        if (el === this.el) {
-            this.isActive = false;
-        }
         for (const [interaction, error] of errors) {
             throw new Error(`Could not destroy interaction ${interaction}`, error);
         }
@@ -396,15 +389,4 @@ class InteractionService {
     }
 }
 
-export const publicInteractionService = {
-    async start() {
-        // fallback if #wrapwrap is not present in the dom
-        const el = document.querySelector("#wrapwrap") || document.querySelector("body");
-        const Interactions = registry.category("public.interactions").getAll();
-        const service = new InteractionService(el);
-        service.activate(Interactions);
-        return service;
-    },
-};
-
-registry.category("services").add("public.interactions", publicInteractionService);
+services.add(InteractionPlugin);

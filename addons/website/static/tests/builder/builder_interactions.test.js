@@ -10,6 +10,7 @@ import {
     setupWebsiteBuilder,
     setupWebsiteBuilderWithSnippet,
 } from "./website_helpers";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 defineWebsiteModels();
 
@@ -117,7 +118,7 @@ test("edit interactions replace public ones when entering edit mode", async () =
     await openBuilderSidebar();
     await waitFor(":iframe .test-target[data-mode=edit]");
     expect.verifySteps(["start edit"]);
-    expect(getService("public.interactions").interactions).toHaveLength(1);
+    expect(getService(InteractionPlugin).interactions).toHaveLength(1);
 });
 
 test("interactions can be patched from the test", async () => {
@@ -136,7 +137,7 @@ test("interactions can be patched from the test", async () => {
 
 test("non white-listed interactions do not run", async () => {
     await setupWebsiteBuilderWithSnippet("s_countdown", { interactions: ["test.interaction"] });
-    expect(getService("public.interactions").interactions).toHaveLength(0);
+    expect(getService(InteractionPlugin).interactions).toHaveLength(0);
 });
 
 test("saving stops the edit interactions", async () => {
@@ -147,7 +148,7 @@ test("saving stops the edit interactions", async () => {
     expect.verifySteps(["start public", "start edit"]);
     await contains("[data-action='save']").click();
     await waitFor(".o_website_builder_sidebar:not(.o_builder_sidebar_open)");
-    expect(getService("public.interactions").interactions).toHaveLength(0);
+    expect(getService(InteractionPlugin).interactions).toHaveLength(0);
 });
 
 test("edit mixins of abstract parent interactions apply to white-listed children", async () => {

@@ -27,7 +27,7 @@ export const WhatsappEdit = (I) =>
                 // We only remove the dataset when the interaction is fully
                 // destroyed, not during refresh, so the open state can persist
                 // across re-renders.
-                if (!this.services["public.interactions"].isRefreshing) {
+                if (!this.interactions.isRefreshing) {
                     delete this.el.dataset.shouldShowChatbox;
                 }
             });

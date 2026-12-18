@@ -6,12 +6,13 @@ import { Component, xml } from "@odoo/owl";
 import { getService, makeTestApp } from "@web/../tests/web_test_helpers";
 import { Interaction } from "@web/public/interaction";
 import { startInteraction } from "./helpers";
+import { InteractionPlugin } from "@web/public/interaction_plugin";
 
 describe.current.tags("interaction_dev");
 
 test("properly fallback to body when we have no match for wrapwrap", async () => {
     await makeTestApp();
-    expect(getService("public.interactions").el).toBe(document.querySelector("body"));
+    expect(getService(InteractionPlugin).el).toBe(document.querySelector("body"));
 });
 
 test("wait for translation before starting interactions", async () => {
