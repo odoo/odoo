@@ -36,14 +36,12 @@ class TestSaleMatrixUi(TestMatrixCommon):
         cls.env.company.currency_id = cls.currency
 
     def test_sale_matrix_ui(self):
-        # While we check the untaxed amounts, the view requires taxes to be present
-        # on the sale order to display the untaxed amount line.
-        self.env['account.tax'].search([]).write({'active': False})
-        tax = self.env['account.tax'].create({
-            'name': '15%',
+        # Pin a known tax-excluded tax so the untaxed amounts checked in the tour
+        # don't depend on the company's default sale tax (localization/demo data).
+        self.matrix_template.taxes_id = self.env['account.tax'].create({
+            'name': "Matrix Test Tax 15%",
             'amount': 15,
         })
-        self.matrix_template.taxes_id = tax
         # Also disable all pricelists that could impact the price
         self.env['product.pricelist'].search([]).write({'active': False})
 
