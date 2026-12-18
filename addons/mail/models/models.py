@@ -12,6 +12,7 @@ from odoo.fields import Domain
 from odoo.tools import parse_contact_from_email
 from odoo.tools.mail import email_normalize, email_split_and_format
 
+from odoo.addons.base.models.ir_attachment import condition_values
 from odoo.addons.mail.tools.alias_error import AliasError
 from odoo.addons.mail.tools.discuss import Store
 
@@ -80,6 +81,67 @@ class Base(models.AbstractModel):
         else:
             check_access = 'write'
         return ((Domain.TRUE, check_access),)
+
+    @api.model
+    def _mail_search_res_access_domain(self, domain, res_model_names, res_model_field):
+        """ Return the domain of the records of ``self`` (messages or activities)
+        whose document the current user can read.
+
+        :param Domain domain: search domain, restricts the documents to check
+        :param Collection[str] res_model_names: models of the documents
+        :param str res_model_field: field of ``self`` holding the document model
+        """
+        env = self.sudo(False).with_context(active_test=False).env
+        inverse_field = self.env.context.get('search_from_field')
+        if self._fields['res_id'] not in self.env.registry.field_inverses.get(inverse_field, ()):
+            inverse_field = None
+        res_access_domain = Domain.FALSE
+        for res_model_name in res_model_names:
+            if res_model_name not in env:
+                continue
+            comodel = env[res_model_name]
+            codomain = Domain(res_model_field, '=', comodel._name)
+            comodel_res_ids = condition_values(self, 'res_id', domain.map_conditions(
+                lambda cond: codomain & cond if cond.field_expr == res_model_field else cond
+            ))
+            # For each model, build a query with accessible comodel ids.
+            # Start with a false domain and at each step:
+            # 1. domain_operation is the remaining records
+            # 2. update the remaining to remove currently handled records
+            # 3. add to comodel_domain, the records with their access rule
+            # Then: add known ids for simpler query and optimize with sudo
+            # (because the rules are applied with sudo permissions) and search.
+            comodel_domain = Domain.FALSE
+            comodel_domain_remaining = Domain.TRUE
+            only_read = bool(inverse_field)
+            for domain_operation, doc_operation in comodel._mail_get_operation_for_mail_message_operation('read'):
+                domain_operation, comodel_domain_remaining = (
+                    comodel_domain_remaining & domain_operation,
+                    comodel_domain_remaining & ~domain_operation,
+                )
+                comodel_rule = comodel._access_domain(doc_operation)
+                if comodel_rule.is_false():
+                    only_read = False
+                    continue
+                if doc_operation == 'read':
+                    comodel_rule = Domain.TRUE  # covered by the search below
+                else:
+                    only_read = False
+                comodel_domain |= (domain_operation & comodel_rule)
+            if comodel_res_ids is not None:
+                comodel_domain &= Domain('id', 'in', comodel_res_ids)
+            # When only read access is needed, the outer search on this model already checks it.
+            if not (only_read and inverse_field.model_name == comodel._name):
+                comodel_domain &= comodel._access_domain('read')
+            comodel = comodel.sudo()
+            comodel_domain = comodel_domain.optimize_full(comodel)
+            query = comodel._search(comodel_domain)
+            if query.is_empty():
+                continue
+            if query.where_clause:
+                codomain &= Domain('res_id', 'any!', query)
+            res_access_domain |= codomain
+        return res_access_domain
 
     # ------------------------------------------------------------
     # FIELDS HELPERS
