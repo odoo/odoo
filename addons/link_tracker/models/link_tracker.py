@@ -226,6 +226,12 @@ class LinkTracker(models.Model):
         return links
 
     @api.model
+    def search_or_create_and_read(self, vals_list):
+        """Get existing or newly created records data matching vals_list items in preserved order supporting duplicates."""
+        records = self.search_or_create(vals_list)
+        return records.read()
+
+    @api.model
     def search_or_create(self, vals_list):
         """Get existing or newly created records matching vals_list items in preserved order supporting duplicates."""
         if not isinstance(vals_list, list):
@@ -320,17 +326,6 @@ class LinkTracker(models.Model):
             'url': self.url,
             'target': 'new',
         }
-
-    @api.model
-    def recent_links(self, filter, limit):
-        if filter == 'newest':
-            return self.search_read([], order='create_date DESC, id DESC', limit=limit)
-        elif filter == 'most-clicked':
-            return self.search_read([('count', '!=', 0)], order='count DESC, id DESC', limit=limit)
-        elif filter == 'recently-used':
-            return self.search_read([('count', '!=', 0)], order='write_date DESC, id DESC', limit=limit)
-        else:
-            return {'Error': "This filter doesn't exist."}
 
     @api.model
     def get_url_from_code(self, code):
