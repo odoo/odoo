@@ -1550,3 +1550,144 @@ test("DateRangeField contains a calendar icon on touch devices", async () => {
     expect("[data-icon='calendar_today']").toHaveCount(1);
     expect("[data-icon='calendar_today']").toBeVisible();
 });
+
+/**
+ * Returns the visible parts of a daterange field, in DOM order: inputs as
+ * "value:<value>", buttons and readonly text containers as "text:<text>", and
+ * an additional "icon:<name>" for elements with an icon.
+ *
+ * @param {string} fieldSelector
+ */
+function getRangeLayout(fieldSelector) {
+    const root = queryOne(fieldSelector);
+    return queryAll("input, button, span, [data-icon]", { root, visible: true }).flatMap((el) => {
+        const parts = [];
+        if (el.value !== undefined && el.tagName !== "BUTTON") {
+            parts.push(`value:${el.value}`);
+        } else if (el.textContent) {
+            parts.push(`text:${el.textContent}`);
+        }
+        if (el.dataset.icon) {
+            parts.push(`icon:${el.dataset.icon}`);
+        }
+        return parts;
+    });
+}
+
+test("inline time: range on the same date shows the date only once", async () => {
+    Partner._records[0].datetime_end = "2017-02-08 12:00:00";
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end', 'show_time': 'inline'}"/>
+            </form>`,
+    });
+
+    expect(getRangeLayout(".o_field_daterange")).toEqual([
+        "text:Feb 8, 2017",
+        "value:15:30",
+        "icon:arrow_forward",
+        "value:17:30",
+    ]);
+});
+
+test("inline time: range on different dates shows [date] [time] => [date] [time]", async () => {
+    Partner._records[0].datetime_end = "2017-02-10 12:00:00";
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end', 'show_time': 'inline'}"/>
+            </form>`,
+    });
+
+    expect(getRangeLayout(".o_field_daterange")).toEqual([
+        "text:Feb 8, 2017",
+        "value:15:30",
+        "icon:arrow_forward",
+        "text:Feb 10, 2017",
+        "value:17:30",
+    ]);
+});
+
+test("arrow is displayed in edit mode when the start date is empty and the end date is set", async () => {
+    Partner._records[0].datetime_end = Partner._records[0].datetime;
+    Partner._records[0].datetime = false;
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end'}"/>
+                <field name="datetime_end" widget="daterange" options="{'start_date_field': 'datetime'}"/>
+                <field name="datetime_end" widget="daterange" options="{'start_date_field': 'datetime', 'show_time': 'inline'}"/>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end'}" readonly="1"/>
+            </form>`,
+    });
+
+    // start date is the main field: empty start input, then the end date
+    expect(getRangeLayout(".o_field_daterange:eq(0)")).toEqual([
+        "value:",
+        "icon:arrow_forward",
+        "text:Feb 8, 2017, 3:30 PM",
+    ]);
+    // end date is the main field: only the end date is displayed
+    expect(getRangeLayout(".o_field_daterange:eq(1)")).toEqual([
+        "icon:arrow_forward",
+        "text:Feb 8, 2017, 3:30 PM",
+    ]);
+    expect(getRangeLayout(".o_field_daterange:eq(2)")).toEqual([
+        "icon:arrow_forward",
+        "text:Feb 8, 2017",
+        "value:15:30",
+    ]);
+    // readonly: no arrow before a lone end date
+    expect(getRangeLayout(".o_field_daterange:eq(3)")).toEqual(["text:Feb 8, 2017, 3:30 PM"]);
+});
+
+test("no arrow when the start date is set and the end date is empty", async () => {
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end'}"/>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end', 'show_time': 'inline'}"/>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end'}" readonly="1"/>
+            </form>`,
+    });
+
+    expect(getRangeLayout(".o_field_daterange:eq(0)")).toEqual(["text:Feb 8, 2017, 3:30 PM"]);
+    expect(getRangeLayout(".o_field_daterange:eq(1)")).toEqual(["text:Feb 8, 2017", "value:15:30"]);
+    expect(getRangeLayout(".o_field_daterange:eq(2)")).toEqual(["text:Feb 8, 2017, 3:30 PM"]);
+});
+
+test("required range: arrow is displayed when both dates are empty", async () => {
+    Partner._records[0].datetime = false;
+    Partner._records[0].datetime_end = false;
+    Partner._fields.datetime_end.required = true;
+
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: /* xml */ `
+            <form>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end'}" required="1"/>
+                <field name="datetime" widget="daterange" options="{'end_date_field': 'datetime_end', 'show_time': 'inline'}" required="1"/>
+            </form>`,
+    });
+
+    expect(".o_field_daterange:eq(0) [data-icon='arrow_forward']").toHaveCount(1);
+    expect(".o_field_daterange:eq(1) [data-icon='arrow_forward']").toHaveCount(1);
+});

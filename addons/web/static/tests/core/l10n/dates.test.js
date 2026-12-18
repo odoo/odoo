@@ -19,6 +19,7 @@ import {
     serializeDate,
     serializeDateTime,
     strftimeToLuxonFormat,
+    toLocaleDateString,
     toLocaleDateTimeString,
 } from "@web/core/l10n/dates";
 import { localization } from "@web/core/l10n/localization";
@@ -458,6 +459,17 @@ test("toLocaleDateTimeString: showWeekday", async () => {
     expect(toLocaleDateTimeString(value, { showWeekday: true, showDate: false })).toBe(
         "Fri 3:30 PM"
     );
+});
+
+test("toLocaleDateString: showWeekday", async () => {
+    mockDate("2022-06-15 10:00:00");
+    const value = DateTime.fromISO("2021-01-07");
+
+    expect(toLocaleDateString(value)).toBe("Jan 7, 2021");
+    expect(toLocaleDateString(value, { showWeekday: true })).toBe("Thu, Jan 7, 2021");
+    // current year is omitted
+    const currentYearValue = DateTime.fromISO("2022-01-07");
+    expect(toLocaleDateString(currentYearValue, { showWeekday: true })).toBe("Fri, Jan 7");
 });
 
 test("parseDate with short notations", async () => {

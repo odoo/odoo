@@ -477,13 +477,16 @@ export function formatDateTime(value, options = {}) {
  *
  * @param {NullableDateTime} value
  */
-export function toLocaleDateString(value) {
+export function toLocaleDateString(value, options = { showWeekday: false }) {
     if (!value) {
         return "";
     }
     const format = { ...DateTime.DATE_MED };
     if (today().year === value.year) {
         delete format.year;
+    }
+    if (options.showWeekday) {
+        format.weekday = "short";
     }
     return value.toLocaleString(format);
 }

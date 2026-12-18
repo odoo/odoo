@@ -1,4 +1,4 @@
-import { Component, onWillUpdateProps, proxy, signal, t, useProps } from "@odoo/owl";
+import { Component, onWillUpdateProps, proxy, signal, t, useEffect, useProps } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
@@ -29,6 +29,8 @@ export const timePickerProps = {
     showSeconds: t.boolean().optional(false),
     minutesRounding: t.number().optional(5),
     placeholder: t.string().optional(),
+    inputRef: t.signal().optional(),
+    inputTabIndex: t.signal().optional(() => signal(-1)),
 };
 
 export class TimePicker extends Component {
@@ -56,6 +58,13 @@ export class TimePicker extends Component {
         this.isNavigating = false;
         this.navigationOptions = this.getNavigationOptions();
         this.onPropsUpdated(this.props);
+
+        useEffect(() => {
+            const el = this.inputRef();
+            if (this.props.inputRef) {
+                this.props.inputRef.set(el);
+            }
+        });
 
         onWillUpdateProps((nextProps) => this.onPropsUpdated(nextProps));
     }
@@ -180,6 +189,7 @@ export class TimePicker extends Component {
      * @param {Time|null} newValue
      */
     updateStateValue(newValue) {
+        this.state.inputValue = this.formatInputValue(newValue);
         if (
             newValue === this.lastValue ||
             newValue?.equals(this.lastValue, this.props.showSeconds)
@@ -189,16 +199,23 @@ export class TimePicker extends Component {
 
         this.lastValue = newValue?.copy() ?? newValue;
         this.state.value = newValue;
+        this.state.isValid = true;
+    }
+
+    /**
+     * @param {Time|null} value
+     * @returns {string}
+     */
+    formatInputValue(value) {
+        if (!value) {
+            return "";
+        }
         if (this.uiService.isSmall) {
             // Force format as defined in the doc for ´<input type="time">´
             const format = this.props.showSeconds ? "HH:mm:ss" : "HH:mm";
-            this.state.inputValue = newValue
-                ? newValue.toDateTime().setLocale("UTC").toFormat(format)
-                : "";
-        } else {
-            this.state.inputValue = newValue ? newValue.toString(this.props.showSeconds) : "";
+            return value.toDateTime().setLocale("UTC").toFormat(format);
         }
-        this.state.isValid = true;
+        return value.toString(this.props.showSeconds);
     }
 
     /**
@@ -213,6 +230,7 @@ export class TimePicker extends Component {
      * @param {InputEvent} event
      */
     onInput(event) {
+        this.state.inputValue = event.target.value;
         this.ensureOpen();
 
         const value = parseTime(this.inputRef().value, this.props.showSeconds);

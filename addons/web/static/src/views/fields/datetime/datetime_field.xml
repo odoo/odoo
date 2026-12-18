@@ -8,7 +8,7 @@
             <t t-if="this.props.readonly">
                 <span t-if="!this.isEmpty(this.startDateField)" class="text-truncate" t-att-class="{ 'text-danger': this.hasWarning(0) }" t-out="window.String(this.getFormattedValue(0))" t-att-data-tooltip="this.getTooltip(0)"/>
             </t>
-            <t t-elif="this.isRange(this.values) or this.isRequired(this.startDateField) or !this.isEmpty(this.startDateField) or this.startDateField === this.props.name">
+            <t t-elif="this.showInputs()[this.startDateField]">
                 <t t-if="this.picker.activeInput !== this.startDateField and this.values[0]">
                     <button
                         t-ref="this.startDateRef"
@@ -18,8 +18,9 @@
                         t-on-pointerdown="() => this.openPickerOnNextPatch = true"
                         t-att-data-field="this.startDateField"
                         data-available-offline=""
-                        class="o_input o_daterange_start w-100 text-start"
-                        t-att-class="{ 'text-danger': this.hasWarning(0) }">
+                        class="o_input o_daterange_start text-start"
+                        t-att-class="{ 'text-danger': this.hasWarning(0), 'w-100': !this.isTimeInline() }"
+                        t-att-style="this.dateTimeInputStyle()">
                         <t t-out="window.String(this.getFormattedValue(0))" />
                     </button>
                 </t>
@@ -30,6 +31,7 @@
                         t-att-id="showSeparator ? this.props.endDateField and this.props.id : this.props.id"
                         class="o_input cursor-pointer user-select-none"
                         t-att-class="{ 'text-danger': this.hasWarning(0) }"
+                        t-att-style="this.dateTimeInputStyle()"
                         autocomplete="off"
                         inputmode="none"
                         t-att-placeholder="this.getPlaceholder(this.startDateField)"
@@ -40,6 +42,17 @@
                         t-att-data-tooltip="this.getWarningMessage(0)"
                     />
                 </t>
+                <TimePicker
+                    t-if="this.isTimeInline() and this.timeFields[0]()"
+                    inputRef="this.timePickerRefs[0]"
+                    cssClass="'o_datetime_field_time flex-shrink-0 flex-grow-1'"
+                    inputCssClass="'o_input'"
+                    value="this.timeFields[0]()"
+                    onChange="this.timeFields[0].set"
+                    minutesRounding="this.timeRounding()"
+                    showSeconds="this.showSeconds()"
+                    inputTabIndex="this.timePickerTabIndex"
+                />
             </t>
 
             <!-- Separator -->
@@ -52,7 +65,7 @@
                 <t t-if="this.props.readonly">
                     <span class="text-truncate" t-att-class="{ 'text-danger': this.hasWarning(1) }" t-out="this.getFormattedValue(1)" t-att-data-tooltip="this.getTooltip(1)"/>
                 </t>
-                <t t-elif="this.isRange(this.values) or this.isRequired(this.endDateField) or !this.isEmpty(this.endDateField) or (this.isEmpty(this.startDateField) and this.endDateField === this.props.name)">
+                <t t-elif="this.showInputs()[this.endDateField]">
                     <t t-if="this.picker.activeInput !== this.endDateField and this.values[1]">
                         <button
                             t-ref="this.endDateRef"
@@ -62,8 +75,9 @@
                             t-att-id="this.props.startDateField and this.props.id"
                             t-att-data-field="this.endDateField"
                             data-available-offline=""
-                            class="o_input o_daterange_end w-100 text-start"
-                            t-att-class="{ 'text-danger': this.hasWarning(1) }">
+                            class="o_input o_daterange_end text-start"
+                            t-att-class="{ 'text-danger': this.hasWarning(1), 'd-none': this.isTimeInline() and this.isSameDateRange(), 'w-100': !this.isTimeInline() }"
+                            t-att-style="this.dateTimeInputStyle()">
                             <t t-out="this.getFormattedValue(1)" />
                         </button>
                     </t>
@@ -71,6 +85,7 @@
                         <input
                             t-ref="this.endDateRef"
                             type="text"
+                            t-att-style="this.dateTimeInputStyle()"
                             t-att-id="this.props.startDateField and this.props.id"
                             class="o_input cursor-pointer user-select-none"
                             t-att-class="{ 'text-danger': this.hasWarning(1) }"
@@ -84,6 +99,17 @@
                             t-att-data-tooltip="this.getWarningMessage(1)"
                         />
                     </t>
+                    <TimePicker
+                        t-if="this.isTimeInline() and this.timeFields[1]()"
+                        inputRef="this.timePickerRefs[1]"
+                        cssClass="'o_datetime_field_time flex-shrink-0 flex-grow-1'"
+                        inputCssClass="'o_input'"
+                        value="this.timeFields[1]()"
+                        onChange="this.timeFields[1].set"
+                        minutesRounding="this.timeRounding()"
+                        showSeconds="this.showSeconds()"
+                        inputTabIndex="this.timePickerTabIndex"
+                    />
                 </t>
             </t>
         </div>
