@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.inherit.l10n_ma</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="l10n_account_withholding_tax.res_config_settings_form"/>
+        <field name="arch" type="xml">
+            <setting id="withholding" position="inside">
+                <div class="content-group" invisible="country_code != 'MA'">
+                    <div class="row mt8">
+                        <label for="l10n_ma_vat_withholding" class="col-lg-5 o_light_label"/>
+                        <field name="l10n_ma_vat_withholding"/>
+                    </div>
+                    <div class="text-muted">
+                        Public bodies, banks, insurers and companies with a turnover of 500 M MAD or more
+                        (350 M MAD from 2027, 200 M MAD from 2028).
+                    </div>
+                </div>
+            </setting>
+        </field>
+    </record>
+</odoo>

@@ -1185,25 +1185,57 @@
             </record>
             <record id="tax_report_line_130" model="account.report.line">
                 <field name="hierarchy_level">0</field>
-                <field name="name">130 - Total VAT Payable</field>
-                <field name="name@fr">130 - Total de la TVA exigible</field>
+                <field name="name">130 - Total VAT payable before the withholding at source of article 117 (IV and V)</field>
+                <field name="name@fr">130 - Total de la TVA exigible avant imputation de la retenue à la source visée à l'article 117 (IV et V)</field>
                 <field name="code">l10n_ma_vat_130</field>
                 <field name="expression_ids">
+                    <!-- Lines 120 to 129 only count in line 130 when [132 - (120 to 129) - 190] is positive, else in line 204. -->
                     <record id="tax_report_line_130_tax_criterium" model="account.report.expression">
                         <field name="label">tax_criterium</field>
                         <field name="engine">aggregation</field>
-                        <field name="formula">l10n_ma_vat_b.tax_sum - l10n_ma_vat_190.tax</field>
+                        <field name="formula">l10n_ma_vat_b.tax_sum - l10n_ma_vat_131.tax - l10n_ma_vat_190.tax</field>
+                    </record>
+                    <record id="tax_report_line_130_tax_extra_lines" model="account.report.expression">
+                        <field name="label">tax_extra_lines</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_ma_vat_120.tax + l10n_ma_vat_121.tax + l10n_ma_vat_122.tax + l10n_ma_vat_123.tax + l10n_ma_vat_124.tax + l10n_ma_vat_129.tax</field>
                     </record>
                     <record id="tax_report_line_130_tax_extra" model="account.report.expression">
                         <field name="label">tax_extra</field>
                         <field name="engine">aggregation</field>
-                        <field name="formula">l10n_ma_vat_121.tax + l10n_ma_vat_122.tax + l10n_ma_vat_123.tax + l10n_ma_vat_124.tax + l10n_ma_vat_129.tax</field>
+                        <field name="formula">l10n_ma_vat_130.tax_extra_lines</field>
                         <field name="subformula">if_other_expr_above(l10n_ma_vat_130.tax_criterium, EUR(0))</field>
                     </record>
                     <record id="tax_report_line_130_tax" model="account.report.expression">
                         <field name="label">tax</field>
                         <field name="engine">aggregation</field>
                         <field name="formula">l10n_ma_vat_b.tax_sum + l10n_ma_vat_130.tax_extra</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_131" model="account.report.line">
+                <field name="hierarchy_level">0</field>
+                <field name="name">131 - Withholding at source made by the customers (article 117 (IV and V))</field>
+                <field name="name@fr">131 - Montant de la retenue à la source opérée par les clients (article 117 (IV et V))</field>
+                <field name="code">l10n_ma_vat_131</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_131_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">tax_tags</field>
+                        <field name="formula">131T</field>
+                    </record>
+                </field>
+            </record>
+            <record id="tax_report_line_132" model="account.report.line">
+                <field name="hierarchy_level">0</field>
+                <field name="name">132 - VAT payable (130 - 131)</field>
+                <field name="name@fr">132 - TVA exigible (130 - 131)</field>
+                <field name="code">l10n_ma_vat_132</field>
+                <field name="expression_ids">
+                    <record id="tax_report_line_132_tax" model="account.report.expression">
+                        <field name="label">tax</field>
+                        <field name="engine">aggregation</field>
+                        <field name="formula">l10n_ma_vat_130.tax - l10n_ma_vat_131.tax</field>
                     </record>
                 </field>
             </record>
@@ -1827,6 +1859,20 @@
                             </record>
                         </field>
                     </record>
+                    <record id="tax_report_line_183" model="account.report.line">
+                        <field name="hierarchy_level">3</field>
+                        <field name="name">183 - Deduction following the regularization for failure to keep movable goods, up to the VAT invoiced on their sale as second-hand goods</field>
+                        <field name="name@fr">183 - Déduction suite à la régularisation pour défaut de conservation des biens meubles dans la limite de la TVA facturée sur leur cession en tant que biens d'occasion</field>
+                        <field name="code">l10n_ma_vat_183</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_183_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">external</field>
+                                <field name="formula">most_recent</field>
+                                <field name="subformula">editable;rounding=2</field>
+                            </record>
+                        </field>
+                    </record>
                     <record id="tax_report_line_181" model="account.report.line">
                         <field name="hierarchy_level">3</field>
                         <field name="name">181 - Cumulative tax credit fraction</field>
@@ -1894,7 +1940,7 @@
                     <record id="tax_report_line_190_tax" model="account.report.expression">
                         <field name="label">tax</field>
                         <field name="engine">aggregation</field>
-                        <field name="formula">l10n_ma_vat_182.tax + l10n_ma_vat_170.tax + l10n_ma_vat_180.tax + l10n_ma_vat_181.tax + l10n_ma_vat_185.tax - l10n_ma_vat_186.tax - l10n_ma_vat_187.tax</field>
+                        <field name="formula">l10n_ma_vat_182.tax + l10n_ma_vat_170.tax + l10n_ma_vat_180.tax + l10n_ma_vat_183.tax + l10n_ma_vat_181.tax + l10n_ma_vat_185.tax - l10n_ma_vat_186.tax - l10n_ma_vat_187.tax</field>
                     </record>
                 </field>
             </record>
@@ -1905,62 +1951,34 @@
                 <field name="children_ids">
                     <record id="tax_report_line_200" model="account.report.line">
                         <field name="hierarchy_level">3</field>
-                        <field name="name">200 - Payable VAT (130 - 190)</field>
-                        <field name="name@fr">200 - TVA due (130 - 190)</field>
+                        <field name="name">200 - Payable VAT (132 - 190)</field>
+                        <field name="name@fr">200 - TVA due (132 - 190)</field>
                         <field name="code">l10n_ma_vat_200</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_200_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_130.tax - l10n_ma_vat_190.tax</field>
+                                <field name="formula">l10n_ma_vat_132.tax - l10n_ma_vat_190.tax</field>
                                 <field name="subformula">if_above(EUR(0))</field>
                             </record>
                         </field>
                     </record>
                     <record id="tax_report_line_201" model="account.report.line">
                         <field name="hierarchy_level">3</field>
-                        <field name="name">201 - Credit (190 - 130)</field>
-                        <field name="name@fr">201 - Crédit (190 - 130)</field>
+                        <field name="name">201 - Credit (190 - 132)</field>
+                        <field name="name@fr">201 - Crédit (190 - 132)</field>
                         <field name="code">l10n_ma_vat_201</field>
                         <field name="expression_ids">
                             <record id="tax_report_line_201_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_190.tax - l10n_ma_vat_130.tax</field>
+                                <field name="formula">l10n_ma_vat_190.tax - l10n_ma_vat_132.tax</field>
                                 <field name="subformula">if_above(EUR(0))</field>
                             </record>
-                        </field>
-                    </record>
-                    <record id="tax_report_line_202" model="account.report.line">
-                        <field name="hierarchy_level">3</field>
-                        <field name="name">202 - 15% reduction of the credit for the period ((182 + 180) - 130) x 15%</field>
-                        <field name="name@fr">202 - Réduction de 15% du crédit de la période ((182 + 180) - 130) x 15%</field>
-                        <field name="code">l10n_ma_vat_202</field>
-                        <field name="expression_ids">
-                            <record id="tax_report_line_202_tax" model="account.report.expression">
-                                <field name="label">tax</field>
-                                <field name="engine">external</field>
-                                <field name="formula">most_recent</field>
-                                <field name="subformula">editable;rounding=2</field>
-                            </record>
-                        </field>
-                    </record>
-                    <record id="tax_report_line_203" model="account.report.line">
-                        <field name="hierarchy_level">3</field>
-                        <field name="name">203 - Credit to be carried forward (201 - 202)</field>
-                        <field name="name@fr">203 - Crédit à reporter (201 - 202)</field>
-                        <field name="code">l10n_ma_vat_203</field>
-                        <field name="expression_ids">
-                            <record id="tax_report_line_203_tax" model="account.report.expression">
-                                <field name="label">tax</field>
-                                <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_201.tax - l10n_ma_vat_202.tax</field>
-                                <field name="subformula">if_above(EUR(0))</field>
-                            </record>
-                            <record id="tax_report_line_203_carryover" model="account.report.expression">
+                            <record id="tax_report_line_201_carryover" model="account.report.expression">
                                 <field name="label">_carryover_tax</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_203.tax</field>
+                                <field name="formula">l10n_ma_vat_201.tax</field>
                                 <field name="subformula">if_above(EUR(0))</field>
                                 <field name="carryover_target">l10n_ma_vat_170._applied_carryover_tax</field>
                             </record>
@@ -1972,16 +1990,24 @@
                         <field name="name@fr">204 - Crédit accompagné de paiement y compris la TVA due dans le cadre des articles 115, 116 et 117 du CGI</field>
                         <field name="code">l10n_ma_vat_204</field>
                         <field name="expression_ids">
-                            <record id="tax_report_line_204_tax_criterium" model="account.report.expression">
-                                <field name="label">tax_criterium</field>
-                                <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_b.tax_sum - l10n_ma_vat_190.tax</field>
-                            </record>
                             <record id="tax_report_line_204_tax" model="account.report.expression">
                                 <field name="label">tax</field>
                                 <field name="engine">aggregation</field>
-                                <field name="formula">l10n_ma_vat_121.tax + l10n_ma_vat_122.tax + l10n_ma_vat_123.tax + l10n_ma_vat_124.tax + l10n_ma_vat_129.tax</field>
-                                <field name="subformula">if_other_expr_below(l10n_ma_vat_204.tax_criterium, EUR(0))</field>
+                                <field name="formula">l10n_ma_vat_130.tax_extra_lines</field>
+                                <field name="subformula">if_other_expr_below(l10n_ma_vat_130.tax_criterium, EUR(0))</field>
+                            </record>
+                        </field>
+                    </record>
+                    <record id="tax_report_line_205" model="account.report.line">
+                        <field name="hierarchy_level">3</field>
+                        <field name="name">205 - VAT due for the period (132 - (182 + 180 + 183)), or credit for the period if negative</field>
+                        <field name="name@fr">205 - TVA due de la période (132 - (182 + 180 + 183)), ou crédit de la période si négatif</field>
+                        <field name="code">l10n_ma_vat_205</field>
+                        <field name="expression_ids">
+                            <record id="tax_report_line_205_tax" model="account.report.expression">
+                                <field name="label">tax</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">l10n_ma_vat_132.tax - l10n_ma_vat_182.tax - l10n_ma_vat_180.tax - l10n_ma_vat_183.tax</field>
                             </record>
                         </field>
                     </record>
