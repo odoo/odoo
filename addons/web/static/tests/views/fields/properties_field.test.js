@@ -401,7 +401,7 @@ test("properties: access to parent", async () => {
     });
 
     // Check that the value is reset (because the type changed)
-    expect(".o_property_field_value input").toHaveValue("");
+    expect(".o_property_field:first-child .o_property_field_value input").toHaveValue("");
     // Discard the form view and check that the properties take its old values
     await clickCancel();
     await animationFrame();
@@ -527,8 +527,8 @@ test("properties: selection", async () => {
     });
 
     expect(".o_field_properties").toHaveCount(1);
-    expect(".o_property_field:nth-child(2) select").toHaveCount(1);
-    expect(".o_property_field:nth-child(2) select").toHaveValue("b");
+    expect(".o_property_field:nth-child(2) .o_select_menu").toHaveCount(1);
+    expect(".o_property_field:nth-child(2) .o_select_menu_toggler").toHaveValue("B");
 
     await toggleActionMenu();
     await toggleMenuItem("Edit Properties"); // Start the edition mode

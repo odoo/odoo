@@ -14,6 +14,7 @@ import {
     serializeDateTime,
 } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
+import { SelectMenu } from "@web/core/select_menu/select_menu";
 import { SignatureViewer } from "@web/core/signature/signature_viewer";
 import { AvatarTag } from "@web/core/tags_list/avatar_tag";
 import { BadgeTag } from "@web/core/tags_list/badge_tag";
@@ -77,6 +78,7 @@ export class PropertyValue extends Component {
         PropertyTags,
         PropertyText,
         PropertyValueTag,
+        SelectMenu,
         SignatureViewer,
     };
 
@@ -136,6 +138,10 @@ export class PropertyValue extends Component {
     /* --------------------------------------------------------
      * Public methods / Getters
      * -------------------------------------------------------- */
+
+    get selectionChoices() {
+        return (this.props.selection || []).map(([value, label]) => ({ value, label }));
+    }
 
     get currency() {
         if (!isNaN(this.currencyId)) {
@@ -360,6 +366,10 @@ export class PropertyValue extends Component {
 
         // trigger the onchange event to notify the parent component
         this.props.onChange(newValue);
+    }
+
+    onSelectionChange(value) {
+        this.onValueChange(value ?? false);
     }
 
     /**
