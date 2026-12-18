@@ -26,7 +26,7 @@ import sys
 import tempfile
 import time
 import traceback
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing, suppress
 
 import psutil
@@ -122,6 +122,11 @@ class Test(Command):
             help="stop running tests after SECONDS, the running tests are not "
                  "interrupted",
         )
+        parser.add_argument(
+            '--include-at-install', action='store_true',
+            help="runs selected at-install tests instead of automatically"
+                 " excluding them (due to them being unlikely to pass in post-install setups)"
+        )
         args, server_args = parser.parse_known_args(cmdargs)
 
         config.parser.prog = self.prog
@@ -152,7 +157,11 @@ class Test(Command):
         sql_db.close_db(dbname)
 
         # TODO: automatic import of runbot test tags? Match branches how?
-        config['test_tags'] = ','.join(filter(None, ['-at_install', config['test_tags']]))
+        if not args.include_at_install:
+            if config['test_tags']:
+                config['test_tags'] = '-at_install,' + config['test_tags']
+            else:
+                config['test_tags'] = '-at_install'
         # tests are only run once the registry is loaded, `test_enable` is
         # only set afterwards so no test runs while loading the modules
         config['test_enable'] = False
@@ -569,8 +578,11 @@ class Controller:
                 self.new_worker(f'{self.dbname}/{secrets.token_hex(4)}')
             # copying a large database takes ages with lots of workers, so do it in parallel
             with ThreadPoolExecutor(min(self.workers_count, config['db_maxconn'], 8)) as executor:
-                for future in [executor.submit(copy_database, self.dbname, w.dbname) for w in self.workers]:
-                    future.result()
+                for future in as_completed(executor.submit(copy_database, self.dbname, w.dbname) for w in self.workers):
+                    if (exc := future.exception()) is not None:
+                        executor.shutdown(cancel_futures=True)
+                        raise exc
+
             # don't share database connections with the workers
             sql_db.close_all()
             # keep the GC from touching (and thus copying) the memory shared
