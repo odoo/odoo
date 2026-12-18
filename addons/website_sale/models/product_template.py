@@ -1344,6 +1344,7 @@ class ProductTemplate(models.Model):
             "base_domain": domains,
             "search_fields": search_fields,
             "fetch_fields": fetch_fields,
+            "search_fetch_fields": ["is_storable", "allow_out_of_stock_order"],
             "mapping": mapping,
             "icon": "fa-shopping-cart",
             "group_name": self.env._("Products"),

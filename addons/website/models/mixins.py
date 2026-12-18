@@ -938,6 +938,8 @@ class WebsiteSearchableMixin(models.AbstractModel):
             - base_domain: list of domains within which to perform the search
             - search_fields: fields within which the search term must be found
             - fetch_fields: fields from which data must be fetched
+            - search_fetch_fields: (optional) fields to load with the search, to avoid a
+                query when they are read on all the results
             - mapping: mapping from the results towards the structure used in rendering templates.
                 The mapping is a dict that associates the rendering name of each field
                 to a dict containing the 'name' of the field in the results list and the 'type'
@@ -954,8 +956,9 @@ class WebsiteSearchableMixin(models.AbstractModel):
         base_domain = search_detail['base_domain']
         domain = self._search_build_domain(base_domain, search, fields, search_detail.get('search_extra'))
         model = self.sudo() if search_detail.get('requires_sudo') else self
-        results = model.search(
+        results = model.search_fetch(
             domain,
+            search_detail.get('search_fetch_fields', []),
             offset=offset,
             limit=limit,
             order=search_detail.get('order', order)
