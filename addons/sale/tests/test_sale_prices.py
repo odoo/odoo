@@ -608,6 +608,85 @@ class TestSalePrices(SaleCommon):
 
         self.assertEqual(so_line.price_unit, 10.0)
 
+    def test_pricelist_change_manual_prices(self):
+        """Switching to a pricelist in another currency converts the manual prices with the
+        company rate and keeps their discount. The other lines get the new pricelist price.
+        Switching back gives the original prices, whether the order is saved in between or not.
+        A new quotation converts the same way. Switching to a pricelist in the same currency
+        resets the manual price of product lines and their discount.
+        """
+        eur_currency = self._enable_currency("EUR")
+        self.env["res.currency.rate"].sudo().create({"rate": 2.0, "currency_id": eur_currency.id})
+        eur_pricelist = self._create_pricelist(currency_id=eur_currency.id)
+        other_pricelist = self._create_pricelist()
+        with Form(self.sale_order) as order_form:
+            with order_form.order_line.edit(0) as line_form:
+                line_form.price_unit = 15.0
+                line_form.discount = 10.0
+            with order_form.order_line.new() as line_form:
+                line_form.name = "Consulting"
+                line_form.price_unit = 100.0
+        usd_values = [
+            {"price_unit": 15.0, "discount": 10.0},
+            {"price_unit": 50.0, "discount": 0.0},
+            {"price_unit": 100.0, "discount": 0.0},
+        ]
+
+        with Form(self.sale_order) as order_form:
+            order_form.pricelist_id = eur_pricelist
+        self.assertRecordValues(self.sale_order.order_line, [
+            {"price_unit": 30.0, "discount": 10.0},
+            {"price_unit": 100.0, "discount": 0.0},
+            {"price_unit": 200.0, "discount": 0.0},
+        ])
+
+        with Form(self.sale_order) as order_form:
+            order_form.pricelist_id = self.pricelist
+        self.assertRecordValues(self.sale_order.order_line, usd_values)
+
+        with Form(self.sale_order) as order_form:
+            order_form.pricelist_id = eur_pricelist
+            order_form.pricelist_id = self.pricelist
+        self.assertRecordValues(self.sale_order.order_line, usd_values)
+
+        with Form(self.sale_order) as order_form:
+            order_form.pricelist_id = other_pricelist
+        self.assertRecordValues(self.sale_order.order_line, [
+            {"price_unit": 20.0, "discount": 0.0},
+            {"price_unit": 50.0, "discount": 0.0},
+            {"price_unit": 100.0, "discount": 0.0},
+        ])
+
+        with Form(self.env["sale.order"]) as order_form:
+            order_form.partner_id = self.partner
+            with order_form.order_line.new() as line_form:
+                line_form.product_id = self.product
+                line_form.price_unit = 15.0
+                line_form.discount = 10.0
+            order_form.pricelist_id = eur_pricelist
+        self.assertRecordValues(order_form.record.order_line, [
+            {"price_unit": 30.0, "discount": 10.0},
+        ])
+
+    def test_pricelist_currency_change_skips_invoiced_lines(self):
+        """An invoiced line keeps its manual price when the quotation switches to a pricelist in
+        another currency, and its discount is reset as before."""
+        eur_pricelist = self._create_pricelist(currency_id=self._enable_currency("EUR").id)
+        with Form(self.sale_order) as order_form:
+            with order_form.order_line.edit(0) as line_form:
+                line_form.price_unit = 15.0
+                line_form.discount = 10.0
+        self.sale_order.action_confirm()
+        self.sale_order._create_invoices().action_post()
+        self.sale_order.action_cancel()
+        self.sale_order.action_draft()
+
+        with Form(self.sale_order) as order_form:
+            order_form.pricelist_id = eur_pricelist
+        self.assertRecordValues(self.sale_order.order_line[0], [
+            {"qty_invoiced": 5.0, "price_unit": 15.0, "discount": 0.0},
+        ])
+
     # Taxes tests:
     # We do not rely on accounting common on purpose to avoid
     # all the useless setup not needed here.
