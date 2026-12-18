@@ -26,22 +26,15 @@ export class Chatter extends Component {
         this.thread = signal(null, {
             type: t.instanceOf(this.store["mail.thread"]),
         });
-        this.state = proxy({
-            jumpThreadPresent: 0,
-            /**
-             * @deprecated use the `this.thread` signal instead
-             * @type {import("models").Thread}
-             */
-            thread: undefined,
-        });
+        this.state = proxy({ jumpThreadPresent: 0 });
         this.ancestors = useAncestors({ inChatter: this.chatterAncestor });
-        providePlugins([MessageHighlightPlugin], { thread: () => this.state.thread });
+        providePlugins([MessageHighlightPlugin], { thread: this.thread });
         this.highlightMessage = router.current.highlight_message_id;
         this.rootRef = signal.ref(HTMLDivElement);
         this.topRef = signal.ref(HTMLDivElement);
         this.onScrollDebounced = useThrottleForAnimation(this.onScroll.bind(this));
 
-        onMounted(this._onMounted);
+        onMounted(() => this.changeThread(this.props.threadModel(), this.props.threadId()));
 
         useOnChange(
             () => [this.props.threadId(), this.props.threadModel()],
@@ -49,7 +42,7 @@ export class Chatter extends Component {
             { initialRun: false }
         );
         useOnChange(
-            () => [this.state.thread],
+            () => [this.thread()],
             (thread) => {
                 const formController = this.ancestors.inFormController;
                 if (!formController || formController.fetchThreadData) {
@@ -67,7 +60,7 @@ export class Chatter extends Component {
         // (e.g. an attachment created server-side). Mirrors the message refetch
         // in Thread.
         useBus(this.env.bus, "MAIL:RELOAD-THREAD", ({ detail }) => {
-            const thread = this.state.thread;
+            const thread = this.thread();
             if (thread?.model === detail.model && thread?.id === detail.id) {
                 this.load(thread, this.requestList);
             }
@@ -100,7 +93,6 @@ export class Chatter extends Component {
             data.highlightMessage = this.highlightMessage;
         }
         this.thread.set(this.store["mail.thread"].insert(data));
-        this.state.thread = this.thread();
         if (threadId === false) {
             this.thread().isLoaded = true;
             this.thread().status = "ready";
@@ -128,7 +120,7 @@ export class Chatter extends Component {
      * @param {string[]} requestList
      */
     async load(thread, requestList) {
-        if (!thread?.id || !this.state.thread?.eq(thread)) {
+        if (!thread?.id || !this.thread()?.eq(thread)) {
             return;
         }
         if (requestList.includes("messages")) {
@@ -136,21 +128,10 @@ export class Chatter extends Component {
         }
     }
 
-    _onMounted() {
-        this.changeThread(this.props.threadModel(), this.props.threadId());
-        const formController = this.ancestors.inFormController;
-        if (!formController || formController.fetchThreadData) {
-            if (formController) {
-                formController.fetchThreadData = false;
-            }
-            this.load(this.state.thread, this.initialRequestList);
-        }
-    }
-
     onPostCallback() {
         this.state.jumpThreadPresent++;
         // Load new messages to fetch potential new messages from other users (useful due to lack of auto-sync in chatter).
-        this.load(this.state.thread, this.afterPostRequestList);
+        this.load(this.thread(), this.afterPostRequestList);
     }
 
     onScroll() {
