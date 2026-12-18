@@ -1027,11 +1027,11 @@ Please change the quantity done or the rounding precision in your settings.""",
         return self.env.ref('stock.label_picking').report_action(self, data=data, config=False)
 
     def action_open_label_layout(self):
-        view = self.env.ref('stock.product_label_layout_form_picking')
+        view = self.env.ref('stock.stock_move_label_layout_form')
         return {
             'name': _('Choose Labels Layout'),
             'type': 'ir.actions.act_window',
-            'res_model': 'product.label.layout',
+            'res_model': 'stock.move.label.layout',
             'views': [(view.id, 'form')],
             'target': 'new',
             'context': {

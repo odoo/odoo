@@ -3198,7 +3198,7 @@ class MrpProduction(models.Model):
                 action = self.env['mrp.finished.product.label.layout']._process_finished_product_labels(labels_to_print, print_format)
             else:
                 label_options = self.env['stock.picking.type']._get_product_label_format_options(print_format)
-                wizard = self.env['product.label.layout'].create({
+                wizard = self.env['stock.move.label.layout'].create({
                     'product_ids': labels_to_print.move_finished_ids.product_id.ids,
                     'move_ids': labels_to_print.move_finished_ids.ids,
                     'move_quantity': 'move',
@@ -3283,10 +3283,16 @@ class MrpProduction(models.Model):
             return {
                 'name': _('Choose Type of Labels To Print'),
                 'type': 'ir.actions.act_window',
-                'res_model': 'picking.label.type',
+                'res_model': 'stock.label.type',
                 'views': [(view.id, 'form')],
                 'target': 'new',
-                'context': {'default_production_ids': self.ids},
+                'context': {
+                    'active_model': 'mrp.production',
+                    'active_ids': self.ids,
+                    'lot_label_context': {
+                        'default_move_line_ids': self.production_ids.move_finished_ids.move_line_ids.ids
+                    },
+                },
             }
         return self.action_open_label_layout()
 

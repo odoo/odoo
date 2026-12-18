@@ -1,12 +1,13 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-
 from collections import defaultdict
 
 from odoo import fields, models
 
 
-class ProductLabelLayout(models.TransientModel):
+class StockMoveLabelLayout(models.TransientModel):
+    _name = 'stock.move.label.layout'
     _inherit = 'product.label.layout'
+    _description = 'Stock Move Label Layout'
 
     move_ids = fields.Many2many('stock.move')
     print_packaging = fields.Boolean(
@@ -25,9 +26,6 @@ class ProductLabelLayout(models.TransientModel):
         self.env['ir.default'].sudo().set(self._name, 'print_packaging', self.print_packaging, user_id=self.env.uid)
 
     def _get_label_requests(self):
-        if not self.move_ids:
-            return super()._get_label_requests()
-
         if self.move_quantity == 'custom':
             if not self.print_packaging:
                 return super()._get_label_requests()
@@ -78,3 +76,35 @@ class ProductLabelLayout(models.TransientModel):
             'copies': int(quantity),
             'packaging': self.env['uom.uom'],
         } for product, quantity in quantities.items() if quantity] + label_requests
+
+
+class StockQuantLabelLayout(models.TransientModel):
+    _name = 'stock.quant.label.layout'
+    _inherit = 'product.label.layout'
+    _description = 'Stock Quant Label Layout'
+
+    quant_ids = fields.Many2many('stock.quant')
+    quant_quantity = fields.Selection([
+        ('quant', 'On Hand Quantities'),
+        ('custom', 'Custom')], string="Quantity to print", required=True, default='quant')
+
+    def _get_label_requests(self):
+        if self.quant_quantity == 'custom':
+            return [{
+                'product': quant.product_id,
+                'barcode_value': quant.lot_id.name or quant.product_id.barcode or '',
+                'copies': self.custom_quantity,
+                'packaging': self.env['uom.uom'],
+            } for quant in self.quant_ids]
+
+        label_requests = []
+        uom_unit = self.env.ref('uom.product_uom_unit', raise_if_not_found=False)
+        for quant in self.quant_ids:
+            product = quant.product_id
+            label_requests.append({
+                'product': product,
+                'barcode_value': quant.lot_id.name or product.barcode or '',
+                'copies': int(quant.quantity) if quant.uom_id._has_common_reference(uom_unit) else 1,
+                'packaging': self.env['uom.uom'],
+            })
+        return label_requests

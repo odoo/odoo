@@ -3,7 +3,7 @@ from odoo import api, models
 
 class MrpFinishedProductLabelLayout(models.TransientModel):
     _name = 'mrp.finished.product.label.layout'
-    _inherit = 'product.label.layout'
+    _inherit = 'stock.move.label.layout'
     _description = 'Finished Product Label Layout'
 
     @api.model
