@@ -8,6 +8,11 @@ from .common import TestCommonSaleTimesheet
 
 @tagged('-at_install', 'post_install')
 class TestEditSoLineTimesheet(TestCommonSaleTimesheet):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.so = cls._create_confirmed_so()
+
     def setUp(self):
         super().setUp()
         self.task_rate_task = self.env['project.task'].create({

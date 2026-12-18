@@ -14,6 +14,7 @@ class TestSoLineDeterminedInTimesheet(TestCommonSaleTimesheet):
     def setUpClass(cls):
         super().setUpClass()
         cls._setup_company_b()
+        cls.so = cls._create_confirmed_so()
 
     def test_sol_determined_when_project_is_task_rate(self):
         """ Test the sol give to the timesheet when the pricing type in the project is task rate

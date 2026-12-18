@@ -280,28 +280,29 @@ class TestCommonSaleTimesheet(TestSaleProjectCommon):
             'company_id': cls.company_data_2['company'].id,
         })
 
-    def setUp(self):
-        super().setUp()
-        self.so = self.env['sale.order'].create({
-            'partner_id': self.partner_b.id,
-            'partner_invoice_id': self.partner_b.id,
-            'partner_shipping_id': self.partner_b.id,
+    @classmethod
+    def _create_confirmed_so(cls):
+        so = cls.env['sale.order'].create({
+            'partner_id': cls.partner_b.id,
+            'partner_invoice_id': cls.partner_b.id,
+            'partner_shipping_id': cls.partner_b.id,
         })
-        self.env['sale.order.line'].create([{
-            'order_id': self.so.id,
-            'product_id': self.product_delivery_timesheet1.id,
+        cls.env['sale.order.line'].create([{
+            'order_id': so.id,
+            'product_id': cls.product_delivery_timesheet1.id,
             'product_uom_qty': 10,
         }, {
-            'order_id': self.so.id,
-            'product_id': self.product_delivery_timesheet2.id,
+            'order_id': so.id,
+            'product_id': cls.product_delivery_timesheet2.id,
             'product_uom_qty': 5,
         }, {
-            'order_id': self.so.id,
-            'product_id': self.product_delivery_timesheet3.id,
+            'order_id': so.id,
+            'product_id': cls.product_delivery_timesheet3.id,
             'product_uom_qty': 5,
         }, {
-            'order_id': self.so.id,
-            'product_id': self.product_order_timesheet1.id,
+            'order_id': so.id,
+            'product_id': cls.product_order_timesheet1.id,
             'product_uom_qty': 2,
         }])
-        self.so.action_confirm()
+        so.action_confirm()
+        return so
