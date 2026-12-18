@@ -153,6 +153,11 @@ class TestItEdi(AccountTestInvoicingCommon):
 
         cls.module = 'l10n_it_edi'
 
+    def _get_failed_check_codes(self, record, checks=None, key='l10n_it_edi_move'):
+        """ Codes of the failed export checks in the banner `key` (default: the Invoices banner) """
+        checks = checks if checks is not None else record._l10n_it_edi_export_data_check()
+        return checks.get(key, {}).get('codes', [])
+
     def _remove_all_namespaces(self, root):
         """Strip XML namespaces and schemaLocation for deterministic test comparisons.
 
