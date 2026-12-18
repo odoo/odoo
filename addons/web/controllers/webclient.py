@@ -46,7 +46,7 @@ class WebClient(http.Controller):
         return {"modules": translations_per_module,
                 "lang_parameters": None}
 
-    @http.route('/web/webclient/translations', type='http', auth='public', cors='*', replica=True)
+    @http.route('/web/webclient/translations', type='http', auth='public', cors='*', replica=True, save_session=False)
     def translations(self, hash=None, mods=None, lang=None):
         """
         Load the translations for the specified language and modules
