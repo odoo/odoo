@@ -226,6 +226,57 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             xml_expected = etree.fromstring(super()._get_sample_xml('xml_post_in.xml'))
             self.assertXmlTreeEqual(xml_doc, xml_expected)
 
+    def test_xml_tree_in_refund_post_production(self):
+        """ Batuz requires <SerieFactura> on vendor credit notes (B4_2000016), also outside of test mode.
+        The referenced vendor bill must keep being identified as it was originally sent."""
+        company = self.company_data['company']
+        company.l10n_es_tbai_tax_agency = 'bizkaia'
+        company.l10n_es_tbai_test_env = False
+
+        with freeze_time(self.frozen_today):
+            in_invoice = self.env['account.move'].create({
+                'move_type': 'in_invoice',
+                'ref': 'INV/5234',
+                'invoice_date': datetime.now(),
+                'partner_id': self.partner_a.id,
+                'invoice_line_ids': [Command.create({
+                    'product_id': self.product_a.id,
+                    'price_unit': 1000.0,
+                    'tax_ids': [Command.set(self._get_tax_by_xml_id('p_iva21_bc').ids)],
+                })],
+            })
+            in_invoice.action_post()
+            bill_edi_document = in_invoice._l10n_es_tbai_create_edi_document(cancel=False)
+            bill_edi_document._generate_xml(in_invoice._l10n_es_tbai_get_values(cancel=False))
+            in_invoice.l10n_es_tbai_post_document_id = bill_edi_document
+            bill_xml = bill_edi_document._get_xml()
+            self.assertIsNone(bill_xml.find('.//CabeceraFactura/SerieFactura'))
+            self.assertEqual(bill_xml.findtext('.//CabeceraFactura/NumFactura'), 'INV/5234')
+
+            in_refund = self.env['account.move'].create({
+                'move_type': 'in_refund',
+                'ref': 'RINV/0042',
+                'invoice_date': datetime.now(),
+                'partner_id': self.partner_a.id,
+                'reversed_entry_id': in_invoice.id,
+                'l10n_es_tbai_refund_reason': 'R1',
+                'invoice_line_ids': [Command.create({
+                    'product_id': self.product_a.id,
+                    'price_unit': 1000.0,
+                    'tax_ids': [Command.set(self._get_tax_by_xml_id('p_iva21_bc').ids)],
+                })],
+            })
+            refund_edi_document = in_refund._l10n_es_tbai_create_edi_document(cancel=False)
+            refund_edi_document._generate_xml(in_refund._l10n_es_tbai_get_values(cancel=False))
+            refund_xml = refund_edi_document._get_xml()
+
+        self.assertEqual(refund_xml.findtext('.//CabeceraFactura/SerieFactura'), 'REFUND')
+        self.assertEqual(refund_xml.findtext('.//CabeceraFactura/NumFactura'), 'RINV/0042')
+        rectified = refund_xml.find('.//CabeceraFactura/FacturasRectificadasSustituidas/IDFacturaRectificadaSustituida')
+        self.assertIsNotNone(rectified)
+        self.assertIsNone(rectified.find('SerieFactura'))
+        self.assertEqual(rectified.findtext('NumFactura'), 'INV/5234')
+
     def test_xml_tree_in_140_post(self):
         """Test XML of vendor bill for LROE Batuz autonomos (modelo 140)"""
         self.company_data['company'].l10n_es_tbai_tax_agency = 'bizkaia'
