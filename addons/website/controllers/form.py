@@ -1,8 +1,16 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import base64
+import contextlib
+import io
 import json
+import math
+import operator
+from collections import defaultdict
+from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
+from dateutil.relativedelta import relativedelta
 from markupsafe import Markup
 from psycopg2 import IntegrityError
 import re
@@ -11,12 +19,22 @@ from werkzeug.exceptions import BadRequest
 from odoo import http, SUPERUSER_ID
 from odoo.addons.base.models.ir_qweb_fields import nl2br
 from odoo.http import request
-from odoo.tools import BinaryBytes, plaintext2html
+from odoo.tools import DEFAULT_SERVER_DATE_FORMAT, DEFAULT_SERVER_DATETIME_FORMAT, BinaryBytes, plaintext2html
 from odoo.exceptions import AccessDenied, ValidationError, UserError
-from odoo.tools.misc import consteq
+from odoo.tools.misc import verify_hash_signed
 from odoo.tools.translate import _, LazyTranslate
 
 _lt = LazyTranslate(__name__)
+
+INPUT_TYPE_RES = {
+    'email': re.compile(r'[^\s@,]+@[^\s@,]+'),
+    'url': re.compile(r'[a-zA-Z][a-zA-Z\d+.-]*:.*'),
+    'number': re.compile(r'[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?'),
+}
+
+
+def unescape_form_value(value):
+    return value.replace('\\,', ',').replace('\\/', '\\')
 
 
 class WebsiteForm(http.Controller):
@@ -38,9 +56,11 @@ class WebsiteForm(http.Controller):
             raise BadRequest('Session expired (invalid CSRF token)')
 
         try:
-            # request.params was modified, update kwargs to reflect the changes
+            # Verify the params in place, as some overrides read them, then
+            # update kwargs to reflect the changes.
+            request.params.pop('model_name')
+            self._verify_website_form(model_name, request.params)
             kwargs = dict(request.params)
-            kwargs.pop('model_name')
             res = self._handle_website_form(model_name, **kwargs)
             # try to save here
             self.env.cr.commit()
@@ -57,10 +77,6 @@ class WebsiteForm(http.Controller):
             return json.dumps({
                 'error': _("This form cannot be submitted. Please contact the website administrator."),
             })
-
-        expected_signature = self.env['website']._get_website_form_signature(model_record.model, kwargs)
-        if expected_signature is not None and not consteq(kwargs.get('website_form_signature', ''), expected_signature):
-            raise AccessDenied(self.env._('invalid website_form_signature'))
 
         try:
             data = self.extract_data(model_record, kwargs)
@@ -90,6 +106,235 @@ class WebsiteForm(http.Controller):
         request.session['form_builder_id'] = id_record
 
         return json.dumps({'id': id_record})
+
+    def _verify_website_form(self, model_name, values):
+        """Validate submitted values against the form signature generated when
+        the form was rendered (see `sign_website_forms`) to prevent forged
+        submissions.
+
+        :param str model_name: the model targeted by the submission
+        :param dict values: the submitted values, updated in place
+        """
+        try:
+            form = verify_hash_signed(request.env(su=True), 'website_form_signature', values.pop('website_form_signature', ''))
+        except (AttributeError, ValueError):  # malformed signature
+            form = None
+        if not form:
+            raise AccessDenied(_("The form's signature has been modified. Please reload the page and try again."))
+        if form['model'] != model_name:
+            raise AccessDenied(_("The form's action has been modified. Please reload the page and try again."))
+
+        inputs = form['inputs']
+        posted = defaultdict(dict)  # the posted values of each input, by key
+        for key, value in values.items():
+            is_file = hasattr(value, 'filename')
+            name = key.rsplit('[', 2)[0] if is_file else key
+            if name not in inputs or is_file != (inputs[name].get('type') == 'file'):
+                raise AccessDenied(_('The "%s" field has been modified. Please reload the page and try again.', name))
+            posted[name][key] = value
+
+        # Inputs that visitors cannot modify must retain their signed values.
+        fixed = {
+            name: self._format_website_form_date(rules) if 'date' in rules else rules['value']
+            for name, rules in inputs.items() if 'value' in rules
+        }
+        submitted = {
+            name: self._get_website_form_values(rules, [fixed[name]] if name in fixed else list(posted[name].values()))
+            for name, rules in inputs.items()
+        }
+        verified = {}
+        for name, rules in inputs.items():
+            if not self._is_website_form_input_visible(inputs, submitted, name):
+                # form.js disables the inputs of the hidden fields.
+                is_valid = not posted[name]
+            elif name in fixed:
+                sent = ','.join(posted[name].values())
+                if rules.get('escaped'):
+                    sent = unescape_form_value(sent)
+                # Browsers display dates using the visitor's locale & timezone.
+                # form.js fills empty phone inputs with visitor's country code.
+                is_valid = sent == rules['value'] or 'date' in rules or (
+                    rules.get('type') == 'tel' and not rules['value'] and re.fullmatch(r'\+\d+', sent)
+                )
+                if fixed[name]:
+                    verified[name] = fixed[name]
+            else:
+                # The state select linked to country is disabled when it has no
+                # states of the selected country.
+                country_ids = submitted.get('country_id')
+                if 'data-country-id' in rules and country_ids and country_ids[0] not in rules['data-country-id']:
+                    rules = dict(rules, required=False)
+                is_valid = self._check_website_form_values(rules, submitted[name])
+                if rules.get('escaped') and submitted[name]:
+                    verified[name] = ','.join(submitted[name])
+                else:
+                    verified.update(posted[name])
+            if not is_valid:
+                raise AccessDenied(_('The "%s" field has been modified. Please reload the page and try again.', name))
+        values.clear()
+        values.update(verified)
+
+    def _get_website_form_values(self, rules, values):
+        """ Return the values submitted for an input, similar to
+        `FormData.getAll`, or None if they are not valid options for the input.
+        """
+        values = [value for value in values if value]
+        options = rules.get('options')
+        if values and rules.get('multiple'):
+            values = re.split(r'(?<!\\),', values[0])
+            if rules.get('escaped'):
+                values = list(map(unescape_form_value, values))
+        return values if options is None or set(values) <= set(options) else None
+
+    def _check_website_form_values(self, rules, values):
+        """ Return whether the values submitted for an input pass the checks of
+        form.js before submitting them.
+        """
+        if not values:
+            return values is not None and not rules.get('required')
+        if rules.get('type') == 'file':
+            if len(values) > rules.get('data-max-files-number', 1):
+                return False
+            accept = {mimetype.strip() for mimetype in rules.get('accept', '').split(',')} - {''}
+            for file in values:
+                size = file.stream.seek(0, io.SEEK_END)
+                file.stream.seek(0)
+                if size > rules.get('data-max-file-size', math.inf) * 1_000_000:
+                    return False
+                # The browsers submit the files of unknown type as
+                # `application/octet-stream`.
+                mimetypes = {file.mimetype, f"{file.mimetype.split('/')[0]}/*"}
+                if accept and file.mimetype not in ('', 'application/octet-stream') and not mimetypes & accept:
+                    return False
+            return True
+
+        value = ','.join(values)
+        # JS counts UTF-16 code units and textarea newlines as single characters
+        # whereas browsers submit newlines as per CRLF sequence.
+        length = len(value.replace('\r\n', '\n').encode('utf-16-le')) // 2
+        if not rules.get('minlength', 0) <= length <= rules.get('maxlength', math.inf):
+            return False
+        if rules.get('type') in INPUT_TYPE_RES and not INPUT_TYPE_RES[rules['type']].fullmatch(value):
+            return False
+        if rules.get('type') == 'number' and rules.get('step'):
+            steps = float(value) / rules['step']
+            if not math.isfinite(steps) or not math.isclose(steps, round(steps), abs_tol=1e-9):
+                return False
+        comparator, condition, between = rules.get('requirement', [None, None, None])
+        if not condition or not value.strip() or (comparator in ('between', '!between') and not between):
+            return True
+        if rules.get('type') == 'email' and comparator in ('substring', '!substring'):
+            value = value.split('@')[0]
+        return self._compare_website_form_value(comparator, [value], condition, between, rules.get('server-format'))
+
+    def _is_website_form_input_visible(self, inputs, submitted, name):
+        return not inputs.get(name, {}).get('visibility') or any(
+            self._is_website_form_input_visible(inputs, submitted, dependency)
+            and self._compare_website_form_value(
+                comparator, submitted.get(dependency) or [], condition, between, inputs.get(dependency, {}).get('server-format'),
+            )
+            for dependency, comparator, condition, between in inputs[name]['visibility']
+        )
+
+    def _compare_website_form_value(self, comparator, values, condition, between, server_format):
+        """ Compare the values submitted for an input like `compareTo` in
+        form.js, to evaluate the visibility and requirement rules of the fields.
+        """
+        value = values[0] if values else ''
+        match comparator.removeprefix('!'):
+            case 'contains':
+                try:
+                    parsed_condition = json.loads(condition)
+                except ValueError:
+                    parsed_condition = condition
+                if isinstance(parsed_condition, list):
+                    result = any(item in values for item in parsed_condition)
+                else:
+                    result = (parsed_condition if isinstance(parsed_condition, str) else condition) in ','.join(values)
+            case 'substring' | 'domain':
+                words = [item['requirement_text'].strip().lower() for item in json.loads(condition)]
+                if not words:
+                    return True
+                if comparator == 'domain':
+                    result = any(value.lower().endswith(f'@{word}') for word in words)
+                else:
+                    result = any(word in value.strip().lower() for word in words)
+            case 'equal' | 'selected':
+                result = value == condition
+            case 'set' | 'fileSet':
+                result = bool(values)
+            case 'greater' | 'less' | 'greater or equal' | 'less or equal':
+                compare = {'greater': operator.gt, 'less': operator.lt, 'greater or equal': operator.ge, 'less or equal': operator.le}
+                result = compare[comparator](self._parse_website_form_number(value), self._parse_website_form_number(condition))
+            case 'dateEqual' | 'date!equal' | 'before' | 'after' | 'equal or before' | 'equal or after' | 'between' | 'lessyears':
+                return self._compare_website_form_dates(comparator, value, condition, between, server_format)
+            case _:
+                return True
+        return result != comparator.startswith('!')
+
+    def _get_website_form_date_format(self, is_datetime, server_format):
+        """ Return the date format and timezone used by form.js when submitting
+        dates: the visitor's timezone for displayed dates, the server format for
+        model fields, and UTC for datetimes
+        """
+        tz = UTC
+        with contextlib.suppress(KeyError, ValueError):
+            tz = ZoneInfo(request.cookies.get('tz', 'UTC'))
+        if server_format:
+            return (DEFAULT_SERVER_DATETIME_FORMAT, UTC) if is_datetime else (DEFAULT_SERVER_DATE_FORMAT, tz)
+        lang = request.lang
+        return (f'{lang.date_format} {lang.time_format}' if is_datetime else lang.date_format), tz
+
+    def _format_website_form_date(self, rules):
+        """ Return the default timestamp of a hidden date input in the format
+        submitted by its date picker.
+        """
+        timestamp = self._parse_website_form_number(rules['value'])
+        if math.isnan(timestamp):
+            return ''
+        date_format, tz = self._get_website_form_date_format(rules['date'] == 'datetime', rules.get('server-format'))
+        return datetime.fromtimestamp(int(timestamp), tz).strftime(date_format)
+
+    def _compare_website_form_dates(self, comparator, value, condition, between, server_format):
+        """ Compare submitted dates using the timestamps in the visitor's
+        timezone.
+        """
+        is_datetime = ':' in value
+        date_format, tz = self._get_website_form_date_format(is_datetime, server_format)
+        try:
+            date = datetime.strptime(value, date_format).replace(tzinfo=tz)
+        except ValueError:  # e.g. an unrecognized translated meridiem
+            return True
+
+        now = datetime.now(tz)
+        today = now.replace(second=0, microsecond=0) if is_datetime else now.replace(hour=0, minute=0, second=0, microsecond=0)
+        if comparator == 'lessyears':
+            years = self._parse_website_form_number(condition)
+            return not math.isnan(years) and date > today - relativedelta(years=int(years))
+        timestamp = date.timestamp()
+        start = today.timestamp() if condition == 'today' else self._parse_website_form_number(condition)
+        end = self._parse_website_form_number(between)
+        match comparator:
+            case 'dateEqual':
+                return timestamp == start
+            case 'date!equal':
+                return timestamp != start
+            case 'before':
+                return timestamp < start
+            case 'after':
+                return timestamp > start
+            case 'equal or before':
+                return timestamp <= start
+            case 'equal or after':
+                return timestamp >= start
+            case 'between':
+                return start <= timestamp <= end
+            case '!between':
+                return not start <= timestamp <= end
+
+    def _parse_website_form_number(self, value):
+        match = re.match(r'\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?', value or '')
+        return float(match[0]) if match else math.nan
 
     # Constants string to make metadata readable on a text field
 
@@ -122,11 +367,7 @@ class WebsiteForm(http.Controller):
         return [(args[0] if args else (6, 0)) + (self.one2many(field_label, field_input),)]
 
     def tags(self, field_label, field_input):
-        # Unescape ',' and '\'
-        return [
-            tag.replace('\\,', ',').replace('\\/', '\\')
-            for tag in re.split(r'(?<!\\),', field_input)
-        ]
+        return [unescape_form_value(tag) for tag in re.split(r'(?<!\\),', field_input)]
 
     _input_filters = {
         'char': identity,
@@ -217,7 +458,7 @@ class WebsiteForm(http.Controller):
                     custom_fields.append((_('email'), field_value))
 
             # If it's a custom field
-            elif field_name not in ('context', 'website_form_signature'):
+            elif field_name != 'context':
                 custom_fields.append((field_name, field_value))
 
         data['custom'] = "\n".join([u"%s : %s" % v for v in custom_fields])

@@ -301,6 +301,10 @@ export function getParsedDataFor(formId, parentEl) {
     );
 }
 
+export function escapeFormValue(value) {
+    return value.replaceAll("\\", "\\/").replaceAll(",", "\\,");
+}
+
 /**
  * Deep clones children or parses a string into elements, with or without
  * <script> elements.

@@ -1,10 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import colorsys
+import contextlib
 import re
+from collections import defaultdict
+from datetime import datetime
 from urllib.parse import urlsplit
 
 from lxml import etree, html
+from markupsafe import Markup
 
+from odoo.tools.misc import hash_sign
 from odoo.tools.urls import urljoin
 
 
@@ -170,27 +175,149 @@ def images_from_html(html_fragment, base_url):
     return list(seen)
 
 
-def add_form_signature(html_fragment, env_sudo):
-    for form in html_fragment.iter('form'):
-        if '/website/form/' not in form.attrib.get('action', ''):
-            continue
+def sign_website_forms(content, env_sudo, data_for=None, visible_until=()):
+    """ Sign the website forms in the rendered HTML with what they can submit,
+    so that their submissions can be verified.
 
-        existing_hash_node = form.find('.//input[@type="hidden"][@name="website_form_signature"]')
-        if existing_hash_node is not None:
-            existing_hash_node.getparent().remove(existing_hash_node)
-        form_values = {
-            node.attrib['name']: node.attrib.get('value') or '' for node in form.iter('input')
-            if node.attrib.get('name')
-        }
-        # At this stage, the value of email_to can still be empty in case of a default value.
-        if 'email_to' in form_values and not form_values['email_to']:
-            form_values['email_to'] = env_sudo.company.email or ''
-        model_name = form.attrib.get('data-model_name')
-        hash_value = env_sudo['website']._get_website_form_signature(model_name, form_values)
-        if hash_value is None:
-            continue
-        hash_node = etree.Element('input', type='hidden', value=hash_value, name='website_form_signature')
-        form.append(hash_node)
+    :param str content: the rendered HTML content
+    :param dict data_for: the values set in forms by their `data-for` element.
+    :param visible_until: the `data-visibility-until` of the form.
+    :rtype: markupsafe.Markup
+    """
+    body = html.fragment_fromstring(content, create_parent='body')
+    for form in body.xpath('.//form[contains(@action, "/website/form/")]'):
+        for signature_el in form.xpath('.//input[@name="website_form_signature"]'):
+            signature_el.getparent().remove(signature_el)
+        # The form cannot be submitted anymore once hidden.
+        expiration = min(map(int, (*visible_until, *form.xpath('ancestor::*/@data-visibility-until'))), default=None)
+        signature = hash_sign(
+            env_sudo, 'website_form_signature', _get_website_form_structure(form, data_for or {}),
+            expiration=expiration and datetime.fromtimestamp(expiration),
+        )
+        form.insert(0, etree.Element('input', type='hidden', name='website_form_signature', value=signature))
+    return Markup(etree.tostring(body, encoding='unicode', method='html')[6:-7])
+
+
+def _get_website_form_structure(form, data_for):
+    input_els_by_name = defaultdict(list)
+    unnamed_input_els = []
+    for input_el in form.xpath('.//input | .//select | .//textarea'):
+        if input_el.get('name'):
+            input_els_by_name[input_el.get('name')].append(input_el)
+        elif 's_website_form_input' in input_el.get('class', '').split():
+            unnamed_input_els.append(input_el)
+    # form.js names the unnamed inputs when submitting (see `send`).
+    for index, input_el in enumerate(unnamed_input_els, 1):
+        input_els_by_name[f'unknown_field_{index}'].append(input_el)
+    inputs = {
+        name: _get_website_form_input_rules(name, input_els, data_for) for name, input_els in input_els_by_name.items()
+    }
+    # The inputs of the fields required by the model are always submitted.
+    for field_el in form.xpath('.//*[@data-visibility-dependency][not(hasclass("s_website_form_model_required"))]'):
+        input_el = next(iter(field_el.xpath('.//*[hasclass("s_website_form_input")]')), None)
+        if input_el is not None and input_el.get('name') in inputs:
+            inputs[input_el.get('name')].setdefault('visibility', []).append(
+                [field_el.get(f'data-visibility-{key}', '') for key in ('dependency', 'comparator', 'condition', 'between')]
+            )
+    # `StateFormField` disables the state select field when selected country
+    # has no states.
+    state_rules = inputs.get('state_id', {})
+    if (
+        state_rules.get('required') and 'country_id' in inputs
+        and form.xpath('.//select[@name="state_id"][@data-link-state-to-country="true"]')
+    ):
+        country_ids = {_get_option_value(option) for option in form.xpath('.//select[@name="country_id"]//option')}
+        state_country_ids = country_ids.intersection(form.xpath('.//select[@name="state_id"]//option/@data-country-id'))
+        if state_country_ids:
+            state_rules['data-country-id'] = sorted(state_country_ids)
+        else:
+            del state_rules['required']
+    return {'model': form.get('data-force_action') or form.get('data-model_name'), 'inputs': inputs}
+
+
+def _get_website_form_input_rules(name, input_els, data_for):
+    """ Return the rules of the values of an input: its value if the visitor
+    cannot change it, otherwise what form.js checks before submitting them.
+    """
+    input_attrs = input_els[0].attrib
+    field_el = _get_closest_ancestor(input_els[0], 's_website_form_field')
+    field_attrs = {} if field_el is None else field_el.attrib
+    field_classes = field_attrs.get('class', '').split()
+    date_el = _get_closest_ancestor(input_els[0], 's_website_form_date', 's_website_form_datetime')
+    types = {input_el.get('type', input_el.tag) for input_el in input_els}
+    rules = {}
+    # form.js submits the dates of the model fields in the server format.
+    if date_el is not None and field_el is not None and 's_website_form_custom' not in field_classes:
+        rules['server-format'] = True
+    if 's_website_form_custom' in field_classes and field_attrs.get('data-type') == 'one2many':
+        rules['escaped'] = True
+    is_hidden = types == {'hidden'} or 's_website_form_field_hidden' in field_classes
+    if is_hidden and input_attrs.get('data-fill-with') in (None, '', 'undefined'):
+        rules['value'] = _get_website_form_value(name, input_els, data_for)
+        if date_el is not None and not data_for.get(name):
+            rules['date'] = 'datetime' if 's_website_form_datetime' in date_el.get('class').split() else 'date'
+        # form.js fills the empty phone inputs with the phone code of visitor.
+        if input_attrs.get('type') == 'tel':
+            rules['type'] = 'tel'
+        return rules
+
+    # The browsers do not check the disabled inputs, that scripts may enable.
+    if any(input_el.get('required') is not None and input_el.get('disabled') is None for input_el in input_els):
+        rules['required'] = True
+    if 'checkbox' in types:
+        rules['multiple'] = True
+    if types <= {'select', 'radio', 'checkbox'}:
+        options = []
+        for input_el in input_els:
+            if input_el.tag == 'select':
+                options += map(_get_option_value, input_el.iter('option'))
+            else:
+                options.append(input_el.get('value', 'on'))
+        if any(options) and not field_attrs.get('data-other-option-allowed'):
+            rules['options'] = options
+    elif input_attrs.get('type') in ('email', 'url', 'number', 'file'):
+        rules['type'] = input_attrs['type']
+    for attribute in ('minlength', 'maxlength', 'step', 'data-max-files-number', 'data-max-file-size'):
+        with contextlib.suppress(TypeError, ValueError):  # the browsers ignore the invalid ones
+            rules[attribute] = float(input_attrs.get(attribute))
+    if input_attrs.get('accept'):
+        rules['accept'] = input_attrs['accept']
+    if field_attrs.get('data-requirement-comparator'):
+        rules['requirement'] = [field_attrs.get(f'data-requirement-{key}') for key in ('comparator', 'condition', 'between')]
+    return rules
+
+
+def _get_website_form_value(name, input_els, data_for):
+    # The `data-for` values replace the default values, except `email_to`.
+    if data_for.get(name) and not (name == 'email_to' and input_els[0].get('value')):
+        return str(data_for[name])
+    values = []
+    for input_el in input_els:
+        if input_el.tag == 'select':
+            options = list(input_el.iter('option'))
+            selected_options = [option for option in options if option.get('selected') is not None]
+            if not selected_options:
+                selected_options = options[:1]
+            values += map(_get_option_value, selected_options)
+        elif input_el.get('type') in ('checkbox', 'radio'):
+            if input_el.get('checked') is not None:
+                values.append(input_el.get('value', 'on'))
+        else:
+            values.append(input_el.text if input_el.tag == 'textarea' else input_el.get('value'))
+    return ','.join(filter(None, values))
+
+
+def _get_closest_ancestor(element, *class_names):
+    return next((
+        ancestor for ancestor in element.iterancestors()
+        if not set(class_names).isdisjoint(ancestor.get('class', '').split())
+    ), None)
+
+
+def _get_option_value(option):
+    # As in the browsers, an option without value has its text as value.
+    value = option.get('value')
+    return option.xpath('normalize-space()') if value is None else value
 
 
 def create_image_attachment(env, image_path, image_name):

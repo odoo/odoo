@@ -653,6 +653,32 @@ test("does't contains conditional visibility(multiple checkbox)", async () => {
     expect(fieldB).not.toBeVisible();
 });
 
+test("escapes the options of custom multiple checkboxes on submit", async () => {
+    await startInteractions(/* html */ `
+        <section class="s_website_form">
+            <form action="/website/form/" data-model_name="mail.mail">
+                <div class="s_website_form_field s_website_form_custom" data-type="one2many">
+                    <input type="checkbox" class="s_website_form_input" name="Options" value="a, b" checked="checked"/>
+                    <input type="checkbox" class="s_website_form_input" name="Options" value="c\\d" checked="checked"/>
+                </div>
+                <div class="s_website_form_field s_website_form_custom" data-type="char">
+                    <input class="s_website_form_input" name="Text" value="e, f"/>
+                </div>
+                <span id="s_website_form_result"></span>
+                <a class="s_website_form_send">Submit</a>
+            </form>
+        </section>
+    `);
+    onRpc("/website/form/mail.mail", async (request) => {
+        const formData = await request.formData();
+        expect.step([formData.get("Options"), formData.get("Text")]);
+        return {};
+    });
+    await click("a.s_website_form_send");
+    await animationFrame();
+    expect.verifySteps([["a\\, b,c\\/d", "e, f"]]);
+});
+
 function formWithVisibilityRulesOnText(condition) {
     return `
         <section class="s_website_form">
