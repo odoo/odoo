@@ -355,6 +355,38 @@ class SaleOrderLine(models.Model):
             qty -= move.uom_id._compute_quantity(qty_to_compute, self.product_uom_id, rounding_method='HALF-UP')
         return qty
 
+    def _get_remaining_qty_for_step(self, step_key, excluded_moves=None):
+        """ Quantity (product uom) still to deliver / to return at the step
+        `step_key` (see `stock.move._get_order_remaining_qty`). """
+        self.ensure_one()
+        ordered = self.product_uom_id._compute_quantity(self.product_uom_qty, self.product_id.uom_id)
+        return self.move_ids._get_order_remaining_qty(ordered, step_key, ('to', 'customer'), excluded_moves)
+
+    def _get_linked_delivery_move_vals(self, step_key):
+        """ Values making a move of the delivery flow linked by hand to the
+        line (Source Document of the transfer) look like the moves of its
+        procurements, at every step (pick, pack, delivery):
+        a quantity added later on the line, or the moves pushed from it to the
+        next step, are then merged with the existing moves instead of adding
+        new lines in the transfer (see `_prepare_merge_moves_distinct_fields`).
+        Returns are left as they are.
+        """
+        self.ensure_one()
+        values = self._prepare_procurement_values()
+        location_final = self._get_location_final()
+        rule = self.env['stock.rule']._get_rule(self.product_id, location_final, values)
+        if not rule or step_key == ('from', 'customer'):
+            return {}
+        date_deadline = values.get('date_deadline') and (
+            fields.Datetime.to_datetime(values['date_deadline']) - timedelta(days=rule.delay or 0))
+        vals = {
+            'forecasted_location_id': location_final.id,
+            'date_deadline': date_deadline or False,
+        }
+        if step_key == ('to', 'customer'):
+            vals['propagate_cancel'] = rule.propagate_cancel
+        return vals
+
     def _get_outgoing_incoming_moves(self, strict=True):
         """ Return the outgoing and incoming moves of the sale order line.
             @param strict: If True, only consider the moves that are strictly delivered to the customer (old behavior).
@@ -389,6 +421,10 @@ class SaleOrderLine(models.Model):
                 (strict and move.location_dest_id._is_outgoing()) or (
                 not strict and move.rule_id.id in triggering_rule_ids and
                 (move.forecasted_location_id or move.location_dest_id)._is_outgoing()
+            ) or (
+                # Moves linked by hand to the line (Source Document of the
+                # transfer) have no rule: count the ones delivering the customer
+                not strict and not move.rule_id and move.location_dest_id._is_outgoing()
             )):
                 if not move.origin_returned_move_id or (move.origin_returned_move_id and move.to_refund):
                     outgoing_moves_ids.add(move.id)
