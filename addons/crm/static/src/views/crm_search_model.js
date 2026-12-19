@@ -177,7 +177,7 @@ export class CrmSearchModel extends SearchModel {
      * to prevent stale data.
      */
     _updateActionContext(teamId) {
-        for (const context of [this._actionContext, this.globalContext]) {
+        for (const context of [this._actionContext, this.globalContext()]) {
             if (!context) {
                 continue;
             }

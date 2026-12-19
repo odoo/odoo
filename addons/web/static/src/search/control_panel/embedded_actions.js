@@ -90,7 +90,7 @@ export class EmbeddedActionsState {
             this.env.config.embeddedActions?.[0]?.parent_action_id[0] ||
             this.env.config.embeddedActions?.[0]?.parent_action_id ||
             "";
-        const currentActiveId = this.env.searchModel?.globalContext.active_id || false;
+        const currentActiveId = this.env.searchModel?.globalContext().active_id || false;
 
         this.currentEmbeddedActionId = this.env.config.currentEmbeddedActionId;
         this.currentEmbeddedAction =
@@ -224,7 +224,7 @@ export class EmbeddedActionsState {
         const values = {
             parent_action_id: parent_action_id[0],
             parent_res_model,
-            parent_res_id: this.env.searchModel.globalContext.active_id,
+            parent_res_id: this.env.searchModel.globalContext().active_id,
             user_id: userId,
             is_deletable: true,
             default_view_mode: this.env.config.viewType,
@@ -300,7 +300,7 @@ export class EmbeddedActionsState {
         await this.orm.unlink("ir.embedded.actions", [action.id]);
 
         if (action.id === currentEmbeddedAction?.id) {
-            const { active_id, active_model } = this.env.searchModel.globalContext;
+            const { active_id, active_model } = this.env.searchModel.globalContext();
             const actionContext = action.context ? makeContext([action.context]) : {};
             this.actionService.doAction(action.parent_action_id[0] || action.parent_action_id, {
                 additionalContext: { ...actionContext, active_id, active_model },
@@ -311,7 +311,7 @@ export class EmbeddedActionsState {
 
     async onEmbeddedActionClick(action) {
         this.env.config.setEmbeddedActions(this.embeddedInfos.embeddedActions);
-        const { active_id, active_model } = this.env.searchModel.globalContext;
+        const { active_id, active_model } = this.env.searchModel.globalContext();
         const actionContext = action.context ? makeContext([action.context]) : {};
         const context = {
             ...actionContext,
@@ -324,7 +324,7 @@ export class EmbeddedActionsState {
         this.actionService.doActionButton(
             {
                 type: action.python_method ? "object" : "action",
-                resId: this.env.searchModel?.globalContext.active_id,
+                resId: this.env.searchModel?.globalContext().active_id,
                 name: action.python_method || action.action_id[0] || action.action_id,
                 resModel: action.parent_res_model,
                 context,

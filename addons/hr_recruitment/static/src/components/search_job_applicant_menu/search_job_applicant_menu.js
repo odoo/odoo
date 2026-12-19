@@ -28,11 +28,10 @@ export class SearchJobApplicant extends Component {
     //---------------------------------------------------------------------
 
     async openMatchingJobApplicants() {
-        const { globalContext } = this.env.searchModel;
         const action = await this.env.services.orm.call(
             "hr.job",
             "action_job_add_applicants",
-            [globalContext.active_id]
+            [this.env.searchModel.globalContext().active_id]
         );
         action.help = markup(action.help);
         return this.action.doAction(action);
@@ -46,7 +45,7 @@ export const searchJobApplicant = {
         const env = useEnv();
         return (
             env.searchModel.resModel === "hr.applicant" &&
-            env.searchModel.globalContext.allow_search_matching_applicants &&
+            env.searchModel.globalContext().allow_search_matching_applicants &&
             env.config.viewArch.classList.contains('o_search_matching_applicant') &&
             // the wizard adding the matching applicants to the job is for the recruitment officers
             (await user.hasGroup("hr_recruitment.group_hr_recruitment_user"))
