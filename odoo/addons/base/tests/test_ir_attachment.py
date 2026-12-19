@@ -255,6 +255,29 @@ class TestIrAttachment(TransactionCaseWithUserDemo):
             self.Attachment.with_env(env)._gc_file_store_unsafe(grace_period=0)
             self.assertFalse(os.path.isfile(store_path), 'file removed')
 
+    def test_13_gc_store_fname_without_directory(self):
+        # Some databases contain a store_fname without the "xx/" directory:
+        #   filestore/<db>/<sha>            <- attachment file
+        #   filestore/<db>/checklist/<sha>  <- check file, directly in checklist
+        a1 = self.Attachment.create({'name': 'a1', 'raw': os.urandom(16)})
+        flat_fname = a1.checksum
+        file_path = os.path.join(self.filestore, flat_fname)
+        check_path = os.path.join(self.filestore, 'checklist', flat_fname)
+        os.rename(os.path.join(self.filestore, a1.store_fname), file_path)
+        self.env.cr.execute("UPDATE ir_attachment SET store_fname = %s WHERE id = %s", [flat_fname, a1.id])
+        a1.invalidate_recordset()
+
+        # deleting the attachment marks its file for the GC
+        a1.unlink()
+        self.assertTrue(os.path.isfile(check_path), 'check file created')
+
+        # the GC must not crash and remove both files
+        with self.registry_test_mode(), self.registry.cursor() as cr:
+            env = self.Attachment.env(cr=cr)
+            self.Attachment.with_env(env)._gc_file_store_unsafe(grace_period=0)
+        self.assertFalse(os.path.exists(file_path), 'file removed')
+        self.assertFalse(os.path.exists(check_path), 'check file removed')
+
     def test_14_invalid_mimetype_with_correct_file_extension_no_post_processing(self):
         # test with fake svg with png mimetype
         unique_blob = b'<svg xmlns="http://www.w3.org/2000/svg"></svg>'
