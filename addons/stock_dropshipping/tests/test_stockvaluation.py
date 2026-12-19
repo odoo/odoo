@@ -2,37 +2,35 @@
 
 from odoo.fields import Command
 from odoo.tests import Form, tagged
-
 from odoo.addons.stock_account.tests.test_anglo_saxon_valuation_reconciliation_common import (
     ValuationReconciliationTestCommon,
 )
+from odoo.addons.sale_stock.tests.common import TestSaleStockCommon
 
 
 @tagged('post_install', '-at_install')
-class TestStockValuation(ValuationReconciliationTestCommon):
+class TestStockValuation(ValuationReconciliationTestCommon, TestSaleStockCommon):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-
+        cls.warehouse = cls.company_data['default_warehouse']
         cls.supplier_location = cls.env.ref('stock.stock_location_suppliers')
-        cls.stock_location = cls.company_data['default_warehouse'].lot_stock_id
-        cls.partner_id = cls.env['res.partner'].create({'name': 'My Test Partner'})
+        cls.stock_location = cls.warehouse.lot_stock_id
         cls.product1 = cls.env['product.product'].create({
             'name': 'Large Desk',
             'is_storable': True,
             'categ_id': cls.stock_account_product_categ.id,
             'taxes_id': [(6, 0, [])],
+            'standard_price': 10,
         })
 
     def _dropship_product1(self, bill_price=None):
-        # enable the dropship route on the product
+        # enable the dropship route and  a vendor on the product
         dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
-        self.product1.write({'route_ids': [(6, 0, [dropshipping_route.id])]})
-
-        # add a vendor
         vendor1 = self.env['res.partner'].create({'name': 'vendor1'})
         self.product1.write({
+            'route_ids': [(6, 0, [dropshipping_route.id])],
             'seller_ids': [
                 Command.create({
                     'partner_id': vendor1.id,
@@ -42,18 +40,13 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         })
 
         # sell one unit of this product
-        self.sale_order1 = self.env['sale.order'].sudo().create({
-            'partner_id': self.partner.id,
-            'order_line': [
-                Command.create({
-                    'product_id': self.product1.id,
-                    'price_unit': 12,
-                    'tax_ids': [Command.set([])],
-                })
-            ],
-            'picking_policy': 'direct',
-        })
-        self.sale_order1.action_confirm()
+        self.sale_order1 = self._so_deliver(
+            product=self.product1,
+            quantity=1,
+            price=12,
+            partner=self.partner,
+            picking=False,
+        )
 
         # confirm the purchase order
         self.purchase_order1 = self.env['purchase.order'].search([('reference_ids', '=', self.sale_order1.stock_reference_ids.id)])
@@ -114,9 +107,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_continental_ordered(self):
         self.env.company.anglo_saxon_accounting = False
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -132,8 +122,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_continental_delivered(self):
         self.env.company.anglo_saxon_accounting = False
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -149,10 +137,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_continental_ordered(self):
         self.env.company.anglo_saxon_accounting = False
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -167,10 +151,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_continental_delivered(self):
         self.env.company.anglo_saxon_accounting = False
-
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -190,9 +170,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_anglosaxon_ordered(self):
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -208,8 +185,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
     def test_dropship_standard_perpetual_anglosaxon_delivered(self):
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -225,10 +200,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_anglosaxon_ordered(self):
         self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         all_amls = self._dropship_product1()
 
@@ -243,9 +214,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
 
     def test_dropship_fifo_perpetual_anglosaxon_delivered(self):
         self.env.company.anglo_saxon_accounting = True
-        self.product1.product_tmpl_id.categ_id.property_cost_method = 'fifo'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
         self.product1.product_tmpl_id.invoice_policy = 'delivery'
 
         all_amls = self._dropship_product1()
@@ -295,9 +263,6 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         self.env.user.group_ids |= self.env.ref('stock.group_stock_multi_locations')
         self.env.company.anglo_saxon_accounting = True
         self.product1.product_tmpl_id.categ_id.property_cost_method = 'standard'
-        self.product1.product_tmpl_id.standard_price = 10
-        self.product1.product_tmpl_id.categ_id.property_valuation = 'real_time'
-        self.product1.product_tmpl_id.invoice_policy = 'order'
 
         self._dropship_product1()
 
@@ -331,3 +296,42 @@ class TestStockValuation(ValuationReconciliationTestCommon):
         valuation_aml = closing_move.line_ids.filtered(
             lambda line: line.account_id == stock_valuation_account)
         self.assertRecordValues(valuation_aml, [{'debit': 10.0, 'credit': 0.0}])
+
+    def test_dropship_bill_matching_expense_account(self):
+        """A vendor bill created without purchase order, for a real-time valued
+        product, is matched afterwards to a dropship purchase order line through
+        the bill matching. The dropship never enters the company's stock, so the
+        bill line is moved from the stock valuation account to the expense account,
+        while a bill line whose account was set by hand keeps it.
+        """
+        dropshipping_route = self.quick_ref('stock_dropshipping.route_drop_shipping')
+        vendor = self.env['res.partner'].create({'name': 'vendor1'})
+        self.product1.write({
+            'route_ids': [Command.set(dropshipping_route.ids)],
+            'seller_ids': [Command.create({'partner_id': vendor.id, 'price': 8})],
+        })
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner.id,
+            'order_line': [Command.create({'product_id': self.product1.id})],
+        })
+        sale_order.action_confirm()
+        purchase_order = self.env['purchase.order'].search([('reference_ids', '=', sale_order.stock_reference_ids.id)])
+        purchase_order.button_confirm()
+        sale_order.with_user(self.res_users_stock_user).picking_ids.button_validate()
+
+        bill = self.init_invoice('in_invoice', partner=vendor, products=[self.product1, self.product1])
+        manual_account = self.env['account.account'].create({
+            'name': 'Manual Expense',
+            'code': '600099',
+            'account_type': 'expense',
+        })
+        bill.invoice_line_ids[1].account_id = manual_account
+        self.assertEqual(bill.invoice_line_ids[0].account_id, self.company_data['default_account_stock_valuation'])
+
+        self.env['account.move.line'].flush_model()
+        match_lines_action = purchase_order.action_bill_matching()
+        self.env['purchase.bill.line.match'].search(match_lines_action['domain']).action_match_lines()
+        self.assertRecordValues(bill.invoice_line_ids, [
+            {'purchase_line_id': purchase_order.order_line.id, 'account_id': self.company_data['default_account_expense'].id},
+            {'purchase_line_id': purchase_order.order_line.id, 'account_id': manual_account.id},
+        ])

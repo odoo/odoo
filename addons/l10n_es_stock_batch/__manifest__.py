@@ -2,11 +2,11 @@
 
 {
     'name': "Spain - Stock - DeCA Batch Transfers",
-    'version': '1.0',
+    'version': '1.1',
     'category': 'Accounting/Localizations',
     'description': """
 Generate the DeCA (Documento electrónico de Control Administrativo)
-for all the deliveries of a batch transfer at once.
+for all the deliveries and receipts of a batch transfer at once.
     """,
     'depends': [
         'l10n_es_stock',

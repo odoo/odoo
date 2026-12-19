@@ -113,3 +113,72 @@ class TestMyUBLPint(AccountTestInvoicingCommon):
             self.get_xml_tree_from_string(actual_xml),
             self.get_xml_tree_from_string(expected_xml),
         )
+
+    def test_credit_note_with_discount(self):
+        self.company_data['company'].sst_registration_number = 'A01-2345-67891012'
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        invoice.invoice_line_ids.discount = 10
+        invoice.action_post()
+
+        reversal = self.env['account.move.reversal'].with_context(active_model='account.move', active_ids=invoice.ids).create({
+            'journal_id': invoice.journal_id.id,
+        })
+        credit_note = self.env['account.move'].browse(reversal.refund_moves()['res_id'])
+        credit_note.action_post()
+
+        actual_xml, errors = self.env['account.edi.xml.pint_my']._export_invoice(credit_note)
+        self.assertFalse(errors)
+
+        with file_open('l10n_my_ubl_pint/tests/expected_xmls/credit_note_with_discount.xml', 'rb') as f:
+            expected_xml = f.read()
+
+        self.assertXmlTreeEqual(
+            self.get_xml_tree_from_string(actual_xml),
+            self.get_xml_tree_from_string(expected_xml),
+        )
+
+    def test_invoice_foreign_parties(self):
+        """ The SST ('NA' when not registered) and the supplier's TIN, whatever the parties' country, and nothing else:
+        not the generic VAT/GST nodes, nor the 'TAX' node of Norwegian suppliers (NO-R-002).
+        """
+        self.company_data['company'].partner_id.write({
+            'country_id': self.env.ref('base.no').id,
+            'state_id': False,
+            'vat': 'NO974760673MVA',
+            'peppol_eas': '0192',
+            'peppol_endpoint': '974760673',
+        })
+        self.partner_a.write({'country_id': self.env.ref('base.sg').id, 'state_id': False, 'vat': '200312345H'})
+        invoice = self.init_invoice('out_invoice', products=self.product_a, taxes=[])
+        invoice.action_post()
+
+        actual_xml, errors = self.env['account.edi.xml.pint_my']._export_invoice(invoice)
+        self.assertFalse(errors)
+
+        with file_open('l10n_my_ubl_pint/tests/expected_xmls/invoice_foreign_parties.xml', 'rb') as f:
+            expected_xml = f.read()
+
+        self.assertXmlTreeEqual(
+            self.get_xml_tree_from_string(actual_xml),
+            self.get_xml_tree_from_string(expected_xml),
+        )
+
+    def test_supplier_without_tin(self):
+        """ The supplier's TIN is mandatory (ibr-04-my), and 'NA' is only allowed for the SST number. A '/' VAT is no VAT. """
+        self.company_data['company'].partner_id.vat = '/'
+        invoice = self.init_invoice('out_invoice', products=self.product_a, taxes=[])
+        invoice.action_post()
+
+        _xml, errors = self.env['account.edi.xml.pint_my']._export_invoice(invoice)
+        self.assertEqual(errors, {"The TIN of company_1_data is missing: set it in its Tax ID [IBR-04-MY]."})
+
+    def test_tax_without_sst_registration(self):
+        """ Without SST registration, taxes are 'O' (outside of tax scope), which can't have a tax amount. """
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        invoice.action_post()
+
+        _xml, errors = self.env['account.edi.xml.pint_my']._export_invoice(invoice)
+        self.assertEqual(errors, {(
+            "If your business is registered for SST, please provide your registration number in your company details.\n"
+            "Otherwise, you are not allowed to charge sales or services taxes in the e-Invoice."
+        )})
