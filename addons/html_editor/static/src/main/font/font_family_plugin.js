@@ -92,6 +92,9 @@ export class FontFamilyPlugin extends Plugin {
     };
 
     updateCurrentFontFamily(ev) {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         const pendingIntent = this.dependencies.format.getPendingIntents()["fontFamily"];
         let currentFontFamily = pendingIntent?.applyStyle && pendingIntent.formatProps?.fontFamily;
         if (!currentFontFamily) {
