@@ -58,24 +58,37 @@ class AccountMove(models.Model):
             and self.l10n_ae_invoice_type == 'simplified'
         )
 
-    @api.depends('fiscal_position_id')
+    def _l10n_ae_transaction_type_depends(self):
+        depends = ['fiscal_position_id']
+        if 'recurring_invoice' in self.env['product.template']._fields:
+            depends.append('invoice_line_ids.product_id.recurring_invoice')
+        return depends
+
+    @api.depends(lambda self: self._l10n_ae_transaction_type_depends())
     def _compute_l10n_ae_transaction_type_ids(self):
-        """ A draft follows its fiscal position: an export under one that isn't for the UAE, not
-        otherwise. The other types are left as they are.
+        """ On drafts: Exports follows a foreign fiscal position, Continuous Supply is added for a
+        recurring product (sale_subscription). The other types are left as they are.
         """
         exports = self.env.ref('l10n_ae_ubl_pint.transaction_type_exports', raise_if_not_found=False)
+        continuous_supply = self.env.ref('l10n_ae_ubl_pint.transaction_type_continuous_supply', raise_if_not_found=False)
         for move in self:
-            transaction_types = move.l10n_ae_transaction_type_ids
+            transaction_types = move.l10n_ae_transaction_type_ids._origin
             if (
-                exports
-                and move.country_code == 'AE'
+                move.country_code == 'AE'
                 and move.state == 'draft'
                 and move.move_type in ('out_invoice', 'out_refund')
             ):
-                if move._l10n_ae_is_foreign_fiscal_position():
-                    transaction_types |= exports
-                else:
-                    transaction_types -= exports
+                if exports:
+                    if move._l10n_ae_is_foreign_fiscal_position():
+                        transaction_types |= exports
+                    else:
+                        transaction_types -= exports
+                if (
+                    continuous_supply
+                    and 'recurring_invoice' in self.env['product.template']._fields
+                    and any(move.invoice_line_ids.filtered(lambda line: line.display_type == 'product').product_id.mapped('recurring_invoice'))
+                ):
+                    transaction_types |= continuous_supply
             move.l10n_ae_transaction_type_ids = transaction_types
 
     def _l10n_ae_is_foreign_fiscal_position(self):
