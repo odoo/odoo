@@ -5,6 +5,7 @@ import { closestElement } from "@html_editor/utils/dom_traversal";
 import { Component, onMounted, onWillStart, useProps, t } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
+import { loadBundle } from "@web/core/assets";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { useSetupAction } from "@web/search/action_hook";
@@ -49,6 +50,7 @@ export class WebsiteBuilder extends Component {
             [this.translatedElements, this.allowedRootAttrs] = await Promise.all([
                 this.props.translation ? rpc("/website/get_translated_elements") : [],
                 rpc("/website/get_allowed_root_attrs", {}, { cache: true }),
+                this.props.translation && loadBundle("website.website_builder_translation_assets"),
             ]);
         });
         onMounted(() => {
