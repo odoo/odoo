@@ -3694,6 +3694,37 @@ class TestStockValuation(TestStockValuationCommon):
             {'account_id': self.product_avco_auto.categ_id.property_stock_valuation_account_id.id, 'debit': 10, 'credit': 0}
         ])
 
+    def test_inventory_adjustment_of_other_company_uses_its_accounts(self):
+        """ The entry of a move of a company must use the accounts of that company, whichever
+        company is the current one. """
+        # both companies are allowed, the main company is the current one
+        env = self.env(context=dict(self.env.context, allowed_company_ids=(self.company | self.other_company).ids))
+        product = self.product_standard_auto.with_env(env)
+        product.with_company(self.other_company).categ_id.property_valuation = 'real_time'
+        product.with_company(self.other_company).standard_price = 10
+        inventory_location = env['stock.location'].search([
+            ('company_id', '=', self.other_company.id),
+            ('usage', '=', 'inventory'),
+        ], limit=1)
+        inventory_location.valuation_account_id = self.other_company.account_stock_valuation_id.account_stock_variation_id
+        warehouse = env['stock.warehouse'].search([('company_id', '=', self.other_company.id)], limit=1)
+
+        quant = env['stock.quant'].with_context(inventory_mode=True).create({
+            'product_id': product.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'inventory_quantity': 1,
+        })
+        quant.action_apply_inventory()
+
+        account_move = env['stock.move'].search([
+            ('product_id', '=', product.id), ('company_id', '=', self.other_company.id),
+        ]).account_move_id
+        self.assertEqual(account_move.company_id, self.other_company)
+        self.assertEqual(
+            account_move.line_ids.filtered('debit').account_id,
+            product.with_company(self.other_company).categ_id.property_stock_valuation_account_id,
+        )
+
     def test_update_accounting_entries_multi_company(self):
         """Check that each company gets its own valuation correction in a mixed batch.
 
