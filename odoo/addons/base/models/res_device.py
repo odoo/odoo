@@ -117,10 +117,8 @@ class ResDeviceLog(models.Model):
     def _gc_device_log(self):
         # Keep the last device log
         # (even if the session file no longer exists on the filesystem)
-        query = SQL("""
-            DELETE FROM res_device_log log1
-            USING res_device_log log2
-            WHERE
+        limit = 1000
+        where_clause = SQL("""
                 log1.session_identifier = log2.session_identifier
                 AND log1.platform = log2.platform
                 AND log1.browser = log2.browser
@@ -128,12 +126,29 @@ class ResDeviceLog(models.Model):
                 AND log1.last_activity < log2.last_activity
         """)
         if cron_lastcall := self.env.context.get('lastcall'):
-            query = SQL(
+            where_clause = SQL(
                 '%s AND log2.last_activity >= %s',
-                query, cron_lastcall,
+                where_clause, cron_lastcall,
             )
+
+        query = SQL("""
+            DELETE FROM res_device_log
+            WHERE id IN (
+                SELECT log1.id
+                FROM res_device_log log1
+                WHERE EXISTS (
+                    SELECT 1
+                    FROM res_device_log log2
+                    WHERE %s
+                )
+                LIMIT %s
+            )
+        """, where_clause, limit)
+
         self.env.cr.execute(query)
-        _logger.info("GC device logs delete %d entries", self.env.cr.rowcount)
+        deleted_count = self.env.cr.rowcount
+        _logger.info("GC device logs delete %d entries", deleted_count)
+        return deleted_count, deleted_count == limit  # done, remaining
 
     @api.autovacuum
     def __update_revoked(self):
