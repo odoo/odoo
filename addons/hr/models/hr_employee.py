@@ -580,6 +580,11 @@ class HrEmployee(models.Model):
         if self.private_state_id:
             self.private_country_id = self.private_state_id.country_id
 
+    @api.onchange("private_country_id")
+    def _onchange_private_country_id(self):
+        if self.private_state_id.country_id != self.private_country_id:
+            self.private_state_id = False
+
     @api.model
     def _get_new_hire_field(self):
         """Return the name of the date(time) field used to compute ``newly_hired``.
