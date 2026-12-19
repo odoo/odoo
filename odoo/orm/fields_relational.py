@@ -865,6 +865,19 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
         records.env.remove_to_compute(self, records)
         self.write_batch([(records, value)])
 
+    @staticmethod
+    def _is_relative_write(value) -> bool:
+        """ Return whether the write value ``value`` is a list of commands that
+        apply on the field's current value, i.e., it does not start by
+        replacing it with a ``Command.set`` or ``Command.clear``.
+        """
+        return (
+            isinstance(value, list)
+            and bool(value)
+            and isinstance(value[0], (tuple, list))
+            and value[0][0] not in (Command.SET, Command.CLEAR)
+        )
+
     def write_batch(self, records_commands_list: list[tuple[BaseModel, typing.Any]], create: bool = False) -> None:
         raise NotImplementedError
 
