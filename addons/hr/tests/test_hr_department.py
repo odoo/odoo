@@ -1,4 +1,4 @@
-from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tests import new_test_user
 
 from odoo.addons.hr.tests.test_multi_company import TestMultiCompany
 
@@ -96,30 +96,13 @@ class TestHrDepartment(TestMultiCompany):
             'Expected action target to fall back to "hr.employee.public" when the user lacks "hr.group_hr_user", regardless of administration rights.'
         )
 
-
-@tagged('-at_install', 'post_install', 'is_tour')
-class TestHrDepartmentUi(HttpCase):
-    def test_department_plans_smart_button_no_plans(self):
-        """
-        A manager opening the department of one of their employees (through the
-        employee's page) must see 0 plans on the smart button, and clicking it
-        must not display any plan nor raise an error.
-        """
-        # Plans without department (e.g. Onboarding/Offboarding) count for every department
+    def test_department_plans_action_without_hr_rights(self):
         self.env['mail.activity.plan'].search([]).action_archive()
-
-        manager_user = new_test_user(self.env, login='plan_manager', groups='base.group_user')
-        manager = self.env['hr.employee'].create({
-            'name': 'Plan Manager',
-            'user_id': manager_user.id,
-        })
-        department = self.env['hr.department'].create({
-            'name': 'Department Without Plans',
-            'manager_id': manager.id,
-        })
-        self.env['hr.employee'].create({
-            'name': 'Employee Without Plans',
-            'department_id': department.id,
-            'parent_id': manager.id,
-        })
-        self.start_tour('/odoo', 'hr_department_no_plans_tour', login='plan_manager')
+        user = new_test_user(self.env, login='plan_manager', groups='base.group_user')
+        department = self.department.with_user(user)
+        self.assertEqual(department.plans_count, 0)
+        self.assertEqual(department.action_plan_from_department()['views'][0][1], 'list')
+        self.assertEqual(
+            self.department.with_user(self.env.ref('base.user_admin')).action_plan_from_department()['views'],
+            [(False, 'form')],
+        )

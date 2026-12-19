@@ -188,7 +188,7 @@ class HrDepartment(models.Model):
             ])
         else:
             action['domain'] = domain
-        if self.plans_count == 0 and self.env['mail.activity.plan'].has_access('create'):
+        if self.plans_count == 0 and self.env.user.has_groups('hr.group_hr_manager,base.group_system'):
             action['views'] = [(False, 'form')]
         return action
 

@@ -1,7 +1,15 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { expect, test } from "@odoo/hoot";
 import { queryOne } from "@odoo/hoot-dom";
-import { contains, defineModels, fields, models, mountView, onRpc } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    defineModels,
+    fields,
+    mockService,
+    models,
+    mountView,
+    onRpc,
+} from "@web/../tests/web_test_helpers";
 
 class Employee extends models.Model {
     _name = "hr.employee";
@@ -144,7 +152,7 @@ test("hr org chart: basic render", async () => {
     });
 });
 test("hr org chart: basic manager render", async () => {
-    expect.assertions(5);
+    expect.assertions(7);
 
     onRpc("/hr/get_org_chart", async (request) => {
         const { params: args } = await request.json();
@@ -190,6 +198,20 @@ test("hr org chart: basic manager render", async () => {
         };
     });
     onRpc("/hr/get_redirect_model", () => "hr.employee");
+    onRpc("/hr/get_subordinates", async (request) => {
+        const { params } = await request.json();
+        expect.step(`get_subordinates ${params.employee_id} ${params.subordinates_type}`);
+        return [4];
+    });
+    onRpc("hr.employee", "get_record_default_action", () => ({
+        type: "ir.actions.act_window",
+        res_model: "hr.employee",
+    }));
+    mockService("action", {
+        doAction(action) {
+            expect(action.domain).toEqual([["id", "in", [4]]]);
+        },
+    });
     await mountView({
         type: "form",
         resModel: "hr.employee",
@@ -216,6 +238,9 @@ test("hr org chart: basic manager render", async () => {
     expect(".o_org_chart_entry_self").toHaveCount(1, {
         message: "the chart should have only once the current employee",
     });
+    await contains(".o_org_chart_entry_manager button").click();
+    await contains(".o_org_chart_popup a.o_employee_sub_redirect[data-type='indirect']").click();
+    expect.verifySteps(["get_subordinates 1 indirect"]);
 });
 test("hr org chart: click on more managers button", async () => {
     const makeManager = (id) => ({
