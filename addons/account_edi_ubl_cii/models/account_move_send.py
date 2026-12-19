@@ -202,17 +202,21 @@ class AccountMoveSend(models.AbstractModel):
         # Always silently generate a Factur-X and embed it inside the PDF for inter-portability
         if invoice_data.get('ubl_cii_xml_options', {}).get('ubl_cii_format') in ('facturx', 'zugferd'):
             xml_facturx = invoice_data['ubl_cii_xml_attachment_values']['raw']
+        # Never embed a xml with xrechnung pdf
+        elif invoice_data.get('ubl_cii_xml_options', {}).get('ubl_cii_format') == 'xrechnung':
+            xml_facturx = b''
         else:
             xml_facturx = self.env['account.edi.xml.cii']._export_invoice(invoice)[0]
 
         # during tests, no wkhtmltopdf, create the attachment for test purposes
         if tools.config['test_enable']:
-            self.env['ir.attachment'].sudo().create({
-                'name': 'factur-x.xml',
-                'raw': xml_facturx,
-                'res_id': invoice.id,
-                'res_model': 'account.move',
-            })
+            if xml_facturx:
+                self.env['ir.attachment'].sudo().create({
+                    'name': 'factur-x.xml',
+                    'raw': xml_facturx,
+                    'res_id': invoice.id,
+                    'res_model': 'account.move',
+                })
             return
 
         # Read pdf content.
@@ -225,7 +229,8 @@ class AccountMoveSend(models.AbstractModel):
         writer = OdooPdfFileWriter()
         writer.cloneReaderDocumentRoot(reader)
 
-        writer.addAttachment('factur-x.xml', xml_facturx, subtype='text/xml', afrelationship='/Alternative')
+        if xml_facturx:
+            writer.addAttachment('factur-x.xml', xml_facturx, subtype='text/xml', afrelationship='/Alternative')
 
         # PDF-A.
         # An explicit facturx/zugferd format must always be PDF/A-3, whatever the company country is
