@@ -380,5 +380,6 @@ def showwarning_with_traceback(message, category, filename, lineno, file=None, l
     )
 
 def runbot(self, message, *args, **kws):
+    kws['stacklevel'] = kws.get('stacklevel', 1) + 1
     self.log(logging.RUNBOT, message, *args, **kws)
 logging.Logger.runbot = runbot

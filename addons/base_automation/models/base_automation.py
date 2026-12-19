@@ -973,6 +973,7 @@ class BaseAutomation(models.Model):
                 patch(Model, 'unlink', make_unlink())
 
             elif automation_rule.trigger == 'on_change':
+                _logger.runbot("adding _onchange_methods on %s", Model)
                 # register an onchange method for the automation_rule
                 method = make_onchange(automation_rule.id)
                 for field in automation_rule.on_change_field_ids:
@@ -983,13 +984,12 @@ class BaseAutomation(models.Model):
 
     def _unregister_hook(self):
         """ Remove the patches installed by _register_hook() """
-        NAMES = ['create', 'write', '_compute_field_value', 'unlink', '_onchange_methods', "message_post"]
+        patched_attrs = ('create', 'write', '_compute_field_value', 'unlink', '_onchange_methods', "message_post")
         for Model in self.env.registry.values():
-            for name in NAMES:
-                try:
+            for name in patched_attrs:
+                if (att := Model.__dict__.get(name)) is not None:
                     delattr(Model, name)
-                except AttributeError:
-                    pass
+                    _logger.runbot("removed %s.%s (%r)", Model._name, name, att)
 
     @api.model
     def _get_calendar(self, automation, record):
