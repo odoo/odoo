@@ -1444,7 +1444,7 @@ class DiscussChannel(models.Model):
                 "is_follower": False,
                 "groups": [],
                 "lang": member.partner_id.lang,
-                "notif": "web_push",
+                "notif": "push",
                 "share": member.partner_id.partner_share,
                 "type": "customer",
                 "uid": False,
@@ -1517,11 +1517,11 @@ class DiscussChannel(models.Model):
         # MailThread._notify_thread calls it whatever the recipients, and a channel has no email one
         return True
 
-    def _notify_thread_by_web_push(self, message, recipients_data, **kwargs):
-        # only notify "web_push" recipients in discuss channels.
-        # exclude "inbox" recipients in discuss channels as inbox and web push can be mutually exclusive.
-        # the user can turn off the web push but receive notifs via inbox if they want to.
-        MailThread._notify_thread_by_web_push(self, message, [r for r in recipients_data if r["notif"] == "web_push"], **kwargs)
+    def _notify_get_recipients_for_extra_notifications(self, message, recipients_data):
+        # only notify "push" recipients in discuss channels, which respects recipients' notification preferences.
+        return MailThread._notify_get_recipients_for_extra_notifications(
+            self, message, [r for r in recipients_data if r["notif"] == "push"],
+        )
 
     def _get_allowed_message_params(self):
         return MailThread._get_allowed_message_params(self) | {"special_mentions", "parent_id"}
@@ -1707,15 +1707,16 @@ class DiscussChannel(models.Model):
 
     # web push: DiscussChannel._notify_thread_by_web_push
     # -> MailThread._notify_thread_by_web_push
-    #   -> _notify_get_recipients_for_extra_notifications
+    #   -> DiscussChannel._notify_get_recipients_for_extra_notifications
+    #     -> MailThread._notify_get_recipients_for_extra_notifications
     #   -> DiscussChannel._notify_by_web_push_prepare_payload
     #     -> MailThread._notify_by_web_push_prepare_payload -> _notify_by_push_get_body
     # mail_mobile's OCN payload calls _notify_by_push_get_body too.
     def _notify_by_push_get_body(self, *args, **kwargs):
         return MailThread._notify_by_push_get_body(self, *args, **kwargs)
 
-    def _notify_get_recipients_for_extra_notifications(self, *args, **kwargs):
-        return MailThread._notify_get_recipients_for_extra_notifications(self, *args, **kwargs)
+    def _notify_thread_by_web_push(self, *args, **kwargs):
+        MailThread._notify_thread_by_web_push(self, *args, **kwargs)
 
     # access: ThreadController._get_thread_with_access and
     # mail.message._get_with_access call _get_thread_with_access on the thread
