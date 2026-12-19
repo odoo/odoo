@@ -273,15 +273,20 @@ body {
         }
     }
 
+    // The header covers the top of <main>, keep the breadcrumb below it.
     &.o_header_overlay div.o_page_breadcrumb {
-        @include o-position-absolute(auto, auto, auto, auto);
+        @include o-position-absolute(var(--o-header-height), auto, auto, auto);
         z-index: 1 !important;
         width: 100%;
     }
 
+    > main:has(> .o_page_breadcrumb) {
+        position: relative;
+    }
+
     > main.o_breadcrumb_overlay {
         div.o_page_breadcrumb {
-            @include o-position-absolute(auto, auto, auto, auto);
+            position: absolute;
             z-index: 1 !important;
             width: 100%;
             a, .breadcrumb-item, li::before {
@@ -358,6 +363,10 @@ body {
             @include media-breakpoint-up(md) {
                 padding-top: $grid-gutter-width;
                 padding-bottom: $grid-gutter-width * 1.5;
+
+                &.o_header_overlay > main > .o_page_breadcrumb {
+                    top: calc(var(--o-header-height) - #{$grid-gutter-width});
+                }
             }
         } @else if o-website-value('layout') == 'postcard' {
             @include media-breakpoint-up(md) {
@@ -378,14 +387,43 @@ body {
                 }
                 > main, > footer {
                     @include border-radius($-border-radius);
-
-                    .oe_structure > :first-child {
-                        @include border-top-radius($-inner-border-radius);
-                    }
                 }
-                > main .oe_structure > :last-child,
+                &:not(.o_header_overlay) > main > .o_page_breadcrumb,
+                &:not(.o_header_overlay) > main > .o_page_breadcrumb > nav {
+                    @include border-top-radius($-inner-border-radius);
+                }
                 .o_footer_copyright {
                     @include border-bottom-radius($-inner-border-radius);
+                }
+                // Round the first and last snippets shown on screen. Background
+                // layers (parallax, filter, shape) read their radius from the
+                // --box-border-* variables, so set those too.
+                @each $from, $to, $hidden in (md, lg, ".o_snippet_mobile_invisible"),
+                                             (lg, null, ".o_snippet_desktop_invisible") {
+                    @include media-breakpoint-between($from, $to) {
+                        // Shown at this screen size, or shown again in the editor.
+                        $shown: ":not(#{$hidden}:not(.o_snippet_override_invisible), .o_conditional_hidden)";
+                        // First/last shown snippet of the first/last non-empty .oe_structure.
+                        $first: ":nth-child(1 of .oe_structure:has(> #{$shown})) > :nth-child(1 of #{$shown})";
+                        $last: ":nth-last-child(1 of .oe_structure:has(> #{$shown})) > :nth-last-child(1 of #{$shown})";
+
+                        > :is(main, footer) #{$first} {
+                            @include border-top-radius($-inner-border-radius);
+                            --box-border-top-left-radius: #{$-inner-border-radius};
+                            --box-border-top-right-radius: #{$-inner-border-radius};
+                        }
+                        // A breadcrumb above the first snippet takes the top corners.
+                        &:not(.o_header_overlay) > main:not(.o_breadcrumb_overlay):has(> .o_page_breadcrumb:not(.d-none)) #{$first} {
+                            @include border-top-radius(0);
+                            --box-border-top-left-radius: 0;
+                            --box-border-top-right-radius: 0;
+                        }
+                        > main #{$last} {
+                            @include border-bottom-radius($-inner-border-radius);
+                            --box-border-bottom-left-radius: #{$-inner-border-radius};
+                            --box-border-bottom-right-radius: #{$-inner-border-radius};
+                        }
+                    }
                 }
             }
         }
