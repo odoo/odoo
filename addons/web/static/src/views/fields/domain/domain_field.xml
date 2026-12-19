@@ -30,9 +30,20 @@
                                     </div>
                                 </div>
                             </t>
+<<<<<<< a0f6390ad568427015a5a815821ae7961f8389e1
                             <t t-if="this.state.isValid">
                                 <button class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="this.onButtonClick">
                                     <t t-out="this.state.recordCount" /><t t-if="this.state.hasLimitedCount">+</t> record(s)
+||||||| c6591a93120c88df7909313a34d1d371d0f0fc9f
+                            <t t-if="state.isValid">
+                                <button class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+=======
+                            <t t-if="state.isValid">
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" data-tooltip="Show matching records" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+>>>>>>> 68f64534f6778c05875423b2f138d788f1d04589
                                 </button>
                             </t>
                         </div>
@@ -59,9 +70,20 @@
                             <i class="fa fa-circle-o-notch fa-spin ms-2" role="img" aria-label="Loading" title="Loading" />
                         </t>
                         <t t-else="">
+<<<<<<< a0f6390ad568427015a5a815821ae7961f8389e1
                             <t t-if="this.state.isValid">
                                 <button class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="this.onButtonClick">
                                     <t t-out="this.state.recordCount" /><t t-if="this.state.hasLimitedCount">+</t> record(s)
+||||||| c6591a93120c88df7909313a34d1d371d0f0fc9f
+                            <t t-if="state.isValid">
+                                <button class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+=======
+                            <t t-if="state.isValid">
+                                <span t-if="state.recordCount === null" class="o_domain_no_access text-muted" t-att-data-tooltip="state.accessErrorMessage">No Access</span>
+                                <button t-else="" class="btn btn-sm btn-link o_domain_show_selection_button" type="button" t-on-click.stop="onButtonClick">
+                                    <t t-esc="state.recordCount" /><t t-if="state.hasLimitedCount">+</t> record(s)
+>>>>>>> 68f64534f6778c05875423b2f138d788f1d04589
                                 </button>
                             </t>
                             <t t-else="">
