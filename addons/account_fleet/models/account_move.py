@@ -114,7 +114,7 @@ class AccountMoveLine(models.Model):
             'service_type_id': vendor_bill_service.id,
             'vehicle_id': self.vehicle_id.id,
             'vendor_id': self.partner_id.id,
-            'description': self.name,
+            'description': self.label,
             'account_move_line_id': self.id,
         }
 

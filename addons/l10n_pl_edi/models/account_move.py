@@ -75,7 +75,7 @@ class AccountMove(models.Model):
             errors['tax_missing'] = {'message': self.env._(
                 "These lines have no tax mapped to a KSeF tax rate: %(lines)s\n"
                 "If no VAT applies, use the 0%% or the exempt tax.\n",
-                lines=", ".join(untaxed_lines.mapped(lambda line: line.name or line.product_id.display_name or ''))
+                lines=", ".join(untaxed_lines.mapped(lambda line: line.label or ''))
             )}
         return errors
 

@@ -349,7 +349,7 @@ class AccountMove(models.Model):
                 lines_without_product |= line
             elif not (line.product_id.l10n_eg_eta_code or line.product_id.barcode):
                 products_without_code |= line.product_id
-            if len(line.name or '') > 500:
+            if len(line.with_context(display_default_code=False).label or '') > 500:
                 invalid_line_names |= line
 
         if lines_without_product:

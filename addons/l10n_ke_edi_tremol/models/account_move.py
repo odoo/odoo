@@ -98,10 +98,10 @@ class AccountMove(models.Model):
             for line in self.invoice_line_ids.filtered(lambda l: l.display_type == 'product'):
                 vat_taxes = line.tax_ids.filtered(lambda tax: tax.amount in (16, 8, 0))
                 if not vat_taxes or len(vat_taxes) > 1:
-                    move_errors.append(_("On line %s, you must select one and only one VAT tax.", line.name))
+                    move_errors.append(_("On line %s, you must select one and only one VAT tax.", line.label))
                 else:
                     if vat_taxes[0].amount == 0 and not line.tax_ids[0].l10n_ke_item_code_id:
-                        move_errors.append(_("On line %s, a tax with a KRA item code must be selected, since the tax is 0%% or exempt.", line.name))
+                        move_errors.append(_("On line %s, a tax with a KRA item code must be selected, since the tax is 0%% or exempt.", line.label))
 
             if move_errors:
                 errors.append((move.name, move_errors))

@@ -249,7 +249,7 @@ class AccountMove(models.Model):
                 currency_round_other_currency.round(abs(gd.price_subtotal))
             values['global_discounts'].append(
                 {
-                    'name': gd.name,
+                    'name': gd.label,
                     'global_discount_main_value': main_value,
                     'global_discount_second_value': second_value if second_value != main_value else False,
                     'tax_ids': gd.tax_ids,
