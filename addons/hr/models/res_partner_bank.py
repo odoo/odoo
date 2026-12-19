@@ -36,10 +36,6 @@ class ResPartnerBank(models.Model):
         matching_employees = self.env['hr.employee'].sudo().search([('id', operator, value)])
         return [('id', 'in', matching_employees.bank_account_ids.ids)]
 
-    def action_open_allocation_wizard(self):
-        self.ensure_one()
-        return self.employee_id.action_open_allocation_wizard()
-
     @api.depends('partner_id', 'partner_id.employee_ids.bank_account_ids')
     def _compute_employee_id(self):
         for bank in self:
