@@ -1235,7 +1235,7 @@ class AccountMove(models.Model):
             move.amount_tax_signed = -total_tax
             move.amount_total_signed = abs(total) if move.move_type == 'entry' else -total
             move.amount_total_in_currency_signed = abs(move.amount_total) if move.move_type == 'entry' else -(sign * move.amount_total)
-            if move.state == 'draft':
+            if move.state == 'draft' and not move.id:
                 # The payment term lines are only synchronized when saving: follow the lines being edited.
                 tax_totals = move.tax_totals or {}
                 move.amount_residual = tax_totals.get('total_amount_currency', 0.0) + sign * total_reconciled_currency
