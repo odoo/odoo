@@ -40,7 +40,7 @@ registry.category("web_tour.tours").add('website_event_booth_tour', {
     expectUnloadPage: true,
 }, {
     content: 'Order summary',
-    trigger: 'h4:contains("Order summary")',
+    trigger: 'h1:contains("Order summary")',
 },
 ...wsTourUtils.assertCartAmounts({
     taxes: '20.00',

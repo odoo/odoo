@@ -8,6 +8,7 @@
             redirect.f="/shop/checkout"
             same_shipping="bool(order.partner_shipping_id==order.partner_invoice_id or only_services)">
             <div id="shop_checkout">
+                <h1 class="visually-hidden">Checkout</h1>
                 <t t-if="order._has_deliverable_products()">
                     <div class="mb-4">
                         <t t-call="website_sale.delivery_form" selected_dm_id="order.carrier_id.id"/>
@@ -27,7 +28,7 @@
             - selected_dm_id: The selected delivery method id.
         -->
         <form id="o_delivery_form" class="o_delivery_form">
-            <h4 class="mb-3">Delivery method</h4>
+            <h2 class="h4 mb-3">Delivery method</h2>
             <ul t-if="delivery_methods" id="o_delivery_methods" class="list-group">
                 <t t-foreach="delivery_methods" t-as="dm">
                     <li name="o_delivery_method" class="list-group-item">
@@ -136,7 +137,7 @@
         />
         <div id="delivery_address_list">
             <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-                <h5 name="delivery_address_title" class="mb-0">Delivery address</h5>
+                <h2 name="delivery_address_title" class="h5 mb-0">Delivery address</h2>
                 <!-- We don't allow public users to have multiple delivery addresses. -->
                 <a
                     t-if="not order.website_id.is_public_user()"
@@ -162,9 +163,9 @@
         <t t-set="has_delivery" t-value="order._has_deliverable_products()"/>
         <div id="billing_address_list" class="mb-3 pt-2">
             <div class="d-flex justify-content-between align-items-start gap-3">
-                <p t-attf-class="mb-0 {{only_services and 'h4' or 'h5'}}">
+                <h2 t-attf-class="mb-0 {{only_services and 'h4' or 'h5'}}">
                     Billing address
-                </p>
+                </h2>
                 <a
                     role="button"
                     t-att-href="new_address_url"
@@ -229,10 +230,10 @@
             <div class="o_customer_address_fill">
                 <div>
                     <t t-if="not is_anonymous_cart">
-                        <h4 class="mb-3">
+                        <h1 class="h4 mb-3">
                             <t t-if="partner_sudo">Edit address</t>
                             <t t-else="">New address</t>
-                        </h4>
+                        </h1>
                     </t>
                     <div id="errors"/> <!-- for js -->
                     <form
@@ -250,7 +251,7 @@
                     >
                         <t t-if="is_anonymous_cart">
                             <div class="d-flex flex-column flex-md-row align-items-center justify-content-between mb-1">
-                                <h4 class="w-100 w-md-auto">Details</h4>
+                                <h1 class="h4 w-100 w-md-auto">Details</h1>
                                 <div
                                     t-if="website.account_on_checkout != 'disabled'"
                                     class="o_address_signin d-flex d-md-block justify-content-between align-items-center p-3 p-md-0 w-100 text-md-end"

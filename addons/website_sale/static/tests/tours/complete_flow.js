@@ -51,7 +51,7 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_1', {
             expectUnloadPage: true,
         },
         {
-            trigger: 'h4:contains("New address")',
+            trigger: 'h1:contains("New address")',
         },
         ...tourUtils.fillAddressForm(
             {
@@ -79,7 +79,7 @@ registry.category("web_tour.tours").add('website_sale.complete_flow_1', {
             expectUnloadPage: true,
         },
         {
-            trigger: 'h4:contains("Edit address")',
+            trigger: 'h1:contains("Edit address")',
         },
         {
             content: "Change billing address form",

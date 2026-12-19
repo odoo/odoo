@@ -133,12 +133,12 @@ registerWebsitePreviewTour(
         },
         ...clickOnEditAndWaitEditMode(),
         {
-            trigger: ":iframe .s_dynamic_snippet_title h4",
+            trigger: ":iframe .s_dynamic_snippet_title h2",
             run: "click",
         },
         {
             content: "Edit the alternative products section header",
-            trigger: `:iframe .container[contenteditable="true"] h4`,
+            trigger: `:iframe .container[contenteditable="true"] .s_dynamic_snippet_title h2`,
             run: function () {
                 this.anchor.textContent = "Edited Alternative";
                 this.anchor.dispatchEvent(new Event("input", { bubbles: true }));

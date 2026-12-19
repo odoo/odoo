@@ -383,6 +383,7 @@
                             </header>
 
                             <div t-if="products" class="o_wsale_products_grid_table_wrapper">
+                                <h2 class="visually-hidden">Products</h2>
                                 <t t-set="grid_md_allow_custom_cols" t-value="hasLeftColumn"/>
                                 <t
                                     t-set="grid_md_use_3col"
@@ -443,12 +444,12 @@
                                         <div class="mt-5 mb-3">
                                             <t t-call="website.empty_search_svg"/>
                                         </div>
-                                        <h3
-                                            class="mt8"
+                                        <h2
+                                            class="h3 mt8"
                                             style="text-align: center;"
                                         >
                                             No results
-                                        </h3>
+                                        </h2>
                                         <p style="text-align: center;">
                                             Try to refine your search criteria.
                                         </p>
@@ -457,7 +458,7 @@
                                         <div class="mt-5 mb-3">
                                             <t t-call="website.empty_search_svg"/>
                                         </div>
-                                        <h3 class="mt8" style="text-align: center;">No results</h3>
+                                        <h2 class="h3 mt8" style="text-align: center;">No results</h2>
                                         <p style="text-align: center;">
                                             No results for "<strong t-out='search'/>"<t t-if="category"> in category "<strong t-out="category.display_name"/>"</t>.
                                         </p>

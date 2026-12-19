@@ -22,10 +22,10 @@
         <t t-set="gift_cards" t-value="order.coupon_point_ids.filtered(lambda pe: pe.coupon_id.program_id.program_type == 'gift_card').coupon_id"/>
         <div class="card mt-3" t-if="gift_cards and order.state in ('sale', 'done')">
             <div class="card-body">
-                <h6 t-if="not hide_intro" class="mb-3">
+                <h2 t-if="not hide_intro" class="h6 mb-3">
                     <t t-if="len(gift_cards) > 1">Your gift cards are ready to use</t>
                     <t t-else="">Your gift card is ready to use</t>
-                </h6>
+                </h2>
                 <div class="row row-cols-2">
                     <t t-foreach="gift_cards" t-as="gift_card">
                         <small t-attf-class="col-12 mb-1 text-muted #{'mt-4' if not gift_card_first else ''}">

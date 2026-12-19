@@ -16,7 +16,7 @@ registry.category("web_tour.tours").add('website_sale_loyalty.promotions', {
         ...submitCouponCode('testcode'),
         {
             content: "check reward product",
-            trigger: 'div>h6:contains("10.0% discount on total amount")',
+            trigger: 'div>h2:contains("10.0% discount on total amount")',
         },
         {
             content: "check loyalty points",
@@ -25,7 +25,7 @@ registry.category("web_tour.tours").add('website_sale_loyalty.promotions', {
         /* 2. Add some cabinet to get a free one, play with quantity */
         {
             content: "go to shop",
-            trigger: 'div>h6:contains("10.0% discount on total amount")',
+            trigger: 'div>h2:contains("10.0% discount on total amount")',
             run: function () {
                 rpc('/web/dataset/call_kw/account.tax/create', {
                     model: 'account.tax',
@@ -79,7 +79,7 @@ registry.category("web_tour.tours").add('website_sale_loyalty.promotions', {
         },
         {
             content: "check free product is added",
-            trigger: '#wrap:has(div h6:contains("Free Product - Small Cabinet"))',
+            trigger: '#wrap:has(div h2:contains("Free Product - Small Cabinet"))',
         },
         {
             content: "remove one cabinet from cart",
@@ -88,7 +88,7 @@ registry.category("web_tour.tours").add('website_sale_loyalty.promotions', {
         },
         {
             content: "check free product is removed",
-            trigger: '#wrap:not(:has(div h6:contains("Free Product - Small Cabinet")))',
+            trigger: '#wrap:not(:has(div h2:contains("Free Product - Small Cabinet")))',
         },
         /* 4. Check /shop/payment does not break the `merged discount lines split per tax` (eg: with _compute_tax_ids) */
         {

@@ -8,7 +8,7 @@ import {
 function applyForAJob(jobName, application) {
     return [{
         content: "Select Job",
-        trigger: `.oe_website_jobs h3:contains(${jobName})`,
+        trigger: `.oe_website_jobs h2:contains(${jobName})`,
         run: "click",
         expectUnloadPage: true,
     }, {

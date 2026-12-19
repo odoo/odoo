@@ -110,7 +110,7 @@ registry.category("web_tour.tours").add('website_sale.add_to_cart_snippet', {
         {
             // wait for the page to load, as the next check was sometimes too fast
             content: "Wait for the redirection to the cart page",
-            trigger: ":iframe h4:contains(order summary)",
+            trigger: ":iframe h1:contains(order summary)",
         },
         ...assertCartContains({ productName: 'Product No Variant', backend: true }),
         ...assertCartContains({ productName: 'Product Yes Variant 1', combinationName: 'Red', backend: true }),

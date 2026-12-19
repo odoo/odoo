@@ -10,12 +10,12 @@ registry.category("web_tour.tours").add('website_sale_loyalty.gift_card', {
         ...submitCouponCode('GIFT_CARD'),
         {
             content: 'check gift card line',
-            trigger: "#cart_products div>h6:contains(PAY WITH GIFT CARD)",
+            trigger: "#cart_products div>h2:contains(PAY WITH GIFT CARD)",
         },
         ...submitCouponCode('10PERCENT'),
         {
             content: "Check promo",
-            trigger: "#cart_products div>h6:contains(10% on your order)",
+            trigger: "#cart_products div>h2:contains(10% on your order)",
         },
         {
             content: "Click on Continue Shopping",

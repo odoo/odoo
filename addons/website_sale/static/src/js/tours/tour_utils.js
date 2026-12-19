@@ -110,8 +110,9 @@ export function assertCartContains({
     quantity = false,
 } = {}) {
     const baseTrigger = '#cart_products div.o_cart_product';
-    const productTrigger = `${baseTrigger} h6:contains(${productName})`;
-    const lineTrigger = `${baseTrigger}:has(h6:contains(${productName}))`;
+    // Products are headings but combo items are not: rely on their shared class.
+    const productTrigger = `${baseTrigger} .h6:contains(${productName})`;
+    const lineTrigger = `${baseTrigger}:has(.h6:contains(${productName}))`;
 
     const steps = [{
         content: `Checking if ${productName} is in the cart`,
@@ -152,7 +153,7 @@ export function assertCartContains({
     }
 
     if (price) {
-        const priceTrigger = `${lineTrigger} h6[name='website_sale_cart_line_price'] .oe_currency_value:contains(${price})`;
+        const priceTrigger = `${lineTrigger} [name='website_sale_cart_line_price'] .oe_currency_value:contains(${price})`;
         steps.push({
             content: `Checking if the cart line holds the expected price.`,
             trigger: `${backend ? ":iframe" : ""} ${priceTrigger}`,

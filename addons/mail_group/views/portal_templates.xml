@@ -20,7 +20,7 @@
             </div>
             <div t-if="mail_groups" class="container mt32">
                 <div t-if="'unsubscribe' in request.params" class="offset-lg-9 col-lg-3 alert alert-info" role="status">
-                    <h5>Need to unsubscribe? <br/>It's right here! <span class="oi oi-2x float-end" data-icon="south" role="img" aria-label="" title="Read this !"/></h5>
+                    <p class="h5">Need to unsubscribe? <br/>It's right here! <span class="oi oi-2x float-end" data-icon="south" role="img" aria-label="" title="Read this !"/></p>
                 </div>
                 <t t-foreach="mail_groups" t-as="group_data">
                     <t t-set="group" t-value="group_data['group']"/>
@@ -75,14 +75,14 @@
     <template id="group_messages" name="Message Threads">
         <t t-call="portal.portal_layout">
             <section class="container">
-                <div class="row w-100 mt-4">
-                    <div class="col-lg-3">
+                <div class="row w-100 mt-4 o_mg_layout">
+                    <div class="col-lg-9 o_mg_layout_title">
+                        <t t-call="mail_group.group_name"/>
+                    </div>
+                    <div class="col-lg-3 o_mg_layout_sidebar">
                         <t t-call="mail_group.group_archive_menu"/>
                     </div>
-                    <div class="col-lg-9">
-                        <div>
-                            <t t-call="mail_group.group_name"/>
-                        </div>
+                    <div class="col-lg-9 o_mg_layout_content">
                         <div>
                             <t t-call="portal.pager"/>
                         </div>
@@ -103,34 +103,34 @@
         <t t-set="additional_title"><t t-out="message.subject"/></t>
         <t t-call="portal.portal_layout" additional_title="additional_title">
             <section class="container">
-                <div class="row w-100 mt-4">
-                    <div class="col-lg-3">
+                <div class="row w-100 mt-4 o_mg_layout">
+                    <div class="col-lg-9 o_mg_layout_title">
+                        <t t-call="mail_group.group_name"/>
+                    </div>
+                    <div class="col-lg-3 o_mg_layout_sidebar">
                         <t t-call="mail_group.group_archive_menu"/>
                     </div>
-                    <div class="col-lg-9 o_mg_message">
-                        <div>
-                            <t t-call="mail_group.group_name"/>
-                        </div>
+                    <div class="col-lg-9 o_mg_message o_mg_layout_content">
                         <div class="row">
-                            <h4 t-if="prev_message" t-attf-class="{{'col-lg-6' if next_message else ''}}">
+                            <p t-if="prev_message" t-attf-class="h4 {{'col-lg-6' if next_message else ''}}">
                                 <a t-attf-href="/groups/#{slug(group)}/#{slug(prev_message)}?#{mode and 'mode=%s' % mode or ''}">
                                     <i class="oi" data-icon="west" role="img" aria-label="Previous message" title="Previous message"/> <t t-out="prev_message.subject"/>
                                 </a>
-                            </h4>
-                            <h4 t-if="next_message" t-attf-class="{{'col-lg-6' if prev_message else ''}} text-end">
+                            </p>
+                            <p t-if="next_message" t-attf-class="h4 {{'col-lg-6' if prev_message else ''}} text-end">
                                 <a t-attf-href="/groups/#{slug(group)}/#{slug(next_message)}?#{mode and 'mode=%s' % mode or ''}">
                                     <t t-out="next_message.subject"/> <i class="oi" data-icon="east" role="img" aria-label="Next message" title="Next message"/>
                                 </a>
-                            </h4>
+                            </p>
                         </div>
                         <div class="d-flex">
                             <div class="flex-grow-1">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h4 class="card-title d-flex flex-row justify-content-start align-items-center">
+                                        <h2 class="h4 card-title d-flex flex-row justify-content-start align-items-center">
                                             <img t-if="message.author_id.active and message.author_id.image_128" t-att-src="image_data_uri(message.author_id.image_128)" class="rounded o_image_40_cover me-2"/>
                                             <span t-out="message.subject"/>
-                                        </h4>
+                                        </h2>
                                         <div class="card-text overflow-hidden" t-field="message.body"/>
                                         <t t-call="mail_group.message_footer"/>
                                         <t t-call="mail_group.message_attachments"/>
@@ -140,15 +140,15 @@
                         </div>
                         <t t-set="group_message_child_ids" t-value="message.group_message_child_ids.filtered(lambda m: m.moderation_status == 'accepted')"/>
                         <div t-if="group_message_child_ids" class="o_mg_replies mt-3">
-                            <h4 class="o_page_header">Follow-Ups</h4>
+                            <h2 class="h4 o_page_header">Follow-Ups</h2>
                             <t t-call="mail_group.messages_short"
                                 messages="group_message_child_ids[:replies_per_page]"
                                 msg_more_count="len(group_message_child_ids) - replies_per_page"
                                 parent_message="message"/>
                         </div>
                         <div t-if="message.group_message_parent_id and message.group_message_parent_id.moderation_status == 'accepted'">
-                            <h4 class="o_page_header">Reference</h4>
-                            <t t-call="mail_group.messages_short" messages="[message.group_message_parent_id]"/>
+                            <h2 class="h4 o_page_header">Reference</h2>
+                            <t t-call="mail_group.messages_short" messages="[message.group_message_parent_id]" title_level="3"/>
                         </div>
                     </div>
                 </div>
@@ -157,6 +157,8 @@
     </template>
 
     <template id="messages_short">
+        <!-- The messages of a thread are titled one level below the list they are part of -->
+        <t t-set="title_level" t-value="title_level or (3 if parent_message else 2)"/>
         <div>
             <ul t-if="messages" class="list-unstyled">
                 <li t-foreach="messages" t-as="message" class="d-flex mt-3">
@@ -164,10 +166,12 @@
                         <div class="card">
                             <div class="o_mg_ribbon" t-if="message.moderation_status == 'pending_moderation'"><span class="bg-warning">Pending</span></div>
                             <div class="card-body">
-                                <h5 class="card-title d-flex flex-row justify-content-start align-items-center">
+                                <t t-set="message_title">
                                     <img t-if="message.author_id.active and message.author_id.image_128" t-att-src="image_data_uri(message.author_id.image_128)" class="rounded o_image_40_cover me-2"/>
                                     <a t-attf-href="/groups/#{slug(group)}/#{slug(message)}?mode=#{mode}&amp;date_begin=#{date_begin}&amp;date_end=#{date_end}" t-out="message.subject"/>
-                                </h5>
+                                </t>
+                                <h2 t-if="title_level == 2" class="h5 card-title d-flex flex-row justify-content-start align-items-center" t-out="message_title"/>
+                                <h3 t-else="" class="h5 card-title d-flex flex-row justify-content-start align-items-center" t-out="message_title"/>
                                 <div class="card-text overflow-hidden" t-field="message.body"/>
                                 <t t-call="mail_group.message_footer"/>
                                 <t t-call="mail_group.message_attachments"/>
@@ -287,10 +291,10 @@
             <h1 t-out="group.name"/>
             <span t-if="group.is_closed" class="ms-2 badge bg-warning">Closed</span>
         </div>
-        <h4 class="text-center text-muted" t-if="group.alias_email and not group.is_closed">
+        <p class="h4 text-center text-muted" t-if="group.alias_email and not group.is_closed">
             <i class="oi" data-icon="mail" role="img" aria-label="Alias" title="Alias"/>
             <a class="text-break" t-attf-href="mailto:#{group.alias_email}" t-field="group.alias_email"/>
-        </h4>
+        </p>
     </template>
 
     <template id="portal_breadcrumbs_group" name="Portal layout : mail group menu entry" inherit_id="portal.portal_breadcrumbs" priority="15">

@@ -187,7 +187,7 @@
 
                         <div t-if="task.user_ids or task.partner_id" class="d-flex flex-column gap-4 mt-3">
                             <div t-if="task.user_ids">
-                                <h6 class="flex-basis-100"><small class="text-muted">Assignees</small></h6>
+                                <div class="h6 flex-basis-100"><small class="text-muted">Assignees</small></div>
                                 <t t-foreach="task.user_ids" t-as="user">
                                     <t t-call="portal.portal_my_contact"
                                         _contact_no_card="True"
@@ -199,7 +199,7 @@
                                 </t>
                             </div>
                             <div class="col-12 d-flex flex-column" t-if="task.partner_id">
-                                <h6><small class="text-muted">Customer</small></h6>
+                                <div class="h6"><small class="text-muted">Customer</small></div>
                                 <t t-if="task.partner_id">
                                     <t t-call="portal.portal_my_contact"
                                         _contact_no_card="True"
@@ -221,10 +221,10 @@
                             <div class="row justify-content-between mb-3">
                                 <div class="col-12 col-md-9">
                                     <div class="d-flex gap-2">
-                                        <h3 class="my-0">
+                                        <h1 class="h3 my-0">
                                             <span t-field="task.name"/>
                                             <small class="text-muted d-none d-md-inline">(#<span t-field="task.id"/>)</small>
-                                        </h3>
+                                        </h1>
                                     </div>
                                 </div>
                                 <div class="col-auto">
@@ -260,12 +260,12 @@
 
                             <div class="row" t-if="task.description or task.attachment_ids">
                                 <div t-if="not is_html_empty(task.description)" class="mb-4 mb-md-0">
-                                    <h5 class="mb-1">Description</h5>
+                                    <h2 class="h5 mb-1">Description</h2>
                                     <hr class="mt-1 mb-2"/>
                                     <div class="py-1 px-2 bg-100 small overflow-auto table-responsive mb-4" t-field="task.description"/>
                                 </div>
                                 <div t-if="task.attachment_ids" class="o_project_portal_attachments">
-                                    <h5 class="mb-1">Attachments</h5>
+                                    <h2 class="h5 mb-1">Attachments</h2>
                                     <hr class="mt-1 mb-2"/>
                                     <div class="row">
                                         <t t-foreach="task.attachment_ids" t-as="attachment">
