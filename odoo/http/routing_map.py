@@ -206,7 +206,7 @@ def route(
             assert 'bearer_scope' in routing, "bearer_scope must be set for auth='bearer'"
 
         @functools.wraps(endpoint)
-        def route_wrapper(self, *args, **params):
+        def route_wrapper(self, /, *args, **params):
             params_ok = filter_kwargs(endpoint, params)
             params_ko = set(params) - set(params_ok)
             if params_ko:
