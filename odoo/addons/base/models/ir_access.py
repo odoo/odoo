@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
+from odoo.orm.environments import Restriction
 from odoo.tools import SQL, frozendict
 from odoo.tools.safe_eval import safe_eval, time
 from odoo.tools.translate import _lt
@@ -38,6 +39,9 @@ IN_SELECTION = {
     'unlink': frozenset(key for key in CRUD_SELECTION if 'd' in key),
 }
 
+# the letter of each operation in CRUD_SELECTION
+CRUD_LETTER = {'read': 'r', 'write': 'u', 'create': 'c', 'unlink': 'd'}
+
 OPERATION_NAME = {
     'read': _lt("read"),
     'write': _lt("write"),
@@ -51,6 +55,23 @@ ACCESS_ERROR_MESSAGE = {
     'create': _lt("You are not allowed to create '%(document_kind)s' (%(document_model)s) records."),
     'unlink': _lt("You are not allowed to delete '%(document_kind)s' (%(document_model)s) records."),
 }
+
+
+class ScopedUser:
+    """ The user as seen by access domains when the access scope of the
+    environment adjusts its groups: ``all_group_ids`` are the effective groups
+    (see :meth:`~odoo.models.BaseModel.with_group`), the rest is the record. """
+    __slots__ = ('_user', 'all_group_ids')
+
+    def __init__(self, user, group_ids):
+        self._user = user
+        self.all_group_ids = user.env['res.groups'].browse(group_ids)
+
+    def __getattr__(self, name):
+        return getattr(self._user, name)
+
+    def __repr__(self):
+        return f"ScopedUser({self._user!r})"
 
 
 class AccessInfo(typing.NamedTuple):
@@ -304,6 +325,49 @@ class IrAccess(models.Model):
 
         return frozendict({model_name: tuple(infos) for model_name, infos in result.items()})
 
+    @api.model
+    def _get_restriction_ids(self, accesses) -> frozenset:
+        """ Return the ids of the given restrictions, to be bypassed.
+
+        :param accesses: iterable of external ids, ids or ``ir.access`` records
+        :raise ValueError: if an access is not a restriction
+        """
+        access_ids = set()
+        for access in accesses:
+            if isinstance(access, str):
+                access = self.env.ref(access).sudo()
+            elif not isinstance(access, models.BaseModel):
+                access = self.sudo().browse(int(access))
+            if access._name != self._name:
+                raise TypeError(f"Expected an access, got {access}")
+            access_ids.update(access._ids)
+        accesses = self.sudo().browse(access_ids)
+        if permissions := accesses.filtered('group_id'):
+            raise ValueError(
+                f"Only restrictions can be bypassed, not the permissions {permissions.ids}: use without_group() instead",
+            )
+        return frozenset(access_ids)
+
+    @api.model
+    def _normalize_restrictions(self, restrictions) -> tuple:
+        """ Return the given ``(model_name, operations, domain)`` triples as
+        hashable triples with a canonical key from ``CRUD_SELECTION`` and a
+        validated :class:`Domain`.
+        """
+        result = []
+        for model_name, operations, domain in restrictions:
+            if model_name not in self.env:
+                raise ValueError(f"Invalid model {model_name!r}")
+            if not operations or not set(operations) <= set('crud'):
+                raise ValueError(f"Invalid operations {operations!r}, expected a subset of 'crud'")
+            if isinstance(domain, str):
+                raise TypeError("The domain of a restriction cannot be a string")
+            operations = ''.join(letter for letter in 'crud' if letter in operations)
+            domain = Domain(domain)
+            domain.validate(self.env[model_name].sudo())
+            result.append(Restriction(model_name, operations, domain))
+        return tuple(result)
+
     def _get_access_context(self) -> Iterator:
         """ Return the context values that the evaluation of the access domain depends on. """
         yield tuple(self.env.context.get('allowed_company_ids', ()))
@@ -315,8 +379,13 @@ class IrAccess(models.Model):
         """
         # use an empty context for 'user' to make the domain evaluation
         # independent from the context
+        user = self.env.user.with_context({})
+        scope = self.env.access_scope
+        if user and (scope.add_groups or scope.drop_groups):
+            # domains read the groups of the user: give them the effective ones
+            user = ScopedUser(user, user._get_group_ids())
         return {
-            'user': self.env.user.with_context({}),
+            'user': user,
             'time': time,
             'company_ids': self.env.companies.ids,
             'company_id': self.env.company.id,
@@ -513,7 +582,7 @@ class IrAccess(models.Model):
         accesses = [
             access
             for access in self._get_all_access().get(model._name, ())
-            if access.operation in operations
+            if access.operation in operations and access.id not in self.env.access_scope.bypass
         ]
         group_ids = set(self.env.user._get_group_ids())
 

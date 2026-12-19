@@ -101,7 +101,7 @@ class DocController(http.Controller):
             message=(
                 db_registry_sequence,
                 self.env.lang,
-                sorted(self.env.user.all_group_ids.ids),
+                sorted(self.env.user._get_effective_groups().ids),
             ),
         )
 
@@ -121,7 +121,7 @@ class DocController(http.Controller):
                     "Generated /doc/index.json document.\n\n"
                     f"Sequence: {db_registry_sequence}\n"
                     f"Lang: {self.env.lang}\n"
-                    f"Groups: {sorted(self.env.user.all_group_ids.ids)}"
+                    f"Groups: {sorted(self.env.user._get_effective_groups().ids)}"
                 ),
                 'mimetype': 'application/json; charset=utf-8',
                 'raw': json.dumps(
@@ -208,7 +208,7 @@ class DocController(http.Controller):
             message=(
                 db_registry_sequence,
                 self.env.lang,
-                sorted(self.env.user.all_group_ids.ids),
+                sorted(self.env.user._get_effective_groups().ids),
             ),
         )
         use_cache = not parse_cache_control_header(

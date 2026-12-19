@@ -232,11 +232,11 @@ class Tutorial(models.Model):
         they are in its groups, if any, and can open its starting action (its
         groups, if any, and reading its model) """
         self.ensure_one()
-        if not self.active or (self.group_ids and not self.group_ids & self.env.user.all_group_ids):
+        if not self.active or (self.group_ids and not self.group_ids & self.env.user._get_effective_groups()):
             return False
         action = self._get_starting_action().sudo()
         if not action:
             return False
-        if action.group_ids and not action.group_ids & self.env.user.all_group_ids:
+        if action.group_ids and not action.group_ids & self.env.user._get_effective_groups():
             return False
         return action.res_model in self.env and self.env[action.res_model].has_access('read')

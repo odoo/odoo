@@ -31,7 +31,7 @@ class MailCannedResponse(models.Model):
     group_ids = fields.Many2many(
         "res.groups",
         string="Authorized Groups",
-        domain=lambda self: [("id", "in", self.env.user.all_group_ids.ids)],
+        domain=lambda self: [("id", "in", self.env.user._get_effective_groups().ids)],
         falsy_value_label=_lt("🔒 Private"),
     )
     is_shared = fields.Boolean(
@@ -95,7 +95,7 @@ class MailCannedResponse(models.Model):
         for canned_response in self:
             targets = list(canned_response.group_ids)
             for user in self.env.user | canned_response.create_uid:
-                if not user.all_group_ids & canned_response.group_ids:
+                if not user._get_effective_groups() & canned_response.group_ids:
                     targets.append(user)
             current_stores = Store.Stores({target: stores[target] for target in targets})
             if delete:
