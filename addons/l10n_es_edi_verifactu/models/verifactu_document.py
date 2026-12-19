@@ -1288,6 +1288,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
                 try:
                     invoice.button_cancel()
                 except UserError as error:
+<<<<<<< 1ea50c9b0895cc098747efcd66da5b563152523a
                     _logger.error("Error while canceling journal entry %(name)s (id %(record_id)s) after Veri*Factu cancellation:\n%(error)s",
                                   record_id=invoice.id, name=invoice.name, error=error)
 
@@ -1318,3 +1319,10 @@ class L10nEsEdiVerifactuDocument(models.Model):
             'url': f'/web/content/{self._name}/{self.id}/xml_attachment_raw/{self.xml_attachment_filename}?download=true',
             'target': 'self',
         }
+||||||| 8e39ec24f78015112374b534fb0b9ce87e61fd71
+                    _logger.error("Error while canceling journal entry %(name)s (id %(record_id)s) after Veri*Factu cancellation:\n%(error)s",
+                                  record_id=invoice.id, name=invoice.name, error=error)
+=======
+                    _logger.error("Error while canceling journal entry %s (id %s) after Veri*Factu cancellation:\n%s",
+                                  invoice.name, invoice.id, error)
+>>>>>>> 4212261ef911b6313653e312296f2278bd543816
