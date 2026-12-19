@@ -75,6 +75,7 @@ export class Builder extends Component {
     overlayRef = useProps.static("overlayRef", t.signal(t.ref()));
 
     builderSidebarRef = signal.ref();
+    tabContentRef = signal.ref();
     tabListRef = signal.ref();
 
     setup() {
@@ -194,6 +195,7 @@ export class Builder extends Component {
                 reload_context_processors: (context) => ({
                     ...context,
                     initialTab: this.state.activeTab,
+                    sidebarScrollTop: this.tabContentRef().scrollTop,
                 }),
                 lower_panel_entries: withSequence(20, {
                     Component: InvisibleElementsPanel,
@@ -288,6 +290,10 @@ export class Builder extends Component {
 
         onMounted(() => {
             this.editor.document.body.classList.add("editor_enable");
+            const { sidebarScrollTop } = this.props.config.reloadContext || {};
+            if (sidebarScrollTop) {
+                this.tabContentRef().scrollTop = sidebarScrollTop;
+            }
             setBuilderCSSVariables(getHtmlStyle(this.editor.document));
             // TODO: onload editor
             this.updateInvisibleEls();

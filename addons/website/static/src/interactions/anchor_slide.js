@@ -87,12 +87,13 @@ export class AnchorSlide extends Interaction {
         hash = "#" + CSS.escape(hash.substring(1));
         const anchorEl = this.el.ownerDocument.querySelector(hash);
         const shouldScroll = this.shouldScroll(anchorEl);
+        const isTopOrBottom = hash === "#top" || hash === "#bottom";
         // No need to scroll when target is _blank as it should open in new tab
-        if (!anchorEl || !shouldScroll || this.el.target === "_blank") {
+        if ((anchorEl ? !shouldScroll : !isTopOrBottom) || this.el.target === "_blank") {
             return;
         }
 
-        if (anchorEl.classList.contains("accordion-item")) {
+        if (anchorEl?.classList.contains("accordion-item")) {
             this.handleAccordionAnchor(anchorEl);
         }
         const offcanvasEl = this.el.closest(".offcanvas.o_navbar_mobile");
