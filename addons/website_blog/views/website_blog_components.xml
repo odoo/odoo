@@ -121,10 +121,10 @@
                 t-att="[('selected' if (not date_begin) else 'unselected' ) , 'true' ]">
                 All dates
         </option>
-        <option t-att-value="blog_url(state='unpublished')" groups="website.group_website_designer">
+        <option t-att-value="blog_url(state='unpublished')" groups="website.group_website_designer,website_blog.group_website_blog_manager">
             -- Unpublished
         </option>
-        <option t-att-value="blog_url(state='scheduled')" groups="website.group_website_designer">
+        <option t-att-value="blog_url(state='scheduled')" groups="website.group_website_designer,website_blog.group_website_blog_manager">
             -- Scheduled
         </option>
 
