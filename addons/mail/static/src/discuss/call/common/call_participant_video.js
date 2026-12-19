@@ -1,4 +1,5 @@
 import { Component, onMounted, onPatched, status, useExternalListener, useRef } from "@odoo/owl";
+import { isIOS } from "@web/core/browser/feature_detection";
 import { useService } from "@web/core/utils/hooks";
 
 /**
@@ -15,7 +16,22 @@ export class CallParticipantVideo extends Component {
         this.rtc = useService("discuss.rtc");
         this.store = useService("mail.store");
         this.root = useRef("root");
-        onMounted(() => this._update());
+        this.isIOS = isIOS();
+        onMounted(() => {
+            if (this.isIOS) {
+                // iOS 27 issue when painting a MediaStream <video> cloned from a <template>
+                // (WebKit bugs 320979 / 323213). Replace it by a document-created one for now.
+                const root = this.root;
+                const video = document.createElement("video");
+                for (const { name, value } of root.el.attributes) {
+                    video.setAttribute(name, value);
+                }
+                video.addEventListener("loadedmetadata", () => this.onVideoLoadedMetaData());
+                root.el.replaceWith(video);
+                this.root = { el: video };
+            }
+            this._update();
+        });
         onPatched(() => this._update());
         useExternalListener(this.env.bus, "RTC-SERVICE:PLAY_MEDIA", async () => {
             await this.play();
