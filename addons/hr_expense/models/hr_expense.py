@@ -1471,8 +1471,15 @@ class HrExpense(models.Model):
             default_values_list=[{'invoice_date': fields.Date.context_today(move_sudo)} for move_sudo in non_draft_moves_sudo],
             cancel=True
         )
+<<<<<<< a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903
         draft_moves_sudo._unlink_or_reverse()
         debt_transfer_moves_sudo._reverse_moves(cancel=True)
+||||||| dceed838e08cffe12ff944f9188afe8ac15a83d5
+        draft_moves_sudo.unlink()
+=======
+        draft_moves_sudo.origin_payment_id.unlink()  # Also deletes their draft entry, else we have lingering payments
+        draft_moves_sudo.exists().unlink()
+>>>>>>> 7e81ea3b9390fd5409e12d9589892f2f9c7dd39c
         self._do_reset_approval()
 
     def action_cap_reimbursement_to_policy(self):
@@ -1843,9 +1850,16 @@ class HrExpense(models.Model):
             raise UserError(_("You cannot cancel an expense linked to a journal entry"))
 
         if draft_moves_sudo:
+<<<<<<< a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903
             debt_transfer_moves_sudo = self._get_debt_transfer_moves().sudo()
             draft_moves_sudo._unlink_or_reverse()  # Else we have lingering moves
             debt_transfer_moves_sudo._reverse_moves(cancel=True)
+||||||| dceed838e08cffe12ff944f9188afe8ac15a83d5
+            draft_moves_sudo.unlink()  # Else we have lingering moves
+=======
+            draft_moves_sudo.origin_payment_id.unlink()  # Also deletes their draft entry, else we have lingering payments
+            draft_moves_sudo.exists().unlink()  # Else we have lingering moves
+>>>>>>> 7e81ea3b9390fd5409e12d9589892f2f9c7dd39c
 
         self.approval_state = 'refused'
         subtype_id = self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment')
