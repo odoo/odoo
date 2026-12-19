@@ -37,8 +37,8 @@ class EventSaleReport(models.Model):
         selection=SALE_ORDER_STATE, string='Sale Order Status', readonly=True)
     sale_order_user_id = fields.Many2one('res.users', string='Salesperson', readonly=True)
     sale_order_line_id = fields.Many2one('sale.order.line', readonly=True)
-    sale_price = fields.Float('Revenues', readonly=True)
-    sale_price_untaxed = fields.Float('Untaxed Revenues', readonly=True)
+    sale_price = fields.Monetary('Revenues', aggregator='sum_currency', readonly=True)
+    sale_price_untaxed = fields.Monetary('Untaxed Revenues', aggregator='sum_currency', readonly=True)
     invoice_partner_id = fields.Many2one('res.partner', string='Invoice Address', readonly=True)
     sale_status = fields.Selection(string="Payment Status", selection=[
             ('to_pay', 'Not Sold'),
@@ -46,6 +46,7 @@ class EventSaleReport(models.Model):
             ('free', 'Free'),
         ])
     company_id = fields.Many2one('res.company', string='Company', readonly=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', readonly=True)
 
     def init(self):
         tools.drop_view_if_exists(self.env.cr, self._table)
@@ -74,6 +75,7 @@ SELECT
 
     event_registration.id AS event_registration_id,
     event_registration.company_id AS company_id,
+    revenue_company.currency_id AS currency_id,
     event_registration.event_id AS event_id,
     event_registration.event_slot_id AS event_slot_id,
     event_registration.event_ticket_id AS event_ticket_id,
@@ -129,6 +131,7 @@ LEFT JOIN event_event ON event_event.id = event_registration.event_id
 LEFT JOIN event_slot ON event_slot.id = event_registration.event_slot_id
 LEFT JOIN event_event_ticket ON event_event_ticket.id = event_registration.event_ticket_id
 LEFT JOIN sale_order ON sale_order.id = event_registration.sale_order_id
+LEFT JOIN res_company revenue_company ON revenue_company.id = COALESCE(sale_order.company_id, event_registration.company_id)
 LEFT JOIN sale_order_line ON sale_order_line.id = event_registration.sale_order_line_id
 %s
 """, SQL('\n').join(join_))

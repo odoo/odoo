@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.addons.event_sale.tests.common import TestEventSaleCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.exceptions import ValidationError
@@ -510,6 +511,55 @@ class TestEventSale(TestEventSaleCommon):
             ),
             delta=1,
         )
+
+    def test_event_sale_report_multi_company_currency(self):
+        """ Test that the report converts revenues into the current company
+        currency before summing them, and that a registration without sale
+        order falls back to its company currency.
+        """
+        currency_eur = self.env.ref('base.EUR')
+        currency_eur.rate_ids = self.env['res.currency.rate'].create({
+            'name': '2025-05-03',
+            'company_id': self.env.company.id,
+            'currency_id': currency_eur.id,
+            'rate': 2.0,
+        })
+        company_eur = self.env['res.company'].create({
+            'name': 'EUR Company',
+            'currency_id': currency_eur.id,
+        })
+        event_eur = self.env['event.event'].create({
+            'name': 'EUR Event',
+            'company_id': company_eur.id,
+            'date_begin': self.event_0.date_begin,
+            'date_end': self.event_0.date_end,
+            'event_ticket_ids': [Command.create({'name': 'EUR Ticket', 'product_id': self.event_product.id})],
+        })
+        orders = self.env['sale.order'].create([{
+            'partner_id': self.event_customer.id,
+            'company_id': event.company_id.id,
+            'order_line': [Command.create({
+                'product_id': self.event_product.id,
+                'event_id': event.id,
+                'event_ticket_id': event.event_ticket_ids[0].id,
+                'price_unit': 100.0,
+                'tax_ids': False,
+            })],
+        } for event in self.event_0 + event_eur])
+        orders.action_confirm()
+
+        [[sale_price_untaxed, sale_price]] = self.env['event.sale.report']._read_group(
+            [('sale_order_id', 'in', orders.ids)],
+            aggregates=['sale_price_untaxed:sum_currency', 'sale_price:sum_currency'],
+        )
+        # main company sale (100) + EUR company sale converted at rate 2.0 (100 / 2 = 50)
+        self.assertEqual(sale_price_untaxed, 150.0)
+        self.assertEqual(sale_price, 150.0)
+
+        # free registration (no sale order): currency falls back to its company, not empty
+        free_registration = self.env['event.registration'].create({'event_id': self.event_0.id, 'name': 'Free Attendee'})
+        report_free = self.env['event.sale.report'].search([('event_registration_id', '=', free_registration.id)])
+        self.assertEqual(report_free.currency_id, self.env.company.currency_id, "A registration without sale order takes its company currency")
 
     def test_ticket_price_with_pricelist_and_tax(self):
         self.env.user.partner_id.country_id = False
