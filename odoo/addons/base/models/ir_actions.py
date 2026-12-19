@@ -322,7 +322,7 @@ class IrActionsAct_Window(models.Model):
                          help="Optional domain filtering of the destination data, as a Python expression")
     context = fields.Char(string='Context Value', default={}, required=True,
                           help="Context dictionary as Python expression, empty by default (Default: {})")
-    res_id = fields.Integer(string='Record ID', help="Database ID of record to open in form view, when ``view_mode`` is set to 'form' only")
+    res_id = fields.Integer(string='Record ID', help="Database ID of record to open in form view, when ``view_mode`` is set to 'form' only", bigint=True)
     res_model = fields.Char(string='Destination Model', required=True,
                             help="Model name of the object to open in the view window")
     can_expand = fields.Boolean(compute="_compute_can_expand", help="Whether or not the destination model allows the form to be expanded when opened in a dialog")
