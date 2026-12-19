@@ -697,6 +697,11 @@ class StockRule(models.Model):
             self.env['ir.cron']._commit_progress(remaining=self._get_scheduler_tasks_to_do())
 
         # Minimum stock rules
+        manual_domain = self._get_manual_orderpoint_domain(company_id=company_id)
+        manual_orderpoints = self.env['stock.warehouse.orderpoint'].search(manual_domain)
+        manual_orderpoints.sudo()._compute_qty_to_order_computed()
+        manual_orderpoints.sudo()._compute_deadline_date()
+
         domain = self._get_orderpoint_domain(company_id=company_id)
         orderpoints = self.env['stock.warehouse.orderpoint'].search(domain)
         orderpoints.sudo()._compute_qty_to_order_computed()
@@ -747,6 +752,13 @@ class StockRule(models.Model):
     @api.model
     def _get_orderpoint_domain(self, company_id=False):
         domain = [('trigger', '=', 'auto'), ('product_id.active', '=', True)]
+        if company_id:
+            domain += [('company_id', '=', company_id)]
+        return domain
+
+    @api.model
+    def _get_manual_orderpoint_domain(self, company_id=False):
+        domain = [('trigger', '=', 'manual'), ('product_id.active', '=', True)]
         if company_id:
             domain += [('company_id', '=', company_id)]
         return domain
