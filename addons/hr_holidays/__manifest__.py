@@ -54,6 +54,7 @@ A synchronization with an internal agenda (Meetings of the CRM module) is also p
         'report/hr_holidays_templates.xml',
         'report/hr_holidays_reports.xml',
         'report/hr_leave_reports.xml',
+        'report/hr_leave_balance_forecast_views.xml',
         'report/hr_leave_report_calendar.xml',
         'report/hr_leave_employee_type_report.xml',
         'report/hr_leave_employee_report_views.xml',
