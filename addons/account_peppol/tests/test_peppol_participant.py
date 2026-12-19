@@ -386,6 +386,21 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             self.assertEqual(p_rec.commercial_partner_id, p_rec)
             self.assertEqual(p_rec.commercial_partner_id.name, "test")
 
+    def test_registration_wizard_recompute_endpoint(self):
+        """ The wizard adapts the endpoint to the EAS, like the partner form, the company is only written on save. """
+        self.env.company.write({'country_id': self.env.ref('base.be').id, 'vat': 'BE0477472701'})
+        self.env.company.peppol_endpoint = '0239843188'  # saved endpoint not matching the VAT
+        with self._mock_requests([self._mock_lookup_participant()]):
+            # On opening, the endpoint is recomputed from the VAT for the company's EAS
+            wizard_form = Form(self.env['peppol.registration'])
+            self.assertEqual(wizard_form.peppol_eas, '0208')
+            self.assertEqual(wizard_form.peppol_endpoint, '0477472701')
+            # Changing the EAS adapts the endpoint
+            wizard_form.peppol_eas = '9925'
+            self.assertEqual(wizard_form.peppol_endpoint, 'BE0477472701')
+            wizard_form.save()
+        self.assertRecordValues(self.env.company, [{'peppol_eas': '9925', 'peppol_endpoint': 'BE0477472701'}])
+
     def test_do_not_reset_peppol_endpoint(self):
         be_country = self.env.ref('base.be')
         self.env.company.write({
