@@ -78,6 +78,8 @@ import {
 } from "@web/../tests/web_test_helpers";
 import { currencies } from "@web/core/currency";
 import { Domain } from "@web/core/domain";
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { localization } from "@web/core/l10n/localization";
 import { OfflinePlugin } from "@web/core/offline/offline_plugin";
 import { registry } from "@web/core/registry";
@@ -16165,6 +16167,103 @@ test(`keyboard navigation: reach and leave the optional fields toggler in header
 });
 
 test.tags("desktop");
+test(`keyboard navigation: go across a widget column`, async () => {
+    class TestWidget extends Component {
+        static template = xml`<div class="test_widget"/>`;
+        props = useProps();
+    }
+    registry.category("view_widgets").add("test_widget", { component: TestWidget });
+
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <field name="foo"/>
+                <widget name="test_widget"/>
+                <field name="int_field"/>
+            </list>
+        `,
+    });
+
+    // header
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=foo]`).toBeFocused();
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th:nth-child(3)`).toBeFocused();
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=int_field]`).toBeFocused();
+
+    // first data row
+    await press("ArrowLeft");
+    await press("ArrowLeft");
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o_data_row:eq(0) td[name=foo]`).toBeFocused();
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`.o_data_row:eq(0) td:has(.test_widget)`).toBeFocused();
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`.o_data_row:eq(0) td[name=int_field]`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`keyboard navigation: arrows move inside an open dropdown of a widget`, async () => {
+    class TestWidget extends Component {
+        static components = { Dropdown, DropdownItem };
+        static template = xml`
+            <Dropdown>
+                <button class="test_toggler">Toggle</button>
+                <t t-set-slot="content">
+                    <DropdownItem>Item 1</DropdownItem>
+                    <DropdownItem>Item 2</DropdownItem>
+                </t>
+            </Dropdown>
+        `;
+        props = useProps();
+    }
+    registry.category("view_widgets").add("test_widget", { component: TestWidget });
+
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/><widget name="test_widget"/></list>`,
+    });
+
+    await click(`.o_data_row:eq(0) .test_toggler`);
+    await animationFrame();
+    expect(`.o-dropdown-item`).toHaveCount(2);
+    expect(`.o_data_row:eq(0) .test_toggler`).toBeFocused();
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o-dropdown-item:eq(0)`).toHaveClass("focus");
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o-dropdown-item:eq(1)`).toHaveClass("focus");
+
+    await press("Escape");
+    await animationFrame();
+    expect(`.o-dropdown-item`).toHaveCount(0);
+    expect(`.o_data_row:eq(0) .test_toggler`).toBeFocused();
+
+    // once the dropdown is closed, the arrows move across the list again
+    await press("ArrowLeft");
+    await animationFrame();
+    expect(`.o_data_row:eq(0) td[name=foo]`).toBeFocused();
+});
+
+test.tags("desktop");
 test(`keyboard navigation: tab from the optional fields cell of the edited row`, async () => {
     await mountView({
         resModel: "foo",
@@ -16190,6 +16289,102 @@ test(`keyboard navigation: tab from the optional fields cell of the edited row`,
     await animationFrame();
     expect(`.o_data_row:eq(1)`).toHaveClass("o_selected_row");
     expect(`.o_data_row:eq(1) [name=foo] input`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`keyboard interactions with list header: sort and optional columns`, async () => {
+    onRpc("web_search_read", ({ kwargs }) => expect.step(kwargs.order));
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/><field name="bar" optional="hide"/></list>`,
+    });
+    expect.verifySteps([""]);
+
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=foo]`).toBeFocused();
+
+    await press("Enter");
+    await animationFrame();
+    expect.verifySteps(["foo ASC"]);
+
+    await press(" ");
+    await animationFrame();
+    expect.verifySteps(["foo DESC"]);
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press("Enter");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(1);
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown input[name=bar]`).toBeFocused();
+
+    await press(" ");
+    await animationFrame();
+    expect(`thead th[data-name=bar]`).toHaveCount(1);
+    expect(`.o_optional_columns_dropdown input[name=bar]`).toBeChecked();
+
+    await press(" ");
+    await animationFrame();
+    expect(`thead th[data-name=bar]`).toHaveCount(0);
+
+    await press("Escape");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(0);
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press(" ");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(1);
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    // Space and Enter close the dropdown, like a click on the button
+    let [keydown] = await press(" ");
+    await animationFrame();
+    expect(keydown.defaultPrevented).toBe(true); // no page scroll
+    expect(`.o_optional_columns_dropdown`).toHaveCount(0);
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press("Enter");
+    await animationFrame();
+    expect(`.o_optional_columns_dropdown`).toHaveCount(1);
+
+    [keydown] = await press("Enter");
+    await animationFrame();
+    expect(keydown.defaultPrevented).toBe(true);
+    expect(`.o_optional_columns_dropdown`).toHaveCount(0);
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`keyboard interactions with list header: holding a key sorts only once`, async () => {
+    onRpc("web_search_read", ({ kwargs }) => expect.step(kwargs.order));
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+    });
+    expect.verifySteps([""]);
+
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=foo]`).toBeFocused();
+
+    // Consecutive keydowns without keyup are auto-repeats (ev.repeat = true)
+    await keyDown("Enter");
+    await keyDown("Enter");
+    await keyDown("Enter");
+    await keyUp("Enter");
+    await animationFrame();
+    expect.verifySteps(["foo ASC"]);
 });
 
 test.tags("desktop");
