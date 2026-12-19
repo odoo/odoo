@@ -161,3 +161,12 @@ Corrected source `d649dfba11eacfffc9573594f4fc3b035b37d91f` passed GitHub Action
 Followup adds six physical claim/accounting races, eight native EN/AR desktop/mobile receivable/payable workflows, additional Arabic terms and exact released-SP08 calculation/authority preservation. **In Progress / Implemented — Not Verified** until these additions execute on their new source fingerprint. Phase acceptance, Enterprise/Odoo.sh, owner UAT and production migration remain distinct. PR15 was owner-merged as `460f5c1ab6addf93b3e9e8c48487ec983a4c8b10`; no agent merge or production deployment occurred.
 
 Do not treat a feature PR merge as phase acceptance. Continue remaining SP08 gates before SP09 implementation; later capabilities remain tracked. Native claim settlement is reconciliation only; no bank-execution assertion is authorized.
+
+## Active continuation checkpoint
+
+SP08 final common-code lifecycle validation is recorded in docs/evidence/sp08-final-common.
+Native clean/upgrade maritime445/445, mixed476/476; eight EN/AR claim UI workflows,
+six physical claim races and exact350-blob source preservation passed. Do not rerun
+these unchanged sources without a new reason. Enterprise/Odoo.sh and owner UAT are
+separate unverified gates. Continue SP09 bunker implementation; do not restart earlier
+phases. Preserve PR6 canonical voyage bridge and original model/XML identifiers.
