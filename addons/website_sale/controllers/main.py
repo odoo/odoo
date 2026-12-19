@@ -2103,6 +2103,14 @@ class WebsiteSale(payment_portal.PaymentPortal):
             )
             return request.redirect('/shop/cart')
 
+        # Check that the cart does not contain combos modified since they were added to it.
+        if order_sudo._has_outdated_combo():
+            order_sudo.shop_warning = request.env._(
+                "Some combo products in this order were modified. Please remove them and add them"
+                " again."
+            )
+            return request.redirect('/shop/cart')
+
     def _check_addresses(self, order_sudo):
         """ Check whether the cart's addresses are complete and valid.
 
