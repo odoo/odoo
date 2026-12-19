@@ -128,17 +128,17 @@ class MailingMailing(models.Model):
         self.action_put_in_queue()
 
     def action_test(self):
-        if self.mailing_type == 'sms':
-            ctx = dict(self.env.context, default_mailing_id=self.id, dialog_size='medium')
-            return {
-                'name': _('Test Mailing'),
-                'type': 'ir.actions.act_window',
-                'view_mode': 'form',
-                'res_model': 'mailing.sms.test',
-                'target': 'new',
-                'context': ctx,
-            }
-        return super().action_test()
+        """Open the test wizard for SMS mailings only."""
+        self.ensure_one()
+        ctx = dict(self.env.context, default_mailing_id=self.id, dialog_size='medium')
+        return {
+            'name': _('Test Mailing'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mailing.sms.test',
+            'target': 'new',
+            'context': ctx,
+        }
 
     def _action_view_traces_filtered(self, view_filter):
         action = super()._action_view_traces_filtered(view_filter)
