@@ -355,7 +355,9 @@ class HrLeave(models.Model):
             request_amount = leave.number_of_hours if is_hour else leave.number_of_days
             max_excess = leave.work_entry_type_id.max_allowed_negative if leave.work_entry_type_id.allows_negative else 0
 
-            if request_amount > (remaining + max_excess):
+            # Same tolerance as the blocking check (see `_get_consumed_leaves`): a rounding residue
+            # in the balance (23 hours worth 22.999998) must not warn about a request it accepts
+            if float_compare(request_amount, remaining + max_excess, precision_digits=2) > 0:
                 if is_hour:
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s hour(s) available", remaining=float_round(remaining, precision_digits=2))
