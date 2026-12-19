@@ -12,30 +12,44 @@ class ResPartner(models.Model):
     employee_ids = fields.One2many(
         'hr.employee', 'work_contact_id', string='Employees', groups="hr.group_hr_user",
         help="Related employees based on their private address")
-    employees_count = fields.Integer(compute='_compute_employees_count', groups="hr.group_hr_user")
+    # every internal user sees the employees of a contact: their public profile is readable by all of them
+    employees_count = fields.Integer(compute='_compute_employees_count', groups="base.group_user")
     employee = fields.Boolean(help="Whether this contact is an Employee.", compute='_compute_employee', store=True, readonly=False, copy=False)
 
     def _compute_employees_count(self):
         for partner in self:
-            partner.employees_count = len(partner.sudo().employee_ids.filtered(lambda e: e.company_id in self.env.companies))
+            partner.employees_count = len(partner._get_company_employees())
+
+    def _get_company_employees(self):
+        """Return the employees of the contact in the current companies, whatever the access rights of the user.
+
+        :rtype: hr.employee
+        """
+        self.ensure_one()
+        # sudo: res.partner - the employees of the contact, opened on their public profile without HR access
+        return self.sudo().employee_ids.filtered(lambda e: e.company_id in self.env.companies)
 
     def action_open_employees(self):
+        """Open the employees of the contact: their employee form for HR officers, their public profile otherwise."""
         self.ensure_one()
-        if self.employees_count > 1:
+        employees = self._get_company_employees()
+        # like res.users.action_open_employees: the employee form needs HR officer fields, the users reading the
+        # employees without HR access (e.g. settings administrators) get the public profile
+        model = 'hr.employee' if self.env.user.has_group('hr.group_hr_user') else 'hr.employee.public'
+        if len(employees) > 1:
             return {
                 'name': _('Related Employees'),
                 'type': 'ir.actions.act_window',
-                'res_model': 'hr.employee',
+                'res_model': model,
                 'view_mode': 'kanban',
                 'views': [(False, 'kanban')],
-                'domain': [('id', 'in', self.employee_ids.ids),
-                           ('company_id', 'in', self.env.companies.ids)],
+                'domain': [('id', 'in', employees.ids)],
             }
         return {
             'name': _('Employee'),
             'type': 'ir.actions.act_window',
-            'res_model': 'hr.employee',
-            'res_id': self.employee_ids.filtered(lambda e: e.company_id in self.env.companies).id,
+            'res_model': model,
+            'res_id': employees.id,
             'view_mode': 'form',
             'views': [(False, 'form')],
         }

@@ -91,7 +91,7 @@
                                 icon="light_mode" class="oe_stat_button">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_text">
-                            <field name="associated_leaves_count" string="Public Holidays" widget="statinfo"/>
+                            <field name="associated_leaves_count" string="Company Holidays" widget="statinfo"/>
                         </span>
                     </div>
                 </button>
@@ -122,7 +122,7 @@
         <field name="inherit_id" ref="resource.view_resource_calendar_tree"/>
         <field name="arch" type="xml">
             <field name="work_resources_count" position="after">
-                <field name="associated_leaves_count" string="# Public Holidays" optional="hide"/>
+                <field name="associated_leaves_count" string="# Company Holidays" optional="hide"/>
             </field>
         </field>
     </record>

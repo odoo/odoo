@@ -40,7 +40,7 @@ class ResourceCalendar(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'res_model': 'resource.calendar.leaves',
-            'name': self.env._('Public Holidays'),
+            'name': self.env._('Company Holidays'),
             'view_mode': 'list',
             'view_id': self.env.ref('hr_holidays.resource_calendar_leaves_tree_inherit').id,
             'domain': [

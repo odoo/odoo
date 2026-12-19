@@ -119,6 +119,7 @@
                 <field name="color" widget="color_picker" optional="show"/>
                 <field name="skill_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
                 <field name="skill_level_ids" widget="many2many_tags_skills"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
     </record>
