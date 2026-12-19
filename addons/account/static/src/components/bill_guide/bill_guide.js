@@ -31,8 +31,16 @@ export class BillGuide extends Component {
                 default_move_type: (rec.data.type === 'sale' && 'out_invoice') || (rec.data.type === 'purchase' && 'in_invoice') || 'entry',
                 active_model: rec.resModel,
                 active_ids: [rec.resId],
+<<<<<<< 85ef34548491aa3537d529d808a52ed63b281f0f
             };
             this.alias = rec.data.alias_domain_id && rec.data.alias_id?.display_name || false;
+||||||| 5246d0ebbd7095dc8f8023352ce7e7c070bd3192
+            }
+            this.alias = rec.data.alias_domain_id && rec.data.alias_id?.display_name || false;
+=======
+            }
+            this.alias = rec.data.alias_email || false;
+>>>>>>> 810b7c73b905ac2ca60ab494338c59175b892a2b
         } else if (!ctx?.default_journal_id && ctx?.active_id) {
             this.context = {
                 default_journal_id: ctx.active_id,
@@ -69,6 +77,9 @@ export class BillGuide extends Component {
 
 export const billGuide = {
     component: BillGuide,
+    fieldDependencies: [
+        { name: "alias_email", type: "char" },
+    ],
 };
 
 registry.category("view_widgets").add("bill_upload_guide", billGuide);
