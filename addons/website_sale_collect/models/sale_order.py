@@ -169,14 +169,26 @@ class SaleOrder(models.Model):
                 free_qty -= ol.product_uom_id._compute_quantity(line_qty_in_uom, product.uom_id)
         return insufficient_stock_data
 
+    def _set_in_store_delivery_line(self, in_store_dm):
+        """Set the given in-store delivery method on the order if its rate can be computed.
+
+        :param delivery.carrier in_store_dm: The in-store delivery method to set.
+        :return: Whether the delivery line was set.
+        :rtype: bool
+        """
+        self.ensure_one()
+        rate = in_store_dm.rate_shipment(self)
+        if rate["success"]:
+            self.set_delivery_line(in_store_dm, rate["price"])
+        return rate["success"]
+
     def _apply_pending_cac_selection(self, selection):
         """Apply the pickup/delivery selection."""
         self.ensure_one()
         if selection.get("type") == "in_store":
             in_store_dm = self.website_id.sudo().in_store_dm_id
-            if not in_store_dm:
+            if not in_store_dm or not self._set_in_store_delivery_line(in_store_dm):
                 return
-            self.set_delivery_line(in_store_dm, in_store_dm.product_id.list_price)
             self.set_pickup_location(selection["pickup_location_data"])
         elif selection.get("type") == "delivery":
             delivery_method = (
