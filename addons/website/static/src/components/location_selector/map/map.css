@@ -3,6 +3,7 @@
     --LocationSelectorMarker-background: var(--body-bg);
     --LocationSelectorMarker-color: var(--body-color);
 
+    color: var(--LocationSelectorMarker-color);
     font-family: var(--body-font-family);
     font-size: calc(var(--body-font-size) * .85);
 }
@@ -12,6 +13,7 @@
     --LocationSelectorMarker-background: var(--primary);
     --LocationSelectorMarker-color: var(--o-bs-primary-contrast);
 
+    color: var(--LocationSelectorMarker-color);
     font-family: var(--body-font-family);
     font-size: calc(var(--body-font-size) * .85);
 }
@@ -43,6 +45,41 @@
         &::before {
             content: attr(data-zoom-disabled-text);
             opacity: 1;
+        }
+    }
+}
+
+.leaflet-tooltip.o_location_selector_tooltip {
+    width: max-content;
+    max-width: 18rem;
+    border: var(--o-bs-border-width) solid var(--o-border-color, var(--o-bs-border-color));
+    border-radius: var(--o-bs-border-radius-lg);
+    padding: 0;
+    background-color: var(--body-bg);
+    color: var(--body-color);
+    font-family: var(--body-font-family);
+    font-size: var(--body-font-size);
+    white-space: normal;
+    box-shadow: var(--box-shadow);
+
+    &.leaflet-tooltip-bottom {
+        margin-top: var(--o-bs-spacer-2);
+
+        &::before {
+            margin: -14px 0 0 -7px;
+            border-width: 7px;
+            border-bottom-color: var(--o-border-color, var(--o-bs-border-color));
+        }
+
+        &::after {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            margin: -12px 0 0 -6px;
+            border: 6px solid transparent;
+            border-bottom-color: var(--body-bg);
+            pointer-events: none;
+            content: "";
         }
     }
 }

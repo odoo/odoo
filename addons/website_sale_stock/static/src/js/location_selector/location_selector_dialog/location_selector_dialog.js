@@ -51,15 +51,7 @@ export class LocationSelectorDialog extends LocationSelectorComponent {
     }
 
     get showDetailsTextArea() {
-        return true;
-    }
-
-    get showIndexes() {
-        return true;
-    }
-
-    get showPinIndicator() {
-        return true;
+        return false;
     }
 
     get showLocationNameOnMarkerHover() {
