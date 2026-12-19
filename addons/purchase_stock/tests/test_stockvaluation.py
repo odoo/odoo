@@ -3621,6 +3621,44 @@ class TestStockValuationWithCOA(AccountTestInvoicingCommon):
         ])
         self.assertTrue(all(aml.full_reconcile_id for aml in in_stock_amls))
 
+    def test_avco_bill_with_pdiff_return_twice(self):
+        """
+        AVCO auto
+        Receive & Bill 1 @ 10
+        Receive 1 @ 30, Bill @ 28 (pdiff)
+        Return (at the average cost, no compensation because of the pdiff)
+        Return the return: there is nothing to de-compensate
+        """
+        self.product1.categ_id.property_cost_method = 'average'
+        self.product1.categ_id.property_valuation = 'real_time'
+
+        pos = self.env['purchase.order'].create([{
+            'partner_id': self.partner_id.id,
+            'order_line': [Command.create({'product_id': self.product1.id, 'product_qty': 1, 'price_unit': price})],
+        } for price in (10.0, 30.0)])
+        pos.button_confirm()
+        pos.picking_ids.button_validate()
+        self._bill(pos[0])
+        self._bill(pos[1], price=28.0)
+
+        receipt_return = self._return(pos[1].picking_ids)
+        self._return(receipt_return)
+
+        in_stock_amls = self.env['account.move.line'].search([('account_id', '=', self.stock_input_account.id)], order='id')
+        self.assertRecordValues(in_stock_amls, [
+            # Receive 1 @ 10 and 1 @ 30
+            {'debit': 0.0, 'credit': 10.0},
+            {'debit': 0.0, 'credit': 30.0},
+            # Bill @ 10, bill @ 28 + pdiff
+            {'debit': 10.0, 'credit': 0.0},
+            {'debit': 28.0, 'credit': 0.0},
+            {'debit': 2.0, 'credit': 0.0},
+            # Return and return of the return, at the average cost
+            {'debit': 19.0, 'credit': 0.0},
+            {'debit': 0.0, 'credit': 19.0},
+        ])
+        self.assertTrue(all(aml.reconciled for aml in in_stock_amls))
+
     def test_avco_return_and_returned_back_different_currency(self):
         """ Check that when a PO is in a different currency than the company,
         the compensation amls are not wrongfully created when the return
