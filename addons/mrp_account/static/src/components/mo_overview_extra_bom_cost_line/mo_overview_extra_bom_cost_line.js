@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import {formatFloat, formatMonetary} from "@web/views/fields/formatters";
 import {
     MoOverviewComponentsBlock
@@ -11,4 +12,8 @@ patch(MoOverviewComponentsBlock.prototype, {
         this.formatMonetary = (val) => formatMonetary(val, {currencyId: this.props.summary.currency_id});
         this.formatFloat = formatFloat;
     },
+
+    get extraCostTitle() {
+        return _t("Extra Cost");
+    }
 });

@@ -3,7 +3,8 @@
     <template id="mrp_account.mo_overview_components" inherit_id="mrp.mo_overview_components">
         <xpath expr="." position="inside">
             <tr t-if="summary['extra_cost'] &gt; 0">
-                <td class="text-start"><div t-attf-style="margin-left: {{ summary['level'] * 20 }}px" class="d-inline-block">Extra BoM Cost</div></td>
+                <t t-set="extra_cost_title">Extra BoM Cost</t>
+                <td class="text-start"><div t-attf-style="margin-left: {{ summary['level'] * 20 }}px" class="d-inline-block" t-out="extra_cost_title"/></td>
                 <td t-if="data['show_replenishments']"/>
                 <td class="text-end"><t t-out="summary['quantity']" t-options="{'widget': 'float', 'precision': summary['uom_precision']}"/></td>
                 <td t-if="data['show_uom']" class="text-start" t-out="summary['uom_name']"/>
