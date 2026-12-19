@@ -216,9 +216,9 @@ patch(PosStore.prototype, {
                     };
                     if (program && program.program_type === "gift_card") {
                         couponPointChange.product_id = order.getSelectedOrderline()?.product_id.id;
-                        couponPointChange.expiration_date = serializeDate(
-                            luxon.DateTime.now().plus({ year: 1 })
-                        );
+                        couponPointChange.expiration_date = program.date_to
+                            ? serializeDate(program.date_to)
+                            : false;
                         couponPointChange.code = order.getSelectedOrderline()?.gift_code;
                         couponPointChange.partner_id = order.getPartner()?.id;
                     }
