@@ -258,13 +258,19 @@ class TestPosAccounting(AccountTestInvoicingCommon):
                 'to_invoice': True,
             },
         )
+        self.create_pos_order(
+            payment_method=[[self.cash_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
 
-        # Payment amount doesn't need to be taken into account for
-        # invoiced orders since the statement line is already generated
-        closing_data = session.get_closing_control_data()
-        cash_details = closing_data['default_cash_details']
-        self.assertEqual(cash_details['amount'], 10.6)
-        self.assertEqual(cash_details['payment_amount'], 0)
+        # The invoiced order's cash is already on the statement: it must
+        # be counted once, as a payment, not as opening or cash move.
+        self.env.invalidate_all()
+        cash_details = session.get_closing_control_data()['default_cash_details']
+        self.assertEqual(cash_details['opening'], 0)
+        self.assertEqual(cash_details['payment_amount'], 21.2)
+        self.assertEqual(cash_details['moves'], [])
+        self.assertEqual(cash_details['amount'], 21.2)
 
     def test_closing_data_amounts_are_rounded(self):
         """ The sum of the payment amounts must not carry float noise

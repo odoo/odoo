@@ -557,7 +557,7 @@ class PosSession(models.Model):
         cash_in_count = 0
         cash_out_count = 0
         cash_in_out_list = []
-        for cash_move in self.sudo().bank_statement_line_ids.sorted('create_date'):
+        for cash_move in self._get_cash_in_out_lines().sorted('create_date'):
             if cash_move.amount > 0:
                 cash_in_count += 1
                 name = f'Cash in {cash_in_count}'
@@ -573,6 +573,14 @@ class PosSession(models.Model):
             })
         return cash_in_out_list
 
+    def _get_cash_in_out_lines(self):
+        # Cash sales posted during the session (invoiced orders, daily
+        # closing) are paid against a receivable: they are payments, not
+        # cash moves.
+        return self.sudo().bank_statement_line_ids.filtered(
+            lambda line: 'asset_receivable' not in line.move_id.line_ids.account_id.mapped('account_type'),
+        )
+
     def get_closing_control_data(self):
         if not self.env.user.has_group('point_of_sale.group_pos_user'):
             raise AccessError(_("You don't have the access rights to get the point of sale closing control data."))
@@ -585,12 +593,14 @@ class PosSession(models.Model):
             ('pos_order_id.is_singly_invoiced', '=', False),
             ('pos_order_id.is_globally_invoiced', '=', False),
         ])
+        statement = self.sudo().bank_statement_id
+        posted_cash_payments = statement.line_ids - self._get_cash_in_out_lines()
         cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
         non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
-        ending_cash_balance = self.sudo().bank_statement_id.balance_end or 0
+        ending_cash_balance = statement.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
-        opening_amount = self.config_id._get_opening_balance()
+        opening_amount = statement.balance_start if statement else self.config_id._get_opening_balance()
 
         return {
             'orders_details': {
@@ -602,7 +612,7 @@ class PosSession(models.Model):
                 'name': cash_pm.name,
                 'amount': self.currency_id.round(ending_cash_balance + cash_payments_summary),
                 'opening': opening_amount,
-                'payment_amount': self.currency_id.round(cash_payments_summary),
+                'payment_amount': self.currency_id.round(cash_payments_summary + sum(posted_cash_payments.mapped('amount'))),
                 'moves': cash_in_out_list,
                 'id': cash_pm.id,
             } if cash_pm else {},
