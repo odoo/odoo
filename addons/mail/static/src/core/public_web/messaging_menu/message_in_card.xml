@@ -4,6 +4,7 @@
 <t t-name="mail.MessageInCard">
     <article class="o-mail-MessageInCard d-flex flex-column gap-2 p-3 border rounded-4 bg-view" t-att-data-unread="this.message.needaction">
         <div t-if="this.message.thread or this.message.needaction or this.hasActions()" class="d-flex align-items-baseline gap-2 min-w-0">
+            <Priority t-if="this.message.thread?.priority" thread="this.message.thread"/>
             <a t-if="this.message.thread" href="#" class="text-truncate" t-custom-click.prevent="(ev, isMiddleClick) => this.onOpen(this.message, { isMiddleClick })" t-out="this.message.thread.displayName"/>
             <div class="d-flex align-items-center gap-1 ms-auto flex-shrink-0 align-self-center">
                 <button t-if="this.message.needaction" class="btn btn-sm btn-secondary" t-on-click="() => this.message.setDone()">
