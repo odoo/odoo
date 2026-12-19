@@ -1161,6 +1161,7 @@ class SaleOrderLine(models.Model):
                     line.qty_invoiced = 0
                 continue
             for invoice_line in invoice_lines:
+<<<<<<< 6a6d1c84b364fb72e5f602dfe6e495fa6bae8ee5
                 if (
                     invoice_line.move_id.state != "cancel"
                     or invoice_line.move_id.payment_state == "invoicing_legacy"
@@ -1169,6 +1170,31 @@ class SaleOrderLine(models.Model):
                         invoice_line.quantity, line.product_uom_id, round=False,
                     )
                     if invoice_line.move_id.move_type == "out_invoice":
+||||||| 839ec3f3c21bdc85dd22e672cccf56e5466c0f64
+                if line.is_downpayment:
+                    if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('balance'))):
+                        invoiced_qties[line] = 1
+                        line.qty_invoiced = 1
+                    else:
+                        invoiced_qties[line] = 0
+                        line.qty_invoiced = 0
+                    continue
+                if invoice_line.move_id.state != 'cancel' or invoice_line.move_id.payment_state == 'invoicing_legacy':
+                    invoice_qty = invoice_line.product_uom_id._compute_quantity(invoice_line.quantity, line.product_uom_id, round=False)
+                    if invoice_line.move_id.move_type == 'out_invoice':
+=======
+                if line.is_downpayment:
+                    if not line.currency_id.is_zero(sum(invoice_lines.filtered(lambda l: l.move_id.state != 'cancel' or l.move_id.payment_state == 'invoicing_legacy').mapped('amount_currency'))):
+                        invoiced_qties[line] = 1
+                        line.qty_invoiced = 1
+                    else:
+                        invoiced_qties[line] = 0
+                        line.qty_invoiced = 0
+                    continue
+                if invoice_line.move_id.state != 'cancel' or invoice_line.move_id.payment_state == 'invoicing_legacy':
+                    invoice_qty = invoice_line.product_uom_id._compute_quantity(invoice_line.quantity, line.product_uom_id, round=False)
+                    if invoice_line.move_id.move_type == 'out_invoice':
+>>>>>>> 96719cd8192d0b834e9584d6e88a53745c4b8d23
                         invoiced_qties[line] += invoice_qty
                     elif invoice_line.move_id.move_type == "out_refund":
                         invoiced_qties[line] -= invoice_qty
