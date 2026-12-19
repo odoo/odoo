@@ -25,9 +25,10 @@ class TestTimeRulePipeline(TransactionCase):
             ],
         })
         cls.env.company.resource_calendar_id = cls.calendar
-        cls.flex_calendar = cls.env['resource.calendar'].create({
-            'name': 'Flexible Calendar',
+        cls.fully_flex_calendar = cls.env['resource.calendar'].create({
+            'name': 'Fully Flexible Calendar',
             'calendar_type': 'undefined',
+            'hours_per_week': 0,
             'attendance_ids': [],
         })
         # the time rules see the attendances as Work
@@ -55,16 +56,16 @@ class TestTimeRulePipeline(TransactionCase):
         })
         cls.cal_version = cls.cal_emp.version_id
 
-        cls.flex_emp = cls.env['hr.employee'].create({
+        cls.fully_flex_emp = cls.env['hr.employee'].create({
             'name': 'Flex Employee',
             'tz': 'UTC',
             'work_entry_source': 'attendance',
-            'resource_calendar_id': cls.flex_calendar.id,
+            'resource_calendar_id': cls.fully_flex_calendar.id,
             'date_version': '2020-01-01',
             'contract_date_start': '2020-01-01',
             'wage': 3000,
         })
-        cls.flex_version = cls.flex_emp.version_id
+        cls.fully_flex_version = cls.fully_flex_emp.version_id
 
     def _check_work_entries(self, entries, expected):
         entries = sorted(entries, key=lambda v: (v['date'], v['work_entry_type_id'].code))
@@ -153,11 +154,11 @@ class TestTimeRulePipeline(TransactionCase):
     def test_flex_basic(self):
 
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, 12, 9),
             'check_out': datetime(2022, 12, 12, 13),
         })
-        vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.fully_flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
             (date(2022, 12, 12), 4, self.att_type),
         ])
@@ -165,10 +166,10 @@ class TestTimeRulePipeline(TransactionCase):
     def test_flex_multiple_attendances_same_day(self):
 
         self.env['hr.attendance'].create([
-            {'employee_id': self.flex_emp.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
-            {'employee_id': self.flex_emp.id, 'check_in': datetime(2022, 12, 12, 13), 'check_out': datetime(2022, 12, 12, 17)},
+            {'employee_id': self.fully_flex_emp.id, 'check_in': datetime(2022, 12, 12, 8), 'check_out': datetime(2022, 12, 12, 12)},
+            {'employee_id': self.fully_flex_emp.id, 'check_in': datetime(2022, 12, 12, 13), 'check_out': datetime(2022, 12, 12, 17)},
         ])
-        vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
+        vals = self.fully_flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 12))
         self._check_work_entries(vals, [
             (date(2022, 12, 12), 8, self.att_type),
         ])
@@ -433,11 +434,11 @@ class TestTimeRulePipeline(TransactionCase):
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PUBTESTFLEX', 'count_as': 'absence',
         })
-        flex_brussels = self.env['hr.employee'].create({
+        fully_flex_brussels = self.env['hr.employee'].create({
             'name': 'Flex Brussels',
             'tz': 'Europe/Brussels',
             'work_entry_source': 'attendance',
-            'resource_calendar_id': self.flex_calendar.id,
+            'resource_calendar_id': self.fully_flex_calendar.id,
             'date_version': '2018-01-01',
             'contract_date_start': '2018-01-01',
             'wage': 3000,
@@ -447,17 +448,17 @@ class TestTimeRulePipeline(TransactionCase):
         )
         self.env['hr.attendance'].create([
             {
-                'employee_id': flex_brussels.id,
+                'employee_id': fully_flex_brussels.id,
                 'check_in': datetime(2018, 1, 1, 9, 0, 0),
                 'check_out': datetime(2018, 1, 1, 11, 0, 0),
             },
             {
-                'employee_id': flex_brussels.id,
+                'employee_id': fully_flex_brussels.id,
                 'check_in': datetime(2018, 1, 1, 13, 0, 0),
                 'check_out': datetime(2018, 1, 1, 15, 0, 0),
             },
         ])
-        vals = flex_brussels.version_id.generate_work_entries(date(2018, 1, 1), date(2018, 1, 1))
+        vals = fully_flex_brussels.version_id.generate_work_entries(date(2018, 1, 1), date(2018, 1, 1))
         time_off_entries = [v for v in vals if v['work_entry_type_id'] == public_type]
         other_entries = [v for v in vals if v['work_entry_type_id'] != public_type]
         self.assertFalse(time_off_entries)
@@ -468,30 +469,30 @@ class TestTimeRulePipeline(TransactionCase):
         leave_type = self.env['hr.work.entry.type'].create({
             'name': 'Sick', 'code': 'SICKFLEX', 'count_as': 'absence',
         })
-        flex_emp = self.env['hr.employee'].create({
+        fully_flex_emp = self.env['hr.employee'].create({
             'name': 'Flex Sick',
             'tz': 'Europe/Brussels',
             'work_entry_source': 'attendance',
-            'resource_calendar_id': self.flex_calendar.id,
+            'resource_calendar_id': self.fully_flex_calendar.id,
             'date_version': '2024-09-01',
             'contract_date_start': '2024-09-01',
             'wage': 5000,
         })
         self.env['resource.calendar.leaves'].sudo().create({
-            'resource_id': flex_emp.resource_id.id,
+            'resource_id': fully_flex_emp.resource_id.id,
             'date_from': datetime(2024, 9, 2),
             'date_to': datetime(2024, 9, 3),
             'work_entry_type_id': leave_type.id,
         })
-        vals = flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
+        vals = fully_flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
         self.assertEqual(len(vals), 2)
 
         self.env['hr.attendance'].create({
-            'employee_id': flex_emp.id,
+            'employee_id': fully_flex_emp.id,
             'check_in': datetime(2024, 9, 14, 14, 0, 0),
             'check_out': datetime(2024, 9, 14, 17, 0, 0),
         })
-        vals = flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
+        vals = fully_flex_emp.version_id.generate_work_entries(date(2024, 9, 1), date(2024, 9, 30))
         self.assertEqual(len(vals), 3)
 
     def test_public_holiday_preshift_attendance(self):
@@ -586,7 +587,7 @@ class TestTimeRulePipeline(TransactionCase):
             'name': 'Tokyo Employee',
             'tz': 'Asia/Tokyo',
             'work_entry_source': 'attendance',
-            'resource_calendar_id': self.flex_calendar.id,
+            'resource_calendar_id': self.fully_flex_calendar.id,
             'date_version': '2024-10-01',
             'contract_date_start': '2024-10-01',
             'wage': 3500,
@@ -606,11 +607,11 @@ class TestTimeRulePipeline(TransactionCase):
     def test_attendance_spanning_midnight(self):
         """Flex UTC: midnight-crossing attendance (Mon 22:00 - Tue 06:00) split into Mon 2h + Tue 6h."""
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, 12, 22, 0),   # Monday
             'check_out': datetime(2022, 12, 13, 6, 0),    # Tuesday
         })
-        vals = self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 13))
+        vals = self.fully_flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 13))
         vals = sorted(vals, key=lambda v: v['date'])
         self.assertEqual(len(vals), 2)
         self.assertEqual(vals[0]['date'], date(2022, 12, 12))
@@ -622,18 +623,18 @@ class TestTimeRulePipeline(TransactionCase):
         """Regression: consecutive midnight-crossing attendances sharing a boundary point must not crash."""
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.fully_flex_emp.id,
                 'check_in': datetime(2022, 12, 12, 22, 0),
                 'check_out': datetime(2022, 12, 13, 6, 0),
             },
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.fully_flex_emp.id,
                 'check_in': datetime(2022, 12, 13, 6, 0),
                 'check_out': datetime(2022, 12, 14, 6, 0),
             },
         ])
         # Must not raise
-        self.flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 14))
+        self.fully_flex_version.generate_work_entries(date(2022, 12, 12), date(2022, 12, 14))
 
     def test_output_attendance_counts_in_overtime(self):
 
@@ -654,10 +655,10 @@ class TestTimeRulePipeline(TransactionCase):
         public_type = self.env['hr.work.entry.type'].create({
             'name': 'Public Holiday', 'code': 'PUBTESTOV', 'count_as': 'absence',
         })
-        flex_emp = self.env['hr.employee'].create({
+        fully_flex_emp = self.env['hr.employee'].create({
             'name': 'Flex Overlap',
             'work_entry_source': 'attendance',
-            'resource_calendar_id': self.flex_calendar.id,
+            'resource_calendar_id': self.fully_flex_calendar.id,
             'date_version': '2025-06-01',
             'contract_date_start': '2025-06-01',
             'wage': 5000,
@@ -667,7 +668,7 @@ class TestTimeRulePipeline(TransactionCase):
                 'name': 'Sick Leave',
                 'date_from': datetime(2025, 6, 25),
                 'date_to': datetime(2025, 6, 29),
-                'resource_id': flex_emp.resource_id.id,
+                'resource_id': fully_flex_emp.resource_id.id,
                 'work_entry_type_id': sick_type.id,
             },
             {
@@ -678,7 +679,7 @@ class TestTimeRulePipeline(TransactionCase):
                 'work_entry_type_id': public_type.id,
             },
         ])
-        flex_emp.generate_work_entries(date(2025, 6, 25), date(2025, 6, 29))
+        fully_flex_emp.generate_work_entries(date(2025, 6, 25), date(2025, 6, 29))
 
     # Rule with no work_entry_type_id : detect excess but produce no output
     def test_no_output_when_rule_has_no_work_entry_type(self):
@@ -972,14 +973,14 @@ class TestTimeRulePipeline(TransactionCase):
             'threshold_operator': 'less_than',
             'work_entry_type_id': gap_type.id,
         })
-        self.flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38})
+        self.fully_flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38, 'days_per_week': 5})
         att = self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 12),
         })
         output = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.fully_flex_emp.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertRecordValues(output, [{
@@ -1000,14 +1001,14 @@ class TestTimeRulePipeline(TransactionCase):
             'threshold_operator': 'less_than',
             'work_entry_type_id': gap_type.id,
         })
-        self.flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38})
+        self.fully_flex_calendar.write({'hours_per_day': 7.6, 'hours_per_week': 38, 'days_per_week': 5})
         wednesday, _saturday, monday = self.env['hr.attendance'].create([{
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, day, 8),
             'check_out': datetime(2022, 12, day, 12),
         } for day in (14, 17, 19)])
         outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.fully_flex_emp.id),
             ('time_rule_id', '!=', False),
         ], order='date_from')
         self.assertEqual(outputs.attendance_id, wednesday | monday)
@@ -1439,6 +1440,52 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(found_r2.number_of_days, 0.25, places=5,
                                msg="R2: 4h * 50% / 8h/day = 0.25 days")
 
+    def test_shipped_employee_schedule_rule(self):
+        """The employee schedule rule shipped for a country writes the hours worked beyond the schedule as time off
+        of the overtime type of the country, linked to the attendance, for the employees of that country only."""
+        self.time_rule.active = False
+        be_rule = self.env.ref('hr_work_entry.l10n_be_time_rule_employee_schedule')
+        be_rule.active = True
+        # a company of its own: the employees of the class are in the company of the test, not in Belgium
+        be_company = self.env['res.company'].create({'name': 'Belgian company', 'country_id': self.env.ref('base.be').id})
+        be_calendar = self.env['resource.calendar'].create({
+            'name': '40h/week',
+            'company_id': be_company.id,
+            'attendance_ids': [
+                (0, 0, {'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+                for weekday in '01234'
+                for hour in (8, 13)
+            ],
+        })
+        be_employee = self.env['hr.employee'].create({
+            'name': 'Belgian employee',
+            'company_id': be_company.id,
+            'resource_calendar_id': be_calendar.id,
+            'tz': 'UTC',
+            'work_entry_source': 'attendance',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3500,
+        })
+
+        # 10h on a 8h day
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': be_employee.id,
+            'check_in': datetime(2022, 12, 12, 8),
+            'check_out': datetime(2022, 12, 12, 18),
+        })
+        self.assertRecordValues(self.env['hr.leave'].search([
+            ('employee_id', '=', be_employee.id),
+            ('time_rule_id', '!=', False),
+        ]), [{
+            'work_entry_type_id': self.env.ref('hr_work_entry.be_work_entry_type_overtime').id,
+            'time_rule_id': be_rule.id,
+            'attendance_id': attendance.id,
+            'date_from': datetime(2022, 12, 12, 16),
+            'date_to': datetime(2022, 12, 12, 18),
+        }])
+        self.assertEqual(be_rule._get_applicable_employees(be_employee | self.cal_emp), be_employee)
+
     def test_employee_domain_filters_rule(self):
 
         self.time_rule.employee_domain = f"[('id', '=', {self.cal_emp.id})]"
@@ -1525,14 +1572,14 @@ class TestTimeRulePipeline(TransactionCase):
             'work_entry_type_id': ot_type.id,
             'condition_work_entry_type_ids': [self.att_type.id],
         })
-        # flex_emp has no own schedule; works 10h - 2h above the 8h reference baseline.
+        # fully_flex_emp has no own schedule; works 10h - 2h above the 8h reference baseline.
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, 12, 8),
             'check_out': datetime(2022, 12, 12, 18),  # 10h
         })
         output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.fully_flex_emp.id),
             ('work_entry_type_id', '=', ot_type.id),
         ])
         self.assertTrue(output_atts,
@@ -1916,12 +1963,12 @@ class TestTimeRulePipeline(TransactionCase):
         })
         # Mon 22:00 -> Tue 04:00 (6h total): Tue window [00:00-06:00] captures [00:00-04:00] = 4h
         self.env['hr.attendance'].create({
-            'employee_id': self.flex_emp.id,
+            'employee_id': self.fully_flex_emp.id,
             'check_in': datetime(2022, 12, 12, 22),
             'check_out': datetime(2022, 12, 13, 4),
         })
         output_atts = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.fully_flex_emp.id),
             ('time_rule_id', '!=', False),
         ])
         self.assertEqual(len(output_atts), 1)
@@ -2604,19 +2651,19 @@ class TestTimeRulePipeline(TransactionCase):
         # batch create: engine evaluates both attendances together (5h combined)
         self.env['hr.attendance'].create([
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.fully_flex_emp.id,
                 'check_in': datetime(2022, 12, 12, 8),
                 'check_out': datetime(2022, 12, 12, 11),  # 3h
             },
             {
-                'employee_id': self.flex_emp.id,
+                'employee_id': self.fully_flex_emp.id,
                 'check_in': datetime(2022, 12, 12, 12),
                 'check_out': datetime(2022, 12, 12, 14),  # 2h
             },
         ])
 
         all_outputs = self.env['hr.leave'].search([
-            ('employee_id', '=', self.flex_emp.id),
+            ('employee_id', '=', self.fully_flex_emp.id),
             ('time_rule_id', '!=', False),
             ('date_from', '>=', datetime(2022, 12, 12, 0)),
             ('date_to', '<=', datetime(2022, 12, 13, 0)),

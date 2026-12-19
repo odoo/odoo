@@ -407,6 +407,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8,
         })
         self.jules_emp.write({
@@ -443,6 +444,7 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 38,
+            'days_per_week': 6,
             'hours_per_day': 38 / 6,
         })
         self.jules_emp.resource_calendar_id = calendar_flexible

@@ -658,13 +658,14 @@ class TestHrEmployee(TestHrCommon):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8,
         })
         employee.resource_calendar_id = flexible_calendar
         self.assertTrue(employee._is_flexible())
         self.assertFalse(employee._is_fully_flexible())
 
-        flexible_calendar.write({'hours_per_week': 0, 'hours_per_day': 0})
+        flexible_calendar.write({'hours_per_week': 0})
         self.assertTrue(employee._is_flexible())
         self.assertTrue(employee._is_fully_flexible())
 
@@ -711,6 +712,7 @@ class TestHrEmployee(TestHrCommon):
             'company_id': employeeA.company_id.id,
             'calendar_type': 'undefined',
             'hours_per_week': 40,
+            'days_per_week': 7,
         })
         employeeA.current_version_id.write({
             'resource_calendar_id': flexible_calendar.id,

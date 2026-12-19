@@ -605,6 +605,7 @@ class TestTimesheetGlobalTimeOff(common.TransactionCase):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 7,
+            'days_per_week': 1,
             'hours_per_day': 7,
         })
         self.flexible_employee = self.env['hr.employee'].create({
