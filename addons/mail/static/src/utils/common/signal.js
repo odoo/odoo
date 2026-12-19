@@ -22,7 +22,10 @@ export function computedUntilStale(compute, msUntilStale, options) {
         const value = compute();
         const ms = msUntilStale(value);
         if (ms) {
-            timeout = window.setTimeout(markStale, Math.ceil(ms));
+            // browsers wrap a delay above 2 ** 31 - 1 ms (~24.8 days), firing it
+            // at once or too early: wait at most that long, the recompute then
+            // arms the remaining delay
+            timeout = window.setTimeout(markStale, Math.min(Math.ceil(ms), 2 ** 31 - 1));
         }
         return value;
     }, options);
