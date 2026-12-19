@@ -144,6 +144,16 @@ class TestStructure(TransactionCase):
             with self.assertRaises(ValidationError):
                 test_partner.vat = ubn
 
+    def test_vat_nz(self):
+        test_partner = self.env["res.partner"].create({"name": "NZ Company", "country_id": self.env.ref("base.nz").id})
+
+        for gst in ['49091850', '136410132', '199999990', '199-999-990', 'NZ199999990']:
+            test_partner.vat = gst
+
+        for gst in ['136410133', '199999991', '09999996', '200000005', '19999999A']:
+            with self.assertRaises(ValidationError):
+                test_partner.vat = gst
+
     def test_vat_with_el_prefix(self):
         """Ensure VAT numbers starting with 'EL' are validated correctly as Greek VATs"""
         partner = self.env['res.partner'].create({
