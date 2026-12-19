@@ -56,6 +56,31 @@ class TestBuyGiftCard(TestSaleCouponCommon):
         self.assertEqual(gift_card.currency_id, self.env.company.currency_id)
         self.assertEqual(gift_card.points, 50.0)
 
+    def test_buying_gift_card_after_confirmation(self):
+        """Adding a gift card to a confirmed order that already has one issues a new gift card."""
+        gift_card_100 = self.env["product.product"].create({
+            "name": "Gift Card 100",
+            "type": "service",
+            "list_price": 100,
+            "taxes_id": False,
+        })
+        # Second rule: the new gift card's points come first, before the existing one's
+        self.program_gift_card.rule_ids = [
+            Command.create({
+                "product_ids": gift_card_100.ids,
+                "reward_point_amount": 1,
+                "reward_point_mode": "money",
+                "reward_point_split": True,
+            })
+        ]
+        order = self.empty_order
+        order.write({"order_line": [Command.create({"product_id": gift_card_100.id})]})
+        order.action_confirm()
+        self.assertEqual(order._get_reward_coupons().mapped("points"), [100.0])
+
+        order.write({"order_line": [Command.create({"product_id": self.product_gift_card.id})]})
+        self.assertEqual(order._get_reward_coupons().mapped("points"), [100.0, 50.0])
+
     def test_gift_card_email_sender(self):
         """Ensure that sending gift card emails have a sender.
         Either the order's salesman if available, otherwise the order's company.
