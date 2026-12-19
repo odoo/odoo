@@ -215,10 +215,11 @@ class PosOrderReceipt(models.AbstractModel):
         return bool(line.combo_line_ids)
 
     def _get_total_item_count(self):
+        excluded_products = self.config_id._get_item_count_excluded_products()
         total = sum(
             line.qty if line.product_id.uom_id.is_pos_groupable else 1
             for line in self.lines
-            if not self._is_item_count_excluded_line(line)
+            if line.product_id not in excluded_products and not self._is_item_count_excluded_line(line)
         )
         return int(total) if total.is_integer() else total
 

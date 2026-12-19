@@ -118,7 +118,10 @@ export class PosOrder extends PosOrderAccounting {
     }
 
     _isItemCountExcludedLine(line) {
-        return line.combo_line_ids?.length;
+        return (
+            line.combo_line_ids?.length ||
+            this.config._item_count_excluded_product_ids?.includes(line.product_id.id)
+        );
     }
 
     get isUnsyncedPaid() {
