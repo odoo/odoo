@@ -1509,6 +1509,10 @@ class MailMessage(models.Model):
     # TOOLS
     # ------------------------------------------------------
 
+    def _can_edit_content(self):
+        self.ensure_one()
+        return self.is_current_user_or_guest_author or self.env.user._is_admin()
+
     def _filter_empty(self):
         """ Return subset of "void" messages """
         return self.filtered_domain(self._get_empty_domain()).filtered(
