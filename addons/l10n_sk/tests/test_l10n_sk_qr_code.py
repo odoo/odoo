@@ -177,3 +177,19 @@ class TestL10nSKQRCode(AccountTestInvoicingCommon):
         self.invoice.currency_id = self.env.ref('base.EUR')
         self.invoice.partner_bank_id = self.foreign_bank_account
         self.assertNotEqual(self.invoice._get_qr_code_method(), 'sk_qr', "PAY by square should not be usable on a foreign bank account.")
+
+    def test_l10n_sk_qr_code_customer_country(self):
+        """ PAY by square goes to Slovak customers only: banking applications
+        abroad read the SEPA QR-code instead.
+        """
+        for country, expected_method in [
+            (False, 'sk_qr'),
+            (self.env.ref('base.sk'), 'sk_qr'),
+            (self.env.ref('base.de'), 'sct_qr'),
+            (self.env.ref('base.at'), 'sct_qr'),
+            (self.env.ref('base.us'), 'sct_qr'),
+        ]:
+            with self.subTest(country=country.code if country else None):
+                self.partner_a.country_id = country
+                self.assertEqual(self.invoice._get_qr_code_method(), expected_method)
+                self.assertTrue(self.invoice._generate_qr_code())
