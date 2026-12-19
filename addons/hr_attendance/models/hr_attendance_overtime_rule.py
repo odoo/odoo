@@ -154,9 +154,9 @@ class HrAttendanceOvertimeRule(models.Model):
             attendances_interval.extend(intervals_attendance_by_attendance[attendance]._items)
 
         employee = attendances.employee_id
+        # The version of the period (its last day, as in _get_period_keys), not the current one
+        version = employee.sudo()._get_version(stop.date()) if employee else self.env['hr.version']
         if self.expected_hours_from_contract and not context_expected_duration:
-            # The version of the period (its last day, as in _get_period_keys), not the current one
-            version = employee.sudo()._get_version(stop.date()) if employee else self.env['hr.version']
             if version.is_flexible:
                 date_start = date_end = start.date()
                 if self.quantity_period == 'week':
@@ -173,6 +173,12 @@ class HrAttendanceOvertimeRule(models.Model):
             else:
                 period_schedule = schedule & Intervals([(start, stop, self.env['resource.calendar'])])
                 expected_duration = sum_intervals(period_schedule)
+
+        if (not self.expected_hours_from_contract
+                and self.quantity_period == 'day'
+                and not version.resource_calendar_id._works_on_date(start.date())
+        ):
+            expected_duration = 0
 
         overtime_amount = sum_intervals(Intervals(attendances_interval)) - expected_duration
         company = self.company_id or employee.company_id
