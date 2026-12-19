@@ -1,0 +1,54 @@
+{
+  "scope": "سجل المواصفات الفنية للخزانات فقط؛ لا يشمل ROB أو حركات وقود أو محاسبة الوقود أو تحقق الواجهة المرئي.",
+  "edition": "Odoo 19 Community common code؛ لم يتحقق Enterprise أو Odoo.sh أو القبول التشغيلي.",
+  "native_base_commit": "0a4219d044f5106cf7e0954457c2d08a9882a2c0",
+  "passed": true,
+  "runs": [
+    {
+      "phase": "clean_install",
+      "passed": true,
+      "failed": 0,
+      "errors": 0,
+      "test_methods": [
+        "test_assigned_vessel_manager_cannot_read_or_create_other_tank",
+        "test_attachment_inherits_parent_scope",
+        "test_company_boundary_and_archived_vessel_scope",
+        "test_identity_and_delete_are_protected",
+        "test_invalid_capacity_and_unit",
+        "test_ordinary_user_cannot_edit_registry",
+        "test_registry_does_not_create_stock_or_accounting"
+      ],
+      "result_line": "2026-12-19 22:45:01,284 1796 INFO mg_mms_sp09_test_tanks_clean odoo.tests.result: 0 failed, 0 error(s) of 7 tests when loading database 'mg_mms_sp09_test_tanks_clean' ",
+      "log_sha256": "c09ccc15bb9ce60bf76279b8bac0ae6417986fe2c2c6295440910abf570f6c97"
+    },
+    {
+      "phase": "upgrade",
+      "passed": true,
+      "failed": 0,
+      "errors": 0,
+      "test_methods": [
+        "test_assigned_vessel_manager_cannot_read_or_create_other_tank",
+        "test_attachment_inherits_parent_scope",
+        "test_company_boundary_and_archived_vessel_scope",
+        "test_identity_and_delete_are_protected",
+        "test_invalid_capacity_and_unit",
+        "test_ordinary_user_cannot_edit_registry",
+        "test_registry_does_not_create_stock_or_accounting"
+      ],
+      "result_line": "2026-12-19 22:45:35,428 1949 INFO mg_mms_sp09_test_tanks_clean odoo.tests.result: 0 failed, 0 error(s) of 7 tests when loading database 'mg_mms_sp09_test_tanks_clean' ",
+      "log_sha256": "786443e1bab48b47b314c0ca784d3a50ee3dc2d9d9b70f7b2db14b81bbc7aae4"
+    }
+  ],
+  "addon_files_sha256": {
+    "custom_addons/mg_bunker/README.md": "19782728d4c6740a672ae2d73934b77455bdc2eb294ba48eb2573e1364ba1efe",
+    "custom_addons/mg_bunker/__init__.py": "5fd10918e1361ad65b4b41bcd8fb525e659267f47c8c4334ae52530e58908e9e",
+    "custom_addons/mg_bunker/__manifest__.py": "1ad6d94c64256b420b65bc41cde85fc0386e128278b6d329c062e7b4e450ae67",
+    "custom_addons/mg_bunker/models/__init__.py": "acc06cdce44c0667ad3a5b14687283d1c33284faa8a34f9a54f844f789bbb567",
+    "custom_addons/mg_bunker/models/tank.py": "627a4a8417fb6abed74fce40c93dfb04763605848679070f847109d844701f3c",
+    "custom_addons/mg_bunker/security/ir.model.access.csv": "cd7d55c071dd9392ff2c33a5d115555d6f308539c01dd64116fb17bbee0e10b8",
+    "custom_addons/mg_bunker/security/rules.xml": "6df5434ec6494f35cdcbed5f72b1251774f774dade2ac647545d2de0d8bd3144",
+    "custom_addons/mg_bunker/tests/__init__.py": "d88e06776241c2734947c986c72ae4e51044a803876f460b517bcdbb73b7abe7",
+    "custom_addons/mg_bunker/tests/test_tank.py": "2f473fa8273edd4bf54d47fdc76263e5f36940920cdc4bab43759917222eb397",
+    "custom_addons/mg_bunker/views/tank_views.xml": "1b5df4727698832123a75af5c0a29906fe0f4b675e9db67efe836490bf54be71"
+  }
+}

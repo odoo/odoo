@@ -16,7 +16,7 @@ Accepted. No item is Accepted without named owner UAT evidence.
 | MG-SP06 | Cargo packages, stowage/tally/damage and technical capacity allocation | Verified for stated common-code slice —346 clean/346 upgrade/377 mixed methods; actual source preservation, four races,24 bilingual forms/8 dialogs and six CI workflows passed; Enterprise/UAT and time-phased re-stow remain separate |
 | MG-SP07 | Port agency PDA/FDA and authorized immutable maritime documents | Not Implemented |
 | MG-SP08 | Auditable contract-specific laytime and claims lifecycle | Not Implemented |
-| MG-SP09 | Tanks/ROB/stock-linked fuel operations and performance | Not Implemented |
+| MG-SP09 | سجل الخزانات وأرصدة الوقود وحركات المخزون والأداء | In Progress — سجل الخزانات منفذ؛ دورة الوقود المتكاملة لم تكتمل |
 | MG-SP10 | PMS scheduling, material usage, hull surveys and Project drydock | Not Implemented beyond standard equipment/readiness references |
 | MG-SP11 | Marine requisition-to-pay and vessel inventory with channel-wide gates | Not Implemented |
 | MG-SP12 | Protected crew profile, qualifications, work/rest, agency/direct employment and localized payroll | Not Implemented beyond existing assignments |
@@ -67,3 +67,8 @@ is outside the currently verified calculation acceptance.
 Reconstruct the unpublished lifecycle after execution workspace loss. New native claim tests and CI must pass on the new source. Then run physical claim/accounting races, bilingual workflows and released-SP08 upgrade preservation. Historical SP08 calculation-subset proofs remain scoped to their original fingerprints. Do not advance SP09 implementation or mark full SP08 accepted from this reconstruction checkpoint.
 
 SP08 native claim tests now pass: 445/445 maritime and 476/476 mixed on d649dfba; retained races/preservation passed. Finish new six claim races, eight bilingual native browser workflows and exact SP08 upgrade preservation on the followup application source. Then proceed to MG-SP09 bunker/vessel performance after reviewing actual Odoo19 valuation code. Enterprise/UAT gates stay explicit.
+
+
+## تحديث المرحلة التاسعة
+
+بدأ تنفيذ سجل خزانات الوقود `mg_bunker`. النطاق والاختبارات والمتبقي موثقة في [سجل تنفيذ المرحلة التاسعة](docs/sp09_execution_ar.md). المرحلة التاسعة In Progress؛ لا توجد أرصدة ROB أو حركات وقود أو تكامل محاسبي مكتمل في هذه الشريحة.

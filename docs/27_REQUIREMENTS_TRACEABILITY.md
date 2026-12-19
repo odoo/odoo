@@ -127,3 +127,8 @@ Statuses refer to the stated acceptance criterion. Accepted requires owner UAT.
 ## MG-REQ-16-002 — reconstructed claim lifecycle (In Progress)
 
 Implementation: `mg_laytime_claims` models `mg.maritime.claim`, `.agreement`, `.event`, `.review`; native accounting guards in `models/claim_accounting.py`; global source/invoice rules and native claim/agreement/review forms. Twenty-five named native tests are mapped in `docs/requirements.json`. Physical races are in `scripts/sp08_claim_concurrency.py`; EN/AR desktop/mobile receivable/payable workflows are in `scripts/sp08_claim_ui_*`. The recovery record links the first failed 445-method install run and its precise test-harness correction. New race/UI code remains unverified until CI execution. No historical proof is relabeled as current-source verification.
+
+
+## تحديث المرحلة التاسعة
+
+بدأ تنفيذ سجل خزانات الوقود `mg_bunker`. النطاق والاختبارات والمتبقي موثقة في [سجل تنفيذ المرحلة التاسعة](sp09_execution_ar.md). المرحلة التاسعة In Progress؛ لا توجد أرصدة ROB أو حركات وقود أو تكامل محاسبي مكتمل في هذه الشريحة.

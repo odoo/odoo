@@ -11,7 +11,8 @@
     "MG-SP05",
     "MG-SP06",
     "MG-SP07",
-    "MG-SP08"
+    "MG-SP08",
+    "MG-SP09"
   ],
   "status_semantics": {
     "Not Implemented": "No delivered capability for this requirement",
@@ -2386,6 +2387,24 @@
         "docs/evidence/sp08-concurrency.json",
         "docs/evidence/sp08-ui.json",
         "docs/evidence/sp08-preservation.json"
+      ]
+    },
+    {
+      "id": "MG-SP09-TANK-001",
+      "section": 21,
+      "title": "سجل مواصفات خزانات الوقود البحري",
+      "phase": "MG-SP09",
+      "module": "mg_bunker",
+      "model": "mg.bunker.tank",
+      "business_rule": "هوية ثابتة ووحدات كتلة وسعة موجبة وعزل الشركة والسفن والمرفقات؛ السعة ليست رصيدًا.",
+      "acceptance": "تثبيت وترقية أصلية مع اختبارات حدود الصلاحيات ووحدات القياس؛ لا تعني اكتمال دورة الوقود.",
+      "test_ids": [
+        "TestBunkerTank"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/sp09_execution_ar.md",
+        "docs/evidence/sp09-tanks/native-results.json"
       ]
     }
   ]

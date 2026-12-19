@@ -170,3 +170,11 @@ six physical claim races and exact350-blob source preservation passed. Do not re
 these unchanged sources without a new reason. Enterprise/Odoo.sh and owner UAT are
 separate unverified gates. Continue SP09 bunker implementation; do not restart earlier
 phases. Preserve PR6 canonical voyage bridge and original model/XML identifiers.
+
+## SP09 first vertical slice
+
+mg_bunker now implements only technical tank identity/capacity registry. It does
+not implement ROB, valued inventory movements, consumption, adjustments or bunker
+accounting. Do not equate capacity with stock. Seven native tests cover technical
+validation, company/vessel ACL rules, archived scope and attachment isolation.
+See docs/sp09_execution_ar.md and retain explicit wider phase gaps.
