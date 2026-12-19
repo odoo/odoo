@@ -1,7 +1,8 @@
 import { test, expect } from "@odoo/hoot";
 import { animationFrame, click } from "@odoo/hoot-dom";
+import { mockDate } from "@odoo/hoot-mock";
 import { Component, proxy, xml } from "@odoo/owl";
-import { findComponent, mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { findComponent, mountWithCleanup } from "@web/../tests/web_test_helpers";
 import { ProductCard } from "@pos_self_order/app/components/product_card/product_card";
 import { setupSelfPosEnv } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
@@ -74,9 +75,17 @@ test("card content", async () => {
 
 test("a snoozed product is dimmed and cannot be added to the cart", async () => {
     const store = await setupSelfPosEnv();
-    const product = store.models["product.template"].get(5);
-    patchWithCleanup(store, { isProductSnoozed: () => true });
-    await mountProductCard(store, { product });
+    mockDate("2025-07-29 12:00:00");
+    const snooze = store.models["pos.snooze"].create({
+        product_template_id: 101,
+        pos_config_id: store.config.id,
+        start_time: "2025-07-29 00:00:00",
+        end_time: "2025-07-30 00:00:00",
+    });
+    store.snoozeTracker.setSnoozes([snooze]);
+    // The combo page passes the combo item variant, whose id differs from its template's.
+    const variant = store.models["product.product"].get(102);
+    await mountProductCard(store, { product: variant, class: "combo_product_box" });
 
     expect(".o_self_product_card").toHaveClass("opacity-25");
     expect(".o_self_product_card .badge").toHaveText("Out of stock");
