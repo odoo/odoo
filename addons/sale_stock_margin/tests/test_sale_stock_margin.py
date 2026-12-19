@@ -19,6 +19,7 @@ class TestSaleStockMargin(TestStockValuationCommon):
             'company_id': False,
         })
         cls.env['res.currency.rate'].search([]).unlink()
+        (cls.product_standard | cls.product_avco | cls.product_avco_auto | cls.product_fifo_auto).invoice_policy = 'order'
 
     #########
     # UTILS #
