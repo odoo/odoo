@@ -315,7 +315,7 @@ $o-btn-outline-border-width-defaults: () !default;
     } @else if o-website-value('btn-#{$color}-outline') {
         $o-btn-outline-defaults: append($o-btn-outline-defaults, $color);
         $o-btn-outline-border-width-defaults: map-merge($o-btn-outline-border-width-defaults, (
-            $color: o-website-value('btn-#{$color}-outline-border-width'),
+            $color: var(--btn-#{$color}-outline-border-width, #{o-website-value('btn-#{$color}-outline-border-width')}),
         ));
     }
 }
@@ -426,5 +426,213 @@ $--enable-no-overflow-of-text-columns: false !default;
     }
     @if $input-border-left-width != $input-border-width {
         border-left-width: $input-border-left-width !important;
+    }
+}
+
+// Bootstrap's rules that compile values the builder previews live, again
+// reading them from `--o-bs-<name>`, which web prints and the builder sets
+// (see `o-bootstrap-hook`). The fallbacks are the compiled values, for the
+// other bundles compiled with these helpers.
+// The input values, by size ('', '-sm', '-lg').
+@function o-input-var($name, $size: '') {
+    $-compiled: map-get((
+        'padding-y': ('': $input-padding-y, '-sm': $input-padding-y-sm, '-lg': $input-padding-y-lg),
+        'padding-x': ('': $input-padding-x, '-sm': $input-padding-x-sm, '-lg': $input-padding-x-lg),
+        'font-size': ('': $input-font-size, '-sm': $input-font-size-sm, '-lg': $input-font-size-lg),
+        'border-radius': ('': $input-border-radius, '-sm': $input-border-radius-sm, '-lg': $input-border-radius-lg),
+    ), $name);
+    @return var(--o-bs-input-#{$name}#{$size}, #{map-get($-compiled, $size)});
+}
+// Bootstrap's `$input-height` (and `-sm`, `-lg`).
+@function o-input-height-var($size: '') {
+    @return calc(#{$input-line-height} * 1em + #{o-input-var('padding-y', $size)} * 2 + var(--o-bs-input-border-width, #{$input-border-width}) * 2);
+}
+@mixin o-input-size($size: '') {
+    padding: o-input-var('padding-y', $size) o-input-var('padding-x', $size);
+    @include o-font-size-var(o-input-var('font-size', $size));
+    @if $enable-rounded {
+        border-radius: o-input-var('border-radius', $size);
+    }
+}
+
+@mixin o-after-bootstrap($part) {
+    @if $part == type {
+        :root, [data-bs-theme="light"] {
+            @include o-font-size-var(var(--o-bs-font-size-base, #{$font-size-base}), --#{$prefix}body-font-size);
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: var(--o-bs-headings-font-weight, #{$headings-font-weight});
+        }
+        @each $level, $size in (1: $h1-font-size, 2: $h2-font-size, 3: $h3-font-size, 4: $h4-font-size, 5: $h5-font-size, 6: $h6-font-size) {
+            h#{$level} {
+                @include o-font-size-var(var(--o-bs-h#{$level}-font-size, #{$size}));
+            }
+        }
+        b, strong {
+            font-weight: var(--o-bs-font-weight-bolder, #{$font-weight-bolder});
+        }
+        // Compiled, but after the headings' sizes again, as in Bootstrap
+        // (`.h2.small`).
+        small, .small {
+            @include font-size($small-font-size);
+        }
+        .lead {
+            @include font-size($lead-font-size);
+            font-weight: var(--o-bs-lead-font-weight, #{$lead-font-weight});
+        }
+        @each $level, $size in $display-font-sizes {
+            .display-#{$level} {
+                @include o-font-size-var(var(--o-bs-display-#{$level}-font-size, #{$size}));
+            }
+        }
+        .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
+            font-weight: var(--o-bs-display-font-weight, #{$display-font-weight});
+        }
+        @each $level in (1, 2, 3, 4) {
+            .display-#{$level} {
+                line-height: var(--display-#{$level}-line-height, #{$display-line-height});
+            }
+        }
+        .initialism {
+            @include font-size($initialism-font-size);
+        }
+        .blockquote {
+            @include font-size($blockquote-font-size);
+        }
+        .blockquote-footer {
+            @include font-size($blockquote-footer-font-size);
+        }
+    } @else if $part == forms {
+        $-border-width: var(--o-bs-input-border-width, #{$input-border-width});
+        .col-form-label {
+            padding-top: calc(#{o-input-var('padding-y')} + #{$-border-width});
+            padding-bottom: calc(#{o-input-var('padding-y')} + #{$-border-width});
+        }
+        @each $size in ('-lg', '-sm') {
+            .col-form-label#{$size} {
+                padding-top: calc(#{o-input-var('padding-y', $size)} + #{$-border-width});
+                padding-bottom: calc(#{o-input-var('padding-y', $size)} + #{$-border-width});
+                @include o-font-size-var(o-input-var('font-size', $size));
+            }
+        }
+        .form-control {
+            @include o-input-size;
+            border-width: $-border-width;
+            &::file-selector-button {
+                padding: o-input-var('padding-y') o-input-var('padding-x');
+                margin: calc(#{o-input-var('padding-y')} * -1) calc(#{o-input-var('padding-x')} * -1);
+                margin-inline-end: o-input-var('padding-x');
+                border-inline-end-width: $-border-width;
+            }
+        }
+        .form-control-plaintext {
+            padding: o-input-var('padding-y') 0;
+            border-width: $-border-width 0;
+        }
+        @each $size in ('-sm', '-lg') {
+            .form-control#{$size} {
+                min-height: o-input-height-var($size);
+                @include o-input-size($size);
+                &::file-selector-button {
+                    padding: o-input-var('padding-y', $size) o-input-var('padding-x', $size);
+                    margin: calc(#{o-input-var('padding-y', $size)} * -1) calc(#{o-input-var('padding-x', $size)} * -1);
+                    margin-inline-end: o-input-var('padding-x', $size);
+                }
+            }
+        }
+        textarea {
+            &.form-control { min-height: o-input-height-var(); }
+            &.form-control-sm { min-height: o-input-height-var('-sm'); }
+            &.form-control-lg { min-height: o-input-height-var('-lg'); }
+        }
+        .form-control-color {
+            height: o-input-height-var();
+            padding: o-input-var('padding-y');
+            @if $enable-rounded {
+                &::-moz-color-swatch, &::-webkit-color-swatch {
+                    border-radius: o-input-var('border-radius');
+                }
+            }
+            &.form-control-sm { height: o-input-height-var('-sm'); }
+            &.form-control-lg { height: o-input-height-var('-lg'); }
+        }
+        // The selects, while Bootstrap derives their values from the inputs'.
+        @if $form-select-padding-y == $input-padding-y and $form-select-padding-x == $input-padding-x
+                and $form-select-font-size == $input-font-size and $form-select-border-width == $input-border-width
+                and $form-select-border-radius == $input-border-radius and $form-select-indicator-padding == $form-select-padding-x * 3 {
+            .form-select {
+                padding: o-input-var('padding-y') calc(#{o-input-var('padding-x')} * 3) o-input-var('padding-y') o-input-var('padding-x');
+                @include o-font-size-var(o-input-var('font-size'));
+                border-width: $-border-width;
+                @if $enable-rounded {
+                    border-radius: o-input-var('border-radius');
+                }
+                background-position: right o-input-var('padding-x') center;
+                &[multiple], &[size]:not([size="1"]) {
+                    padding-right: o-input-var('padding-x');
+                }
+            }
+        }
+        @each $size, $padding-y, $padding-x, $font-size, $radius in (
+            '-sm' $form-select-padding-y-sm $form-select-padding-x-sm $form-select-font-size-sm $form-select-border-radius-sm,
+            '-lg' $form-select-padding-y-lg $form-select-padding-x-lg $form-select-font-size-lg $form-select-border-radius-lg,
+        ) {
+            @if $padding-y == map-get(('-sm': $input-padding-y-sm, '-lg': $input-padding-y-lg), $size)
+                    and $padding-x == map-get(('-sm': $input-padding-x-sm, '-lg': $input-padding-x-lg), $size)
+                    and $font-size == map-get(('-sm': $input-font-size-sm, '-lg': $input-font-size-lg), $size)
+                    and $radius == map-get(('-sm': $input-border-radius-sm, '-lg': $input-border-radius-lg), $size) {
+                .form-select#{$size} {
+                    padding-top: o-input-var('padding-y', $size);
+                    padding-bottom: o-input-var('padding-y', $size);
+                    padding-left: o-input-var('padding-x', $size);
+                    @include o-font-size-var(o-input-var('font-size', $size));
+                    @if $enable-rounded {
+                        border-radius: o-input-var('border-radius', $size);
+                    }
+                }
+            }
+        }
+        @if $input-group-addon-padding-y == $input-padding-y and $input-group-addon-padding-x == $input-padding-x {
+            .input-group-text {
+                @include o-input-size;
+                border-width: $-border-width;
+            }
+        }
+        @each $size in ('-lg', '-sm') {
+            .input-group#{$size} > .form-control,
+            .input-group#{$size} > .form-select,
+            .input-group#{$size} > .input-group-text,
+            .input-group#{$size} > .btn {
+                @include o-input-size($size);
+            }
+        }
+        @if $form-select-padding-x == $input-padding-x and $form-select-indicator-padding == $form-select-padding-x * 3 {
+            .input-group-lg > .form-select,
+            .input-group-sm > .form-select {
+                padding-right: calc(#{o-input-var('padding-x')} * 4);
+            }
+        }
+    } @else if $part == buttons {
+        .btn {
+            --#{$prefix}btn-padding-x: var(--o-bs-btn-padding-x, #{$btn-padding-x});
+            --#{$prefix}btn-padding-y: var(--o-bs-btn-padding-y, #{$btn-padding-y});
+            @include o-font-size-var(var(--o-bs-btn-font-size, #{$btn-font-size}), --#{$prefix}btn-font-size);
+            --#{$prefix}btn-font-weight: var(--o-bs-btn-font-weight, #{$btn-font-weight});
+            --#{$prefix}btn-border-radius: var(--o-bs-btn-border-radius, #{$btn-border-radius});
+        }
+        .btn-link {
+            --#{$prefix}btn-font-weight: #{$font-weight-normal};
+        }
+        @each $size, $padding-y, $padding-x, $font-size, $radius in (
+            lg $btn-padding-y-lg $btn-padding-x-lg $btn-font-size-lg $btn-border-radius-lg,
+            sm $btn-padding-y-sm $btn-padding-x-sm $btn-font-size-sm $btn-border-radius-sm,
+        ) {
+            .btn-#{$size} {
+                --#{$prefix}btn-padding-y: var(--o-bs-btn-padding-y-#{$size}, #{$padding-y});
+                --#{$prefix}btn-padding-x: var(--o-bs-btn-padding-x-#{$size}, #{$padding-x});
+                @include o-font-size-var(var(--o-bs-btn-font-size-#{$size}, #{$font-size}), --#{$prefix}btn-font-size);
+                --#{$prefix}btn-border-radius: var(--o-bs-btn-border-radius-#{$size}, #{$radius});
+            }
+        }
     }
 }

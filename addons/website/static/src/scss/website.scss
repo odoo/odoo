@@ -69,15 +69,6 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
        font-size dropdown */
     @include print-variable('paragraph-margin-top', $paragraph-margin-top);
     @include print-variable('paragraph-margin-bottom', $paragraph-margin-bottom);
-    @include print-variable('h2-line-height', $h2-line-height);
-    @include print-variable('h3-line-height', $h3-line-height);
-    @include print-variable('h4-line-height', $h4-line-height);
-    @include print-variable('h5-line-height', $h5-line-height);
-    @include print-variable('h6-line-height', $h6-line-height);
-    @include print-variable('display-1-line-height', $display-1-line-height);
-    @include print-variable('display-2-line-height', $display-2-line-height);
-    @include print-variable('display-3-line-height', $display-3-line-height);
-    @include print-variable('display-4-line-height', $display-4-line-height);
     /* We cannot rely on $o-theme-hx-font because they contain the list of
        fallback fonts (unicode...). */
     $-headings-or-main-font: o-website-value('headings-font') or o-website-value('font');
@@ -103,24 +94,25 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
     @include print-variable('headings-line-height', $headings-line-height);
     @include print-variable('headings-margin-top', $headings-margin-top);
     @include print-variable('headings-margin-bottom', $headings-margin-bottom);
-    @include print-variable('h2-margin-top', $h2-margin-top);
-    @include print-variable('h3-margin-top', $h3-margin-top);
-    @include print-variable('h4-margin-top', $h4-margin-top);
-    @include print-variable('h5-margin-top', $h5-margin-top);
-    @include print-variable('h6-margin-top', $h6-margin-top);
-    @include print-variable('display-1-margin-top', $display-1-margin-top);
-    @include print-variable('display-2-margin-top', $display-2-margin-top);
-    @include print-variable('display-3-margin-top', $display-3-margin-top);
-    @include print-variable('display-4-margin-top', $display-4-margin-top);
-    @include print-variable('h2-margin-bottom', $h2-margin-bottom);
-    @include print-variable('h3-margin-bottom', $h3-margin-bottom);
-    @include print-variable('h4-margin-bottom', $h4-margin-bottom);
-    @include print-variable('h5-margin-bottom', $h5-margin-bottom);
-    @include print-variable('h6-margin-bottom', $h6-margin-bottom);
-    @include print-variable('display-1-margin-bottom', $display-1-margin-bottom);
-    @include print-variable('display-2-margin-bottom', $display-2-margin-bottom);
-    @include print-variable('display-3-margin-bottom', $display-3-margin-bottom);
-    @include print-variable('display-4-margin-bottom', $display-4-margin-bottom);
+    // A level that follows the general value prints a reference to it, which
+    // its rule reads, so that it follows the general value live too.
+    @each $level, $values in (
+        h2: $h2-line-height $h2-margin-top $h2-margin-bottom,
+        h3: $h3-line-height $h3-margin-top $h3-margin-bottom,
+        h4: $h4-line-height $h4-margin-top $h4-margin-bottom,
+        h5: $h5-line-height $h5-margin-top $h5-margin-bottom,
+        h6: $h6-line-height $h6-margin-top $h6-margin-bottom,
+        display-1: $display-1-line-height $display-1-margin-top $display-1-margin-bottom,
+        display-2: $display-2-line-height $display-2-margin-top $display-2-margin-bottom,
+        display-3: $display-3-line-height $display-3-margin-top $display-3-margin-bottom,
+        display-4: $display-4-line-height $display-4-margin-top $display-4-margin-bottom,
+    ) {
+        $-generals: ($headings-line-height, $headings-margin-top, $headings-margin-bottom);
+        @each $property, $value, $general in zip((line-height, margin-top, margin-bottom), $values, $-generals) {
+            $-key: '#{$level}-#{$property}';
+            @include print-variable($-key, if(o-website-value($-key) == null and $value == $general, var(--headings-#{$property}), $value));
+        }
+    }
 
     @include print-variable('set-buttons-font', o-get-font-info('buttons'));
 
@@ -198,19 +190,7 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
     background-image: url("#{str-slice(o-website-value('body-image'), 1)}");
     background-attachment: fixed;
     @if o-website-value('body-image-type') == 'pattern' {
-        $pattern-width: o-website-value('body-image-pattern-width');
-        $pattern-height: o-website-value('body-image-pattern-height');
-        $pattern-size: auto;
-
-        @if $pattern-width and $pattern-height {
-            $pattern-size: $pattern-width $pattern-height;
-        } @else if $pattern-width {
-            $pattern-size: $pattern-width;
-        } @else if $pattern-height {
-            $pattern-size: auto $pattern-height;
-        }
-
-        background-size: $pattern-size;
+        background-size: var(--body-image-pattern-width, auto) var(--body-image-pattern-height, auto);
         background-repeat: repeat;
     } @else {
         background-size: cover;
@@ -750,9 +730,9 @@ $-header-nav-link-height: $nav-link-height;
     /* With default values, this makes it slightly bigger than standard
        navbar-brand, which is what we want */
     header .navbar-brand {
-        font-size: $o-theme-navbar-logo-height / $line-height-base;
+        font-size: calc(var(--logo-height) / #{$line-height-base});
 
-        $-logo-padding-y: max(0, $-header-nav-link-height - $o-theme-navbar-logo-height) / 2;
+        $-logo-padding-y: #{"max(0px, calc((#{$-header-nav-link-height} - var(--logo-height)) / 2))"};
         &, &.logo {
             padding-top: $-logo-padding-y;
             padding-bottom: $-logo-padding-y;
@@ -840,24 +820,28 @@ $heading-margin-bottoms: map-merge((
 
 h1, h2, h3, h4, h5, h6 {
     line-height: var(--o-bs-headings-line-height);
-    margin-top: $headings-margin-top;
+    margin-top: var(--headings-margin-top);
     margin-bottom: var(--o-bs-headings-margin-bottom);
 }
 @each $selector, $map-key in
 ("h2" "h2", "h3" "h3", "h4" "h4", "h5" "h5", "h6" "h6", ".display-1" "display-1",
 ".display-2" "display-2", ".display-3" "display-3", ".display-4" "display-4") {
+    // The display classes also go on paragraphs and components: they get a
+    // rule only when their value differs (`o-after-bootstrap` gives them the
+    // line height in place).
+    $-heading: $selector != ".#{$map-key}";
     #{$selector} {
         @if ($headings-font-family != map-get($heading-font-families, $map-key)) {
             font-family: map-get($heading-font-families, $map-key);
         }
-        @if ($headings-line-height != map-get($heading-line-heights, $map-key)) {
-            line-height: map-get($heading-line-heights, $map-key);
-        }
-        @if ($headings-margin-top != map-get($heading-margin-tops, $map-key)) {
-            margin-top: map-get($heading-margin-tops, $map-key);
-        }
-        @if ($headings-margin-bottom != map-get($heading-margin-bottoms, $map-key)) {
-            margin-bottom: map-get($heading-margin-bottoms, $map-key);
+        @each $property, $values, $general in (
+            line-height $heading-line-heights $headings-line-height,
+            margin-top $heading-margin-tops $headings-margin-top,
+            margin-bottom $heading-margin-bottoms $headings-margin-bottom,
+        ) {
+            @if ($-heading or $general != map-get($values, $map-key)) {
+                #{$property}: var(--#{$map-key}-#{$property});
+            }
         }
     }
 }
@@ -867,10 +851,31 @@ h1, h2, h3, h4, h5, h6 {
         font-family: $o-theme-buttons-font;
     }
 }
+// Bootstrap's other rules that compile the button values, reading them as
+// `o-after-bootstrap` does.
+.btn-group {
+    @include border-radius(var(--o-bs-btn-border-radius, #{$btn-border-radius}));
+}
+@each $selector, $padding-x in (
+    ".dropdown-toggle-split": var(--o-bs-btn-padding-x, #{$btn-padding-x}),
+    ".btn-sm + .dropdown-toggle-split": var(--o-bs-btn-padding-x-sm, #{$btn-padding-x-sm}),
+    ".btn-lg + .dropdown-toggle-split": var(--o-bs-btn-padding-x-lg, #{$btn-padding-x-lg}),
+) {
+    #{$selector} {
+        padding-right: calc(#{$padding-x} * .75);
+        padding-left: calc(#{$padding-x} * .75);
+    }
+}
+@if $navbar-toggler-border-radius == $btn-border-radius {
+    .navbar {
+        --#{$prefix}navbar-toggler-border-radius: var(--o-bs-btn-border-radius, #{$btn-border-radius});
+    }
+}
 
 /* Texts */
 p {
-    margin-top: $paragraph-margin-top;
+    margin-top: var(--paragraph-margin-top);
+    margin-bottom: var(--paragraph-margin-bottom);
 }
 
 font[style*='background']:not(.text-gradient),
@@ -2154,7 +2159,7 @@ header {
         } @else if o-website-value('menu-shadow-class') == 'shadow-lg' {
             box-shadow: var(--box-shadow-lg) !important;
         } @else if o-website-value('menu-shadow-class') == 'o-shadow-custom' {
-            box-shadow: o-website-value('menu-box-shadow-style') !important;
+            box-shadow: var(--menu-box-shadow-style) !important;
         }
 
 
@@ -2194,7 +2199,7 @@ header {
                - The website layout template when different than 'full'
                We need to combine both using `calc`. The `border` solution does
                not work on Safari. */
-            $padding-size: o-website-value('sidebar-width');
+            $padding-size: var(--sidebar-width);
             $-hamburger-right: o-website-value("hamburger-position") == "right";
             @if o-website-value('layout') != 'full' {
                 $padding-size: calc(#{$grid-gutter-width} * 2 + #{$padding-size});
@@ -2206,7 +2211,7 @@ header {
             }
 
             > header {
-                --Offcanvas-horizontal-width: #{o-website-value('sidebar-width')};
+                --Offcanvas-horizontal-width: var(--sidebar-width);
 
                 @if $-hamburger-right {
                     inset: 0 0 0 auto;
@@ -2216,7 +2221,7 @@ header {
                 position: fixed;
                 z-index: var(--o-bs-zindex-fixed);
                 display: flex;
-                width: o-website-value('sidebar-width');
+                width: var(--sidebar-width);
                 transform: none !important;
 
                 .navbar {
