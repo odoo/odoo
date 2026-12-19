@@ -225,6 +225,23 @@ class TestLoyalty(TransactionCase):
         self.product.action_archive()
         self.assertFalse(self.product.active)
 
+    def test_archive_product_of_reward_no_longer_specific(self):
+        """A reward switched from specific products to another applicability drops its discounted
+        products, hidden in the form, so that they no longer prevent archiving these products."""
+        for applicability in ('order', 'cheapest'):
+            with self.subTest(applicability=applicability):
+                product = self.env['product.product'].create({'name': f"Product {applicability}"})
+                reward = self.env['loyalty.reward'].create({
+                    'program_id': self.program.id,
+                    'discount_applicability': 'specific',
+                    'discount_product_ids': product.ids,
+                })
+                with Form(reward) as reward_form:
+                    reward_form.discount_applicability = applicability
+                self.assertFalse(reward.discount_product_ids)
+                product.action_archive()
+                self.assertFalse(product.active)
+
     def test_prevent_archiving_product_when_archiving_program(self):
         """
         Test prevent archiving a product when archiving a "Buy X Get Y" program.
