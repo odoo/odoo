@@ -15,3 +15,12 @@ class SaleOrderLine(models.Model):
         once and its cart line isn't meant to be edited.
         """
         return super()._is_sellable() and self.service_tracking != 'course'
+
+    def _get_cart_line_data(self):
+        line_data = super()._get_cart_line_data()
+        line_data["short_summary"].extend(
+            self.product_id.channel_ids.filtered(
+                lambda course: course.enroll == "payment",
+            ).mapped("name"),
+        )
+        return line_data
