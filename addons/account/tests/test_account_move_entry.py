@@ -10,6 +10,7 @@ from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 from collections import defaultdict
 from itertools import zip_longest
+from unittest.mock import patch
 
 @tagged('post_install', '-at_install')
 class TestAccountMove(AccountTestInvoicingCommon):
@@ -1609,3 +1610,14 @@ class TestAccountMove(AccountTestInvoicingCommon):
 
         line = invoice.invoice_line_ids.filtered(lambda l: l.product_id == self.product_a)[:1]
         self.assertEqual(line.name, "product_a\nBouteille d'eau")
+
+    def test_validate_taxes_country_does_not_write(self):
+        """ Checking the tax country of an entry computes it without writing the entry: the write would run the
+        business logic of the entry (tracking, recomputations) in the middle of the computation that triggered
+        the check. """
+        invoice = self.init_invoice('out_invoice', products=self.product_a)
+        move_class = type(invoice)
+        with patch.object(move_class, 'write', autospec=True, side_effect=move_class.write) as mock_write:
+            invoice._validate_taxes_country()
+        mock_write.assert_not_called()
+        self.assertEqual(invoice.tax_country_id, invoice.company_id.account_fiscal_country_id)
