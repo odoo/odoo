@@ -296,10 +296,38 @@ class AccountEdiProxyClientUser(models.Model):
         if need_retrigger:
             self.env.ref('l10n_fr_pdp.ir_cron_pdp_get_regulatory_documents')._trigger()
 
+    def _pdp_process_error_status(self, content, record):
+        """ Process the eventual errors sent by IAP.
+        Returns True if the error is final, False if it has to be fetched again.
+        """
+        if content['error'].get('code') == 702:
+            # "Peppol request not ready" error: thrown when the IAP is still processing the message
+            return False
+        if content['error'].get('code') == 207:
+            record.peppol_state = 'not_serviced'
+        else:
+            record.peppol_state = 'error'
+            self._pdp_log_einvoicing_chatter(
+                record._get_linked_record(),
+                errors=[self._pdp_proxy_error_message(content['error'])],
+                error_source=self.env._("PA Lifecycle"),
+            )
+        return True
+
+    @api.model
+    def _pdp_update_state_records(self, peppol_response, state):
+        """ Helper method to update the state of a response and return the record on which to log the change, if needed """
+        previous_state = peppol_response.peppol_state
+        peppol_response.peppol_state = state
+
+        if previous_state != peppol_response.peppol_state:
+            return peppol_response._get_linked_record()
+        return False
+
     def _peppol_process_messages_status(self, messages, uuid_to_record):
         self.ensure_one()
         processed_message_uuids = []
-        updated_moves = self.env['account.move']
+        updated_state_records = set()
         other_messages = {}
         for uid, content in messages.items():
             record = uuid_to_record[uid]
@@ -310,30 +338,16 @@ class AccountEdiProxyClientUser(models.Model):
 
             peppol_response = record
             if content.get('error'):
-                if content['error'].get('code') == 702:
-                    # "Peppol request not ready" error: thrown when the IAP is still processing the message
-                    continue
-                if content['error'].get('code') == 207:
-                    peppol_response.peppol_state = 'not_serviced'
-                else:
-                    peppol_response.peppol_state = 'error'
-                    self._pdp_log_einvoicing_chatter(
-                        peppol_response.move_id,
-                        errors=[self._pdp_proxy_error_message(content['error'])],
-                        error_source=self.env._("PA Lifecycle"),
-                    )
-                processed_message_uuids.append(uid)
+                if self._pdp_process_error_status(content, peppol_response):
+                    processed_message_uuids.append(uid)
                 continue
 
-            previous_state = peppol_response.peppol_state
-            peppol_response.peppol_state = content['state']
+            if updated_state_record := self._pdp_update_state_records(peppol_response, content['state']):
+                updated_state_records.add(updated_state_record)
             processed_message_uuids.append(uid)
-
-            if previous_state != peppol_response.peppol_state:
-                updated_moves |= peppol_response.move_id
         processed_message_uuids += super()._peppol_process_messages_status(other_messages, uuid_to_record)
-        for move in updated_moves:
-            self._pdp_log_einvoicing_chatter(move)
+        for record in updated_state_records:
+            self._pdp_log_einvoicing_chatter(record)
         return processed_message_uuids
 
     def _peppol_get_message_status_error_body(self, move, error):
@@ -354,6 +368,16 @@ class AccountEdiProxyClientUser(models.Model):
                 ppf_status=self._pdp_selection_label(move, 'pdp_ppf_move_state', move.pdp_ppf_move_state),
             )
         return super()._peppol_get_message_status_update_body(move, content)
+
+    def _pdp_get_new_response_vals(self, record, uuid, status, **kwargs):
+        return {
+            'peppol_message_uuid': uuid,
+            'response_code': status,
+            'peppol_state': 'processing',
+            'move_id': record.id,
+            'pdp_flow_number': '2',
+            **kwargs,
+        }
 
     def _pdp_send_response(self, reference_moves, status, additional_info=None):
         self.ensure_one()
@@ -405,30 +429,29 @@ class AccountEdiProxyClientUser(models.Model):
             return
         response_info = dict(zip(reference_moves, response.get('messages')))
         responses = self.env['account.peppol.response'].create([
-            {
-                'peppol_message_uuid': message['message_uuid'],
-                'response_code': status,
-                'peppol_state': 'processing',
-                'move_id': move.id,
-                'pdp_status_info': "\n\n".join([
+            self._pdp_get_new_response_vals(
+                move,
+                message['message_uuid'],
+                status,
+                pdp_status_info="\n\n".join([
                     # We only put the note since we have all other info
-                    self._format_status_info({'note': additional_info.get(move.peppol_message_uuid, {}).get('note')})
+                    self._format_status_info({'note': additional_info.get(move.peppol_message_uuid, {}).get('note')}),
                 ]),
-                'pdp_payment_info': additional_info.get(move.peppol_message_uuid, {}).get('payments'),
-                'pdp_issue_date': issue_time,
-                'pdp_flow_number': '2',
-            }
+                pdp_payment_info=additional_info.get(move.peppol_message_uuid, {}).get('payments'),
+                pdp_issue_date=issue_time,
+            )
             for move, message in response_info.items()
             if message.get('message_uuid')
         ])
-        sent_moves = responses.move_id
-        unsent_moves = reference_moves - sent_moves
+
+        sent_records = reference_moves.browse([resp._get_linked_record().id for resp in responses])
+        unsent_records = reference_moves - sent_records
 
         cpro_omitted_addendum = Markup('<br/>') + self.env._("Note: This status is not transmitted to the public entity by Chorus Pro.")
         if status in CPRO_OMITTED_STATUSES:
-            cpro_omitted_moves = reference_moves.filtered(lambda move: self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(move.partner_id))
+            cpro_omitted_records = reference_moves.filtered(lambda record: self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(record.partner_id))
         else:
-            cpro_omitted_moves = self.env['account.move']
+            cpro_omitted_records = reference_moves.browse()
 
         sent_message = self.env._(
             "A French e-invoicing response with Response Code '%(status)s' was sent to the Approved Platform.",
@@ -439,53 +462,52 @@ class AccountEdiProxyClientUser(models.Model):
             status=status_string,
         )
         message_bodies = {
-            **{move.id: sent_message + (cpro_omitted_addendum if move in cpro_omitted_moves else "") for move in sent_moves},
-            **{move.id: unsent_message + (Markup('<br/>') + error if (error := response_info.get(move, {}).get('error', {}).get('message')) else "") for move in unsent_moves},
+            **{record.id: sent_message + (cpro_omitted_addendum if record in cpro_omitted_records else "") for record in sent_records},
+            **{record.id: unsent_message + (Markup('<br/>') + error if (error := response_info.get(record, {}).get('error', {}).get('message')) else "") for record in unsent_records},
         }
         reference_moves._message_log_batch(bodies=message_bodies)
+
+    def _peppol_get_uuid_to_records(self, origin_message_uuids):
+        relevant_moves_domain = [
+            ('peppol_message_uuid', 'in', origin_message_uuids),
+            ('company_id', '=', self.company_id.id),
+        ]
+        return self.env['account.move'].search(relevant_moves_domain).grouped('peppol_message_uuid')
 
     def _peppol_process_new_messages(self, messages):
         self.ensure_one()
         # Note: We process the invoices first to avoid importing a response before its origin move
         response_uuids = {uuid for uuid in messages if messages[uuid]['document_type'] == 'CrossDomainAcknowledgementAndResponse'}
         other_messages = {uuid: content for uuid, content in messages.items() if uuid not in response_uuids}
-        other_uuids, moves = super()._peppol_process_new_messages(other_messages)
+        other_uuids, records = super()._peppol_process_new_messages(other_messages)
 
         processed_uuids = []
 
         origin_message_uuids = [messages[uuid]['origin_message_uuid'] for uuid in response_uuids]
-        relevant_moves_domain = [
-            ('peppol_message_uuid', 'in', origin_message_uuids),
-            ('company_id', '=', self.company_id.id),
-        ]
-        uuid_to_move_map = self.env['account.move'].search(relevant_moves_domain).grouped('peppol_message_uuid')
+        uuid_to_records = self._peppol_get_uuid_to_records(origin_message_uuids)
         for uid in response_uuids:
             content = messages[uid]
             origin_uuid = content['origin_message_uuid']
-            origin_move = uuid_to_move_map.get(origin_uuid)
-            if not origin_move:
+            origin_record = uuid_to_records.get(origin_uuid)
+            if not origin_record:
                 # The proxy sends the responses after the documents they refer to:
                 # a missing original document will not be received anymore
                 _logger.warning('The French e-invoicing response with UUID %s could not be imported: Original journal entry (UUID %s) not found.', uid, origin_uuid)
                 processed_uuids.append(uid)
                 continue
             try:
-                self._pdp_import_incoming_response(uid, content, origin_move[:1])
+                self._pdp_import_incoming_response(uid, content, origin_record[:1])
             except Exception:  # noqa: BLE001
                 _logger.exception('Error while processing the PDP Response with uid %s', uid)
             processed_uuids.append(uid)
 
-        return other_uuids + processed_uuids, moves
+        return other_uuids + processed_uuids, records
 
     def _pdp_process_regulatory_messages(self, messages):
         self.ensure_one()
         processed_messages = {}
         origin_peppol_message_uuids = [content['origin_peppol_message_uuid'] for content in messages.values() if content['origin_peppol_message_uuid']]
-        origin_domain = [
-            ('peppol_message_uuid', 'in', origin_peppol_message_uuids),
-            ('company_id', '=', self.company_id.id),
-        ]
-        original_moves = self.env['account.move'].search(origin_domain).grouped('peppol_message_uuid')
+        uuid_to_record = self._peppol_get_uuid_to_records(origin_peppol_message_uuids)
 
         for uid, content in messages.items():
             # We acknowledge all messages:
@@ -494,7 +516,7 @@ class AccountEdiProxyClientUser(models.Model):
             if content['document_type'] in {'Invoice', 'CreditNote'}:
                 processed_messages[uid] = self.env['account.move']
                 origin_uuid = content['origin_peppol_message_uuid']
-                origin_move = original_moves.get(origin_uuid)
+                origin_move = uuid_to_record.get(origin_uuid)
                 if not origin_uuid or not origin_move:
                     _logger.warning('[Flow 1] The tax extract from the PPF with UUID %s could not be imported: Original journal entry (UUID %s) not found.', uid, origin_uuid)
                     continue
@@ -506,19 +528,19 @@ class AccountEdiProxyClientUser(models.Model):
             elif content['document_type'] == 'CrossDomainAcknowledgementAndResponse' and flow_number in ('1', '6'):
                 processed_messages[uid] = self.env['account.peppol.response']
                 origin_uuid = content['origin_peppol_message_uuid']
-                origin_move = original_moves.get(origin_uuid)
-                if not origin_uuid or not origin_move:
+                origin_record = uuid_to_record.get(origin_uuid)
+                if not origin_uuid or not origin_record:
                     flow_description = "tax extract" if flow_number == '1' else "status"
                     _logger.warning('[Flow %s] The %s response from the PPF with UUID %s could not be imported: Original journal entry (UUID %s) not found.', flow_number, flow_description, uid, origin_uuid)
                     continue
                 if content['direction'] == 'outgoing':
                     try:
-                        processed_messages[uid] = self._pdp_import_outgoing_response(uid, content, origin_move[:1])
+                        processed_messages[uid] = self._pdp_import_outgoing_response(uid, content, origin_record[:1])
                     except Exception:  # noqa: BLE001
                         _logger.exception('Error while processing the PPF message response with uid %s', uid)
                 else:
                     try:
-                        processed_messages[uid] = self._pdp_import_incoming_response(uid, content, origin_move[:1])
+                        processed_messages[uid] = self._pdp_import_incoming_response(uid, content, origin_record[:1])
                     except Exception:  # noqa: BLE001
                         _logger.exception('Error while processing the PPF message response with uid %s', uid)
             elif content['document_type'] == 'CrossDomainAcknowledgementAndResponse' and flow_number == '10':
@@ -668,18 +690,20 @@ class AccountEdiProxyClientUser(models.Model):
             )
             return response
 
-        response = self.env['account.peppol.response'].create({
-            'peppol_message_uuid': uuid,
-            'pdp_ref_uuid': origin_peppol_lifecycle_uuid,
-            'response_code': response_code,
-            'peppol_state': content['state'],
-            'move_id': origin_move.id,
-            'pdp_ref_response_code': PROCESS_CONDITION_CODE_TO_RESPONSE_CODE.get(origin_ref_status_code),
-            'pdp_status_info': '\n\n'.join([self._format_status_info(status, separator=Markup('\n')) for status in status_infos]),
-            'pdp_issue_date': issue_date,
-            'pdp_flow_number': flow_number,
-            'pdp_payment_info': [payment_info for status in status_infos for payment_info in status.get('payment_infos', [])],
-        })
+        response = self.env['account.peppol.response'].create(
+            self._pdp_get_new_response_vals(
+                origin_move,
+                uuid,
+                response_code,
+                pdp_ref_uuid=origin_peppol_lifecycle_uuid,
+                peppol_state=content['state'],
+                pdp_ref_response_code=origin_ref_status,
+                pdp_status_info='\n\n'.join([self._format_status_info(status, separator=Markup('\n')) for status in status_infos]),
+                pdp_issue_date=issue_date,
+                pdp_flow_number=flow_number,
+                pdp_payment_info=[payment_info for status in status_infos for payment_info in status.get('payment_infos', [])],
+            ),
+        )
         if content['state'] == 'done':
             self._pdp_log_einvoicing_chatter(
                 origin_move,
