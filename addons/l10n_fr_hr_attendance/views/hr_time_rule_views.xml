@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_time_rule_view_form" model="ir.ui.view">
+        <field name="name">hr.time.rule.view.form.inherit.l10n_fr_hr_attendance</field>
+        <field name="model">hr.time.rule</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_time_rule_view_form"/>
+        <field name="arch" type="xml">
+            <field name="condition_work_entry_type_ids" position="after">
+                <label for="threshold_work_entry_type_ids" invisible="threshold_operator != 'exceed' or calendar_source"/>
+                <field name="threshold_work_entry_type_ids" widget="many2many_tags"
+                    nolabel="1" invisible="threshold_operator != 'exceed' or calendar_source"
+                    placeholder="Absences counted toward the threshold, never reclassified"/>
+            </field>
+        </field>
+    </record>
+</odoo>

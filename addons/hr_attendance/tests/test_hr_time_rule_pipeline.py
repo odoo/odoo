@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from datetime import datetime, date, time
+from datetime import datetime, date, time, timedelta
+from unittest.mock import patch
 
 from odoo.tests.common import TransactionCase
 from odoo.tests import tagged
@@ -534,3 +535,83 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(day1.break_duration, 2.0, places=4)
         self.assertAlmostEqual(day2.break_duration, 1.5, places=4)
         self.assertAlmostEqual(day1.worked_hours + day2.worked_hours, 3.5, places=4)
+
+    def test_france_weekly_overtime_rules_chained(self):
+        """French weekly overtime rules (hr_work_entry data): 46 hours worked in a week give 8 hours at 25%
+        (hours 36 to 43) and 3 hours at 50% (from the 44th hour), the second rule splitting the output of the first."""
+        rule_25 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_25')
+        rule_50 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_50')
+        self.rule.active = False
+        att_type = self.env.company._get_default_attendance_work_entry_type()
+        # The test company is not French: apply the rules to its employees
+        (rule_25 | rule_50).write({'active': True, 'employee_domain': '[]', 'country_id': False})
+        rule_25.condition_work_entry_type_ids |= att_type
+        # Monday 8 to Friday 12 June 2026, 9.2 hours a day without break
+        for day in range(8, 13):
+            self.env['hr.attendance'].create({
+                'employee_id': self.employee_scheduled.id,
+                'check_in': datetime(2026, 6, day, 8, 0),
+                'check_out': datetime(2026, 6, day, 17, 12),
+            })
+        outputs = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.employee_scheduled.id),
+            ('time_rule_id', '!=', False),
+        ])
+        hours = {}
+        for output in outputs:
+            hours[output.work_entry_type_id] = hours.get(output.work_entry_type_id, 0.0) + output.worked_hours
+        self.assertAlmostEqual(hours.get(rule_25.work_entry_type_id, 0.0), 8.0, places=2)
+        self.assertAlmostEqual(hours.get(rule_50.work_entry_type_id, 0.0), 3.0, places=2)
+
+    def test_counted_absences_hook(self):
+        """The absences of the types returned by ``_get_threshold_work_entry_types`` (none in the generic module, the
+        paid leave for the French weekly overtime with l10n_fr_hr_attendance) count toward the fixed threshold
+        without being reclassified: 8 hours of paid leave on Monday and 38 hours worked from Tuesday to Friday give
+        11 overtime hours, 8 at 25% and 3 at 50% (3 hours at 25% when nothing is counted)."""
+        rule_25 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_25')
+        rule_50 = self.env.ref('hr_work_entry.hr_time_rule_l10n_fr_overtime_50')
+        legal_leave = self.env.ref('hr_work_entry.fr_work_entry_type_legal_leave')
+        self.rule.active = False
+        att_type = self.env.company._get_default_attendance_work_entry_type()
+        (rule_25 | rule_50).write({'active': True, 'employee_domain': '[]', 'country_id': False})
+        rule_25.condition_work_entry_type_ids |= att_type
+        employee = self.employee_scheduled
+        counted = {}
+
+        def threshold_types(rule):
+            return counted.get(rule.id, rule.env['hr.work.entry.type'])
+
+        def overtime_hours(monday):
+            self.env['resource.calendar.leaves'].create({
+                'name': legal_leave.name,
+                'resource_id': employee.resource_id.id,
+                'calendar_id': employee.resource_calendar_id.id,
+                'date_from': datetime.combine(monday, time.min),
+                'date_to': datetime.combine(monday, time(23, 59, 59)),
+                'work_entry_type_id': legal_leave.id,
+            })
+            self.env['hr.attendance'].create([{
+                'employee_id': employee.id,
+                'check_in': datetime.combine(monday + timedelta(days=day), time(8, 0)),
+                'check_out': datetime.combine(monday + timedelta(days=day), time(17, 30)),
+            } for day in range(1, 5)])
+            outputs = self.env['hr.attendance'].search([
+                ('employee_id', '=', employee.id),
+                ('time_rule_id', '!=', False),
+                ('check_in', '>=', datetime.combine(monday, time.min)),
+                ('check_in', '<', datetime.combine(monday + timedelta(days=7), time.min)),
+            ])
+            hours = {}
+            for output in outputs:
+                hours[output.work_entry_type_id] = hours.get(output.work_entry_type_id, 0.0) + output.worked_hours
+            return (round(hours.get(rule_25.work_entry_type_id, 0.0), 2), round(hours.get(rule_50.work_entry_type_id, 0.0), 2))
+
+        with patch.object(self.registry['hr.time.rule'], '_get_threshold_work_entry_types', threshold_types):
+            self.assertEqual(overtime_hours(date(2026, 6, 1)), (3.0, 0.0))
+            counted[rule_25.id] = legal_leave
+            self.assertEqual(overtime_hours(date(2026, 6, 8)), (8.0, 3.0))
+            # A rule based on the schedule already leaves the absences out of its expected hours: nothing counted twice
+            counted[self.rule.id] = legal_leave
+            work_intervals = self.rule._get_work_intervals(employee, datetime(2026, 6, 8), datetime(2026, 6, 14))
+            self.assertFalse(self.rule._get_counted_absence_intervals(employee, datetime(2026, 6, 8), datetime(2026, 6, 14), work_intervals))
+            self.assertTrue(rule_25._get_counted_absence_intervals(employee, datetime(2026, 6, 8), datetime(2026, 6, 14), work_intervals)[employee])
