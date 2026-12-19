@@ -1,4 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import re
+
 from odoo import models, fields, api
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.partner_identifiers import validation_error_message
@@ -86,6 +88,7 @@ class ResPartner(models.Model):
             ('9944', "Netherlands VAT"),
             ('0244', "Nigeria Tax Identification"),
             ('0192', "Norway Org.nr."),
+            ('0248', "Oman VAT Identification Number (VATIN)"),
             ('9945', "Poland VAT"),
             ('9946', "Portugal VAT"),
             ('9947', "Romania VAT"),
@@ -246,7 +249,12 @@ class ResPartner(models.Model):
         if validation_vals['value'] and scheme in ELECTRONIC_ADDRESS_SCHEMES_CODELIST:
             value = ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.sub('', validation_vals['value'])
             validation_vals['value'] = value
-            if ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.search(value) or not 1 <= len(value) <= 50:
+            if (
+                ELECTRONIC_ADDRESS_SCHEME_INVALID_CHARS_RE.search(value)
+                or not 1 <= len(value) <= 50
+                # [IBR-113] (PINT 1.1.4) / [PEPPOL-COMMON-R043]: a Belgian enterprise number starts with 0 or 1.
+                or (scheme == '0208' and not re.fullmatch(r'[01]\d{9}', value))
+            ):
                 if validation == 'error':
                     identifier_label = self.env['res.partner']._get_identifier_label(validation_vals['key'])
                     raise ValidationError(validation_error_message(self.env, identifier_label, validation_vals['value'], example=validation_vals['example']))
