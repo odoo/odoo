@@ -33,6 +33,7 @@ class TestSaleTimesheetProjectProfitability(TestCommonSaleTimesheet):
             'currency_id': cls.foreign_currency.id,
             'company_id': cls.env.company.id,
         })
+        cls._setup_company_b()
 
     def test_get_project_profitability_items(self):
         """ Test _get_project_profitability_items method to ensure the project profitability

@@ -21,6 +21,12 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         quantities changes,  ...
     """
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._setup_company_b()
+        cls.so = cls._create_confirmed_so()
+
     def test_compute_commercial_partner(self):
         """Ensure user without project access can compute commercial partner without AccessError.
             Steps:
