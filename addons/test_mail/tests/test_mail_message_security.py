@@ -660,7 +660,7 @@ class TestMailMessageAccess(MessageAccessCommon):
             # notified
             (self.record_admin.message_ids[0], {
                 'notification_ids': [(0, 0, {
-                    'res_partner_id': self.user_portal.partner_id.id,
+                    'res_partner_id': self.user_employee.partner_id.id,
                 })],
             }, True, 'Even notified, cannot remove'),
         ]:
@@ -669,9 +669,9 @@ class TestMailMessageAccess(MessageAccessCommon):
                     msg.write(msg_vals)
                 if should_crash:
                     with self.assertRaises(AccessError):
-                        msg.with_user(self.user_portal).unlink()
+                        msg.with_user(self.user_employee).unlink()
                 else:
-                    msg.with_user(self.user_portal).unlink()
+                    msg.with_user(self.user_employee).unlink()
 
     def test_access_unlink_portal(self):
         """ Unlink access check for portal users. """
