@@ -150,6 +150,7 @@ test("getPreparationChanges", async () => {
         combo_line_ids: firstLine?.combo_line_ids,
         combo_parent_uuid: firstLine?.combo_parent_id?.uuid,
         uom_is_base_unit: true,
+        packaging_name: false,
     });
 
     //Check note update and change line quantity
@@ -176,6 +177,7 @@ test("getPreparationChanges", async () => {
         combo_line_ids: secondLine?.combo_line_ids,
         combo_parent_uuid: secondLine?.combo_parent_id?.uuid,
         uom_is_base_unit: true,
+        packaging_name: false,
     });
 
     //Check line delete
@@ -200,7 +202,18 @@ test("getPreparationChanges", async () => {
         combo_line_ids: firstLine?.combo_line_ids,
         combo_parent_uuid: firstLine?.combo_parent_id?.uuid,
         uom_is_base_unit: false,
+        packaging_name: false,
     });
+});
+
+test("getPreparationChanges mentions the line packaging", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    order.lines[0].product_uom_id = store.models["uom.uom"].get(2);
+
+    const [packagedChange, unitChange] = order.getChanges().addedQuantity;
+    expect(packagedChange.packaging_name).toBe("Pack of 6");
+    expect(unitChange.packaging_name).toBe(false);
 });
 
 test("removeOrderline", async () => {
