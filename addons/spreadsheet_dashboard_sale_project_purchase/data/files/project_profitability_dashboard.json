@@ -1,0 +1,1394 @@
+{
+  "version": "20.1.2",
+  "sheets": [
+    {
+      "id": "0c9499ff-64b2",
+      "name": "Dashboard",
+      "colNumber": 6,
+      "rowNumber": 60,
+      "rows": {
+        "7": {
+          "size": 30
+        }
+      },
+      "cols": {
+        "0": {
+          "size": 187
+        },
+        "1": {
+          "size": 187
+        },
+        "2": {
+          "size": 187
+        },
+        "3": {
+          "size": 187
+        },
+        "4": {
+          "size": 187
+        },
+        "5": {
+          "size": 187
+        }
+      },
+      "merges": [],
+      "cells": {},
+      "styles": {},
+      "formats": {},
+      "borders": {},
+      "conditionalFormats": [],
+      "dataValidationRules": [],
+      "figures": [
+        {
+          "id": "00000001-0002",
+          "col": 0,
+          "row": 0,
+          "offset": {
+            "x": 0,
+            "y": 2
+          },
+          "width": 272,
+          "height": 118,
+          "tag": "chart",
+          "data": {
+            "type": "scorecard",
+            "keyValue": "=PIVOT.VALUE(3,\"Total:sum\")",
+            "title": {
+              "text": "Forecast Revenues",
+              "color": "#01666B",
+              "bold": true
+            },
+            "baselineMode": "text",
+            "baselineColorUp": "#43C5B1",
+            "baselineColorDown": "#EA6175",
+            "baseline": "='Cost & Revenue'!E9",
+            "humanize": true,
+            "chartId": "bbbb1111-00002",
+            "baselineDescr": {
+              "text": "invoiced"
+            }
+          }
+        },
+        {
+          "id": "00000001-0003",
+          "col": 0,
+          "row": 0,
+          "offset": {
+            "x": 282,
+            "y": 2
+          },
+          "width": 272,
+          "height": 118,
+          "tag": "chart",
+          "data": {
+            "type": "scorecard",
+            "keyValue": "=PIVOT.VALUE(1,\"Total:sum\")",
+            "title": {
+              "text": "Forecast Costs",
+              "color": "#01666B",
+              "bold": true
+            },
+            "baselineMode": "text",
+            "baselineColorUp": "#43C5B1",
+            "baselineColorDown": "#EA6175",
+            "baseline": "='Cost & Revenue'!B8",
+            "humanize": true,
+            "chartId": "bbbb1111-00003",
+            "baselineDescr": {
+              "text": "vs. budget"
+            }
+          }
+        },
+        {
+          "id": "00000001-0004",
+          "col": 0,
+          "row": 0,
+          "offset": {
+            "x": 564,
+            "y": 2
+          },
+          "width": 272,
+          "height": 118,
+          "tag": "chart",
+          "data": {
+            "type": "scorecard",
+            "keyValue": "='Cost & Revenue'!B1",
+            "title": {
+              "text": "Forecast Margin %",
+              "color": "#01666B",
+              "bold": true
+            },
+            "baselineMode": "text",
+            "baselineColorUp": "#43C5B1",
+            "baselineColorDown": "#EA6175",
+            "baseline": "",
+            "humanize": false,
+            "chartId": "bbbb1111-00004"
+          }
+        },
+        {
+          "id": "00000001-0005",
+          "col": 0,
+          "row": 0,
+          "offset": {
+            "x": 846,
+            "y": 2
+          },
+          "width": 272,
+          "height": 118,
+          "tag": "chart",
+          "data": {
+            "type": "scorecard",
+            "keyValue": "='Cost & Revenue'!B2",
+            "title": {
+              "text": "Actual Margin %",
+              "color": "#01666B",
+              "bold": true
+            },
+            "baselineMode": "difference",
+            "baselineColorUp": "#43C5B1",
+            "baselineColorDown": "#EA6175",
+            "baseline": "='Cost & Revenue'!B1",
+            "humanize": false,
+            "chartId": "bbbb1111-00005",
+            "baselineDescr": {
+              "text": "vs. forecast"
+            }
+          }
+        },
+        {
+          "id": "5e28d62b-4e77",
+          "col": 0,
+          "row": 6,
+          "offset": {
+            "x": 0,
+            "y": 1.79998779296875
+          },
+          "width": 552,
+          "height": 410,
+          "tag": "carousel",
+          "data": {
+            "chartDefinitions": {
+              "7a5aef90-aefb": {
+                "dataSetStyles": {},
+                "dataSource": {
+                  "labelRange": "'Cost & Revenue'!I7:I",
+                  "type": "range",
+                  "dataSets": [
+                    {
+                      "dataSetId": "0",
+                      "dataRange": "'Cost & Revenue'!G7:G"
+                    },
+                    {
+                      "dataSetId": "1",
+                      "dataRange": "'Cost & Revenue'!H7:H"
+                    }
+                  ],
+                  "dataSetsHaveTitle": false
+                },
+                "legendPosition": "none",
+                "title": {},
+                "type": "sunburst",
+                "showValues": false,
+                "valuesDesign": {
+                  "fontSize": 9
+                },
+                "groupColors": [
+                  "#EA6175",
+                  "#875A7B"
+                ],
+                "humanize": true,
+                "pieHolePercentage": 5,
+                "annotationText": ""
+              }
+            },
+            "items": [
+              {
+                "type": "carouselDataView",
+                "rangeData": {
+                  "_sheetId": "918fd8b1-b6b0",
+                  "_zone": {
+                    "top": 4,
+                    "left": 0,
+                    "right": 1,
+                    "hasHeader": true
+                  }
+                }
+              },
+              {
+                "type": "chart",
+                "chartId": "7a5aef90-aefb"
+              }
+            ],
+            "fieldMatching": {}
+          }
+        },
+        {
+          "id": "e0d9a9d7-bcdd",
+          "col": 3,
+          "row": 6,
+          "offset": {
+            "x": 6,
+            "y": 1.79998779296875
+          },
+          "width": 551,
+          "height": 410,
+          "tag": "carousel",
+          "data": {
+            "chartDefinitions": {
+              "96e8be35-bb0d": {
+                "dataSetStyles": {},
+                "dataSource": {
+                  "labelRange": "'Cost & Revenue'!M7:M96",
+                  "type": "range",
+                  "dataSets": [
+                    {
+                      "dataSetId": "0",
+                      "dataRange": "'Cost & Revenue'!K7:K"
+                    },
+                    {
+                      "dataSetId": "1",
+                      "dataRange": "'Cost & Revenue'!L7:L"
+                    }
+                  ],
+                  "dataSetsHaveTitle": false
+                },
+                "legendPosition": "none",
+                "title": {},
+                "type": "sunburst",
+                "valuesDesign": {
+                  "fontSize": 10
+                },
+                "groupColors": [
+                  "#D9EAD3",
+                  "#43C5B1"
+                ],
+                "humanize": true,
+                "pieHolePercentage": 5
+              }
+            },
+            "items": [
+              {
+                "type": "carouselDataView",
+                "rangeData": {
+                  "_sheetId": "918fd8b1-b6b0",
+                  "_zone": {
+                    "top": 4,
+                    "left": 3,
+                    "right": 4,
+                    "hasHeader": true
+                  }
+                }
+              },
+              {
+                "type": "chart",
+                "chartId": "96e8be35-bb0d"
+              }
+            ],
+            "fieldMatching": {}
+          }
+        },
+        {
+          "id": "e1f2a3b4-1001",
+          "col": 0,
+          "row": 24,
+          "offset": {
+            "x": 0,
+            "y": 5
+          },
+          "width": 1118,
+          "height": 381,
+          "tag": "carousel",
+          "data": {
+            "chartDefinitions": {},
+            "title": {
+              "fontSize": 18,
+              "text": "Service Products",
+              "color": "#01666B",
+              "bold": true
+            },
+            "items": [
+              {
+                "type": "carouselDataView",
+                "rangeData": {
+                  "_sheetId": "d1a2b3c4-1001",
+                  "_zone": {
+                    "top": 0,
+                    "left": 0,
+                    "right": 7
+                  }
+                },
+                "columnWeights": [
+                  300,
+                  100,
+                  100,
+                  100,
+                  100,
+                  110,
+                  130,
+                  120
+                ]
+              }
+            ],
+            "fieldMatching": {}
+          }
+        },
+        {
+          "id": "e1f2a3b4-1002",
+          "col": 0,
+          "row": 42,
+          "offset": {
+            "x": 0,
+            "y": 5
+          },
+          "width": 1118,
+          "height": 381,
+          "tag": "carousel",
+          "data": {
+            "chartDefinitions": {},
+            "title": {
+              "fontSize": 18,
+              "text": "Material Products",
+              "color": "#01666B",
+              "bold": true
+            },
+            "items": [
+              {
+                "type": "carouselDataView",
+                "rangeData": {
+                  "_sheetId": "d1a2b3c4-1002",
+                  "_zone": {
+                    "top": 0,
+                    "left": 0,
+                    "right": 7
+                  }
+                },
+                "columnWeights": [
+                  300,
+                  100,
+                  100,
+                  100,
+                  100,
+                  110,
+                  130,
+                  120
+                ]
+              }
+            ],
+            "fieldMatching": {}
+          }
+        }
+      ],
+      "tables": [],
+      "areGridLinesVisible": true,
+      "isVisible": true,
+      "isLocked": false,
+      "headerGroups": {
+        "ROW": [],
+        "COL": []
+      },
+      "comments": {}
+    },
+    {
+      "id": "918fd8b1-b6b0",
+      "name": "Cost & Revenue",
+      "colNumber": 26,
+      "rowNumber": 100,
+      "rows": {},
+      "cols": {
+        "0": {
+          "size": 210
+        },
+        "3": {
+          "size": 242
+        }
+      },
+      "merges": [],
+      "cells": {
+        "A5": "=_t(\"Costs\")",
+        "A7": "=_t(\"Future costs\")",
+        "A8": "=_t(\"Draft\")",
+        "A9": "=_t(\"Confirmed\")",
+        "A11": "=_t(\"Confirmed costs\")",
+        "A12": "=PIVOT(2)",
+        "B5": "='Cost & Revenue'!B11+'Cost & Revenue'!B7",
+        "B7": "=PIVOT.VALUE(1,\"Total:sum\")",
+        "B8": "=PIVOT.VALUE(1,\"Total:sum\",\"state\",\"draft\")+PIVOT.VALUE(1,\"Total:sum\",\"state\",\"sent\")",
+        "B9": "=PIVOT.VALUE(1,\"Total:sum\")-'Cost & Revenue'!B8",
+        "B11": "=PIVOT.VALUE(2,\"amount:sum\")",
+        "D5": "=_t(\"Revenues\")",
+        "D7": "=_t(\"Future revenues\")",
+        "D8": "=_t(\"Draft\")",
+        "D9": "=_t(\"Confirmed\")",
+        "D12": "=_t(\"Confirmed revenues\")",
+        "D13": "=PIVOT(4)",
+        "E5": "='Cost & Revenue'!E12+'Cost & Revenue'!E7",
+        "E7": "=PIVOT.VALUE(3,\"Total:sum\")",
+        "E8": "=PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\")+PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\")",
+        "E9": "=PIVOT.VALUE(3,\"Total:sum\")-'Cost & Revenue'!E8",
+        "E12": "=PIVOT.VALUE(4,\"amount:sum\")",
+        "G7": "=_t(\"Future\")",
+        "G9": "=_t(\"Actuals\")",
+        "H7": "=A8",
+        "H8": {
+          "R": "+R1"
+        },
+        "H9": "=PIVOT(2)",
+        "I7": "=PIVOT.VALUE(1,\"Total:sum\",\"state\",\"draft\")+PIVOT.VALUE(1,\"Total:sum\",\"state\",\"sent\")",
+        "I8": "=PIVOT.VALUE(1,\"Total:sum\")-'Cost & Revenue'!I7",
+        "K7": "=_t(\"Future\")",
+        "K10": "=_t(\"Actuals\")",
+        "L7": "=_t(\"Draft\")",
+        "L8": "=_t(\"Confirmed\")",
+        "L10": "=PIVOT(4)",
+        "M7": "=PIVOT.VALUE(3,\"Total:sum\",\"state\",\"draft\")+PIVOT.VALUE(3,\"Total:sum\",\"state\",\"sent\")",
+        "M8": "=PIVOT.VALUE(3,\"Total:sum\")-'Cost & Revenue'!M7",
+        "A1": "=_t(\"Forecast Margin %\")",
+        "B1": "=IFERROR((PIVOT.VALUE(10,\"margin:sum\")+PIVOT.VALUE(11,\"margin:sum\"))/(PIVOT.VALUE(10,\"price_subtotal:sum\")+PIVOT.VALUE(11,\"price_subtotal:sum\")),0)",
+        "A2": "=_t(\"Actual Margin %\")",
+        "B2": "=IFERROR(('Cost & Revenue'!E12+'Cost & Revenue'!B11)/'Cost & Revenue'!E12,0)"
+      },
+      "styles": {
+        "A5:B5": 4,
+        "D5:E5": 4,
+        "A7:B7": 5,
+        "A11:B11": 5,
+        "D7:E7": 5,
+        "D12:E12": 5,
+        "I3:J3": 5,
+        "I5:J6": 5
+      },
+      "formats": {
+        "B1:B2": 4
+      },
+      "borders": {},
+      "conditionalFormats": [],
+      "dataValidationRules": [],
+      "figures": [],
+      "tables": [],
+      "areGridLinesVisible": true,
+      "isVisible": true,
+      "headerGroups": {
+        "ROW": [],
+        "COL": []
+      },
+      "comments": {}
+    },
+    {
+      "id": "d1a2b3c4-1001",
+      "name": "Service Products",
+      "colNumber": 26,
+      "rowNumber": 100,
+      "rows": {},
+      "cols": {
+        "0": {
+          "size": 228
+        },
+        "1": {
+          "size": 110
+        },
+        "2": {
+          "size": 110
+        },
+        "3": {
+          "size": 110
+        },
+        "4": {
+          "size": 110
+        },
+        "5": {
+          "size": 110
+        },
+        "6": {
+          "size": 110
+        },
+        "7": {
+          "size": 110
+        }
+      },
+      "merges": [],
+      "cells": {
+        "A2": "=PIVOT(10)",
+        "A1": "=_t(\"Service Products\")",
+        "B1": "=_t(\"Sold\")",
+        "C1": "=_t(\"Delivered\")",
+        "D1": "=_t(\"To Invoice\")",
+        "E1": "=_t(\"Invoiced\")",
+        "F1": "=_t(\"Forecast Cost\")",
+        "G1": "=_t(\"Forecast Margin %\")",
+        "H1": "=_t(\"Actual Margin %\")"
+      },
+      "styles": {
+        "B1:H1": 10,
+        "A1": 6
+      },
+      "formats": {
+        "G2:H100": 4
+      },
+      "borders": {},
+      "conditionalFormats": [],
+      "dataValidationRules": [],
+      "figures": [],
+      "tables": [],
+      "areGridLinesVisible": true,
+      "isVisible": true,
+      "isLocked": false,
+      "headerGroups": {
+        "ROW": [],
+        "COL": []
+      },
+      "comments": {}
+    },
+    {
+      "id": "d1a2b3c4-1002",
+      "name": "Material Products",
+      "colNumber": 26,
+      "rowNumber": 100,
+      "rows": {},
+      "cols": {
+        "0": {
+          "size": 228
+        },
+        "1": {
+          "size": 110
+        },
+        "2": {
+          "size": 110
+        },
+        "3": {
+          "size": 110
+        },
+        "4": {
+          "size": 110
+        },
+        "5": {
+          "size": 110
+        },
+        "6": {
+          "size": 110
+        },
+        "7": {
+          "size": 110
+        }
+      },
+      "merges": [],
+      "cells": {
+        "A2": "=PIVOT(11)",
+        "A1": "=_t(\"Material Products\")",
+        "B1": "=_t(\"Sold\")",
+        "C1": "=_t(\"Delivered\")",
+        "D1": "=_t(\"To Invoice\")",
+        "E1": "=_t(\"Invoiced\")",
+        "F1": "=_t(\"Forecast Cost\")",
+        "G1": "=_t(\"Forecast Margin %\")",
+        "H1": "=_t(\"Actual Margin %\")"
+      },
+      "styles": {
+        "B1:H1": 10,
+        "A1": 6
+      },
+      "formats": {
+        "G2:H100": 4
+      },
+      "borders": {},
+      "conditionalFormats": [],
+      "dataValidationRules": [],
+      "figures": [],
+      "tables": [],
+      "areGridLinesVisible": true,
+      "isVisible": true,
+      "isLocked": false,
+      "headerGroups": {
+        "ROW": [],
+        "COL": []
+      },
+      "comments": {}
+    }
+  ],
+  "styles": {
+    "1": {},
+    "2": {
+      "verticalAlign": "middle"
+    },
+    "3": {
+      "wrapping": "wrap"
+    },
+    "4": {
+      "bold": true,
+      "fontSize": 12,
+      "textColor": "#01666B"
+    },
+    "5": {
+      "bold": true,
+      "fontSize": 12
+    },
+    "6": {
+      "textColor": "#01666B",
+      "bold": true
+    },
+    "7": {
+      "bold": true,
+      "textColor": "#01666B",
+      "align": "right"
+    },
+    "8": {
+      "textColor": "#01666B",
+      "bold": true,
+      "wrapping": "wrap",
+      "align": "center"
+    },
+    "9": {
+      "wrapping": "overflow",
+      "bold": true,
+      "fontSize": 12,
+      "textColor": "#01666B",
+      "align": "center",
+      "verticalAlign": "middle"
+    },
+    "10": {
+      "textColor": "#01666B",
+      "bold": true,
+      "align": "center"
+    },
+    "11": {
+      "bold": true,
+      "fontSize": 12,
+      "textColor": "#01666B",
+      "align": "center",
+      "verticalAlign": "middle"
+    }
+  },
+  "formats": {
+    "2": "#,##0.00",
+    "3": "@* ",
+    "4": "0.00%"
+  },
+  "borders": {},
+  "revisionId": "76583dcb-d7c5-4e93-a434-16473eccac76",
+  "uniqueFigureIds": true,
+  "settings": {
+    "locale": {
+      "name": "English (US)",
+      "code": "en_US",
+      "thousandsSeparator": ",",
+      "decimalSeparator": ".",
+      "dateFormat": "mm/dd/yyyy",
+      "timeFormat": "hh:mm:ss a",
+      "formulaArgSeparator": ",",
+      "weekStart": 7,
+      "digitGrouping": "[3,0]"
+    }
+  },
+  "pivots": {
+    "d67d0106-243f": {
+      "type": "ODOO",
+      "name": "Purchase Order Line",
+      "model": "purchase.order.line",
+      "rows": [
+        {
+          "fieldName": "state",
+          "order": "asc"
+        },
+        {
+          "fieldName": "id",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "qty_to_invoice_raw:sum",
+          "fieldName": "qty_to_invoice_raw",
+          "aggregator": "sum"
+        },
+        {
+          "id": "price_subtotal:sum",
+          "fieldName": "price_subtotal",
+          "aggregator": "sum"
+        },
+        {
+          "id": "product_qty:sum",
+          "fieldName": "product_qty",
+          "aggregator": "sum"
+        },
+        {
+          "id": "Total:sum",
+          "fieldName": "Total",
+          "aggregator": "sum",
+          "userDefinedName": "Total",
+          "computedBy": {
+            "sheetId": "0c9499ff-64b2",
+            "formula": "=IFERROR(-'price_subtotal:sum'/'product_qty:sum'*'qty_to_invoice_raw:sum',0)"
+          }
+        }
+      ],
+      "style": {},
+      "filters": [],
+      "domain": [
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      },
+      "formulaId": "1",
+      "fieldMatching": {
+        "6abb700d-f183": {
+          "chain": "distribution_analytic_account_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "order_id.date_approve",
+          "type": "datetime",
+          "offset": 0
+        },
+        "8edb54c1-842f": {
+          "chain": "distribution_analytic_account_ids.project_ids.partner_id",
+          "type": "many2one"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "distribution_analytic_account_ids.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "distribution_analytic_account_ids.project_ids.tag_ids",
+          "type": "many2many"
+        }
+      }
+    },
+    "165588d4-c3df": {
+      "type": "ODOO",
+      "name": "Analytic Line (Costs)",
+      "model": "account.analytic.line",
+      "rows": [
+        {
+          "fieldName": "billable_type",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "amount:sum",
+          "fieldName": "amount",
+          "aggregator": "sum"
+        }
+      ],
+      "style": {
+        "tableStyleId": "None",
+        "displayTotals": false,
+        "displayColumnHeaders": false,
+        "displayMeasuresRow": false,
+        "tabularForm": false
+      },
+      "filters": [],
+      "formulaId": "2",
+      "domain": [
+        [
+          "category_report",
+          "=",
+          "costs"
+        ]
+      ],
+      "fieldMatching": {
+        "6abb700d-f183": {
+          "chain": "account_id",
+          "type": "many2one"
+        },
+        "8edb54c1-842f": {
+          "chain": "account_id.project_ids.partner_id",
+          "type": "many2one"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "account_id.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "account_id.project_ids.tag_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "date",
+          "type": "date",
+          "offset": 0
+        }
+      },
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      }
+    },
+    "073e0e60-914c": {
+      "type": "ODOO",
+      "name": "Sales Order Line",
+      "model": "sale.order.line",
+      "rows": [
+        {
+          "fieldName": "state",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "price_subtotal:sum",
+          "fieldName": "price_subtotal",
+          "aggregator": "sum",
+          "isHidden": false
+        },
+        {
+          "id": "untaxed_amount_invoiced:sum",
+          "fieldName": "untaxed_amount_invoiced",
+          "aggregator": "sum",
+          "isHidden": false
+        },
+        {
+          "id": "Total:sum",
+          "fieldName": "Total",
+          "aggregator": "sum",
+          "userDefinedName": "Total",
+          "computedBy": {
+            "sheetId": "918fd8b1-b6b0",
+            "formula": "=max(0,'price_subtotal:sum'-'untaxed_amount_invoiced:sum')"
+          }
+        }
+      ],
+      "style": {
+        "tableStyleId": "None"
+      },
+      "filters": [],
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      },
+      "domain": [
+        [
+          "state",
+          "not in",
+          [
+            "cancel"
+          ]
+        ]
+      ],
+      "formulaId": "3",
+      "fieldMatching": {
+        "8edb54c1-842f": {
+          "chain": "order_partner_id",
+          "type": "many2one"
+        },
+        "6abb700d-f183": {
+          "chain": "distribution_analytic_account_ids",
+          "type": "many2many"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "distribution_analytic_account_ids.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "distribution_analytic_account_ids.project_ids.tag_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "order_id.date_order",
+          "type": "datetime",
+          "offset": 0
+        }
+      }
+    },
+    "8beba63f-a1ac": {
+      "type": "ODOO",
+      "name": "Analytic Line (Revenues)",
+      "model": "account.analytic.line",
+      "rows": [
+        {
+          "fieldName": "billable_type",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "amount:sum",
+          "fieldName": "amount",
+          "aggregator": "sum"
+        }
+      ],
+      "style": {
+        "tableStyleId": "None",
+        "displayTotals": false,
+        "displayColumnHeaders": false,
+        "displayMeasuresRow": false
+      },
+      "filters": [],
+      "formulaId": "4",
+      "domain": [
+        [
+          "category_report",
+          "=",
+          "revenues"
+        ]
+      ],
+      "fieldMatching": {
+        "6abb700d-f183": {
+          "chain": "account_id",
+          "type": "many2one"
+        },
+        "8edb54c1-842f": {
+          "chain": "account_id.project_ids.partner_id",
+          "type": "many2one"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "account_id.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "account_id.project_ids.tag_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "date",
+          "type": "date",
+          "offset": 0
+        }
+      },
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      }
+    },
+    "5b6c7d8e-1001": {
+      "type": "ODOO",
+      "name": "Service Products",
+      "model": "sale.order.line",
+      "rows": [
+        {
+          "fieldName": "product_id",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "price_subtotal:sum",
+          "fieldName": "price_subtotal",
+          "aggregator": "sum",
+          "userDefinedName": "Sold"
+        },
+        {
+          "id": "qty_delivered:sum",
+          "fieldName": "qty_delivered",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "qty_invoiced:sum",
+          "fieldName": "qty_invoiced",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "product_uom_qty:sum",
+          "fieldName": "product_uom_qty",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "Delivered:sum",
+          "fieldName": "Delivered",
+          "aggregator": "sum",
+          "userDefinedName": "Delivered",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1001",
+            "formula": "=IFERROR('price_subtotal:sum'/'product_uom_qty:sum'*'qty_delivered:sum',0)"
+          }
+        },
+        {
+          "id": "untaxed_amount_to_invoice:sum",
+          "fieldName": "untaxed_amount_to_invoice",
+          "aggregator": "sum",
+          "userDefinedName": "To Invoice"
+        },
+        {
+          "id": "untaxed_amount_invoiced:sum",
+          "fieldName": "untaxed_amount_invoiced",
+          "aggregator": "sum",
+          "userDefinedName": "Invoiced"
+        },
+        {
+          "id": "margin:sum",
+          "fieldName": "margin",
+          "aggregator": "sum",
+          "userDefinedName": "Forecast Margin",
+          "isHidden": true
+        },
+        {
+          "id": "Forecast Cost:sum",
+          "fieldName": "Forecast Cost",
+          "aggregator": "sum",
+          "userDefinedName": "Forecast Cost",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1001",
+            "formula": "='price_subtotal:sum'-'margin:sum'"
+          }
+        },
+        {
+          "id": "Actual Margin:sum",
+          "fieldName": "Actual Margin",
+          "aggregator": "sum",
+          "userDefinedName": "Actual Margin",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1001",
+            "formula": "='untaxed_amount_invoiced:sum'-IFERROR(('price_subtotal:sum'-'margin:sum')/'product_uom_qty:sum'*'qty_invoiced:sum',0)"
+          },
+          "isHidden": true
+        },
+        {
+          "id": "Forecast Margin %",
+          "fieldName": "Forecast Margin %",
+          "aggregator": "",
+          "userDefinedName": "Forecast Margin %",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1001",
+            "formula": "=IFERROR('margin:sum'/'price_subtotal:sum',0)"
+          }
+        },
+        {
+          "id": "Actual Margin %",
+          "fieldName": "Actual Margin %",
+          "aggregator": "",
+          "userDefinedName": "Actual Margin %",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1001",
+            "formula": "=IFERROR('Actual Margin:sum'/'untaxed_amount_invoiced:sum',0)"
+          }
+        }
+      ],
+      "style": {
+        "tableStyleId": "None",
+        "numberOfRows": 100,
+        "displayTotals": true,
+        "displayColumnHeaders": false,
+        "displayMeasuresRow": false
+      },
+      "filters": [],
+      "formulaId": "10",
+      "domain": [
+        "&",
+        "&",
+        [
+          "state",
+          "not in",
+          [
+            "cancel"
+          ]
+        ],
+        [
+          "product_id.type",
+          "=",
+          "service"
+        ],
+        "|",
+        "|",
+        [
+          "project_id",
+          "!=",
+          false
+        ],
+        [
+          "task_id",
+          "!=",
+          false
+        ],
+        [
+          "order_id.project_id",
+          "!=",
+          false
+        ]
+      ],
+      "fieldMatching": {
+        "8edb54c1-842f": {
+          "chain": "order_partner_id",
+          "type": "many2one"
+        },
+        "6abb700d-f183": {
+          "chain": "distribution_analytic_account_ids",
+          "type": "many2many"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "distribution_analytic_account_ids.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "distribution_analytic_account_ids.project_ids.tag_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "order_id.date_order",
+          "type": "datetime",
+          "offset": 0
+        }
+      },
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      }
+    },
+    "5b6c7d8e-1002": {
+      "type": "ODOO",
+      "name": "Material Products",
+      "model": "sale.order.line",
+      "rows": [
+        {
+          "fieldName": "product_id",
+          "order": "asc"
+        }
+      ],
+      "columns": [],
+      "measures": [
+        {
+          "id": "price_subtotal:sum",
+          "fieldName": "price_subtotal",
+          "aggregator": "sum",
+          "userDefinedName": "Sold"
+        },
+        {
+          "id": "qty_delivered:sum",
+          "fieldName": "qty_delivered",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "qty_invoiced:sum",
+          "fieldName": "qty_invoiced",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "product_uom_qty:sum",
+          "fieldName": "product_uom_qty",
+          "aggregator": "sum",
+          "isHidden": true
+        },
+        {
+          "id": "Delivered:sum",
+          "fieldName": "Delivered",
+          "aggregator": "sum",
+          "userDefinedName": "Delivered",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1002",
+            "formula": "=IFERROR('price_subtotal:sum'/'product_uom_qty:sum'*'qty_delivered:sum',0)"
+          }
+        },
+        {
+          "id": "untaxed_amount_to_invoice:sum",
+          "fieldName": "untaxed_amount_to_invoice",
+          "aggregator": "sum",
+          "userDefinedName": "To Invoice"
+        },
+        {
+          "id": "untaxed_amount_invoiced:sum",
+          "fieldName": "untaxed_amount_invoiced",
+          "aggregator": "sum",
+          "userDefinedName": "Invoiced"
+        },
+        {
+          "id": "margin:sum",
+          "fieldName": "margin",
+          "aggregator": "sum",
+          "userDefinedName": "Forecast Margin",
+          "isHidden": true
+        },
+        {
+          "id": "Forecast Cost:sum",
+          "fieldName": "Forecast Cost",
+          "aggregator": "sum",
+          "userDefinedName": "Forecast Cost",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1002",
+            "formula": "='price_subtotal:sum'-'margin:sum'"
+          }
+        },
+        {
+          "id": "Actual Margin:sum",
+          "fieldName": "Actual Margin",
+          "aggregator": "sum",
+          "userDefinedName": "Actual Margin",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1002",
+            "formula": "='untaxed_amount_invoiced:sum'-IFERROR(('price_subtotal:sum'-'margin:sum')/'product_uom_qty:sum'*'qty_invoiced:sum',0)"
+          },
+          "isHidden": true
+        },
+        {
+          "id": "Forecast Margin %",
+          "fieldName": "Forecast Margin %",
+          "aggregator": "",
+          "userDefinedName": "Forecast Margin %",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1002",
+            "formula": "=IFERROR('margin:sum'/'price_subtotal:sum',0)"
+          }
+        },
+        {
+          "id": "Actual Margin %",
+          "fieldName": "Actual Margin %",
+          "aggregator": "",
+          "userDefinedName": "Actual Margin %",
+          "computedBy": {
+            "sheetId": "d1a2b3c4-1002",
+            "formula": "=IFERROR('Actual Margin:sum'/'untaxed_amount_invoiced:sum',0)"
+          }
+        }
+      ],
+      "style": {
+        "tableStyleId": "None",
+        "numberOfRows": 100,
+        "displayTotals": true,
+        "displayColumnHeaders": false,
+        "displayMeasuresRow": false
+      },
+      "filters": [],
+      "formulaId": "11",
+      "domain": [
+        "&",
+        "&",
+        [
+          "state",
+          "not in",
+          [
+            "cancel"
+          ]
+        ],
+        [
+          "product_id.type",
+          "!=",
+          "service"
+        ],
+        "|",
+        "|",
+        [
+          "project_id",
+          "!=",
+          false
+        ],
+        [
+          "task_id",
+          "!=",
+          false
+        ],
+        [
+          "order_id.project_id",
+          "!=",
+          false
+        ]
+      ],
+      "fieldMatching": {
+        "8edb54c1-842f": {
+          "chain": "order_partner_id",
+          "type": "many2one"
+        },
+        "6abb700d-f183": {
+          "chain": "distribution_analytic_account_ids",
+          "type": "many2many"
+        },
+        "93cb1e4c-cbb1": {
+          "chain": "distribution_analytic_account_ids.project_ids.user_id",
+          "type": "many2one"
+        },
+        "3d2b2ecb-f268": {
+          "chain": "company_id",
+          "type": "many2one"
+        },
+        "953a65bb-1d0c": {
+          "chain": "distribution_analytic_account_ids.project_ids.tag_ids",
+          "type": "many2many"
+        },
+        "769761d4-9d4d": {
+          "chain": "order_id.date_order",
+          "type": "datetime",
+          "offset": 0
+        }
+      },
+      "collapsedDomains": {
+        "COL": [],
+        "ROW": []
+      }
+    }
+  },
+  "pivotNextId": 17,
+  "customTableStyles": {},
+  "namedRanges": {},
+  "globalFilters": [
+    {
+      "id": "6abb700d-f183",
+      "label": "Project",
+      "type": "relation",
+      "modelName": "account.analytic.account",
+      "domainOfAllowedValues": [
+        [
+          "project_ids",
+          "!=",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "769761d4-9d4d",
+      "label": "Date",
+      "type": "date"
+    },
+    {
+      "id": "8edb54c1-842f",
+      "label": "Customer",
+      "type": "relation",
+      "modelName": "res.partner",
+      "domainOfAllowedValues": []
+    },
+    {
+      "id": "93cb1e4c-cbb1",
+      "label": "Project Manager",
+      "type": "relation",
+      "modelName": "res.users",
+      "domainOfAllowedValues": []
+    },
+    {
+      "id": "3d2b2ecb-f268",
+      "label": "Company",
+      "type": "relation",
+      "modelName": "res.company",
+      "domainOfAllowedValues": []
+    },
+    {
+      "id": "953a65bb-1d0c",
+      "label": "Project Tags",
+      "type": "relation",
+      "modelName": "project.tags",
+      "domainOfAllowedValues": []
+    }
+  ],
+  "lists": {}
+}
