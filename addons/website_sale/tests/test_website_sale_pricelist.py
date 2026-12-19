@@ -671,21 +671,21 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         # property_product_pricelist will also be returned in the available pricelists
         self.website1_be_pl += self.env.user.partner_id.property_product_pricelist
 
-        with patch('odoo.addons.website_sale.models.website.Website._get_geoip_country_code', return_value=self.BE.code):
+        with MockRequest(self.env, website=self.website, country_code=self.BE.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(pls, self.website1_be_pl, "Only pricelists for BE and accessible on website should be returned, and the partner pl")
 
     def test_get_pricelist_available_geoip2(self):
         # Test get all available pricelists with geoip and a partner pricelist not website compliant
         self.env.user.partner_id.property_product_pricelist = self.backend_pl
-        with patch('odoo.addons.website_sale.models.website.Website._get_geoip_country_code', return_value=self.BE.code):
+        with MockRequest(self.env, website=self.website, country_code=self.BE.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(pls, self.website1_be_pl, "Only pricelists for BE and accessible on website should be returned as partner pl is not website compliant")
 
     def test_get_pricelist_available_geoip3(self):
         # Test get all available pricelists with geoip and a partner pricelist website compliant (but not geoip compliant)
         self.env.user.partner_id.property_product_pricelist = self.w1_pl_code_select
-        with patch('odoo.addons.website_sale.models.website.Website._get_geoip_country_code', return_value=self.BE.code):
+        with MockRequest(self.env, website=self.website, country_code=self.BE.code):
             pls = self.website.get_pricelist_available()
         self.assertEqual(pls, self.website1_be_pl, "Only pricelists for BE and accessible on website should be returned, but not the partner pricelist as it is website compliant but not GeoIP compliant.")
 
@@ -706,7 +706,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
     def test_get_pricelist_available_geoip5(self):
         # Test get all available pricelists with geoip for a country not existing in any pricelists
 
-        with patch('odoo.addons.website_sale.models.website.Website._get_geoip_country_code', return_value=self.US.code):
+        with MockRequest(self.env, website=self.website, country_code=self.US.code):
             pricelists = self.website.get_pricelist_available()
         self.assertFalse(pricelists, "Pricelists specific to NL and BE should not be returned for US.")
 
@@ -717,10 +717,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
         exclude.country_group_ids = False
         self.website1_be_pl -= exclude
 
-        with patch(
-            'odoo.addons.website_sale.models.website.Website._get_geoip_country_code',
-            return_value=self.BE.code,
-        ):
+        with MockRequest(self.env, website=self.website, country_code=self.BE.code):
             pls = self.website.get_pricelist_available()
 
         for pl in pls:
