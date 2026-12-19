@@ -43,6 +43,6 @@ test("addBalance", async () => {
 
     expect(payloadResult.code).toBe("101");
     expect(payloadResult.amount).toBe(100);
-    // expiration is +1 year
-    expect(payloadResult.expDate).toBe("2026-01-01");
+    // no program validity: no expiration by default
+    expect(payloadResult.expDate).toBe(false);
 });
