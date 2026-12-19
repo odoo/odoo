@@ -132,6 +132,13 @@ export function getDefaultConfig() {
         disableSearchBarAutofocus: false,
         getDisplayName: () => displayName,
         historyBack: () => {},
+<<<<<<< 46d43e68159f5ca17df3b4473f1f1bd763251971
+||||||| 844168232382a0b359ec69f7d61e28e907a0a2d6
+        pagerProps: {},
+=======
+        onLoadError: () => {},
+        pagerProps: {},
+>>>>>>> 12494f3073712eda15969d60501e37dcd6578db7
         setDisplayName: (newDisplayName) => {
             displayName = newDisplayName;
             // This is a hack to force the reactivity when a new displayName is set
