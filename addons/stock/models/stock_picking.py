@@ -1341,10 +1341,17 @@ class StockPicking(models.Model):
                 subtype_id=subtype_id,
             )
 
-    def _check_move_lines_map_quant_package(self, package):
-        return package._check_move_lines_map_quant(self.move_line_ids.filtered(lambda ml:
-            ml.product_id.is_storable
-            and (ml.package_id == package or ml.package_id in package.all_children_package_ids)))
+    def _check_move_lines_map_quant_package(self, package, move_lines_by_package=None):
+        # Callers checking many packages pass the lines grouped once, instead of scanning every line per package
+        if move_lines_by_package is None:
+            move_lines_by_package = self.move_line_ids.grouped('package_id')
+        move_lines = self.env['stock.move.line'].concat(*(
+            move_lines_by_package[pack]
+            for pack in package | package.all_children_package_ids
+            if pack in move_lines_by_package
+        ))
+        return package._check_move_lines_map_quant(move_lines.filtered(lambda ml:
+            ml.product_id.is_storable and ml.picking_id in self))
 
     def _get_entire_pack_location_dest(self, move_line_ids):
         location_dest_ids = move_line_ids.mapped('location_dest_id')
@@ -1358,11 +1365,12 @@ class StockPicking(models.Model):
 
     def _check_entire_pack(self):
         """ This function check if entire packs are moved in the picking"""
-        for package, package_move_lines in self.move_line_ids.grouped('package_id').items():
+        move_lines_by_package = self.move_line_ids.grouped('package_id')
+        for package, package_move_lines in move_lines_by_package.items():
             if not package:
                 continue
             pickings = package_move_lines.picking_id
-            if pickings._is_single_transfer() and pickings._check_move_lines_map_quant_package(package):
+            if pickings._is_single_transfer() and pickings._check_move_lines_map_quant_package(package, move_lines_by_package):
                 move_lines_to_pack = package_move_lines.filtered(lambda ml: not ml.result_package_id and ml.state not in ('done', 'cancel'))
                 if package.package_type_id.package_use != 'reusable':
                     move_lines_to_pack.write({
