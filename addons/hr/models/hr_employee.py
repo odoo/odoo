@@ -673,6 +673,27 @@ class HrEmployee(models.Model):
             ):
                 version.fixed_term = True
 
+    @api.onchange('department_id')
+    def _onchange_department_id(self):
+        if not self.company_id and self.department_id.company_id:
+            self.company_id = self.department_id.company_id
+        if self.department_id and self.job_id.department_id and self.job_id.department_id != self.department_id:
+            self.job_id = False
+
+    @api.onchange('company_id')
+    def _onchange_company_id_department_job(self):
+        if self.company_id:
+            for field_name in ('department_id', 'job_id'):
+                if self[field_name].company_id and self[field_name].company_id != self.company_id:
+                    self[field_name] = False
+
+    @api.onchange('job_id')
+    def _onchange_job_id(self):
+        if not self.department_id and self.job_id.department_id:
+            self.department_id = self.job_id.department_id
+        if not self.company_id and self.job_id.company_id:
+            self.company_id = self.job_id.company_id
+
     @api.onchange("private_state_id")
     def _onchange_private_state_id(self):
         if self.private_state_id:
