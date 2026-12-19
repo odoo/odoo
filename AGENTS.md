@@ -178,3 +178,11 @@ not implement ROB, valued inventory movements, consumption, adjustments or bunke
 accounting. Do not equate capacity with stock. Seven native tests cover technical
 validation, company/vessel ACL rules, archived scope and attachment isolation.
 See docs/sp09_execution_ar.md and retain explicit wider phase gaps.
+
+## SP09 readings continuation
+
+Added mg.bunker.reading immutable observed quantities and event/receipt clocks,
+append-only corrections and sequential UUID retry entry point. This does not
+implement book ROB, inventory reconciliation, valuation, offline client or physical
+concurrency verification. Preserve observations separately from native stock.
+Whole-brief phase status is in docs/31_FULL_BRIEF_STATUS_AR.md (Arabic).

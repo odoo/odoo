@@ -46,7 +46,7 @@ jobs:
           from pathlib import Path
           for name in ('install', 'upgrade'):
               text = Path(f'.runtime/sp09-tanks-{name}.log').read_text()
-              assert '0 failed, 0 error(s) of 7 tests' in text, name
+              assert '0 failed, 0 error(s) of 13 tests' in text, name
           PY
       - uses: actions/upload-artifact@v4
         if: always()
