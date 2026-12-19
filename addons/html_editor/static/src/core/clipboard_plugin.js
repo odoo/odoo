@@ -105,6 +105,9 @@ const ONLY_LINK_REGEX = new RegExp(
     "i"
 );
 
+const ONLY_EMOJI_REGEX =
+    /^(?=.*[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3])[\p{Extended_Pictographic}\p{Emoji_Component}]+$/u;
+
 /**
  * @typedef {Object} ClipboardShared
  * @property {ClipboardPlugin['pasteText']} pasteText
@@ -559,19 +562,30 @@ export class ClipboardPlugin extends Plugin {
                 node.before(fontNode);
                 node.replaceChildren(...childNodes(fontNode));
                 fontNode.appendChild(node);
-            } else if (
-                node.nodeName === "IMG" &&
-                node.getAttribute("aria-roledescription") === "checkbox"
-            ) {
-                const checklist = node.closest("ul");
-                const closestLi = node.closest("li");
-                if (checklist) {
-                    checklist.classList.add("o_checklist");
-                    if (node.getAttribute("alt") === "checked") {
-                        closestLi.classList.add("o_checked");
+            } else if (node.nodeName === "IMG") {
+                const alt = (node.getAttribute("alt") || "").trim();
+                if (node.getAttribute("aria-roledescription") === "checkbox") {
+                    const checklist = node.closest("ul");
+                    const closestLi = node.closest("li");
+                    if (checklist) {
+                        checklist.classList.add("o_checklist");
+                        if (node.getAttribute("alt") === "checked") {
+                            closestLi.classList.add("o_checked");
+                        }
+                        node.remove();
+                        node = checklist;
                     }
-                    node.remove();
-                    node = checklist;
+                } else if (
+                    ONLY_EMOJI_REGEX.test(alt) &&
+                    // Require the website to flag the image as an emoji too
+                    // (in a class, data-* or src), so that a real image which
+                    // merely has an emoji as `alt` is kept.
+                    [...node.attributes].some(({ name, value }) =>
+                        /emoji/i.test(`${name}=${value}`)
+                    )
+                ) {
+                    node.replaceWith(alt);
+                    return;
                 }
             }
             // Remove all illegal attributes and classes from the node, then
