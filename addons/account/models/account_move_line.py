@@ -505,6 +505,8 @@ class AccountMoveLine(models.Model):
     _date_name_id_idx = models.Index("(date desc, move_name desc, id)")
     # Match exactly how the ORM converts domains to ensure the query planner uses it
     _unreconciled_index = models.Index("(account_id, partner_id) WHERE reconciled IS NOT TRUE")
+    # lines of the untaxed amount of an invoice other than its product lines (see res.partner._invoice_total)
+    _untaxed_non_product_idx = models.Index("(move_id) WHERE display_type IN ('rounding', 'non_deductible_product', 'non_deductible_product_total')")
     _journal_id_neg_amnt_residual_idx = models.Index("(journal_id) WHERE amount_residual < 0")
     # covers the standard index on account_id
     _account_id_date_idx = models.Index("(account_id, date)")

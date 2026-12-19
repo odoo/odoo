@@ -475,9 +475,32 @@ class ResPartner(models.Model):
             ('state', 'not in', ['draft', 'cancel']),
             ('move_type', 'in', ('out_invoice', 'out_refund')),
         ]
-        price_totals = self.env['account.invoice.report']._read_group(domain, ['partner_id'], ['price_subtotal:sum'])
+        # The total is that of the invoice analysis, whose lines are the product lines of the invoices. The untaxed
+        # amount of an invoice is the opposite of the balance of its product lines and of its few rounding and non
+        # deductible product lines: sum the untaxed amounts of the invoices and add back the balance of those other
+        # lines, instead of reading every product line. Amounts are converted like in the analysis.
+        rates = dict(self.env.execute_query(SQL(
+            "SELECT company_id, rate FROM %s",
+            self.env['res.currency']._get_simple_currency_table(self.env.companies),
+        )))
+        price_totals = defaultdict(float)
+        for partner, company, amount in self.env['account.move']._read_group(
+            domain, ['partner_id', 'company_id'], ['amount_untaxed_signed:sum'],
+        ):
+            if company.id in rates:
+                price_totals[partner] += amount * rates[company.id]
+        for partner, company, balance in self.env['account.move.line']._read_group(
+            [
+                ('move_id', 'any', domain),
+                ('display_type', 'in', ('rounding', 'non_deductible_product', 'non_deductible_product_total')),
+                '|', ('display_type', '!=', 'rounding'), ('tax_repartition_line_id', '=', False),
+            ],
+            ['move_id.partner_id', 'company_id'], ['balance:sum'],
+        ):
+            if company.id in rates:
+                price_totals[partner] += balance * rates[company.id]
         for partner, child_ids in all_partners_and_children.items():
-            partner.total_invoiced = sum(price_subtotal_sum for partner, price_subtotal_sum in price_totals if partner.id in child_ids)
+            partner.total_invoiced = sum(amount for invoice_partner, amount in price_totals.items() if invoice_partner.id in child_ids)
 
     @api.depends('credit')
     def _compute_days_sales_outstanding(self):
