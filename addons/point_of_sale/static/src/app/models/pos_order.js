@@ -126,6 +126,12 @@ export class PosOrder extends PosOrderAccounting {
         return this.finalized && (!this.isSynced || this.payment_ids.some((p) => !p.isSynced));
     }
 
+    get splittableQuantity() {
+        return this.lines
+            .filter((line) => line.canBeSplit() && line.isGlobalDiscountApplicable())
+            .reduce((total, line) => total + line.qty, 0);
+    }
+
     get originalSplittedOrder() {
         return this.models["pos.order"].getBy("uuid", this.uiState.splittedOrderUuid);
     }

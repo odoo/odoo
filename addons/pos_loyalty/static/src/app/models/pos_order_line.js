@@ -125,6 +125,9 @@ patch(PosOrderline.prototype, {
         }
         return super.isGlobalDiscountApplicable();
     },
+    canBeSplit() {
+        return !this.is_reward_line && super.canBeSplit();
+    },
     /**
      * A trigger-product line sells a payment instrument (gift card / eWallet top-up), not
      * goods or a service, so a preset's service fee must never be charged on it. Other
