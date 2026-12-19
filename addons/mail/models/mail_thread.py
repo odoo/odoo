@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import datetime
+import re
 import dateutil
 import email
 import email.policy
@@ -45,6 +46,7 @@ from odoo.tools.mail import (
     email_split_and_format, email_split_and_format_normalize, email_split_and_normalize,
     formataddr, html_sanitize,
     generate_tracking_message_id,
+    mail_header_msgid_re,
     unfold_references,
 )
 
@@ -1603,6 +1605,7 @@ class MailThread(models.AbstractModel):
             root = lxml.html.fromstring(body.encode('utf-8'))
 
         postprocessed = False
+        message_unknown_to_thread_lazy = None
         to_remove = []
         for node in root.iter():
             if 'o_mail_notification' in (node.get('class') or '') or 'o_mail_notification' in (node.get('summary') or ''):
@@ -1616,11 +1619,51 @@ class MailThread(models.AbstractModel):
                     node.set('data-filename', related_attachment[0][0])
                     postprocessed = True
 
+                    # if message_unknown_to_thread_lazy is None:
+                    #     message_unknown_to_thread_lazy = self._message_forwarded_or_new(message, body, payload_dict)
+                    # if not message_unknown_to_thread_lazy:
+                    if True:
+                        # Images present in quotes (replies and signatures) will be marked as quoted
+                        # during attachment creation unless they are also present in the main message body.
+                        # This prevents such images from appearing in the chatter.
+                        in_quote = bool(node.xpath('ancestor-or-self::*[@data-o-mail-quote]'))
+                        info = related_attachment[0].info
+                        info['quoted'] = in_quote and info.get('quoted', True)
+
         for node in to_remove:
             node.getparent().remove(node)
         if postprocessed:
             body = Markup(etree.tostring(root, pretty_print=False, encoding='unicode'))
         return {'body': body, 'attachments': attachments}
+
+    def _message_forwarded_or_new(self, message: EmailMessage, body, payload_dict):
+        """True if quoted content in this email can't be assumed to already
+        exist in Odoo (new thread, forward, or reply to a mail we never got)."""
+        if message.get('X-Forwarded-Message-Id') or message.get('Resent-Message-Id'):
+            return True
+        refs = mail_header_msgid_re.findall(
+            f"{message.get('In-Reply-To') or ''} {message.get('References') or ''}"
+        )
+
+        FORWARD_SUBJECT_RE = re.compile(
+            r'^\s*(?:\[[^\]]*\]\s*)*(?:fwd?|fw|tr|wg|rv|enc|vs|pd|doorst)\s*:',
+            re.IGNORECASE,
+        )
+        FORWARD_BODY_MARKERS = (
+            'moz-forward-container',          # Thunderbird
+            'Forwarded message',              # Gmail (EN only)
+            'Begin forwarded message',        # Apple Mail (EN only)
+        )
+
+        if not refs:
+            return True
+        if FORWARD_SUBJECT_RE.match(message.get('Subject') or ''):
+            return True
+        if any(marker in (body or '') for marker in FORWARD_BODY_MARKERS):
+            return True
+        return not self.env['mail.message'].sudo().search_count(
+            [('message_id', 'in', refs)], limit=1,
+        )
 
     def _message_parse_extract_payload(self, message: EmailMessage, message_dict: dict, save_original: bool = False):
         """Extract body as HTML and attachments from the mail message
@@ -2532,6 +2575,8 @@ class MailThread(models.AbstractModel):
                 if (cid and cid in body_cids) or (name and name in body_filenames):
                     token = self.env['ir.attachment']._generate_access_token()
                     attachement_values['access_token'] = token
+                if info and info.get('quoted') and self._is_quoted_attachment_known(content, message_values, attachement_values):
+                    attachement_values['is_quoted'] = True
                 attachement_values_list.append(attachement_values)
 
                 # keep cid, name list and token synced with attachement_values_list length to match ids latter
@@ -2565,6 +2610,26 @@ class MailThread(models.AbstractModel):
                     return_values['body'] = Markup(lxml.html.tostring(root, pretty_print=False, encoding='unicode'))
         return_values['attachment_ids'] = m2m_attachment_ids
         return return_values
+
+    def _is_quoted_attachment_known(self, attachment_content, message_values, attachment_values):
+        """
+        Quoted attachments are considered known if they already exist in the given thread.
+        New threads, forwarded and replies to mail not in the thread or in this Odoo
+        are considered to have unknown attachments.
+        
+        """
+        res_model, res_id = attachment_values['res_model'], attachment_values['res_id']
+        # cheap gate: reply to a message of this same thread
+        parent = self.env['mail.message'].sudo().browse(message_values.get('parent_id')).exists()
+        if not parent or (parent.model, parent.res_id) != (res_model, res_id):
+        # if not int(message_values.get('thread_id', 0)) == self.id:
+            return False
+        checksum = self.env['ir.attachment']._compute_checksum(attachment_content)
+        return bool(self.env['ir.attachment'].sudo().search_count([
+            ('res_model', '=', res_model),
+            ('res_id', '=', res_id),
+            ('checksum', '=', checksum),
+        ], limit=1))
 
     def _create_attachments_for_post(self, values_list, extra_list):
         """ Ease tweaking attachment creation when processing them in posting
@@ -5243,7 +5308,11 @@ class MailThread(models.AbstractModel):
 
     def _get_mail_thread_data_attachments(self):
         self.ensure_one()
-        res = self.env['ir.attachment'].search([('res_id', '=', self.id), ('res_model', '=', self._name)], order='id desc')
+        res = self.env['ir.attachment'].search([
+            ('res_id', '=', self.id),
+            ('res_model', '=', self._name),
+            ('is_quoted', '=', False),
+        ], order='id desc')
         if 'original_id' in self.env['ir.attachment']._fields:
             # If the image is SVG: We take the png version if exist otherwise we take the svg
             # If the image is not SVG: We take the original one if exist otherwise we take it

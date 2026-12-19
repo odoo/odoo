@@ -103,7 +103,7 @@ class MailMessage(models.Model):
             message_to_attachments = {
                 message.id: [
                     message._portal_message_format_attachments(related_attachments[att_id])
-                    for att_id in message.attachment_ids.ids
+                    for att_id in message.attachment_ids.filtered(lambda att: not att.is_quoted).ids
                 ]
                 for message in self.sudo()
             }

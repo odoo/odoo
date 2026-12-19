@@ -2025,6 +2025,118 @@ class TestMailgateway(MailGatewayCommon):
         self.assertEqual(test_string, record.message_ids.attachment_ids.raw.decode())
 
     @mute_logger('odoo.addons.mail.models.mail_thread')
+    def test_message_process_inline_quoted_images(self):
+        """ Tests accurate marking of already-seen quote and signature images as 'quoted',
+        to allow filtering them out in message threads """
+
+        PNG_RED = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAD0lEQVR4AQEEAPv/AP8AAAMBAQCNHeWCAAAAAElFTkSuQmCC')
+        PNG_BLUE = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAD0lEQVR4AQEEAPv/AAAA/wEDAQB8wnTbAAAAAElFTkSuQmCC')
+        PNG_GREEN = base64.b64decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAD0lEQVR4AQEEAPv/AAD/AAICAQBBFd1CAAAAAElFTkSuQmCC')
+
+        def _attachment(message, filename):
+            """ Get matching attachment """
+            return next((a for a in message.attachment_ids if a.name == filename), self.env['ir.attachment'])
+
+        def _post_email(subject, msg_id, html, images, replies_to=None):
+            """ Build and post a multipart/alternative email whose html part embeds
+            images [(cid, filename, content)] as related parts """
+            email_from, email_to = (self.email_from, f'groups@{self.alias_domain}')
+            email = self._build_email(
+                email_from,
+                email_to=email_to,
+                subject=subject,
+                body=html,
+                subtype='html',
+                message_id=msg_id,
+                references=replies_to,
+                headers={'In-Reply-To': replies_to} if replies_to else {},
+                attachments=[(filename, content, 'image/png') for _cid, filename, content in images],
+            )
+            cid_by_filename = {filename: cid for cid, filename, _content in images}
+            for part in email.iter_attachments():
+                part['Content-ID'] = f'<{cid_by_filename[part.get_filename()]}>'
+            with self.mock_mail_gateway():
+                self.format_and_process(email.as_string(), email_from, email_to)
+            msg = self.env['mail.message'].search([
+                ('message_id', '=', msg_id),
+            ])
+            return msg
+
+        msg = _post_email(
+            'New topic', '<new.thread@agrolait.com>',
+            '<p>Starting a new discussion about a topic</p>'
+            '<blockquote type="cite"><p>Older mail</p><img src="cid:red"></blockquote>',
+            [('red', 'red.png', PNG_RED)],
+        )
+        self.assertTrue(msg)
+        self.assertFalse(_attachment(msg, 'red.png').is_quoted)
+
+        thread = self.env[msg.model].browse(msg.res_id)
+
+        reply = _post_email(
+            'Re: Partnership', '<reply.same.thread@agrolait.com>',
+            '<p>Thanks, sounds good</p>'
+            '<blockquote type="cite"><p>Hello, here is our logo</p>'
+            '<img src="cid:red"></blockquote>',
+            [('red', 'red.png', PNG_RED)],
+            replies_to=msg.message_id,
+        )
+        self.assertTrue(reply)
+        self.assertEqual((reply.model, reply.res_id), (thread._name, thread.id),
+            'Reply should be on the same thread')
+        self.assertTrue(_attachment(reply, 'red.png').is_quoted,
+            'PNG_RED is already on the thread: second instance can be marked as quoted')
+
+        reply_2 = _post_email(
+            'Re: Re: Partnership', '<reply.again@agrolait.com>',
+            '<p>Regarding this:</p>'
+            '<img src="cid:red"/>'
+            '<p>Wanted to bring attention to this chart:</p>'
+            '<blockquote type="cite"'
+                '<img src="cid:red"/>'
+                '<img src="cid:blue"/>'
+            '</blockquote>',
+            [
+                ('red', 'red.png', PNG_RED),
+                ('blue', 'blue.png', PNG_BLUE),
+            ],
+            replies_to=reply.message_id
+        )
+        self.assertTrue(reply_2)
+        self.assertEqual((reply_2.model, reply_2.res_id), (thread._name, thread.id))
+        self.assertFalse(_attachment(reply_2, 'red.png').is_quoted,
+            'PNG_RED is already on the thread, but is also present in the unquoted part: it should not be quoted')
+        self.assertFalse(_attachment(reply_2, 'blue.png').is_quoted,
+            'PNG_BLUE is unknown to this thread and should not be quoted')
+
+        new_thread_message = _post_email('New Request', '<new_request@agrolait.com>',
+            '<p>Opening a new thread!</p>', [
+                ('green', 'green.png', PNG_GREEN),
+                ('red', 'red.png', PNG_RED),
+            ])
+        self.assertNotEqual(new_thread_message.res_id, thread.id)
+        
+        new_thread_reply = _post_email('Re: New Request', '<re_new_request@agrolait.com>',
+            '<p>Did you see this in the other thread?</p>'
+            '<blockquote><img src="cid:blue"/><img src="cid:red"/></blockquote>',
+            [
+                ('blue', 'blue.png', PNG_BLUE),
+                ('green', 'green.png', PNG_GREEN),
+                ('red', 'red.png', PNG_RED),
+            ], replies_to=new_thread_message.message_id)
+        
+        self.assertEqual((new_thread_message.model, new_thread_message.res_id), (new_thread_reply.model, new_thread_reply.res_id))
+        self.assertFalse(_attachment(new_thread_reply, 'blue.png').is_quoted,
+            'An image that already exists in-DB but that belongs to another thread does not get quoted')
+        self.assertFalse(_attachment(new_thread_reply, 'green.png').is_quoted,
+            'Attachments that are not inlined anywhere in the body are not considered for quotation marks')
+        self.assertTrue(_attachment(new_thread_reply, 'red.png').is_quoted,
+            'Attachments that were attached but not inlined in a previous email can be considered quoted')
+
+    @mute_logger('odoo.addons.mail.models.mail_thread')
     def test_message_route_reply_model_none(self):
         """
         Test the message routing and reply functionality when the model is None.
