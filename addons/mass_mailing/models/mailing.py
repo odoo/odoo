@@ -640,7 +640,7 @@ class MailingMailing(models.Model):
     def action_preview(self):
         self.ensure_one()
         ctx = dict(
-            self.env.context,
+            clean_context(self.env.context),
             default_mass_mailing_id=self.id,
             dialog_size='extra-large',
             header=False,
@@ -658,7 +658,7 @@ class MailingMailing(models.Model):
     def action_test(self):
         self.ensure_one()
         ctx = dict(
-            self.env.context,
+            clean_context(self.env.context),
             default_mass_mailing_id=self.id,
             dialog_size='medium',
         )
