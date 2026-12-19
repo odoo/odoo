@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
+
 from markupsafe import Markup
 
 from odoo import Command, tests
+from odoo.addons.bus.models.bus import json_dump
 from odoo.addons.im_livechat.tests.chatbot_common import ChatbotCase
 from odoo.addons.website_livechat.tests.common import TestLivechatCommon as TestWebsiteLivechatCommon
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
@@ -140,6 +143,15 @@ class TestLivechatChatbotUI(TestImLivechatCommon, TestWebsiteLivechatCommon, Cha
         self.livechat_channel.user_ids += bob_operator
         test_page_url = f"/chatbot/{'-'.join(self.chatbot_script.title.split(' '))}-{self.chatbot_script.id}/test"
         self.start_tour(test_page_url, "website_livechat_chatbot_test_page_tour", login="bob_user")
+        # tests never deliver the /help reply to the page, so check that it was recorded instead
+        notifications = self.env["bus.bus"].search([
+            ("channel", "=", json_dump((self.cr.dbname, "res.partner", bob_operator.partner_id.id)))
+        ])
+        help_notification = notifications.filtered(
+            lambda notif: json.loads(notif.message)["type"] == "discuss.channel/transient_message"
+        )
+        self.assertEqual(len(help_notification), 1)
+        self.assertIn("@Testing Bot", help_notification.message)
 
     def test_chatbot_redirect(self):
         chatbot_redirect_script = self.env["chatbot.script"].create(
