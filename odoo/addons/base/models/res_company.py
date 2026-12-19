@@ -84,7 +84,7 @@ class ResCompany(models.CachedModel):
             return None
         return self.env.user.company_id.currency_id
 
-    name = fields.Char(related='partner_id.name', string='Company Name', required=True, store=True, readonly=False)
+    name = fields.Char(related='partner_id.name', string='Company Name', required=True, store=True, readonly=False, precompute=True)
     active = fields.Boolean(default=True)
     sequence = fields.Integer(help='Used to order Companies in the company switcher', default=10)
     parent_id = fields.Many2one('res.company', string='Parent Company', index=True, ondelete='restrict')

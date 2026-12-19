@@ -103,7 +103,7 @@ class CrmLead(models.Model):
     # Description
     name = fields.Char(
         'Opportunity', index='trigram', required=True,
-        compute='_compute_name', readonly=False, store=True)
+        compute='_compute_name', readonly=False, store=True, precompute=True)
     user_id = fields.Many2one(
         'res.users', string='Salesperson', default=lambda self: self.env.user,
         ui_domain="[('share', '=', False)]",

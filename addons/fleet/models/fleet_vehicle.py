@@ -114,7 +114,7 @@ class FleetVehicle(models.Model):
     co2 = fields.Float('CO₂ Emissions', help='CO2 emissions of the vehicle', compute='_compute_co2',
         store=True, readonly=False, tracking=True, aggregator=None)
     co2_emission_unit = fields.Selection([('g/km', 'g/km'), ('g/mi', 'g/mi')], compute='_compute_co2_emission_unit',
-        store=True, default="g/km", required=True)
+        store=True, default="g/km", required=True, precompute=True)
     co2_standard = fields.Char('Emission Standard', compute='_compute_co2_standard', store=True, readonly=False,
         help="Emission Standard specifies the regulatory test procedure \
             or guideline under which a vehicle's emissions are measured.")
@@ -152,7 +152,7 @@ class FleetVehicle(models.Model):
         help="Range represents the maximum distance a vehicle can travel on a full charge (for EVs) or \
             a full tank (for fuel-powered vehicles)")
     range_unit = fields.Selection([('km', 'km'), ('mi', 'mi')],
-        compute='_compute_range_unit', store=True, readonly=False, default="km", required=True)
+        compute='_compute_range_unit', store=True, readonly=False, default="km", required=True, precompute=True)
 
     _unique_license_plate = models.Constraint(
         'UNIQUE(license_plate)',

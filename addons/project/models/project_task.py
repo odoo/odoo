@@ -160,6 +160,7 @@ class ProjectTask(models.Model):
     sequence = fields.Integer(string='Sequence', default=10, export_string_translation=False)
     stage_id = fields.Many2one('project.task.type', string='Stage', compute='_compute_stage_id',
        store=True, readonly=False, ondelete='restrict', tracking=6, index=True,
+       precompute=True,
        default=_get_default_stage_id, group_expand='_read_group_stage_ids',
        ui_domain="[('project_ids', '=', project_id)]")
     tag_ids = fields.Many2many('project.tags', string='Tags')
@@ -171,7 +172,7 @@ class ProjectTask(models.Model):
         *CLOSED_STATES.items(),
         ('04_waiting_normal', 'Waiting'),
     ], string='State', copy=False, default='01_in_progress', required=True, compute='_compute_state',
-        inverse='_inverse_state', readonly=False, store=True, index=True, recursive=True, tracking=5)
+        inverse='_inverse_state', readonly=False, store=True, precompute=True, index=True, recursive=True, tracking=5)
     is_closed = fields.Boolean("Closed state", compute='_compute_is_closed', search='_search_is_closed')
 
     create_date = fields.Datetime("Created On", readonly=True, index=True)
