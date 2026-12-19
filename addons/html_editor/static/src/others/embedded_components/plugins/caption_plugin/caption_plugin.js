@@ -114,18 +114,34 @@ export class CaptionPlugin extends Plugin {
 
         /** Processors */
         clipboard_content_processors: this.processContentForClipboard.bind(this),
+        paste_odoo_editor_html_processors: (fragment) => {
+            for (const figure of this.getSingleImageFigures(fragment)) {
+                if (!figure.querySelector(CAPTION_SPAN_SELECTOR)) {
+                    this.embedCaption(figure);
+                }
+            }
+            return fragment;
+        },
     };
 
     setup() {
         const figures = this.getSingleImageFigures(this.editable);
         for (const figure of figures) {
-            const image = figure.querySelector("img");
-            figure.before(image);
-            const caption = figure.querySelector("figcaption")?.textContent;
-            figure.remove();
-            this.addImageCaption(image, caption, false);
+            const newFigure = this.embedCaption(figure);
+            this.dependencies.selection.setCursorEnd(
+                newFigure.querySelector(CAPTION_SPAN_SELECTOR)
+            );
             this.dependencies.history.addStep();
         }
+    }
+
+    embedCaption(figure) {
+        const image = figure.querySelector("img");
+        const caption = figure.querySelector("figcaption")?.textContent;
+        const newFigure = this.document.createElement("figure");
+        figure.replaceWith(newFigure);
+        newFigure.append(image, this.createCaption(newFigure, image, caption));
+        return newFigure;
     }
 
     onPaste(selection, clipboardData) {
@@ -193,34 +209,24 @@ export class CaptionPlugin extends Plugin {
             // but still <p><a><figure><img/></figure></p>
             unwrapContents(figure.parentElement);
         }
-        // Set the caption and its ID.
+        figure.append(this.createCaption(figure, image, captionText));
+        this.dependencies.selection.setCursorEnd(figure.querySelector(CAPTION_SPAN_SELECTOR));
+    }
+
+    createCaption(figure, image, captionText = "") {
         const captionId = this.getCaptionId();
         image.setAttribute("data-caption-id", captionId);
-        image.setAttribute("data-caption", captionText || "");
-        figure.setAttribute("contenteditable", "false");
+        image.setAttribute("data-caption", captionText);
         image.classList.add(EDITABLE_MEDIA_CLASS);
+        figure.setAttribute("contenteditable", "false");
         const figcaptionEl = renderToElement("html_editor.EmbeddedCaptionBlueprint", {
             captionId,
         });
-        figure.append(figcaptionEl);
-        this.setupCaption(figcaptionEl, image);
-    }
-
-    /**
-     * Initialize a figcaption
-     * @param {HTMLElement} figcaption
-     * @param {HTMLImageElement} image
-     */
-    setupCaption(figcaption, image) {
-        const span = figcaption.querySelector(CAPTION_SPAN_SELECTOR);
-        if (span) {
-            const captionText = image.getAttribute("data-caption") || "";
-            if (captionText) {
-                span.textContent = captionText;
-                figcaption.setAttribute("placeholder", captionText);
-            }
-            this.dependencies.selection.setCursorEnd(span);
+        if (captionText) {
+            figcaptionEl.querySelector(CAPTION_SPAN_SELECTOR).textContent = captionText;
+            figcaptionEl.setAttribute("placeholder", captionText);
         }
+        return figcaptionEl;
     }
 
     removeImageCaption(image) {
