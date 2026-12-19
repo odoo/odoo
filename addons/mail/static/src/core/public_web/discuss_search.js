@@ -10,6 +10,7 @@ import {
     useEffect,
     usePlugin,
 } from "@odoo/owl";
+import { hasTouch } from "@web/core/browser/feature_detection";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { useService } from "@web/core/utils/hooks";
 
@@ -35,7 +36,7 @@ export class DiscussSearch extends Component {
         });
         this.search = usePlugin(SearchStatePlugin);
         useEffect(() => {
-            if (this.props.autofocus()) {
+            if (this.props.autofocus() && !hasTouch()) {
                 this.searchInput()?.focus();
             }
         });
