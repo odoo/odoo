@@ -15,7 +15,6 @@ import {
 import { defineHrModels } from "@hr/../tests/hr_test_helpers";
 import { cookie } from "@web/core/browser/cookie";
 import { user } from "@web/core/user";
-import { animationFrame } from "@odoo/hoot-mock";
 
 describe.current.tags("desktop");
 defineHrModels();
@@ -62,8 +61,8 @@ test("avatar card preview with hr", async () => {
         </kanban>`,
     });
     await contains(".o_m2o_avatar > img").click();
-    await animationFrame();
-    await waitFor(".o_avatar_card:count(1)");
+    // the card opens before its data is loaded: wait for its content
+    await waitFor(".o_avatar_card .o-mail-avatar-card-name");
     expect(queryAllTexts(".o_card_user_infos > *:not(.o_avatar_card_buttons)")).toEqual([
         "Mario",
         "sub manager",
@@ -159,8 +158,8 @@ test("avatar card preview with hr (partner_id field)", async () => {
         </kanban>`,
     });
     await contains(".o_m2o_avatar > img").click();
-    await animationFrame();
-    await waitFor(".o_avatar_card:count(1)");
+    // the card opens before its data is loaded: wait for its content
+    await waitFor(".o_avatar_card .o-mail-avatar-card-name");
     expect(queryAllTexts(".o_card_user_infos > *:not(.o_avatar_card_buttons)")).toEqual([
         "Mario",
         "sub manager",
