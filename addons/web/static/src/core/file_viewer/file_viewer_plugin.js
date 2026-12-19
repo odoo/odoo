@@ -1,4 +1,4 @@
-import { onWillDestroy, Plugin, usePlugin } from "@odoo/owl";
+import { computed, onWillDestroy, Plugin, usePlugin } from "@odoo/owl";
 import { OverlayPlugin } from "@web/core/overlay/overlay_plugin";
 import { services } from "@web/core/services";
 import { FileViewer } from "./file_viewer";
@@ -23,7 +23,7 @@ export class FileViewerPlugin extends Plugin {
 
         /**
          * @param {File} file the file to open in the viewer
-         * @param {File[]} files
+         * @param {File[] | (() => File[])} files pass a function to keep the viewer in sync with a list that can change
          * @param {Object} [options]
          * @param {(f: File) => boolean} [options.canUnlink]
          * @param {(f: File) => boolean} [options.onUnlink] called when the user requests to unlink the file. * Returns `true` on success, allowing the file viewer to close.
@@ -34,14 +34,17 @@ export class FileViewerPlugin extends Plugin {
             if (!file.isViewable) {
                 return;
             }
-            if (files.length > 0) {
-                const viewableFiles = files.filter((file) => file.isViewable);
-                const index = viewableFiles.indexOf(file);
+            const viewableFiles =
+                typeof files === "function"
+                    ? computed(() => files().filter((file) => file.isViewable))
+                    : files.filter((file) => file.isViewable);
+            const filesAtOpen = typeof files === "function" ? viewableFiles() : viewableFiles;
+            if (filesAtOpen.length > 0) {
                 closeFn = overlay.add(
                     FileViewer,
                     {
                         files: viewableFiles,
-                        startIndex: index,
+                        startIndex: filesAtOpen.indexOf(file),
                         canUnlink,
                         onUnlink,
                         close,
