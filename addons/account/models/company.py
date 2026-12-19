@@ -982,8 +982,8 @@ class ResCompany(models.Model):
             env.flush_all()
             env.transaction.reset()
             for company in self.filtered(lambda c: c.country_id and not c.chart_template):
-                template_code = company.parent_id.chart_template or self.env['account.chart.template']._guess_chart_template(company.country_id)
-                if template_code != 'generic_coa':
+                template_code = company.parent_ids[0].chart_template if company.parent_id else self.env['account.chart.template']._guess_chart_template(company.country_id)
+                if template_code and template_code != 'generic_coa':
                     @self.env.cr.precommit.add
                     def try_loading(template_code=template_code, company=company):
                         company = env['res.company'].browse(company.id)
