@@ -118,3 +118,5 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
             cookies={guest._cookie_name: guest._format_auth_cookie()},
         )
         self.assertEqual(chat_request.channel_member_ids.guest_id, guest)
+        guest_member = chat_request.channel_member_ids.filtered(lambda m: m.guest_id)
+        self.assertEqual(guest_member.livechat_member_type, "visitor")

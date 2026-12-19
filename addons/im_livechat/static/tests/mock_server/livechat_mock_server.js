@@ -126,7 +126,10 @@ async function visitor_leave_session(request) {
     const DiscussChannel = this.env["discuss.channel"];
 
     const { channel_id } = await parseRequestParams(request);
-    const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
+    const [channel] = DiscussChannel.search_read([
+        ["id", "=", channel_id],
+        ["channel_type", "=", "livechat"],
+    ]);
     if (!channel) {
         return;
     }
@@ -177,7 +180,10 @@ registerRoute("/im_livechat/email_livechat_transcript", email_livechat_transcrip
 async function email_livechat_transcript(request) {
     const DiscussChannel = this.env["discuss.channel"];
     const { channel_id, email } = await parseRequestParams(request);
-    const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
+    const [channel] = DiscussChannel.search_read([
+        ["id", "=", channel_id],
+        ["channel_type", "=", "livechat"],
+    ]);
     if (!channel) {
         return;
     }
@@ -200,7 +206,10 @@ async function session_update_status(request) {
     if (this.env.user.share) {
         return false;
     }
-    const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
+    const [channel] = DiscussChannel.search_read([
+        ["id", "=", channel_id],
+        ["channel_type", "=", "livechat"],
+    ]);
     if (!channel) {
         return false;
     }
@@ -219,7 +228,10 @@ async function session_update_note(request) {
     if (this.env.user.share) {
         return false;
     }
-    const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
+    const [channel] = DiscussChannel.search_read([
+        ["id", "=", channel_id],
+        ["channel_type", "=", "livechat"],
+    ]);
     if (!channel) {
         return false;
     }
@@ -235,7 +247,10 @@ async function livechat_conversation_write_expertises(request) {
     /** @type {import("mock_models").DiscussChannel} */
     const DiscussChannel = this.env["discuss.channel"];
     const { channel_id, orm_commands } = await parseRequestParams(request);
-    const [channel] = DiscussChannel.search_read([["id", "=", channel_id]]);
+    const [channel] = DiscussChannel.search_read([
+        ["id", "=", channel_id],
+        ["channel_type", "=", "livechat"],
+    ]);
     if (!channel) {
         return false;
     }
