@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class PaymentProvider(models.Model):
@@ -13,3 +13,12 @@ class PaymentProvider(models.Model):
         help="You can set here the communication type that will appear on sales orders."
         "The communication will be given to the customer when they choose the payment method.",
     )
+
+    @api.model
+    def _get_pricelist_for_provider_availability(self, partner_id, *, sale_order_id=None, **kwargs):
+        """Override of `account_payment` to use the pricelist of the sales order being paid."""
+        if sale_order := sale_order_id and self.env["sale.order"].browse(sale_order_id).exists():
+            return sale_order.pricelist_id
+        return super()._get_pricelist_for_provider_availability(
+            partner_id, sale_order_id=sale_order_id, **kwargs
+        )

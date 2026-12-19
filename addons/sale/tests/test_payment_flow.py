@@ -887,3 +887,23 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
                 "total": 20.0,
             },
         )
+
+    def test_provider_availability_uses_order_pricelist(self):
+        """Test that the provider pricelist restriction is checked against the pricelist of the
+        sales order being paid, not against the partner's default pricelist."""
+        partner_pricelist = self._enable_pricelists()
+        order_pricelist = self._create_pricelist(name="Order Pricelist")
+        self.partner.property_product_pricelist = partner_pricelist
+        self.sale_order.pricelist_id = order_pricelist
+
+        self.provider.available_pricelist_ids = order_pricelist
+        providers = self.env["payment.provider"]._find_available_providers(
+            self.company.id, self.partner.id, self.amount, sale_order_id=self.sale_order.id
+        )
+        self.assertIn(self.provider, providers)
+
+        self.provider.available_pricelist_ids = partner_pricelist
+        providers = self.env["payment.provider"]._find_available_providers(
+            self.company.id, self.partner.id, self.amount, sale_order_id=self.sale_order.id
+        )
+        self.assertNotIn(self.provider, providers)
