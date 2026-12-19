@@ -32,6 +32,12 @@ from .hr_employee_location import DAYS
 # field for users that don't have access to `hr.employee`.
 _ALLOW_READ_HR_EMPLOYEE = object()
 
+# Field types that mail.tracking.mixin._create_mail_tracking_values can format
+_TRACKABLE_FIELD_TYPES = {
+    'integer', 'float', 'char', 'text', 'monetary', 'datetime', 'date',
+    'boolean', 'selection', 'many2one', 'one2many', 'many2many',
+}
+
 
 class HrEmployee(models.Model):
     """
@@ -3226,19 +3232,24 @@ class HrEmployee(models.Model):
         :param dict version_changes: ``{field_name: new_value}`` (ids for
             relational fields)
         :return: ``{'(Field label)': (old_value, new_value)}`` with values
-            formatted as in tracking messages, old values read on ``self``
+            formatted as in tracking messages, old values read on ``self``;
+            ``{'(Field label)': False}`` for field types tracking cannot format
+            (json, html, binary...), shown as a plain "Value changed"
         :rtype: dict
         """
         version_changes_to_display = {}
         for field_name in version_changes:
             new_value = version_changes[field_name]
             field = self.env['hr.version']._fields[field_name]
+            col_info = self._track_get_fields_info([field_name])[field_name]
+            display_field_name = '(' + col_info['string'] + ')'
+            if field.type not in _TRACKABLE_FIELD_TYPES:
+                version_changes_to_display[display_field_name] = False
+                continue
             if field.relational:
                 new_value = self.env[field.comodel_name].search([('id', 'in', new_value)])
             tracking_values = self._create_mail_tracking_values(
-                self[field_name], new_value,
-                field_name, self._track_get_fields_info([field_name])[field_name],
+                self[field_name], new_value, field_name, col_info,
             )
-            display_field_name = '(' + tracking_values['field_label'] + ')'
             version_changes_to_display[display_field_name] = (tracking_values['old_value'], tracking_values['new_value'])
         return version_changes_to_display

@@ -1058,10 +1058,13 @@ class TestHrVersion(TestHrCommon):
         changes = employee.with_user(self.res_users_hr_officer).get_multi_version_changes({
             'job_id': job_manager.id,
             'job_title': 'New Title',
+            # html: not supported by tracking, only flagged as changed
+            'departure_description': '<p>New description</p>',
         })
         self.assertEqual(changes, {
             '(Job)': ('Developer', 'Manager'),
             '(Job Title)': ('Old Title', 'New Title'),
+            '(Additional Information)': False,
         })
 
     def test_version_id_context_multi_employees(self):
