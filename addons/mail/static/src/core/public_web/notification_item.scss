@@ -5,13 +5,22 @@
 
     &:not(.o-interest) {
         --border-opacity: .35;
-        opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+        --mail-NotificationItem-contentOpacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+
+        /* Fade the content, not the row: with opacity on the row, browsers can paint the names of other rows over its own. */
+        > * {
+            opacity: var(--mail-NotificationItem-contentOpacity);
+        }
+    }
+    &.o-muted {
+        --mail-NotificationItem-contentOpacity: .5;
     }
     &.o-active {
         outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, 0.5));
     }
     &:hover, &.o-active {
-        backdrop-filter: contrast(.9);
+        /* Same result as contrast(.9) faded by the opacity of the content. */
+        backdrop-filter: contrast(calc(1 - .1 * var(--mail-NotificationItem-contentOpacity, 1)));
     }
 }
 
