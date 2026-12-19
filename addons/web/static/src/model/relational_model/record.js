@@ -1230,7 +1230,7 @@ export class Record extends DataPoint {
         this._activeFieldsToRestore = undefined;
     }
 
-    async _save({ reload = true, onError, nextId } = {}) {
+    async _save({ reload = true, onError, nextId, canSaveOffline = true } = {}) {
         if (this.model._closeUrgentSaveNotification) {
             this.model._closeUrgentSaveNotification();
         }
@@ -1353,7 +1353,7 @@ export class Record extends DataPoint {
                 kwargs
             );
         } catch (e) {
-            if (e instanceof ConnectionLostError) {
+            if (e instanceof ConnectionLostError && canSaveOffline) {
                 return this._offlineSave();
             }
             if (onError && e instanceof RPCError) {
