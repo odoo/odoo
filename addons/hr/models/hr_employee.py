@@ -3571,7 +3571,8 @@ class HrEmployee(models.Model):
                     eff_end = versions[index + 1].date_version - relativedelta(days=1)
                 else:
                     eff_end = contract_end or date.max
-                if eff_start <= date_to and eff_end >= date_from:
+                # a version starting after its contract end (the contract was shortened) is in effect on no day
+                if eff_start <= min(eff_end, date_to) and eff_end >= date_from:
                     result += version
         return result.sorted('date_version')
 
