@@ -178,6 +178,60 @@ class TestAccountEarlyPaymentDiscount(AccountTestInvoicingCommon):
             'amount_total': 1135.05,
          })
 
+    def test_fixed_tax_amount(self):
+        """ The EPD lines must account for fixed taxes, whatever their price_include / include_base_amount config. """
+        self.early_pay_10_percents_10_days.early_pay_discount_computation = 'included'
+        tax_15_excl = self.tax_sale_a
+        tax_15_incl = self.tax_sale_b
+        tax_15_incl.price_include_override = 'tax_included'
+        fixed_taxes = {
+            (price_include, include_base_amount): self.env['account.tax'].create({
+                'name': f'Fixed 10 ({price_include}, include_base_amount={include_base_amount})',
+                'amount_type': 'fixed',
+                'amount': 10,
+                'sequence': 0,
+                'price_include_override': price_include,
+                'include_base_amount': include_base_amount,
+            })
+            for price_include in ('tax_excluded', 'tax_included')
+            for include_base_amount in (True, False)
+        }
+
+        # Expected balances of the payment lines; None when the line is not generated.
+        for fixed_price_include, fixed_affect_base, percent_tax, expected_aml_balances in (
+            # Fixed tax    | Affect base |  15% tax  | Payment | Receivable | EPD base | EPD no tax | EPD 15% tax
+            ('tax_excluded', True,        tax_15_excl, [ 113.85,     -126.50,     11.00,        None,        1.65]),
+            ('tax_included', True,        tax_15_excl, [ 103.50,     -115.00,     10.00,        None,        1.50]),
+            ('tax_excluded', False,       tax_15_excl, [ 112.50,     -125.00,     10.00,        1.00,        1.50]),
+            ('tax_included', False,       tax_15_excl, [ 102.15,     -113.50,      9.00,        1.00,        1.35]),
+            ('tax_excluded', True,        tax_15_incl, [  99.00,     -110.00,      9.56,        None,        1.44]),
+            ('tax_included', True,        tax_15_incl, [  90.00,     -100.00,      8.70,        None,        1.30]),
+            ('tax_excluded', False,       tax_15_incl, [  99.00,     -110.00,      8.70,        1.00,        1.30]),
+            ('tax_included', False,       tax_15_incl, [  90.00,     -100.00,      7.83,        1.00,        1.17]),
+        ):
+            with self.subTest(
+                fixed_price_include=fixed_price_include,
+                fixed_affect_base=fixed_affect_base,
+                percent_tax_price_include=percent_tax.price_include,
+            ):
+                invoice = self._create_invoice_one_line(
+                    price_unit=100.0,
+                    tax_ids=percent_tax + fixed_taxes[fixed_price_include, fixed_affect_base],
+                    invoice_date='2019-01-01',
+                    invoice_payment_term_id=self.early_pay_10_percents_10_days,
+                    post=True,
+                )
+                payment = (
+                    self.env['account.payment.register']
+                    .with_context(active_model='account.move', active_ids=invoice.ids)
+                    .create({'payment_date': '2019-01-01'})
+                    ._create_payments()
+                )
+                self.assertRecordValues(
+                    payment.move_id.line_ids,
+                    [{'balance': balance} for balance in expected_aml_balances if balance is not None],
+                )
+
     # ========================== Tests Payment Register ==========================
     def test_register_discounted_payment_on_single_invoice(self):
         self.early_pay_10_percents_10_days.early_pay_discount_computation = 'included'
@@ -234,6 +288,7 @@ class TestAccountEarlyPaymentDiscount(AccountTestInvoicingCommon):
             {'amount_currency': -1552.55},
             {'amount_currency': -150.0},
             {'amount_currency': -22.5},
+            {'amount_currency': 0.0},
             {'amount_currency': 1725.05},
         ])
 
@@ -270,6 +325,7 @@ class TestAccountEarlyPaymentDiscount(AccountTestInvoicingCommon):
             {'amount_currency': -51.80},
             {'amount_currency': -5.00},
             {'amount_currency': -0.75},
+            {'amount_currency': 0.0},
             {'amount_currency': 57.55},
         ])
 
