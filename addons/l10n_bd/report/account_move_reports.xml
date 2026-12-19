@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_mushak_invoice" model="ir.actions.report">
+        <field name="name">Mushak 6.3</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_bd.report_invoice_mushak</field>
+        <field name="print_report_name">(object._get_report_base_filename())</field>
+        <field name="domain">[('l10n_bd_is_mushak_invoice', '=', True)]</field>
+        <field name="is_invoice_report">True</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_invoice')), Command.link(ref('account.group_account_readonly'))]"/>
+    </record>
+</odoo>
