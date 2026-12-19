@@ -66,6 +66,18 @@ seconds to account for network delay between multiple requests which are
 made at the same time and all use the same old cookie.
 """
 
+SESSION_FILE_OPEN_ATTEMPTS = 4
+"""
+The number of times a session file is opened again when it is momentarily
+absent from the file system.
+"""
+
+SESSION_FILE_OPEN_RETRY_DELAY = 0.001
+"""
+The delay (in seconds) before opening a session file again. It doubles at
+each attempt.
+"""
+
 STORED_SESSION_BYTES = 42
 """
 The amount of bytes of the session that will remain static and can be
@@ -457,6 +469,26 @@ def check(session: Session, request_or_env: Request | Environment) -> None:
     raise SessionExpiredException(e)
 
 
+def _open_session_file(path: str, mode: str, **kwargs):
+    """ Open a session file, retrying while its path is momentarily absent.
+
+    :meth:`SessionStore.save` replaces the session file with :func:`os.replace`.
+    On a network file system, the client performing the replace first moves the
+    existing file aside, so the path does not exist for a short while for the
+    other clients. Those clients get a ``FileNotFoundError`` and cache the
+    negative lookup, which can last for seconds. Opening the parent directory
+    in between drops that cached lookup, so the next attempt sees the new file.
+    """
+    for attempt in range(SESSION_FILE_OPEN_ATTEMPTS - 1):
+        try:
+            return open(path, mode, **kwargs)
+        except FileNotFoundError:
+            time.sleep(SESSION_FILE_OPEN_RETRY_DELAY * 2 ** attempt)
+            with suppress(OSError):
+                os.close(os.open(os.path.dirname(path), os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)))
+    return open(path, mode, **kwargs)
+
+
 class SessionStore:
     """ Odoo implementation of the filesystem session store. """
 
@@ -540,7 +572,7 @@ class SessionStore:
 
         try:
 
-            with open(self.get_session_path(sid), encoding='utf-8') as f:
+            with _open_session_file(self.get_session_path(sid), 'r', encoding='utf-8') as f:
                 try:
                     data = json.load(f)
                     session = self.session_cls(data, sid, new=False)
@@ -680,7 +712,7 @@ class SessionStore:
                 # NFS clients cache file attributes (acregmin/acregmax)
                 # which could hide a delete from another node sharing
                 # `session_dir`. Opening forces a revalidation.
-                with open(self.get_session_path(sid), 'rb', buffering=0) as file:
+                with _open_session_file(self.get_session_path(sid), 'rb', buffering=0) as file:
                     st = os.fstat(file.fileno())
                     # ``save`` always writes a new file (mkstemp+os.replace),
                     # the inode tiebreaks two writes on the same mtime.
