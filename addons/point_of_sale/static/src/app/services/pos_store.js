@@ -313,14 +313,11 @@ export class PosStore extends WithLazyGetterTrap {
         if (!searchProductWord?.length) {
             return;
         }
-        this.searchProductDBState = this.searchProductDBState || {};
-        if (searchProductWord !== this.searchProductDBState.query) {
-            this.searchProductDBState = {
-                query: searchProductWord,
-            };
+        if (searchProductWord !== this.searchProductDBState?.query) {
+            this.searchProductDBState = { query: searchProductWord };
         }
-        const { query = "", previousQuery = "" } = this.searchProductDBState;
-        const { offset = 0 } = this.searchProductDBState;
+        const currentSearchState = this.searchProductDBState;
+        const { query, previousQuery = "", offset = 0 } = currentSearchState;
         this.setSelectedCategory(0);
         const domain = this.searchProductsFromDBDomain(query);
         const { limit_categories, iface_available_categ_ids } = this.config;
@@ -329,7 +326,11 @@ export class PosStore extends WithLazyGetterTrap {
             domain.push(["pos_categ_ids", "in", categIds]);
         }
         const loadResult = await this.loadNewProducts(domain, offset, 30);
+        if (this.searchProductDBState !== currentSearchState) {
+            return;
+        }
         const result = loadResult["product.product"];
+<<<<<<< 844168232382a0b359ec69f7d61e28e907a0a2d6
         if (previousQuery === query) {
             this.searchProductDBState.offset += result.length;
         } else {
@@ -339,6 +340,24 @@ export class PosStore extends WithLazyGetterTrap {
         if (result.length === 0) {
             this.notification.add(_t('No other products found for "%s".', query), 3000);
         }
+||||||| de1fe2fca6286347ddfd213d85bba89a31b7ccfd
+        if (result.length === 0) {
+            this.notification.add(_t('No other products found for "%s".', query), 3000);
+        }
+        if (previousQuery === query) {
+            this.searchProductDBState.offset += result.length;
+        } else {
+            this.searchProductDBState.previousQuery = query;
+            this.searchProductDBState.offset = result.length;
+        }
+=======
+        if (!result.length) {
+            this.notification.add(_t('No other products found for "%s".', query), 3000);
+        }
+        currentSearchState.offset =
+            previousQuery === query ? offset + result.length : result.length;
+        currentSearchState.previousQuery = query;
+>>>>>>> 6d5c332b4598f69bb0bb0e4f11435692b0e14473
     }
 
     searchProductsFromDBDomain(searchProductWord) {
