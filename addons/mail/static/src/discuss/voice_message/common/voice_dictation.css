@@ -1,0 +1,30 @@
+.o-mail-Composer-inputContainer:has(> .o-mail-VoiceDictation) {
+    --border-color: var(--primary);
+    --border-width: 2px;
+
+    position: relative;
+    overflow-x: visible !important;
+    filter: drop-shadow(0 0 var(--focus-ring-width) rgba(var(--primary-rgb), var(--focus-ring-opacity)));
+}
+
+.o-mail-VoiceDictation-tab {
+    --VoiceDictation__tab-inset: calc(var(--o-mail-Composer-vPadding) + var(--o-bs-spacer-3));
+
+    left: var(--VoiceDictation__tab-inset);
+    max-width: calc(100% - 2 * var(--VoiceDictation__tab-inset));
+
+    .o-mail-VoiceRecorder-bar {
+        background-color: currentColor;
+    }
+}
+
+.o-mail-VoiceDictation {
+    flex-basis: 0;
+    max-height: calc(3 * var(--o-mail-Composer-lineSize) + 2 * var(--o-mail-Composer-vPadding));
+    padding-block: var(--o-mail-Composer-vPadding);
+    line-height: var(--o-mail-Composer-lineHeight);
+}
+
+.o-mail-VoiceDictation-actions {
+    height: calc(var(--o-mail-Composer-lineSize) + 2 * var(--o-mail-Composer-vPadding));
+}

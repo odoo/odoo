@@ -46,7 +46,13 @@ export class MailComposerPlugin extends Plugin {
         "selection",
         "split",
     ];
-    static shared = shared(["cancelSelection", "insert", "setCursorEnd", "updateEditableState"]);
+    static shared = shared([
+        "cancelSelection",
+        "hasCancelledSelection",
+        "insert",
+        "setCursorEnd",
+        "updateEditableState",
+    ]);
     /** @type {HTMLLIElement|null} */
     listItemFromShorthand = null;
     resources = {
@@ -124,6 +130,11 @@ export class MailComposerPlugin extends Plugin {
      */
     cancelSelection() {
         this.isSelectionCancelled = true;
+    }
+
+    /** Whether the next insertion appends at the end, the selection being cancelled. */
+    hasCancelledSelection() {
+        return Boolean(this.isSelectionCancelled);
     }
 
     /**

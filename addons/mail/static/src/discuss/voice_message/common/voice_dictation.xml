@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.VoiceDictation">
+        <div class="o-mail-VoiceDictation-tab position-absolute bottom-100 z-1 d-flex align-items-center gap-2 px-2 py-1 rounded-top-3 text-bg-primary text-nowrap" t-on-keydown="this.onKeydown">
+            <t t-call="mail.VoiceRecorder.levels" recorder="this.props.recorder"/>
+            <button class="btn btn-sm btn-secondary d-flex align-items-center gap-1" t-att-disabled="!this.props.canSwitchToVoiceMessage" t-on-click="this.props.onSwitchToVoiceMessage">
+                <i class="oi" data-icon="graphic_eq" role="img" aria-hidden="true"/>
+                Switch to voice message
+            </button>
+        </div>
+        <div class="o-mail-VoiceDictation flex-grow-1 min-w-0 overflow-hidden px-1 text-break" t-ref="this.transcriptRef">
+            <t t-out="this.props.draft.before"/> <span class="o-mail-VoiceDictation-live px-1 rounded-1 bg-primary-subtle">
+                <t t-out="this.props.state.transcript"/> <span t-if="this.props.state.pendingTranscript" class="text-muted" t-out="this.props.state.pendingTranscript"/>
+                <span t-if="this.props.state.listening and !this.props.state.transcript and !this.props.state.pendingTranscript" class="text-muted">Listening...</span>
+            </span> <t t-out="this.props.draft.after"/>
+        </div>
+        <div class="o-mail-VoiceDictation-actions d-flex align-items-center align-self-start gap-1" t-on-keydown="this.onKeydown">
+            <button class="btn btn-secondary o_btn_circle" t-on-click="this.props.onDiscard" t-att-title="this.discardTitle()" t-att-aria-label="this.discardTitle()">
+                <i class="oi oi-fw" data-icon="close" role="img" aria-hidden="true"/>
+            </button>
+            <button class="btn btn-primary o_btn_circle" t-ref="this.doneRef" t-att-disabled="this.props.state.finishing" t-on-click="this.props.state.stop" t-att-title="this.doneTitle()" t-att-aria-label="this.doneTitle()">
+                <span t-if="this.props.state.finishing" class="spinner-border spinner-border-sm" role="status" aria-label="Transcribing"/>
+                <i t-else="" class="oi oi-fw" data-icon="check" role="img" aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+</templates>
