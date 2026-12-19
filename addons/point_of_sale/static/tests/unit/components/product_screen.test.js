@@ -1,6 +1,6 @@
 import { test, expect } from "@odoo/hoot";
 import { click } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { setupPosEnv, dialogActions } from "../utils";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -93,4 +93,27 @@ test("discarding the product configurator does not open the optional products po
 
     expect(order.lines.length).toBe(0);
     expect(document.querySelectorAll(".modal").length).toBe(0);
+});
+
+test("search more loads the next page of product templates", async () => {
+    const store = await setupPosEnv();
+    store.addNewOrder();
+    const productScreen = await mountWithCleanup(ProductScreen, {
+        props: { orderUuid: store.getOrder().uuid },
+    });
+    const offsets = [];
+    patchWithCleanup(store, {
+        async loadNewProducts(domain, offset, limit) {
+            offsets.push(offset);
+            return { "product.product": Array.from({ length: limit * 3 }, () => ({})) };
+        },
+    });
+    store.searchProductWord = "Product";
+
+    await productScreen.onPressEnterKey();
+    await productScreen.onPressEnterKey();
+    store.searchProductWord = "Other";
+    await productScreen.onPressEnterKey();
+
+    expect(offsets).toEqual([0, 30, 0]);
 });
