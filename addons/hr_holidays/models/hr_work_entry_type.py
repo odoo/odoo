@@ -235,10 +235,11 @@ been taken for this time type. Changing it now would affect existing employee ba
             for country in countries
         } | {self.env['res.country']: countryless_types}
 
-    def _get_allowed_request_durations(self):
-        if self.request_unit == 'half_day':
+    def _get_allowed_request_durations(self, request_unit=None):
+        request_unit = request_unit or self.request_unit
+        if request_unit == 'half_day':
             return ['full', 'am', 'pm']
-        if self.request_unit == 'hour':
+        if request_unit == 'hour':
             return ['full', 'am', 'pm', 'specific']
         return ['full']
 

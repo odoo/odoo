@@ -224,7 +224,9 @@ class HrLeave(models.Model):
     supported_attachment_ids_count = fields.Integer(compute='_compute_supported_attachment_ids')
     attachment_is_visible = fields.Boolean(compute='_compute_attachment_is_visible', compute_sudo=True)
     # UX fields
-    work_entry_type_request_unit = fields.Selection(related='work_entry_type_id.request_unit', readonly=True)
+    work_entry_type_request_unit = fields.Selection(
+        [('day', 'Full Day'), ('half_day', 'Half-Day'), ('hour', 'Custom Hours')],
+        compute='_compute_work_entry_type_request_unit', search='_search_work_entry_type_request_unit')
     work_entry_type_support_document = fields.Boolean(related="work_entry_type_id.support_document")
     # Interface fields used when not using hour-based computation
     # These are the fields that should be used to manipulate the start- and
@@ -360,6 +362,40 @@ class HrLeave(models.Model):
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s day(s) available", remaining=float_round(remaining, precision_digits=2))
 
+    @api.depends('work_entry_type_id.request_unit', 'employee_id', 'resource_calendar_id.calendar_type', 'request_duration')
+    def _compute_work_entry_type_request_unit(self):
+        for leave in self:
+            leave.work_entry_type_request_unit = self._get_request_unit(
+                leave.work_entry_type_id,
+                leave.resource_calendar_id if leave.employee_id else self.env['resource.calendar'],
+                leave.request_duration)
+
+    def _search_work_entry_type_request_unit(self, operator, value):
+        if operator not in ('in', 'not in'):
+            return NotImplemented
+        flexible = Domain('employee_id', '!=', False) & Domain('work_entry_type_id', '!=', False) \
+            & Domain('resource_calendar_id.calendar_type', '=', 'undefined') & Domain('request_duration', '=', 'specific')
+        domain = (flexible if 'hour' in value else Domain.FALSE) \
+            | (~flexible & Domain('work_entry_type_id.request_unit', 'in', value))
+        return ~domain if operator == 'not in' else domain
+
+    @api.model
+    def _get_request_unit(self, work_entry_type, calendar, request_duration):
+        """Return the unit a request of work_entry_type is made in on calendar.
+
+        If the schedule is undefined, the user will be prompted to enter the number
+        of hours, applied to selected working days of the employee; else the type's
+        request_unit.
+
+        :param hr.work.entry.type work_entry_type: type of the request
+        :param resource.calendar calendar: schedule of the employee (empty without employee)
+        :param str request_duration: request_duration of the request
+        :rtype: str
+        """
+        if work_entry_type and calendar.calendar_type == 'undefined' and request_duration == 'specific':
+            return 'hour'
+        return work_entry_type.request_unit
+
     @api.depends("work_entry_type_request_unit", "last_several_days")
     def _compute_allowed_request_durations(self):
         for leave in self:
@@ -376,9 +412,9 @@ class HrLeave(models.Model):
         self.ensure_one()
         if self.last_several_days:
             return ["full"]
-        return self.work_entry_type_id._get_allowed_request_durations()
+        return self.work_entry_type_id._get_allowed_request_durations(self.work_entry_type_request_unit)
 
-    @api.onchange("work_entry_type_id", "work_entry_type_request_unit", "last_several_days")
+    @api.onchange("employee_id", "work_entry_type_id", "work_entry_type_request_unit", "last_several_days")
     def _onchange_request_duration_unit(self):
         for leave in self:
             leave._ensure_request_duration()
@@ -394,10 +430,21 @@ class HrLeave(models.Model):
             self.request_duration = False
             return
         previous_duration = self.request_duration
-        if self.last_several_days or self.work_entry_type_request_unit == "day":
+        calendar = self.resource_calendar_id if self.employee_id else self.env['resource.calendar']
+        # an undefined schedule plans no day: a day of any type is requested in its hours, the average day by default
+        work_entry_type = self.work_entry_type_id
+        in_hours = self._get_request_unit(work_entry_type, calendar, "specific") != work_entry_type.request_unit
+        if self.last_several_days:
+            self.request_duration = "full"
+        elif in_hours:
+            self.request_duration = "specific"
+        elif self.work_entry_type_request_unit == "day":
             self.request_duration = "full"
         elif self.work_entry_type_request_unit == "hour":
-            if not self.request_duration or self.request_duration not in allowed:
+            # left specific without hours by a day type on an undefined schedule: back to the whole day
+            if self.request_duration == "specific" and not (self.request_hour_from or self.request_hour_to):
+                self.request_duration = "full"
+            elif not self.request_duration or self.request_duration not in allowed:
                 self.request_duration = "specific"
         elif not self.request_duration or self.request_duration not in allowed:
             self.request_duration = "full"
@@ -2905,19 +2952,35 @@ class HrLeave(models.Model):
                 half_day = HOURS_PER_DAY / 2
                 hour_from, hour_to = 12.0 - half_day, 12.0 + half_day
             elif working_time_in_hours and employee and request_date_from == request_date_to and not day_period:
-                # a day of work is counted on the clock, so by default it lasts its planned hours from its start
+                # a day of work is counted on the clock, so by default it lasts its planned hours from their start
                 calendar = employee.sudo()._get_version(request_date_from).resource_calendar_id
-                day_start = self._to_utc(request_date_from, 0, employee).replace(tzinfo=UTC)
-                day_end = self._to_utc(request_date_from + timedelta(days=1), 0, employee).replace(tzinfo=UTC)
+                tz = ZoneInfo(employee.tz) if employee.tz else self.env.tz
+                skips_absences = self._skips_scheduled_absences(work_entry_type)
                 # a flexible schedule plans no hours of its own: the day lasts its average day
-                planned_hours = calendar.calendar_type != 'undefined' \
-                    and calendar.get_work_hours_count(day_start, day_end, compute_leaves=False)
-                hour_to = min(hour_from + (planned_hours or calendar.hours_per_day or HOURS_PER_DAY), 24)
+                planned = calendar and not calendar._is_flexible() and [
+                    interval for interval in calendar._attendance_intervals_batch(
+                        datetime.combine(request_date_from, time.min, tz),
+                        datetime.combine(request_date_from + timedelta(days=1), time.min, tz),
+                    )[False]
+                    if not skips_absences or all(attendance._is_work_period() for attendance in interval[2])
+                ]
+                if planned:
+                    hour_from = time_to_float(planned[0][0].time())
+                hour_to = min(hour_from + (sum_intervals(planned or []) or calendar.hours_per_day or HOURS_PER_DAY), 24)
             if not day_period:
                 hour_from, hour_to = self._place_default_hours(
                     work_entry_type, employee, request_date_from, request_date_to, hour_from, hour_to)
 
         return (hour_from, hour_to)
+
+    @api.model
+    def _skips_scheduled_absences(self, work_entry_type):
+        """Tell whether a day of work of ``work_entry_type`` leaves out what the schedule plans as an
+        absence, like a time credit, lasting only the work periods of the day.
+
+        :rtype: bool
+        """
+        return True
 
     def _get_busy_hours(self, work_entry_type, employee, request_date_from, request_date_to):
         """Return the sorted local ``(hour_from, hour_to)`` of the other working time requests of

@@ -463,6 +463,38 @@ class TestWorkEntryHolidays(TestWorkEntryBase, TestHolidayContract):
             [(date(2024, 9, 10), work_entry_type_paid, 4)],
         )
 
+    def test_flexible_employee_leave_in_days_counts_its_hours(self):
+        work_entry_type_day = self.env['hr.work.entry.type'].create({
+            'name': 'Day leave',
+            'code': 'DAYLEAVE',
+            'count_as': 'absence',
+            'requires_allocation': False,
+            'request_unit': 'day',
+        })
+        self.jules_emp.resource_calendar_id = self.env['resource.calendar'].create({
+            'name': 'Flexible 38h',
+            'calendar_type': 'undefined',
+            'hours_per_week': 38,
+            'hours_per_day': 7.6,
+        })
+        leave = self.env['hr.leave'].create({
+            'name': 'Morning off',
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': work_entry_type_day.id,
+            'request_date_from': date(2024, 9, 10),
+            'request_date_to': date(2024, 9, 10),
+            'request_duration': 'specific',
+            'request_hour_from': 8.0,
+            'request_hour_to': 12.0,
+        })
+        leave.with_user(SUPERUSER_ID)._action_validate()
+
+        work_entries_vals = self.jules_emp.generate_work_entries(date(2024, 9, 10), date(2024, 9, 10))
+        self.assertEqual(
+            [vals['duration'] for vals in work_entries_vals if vals['work_entry_type_id'] == work_entry_type_day],
+            [4],
+            "On an undefined schedule, a time off of a type requested in days counts the hours taken")
+
     def test_refuse_approved_leave(self):
         start = datetime(2019, 10, 10, 6, 0)
         end = datetime(2019, 10, 10, 18, 0)
