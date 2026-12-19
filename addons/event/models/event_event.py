@@ -314,7 +314,7 @@ class EventEvent(models.Model):
             event.event_registrations_open = event.kanban_state != 'cancel' and \
                 event.event_registrations_started and \
                 (date_end_tz >= current_datetime if date_end_tz else True) and \
-                (not event.seats_limited or not event.seats_max or event.seats_available) and \
+                (not event.seats_limited or not event.seats_max or event.seats_available > 0) and \
                 (
                     # Not multi slots: open if no tickets or at least a sale available ticket
                     (not event.is_multi_slots and
@@ -736,7 +736,7 @@ class EventEvent(models.Model):
                 else:
                     available = self.seats_available
             # ticket is constrained: max standard for either each slot / ticket, either global (no slots)
-            if available != 0 and ticket and ticket.seats_max:
+            if ticket and ticket.seats_max:
                 if slot:
                     ticket_available = ticket.seats_max - slot_tickets_nb_registrations.get((slot.id, ticket.id), 0)
                 else:
