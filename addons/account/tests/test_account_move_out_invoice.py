@@ -4997,6 +4997,29 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
 
         self.assertEqual(invoice.narration, expected_en, "A posted invoice must keep the terms it was issued with")
 
+    def test_batch_amount_in_words_and_installments_follow_invoice_lang(self):
+        """
+        When invoices are printed or sent together, each one has its amount in words
+        and its installment dates in its own language, as when it is printed alone.
+        """
+        self.env['res.lang']._activate_lang('fr_FR')
+        invoice_fr, invoice_en = self.env['account.move'].concat(*(
+            self._create_invoice(partner_id=partner, invoice_date='2026-02-11', invoice_payment_term_id=self.pay_terms_b, post=True)
+            for partner in (self.partner_a, self.partner_b)
+        ))
+
+        # Printed alone: nothing in the cache, the English invoice is computed in English.
+        self.env.invalidate_all()
+        alone_en = invoice_en.with_context(lang='en_US')
+        expected = (alone_en.amount_total_words, alone_en.payment_term_details)
+
+        # Printed together: the French invoice comes first and fills the cache for both invoices.
+        self.env.invalidate_all()
+        batch_fr = invoice_fr.with_context(lang='fr_FR')
+        self.assertTrue(batch_fr.amount_total_words and batch_fr.payment_term_details)
+        batch_en = invoice_en.with_context(lang='en_US')
+        self.assertEqual((batch_en.amount_total_words, batch_en.payment_term_details), expected)
+
     def test_multiple_currency_change(self):
         """
         Test amount currency and balance are correctly recomputed when switching currency multiple times

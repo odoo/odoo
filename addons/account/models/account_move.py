@@ -1725,6 +1725,7 @@ class AccountMove(models.Model):
                 # Non-invoice moves don't support that field (because of multicurrency: all lines of the invoice share the same currency)
                 move.tax_totals = None
 
+    @api.depends_context('lang')
     @api.depends('show_payment_term_details')
     def _compute_payment_term_details(self):
         '''
@@ -2059,6 +2060,7 @@ class AccountMove(models.Model):
                 and move.company_id.qr_code
             )
 
+    @api.depends_context('lang')
     @api.depends('amount_total', 'currency_id')
     def _compute_amount_total_words(self):
         for move in self:
