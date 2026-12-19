@@ -6,7 +6,6 @@ import { registry } from "@web/core/registry";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
 import { negateStep, refresh } from "@point_of_sale/../tests/generic_helpers/utils";
 import * as TicketScreen from "@point_of_sale/../tests/pos/tours/utils/ticket_screen_util";
-import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import * as Numpad from "@point_of_sale/../tests/generic_helpers/numpad_util";
 import { inLeftSide } from "./utils/common";
 
@@ -103,10 +102,7 @@ registry.category("web_tour.tours").add("PaymentScreenInvoiceOrder", {
             TicketScreen.isReady(),
             TicketScreen.selectFilter("Paid"),
             TicketScreen.selectOrder("001"),
-            inLeftSide([
-                ...Order.hasLine({ productName: "Product Test", withClass: ".selected" }),
-                Numpad.click("1"),
-            ]),
+            inLeftSide([...ProductScreen.clickLine("Product Test"), Numpad.click("1")]),
             TicketScreen.confirmRefund(),
             PaymentScreen.isShown(),
             {

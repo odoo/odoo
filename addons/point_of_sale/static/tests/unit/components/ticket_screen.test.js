@@ -55,6 +55,8 @@ test("_onUpdateSelectedOrderline: refund moves to next", async () => {
     await Utils.selectTicketFilter("Paid");
     await waitFor(".info-column");
     ticketScreen.onClickOrder(order);
+    expect(ticketScreen.getSelectedOrderlineId()).toBe(undefined);
+    ticketScreen.onClickOrderline(comboLine);
     expect(ticketScreen.getSelectedOrderlineId()).toBe(comboLine.id);
     ticketScreen._onUpdateSelectedOrderline({ key: "Enter", buffer: "1" });
     expect(ticketScreen.getSelectedOrderlineId()).toBe(line1.id);
@@ -423,6 +425,47 @@ test("isOrderSynced", async () => {
     // order completed, non-empty screen name and filter is not "SYNCED" -> false
     screen.state.filter = "ACTIVE_ORDERS";
     expect(screen.isOrderSynced).toBe(false);
+});
+
+test("Refund Order refunds what is left of each line, except the tip", async () => {
+    const store = await setupPosEnv();
+    const order = store.addNewOrder();
+    const partlyRefundedLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(5),
+        qty: 3,
+    });
+    const line = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(6),
+        qty: 2,
+    });
+    const tipLine = await store.addLineToCurrentOrder({
+        product_tmpl_id: store.models["product.template"].get(1),
+    });
+    expect(tipLine.isTipLine()).toBe(true);
+    order.state = "paid";
+
+    const previousRefund = store.createNewOrder();
+    const previousRefundLine = await store.addLineToOrder(
+        { product_tmpl_id: store.models["product.template"].get(5), qty: -1 },
+        previousRefund
+    );
+    partlyRefundedLine.refund_orderline_ids = [previousRefundLine.id];
+    previousRefund.state = "paid";
+
+    const ticketScreen = await mountWithCleanup(TicketScreen);
+    ticketScreen.onClickOrder(order);
+    expect(ticketScreen.getSelectedOrderlineId()).toBe(undefined);
+    expect(ticketScreen.getRefundItemCount()).toBe(0);
+    expect(ticketScreen.buttonClasses).toBe("btn-primary");
+
+    await ticketScreen.onClickRefund();
+
+    const refund = store.getOrder();
+    expect(refund.is_refund).toBe(true);
+    expect(refund.lines.map((l) => [l.refunded_orderline_id.id, l.qty])).toEqual([
+        [partlyRefundedLine.id, -2],
+        [line.id, -2],
+    ]);
 });
 
 test("refund order should not have preset_id", async () => {
