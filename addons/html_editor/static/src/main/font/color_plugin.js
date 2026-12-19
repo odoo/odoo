@@ -317,7 +317,11 @@ export class ColorPlugin extends Plugin {
                 .filter(Boolean)
         );
 
-        const nodesToColor = [...selectedNodes, ...targetedFieldNodes];
+        let nodesToColor = [...selectedNodes, ...targetedFieldNodes];
+
+        for (const processor of this.getResource("format_targeted_nodes_processors")) {
+            nodesToColor = processor(nodesToColor);
+        }
 
         const getFonts = (selectedNodes) =>
             selectedNodes.flatMap((node) => {
@@ -431,7 +435,8 @@ export class ColorPlugin extends Plugin {
                         (isVisibleTextNode(node) || isZWS(node))) ||
                     (node.nodeName === "BR" && isEmptyBlock(node.parentNode)) ||
                     (node.nodeType === Node.ELEMENT_NODE &&
-                        ["inline", "inline-block"].includes(getComputedStyle(node).display) &&
+                        (["inline", "inline-block"].includes(getComputedStyle(node).display) ||
+                            node?.matches("t[t-if], t[t-elif], t[t-else]")) &&
                         !isWhitespace(node.textContent) &&
                         !node.classList.contains("btn") &&
                         !node.querySelector("font") &&

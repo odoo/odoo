@@ -56,6 +56,8 @@ function isFormatted(formatPlugin, format) {
  *
  * @typedef {((className: string, targetClassName?: string) => boolean)[]} format_class_predicates
  * @typedef {((node: Node) => boolean)[]} has_format_predicates
+ *
+ * @typedef {((nodes: Node[]) => Node[])[]} format_targeted_nodes_processors
  */
 
 export class FormatPlugin extends Plugin {
@@ -301,7 +303,7 @@ export class FormatPlugin extends Plugin {
         const targetedTextNodes = targetedNodes.filter(
             (node) =>
                 this.checkPredicates("is_formattable_node_predicates", node) ??
-                ((isTextNode(node) || isEmptyLineBr(node)) &&
+                ((isTextNode(node) || isEmptyLineBr(node) || node.nodeName === "T") &&
                     !isNonFormattedWhiteSpaces(node) &&
                     this.dependencies.selection.isNodeEditable(node))
         );
@@ -380,7 +382,7 @@ export class FormatPlugin extends Plugin {
 
         const cursor = this.dependencies.selection.preserveSelection();
         const systemNodesSelector = this.getResource("system_node_selectors").join(", ");
-        const selectedTextNodes = /** @type { Text[] } **/ (
+        let selectedTextNodes = /** @type { Node[] } **/ (
             this.dependencies.selection.getTargetedNodes().filter((n) => {
                 if (systemNodesSelector && closestElement(n, systemNodesSelector)) {
                     return false;
@@ -408,6 +410,10 @@ export class FormatPlugin extends Plugin {
                 return false;
             })
         );
+        for (const processor of this.getResource("format_targeted_nodes_processors")) {
+            selectedTextNodes = processor(selectedTextNodes);
+        }
+
         const unformattedTextNodes = selectedTextNodes.filter((n) => {
             if (!(this.checkPredicates("is_formattable_node_predicates", n) ?? true)) {
                 return false;

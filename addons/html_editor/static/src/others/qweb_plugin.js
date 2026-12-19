@@ -58,6 +58,7 @@ export class QWebPlugin extends Plugin {
                 return true;
             }
         },
+        format_targeted_nodes_processors: this.expandQWebBranchGroups.bind(this),
     };
 
     setup() {
@@ -67,6 +68,35 @@ export class QWebPlugin extends Plugin {
         });
         this.addDomListener(this.editable, "click", this.onClick);
         this.groupIndex = 0;
+    }
+
+    expandQWebBranchGroups(nodes) {
+        const isBranch = (node, ...attrs) =>
+            node && isElement(node) && attrs.some((attr) => node.hasAttribute(attr));
+        const result = new Set();
+        for (let node of nodes) {
+            if (!isBranch(node, "t-if", "t-elif", "t-else")) {
+                result.add(node);
+                continue;
+            }
+            // go back to the first `t-if`
+            while (
+                !node.hasAttribute("t-if") &&
+                isBranch(node.previousElementSibling, "t-if", "t-elif")
+            ) {
+                node = node.previousElementSibling;
+            }
+            // add all the related conditional nodes.
+            result.add(node);
+            while (
+                !node.hasAttribute("t-else") &&
+                isBranch(node.nextElementSibling, "t-elif", "t-else")
+            ) {
+                node = node.nextElementSibling;
+                result.add(node);
+            }
+        }
+        return [...result];
     }
 
     isValidTargetForDomListener(ev) {
