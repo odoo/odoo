@@ -6,6 +6,7 @@ export class CustomizeTranslationTab extends Component {
     static components = { OptionsContainer };
     static props = {};
     setup() {
-        this.optionsContainers = this.env.editor.resources["translate_options"];
+        // Filled by other modules (e.g. ai_website), possibly none.
+        this.optionsContainers = this.env.editor.resources["translate_options"] || [];
     }
 }
