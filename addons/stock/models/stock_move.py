@@ -2736,7 +2736,19 @@ Please change the quantity done or the rounding precision in your settings.""",
         self.move_line_ids = self._set_quantity_done_prepare_vals(qty)
         # `_set_quantity_done_prepare_vals` may return some commands to create new SMLs
         # These new SMLs need to be redirected thanks to putaway rules
-        (self.move_line_ids - existing_smls)._apply_putaway_strategy()
+        new_smls = self.move_line_ids - existing_smls
+        new_smls._apply_putaway_strategy()
+        self._asign_last_location_dest_id(existing_smls, new_smls)
+
+    def _asign_last_location_dest_id(self, existing_smls, new_smls):
+        """
+        For extra qty: if putaway didn't apply a rule the last existing line's destination is used
+        """
+        if existing_smls and new_smls:
+            existing_line_destination = existing_smls.sorted('id')[-1].location_dest_id
+            for sml in new_smls:
+                if sml.location_dest_id == sml.move_id.location_dest_id:
+                    sml.location_dest_id = existing_line_destination
 
     def _adjust_procure_method(self, picking_type_code=False):
         """ This method will try to apply the procure method MTO on some moves if
