@@ -80,3 +80,34 @@ class TestBunkerReading(TransactionCase):
         self.assertEqual(model.capture(values), record.id)
         with self.assertRaises(UserError):
             model.create(self.values())
+
+    def test_voyage_link_and_source_identity(self):
+        from datetime import timedelta
+        port = self.env['mg.location'].create({'name': 'Test port', 'code': 'BRPORT', 'kind': 'port', 'country_id': self.env.ref('base.my').id})
+        start = fields.Datetime.now()
+        voyage = self.env['mg.voyage'].create({'name': 'Bunker test voyage', 'vessel_id': self.vessel.id, 'origin_id': port.id, 'destination_id': port.id, 'planned_start': start, 'planned_end': start + timedelta(days=1)})
+        model = self.env['mg.bunker.reading'].with_user(self.user)
+        values = self.values(voyage_id=voyage.id)
+        record = model.browse(model.capture(values))
+        self.assertEqual(record.voyage_id, voyage)
+        self.assertEqual(model.capture(values), record.id)
+        self.assertEqual(voyage.mg_bunker_capture_revision, 1)
+        other = self.env['mg.vessel'].create({'name': 'Other ship', 'code': 'BR-V2', 'vessel_type_id': self.vessel.vessel_type_id.id})
+        with self.assertRaises(UserError):
+            voyage.write({'vessel_id': other.id})
+        with self.assertRaises(AccessError):
+            voyage.write({'mg_bunker_capture_revision': 999})
+        self.user.mg_allowed_vessel_ids = False
+        with self.assertRaises(AccessError):
+            model.capture(values)
+
+    def test_wrong_voyage_is_rejected_from_values_and_context(self):
+        from datetime import timedelta
+        other = self.env['mg.vessel'].create({'name': 'Other ship', 'code': 'BR-V3', 'vessel_type_id': self.vessel.vessel_type_id.id})
+        port = self.env['mg.location'].create({'name': 'Test port', 'code': 'BRPORT2', 'kind': 'port', 'country_id': self.env.ref('base.my').id})
+        start = fields.Datetime.now()
+        voyage = self.env['mg.voyage'].create({'name': 'Other voyage', 'vessel_id': other.id, 'origin_id': port.id, 'destination_id': port.id, 'planned_start': start, 'planned_end': start + timedelta(days=1)})
+        with self.assertRaises(ValidationError):
+            self.env['mg.bunker.reading'].create(self.values(voyage_id=voyage.id))
+        with self.assertRaises(ValidationError):
+            self.env['mg.bunker.reading'].with_context(default_voyage_id=voyage.id).create(self.values())

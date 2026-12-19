@@ -1,1 +1,1 @@
-{'name': 'MG-MMS سجل خزانات الوقود البحري', 'version': '19.0.9.1.0', 'author': 'Majestic Global', 'license': 'LGPL-3', 'depends': ['mg_maritime_security'], 'data': ['security/ir.model.access.csv', 'security/rules.xml', 'views/tank_views.xml'], 'installable': True}
+{'name': 'MG-MMS سجل خزانات الوقود البحري', 'version': '19.0.9.2.0', 'author': 'Majestic Global', 'license': 'LGPL-3', 'depends': ['mg_maritime_security'], 'data': ['security/ir.model.access.csv', 'security/rules.xml', 'views/tank_views.xml'], 'installable': True}

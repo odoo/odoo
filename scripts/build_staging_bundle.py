@@ -10,6 +10,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 def build():
+    if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', 'custom_addons', 'docs', 'deployment/INSTALL_AR.md', 'LICENSE', 'scripts/build_staging_bundle.py'], cwd=ROOT).returncode:
+        raise RuntimeError('Commit package inputs before building a source-bound archive')
     manifests = {p.parent.name: p for p in (ROOT / 'custom_addons').glob('*/__manifest__.py')}
     selected, visiting, native = set(), set(), set()
     def visit(name):
@@ -30,6 +32,9 @@ def build():
     for module in ('mg_maritime_suite', 'mg_bunker'):
         visit(module)
     tracked = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
+    for name in selected:
+        if manifests[name].relative_to(ROOT).as_posix() not in tracked:
+            raise RuntimeError('Untracked module manifest: ' + name)
     entries = {}
     def include(relative, target=None):
         path = ROOT / relative
@@ -46,7 +51,9 @@ def build():
             include(relative)
         elif relative.startswith('docs/') and Path(relative).suffix in ('.md', '.json', '.mmd'):
             include(relative)
-    include('LICENSE')
+    for name in ('LICENSE', 'AGENTS.md', 'BACKLOG.md', 'CHANGELOG.md', 'DECISIONS.md', 'MG_MMS_README.md'):
+        include(name)
+    include('deployment/INSTALL_AR.md')
     include('deployment/INSTALL_AR.md', 'README_AR.md')
     manifest = {'status': 'Staging candidate — not production approved',
                 'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT).decode().strip(),

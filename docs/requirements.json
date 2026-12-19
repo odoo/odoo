@@ -2423,6 +2423,24 @@
       "evidence": [
         "docs/evidence/sp09-readings/native-results.json"
       ]
+    },
+    {
+      "id": "MG-SP09-VOYAGE-001",
+      "phase": "MG-SP09",
+      "section": 21,
+      "title": "ربط قراءات الوقود بالرحلة مع حماية هوية السفينة",
+      "module": "mg_bunker",
+      "model": "mg.bunker.reading; mg.voyage",
+      "business_rule": "تفويض الرحلة وتطابق السفينة قبل الحفظ وإعادة الإرسال؛ منع تغيير سفينة الرحلة بعد ربط قراءة.",
+      "acceptance": "اختبارات ORM للربط الصحيح ورفض الربط المخالف وقيم السياق وإعادة الربط؛ لا يشمل قبول التزامن الفعلي.",
+      "test_ids": [
+        "TestBunkerReading.test_voyage_link_and_source_identity",
+        "TestBunkerReading.test_wrong_voyage_is_rejected_from_values_and_context"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/evidence/sp09-voyage/native-results.json"
+      ]
     }
   ]
 }

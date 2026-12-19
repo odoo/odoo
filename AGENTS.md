@@ -186,3 +186,13 @@ append-only corrections and sequential UUID retry entry point. This does not
 implement book ROB, inventory reconciliation, valuation, offline client or physical
 concurrency verification. Preserve observations separately from native stock.
 Whole-brief phase status is in docs/31_FULL_BRIEF_STATUS_AR.md (Arabic).
+
+## Staging bundle and voyage capture scope
+
+Build with scripts/build_staging_bundle.py after committing inputs. Includes
+20 actual custom modules (suite closure + optional bunker), no Odoo runtime, DB
+or secrets. Arabic installation/rollback guide is deployment/INSTALL_AR.md.
+Latest bunker voyage-link source: clean15, upgrade15, shared voyage/claims128
+passed. Evidence docs/evidence/sp09-voyage/native-results.json. Native parent
+counter elevation is limited and documented in docs/sp09_execution_ar.md;
+physical concurrency verification and stock/valuation remain pending.

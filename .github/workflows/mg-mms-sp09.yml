@@ -40,13 +40,18 @@ jobs:
           python3 scripts/runtime_setup.py
       - name: Native installation and upgrade
         run: |
-          bash scripts/runtime_odoo.sh -i mg_bunker --without-demo=all --test-enable --test-tags /mg_bunker --stop-after-init --http-interface=127.0.0.1 --http-port=18151 --logfile=.runtime/sp09-tanks-install.log
-          bash scripts/runtime_odoo.sh -u mg_bunker --test-enable --test-tags /mg_bunker --stop-after-init --http-interface=127.0.0.1 --http-port=18151 --logfile=.runtime/sp09-tanks-upgrade.log
+          bash scripts/runtime_odoo.sh -i mg_maritime_suite,mg_bunker --without-demo=all --test-enable --test-tags /mg_bunker --stop-after-init --http-interface=127.0.0.1 --http-port=18151 --logfile=.runtime/sp09-tanks-install.log
+          bash scripts/runtime_odoo.sh -u mg_bunker,mg_voyage,mg_voyage_control,mg_laytime_claims --test-enable --test-tags /mg_bunker,/mg_voyage,/mg_voyage_control,/mg_laytime_claims --stop-after-init --http-interface=127.0.0.1 --http-port=18151 --logfile=.runtime/sp09-tanks-upgrade.log
           .venv/bin/python - <<'PY'
           from pathlib import Path
+          import re
           for name in ('install', 'upgrade'):
               text = Path(f'.runtime/sp09-tanks-{name}.log').read_text()
-              assert '0 failed, 0 error(s) of 13 tests' in text, name
+              result = re.search(r'0 failed, 0 error\(s\) of (\d+) tests', text)
+              assert result and int(result.group(1)) >= 15, name
+              if name == 'upgrade':
+                  for module in ('mg_bunker', 'mg_voyage', 'mg_voyage_control', 'mg_laytime_claims'):
+                      assert f'odoo.addons.{module}.tests.' in text, module
           PY
       - uses: actions/upload-artifact@v4
         if: always()
