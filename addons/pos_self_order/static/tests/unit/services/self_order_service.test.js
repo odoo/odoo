@@ -1404,3 +1404,27 @@ test("payment status notification keeps the partner of the order", async () => {
     expect(order.partner_id?.id).toBe(signedPartnerId);
     expect(order.partner_id?.name).toBe("Demo User");
 });
+
+test("closed shop: next opening and next available slot", async () => {
+    mockDate("2025-11-25 13:00:00", 0);
+    const store = await setupSelfPosEnv();
+    store.models["pos.preset"].getAll().forEach((p) => (p.use_timing = false));
+    store.models["pos.preset"].get(23).update({
+        use_timing: true,
+        attendance_ids: store.models["resource.calendar.attendance"].filter(
+            (a) => a.dayofweek === "1"
+        ),
+    });
+    for (let i = 0; i < 5; i++) {
+        MockServer.env["pos.order"].create({
+            config_id: store.config.id,
+            preset_id: 23,
+            preset_time: "2025-11-25 18:00:00",
+            state: "paid",
+        });
+    }
+    const nextOpening = store.getNextOpening();
+    const nextSlot = await store.getNextAvailableSlot(nextOpening);
+    expect(nextOpening.toFormat("yyyy-MM-dd HH:mm")).toBe("2025-11-25 18:00");
+    expect(nextSlot.datetime.toFormat("yyyy-MM-dd HH:mm")).toBe("2025-11-25 18:20");
+});
