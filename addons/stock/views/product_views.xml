@@ -217,6 +217,12 @@
                         <field name="property_stock_production"/>
                         <field name="property_stock_inventory"/>
                     </group>
+                    <group string="Similar Products" name="alternative_products">
+                        <field name="alternative_product_ids" nolabel="1" colspan="2" widget="many2many_tags"
+                               domain="[('id', '!=', id), '|', ('company_id', '=', company_id), ('company_id', '=', False)]"
+                               context="{'search_product_product': True}"
+                               placeholder="Suggested when out of stock"/>
+                    </group>
                 </xpath>
                 <page name="inventory" position="inside">
                     <group>
