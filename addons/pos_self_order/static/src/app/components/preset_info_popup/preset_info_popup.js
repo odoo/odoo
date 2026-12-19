@@ -1,5 +1,5 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
-import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
+import { isFullName, useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { rpc } from "@web/core/network/rpc";
 import { localization } from "@web/core/l10n/localization";
 import { useService } from "@web/core/utils/hooks";
@@ -138,5 +138,9 @@ export class PresetInfoPopup extends Component {
 
     checkPhoneFormat() {
         return !this.state.phone || isValidPhone(this.state.phone);
+    }
+
+    checkFullName() {
+        return !this.state.name.trim() || isFullName(this.state.name);
     }
 }
