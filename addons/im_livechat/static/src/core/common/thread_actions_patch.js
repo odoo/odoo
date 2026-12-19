@@ -14,7 +14,7 @@ patch(ThreadAction.prototype, {
         ];
         if (
             channel?.channel_type === "livechat" &&
-            store.self_user?.share !== false &&
+            (store.self_user?.share !== false || channel?.isTransient) &&
             !visitorActions.includes(action.id)
         ) {
             return false;
