@@ -1,0 +1,96 @@
+name: MG-MMS SP06 general cargo validation
+
+'on':
+  pull_request:
+    paths:
+      - 'custom_addons/**'
+      - 'scripts/sp06_*'
+      - 'scripts/runtime_*'
+      - 'scripts/check_addons.py'
+      - 'scripts/mms_assess.py'
+      - 'scripts/mms_traceability.py'
+      - 'docs/sp06*'
+      - 'docs/requirements.json'
+      - 'docs/12_SECURITY_MATRIX.md'
+      - 'docs/13_APPROVAL_MATRIX.md'
+      - 'docs/28_KNOWN_LIMITATIONS.md'
+      - '.github/workflows/mg-mms-sp06.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mg-mms-sp06-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  community-voyage:
+    name: Odoo19 general cargo and legacy regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mg_test
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mg_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MG_DB_HOST: 127.0.0.1
+      MG_DB_PORT: '5432'
+      MG_DB_USER: mg_test
+      MG_DB_NAME: mg_mms_sp06_ci_test
+      PGPASSWORD: ephemeral-ci-password
+      MG_TEST_HTTP_PORT: '18122'
+      SP06_INCLUDE_LEGACY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Fetch exact released SP05 source for preservation
+        run: git fetch --no-tags --depth=1 origin 35f2b23188355747dbb73a0d744f43df86b1f06b
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev libxrender1 libxext6 libfontconfig1 fonts-dejavu-core xfonts-75dpi xfonts-base
+      - name: Prepare development Python runtime
+        run: python3 scripts/runtime_setup.py
+      - name: Clean installation, critical tests and upgrade
+        run: bash scripts/sp06_validate.sh
+      - name: Independent allocation, tally and correction races
+        run: .venv/bin/python scripts/sp06_concurrency.py
+      - name: Preserve genuine released SP05 records through upgrade
+        run: .venv/bin/python scripts/sp06_preservation.py --database mg_mms_sp06_preservation_test_ci
+      - name: State target-platform acceptance boundary
+        run: |
+          echo 'This job verifies actual Community19 common-code general cargo.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Enterprise/Odoo.sh, production data and owner UAT are not verified by this job.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg-mms-sp06-common-code-evidence
+          path: |
+            .runtime/sp06-environment.json
+            .runtime/sp06-static.json
+            .runtime/sp06-traceability.json
+            .runtime/sp06-plan.json
+            .runtime/sp06-validation.json
+            .runtime/sp06-install.log
+            .runtime/sp06-upgrade.log
+            .runtime/sp06-concurrency.json
+            .runtime/sp06-preservation.json
+            .runtime/sp06-preservation-sp05-install.log
+            .runtime/sp06-preservation-sp06-upgrade.log
+          retention-days: 14

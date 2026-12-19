@@ -1,0 +1,20 @@
+{
+  "scope": "Two physical PostgreSQL connections voting on one real voyage approval",
+  "database": "mg_mms_sp02_dev_test",
+  "fixture_token": "1b9c32fbbe",
+  "passed": true,
+  "fixture_company_id": 32,
+  "backend_pids": [
+    8256,
+    8258
+  ],
+  "concurrent_vote_blocked": true,
+  "independent_retry_reached_quorum": true,
+  "duplicate_vote_rejected": true,
+  "cleanup": {
+    "fixture_company_archived": 32,
+    "users_archived": true,
+    "approval_and_audit_history_preserved": true,
+    "voyage_cancelled": true
+  }
+}

@@ -1,0 +1,68 @@
+// Native Odoo layouts remain authoritative. These tokens decorate voyage data.
+.o_mg_voyage_control, .o_mg_voyage_kanban {
+    --mg-voyage-navy: #102a43;
+    --mg-voyage-blue: #1565a8;
+    --mg-voyage-teal: #087e95;
+    --mg-voyage-gold: #c6a36a;
+    --mg-voyage-slate: #334155;
+    --mg-voyage-bg: #f4f7fa;
+    --mg-voyage-border: #dbe4ec;
+    .o_mg_voyage_heading {
+        margin-block-end: 1.3rem;
+        padding-block: .9rem;
+        padding-inline-start: 1rem;
+        border-inline-start: 3px solid var(--mg-voyage-teal);
+        border-block-end: 1px solid var(--mg-voyage-border);
+        h1 { color: var(--mg-voyage-navy); margin-block: .3rem; }
+    }
+    .o_mg_voyage_eyebrow {
+        display: block; font-size: .75rem; font-weight: 600;
+        letter-spacing: .025em; line-height: 1.6; color: var(--mg-voyage-blue);
+    }
+    .o_mg_voyage_route, .o_mg_voyage_version {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: .65rem;
+        color: var(--mg-voyage-teal);
+        .o_field_widget { width: auto; }
+    }
+    .o_mg_route_separator { color: var(--mg-voyage-gold); }
+    .o_mg_voyage_summary {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: .85rem; margin-block: 1.15rem;
+        > div {
+            display: flex; flex-direction: column; gap: .5rem; min-width: 0;
+            border: 1px solid var(--mg-voyage-border);
+            border-block-start: 3px solid var(--mg-voyage-teal);
+            border-radius: .6rem; padding: 1rem; background: var(--mg-voyage-bg);
+            > span { font-size: .77rem; font-weight: 600; color: var(--mg-voyage-slate); }
+            > .o_field_widget { color: var(--mg-voyage-navy); font-size: 1rem; font-weight: 600; }
+        }
+    }
+    .o_mg_voyage_note {
+        margin-block: .85rem 1.1rem; padding: .85rem 1rem;
+        border-inline-start: 3px solid var(--mg-voyage-gold);
+        background: var(--mg-voyage-bg); color: var(--mg-voyage-slate); line-height: 1.65;
+    }
+    .o_mg_voyage_actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .8rem 1rem; }
+    .o_mg_voyage_card_heading {
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: .65rem; color: var(--mg-voyage-navy); margin-block-end: .55rem;
+    }
+    .o_mg_voyage_card_vessel { color: var(--mg-voyage-blue); font-weight: 600; margin-block-end: .45rem; }
+    .o_mg_voyage_card_route {
+        display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap;
+        color: var(--mg-voyage-slate); padding-block: .7rem; margin-block: .55rem;
+        border-block: 1px solid var(--mg-voyage-border);
+    }
+    .o_mg_voyage_card_window {
+        display: flex; flex-direction: column; gap: .25rem; margin-block: .7rem;
+        > span { font-size: .75rem; color: var(--mg-voyage-slate); }
+        .o_field_widget { font-weight: 600; color: var(--mg-voyage-navy); }
+    }
+    .o_kanban_record:focus-visible { outline: 3px solid var(--mg-voyage-teal); outline-offset: 3px; }
+    @media (max-width: 991.98px) { .o_mg_voyage_summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 575.98px) {
+        .o_mg_voyage_heading { padding-inline-start: .7rem; }
+        .o_mg_voyage_eyebrow { letter-spacing: 0; font-size: .68rem; }
+        .o_mg_voyage_summary { gap: .6rem; > div { padding: .7rem; > .o_field_widget { font-size: .9rem; } } }
+    }
+}

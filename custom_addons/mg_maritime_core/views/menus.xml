@@ -1,0 +1,17 @@
+<odoo>
+    <record id="action_ports" model="ir.actions.act_window"><field name="name">Ports and Terminals</field><field name="res_model">mg.location</field><field name="view_mode">list,form</field><field name="domain">[('kind', 'in', ['port', 'terminal'])]</field></record>
+    <record id="action_maritime_references" model="ir.actions.act_window"><field name="name">Maritime Reference Data</field><field name="res_model">mg.reference.type</field><field name="view_mode">list,form</field></record>
+    <record id="action_maritime_contacts" model="ir.actions.act_window"><field name="name">Maritime Contacts</field><field name="res_model">res.partner</field><field name="view_mode">list,form</field><field name="domain">['|', '|', '|', '|', '|', '|', '|', ('mg_is_vessel_owner', '=', True), ('mg_is_maritime_operator', '=', True), ('mg_is_technical_manager', '=', True), ('mg_is_port_agent', '=', True), ('mg_is_charterer', '=', True), ('mg_is_crew_agency', '=', True), ('mg_is_classification_society', '=', True), ('mg_is_shipyard', '=', True)]</field></record>
+    <menuitem id="menu_maritime_root" name="MAJESTIC GLOBAL" sequence="5" groups="mg_logistics_core.group_logistics_user"/>
+    <menuitem id="menu_fleet" name="Fleet Management" parent="menu_maritime_root" sequence="10"/>
+    <menuitem id="menu_vessels" name="Vessel 360°" parent="menu_fleet" action="mg_vessel.action_vessels" sequence="10"/>
+    <menuitem id="menu_holds" name="Cargo Holds" parent="menu_fleet" action="action_holds" sequence="20"/>
+    <menuitem id="menu_hatches" name="Hatches" parent="menu_fleet" action="action_hatches" sequence="30"/>
+    <menuitem id="menu_cranes" name="Cargo Cranes" parent="menu_fleet" action="action_cranes" sequence="40"/>
+    <menuitem id="menu_voyages" name="Voyage Control Center" parent="menu_maritime_root" action="mg_voyage.action_voyages" sequence="20"/>
+    <menuitem id="menu_reference_data" name="Maritime Reference Data" parent="menu_maritime_root" sequence="80" groups="mg_logistics_core.group_logistics_manager"/>
+    <menuitem id="menu_ports" name="Ports and Terminals" parent="menu_reference_data" action="action_ports" sequence="10"/>
+    <menuitem id="menu_contacts" name="Maritime Contacts" parent="menu_reference_data" action="action_maritime_contacts" sequence="20"/>
+    <menuitem id="menu_references" name="Classifications and Sources" parent="menu_reference_data" action="action_maritime_references" sequence="30"/>
+    <menuitem id="menu_vessel_types" name="Vessel Types and Readiness" parent="menu_reference_data" action="mg_vessel.action_vessel_types" sequence="40"/>
+</odoo>

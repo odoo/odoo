@@ -1,0 +1,31 @@
+<odoo>
+    <record id="company_maritime_form" model="ir.ui.view">
+        <field name="name">res.company.maritime.profile</field><field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml"><xpath expr="//notebook" position="inside">
+            <page string="Maritime Profile" groups="mg_logistics_core.group_logistics_manager"><group><field name="mg_maritime_enabled"/><field name="mg_maritime_role"/></group></page>
+        </xpath></field>
+    </record>
+    <record id="partner_maritime_form" model="ir.ui.view">
+        <field name="name">res.partner.maritime.roles</field><field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml"><xpath expr="//notebook" position="inside">
+            <page string="Maritime Roles" groups="mg_logistics_core.group_logistics_user"><group><group><field name="mg_is_vessel_owner"/><field name="mg_is_maritime_operator"/><field name="mg_is_technical_manager"/><field name="mg_is_charterer"/></group><group><field name="mg_is_port_agent"/><field name="mg_is_crew_agency"/><field name="mg_is_classification_society"/><field name="mg_is_shipyard"/></group></group></page>
+        </xpath></field>
+    </record>
+    <record id="location_maritime_form" model="ir.ui.view">
+        <field name="name">mg.location.maritime.form</field><field name="model">mg.location</field>
+        <field name="inherit_id" ref="mg_logistics_core.location_form"/>
+        <field name="arch" type="xml"><xpath expr="//sheet" position="inside">
+            <group string="Port and Terminal Data"><field name="unlocode" placeholder="UN/LOCODE"/><field name="maritime_timezone"/><field name="parent_port_id" invisible="kind != 'terminal'"/></group>
+            <notebook><page string="Restrictions"><field name="maritime_restrictions"/></page><page string="Terminals" invisible="kind != 'port'"><field name="terminal_ids"><list><field name="name"/><field name="code"/><field name="country_id"/><field name="company_id" groups="base.group_multi_company"/></list></field></page></notebook>
+        </xpath></field>
+    </record>
+    <record id="location_maritime_list" model="ir.ui.view">
+        <field name="name">mg.location.maritime.list</field><field name="model">mg.location</field>
+        <field name="inherit_id" ref="mg_logistics_core.location_list"/>
+        <field name="arch" type="xml"><field name="kind" position="after"><field name="unlocode" optional="show"/><field name="parent_port_id" optional="hide"/></field></field>
+    </record>
+    <record id="maritime_reference_list" model="ir.ui.view"><field name="name">mg.reference.type.maritime.list</field><field name="model">mg.reference.type</field><field name="arch" type="xml"><list><field name="name"/><field name="code"/><field name="kind"/><field name="source_version"/><field name="effective_from"/><field name="effective_until"/><field name="company_id" groups="base.group_multi_company"/></list></field></record>
+    <record id="maritime_reference_form" model="ir.ui.view"><field name="name">mg.reference.type.maritime.form</field><field name="model">mg.reference.type</field><field name="arch" type="xml"><form><sheet><group><group><field name="name"/><field name="code"/><field name="kind"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/></group><group><field name="source_reference"/><field name="source_version"/><field name="effective_from"/><field name="effective_until"/></group></group></sheet></form></field></record>
+</odoo>

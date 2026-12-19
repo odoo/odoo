@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="action_enterprise_intelligence" model="ir.actions.client">
+    <field name="name">Enterprise Intelligence</field>
+    <field name="tag">enterprise_intelligence_dashboard</field>
+    <field name="path">intelligence</field>
+    <field name="params" eval="{'eid_dashboard_ids': [ref('eid_dashboard_executive'), ref('eid_dashboard_sales'), ref('eid_dashboard_collections'), ref('eid_dashboard_inventory'), ref('eid_dashboard_warehouse'), ref('eid_dashboard_procurement'), ref('eid_dashboard_profitability')]}"/>
+  </record>
+  <menuitem id="menu_enterprise_intelligence" name="Enterprise Intelligence" action="action_enterprise_intelligence" web_icon="enterprise_intelligence_dashboard,static/description/icon.svg" sequence="10" groups="group_eid_executive,group_eid_sales,group_eid_finance,group_eid_inventory,group_eid_procurement"/>
+</odoo>

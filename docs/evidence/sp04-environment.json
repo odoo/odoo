@@ -1,0 +1,226 @@
+{
+  "assessed_at_utc": "2026-12-04T05:41:10.318530+00:00",
+  "scope": "MG-SP00 repository and development capability assessment; no production records read",
+  "git": {
+    "branch": "feature/mg-mms19-sp04-chartering-estimation",
+    "base_commit": "476faa465430ef7a468d1725a4f59b072f1e9e9f",
+    "origin": "https://github.com/yalnajjar2/odoo1.git",
+    "tracked_changes_present": false
+  },
+  "odoo": {
+    "series": "19.0",
+    "target_series": "19.0",
+    "series_matches": true,
+    "python": "3.12.14",
+    "edition_evidence": "Community source only",
+    "enterprise_modules": {
+      "web_enterprise": false,
+      "account_asset": false,
+      "documents": false,
+      "sign": false,
+      "hr_payroll": false
+    }
+  },
+  "custom_addons": {
+    "mg_chartering": {
+      "version": "19.0.4.0.0",
+      "depends": [
+        "mg_vessel_management",
+        "sale_crm",
+        "sale_management"
+      ],
+      "installable": true
+    },
+    "mg_container": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_shipment"
+      ],
+      "installable": true
+    },
+    "mg_land_transport": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_approval",
+        "mg_shipment",
+        "fleet",
+        "hr",
+        "account",
+        "analytic"
+      ],
+      "installable": true
+    },
+    "mg_logistics_accounting": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_shipment",
+        "mg_voyage",
+        "mg_land_transport",
+        "account",
+        "sale_management",
+        "purchase_stock",
+        "analytic"
+      ],
+      "installable": true
+    },
+    "mg_logistics_approval": {
+      "version": "19.0.2.0.0",
+      "depends": [
+        "mg_logistics_core"
+      ],
+      "installable": true
+    },
+    "mg_logistics_core": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "base",
+        "mail"
+      ],
+      "installable": true
+    },
+    "mg_logistics_integration": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_core"
+      ],
+      "installable": true
+    },
+    "mg_logistics_suite": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_shipment",
+        "mg_container",
+        "mg_vessel",
+        "mg_voyage",
+        "mg_land_transport",
+        "mg_logistics_accounting",
+        "mg_logistics_integration"
+      ],
+      "installable": true
+    },
+    "mg_maritime_audit": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_maritime_governance"
+      ],
+      "installable": true
+    },
+    "mg_maritime_core": {
+      "version": "19.0.1.1.0",
+      "depends": [
+        "mg_logistics_core",
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_voyage"
+      ],
+      "installable": true
+    },
+    "mg_maritime_dashboard": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_maritime_core",
+        "web"
+      ],
+      "installable": true
+    },
+    "mg_maritime_governance": {
+      "version": "19.0.2.0.0",
+      "depends": [
+        "mg_maritime_core",
+        "mg_logistics_approval"
+      ],
+      "installable": true
+    },
+    "mg_maritime_security": {
+      "version": "19.0.2.0.0",
+      "depends": [
+        "mg_maritime_governance"
+      ],
+      "installable": true
+    },
+    "mg_maritime_suite": {
+      "version": "19.0.4.0.0",
+      "depends": [
+        "mg_maritime_core",
+        "mg_maritime_governance",
+        "mg_maritime_dashboard",
+        "mg_maritime_security",
+        "mg_maritime_audit",
+        "mg_vessel_management",
+        "mg_voyage_estimation"
+      ],
+      "installable": true
+    },
+    "mg_shipment": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_core",
+        "product",
+        "analytic"
+      ],
+      "installable": true
+    },
+    "mg_vessel": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_core",
+        "maintenance",
+        "hr",
+        "analytic",
+        "stock"
+      ],
+      "installable": true
+    },
+    "mg_vessel_management": {
+      "version": "19.0.3.0.0",
+      "depends": [
+        "mg_maritime_governance",
+        "mg_maritime_security"
+      ],
+      "installable": true
+    },
+    "mg_voyage": {
+      "version": "19.0.1.0.0",
+      "depends": [
+        "mg_logistics_approval",
+        "mg_vessel",
+        "mg_shipment"
+      ],
+      "installable": true
+    },
+    "mg_voyage_estimation": {
+      "version": "19.0.4.0.0",
+      "depends": [
+        "mg_chartering"
+      ],
+      "installable": true
+    }
+  },
+  "preserved_model_definitions": {
+    "mg.vessel": true,
+    "mg.voyage": true,
+    "mg.shipment": true,
+    "mg.location": true,
+    "mg.company.mixin": true,
+    "mg.approval.mixin": true,
+    "mg.audit.event": true
+  },
+  "standard_application_manifests": {
+    "crm": true,
+    "sale": true,
+    "purchase": true,
+    "stock": true,
+    "account": true,
+    "analytic": true,
+    "maintenance": true,
+    "hr": true,
+    "project": true
+  },
+  "blocked_acceptance": [
+    "Odoo 19 Enterprise installation and optional Assets/Documents/Sign/Payroll integration require licensed source",
+    "Odoo.sh build, staging UAT and production acceptance require project access and separate release approval"
+  ],
+  "safety": "No environment values, remote userinfo, API keys, DB credentials or business rows are included."
+}

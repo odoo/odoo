@@ -1,0 +1,181 @@
+<odoo>
+    <record id="cargo_allocation_form" model="ir.ui.view">
+        <field name="name">mg.voyage.cargo.general.form</field>
+        <field name="model">mg.voyage.cargo</field>
+        <field name="arch" type="xml">
+            <form string="Voyage Cargo Allocation" class="o_mg_cargo_control">
+                <sheet>
+                    <field name="voyage_state" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_cargo_tallies" type="object" class="oe_stat_button" icon="fa-list-alt" invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Tally Reports</span>
+                            </div>
+                        </button>
+                        <button name="action_cargo_surveys" type="object" class="oe_stat_button" icon="fa-clipboard" invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Survey Records</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="o_mg_cargo_heading">
+                        <span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · VOYAGE AND HOLD ALLOCATION</span>
+                        <h1>
+                            <field name="description" readonly="voyage_state not in ['draft','planned','rejected']"/>
+                        </h1>
+                        <div class="o_mg_cargo_route">
+                            <field name="voyage_id" readonly="id"/>
+                            <span class="o_mg_cargo_separator" aria-hidden="true">·</span>
+                            <field name="vessel_id" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Cargo Source">
+                            <field name="company_id" readonly="id"/>
+                            <field name="shipment_id" readonly="voyage_state not in ['draft','planned','rejected']" options="{'no_create': True}"/>
+                            <field name="shipment_line_id" readonly="voyage_state not in ['draft','planned','rejected']" domain="[('shipment_id','=',shipment_id)]" options="{'no_create': True}"/>
+                            <field name="stowage_reference" readonly="voyage_state not in ['draft','planned','rejected']"/>
+                        </group>
+                        <group string="Planned Stowage">
+                            <field name="hold_id" readonly="voyage_state not in ['draft','planned','rejected']" domain="[('vessel_id','=',vessel_id)]" options="{'no_create': True}"/>
+                            <field name="hatch_id" readonly="voyage_state not in ['draft','planned','rejected']" domain="[('hold_id','=',hold_id)]" options="{'no_create': True}"/>
+                            <field name="weight_tonnes" string="Planned Weight (t)" readonly="voyage_state not in ['draft','planned','rejected']"/>
+                            <field name="volume_m3" readonly="voyage_state not in ['draft','planned','rejected']"/>
+                            <field name="planned_package_count" readonly="voyage_state not in ['draft','planned','rejected']"/>
+                        </group>
+                    </group>
+                    <div class="o_mg_cargo_note">Planning quantities are locked when the voyage is committed. File loading and discharging tallies to record actual cargo movement; effective balances retain the history of corrected reports.</div>
+                    <div class="o_mg_cargo_summary">
+                        <div>
+                            <span>Loaded Weight (t)</span>
+                            <field name="loaded_weight_tonnes" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>Discharged Weight (t)</span>
+                            <field name="discharged_weight_tonnes" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>On Board Weight (t)</span>
+                            <field name="onboard_weight_tonnes" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>Loaded Packages</span>
+                            <field name="loaded_package_count" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>Discharged Packages</span>
+                            <field name="discharged_package_count" readonly="1"/>
+                        </div>
+                        <div>
+                            <span>On Board Packages</span>
+                            <field name="onboard_package_count" readonly="1"/>
+                        </div>
+                    </div>
+                    <div class="o_mg_cargo_note">Use the vessel's approved loading and cargo-securing plan together with verified hold and hatch limits. The master's technical and legal responsibilities remain in force.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="cargo_allocation_list" model="ir.ui.view">
+        <field name="name">mg.voyage.cargo.general.list</field>
+        <field name="model">mg.voyage.cargo</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="voyage_id"/>
+                <field name="vessel_id"/>
+                <field name="shipment_id"/>
+                <field name="shipment_line_id" optional="show"/>
+                <field name="description"/>
+                <field name="hold_id"/>
+                <field name="hatch_id" optional="hide"/>
+                <field name="weight_tonnes" string="Planned Weight (t)"/>
+                <field name="volume_m3"/>
+                <field name="planned_package_count"/>
+                <field name="loaded_weight_tonnes" optional="show"/>
+                <field name="discharged_weight_tonnes" optional="show"/>
+                <field name="onboard_weight_tonnes" optional="show"/>
+                <field name="stowage_reference" optional="hide"/>
+                <field name="voyage_state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="cargo_allocation_search" model="ir.ui.view">
+        <field name="name">mg.voyage.cargo.general.search</field>
+        <field name="model">mg.voyage.cargo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="description"/>
+                <field name="voyage_id"/>
+                <field name="vessel_id"/>
+                <field name="shipment_id"/>
+                <field name="shipment_line_id"/>
+                <field name="hold_id"/>
+                <field name="stowage_reference"/>
+                <filter name="planning" string="Voyages in Planning" domain="[('voyage_state','in',['draft','planned','rejected'])]"/>
+                <filter name="operating" string="Active Voyages" domain="[('voyage_state','in',['in_progress','suspended'])]"/>
+                <filter name="without_hold" string="Hold Not Assigned" domain="[('hold_id','=',False)]"/>
+                <group>
+                    <filter name="by_voyage" string="Voyage" context="{'group_by':'voyage_id'}"/>
+                    <filter name="by_vessel" string="Vessel" context="{'group_by':'vessel_id'}"/>
+                    <filter name="by_shipment" string="Shipment" context="{'group_by':'shipment_id'}"/>
+                    <filter name="by_hold" string="Cargo Hold" context="{'group_by':'hold_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="cargo_allocation_pivot" model="ir.ui.view">
+        <field name="name">mg.voyage.cargo.general.pivot</field>
+        <field name="model">mg.voyage.cargo</field>
+        <field name="arch" type="xml">
+            <pivot string="Planned Stowage Quantities">
+                <field name="vessel_id" type="row"/>
+                <field name="hold_id" type="row"/>
+                <field name="voyage_id" type="col"/>
+                <field name="weight_tonnes" type="measure" string="Planned Weight (t)"/>
+                <field name="volume_m3" type="measure"/>
+                <field name="planned_package_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="cargo_allocation_graph" model="ir.ui.view">
+        <field name="name">mg.voyage.cargo.general.graph</field>
+        <field name="model">mg.voyage.cargo</field>
+        <field name="arch" type="xml">
+            <graph string="Planned Cargo Weight by Hold" type="bar">
+                <field name="hold_id"/>
+                <field name="weight_tonnes" type="measure" string="Planned Weight (t)"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_cargo_allocations" model="ir.actions.act_window">
+        <field name="name">Voyage Cargo Allocations</field>
+        <field name="res_model">mg.voyage.cargo</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="view_id" ref="cargo_allocation_list"/>
+        <field name="search_view_id" ref="cargo_allocation_search"/>
+    </record>
+    <record id="voyage_general_cargo_form" model="ir.ui.view">
+        <field name="name">mg.voyage.general.cargo.form</field>
+        <field name="model">mg.voyage</field>
+        <field name="inherit_id" ref="mg_voyage.voyage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='cargo_ids']/list" position="replace">
+                <list editable="bottom" open_form_view="1">
+                    <field name="company_id" column_invisible="True"/>
+                    <field name="voyage_id" column_invisible="True"/>
+                    <field name="vessel_id" column_invisible="True"/>
+                    <field name="shipment_id"/>
+                    <field name="shipment_line_id" domain="[('shipment_id','=',shipment_id)]" options="{'no_create': True}"/>
+                    <field name="description"/>
+                    <field name="hold_id" domain="[('vessel_id','=',vessel_id)]" options="{'no_create': True}"/>
+                    <field name="hatch_id" domain="[('hold_id','=',hold_id)]" options="{'no_create': True}" optional="hide"/>
+                    <field name="weight_tonnes" string="Planned Weight (t)"/>
+                    <field name="volume_m3"/>
+                    <field name="planned_package_count"/>
+                    <field name="stowage_reference" optional="show"/>
+                </list>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,221 @@
+<odoo>
+    <record id="voyage_estimate_kanban" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.kanban</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml">
+            <kanban class="o_mg_commercial_kanban" default_group_by="estimate_kind" records_draggable="false" quick_create="false">
+                <field name="currency_id"/>
+                <templates><t t-name="card">
+                    <div class="o_mg_commercial_card_heading"><strong><field name="name"/></strong><field name="state" widget="badge"/></div>
+                    <div class="o_mg_commercial_card_customer"><field name="vessel_id"/></div>
+                    <field name="fixture_id"/>
+                    <div class="o_mg_commercial_card_metric"><span>Voyage Contribution</span><field name="voyage_contribution" widget="monetary"/></div>
+                    <div class="o_mg_commercial_card_details"><span>Total Voyage Days</span><field name="total_days"/></div>
+                    <div class="o_mg_commercial_card_details"><span>Estimate Date</span><field name="estimate_date"/></div>
+                    <footer><span>Version <field name="revision_number"/></span><field name="company_id" groups="base.group_multi_company"/></footer>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="voyage_estimate_list" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.list</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="estimate_kind" widget="badge"/>
+                <field name="revision_number"/>
+                <field name="estimate_date"/>
+                <field name="fixture_id"/>
+                <field name="vessel_id"/>
+                <field name="total_days"/>
+                <field name="voyage_revenue"/>
+                <field name="total_expenses"/>
+                <field name="voyage_contribution"/>
+                <field name="tce" optional="hide"/>
+                <field name="currency_id"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="voyage_estimate_search" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.search</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="fixture_id"/>
+                <field name="vessel_id"/>
+                <field name="original_id"/>
+                <filter name="original" string="Original Estimates" domain="[('estimate_kind', '=', 'original')]"/>
+                <filter name="forecast" string="Revised Forecasts" domain="[('estimate_kind', '=', 'forecast')]"/>
+                <filter name="scenario" string="Scenarios" domain="[('estimate_kind', '=', 'scenario')]"/>
+                <separator/>
+                <filter name="pending" string="Awaiting Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved Versions" domain="[('state', '=', 'approved')]"/>
+                <filter name="date" string="Estimate Date" date="estimate_date"/>
+                <group>
+                    <filter name="by_vessel" string="Vessel" context="{'group_by': 'vessel_id'}"/>
+                    <filter name="by_fixture" string="Fixture" context="{'group_by': 'fixture_id'}"/>
+                    <filter name="by_kind" string="Estimate Kind" context="{'group_by': 'estimate_kind'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_currency" string="Currency" context="{'group_by': 'currency_id'}"/>
+                    <filter name="by_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="voyage_estimate_form" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.form</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml">
+            <form class="o_mg_estimation_workspace">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="oe_highlight" invisible="state not in ['draft', 'rejected']"/>
+                    <button name="action_approve" type="object" string="Approve" invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'"/>
+                    <button name="action_revise_draft" type="object" string="Return to Preparation" invisible="state not in ['pending', 'rejected']"/>
+                    <button name="action_create_revision" type="object" string="Create Forecast or Scenario" invisible="state not in ['draft', 'approved'] or not id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="o_mg_commercial_heading">
+                        <span class="o_mg_maritime_eyebrow">MAJESTIC GLOBAL · VOYAGE ESTIMATION</span>
+                        <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                        <div class="o_mg_version_line"><field name="estimate_kind" readonly="1" class="oe_inline"/><span>Version</span><field name="revision_number" readonly="1" class="oe_inline"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" readonly="id"/>
+                            <field name="fixture_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="vessel_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                            <field name="estimate_date" readonly="state not in ['draft', 'rejected']"/>
+                            <field name="currency_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="original_id" readonly="1"/>
+                            <field name="previous_estimate_id" readonly="1"/>
+                            <field name="revision_reason" readonly="1" invisible="estimate_kind == 'original'"/>
+                            <field name="analytic_account_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                            <field name="tce_policy_id" readonly="state not in ['draft', 'rejected']" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <div class="o_mg_commercial_note">Approved original estimates remain fixed. Prepare a forecast or scenario to evaluate revised assumptions while retaining the approved baseline.</div>
+                    <div class="o_mg_commercial_summary">
+                        <div class="o_mg_commercial_summary_item"><span>Voyage Revenue</span><field name="voyage_revenue" readonly="1"/></div>
+                        <div class="o_mg_commercial_summary_item"><span>Total Expenses</span><field name="total_expenses" readonly="1"/></div>
+                        <div class="o_mg_commercial_summary_item"><span>Voyage Contribution</span><field name="voyage_contribution" readonly="1"/></div>
+                        <div class="o_mg_commercial_summary_item"><span>Operating Result</span><field name="operating_result" readonly="1"/></div>
+                    </div>
+                    <notebook>
+                        <page string="Operational Assumptions" name="operations">
+                            <group>
+                                <group string="Sea Passage">
+                                    <field name="laden_distance_nm" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="ballast_distance_nm" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="laden_speed_knots" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="ballast_speed_knots" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="cargo_tonnes" readonly="state not in ['draft', 'rejected']"/>
+                                </group>
+                                <group string="Port and Waiting Time">
+                                    <field name="loading_days" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="discharging_days" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="waiting_days" readonly="state not in ['draft', 'rejected']"/>
+                                    <field name="other_port_days" readonly="state not in ['draft', 'rejected']"/>
+                                </group>
+                            </group>
+                            <group string="Calculated Voyage Duration">
+                                <group><field name="laden_sea_days" readonly="1"/><field name="ballast_sea_days" readonly="1"/><field name="sea_days" readonly="1"/></group>
+                                <group><field name="port_days" readonly="1"/><field name="total_days" readonly="1"/><field name="distance_nm" readonly="1"/></group>
+                            </group>
+                        </page>
+                        <page string="Bunker Estimate" name="bunkers">
+                            <field name="fuel_ids" readonly="state not in ['draft', 'rejected']">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="sea_laden_tpd"/>
+                                    <field name="sea_ballast_tpd"/>
+                                    <field name="port_tpd"/>
+                                    <field name="unit_price"/>
+                                    <field name="quantity" readonly="1"/>
+                                    <field name="amount" readonly="1"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Revenue and Cost Assumptions" name="commercial_lines">
+                            <field name="line_ids" readonly="state not in ['draft', 'rejected']">
+                                <list editable="bottom">
+                                    <field name="line_type"/>
+                                    <field name="description"/>
+                                    <field name="revenue_kind" invisible="line_type != 'revenue'" required="line_type == 'revenue'"/>
+                                    <field name="cost_category_id" invisible="line_type == 'revenue'" required="line_type != 'revenue'" domain="[('kind', '=', 'cost')]" options="{'no_create': True}"/>
+                                    <field name="quantity_basis"/>
+                                    <field name="quantity" string="Basis Multiplier"/>
+                                    <field name="effective_quantity" readonly="1" optional="show"/>
+                                    <field name="unit_price"/>
+                                    <field name="currency_id" options="{'no_create': True}"/>
+                                    <field name="fx_rate" readonly="1" optional="hide"/>
+                                    <field name="amount_source" readonly="1" optional="show"/>
+                                    <field name="amount" readonly="1"/>
+                                    <field name="estimate_currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Commercial Result" name="commercial_result">
+                            <field name="can_compute_tce" invisible="1"/><field name="can_compute_cost_per_tonne" invisible="1"/><field name="can_compute_cost_per_nm" invisible="1"/><field name="can_compute_break_even_freight" invisible="1"/><field name="can_compute_margin" invisible="1"/>
+                            <group>
+                                <group string="Voyage Contribution"><field name="voyage_revenue" readonly="1"/><field name="bunker_cost" readonly="1"/><field name="voyage_expenses" readonly="1"/><field name="voyage_contribution" readonly="1"/></group>
+                                <group string="Estimated Operating Result"><field name="operating_expenses" readonly="1"/><field name="total_expenses" readonly="1"/><field name="operating_result" readonly="1"/><label for="profitability_margin"/><div><field name="profitability_margin" readonly="1" class="oe_inline" invisible="not can_compute_margin"/><span invisible="not can_compute_margin"> %</span><span invisible="can_compute_margin">Not computable</span></div></group>
+                            </group>
+                            <group string="Unit Economics">
+                                <group><label for="cost_per_tonne"/><div><field name="cost_per_tonne" readonly="1" invisible="not can_compute_cost_per_tonne"/><span invisible="can_compute_cost_per_tonne">Not computable</span></div><label for="cost_per_nm"/><div><field name="cost_per_nm" readonly="1" invisible="not can_compute_cost_per_nm"/><span invisible="can_compute_cost_per_nm">Not computable</span></div></group>
+                                <group><label for="break_even_freight_rate"/><div><field name="break_even_freight_rate" readonly="1" invisible="not can_compute_break_even_freight"/><span invisible="can_compute_break_even_freight">Not computable</span></div><label for="tce"/><div><field name="tce" readonly="1" invisible="not can_compute_tce"/><span invisible="can_compute_tce">Not computable</span></div></group>
+                            </group>
+                            <div class="o_mg_commercial_note">TCE follows the selected policy's cost categories and day basis. It is a commercial daily contribution measure; accounting results are shown separately.</div>
+                        </page>
+                        <page string="Recognized Accounting Actuals" name="accounting_actuals">
+                            <group><field name="actual_state" readonly="1"/><field name="actual_currency_id" readonly="1"/></group>
+                            <div class="o_mg_commercial_note" invisible="actual_state != 'not_configured'">Select a native analytic account to identify the posted accounting source for this estimate.</div>
+                            <div class="o_mg_commercial_note" invisible="actual_state != 'restricted'">Accounting actuals are restricted by your access rights.</div>
+                            <div class="o_mg_commercial_note" invisible="actual_state != 'no_data'">No matching posted accounting lines are available for the selected analytic account.</div>
+                            <group invisible="actual_state != 'available'">
+                                <group><field name="actual_revenue" readonly="1"/><field name="actual_cost" readonly="1"/><field name="actual_result" readonly="1"/></group>
+                                <group><field name="actual_line_count" readonly="1"/><button name="action_actual_lines" type="object" string="Open Posted Accounting Lines" icon="fa-external-link"/></group>
+                            </group>
+                            <div class="o_mg_commercial_note">Actuals use posted native accounting lines in the company's currency and their analytic allocation. Estimates and forecasts do not create accounting entries.</div>
+                        </page>
+                        <page string="Approval Evidence" name="approval_evidence">
+                            <group>
+                                <group><field name="amount" readonly="1"/><field name="approval_department_id" readonly="state not in ['draft', 'rejected']"/><field name="approval_risk_level" readonly="state not in ['draft', 'rejected']"/><field name="approval_budget_reference" readonly="state not in ['draft', 'rejected']"/></group>
+                                <group><field name="approval_request_id" readonly="1"/><field name="approval_valid" readonly="1"/><field name="approval_deadline" readonly="1"/><field name="approval_snapshot_hash" readonly="1"/></group>
+                            </group>
+                            <field name="approval_snapshot" widget="json" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="voyage_estimate_graph" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.graph</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml"><graph string="Estimate Versions" type="bar"><field name="estimate_kind"/><field name="state"/></graph></field>
+    </record>
+    <record id="voyage_estimate_pivot" model="ir.ui.view">
+        <field name="name">mg.voyage.estimate.pivot</field>
+        <field name="model">mg.voyage.estimate</field>
+        <field name="arch" type="xml"><pivot string="Estimate Version Counts"><field name="estimate_kind" type="row"/><field name="state" type="col"/></pivot></field>
+    </record>
+    <record id="action_voyage_estimates" model="ir.actions.act_window">
+        <field name="name">Voyage Estimation Workspace</field>
+        <field name="res_model">mg.voyage.estimate</field>
+        <field name="view_mode">kanban,list,form,pivot,graph</field>
+        <field name="search_view_id" ref="voyage_estimate_search"/>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Evaluate a voyage before committing.</p><p>Build an original estimate from fixture terms, then preserve approved assumptions and compare revised forecasts or sensitivity scenarios.</p></field>
+    </record>
+    <menuitem id="menu_voyage_estimates" name="Voyage Estimation" parent="mg_maritime_core.menu_maritime_root" action="action_voyage_estimates" sequence="35" groups="mg_chartering.group_chartering_user"/>
+</odoo>

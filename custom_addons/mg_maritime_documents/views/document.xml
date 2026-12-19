@@ -1,0 +1,35 @@
+<odoo>
+  <record id="document_list" model="ir.ui.view"><field name="name">mg.maritime.document.list</field><field name="model">mg.maritime.document</field><field name="arch" type="xml"><list><field name="name"/><field name="revision"/><field name="title"/><field name="type_id"/><field name="vessel_id"/><field name="voyage_id"/><field name="issued_at"/><field name="state" widget="badge"/></list></field></record>
+  <record id="document_form" model="ir.ui.view"><field name="name">mg.maritime.document.form</field><field name="model">mg.maritime.document</field><field name="arch" type="xml">
+    <form string="Controlled Maritime Document" class="o_mg_cargo_control">
+      <header>
+        <button name="action_submit" type="object" string="Submit for Approval" class="oe_highlight" invisible="state not in ['draft','rejected']"/>
+        <button name="action_approve" type="object" string="Approve" invisible="state != 'pending'" groups="mg_maritime_documents.group_document_manager"/>
+        <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'" groups="mg_maritime_documents.group_document_manager"/>
+        <button name="action_issue" type="object" string="Issue Stored PDF" class="oe_highlight" invisible="state != 'approved'" groups="mg_maritime_documents.group_document_manager"/>
+        <button name="action_download" type="object" string="Download Issued Artifact" invisible="not artifact_id"/>
+        <button name="action_new_revision" type="object" string="Prepare New Version" invisible="state != 'issued'" groups="mg_maritime_documents.group_document_manager"/>
+        <button name="action_cancel" type="object" string="Record Cancellation" invisible="state in ['cancelled','replaced']" groups="mg_maritime_documents.group_document_manager"/>
+        <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,issued,replaced,cancelled"/>
+      </header>
+      <sheet>
+        <div class="o_mg_cargo_heading"><span class="o_mg_cargo_eyebrow">MAJESTIC GLOBAL · CONTROLLED DOCUMENTS</span><h1><field name="title" readonly="sealed or state not in ['draft','rejected']"/></h1></div>
+        <field name="sealed" invisible="1"/>
+        <group><group><field name="name" readonly="1" required="0"/><field name="revision"/><field name="previous_id"/><field name="revision_reason"/><field name="type_id" readonly="sealed or state not in ['draft','rejected']"/><field name="partner_id" readonly="sealed or state not in ['draft','rejected']"/></group>
+        <group><field name="company_id" readonly="1" required="0"/><field name="vessel_id" readonly="id"/><field name="voyage_id" readonly="id"/><field name="port_call_id" readonly="id"/><field name="shipment_id" readonly="id"/><field name="captured_vessel_ids" widget="many2many_tags"/></group></group>
+        <notebook>
+          <page string="Approved Content"><field name="document_language" readonly="sealed or state not in ['draft','rejected']"/><field name="content" readonly="sealed or state not in ['draft','rejected']"/></page>
+          <page string="Issue and Version History"><group><field name="issued_at"/><field name="issued_by_id"/><field name="artifact_id"/><field name="artifact_sha256"/><field name="next_revision_note" readonly="state != 'issued'"/><field name="cancellation_note" readonly="state in ['cancelled','replaced']"/><field name="cancelled_at"/><field name="cancelled_by_id"/></group></page>
+          <page string="Approval Evidence"><field name="approval_request_id"/><field name="approval_snapshot_hash"/><field name="approval_snapshot" widget="json" readonly="1"/></page>
+        </notebook>
+      </sheet><chatter/>
+    </form>
+  </field></record>
+  <record id="authority_list" model="ir.ui.view"><field name="name">mg.maritime.document.type.list</field><field name="model">mg.maritime.document.type</field><field name="arch" type="xml"><list><field name="name"/><field name="code"/><field name="version"/><field name="kind"/><field name="company_id"/><field name="effective_from"/><field name="effective_until"/></list></field></record>
+  <record id="authority_form" model="ir.ui.view"><field name="name">mg.maritime.document.type.form</field><field name="model">mg.maritime.document.type</field><field name="arch" type="xml"><form><sheet><group><field name="name"/><field name="code"/><field name="version"/><field name="kind"/><field name="company_id"/><field name="effective_from"/><field name="effective_until"/><field name="issuer_ids" widget="many2many_tags"/><field name="authority_reference"/></group></sheet></form></field></record>
+  <record id="action_documents" model="ir.actions.act_window"><field name="name">Maritime Controlled Documents</field><field name="res_model">mg.maritime.document</field><field name="view_mode">list,form</field></record>
+  <record id="action_authority" model="ir.actions.act_window"><field name="name">Issuing Authority Versions</field><field name="res_model">mg.maritime.document.type</field><field name="view_mode">list,form</field></record>
+  <menuitem id="menu_documents" name="Maritime Documents" parent="mg_maritime_core.menu_maritime_root" sequence="36" groups="mg_maritime_documents.group_document_user"/>
+  <menuitem id="menu_document_records" name="Controlled Documents" parent="menu_documents" action="action_documents"/>
+  <menuitem id="menu_document_authority" name="Issuing Authority" parent="menu_documents" action="action_authority" groups="mg_maritime_documents.group_document_manager"/>
+</odoo>

@@ -1,0 +1,36 @@
+<odoo>
+    <record id="vessel_360_form" model="ir.ui.view">
+        <field name="name">mg.vessel.360.form</field>
+        <field name="model">mg.vessel</field>
+        <field name="inherit_id" ref="mg_maritime_core.vessel_maritime_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes"><attribute name="class" add="o_mg_vessel_360" separator=" "/></xpath>
+            <xpath expr="//div[@name='button_box']" position="before">
+                <div class="o_mg_vessel_360_heading"><span class="o_mg_maritime_eyebrow">MAJESTIC GLOBAL · MARITIME CONTROL CENTER</span><h2>Vessel 360°</h2><p>Fleet identity, contractual responsibilities and linked operations.</p></div>
+                <field name="can_read_agreements" invisible="1"/><field name="can_read_voyages" invisible="1"/><field name="can_read_cargo" invisible="1"/><field name="can_read_equipment" invisible="1"/><field name="can_read_maintenance" invisible="1"/><field name="can_read_crew" invisible="1"/><field name="can_read_stock" invisible="1"/><field name="can_read_analytic" invisible="1"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_agreements" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not can_read_agreements"><field name="agreement_count" widget="statinfo" string="Agreements"/></button>
+                <button name="action_voyages" type="object" class="oe_stat_button" icon="fa-ship" invisible="not can_read_voyages"><field name="voyage_count" widget="statinfo" string="Voyages"/></button>
+                <button name="action_cargo_allocations" type="object" class="oe_stat_button" icon="fa-cubes" invisible="not can_read_cargo"><field name="cargo_allocation_count" widget="statinfo" string="Cargo Allocations"/></button>
+                <button name="action_marine_equipment" type="object" class="oe_stat_button" icon="fa-cogs" invisible="not can_read_equipment"><field name="marine_equipment_count" widget="statinfo" string="Equipment"/></button>
+                <button name="action_maintenance_requests" type="object" class="oe_stat_button" icon="fa-wrench" invisible="not can_read_maintenance"><field name="maintenance_request_count" widget="statinfo" string="Maintenance"/></button>
+                <button name="action_current_crew" type="object" class="oe_stat_button" icon="fa-users" invisible="not can_read_crew"><field name="current_crew_count" widget="statinfo" string="Current Crew"/></button>
+                <button name="action_stock_locations" type="object" class="oe_stat_button" icon="fa-archive" invisible="not can_read_stock"><field name="stock_location_count" widget="statinfo" string="Stores"/></button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Agreements and Responsibilities" name="agreements" invisible="not can_read_agreements">
+                    <field name="agreement_ids" readonly="1">
+                        <list create="0" edit="0" delete="0"><field name="reference"/><field name="version_number"/><field name="agreement_type"/><field name="effective_from"/><field name="effective_until"/><field name="state" widget="badge"/></list>
+                    </field>
+                </page>
+                <page string="Source Records" name="source_records">
+                    <group string="Traceable Operations">
+                        <button name="action_operating_history" type="object" string="Open Operating History" class="btn-secondary" icon="fa-history"/>
+                        <button name="action_analytic_entries" type="object" string="Open Analytic Entries" class="btn-secondary" icon="fa-line-chart" invisible="not can_read_analytic"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

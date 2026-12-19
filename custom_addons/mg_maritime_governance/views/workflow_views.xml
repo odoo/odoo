@@ -1,0 +1,9 @@
+<odoo>
+    <record id="voyage_governance_form" model="ir.ui.view"><field name="name">mg.voyage.governance.form</field><field name="model">mg.voyage</field><field name="inherit_id" ref="mg_voyage.voyage_form"/><field name="arch" type="xml">
+        <xpath expr="//button[@name='action_approve']" position="attributes"><attribute name="invisible">state != 'pending' and not approval_resume_state</attribute></xpath>
+        <xpath expr="//button[@name='action_reject']" position="attributes"><attribute name="invisible">state != 'pending' and not approval_resume_state</attribute></xpath>
+        <xpath expr="//header" position="inside"><field name="approval_resume_state" invisible="1"/></xpath>
+        <xpath expr="//header" position="inside"><button name="action_request_reapproval" type="object" string="Request Reapproval" groups="mg_maritime_governance.group_governance_officer" invisible="state not in ['approved', 'ready', 'in_progress', 'suspended', 'completed', 'financial_review', 'closed']"/><button name="action_submit_emergency" type="object" string="Request Emergency Route" invisible="state not in ['draft', 'planned', 'rejected']" groups="mg_maritime_governance.group_emergency_requester"/><button name="action_reset_approval" type="object" string="Reset Approval" invisible="state not in ['pending', 'rejected', 'cancelled']"/></xpath>
+        <xpath expr="//notebook" position="inside"><page string="Governance"><group><field name="approval_department_id"/><field name="approval_risk_level"/><field name="approval_budget_reference"/><field name="approval_emergency_reason"/><field name="approval_request_id"/><field name="approval_snapshot_hash"/><field name="approval_deadline"/><field name="approval_valid"/></group><field name="approval_snapshot" readonly="1"/></page></xpath>
+    </field></record>
+</odoo>

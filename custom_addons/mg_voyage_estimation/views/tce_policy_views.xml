@@ -1,0 +1,35 @@
+<odoo>
+    <record id="tce_policy_list" model="ir.ui.view">
+        <field name="name">mg.voyage.tce.policy.list</field>
+        <field name="model">mg.voyage.tce.policy</field>
+        <field name="arch" type="xml"><list><field name="name"/><field name="denominator"/><field name="include_bunker"/><field name="effective_from"/><field name="effective_until"/><field name="locked"/><field name="active"/></list></field>
+    </record>
+    <record id="tce_policy_form" model="ir.ui.view">
+        <field name="name">mg.voyage.tce.policy.form</field>
+        <field name="model">mg.voyage.tce.policy</field>
+        <field name="arch" type="xml">
+            <form class="o_mg_estimation_workspace">
+                <sheet>
+                    <field name="locked" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-warning" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" readonly="locked" placeholder="Company-approved TCE policy"/></h1></div>
+                    <group>
+                        <group><field name="company_id" readonly="id"/><field name="denominator" readonly="locked"/><field name="include_bunker" readonly="locked"/><field name="cost_category_ids" widget="many2many_tags" domain="[('kind', '=', 'cost')]" readonly="locked" options="{'no_create': True}"/></group>
+                        <group><field name="effective_from" readonly="locked"/><field name="effective_until" readonly="locked"/><field name="active"/><field name="use_revision" readonly="1"/></group>
+                    </group>
+                    <group><field name="definition" readonly="locked"/></group>
+                    <div class="o_mg_commercial_note">The policy defines which voyage cost categories and day basis contribute to TCE. Once used in an approved estimate, create a new policy version to change its calculation.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="tce_policy_search" model="ir.ui.view">
+        <field name="name">mg.voyage.tce.policy.search</field>
+        <field name="model">mg.voyage.tce.policy</field>
+        <field name="arch" type="xml"><search><field name="name"/><filter name="archived" string="Archived" domain="[('active', '=', False)]"/><filter name="locked" string="Used in Approved Estimates" domain="[('locked', '=', True)]"/></search></field>
+    </record>
+    <record id="action_tce_policies" model="ir.actions.act_window">
+        <field name="name">TCE Policies</field><field name="res_model">mg.voyage.tce.policy</field><field name="view_mode">list,form</field><field name="search_view_id" ref="tce_policy_search"/>
+    </record>
+    <menuitem id="menu_tce_policies" name="TCE Policies" parent="mg_maritime_core.menu_reference_data" action="action_tce_policies" sequence="45" groups="mg_chartering.group_chartering_manager"/>
+</odoo>
