@@ -78,9 +78,7 @@ test("Thread description update", async () => {
     );
 });
 
-test.skip("Channel subscription is renewed when channel is added from invite", async () => {
-    const now = luxon.DateTime.now();
-    mockDate(`${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}`);
+test("Channel subscription is renewed when channel is added from invite", async () => {
     const pyEnv = await startServer();
     const [, channelId] = pyEnv["discuss.channel"].create([
         { name: "R&D" },
@@ -88,24 +86,40 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
     ]);
     // Patch the date to consider those channels as already known by the server
     // when the client starts.
-    const later = now.plus({ seconds: 10 });
-    mockDate(
-        `${later.year}-${later.month}-${later.day} ${later.hour}:${later.minute}:${later.second}`
-    );
+    const later = luxon.DateTime.now().plus({ seconds: 10 });
+    mockDate(later.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"));
     await start();
     mockService("bus_service", {
-        forceUpdateChannels() {
-            expect.step("update-channels");
+        forceUpdateChannels({ fromId } = {}) {
+            expect.step(fromId ? "update-channels-joined" : "update-channels");
         },
     });
+<<<<<<< 46d43e68159f5ca17df3b4473f1f1bd763251971
     await openDiscuss();
     await waitFor(".o-mail-MessagingMenuItem:count(1)");
+||||||| a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903
+    await openDiscuss();
+    await contains(".o-mail-MessagingMenuItem");
+=======
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
+    await contains(".o-mail-MessagingMenuItem");
+>>>>>>> c932c86ec11c321d6a0b073cff5801ca101264bb
     getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
         channel_id: channelId,
         user_ids: [serverState.userId],
     });
+<<<<<<< 46d43e68159f5ca17df3b4473f1f1bd763251971
     await waitFor(".o-mail-MessagingMenuItem:count(2)");
     await expect.waitForSteps(["update-channels"]); // FIXME: sometimes 1 or 2 update-channels
+||||||| a7b7519cc3f28da9fa18b3d43b8f42ae21ae2903
+    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await expect.waitForSteps(["update-channels"]); // FIXME: sometimes 1 or 2 update-channels
+=======
+    await contains(".o-mail-MessagingMenuItem", { count: 2 });
+    await expect.waitForSteps(["update-channels", "update-channels-joined"], {
+        ignoreOrder: true,
+    });
+>>>>>>> c932c86ec11c321d6a0b073cff5801ca101264bb
 });
 
 test("Adding attachments", async () => {
