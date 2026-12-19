@@ -12,6 +12,22 @@ class TestPosMargin(TestPoSCommon):
     def setUp(self):
         super(TestPosMargin, self).setUp()
         self.config = self.basic_config
+<<<<<<< 601533b4fbafb8464a647a574c1becb4e04403e9
+||||||| 91da64c4c1c917a07bd80000340388318b0b0b28
+
+        self.stock_location = self.env['stock.warehouse'].create({
+            'partner_id': self.env.user.partner_id.id,
+            'name': 'Stock location',
+            'code': 'WH'
+        }).lot_stock_id
+        self.customer_location = self.env.ref('stock.stock_location_customers')
+        self.supplier_location = self.env.ref('stock.stock_location_suppliers')
+=======
+
+        self.stock_location = self.company_data['default_warehouse'].lot_stock_id
+        self.customer_location = self.env.ref('stock.stock_location_customers')
+        self.supplier_location = self.env.ref('stock.stock_location_suppliers')
+>>>>>>> 17afa7bb7fcfdf419828b694b3968be5fe9540a6
         self.uom_unit = self.env.ref('uom.product_uom_unit')
 
 
