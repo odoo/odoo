@@ -883,8 +883,14 @@
 
                             <t t-set="current_section" t-value="None"/>
                             <t t-set="current_subsection" t-value="None"/>
+<<<<<<< 3c13df3f55f213771ef059c38f89f05fc254bc3d
                             <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or sale_order.company_price_include == 'tax_included') else 'price_subtotal'"/>
                             <t t-set="default_section_uom" t-value="sale_order.env.ref('uom.product_uom_unit')"/>
+||||||| a8c4dcba06716211bf47e095cb3e01b4f669964b
+                            <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or sale_order.company_price_include == 'tax_included') else 'price_subtotal'"/>
+=======
+                            <t t-set="price_field" t-value="'price_total' if (hide_taxes_details or sale_order.document_tax_mode == 'tax_included') else 'price_subtotal'"/>
+>>>>>>> 8e6a63d3552300fcb346662ba3e60218b919cdd0
 
                             <t t-foreach="lines_to_report" t-as="line">
 
