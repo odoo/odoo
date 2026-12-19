@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo.tests import tagged, common, new_test_user
 from odoo import fields
+from odoo.tests import TransactionCase, common, freeze_time, new_test_user, tagged
 
 
 @tagged('at_install', '-post_install')  # LEGACY at_install
@@ -107,3 +106,48 @@ class TestFleet(common.TransactionCase):
         # The daily cron must leave done contracts alone instead of expiring them again.
         self.env['fleet.vehicle.log.contract'].scheduler_manage_contract_expiration()
         self.assertEqual(contract.state, 'done', "The cron should not reopen a done contract.")
+
+
+@tagged('post_install', '-at_install')
+class TestContractDriver(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.abigail, cls.anita, cls.marc = cls.env['res.partner'].create([
+            {'name': 'Abigail'},
+            {'name': 'Anita'},
+            {'name': 'Marc'},
+        ])
+        brand = cls.env['fleet.vehicle.model.brand'].create({'name': 'Audi'})
+        cls.model = cls.env['fleet.vehicle.model'].create({'brand_id': brand.id, 'name': 'A3'})
+
+    @freeze_time('2025-06-15')
+    def test_drivers_history_of_contract_period(self):
+        vehicle = self.env['fleet.vehicle'].create({
+            'model_id': self.model.id,
+            'plan_to_change_vehicle': False,
+        })
+        Log = self.env['fleet.vehicle.assignation.log']
+        log_abigail, log_anita = Log.create([
+            {'vehicle_id': vehicle.id, 'driver_id': self.abigail.id, 'date_start': '2024-01-01', 'date_end': '2024-12-31'},
+            {'vehicle_id': vehicle.id, 'driver_id': self.anita.id, 'date_start': '2025-01-01'},
+        ])
+        contract_2024, contract_spanning, contract_open_ended, contract_closed = self.env['fleet.vehicle.log.contract'].create([
+            {'vehicle_id': vehicle.id, 'start_date': '2024-01-01', 'expiration_date': '2024-12-31'},
+            {'vehicle_id': vehicle.id, 'start_date': '2024-06-01', 'expiration_date': '2025-05-31'},
+            {'vehicle_id': vehicle.id, 'start_date': '2025-03-01', 'expiration_date': False},
+            {'vehicle_id': vehicle.id, 'start_date': '2024-01-01', 'expiration_date': '2024-12-31'},
+        ])
+        contract_closed.action_close()
+
+        for contract, expected_logs in [
+            (contract_2024, log_abigail),
+            (contract_spanning, log_abigail | log_anita),
+            (contract_open_ended, log_anita),
+            (contract_closed, log_abigail),
+        ]:
+            action = contract.open_assignation_logs()
+            self.assertEqual(contract.history_count, len(expected_logs))
+            self.assertEqual(action['res_model'], 'fleet.vehicle.assignation.log')
+            self.assertEqual(Log.search(action['domain']), expected_logs)

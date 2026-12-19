@@ -4,6 +4,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 
 
 class FleetVehicleLogContract(models.Model):
@@ -41,8 +42,9 @@ class FleetVehicleLogContract(models.Model):
     days_left = fields.Integer(compute='_compute_days_left', string='Notification Date')
     expires_today = fields.Boolean(compute='_compute_days_left')
     has_open_contract = fields.Boolean(compute='_compute_has_open_contract')
+    history_count = fields.Integer(compute='_compute_history_count', string='Drivers History Count')
     insurer_id = fields.Many2one('res.partner', 'Vendor')
-    purchaser_id = fields.Many2one(related='vehicle_id.driver_id', string='Driver')
+    purchaser_id = fields.Many2one(related='vehicle_id.driver_id', string='Current Driver')
     ins_ref = fields.Char('Reference', size=64, copy=False)
     state = fields.Selection(
         [('futur', 'New'),
@@ -83,6 +85,27 @@ class FleetVehicleLogContract(models.Model):
         open_contract_keys = {(c.vehicle_id.id, c.cost_subtype_id.id) for c in open_contracts}
         for log_contract in self:
             log_contract.has_open_contract = (log_contract.vehicle_id.id, log_contract.cost_subtype_id.id) in open_contract_keys
+
+    @api.depends('vehicle_id', 'start_date', 'expiration_date')
+    def _compute_history_count(self):
+        logs_by_vehicle = self.env['fleet.vehicle.assignation.log'].search(
+            [('vehicle_id', 'in', self.vehicle_id.ids)],
+        ).grouped('vehicle_id')
+        for contract in self:
+            logs = logs_by_vehicle.get(contract.vehicle_id, self.env['fleet.vehicle.assignation.log'])
+            contract.history_count = len(logs.filtered_domain(contract._get_driver_history_domain()))
+
+    def _get_driver_history_domain(self):
+        """ Domain of the vehicle's driver assignments overlapping the contract period,
+        until today when the contract has no expiration date. """
+        self.ensure_one()
+        domain = Domain('vehicle_id', '=', self.vehicle_id.id) & (
+            Domain('date_start', '=', False)
+            | Domain('date_start', '<=', self.expiration_date or fields.Date.context_today(self))
+        )
+        if self.start_date:
+            domain &= Domain('date_end', '=', False) | Domain('date_end', '>=', self.start_date)
+        return domain
 
     @api.depends('expiration_date', 'state')
     def _compute_days_left(self):
@@ -150,6 +173,15 @@ class FleetVehicleLogContract(models.Model):
     def action_reactivate(self):
         self.write({'state': 'futur'})
         self._update_state()
+
+    def open_assignation_logs(self):
+        self.ensure_one()
+        action = self.vehicle_id.open_assignation_logs()
+        action.update({
+            'name': self.env._('Drivers History'),
+            'domain': self._get_driver_history_domain(),
+        })
+        return action
 
     @api.model
     def scheduler_manage_contract_expiration(self):
