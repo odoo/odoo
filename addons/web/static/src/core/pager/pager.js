@@ -18,17 +18,20 @@ export const pagerBus = new EventBus();
  * or previous).
  * @extends Component
  */
+
+export const pagerPropsSchema = {
+    offset: t.number(),
+    limit: t.number(),
+    total: t.number(),
+    onUpdate: t.function(),
+    isEditable: t.boolean().optional(true),
+    withAccessKey: t.boolean().optional(true),
+    updateTotal: t.function().optional(),
+};
+
 export class Pager extends Component {
     static template = "web.Pager";
-    props = useProps({
-        offset: t.number(),
-        limit: t.number(),
-        total: t.number(),
-        onUpdate: t.function(),
-        isEditable: t.boolean().optional(true),
-        withAccessKey: t.boolean().optional(true),
-        updateTotal: t.function().optional(),
-    });
+    props = useProps(pagerPropsSchema);
 
     inputRef = signal.ref();
 
