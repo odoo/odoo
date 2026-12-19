@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="survey.QandaBoard">
+        <div class="o_survey_qanda_board d-flex flex-column h-100 p-3 overflow-auto">
+            <div class="mb-3">
+                <h2 class="mb-1" t-out="this.state.survey.title"/>
+                <div t-if="this.state.survey.session_state" class="text-muted">
+                    Join with code <strong t-out="this.state.survey.session_code"/> on
+                    <a t-att-href="this.state.survey.session_link" target="_blank" t-out="this.state.survey.session_link"/>
+                </div>
+                <div t-else="" class="text-warning">This Q&amp;A is closed: the audience cannot send questions.</div>
+            </div>
+            <div class="d-flex flex-grow-1 gap-3 overflow-auto">
+                <div t-foreach="this.getColumns()" t-as="column" t-key="column.key"
+                     class="o_survey_qanda_board_column d-flex flex-column flex-fill gap-2">
+                    <h5><t t-out="column.title"/> (<t t-out="column.questions.length"/>)</h5>
+                    <div t-foreach="column.questions" t-as="question" t-key="question.id"
+                         t-attf-class="o_survey_qanda_board_card card p-2 {{question.id === this.getDisplayedQuestionId() ? 'border-primary' : ''}}"
+                         t-att-data-question-id="question.id">
+                        <div class="d-flex justify-content-between gap-2">
+                            <div class="text-break" t-out="question.body"/>
+                            <span class="badge rounded-pill border text-body align-self-start" title="Votes">
+                                <i class="oi" data-icon="keyboard_arrow_up" role="img" aria-hidden="true"/>
+                                <t t-out="question.vote_count"/>
+                            </span>
+                        </div>
+                        <div class="text-muted small" t-if="question.author_name" t-out="question.author_name"/>
+                        <div t-if="question.state === 'answered'" class="alert alert-success text-break mt-2 mb-0 py-1"
+                             t-out="question.answer"/>
+                        <textarea class="o_survey_qanda_board_answer form-control form-control-sm mt-2" rows="1"
+                                  placeholder="Type an answer..."
+                                  t-att-value="this.state.drafts[question.id] ?? question.answer ?? ''"
+                                  t-on-input="(ev) => this.state.drafts[question.id] = ev.target.value"/>
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <button class="btn btn-sm btn-primary" t-on-click="() => this.onAnswer(question)">Answer</button>
+                            <button t-if="question.id === this.getDisplayedQuestionId()"
+                                    class="btn btn-sm btn-secondary" t-on-click="() => this.onHideFromScreen()">Hide from screen</button>
+                            <button t-else=""
+                                    class="btn btn-sm btn-secondary" t-on-click="() => this.onShowOnScreen(question)">Show on screen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

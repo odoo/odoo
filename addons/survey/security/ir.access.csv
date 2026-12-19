@@ -11,18 +11,21 @@ survey_question_answer_rule_survey_user,Survey question answer: officer: unrestr
                     '|', ('question_id.survey_id.restrict_user_ids', 'in', user.id), ('matrix_question_id.survey_id.restrict_user_ids', 'in', user.id),
                     '|', ('question_id.survey_id.restrict_user_ids', '=', False), ('matrix_question_id.survey_id.restrict_user_ids', '=', False)]
             "
-survey_user_input_rule_survey_manager,Survey user input: manager: all non specialized surveys,survey.user_input,survey.group_survey_manager,crud,"[('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'survey'))]"
+survey_audience_question_rule_survey_manager,Survey audience question: manager: all,survey.audience.question,survey.group_survey_manager,crud,
+survey_audience_question_rule_survey_user,Survey audience question: officer: unrestricted survey or in restricted users,survey.audience.question,survey.group_survey_user,crud,"[
+                '|', ('survey_id.restrict_user_ids', 'in', user.id), ('survey_id.restrict_user_ids', '=', False)]"
+survey_user_input_rule_survey_manager,Survey user input: manager: all non specialized surveys,survey.user_input,survey.group_survey_manager,crud,"[('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'qanda', 'survey'))]"
 survey_user_input_rule_survey_user,Survey user input: officer: unrestricted survey or in restricted users,survey.user_input,survey.group_survey_user,crud,"[
-                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'survey')),
+                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'qanda', 'survey')),
                 '|', ('survey_id.restrict_user_ids', 'in', user.id),
                      ('survey_id.restrict_user_ids', '=', False)]"
 survey_user_input_line_rule_survey_user,Survey user input line: officer: unrestricted survey or in restricted users,survey.user_input.line,survey.group_survey_user,r,"[
-                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'survey')),
+                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'qanda', 'survey')),
                 '|', ('survey_id.restrict_user_ids', 'in', user.id),
                      ('survey_id.restrict_user_ids', '=', False)]"
-survey_user_input_line_rule_survey_manager,Survey user input line: manager: all non specialized surveys,survey.user_input.line,survey.group_survey_manager,crud,"[('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'survey'))]"
+survey_user_input_line_rule_survey_manager,Survey user input line: manager: all non specialized surveys,survey.user_input.line,survey.group_survey_manager,crud,"[('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'qanda', 'survey'))]"
 survey_user_input_line_rule_survey_user_1,Survey user input line: officer: unrestricted survey or in restricted users,survey.user_input.line,survey.group_survey_manager,crud,"[
-                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'survey')),
+                '&', ('survey_id.survey_type', 'in', ('assessment', 'custom', 'live_session', 'qanda', 'survey')),
                 '|', ('survey_id.restrict_user_ids', 'in', user.id),
                      ('survey_id.restrict_user_ids', '=', False)]"
 access_gamification_badge_survey_user,gamification.badge.survey.user,gamification.badge,survey.group_survey_user,crud,
