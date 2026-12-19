@@ -33,6 +33,35 @@ import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embeddi
  */
 
 describe("Selection collapsed", () => {
+    test("should delete a block after inline content", async () => {
+        // The template's indentation before the island's closing tag.
+        const indent = "\n    ";
+        const island = (content) =>
+            `<section contenteditable="false"><div class="container" contenteditable="true">${content}${indent}</div></section>`;
+        const button = `<a href="/c" class="oe_unremovable btn btn-primary">Contact Us</a>`;
+
+        // An empty block.
+        await testEditor({
+            contentBefore: island(`${button}<p>[]<br></p>`),
+            stepFunction: deleteBackward,
+            contentAfter: island(`${button}[]`),
+        });
+
+        // Invisible text after the block: no line break.
+        await testEditor({
+            contentBefore: `<div>ab<p>[]<br></p>${indent}</div>`,
+            stepFunction: deleteBackward,
+            contentAfter: `<div>ab[]${indent}</div>`,
+        });
+
+        // A block with text: the text joins the line.
+        await testEditor({
+            contentBefore: island(`${button}<p>[]cd</p>`),
+            stepFunction: deleteBackward,
+            contentAfter: island(`${button}[]cd`),
+        });
+    });
+
     describe("Basic", () => {
         test("should do nothing (1)", async () => {
             // TODO the addition of <br/> "correction" part was judged
