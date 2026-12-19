@@ -693,7 +693,7 @@ class TestUi(PosHttpCommon):
 
         self.create_pos_product('Test Product 1', 100, barcode='1234567890123', default_code='TESTPROD1')
         self.create_pos_product('Test Product 2', 100, barcode='1234567890124', default_code='TESTPROD2')
-        self.create_pos_product('Apple', 100)
+        self.create_pos_product('Big Green Apple', 100)
         self.create_pos_product('galaxy', 100)
         self.create_pos_product('1234567890123', 100)
 

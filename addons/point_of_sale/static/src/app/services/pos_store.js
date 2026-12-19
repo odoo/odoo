@@ -2812,13 +2812,14 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     getProductsBySearchWord(searchWord, products) {
-        const query = normalize(searchWord);
+        const wordsToFind = normalize(searchWord).split(/\s+/).filter(Boolean);
+        const query = wordsToFind.join(" ");
         const matches = [];
 
         for (const product of products) {
             const searchStr = product.searchString;
 
-            if (searchStr.includes(query)) {
+            if (wordsToFind.every((word) => searchStr.includes(word))) {
                 const normName = product.normalizedName;
                 matches.push({
                     product: product,
