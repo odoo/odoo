@@ -1268,7 +1268,12 @@ test("allow tab navigation in messaging menu", async () => {
     await waitFor(".o-mail-NotificationItem:has(:text('General'))");
     await click(".o-mail-SearchInput input");
     expect(".o-mail-SearchInput input").toBeFocused();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
+        await press("Tab");
+        await animationFrame();
+    }
+    expect(".o-mail-MessagingMenu-moreActions").toBeFocused();
+    for (let i = 0; i < 2; i++) {
         await press("Tab");
         await animationFrame();
     }
