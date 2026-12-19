@@ -44,7 +44,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-12-02 12:33+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-s19-2/mail/"
@@ -4032,6 +4032,11 @@ msgid "Default User"
 msgstr "Oletuskäyttäjä"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4346,6 +4351,7 @@ msgstr "Hylkää varoitus"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -6084,6 +6090,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -14691,6 +14698,12 @@ msgstr "Sinulla ei ole oikeutta lähettää tätä ajastettua viestiä"
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/res_users.py:0
 #, fuzzy
 msgid "You are not allowed to test personal mail servers."
@@ -15365,12 +15378,6 @@ msgid "has just assigned you the following activity:"
 msgstr "on juuri antanut sinulle seuraavan tehtävän:"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "tunniste"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -15698,6 +15705,9 @@ msgstr "“%s”"
 #, fuzzy
 msgid "🔒 Private"
 msgstr "🔒 Yksityinen"
+
+#~ msgid "id"
+#~ msgstr "tunniste"
 
 #~ msgid "Only administrators can modify 'model' and 'res_id' fields."
 #~ msgstr "Vain ylläpitäjät voivat muokata 'model' ja 'res_id' -kenttiä."

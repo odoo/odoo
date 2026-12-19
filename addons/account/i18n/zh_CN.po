@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-06-13 13:58+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -9480,6 +9480,7 @@ msgstr "办公家具设备"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "未来活动"
 
@@ -11818,6 +11819,7 @@ msgstr "延迟"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "最近活动"
 
@@ -12678,6 +12680,7 @@ msgstr "乘数取决于单据类型，将价格转换为余额"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "我的活动"
 
@@ -18669,11 +18672,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "报表上定义的分节，不可再包含分节。"
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "已选择的"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "所选日期"
@@ -19444,6 +19442,7 @@ msgstr "今天"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "今日活动"
 
@@ -21532,13 +21531,6 @@ msgid "[Partner id]"
 msgstr "[业务伙伴ID]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "启用账单币别"
@@ -21562,11 +21554,6 @@ msgstr "所有"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "以下项目的金额："
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "且将不会自动过账。"
 
 #. module: account
 #. odoo-javascript
@@ -21758,19 +21745,6 @@ msgid "here"
 msgstr "此处"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "在"
@@ -21781,12 +21755,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr "整体，不包括与客户所在国家/地区法律相关的任何成本。"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -21822,18 +21790,6 @@ msgid "listed below for this vendor."
 msgstr "关于此供应商的信息列出如下。"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_lock_exception.py:0
-msgid "move_id"
-msgstr "move_id"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -21861,12 +21817,6 @@ msgstr "或"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "之外"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -21993,11 +21943,6 @@ msgstr "如果延迟付款，将授权暂停提供任何服务，无需事先通
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr "将被过账。其中一些可能是未来日期或需要哈希处理，"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "将使用哈希校验码确保数据完整性。"
 
@@ -22063,6 +22008,34 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} 自助开票发票（参考号 {{ object.name or 'n/"
 "a' }}）"
+
+#~ msgid "The selected"
+#~ msgstr "已选择的"
+
+#, fuzzy
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "且将不会自动过账。"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_id"
+#~ msgstr "move_id"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr "将被过账。其中一些可能是未来日期或需要哈希处理，"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

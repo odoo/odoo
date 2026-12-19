@@ -6,10 +6,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~19.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:35+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-12-11 17:35+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
@@ -42,7 +43,9 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.layout_invoices_generated_by_odoo
 msgid ""
-"<span style=\"font-size: 16px; font-weight: bold; color: #ffffff; display: inline-block; vertical-align: middle; text-transform: uppercase; margin: 0px 8px; letter-spacing: 0.5px;\">\n"
+"<span style=\"font-size: 16px; font-weight: bold; color: #ffffff; display: "
+"inline-block; vertical-align: middle; text-transform: uppercase; margin: 0px "
+"8px; letter-spacing: 0.5px;\">\n"
 "                        Preview\n"
 "                    </span>"
 msgstr ""
@@ -107,8 +110,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"At least one of the following fields %(field_list)s is required on "
-"%(record)s."
+"At least one of the following fields %(field_list)s is required on %"
+"(record)s."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -242,7 +245,8 @@ msgstr ""
 #: model:ir.model.fields,help:account_edi_ubl_cii.field_res_users__peppol_eas
 msgid ""
 "Code used to identify the Endpoint for BIS Billing 3.0 and its derivatives.\n"
-"             List available at https://docs.peppol.eu/poacc/billing/3.0/codelist/eas/"
+"             List available at https://docs.peppol.eu/poacc/billing/3.0/"
+"codelist/eas/"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -304,8 +308,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"Could not retrieve a partner corresponding to '%s' with the same endpoint. A"
-" new partner was created."
+"Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
+"new partner was created."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -320,8 +324,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"Could not retrieve currency: %s. Did you enable the multicurrency option and"
-" activate the currency?"
+"Could not retrieve currency: %s. Did you enable the multicurrency option and "
+"activate the currency?"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -336,8 +340,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was"
-" created."
+"Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
+"created."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -350,8 +354,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"Could not retrieve the tax: %(amount)s %% for the document level "
-"allowance/charge."
+"Could not retrieve the tax: %(amount)s %% for the document level allowance/"
+"charge."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -996,6 +1000,11 @@ msgid "Odoo"
 msgstr ""
 
 #. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0248
+msgid "Oman VAT Identification Number (VATIN)"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid "Other Errors:"
@@ -1065,8 +1074,8 @@ msgstr ""
 msgid ""
 "Reverse charge: In the absence of a written objection within one month of "
 "receipt of the invoice, the customer is deemed to acknowledge that they are "
-"a taxable person required to file periodic returns. If this condition is not"
-" met, the customer will be liable for the payment of the tax, interest, and "
+"a taxable person required to file periodic returns. If this condition is not "
+"met, the customer will be liable for the payment of the tax, interest, and "
 "penalties due in relation to this condition."
 msgstr ""
 
@@ -1251,8 +1260,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
 msgid ""
-"Taxes of category 'Service outside scope of tax' shall not be mixed with tax"
-" from other categories. You should split your invoice in two"
+"Taxes of category 'Service outside scope of tax' shall not be mixed with tax "
+"from other categories. You should split your invoice in two"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1282,8 +1291,8 @@ msgstr ""
 #: code:addons/account_edi_ubl_cii/models/res_partner.py:0
 msgid ""
 "The Peppol endpoint is not valid. Please enter a valid 10-digit Tax "
-"Identification Number (TIN). If your business is VAT-registered, this is the"
-" first 10 digits of your 15-digit TRN. Expected format: 1001234567."
+"Identification Number (TIN). If your business is VAT-registered, this is the "
+"first 10 digits of your 15-digit TRN. Expected format: 1001234567."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1303,8 +1312,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 msgid ""
-"The Unit of Measure '%(uom)s' (from unit code '%(code)s') was ignored on the"
-" line for product '%(product)s' because it is not compatible with the "
+"The Unit of Measure '%(uom)s' (from unit code '%(code)s') was ignored on the "
+"line for product '%(product)s' because it is not compatible with the "
 "product's Unit of Measure '%(product_uom)s'. The UoM was left empty."
 msgstr ""
 
@@ -1361,8 +1370,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_cii.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py:0
-msgid ""
-"The field 'Sanitized Account Number' is required on the Recipient Bank."
+msgid "The field 'Sanitized Account Number' is required on the Recipient Bank."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1393,7 +1401,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.layout_invoices_generated_by_odoo
 msgid ""
 "This is a visual representation of the xml content.<br/>\n"
-"                    <strong style=\"color: #495057;\">It is not an official document.</strong>"
+"                    <strong style=\"color: #495057;\">It is not an official "
+"document.</strong>"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1638,8 +1647,8 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-eu-135-1
 msgid ""
-"VATEX-EU-135-1 - Exempt based on article 135, section 1 of Council Directive"
-" 2006/112/EC"
+"VATEX-EU-135-1 - Exempt based on article 135, section 1 of Council Directive "
+"2006/112/EC"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1925,8 +1934,8 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-298sexdeciesa
 msgid ""
-"VATEX-FR-298SEXDECIESA - Exempt based on article 298 sexdecies A of the Code"
-" Général des Impôts (CGI ; General tax code)"
+"VATEX-FR-298SEXDECIESA - Exempt based on article 298 sexdecies A of the Code "
+"Général des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -1939,50 +1948,50 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-1
 msgid ""
-"VATEX-FR-CGI261-1 - Exempt based on 1 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-1 - Exempt based on 1 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-2
 msgid ""
-"VATEX-FR-CGI261-2 - Exempt based on 2 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-2 - Exempt based on 2 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-3
 msgid ""
-"VATEX-FR-CGI261-3 - Exempt based on 3 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-3 - Exempt based on 3 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-4
 msgid ""
-"VATEX-FR-CGI261-4 - Exempt based on 4 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-4 - Exempt based on 4 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-5
 msgid ""
-"VATEX-FR-CGI261-5 - Exempt based on 5 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-5 - Exempt based on 5 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-7
 msgid ""
-"VATEX-FR-CGI261-7 - Exempt based on 7 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-7 - Exempt based on 7 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261-8
 msgid ""
-"VATEX-FR-CGI261-8 - Exempt based on 8 of article 261 of the Code Général des"
-" Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261-8 - Exempt based on 8 of article 261 of the Code Général des "
+"Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -2002,29 +2011,29 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261c-1
 msgid ""
-"VATEX-FR-CGI261C-1 - Exempt based on 1° of article 261 C of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261C-1 - Exempt based on 1° of article 261 C of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261c-2
 msgid ""
-"VATEX-FR-CGI261C-2 - Exempt based on 2° of article 261 C of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261C-2 - Exempt based on 2° of article 261 C of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261c-3
 msgid ""
-"VATEX-FR-CGI261C-3 - Exempt based on 3° of article 261 C of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261C-3 - Exempt based on 3° of article 261 C of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261d-1
 msgid ""
-"VATEX-FR-CGI261D-1 - Exempt based on 1° of article 261 D of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261D-1 - Exempt based on 1° of article 261 D of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -2037,44 +2046,44 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261d-2
 msgid ""
-"VATEX-FR-CGI261D-2 - Exempt based on 2° of article 261 D of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261D-2 - Exempt based on 2° of article 261 D of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261d-3
 msgid ""
-"VATEX-FR-CGI261D-3 - Exempt based on 3° of article 261 D of the Code Général"
-" des Impôts (CGI ; General tax code) Exonération de TVA - Article 261 D-3° "
-"du Code Général des Impôts"
+"VATEX-FR-CGI261D-3 - Exempt based on 3° of article 261 D of the Code Général "
+"des Impôts (CGI ; General tax code) Exonération de TVA - Article 261 D-3° du "
+"Code Général des Impôts"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261d-4
 msgid ""
-"VATEX-FR-CGI261D-4 - Exempt based on 4° of article 261 D of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261D-4 - Exempt based on 4° of article 261 D of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261e-1
 msgid ""
-"VATEX-FR-CGI261E-1 - Exempt based on 1° of article 261 E of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261E-1 - Exempt based on 1° of article 261 E of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi261e-2
 msgid ""
-"VATEX-FR-CGI261E-2 - Exempt based on 2° of article 261 E of the Code Général"
-" des Impôts (CGI ; General tax code)"
+"VATEX-FR-CGI261E-2 - Exempt based on 2° of article 261 E of the Code Général "
+"des Impôts (CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi275
 msgid ""
-"VATEX-FR-CGI275 - Exempt based on article 275 of the Code Général des Impôts"
-" (CGI ; General tax code)"
+"VATEX-FR-CGI275 - Exempt based on article 275 of the Code Général des Impôts "
+"(CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -2087,8 +2096,8 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-cgi295
 msgid ""
-"VATEX-FR-CGI295 - Exempt based on article 295 of the Code Général des Impôts"
-" (CGI ; General tax code)"
+"VATEX-FR-CGI295 - Exempt based on article 295 of the Code Général des Impôts "
+"(CGI ; General tax code)"
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -2160,8 +2169,8 @@ msgstr ""
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py:0
 msgid ""
 "You should include at least one tax per invoice line. [BR-CO-04]-Each "
-"Invoice line (BG-25) shall be categorized with an Invoiced item VAT category"
-" code (BT-151)."
+"Invoice line (BG-25) shall be categorized with an Invoiced item VAT category "
+"code (BT-151)."
 msgstr ""
 
 #. module: account_edi_ubl_cii
@@ -2186,6 +2195,12 @@ msgid ""
 msgstr ""
 
 #. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
+msgid "customer"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_res_partner__invoice_edi_format
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_res_users__invoice_edi_format
 msgid "eInvoice format"
@@ -2199,6 +2214,12 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "fx"
+msgstr ""
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
+msgid "supplier"
 msgstr ""
 
 #. module: account_edi_ubl_cii

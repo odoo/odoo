@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-31 17:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-06-20 15:05+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-2/stock/"
@@ -7478,12 +7478,14 @@ msgstr "Movimenti prodotto (riga movimento di magazzino)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Quantità di prodotto confermata"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "Quantità di prodotto aggiornata"
 
@@ -12240,13 +12242,6 @@ msgid "from location"
 msgstr "dall'ubicazione"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "in"
@@ -12349,6 +12344,9 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Buono di consegna (Ref {{ object.name or 'n/"
 "a' }})"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid "1.00"
 #~ msgstr "1,00"

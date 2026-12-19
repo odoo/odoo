@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-03 18:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-07-31 08:28+0000\n"
 "Last-Translator: \"Marianna Ciofani (cima)\" <cima@odoo.com>\n"
 "Language-Team: Italian <https://translate.odoo.com/projects/odoo-s19-2/"
@@ -279,8 +279,8 @@ msgstr ""
 "    Non disponi ancora dell'accesso al nostro database tramite il portale.\n"
 "    <t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
 "ctx['partner_id'].user_id.email and 'your account manager %s (%s)' % "
-"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or 'us'\">"
-"Contattaci</t>.<br/>\n"
+"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or "
+"'us'\">Contattaci</t>.<br/>\n"
 "</t>\n"
 "Il lead verrà inviato a un altro partner se non contatti il lead prima di 20 "
 "giorni.<br/><br/>\n"
@@ -644,7 +644,8 @@ msgstr "Attività future"
 #. module: website_crm_partner_assign
 #: model:mail.template,subject:website_crm_partner_assign.email_template_lead_forward_mail
 msgid "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
-msgstr "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
+msgstr ""
+"Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
 
 #. module: website_crm_partner_assign
 #: model:ir.model.fields,field_description:website_crm_partner_assign.field_crm_lead__partner_latitude
@@ -1336,18 +1337,6 @@ msgid "a single partner: manual selection of partner"
 msgstr "partner singolo: selezione manuale del partner"
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr "activity_date_deadline"
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr "activity_ids"
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr "al"
@@ -1381,14 +1370,14 @@ msgstr ""
 "alcuni partner: assegnazione automatica, utilizzando le coordinate GPS e i "
 "livelli dei partner"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr "user_id"
+#~ msgid "activity_date_deadline"
+#~ msgstr "activity_date_deadline"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
-msgstr "won_status"
+#~ msgid "activity_ids"
+#~ msgstr "activity_ids"
+
+#~ msgid "user_id"
+#~ msgstr "user_id"
+
+#~ msgid "won_status"
+#~ msgstr "won_status"

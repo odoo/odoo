@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-05-22 17:40+0000\n"
-"PO-Revision-Date: 2026-12-04 18:41+0000\n"
+"PO-Revision-Date: 2026-12-15 14:37+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-2/"
 "maintenance/es/>\n"
@@ -51,8 +51,8 @@ msgid ""
 "A Python dictionary that will be evaluated to provide default values when "
 "creating new records for this alias."
 msgstr ""
-"Un diccionario Python que será evaluado para proporcionar valores por "
-"defecto al crear nuevos registros para este alias."
+"Un diccionario de Python que se evaluará para proporcionar valores "
+"predeterminados al crear nuevos registros para este alias."
 
 #. module: maintenance
 #: model:maintenance.equipment,name:maintenance.equipment_computer3
@@ -83,13 +83,13 @@ msgstr "Actividades"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_exception_decoration
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Decoración de Actividad de Excepción"
+msgstr "Decoración de actividad de excepción"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_plans_ids
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__activity_plans_ids
 msgid "Activity Plans"
-msgstr ""
+msgstr "Planes de actividad"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_state
@@ -194,13 +194,13 @@ msgstr "Todos"
 #. module: maintenance
 #: model:ir.model.constraint,message:maintenance.constraint_maintenance_equipment_serial_no
 msgid "Another asset already exists with this serial number!"
-msgstr "¡Existe otro activo con este número de serie!"
+msgstr "¡Ya existe otro activo con este número de serie!"
 
 #. module: maintenance
 #: model:ir.model.fields.selection,name:maintenance.selection__maintenance_request__state__approved
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_search
 msgid "Approved"
-msgstr ""
+msgstr "Aprobada"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_view_form
@@ -269,7 +269,7 @@ msgstr "Nombre de categoría"
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_search
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_kanban
 msgid "Changes Requested"
-msgstr ""
+msgstr "Cambios solicitados"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__close_date
@@ -282,7 +282,7 @@ msgstr "Fecha de cierre"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__color
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__color
 msgid "Color Index"
-msgstr "Índice de Colores"
+msgstr "Índice de colores"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment_category__note
@@ -302,7 +302,7 @@ msgstr "Compañía"
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__estimated_next_failure
 #: model:ir.model.fields,help:maintenance.field_maintenance_mixin__estimated_next_failure
 msgid "Computed as Latest Failure Date + MTBF"
-msgstr "Se calcula como fecha del último fallo + Tiempo medio entre fallos"
+msgstr "Calculado como fecha del último fallo + MTBF"
 
 #. module: maintenance
 #: model:maintenance.equipment.category,name:maintenance.equipment_computer
@@ -378,7 +378,7 @@ msgstr "Mensaje rebotado personalizado"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_res_config_settings__module_maintenance_worksheet
 msgid "Custom Maintenance Worksheets"
-msgstr "Hojas de trabajo personalizadas para mantenimiento"
+msgstr "Hojas de trabajo personalizadas de mantenimiento"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.res_config_settings_view_form
@@ -396,8 +396,8 @@ msgid ""
 "Date the maintenance team plans the maintenance.  It should not differ much "
 "from the Request Date. "
 msgstr ""
-"Fecha en que el equipo de mantenimiento planifica el mantenimiento. No debe "
-"diferir mucho de la fecha de solicitud. "
+"Fecha en la que el equipo de mantenimiento planifica el mantenimiento. No "
+"debe diferir mucho de la fecha de solicitud. "
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_request__close_date
@@ -412,7 +412,7 @@ msgstr "Días"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__alias_defaults
 msgid "Default Values"
-msgstr "Valores por defecto"
+msgstr "Valores predeterminados"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_kanban
@@ -475,14 +475,13 @@ msgstr "Alias de correo electrónico"
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__alias_id
 msgid "Email alias for this maintenance team."
-msgstr "Alias de correo pera este equipo de mantenimiento."
+msgstr "Alias de correo para este equipo de mantenimiento."
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__alias_domain
 msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
 msgstr ""
-"Dominio del correo electrónico, p. ej. \"ejemplo.com\" en "
-"\"odoo@ejemplo.com\""
+"Dominio de correo electrónico, p. ej., «ejemplo.com» en «odoo@ejemplo.com»"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__repeat_until
@@ -535,7 +534,7 @@ msgstr "Número de equipos"
 #. module: maintenance
 #: model:res.groups,name:maintenance.group_equipment_manager
 msgid "Equipment Manager"
-msgstr "Gerente de equipos"
+msgstr "Responsable de equipos"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__name
@@ -562,20 +561,20 @@ msgstr "Tiempo estimado antes del próximo fallo (en días)"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__expected_mtbf
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_mixin__expected_mtbf
 msgid "Expected MTBF"
-msgstr "Tiempo medio entre fallos estimado"
+msgstr "MTBF previsto"
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__expected_mtbf
 #: model:ir.model.fields,help:maintenance.field_maintenance_mixin__expected_mtbf
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_view_form
 msgid "Expected Mean Time Between Failure"
-msgstr "Tiempo medio entre fallos estimado"
+msgstr "Tiempo medio entre fallos previsto"
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_request__schedule_end
 msgid "Expected completion date and time of the maintenance request."
 msgstr ""
-"Fecha y hora previstas para la finalización de la solicitud de mantenimiento."
+"Fecha y hora previstas de finalización de la solicitud de mantenimiento."
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment_category__fold
@@ -592,7 +591,7 @@ msgstr "Plegado en el flujo de mantenimiento"
 #: model_terms:ir.actions.act_window,help:maintenance.maintenance_request_action_reports
 msgid ""
 "Follow the process of the request and communicate with the collaborator."
-msgstr "Siga el proceso de la solicitud y comuníquese con el colaborador."
+msgstr "Sigue el proceso de la solicitud y comunícate con el colaborador."
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__message_follower_ids
@@ -670,8 +669,8 @@ msgid ""
 "ID of the parent record holding the alias (example: project holding the task "
 "creation alias)"
 msgstr ""
-"ID del registro padre que tiene el alias. (ejemplo: el proyecto que contiene "
-"el alias para la creación de tareas)"
+"ID del registro principal que contiene el alias (por ejemplo: el proyecto "
+"que contiene el alias de creación de tareas)"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_exception_icon
@@ -690,7 +689,7 @@ msgstr "Icono para indicar una actividad de excepción."
 #: model:ir.model.fields,help:maintenance.field_maintenance_request__message_needaction
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
+msgstr "Si está marcada, hay nuevos mensajes que requieren tu atención."
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__message_has_error
@@ -706,14 +705,14 @@ msgid ""
 "instead of the default message."
 msgstr ""
 "Si se configura, este contenido se enviará automáticamente a usuarios no "
-"autorizados en lugar del mensaje por defecto."
+"autorizados en lugar del mensaje predeterminado."
 
 #. module: maintenance
 #: model:ir.model.fields.selection,name:maintenance.selection__maintenance_request__state__normal
 #: model:maintenance.stage,name:maintenance.stage_1
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_search
 msgid "In Progress"
-msgstr "En proceso"
+msgstr "En curso"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_form
@@ -775,12 +774,12 @@ msgstr "Fecha del último fallo"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__alias_incoming_local
 msgid "Local-part based incoming detection"
-msgstr "Detección de entradas basada en partes locales"
+msgstr "Detección de entradas basada en la parte local"
 
 #. module: maintenance
 #: model:ir.ui.menu,name:maintenance.menu_m_reports_losses
 msgid "Losses Analysis"
-msgstr "Análisis de las pérdidas"
+msgstr "Análisis de pérdidas"
 
 #. module: maintenance
 #: model:ir.model.fields.selection,name:maintenance.selection__maintenance_request__priority__1
@@ -791,13 +790,13 @@ msgstr "Baja"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__mtbf
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_mixin__mtbf
 msgid "MTBF"
-msgstr "Tiempo medio entre fallos"
+msgstr "MTBF"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__mttr
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_mixin__mttr
 msgid "MTTR"
-msgstr "Tiempo medio de reparación"
+msgstr "MTTR"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__maintenance_ids
@@ -832,7 +831,7 @@ msgstr "Categoría de equipo de mantenimiento"
 #. module: maintenance
 #: model:ir.model,name:maintenance.model_maintenance_mixin
 msgid "Maintenance Maintained Item"
-msgstr "Mantenimiento de los artículos revisados"
+msgstr "Elemento mantenido"
 
 #. module: maintenance
 #: model:ir.model,name:maintenance.model_maintenance_request
@@ -916,7 +915,7 @@ msgstr "Equipos de mantenimiento"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__maintenance_type
 msgid "Maintenance Type"
-msgstr "Tipos de mantenimiento"
+msgstr "Tipo de mantenimiento"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_view_form
@@ -929,8 +928,8 @@ msgstr "Tiempo medio entre fallos"
 msgid ""
 "Mean Time Between Failure, computed based on done corrective maintenances."
 msgstr ""
-"Tiempo medio entre fallos, calculado según los mantenimientos correctivos "
-"realizados."
+"Tiempo medio entre fallos, calculado a partir de los mantenimientos "
+"correctivos realizados."
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__mttr
@@ -1011,7 +1010,7 @@ msgstr "Nueva solicitud"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_calendar_event_id
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Siguiente evento en el calendario de actividades."
+msgstr "Siguiente evento en el calendario de actividades"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_date_deadline
@@ -1029,7 +1028,7 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__activity_type_id
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tipo de la siguiente actividad"
+msgstr "Tipo de siguiente actividad"
 
 #. module: maintenance
 #: model:ir.model.fields.selection,name:maintenance.selection__maintenance_request__priority__2
@@ -1066,17 +1065,17 @@ msgstr "Número de solicitudes programadas"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__todo_request_count_unscheduled
 msgid "Number of Requests Unscheduled"
-msgstr "Número de solicitudes desbloqueadas"
+msgstr "Número de solicitudes sin programar"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__todo_request_count_high_priority
 msgid "Number of Requests in High Priority"
-msgstr "Número de solicitudes en alta prioridad"
+msgstr "Número de solicitudes de prioridad alta"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__todo_request_count_changes_requested
 msgid "Number of Requests with Changes Requested"
-msgstr ""
+msgstr "Número de solicitudes con cambios solicitados"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_equipment__message_has_error_counter
@@ -1090,7 +1089,7 @@ msgstr "Número de errores"
 #: model:ir.model.fields,help:maintenance.field_maintenance_request__message_needaction_counter
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr "Número de mensajes que requieren una acción"
+msgstr "Número de mensajes que requieren acción"
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__message_has_error_counter
@@ -1103,7 +1102,7 @@ msgstr "Número de mensajes con error de envío"
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_search
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_kanban
 msgid "Open"
-msgstr ""
+msgstr "Abrir"
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__alias_force_thread_id
@@ -1113,8 +1112,8 @@ msgid ""
 "creation of new records completely."
 msgstr ""
 "ID opcional de un hilo (registro) al que se adjuntarán todos los mensajes "
-"entrantes, incluso si no fueron respuestas del mismo. Si se establece, se "
-"deshabilitará completamente la creación de nuevos registros."
+"entrantes, incluso si no responden a él. Si se configura, se desactivará por "
+"completo la creación de nuevos registros."
 
 #. module: maintenance
 #: model:ir.ui.menu,name:maintenance.menu_m_reports_oee
@@ -1132,12 +1131,12 @@ msgstr "Propietario"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__alias_parent_model_id
 msgid "Parent Model"
-msgstr "Modelo padre"
+msgstr "Modelo principal"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__alias_parent_thread_id
 msgid "Parent Record Thread ID"
-msgstr "ID del hilo del registro padre"
+msgstr "ID de hilo del registro principal"
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_team__alias_parent_model_id
@@ -1146,9 +1145,9 @@ msgid ""
 "necessarily the model given by alias_model_id (example: project "
 "(parent_model) and task (model))"
 msgstr ""
-"Modelo padre que contiene el alias. El modelo que contiene la referencia del "
-"alias no es necesariamente el modelo dado por alias_model_id (example: "
-"project (parent_model) and task (model))"
+"Modelo principal que contiene el alias. El modelo que contiene la referencia "
+"del alias no coincide necesariamente con el indicado en alias_model_id (por "
+"ejemplo: proyecto (modelo principal) y tarea (modelo))"
 
 #. module: maintenance
 #: model:maintenance.equipment.category,name:maintenance.equipment_phone
@@ -1164,12 +1163,12 @@ msgid ""
 "- followers: only followers of the related document or members of following "
 "channels\n"
 msgstr ""
-"Política para enviar un mensaje en el documento usando la pasarela de "
+"Política para publicar un mensaje en el documento a través de la pasarela de "
 "correo.\n"
-"- Todos: cualquiera puede enviar\n"
-"- Contactos: sólo contactos autenticados\n"
-"- Seguidores: sólo seguidores del documento relacionado o miembros de los "
-"siguientes canales\n"
+"- Todos: cualquiera puede publicar\n"
+"- Contactos: solo contactos autenticados\n"
+"- Seguidores: solo seguidores del documento relacionado o miembros de los "
+"canales siguientes\n"
 
 #. module: maintenance
 #: model:ir.model.fields.selection,name:maintenance.selection__maintenance_request__maintenance_type__preventive
@@ -1205,7 +1204,7 @@ msgstr "Color del registro"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_team__alias_force_thread_id
 msgid "Record Thread ID"
-msgstr "ID del hilo de registro"
+msgstr "ID de hilo de registro"
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__recurring_maintenance
@@ -1302,6 +1301,8 @@ msgstr "Fecha programada"
 msgid ""
 "Scheduled Date and Scheduled End must either both be set or both be empty."
 msgstr ""
+"Ambas, la fecha prevista y la fecha de fin prevista, deben estar "
+"configuradas o vacías."
 
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__schedule_end
@@ -1346,7 +1347,7 @@ msgstr "Ajustes"
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_view_search
 msgid "Show all records whose next activity date is past"
 msgstr ""
-"Mostrar todos los registros cuya próxima fecha de actividad haya pasado"
+"Mostrar todos los registros cuya fecha de próxima actividad ya haya pasado"
 
 #. module: maintenance
 #: model:maintenance.equipment.category,name:maintenance.equipment_software
@@ -1367,7 +1368,7 @@ msgstr "Etapas"
 #. module: maintenance
 #: model:ir.model.fields,field_description:maintenance.field_maintenance_request__state
 msgid "State"
-msgstr ""
+msgstr "Estado"
 
 #. module: maintenance
 #: model:mail.message.subtype,name:maintenance.mt_req_status
@@ -1385,7 +1386,7 @@ msgid ""
 msgstr ""
 "Estado según las actividades\n"
 "Vencida: la fecha límite ya ha pasado\n"
-"Hoy: la fecha límite es hoy\n"
+"Hoy: la fecha de actividad es hoy\n"
 "Planificada: actividades futuras."
 
 #. module: maintenance
@@ -1467,13 +1468,13 @@ msgstr "El intervalo de repetición no puede ser menor que 1."
 #. module: maintenance
 #: model:res.groups,comment:maintenance.group_equipment_manager
 msgid "The user will be able to manage equipment."
-msgstr "El usuario será capaz de gestionar el equipo."
+msgstr "Permite gestionar equipos."
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__effective_date
 #: model:ir.model.fields,help:maintenance.field_maintenance_mixin__effective_date
 msgid "This date will be used to compute the Mean Time Between Failure."
-msgstr "Esta fecha se usará para calcular el tiempo medio entre fallos."
+msgstr "Esta fecha se utilizará para calcular el tiempo medio entre fallos."
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_kanban
@@ -1499,10 +1500,9 @@ msgid ""
 "                You will be able to manage allocations, issues and "
 "maintenance of your equipment."
 msgstr ""
-"Realice un seguimiento de los equipos y vincúlelos a un empleado o "
-"departamento.\n"
-"                Podrá gestionar las asignaciones, los problemas y el "
-"mantenimiento de sus equipos."
+"Haz seguimiento del equipo y vincúlalo a un empleado o departamento.\n"
+"                Podrás gestionar las asignaciones, las incidencias y el "
+"mantenimiento de tus equipos."
 
 #. module: maintenance
 #: model:ir.model.fields,help:maintenance.field_maintenance_equipment__activity_exception_decoration
@@ -1584,13 +1584,13 @@ msgid ""
 "You can’t delete an equipment category if some equipment or maintenance "
 "requests are linked to it."
 msgstr ""
-"No puede eliminar una categoría de equipo si hay equipo o solicitudes de "
-"mantenimiento vinculadas a ella."
+"No puedes eliminar una categoría de equipo si tiene equipos o solicitudes de "
+"mantenimiento vinculadas."
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_form
 msgid "Your instructions"
-msgstr "Sus instrucciones"
+msgstr "Tus instrucciones"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_view_form
@@ -1605,22 +1605,22 @@ msgstr "días"
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_view_form
 msgid "e.g. Internal Maintenance"
-msgstr "p. ej. mantenimiento interno"
+msgstr "p. ej., mantenimiento interno"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_view_form
 msgid "e.g. LED Monitor"
-msgstr "p. ej. monitor LED"
+msgstr "p. ej., monitor LED"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_category_view_form
 msgid "e.g. Monitors"
-msgstr "p. ej. monitores"
+msgstr "p. ej., monitores"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.hr_equipment_request_view_form
 msgid "e.g. Screen not working"
-msgstr "p. ej. No funciona la pantalla"
+msgstr "p. ej., no funciona la pantalla"
 
 #. module: maintenance
 #: model_terms:ir.ui.view,arch_db:maintenance.maintenance_team_view_form

@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-31 17:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-11-13 07:41+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-2/"
@@ -145,8 +145,8 @@ msgstr ""
 " *下書き:移動はまだ確認されていません。引当は適用されません。 \n"
 "*別の操作を待機中:この移動は、準備が整う前に別の操作を待機しています。 \n"
 "*待機中:移動は一部のプロダクトの利用可能在庫を待っています。 \n"
-"(a)配送ポリシーは'できるだけ早く'です。プロダクトを引当てすることはできません"
-"。 \n"
+"(a)配送ポリシーは'できるだけ早く'です。プロダクトを引当てすることはできませ"
+"ん。 \n"
 "(b)配送ポリシーは'すべてのプロダクトの準備ができたら'です。すべてのプロダクト"
 "を引当てできるわけではありません。 \n"
 "*準備完了:移動を処理する準備ができています。 \n"
@@ -3041,8 +3041,8 @@ msgid ""
 msgstr ""
 "移動後にプロダクトの移動を削除しますか?\n"
 "\n"
-"これは、すでに実行された処理を過去にさかのぼってすべて取り消すようなものです"
-"。何が起こるか予測できないため、おすすめできません。\n"
+"これは、すでに実行された処理を過去にさかのぼってすべて取り消すようなもので"
+"す。何が起こるか予測できないため、おすすめできません。\n"
 "\n"
 "削除の代わりに、「完了数量」を 0 に変更してみてください。"
 
@@ -7355,12 +7355,14 @@ msgstr "プロダクトの移動(在庫移動ライン)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "プロダクト数量確認済"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "プロダクト数量が更新されました"
 
@@ -8368,9 +8370,9 @@ msgid ""
 "        Disposable boxes aren't reused, when scanning a disposable box in "
 "the barcode application, the contained products are added to the transfer."
 msgstr ""
-"再利用可能箱はバッチピッキングに使用され、その後空にして再利用されます。"
-"バーコードアプリケーションで、再利用可能箱をスキャンすると、この箱内の"
-"プロダクトが追加されます。\n"
+"再利用可能箱はバッチピッキングに使用され、その後空にして再利用されます。バー"
+"コードアプリケーションで、再利用可能箱をスキャンすると、この箱内のプロダクト"
+"が追加されます。\n"
 "使い捨て箱は再利用されず、バーコードアプリケーションで使い捨て箱をスキャンす"
 "ると、含まれている製品が移動に追加されます。"
 
@@ -10145,8 +10147,8 @@ msgid ""
 "This note is added to internal transfer orders (e.g. where to pick the "
 "product in the warehouse)."
 msgstr ""
-"このメモは内部移動オーダに追加されます（倉庫内のピッキング場所を指定する等）"
-"。"
+"このメモは内部移動オーダに追加されます（倉庫内のピッキング場所を指定する"
+"等）。"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_template_property_form
@@ -11551,7 +11553,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
 msgid "You cannot split a draft move. It needs to be confirmed first."
-msgstr "下書きの移動を分割することはできません。 最初に確認する必要があります。"
+msgstr ""
+"下書きの移動を分割することはできません。 最初に確認する必要があります。"
 
 #. module: stock
 #. odoo-python
@@ -11592,7 +11595,8 @@ msgstr ""
 msgid ""
 "You can’t validate an empty transfer. Please add some products to move "
 "before proceeding."
-msgstr "空の移動は確認できません。先に進む前に移動するプロダクトを追加して下さい。"
+msgstr ""
+"空の移動は確認できません。先に進む前に移動するプロダクトを追加して下さい。"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
@@ -11979,13 +11983,6 @@ msgid "from location"
 msgstr "ロケーションから"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr ":"
@@ -12085,6 +12082,9 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} 出荷オーダ (Ref {{ object.name or 'n/a' }})"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid "1.00"
 #~ msgstr "1.00"

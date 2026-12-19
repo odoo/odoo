@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-31 17:36+0000\n"
-"PO-Revision-Date: 2026-10-27 14:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-18 15:38+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-2/stock/"
 "nl/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
@@ -2461,7 +2461,7 @@ msgstr "Getelde aantal"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_template_property_form
 msgid "Counterpart Locations"
-msgstr "Tegenboekinglocatie"
+msgstr "Tegenhangende locatie"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_adjustment_name__counting_date
@@ -3161,7 +3161,7 @@ msgstr "Leverdatum"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_delivery
 msgid "Delivery Methods"
-msgstr "Verzendmethoden"
+msgstr "Leveringsmethoden"
 
 #. module: stock
 #. odoo-python
@@ -3546,7 +3546,7 @@ msgstr "Partij & serienummers weergeven op leveringsbonnen"
 #: model:ir.model.fields,field_description:stock.field_uom_uom__display_name
 #: model_terms:ir.ui.view,arch_db:stock.report_reception_body
 msgid "Display Name"
-msgstr "Weergavenaam"
+msgstr "Schermnaam"
 
 #. module: stock
 #: model:res.groups,name:stock.group_lot_on_delivery_slip
@@ -7427,7 +7427,7 @@ msgstr "Productcategorie"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_reception_report_label
 msgid "Product Display Name"
-msgstr "Weergavenaam van product"
+msgstr "Schermnaam van product"
 
 #. module: stock
 #: model:ir.actions.report,name:stock.label_product_product
@@ -7463,12 +7463,14 @@ msgstr "Productverplaatstingen (voorraadverplaatsingsregels)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Productaantal bevestigd"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "Productaantal bijgewerkt"
 
@@ -9102,7 +9104,7 @@ msgid ""
 msgstr ""
 "Met verzendconnectoren kun je nauwkeurig de verzendkosten berekenen, "
 "verzendlabels afdrukken en ophaling in je magazijn aanvragen. Pas een "
-"verzendconnector toe op een verzendwijze."
+"verzendconnector toe op een leveringsmethode."
 
 #. module: stock
 #: model:mail.template,name:stock.mail_template_data_delivery_confirmation
@@ -10072,9 +10074,9 @@ msgid ""
 "rounding precision defined on the unit of measure \"%(unit)s\". Please "
 "change the quantity done or the rounding precision of your unit of measure."
 msgstr ""
-"Het aantal voltooid voor het product \"%(product)s\" komt niet overeen met "
-"de afrondingsprecisie gedefinieerd op de maateenheid \"%(unit)s\". Wijzig "
-"het aantal voltooid van de afrondingsprecisie van je maateenheid."
+"Het aantal gereed voor het product \"%(product)s\" komt niet overeen met de "
+"afrondingsprecisie gedefinieerd op de maateenheid \"%(unit)s\". Wijzig het "
+"aantal gereed van de afrondingsprecisie van je maateenheid."
 
 #. module: stock
 #. odoo-python
@@ -11409,9 +11411,9 @@ msgid ""
 "When the picking is not done this allows changing the initial demand. When "
 "the picking is done this allows changing the done quantities."
 msgstr ""
-"Wanneer een levering nog niet voltooid is geeft je dit de mogelijkheid om de "
-"initiële aanvraag te wijzigen. Wanneer een levering voltooid is geeft je dit "
-"de mogelijkheid om de geregistreerde hoeveelheid te wijzigen."
+"Wanneer een levering nog niet voltooid is, kun je de initiële aanvraag te "
+"wijzigen. Wanneer een levering voltooid is, kun je de geregistreerde "
+"hoeveelheid wijzigen."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
@@ -12227,13 +12229,6 @@ msgid "from location"
 msgstr "vanuit locatie"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "in"
@@ -12335,6 +12330,9 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} Leveringsorder (Ref {{ object.name or 'nvt' }})"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid "1.00"
 #~ msgstr "1.00"

@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
-"PO-Revision-Date: 2026-11-02 14:41+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 15:36+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-2/mail/nl/"
 ">\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -573,7 +573,7 @@ msgstr "1 element gemarkeerd als gelezen"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_message_result.js:0
 msgid "1 message found"
-msgstr ""
+msgstr "1 Bericht gevonden"
 
 #. module: mail
 #. odoo-javascript
@@ -2041,7 +2041,7 @@ msgstr "Bijlagenteller laden...."
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_model.js:0
 msgid "Attachment not found"
-msgstr ""
+msgstr "Bijlage niet gevonden"
 
 #. module: mail
 #. odoo-javascript
@@ -2145,7 +2145,7 @@ msgstr "Automatische inschrijving"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Auto-focus speaker"
-msgstr "Autofocus luidspreker"
+msgstr "Automatisch focussen op spreker"
 
 #. module: mail
 #. odoo-python
@@ -2244,7 +2244,7 @@ msgstr "Prestatiewaarschuwing achtergrondvervaging"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
 msgid "Background blur could not be loaded"
-msgstr ""
+msgstr "Achtergrondvervaging kon niet worden geladen"
 
 #. module: mail
 #. odoo-javascript
@@ -2344,7 +2344,7 @@ msgstr "Achtergrond vervagen"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Blur video background"
-msgstr "Video-achtergrond vervagen"
+msgstr "Beeldachtergrond vervagen"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__body_html
@@ -2464,7 +2464,7 @@ msgstr ""
 #: code:addons/mail/static/src/core/common/notification_model.js:0
 #: model:ir.model.fields.selection,name:mail.selection__mail_notification__notification_status__bounce
 msgid "Bounced"
-msgstr "Bounced"
+msgstr "Gebouncet"
 
 #. module: mail
 #. odoo-javascript
@@ -3995,6 +3995,11 @@ msgid "Default User"
 msgstr "Standaard gebruiker"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4305,6 +4310,7 @@ msgstr "Waarschuwing negeren"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -4787,7 +4793,7 @@ msgstr "E-mailsjablonen"
 #. module: mail
 #: model:ir.model,name:mail.model_mail_thread
 msgid "Email Thread"
-msgstr "E-mail discussie"
+msgstr "E-mailthread"
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_mail_blacklist_unique_email
@@ -6029,6 +6035,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -7058,7 +7065,7 @@ msgstr "Taal"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
 msgid "Language code used as the target for the translation request."
-msgstr ""
+msgstr "Taalcode die wordt gebruikt als doel voor het vertaalverzoek."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__last_interest_dt
@@ -7394,7 +7401,7 @@ msgstr "Nu aanmelden"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Log RTC events"
-msgstr "Log RTC-evenementen"
+msgstr "RTC-events loggen"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_schedule_view_form
@@ -7757,7 +7764,7 @@ msgstr ""
 #: model:mail.activity.type,name:mail.mail_activity_data_meeting
 #: model:mail.activity.type,summary:mail.mail_activity_data_meeting
 msgid "Meeting"
-msgstr "Afspraak"
+msgstr "Vergadering"
 
 #. module: mail
 #. odoo-javascript
@@ -9070,6 +9077,8 @@ msgstr "Alleen beheerders mogen e-mailberichten exporteren"
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Alleen beheerders kunnen de velden 'model', 'res_id' en 'message_type' "
+"wijzigen."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10008,7 +10017,7 @@ msgstr "Pop-out Bijlagen"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_view.js:0
 msgid "Pop out is not supported on mobile."
-msgstr ""
+msgstr "Pop-out wordt niet ondersteund op mobiele apparaten."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -11789,6 +11798,8 @@ msgid ""
 "Showing the first %(count)s messages found. Narrow your search or scroll to "
 "see more."
 msgstr ""
+"De eerste %(count)s gevonden berichten worden weergegeven. Verfijn je "
+"zoekopdracht of scrol om meer te zien."
 
 #. module: mail
 #. odoo-javascript
@@ -12422,7 +12433,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "De oproepuitnodiging moet bij het kanaal van het lid horen."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -13293,7 +13304,7 @@ msgstr "Vertaalfout"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "Vertaalservice niet beschikbaar"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -14600,13 +14611,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to delete this attachment."
-msgstr ""
+msgstr "Je hebt geen rechten om deze bijlage te verwijderen."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Je mag dit geplande bericht niet verzenden"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -14763,6 +14780,8 @@ msgid ""
 "You do not have the rights to change the name, description or avatar as a "
 "regular member of these read-only channels: %(channels)s."
 msgstr ""
+"Je hebt niet de rechten om de naam, omschrijving of avatar te wijzigen als "
+"gewoon lid van deze alleen-lezen kanalen: %(channels)s."
 
 #. module: mail
 #. odoo-python
@@ -14850,7 +14869,7 @@ msgstr "Je bent uitgenodigd voor een gesprek!"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public/welcome_page.xml:0
 msgid "You've been invited to a meeting!"
-msgstr "Je bent uitgenodigd voor een afspraak!"
+msgstr "Je bent uitgenodigd voor een vergadering!"
 
 #. module: mail
 #. odoo-javascript
@@ -15210,7 +15229,7 @@ msgstr "bijv. Onboarding"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_type_view_form
 msgid "e.g. Schedule a meeting"
-msgstr "bijv. Een afspraak plannen"
+msgstr "bijv. Een vergadering plannen"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.email_compose_message_wizard_form
@@ -15282,12 +15301,6 @@ msgstr "is gewijzigd vanuit:"
 #: model_terms:ir.ui.view,arch_db:mail.message_activity_assigned
 msgid "has just assigned you the following activity:"
 msgstr "heeft je zojuist de volgende activiteit toegewezen:"
-
-#. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mail
 #. odoo-javascript
@@ -15613,6 +15626,9 @@ msgstr "“%s”"
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privé"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "Only administrators can modify 'model' and 'res_id' fields."
 #~ msgstr "Alleen beheerders kunnen de velden 'model' en 'res_id' wijzigen."

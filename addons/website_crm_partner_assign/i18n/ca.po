@@ -26,7 +26,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-03 18:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-27 10:09+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Catalan <https://translate.odoo.com/projects/odoo-s19-2/"
@@ -268,16 +268,16 @@ msgstr ""
 "    Accedeix al <a t-att-href=\"'%s?db=%s' % (object.get_base_url(), "
 "object.env.cr.dbname)\">portal de partners</a> per obtindre més informació. "
 "Veuràs que hi ha dos botons a la part superior esquerra de cada client "
-"potencial. Quan hagis contactat amb el client potencial, fes clic a: «"
-"M'interessa» &amp; «No m'interessa»<br/>\n"
+"potencial. Quan hagis contactat amb el client potencial, fes clic a: "
+"«M'interessa» &amp; «No m'interessa»<br/>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    Encara no tens accés al portal de la nostra base de dades. Si us plau, "
 "contacta\n"
 "    <t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
 "ctx['partner_id'].user_id.email and 'your account manager %s (%s)' % "
-"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or 'us'\">"
-"amb nosaltres</t>.<br/>\n"
+"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or "
+"'us'\">amb nosaltres</t>.<br/>\n"
 "</t>\n"
 "En cas de no contactar amb el client potencial en un període de 20 dies, "
 "s'enviarà aquest client potencial a un altre partner.<br/><br/>\n"
@@ -1333,18 +1333,6 @@ msgid "a single partner: manual selection of partner"
 msgstr "una única empresa: selecció manual de l'empresa"
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr ""
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr ""
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr "a les"
@@ -1377,15 +1365,3 @@ msgid ""
 msgstr ""
 "diversos contactes: assignació automàtica, utilitzant coordenades GPS i "
 "qualificacions del company"
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr ""
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
-msgstr ""
