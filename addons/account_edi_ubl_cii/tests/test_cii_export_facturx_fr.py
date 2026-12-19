@@ -274,6 +274,25 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret')
 
+    def test_invoice_partner_siret_chorus_pro(self):
+        self.partner_fr.write({
+            'additional_identifiers': {'FR_SIRET': '93062183400322'},
+            'routing_scheme': '0009',
+            'routing_endpoint': '11000201100044',
+        })
+        self.company.partner_id.additional_identifiers = {'FR_SIRET': '65933441140047'}
+
+        invoice = self._create_invoice_one_line(
+            product_id=self.product,
+            tax_ids=self.tax_20,
+            partner_id=self.partner_fr,
+            partner_bank_id=self.recipient_bank,
+            post=True,
+        )
+
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'test_invoice_partner_siret_chorus_pro')
+
     def test_invoice_tax_included(self):
         tax_20_incl = self.percent_tax(20, price_include_override='tax_included')
 
