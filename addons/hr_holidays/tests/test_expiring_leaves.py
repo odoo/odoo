@@ -134,12 +134,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation.employee_id, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                          number_of_accrued_days - leave.number_of_days,
                          "All the remaining days of the allocation will expire")
 
@@ -208,12 +208,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation.employee_id, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                          number_of_accrued_days - leave.number_of_days - carryover_limit,
                          "All the remaining days of the allocation will expire")
 
@@ -323,12 +323,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation_data = self.work_entry_type.get_allocation_data(logged_in_emp, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation_with_carryover._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                         (number_of_accrued_days - leave.number_of_days - carryover_limit) + number_of_accrued_days,
                         "All the remaining days of the allocation will expire")
 
@@ -392,12 +392,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation.employee_id, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                          number_of_accrued_days,
                          "All the remaining days of the allocation will expire")
 
@@ -457,12 +457,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             target_date = date(2025, 1, 1)
             allocation_data = self.work_entry_type.get_allocation_data(allocation.employee_id, target_date)
             # Assert the date of expiration
-            self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+            self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                         (target_date + relativedelta(years=1)).strftime('%m/%d/%Y'),
                         "The expiration date should be the carryover date of the year that follows the target date's year")
 
             # Assert the number of expiring leaves
-            self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 5)
+            self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'], 5)
 
     @users('enguerran')
     def test_expiration_date_2(self):
@@ -532,7 +532,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
         target_date = date(2024, 1, 1)
         allocation_data = self.work_entry_type.get_allocation_data(logged_in_emp, target_date)
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     (target_date + relativedelta(month=10)).strftime('%m/%d/%Y'),
                     "The expiration date should be the expiration date of the second allocation because no days will expire on carryover date")
 
@@ -610,12 +610,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation.employee_id, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                          number_of_accrued_days - leave.number_of_days,
                          "All the remaining days of the allocation will expire")
 
@@ -690,12 +690,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
             allocation.employee_id, target_date)
 
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     allocation._get_next_carryover_date(target_date).strftime('%m/%d/%Y'),
                     "The expiration date should match the carryover date")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'],
                          number_of_accrued_days - leave.number_of_days,
                          "All the remaining days of the allocation will expire")
 
@@ -703,7 +703,7 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
         working_days_equivalent_needed = (allocation._get_next_carryover_date(target_date) - target_date).days + 1
 
         # Assert the closest allocation duration (number of working days equivalent (8 hours/day) remaining before the allocation expires)
-        self.assertEqual(round(allocation_data[logged_in_emp][0][1]['closest_allocation_duration']), working_days_equivalent_needed,
+        self.assertEqual(round(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_duration']), working_days_equivalent_needed,
                             "The closest allocation duration should be the number of working days equivalent (24 hours/day) remaining before the allocation expires")
 
     @users('enguerran')
@@ -778,12 +778,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
 
             allocation_data = self.work_entry_type.get_allocation_data(logged_in_emp)
             # Expiration happens 3 month after the carryover date (happens on the 1st of April)
-            self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+            self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                 '07/01/2024',
                 "The expiration date should be the carried over days expiration date of allocation 3")
 
             # Assert the number of expiring leaves
-            self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 3)
+            self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'], 3)
 
     @users('enguerran')
     def test_carried_over_days_expiration_date_2(self):
@@ -832,12 +832,12 @@ class TestExpiringLeaves(HttpCase, TestHrHolidaysCommon):
         target_date = date(2024, 5, 1)
         allocation_data = self.work_entry_type.get_allocation_data(logged_in_emp, target_date)
         # Assert the date of expiration
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_expire'],
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_expire'],
                     (target_date + relativedelta(month=7)).strftime('%m/%d/%Y'),
                     "The expiration date should be the carried over days expiration date of allocation 3")
 
         # Assert the number of expiring leaves
-        self.assertEqual(allocation_data[logged_in_emp][0][1]['closest_allocation_remaining'], 1)
+        self.assertEqual(allocation_data[logged_in_emp][self.work_entry_type]['closest_allocation_remaining'], 1)
 
     def test_accrual_plan_start_carryover_expiring_second_period(self):
         """ Check that the carryover is applied correctly when the accrued gain time is set to "start"

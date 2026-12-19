@@ -123,7 +123,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
             ])
 
             def _check_holidays_status(work_entry_type, employee, ml, lt, rl, vrl):
-                result = work_entry_type.get_allocation_data(employee)[employee][0][1]
+                result = work_entry_type.get_allocation_data(employee)[employee][work_entry_type]
                 self.assertEqual(result['max_leaves'], ml,
                                 'hr_holidays: wrong type days computation')
                 self.assertEqual(result['leaves_taken'], lt,
