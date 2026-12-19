@@ -83,10 +83,18 @@
                 <t t-set="should_compress_goods_rows" t-value="picking_data['should_compress_goods_rows']"/>
                 <t t-set="consignee_id" t-value="picking_data['consignee_id']"/>
                 <t t-set="delivery_address" t-value="picking_data['delivery_address']"/>
+<<<<<<< 0dcba34320a8071a86011619e3e5b4c0699a4165
                 <!-- picking_data['sender_id'] is the company's partner (see _get_pickings_data of the CMR report), used when the wizard leaves the contact blank -->
                 <t t-set="company_partner" t-value="picking_data['sender_id']"/>
                 <t t-set="sender_id" t-value="sender_contact_id or company_partner"/>
                 <t t-set="carrier_contact" t-value="carrier_contact_id or company_partner"/>
+||||||| aca92441745ba17c0f07385921a0a81a607f4711
+                <t t-set="sender_id" t-value="sender_contact_id or picking_data['company_id'].partner_id"/>
+                <t t-set="carrier_contact" t-value="carrier_contact_id or picking_data['company_id'].partner_id"/>
+=======
+                <t t-set="sender_id" t-value="sender_contact_id or picking_data['sender_id']"/>
+                <t t-set="carrier_contact" t-value="carrier_contact_id or picking_data['company_id'].partner_id"/>
+>>>>>>> 7d8dbff0e7baa773339979d51766537db9d90765
 
                 <div class="article">
                     <div class="o_report_deca page">
