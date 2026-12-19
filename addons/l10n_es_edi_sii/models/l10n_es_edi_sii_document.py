@@ -12,6 +12,7 @@ EUSKADI_CIPHERS = "DEFAULT:!DH"
 
 AEAT_BASE_URL = "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii_1_1/fact/ws"
 AEAT_TEST_BASE_URL = "https://prewww1.aeat.es/wlpl/SSII-FACT/ws"
+AEAT_SELLO_TEST_BASE_URL = "https://prewww10.aeat.es/wlpl/SSII-FACT/ws"
 
 BIZKAIA_BASE_URL = "https://www.bizkaia.eus/ogasuna/sii/documentos"
 BIZKAIA_TEST_BASE_URL = "https://pruapps.bizkaia.eus/SSII-FACT/ws"
@@ -238,9 +239,15 @@ class L10nEsEdiSiiDocument(models.Model):
         base_url, test_base_url = BASE_URLS[agency]
         test_path = "fe/SiiFactFEV1SOAP" if is_sale else "fr/SiiFactFRV1SOAP"
 
+        # Electronic seal certificates are only accepted by dedicated AEAT endpoints.
+        is_sello = agency == "aeat" and document.company_id.sudo().l10n_es_sii_certificate_id._l10n_es_edi_sii_is_sello_certificate()
+        if is_sello:
+            test_base_url = AEAT_SELLO_TEST_BASE_URL
+
         return {
             "url": f"{base_url}/SuministroFact{suffix}.wsdl",
             "test_url": f"{test_base_url}/{test_path}",
+            "is_sello": is_sello,
         }
 
     # -------------------------------------------------------------------------
@@ -323,6 +330,7 @@ class L10nEsEdiSiiDocument(models.Model):
 
         header = self._get_web_service_header(company, communication_type)
 
+<<<<<<< 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
         try:
             res = _get_zeep_operation(company, document, connection_vals, header, info_list, simulation=False)
         except requests.exceptions.SSLError:
@@ -331,6 +339,91 @@ class L10nEsEdiSiiDocument(models.Model):
             return response_for_documents(False, {'response_message': self.env._("Networking error:\n%s", error)})
         except Exception as error:  # noqa: BLE001
             return response_for_documents(False, {'response_message': str(error)})
+||||||| fd8ba1502fc3370ffd439506705740873000edd2
+                client = company._get_zeep_client__(connection_vals['url'], session=session)
+
+                is_sale = document.move_id.is_sale_document()
+                service_name = 'SuministroFactEmitidas' if is_sale else 'SuministroFactRecibidas'
+                header = self._get_web_service_header(company, communication_type)
+
+                if connection_vals.get('custom_navarra'):
+                    header['_attributes'] = {
+                        'xmlns:sum': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii/fact/ws/SuministroLR.xsd',
+                        'xmlns:sum1': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii/fact/ws/SuministroInformacion.xsd',
+                    }
+
+                if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
+                    service_name += 'Pruebas'
+
+                serv = client.bind('siiService', service_name)
+
+                if company.l10n_es_sii_test_env and connection_vals.get('test_url'):
+                    serv._binding_options['address'] = connection_vals['test_url']
+
+                elif not company.l10n_es_sii_test_env and connection_vals.get('address'):
+                    serv._binding_options['address'] = connection_vals['address']
+
+                if document.state == 'to_cancel':
+                    if is_sale:
+                        res = serv.AnulacionLRFacturasEmitidas(header, info_list)
+                    else:
+                        res = serv.AnulacionLRFacturasRecibidas(header, info_list)
+                else:
+                    if is_sale:
+                        res = serv.SuministroLRFacturasEmitidas(header, info_list)
+                    else:
+                        res = serv.SuministroLRFacturasRecibidas(header, info_list)
+
+            except requests.exceptions.SSLError:
+                return response_for_documents(False, {'response_message': self.env._("The SSL certificate could not be validated.")})
+            except (zeep.exceptions.Error, requests.exceptions.ConnectionError) as error:
+                return response_for_documents(False, {'response_message': self.env._("Networking error:\n%s", error)})
+            except Exception as error:  # noqa: BLE001
+                return response_for_documents(False, {'response_message': str(error)})
+=======
+                client = company._get_zeep_client__(connection_vals['url'], session=session)
+
+                is_sale = document.move_id.is_sale_document()
+                service_name = 'SuministroFactEmitidas' if is_sale else 'SuministroFactRecibidas'
+                header = self._get_web_service_header(company, communication_type)
+
+                if connection_vals.get('custom_navarra'):
+                    header['_attributes'] = {
+                        'xmlns:sum': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii/fact/ws/SuministroLR.xsd',
+                        'xmlns:sum1': 'https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii/fact/ws/SuministroInformacion.xsd',
+                    }
+
+                if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
+                    service_name += 'Pruebas'
+                if connection_vals.get('is_sello'):
+                    service_name += 'Sello'
+
+                serv = client.bind('siiService', service_name)
+
+                if company.l10n_es_sii_test_env and connection_vals.get('test_url'):
+                    serv._binding_options['address'] = connection_vals['test_url']
+
+                elif not company.l10n_es_sii_test_env and connection_vals.get('address'):
+                    serv._binding_options['address'] = connection_vals['address']
+
+                if document.state == 'to_cancel':
+                    if is_sale:
+                        res = serv.AnulacionLRFacturasEmitidas(header, info_list)
+                    else:
+                        res = serv.AnulacionLRFacturasRecibidas(header, info_list)
+                else:
+                    if is_sale:
+                        res = serv.SuministroLRFacturasEmitidas(header, info_list)
+                    else:
+                        res = serv.SuministroLRFacturasRecibidas(header, info_list)
+
+            except requests.exceptions.SSLError:
+                return response_for_documents(False, {'response_message': self.env._("The SSL certificate could not be validated.")})
+            except (zeep.exceptions.Error, requests.exceptions.ConnectionError) as error:
+                return response_for_documents(False, {'response_message': self.env._("Networking error:\n%s", error)})
+            except Exception as error:  # noqa: BLE001
+                return response_for_documents(False, {'response_message': str(error)})
+>>>>>>> c716cf61dee915e6394ebac02ad71a31c7664300
 
         if not res or not res.RespuestaLinea:
             return response_for_documents(False, {'response_message': self.env._("The web service is not responding")})
