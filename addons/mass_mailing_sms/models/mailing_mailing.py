@@ -388,5 +388,5 @@ class MailingMailing(models.Model):
             sms_subject = values.get('sms_subject') or self.sms_subject
             if sms_subject:
                 campaign_values['name'] = _("A/B Test: %s", sms_subject)
-            campaign_values['ab_testing_sms_winner_selection'] = self.ab_testing_sms_winner_selection
+                campaign_values['ab_testing_sms_winner_selection'] = self.ab_testing_sms_winner_selection
         return campaign_values
