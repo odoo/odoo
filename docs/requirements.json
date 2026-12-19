@@ -2406,6 +2406,23 @@
         "docs/sp09_execution_ar.md",
         "docs/evidence/sp09-tanks/native-results.json"
       ]
+    },
+    {
+      "id": "MG-SP09-READING-001",
+      "phase": "MG-SP09",
+      "section": 21,
+      "title": "قراءات الوقود الميدانية المحفوظة والتصحيحات وإعادة الإرسال المتسلسلة",
+      "module": "mg_bunker",
+      "model": "mg.bunker.reading",
+      "business_rule": "الأصل ثابت، والتصحيح مرتبط بسبب، والصفر صريح، وساعة الاستلام والمسجل من الخادم، وتفويض الخزان يسبق إعادة الإرسال.",
+      "acceptance": "اجتياز اختبارات ORM للقراءات والتصحيحات وحماية المصدر وإعادة الإرسال المتسلسلة على تثبيت جديد وترقية؛ لا يشمل التزامن الفعلي أو المخزون أو API HTTP.",
+      "test_ids": [
+        "TestBunkerReading"
+      ],
+      "status": "Verified",
+      "evidence": [
+        "docs/evidence/sp09-readings/native-results.json"
+      ]
     }
   ]
 }
