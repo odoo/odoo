@@ -26,12 +26,13 @@
     <t t-name="website.form_field">
         <t t-set="floatingLabel" t-value="this.field.formatInfo.labelPosition === 'none'
             and !this.field.isCheck
-            and !['date', 'datetime', 'many2many'].includes(this.field.type)"/>
+            and !['date', 'datetime', 'many2many', 'signature'].includes(this.field.type)"/>
+        <t t-set="labelTargetId" t-value="labelTargetId or this.field.id"/>
         <div t-attf-class="s_website_form_field mb-3 #{this.field.formatInfo.col or 'col-12'} #{this.field.formatInfo.offset} #{this.field.custom and 's_website_form_custom' or ''} #{(this.field.required and 's_website_form_required' or '') or (this.field.modelRequired and 's_website_form_model_required' or '')} #{this.field.hidden and 's_website_form_field_hidden' or ''} #{this.field.dnone and 's_website_form_dnone' or ''} #{fieldTypeClasses or ''}"
             t-att-data-type="this.field.type"
             data-name="Field">
             <div t-if="this.field.formatInfo.labelPosition !== 'none' and this.field.formatInfo.labelPosition !== 'top'" class="row s_col_no_resize s_col_no_bgcolor">
-                <label t-attf-class="#{!this.field.isCheck and 'col-form-label' or ''} col-sm-auto s_website_form_label #{this.field.formatInfo.labelPosition === 'right' and 'text-end' or ''} #{this.field.formatInfo.labelInvisible and 'invisible' or ''}" t-attf-style="width: #{this.field.formatInfo.labelWidth or '200px'}" t-att-for="this.field.id">
+                <label t-attf-class="#{!this.field.isCheck and 'col-form-label' or ''} col-sm-auto s_website_form_label #{this.field.formatInfo.labelPosition === 'right' and 'text-end' or ''} #{this.field.formatInfo.labelInvisible and 'invisible' or ''}" t-attf-style="width: #{this.field.formatInfo.labelWidth or '200px'}" t-att-for="labelTargetId">
                      <t t-call="website.form_label_content"/>
                 </label>
                 <div class="col-sm">
@@ -47,7 +48,7 @@
                 <t t-call="website.form_field_description"/>
             </div>
             <t t-else="">
-                <label t-attf-class="s_website_form_label #{this.field.formatInfo.labelPosition === 'none' and 'd-none' or ''}" t-attf-style="width: #{this.field.formatInfo.labelWidth or '200px'}" t-att-for="this.field.id">
+                <label t-attf-class="s_website_form_label #{this.field.formatInfo.labelPosition === 'none' and 'd-none' or ''}" t-attf-style="width: #{this.field.formatInfo.labelWidth or '200px'}" t-att-for="labelTargetId">
                      <t t-call="website.form_label_content"/>
                 </label>
                 <t t-out="0"/>
@@ -404,6 +405,32 @@
                 t-att-data-max-file-size="field.maxFileSize or '64'"
                 t-att-accept="field.accept"
             />
+        </t>
+    </t>
+
+    <t t-name="website.form_field_signature">
+        <t t-set="labelTargetId" t-value="field.id + '_sign'"/>
+        <t t-call="website.form_field">
+            <input type="file" class="s_website_form_input s_website_form_signature_input visually-hidden"
+                t-att-name="field.name" t-att-id="field.id" tabindex="-1" aria-hidden="true"
+                t-att-required="field.required || field.modelRequired || None"/>
+            <!-- The texts are filled in by the form interaction. -->
+            <div class="s_website_form_signature o_not_editable position-relative">
+                <button type="button" class="s_website_form_signature_sign form-control" t-att-id="labelTargetId">
+                    <img class="s_website_form_signature_preview img-fluid d-none"/>
+                    <span class="s_website_form_signature_hint d-inline-flex align-items-center gap-2 mw-100 text-muted">
+                        <i class="oi oi-lg" data-icon="signature" role="img" aria-hidden="true"/>
+                        <span class="s_website_form_signature_hint_text text-truncate"/>
+                    </span>
+                </button>
+                <div class="s_website_form_signature_actions d-flex justify-content-end align-items-center gap-3 position-absolute bottom-0 start-0 end-0 mx-3 mb-2 small pe-none d-none">
+                    <span class="text-truncate text-muted"><i class="oi oi-lg me-2" data-icon="signature" role="img" aria-hidden="true"/><span class="s_website_form_signature_replace_text"/></span>
+                    <span class="vr opacity-25"/>
+                    <button type="button" class="s_website_form_signature_clear btn btn-sm text-muted text-nowrap p-0 pe-auto">
+                        <i class="oi me-1" data-icon="ink_eraser" role="img" aria-hidden="true"/><span class="s_website_form_signature_clear_text"/>
+                    </button>
+                </div>
+            </div>
         </t>
     </t>
 

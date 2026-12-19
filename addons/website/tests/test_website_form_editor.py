@@ -1,5 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
+from io import BytesIO
+
+from werkzeug.datastructures import FileStorage
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
@@ -78,12 +83,6 @@ class TestWebsiteForm(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.partner_model = cls.env['ir.model'].search([('model', '=', 'res.partner')])
-        cls.test_field = cls.env['ir.model.fields'].create({
-            'name': 'x_test_field',
-            'model_id': cls.partner_model.id,
-            'ttype': 'char',
-            'field_description': 'test',
-        })
 
     def test_website_form_html_escaping(self):
         website = self.env.ref('base.default_website')
@@ -125,10 +124,36 @@ class TestWebsiteForm(TransactionCase):
             self.assertEqual(response.status_code, 200)
             self.assertTrue(response.data.startswith(b'{"id":'))
 
+    def test_website_form_signature_property(self):
+        self.env['properties.base.definition']._get_definition_for_property_field(
+            'res.partner', 'properties',
+        ).properties_definition = [{'name': 'customer_signature', 'type': 'signature'}]
+        self.env['ir.model.fields'].formbuilder_whitelist('res.partner', ['properties'])
+
+        # A signature upload is stored in its property as base64 text, not as an
+        # attachment.
+        signature_file = FileStorage(BytesIO(b'signature image'))
+        with MockRequest(self.env):
+            data = WebsiteForm().extract_data(self.partner_model.sudo(), {'customer_signature': signature_file})
+        self.assertFalse(data['attachments'])
+        [signature_property] = data['record']['properties']
+        self.assertEqual(base64.b64decode(signature_property['value']), b'signature image')
+
+        # An upload over the 1 MB cap is rejected.
+        oversized_signature = FileStorage(BytesIO(bytes(1_000_001)))
+        with self.assertRaises(ValueError):
+            WebsiteForm().signature('customer_signature', oversized_signature)
+
     def test_cannot_delete_field_used_in_website_form(self):
         """
         Test that deleting a field used in a website form raises a ValidationError.
         """
+        test_field = self.env['ir.model.fields'].create({
+            'name': 'x_test_field',
+            'model_id': self.partner_model.id,
+            'ttype': 'char',
+            'field_description': 'test',
+        })
         self.env['ir.ui.view'].create({
             'name': 'Test Form for Deletion Constraint',
             'type': 'qweb',
@@ -136,15 +161,15 @@ class TestWebsiteForm(TransactionCase):
                 <template id="test_form_template_for_deletion">
                     <form action="/website/form/" data-model_name="res.partner">
                         <label for="my_input">Test Input</label>
-                        <input type="text" name="{self.test_field.name}" id="my_input"/>
+                        <input type="text" name="{test_field.name}" id="my_input"/>
                         <button type="submit">Submit</button>
                     </form>
                 </template>
             ''',
         })
         with self.assertRaises(ValidationError):
-            self.test_field.unlink()
-        self.assertTrue(self.test_field.exists())
+            test_field.unlink()
+        self.assertTrue(test_field.exists())
 
     def test_can_delete_field_when_no_access_other_field(self):
         """
