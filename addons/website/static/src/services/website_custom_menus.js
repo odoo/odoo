@@ -171,6 +171,8 @@ registry.category("website_custom_menus").add("website.menu_page_properties", {
                   target_model_id: `${mainObject.model},${mainObject.id}`,
                   url: getNormalizedPath(),
                   website_id: websiteId,
+                  // Edit the custom URL in the language of the visited page
+                  lang: website.currentWebsite.metadata.lang,
               };
         return {
             resId: await orm.call(model, "create", [recordValues]),

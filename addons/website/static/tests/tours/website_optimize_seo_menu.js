@@ -1,3 +1,4 @@
+import { registry } from "@web/core/registry";
 import {
     registerWebsitePreviewTour,
     clickOnEditAndWaitEditMode,
@@ -75,6 +76,63 @@ registerWebsitePreviewTour("website.test_website_seo_content_checks", {}, () => 
         },
     },
 ]);
+
+registry.category("web_tour.tours").add("website.test_website_seo_page_url", {
+    steps: () => [
+        {
+            content: "Open the SEO optimizer of the page from the pages list",
+            trigger:
+                ".o_data_row:has(.o_data_cell[name=name]:contains('SEO Test Page')) " +
+                "button[name=action_optimize_seo]",
+            run: "click",
+        },
+        {
+            content: "The optimizer opens on top of the page",
+            trigger: ".oe_seo_configuration",
+            // The website preview has to be loaded first
+            timeout: 20000,
+        },
+        {
+            content: "The page is rendered behind the optimizer",
+            trigger: ":iframe h1:contains('Title')",
+        },
+        {
+            content: "The redirection is only proposed once the URL changes",
+            trigger: ".oe_seo_configuration:not(:has(#website_redirect_old_url))",
+        },
+        {
+            content: "Change the URL of the page",
+            trigger: ".oe_seo_configuration #website_custom_url",
+            run: "edit optimize-seo-test-page-new",
+        },
+        {
+            content: "Redirect the old URL",
+            trigger: ".oe_seo_configuration #website_redirect_old_url",
+            run: "click",
+        },
+        {
+            content: "The redirection is permanent by default",
+            trigger: ".oe_seo_configuration select:value(301)",
+        },
+        ...saveSeoModal(),
+        {
+            content: "Wait for the page to be reloaded at its new URL",
+            trigger: ":iframe head:hidden link[rel=canonical][href$='/optimize-seo-test-page-new']",
+        },
+        ...switchToLang("fr"),
+        ...openSeoModal(),
+        {
+            content: "Translate the URL of the page",
+            trigger: ".oe_seo_configuration #website_custom_url",
+            run: "edit /optimize-seo-test-page-fr",
+        },
+        {
+            content: "Translated URLs cannot be redirected",
+            trigger: ".oe_seo_configuration .o_seo_redirect:not(:has(#website_redirect_old_url))",
+        },
+        ...saveSeoModal(),
+    ],
+});
 
 registerWebsitePreviewTour(
     "seo_multilang_alt_check",

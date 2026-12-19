@@ -55,6 +55,7 @@ export class WebsiteBuilderClientAction extends Component {
         ...standardActionServiceProps,
         editTranslations: t.boolean().optional(),
         enableEditor: t.boolean().optional(),
+        optimizeSeo: t.boolean().optional(),
         path: t.string().optional(),
         websiteId: t.or([t.number(), t.literal(false)]).optional(),
     });
@@ -63,6 +64,7 @@ export class WebsiteBuilderClientAction extends Component {
         return {
             editTranslations: action.params?.edit_translations || false,
             enableEditor: action.params?.enable_editor || false,
+            optimizeSeo: action.params?.optimize_seo || false,
             path: action.params?.path,
             websiteId: action.params?.website_id || false,
         };
@@ -77,6 +79,7 @@ export class WebsiteBuilderClientAction extends Component {
         this.notification = useService("notification");
         this.dialog = useService("dialog");
         this.websiteService = useService("website");
+        this.websiteCustomMenus = useService("website_custom_menus");
         this.ui = useService("ui");
         this.title = useService("title");
         this.hotkeyService = useService("hotkey");
@@ -153,6 +156,8 @@ export class WebsiteBuilderClientAction extends Component {
             const edition = !!(this.enableEditor || this.editTranslations);
             if (edition) {
                 this.onEditPage();
+            } else if (this.props.optimizeSeo) {
+                this.openOptimizeSeoDialog();
             }
             if (!this.ui.isSmall) {
                 // preload builder and snippets so clicking on "edit" is faster
@@ -323,6 +328,16 @@ export class WebsiteBuilderClientAction extends Component {
             params.forcedURL = this.websiteService.currentLocation;
         }
         this.dialog.add(AddPageDialog, params);
+    }
+
+    async openOptimizeSeoDialog() {
+        await this.iframeLoaded;
+        // Open it as from the menu, which is only displayed if the optimizer
+        // can be used on the page.
+        const seoMenu = this.websiteCustomMenus.get("website.menu_optimize_seo");
+        if (seoMenu.isDisplayed(this.env)) {
+            this.websiteCustomMenus.open({ xmlid: "website.menu_optimize_seo" });
+        }
     }
 
     async onEditPage() {
