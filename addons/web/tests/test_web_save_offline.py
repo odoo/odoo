@@ -138,3 +138,27 @@ class TestWebSaveOffline(TransactionCase):
         [child] = Partner.browse(saved['id']).child_ids
         self.assertEqual(child.name, 'Line')
         self.assertEqual(child.country_id, self.country)
+
+    def test_read_the_saved_record(self):
+        # the record is still displayed: it needs its id and the values of the onchange
+        spec = {'city': {}, 'child_ids': {'fields': {'name': {}}}}
+        vals = {'name': 'Child', 'parent_id': self.parent.id, 'child_ids': [(0, 'virtual_1', {'name': 'Line'})]}
+        [result] = self.env['res.partner'].web_save_offline(
+            vals, ['parent_id'], vals, self.spec, ['name', 'parent_id'], self.fields_to_save,
+            specification=spec,
+        )
+        partner = self.env['res.partner'].browse(result['id'])
+        self.assertEqual(result, {
+            'id': partner.id,
+            'city': 'Brussels',
+            'child_ids': [{'id': partner.child_ids.id, 'name': 'Line'}],
+        })
+
+    def test_read_the_next_record(self):
+        partner = self.env['res.partner'].create({'name': 'Child'})
+        [result] = partner.web_save_offline(
+            {'name': 'Renamed'}, [], {}, {}, ['name'], self.fields_to_save,
+            specification={'name': {}}, next_id=self.parent.id,
+        )
+        self.assertEqual(partner.name, 'Renamed')
+        self.assertEqual(result, {'id': self.parent.id, 'name': 'Parent'})

@@ -255,6 +255,8 @@ class Base(models.AbstractModel):
         onchange_spec: dict[str, dict],
         changed_fields: list[str],
         fields_to_save: list[str],
+        specification: dict[str, dict] | None = None,
+        next_id: int | None = None,
     ) -> list[dict]:
         """ Replay of a ``web_save`` scheduled while offline: the onchanges that
         could not be made at that time are made first, and their values are
@@ -272,8 +274,10 @@ class Base(models.AbstractModel):
             as the commands of the onchange are relative to that value
         :param fields_to_save: names of the fields that the view saves, only
             their values are taken from the onchange (not the readonly ones)
-        :return: the saved record, as :meth:`web_save` returns it for an empty
-            specification (a list with its ``id``)
+        :param specification: the fields to read, as for :meth:`web_save`; by
+            default, only the ``id`` is returned
+        :param next_id: the record to read instead, as for :meth:`web_save`
+        :return: the saved record, as :meth:`web_save` returns it
         """
         if onchange_fields:
             result = self.onchange(dict(vals_w_readonly), onchange_fields, onchange_spec)
@@ -292,7 +296,7 @@ class Base(models.AbstractModel):
                                 if comodel._fields[name].type == 'many2one' and line_value:
                                     command[2][name] = line_value['id']
                 vals[fname] = value
-        return self.web_save(vals, {})
+        return self.web_save(vals, specification or {}, next_id=next_id)
 
     def web_save_multi(self, vals_list: list[dict], specification: dict[str, dict]) -> list[dict]:
         """
