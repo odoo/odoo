@@ -389,3 +389,19 @@ class TestProjectMilestone(TestProjectCommon):
                          "The milestone of the parent task should be set on its sub-tasks without milestone.")
         self.assertEqual(subtask_same_milestone.milestone_id, self.milestone_pigs,
                          "The sub-task sharing the previous milestone of its parent should follow the parent.")
+
+    def test_import_tasks_milestone_from_current_project(self):
+        """ Importing tasks from a project should link the milestone of that project,
+            even if another project has a milestone with the same name.
+        """
+        milestone_goats = self.env['project.milestone'].create({
+            'name': 'Test Milestone',
+            'project_id': self.project_goats.id,
+        })
+        result = self.env['project.task'].with_context(import_file=True, default_project_id=self.project_goats.id).load(
+            ['name', 'milestone_id'],
+            [['Imported Task', 'Test Milestone']],
+        )
+        self.assertFalse(result['messages'])
+        task = self.env['project.task'].browse(result['ids'])
+        self.assertEqual(task.milestone_id, milestone_goats)
