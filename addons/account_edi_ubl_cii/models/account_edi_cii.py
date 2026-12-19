@@ -446,7 +446,7 @@ class AccountEdiCii(models.AbstractModel):
         currency = vals['currency_id']
         tax_details = base_line['tax_details']
 
-        total_excluded = currency.round(tax_details['raw_total_excluded_currency'])
+        total_excluded = currency.round(tax_details['raw_total_excluded_currency'] + tax_details['delta_total_excluded_currency'])
         for allowance_charge_node in vals['line_trade_allowance_charge_nodes']:
             sign = 1 if allowance_charge_node['ram:ChargeIndicator']['udt:Indicator']['_text'] == 'true' else -1
             total_excluded += sign * allowance_charge_node['ram:ActualAmount']['_text']
