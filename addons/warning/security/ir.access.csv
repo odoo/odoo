@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_warning_warning_group_system,access_warning_warning_group_system,warning.warning,base.group_system,crud,
+ir_rule_warning_warning_multi_company,Warning: Multi Company,warning.warning,,crud,"['|', ('country_id', '=', False), ('country_id', 'in', user.env.companies.mapped('country_id').ids)]"
