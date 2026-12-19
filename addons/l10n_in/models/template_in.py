@@ -182,13 +182,7 @@ class AccountChartTemplate(models.AbstractModel):
         ):
             cash_rounding.write({'profit_account_id': False, 'loss_account_id': False})
 
-        res = super()._load(template_code, company, install_demo, force_create)
-        if is_indian_template:
-            if company.l10n_in_tds_feature:
-                company._l10n_in_set_tds_tcs_feature_active('tds', True)
-            if company.l10n_in_tcs_feature:
-                company._l10n_in_set_tds_tcs_feature_active('tcs', True)
-        return res
+        return super()._load(template_code, company, install_demo, force_create)
 
     @template('in', 'account.journal')
     def _get_in_account_journal(self):
