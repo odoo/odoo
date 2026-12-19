@@ -398,7 +398,11 @@ class AccountMove(models.Model):
                 # summing up to this vendor bill's total (could be from multiple purchase orders).
                 if (amount_total - TOLERANCE
                         < sum(line['amount_to_invoice'] for line in po_lines_with_amount)
-                        < amount_total + TOLERANCE):
+                        < amount_total + TOLERANCE
+                        and not any(
+                            float_compare(line.qty_to_invoice, 0, precision_rounding=line.product_uom.rounding) < 0
+                            for line in po_lines
+                        )):
                     return 'total_match', matching_purchase_orders.order_line, None
 
                 elif from_ocr:
