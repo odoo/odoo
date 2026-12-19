@@ -131,6 +131,10 @@ class HrLeave(models.Model):
             )
             for company, leaves in fr_leaves_by_company.items():
                 company_cal = company.resource_calendar_id
+                if not company_cal.attendance_ids:
+                    for leave in leaves:
+                        duration_by_leave_id[leave.id] = standard_duration.get(leave.id, (0.0, 0.0))
+                    continue
                 holidays_days_list = []
                 public_holidays_filtered = public_holidays.filtered_domain([
                     ('calendar_id', 'in', [False, company_cal.id]),
