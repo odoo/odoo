@@ -26,6 +26,9 @@ Features include:
         'point_of_sale._assets_pos': [
             'pos_dpopay/static/src/**/*',
         ],
+        'web.assets_unit_tests': [
+            'pos_dpopay/static/tests/unit/**/*',
+        ]
     },
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
