@@ -259,7 +259,7 @@ class AccountMove(models.Model):
         reverse_moves = super()._reverse_moves(default_values_list, cancel)
         return reverse_moves
 
-    @api.depends('l10n_it_edi_transaction')
+    @api.depends('l10n_it_edi_transaction', 'l10n_it_edi_state')
     def _compute_show_reset_to_draft_button(self):
         # EXTENDS 'account'
         super()._compute_show_reset_to_draft_button()
