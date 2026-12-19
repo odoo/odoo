@@ -70,7 +70,7 @@ registry.category("web_tour.tours").add("PosHrCashMoveTour", {
             Dialog.confirm("Open Register"),
             ProductScreen.isShown(),
             Chrome.doCashMove("50", "Test cash out"),
-            Dialog.discard(),
+            Dialog.isNot(),
         ].flat(),
 });
 
