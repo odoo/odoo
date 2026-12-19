@@ -10,6 +10,9 @@ class PosOrderReceipt(models.AbstractModel):
         data = super().order_receipt_generate_data(basic_receipt)
 
         if self.company_id.country_id.code == 'IN':
+            data['extra_data']['l10n_in_invoice_number'] = (
+                self.account_move.name if self.is_singly_invoiced else self._l10n_in_get_b2c_invoice_number()
+            )
             base_lines = self.lines._prepare_base_lines_for_taxes_computation()
             self.env['account.tax']._add_tax_details_in_base_lines(base_lines, self.company_id)
             self.env['account.tax']._round_base_lines_tax_details(base_lines, self.company_id)

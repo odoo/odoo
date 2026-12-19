@@ -7,6 +7,7 @@ from . import product_template
 from . import account_move
 from . import account_move_line
 from . import account_tax
+from . import ir_sequence
 from . import pos_bill
 from . import pos_session
 from . import pos_order

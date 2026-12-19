@@ -9,7 +9,8 @@
         'point_of_sale'
     ],
     'data': [
-        'views/pos_order_line_views.xml',
+        'data/pos_config_data.xml',
+        'views/pos_order_views.xml',
         'views/pos_payment_method_views.xml',
         'views/report_invoice.xml',
         'views/product_view.xml',
