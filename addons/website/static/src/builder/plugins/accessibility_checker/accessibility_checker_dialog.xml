@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.AccessibilityCheckerDialog">
+    <Dialog title.translate="Accessibility check" size="'md'">
+        <div class="o_website_accessibility_checker_dialog d-flex flex-column gap-3">
+            <div t-if="this.props.issueCount()" class="alert alert-warning d-flex gap-2 mb-0" role="status">
+                <i class="oi" data-icon="warning" aria-hidden="true"/>
+                <span t-out="this.getSummary()"/>
+            </div>
+            <div t-else="" class="alert alert-success d-flex gap-2 mb-0" role="status">
+                <i class="oi" data-icon="check" aria-hidden="true"/>
+                <span>No accessibility issue found.</span>
+            </div>
+            <p class="text-muted mb-0">Contrast goes from 1:1 (same color) to 21:1 (black on white). Texts need 4.5:1, or 3:1 if large.</p>
+            <p class="text-muted mb-0">Fix the preset colors and the button and field sizes in the Theme tab. Fix the colors changed on the page on their element.</p>
+            <p class="text-muted mb-0">Texts over an image, a video or a gradient are not checked.</p>
+        </div>
+        <t t-set-slot="footer">
+            <button type="button" class="btn btn-primary" t-on-click="this.props.close">Close</button>
+        </t>
+    </Dialog>
+</t>
+
+</templates>
