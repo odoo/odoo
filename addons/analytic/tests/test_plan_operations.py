@@ -3,7 +3,7 @@ import psycopg2
 
 from odoo.exceptions import UserError
 from odoo.tests import tagged
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, new_test_user
 from odoo.tools import mute_logger
 
 
@@ -38,6 +38,86 @@ class TestAnalyticPlanOperations(TransactionCase):
         column = plan._find_plan_column('account.analytic.line')
         plan.name = 'New name'
         self.assertEqual(column.field_description, 'New name')
+
+    def test_plan_column_label_follows_plan_translations(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        plan = self.env['account.analytic.plan'].create({'name': 'Departments'})
+        subplan = self.env['account.analytic.plan'].create({'name': 'Teams', 'parent_id': plan.id})
+        column = plan._find_plan_column('account.analytic.line')
+        related_field = subplan._find_related_field('account.analytic.line')
+        line_fr = self.env['account.analytic.line'].with_context(lang='fr_FR')
+
+        plan.update_field_translations('name', {'fr_FR': 'Services'})
+        self.assertEqual(column.with_context(lang='fr_FR').field_description, 'Services')
+        self.assertEqual(column.with_context(lang='en_US').field_description, 'Departments')
+        self.assertEqual(related_field.with_context(lang='fr_FR').field_description, 'Services (1)')
+        label_fr = line_fr.fields_get([related_field.name], ['string'])[related_field.name]['string']
+        self.assertEqual(label_fr, 'Services (1)')
+
+        plan.with_context(lang='fr_FR').name = 'Divisions'
+        self.assertEqual(column.with_context(lang='fr_FR').field_description, 'Divisions')
+        self.assertEqual(column.with_context(lang='en_US').field_description, 'Departments')
+
+        plan.name = 'Units'
+        self.assertEqual(column.with_context(lang='en_US').field_description, 'Units')
+        self.assertEqual(column.with_context(lang='fr_FR').field_description, 'Divisions')
+        self.assertEqual(related_field.with_context(lang='en_US').field_description, 'Units (1)')
+
+    def test_plan_column_label_translated_without_plan_access(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        plan = self.env['account.analytic.plan'].create({'name': 'Departments'})
+        subplan = self.env['account.analytic.plan'].create({'name': 'Teams', 'parent_id': plan.id})
+        plan.update_field_translations('name', {'fr_FR': 'Services'})
+        column_name = plan._strict_column_name()
+        related_name = subplan._hierarchy_name()[1]
+        user = new_test_user(self.env, login='employee_no_plan_access', groups='base.group_user')
+        self.assertFalse(self.env['account.analytic.plan'].with_user(user).has_access('read'))
+
+        labels = self.env['account.analytic.line'].with_user(user).with_context(lang='fr_FR').fields_get(
+            [column_name, related_name], ['string'],
+        )
+        self.assertEqual(labels[column_name]['string'], 'Services')
+        self.assertEqual(labels[related_name]['string'], 'Services (1)')
+
+    def test_project_plan_column_keeps_declared_label(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env['ir.module.module'].search([('name', '=', 'analytic')])._update_translations('fr_FR')
+        field = self.env['ir.model.fields']._get('account.analytic.line', 'account_id')
+        declared_label = self.env['account.analytic.line']._fields['account_id'].string
+        label_fr = field.with_context(lang='fr_FR').field_description
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
+        self.assertNotEqual(label_fr, declared_label)
+        self.assertNotEqual(label_fr, project_plan.with_context(lang='fr_FR').name)
+
+        project_plan.name = 'Projects and Contracts'
+        project_plan.with_context(lang='fr_FR').name = 'Projets et contrats'
+        self.env['account.analytic.plan'].create({'name': 'Departments'})
+        self.env.flush_all()
+        self.env['ir.model.fields']._reflect_fields(['account.analytic.line'])
+        self.env.invalidate_all()
+
+        self.assertEqual(field.with_context(lang='en_US').field_description, declared_label)
+        self.assertEqual(field.with_context(lang='fr_FR').field_description, label_fr)
+
+    def test_plan_column_label_after_language_install(self):
+        plan = self.env.ref('analytic.analytic_plan_departments', raise_if_not_found=False)
+        if not plan:
+            plan = self.env['account.analytic.plan'].create({'name': 'Departments'})
+            self.env['ir.model.data'].create({
+                'module': 'analytic',
+                'name': 'analytic_plan_departments',
+                'model': plan._name,
+                'res_id': plan.id,
+            })
+        column = plan._find_plan_column('account.analytic.line')
+
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env['ir.module.module'].search([('name', '=', 'analytic')])._update_translations('fr_FR')
+
+        plan_name_fr = plan.with_context(lang='fr_FR').name
+        self.assertNotEqual(plan_name_fr, plan.with_context(lang='en_US').name)
+        self.assertEqual(column.with_context(lang='fr_FR').field_description, plan_name_fr)
+        self.assertEqual(column.with_context(lang='en_US').field_description, plan.with_context(lang='en_US').name)
 
     def test_promote_subplan(self):
         parent = self.env['account.analytic.plan'].create({'name': 'Parent Plan'})
