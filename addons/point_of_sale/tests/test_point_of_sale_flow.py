@@ -67,6 +67,18 @@ class TestPointOfSaleFlow(CommonPosTest):
         current_session.close_session_from_ui()
         self.assertEqual(current_session.state, 'closed')
 
+    def test_edit_payment_amount_of_paid_refund(self):
+        order, refund = self.create_backend_pos_order({
+            'line_data': [{'product_id': self.ten_dollars_with_10_incl.product_variant_id.id}],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id, 'amount': 10}],
+            'refund_data': [{'payment_method_id': self.cash_payment_method.id, 'amount': -10}],
+        })
+        self.assertEqual(refund.state, 'paid')
+
+        for paid_order in order + refund:
+            with self.assertRaisesRegex(UserError, "The paid amount is different from the total amount of the order."):
+                paid_order.write({'payment_ids': [Command.update(paid_order.payment_ids.id, {'amount': 0})]})
+
     def test_refund_multiple_payment_rounding(self):
         """
             This test makes sure that the refund amount always correspond to what
