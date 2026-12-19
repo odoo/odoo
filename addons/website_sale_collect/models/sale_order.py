@@ -116,13 +116,12 @@ class SaleOrder(models.Model):
         for dm in self._get_delivery_methods():
             if dm.delivery_type == "in_store" and len(dm.warehouse_ids) == 1:
                 pickup_location_data = dm.warehouse_ids[0]._prepare_pickup_location_data()
-                if pickup_location_data:
-                    default_pickup_locations[dm.id] = {
-                        "pickup_location_data": pickup_location_data,
-                        "insufficient_stock_data": self._get_insufficient_stock_data(
-                            pickup_location_data["id"]
-                        ),
-                    }
+                default_pickup_locations[dm.id] = {
+                    "pickup_location_data": pickup_location_data,
+                    "insufficient_stock_data": self._get_insufficient_stock_data(
+                        pickup_location_data["id"]
+                    ),
+                }
 
         return {"default_pickup_locations": default_pickup_locations}
 

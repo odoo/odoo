@@ -132,8 +132,6 @@ class DeliveryCarrier(models.Model):
         order_sudo = (request and request.cart) or False
         for wh in self.warehouse_ids:
             pickup_location_values = wh._prepare_pickup_location_data()
-            if not pickup_location_values:  # Ignore warehouses with badly configured addresses.
-                continue
 
             # Prepare the stock data based on either the product or the order.
             in_store_stock_data = {}
