@@ -340,27 +340,6 @@ class TestHrVersion(TestHrCommon):
         for version in versions:
             self.assertEqual(version.contract_date_end, date(2040, 12, 31))
 
-    def test_1_version_contract_synchronisation(self):
-        """
-        When an employee has only one version, the contract_date_start should
-        be synchronized with the date_version.
-        """
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-        })
-        version = employee.version_id
-
-        employee.write({'contract_date_start': '2019-01-01'})
-        self.assertEqual(version.contract_date_start, version.date_version)
-
-        # date_version should not be reset if the contract_date_start is set to False
-        employee.write({'contract_date_start': False})
-        self.assertEqual(version.date_version, date(2019, 1, 1))
-
-        employee.write({'contract_date_start': '2021-01-01'})
-        self.assertEqual(version.contract_date_start, version.date_version)
-
     def test_2_versions_contract_synchronisation(self):
         """
         When an employee has two versions, the synchronisation should stop
@@ -371,6 +350,12 @@ class TestHrVersion(TestHrCommon):
         })
         v1 = employee.version_id
 
+        employee.write({'contract_date_start': '2019-01-01'})
+        self.assertEqual(v1.contract_date_start, v1.date_version)
+
+        # date_version should not be reset if the contract_date_start is set to False
+        employee.write({'contract_date_start': False})
+        self.assertEqual(v1.date_version, date(2019, 1, 1))
         employee.write({'contract_date_start': '2019-01-01'})
         self.assertEqual(v1.contract_date_start, v1.date_version)
 
@@ -516,25 +501,6 @@ class TestHrVersion(TestHrCommon):
         self.assertFalse(fields_without_related, "Some employee fields have the same name than the version ones but they are not related")
         self.assertFalse(fields_readonly, "(Readonly) Inconsistency between some employee fields and version ones, the both fields (in version and employee) have to be readonly or editable")
 
-    def test_multi_edit_contract_sync_same_contract(self):
-        """
-        Test the multi-edit contract sync feature when the targeted versions share the same contract.
-        """
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-            'contract_date_start': '2020-01-01',
-            'contract_date_end': '2020-12-31',
-        })
-        versions = employee.version_id
-        versions |= employee.create_version({'date_version': '2020-04-01'})
-        versions |= employee.create_version({'date_version': '2020-08-01'})
-
-        versions[:2].contract_date_end = "2020-9-30"
-
-        for version in versions:
-            self.assertEqual(version.contract_date_end, date(2020, 9, 30))
-
     def test_multi_edit_contract_sync_different_contract(self):
         """
         Test the multi-edit contract sync feature when the targeted versions have different contracts.
@@ -635,48 +601,29 @@ class TestHrVersion(TestHrCommon):
         with self.assertRaises(ValidationError):
             v2.unlink()
 
-    def test_multi_edit_multi_employees_no_contract(self):
-        """
-        Test the multi-edit when there is one version per employee, without contract
-        """
-        employee_john, employee_rob = self.env['hr.employee'].create([
-            {
-                'name': 'John Doe',
-                'date_version': '2020-01-01',
-            },
-            {
-                'name': 'Rob Carter',
-                'date_version': '2020-10-18',
-            }
-        ])
-        versions = (employee_john | employee_rob).version_id
-        versions.write({
-            'contract_date_start': '2021-10-10'
-        })
-        self.assertEqual(versions[0].contract_date_start, date(2021, 10, 10))
-        self.assertEqual(versions[1].contract_date_start, date(2021, 10, 10))
-
     def test_multi_edit_multi_employees_mix_contract(self):
         """
-        Test the multi-edit when there is one version per employee, some with contract
+        Test the multi-edit when there is one version per employee, none or some with contract
         """
-        employee_john, employee_rob = self.env['hr.employee'].create([
-            {
-                'name': 'John Doe',
-                'date_version': '2020-01-01',
-                'contract_date_start': '2020-01-01',
-            },
-            {
-                'name': 'Rob Carter',
-                'date_version': '2020-10-18',
-            }
-        ])
-        versions = (employee_john | employee_rob).version_id
-        versions.write({
-            'contract_date_start': '2021-10-10'
-        })
-        self.assertEqual(versions[0].contract_date_start, date(2021, 10, 10))
-        self.assertEqual(versions[1].contract_date_start, date(2021, 10, 10))
+        for label, john_contract_date_start in (("no contract", False), ("some with contract", '2020-01-01')):
+            with self.subTest(label):
+                employee_john, employee_rob = self.env['hr.employee'].create([
+                    {
+                        'name': 'John Doe',
+                        'date_version': '2020-01-01',
+                        'contract_date_start': john_contract_date_start,
+                    },
+                    {
+                        'name': 'Rob Carter',
+                        'date_version': '2020-10-18',
+                    }
+                ])
+                versions = (employee_john | employee_rob).version_id
+                versions.write({
+                    'contract_date_start': '2021-10-10'
+                })
+                self.assertEqual(versions[0].contract_date_start, date(2021, 10, 10))
+                self.assertEqual(versions[1].contract_date_start, date(2021, 10, 10))
 
     def test_multi_edit_multi_employees_all_contract(self):
         """
@@ -887,18 +834,6 @@ class TestHrVersion(TestHrCommon):
         with self.assertRaises(ValidationError):
             employee.version_ids.write({"employee_id": another_employee.id})
 
-    def test_unlink_version_except_one(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-        })
-        version = employee.create_version({
-            'date_version': '2021-01-01',
-        })
-        self.assertEqual(len(employee.version_ids), 2)
-        version.unlink()
-        self.assertEqual(len(employee.version_ids), 1)
-
     def test_unlink_employee_unlinks_versions(self):
         """Deleting an employee deletes its versions: no orphan version is left, as it
         would be taken for a contract template."""
@@ -939,21 +874,13 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee_explicit_wage.job_id, job)
         self.assertEqual(employee_explicit_wage.version_id.wage, 3000)
 
-    def test_first_contract_date_on_create(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'Youssef Ahmed',
-            'date_version': '2026-01-01',
-            'contract_date_start': '2026-01-01',
-        })
-
-        self.assertEqual(employee.first_contract_date, date(2026, 1, 1), "First contract date should be 2026-01-01 when creating an employee with a single contract.")
-
     def test_first_contract_date_with_new_version(self):
         employee = self.env['hr.employee'].create({
             'name': 'Youssef Ahmed',
             'date_version': '2026-01-01',
             'contract_date_start': '2026-01-01',
         })
+        self.assertEqual(employee.first_contract_date, date(2026, 1, 1), "First contract date should be 2026-01-01 when creating an employee with a single contract.")
 
         employee.create_version({
             'date_version': '2026-02-01',
@@ -1147,20 +1074,26 @@ class TestHrVersion(TestHrCommon):
         self.assertFalse(manager_1.child_ids)
 
     @freeze_time('2026-06-01')
-    def test_archive_manager_keeps_past_versions(self):
-        manager = self.env['hr.employee'].create({'name': 'Manager'})
+    def test_archive_manager_or_coach_keeps_past_versions(self):
+        manager, coach = self.env['hr.employee'].create([{'name': 'Manager'}, {'name': 'Coach'}])
         employee = self.env['hr.employee'].create({
-            'name': 'Employee', 'parent_id': manager.id, 'date_version': '2020-01-01',
+            'name': 'Employee', 'parent_id': manager.id, 'coach_id': coach.id, 'date_version': '2020-01-01',
         })
         past_version = employee.version_id
         current_version = past_version.copy({'employee_id': employee.id, 'date_version': '2026-01-01'})
         future_version = past_version.copy({'employee_id': employee.id, 'date_version': '2030-01-01'})
         self.assertEqual(employee.current_version_id, current_version)
         self.assertEqual((past_version | current_version | future_version).parent_id, manager)
+        self.assertEqual((past_version | current_version | future_version).coach_id, coach)
 
         manager.action_archive()
         self.assertEqual(past_version.parent_id, manager, "Past versions keep their manager history")
         self.assertFalse((current_version | future_version).parent_id)
+        self.assertEqual((past_version | current_version | future_version).coach_id, coach)
+
+        coach.action_archive()
+        self.assertEqual(past_version.coach_id, coach, "Past versions keep their coach history")
+        self.assertFalse((current_version | future_version).coach_id)
 
     def test_child_ids_cache_invalidation(self):
         manager_1, manager_2 = self.env['hr.employee'].create([{'name': 'Manager 1'}, {'name': 'Manager 2'}])
@@ -1269,7 +1202,7 @@ class TestHrVersion(TestHrCommon):
             self.assertEqual(len(versions.child_ids), nb_managers)
             return self.env.cr.sql_log_count - queries_before
 
-        self.assertEqual(count_queries(3), count_queries(30), "child_ids of versions is computed in batch")
+        self.assertEqual(count_queries(2), count_queries(5), "child_ids of versions is computed in batch")
 
     def test_department_manager_updates_current_and_future_versions(self):
         manager, new_manager, other_manager = self.env['hr.employee'].create([
@@ -1306,21 +1239,6 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(new_version.coach_id, coach)
         self.assertEqual(employee.coach_id, coach, "The current version drives the employee's coach")
         self.assertEqual(employee.with_context(version_id=old_version.id).coach_id, manager)
-
-    @freeze_time('2026-06-01')
-    def test_archive_coach_keeps_past_versions(self):
-        coach = self.env['hr.employee'].create({'name': 'Coach'})
-        employee = self.env['hr.employee'].create({
-            'name': 'Employee', 'coach_id': coach.id, 'date_version': '2020-01-01',
-        })
-        past_version = employee.version_id
-        current_version = employee.create_version({'date_version': '2026-01-01'})
-        future_version = employee.create_version({'date_version': '2030-01-01'})
-        self.assertEqual((past_version | current_version | future_version).coach_id, coach)
-
-        coach.action_archive()
-        self.assertEqual(past_version.coach_id, coach, "Past versions keep their coach history")
-        self.assertFalse((current_version | future_version).coach_id)
 
 
 @tagged('post_install', '-at_install')

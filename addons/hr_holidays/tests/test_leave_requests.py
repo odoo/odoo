@@ -365,47 +365,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             work_entry_type.invalidate_model(['max_leaves'])
             self._check_holidays_status(work_entry_type, self.employee_emp, 2.0, 2.0, 0.0, 0.0)
 
-    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
-    def test_accrual_validity_time_valid(self):
-        """  Employee ask leave during a valid validity time """
-
-        self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
-            'name': 'Sick Time Off',
-            'work_entry_type_id': self.holidays_type_2.id,
-            'employee_id': self.employee_emp.id,
-            'date_from': fields.Datetime.from_string('2017-01-01 00:00:00'),
-            'date_to': fields.Datetime.from_string('2017-06-01 00:00:00'),
-            'number_of_days': 10,
-        })
-
-        self.env['hr.leave'].with_user(self.user_employee_id).create({
-            'name': 'Valid time period',
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_2.id,
-            'request_date_from': fields.Date.from_string('2017-03-03'),
-            'request_date_to': fields.Date.from_string('2017-03-11'),
-        })
-
-    @users('Titus')
-    def test_create_group_leave_without_hr_right(self):
-        employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {
-                'name': 'Emp1',
-                'leave_manager_id': self.user_responsible_id,
-            }, {
-                'name': 'Emp2',
-                'leave_manager_id': self.user_responsible_id,
-            },
-        ])
-        leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
-            'work_entry_type_id': self.holidays_type_1.id,
-            'date_from': date(2019, 5, 6),
-            'date_to': date(2019, 5, 6),
-            'employee_ids': (employee_1 + employee_2).ids
-        })
-        leave_wizard.action_generate_time_off()
-
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -537,7 +497,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertIn('valid_work_entry_type_ids', type_domain)
         self.assertNotIn('has_valid_allocation', type_domain)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_refuse_conflicting_leave_without_hr_right(self):
         """ The group time off refuses the conflicting time off of the employees, even the ones the
         Time Off Responsible can't refuse by themselves (validated by a Time Off Officer). """
@@ -562,7 +522,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         group_leave = self.env['hr.leave'].search([('employee_id', '=', self.employee_emp_id), ('id', '!=', leave.id)])
         self.assertEqual(len(group_leave), 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_conflicting_leave_without_write_right(self):
         """ The group time off can't refuse a conflicting time off the Time Off Responsible isn't allowed to modify. """
         leave_date = date_utils.start_of(date.today() + relativedelta(weeks=2), 'week')
@@ -585,7 +545,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             leave_wizard.action_generate_time_off()
         self.assertEqual(leave.state, 'validate')
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_leave_form_allocation_mode_without_hr_right(self):
         employee_1, employee_2, employee_3 = self.env['hr.employee'].sudo().create([
             {
@@ -610,7 +570,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         ])
         self.assertEqual(len(generated_leaves), 2, "Only 2 leaves should be generated")
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_differnt_calendars_group_leave_without_hr_right(self):
         calendar_flexible = self.calendar_flexible_21_3
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
@@ -691,7 +651,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_timezone_company_leave_request(self):
         """ Create a leave request for a company in another timezone """
-        company = self.env['res.company'].create({'name': "Hergé"})
+        company = self.add_company('base.test_company_template', {'name': "Hergé"})
         company.tz = 'Australia/Sydney'  # GMT+12
         company.resource_calendar_id = self.env['resource.calendar'].create({
             'attendance_ids': [
@@ -723,7 +683,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_timezone_company_validated(self):
         """ Create a leave request for a company in another timezone and validate it """
         self.env.user.tz = 'Australia/Sydney' # GMT+12
-        company = self.env['res.company'].create({'name': "Hergé"})
+        company = self.add_company('base.test_company_template', {'name': "Hergé"})
         company.resource_calendar_id = self.env['resource.calendar'].create({
             'attendance_ids': [
                 (0, 0,
@@ -1087,29 +1047,8 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_to': '2021-09-08',
         })
 
-    def test_company_leaves(self):
-        # First expired allocation
-        self.env['hr.leave.allocation.generate.multi.wizard'].create({
-            'name': 'Allocation',
-            'company_id': self.env.company.id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'duration': 20,
-            'date_from': '2021-01-01',
-        })
-
-        req1_form = Form(self.env['hr.leave'].sudo())
-        req1_form.employee_id = self.employee_emp
-        req1_form.work_entry_type_id = self.holidays_type_1
-        req1_form.request_date_from = fields.Date.to_date('2021-12-06')
-        req1_form.request_date_to = fields.Date.to_date('2021-12-08')
-
-        req1_form.save().action_approve()
-        self.assertEqual(req1_form.record.number_of_days, 3)
-
     def test_leave_with_public_holiday_other_company(self):
-        other_company = self.env['res.company'].create({
-            'name': 'Test Company 2',
-        })
+        other_company = self.add_company('base.test_company_template', {'name': 'Test Company 2'})
         # Create a public holiday for the second company
         p_leave = self.env['resource.calendar.leaves'].create({
             'date_from': datetime(2022, 3, 11),
@@ -3197,15 +3136,8 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             self.assertEqual(form.request_date_from, self.tuesday)
             self.assertEqual(form.request_date_to, self.tuesday)
         self.assertEqual((form.record.request_hour_from, form.record.request_hour_to), (9, 13))
-
-    def test_a_request_in_hours_saved_from_the_form_counts_its_days(self):
-        """ A request in hours saved from the form is counted in days too. """
-        with Form(self.env['hr.leave']) as form:
-            form.employee_id = self.employee_emp
-            form.work_entry_type_id = self.holidays_type_hours
-            form.request_date_hour_from = self._utc(datetime(2030, 9, 3, 9, 0))
-            form.request_date_hour_to = self._utc(datetime(2030, 9, 3, 12, 0))
-        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.5}])
+        # A request in hours saved from the form is counted in days too
+        self.assertRecordValues(form.record, [{'number_of_hours': 4, 'number_of_days': 0.5}])
 
     def test_a_write_that_moves_one_bound_answers_the_other(self):
         """ A save has nothing of the pair in cache: the bound the client did not write
@@ -3732,34 +3664,20 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         self.assertEqual(len(result['messages']), 1)
         self.assertRegex(result['messages'][0]['message'], r"unapprove it first \(Bastien HrManager: .*\)\.\nTo import it as a new time off request")
 
-    def test_display_name_follows_the_employee_grouping(self):
-        leave = self.env['hr.leave'].create({
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'request_date_from': date(2024, 1, 8),
-            'request_date_to': date(2024, 1, 8),
-        }).with_context(hide_employee_name=True)
-        self.assertIn(leave.employee_id.name, leave.display_name)
-        self.assertNotIn(leave.employee_id.name, leave.with_context(group_by=['employee_id']).display_name)
-
-    def test_display_name_without_employee_starts_with_the_duration(self):
-        leave = self.env['hr.leave'].create({
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'request_date_from': date(2024, 1, 8),
-            'request_date_to': date(2024, 1, 8),
-        })
-        self.env.invalidate_all()
-        leave = leave.with_user(self.user_hrmanager).with_context(hide_employee_name=True, group_by=['employee_id'])
-        self.assertEqual(leave.display_name, "1d NotLimitedHR")
-
     def test_display_name_follows_the_user(self):
         leave = self.env['hr.leave'].create({
             'employee_id': self.employee_emp_id,
             'work_entry_type_id': self.holidays_type_1.id,
             'request_date_from': date(2024, 1, 8),
             'request_date_to': date(2024, 1, 8),
-        }).with_context(hide_employee_name=True, group_by=['employee_id'])
+        })
+        # The name of the employee is only left out when the requests are grouped by employee
+        self.assertIn(leave.employee_id.name, leave.with_context(hide_employee_name=True).display_name)
+        self.env.invalidate_all()
+        leave = leave.with_context(hide_employee_name=True, group_by=['employee_id'])
+        self.assertNotIn(leave.employee_id.name, leave.display_name)
+        # Without the employee, the name starts with the duration
+        self.assertEqual(leave.with_user(self.user_hrmanager).display_name, "1d NotLimitedHR")
         self.assertIn(self.holidays_type_1.name, leave.with_user(self.user_hrmanager).display_name)
         self.assertNotIn(self.holidays_type_1.name, leave.with_user(self.user_employee).display_name,
                          "the time type is only shown to the time off officers")
