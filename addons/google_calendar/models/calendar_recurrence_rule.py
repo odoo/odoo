@@ -49,7 +49,11 @@ class RecurrenceRule(models.Model):
 
     def _get_event_google_id(self, event):
         """Return the Google id of recurring event.
-        Google ids of recurrence instances are formatted as: {recurrence google_id}_{UTC starting time in compacted ISO8601}
+        A recurrence created in Google has a base id, such as abc123. Its instances are
+        named {base id}_{UTC starting time in compacted ISO8601}: abc123_20200120T090000Z.
+        When the recurrence is split ("This and following events"), the new recurrence is
+        named {base id}_R{start of the new recurrence}: abc123_R20200113T090000. Its
+        instances keep the base id without the range: abc123_20200120T090000Z.
         """
         if self.google_id:
             if event.allday:
@@ -59,7 +63,8 @@ class RecurrenceRule(models.Model):
                 start_compacted_iso8601 = event.start.isoformat().replace('-', '').replace(':', '')
                 # Z at the end for UTC
                 time_id = '%sZ' % start_compacted_iso8601
-            return '%s_%s' % (self.google_id, time_id)
+            base_recurrence_google_id = re.sub(r'^([a-v0-9]+)_R\d{8}(?:T\d{6}Z?)?$', r'\1', self.google_id)
+            return '%s_%s' % (base_recurrence_google_id, time_id)
         return False
 
     def _write_events(self, values, dtstart=None):
