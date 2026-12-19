@@ -17,7 +17,13 @@ in the customer portal for the countries where cities are enforced.
     'assets': {
         'web.assets_frontend': [
             'portal_address_extended/static/src/interactions/**/*',
-        ]
+        ],
+        'web.assets_unit_tests_setup': [
+            'portal_address_extended/static/src/interactions/**/*',
+        ],
+        'web.assets_unit_tests': [
+            'portal_address_extended/static/tests/**/*',
+        ],
     },
     'depends': ['base_address_extended', 'portal'],
     'author': 'Odoo S.A.',
