@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~19.2+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-08 18:14+0000\n"
-"PO-Revision-Date: 2026-05-08 18:14+0000\n"
+"POT-Creation-Date: 2026-12-18 18:30+0000\n"
+"PO-Revision-Date: 2026-12-18 18:30+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -42,6 +42,7 @@ msgid "Create a Customer"
 msgstr ""
 
 #. module: l10n_my_ubl_pint
+#: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_edi_ubl_pint_my__display_name
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_edi_xml_pint_my__display_name
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_move__display_name
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_base_document_layout__display_name
@@ -56,6 +57,7 @@ msgid "Fiscal Country"
 msgstr ""
 
 #. module: l10n_my_ubl_pint
+#: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_edi_ubl_pint_my__id
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_edi_xml_pint_my__id
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_account_move__id
 #: model:ir.model.fields,field_description:l10n_my_ubl_pint.field_base_document_layout__id
@@ -66,6 +68,7 @@ msgstr ""
 
 #. module: l10n_my_ubl_pint
 #. odoo-python
+#: code:addons/l10n_my_ubl_pint/models/account_edi_ubl_pint_my.py:0
 #: code:addons/l10n_my_ubl_pint/models/account_edi_xml_pint_my.py:0
 msgid ""
 "If your business is registered for SST, please provide your registration number in your company details.\n"
@@ -99,6 +102,7 @@ msgid "Malaysian Tourism Tax Number"
 msgstr ""
 
 #. module: l10n_my_ubl_pint
+#: model:ir.model,name:l10n_my_ubl_pint.model_account_edi_ubl_pint_my
 #: model:ir.model,name:l10n_my_ubl_pint.model_account_edi_xml_pint_my
 msgid ""
 "Malaysian implementation of Peppol International (PINT) model for Billing"
@@ -131,6 +135,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_my_ubl_pint.l10n_my_ubl_pint_external_layout_folder
 #: model_terms:ir.ui.view,arch_db:l10n_my_ubl_pint.sst_ttx_registration_number_external_layout
 msgid "TTx:"
+msgstr ""
+
+#. module: l10n_my_ubl_pint
+#. odoo-python
+#: code:addons/l10n_my_ubl_pint/models/account_edi_ubl_pint_my.py:0
+msgid "The TIN of %(partner)s is missing: set it in its Tax ID [IBR-04-MY]."
 msgstr ""
 
 #. module: l10n_my_ubl_pint
