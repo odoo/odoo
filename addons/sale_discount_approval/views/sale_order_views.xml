@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_discount_approval" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.discount.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Helper invisible fields -->
+            <xpath expr="//header" position="inside">
+                <field name="is_discount_over_limit" invisible="1"/>
+                <field name="can_approve_discount" invisible="1"/>
+
+                <button name="action_request_approval"
+                        string="Request Approval"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not is_discount_over_limit or approval_state in ('waiting', 'approved') or state not in ('draft', 'sent')"/>
+
+                <button name="action_approve_discount"
+                        string="Approve"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not can_approve_discount"/>
+
+                <button name="action_open_reject_wizard"
+                        string="Reject"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not can_approve_discount"/>
+
+                <field name="approval_state"
+                       widget="statusbar"
+                       statusbar_visible="not_required,waiting,approved,rejected"
+                       invisible="not is_discount_over_limit and approval_state == 'not_required'"/>
+            </xpath>
+
+            <!-- Warning & Rejection Banners above sheet -->
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0"
+                     role="alert"
+                     invisible="not is_discount_over_limit or approval_state == 'approved' or state not in ('draft', 'sent')">
+                    <div class="fw-bold">
+                        <field name="discount_warning_message" readonly="1"/>
+                    </div>
+                    <div invisible="approval_state == 'waiting'">
+                        This quotation cannot be sent to the customer until a manager approves it.
+                    </div>
+                    <div invisible="approval_state != 'waiting'">
+                        Waiting for manager approval. Over limit: <field name="over_limit_summary" readonly="1"/>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger mb-0"
+                     role="alert"
+                     invisible="approval_state != 'rejected'">
+                    <strong>Discount Approval Rejected:</strong>
+                    <field name="rejection_reason" readonly="1" class="ms-1"/>
+                </div>
+            </xpath>
+
+            <!-- Highlight over-limit discount in order lines -->
+            <xpath expr="//field[@name='order_line']/list//field[@name='discount']" position="before">
+                <field name="is_discount_over_limit" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='discount']" position="attributes">
+                <attribute name="decoration-danger">is_discount_over_limit</attribute>
+                <attribute name="decoration-bf">is_discount_over_limit</attribute>
+            </xpath>
+
+            <!-- Visual indicator on Send by Email button when approval is blocking -->
+            <xpath expr="//button[@name='action_quotation_send'][1]" position="attributes">
+                <attribute name="icon">fa-lock</attribute>
+                <attribute name="class" add="btn-secondary" remove="btn-primary" separator=" "/>
+                <attribute name="invisible">state != 'draft' or not is_discount_over_limit or approval_state == 'approved'</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Approval History in Other Info tab on Quotation Form -->
+    <record id="view_order_form_inherit_discount_approval_history" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.discount.approval.history</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='other_information']//group[last()]" position="after">
+                <group string="Discount Approval"
+                       name="discount_approval_history"
+                       invisible="approval_state == 'not_required' and not approved_by_id and not rejection_reason">
+                    <field name="approval_state" readonly="1"/>
+                    <field name="requested_by_id"/>
+                    <field name="approved_by_id" invisible="not approved_by_id"/>
+                    <field name="approved_date" invisible="not approved_date"/>
+                    <field name="approved_max_discount" invisible="not approved_by_id"/>
+                    <field name="rejection_reason" invisible="not rejection_reason"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search View Filter: Awaiting my approval -->
+    <record id="view_sales_order_filter_inherit_discount_approval" model="ir.ui.view">
+        <field name="name">sale.order.list.select.inherit.discount.approval</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <separator/>
+                <filter string="Awaiting my approval"
+                        name="awaiting_my_approval"
+                        domain="[
+                            ('approval_state', '=', 'waiting'),
+                            ('company_id.discount_approver_group_id.user_ids', 'in', uid),
+                            ('requested_by_id', '!=', uid),
+                        ]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Window Action for Quotations Awaiting Approval -->
+    <record id="action_quotations_awaiting_approval" model="ir.actions.act_window">
+        <field name="name">Quotations Awaiting Approval</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="sale.view_sales_order_filter"/>
+        <field name="context">{'search_default_awaiting_my_approval': 1}</field>
+        <field name="domain">[('state', 'in', ('draft', 'sent'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No quotations awaiting your approval!
+            </p>
+            <p>
+                Quotations with discounts exceeding the company limit will appear here once submitted for approval.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu: Sales > Orders > Quotations Awaiting Approval -->
+    <menuitem id="menu_sale_quotations_awaiting_approval"
+              name="Quotations Awaiting Approval"
+              parent="sale.sale_order_menu"
+              action="action_quotations_awaiting_approval"
+              sequence="3"/>
+</odoo>

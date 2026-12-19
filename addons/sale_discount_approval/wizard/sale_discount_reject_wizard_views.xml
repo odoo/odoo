@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_discount_reject_wizard_view_form" model="ir.ui.view">
+        <field name="name">sale.discount.reject.wizard.view.form</field>
+        <field name="model">sale.discount.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Discount Approval">
+                <group>
+                    <field name="order_id" invisible="1"/>
+                    <field name="reason" nolabel="1" placeholder="Enter the reason for rejecting this discount..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject" string="Reject" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
