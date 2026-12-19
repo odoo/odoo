@@ -1,3 +1,4 @@
+import { serializeDate, today } from "@web/core/l10n/dates";
 import { patch } from "@web/core/utils/patch";
 import { AvatarCardResourcePopover } from "@resource_mail/components/avatar_card_resource/avatar_card_resource_popover";
 
@@ -9,9 +10,14 @@ export const patchAvatarCardResourcePopover = {
         if (this.record.employee_skill_ids?.length) {
             promises.push(
                 this.orm
-                    .read("hr.employee.skill", this.record.employee_skill_ids, ["display_name", "color"])
+                    .read("hr.employee.skill", this.record.employee_skill_ids, [
+                        "display_name",
+                        "color",
+                        "valid_to",
+                    ])
                     .then((skills) => {
-                        this.skills = skills;
+                        const currentDate = serializeDate(today());
+                        this.skills = skills.filter(({ valid_to }) => !valid_to || valid_to >= currentDate);
                     })
             );
         }
