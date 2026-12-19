@@ -32,6 +32,9 @@ class TestSaleComboConfigurator(HttpCase, SaleCommon):
                 }),
             ],
         })
+        product_a1.attribute_line_ids.product_template_value_ids.filtered(
+            lambda p: p.price_extra
+        ).show_price_extra = True
         combo_a = self.env['product.combo'].create({
             'name': "Combo A",
             'combo_item_ids': [
