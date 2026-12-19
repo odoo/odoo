@@ -614,6 +614,7 @@ class StockWarehouseOrderpoint(models.Model):
                 orderpoint_values_list.append(orderpoint_values)
 
         orderpoints = self.env['stock.warehouse.orderpoint'].with_user(SUPERUSER_ID).create(orderpoint_values_list)
+        orderpoints.flush_recordset()
         return action
 
     def action_remove_manual_qty_to_order(self):
