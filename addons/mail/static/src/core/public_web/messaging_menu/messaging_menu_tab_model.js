@@ -61,11 +61,7 @@ export class MessagingMenuTab extends Record {
                     return;
                 }
                 // Dynamic tab missed `initializeCountersFetcher`, catch-up now.
-                this.store.fetchStoreData("/mail/messaging_menu/initialize_counters", {
-                    filter_id_by_tab_id_by_record_type: {
-                        [this.recordType]: { [this.id]: this.defaultFilter?.id ?? null },
-                    },
-                });
+                this.fetchCounter();
             },
             { immediate: true }
         );
@@ -186,11 +182,11 @@ export class MessagingMenuTab extends Record {
     sequence = 0;
 
     _computeCounter() {
-        // The counter reflects the default filter (when any), so only count loaded
+        // The counter reflects the counter filter (when any), so only count loaded
         // messages matching it. `init_counter_ids` is scoped to that domain.
-        const defaultFilter = this.defaultFilter;
-        const countableMessages = defaultFilter?.includesMessage
-            ? this.messages.filter((m) => defaultFilter.includesMessage(m))
+        const counterFilter = this.counterFilter;
+        const countableMessages = counterFilter?.includesMessage
+            ? this.messages.filter((m) => counterFilter.includesMessage(m))
             : this.messages;
         const unloadedUnreadCount = this.init_counter_ids.filter(
             (id) => !this.store["mail.message"].get(id)
@@ -205,6 +201,20 @@ export class MessagingMenuTab extends Record {
     /** Whether `hidden`/`hideWhenZeroCounter` allow this tab to be shown. */
     get canBeShown() {
         return !this.hidden && (!this.hideWhenZeroCounter || this.counter > 0);
+    }
+
+    /** The filter the counter of this tab reflects, if any. */
+    get counterFilter() {
+        return this.defaultFilter;
+    }
+
+    /** Fetch the counter of this tab alone. */
+    fetchCounter() {
+        this.store.fetchStoreData("/mail/messaging_menu/initialize_counters", {
+            filter_id_by_tab_id_by_record_type: {
+                [this.recordType]: { [this.id]: this.counterFilter?.id ?? null },
+            },
+        });
     }
 
     /** The filter selected by default when this tab is opened, if any. */

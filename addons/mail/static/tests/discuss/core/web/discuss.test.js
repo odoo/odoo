@@ -4,6 +4,7 @@ import {
     defineMailModels,
     insertText,
     listenStoreFetch,
+    MENU_ACTIVE_IDS,
     onRpcBefore,
     openDiscuss,
     patchUiSize,
@@ -154,6 +155,7 @@ test("can make a DM chat", async () => {
     await waitStoreFetch(
         [
             ["/discuss/get_or_create_chat", { partners_to: [partnerId] }],
+            "/mail/messaging_menu/discuss.channel/load_more",
             [
                 "/discuss/channel/messages",
                 { channel_id: channelId, fetch_params: { limit: 60, around: 0 } },
@@ -190,7 +192,7 @@ test("can create a group chat conversation", async () => {
 test("mobile chat search should allow to create group chat", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHAT);
     await click("button:text('Chat')");
     await contains(".modal-title:text('New Chat')");
 });

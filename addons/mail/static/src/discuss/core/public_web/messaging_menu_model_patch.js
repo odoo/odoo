@@ -3,14 +3,17 @@ import {
     MENU_TABS,
     MessagingMenu,
 } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { compareFavorites } from "@mail/discuss/core/common/thread_compare_patch";
 import { MessagingMenuEmptyChannel } from "@mail/discuss/core/public_web/messaging_menu_empty_channel";
 import { compareChannels, compareMeetings } from "@mail/discuss/core/public_web/meeting_compare";
 import { fields } from "@mail/model/export";
+import { compareDatetime } from "@mail/utils/common/misc";
 import { markup } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 
+MENU_TABS.ALL = "all";
 MENU_TABS.CHAT = "chat";
 MENU_TABS.CHANNEL = "channel";
 MENU_TABS.MEETING = "meeting";
@@ -19,6 +22,25 @@ MENU_TABS.MEETING = "meeting";
 const messagingMenuPatch = {
     setup() {
         super.setup(...arguments);
+        /** Channel types the user hides from the all tab. */
+        this.allTabHiddenChannelTypes = this.localStorage([]);
+        this.allTab = fields.One("MessagingMenuTab", {
+            compute() {
+                return {
+                    id: MENU_TABS.ALL,
+                    recordType: "discuss.channel",
+                    important: false,
+                    includesChannel: (c) => this.allTabIncludesChannel(c),
+                    compareChannels: (c1, c2) =>
+                        compareFavorites(c1.thread, c2.thread) ??
+                        (compareDatetime(c2.lastInterestDt, c1.lastInterestDt) || c2.id - c1.id),
+                    icon: "forum",
+                    sequence: 10,
+                    label: _t("All"),
+                };
+            },
+            eager: true,
+        });
         this.chatTab = fields.One("MessagingMenuTab", {
             compute() {
                 return {
@@ -179,6 +201,45 @@ const messagingMenuPatch = {
             },
             eager: true,
         });
+    },
+    /** @param {import("models").DiscussChannel} channel */
+    allTabIncludesChannel(channel) {
+        return Boolean(channel.self_member_id?.is_pinned || channel.isLocallyPinned);
+    },
+    /** Channel types the user can hide from the all tab. */
+    get allTabChannelTypes() {
+        return [
+            { id: "chat", label: _t("Direct messages"), icon: "person", iconClass: "oi-filled" },
+            { id: "group", label: _t("Groups"), icon: "group", iconClass: "oi-filled" },
+            { id: "channel", label: _t("Channels"), icon: "tag" },
+        ];
+    },
+    /** Filter leaving the hidden channel types out of the all tab, if any. */
+    get allTabTypesFilter() {
+        const hiddenTypes = [...this.allTabHiddenChannelTypes].sort();
+        if (!hiddenTypes.length) {
+            return undefined;
+        }
+        return {
+            id: `all_hidden_types:${hiddenTypes.join(",")}`,
+            includesChannel: (c) => !hiddenTypes.includes(c.channel_type),
+        };
+    },
+    /** @param {import("models").DiscussChannel} [channel] */
+    allTabShowsChannel(channel) {
+        return Boolean(
+            channel &&
+                this.allTab.includesChannel(channel) &&
+                !this.allTabHiddenChannelTypes.includes(channel.channel_type)
+        );
+    },
+    /** @param {string} type */
+    toggleAllTabChannelType(type) {
+        const hiddenTypes = this.allTabHiddenChannelTypes;
+        this.allTabHiddenChannelTypes = hiddenTypes.includes(type)
+            ? hiddenTypes.filter((t) => t !== type)
+            : [...hiddenTypes, type];
+        this.allTab.fetchCounter();
     },
     /** @override */
     _computeGlobalCounter() {
