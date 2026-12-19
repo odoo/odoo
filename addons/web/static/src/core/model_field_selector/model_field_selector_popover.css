@@ -1,16 +1,33 @@
 .o_model_field_selector_popover {
-    width: 17rem;
-    max-height: 40vh;
+    width: var(--ModelFieldSelector-width, 17rem);
+    max-height: var(--ModelFieldSelector-max-height, 40vh);
 
-    .o_model_field_selector_popover_body {
-        .o_model_field_selector_popover_page {
-            > .o_model_field_selector_popover_item {
-                background: var(--o-bs-dropdown-bg);
+    .o_bottom_sheet & {
+        --ModelFieldSelector-width: auto;
+        --ModelFieldSelector-max-height: none;
+        --ModelFieldSelector__item-padding-right: var(--dropdown-item-padding-x);
+    }
+    /* same scrollbar as the home menu */
+    scrollbar-color: color-mix(in srgb, var(--o-bs-body-color) 50%, transparent) transparent;
 
-                &.active button {
-                    background: var(--o-bs-dropdown-link-hover-bg);
-                }
-            }
-        }
+    .o_model_field_selector_popover_page {
+        --dropdown-bg: var(--popover-bg);
+    }
+
+    .o_model_field_selector_popover_item {
+        padding-right: var(--ModelFieldSelector__item-padding-right, var(--o-bs-spacer-1));
+    }
+
+    .o_model_field_selector_popover_item_name {
+        color: inherit;
+        font-weight: inherit;
+    }
+
+    .o_model_field_selector_popover_item_relation {
+        --btn-hover-bg: var(--o-view-background-color);
+    }
+
+    .o_model_field_selector_input:not(:focus) {
+        border-color: var(--ModelFieldSelectorInput-border-color, var(--o-gray-300));
     }
 }
