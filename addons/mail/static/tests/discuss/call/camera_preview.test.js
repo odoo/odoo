@@ -1,4 +1,5 @@
 import { createVideoStream, defineMailModels, start } from "@mail/../tests/mail_test_helpers";
+import { NO_BACKGROUND_EFFECT } from "@mail/core/common/settings_model";
 import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
 import { Rtc } from "@mail/discuss/call/common/rtc_service";
 
@@ -64,7 +65,7 @@ test("Camera preview restarts on device change and ignores stale blur results", 
     const blurRequest = Promise.withResolvers();
     const blurredStream = createVideoStream();
     patch(Rtc.prototype, {
-        applyBlurEffect() {
+        applyBackgroundEffect() {
             expect.step("blur requested");
             return { stream: blurRequest.promise, close: () => expect.step("blur closed") };
         },
@@ -73,18 +74,18 @@ test("Camera preview restarts on device change and ignores stale blur results", 
     const rtc = getService("discuss.rtc");
     const store = getService("mail.store");
     rtc.cameraPermission = "granted";
-    store.settings.useBlur = false;
+    store.settings.backgroundEffect = NO_BACKGROUND_EFFECT;
     const cameraPreview = await mountWithCleanup(CameraPreview);
     await expect.waitForSteps(["camera request 1"]);
-    store.settings.useBlur = true;
+    store.settings.backgroundEffect = { type: "blur", value: "soft" };
     cameraRequests[0].deferred.resolve(cameraRequests[0].stream);
     await expect.waitForSteps(["blur requested"]);
     store.settings.cameraInputDeviceId = "selectedCamera";
-    store.settings.useBlur = false;
+    store.settings.backgroundEffect = NO_BACKGROUND_EFFECT;
     await expect.waitForSteps(["blur closed"]);
     blurRequest.resolve(blurredStream);
     await blurRequest.promise;
-    expect(cameraPreview.state.blurStream).toBe(null);
+    expect(cameraPreview.state.backgroundEffectStream).toBe(null);
     await expect.waitForSteps(["camera request 2"]);
     cameraRequests[1].deferred.resolve(cameraRequests[1].stream);
     const video = await waitFor("video:count(1)");
@@ -115,7 +116,7 @@ test("Camera preview restarts when the device changes while blur is pending", as
     const blurredStream = createVideoStream();
     let blurRequestCount = 0;
     patch(Rtc.prototype, {
-        applyBlurEffect() {
+        applyBackgroundEffect() {
             if (blurRequestCount++) {
                 return { stream: Promise.resolve(blurredStream), close() {} };
             }
@@ -124,7 +125,7 @@ test("Camera preview restarts when the device changes while blur is pending", as
                 stream: blurRequest.promise,
                 close() {
                     expect.step("blur closed");
-                    // BlurManager.close() rejects its pending stream promise.
+                    // BackgroundEffectManager.close() rejects its pending stream promise.
                     blurRequest.reject(new Error("Blur canceled"));
                 },
             };
@@ -134,15 +135,15 @@ test("Camera preview restarts when the device changes while blur is pending", as
     const rtc = getService("discuss.rtc");
     const store = getService("mail.store");
     rtc.cameraPermission = "granted";
-    store.settings.useBlur = false;
+    store.settings.backgroundEffect = NO_BACKGROUND_EFFECT;
     const cameraPreview = await mountWithCleanup(CameraPreview);
     await expect.waitForSteps(["camera request 1"]);
-    store.settings.useBlur = true;
+    store.settings.backgroundEffect = { type: "blur", value: "soft" };
     cameraRequests[0].deferred.resolve(cameraRequests[0].stream);
     await expect.waitForSteps(["blur requested"]);
     store.settings.cameraInputDeviceId = "selectedCamera";
     await expect.waitForSteps(["blur closed", "camera request 2"]);
     expect(cameraRequests[1].constraints.video.deviceId).toBe("selectedCamera");
     cameraRequests[1].deferred.resolve(cameraRequests[1].stream);
-    await waitUntil(() => cameraPreview.state.blurStream === blurredStream);
+    await waitUntil(() => cameraPreview.state.backgroundEffectStream === blurredStream);
 });
