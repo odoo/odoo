@@ -25,10 +25,21 @@ class MrpWorkorder(models.Model):
         (sudo_self.mo_analytic_account_line_ids | sudo_self.wc_analytic_account_line_ids).unlink()
         return super().action_cancel()
 
+    def _get_analytic_line_name(self):
+        self.ensure_one()
+        return _("[WC] %(production)s - %(workcenter)s", production=self.production_id.name, workcenter=self.workcenter_id.name)
+
+    def _update_analytic_lines_name(self):
+        for workorder in self:
+            (workorder.mo_analytic_account_line_ids | workorder.wc_analytic_account_line_ids).write({
+                'name': workorder._get_analytic_line_name(),
+                'ref': workorder.production_id.name,
+            })
+
     def _prepare_analytic_line_values(self, account_field_values, amount, unit_amount):
         self.ensure_one()
         values = {
-            'name': _("[WC] %s", self.display_name),
+            'name': self._get_analytic_line_name(),
             'amount': amount,
             **account_field_values,
             'unit_amount': unit_amount,
