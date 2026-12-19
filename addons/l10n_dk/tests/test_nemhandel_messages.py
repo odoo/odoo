@@ -261,6 +261,17 @@ class TestNemhandelMessage(TestAccountMoveSendCommon):
         self.assertFalse(wizard.sending_methods)  # nemhandel is not there at all
         self.assertFalse(wizard.alerts)  # there is no alerts
 
+    def test_nemhandel_send_error_partner_without_endpoint(self):
+        """The Nemhandel sending error is shown to the user instead of a technical error."""
+        # Removing the CVR empties the Nemhandel endpoint, but the partner stays verified.
+        self.valid_partner.company_registry = False
+        move = self.create_move(self.valid_partner)
+        move.action_post()
+        wizard = self.env['account.move.send.wizard'].create({'move_id': move.id, 'sending_methods': ['nemhandel']})
+
+        with self.assertRaisesRegex(UserError, "The partner is missing Nemhandel Endpoint Type or Value."):
+            wizard.action_send_and_print()
+
     def test_resend_error_nemhandel_message(self):
         # should be able to resend error invoices
         move = self.create_move(self.valid_partner)

@@ -65,12 +65,12 @@ class AccountMoveSend(models.AbstractModel):
 
             if not partner.nemhandel_identifier_type or not partner.nemhandel_identifier_value:
                 invoice.nemhandel_move_state = 'error'
-                invoice_data['error'] = _('The partner is missing Nemhandel Endpoint Type or Value.')
+                invoice_data['error'] = {'error_title': _('The partner is missing Nemhandel Endpoint Type or Value.')}
                 continue
 
             if partner._get_nemhandel_verification_state(invoice_data['invoice_edi_format']) != 'valid':
                 invoice.nemhandel_move_state = 'error'
-                invoice_data['error'] = _('Please verify partner configuration in partner settings.')
+                invoice_data['error'] = {'error_title': _('Please verify partner configuration in partner settings.')}
                 continue
 
             if not self._is_applicable_to_move('nemhandel', invoice, **invoice_data):
@@ -85,10 +85,12 @@ class AccountMoveSend(models.AbstractModel):
             else:
                 invoice.nemhandel_move_state = 'error'
                 builder = invoice.partner_id.commercial_partner_id._get_edi_builder(invoice_data['invoice_edi_format'])
-                invoice_data['error'] = _(
-                    "Errors occurred while creating the EDI document (format: %s):",
-                    builder._description,
-                )
+                invoice_data['error'] = {
+                    'error_title': _(
+                        "Errors occurred while creating the EDI document (format: %s):",
+                        builder._description,
+                    ),
+                }
                 continue
 
             receiver_identification = f"{partner.nemhandel_identifier_type}:{partner.nemhandel_identifier_value}"
@@ -112,13 +114,13 @@ class AccountMoveSend(models.AbstractModel):
         except UserError as e:
             for invoice, invoice_data in invoices_data_nemhandel.items():
                 invoice.nemhandel_move_state = 'error'
-                invoice_data['error'] = str(e)
+                invoice_data['error'] = {'error_title': str(e)}
         else:
             if response.get('error'):
                 # at the moment the only error that can happen here is ParticipantNotReady error
                 for invoice, invoice_data in invoices_data_nemhandel.items():
                     invoice.nemhandel_move_state = 'error'
-                    invoice_data['error'] = response['error']['message']
+                    invoice_data['error'] = {'error_title': response['error']['message']}
             else:
                 # the response only contains message uuids,
                 # so we have to rely on the order to connect nemhandel messages to account.move
