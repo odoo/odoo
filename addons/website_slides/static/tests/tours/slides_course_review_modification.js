@@ -100,23 +100,13 @@ registry.category("web_tour.tours").add("course_review_modification_by_admin", {
             trigger: "#chatterRoot:shadow .o-mail-Message [title='Expand']",
             run: "click",
         },
+        // Administrators can delete the review of someone else, but not edit it.
         {
-            trigger: "#chatterRoot:shadow button[name='edit']",
-            run: "click",
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu [name='delete']",
         },
         {
-            trigger: "#chatterRoot:shadow .o-mail-Message .o-mail-Composer-html",
-            run: "editor Admin edited this review.",
+            trigger: "#chatterRoot:shadow .o-mail-Message-moreMenu:not(:has([name='edit']))",
         },
-        {
-            trigger: "#chatterRoot:shadow .o-mail-Message button:text(save)",
-            run: "click",
-        },
-        {
-            trigger:
-                "#chatterRoot:shadow .o-mail-Message:not(:has(.o-mail-Composer)) .o-mail-Message-body:contains(Admin edited this review.)",
-        },
-        // If it fails here, it means that the default values have changed after the admin edited someone else's review.
         {
             trigger: ".o_rating_popup_composer span:text(Add Review)",
             run: "click",
@@ -155,12 +145,12 @@ registry.category("web_tour.tours").add("course_review_modification_by_admin", {
             trigger: "#chatterRoot:shadow .o-mail-Chatter .o-mail-Message:count(2)",
         },
         {
-            trigger: "#chatterRoot:shadow .o-mail-Message-body:contains(Admin edited this review.)",
+            trigger: "#chatterRoot:shadow .o-mail-Message-body:contains(Non admin user review)",
             run: "hover",
         },
         {
             trigger:
-                "#chatterRoot:shadow .o-mail-Message:contains(Admin edited this review.) [title='Expand']",
+                "#chatterRoot:shadow .o-mail-Message:contains(Non admin user review) [title='Expand']",
             run: "click",
         },
         {

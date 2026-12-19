@@ -8365,7 +8365,8 @@ class AccountMove(models.Model):
             if self.env.user.active and self.env.user._is_internal():
                 self._extend_with_attachments(files_data)
 
-            new_message.attachment_ids = [Command.set(attachment_records.ids)]
+            # sudo: mail.message - the author may not be the poster (e.g. template email_from)
+            new_message.sudo().attachment_ids = [Command.set(attachment_records.ids)]
             return super()._message_post_after_hook(new_message)
 
     def _creation_subtype(self):
