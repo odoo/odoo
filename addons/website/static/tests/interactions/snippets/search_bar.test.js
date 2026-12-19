@@ -79,6 +79,15 @@ function supportAutocomplete() {
     });
 }
 
+// Types the term supportAutocomplete answers, and waits for the debounced search.
+async function searchXyz() {
+    await click("form input[type=search]");
+    await press("x");
+    await press("y");
+    await press("z");
+    await advanceTime(400);
+}
+
 test("searchbar triggers a search when text is entered", async () => {
     supportAutocomplete();
     const { core } = await startInteractions(searchTemplate);
@@ -90,6 +99,40 @@ test("searchbar triggers a search when text is entered", async () => {
     await advanceTime(200);
     await press("z");
     await advanceTime(400);
+    expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+});
+
+test("searchbar whose icon was deleted still triggers a search", async () => {
+    supportAutocomplete();
+    await startInteractions(searchTemplate.replace(`<i class="oi oi-search"></i>`, ""));
+    await searchXyz();
+    expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+});
+
+test("searchbar hides every element of its button during a search", async () => {
+    supportAutocomplete();
+    await startInteractions(
+        searchTemplate.replace(
+            `<i class="oi oi-search"></i>`,
+            `<strong>Go</strong><span class="fa fa-compass"></span>`
+        )
+    );
+    await searchXyz();
+    expect(queryAll("form .o_search_result_item")).toHaveLength(3);
+    expect("form .oe_search_button strong").toHaveClass("d-none");
+    expect("form .oe_search_button .fa-compass").toHaveClass("d-none");
+});
+
+test("searchbar without spinner nor result count shows results", async () => {
+    supportAutocomplete();
+    await startInteractions(
+        searchTemplate
+            .replace(/<span class="o_search_spinner[\s\S]*?<\/span>\s*<\/span>/, "")
+            .replace(/<small class="o_search_found_results[\s\S]*?<\/small>/, "")
+    );
+    expect(".o_search_spinner").toHaveCount(0);
+    expect(".o_search_found_results").toHaveCount(0);
+    await searchXyz();
     expect(queryAll("form .o_search_result_item")).toHaveLength(3);
 });
 
