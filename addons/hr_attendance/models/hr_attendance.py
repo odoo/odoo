@@ -324,6 +324,10 @@ class HrAttendance(models.Model):
             self._update_tolerance_state()
         return result
 
+    def _mark_time_rule_outputs_stale(self):
+        """Flag these outputs with ``source_stale``, without re-running the time rules."""
+        self.with_context(skip_time_rules=True).write({'source_stale': True})
+
     @api.ondelete(at_uninstall=False)
     def _mark_outputs_stale_on_delete(self):
         """Flag the time rule outputs of the deleted attendances with ``source_stale``."""
