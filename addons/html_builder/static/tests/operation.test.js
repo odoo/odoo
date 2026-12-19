@@ -267,6 +267,46 @@ describe("Async operations", () => {
     });
 });
 
+test("An operation requested on an element removed by a previous operation is skipped", async () => {
+    const removeDef = new Deferred();
+    addBuilderAction({
+        removeAction: class extends BuilderAction {
+            static id = "removeAction";
+            async apply({ editingElement }) {
+                await removeDef;
+                editingElement.remove();
+                expect.step("remove");
+            }
+        },
+        customAction: class extends BuilderAction {
+            static id = "customAction";
+            load() {
+                expect.step("load");
+            }
+            apply() {
+                expect.step("apply");
+            }
+        },
+    });
+    addBuilderOption(
+        class extends BaseOptionComponent {
+            static selector = ".test-options-target";
+            static template = xml`
+                <BuilderButton action="'removeAction'" preview="false">Remove</BuilderButton>
+                <BuilderButton action="'customAction'" preview="false">Custom</BuilderButton>`;
+        }
+    );
+    await setupHTMLBuilder(`<div class="test-options-target">TEST</div>`);
+    await contains(":iframe .test-options-target").click();
+    await contains("[data-action-id='removeAction']").click();
+    // The options of the element being removed are still displayed.
+    await contains("[data-action-id='customAction']").click();
+    removeDef.resolve();
+    await tick();
+    expect(":iframe .test-options-target").toHaveCount(0);
+    expect.verifySteps(["remove"]);
+});
+
 describe("Operation that will fail", () => {
     test("html builder must not be blocked if a preview crashes", async () => {
         expect.errors(1);
