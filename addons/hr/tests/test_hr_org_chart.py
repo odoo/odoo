@@ -4,6 +4,7 @@ from odoo.tests import Form, HttpCase, tagged
 from odoo.exceptions import MissingError
 
 from odoo.addons.hr.tests.common import TestHrCommon
+from odoo.addons.mail.tests.common import mail_new_test_user
 
 
 @tagged('post_install', '-at_install')
@@ -52,6 +53,26 @@ class TestHrOrgChart(TestHrCommon, HttpCase):
         self.assertEqual(indirect_subordinates, 1,
             "Georges should have 1 indirect subordinates: Pierre."
         )
+
+    def test_get_subordinates_without_hr_rights(self):
+        """ A user who cannot read hr.employee gets the same subordinates as an HR officer. """
+        self.employee_paul.parent_id = self.employee_georges
+        self.employee_pierre.parent_id = self.employee_paul
+        mail_new_test_user(self.env, login='basic_user', password='basic_user', groups='base.group_user')
+        expected = {
+            'direct': self.employee_paul.ids,
+            'indirect': self.employee_pierre.ids,
+            'total': (self.employee_paul + self.employee_pierre).ids,
+        }
+        for login in ('basic_user', 'hro'):
+            self.authenticate(login, login)
+            for subordinates_type, employee_ids in expected.items():
+                with self.subTest(login=login, subordinates_type=subordinates_type):
+                    result = self.make_jsonrpc_request('/hr/get_subordinates', {
+                        'employee_id': self.employee_georges.id,
+                        'subordinates_type': subordinates_type,
+                    })
+                    self.assertCountEqual(result, employee_ids)
 
     def test_is_subordinate(self):
         self.res_users_hr_officer.employee_ids = self.employee_georges
