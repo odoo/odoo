@@ -1610,6 +1610,7 @@ class HrLeave(models.Model):
 
         :raise ValidationError: when a request is not covered or is on a mandatory day
         """
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         if not self.env.context.get('multi_leave_request'):
             allocation_errors = self._get_allocation_errors()
             if allocation_errors:
@@ -1627,6 +1628,26 @@ class HrLeave(models.Model):
             leaves_by_type_and_date[leave.work_entry_type_id, leave.date_from.date()] |= leave
         allocation_errors = []
         for (work_entry_type, date_from), leaves in leaves_by_type_and_date.items():
+||||||| eb680239d6b8bbc013a928270d3011cb9208c0d4
+        sorted_leaves = defaultdict(lambda: self.env['hr.leave'])
+        employees_without_allocation = self.env['hr.employee']
+        zero_duration_employees = self.env['hr.employee']
+        for leave in self:
+            if float_is_zero(leave.number_of_hours, precision_digits=3) and self.env.context.get('multi_leave_request', False) \
+                    and leave.work_entry_type_id.count_as == 'absence':
+                zero_duration_employees |= leave.employee_id
+            sorted_leaves[leave.work_entry_type_id, leave.date_from.date()] |= leave
+        for (work_entry_type, date_from), leaves in sorted_leaves.items():
+=======
+        employees_without_allocation = self.env['hr.employee']
+        zero_duration_employees = self.filtered(
+            lambda leave: float_is_zero(leave.number_of_hours, precision_digits=3)
+            and self.env.context.get('multi_leave_request', False)
+            and leave.work_entry_type_id.count_as == 'absence'
+        ).employee_id
+        sorted_leaves = self.grouped(lambda leave: (leave.work_entry_type_id, leave.date_from.date()))
+        for (work_entry_type, date_from), leaves in sorted_leaves.items():
+>>>>>>> a6fb7e454f178b9c4011373dad2bfc7c3491f155
             if not work_entry_type.requires_allocation or self.env.context.get('skip_allocation_check'):
                 continue
             leaves = leaves.filtered(lambda leave: leave.state not in ('cancel', 'refuse'))
