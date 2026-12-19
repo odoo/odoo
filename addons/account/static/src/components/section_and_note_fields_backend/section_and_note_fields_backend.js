@@ -87,6 +87,7 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         super.setup();
         this.titleField = "name";
         this.priceColumns = [...this.props.aggregatedFields, "price_unit"];
+<<<<<<< e215c7f426ca6192335c1b55e350f1201c7cae41
         // invisible/readonly fields to force copy when duplicating a section
         this.copyFields = [
             "display_type",
@@ -97,6 +98,27 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         ];
         onPatched(() => {
             this.focusToName(this.editedRecord());
+||||||| 9fd7df36d5ecede17a1146aedf582be53497cfb2
+        // invisible fields to force copy when duplicating a section
+        this.copyFields = ["display_type", "collapse_composition", "collapse_prices"];
+        this.parentSectionMap = new Map();
+        useEffect(
+            (editedRecord) => this.focusToName(editedRecord),
+            () => [this.editedRecord]
+        );
+        onWillRender(() => {
+            this.buildParentSectionMap();
+=======
+        // invisible fields to force copy when duplicating a section
+        this.copyFields = ["display_type", "collapse_composition", "collapse_prices", "account_id"];
+        this.parentSectionMap = new Map();
+        useEffect(
+            (editedRecord) => this.focusToName(editedRecord),
+            () => [this.editedRecord]
+        );
+        onWillRender(() => {
+            this.buildParentSectionMap();
+>>>>>>> 9c3c4682312c46f9762e0fdf418e127e9b78acab
         });
     }
 
