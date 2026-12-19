@@ -107,6 +107,7 @@ export class MenuDialog extends Component {
             }
             const options = {
                 body: this.website.pageDocument.body,
+                websiteId: this.website.currentWebsite?.id,
                 position: "bottom-fit",
                 classes: {
                     "ui-autocomplete": "o_edit_menu_autocomplete",
@@ -336,6 +337,7 @@ export class EditMenuDialog extends Component {
                 this.state.rootMenu.children.push(newMenu);
                 this.map.set(newMenu.fields["id"], newMenu);
                 this.checkMenuUrlExists(newMenu, url);
+                this.lastChosenUrl = isMegaMenu ? this.lastChosenUrl : url;
             },
         });
     }
@@ -357,6 +359,7 @@ export class EditMenuDialog extends Component {
                 menuToEdit.page_not_found = false;
                 menuToEdit.is_homepage = !isMegaMenu && menuToEdit.is_homepage;
                 this.checkMenuUrlExists(menuToEdit, url);
+                this.lastChosenUrl = isMegaMenu ? this.lastChosenUrl : url;
             },
         });
     }
@@ -415,6 +418,10 @@ export class EditMenuDialog extends Component {
             ],
             { context: { lang: this.website.currentWebsite.metadata.lang } }
         );
+        // Only remember the URL of an added or edited menu once it is saved.
+        if (this.lastChosenUrl) {
+            wUtils.setRecentlyUsedUrl(this.lastChosenUrl, this.website.currentWebsite.id);
+        }
         if (this.props.save) {
             this.props.save(url);
         } else if (goToWebsite) {
