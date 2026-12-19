@@ -431,6 +431,11 @@ class HrTimeRule(models.Model):
             or self.env.company.resource_calendar_id
         )
 
+    def _get_work_intervals_key(self):
+        """Return the key of the rule's baseline in :meth:`_build_work_intervals_by_calendar`."""
+        self.ensure_one()
+        return self._get_schedule_calendar().id or False
+
     def _build_work_intervals_by_calendar(self, employees, start_dt, end_dt):
         """Compute :meth:`_get_work_intervals` once per baseline calendar used by the rules of ``self``.
 
@@ -1179,7 +1184,7 @@ class HrTimeRule(models.Model):
         # Work is Work whatever its country: a rule on the Work of a country takes them all
         work_wets = self.env['hr.work.entry.type'].search([('code', '=', '002.00')])
         for rule in applicable_rules:
-            work_intervals = work_intervals_by_calendar[rule._get_schedule_calendar().id or False]
+            work_intervals = work_intervals_by_calendar[rule._get_work_intervals_key()]
             rule_window_by_emp = rule._build_rule_day_intervals(start_dt, end_dt, employees, work_intervals)
             condition_wets = rule.condition_work_entry_type_ids
             if condition_wets & work_wets:
@@ -1244,7 +1249,7 @@ class HrTimeRule(models.Model):
                         datetime.combine(period_date, datetime.min.time())
                     )
                     period_window_iv = Intervals([(period_start, period_stop, self.env['resource.calendar'])])
-                    if rule.calendar_source == 'employee' and not (period_window_iv - fully_flex):
+                    if rule.calendar_source not in (False, 'reference') and not (period_window_iv - fully_flex):
                         continue
                     schedule_in_window = schedule & rule_window & period_window_iv
                     ex, df = rule._evaluate_period(period_start, period_stop, period_items, schedule_in_window)
