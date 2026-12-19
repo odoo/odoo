@@ -762,7 +762,9 @@ class ProjectTask(models.Model):
             return
         collaborator_projects = self.env['project.collaborator'].sudo().search([
             ('project_id', 'in', self.project_id.ids),
-            ('partner_id', '=', self.env.user.partner_id.id)
+            '|',
+                ('partner_id', 'parent_of', self.env.user.partner_id.id),
+                ('partner_id', 'child_of', self.env.user.partner_id.id),
         ])
         collaborator_project_ids = collaborator_projects.mapped('project_id')
         for task in self:
@@ -1138,12 +1140,24 @@ class ProjectTask(models.Model):
                 if vals.get('project_id'):
                     project_ids.add(vals['project_id'])
                 if project_ids:
-                    advanced_collabs_count = self.env['project.collaborator'].sudo().search_count([
-                        ('project_id', 'in', list(project_ids)),
-                        ('partner_id', '=', self.env.user.partner_id.id),
-                        ('access_mode', '=', 'advanced_edit'),
+                    # collaborators on the user's partner or its ancestors take precedence (the most
+                    # permissive one wins); descendants only apply when there are none of those
+                    partner_id = self.env.user.partner_id.id
+                    advanced_projects_count = self.env['project.project'].sudo().with_context(active_test=False).search_count([
+                        ('id', 'in', list(project_ids)),
+                        '|',
+                            ('collaborator_ids', 'any', [
+                                ('partner_id', 'parent_of', partner_id),
+                                ('access_mode', '=', 'advanced_edit'),
+                            ]),
+                            '&',
+                                ('collaborator_ids', 'not any', [('partner_id', 'parent_of', partner_id)]),
+                                ('collaborator_ids', 'any', [
+                                    ('partner_id', 'child_of', partner_id),
+                                    ('access_mode', '=', 'advanced_edit'),
+                                ]),
                     ])
-                    if advanced_collabs_count != len(project_ids):
+                    if advanced_projects_count != len(project_ids):
                         raise AccessError(self.env._("You need Advanced Edit access to change the stage or priority of a task."))
 
     def _set_stage_on_project_from_task(self):
