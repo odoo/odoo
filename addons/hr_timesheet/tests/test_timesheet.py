@@ -665,6 +665,11 @@ class TestTimesheet(TestCommonTimesheet):
         self.env['project.project'].invalidate_model()
         self.env.company.timesheet_encode_uom_id = self.env.ref('uom.product_uom_day')
         self.assertEqual(project.total_timesheet_time, 1, "Total timesheet time should be 1 day")
+        self.assertEqual(
+            project.with_context(total_timesheet_time_in_hours=True).total_timesheet_time, 8,
+            "Total timesheet time should be 8 hours with the total_timesheet_time_in_hours context key",
+        )
+        self.assertEqual(project.total_timesheet_time, 1, "Total timesheet time should still be 1 day without the context key")
         project.allocated_hours = 0.0
         panel_data = project.get_panel_data()
         self.assertEqual(panel_data['buttons'][1]['number'], "1 Days", "Should display '1 Days'")
