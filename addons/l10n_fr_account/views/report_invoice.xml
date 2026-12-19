@@ -67,7 +67,16 @@
 
         <xpath expr="//div[@name='qr_code_placeholder']" position="before">
             <div class="mb-3">
-                <p t-if="o.l10n_fr_is_company_french and o.move_type.startswith('out_') and 'on_invoice' in o.invoice_line_ids.mapped('tax_ids.tax_exigibility')">
+                <p t-if="o.l10n_fr_is_company_french and o.is_sale_document(include_receipts=True)
+                        and any(
+                            l.product_id.type == 'service'
+                            and any(
+                                t.tax_exigibility == 'on_invoice'
+                                for t in l.tax_ids.flatten_taxes_hierarchy()
+                                if t.amount_type != 'fixed'
+                            )
+                            for l in o.invoice_line_ids
+                        )">
                     Option to pay tax on debits
                 </p>
             </div>
