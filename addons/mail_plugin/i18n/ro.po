@@ -1,18 +1,19 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-# 	* mail_plugin
+# * mail_plugin
 #
 # Translators:
 # Wil Odoo, 2024
 # Lyall Kindmurr, 2024
 #
+# Weblate <noreply-mt-weblate@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-29 18:37+0000\n"
-"PO-Revision-Date: 2026-10-20 10:46+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 11:34+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-18/"
 "mail_plugin/ro/>\n"
 "Language: ro\n"
@@ -21,7 +22,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -360,6 +361,15 @@ msgid "ID"
 msgstr "ID"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -371,6 +381,13 @@ msgstr "Industrie"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "URL Invalid"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -392,7 +409,7 @@ msgstr "Ultima actualizare pe"
 #. module: mail_plugin
 #: model_terms:ir.ui.view,arch_db:mail_plugin.app_auth
 msgid "Let"
-msgstr ""
+msgstr "Lasă"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -518,6 +535,14 @@ msgstr "Token de acces Odoo"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Odoo Server URL"
 msgstr "URL server Odoo"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
 
 #. module: mail_plugin
 #: model:ir.model.constraint,message:mail_plugin.constraint_res_partner_iap_unique_partner_id
@@ -652,7 +677,8 @@ msgstr "A apărut o eroare. Reîncercați mai târziu."
 #. odoo-python
 #: code:addons/mail_plugin/controllers/mail_plugin.py:0
 msgid "The email of this contact is not valid and we can not enrich it"
-msgstr "E-mailul acestui contact este invalid, și nu poate fi completat automat"
+msgstr ""
+"E-mailul acestui contact este invalid, și nu poate fi completat automat"
 
 #. module: mail_plugin
 #. odoo-python
@@ -691,6 +717,12 @@ msgid ""
 msgstr ""
 "Aceasta este adresa dvs. de notificare. Căutați manual contactul pentru a "
 "lega acest e-mail la o înregistrare."
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-python

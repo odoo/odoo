@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-12-29 18:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
 "PO-Revision-Date: 2026-11-26 03:33+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-18/"
@@ -74,7 +74,8 @@ msgstr "年間収益"
 msgid ""
 "Attachments could not be logged in Odoo because their total size exceeded "
 "the allowed maximum."
-msgstr "添付ファイルの合計サイズが許容上限を超えたため、Odooに記録できませんでした。"
+msgstr ""
+"添付ファイルの合計サイズが許容上限を超えたため、Odooに記録できませんでした。"
 
 #. module: mail_plugin
 #. odoo-python
@@ -179,7 +180,8 @@ msgstr "連絡先が見つかりました (%(count)s)"
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "Could not autocomplete the company. Internal error. Try again later..."
-msgstr "会社を自動入力できませんでした。内部エラーです。後で再試行して下さい..."
+msgstr ""
+"会社を自動入力できませんでした。内部エラーです。後で再試行して下さい..."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -353,6 +355,15 @@ msgid "ID"
 msgstr "ID"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -364,6 +375,13 @@ msgstr "インダストリー"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "無効なURL"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -454,7 +472,8 @@ msgstr "この連絡先に紐づく会社に情報を付与できませんでし
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "No company linked to this contact could be enriched or found in Odoo"
-msgstr "この連絡先に紐づく会社がOdoo内に見つからないか、情報を付与できませんでした"
+msgstr ""
+"この連絡先に紐づく会社がOdoo内に見つからないか、情報を付与できませんでした"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -509,6 +528,14 @@ msgstr "Odooアクセストークン"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Odoo Server URL"
 msgstr "OdooサーバーURL"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
 
 #. module: mail_plugin
 #: model:ir.model.constraint,message:mail_plugin.constraint_res_partner_iap_unique_partner_id
@@ -667,7 +694,8 @@ msgstr "この連絡先はOdooのデータベースに存在しません。"
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "This contact has no email address, no company could be enriched."
-msgstr "この連絡先にはメールアドレスがないため、会社情報を付与できませんでした。"
+msgstr ""
+"この連絡先にはメールアドレスがないため、会社情報を付与できませんでした。"
 
 #. module: mail_plugin
 #. odoo-python
@@ -678,6 +706,12 @@ msgid ""
 msgstr ""
 "これはあなたの通知アドレスです。このメールをレコードにリンクするには、手動で"
 "連絡先を検索します。"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-python
@@ -702,8 +736,8 @@ msgid ""
 "Warning: Could not fetch the attachments %(attachments)s as their sizes are "
 "bigger then the maximum size of %(size)sMB per each attachment."
 msgstr ""
-"警告: 添付ファイル%(attachments)sのサイズが各添付ファイルの最大サイズ%(size)"
-"sMBを超えているため、添付ファイルを取得できませんでした。"
+"警告: 添付ファイル%(attachments)sのサイズが各添付ファイルの最大サイズ%"
+"(size)sMBを超えているため、添付ファイルを取得できませんでした。"
 
 #. module: mail_plugin
 #. odoo-javascript

@@ -12,8 +12,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-10-28 00:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 11:34+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Persian <https://translate.odoo.com/projects/odoo-18/"
 "account_edi_ubl_cii/fa/>\n"
@@ -22,7 +22,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -64,6 +64,11 @@ msgid ""
 "                        Preview\n"
 "                    </span>"
 msgstr ""
+"<span style=\"font-size: 16px; font-weight: bold; color: #ffffff; display: "
+"inline-block; vertical-align: middle; text-transform: uppercase; margin: 0px "
+"8px; letter-spacing: 0.5px;\">\n"
+"                        پیش‌نمایش\n"
+"                    </span>"
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
@@ -74,7 +79,7 @@ msgstr "م"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint_eu.py:0
 msgid "A buyer reference or purchase order reference must be provided."
-msgstr ""
+msgstr "باید مرجع خریدار یا مرجع سفارش خرید وارد شود."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -124,7 +129,7 @@ msgstr "مالیات بر ارزش افزوده آندورا"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "At least one Invoice Line is required [IBR-016]."
-msgstr ""
+msgstr "حداقل یک سطر فاکتور الزامی است [IBR-016]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -174,12 +179,12 @@ msgstr "BIS3 DE (صدور صورت‌حساب)"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_cii
 msgid "Base helpers for CII"
-msgstr ""
+msgstr "توابع کمکی پایه برای CII"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl
 msgid "Base helpers for UBL"
-msgstr ""
+msgstr "توابع کمکی پایه برای UBL"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0208
@@ -210,31 +215,31 @@ msgstr "شبکه ثبت کسب‌وکارها"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Country Code is missing [IBR-011]."
-msgstr ""
+msgstr "کد کشور خریدار مشخص نشده است [IBR-011]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address / Endpoint ID is missing [IBR-080]."
-msgstr ""
+msgstr "نشانی الکترونیکی / شناسه نقطه پایانی خریدار مشخص نشده است [IBR-080]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address Scheme Identifier is missing [IBR-063]."
-msgstr ""
+msgstr "شناسه طرح نشانی الکترونیکی خریدار مشخص نشده است [IBR-063]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Name is missing [IBR-007]."
-msgstr ""
+msgstr "نام خریدار مشخص نشده است [IBR-007]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move.py:0
 msgid "Cannot decode origin file, try by importing it again"
-msgstr ""
+msgstr "رمزگشایی فایل مبدأ ممکن نیست؛ آن را دوباره ایمپورت کنید"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -247,7 +252,7 @@ msgstr "فایل مبدأ یافت نشد، دوباره آن را ایمپور�
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "Charge"
-msgstr ""
+msgstr "هزینه اضافی"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -313,6 +318,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT and "
 "country. A new partner was created."
 msgstr ""
+"همکار متناظر با '%s' با همین شناسه مالیاتی و کشور یافت نشد. همکار جدیدی "
+"ایجاد شد."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -321,6 +328,7 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
 "new partner was created."
 msgstr ""
+"همکار متناظر با '%s' با همین نقطه پایانی یافت نشد. همکار جدیدی ایجاد شد."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -345,7 +353,7 @@ msgstr ""
 msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
-msgstr ""
+msgstr "مالیات سطر '%(line)s' یافت نشد: مالیات جدید '%(tax_name)s' ایجاد شد."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -359,7 +367,7 @@ msgstr "قادر به بازیابی مالیات نیست: %%%(amount)s برا�
 msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
-msgstr ""
+msgstr "مالیات %(amount)s %% برای تخفیف/هزینه اضافی در سطح سند یافت نشد."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9934
@@ -370,7 +378,7 @@ msgstr "مالیات بر ارزش افزوده کرواسی"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Currency Code is missing [IBR-005]."
-msgstr ""
+msgstr "کد ارز مشخص نشده است [IBR-005]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9928
@@ -419,7 +427,7 @@ msgstr "تخفیف"
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid ""
 "Document Allowance %(charge)s of line %(line)s: Amount is missing [IBR-031]."
-msgstr ""
+msgstr "تخفیف سند %(charge)s در سطر %(line)s: مبلغ مشخص نشده است [IBR-031]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -428,6 +436,7 @@ msgid ""
 "Document Allowance %(charge)s of line %(line)s: Reason or Reason Code is "
 "required [IBR-033]."
 msgstr ""
+"تخفیف سند %(charge)s در سطر %(line)s: دلیل یا کد دلیل الزامی است [IBR-033]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -435,6 +444,7 @@ msgstr ""
 msgid ""
 "Document Charge %(charge)s of line %(line)s: Amount is missing [IBR-036]."
 msgstr ""
+"هزینه اضافی سند %(charge)s در سطر %(line)s: مبلغ مشخص نشده است [IBR-036]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -443,6 +453,8 @@ msgid ""
 "Document Charge %(charge)s of line %(line)s: Reason or Reason Code is "
 "required [IBR-038]."
 msgstr ""
+"هزینه اضافی سند %(charge)s در سطر %(line)s: دلیل یا کد دلیل الزامی است [IBR-"
+"038]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -523,7 +535,7 @@ msgstr "صادر کردن به خارج از اتحادیه‌ی اروپا"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_xml_cii
 msgid "Factur-x/ZUGFeRD CII 2.2.0"
-msgstr ""
+msgstr "Factur-x/ZUGFeRD CII 2.2.0"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__au
@@ -604,13 +616,13 @@ msgstr "کلیدهای شناسایی GS1"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "General discount"
-msgstr ""
+msgstr "تخفیف عمومی"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "General upsell"
-msgstr ""
+msgstr "هزینه اضافی عمومی"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -673,7 +685,7 @@ msgstr "آدرس ایمیل تأیید شده"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_move_send.py:0
 msgid "Install Chorus Pro"
-msgstr ""
+msgstr "نصب Chorus Pro"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -685,7 +697,7 @@ msgstr "عرضه‌ در کشورهای عضو اتحادیه‌ی اروپا"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Invoice Issue Date is missing [IBR-003]."
-msgstr ""
+msgstr "تاریخ صدور فاکتور مشخص نشده است [IBR-003]."
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
@@ -742,7 +754,7 @@ msgstr "سند دفترروزنامه‌"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9919
 msgid "Kennziffer des Unternehmensregisters"
-msgstr ""
+msgstr "Kennziffer des Unternehmensregisters"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0218
@@ -768,43 +780,43 @@ msgstr "مالیات بر ارزش افزوده لیختن‌اشتاین"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoice line net amount is missing [IBR-024]."
-msgstr ""
+msgstr "سطر %s: مبلغ خالص سطر فاکتور مشخص نشده است [IBR-024]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity is missing [IBR-022]."
-msgstr ""
+msgstr "سطر %s: مقدار فاکتورشده مشخص نشده است [IBR-022]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity unit of measure code is missing [IBR-023]."
-msgstr ""
+msgstr "سطر %s: کد واحد اندازه‌گیری مقدار فاکتورشده مشخص نشده است [IBR-023]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item name is missing [IBR-025]."
-msgstr ""
+msgstr "سطر %s: نام کالا مشخص نشده است [IBR-025]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item net price MUST NOT be negative [IBR-027]."
-msgstr ""
+msgstr "سطر %s: قیمت خالص کالا نباید منفی باشد [IBR-027]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item net price is missing [IBR-026]."
-msgstr ""
+msgstr "سطر %s: قیمت خالص کالا مشخص نشده است [IBR-026]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item tax category code is missing [IBR-SR-58]."
-msgstr ""
+msgstr "سطر %s: کد دسته مالیاتی کالا مشخص نشده است [IBR-SR-58]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0200
@@ -892,6 +904,11 @@ msgid "Odoo"
 msgstr "اودو"
 
 #. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0248
+msgid "Oman VAT Identification Number (VATIN)"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.view_partner_property_form
 msgid "Peppol Address"
 msgstr "آدرس Peppol"
@@ -934,7 +951,7 @@ msgstr ""
 #: code:addons/account_edi_ubl_cii/models/account_move_send.py:0
 msgid ""
 "Please install the french Chorus pro module to have all the specific rules."
-msgstr ""
+msgstr "لطفاً ماژول Chorus Pro فرانسه را نصب کنید تا همه قوانین خاص اعمال شوند."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9945
@@ -961,6 +978,10 @@ msgid ""
 "met, the customer will be liable for the payment of the tax, interest, and "
 "penalties due in relation to this condition."
 msgstr ""
+"مکانیزم معکوس (Reverse charge): در صورت عدم اعتراض کتبی ظرف یک ماه از دریافت "
+"فاکتور، مشتری مشمول مالیاتی تلقی می‌شود که موظف به ارائه اظهارنامه‌های دوره‌ای "
+"است. در صورت عدم احراز این شرط، مشتری مسئول پرداخت مالیات، بهره و جرایم "
+"مربوط به این شرط خواهد بود."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9947
@@ -978,7 +999,7 @@ msgstr "گرد کردن"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9918
 msgid "S.W.I.F.T"
-msgstr ""
+msgstr "S.W.I.F.T"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0142
@@ -1009,25 +1030,25 @@ msgstr "مالیات بر ارزش افزوده سان مارینو"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Country Code is missing [IBR-009]."
-msgstr ""
+msgstr "کد کشور فروشنده مشخص نشده است [IBR-009]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address / Endpoint ID is missing [IBR-081]."
-msgstr ""
+msgstr "نشانی الکترونیکی / شناسه نقطه پایانی فروشنده مشخص نشده است [IBR-081]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address Scheme Identifier is missing [IBR-062]."
-msgstr ""
+msgstr "شناسه طرح نشانی الکترونیکی فروشنده مشخص نشده است [IBR-062]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Name is missing [IBR-006]."
-msgstr ""
+msgstr "نام فروشنده مشخص نشده است [IBR-006]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9948
@@ -1103,6 +1124,8 @@ msgid ""
 "Tax with matching exigibility could not be retrieved: '%(exigibility)s' for "
 "line '%(line)s'."
 msgstr ""
+"مالیاتی با قابلیت مطالبه منطبق برای سطر '%(line)s' یافت نشد: '%(exigibility)"
+"s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1111,6 +1134,8 @@ msgid ""
 "Taxes of category 'Service outside scope of tax' shall not be mixed with tax "
 "from other categories. You should split your invoice in two"
 msgstr ""
+"مالیات‌های دسته «خدمات خارج از شمول مالیات» نباید با مالیات‌های سایر دسته‌ها "
+"ترکیب شوند. باید فاکتور خود را به دو فاکتور تقسیم کنید"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1224,7 +1249,7 @@ msgstr "فاکتور به سند بستانکار تبدیل شده و مقاد�
 #: code:addons/account_edi_ubl_cii/models/account_edi_cii.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "The prepaid amount of %s corresponds to the withholding tax applied."
-msgstr ""
+msgstr "مبلغ پیش‌پرداخت %s مربوط به مالیات تکلیفی اعمال‌شده است."
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.layout_invoices_generated_by_odoo
@@ -1262,17 +1287,17 @@ msgstr "UBL BIS Billing 3.0.12"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_cen_en16931
 msgid "UBL CEN-EN16931"
-msgstr ""
+msgstr "UBL CEN-EN16931"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint
 msgid "UBL PINT"
-msgstr ""
+msgstr "UBL PINT"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint_eu
 msgid "UBL PINT-EU Layer"
-msgstr ""
+msgstr "لایه UBL PINT-EU"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0193
@@ -1288,7 +1313,7 @@ msgstr "UBL/CII File"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9959
 msgid "USA EIN"
-msgstr ""
+msgstr "EIN آمریکا"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1321,7 +1346,7 @@ msgstr "طرف همکار ناشناخته است"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/wizard/account_move_send_wizard.py:0
 msgid "Unsupported file type via %s"
-msgstr ""
+msgstr "نوع فایل دریافتی از طریق %s پشتیبانی نمی‌شود"
 
 #. module: account_edi_ubl_cii
 #. odoo-python

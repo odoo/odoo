@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-10-28 00:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 11:34+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-18/"
 "account_edi_ubl_cii/ja/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -322,6 +322,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT and "
 "country. A new partner was created."
 msgstr ""
+"同じVAT(付加価値税)および国を持つ「%s」に対応する取引先を取得できませんでした"
+"。新しい取引先が作成されました。"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -330,6 +332,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
 "new partner was created."
 msgstr ""
+"「%s」に対応し、同じエンドポイントを持つ取引先を取得できませんでした。新しい"
+"取引先が作成されました。"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -357,6 +361,8 @@ msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
 msgstr ""
+"明細行「%(line)s」の税を取得できませんでした：新しい税「%(tax_name)s」が作成"
+"されました。"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -372,6 +378,8 @@ msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
 msgstr ""
+"ドキュメントレベルの値引き/追加料金に対応する税（%(amount)s %%）を取得できま"
+"せんでした。"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9934
@@ -908,6 +916,11 @@ msgid "Odoo"
 msgstr "Odoo"
 
 #. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0248
+msgid "Oman VAT Identification Number (VATIN)"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.view_partner_property_form
 msgid "Peppol Address"
 msgstr "Peppolアドレス"
@@ -1068,7 +1081,7 @@ msgstr "シンガポール UEN"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
 msgid "Slovakia DIČ (Tax identification number)"
-msgstr ""
+msgstr "スロバキア DIČ（納税者番号）"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9950

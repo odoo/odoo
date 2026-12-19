@@ -8,13 +8,16 @@
 #
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# OpenAI Flexible <noreply-mt-openai-flexible@weblate.org>, 2026.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-11-14 09:16+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-16 11:22+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-18/"
 "account_edi_ubl_cii/fr/>\n"
 "Language: fr\n"
@@ -23,7 +26,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -35,7 +38,7 @@ msgstr "%(invoice_name)s - Généré par Odoo"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:0
 msgid "%s should have a CVR number in the Company ID field."
-msgstr ""
+msgstr "%s doit avoir un numéro CVR dans le champ ID de l'entreprise."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -343,6 +346,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
 "new partner was created."
 msgstr ""
+"Impossible de trouver un partenaire correspondant à '%s' avec le même point "
+"de terminaison. Un nouveau partenaire a été créé."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -371,6 +376,8 @@ msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
 msgstr ""
+"Impossible de retrouver la taxe pour la ligne '%(line)s' : une nouvelle taxe "
+"'%(tax_name)s' a été créée."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -386,6 +393,8 @@ msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
 msgstr ""
+"Impossible de retrouver la taxe de %(amount)s %% pour la remise ou les frais "
+"au niveau du document."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9934
@@ -860,7 +869,7 @@ msgstr "TVA Lituanie"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0240
 msgid "Luxembourg Register of legal persons"
-msgstr ""
+msgstr "Registre national des personnes morales du Luxembourg"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9938
@@ -931,6 +940,11 @@ msgstr "O.F.T.P. (ODETTE File Transfer Protocol)"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "Odoo"
 msgstr "Odoo"
+
+#. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0248
+msgid "Oman VAT Identification Number (VATIN)"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.view_partner_property_form
@@ -1099,7 +1113,7 @@ msgstr "UEN Singapour"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
 msgid "Slovakia DIČ (Tax identification number)"
-msgstr ""
+msgstr "DIČ Slovaquie (numéro d’identification fiscale)"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9950
@@ -1219,6 +1233,10 @@ msgid ""
 "it does not match the product's UoM category (%(product_category)s). The UoM "
 "was left empty."
 msgstr ""
+"L’unité de mesure « %(uom)s » (issue du code d’unité « %(code)s », catégorie "
+"%(xml_category)s) a été ignorée sur la ligne de l’article « %(product)s », "
+"car elle ne correspond pas à la catégorie d’UdM de l’article (%"
+"(product_category)s). L’UdM a été laissée vide."
 
 #. module: account_edi_ubl_cii
 #. odoo-python

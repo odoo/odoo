@@ -20,8 +20,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:37+0000\n"
-"PO-Revision-Date: 2026-11-19 13:34+0000\n"
-"Last-Translator: \"Dylan Kiss (dyki)\" <dyki@odoo.com>\n"
+"PO-Revision-Date: 2026-12-18 15:34+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-18/account/"
 "nl/>\n"
 "Language: nl\n"
@@ -65,7 +65,7 @@ msgid ""
 "        "
 msgstr ""
 "\n"
-"    - Groep van btw's: de btw is een set van sub btw's.\n"
+"    - Groep van btw's: de btw is een groep van deelbtw's.\n"
 "    - Vast: Het btw-bedrag is gelijk ongeacht de prijs.\n"
 "    - Percentage: Het btw-bedrag is een percentage van de prijs:\n"
 "        Bijv. 100 * (1 + 10%) = 110 (niet inbegrepen in de prijs)\n"
@@ -385,7 +385,7 @@ msgstr "/ indien niet van toepassing"
 #. module: account
 #: model:account.payment.term,name:account.account_payment_term_30_days_end_month_the_10
 msgid "10 Days after End of Next Month"
-msgstr "10 dagen na het einde van de maand"
+msgstr "10 dagen na het einde van de volgende maand"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_payment_receipt_document
@@ -1547,9 +1547,10 @@ msgid ""
 "You\n"
 "                should receive this periodically from your bank."
 msgstr ""
-"Een kredietoverzicht is een samenvatting van alle financiële transacties die "
-"binnen een bepaalde periode op een kredietrekening plaatsvinden. Je ontvangt "
-"dit doorgaans periodiek van je bank."
+"Een kredietoverzicht is een samenvatting van alle financiële transacties\n"
+"                die binnen een bepaalde periode op een kredietrekening "
+"plaatsvinden. Je\n"
+"                ontvangt dit doorgaans periodiek van je bank."
 
 #. module: account
 #. odoo-python
@@ -1573,15 +1574,15 @@ msgid ""
 "                related to the day-to-day business."
 msgstr ""
 "Een dagboek wordt gebruikt om alle verrichtingen uit het dagelijkse "
-"zakenleven in je boekhouding op te slaan."
+"bedrijfsvoering in je boekhouding op te slaan."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_report.py:0
 msgid "A line cannot have both children and a groupby value (line '%s')."
 msgstr ""
-"Een regel kan niet zowel kinderen als een groeperen op-waarde hebben (regel "
-"'%s')."
+"Een regel kan niet tegelijk onderliggende regels en een groeperingswaarde "
+"hebben (regel '%s')."
 
 #. module: account
 #. odoo-python
@@ -1686,7 +1687,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "A temporary number can not be used in a real matching"
-msgstr "Een tijdelijk nummer kan niet worden gebruikt bij een echte matching"
+msgstr "Een tijdelijk nummer kan niet worden gebruikt bij een echte aflettering"
 
 #. module: account
 #: model:res.groups,name:account.group_warning_account
@@ -1912,7 +1913,7 @@ msgstr "Vervangingstabel grootboekrekeningen"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__account_move_line_ids
 msgid "Account Move Line"
-msgstr "Boeking"
+msgstr "Boekingsregel"
 
 #. module: account
 #: model:ir.model,name:account.model_account_move_reversal
@@ -2246,7 +2247,7 @@ msgstr "Kolom boekhoudrapport"
 #. module: account
 #: model:ir.model,name:account.model_account_report_expression
 msgid "Accounting Report Expression"
-msgstr "Uitdrukking boekhoudrapport"
+msgstr "Expressie Boekhoudrapport"
 
 #. module: account
 #: model:ir.model,name:account.model_account_report_external_value
@@ -2282,7 +2283,7 @@ msgstr "Rekeningen"
 #. module: account
 #: model:ir.model,name:account.model_account_fiscal_position_account
 msgid "Accounts Mapping of Fiscal Position"
-msgstr "Boekhoudkundige mapping  - fiscale positie"
+msgstr "Boekhoudkundige mapping - fiscale positie"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_analytic_distribution_model__account_prefix
@@ -2342,7 +2343,7 @@ msgstr "Wizard overlopende orders"
 #. odoo-python
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Accrued total"
-msgstr "Opgebouwd totaal"
+msgstr "Totaal overlopende boekingen"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_automatic_entry_wizard__action
@@ -2450,7 +2451,7 @@ msgstr "Activiteitsfase"
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__activity_type_icon
 #: model:ir.model.fields,field_description:account.field_res_partner_bank__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Activiteitensoort icoon"
+msgstr "Activiteitstype icoon"
 
 #. module: account
 #. odoo-javascript
@@ -2513,7 +2514,7 @@ msgstr "Voeg een nieuwe rekening toe"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Add a note"
-msgstr "Voeg een notitie toe"
+msgstr "Notitie toevoegen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -2528,7 +2529,7 @@ msgstr "Voeg een afrondingsregel toe"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Add a section"
-msgstr "Voeg een sectie toe"
+msgstr "Sectie toevoegen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -2686,7 +2687,7 @@ msgstr "Al onze contractuele relaties worden uitsluitend beheerst door"
 #: code:addons/account/wizard/account_move_reversal.py:0
 msgid "All selected moves for reversal must belong to the same company."
 msgstr ""
-"Alle geselecteerde boekingne voor omkering moeten tot hetzelfde bedrijf "
+"Alle geselecteerde boekingen voor omkering moeten tot hetzelfde bedrijf "
 "behoren."
 
 #. module: account
@@ -2940,10 +2941,10 @@ msgid ""
 "law\n"
 "                to disclose a certain amount of information."
 msgstr ""
-"Een rekening maakt deel uit van een grootboek waarmee je bedrijf een "
-"registratie kan maken van allerlei debet- en credittransacties.\n"
+"Een rekening maakt deel uit van een grootboek waarmee je bedrijf\n"
+"een registratie kan maken van allerlei debet- en credittransacties.\n"
 "Bedrijven presenteren hun jaarrekening in twee hoofddelen: de\n"
-"balans en de resultatenrekening (winst en verliesrekening). De jaarrekening "
+"balans en de resultatenrekening (winst- en verliesrekening). De jaarrekening "
 "van een bedrijf is wettelijk verplicht\n"
 "om een bepaalde hoeveelheid informatie vrij te geven."
 
@@ -2993,7 +2994,7 @@ msgstr "Analytische rekeningen"
 #: model:ir.model.fields,field_description:account.field_account_move_line__analytic_distribution
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__analytic_distribution
 msgid "Analytic Distribution"
-msgstr "Analytisch verdeelmodel"
+msgstr "Analytische verdeling"
 
 #. module: account
 #: model:ir.model,name:account.model_account_analytic_distribution_model
@@ -3154,12 +3155,12 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,help:account.field_account_fiscal_position__country_group_id
 msgid "Apply only if delivery country matches the group."
-msgstr "Alleen toepassen als het land van leveren overeenkomt met de groep."
+msgstr "Alleen toepassen als het land van levering overeenkomt met de groep."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_fiscal_position__country_id
 msgid "Apply only if delivery country matches."
-msgstr "Alleen toepassen als het land van leveren overeenkomt."
+msgstr "Alleen toepassen als het land van levering overeenkomt."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_fiscal_position__vat_required
@@ -3302,7 +3303,7 @@ msgstr "Audittrail"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__audit_trail_message_ids
 #: model:ir.model.fields,field_description:account.field_account_move__audit_trail_message_ids
 msgid "Audit Trail Messages"
-msgstr "Audit Trail-berichten"
+msgstr "Audittrail-berichten"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_expression__auditable
@@ -3327,7 +3328,7 @@ msgstr "Autocontrole boeking"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Auto-Complete"
-msgstr "Automatisch aanvullen"
+msgstr "Automatisch invullen"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_vendor_bill_id
@@ -3486,7 +3487,7 @@ msgstr "Terug naar klantfactuur"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Bacon Burger"
-msgstr "Bacon Burger"
+msgstr "Baconburger"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_partner__trust__bad
@@ -3931,7 +3932,7 @@ msgstr "Facturen te betalen"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Bills to Validate"
-msgstr "Te bevestigen leveranciersfacturen"
+msgstr "Facturen om te bevestigen"
 
 #. module: account
 #. odoo-python
@@ -4152,7 +4153,7 @@ msgstr "Kan geen verkoopdocument maken in een niet-verkoopdagboek"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Cannot create an accrual entry with orders in different currencies."
 msgstr ""
-"Er kan geen toerekeningsboeking worden aangemaakt met orders in "
+"Er kan geen toegerekende boeking worden aangemaakt met orders in "
 "verschillende valuta's."
 
 #. module: account
@@ -4608,7 +4609,7 @@ msgstr "Klik of druk op enter om een beschrijving toe te voegen"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_terms_conditions_setting_banner
 msgid "Close"
-msgstr "Afsluiten"
+msgstr "Sluiten"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__code
@@ -4629,7 +4630,7 @@ msgstr "Code"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__code_mapping_ids
 msgid "Code Mapping"
-msgstr "Code in kaart brengen"
+msgstr "Codes koppelen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_group_form
@@ -4991,7 +4992,7 @@ msgstr "Productiekosten"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__expense_direct_cost
 msgid "Cost of Revenue"
-msgstr "Kostprijs van de omzet"
+msgstr "Kosten van omzet"
 
 #. module: account
 #. odoo-python
@@ -5732,7 +5733,7 @@ msgstr "Klantbetaling"
 #: model:ir.model.fields,field_description:account.field_res_partner__property_payment_term_id
 #: model:ir.model.fields,field_description:account.field_res_users__property_payment_term_id
 msgid "Customer Payment Terms"
-msgstr "Betaalvoorwaarden klant"
+msgstr "Betalingsvoorwaarden klant"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_account_payments
@@ -5940,7 +5941,7 @@ msgstr "Dagen"
 #: model:ir.model.fields,field_description:account.field_res_partner__days_sales_outstanding
 #: model:ir.model.fields,field_description:account.field_res_users__days_sales_outstanding
 msgid "Days Sales Outstanding (DSO)"
-msgstr "Days Sales Outstanding (DSO)"
+msgstr "Gemiddelde betalingstermijn klanten (DSO)"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_term_line__delay_type__days_after_end_of_month
@@ -6026,17 +6027,17 @@ msgstr "Standaard"
 #: model:ir.model.fields,field_description:account.field_account_payment_method_line__default_account_id
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "Default Account"
-msgstr "Standaard rekening"
+msgstr "Standaardrekening"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__default_account_type
 msgid "Default Account Type"
-msgstr "Standaard rekeningsoort"
+msgstr "Standaardrekeningsoort"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Default Accounts"
-msgstr "Standaard rekeningen"
+msgstr "Standaardrekeningen"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__account_default_credit_limit
@@ -6628,29 +6629,29 @@ msgstr "Toon het totaalbedrag van een factuur in letters"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__repartition_line_ids
 msgid "Distribution"
-msgstr "Distributie"
+msgstr "Verdeling"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__distribution_analytic_account_ids
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
-msgstr "Distributie analytisch rekening"
+msgstr "Analytische verdeling"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__invoice_repartition_line_ids
 #: model_terms:ir.ui.view,arch_db:account.view_tax_form
 msgid "Distribution for Invoices"
-msgstr "Distributie voor facturen"
+msgstr "Verdeling voor facturen"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__refund_repartition_line_ids
 msgid "Distribution for Refund Invoices"
-msgstr "Distributie voor creditfacturen"
+msgstr "Verdeling voor creditfacturen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_tax_form
 msgid "Distribution for Refunds"
-msgstr "Distributie voor credits"
+msgstr "Verdeling voor terugbetalingen"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax__refund_repartition_line_ids
@@ -6840,7 +6841,7 @@ msgstr "Drop om facturen te importeren."
 #: code:addons/account/models/account_journal_dashboard.py:0
 #: model:ir.model.fields,field_description:account.field_account_payment_term_line__value_amount
 msgid "Due"
-msgstr "Vervallen"
+msgstr "Openstaand"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_payment_receipt_document
@@ -7271,12 +7272,12 @@ msgstr "Wisselkoers winst of verlies dagboek"
 #: model:ir.model.fields,field_description:account.field_account_full_reconcile__exchange_move_id
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__exchange_move_id
 msgid "Exchange Move"
-msgstr "Wisselkoers boeking"
+msgstr "Wisselkoersboeking"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Exchange difference entries:"
-msgstr "Valutaverschillen:"
+msgstr "Boekingen van koersverschillen:"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal_group__excluded_journal_ids
@@ -7302,7 +7303,7 @@ msgstr "Verwacht een grootboek grootboekschema"
 #: model:ir.model.fields.selection,name:account.selection__account_account__internal_group__expense
 #: model:ir.model.fields.selection,name:account.selection__account_automatic_entry_wizard__account_type__expense
 msgid "Expense"
-msgstr "Declaratie"
+msgstr "Onkost"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_product_category__property_account_expense_categ_id
@@ -7337,18 +7338,18 @@ msgstr "ZIP exporteren"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_column__expression_label
 msgid "Expression Label"
-msgstr "Uitdrukkingslabel"
+msgstr "Expressielabel"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__expression_ids
 msgid "Expressions"
-msgstr "Uitdrukkingen"
+msgstr "Expressies"
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_report_expression_domain_engine_subformula_required
 msgid "Expressions using 'domain' engine should all have a subformula."
 msgstr ""
-"Uitdrukkingen die 'domein' gebruiken moeten allemaal een subformule hebben."
+"Expressies die 'domein' gebruiken moeten allemaal een subformule hebben."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__external_formula
@@ -7373,7 +7374,7 @@ msgstr "Extra Edi selectievakjes"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__extra_edis
 msgid "Extra Edis"
-msgstr "Extra Edis"
+msgstr "Extra Edi's"
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_FAS
@@ -7760,8 +7761,8 @@ msgid ""
 "Forces all journal items in this account to have a specific currency (i.e. "
 "bank journals). If no currency is set, entries can use any currency."
 msgstr ""
-"Dwingt alle boekingsregels in deze rekening om een specifieke valuta te "
-"hebben (d.w.z. bankdagboeken). Als er geen valuta is ingesteld, kunnen "
+"Dwingt alle boekinsgregels in deze rekening om een specifieke valuta te "
+"hebben (d.w.z. bankjournalen). Als er geen valuta is ingesteld, kunnen "
 "boekingen elke valuta gebruiken."
 
 #. module: account
@@ -7972,7 +7973,7 @@ msgstr "Algemeen btw-rapport"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Get Paid online. Send electronic invoices."
-msgstr "Word online betaald. Verstuur elektronische facturen."
+msgstr "Online betaald worden en e-facturen versturen."
 
 #. module: account
 #: model:ir.model,name:account.model_report_account_report_hash_integrity
@@ -8081,8 +8082,8 @@ msgid ""
 "Groupby feature isn't supported by '%(engine)s' engine. Please remove the "
 "groupby value on '%(report_line)s'"
 msgstr ""
-"De Groupby-functie wordt niet ondersteund door de '%(engine)s'-engine. "
-"Verwijder de Groupby-waarde bij '%(report_line)s'"
+"De functie 'Groeperen op' wordt niet ondersteund door de '%(engine)s'-"
+"engine. Verwijder de 'Groeperen op'-waarde bij '%(report_line)s'"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_merge_wizard_line__grouping_key
@@ -8449,8 +8450,9 @@ msgid ""
 "If set, the amount computed by this tax will be assigned to the same "
 "analytic account as the invoice line (if any)"
 msgstr ""
-"Indien aangevinkt wordt het bedrag berekend door deze belasting aan dezelfde "
-"analytische rekening (indien aanwezig) toegewezen."
+"Indien ingeschakeld, wordt het bedrag dat door deze belasting wordt berekend "
+"toegewezen aan dezelfde analytische rekening als de factuurregel (indien "
+"aanwezig)."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -8490,8 +8492,8 @@ msgid ""
 "If the active field is set to False, it will allow you to hide the payment "
 "terms without removing it."
 msgstr ""
-"Als het actief veld uitstaat, kun je de betaalvoorwaarden verbergen zonder "
-"deze te verwijderen."
+"Als het actief veld uitstaat, kun je de betalingsvoorwaarden verbergen "
+"zonder deze te verwijderen."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__checked
@@ -8789,7 +8791,7 @@ msgid ""
 "costs and responsibilities between buyer and seller and reflect state-of-the-"
 "art transportation practices."
 msgstr ""
-"Incoterms zijn een reeks van verkoop condities.   Deze worden gebruikt om de "
+"Incoterms zijn een reeks van verkoopvoorwaarden. Deze worden gebruikt om de "
 "transactiekosten en de verantwoordelijkheden tussen koper en verkoper te "
 "verdelen."
 
@@ -9165,7 +9167,7 @@ msgid ""
 "Invoice and credit note distribution should each contain exactly one line "
 "for the base."
 msgstr ""
-"De verdeling van facturen en creditfactuur's moet elk precies één regel als "
+"De verdeling van facturen en creditfacturen moet elk precies één regel als "
 "grondslag hebben."
 
 #. module: account
@@ -9175,7 +9177,7 @@ msgid ""
 "Invoice and credit note distribution should have a total factor (+) equals "
 "to 100."
 msgstr ""
-"De distributie van facturen en creditnota's moet een totale factor (+) "
+"De verdeling van facturen en creditfacturen moet een totale factor (+) "
 "gelijk aan 100 hebben."
 
 #. module: account
@@ -9185,7 +9187,7 @@ msgid ""
 "Invoice and credit note distribution should have a total factor (-) equals "
 "to 100."
 msgstr ""
-"De distributie van facturen en creditnota's moet een totale factor (-) "
+"De verdeling van facturen en creditfacturen moet een totale factor (-) "
 "gelijk aan 100 hebben."
 
 #. module: account
@@ -9204,7 +9206,7 @@ msgid ""
 "Invoice and credit note distribution should match (same percentages, in the "
 "same order)."
 msgstr ""
-"De verdeling van facturen en creditfactuur's moet overeenkomen (dezelfde "
+"De verdeling van facturen en creditfacturen moet overeenkomen (dezelfde "
 "percentages, in dezelfde volgorde)."
 
 #. module: account
@@ -10391,9 +10393,8 @@ msgstr ""
 "Batchstorting: Verzamel meerdere klantcheques tegelijk door een "
 "batchstorting te genereren en in te dienen bij je bank. De module "
 "account_batch_payment is vereist.\n"
-"SEPA SEPA Direct Debit: Ontvang betalingen binnen de SEPA-zone via een "
-"mandaat dat je partner aan jou heeft verleend. De module account_sepa is "
-"vereist.\n"
+"SEPA-incassomandaat: Ontvang betalingen binnen de SEPA-zone via een mandaat "
+"dat je partner aan jou heeft verleend. De module account_sepa is vereist.\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__outbound_payment_method_line_ids
@@ -10807,7 +10808,7 @@ msgstr "Verplaats naar Hash"
 #: model:ir.model.fields,field_description:account.field_account_invoice_report__move_type
 #: model:ir.model.fields,field_description:account.field_account_move_reversal__move_type
 msgid "Move Type"
-msgstr "Soort boeking"
+msgstr "Boekingstype"
 
 #. module: account
 #: model:ir.actions.server,name:account.action_automatic_entry_change_account
@@ -11719,7 +11720,7 @@ msgstr "Herkomst van de btw"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__tax_repartition_line_id
 msgid "Originator Tax Distribution Line"
-msgstr "Initiator btw verdelingsregel"
+msgstr "Oorspronkelijke btw-verdelingsregel"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__tax_group_id
@@ -12061,7 +12062,7 @@ msgstr "Naam Partner"
 #. module: account
 #: model:ir.ui.menu,name:account.account_reports_partners_reports_menu
 msgid "Partner Reports"
-msgstr "Rapportages Partner"
+msgstr "Partnerrapportages"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__partner_type
@@ -12073,7 +12074,7 @@ msgstr "Type Partner"
 #: model:ir.model.fields,field_description:account.field_res_partner__partner_vat_placeholder
 #: model:ir.model.fields,field_description:account.field_res_users__partner_vat_placeholder
 msgid "Partner Vat Placeholder"
-msgstr "Btw-plaatshouder Partner"
+msgstr "Placeholder btw partner"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_partner
@@ -12089,7 +12090,7 @@ msgstr "Partnermapping voor afstemmingsmodellen"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Partner(s) should have an email address."
-msgstr "Partners(s) moet(en) een e-mailadres hebben."
+msgstr "Partner(s) moet(en) een e-mailadres hebben."
 
 #. module: account
 #. odoo-python
@@ -12320,12 +12321,12 @@ msgstr "Details betalingstermijn"
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_search
 #: model_terms:ir.ui.view,arch_db:account.view_payment_term_tree
 msgid "Payment Terms"
-msgstr "Betaalvoorwaarden"
+msgstr "Betalingsvoorwaarden"
 
 #. module: account
 #: model:ir.model,name:account.model_account_payment_term_line
 msgid "Payment Terms Line"
-msgstr "Betaalvoorwaardenregel"
+msgstr "Betalingsvoorwaardenregel"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__allow_payment_tolerance
@@ -12336,7 +12337,7 @@ msgstr "Betalingstolerantie"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__payment_tolerance_type
 msgid "Payment Tolerance Type"
-msgstr "Betalingstolerantiesoort"
+msgstr "Type Betalingstolerantie"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__payment_type
@@ -12349,63 +12350,64 @@ msgstr "Betaalwijze"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "Payment terms"
-msgstr "Betaalvoorwaarden"
+msgstr "Betalingsvoorwaarden"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_30_days_end_month_the_10
 msgid "Payment terms: 10 Days after End of Next Month"
-msgstr "Betaalvoorwaarden: 10 dagen na het einde van volgende maand"
+msgstr "Betalingsvoorwaarden: 10 dagen na het einde van volgende maand"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_15days
 msgid "Payment terms: 15 Days"
-msgstr "Betaalvoorwaarden: 15 dagen"
+msgstr "Betalingsvoorwaarden: 15 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_21days
 msgid "Payment terms: 21 Days"
-msgstr "Betaalvoorwaarden: 21 dagen"
+msgstr "Betalingsvoorwaarden: 21 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_30days
 #: model_terms:ir.ui.view,arch_db:account.bill_preview
 msgid "Payment terms: 30 Days"
-msgstr "Betaalvoorwaarden: 30 dagen"
+msgstr "Betalingsvoorwaarden: 30 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_30days_early_discount
 msgid "Payment terms: 30 Days, 2% Early Payment Discount under 7 days"
-msgstr "Betaalvoorwaarden: 30 dagen, 2% vroege betalingskorting binnen 7 dagen"
+msgstr ""
+"Betalingsvoorwaarden: 30 dagen, 2% vroege betalingskorting binnen 7 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_advance
 msgid "Payment terms: 30% Advance End of Following Month"
-msgstr "Betaalvoorwaarden: 30% voorschot op het einde van de volgende maand"
+msgstr "Betalingsvoorwaarden: 30% voorschot op het einde van de volgende maand"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_advance_60days
 msgid "Payment terms: 30% Now, Balance 60 Days"
-msgstr "Betaalvoorwaarden: 30% nu, resterend saldo binnen 60 dagen"
+msgstr "Betalingsvoorwaarden: 30% nu, resterend saldo binnen 60 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_45days
 msgid "Payment terms: 45 Days"
-msgstr "Betaalvoorwaarden: 45 dagen"
+msgstr "Betalingsvoorwaarden: 45 dagen"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_90days_on_the_10th
 msgid "Payment terms: 90 days, on the 10th"
-msgstr "Betaalvoorwaarden: 90 dagen, op de 10de"
+msgstr "Betalingsvoorwaarden: 90 dagen, op de 10de"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_end_following_month
 msgid "Payment terms: End of Following Month"
-msgstr "Betaalvoorwaarden: Eind van volgende maand"
+msgstr "Betalingsvoorwaarden: Einde van volgende maand"
 
 #. module: account
 #: model_terms:account.payment.term,note:account.account_payment_term_immediate
 msgid "Payment terms: Immediate Payment"
-msgstr "Betaalvoorwaarden: Directe betaling"
+msgstr "Betalingsvoorwaarden: Directe betaling"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -12502,7 +12504,7 @@ msgstr "Percentage van afschriftregel"
 #: code:addons/account/models/account_payment_term.py:0
 msgid "Percentages on the Payment Terms lines must be between 0 and 100."
 msgstr ""
-"Het percentage voor de betaalvoorwaardenregel moet liggen tussen 0 en 100."
+"Het percentage voor de betalingsvoorwaardenregel moet tussen 0 en 100 liggen."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
@@ -12676,7 +12678,7 @@ msgstr "Drempel voorvoegselgroepen"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_analytic_distribution_model__prefix_placeholder
 msgid "Prefix Placeholder"
-msgstr "Voorvoegsel Plaatshouder"
+msgstr "Placeholder voorvoegsel"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report_expression__engine__account_codes
@@ -12960,7 +12962,7 @@ msgstr "QIF import"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_base_document_layout
 msgid "QR Code"
-msgstr "QR-code"
+msgstr "QR code"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__qr_code
@@ -12976,7 +12978,7 @@ msgstr "QR-codes"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__quantity
 msgid "Quantity"
-msgstr "Hoeveelheid"
+msgstr "Aantal"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -13901,7 +13903,7 @@ msgstr "Zoek op naam of btw-nummer ..."
 #: code:addons/account/static/src/components/product_label_section_and_note_field/product_label_section_and_note_field.js:0
 #: code:addons/account/static/src/components/product_label_section_and_note_field/product_label_section_and_note_field.xml:0
 msgid "Search a product"
-msgstr "Een product zoeken"
+msgstr "Product zoeken"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_reconcile_model__match_text_location_label
@@ -14040,7 +14042,7 @@ msgstr "Selecteer eerst een partner"
 #: model:ir.model.fields,help:account.field_account_payment_term_line__value
 msgid "Select here the kind of valuation related to this payment terms line."
 msgstr ""
-"Selecteer hier het soort voorraadwaarde voor deze betaalvoorwaardenregel."
+"Selecteer hier het soort voorraadwaarde voor deze betalingsvoorwaardenregel."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -14321,7 +14323,7 @@ msgstr "Stel een prijs vast."
 #: model:ir.model.fields,help:account.field_res_users__use_partner_credit_limit
 msgid "Set a value greater than 0.0 to activate a credit limit check"
 msgstr ""
-"Stel een waarde groter dan 0,0 in om een ​​kredietlimietcontrole te activeren"
+"Stel een waarde groter dan 0,0 in om een kredietlimietcontrole te activeren"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account_tag__active
@@ -15421,8 +15423,8 @@ msgid ""
 "The Early Payment Discount functionality can only be used with payment terms "
 "using a single 100% line. "
 msgstr ""
-"De roegbetalingskorting kan alleen worden gebruikt met betaalvoorwaarden die "
-"één enkele 100% regel gebruiken. "
+"De vroegbetalingskorting kan alleen worden gebruikt met betalingsvoorwaarden "
+"die slechts één 100% regel gebruiken. "
 
 #. module: account
 #. odoo-python
@@ -15699,7 +15701,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax_repartition_line__company_id
 msgid "The company this distribution line belongs to."
-msgstr "Het bedrijf waartoe deze verdeelregel behoord."
+msgstr "Het bedrijf waartoe deze verdeelregel behoort."
 
 #. module: account
 #. odoo-python
@@ -16069,8 +16071,8 @@ msgstr "De boekingsregel is niet gekoppeld aan de juiste grootboekrekening"
 #: model:ir.model.fields,help:account.field_account_financial_year_op__fiscalyear_last_month
 msgid "The last day of the month will be used if the chosen day doesn't exist."
 msgstr ""
-"De laatste dag van de maand wordt gebruikt indien de gekozen dag niet "
-"bestaat."
+"Indien de gekozen dag niet bestaat, wordt de laatste dag van de maand "
+"gebruikt."
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_group_check_length_prefix
@@ -16347,7 +16349,7 @@ msgstr ""
 msgid ""
 "The residual amount on a journal item expressed in the company currency."
 msgstr ""
-"Het restbedrag ten opzichte van een  boeking uitgedrukt in de door het "
+"Het restbedrag ten opzichte van een boeking uitgedrukt in de door het "
 "bedrijf gebruikte valuta."
 
 #. module: account
@@ -16667,8 +16669,7 @@ msgid ""
 "However, you can use the amount field to force an accrual entry."
 msgstr ""
 "Er lijkt niets te worden gefactureerd voor de geselecteerde order. Je kunt "
-"het bedragveld echter gebruiken om een boeking op transactiebasis te "
-"forceren."
+"het bedragveld echter gebruiken om een toegerekende boeking te forceren."
 
 #. module: account
 #. odoo-python
@@ -16903,7 +16904,7 @@ msgstr "Deze factuur wordt op de achtergrond verzonden."
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_account_audit_trail_report
 msgid "This is the Audit Trail Report"
-msgstr "Dit is het audittrailrapport"
+msgstr "Dit is het audittrail-rapport"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.open_account_journal_dashboard_kanban
@@ -17283,7 +17284,7 @@ msgstr "Totaal te ontvangen"
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_payment_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Total Residual"
-msgstr "Totaal restand"
+msgstr "Totaal resterend"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
@@ -17704,12 +17705,12 @@ msgstr "Niet vertrouwd"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__untrusted_bank_ids
 msgid "Untrusted Bank"
-msgstr "Niet vertrouwde bank"
+msgstr "Niet-vertrouwde bank"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__untrusted_payments_count
 msgid "Untrusted Payments Count"
-msgstr "Aantal niet vertrouwde betalingen"
+msgstr "Aantal niet-vertrouwde betalingen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -18123,7 +18124,7 @@ msgstr "Leveranciersbetaling"
 #: model:ir.model.fields,field_description:account.field_res_partner__property_supplier_payment_term_id
 #: model:ir.model.fields,field_description:account.field_res_users__property_supplier_payment_term_id
 msgid "Vendor Payment Terms"
-msgstr "Betaalvoorwaarden leverancier"
+msgstr "Betalingsvoorwaarden leverancier"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_account_payments_payable
@@ -18157,8 +18158,8 @@ msgstr ""
 "Leveranciersfacturen kunnen op voorhand gegenereerd worden  \n"
 "                gebaseerd op inkooporders\n"
 "                of ontvangsten. Dit staat je toe de facturen te beheren\n"
-"                die je ontvangt van leveranciers aan de hand van het "
-"concept\n"
+"                die je ontvangt van leveranciers aan de hand van het concept-"
+"\n"
 "                document in Odoo."
 
 #. module: account
@@ -18309,7 +18310,7 @@ msgid ""
 "When checked, 0 values will not show when displaying this expression's value."
 msgstr ""
 "Indien aangevinkt, worden nulwaarden niet getoond wanneer de waarde van deze "
-"uitdrukking wordt weergegeven."
+"expressie wordt weergegeven."
 
 #. module: account
 #. odoo-python
@@ -18318,8 +18319,8 @@ msgid ""
 "When targeting an expression for carryover, the label of that expression "
 "must start with _applied_carryover_"
 msgstr ""
-"Bij het targeten van een uitdrukking voor overdracht moet het label van deze "
-"uitdrukking beginnen met _applied_carryover_"
+"Bij het targeten van een expressie voor overdracht moet het label van deze "
+"expressie beginnen met _applied_carryover_"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_move_in_receipt_type
@@ -18426,7 +18427,7 @@ msgstr "Je staat op het punt om het volgende te verzenden"
 #: code:addons/account/models/account_move_line.py:0
 msgid "You are trying to reconcile some entries that are already reconciled."
 msgstr ""
-"Je probeert een aantal boekingen af ​​te letteren die al zijn afgeletterd."
+"Je probeert een aantal boekingen af te letteren die al zijn afgeletterd."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__invoice_reference_model
@@ -18722,8 +18723,8 @@ msgstr ""
 msgid ""
 "You cannot change the amount of a payment with multiple liquidity lines."
 msgstr ""
-"Je kunt het bedrag van een betaling met meerdere liquiditeitslijnen niet "
-"wijzigen."
+"Je kunt het bedrag van een betaling met meerdere liquiditeitsregels niet "
+"veranderen."
 
 #. module: account
 #. odoo-python
@@ -18789,7 +18790,7 @@ msgid ""
 "with the payment terms"
 msgstr ""
 "Je kunt een te betalen/te ontvangen regel niet verwijderen, omdat dit niet "
-"in overeenstemming is met de betaalvoorwaarden"
+"in overeenstemming is met de betalingsvoorwaarden"
 
 #. module: account
 #. odoo-python
@@ -18825,7 +18826,7 @@ msgid ""
 msgstr ""
 "Je kunt deze invoer niet verwijderen, omdat deze al een volgnummer heeft "
 "gebruikt en niet de laatste in de keten is. Waarschijnlijk moet je de "
-"boeking omdraaien."
+"boeking terugdraaien."
 
 #. module: account
 #. odoo-python
@@ -18851,8 +18852,7 @@ msgstr ""
 #: code:addons/account/models/account_account.py:0
 msgid "You cannot deprecate an account that is used in a tax distribution."
 msgstr ""
-"Je kunt een account dat in het kader van belastingtoewijzing wordt gebruikt, "
-"niet deactiveren."
+"Je kan geen rekening deactiveren die wordt gebruikt in een btw-verdeling."
 
 #. module: account
 #. odoo-python
@@ -19145,8 +19145,8 @@ msgid ""
 "You cannot use the field carryover_target in an expression that does not "
 "have the label starting with _carryover_"
 msgstr ""
-"Je kunt het veld carryover_target niet gebruiken in een uitdrukking waarvan "
-"de label niet begint met _carryover_"
+"Je kunt het veld carryover_target niet gebruiken in een expressie waarvan de "
+"label niet begint met _carryover_"
 
 #. module: account
 #. odoo-python
@@ -19298,7 +19298,8 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid "You should update this document to reflect your T&amp;C."
-msgstr "Je moet dit document bijwerken om je T&C weer te geven."
+msgstr ""
+"Je moet dit document bijwerken om je algemene voorwaarden weer te geven."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_home_invoice
@@ -19532,7 +19533,7 @@ msgstr "bijv. mycompany.com"
 #: model:ir.model.fields,field_description:account.field_res_partner__invoice_edi_format
 #: model:ir.model.fields,field_description:account.field_res_users__invoice_edi_format
 msgid "eInvoice format"
-msgstr "Formaat eFactuur"
+msgstr "Formaat e-factuur"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
@@ -19746,7 +19747,7 @@ msgstr "vertrouwd"
 #. odoo-javascript
 #: code:addons/account/static/src/components/bill_guide/bill_guide.xml:0
 msgid "try our sample"
-msgstr "probeer het uit"
+msgstr "probeer onze voorbeeldrekening uit"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -19779,7 +19780,7 @@ msgstr "niet vertrouwd"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "untrusted bank accounts"
-msgstr "niet vertrouwde bankrekeningen"
+msgstr "niet-vertrouwde bankrekeningen"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view

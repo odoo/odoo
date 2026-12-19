@@ -10,13 +10,15 @@
 #
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
+# Gemini <noreply-mt-gemini@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:51+0000\n"
-"PO-Revision-Date: 2026-11-16 17:33+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-18 09:12+0000\n"
+"Last-Translator: Gemini <noreply-mt-gemini@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-18/mail/fr/"
 ">\n"
 "Language: fr\n"
@@ -977,6 +979,9 @@ msgid ""
 "GIF API key (service shutdown on June 30, 2026), please replace it here with "
 "a Klipy GIF API key"
 msgstr ""
+"Ajoutez une clé API Klipy GIF pour activer la prise en charge des GIF. Si "
+"vous utilisiez une clé API Tenor GIF (service arrêté le 30 juin 2026), "
+"remplacez-la ici par une clé API Klipy GIF"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__tenor_api_key
@@ -986,6 +991,10 @@ msgid ""
 "If you were using a Tenor GIF API key (service shutdown on June 30, 2026), "
 "please replace it here with a Klipy GIF API key"
 msgstr ""
+"Ajoutez une clé API GIF Klipy pour activer la prise en charge des GIF. "
+"https://docs.klipy.com/getting-started\n"
+"Si vous utilisiez une clé API GIF Tenor (arrêt du service le 30 juin 2026), "
+"veuillez la remplacer ici par une clé API GIF Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -3045,6 +3054,7 @@ msgid "Default User"
 msgstr "Utilisateur par défaut"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -5553,23 +5563,23 @@ msgstr "Clé API Klipy"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Klipy GIF API key"
-msgstr ""
+msgstr "Clé API Klipy GIF"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Klipy GIF content filter"
-msgstr ""
+msgstr "Filtre de contenu Klipy GIF"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__tenor_gif_limit
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Klipy GIF limits"
-msgstr ""
+msgstr "Limites Klipy GIF"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__tenor_content_filter
 msgid "Klipy content filter"
-msgstr ""
+msgstr "Filtre de contenu Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -7286,6 +7296,8 @@ msgstr "Seuls les administrateurs sont autorisés à exporter l'e-mail"
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Seuls les administrateurs peuvent modifier les champs 'model', 'res_id' et "
+"'message_type'."
 
 #. module: mail
 #. odoo-python
@@ -9900,7 +9912,7 @@ msgstr "L'avatar a été mis à jour !"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "L’invitation à l’appel doit appartenir au canal du membre."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
@@ -10522,7 +10534,7 @@ msgstr "Échec de la traduction"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "Service de traduction indisponible"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -11532,6 +11544,12 @@ msgstr "Vous n'êtes pas autorisé à envoyer ce message planifié"
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to upload an attachment here."
 msgstr "Vous n'êtes pas autorisé à télécharger une pièce jointe ici."
@@ -12095,7 +12113,7 @@ msgstr "vient de vous attribuer l'activité suivante :"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__tenor_content_filter
 msgid "https://docs.klipy.com/migrate-from-tenor/content-filtering"
-msgstr ""
+msgstr "https://docs.klipy.com/migrate-from-tenor/content-filtering"
 
 #. module: mail
 #. odoo-javascript

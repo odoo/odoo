@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-09-25 08:39+0000\n"
-"PO-Revision-Date: 2026-10-20 09:31+0000\n"
+"PO-Revision-Date: 2026-12-15 12:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-18/"
 "auth_ldap/es/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_filter
@@ -41,21 +41,20 @@ msgid ""
 "        (|(mail=%s)(uid=%s))\n"
 "    "
 msgstr ""
-"    Filtro que se usa para buscar cuentas de usuarios en la base de datos de "
-"LDAP. Se trata de un filtro LDAP arbitrario que se representa en formato de "
-"cadena. Cualquier marcador de posición \"%s\" se reemplazará con el inicio "
-"de sesión (identificador) proporcionado por el usuario, y el filtro debe "
-"contener al menos uno de estos marcadores de posición.\n"
+"   Filtro que se utiliza para buscar cuentas de usuario en la base de datos "
+"LDAP. Es un filtro LDAP arbitrario en forma de cadena. Cualquier marcador «%s"
+"» se sustituirá por el inicio de sesión (identificador) que indique el "
+"usuario; el filtro debe incluir al menos un marcador de este tipo.\n"
 "\n"
-"    El filtro debe devolver exactamente (1) resultado; de lo contrario, el "
-"inicio de sesión se considerará inválido.\n"
+"    El filtro debe devolver exactamente un (1) resultado; de lo contrario, "
+"el inicio de sesión no se considerará válido.\n"
 "\n"
-"    Ejemplo (los atributos reales dependen del servidor y de la "
-"configuración LDAP):\n"
+"    Ejemplo (los atributos reales dependen del servidor LDAP y de su "
+"configuración):\n"
 "\n"
 "        (&(objectCategory=person)(objectClass=user)(sAMAccountName=%s))\n"
 "\n"
-"    or\n"
+"    o bien\n"
 "\n"
 "        (|(mail=%s)(uid=%s))\n"
 "    "
@@ -66,8 +65,8 @@ msgid ""
 "Automatically create local user accounts for new users authenticating via "
 "LDAP"
 msgstr ""
-"Crear automáticamente una cuenta de usuario local para los usuarios "
-"autenticados via LDAP."
+"Crear automáticamente cuentas de usuario local para los nuevos usuarios que "
+"se autentiquen a través de LDAP"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company
@@ -77,17 +76,17 @@ msgstr "Compañías"
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__company
 msgid "Company"
-msgstr "Compañía"
+msgstr "Empresa"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company_ldap
 msgid "Company LDAP configuration"
-msgstr "Configuración Compañia LDAP"
+msgstr "Configuración LDAP de la empresa"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_config_settings
 msgid "Config Settings"
-msgstr "Opciones de Configuración"
+msgstr "Ajustes de configuración"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__create_user
@@ -116,7 +115,7 @@ msgstr ""
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__id
@@ -183,15 +182,15 @@ msgstr "Última actualización el"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Login Information"
-msgstr "Información conexión"
+msgstr "Información de inicio de sesión"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "No local user found for LDAP login and not configured to create one"
 msgstr ""
-"Usuarios locales no encontrados por el registro del LDAP y no está "
-"configurado la creación de uno"
+"No se ha encontrado un usuario local para el inicio de sesión LDAP y la "
+"opción para crear uno no está configurada"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
@@ -205,9 +204,9 @@ msgid ""
 "option requires a server with STARTTLS enabled, otherwise all authentication"
 " attempts will fail."
 msgstr ""
-"Solicitar cifrado TLS/SSL seguro cuando conecte con el servidor LDAP. Esta "
-"opción requiere un servidor con STARTTLS habilitado, en otro caso todos los "
-"intentos de autenticación fallarán."
+"Solicita una conexión segura TLS/SSL al conectarse al servidor LDAP. Esta "
+"opción requiere un servidor con STARTTLS habilitado o todos los intentos de "
+"autenticación fallarán."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__sequence
@@ -217,12 +216,12 @@ msgstr "Secuencia"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Server Information"
-msgstr "Información servidor"
+msgstr "Información del servidor"
 
 #. module: auth_ldap
 #: model:ir.actions.act_window,name:auth_ldap.action_ldap_installer
 msgid "Setup your LDAP Server"
-msgstr "Configure su servidor LDAP"
+msgstr "Configura tu servidor LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__user
@@ -235,8 +234,8 @@ msgid ""
 "The password of the user account on the LDAP server that is used to query "
 "the directory."
 msgstr ""
-"La contraseña de la cuenta de usuario en el servidor LDAP que es usada para "
-"acceder al directorio"
+"La contraseña de la cuenta de usuario en el servidor LDAP que se utiliza "
+"para consultar al directorio."
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_binddn
@@ -244,8 +243,8 @@ msgid ""
 "The user account on the LDAP server that is used to query the directory. "
 "Leave empty to connect anonymously."
 msgstr ""
-"La cuenta de usuario en el servidor LDAP que es usada para acceder al "
-"directorio. Dejar vacío para conectar de forma anónima."
+"La cuenta de usuario en el servidor LDAP utilizada para consultar el "
+"directorio. Deja el campo vacío si quieres conectarte de forma anónima."
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__ldap_tls
@@ -260,7 +259,7 @@ msgstr "Usuario"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "User Information"
-msgstr "Información usuario"
+msgstr "Información del usuario"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__user

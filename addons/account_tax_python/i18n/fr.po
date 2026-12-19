@@ -7,13 +7,15 @@
 # Manon Rondou, 2024
 #
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
+# OpenAI Flexible <noreply-mt-openai-flexible@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-27 18:35+0000\n"
-"PO-Revision-Date: 2026-10-20 09:28+0000\n"
-"Last-Translator: \"Manon Rondou (ronm)\" <ronm@odoo.com>\n"
+"PO-Revision-Date: 2026-12-16 17:31+0000\n"
+"Last-Translator: OpenAI Flexible <noreply-mt-openai-flexible@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-18/"
 "account_tax_python/fr/>\n"
 "Language: fr\n"
@@ -22,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_tax_python
 #: model:ir.model.fields,help:account_tax_python.field_account_tax__amount_type
@@ -67,6 +69,19 @@ msgid ""
 "- quantity * uom.factor_inv\n"
 "- product.weight * quantity * uom.factor_inv"
 msgstr ""
+"Calculer le montant de la taxe.\n"
+"\n"
+":param base: float, montant réel auquel la taxe s’applique\n"
+":param price_unit: float\n"
+":param quantity: float\n"
+":param product: Un objet représentant le produit,\n"
+"lire un champ avec product.<field>, par ex. product.weight.\n"
+":param uom: Un objet représentant l’unité de mesure,\n"
+"lire un champ avec uom.<field>, par ex. uom.factor.\n"
+"\n"
+"Exemples :\n"
+"- quantity * uom.factor\n"
+"- product.weight * quantity * uom.factor"
 
 #. module: account_tax_python
 #: model:ir.model.fields.selection,name:account_tax_python.selection__account_tax__amount_type__code
@@ -92,6 +107,10 @@ msgid ""
 "with uom.<field>.\n"
 "Click on (?) beside the Formula field for examples."
 msgstr ""
+"Formule '%(formula)s' invalide.\n"
+"Lisez un champ d'un produit avec product.<field> et de l'unité de mesure "
+"avec uom.<field>.\n"
+"Cliquez sur (?) à côté du champ Formule pour voir des exemples."
 
 #. module: account_tax_python
 #: model:ir.model,name:account_tax_python.model_account_tax

@@ -21,17 +21,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:51+0000\n"
-"PO-Revision-Date: 2026-10-28 06:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 11:34+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
-"Language-Team: Danish <https://translate.odoo.com/projects/odoo-18/mail/da/"
-">\n"
+"Language-Team: Danish <https://translate.odoo.com/projects/odoo-18/mail/da/>"
+"\n"
 "Language: da\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #. odoo-python
@@ -2991,6 +2991,7 @@ msgid "Default User"
 msgstr "Standardbruger"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -5515,7 +5516,7 @@ msgstr "Sprog"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
 msgid "Language code used as the target for the translation request."
-msgstr ""
+msgstr "Sprogkode, der bruges som mål for oversættelsesanmodningen."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__date
@@ -7203,6 +7204,7 @@ msgstr "Kun administratorer må eksportere e-mailbeskeder"
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Kun administratorer kan ændre felterne 'model', 'res_id' og 'message_type'."
 
 #. module: mail
 #. odoo-python
@@ -7870,7 +7872,7 @@ msgstr "Pop op-vedhæftninger"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_view.js:0
 msgid "Pop out is not supported on mobile."
-msgstr ""
+msgstr "Åbning i nyt vindue understøttes ikke på mobil."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -9255,7 +9257,7 @@ msgstr "Vis kun videodeltagere"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/channel_invitation.xml:0
 msgid "Showing"
-msgstr ""
+msgstr "Viser"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__ref_ir_act_window
@@ -9797,7 +9799,7 @@ msgstr "Avataren er blevet opdateret!"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "Opkaldsinvitationen skal tilhøre medlemmets kanal."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
@@ -10419,7 +10421,7 @@ msgstr "Oversættelsesfejl"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "Oversættelsestjenesten er ikke tilgængelig"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -11394,6 +11396,12 @@ msgstr "Du må ikke ændre målposten for en planlagt besked."
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Du må ikke sende denne planlagte besked"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-python

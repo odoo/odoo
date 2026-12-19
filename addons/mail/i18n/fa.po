@@ -16,17 +16,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:51+0000\n"
-"PO-Revision-Date: 2026-10-28 06:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 11:34+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-18/mail/fa/"
-">\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-18/mail/fa/>"
+"\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #. odoo-python
@@ -2971,6 +2971,7 @@ msgid "Default User"
 msgstr "کاربر پیش‌فرض"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4873,6 +4874,8 @@ msgid ""
 "If you were using a Tenor API key, please replace it with a Klipy API key in "
 "the General Settings."
 msgstr ""
+"اگر از کلید API سرویس Tenor استفاده می‌کردید، لطفاً در تنظیمات عمومی آن را با "
+"یک کلید API از Klipy جایگزین کنید."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_resend_message_view_form
@@ -5439,7 +5442,7 @@ msgstr "با احترام"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__tenor_api_key
 msgid "Klipy API key"
-msgstr ""
+msgstr "کلید API سرویس Klipy"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
@@ -5481,7 +5484,7 @@ msgstr "زبان"
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
 msgid "Language code used as the target for the translation request."
-msgstr ""
+msgstr "کد زبانی که به‌عنوان زبان مقصد در درخواست ترجمه استفاده می‌شود."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__date
@@ -7163,6 +7166,7 @@ msgstr "تنها مدیران مجاز به صدور پیام‌های ایمی�
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"فقط مدیران می‌توانند فیلدهای 'model'، 'res_id' و 'message_type' را تغییر دهند."
 
 #. module: mail
 #. odoo-python
@@ -7827,7 +7831,7 @@ msgstr "باز کردن پیوست‌ها در پنجره جدید"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/attachment_view.js:0
 msgid "Pop out is not supported on mobile."
-msgstr ""
+msgstr "باز کردن در پنجره جداگانه در موبایل پشتیبانی نمی‌شود."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -8751,7 +8755,7 @@ msgstr "جستجوی سرورهای ایمیل ورودی"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/gif_picker/common/gif_picker.xml:0
 msgid "Search Klipy"
-msgstr ""
+msgstr "جستجو در Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -9744,7 +9748,7 @@ msgstr "آواتار به‌روز شد!"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "دعوت به تماس باید متعلق به کانال عضو باشد."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
@@ -10356,7 +10360,7 @@ msgstr "شکست در ترجمه"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "سرویس ترجمه در دسترس نیست"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -11347,6 +11351,12 @@ msgstr "شما مجاز به ارسال این پیام زمان‌بندی شد
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to upload an attachment here."
 msgstr "شما اجازه ندارید که یک پیوست را در اینجا بارگذاری کنید."
@@ -11398,7 +11408,7 @@ msgstr "شما می‌توانید این پیام را با خیال راحت �
 #. odoo-python
 #: code:addons/mail/models/mail_alias_domain.py:0
 msgid "You cannot assign an empty domain name."
-msgstr ""
+msgstr "نمی‌توانید نام دامنه خالی تعیین کنید."
 
 #. module: mail
 #. odoo-python

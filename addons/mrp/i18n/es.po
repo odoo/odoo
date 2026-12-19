@@ -15,8 +15,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-04-10 18:37+0000\n"
-"PO-Revision-Date: 2026-10-20 11:30+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-15 12:51+0000\n"
+"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-18/mrp/es/>"
 "\n"
 "Language: es\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -39,7 +39,7 @@ msgid ""
 " * Done: The MO is closed, the stock moves are posted. \n"
 " * Cancelled: The MO has been cancelled, can't be confirmed anymore."
 msgstr ""
-"* Borrador: la orden de fabricación aún no está confirmada.\n"
+" * Borrador: la orden de fabricación aún no está confirmada.\n"
 "* Confirmado: la orden de fabricación está confirmada, las reglas de stock y "
 "el reabastecimiento de los componentes se activan.\n"
 "* En proceso: la producción comenzó (en la orden de fabricación o en la "
@@ -68,13 +68,13 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__all_available
 msgid " When all components are available"
-msgstr "Cuando todos los componentes estan disponibles"
+msgstr " Cuando todos los componentes estan disponibles"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_product__bom_count
 #: model:ir.model.fields,field_description:mrp.field_product_template__bom_count
 msgid "# Bill of Material"
-msgstr "# Lista de materiales"
+msgstr "N.° de la lista de materiales"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_product__used_in_bom_count
@@ -95,13 +95,13 @@ msgstr "# Órdenes de trabajo"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_template__used_in_bom_count
 msgid "# of BoM Where is Used"
-msgstr "# de LdM donde son usados"
+msgstr "N.° de LdM donde se utiliza"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/stock_warehouse.py:0
 msgid "%(name)s Sequence picking before manufacturing"
-msgstr "Secuencia de picking %(name)s antes de la fabricación"
+msgstr "Secuencia de preparación de pedidos %(name)s antes de la fabricación"
 
 #. module: mrp
 #. odoo-python
@@ -631,7 +631,7 @@ msgstr "Actividades"
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__activity_exception_decoration
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Indicador de excepción de actividad"
+msgstr "Decoración de Actividad de Excepción"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_state
@@ -666,9 +666,9 @@ msgid ""
 "finished products as well. Without this option you only do: A + B = C. With "
 "the option: A + B = C + D."
 msgstr ""
-"Añada subproductos a las listas de materiales. Esto se puede usar para "
-"obtener varios productos terminados al mismo tiempo. Sin esta opción, solo "
-"puede hacer:  A + B = C. Con ella: A + B = C + D."
+"Añade subproductos a las listas de materiales. También puedes utilizar esta "
+"opción para obtener varios productos terminados al mismo tiempo. Sin esta "
+"opción, solo puedes hacer: A + B = C. Con opción a: A + B = C + D."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -1048,8 +1048,8 @@ msgstr "Secuencia de entrega parcial"
 #: model:ir.model.fields,help:mrp.field_mrp_production__backorder_sequence
 msgid "Backorder sequence, if equals to 0 means there is not related backorder"
 msgstr ""
-"Secuencia de entrega parcial, si es igual a 0 significa que no está "
-"relacionada a una entrega parcial."
+"Secuencia de orden parcial, si es igual a 0 significa que no está "
+"relacionada con una orden parcial"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__barcode
@@ -2126,7 +2126,7 @@ msgstr "Mostrar en pantalla"
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__display_name
 #: model:ir.model.fields,field_description:mrp.field_stock_warn_insufficient_qty_unbuild__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_lot_ids
@@ -2146,7 +2146,7 @@ msgstr "Muestra los números de lote/serie producidos."
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "Do you confirm you want to unbuild"
-msgstr "¿Confirma que desea desmontar?"
+msgstr "¿Confirmas que quieres desmontar?"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_picking_type_form_inherit_mrp
@@ -2449,7 +2449,7 @@ msgstr ""
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Forecasted"
-msgstr "Pronosticado"
+msgstr "Previsto"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__forecasted_issue
@@ -2515,7 +2515,7 @@ msgstr "Generar números de serie"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Generate a new BoM from this Manufacturing Order"
-msgstr "Generar una nueva LdM desde esta orden de fabricación "
+msgstr "Generar una nueva LdM desde esta orden de fabricación"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__generated_mrp_lot_label_to_print
@@ -2816,7 +2816,7 @@ msgstr "En proceso"
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_mo_overview.py:0
 msgid "In Transit"
-msgstr "En tránsito "
+msgstr "En tránsito"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.product_view_search_catalog
@@ -3113,8 +3113,8 @@ msgid ""
 "Location where you want to send the components resulting from the unbuild "
 "order."
 msgstr ""
-"Ubicación donde desea enviar los componentes resultantes de la orden de "
-"desmontaje"
+"Ubicación a la que quieres enviar los componentes resultantes de la orden de "
+"desmontaje."
 
 #. module: mrp
 #: model:ir.actions.server,name:mrp.action_production_order_lock_unlock
@@ -3299,7 +3299,7 @@ msgstr "Consumo manual"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__time_cycle_manual
 msgid "Manual Duration"
-msgstr "Duración manual "
+msgstr "Duración manual"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -3558,7 +3558,7 @@ msgstr "Mensajes"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_warehouse_orderpoint
 msgid "Minimum Inventory Rule"
-msgstr "Regla de inventario mínimo"
+msgstr "Regla de stock mínimo"
 
 #. module: mrp
 #. odoo-javascript
@@ -3649,7 +3649,7 @@ msgstr "Actividad siguiente"
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__activity_calendar_event_id
 #: model:ir.model.fields,field_description:mrp.field_mrp_unbuild__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Siguiente evento en el calendario de actividades."
+msgstr "Evento de calendario de la siguiente actividad"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__activity_date_deadline
@@ -3693,7 +3693,7 @@ msgstr "No se encontraron listas de materiales. ¡Creemos una!"
 #: code:addons/mrp/static/src/components/bom_overview_table/mrp_bom_overview_table.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "No data available."
-msgstr "Datos no disponibles"
+msgstr "No hay datos disponibles."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_routing_time
@@ -3704,7 +3704,7 @@ msgstr "¡Todavía no hay información!"
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_production_action
 msgid "No manufacturing order found. Let's create one."
-msgstr "No se encontraron órdenes de fabricación. ¡Creemos una!"
+msgstr "No se ha encontrado ninguna orden de fabricación. Creemos una."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -3786,7 +3786,7 @@ msgid ""
 msgstr ""
 "Tome en cuenta que los productos: \"%s\" siguen vinculados a una lista de "
 "materiales activa, lo que significa que el producto aún se puede utilizar en "
-"ello. "
+"ello."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_needaction_counter
@@ -4104,7 +4104,7 @@ msgstr "Plantilla de producto padre"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_consumption_warning_line__mrp_consumption_warning_id
 msgid "Parent Wizard"
-msgstr "Asistente padre "
+msgstr "Asistente padre"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__worksheet_google_slide
@@ -4176,17 +4176,19 @@ msgstr "Elegir componentes, fabricar y luego almacenar los productos (3 pasos)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_mto_pull_id
 msgid "Picking Before Manufacturing MTO Rule"
-msgstr "Regla de fabricación sobre pedido para picking antes de fabricación"
+msgstr ""
+"Regla de fabricación sobre pedido para preparación de pedidos antes de "
+"fabricación"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_type_id
 msgid "Picking Before Manufacturing Operation Type"
-msgstr "Tipo de operación de picking antes de fabricación"
+msgstr "Tipo de operación de preparación de pedidos antes de fabricación"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_route_id
 msgid "Picking Before Manufacturing Route"
-msgstr "Ruta de picking antes de fabricación"
+msgstr "Ruta de preparación de pedidos antes de fabricación"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_picking_type
@@ -4196,12 +4198,12 @@ msgstr "Tipo de albarán"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__picking_ids
 msgid "Picking associated to this manufacturing order"
-msgstr "Albarán de picking asociado a esta orden de fabricación"
+msgstr "Preparación de pedidos asociada a esta orden de fabricación"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_loc_id
 msgid "Picking before Manufacturing Location"
-msgstr "Ubicación de picking antes de fabricación"
+msgstr "Ubicación de preparación de pedidos antes de fabricación"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_production_components
@@ -4500,7 +4502,7 @@ msgstr "Documento del producto"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_virtual_available
 msgid "Product Forecasted Quantity"
-msgstr "Cantidad pronosticada de producto"
+msgstr "Cantidad prevista de producto"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__mrp_product_label_to_print
@@ -4525,7 +4527,7 @@ msgstr "Movimientos de producto (línea de movimiento de stock)"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__product_qty_available
 msgid "Product On Hand Quantity"
-msgstr "Cantidad disponible del producto"
+msgstr "Stock real de productos"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_production_graph
@@ -4715,7 +4717,7 @@ msgstr "Hoja de trabajo de calidad"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warn_insufficient_qty_unbuild__quant_ids
 msgid "Quant"
-msgstr "Cuanto"
+msgstr "Cantidad"
 
 #. module: mrp
 #. odoo-javascript
@@ -5125,7 +5127,7 @@ msgstr "Establecer cantidades y validar"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_change_production_qty_wizard
 msgid "Set Quantity"
-msgstr "Establecer cantidad "
+msgstr "Establecer cantidad"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__time_mode__manual
@@ -5161,7 +5163,7 @@ msgstr "Tiempo de preparación (minutos)"
 #. module: mrp
 #: model:mrp.workcenter.productivity.loss,name:mrp.block_reason2
 msgid "Setup and Adjustments"
-msgstr "Configuración y ajustes "
+msgstr "Configuración y ajustes"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_allocation
@@ -5451,7 +5453,7 @@ msgstr "Informe de reposición de stock"
 #. module: mrp
 #: model:ir.model,name:mrp.model_stock_rule
 msgid "Stock Rule"
-msgstr "Regla de inventario"
+msgstr "Regla de stock"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__sam_loc_id
@@ -5482,7 +5484,7 @@ msgstr "Subcontratación"
 #. module: mrp
 #: model:product.template,name:mrp.product_product_computer_desk_product_template
 msgid "Table"
-msgstr "Mesa"
+msgstr "Tabla"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_table_kit_product_template
@@ -5520,8 +5522,8 @@ msgid ""
 "Technical Field used to decide whether the button \"Allocation\" should be "
 "displayed."
 msgstr ""
-"Campo técnico que se utiliza para decidir si se debe mostrar el botón "
-"\"Asignación\""
+"Campo técnico que se utiliza para decidir si se debe mostrar el botón «"
+"Asignación»."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__has_routing_lines
@@ -5716,7 +5718,7 @@ msgid ""
 "been consumed"
 msgstr ""
 "Ya se ha consumido el número de serie %(number)s utilizado para el "
-"componente %(component)s "
+"componente %(component)s"
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_workcenter_tag_tag_name_unique
@@ -5804,7 +5806,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/bom_overview_line/mrp_bom_overview_line.xml:0
 msgid "This is a BoM of type Kit!"
-msgstr "Esta es una lista de materiales de tipo kit."
+msgstr "¡Esta es una lista de materiales de tipo kit!"
 
 #. module: mrp
 #. odoo-javascript
@@ -6273,7 +6275,7 @@ msgid ""
 msgstr ""
 "Utilice las órdenes de fabricación para producir productos terminados "
 "mediante el uso de componentes. Por ejemplo, 1 mesa = 4 patas de mesa + 1 "
-"superficie de mesa "
+"superficie de mesa"
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_workorder_dependencies
@@ -6536,7 +6538,7 @@ msgstr "Asistente para dividir una producción"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_backorder
 msgid "Wizard to mark as done or create back order"
-msgstr "Asistente para marcar como hecho o crear una orden parcial"
+msgstr "Asistente para marcar como completado o crear una orden parcial"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_wood_panel_product_template
@@ -7099,7 +7101,7 @@ msgstr "desde la ubicación"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "it is added as a component in a manufacturing order"
-msgstr "se añadió como componente en una orden de fabricación "
+msgstr "se añadió como componente en una orden de fabricación"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view

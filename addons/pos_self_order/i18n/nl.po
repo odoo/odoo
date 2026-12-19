@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:38+0000\n"
-"PO-Revision-Date: 2026-10-27 15:39+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-18 15:33+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-18/"
 "pos_self_order/nl/>\n"
 "Language: nl\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_self_order
 #: model:ir.actions.report,print_report_name:pos_self_order.report_self_order_qr_codes_page
@@ -72,7 +72,7 @@ msgid ""
 "when no session is open."
 msgstr ""
 "De toegangsrechten van deze gebruiker worden gebruikt bij het bezoeken van "
-"de zelfbestellingswebsite wanneer er geen sessie geopend is."
+"de zelfbedieningswebsite wanneer er geen sessie geopend is."
 
 #. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_config__status__active
@@ -179,7 +179,7 @@ msgstr "Beschikbaar in zelfbediening"
 #: model:ir.model.fields,field_description:pos_self_order.field_product_product__self_order_available
 #: model:ir.model.fields,field_description:pos_self_order.field_product_template__self_order_available
 msgid "Available in Self Order"
-msgstr "Beschikbaar in zelfbestelling"
+msgstr "Beschikbaar in Zelfbediening"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
@@ -227,7 +227,7 @@ msgstr "Kies de kioskmodus"
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_mode
 #: model:ir.model.fields,help:pos_self_order.field_res_config_settings__pos_self_ordering_mode
 msgid "Choose the self ordering mode"
-msgstr "Kies de zelfbestellingsmodus"
+msgstr "Kies de zelfbedieningsmodus"
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_pay_after
@@ -517,7 +517,7 @@ msgid ""
 "Please add them before using the Self Order"
 msgstr ""
 "Hé, het lijkt erop dat je bent vergeten producten aan te maken of toe te "
-"voegen aan pos_config. Voeg ze toe voordat je de Zelfbestelling gebruikt"
+"voegen aan pos_config. Voeg ze toe voordat je de Zelfbediening gebruikt"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
@@ -549,7 +549,7 @@ msgstr "ID"
 #: model:ir.model.fields,help:pos_self_order.field_product_product__self_order_available
 #: model:ir.model.fields,help:pos_self_order.field_product_template__self_order_available
 msgid "If this product is available in the Self Order screens"
-msgstr "Als dit product beschikbaar is in de zelfbestelling-schermen"
+msgstr "Als dit product beschikbaar is in de zelfbedieningsschermen"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.qr_codes_page
@@ -570,7 +570,7 @@ msgstr ""
 #: model:ir.model.fields,help:pos_self_order.field_res_config_settings__pos_self_ordering_image_brand
 #: model:ir.model.fields,help:pos_self_order.field_res_config_settings__pos_self_ordering_image_home_ids
 msgid "Image to display on the self order screen"
-msgstr "Weer te geven afbeelding op het self-orderscherm"
+msgstr "Afbeelding die wordt weergegeven op het zelfbedieningsscherm"
 
 #. module: pos_self_order
 #. odoo-python
@@ -733,7 +733,9 @@ msgstr "NOTITIE"
 #: model:ir.model.fields,help:pos_self_order.field_pos_config__self_ordering_image_brand_name
 #: model:ir.model.fields,help:pos_self_order.field_res_config_settings__pos_self_ordering_image_brand_name
 msgid "Name of the image to display on the self order screen"
-msgstr "Naam van de weer te geven afbeelding op het self-orderscherm"
+msgstr ""
+"Naam van de afbeelding die moet worden weergegeven op het "
+"zelfbedieningsscherm"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -876,7 +878,7 @@ msgstr "Kassaorder per sessie"
 #. module: pos_self_order
 #: model:ir.model,name:pos_self_order.model_pos_load_mixin
 msgid "PoS data loading mixin"
-msgstr "Mixin laden van gegevens Kassasysteem"
+msgstr "Mixin voor het laden van kassagegevens"
 
 #. module: pos_self_order
 #: model:ir.model,name:pos_self_order.model_pos_category
@@ -1065,18 +1067,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_image_brand
 #: model:ir.model.fields,field_description:pos_self_order.field_res_config_settings__pos_self_ordering_image_brand
 msgid "Self Order Kiosk Image Brand"
-msgstr "Zelfbestelling kiosk-afbeeldingsmerk"
+msgstr "Zelfbedieningskiosk Merkafbeelding"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_image_brand_name
 #: model:ir.model.fields,field_description:pos_self_order.field_res_config_settings__pos_self_ordering_image_brand_name
 msgid "Self Order Kiosk Image Brand Name"
-msgstr "Merknaam van zelfbestellende kioskafbeelding"
+msgstr "Zelfbedieningskiosk Merknaam-afbeelding"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.qr_codes_page
 msgid "Self Order:"
-msgstr "Zelf bestellen:"
+msgstr "Zelfbediening:"
 
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
@@ -1092,18 +1094,18 @@ msgstr "Zelfbestelling ingeschakeld"
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_mode
 #: model:ir.model.fields,field_description:pos_self_order.field_res_config_settings__pos_self_ordering_mode
 msgid "Self Ordering Mode"
-msgstr "Zelfbestellingsmodus"
+msgstr "Zelfbedieningsmodus"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_service_mode
 #: model:ir.model.fields,field_description:pos_self_order.field_res_config_settings__pos_self_ordering_service_mode
 msgid "Self Ordering Service Mode"
-msgstr "Dienstmodus Zelfbestelling"
+msgstr "Dienstmodus Zelfbediening"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_url
 msgid "Self Ordering Url"
-msgstr "Zelfbestellende URL"
+msgstr "Zelfbediening-URL"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_config__self_ordering_takeaway

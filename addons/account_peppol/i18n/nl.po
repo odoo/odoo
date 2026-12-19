@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 17:37+0000\n"
-"PO-Revision-Date: 2026-10-31 10:33+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-18 15:33+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-18/"
 "account_peppol/nl/>\n"
 "Language: nl\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_peppol
 #. odoo-python
@@ -41,7 +41,7 @@ msgstr " (Demo)"
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid " (Missing %(eas)s)"
-msgstr " (%(eas)s ontbreekt)"
+msgstr " (%(eas)s ontbreekt/ontbreken)"
 
 #. module: account_peppol
 #. odoo-python
@@ -380,7 +380,7 @@ msgstr "Contactgegevens zijn bijgewerkt."
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Contact email is required."
-msgstr ""
+msgstr "E-mailadres voor contact is verplicht."
 
 #. module: account_peppol
 #. odoo-python
@@ -437,7 +437,7 @@ msgstr "Negeren"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "Disconnect"
-msgstr "Loskoppelen"
+msgstr "Verbinding verbreken"
 
 #. module: account_peppol
 #. odoo-python
@@ -524,7 +524,7 @@ msgstr "Foutmelding"
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "Error importing %(proxy_type)s document (UUID: %(uuid)s):"
-msgstr ""
+msgstr "Fout bij het importeren van %(proxy_type)s-document (UUID: %(uuid)s):"
 
 #. module: account_peppol
 #. odoo-python
@@ -714,7 +714,7 @@ msgstr "Laatst bijgewerkt door"
 #: model:ir.model.fields,field_description:account_peppol.field_account_peppol_service_wizard__write_date
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__write_date
 msgid "Last Updated on"
-msgstr "Laatst bijgewerkt op"
+msgstr "Laatste bijgewerkt op"
 
 #. module: account_peppol
 #: model:ir.model.fields.selection,name:account_peppol.selection__peppol_registration__edi_mode__prod
@@ -822,7 +822,7 @@ msgstr "PEPPOL bericht-ID"
 #: model:ir.model.fields,field_description:account_peppol.field_res_company__account_peppol_proxy_state
 #: model:ir.model.fields,field_description:account_peppol.field_res_config_settings__account_peppol_proxy_state
 msgid "PEPPOL status"
-msgstr "Status PEPPOL"
+msgstr "PEPPOL-status"
 
 #. module: account_peppol
 #: model:ir.actions.server,name:account_peppol.ir_cron_peppol_get_new_documents_ir_actions_server
@@ -842,7 +842,7 @@ msgstr "PEPPOL: Status deelnemer bijwerken"
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__parent_company_id
 msgid "Parent Company"
-msgstr "Moederbedrijf"
+msgstr "Bovenliggend bedrijf"
 
 #. module: account_peppol
 #: model:ir.model.fields.selection,name:account_peppol.selection__res_partner__peppol_verification_state__not_valid_format
@@ -921,7 +921,7 @@ msgstr "Peppol-ID moet anders zijn dan dat van het moederbedrijf."
 #: model:ir.model.fields,field_description:account_peppol.field_account_bank_statement_line__peppol_is_sent
 #: model:ir.model.fields,field_description:account_peppol.field_account_move__peppol_is_sent
 msgid "Peppol Is Sent"
-msgstr "Peppol is verzonden"
+msgstr "Peppol Is verzonden"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_res_company__peppol_parent_company_id
@@ -941,7 +941,7 @@ msgstr "Peppol inkoopdagboek vereist"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_account_invoice_filter
 msgid "Peppol Ready"
-msgstr "Peppol klaar"
+msgstr "Klaar voor Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -1016,13 +1016,13 @@ msgstr "Peppol-ready facturen"
 #: model:ir.model.fields,field_description:account_peppol.field_res_users__peppol_verification_state
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_account_invoice_filter
 msgid "Peppol status"
-msgstr "Peppol status"
+msgstr "Peppol-status"
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "Peppol status update: %s"
-msgstr "Update status Peppol: %s"
+msgstr "Update Peppol-status: %s"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__peppol_warnings
@@ -1033,7 +1033,7 @@ msgstr "Waarschuwingen Peppol"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Please ask your administrator to activate this module."
-msgstr ""
+msgstr "Vraag je beheerder om deze module te activeren."
 
 #. module: account_peppol
 #. odoo-python
@@ -1329,7 +1329,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "The module was not found. Please update the app list first."
-msgstr ""
+msgstr "De module is niet gevonden. Werk eerst de lijst met apps bij."
 
 #. module: account_peppol
 #. odoo-python
@@ -1373,8 +1373,8 @@ msgid ""
 "There was an error while importing the bill, you can find attached the "
 "incoming XML"
 msgstr ""
-"Er is een fout opgetreden tijdens het importeren van de leveranciersfactuur. "
-"Je vindt de binnenkomende XML in de bijlage"
+"Er is een fout opgetreden bij het importeren van de factuur; de inkomende "
+"XML is als bijlage toegevoegd"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
@@ -1585,6 +1585,8 @@ msgid ""
 "You accept that any fraudulent activity or spam will result in immediate and "
 "permanent exclusion from the Peppol network."
 msgstr ""
+"Je accepteert dat elke frauduleuze activiteit of spam leidt tot "
+"onmiddellijke en permanente uitsluiting van het Peppol-netwerk."
 
 #. module: account_peppol
 #. odoo-python
@@ -1593,6 +1595,8 @@ msgid ""
 "You are about to register with the main company. Use another %s to register "
 "with your company."
 msgstr ""
+"Je staat op het punt je te registreren bij het hoofdbedrijf. Gebruik een "
+"andere %s om je te registreren bij je eigen bedrijf."
 
 #. module: account_peppol
 #. odoo-python
@@ -1602,6 +1606,9 @@ msgid ""
 "register with your Slovak DIČ (Tax identification number) first to be "
 "compliant with the new regulation."
 msgstr ""
+"Je staat op het punt je te registreren met je Slowaakse btw-nummer (IČ DPH). "
+"Zorg ervoor dat je je eerst registreert met je Slowaakse DIČ (fiscaal "
+"identificatienummer) om te voldoen aan de nieuwe regelgeving."
 
 #. module: account_peppol
 #. odoo-python
@@ -1626,6 +1633,8 @@ msgid ""
 "You authorize Odoo to act as your Peppol Service Provider to send and "
 "receive e-invoices on your behalf."
 msgstr ""
+"Je machtigt Odoo om op te treden als jouw Peppol-serviceprovider om namens "
+"jou e-facturen te verzenden en te ontvangen."
 
 #. module: account_peppol
 #. odoo-python
@@ -1685,6 +1694,8 @@ msgid ""
 "You confirm that you are authorized to register this company on the Peppol "
 "network as a legal representative."
 msgstr ""
+"Je bevestigt dat je als wettelijk vertegenwoordiger bevoegd bent om dit "
+"bedrijf op het Peppol-netwerk te registreren."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -1705,6 +1716,8 @@ msgid ""
 "You remain fully responsible for the content, accuracy, and legal compliance "
 "of your invoices."
 msgstr ""
+"Je blijft volledig verantwoordelijk voor de inhoud, juistheid en wettelijke "
+"naleving van je facturen."
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1729,7 +1742,7 @@ msgstr ""
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "Your Peppol ID"
-msgstr "Je Peppol ID"
+msgstr "Je Peppol-ID"
 
 #. module: account_peppol
 #. odoo-python
@@ -1758,6 +1771,9 @@ msgid ""
 "Your company is located in Slovakia. To send and receive invoices via "
 "Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
 msgstr ""
+"Je bedrijf is gevestigd in Slowakije. Om facturen via Peppol te verzenden en "
+"te ontvangen, moet je eerst de module Slowakije - E-facturering (Peppol) "
+"installeren."
 
 #. module: account_peppol
 #. odoo-python

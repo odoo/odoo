@@ -14,8 +14,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:37+0000\n"
-"PO-Revision-Date: 2026-11-13 17:28+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-18 15:33+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-18/hr_expense/"
 "nl/>\n"
 "Language: nl\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_expense
 #. odoo-python
@@ -42,8 +42,8 @@ msgstr "%(employee_name)s: %(expense_name)s"
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(user)s confirms this expense is not a duplicate with similar expense."
 msgstr ""
-"%(user)s bevestigt dat deze declaratie geen duplicaat is met vergelijkbare "
-"declaraties."
+"%(user)s bevestigt dat deze onkostendeclaratie geen duplicaat is met "
+"vergelijkbare declaraties."
 
 #. module: hr_expense
 #. odoo-python
@@ -194,13 +194,13 @@ msgstr "Activiteitsfase"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_type_icon
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__activity_type_icon
 msgid "Activity Type Icon"
-msgstr "Activiteitensoort icoon"
+msgstr "Activiteitstype icoon"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.mail_activity_type_action_config_hr_expense
 #: model:ir.ui.menu,name:hr_expense.hr_expense_menu_config_activity_type
 msgid "Activity Types"
-msgstr "Activiteitensoorten"
+msgstr "Activiteitstypes"
 
 #. module: hr_expense
 #: model:res.groups,name:hr_expense.group_hr_expense_manager
@@ -285,7 +285,7 @@ msgstr "Analytische rekening"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__analytic_distribution
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__analytic_distribution
 msgid "Analytic Distribution"
-msgstr "Analytisch verdeelmodel"
+msgstr "Analytische verdeling"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_analytic_applicability
@@ -397,7 +397,7 @@ msgid ""
 "taxes for expenses."
 msgstr ""
 "Zowel de in de prijs inclusief btw als de prijs exclusief btw gedragen zich "
-"voor declaraties als prijs inclusief btw."
+"voor onkostendeclaraties als prijs inclusief btw."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense_sheet
@@ -522,12 +522,12 @@ msgstr ""
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Create expenses from incoming emails"
-msgstr "Maak declaraties vanuit inkomende e-mails"
+msgstr "Maak onkosten vanuit inkomende e-mails"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_actions_all
 msgid "Create new expenses to get statistics."
-msgstr "Maak nieuwe declaratie om statistieken te krijgen."
+msgstr "Maak nieuwe onkostendeclaraties om statistieken te krijgen."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__create_uid
@@ -581,7 +581,7 @@ msgstr "Beste"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_prefix
 msgid "Default Alias Name for Expenses"
-msgstr "Standaard aliasnaam voor declaraties"
+msgstr "Standaard aliasnaam voor onkosten"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_company__expense_journal_id
@@ -592,7 +592,7 @@ msgstr "Standaard kostendagboek"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Default accounting journal for expenses paid by employees."
-msgstr "Standaard dagboek voor declaraties betaald door werknemers."
+msgstr "Standaard dagboek voor onkosten betaald door werknemers."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -626,13 +626,13 @@ msgstr "Digitaliseer je bonnen met OCR en kunstmatige intelligentie"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__display_name
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__display_name
 msgid "Display Name"
-msgstr "Schermnaam"
+msgstr "Weergavenaam"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__distribution_analytic_account_ids
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
-msgstr "Distributie analytisch account"
+msgstr "Analytische verdeling"
 
 #. module: hr_expense
 #: model_terms:digest.tip,tip_description:hr_expense.digest_tip_hr_expense_0
@@ -683,7 +683,7 @@ msgstr "Concept"
 #: code:addons/hr_expense/wizard/hr_expense_approve_duplicate.py:0
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__duplicate_expense_ids
 msgid "Duplicate Expense"
-msgstr "Dubbele declaratie"
+msgstr "Dubbele onkostendeclaratie"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_employee
@@ -709,7 +709,7 @@ msgstr "Kostendagboek voor werknemers"
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_account
 #: model:ir.ui.menu,name:hr_expense.menu_hr_expense_account_employee_expenses
 msgid "Employee Expenses"
-msgstr "Declaraties van werknemer"
+msgstr "Onkosten van werknemer"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -734,12 +734,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_hr_expense_sheet_form
 msgid "Expense"
-msgstr "Declaratie"
+msgstr "Onkost"
 
 #. module: hr_expense
 #: model:mail.activity.type,name:hr_expense.mail_act_expense_approval
 msgid "Expense Approval"
-msgstr "Declaratie goedkeuren"
+msgstr "Onkostendeclaratie goedkeuren"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_approve_duplicate
@@ -749,7 +749,7 @@ msgstr "Declaratieduplicaat goedkeuren"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_employee_tree_inherit_expense
 msgid "Expense Approver"
-msgstr "Declaratie goedkeurder"
+msgstr "Goedkeurder onkosten"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_product
@@ -787,7 +787,7 @@ msgstr "Declaratieregels kunnen worden bewerkt door de huidige gebruiker"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__expense_manager_id
 msgid "Expense Manager"
-msgstr "Declaratiebeheerder"
+msgstr "Onkostenbeheerder"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -797,7 +797,7 @@ msgstr "Openstaande rekening declaraties"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_refuse_wizard
 msgid "Expense Refuse Reason Wizard"
-msgstr "Declaratie reden van afwijzen wizard"
+msgstr "Wizard voor afwijsreden onkost"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_sheet
@@ -815,7 +815,7 @@ msgstr "Datum declaratie"
 #. module: hr_expense
 #: model:ir.actions.report,name:hr_expense.action_report_expense_sheet_img
 msgid "Expense Report Image"
-msgstr "Afbeelding declaratie"
+msgstr "Afbeelding onkostendeclaratie"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__name
@@ -850,22 +850,22 @@ msgstr "Declaratieformulier"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_split
 msgid "Expense Split"
-msgstr "Declaratie splitsen"
+msgstr "Onkost splitsen"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__expense_split_line_ids
 msgid "Expense Split Line"
-msgstr "Declaratie gesplitste regel"
+msgstr "Onkost gesplitste regel"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_expense_split_wizard
 msgid "Expense Split Wizard"
-msgstr "Wizard Declaratie splitsen"
+msgstr "Wizard Onkost splitsen"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_approve_duplicate_view_form
 msgid "Expense Validate Duplicate"
-msgstr "Declaraties Bevestigen Dupliceren"
+msgstr "Onkosten Bevestigen Dupliceren"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_product
@@ -882,7 +882,7 @@ msgstr "Declaratieboeking gemaakt van: %s"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_refuse_wizard_view_form
 msgid "Expense refuse reason"
-msgstr "Reden van afwijzen van de declaratie"
+msgstr "Afwijsreden van de onkost"
 
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_approved
@@ -916,7 +916,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expense split"
-msgstr "Declaratieverdeling"
+msgstr "Onkost splitsen"
 
 #. module: hr_expense
 #. odoo-python
@@ -934,7 +934,7 @@ msgstr "Declaratieverdeling"
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_hr_expense_sheet_form
 msgid "Expenses"
-msgstr "Declaraties"
+msgstr "Onkosten"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_actions_all
@@ -944,13 +944,13 @@ msgstr "Declaraties"
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_hr_expense_sheet_graph
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_hr_expense_sheet_pivot
 msgid "Expenses Analysis"
-msgstr "Declaratiesanalyse"
+msgstr "Onkostenanalyse"
 
 #. module: hr_expense
 #: model:ir.actions.report,name:hr_expense.action_report_hr_expense_sheet
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense_sheet
 msgid "Expenses Report"
-msgstr "Declaratie"
+msgstr "Onkostenrapport"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_department__expense_sheets_to_approve_count
@@ -966,20 +966,20 @@ msgstr "Declaraties op datum"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_sheet_view_search
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "Expenses of Your Team Member"
-msgstr "Declaraties van je teamleden"
+msgstr "Onkosten van je teamleden"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Expenses with a similar receipt to %(other_expense_name)s"
-msgstr "Declaraties met een soortgelijk bewijs als %(other_expense_name)s"
+msgstr "Onkosten met een soortgelijk bewijs als %(other_expense_name)s"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__filter_for_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_base__filter_for_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee_public__filter_for_expense
 msgid "Filter For Expense"
-msgstr "Filter voor declaraties"
+msgstr "Filter voor onkosten"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense_sheet
@@ -1025,7 +1025,7 @@ msgstr "Genereer onkosten"
 #. module: hr_expense
 #: model:product.template,name:hr_expense.expense_product_gift_product_template
 msgid "Gifts"
-msgstr "Cadeau's"
+msgstr "Cadeaus"
 
 #. module: hr_expense
 #: model_terms:product.template,description:hr_expense.expense_product_gift_product_template
@@ -1245,7 +1245,7 @@ msgstr "Te late activiteiten"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_use_mailgateway
 msgid "Let your employees record expenses by email"
-msgstr "Laat je werknemers declaraties declareren via e-mail"
+msgstr "Laat je werknemers onkosten declareren via e-mail"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1257,7 +1257,7 @@ msgstr "Laten we eens kijken waar je al je personeelskosten kunt beheren"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Let's go back to your expenses."
-msgstr "Laten we teruggaan naar je declaraties."
+msgstr "Laten we teruggaan naar je onkosten."
 
 #. module: hr_expense
 #. odoo-python
@@ -1336,7 +1336,7 @@ msgstr "Mijn activiteit deadline"
 #: model:ir.ui.menu,name:hr_expense.menu_hr_expense_my_expenses_all
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_search
 msgid "My Expenses"
-msgstr "Mijn declaraties"
+msgstr "Mijn onkosten"
 
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.action_hr_expense_sheet_my_all
@@ -1379,7 +1379,7 @@ msgstr "Nieuwe declaraties"
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_calendar_event_id
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
-msgstr "Volgende activiteit Agenda-afspraak"
+msgstr "Volgende activiteitenafspraak"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_date_deadline
@@ -1461,7 +1461,7 @@ msgstr "Aantal bijlagen"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__nb_expense
 msgid "Number of Expenses"
-msgstr "Aantal declaraties"
+msgstr "Aantal onkosten"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__nb_account_move
@@ -1505,8 +1505,8 @@ msgid ""
 "Once you have created your expense, submit it to your manager who will "
 "validate it."
 msgstr ""
-"Wanneer je je declaratie heeft aangemaakt kun je het voorleggen aan je "
-"manager die deze kan bevestigen."
+"Wanneer je je onkostendeclaratie hebt aangemaakt, kun je ze indienen zodat "
+"je manager ze kan bevestigen."
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1566,7 +1566,7 @@ msgstr "Gedeeltelijk"
 #: model:ir.model,name:hr_expense.model_account_payment_register
 #: model_terms:ir.ui.view,arch_db:hr_expense.view_hr_expense_sheet_form
 msgid "Pay"
-msgstr "Betaal"
+msgstr "Betalen"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_sheet__payment_method_line_id
@@ -1587,7 +1587,7 @@ msgstr "Betaling aangemaakt voor: %s"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "Payment method allowed for expenses paid by company."
-msgstr "Betaalmethode toegestaan voor door het bedrijf betaalde declaraties."
+msgstr "Betaalmethode toegestaan voor door het bedrijf betaalde onkosten."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -1598,7 +1598,7 @@ msgstr "Betaalmethodes"
 #: model:ir.model.fields,field_description:hr_expense.field_res_company__company_expense_allowed_payment_method_line_ids
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__company_expense_allowed_payment_method_line_ids
 msgid "Payment methods available for expenses paid by company"
-msgstr "Betaalmethodes toegestaan voor door het bedrijf betaalde declaraties"
+msgstr "Betaalmethodes toegestaan voor door het bedrijf betaalde onkosten"
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_payment
@@ -1687,13 +1687,13 @@ msgstr "Productvarianten"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_employee_public
 msgid "Public Employee"
-msgstr "Ambtenaar"
+msgstr "Openbare werknemer"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__quantity
 #: model_terms:ir.ui.view,arch_db:hr_expense.report_expense_sheet
 msgid "Quantity"
-msgstr "Hoeveelheid"
+msgstr "Aantal"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__rating_ids
@@ -1745,7 +1745,7 @@ msgstr "Afkeuren"
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_refuse_wizard_action
 msgid "Refuse Expense"
-msgstr "Declaratie afwijzen"
+msgstr "Onkost afwijzen"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__state__refused
@@ -1764,7 +1764,7 @@ msgstr "Afgewezen declaratie"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__module_hr_payroll_expense
 msgid "Reimburse Expenses in Payslip"
-msgstr "Declaraties terugbetalen via loonstrook"
+msgstr "Onkosten terugbetalen via loonstrook"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -1817,7 +1817,7 @@ msgstr "Verkoopprijs"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__same_receipt_expense_ids
 msgid "Same Receipt Expense"
-msgstr "Zelfde declaratie"
+msgstr "Zelfde onkost"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1905,7 +1905,9 @@ msgstr "Geef de factuurdatum van de leveranciersfactuur aan."
 #: model:ir.model.fields,help:hr_expense.field_product_product__can_be_expensed
 #: model:ir.model.fields,help:hr_expense.field_product_template__can_be_expensed
 msgid "Specify whether the product can be selected in an expense."
-msgstr "Specificeer of het product kan worden gebruikt als declaratie."
+msgstr ""
+"Specificeer of het product kan worden geselecteerd kan worden bij een "
+"onkostendeclaratie."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_split
@@ -1917,7 +1919,7 @@ msgstr "Declaratie splitsen"
 #. odoo-python
 #: code:addons/hr_expense/wizard/hr_expense_split_wizard.py:0
 msgid "Split Expenses"
-msgstr "Declaratie splitsen"
+msgstr "Onkosten splitsen"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__split_possible
@@ -2050,7 +2052,7 @@ msgid ""
 "the following error: '%(error)s'"
 msgstr ""
 "De bijlage (%(attachment_name)s) is niet aan het rapport toegevoegd vanwege "
-"de volgende foutmelding: '%(error)s'"
+"de volgende fout: '%(error)s'"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
@@ -2101,13 +2103,13 @@ msgstr "Het gebruikte dagboek als de declaratie is betaald door de werknemer."
 #: model:ir.model.fields,help:hr_expense.field_hr_expense_sheet__payment_method_line_id
 msgid "The payment method used when the expense is paid by the company."
 msgstr ""
-"De betaalmethode gebruikt wanneer de declaratie betaald is door het bedrijf."
+"De betaalmethode gebruikt wanneer de onkost betaald is door het bedrijf."
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "The status of all your current expenses is visible from here."
-msgstr "De status van al je lopende declaraties is hier zichtbaar."
+msgstr "De status van al je lopende onkosten is hier zichtbaar."
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__split_possible
@@ -2129,7 +2131,7 @@ msgstr ""
 #. module: hr_expense
 #: model_terms:web_tour.tour,rainbow_man_message:hr_expense.hr_expense_tour
 msgid "There you go - expense management in a nutshell!"
-msgstr "Daar ga je - declaratiebeheer in een notendop!"
+msgstr "Ziezo, onkostenbeheer in een notendop!"
 
 #. module: hr_expense
 #. odoo-python
@@ -2210,7 +2212,7 @@ msgstr "Totaal onbelast bedrag in valuta"
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
 msgid "Total amount of the original Expense that we are splitting"
-msgstr "Totaal bedrag van de oorspronkelijke declaratie die we splitsen"
+msgstr "Totaal bedrag van de oorspronkelijke onkostendeclaratie die we splitsen"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
@@ -2266,14 +2268,13 @@ msgstr "Upload"
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.hr_expense_actions_my_all
 msgid "Upload or drop an expense receipt"
-msgstr "Een declaratie uploaden of droppen"
+msgstr "Een onkost uploaden of hierheen slepen"
 
 #. module: hr_expense
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Use the breadcrumbs to go back to the list of expenses."
-msgstr ""
-"Gebruik de broodkruimels om terug te gaan naar de lijst met declaraties."
+msgstr "Gebruik de breadcrumbs om terug te gaan naar de lijst met onkosten."
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_res_users
@@ -2283,7 +2284,7 @@ msgstr "Gebruiker"
 #. module: hr_expense
 #: model:ir.actions.act_window,name:hr_expense.hr_expense_approve_duplicate_action
 msgid "Validate Duplicate Expenses"
-msgstr "Dubbele declaraties bevestigen"
+msgstr "Dubbele onkosten bevestigen"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__vendor_id
@@ -2298,7 +2299,7 @@ msgstr "Bekijk bijlagen"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "View Expense"
-msgstr "Bekijk declaratie"
+msgstr "Onkost bekijken"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
@@ -2413,7 +2414,7 @@ msgstr "Je kunt geen boekingen aanmaken voor een declaratie zonder kosten."
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot delete a posted or approved expense."
-msgstr "Je kunt een geboekte of betaalde declaratie niet verwijderen."
+msgstr "Je kunt een geboekte of betaalde onkost niet verwijderen."
 
 #. module: hr_expense
 #. odoo-python
@@ -2590,7 +2591,7 @@ msgstr "Je declaratie"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
 msgid "Your expense has been successfully registered."
-msgstr "Je declaratie is succesvol geregistreerd."
+msgstr "Je onkost is succesvol geregistreerd."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
@@ -2625,7 +2626,7 @@ msgstr "bijv. mycompany.com"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "expense"
-msgstr "declaratie"
+msgstr "onkost"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason

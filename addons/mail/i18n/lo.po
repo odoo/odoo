@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:51+0000\n"
-"PO-Revision-Date: 2026-11-16 19:20+0000\n"
+"POT-Creation-Date: 2026-12-18 17:55+0000\n"
+"PO-Revision-Date: 2026-12-19 14:13+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-18/mail/lo/>\n"
 "Language: lo\n"
@@ -2955,6 +2955,7 @@ msgid "Default User"
 msgstr "ຜູ້ໃຊ້ມາດຕະຖານ"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -7080,6 +7081,7 @@ msgstr "ອະນຸຍາດໃຫ້ສະເພາະຜູ້ດູແລລ
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"ສະເພາະຜູ້ດູແລລະບົບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂຊ່ອງຂໍ້ມູນ 'model', 'res_id' ແລະ 'message_type' ໄດ້."
 
 #. module: mail
 #. odoo-python
@@ -9637,7 +9639,7 @@ msgstr "ຮູບຕົວແທນໄດ້ຖືກອັບເດດແລ້
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "ຄຳເຊີນການໂທຕ້ອງເປັນຂອງຊ່ອງສະມາຊິກ."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
@@ -10240,7 +10242,7 @@ msgstr "ການແປຫຼົ້ມເຫຼວ"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "ບໍລິການແປພາສາບໍ່ພ້ອມໃຊ້ງານ"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -11207,6 +11209,12 @@ msgstr "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ປ
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ສົ່ງຂໍ້ຄວາມທີ່ກຳນົດເວລານີ້"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-python

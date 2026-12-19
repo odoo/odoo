@@ -9,13 +9,16 @@
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
 # Christophe Dumont <christophe@san-torii.be>, 2025, 2026.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# OpenAI Flexible <noreply-mt-openai-flexible@weblate.org>, 2026.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 17:37+0000\n"
-"PO-Revision-Date: 2026-11-14 10:33+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-16 17:31+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-18/"
 "account_peppol/fr/>\n"
 "Language: fr\n"
@@ -24,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_peppol
 #. odoo-python
@@ -75,6 +78,8 @@ msgid ""
 "%(proxy_type)s document (UUID: %(uuid)s) has been received successfully from "
 "%(partner_endpoint)s"
 msgstr ""
+"Le document %(proxy_type)s (UUID : %(uuid)s) a bien été reçu de %"
+"(partner_endpoint)s"
 
 #. module: account_peppol
 #. odoo-python
@@ -238,6 +243,8 @@ msgstr "Permettre l'envoi et la réception de factures via le réseau PEPPOL"
 msgid ""
 "Authentication is required but not available. Please contact Odoo support."
 msgstr ""
+"L'authentification est requise mais n'est pas disponible. Veuillez contacter "
+"le support Odoo."
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_res_partner__available_peppol_edi_formats
@@ -293,6 +300,8 @@ msgstr "Impossible d'annuler une écriture déjà envoyée via %(network_name)s"
 msgid ""
 "Cannot initiate KYC for your selected scheme. Please try a different one"
 msgstr ""
+"Impossible de lancer la procédure KYC pour le schéma sélectionné. Veuillez "
+"en essayer un autre"
 
 #. module: account_peppol
 #. odoo-python
@@ -341,7 +350,7 @@ msgstr "Nom de la société"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/res_config_settings_buttons/res_config_settings_buttons.xml:0
 msgid "Complete your registration"
-msgstr ""
+msgstr "Complétez votre inscription"
 
 #. module: account_peppol
 #: model:ir.model,name:account_peppol.model_res_config_settings
@@ -379,13 +388,13 @@ msgstr "Les coordonnées ont été mises à jour."
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Contact email is required."
-msgstr ""
+msgstr "Une adresse e-mail de contact est nécessaire."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Could not connect to Peppol proxy"
-msgstr ""
+msgstr "Impossible de se connecter au proxy Peppol"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -998,7 +1007,7 @@ msgstr "Peppol e-address (EAS)"
 #. odoo-python
 #: code:addons/account_peppol/tools/peppol_errors.py:0
 msgid "Peppol error:"
-msgstr ""
+msgstr "Erreur Peppol :"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1036,7 +1045,7 @@ msgstr "Avertissements Peppol"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Please ask your administrator to activate this module."
-msgstr ""
+msgstr "Veuillez demander à votre administrateur d'activer ce module."
 
 #. module: account_peppol
 #. odoo-python
@@ -1061,6 +1070,8 @@ msgid ""
 "Please install the 'France - E-Invoicing (Approved Platform)' module "
 "(l10n_fr_pdp) first"
 msgstr ""
+"Veuillez d'abord installer le module « France - Facturation électronique "
+"(Plateforme agréée) » (l10n_fr_pdp)"
 
 #. module: account_peppol
 #. odoo-python
@@ -1164,7 +1175,7 @@ msgstr "Refusé"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/res_config_settings_buttons/res_config_settings_buttons.js:0
 msgid "Remove from Approved Platform"
-msgstr ""
+msgstr "Retirer de la Plateforme agréée"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1338,6 +1349,8 @@ msgstr ""
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "The module was not found. Please update the app list first."
 msgstr ""
+"Le module n'a pas été trouvé. Veuillez d'abord mettre à jour la liste des "
+"applications."
 
 #. module: account_peppol
 #. odoo-python
@@ -1346,12 +1359,14 @@ msgid ""
 "The partner has indicated it does not accept this document type, so you "
 "cannot send this invoice via %(network_name)s."
 msgstr ""
+"Le partenaire a indiqué qu'il n'acceptait pas ce type de document ; vous ne "
+"pouvez donc pas envoyer cette facture via %(network_name)s."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "The partner is missing their %(identifier_name)s."
-msgstr ""
+msgstr "Le partenaire n'a pas de %(identifier_name)s."
 
 #. module: account_peppol
 #. odoo-python
@@ -1420,7 +1435,7 @@ msgstr "Ce code de vérification a expiré. Veuillez en demander un nouveau."
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/res_config_settings_buttons/res_config_settings_buttons.js:0
 msgid "This will delete your Approved Platform registration."
-msgstr ""
+msgstr "Cela supprimera votre inscription à la Plateforme agréée."
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1601,6 +1616,9 @@ msgid ""
 "You are about to register with the main company. Use another %s to register "
 "with your company."
 msgstr ""
+"Vous êtes sur le point de vous enregistrer avec la société principale. "
+"Utilisez une autre valeur pour %s afin de vous enregistrer avec votre "
+"société."
 
 #. module: account_peppol
 #. odoo-python
@@ -1610,6 +1628,10 @@ msgid ""
 "register with your Slovak DIČ (Tax identification number) first to be "
 "compliant with the new regulation."
 msgstr ""
+"Vous êtes sur le point de vous enregistrer avec votre numéro de TVA slovaque "
+"(IČ DPH). Assurez-vous de vous enregistrer d’abord avec votre DIČ slovaque "
+"(numéro d’identification fiscale) afin d’être en conformité avec la nouvelle "
+"réglementation."
 
 #. module: account_peppol
 #. odoo-python
@@ -1691,6 +1713,8 @@ msgid ""
 "You cannot delete an entry that has already been sent via Electronic "
 "Invoicing."
 msgstr ""
+"Vous ne pouvez pas supprimer une écriture qui a déjà été envoyée via la "
+"facturation électronique."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
@@ -1729,6 +1753,8 @@ msgid ""
 "You will no longer be able to send or receive Peppol documents in Odoo. Are "
 "you sure you want to proceed?"
 msgstr ""
+"Vous ne pourrez plus envoyer ni recevoir de documents Peppol dans Odoo. "
+"Voulez-vous vraiment continuer ?"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1737,6 +1763,8 @@ msgid ""
 "You will no longer be able to send or receive documents via the Odoo "
 "Approved Platform. Are you sure you want to proceed?"
 msgstr ""
+"Vous ne pourrez plus envoyer ni recevoir de documents via la Plateforme "
+"agréée Odoo. Voulez-vous vraiment continuer ?"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -1771,18 +1799,21 @@ msgid ""
 "Your company is located in Slovakia. To send and receive invoices via "
 "Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
 msgstr ""
+"Votre société est située en Slovaquie. Pour envoyer et recevoir des factures "
+"via Peppol, vous devez d’abord installer le module Slovaquie - Facturation "
+"électronique (Peppol)."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Your identifier does not have a valid format."
-msgstr ""
+msgstr "Votre identifiant n'a pas un format valide."
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Your identifier does not have a valid format. Expected format: %s."
-msgstr ""
+msgstr "Votre identifiant n'a pas un format valide. Format attendu : %s."
 
 #. module: account_peppol
 #. odoo-python

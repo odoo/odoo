@@ -17,8 +17,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-24 17:38+0000\n"
-"PO-Revision-Date: 2026-10-28 04:38+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 17:33+0000\n"
+"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-18/product/"
 "es/>\n"
 "Language: es\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: product
 #. odoo-python
@@ -51,7 +51,7 @@ msgstr "N.° de variantes de producto"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_category__product_count
 msgid "# Products"
-msgstr "# Productos"
+msgstr "N.° de productos"
 
 #. module: product
 #. odoo-python
@@ -127,7 +127,7 @@ msgstr "(p. ej. descripción del producto, ebook, aviso legal,...)"
 #. odoo-python
 #: code:addons/product/models/product_pricelist_item.py:0
 msgid "+ %(amount)s extra fee"
-msgstr "+ tarifa adicional de %(amount)s "
+msgstr "+ tarifa adicional de %(amount)s"
 
 #. module: product
 #. odoo-python
@@ -154,12 +154,12 @@ msgid ""
 "        - Never: Variants are never created for the attribute.\n"
 "        Note: this cannot be changed once the attribute is used on a product."
 msgstr ""
-"- Instantáneamente: Todas las variantes posibles se crean tan pronto como el "
-"atributo y sus valores se añaden a un producto.\n"
-"       - Dinámicamente: Cada variante se crea únicamente cuando se añaden "
-"sus atributos y valores correspondientes a un pedido de venta.\n"
-"      - Nunca: Nunca se crean variantes para el atributo.\n"
-"Nota: no se puede modificar una vez que el atributo se utiliza en un "
+"- Al instante: todas las variantes posibles se crean en cuanto se añaden el "
+"atributo y sus valores a un producto.\n"
+"        - Dinámicamente: cada variante se crea solo cuando sus atributos y "
+"valores correspondientes se añaden a un pedido de venta.\n"
+"        - Nunca: nunca se crean variantes para el atributo.\n"
+"        Nota: esto no se puede cambiar una vez que el atributo se usa en un "
 "producto."
 
 #. module: product
@@ -340,8 +340,7 @@ msgstr "Una opción de combinación no puede incluir productos duplicados."
 #: code:addons/product/models/product_combo_item.py:0
 msgid "A combo choice can't contain products of type \"combo\"."
 msgstr ""
-"Una opción de combinación no puede incluir productos de tipo “de "
-"combinación”."
+"Una opción de combinación no puede incluir productos de tipo «combinación»."
 
 #. module: product
 #. odoo-python
@@ -364,7 +363,7 @@ msgid ""
 "This description will be copied to every Sales Order, Delivery Order and "
 "Customer Invoice/Credit Note"
 msgstr ""
-"Una descripción del producto que quiera mostrar a tus clientes. Esta "
+"Una descripción del producto que quieras mostrar a tus clientes. Esta "
 "descripción se copiará en cada pedido de venta, albarán y factura o factura "
 "rectificativa del cliente."
 
@@ -384,9 +383,9 @@ msgid ""
 "discounts, etc."
 msgstr ""
 "Un precio es un conjunto de precios de venta o reglas para calcular el "
-"precio de las líneas de pedido de cliente basado en productos, categorías de "
-"productos, fechas y cantidades pedidas.\n"
-"            Esta es la herramienta perfecta para manejar varios precios, "
+"precio de las líneas de pedido de venta a partir de productos, categorías de "
+"producto, fechas y cantidades pedidas.\n"
+"            Es la herramienta ideal para gestionar distintas tarifas, "
 "descuentos de temporada, etc."
 
 #. module: product
@@ -473,7 +472,7 @@ msgstr "Actividades"
 #: model:ir.model.fields,field_description:product.field_product_product__activity_exception_decoration
 #: model:ir.model.fields,field_description:product.field_product_template__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr "Indicador de excepción de actividad"
+msgstr "Decoración de Actividad de Excepción"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist__activity_state
@@ -505,7 +504,7 @@ msgstr "Añadir productos"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.js:0
 msgid "Add Products to pricelist report"
-msgstr "Añada productos al informe de lista de precios"
+msgstr "Añade productos al informe de lista de precios"
 
 #. module: product
 #. odoo-javascript
@@ -520,7 +519,7 @@ msgid ""
 "Add products using the \"Add Products\" button at the top right to\n"
 "                                include them in the report."
 msgstr ""
-"Añada productos con el botón “Añadir productos” situado en la parte superior "
+"Añade productos mediante el botón «Añadir productos» de la esquina superior "
 "derecha para\n"
 "                                incluirlos en el informe."
 
@@ -600,7 +599,7 @@ msgstr "Todas las variantes"
 #: model:ir.model.fields,help:product.field_product_attribute_value__is_custom
 #: model:ir.model.fields,help:product.field_product_template_attribute_value__is_custom
 msgid "Allow customers to set their own value"
-msgstr "Permita a los clientes fijar su propio valor"
+msgstr "Permite que los clientes establezcan su propio valor"
 
 #. module: product
 #: model:product.attribute.value,name:product.product_attribute_value_2
@@ -652,7 +651,7 @@ msgid ""
 "At most %s quantities can be displayed simultaneously. Remove a selected "
 "quantity to add others."
 msgstr ""
-"Es posible mostrar %s cantidades al mismo tiempo. Elimine una cantidad "
+"Como máximo se pueden mostrar %s cantidades a la vez. Elimina una cantidad "
 "seleccionada para añadir otras."
 
 #. module: product
@@ -861,7 +860,7 @@ msgstr "Elegir diseño de etiquetas"
 #. module: product
 #: model:ir.model,name:product.model_product_label_layout
 msgid "Choose the sheet layout to print the labels"
-msgstr "Elija el diseño de la hoja para imprimir etiquetas"
+msgstr "Elige el diseño de la hoja para imprimir etiquetas"
 
 #. module: product
 #: model:product.attribute.value,name:product.pav_cleaning_kit
@@ -1100,7 +1099,7 @@ msgstr "Crear un producto"
 #: model:ir.model.fields,field_description:product.field_product_product__service_tracking
 #: model:ir.model.fields,field_description:product.field_product_template__service_tracking
 msgid "Create on Order"
-msgstr "Crear en el pedido"
+msgstr "Crear al confirmar el pedido"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__create_uid
@@ -1228,8 +1227,7 @@ msgstr "Precio adicional por defecto modificado"
 #: model:ir.model.fields,help:product.field_product_template__uom_id
 msgid "Default unit of measure used for all stock operations."
 msgstr ""
-"Unidad de medida predeterminada utilizada para todas las operaciones de "
-"stock."
+"Unidad de medida por defecto utilizada para todas las operaciones de stock"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__uom_po_id
@@ -1250,12 +1248,12 @@ msgstr "Definir una nueva etiqueta"
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Define your volume unit of measure"
-msgstr "Defina su unidad de medida de volumen"
+msgstr "Define tu unidad de medida de volumen"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
 msgid "Define your weight unit of measure"
-msgstr "Defina la unidad de medida de peso"
+msgstr "Define tu unidad de medida de peso"
 
 #. module: product
 #. odoo-javascript
@@ -1354,7 +1352,7 @@ msgstr "Mostrar aplicado en"
 #: model:ir.model.fields,field_description:product.field_product_template_attribute_value__display_name
 #: model:ir.model.fields,field_description:product.field_update_product_attribute_value__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__display_type
@@ -1462,8 +1460,8 @@ msgid ""
 "Ending datetime for the pricelist item validation\n"
 "The displayed value depends on the timezone set in your preferences."
 msgstr ""
-"Fecha y hora límite para la validación de la lista de precios \n"
-"El valor mostrado depende de la zona horaria establecida en sus preferencias."
+"Fecha y hora de fin para la validación del elemento de la lista de precios\n"
+"El valor mostrado depende de la zona horaria configurada en tus preferencias."
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
@@ -1676,8 +1674,8 @@ msgid ""
 "Goods are tangible materials and merchandise you provide.\n"
 "A service is a non-material product you provide."
 msgstr ""
-"Los bienes son productos materiales tangibles que usted proporciona.\n"
-"Los servicios son productos inmateriales que usted proporciona."
+"Los bienes son materiales tangibles y mercancías que proporcionas.\n"
+"Un servicio es un producto inmaterial que proporcionas."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.res_config_settings_view_form
@@ -1712,8 +1710,8 @@ msgid ""
 "Here you can set a specific HTML color index (e.g. #ff0000) to display the "
 "color if the attribute type is 'Color'."
 msgstr ""
-"Aquí puede establecer un índice de color HTML específico (por ejemplo, # "
-"ff0000) para mostrar el color si el tipo de atributo es 'Color'."
+"Aquí puedes establecer un índice de color HTML específico (por ejemplo, "
+"#ff0000) para mostrar el color si el tipo de atributo es «Color»."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_document_form
@@ -1768,7 +1766,7 @@ msgstr "Icono para indicar una actividad de excepción."
 #: model:ir.model.fields,help:product.field_product_product__message_needaction
 #: model:ir.model.fields,help:product.field_product_template__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr "Si está marcada, hay nuevos mensajes que requieren su atención."
+msgstr "Si está marcada, hay nuevos mensajes que requieren tu atención."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_category__message_has_error
@@ -2035,8 +2033,8 @@ msgid ""
 "receipt of the products in your warehouse. Used by the scheduler for "
 "automatic computation of the purchase order planning."
 msgstr ""
-"Tiempo de espera en días entre la confirmación del pedido de compra y la "
-"recepción de los productos en su almacén. Usado por el planificador para el "
+"Plazo de entrega en días entre la confirmación del pedido de compra y la "
+"recepción de los productos en tu almacén. Lo utiliza el planificador para el "
 "cálculo automático de la planificación de pedidos de compra."
 
 #. module: product
@@ -2077,8 +2075,8 @@ msgid ""
 "Looking for a custom bamboo stain to match existing furniture? Contact us "
 "for a quote."
 msgstr ""
-"¿Está buscando bambú barnizado que combine con sus muebles? Contáctenos para "
-"un presupuesto."
+"¿Buscas un tinte de bambú a medida que combine con tus muebles? Contacta con "
+"nosotros para pedir presupuesto."
 
 #. module: product
 #: model:product.attribute.value,name:product.size_attribute_m
@@ -2185,7 +2183,7 @@ msgstr "Soporte de monitor"
 #. module: product
 #: model:ir.model.fields.selection,name:product.selection__product_attribute__display_type__multi
 msgid "Multi-checkbox"
-msgstr "Casillas múltiples"
+msgstr "Varias casillas"
 
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_attribute_check_multi_checkbox_no_variant
@@ -2284,7 +2282,7 @@ msgstr "No se encontró una lista de precios para el proveedor"
 #. odoo-javascript
 #: code:addons/product/static/src/js/product_attribute_value_list.js:0
 msgid "No, keep it"
-msgstr "No, manténgalo"
+msgstr "No, mantenlo así"
 
 #. module: product
 #. odoo-python
@@ -2373,7 +2371,7 @@ msgid ""
 "On the product %(product)s you cannot associate the value %(value)s with the "
 "attribute %(attribute)s because they do not match."
 msgstr ""
-"En el producto %(product)s no puede asociar el valor %(value)s con el "
+"En el producto %(product)s no puedes asociar el valor %(value)s con el "
 "atributo %(attribute)s porque no coinciden."
 
 #. module: product
@@ -2383,15 +2381,16 @@ msgid ""
 "On the product %(product)s you cannot transform the attribute %"
 "(attribute_src)s into the attribute %(attribute_dest)s."
 msgstr ""
-"En el producto %(product)s no puede transformar el atributo %"
-"(attribute_src)s en el atributo %(attribute_dest)s."
+"En el producto %(product)s no puedes transformar el atributo %(attribute_src)"
+"s en el atributo %(attribute_dest)s."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/product_document_kanban/upload_button/upload_button.js:0
 msgid "Oops! '%(fileName)s' didn’t upload since its format isn’t allowed."
 msgstr ""
-"No fue posible subir “%(fileName)s” porque no es un formato compatible."
+"¡Vaya! No se ha podido subir «%(fileName)s» porque su formato no está "
+"permitido."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_document__original_id
@@ -2462,7 +2461,7 @@ msgstr "Plástico"
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.js:0
 msgid "Please enter a positive whole number."
-msgstr "Ingrese un número entero positivo."
+msgstr "Introduce un número entero positivo."
 
 #. module: product
 #. odoo-python
@@ -2482,7 +2481,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.js:0
 msgid "Please select some products first."
-msgstr "Primero seleccione algunos productos."
+msgstr "Selecciona primero algunos productos."
 
 #. module: product
 #. odoo-python
@@ -2515,8 +2514,8 @@ msgid ""
 "Press a button and watch your desk glide effortlessly from sitting to "
 "standing height in seconds."
 msgstr ""
-"Con este escritorio puede trabajar tanto sentado como de pie, se ajusta "
-"rápidamente con solo presionar un botón."
+"Pulsa un botón y observa cómo tu escritorio pasa sin esfuerzo de la altura "
+"para sentarse a la de trabajar de pie en segundos."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_pricelist_item__price
@@ -3080,8 +3079,8 @@ msgid ""
 "Register the prices requested by your vendors for each product, based on the "
 "quantity and the period."
 msgstr ""
-"Registre los precios que solicitaron sus proveedores para cada producto de "
-"acuerdo con la cantidad y el periodo."
+"Registra los precios solicitados por tus proveedores para cada producto, "
+"según la cantidad y el período."
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute__product_tmpl_ids
@@ -3230,10 +3229,10 @@ msgid ""
 "Rounding is applied after the discount and before the surcharge.\n"
 "To have prices that end in 9.99, round off to 10.00 and set an extra at -0.01"
 msgstr ""
-"Establece el precio a un múltiplo de este valor.\n"
+"Establece el precio de modo que sea múltiplo de este valor.\n"
 "El redondeo se aplica después del descuento y antes del recargo.\n"
-"Para que los precios terminen con 9,99, redondéelo a 10,00 e incluya un "
-"recargo de -0,01"
+"Para que los precios terminen en 9,99, redondea a 10,00 y fija un extra de -"
+"0,01"
 
 #. module: product
 #. odoo-javascript
@@ -3271,9 +3270,9 @@ msgid ""
 "Specify a product category if this rule only applies to products belonging "
 "to this category or its children categories. Keep empty otherwise."
 msgstr ""
-"Especifique una categoría de producto si esta regla sólo se aplica a los "
-"productos pertenecientes a esa categoría o a sus categorías hijas. Déjelo en "
-"blanco en caso contrario."
+"Especifica una categoría de producto si esta regla solo se aplica a los "
+"productos que pertenecen a esta categoría o a sus categorías hijas. Déjalo "
+"vacío en caso contrario."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__product_id
@@ -3329,10 +3328,9 @@ msgid ""
 "Starting datetime for the pricelist item validation\n"
 "The displayed value depends on the timezone set in your preferences."
 msgstr ""
-"Fecha y hora de inicio de la validación de la lista de precios\n"
-"\n"
-"El valor que se muestra depende del uso horario que está indicando en sus "
-"preferencias."
+"Fecha y hora de inicio para la validación del elemento de la lista de "
+"precios\n"
+"El valor mostrado depende de la zona horaria configurada en tus preferencias."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist__activity_state
@@ -3344,7 +3342,7 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
-"Estado basado en actividades\n"
+"Estado según las actividades\n"
 "Vencida: la fecha límite ya ha pasado\n"
 "Hoy: la fecha límite es hoy\n"
 "Planificada: actividades futuras."
@@ -3402,7 +3400,7 @@ msgstr "La referencia interna '%s' ya existe."
 #. odoo-python
 #: code:addons/product/models/product_product.py:0
 msgid "The Reference '%s' already exists."
-msgstr "La referencia \"%s\" ya existe. "
+msgstr "La referencia \"%s\" ya existe."
 
 #. module: product
 #. odoo-python
@@ -3420,7 +3418,7 @@ msgid ""
 "The attribute cannot be changed once the value is used on at least one "
 "product."
 msgstr ""
-"El atributo no puede modificarse una vez que el valor se utiliza en al menos "
+"El atributo no se puede cambiar una vez que el valor se utiliza en al menos "
 "un producto."
 
 #. module: product
@@ -3441,8 +3439,8 @@ msgid ""
 "suits you and your things best."
 msgstr ""
 "El organizador de escritorio es perfecto para guardar todo tipo de cosas "
-"pequeñas. Sus 5 cajas no están fijas, así que puede moverlas y acomodarlas "
-"de la manera que mejor se adapte a sus necesidades y a sus cosas."
+"pequeñas y, como las 5 cajas están sueltas, puedes moverlas y colocarlas de "
+"la forma que mejor se adapte a ti y a tus cosas."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute__display_type
@@ -3477,10 +3475,10 @@ msgid ""
 "combo product. This heuristic ensures that whatever product the user chooses "
 "in a combo, it will always be the same price."
 msgstr ""
-"El precio mínimo entre los productos de esta combinación. Su valor se "
-"utilizará para prorratear el precio del mismo con respecto a las otras "
-"combinaciones en un producto de este tipo. Esta heurística garantiza que los "
-"productos que el usuario elija en una combinación siempre tengan el mismo "
+"El precio mínimo entre los productos de esta combinación. Este valor se "
+"usará para prorratear el precio de esta combinación respecto a las demás "
+"combinaciones de un producto combinado. Esta heurística garantiza que, elija "
+"el producto que elija el usuario en una combinación, siempre tenga el mismo "
 "precio."
 
 #. module: product
@@ -3583,9 +3581,9 @@ msgid ""
 "to no possible variant. Please archive or delete your product directly if "
 "intended."
 msgstr ""
-"Esta configuración de atributos, valores y exclusiones del producto no "
-"resultará en una variante posible. Elimínela o elimine su producto "
-"directamente si así lo desea."
+"Esta configuración de atributos, valores y exclusiones no generaría ninguna "
+"variante posible. Archiva o elimina tu producto directamente si es lo que "
+"deseas."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_product__price_extra
@@ -3618,8 +3616,8 @@ msgstr ""
 msgid ""
 "This product is part of a combo, so its type can't be changed to \"combo\"."
 msgstr ""
-"Este producto forma parte de una combinación, así que no puede cambiar su "
-"tipo a “combinación”."
+"Este producto forma parte de una combinación, por lo que su tipo no se puede "
+"cambiar a «combinación»."
 
 #. module: product
 #. odoo-python
@@ -3773,7 +3771,7 @@ msgstr "Subir"
 #. odoo-python
 #: code:addons/product/models/product_template.py:0
 msgid "Upload files to your product"
-msgstr "Subir archivos a su producto"
+msgstr "Sube archivos a tu producto"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
@@ -3801,8 +3799,8 @@ msgid ""
 "Use this feature to store any files you would like to share with your "
 "customers"
 msgstr ""
-"Utilice esta función para almacenar cualquier archivo que quiera compartir "
-"con sus clientes."
+"Usa esta función para guardar cualquier archivo que quieras compartir con "
+"tus clientes"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_attribute_value__is_used_on_products
@@ -3914,7 +3912,7 @@ msgstr "Información de la variante"
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__price_extra
 msgid "Variant Price Extra"
-msgstr "Precio adicional de la variante "
+msgstr "Precio adicional de la variante"
 
 #. module: product
 #: model:ir.model.fields,field_description:product.field_product_product__variant_seller_ids
@@ -4087,14 +4085,14 @@ msgid ""
 "You are about to add the value \"%(attribute_value)s\" to %(product_count)s "
 "products."
 msgstr ""
-"Está a punto de añadir el valor “%(attribute_value)s” a %(product_count)s "
+"Estás a punto de añadir el valor «%(attribute_value)s» a %(product_count)s "
 "productos."
 
 #. module: product
 #. odoo-python
 #: code:addons/product/wizard/update_product_attribute_value.py:0
 msgid "You are about to update the extra price of %s products."
-msgstr "Está a punto de actualizar el precio adicional de %s productos. "
+msgstr "Está a punto de actualizar el precio adicional de %s productos."
 
 #. module: product
 #. odoo-python
@@ -4141,8 +4139,8 @@ msgid ""
 "You can assign pricelists to your customers or select one when creating a "
 "new sales quotation."
 msgstr ""
-"Puede asignar listas de precios a sus clientes o seleccionar una al crear un "
-"nuevo pedido de venta."
+"Puedes asignar listas de precios a tus clientes o seleccionar una al crear "
+"un nuevo presupuesto de venta."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_document__type
@@ -4150,8 +4148,8 @@ msgid ""
 "You can either upload a file from your computer or copy/paste an internet "
 "link to your file."
 msgstr ""
-"Puede subir un archivo de su ordenador o copiar/pegar un enlace de internet "
-"a su archivo."
+"Puedes subir un archivo desde tu ordenador o copiar y pegar un enlace de "
+"internet a tu archivo."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_attribute_value__image
@@ -4159,13 +4157,14 @@ msgstr ""
 msgid ""
 "You can upload an image that will be used as the color of the attribute "
 "value."
-msgstr "Puede subir una imagen que se use como color del valor del atributo."
+msgstr ""
+"Puedes subir una imagen que se usará como el color del valor del atributo."
 
 #. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/product_catalog/order_line/order_line.xml:0
 msgid "You can't edit this product in the catalog."
-msgstr "No puede editar este producto en el catálogo."
+msgstr "No puedes editar este producto en el catálogo."
 
 #. module: product
 #. odoo-python
@@ -4173,7 +4172,7 @@ msgstr "No puede editar este producto en el catálogo."
 msgid ""
 "You cannot archive this attribute as there are still products linked to it"
 msgstr ""
-"No puede archivar este atributo porque todavía hay productos vinculados a él"
+"No puedes archivar este atributo porque todavía hay productos vinculados a él"
 
 #. module: product
 #. odoo-python
@@ -4192,8 +4191,8 @@ msgid ""
 "because it is used on the following products:\n"
 "%(products)s"
 msgstr ""
-"No puede cambiar el modo variantes de creación del atributo %(attribute)s "
-"porque se utiliza en los siguientes productos:\n"
+"No puedes cambiar el modo de creación de variantes del atributo %(attribute)"
+"s porque se utiliza en los siguientes productos:\n"
 "%(products)s"
 
 #. module: product
@@ -4203,9 +4202,8 @@ msgid ""
 "You cannot change the attribute of the value %(value)s because it is used on "
 "the following products: %(products)s"
 msgstr ""
-"No puede eliminar el atributo del valor %(value)s porque se utiliza en los "
-"siguientes productos:\n"
-"%(products)s"
+"No puedes cambiar el atributo del valor %(value)s porque se utiliza en los "
+"siguientes productos: %(products)s"
 
 #. module: product
 #. odoo-python
@@ -4214,8 +4212,8 @@ msgid ""
 "You cannot change the product of the value %(value)s set on product %"
 "(product)s."
 msgstr ""
-"No puede cambiar el producto del valor %(value)s establecido en el producto %"
-"(product)s."
+"No puedes cambiar el producto del valor %(value)s establecido en el producto "
+"%(product)s."
 
 #. module: product
 #. odoo-python
@@ -4224,7 +4222,7 @@ msgid ""
 "You cannot change the value of the value %(value)s set on product %"
 "(product)s."
 msgstr ""
-"No puede cambiar el valor del valor %(value)s establecido en el producto %"
+"No puedes cambiar el valor del valor %(value)s establecido en el producto %"
 "(product)s."
 
 #. module: product
@@ -4252,9 +4250,9 @@ msgid ""
 "They are used within pricelist(s):\n"
 "%(other_pricelists)s"
 msgstr ""
-"No puede eliminar las listas de precios:\n"
+"No puedes eliminar las listas de precios:\n"
 "(%(pricelists)s)\n"
-"Se usan en otra(s) lista(s) de precios:\n"
+"Se usan dentro de otras listas de precios:\n"
 "%(other_pricelists)s"
 
 #. module: product
@@ -4271,7 +4269,7 @@ msgid ""
 "following products:\n"
 "%(products)s"
 msgstr ""
-"No puede eliminar el atributo %(attribute)s porque se utiliza en los "
+"No puedes eliminar el atributo %(attribute)s porque se utiliza en los "
 "siguientes productos:\n"
 "%(products)s"
 
@@ -4283,7 +4281,7 @@ msgid ""
 "products:\n"
 "%(products)s\n"
 msgstr ""
-"No puede eliminar el valor %(value)s porque se utiliza en los siguientes "
+"No puedes eliminar el valor %(value)s porque se utiliza en los siguientes "
 "productos:\n"
 "%(products)s\n"
 
@@ -4303,7 +4301,7 @@ msgid ""
 "You cannot move the attribute %(attribute)s from the product %(product_src)s "
 "to the product %(product_dest)s."
 msgstr ""
-"No puede mover el atributo %(attribute)s del producto %(product_src)s al "
+"No puedes mover el atributo %(attribute)s del producto %(product_src)s al "
 "producto %(product_dest)s."
 
 #. module: product
@@ -4313,8 +4311,8 @@ msgid ""
 "You cannot update related variants from the values. Please update related "
 "values from the variants."
 msgstr ""
-"No puede actualizar variantes relacionadas a partir de los valores. "
-"Actualice los valores relacionados de las variantes."
+"No puedes actualizar variantes relacionadas a partir de los valores. "
+"Actualiza los valores relacionados desde las variantes."
 
 #. module: product
 #. odoo-javascript
@@ -4418,7 +4416,7 @@ msgstr "p. ej. opción de hamburguesa"
 #: model_terms:ir.ui.view,arch_db:product.product_product_view_form_normalized
 #: model_terms:ir.ui.view,arch_db:product.product_template_form_view
 msgid "e.g. Cheese Burger"
-msgstr "p. ej. Hamburguesa con queso"
+msgstr "p. ej. Hamburguesa de queso"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_category_form_view
