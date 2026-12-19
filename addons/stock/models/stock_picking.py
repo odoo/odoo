@@ -825,6 +825,24 @@ class StockPicking(models.Model):
         self.ensure_one()
         return self.picking_type_code == 'outgoing'
 
+    def action_send_delivery_slip(self):
+        self.ensure_one()
+        if self.state in ('draft', 'cancel') or self.picking_type_code != 'outgoing':
+            raise UserError(self.env._(
+                "You can only send a delivery slip for outgoing transfers that are not in draft or cancelled state."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._("Compose Email"),
+            'res_model': 'mail.compose.message',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_model': 'stock.picking',
+                'default_res_ids': self.ids,
+                'default_template_id': self.env.ref('stock.mail_template_data_delivery_slip').id,
+            },
+        }
+
     def action_add_operations(self):
         view = self.env.ref('stock.view_move_line_tree_detailed')
         # TODO: would be better to have an actual record for the action.
