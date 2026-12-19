@@ -54,6 +54,15 @@ registerThreadAction("fold-chat-window", {
     sequence: 99,
     sequenceQuick: 20,
 });
+registerThreadAction("reset-chat-window-position-and-size", {
+    availableOffline: true,
+    condition: ({ ancestors, channel }) =>
+        ancestors.inChatWindow && channel.chatWindow?.canResetPositionAndSize,
+    icon: "undo",
+    name: _t("Reset Position and Size"),
+    onSelected: ({ channel }) => channel.chatWindow.resetPositionAndSize(),
+    sequence: 98,
+});
 registerThreadAction("rename-thread", {
     condition: ({ action, channel }) => channel && channel.isAllowedToRename && action.editingName,
     icon: "edit",
