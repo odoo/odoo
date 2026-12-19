@@ -1,3 +1,4 @@
+<<<<<<< 9baf0e8bdb5dfe4c101e3b6fc123f644e8017eb0
 import {
     Component,
     onWillDestroy,
@@ -9,6 +10,16 @@ import {
     useOnChange,
     xml,
 } from "@odoo/owl";
+||||||| 864a830e84bc67bcb25171336cadf6e0dab8b3ea
+import { useExternalListener, useLayoutEffect, useRef, useSubEnv } from "@web/owl2/utils";
+import { useCrossDocumentListener } from "../utils/hooks";
+import { Component, onWillDestroy, props, t, xml, proxy } from "@odoo/owl";
+=======
+import { closestBlock } from "@html_editor/utils/blocks";
+import { useExternalListener, useLayoutEffect, useRef, useSubEnv } from "@web/owl2/utils";
+import { useCrossDocumentListener } from "../utils/hooks";
+import { Component, onWillDestroy, props, t, xml, proxy } from "@odoo/owl";
+>>>>>>> c4d31aef5e1efb15e7b2dd0346ef90a599042e30
 import { OVERLAY_SYMBOL } from "@web/core/overlay/overlay_container";
 import { usePosition } from "@web/core/position/position_hook";
 import { getIFrame } from "@web/core/position/utils";
@@ -147,24 +158,41 @@ export class EditorOverlay extends Component {
             this.lastSelection.rect ||
             range.getBoundingClientRect();
         if (rect.x === 0 && rect.width === 0 && rect.height === 0) {
-            // Attention, ignoring DOM mutations is always dangerous (when we add or remove nodes)
-            // because if another mutation uses the target that is not observed, that mutation can never be applied
-            // again (when undo/redo and in collaboration).
-            this.props.shared.ignoreDomMutations(() => {
-                const clonedRange = range.cloneRange();
-                const shadowCaret = doc.createTextNode("|");
-                clonedRange.insertNode(shadowCaret);
-                clonedRange.selectNode(shadowCaret);
-                rect = clonedRange.getBoundingClientRect();
-                shadowCaret.remove();
-                clonedRange.detach();
-            });
+            rect = this.getRectForCollapsedRange(range);
         }
         // Html element with a patched getBoundingClientRect method. It
         // represents the range as a (HTMLElement) target for the usePosition
         // hook.
         this.rangeElement.getBoundingClientRect = () => rect;
         return this.rangeElement;
+    }
+
+    getRectForCollapsedRange(range) {
+        let rect;
+        const clonedRange = range.cloneRange();
+        const isLtr = this.props.editable.getAttribute("dir") != "rtl";
+        let targetRect;
+        // At this point in execution, the range is collapsed to a single point "between" nodes, and its coordinates are nullified.
+        // We seek the most accurate rect for overlay positionning calculations.
+        if (clonedRange.startOffset > 0) {
+            // If the selected point has a previous sibling, we extend the range to it and correct the resulting rect
+            clonedRange.setStart(clonedRange.startContainer, clonedRange.startOffset - 1);
+            targetRect = clonedRange.getBoundingClientRect();
+            const coordX = isLtr ? targetRect.right : targetRect.left;
+            rect = new DOMRect(coordX, targetRect.y, 0, targetRect.height);
+        } else {
+            // If the selected point is before the first child or has no siblings
+            // we use the rect of the closest block, corrected by padding and border width.
+            // Having a closest block outside of the editable area is possible and should not throw
+            const closestEl = closestBlock(range.startContainer);
+            targetRect = closestEl.getBoundingClientRect();
+            const style = getComputedStyle(closestEl);
+            const coordX = isLtr
+                ? targetRect.left + parseFloat(style.paddingLeft) + closestEl.clientLeft
+                : targetRect.right - parseFloat(style.paddingRight) - closestEl.clientRight;
+            rect = new DOMRect(coordX, targetRect.y, 0, targetRect.height);
+        }
+        return rect;
     }
 
     updateVisibility(overlayElement, solution, scrollContainer) {
