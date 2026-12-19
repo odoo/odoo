@@ -3,9 +3,11 @@ import contextlib
 import functools
 import logging
 import unittest
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfoNotFoundError, ZoneInfo
 
 import werkzeug
+import werkzeug.routing
 from lxml import etree
 
 import odoo
@@ -116,7 +118,7 @@ class IrHttp(models.AbstractModel):
         if not request:
             yield from super()._generate_routing_rules(modules, converters)
             return
-        website_id = self.env.website.id or self.env.context['host_id']
+        website_id = self.env.website.id or self.env.context.get('host_id')
         logger.debug("_generate_routing_rules for website: %s", website_id)
         rewrites = self._get_rewrites(website_id)
         self._rewrite_len.__cache__.add_value(self, website_id, cache_value=len(rewrites))
@@ -227,6 +229,63 @@ class IrHttp(models.AbstractModel):
                     # 403 instead of using `sudo()` for perfs as this is
                     # low level.
                     raise werkzeug.exceptions.Forbidden()
+
+        # Per-website module disabling for public users
+        if (
+            request.is_frontend
+            and rule.endpoint.routing.get('website')
+            and rule.endpoint.routing.get('type') == 'http'
+            and not rule.endpoint.routing.get('always_on')
+            and website_id
+            and not request.env.user.has_group('website.group_website_designer')
+        ):
+            disabled_modules = request.env['website'].browse(website_id)._get_disabled_modules()
+            if disabled_modules and cls._get_route_module(rule) in disabled_modules:
+                raise werkzeug.exceptions.NotFound()
+
+    @classmethod
+    def _get_route_module(cls, rule):
+        """Return the name of the addon that introduced the route (or None).
+
+        Computed lazily on first lookup and memoized on the endpoint's routing
+        dict, so each endpoint pays the MRO walk at most once.
+        """
+        routing = rule.endpoint.routing
+        if 'original_module' not in routing:
+            routing['original_module'] = cls._compute_route_module(rule)
+        return routing['original_module']
+
+    @classmethod
+    def _compute_route_module(cls, rule):
+        # Walk the controller MRO base-most first; the addon that introduced the
+        # route is the first ancestor whose method declares `routes` (later bare
+        # @route() overrides don't steal ownership).
+        ctrl, name = rule.endpoint.func.__self__, rule.endpoint.func.__name__
+        for klass in reversed(type(ctrl).mro()[:-2]):
+            member = klass.__dict__.get(name)
+            if member is not None and getattr(member, 'original_routing', {}).get('routes'):
+                path = klass.__module__.split('.')
+                return path[2] if path[:2] == ['odoo', 'addons'] else None
+        return None
+
+    def _get_route_module_name(self, url):
+        """Return the name of the addon that introduced the website route
+        serving ``url`` (or None). Pure routing-map lookup, no SQL: safe to call
+        on hot paths such as per-menu visibility. Use
+        ``website._get_disableable_module_for_url`` instead when an
+        ``ir.module.module`` recordset is required.
+        """
+        if not url or not url.startswith('/'):
+            return None
+        path = urlsplit(url).path
+        router = self.routing_map().bind('')
+        try:
+            rule, _args = router.match(path_info=path, return_rule=True)
+        except (werkzeug.exceptions.NotFound, werkzeug.exceptions.MethodNotAllowed, werkzeug.routing.RequestRedirect):
+            return None
+        if not rule.endpoint.routing.get('website'):
+            return None
+        return self._get_route_module(rule)
 
     @classmethod
     def _get_editor_context(cls):
