@@ -101,7 +101,7 @@ def normalize_payment_data(data, has_capture_data=False, event_type=None, paymen
 
     purchase_unit = data["purchase_units"][0]
     result = {
-        "payment_source": data["payment_source"],
+        "payment_source": data.get("payment_source", {}),
         "reference_id": purchase_unit.get("reference_id"),
         "purchase_units": data["purchase_units"],
     }
