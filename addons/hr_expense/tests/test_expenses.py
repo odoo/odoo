@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from lxml import etree
-
 from odoo import Command, fields
 from odoo.exceptions import RedirectWarning, UserError
 from odoo.tests import Form, tagged
@@ -302,11 +300,18 @@ class TestExpenses(TestExpenseCommon):
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
         self.assertEqual(expense_data['draft']['amount'], format_amount(self.env, 3000.00, self.env.company.currency_id))
 
-    def test_dashboard_cards_are_search_filters(self):
-        """ Clicking on a card of the dashboard toggles the search filter named after the key of the card """
-        search_view = self.env.ref('hr_expense.hr_expense_view_search')
-        search_arch = etree.fromstring(self.env['hr.expense'].get_view(search_view.id, 'search')['arch'])
-        self.assertLessEqual(set(self.env['hr.expense'].get_expense_dashboard()), set(search_arch.xpath('//filter/@name')))
+    def test_dashboard_cards_open_their_expenses(self):
+        """ Clicking on a card of the dashboard opens the expenses it sums, without the ones of the other employees """
+        own_expense, company_expense, _other_expense = self.create_expenses([
+            {'name': 'Own', 'payment_mode': 'own_account', 'employee_id': self.expense_employee.id},
+            {'name': 'Company', 'payment_mode': 'company_account', 'employee_id': self.expense_employee.id},
+            {'name': 'Other', 'payment_mode': 'own_account', 'employee_id': self.env['hr.employee'].create({'name': 'Other'}).id},
+        ]).sorted('id')
+        Expense = self.env['hr.expense'].with_user(self.expense_user_employee)
+        self.assertEqual(Expense.search(Expense.action_open_dashboard_card('draft')['domain']), own_expense + company_expense)
+        (own_expense + company_expense).write({'state': 'approved'})
+        self.assertFalse(Expense.search(Expense.action_open_dashboard_card('draft')['domain']))
+        self.assertEqual(Expense.search(Expense.action_open_dashboard_card('to_pay')['domain']), own_expense)
 
     def test_update_expense_price_on_product_standard_price(self):
         """

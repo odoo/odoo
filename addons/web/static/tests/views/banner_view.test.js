@@ -14,16 +14,10 @@ import { registry } from "@web/core/registry";
 
 class Foo extends models.Model {
     foo = fields.Char();
-    state = fields.Selection({
-        selection: [
-            ["draft", "Draft"],
-            ["done", "Done"],
-        ],
-    });
     _records = [
-        { id: 1, foo: "a", state: "draft" },
-        { id: 2, foo: "b", state: "done" },
-        { id: 3, foo: "b", state: "draft" },
+        { id: 1, foo: "a" },
+        { id: 2, foo: "b" },
+        { id: 3, foo: "b" },
     ];
     get_banner_data(domain) {
         expect.step(`get_banner_data ${JSON.stringify(domain)}`);
@@ -39,10 +33,6 @@ class Foo extends models.Model {
 const SEARCH_ARCH = `
     <search>
         <filter name="is_a" string="Is A" domain="[('foo', '=', 'a')]"/>
-        <filter name="is_b" string="Is B" domain="[('foo', '=', 'b')]"/>
-        <separator/>
-        <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
-        <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
     </search>`;
 
 class User extends models.Model {
@@ -106,58 +96,6 @@ test(`banner: fetches the data again after a search or a button`, async () => {
     expect.verifySteps([`get_banner_data [["foo","=","a"]]`, "web_search_read"]);
     await contains(`.o_object_button`).click();
     expect.verifySteps(["action_object", `get_banner_data [["foo","=","a"]]`, "web_search_read"]);
-});
-
-test.tags("desktop");
-test(`banner: filters toggle the named search filters`, async () => {
-    await mountView({
-        resModel: "foo",
-        searchViewArch: SEARCH_ARCH,
-        type: "list",
-        arch: LIST_ARCH(`
-            <banner>
-                <button type="button" class="o_card_a" filters="is_a">A</button>
-                <t t-foreach="['is_b,draft']" t-as="names" t-key="names">
-                    <button type="button" class="o_card_b_draft" t-att-filters="names">B draft</button>
-                </t>
-                <button type="button" class="o_unknown" filters="is_a,unknown">Unknown</button>
-            </banner>`),
-    });
-    expect(`.o_unknown`).toHaveCount(0);
-    await contains(`.o_card_a`).click();
-    expect(`.o_data_row`).toHaveCount(1);
-    expect(`.o_card_a`).toHaveClass("active");
-    await contains(`.o_card_a`).click();
-    expect(`.o_data_row`).toHaveCount(3);
-    expect(`.o_card_a`).not.toHaveClass("active");
-    await contains(`.o_card_b_draft`).click();
-    expect(`.o_data_row`).toHaveCount(1);
-    expect(`.o_card_b_draft`).toHaveClass("active");
-});
-
-test.tags("desktop");
-test(`banner: exclusive and clear filters`, async () => {
-    await mountView({
-        resModel: "foo",
-        searchViewArch: SEARCH_ARCH,
-        type: "list",
-        context: { search_default_is_b: 1 },
-        arch: LIST_ARCH(`
-            <banner>
-                <button type="button" class="o_draft" filters="draft" exclusive="state">Draft</button>
-                <button type="button" class="o_done" filters="done" exclusive="state">Done</button>
-                <button type="button" class="o_clear" filters="is_a" clear="1">A</button>
-            </banner>`),
-    });
-    await contains(`.o_draft`).click();
-    await contains(`.o_done`).click();
-    expect(`.o_searchview .o_facet_value`).toHaveCount(2);
-    expect(`.o_searchview .o_facet_value:last`).toHaveText("Done");
-    await contains(`.o_clear`).click();
-    expect(`.o_searchview .o_facet_value`).toHaveCount(1);
-    expect(`.o_searchview .o_facet_value`).toHaveText("Is A");
-    await contains(`.o_clear`).click();
-    expect(`.o_searchview .o_facet_value`).toHaveText("Is B");
 });
 
 test.tags("mobile");

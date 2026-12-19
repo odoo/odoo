@@ -1473,13 +1473,7 @@ class SaleOrder(models.Model):
             "visitors": {"total": 0, "gain": None},
             "sales": {"total": 0, "gain": None},
             "orders": {"total": 0, "gain": None},
-            "to_fulfill": 0,
-            "to_confirm": 0,
-            "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
                 "visitors": {"label": self.env._("Visitors")},
                 "orders": {"label": self.env._("Orders")},
                 "sales": {"label": self.env._("Sales")},
@@ -1517,19 +1511,52 @@ class SaleOrder(models.Model):
             self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
         )
 
-        dashboard_data.update({
-            "to_fulfill": self.search_count(
-                Domain("is_unfulfilled", "=", True) & ecommerce_orders_domain
-            ),
-            "to_confirm": self.search_count(
-                Domain("state", "=", "sent") & Domain("website_id", "!=", False)
-            ),
-            "to_invoice": self.search_count(
-                Domain("invoice_status", "=", "to invoice") & ecommerce_orders_domain
-            ),
-        })
+        for key, (_title, card_domain) in self._get_ecommerce_dashboard_cards().items():
+            dashboard_data[key] = self.search_count(card_domain)
 
         return dashboard_data
+
+    def _get_ecommerce_dashboard_cards(self):
+        """Return the title and the domain of the orders of each card of the eCommerce dashboard."""
+        website_domain = Domain("website_id", "!=", False)
+        confirmed_domain = website_domain & Domain("state", "=", "sale")
+        return {
+            "to_confirm": (
+                self.env._("Orders to Confirm"),
+                Domain("state", "=", "sent") & website_domain,
+            ),
+            "to_fulfill": (
+                self.env._("Orders to Fulfill"),
+                Domain("is_unfulfilled", "=", True) & confirmed_domain,
+            ),
+            "to_invoice": (
+                self.env._("Orders to Invoice"),
+                Domain("invoice_status", "=", "to invoice") & confirmed_domain,
+            ),
+        }
+
+    def action_open_ecommerce_dashboard_card(self, card):
+        """Open the orders counted by a card of the eCommerce dashboard.
+
+        :param str card: The key of the card in `_get_ecommerce_dashboard_cards`.
+        """
+        title, domain = self._get_ecommerce_dashboard_cards()[card]
+        views = {
+            "list": self.env.ref("website_sale.sale_order_list_view_ecommerce_without_dashboard").id,
+            "kanban": self.env.ref("sale.view_sale_order_kanban").id,
+        }
+        action = self.env["ir.actions.act_window"]._for_xml_id("website_sale.action_orders_ecommerce")
+        # with the same path, going back to the dashboard would reopen this action
+        del action["path"]
+        action.update({
+            "display_name": title,
+            "domain": list(domain),
+            "context": {"show_sale": True},
+            "views": [
+                (views.get(view_type, view_id), view_type) for view_id, view_type in action["views"]
+            ],
+        })
+        return action
 
     def _allow_express_checkout(self):
         return True
