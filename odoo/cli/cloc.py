@@ -9,7 +9,7 @@ class Cloc(Command):
 
     description = """
         Odoo cloc is a tool to count the number of relevant lines written
-        in Python, Javascript or XML. This can be used as rough metric for
+        in Python, Javascript. This can be used as rough metric for
         pricing maintenance of customizations.
 
         It has two modes of operation, either by providing a path:
