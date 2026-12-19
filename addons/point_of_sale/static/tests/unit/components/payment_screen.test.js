@@ -240,3 +240,28 @@ test("fast numpad clicks are kept when validating", async () => {
 
     expect(order.payment_ids[0].getAmount()).toBe(500);
 });
+
+test("a second click on Validate is ignored while the first one is running", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    await comp.addNewPaymentLine(store.models["pos.payment.method"].get(1));
+    const validation = Promise.withResolvers();
+    let validateCalls = 0;
+    patchWithCleanup(store, {
+        async validateOrder() {
+            validateCalls++;
+            await validation.promise;
+        },
+    });
+
+    const first = comp.onClickValidate();
+    await comp.onClickValidate();
+    expect(validateCalls).toBe(1);
+    validation.resolve();
+    await first;
+    await comp.onClickValidate();
+    expect(validateCalls).toBe(2);
+});

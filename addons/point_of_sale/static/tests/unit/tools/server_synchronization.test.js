@@ -200,3 +200,29 @@ test("Closing the session from another device sends an order synced as draft the
     expect(syncedStates).toEqual(["paid"]);
     expect(order.isUnsyncedPaid).toBe(false);
 });
+
+test("An order is pre-synced and synced once when its sync is requested twice", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const preSync = Promise.withResolvers();
+    let preSyncCalls = 0;
+    const preSyncAllOrders = store.preSyncAllOrders.bind(store);
+    store.preSyncAllOrders = async (orders) => {
+        preSyncCalls++;
+        await preSync.promise;
+        return preSyncAllOrders(orders);
+    };
+    let syncCalls = 0;
+    onRpc("pos.order", "sync_from_ui", () => {
+        syncCalls++;
+    });
+
+    const first = store.syncAllOrders({ throw: true });
+    const second = store.syncAllOrders({ throw: true });
+    await tick();
+    preSync.resolve();
+    await Promise.all([first, second]);
+    expect(preSyncCalls).toBe(1);
+    expect(syncCalls).toBe(1);
+    expect(store.syncingOrders.has(order.uuid)).toBe(false);
+});
