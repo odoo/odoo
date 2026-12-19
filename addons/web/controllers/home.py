@@ -10,7 +10,7 @@ import odoo.exceptions
 from odoo.exceptions import AccessError
 from odoo.http import Controller, request, route
 from odoo.http.router import db_list
-from odoo.http.session import authenticate, check, touch, update_session_token
+from odoo.http.session import authenticate, check, touch
 from odoo.tools import LazyTranslate, _, config, hmac
 from odoo.tools.cloc import Cloc
 from odoo.tools.urls import urljoin
@@ -181,11 +181,16 @@ class Home(Controller):
     @route('/web/become', type='http', auth='user', sitemap=False, replica=True)
     def switch_to_admin(self):
         uid = request.env.user.id
-        if request.env.user._is_system():
-            uid = request.session.uid = odoo.SUPERUSER_ID
+        if request.env.user._is_system() and uid != odoo.SUPERUSER_ID:
+            request.session.update(
+                uid=odoo.SUPERUSER_ID,
+                auth_method='become_superuser',
+                auth_detail=f'id={uid}',
+                _devices={},
+            )
+            uid = odoo.SUPERUSER_ID
             # invalidate session token cache as we've changed the uid
             request.env.transaction.invalidate_ormcache()
-            update_session_token(request.session, request.env)
 
         return request.redirect(self._login_redirect(uid))
 
