@@ -9,6 +9,14 @@
         </xpath>
     </template>
 
+    <template id="website_payment.no_pms_available_warning" inherit_id="payment.no_pms_available_warning">
+        <div name="o_payment_contact_admin" position="replace">
+            <div name="o_payment_contact_admin">
+                <a href="/contactus">Contact</a> the website administrator.
+            </div>
+        </div>
+    </template>
+
     <template id="website_payment.website_payment_donation_form">
         <div class="container-fluid">
             <form id="o_donation_field_form" class="o_mark_required s_website_form_no_recaptcha" data-model_name="res.partner"
