@@ -11,7 +11,7 @@ class AccountMove(models.Model):
     @api.depends('country_code')
     def _compute_show_taxable_supply_date(self):
         super()._compute_show_taxable_supply_date()
-        for move in self.filtered(lambda m: m.country_code == 'SI' and m.move_type != 'entry' and (m.state == 'draft' or m.taxable_supply_date)):
+        for move in self.filtered(lambda m: m.country_code == 'SI' and m.move_type not in ['entry', 'in_invoice', 'in_refund'] and (m.state == 'draft' or m.taxable_supply_date)):
             move.show_taxable_supply_date = True
 
     @api.depends('country_code')
