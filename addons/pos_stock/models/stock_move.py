@@ -1,9 +1,11 @@
-from odoo import api, models, _
+from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
+
+    pos_order_line_id = fields.Many2one('pos.order.line', string="POS Order Line", index='btree_not_null')
 
     def _get_new_picking_values(self):
         vals = super()._get_new_picking_values()
@@ -17,6 +19,16 @@ class StockMove(models.Model):
     def _key_assign_picking(self):
         keys = super()._key_assign_picking()
         return keys + (self.reference_ids.pos_order_ids,)
+
+    @api.model
+    def _prepare_merge_moves_distinct_fields(self):
+        return super()._prepare_merge_moves_distinct_fields() + ['pos_order_line_id']
+
+    def _prepare_procurement_values(self):
+        res = super()._prepare_procurement_values()
+        if self.pos_order_line_id:
+            res['pos_order_line_id'] = self.pos_order_line_id.id
+        return res
 
     @api.model
     def _prepare_lines_data_dict(self, order_lines):
@@ -103,7 +115,8 @@ class StockMove(models.Model):
         if are_qties_done:
             for move in moves_remaining:
                 move.move_line_ids.unlink()
-                for line in lines_data[move.product_id.id]['order_lines']:
+                order_lines = lines_data[move.product_id.id]['order_lines']
+                for line in order_lines & move.pos_order_line_id or order_lines:
                     qty_left_to_move = abs(line._get_qty_to_move())
                     for lot in line.pack_lot_ids.filtered(lambda l: l.lot_name):
                         if line.product_id.uom_id.is_zero(qty_left_to_move):
@@ -144,7 +157,8 @@ class StockMove(models.Model):
             self.env['stock.move.line'].create(move_lines_to_create)
         else:
             for move in moves_remaining:
-                for line in lines_data[move.product_id.id]['order_lines']:
+                order_lines = lines_data[move.product_id.id]['order_lines']
+                for line in order_lines & move.pos_order_line_id or order_lines:
                     qty_left_to_move = abs(line._get_qty_to_move())
                     for lot in line.pack_lot_ids.filtered(lambda l: l.lot_name):
                         if line.product_id.uom_id.is_zero(qty_left_to_move):
@@ -159,7 +173,7 @@ class StockMove(models.Model):
     def _get_lot_line_qty(self, line, move, lines_data):
         return 1 if line.product_id.tracking == 'serial' else abs(line.qty)
 
-    @api.depends("product_id")
+    @api.depends("product_id", "pos_order_line_id")
     def _compute_description_picking(self):
         super()._compute_description_picking()
         seen = set()
@@ -168,9 +182,9 @@ class StockMove(models.Model):
                 continue
 
             product = move.product_id
-            line = pos_order.lines.filtered(
+            candidate_lines = move.pos_order_line_id or pos_order.lines.filtered(lambda l: l.id not in seen)
+            line = candidate_lines.filtered(
                 lambda l: l.product_id == product
-                and l.id not in seen
                 and any(av.attribute_id.create_variant == "no_variant" or av.is_custom for av in l.attribute_value_ids)
             )[:1]
 
