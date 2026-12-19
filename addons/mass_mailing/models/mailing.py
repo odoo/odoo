@@ -537,6 +537,13 @@ class MailingMailing(models.Model):
 
     def write(self, vals):
         values = vals
+        # The queue cron commits the 'sending' state before delivering: refuse
+        # changes from a form opened before, as they would make the cron fail.
+        if self._get_sending_locked_fields() & set(values) and any(
+            mailing.state == 'sending' and mailing.mailing_type == 'mail' for mailing in self
+        ):
+            raise UserError(self.env._("You cannot edit a mailing while it is being sent."))
+
         if values.get('body_arch'):
             values['body_arch'] = self._convert_inline_images_to_urls(values['body_arch'])
         if values.get('body_html'):
@@ -564,6 +571,15 @@ class MailingMailing(models.Model):
             for mailing in self.filtered(lambda mailing: mailing.ab_testing_enabled and not mailing.campaign_id)
         ]
         return self.env['utm.campaign'].create(campaign_vals)
+
+    def _get_sending_locked_fields(self):
+        """ Fields used to send an email mailing, that cannot change while it is being sent. """
+        return {
+            'ab_testing_enabled', 'ab_testing_pc', 'attachment_ids', 'body_arch', 'body_html',
+            'campaign_id', 'contact_list_ids', 'email_from', 'keep_archives', 'mail_server_id',
+            'mailing_domain', 'mailing_filter_id', 'mailing_model_id', 'mailing_type', 'medium_id',
+            'preview', 'reply_to', 'reply_to_mode', 'source_id', 'subject', 'use_exclusion_list',
+        }
 
     def _fix_attachment_ownership(self):
         for record in self:
@@ -1186,7 +1202,16 @@ class MailingMailing(models.Model):
             )
             if len(mass_mailing._get_remaining_recipients()) > 0:
                 mass_mailing.state = 'sending'
-                mass_mailing._action_send_mail()
+                # Make concurrent edits fail before the first email is sent.
+                self.env['ir.cron']._commit_progress(processed=0)
+                try:
+                    mass_mailing._action_send_mail()
+                except Exception:
+                    # Back to a cancellable and editable state to fix the content.
+                    self.env.cr.rollback()
+                    mass_mailing.state = 'in_queue'
+                    self.env['ir.cron']._commit_progress(processed=0)
+                    raise
             else:
                 mass_mailing.write({
                     'state': 'done',
