@@ -56,6 +56,9 @@ class AccountMoveLine(models.Model):
         cogs_qty = self._get_cogs_qty()
         if moves := self.cogs_move_ids:
             price_unit = moves._get_price_unit(include_consigned=True, product=self.product_id)
+            if not price_unit and self.move_id.move_type == 'out_refund' and (out_moves := moves.filtered('is_out')) != moves:
+                # The returns cancel the deliveries out: reverse the cost of the delivered goods
+                price_unit = out_moves._get_price_unit(include_consigned=True, product=self.product_id)
         else:
             if self.product_id.cost_method in ['standard', 'average']:
                 price_unit = self.product_id.standard_price

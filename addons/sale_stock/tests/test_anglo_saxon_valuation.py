@@ -1717,6 +1717,29 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
             {'account_id': self.account_stock_valuation.id, 'debit': 10.0, 'credit': 0.0},
         ])
 
+    def test_avco_credit_note_full_return(self):
+        """ Check that the credit note of a fully returned avco product reverses the cogs of
+        the invoice, even though the delivery and the return cancel each other out """
+        self.product_avco_auto.invoice_policy = 'delivery'
+        self._make_in_move(self.product_avco_auto, 10, 10)
+
+        sale_order = self._so_deliver(self.product_avco_auto, 5, 100)
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+
+        return_picking = sale_order.picking_ids[0]._create_return()
+        return_picking.move_ids.product_uom_qty = 5
+        return_picking.action_assign()
+        return_picking.button_validate()
+
+        credit_note = sale_order._create_invoices(final=True)
+        credit_note.action_post()
+        credit_note_cogs_aml = credit_note.line_ids.filtered(lambda line: line.display_type == 'cogs').sorted('debit')
+        self.assertRecordValues(credit_note_cogs_aml, [
+            {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 50.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 50.0, 'credit': 0.0},
+        ])
+
     def test_backorder_cogs_different_uom(self):
         """
         Check that when posting a credit note for a returned product, in a
