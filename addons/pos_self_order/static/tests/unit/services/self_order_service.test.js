@@ -1,5 +1,5 @@
 import { test, describe, expect, beforeEach } from "@odoo/hoot";
-import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct } from "../utils";
+import { setupSelfPosEnv, getFilledSelfOrder, addComboProduct, mockNavigate } from "../utils";
 import { mockDate } from "@odoo/hoot-mock";
 import { definePosSelfModels } from "../data/generate_model_definitions";
 
@@ -444,10 +444,23 @@ test("resetCategorySelection", async () => {
 
     // On Order Confirmation
     await getFilledSelfOrder(store);
+    store.currentOrder.preset_id = store.config.default_preset_id;
     store.config.self_ordering_mode = "kiosk";
     expect(store.currentCategory.id).toBe(ctg2.id);
     await store.confirmOrder();
     expect(store.currentCategory.id).toBe(ctg1.id);
+});
+
+test("confirmOrder navigates to location when the order has no preset", async () => {
+    const store = await setupSelfPosEnv("mobile");
+    const order = await getFilledSelfOrder(store);
+    const navigate = mockNavigate(store.router);
+
+    await store.confirmOrder();
+
+    expect(order.preset_id).toBeEmpty();
+    expect(order.id).toBeOfType("string");
+    expect(navigate).toEqual(["location"]);
 });
 
 describe("getKioskPrintingCategoriesChanges", () => {
