@@ -1,8 +1,36 @@
-from odoo import models
+from odoo import api, models
 
 
 class EventEventTicket(models.Model):
     _inherit = 'event.event.ticket'
+
+    @api.depends_context('website_id', 'uid')
+    def _compute_total_price_reduce_taxinc(self):
+        """Override of `event_product` to show the tickets with the taxes of their event's venue on
+        websites, since they are taxed there, see `event_sale`."""
+        website = self.env.website
+        venue_tickets = self.filtered(lambda ticket: website and ticket.event_id.address_id)
+        super(EventEventTicket, self - venue_tickets)._compute_total_price_reduce_taxinc()
+        for ticket in venue_tickets:
+            fiscal_position = website._get_onsite_fiscal_position(ticket.event_id.address_id)
+            currency = ticket.company_id.currency_id
+            price_taxinc = ticket.product_id._apply_taxes_to_price(
+                ticket.price_reduce,
+                currency,
+                tax_display='total_included',
+                website=website,
+                fiscal_position=fiscal_position,
+            )
+            for product in ticket.additional_product_ids:
+                discount = product._get_contextual_discount()
+                price_taxinc += product._apply_taxes_to_price(
+                    (1.0 - discount) * product.lst_price,
+                    currency or product.currency_id,
+                    tax_display='total_included',
+                    website=website,
+                    fiscal_position=fiscal_position,
+                )
+            ticket.total_price_reduce_taxinc = price_taxinc
 
     def _show_discount(self):
         """Determine if the discount should be shown on the website for this ticket."""

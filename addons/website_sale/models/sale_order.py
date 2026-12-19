@@ -459,6 +459,12 @@ class SaleOrder(models.Model):
         )
 
     def _update_address(self, partner_id, fnames=None):
+        if fnames and "partner_shipping_id" in fnames and self.onsite_address_id:
+            address = self.env["res.partner"].browse(partner_id)
+            if not (address.is_onsite_address or address == self.onsite_address_id):
+                # Customers can't change the delivery address of carts with services used on site:
+                # it's where they are used, see `_get_onsite_delivery_address`.
+                fnames = set(fnames) - {"partner_shipping_id"}
         if not fnames:
             return
 
@@ -480,7 +486,9 @@ class SaleOrder(models.Model):
         if fpos_changed:
             # Recompute taxes on fpos change
             self._recompute_taxes()
-
+        if fpos_changed or self.onsite_address_id:
+            # Logging in clears the session's fiscal position, which the shop uses to show the
+            # taxes, while the fiscal position of carts with services used on site may not change.
             new_fpos = self.fiscal_position_id
             request.session[FISCAL_POSITION_SESSION_CACHE_KEY] = new_fpos.id
             request.fiscal_position = new_fpos
@@ -959,7 +967,12 @@ class SaleOrder(models.Model):
         Called from controllers to ensure it's only done once by request (combos,
         optional products, ...).
         """
-        if self.only_services:
+        if self.onsite_address_id:
+            # The goods are collected where the services are used, see `_has_deliverable_products`.
+            self._remove_delivery_line()
+            if self.carrier_id:
+                self.carrier_id = False
+        elif self.only_services:
             self._remove_delivery_line()
         elif self.carrier_id:
             # Recompute the delivery rate.
@@ -968,6 +981,24 @@ class SaleOrder(models.Model):
                 self.order_line.filtered("is_delivery").price_unit = rate["price"]
             else:
                 self._remove_delivery_line()
+
+        delivery_address = self.partner_shipping_id
+        if self.onsite_address_id:
+            delivery_address = self._get_onsite_delivery_address(create=True)
+        elif (
+            delivery_address.is_onsite_address
+            # The place itself, for anonymous customers, see `_get_onsite_delivery_address`.
+            or delivery_address.commercial_partner_id != self.partner_id.commercial_partner_id
+        ):
+            # The last service used on site was removed: give the customer's address back.
+            delivery_address = delivery_address.browse(
+                self.partner_id.address_get(["delivery"])["delivery"]
+            )
+        if delivery_address != self.partner_shipping_id:
+            # Update the address as the address step does, so that the cart and the shop show the
+            # taxes of the new address.
+            self._update_address(delivery_address.id, ["partner_shipping_id"])
+        self._ensure_onsite_delivery_addresses()
 
         if request:
             request.session["website_sale_cart_quantity"] = self.cart_quantity
@@ -1128,10 +1159,17 @@ class SaleOrder(models.Model):
     def _has_deliverable_products(self):
         """Return whether the order has lines with products that should be delivered.
 
+        The goods of orders with services used on site are collected there, see
+        `_get_onsite_delivery_address`.
+
         :return: Whether the order has deliverable products.
         :rtype: bool
         """
-        return bool(self.order_line.product_id) and not self.only_services
+        return (
+            bool(self.order_line.product_id)
+            and not self.only_services
+            and not self.onsite_address_id
+        )
 
     def _get_checkout_delivery_address(self):
         """Return the address to select in the delivery address list of the checkout.
@@ -1327,7 +1365,11 @@ class SaleOrder(models.Model):
 
         if not self._has_deliverable_products():
             # Empty cart => block the customer
-            return any(line for line in self.order_line if not line.is_delivery)
+            has_lines = any(line for line in self.order_line if not line.is_delivery)
+            # The goods of carts with services used on site aren't delivered, see
+            # `_has_deliverable_products`, but they must still be available.
+            if not has_lines or self.only_services or not self.onsite_address_id:
+                return has_lines
 
         # Uses list comprehension to ensure all products are checked and potential alerts are saved.
         if not all([sol._check_availability() for sol in self.order_line]):  # noqa: C419
@@ -1406,7 +1448,9 @@ class SaleOrder(models.Model):
         """Whether the commitment date is still up to date with the carrier constraints."""
         self.ensure_one()
         allowed_commitment_dates = (
-            self.commitment_date and self.carrier_id and self.carrier_id._get_delivery_estimate_dates(order=self)
+            self.commitment_date
+            and self.carrier_id
+            and self.carrier_id._get_delivery_estimate_dates(order=self)
         ) or []
         if (
             not allowed_commitment_dates  # No allowed date means any date is acceptable.

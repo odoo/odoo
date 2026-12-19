@@ -473,6 +473,7 @@
                               options="{'no_quick_create': True}"
                               context="{'default_type': 'delivery', 'show_address': False, 'show_identifier': False, 'default_parent_id': partner_id}"
                               readonly="state == 'cancel' or locked"/>
+                        <field name="onsite_address_id" invisible="1"/> <!-- Triggers the delivery address update of the services used on site -->
                     </group>
                     <group name="order_details">
                         <field name="validity_date" invisible="state == 'sale'" readonly="state in ['cancel', 'sale']"/>
