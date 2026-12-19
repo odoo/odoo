@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.addons.account_edi_ubl_cii.tests.test_cii_import_facturx_fr import CiiImportFacturXFR
 from odoo.tests import tagged
 
@@ -113,3 +114,30 @@ class TestCiiImportFacturXFRRetrieveTax(CiiImportFacturXFR):
             journal=self.company_data['default_journal_sale'],
         )
         assert_invoice_values(invoice)
+
+    def test_import_bill_reverse_charge_tax_amount(self):
+        """ Importing a vendor bill with a reverse charge tax keeps the computed tax amounts. """
+        tax_rc = self.percent_tax(
+            20.0,
+            sequence=0,
+            type_tax_use='purchase',
+            invoice_repartition_line_ids=[
+                Command.create({'repartition_type': 'base', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': -100.0}),
+            ],
+            refund_repartition_line_ids=[
+                Command.create({'repartition_type': 'base', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': 100.0}),
+                Command.create({'repartition_type': 'tax', 'factor_percent': -100.0}),
+            ],
+        )
+
+        bill = self._import_invoice_as_attachment_on(
+            test_name='test_partial_import_tax_manual_tax_amounts',
+        )
+
+        self.assertRecordValues(bill.line_ids.filtered('tax_line_id').sorted('balance'), [
+            {'tax_line_id': tax_rc.id, 'balance': -200.0},
+            {'tax_line_id': tax_rc.id, 'balance': 200.0},
+        ])

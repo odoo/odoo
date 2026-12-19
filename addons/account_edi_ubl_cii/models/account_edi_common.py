@@ -1736,6 +1736,10 @@ class AccountEdiCommon(models.AbstractModel):
             if not taxes:
                 continue
 
+            # Reverse charge: XML tax may be 0 or full rate, so keep Odoo's computed tax amounts.
+            if any(tax.has_negative_factor for tax in taxes):
+                continue
+
             delta_tax_amount_currency = taxes_to_tax_amount_currency[taxes] - values['tax_amount_currency']
             if currency.is_zero(delta_tax_amount_currency):
                 continue
