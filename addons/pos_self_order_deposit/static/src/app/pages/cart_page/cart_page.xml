@@ -13,7 +13,7 @@
         </xpath>
         <xpath expr="//t[@t-set='total']" position="before">
             <t t-set="total_deposit" t-value="this.totalDepositPrice"/>
-            <div t-if="total_deposit" class="fs-4 o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">
+            <div t-if="total_deposit" class="small o-so-tabular-nums mb-0 pe-sm-2 pe-kiosk-p-4 text-muted">
                 Deposits: <t t-out="this.selfOrder.formatMonetary(total_deposit)"/>
             </div>
         </xpath>

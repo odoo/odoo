@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_self_order.FreeDeliveryWidget">
+        <div t-if="!this.props.missingAmount" class="d-flex align-items-center gap-1 fw-bold text-success">
+            <i class="oi oi-filled" data-icon="check_circle" role="img" aria-hidden="true"/>
+            Free delivery
+        </div>
+        <div t-elif="this.props.missingAmount >= this.props.minAmount">
+            Free delivery from <b class="text-primary" t-out="this.selfOrder.formatMonetary(this.props.minAmount)"/>
+        </div>
+        <div t-else="">
+            Add <b class="text-primary" t-out="this.selfOrder.formatMonetary(this.props.missingAmount)"/> to get <b>free delivery</b>
+        </div>
+        <t t-if="this.props.showProgress and this.props.missingAmount">
+            <t t-set="progress" t-value="this.getProgress()"/>
+            <div
+                class="progress mt-1"
+                style="height: 4px;"
+                role="progressbar"
+                aria-label="Progress to free delivery"
+                t-att-aria-valuenow="progress"
+                aria-valuemin="0"
+                aria-valuemax="100">
+                <div class="progress-bar" t-attf-style="width: {{progress}}%;"/>
+            </div>
+        </t>
+    </t>
+</templates>
