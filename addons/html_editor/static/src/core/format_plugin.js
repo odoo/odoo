@@ -451,10 +451,14 @@ export class FormatPlugin extends Plugin {
                 );
 
             // Special case: if the parent node is unsplittable and fully selected,
-            // we should make sure the span is applied outside of it.
+            // we should make sure the span is applied outside of it. An
+            // unsplittable span would be reused to apply the format instead,
+            // and the format would be lost along with it (e.g. an animated
+            // text), so the format is applied inside it.
             if (
                 parentNode &&
                 !isBlock(parentNode) &&
+                parentNode.nodeName !== "SPAN" &&
                 this.dependencies.split.isUnsplittable(parentNode) &&
                 this.dependencies.selection.areNodeContentsFullySelected(parentNode) &&
                 !isContentEditableAncestor(parentNode)
