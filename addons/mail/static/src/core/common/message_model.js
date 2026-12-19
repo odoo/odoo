@@ -14,6 +14,12 @@ import { removeHtmlComments } from "@mail/utils/common/html";
 
 import { browser } from "@web/core/browser/browser";
 import { router } from "@web/core/browser/router";
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
+||||||| ebd575f9150137921194f998916b286969f25185
+import { loadEmoji } from "@web/core/emoji_picker/emoji_picker";
+=======
+import { loadEmoji, loader } from "@web/core/emoji_picker/emoji_picker";
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
@@ -53,13 +59,34 @@ export class Message extends Record {
     call_history_ids = fields.Many("discuss.call.history");
     richBody = fields.Html("", {
         compute() {
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
             emojiLoader.load();
+||||||| ebd575f9150137921194f998916b286969f25185
+            if (!this.store.emojiLoader.loaded) {
+                loadEmoji();
+            }
+=======
+            // Only the read through the store is observed: skip it once the emojis are loaded
+            if (!loader.loaded && !this.store.emojiLoader.loaded) {
+                loadEmoji();
+            }
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
             return decorateEmojis(this.body) ?? "";
         },
     });
     richTranslationValue = fields.Html("", {
         compute() {
+<<<<<<< 392913d457aca5599f12e66911db501b5fc73758
             emojiLoader.load();
+||||||| ebd575f9150137921194f998916b286969f25185
+            if (!this.store.emojiLoader.loaded) {
+                loadEmoji();
+            }
+=======
+            if (!loader.loaded && !this.store.emojiLoader.loaded) {
+                loadEmoji();
+            }
+>>>>>>> 7968cba92fb152971c4c7fd9d1c4d47bcf5d00d8
             return decorateEmojis(this.translationValue) ?? "";
         },
     });

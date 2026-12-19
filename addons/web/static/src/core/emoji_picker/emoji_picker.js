@@ -3,6 +3,7 @@ import {
     Component,
     onMounted,
     onPatched,
+    onWillDestroy,
     onWillPatch,
     onWillStart,
     onWillUnmount,
@@ -484,6 +485,7 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
     const dialog = useService("dialog");
     const loadEmoji = useLoadEmoji();
     let remove;
+    let mobileApp;
     const newOptions = {
         ...options,
         onClose: () => {
@@ -544,10 +546,12 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
                     translateFn: appTranslateFn,
                 });
                 app.mount(ref.el);
+                mobileApp = app;
                 remove = () => {
                     state.isOpen = false;
                     props.onClose?.();
                     app.destroy();
+                    mobileApp = null;
                 };
             } else {
                 remove = dialog.add(PickerMobileInDialog, pickerMobileProps, {
@@ -607,6 +611,8 @@ export function usePicker(PickerComponent, ref, props, options = {}) {
             ref.el.addEventListener("mouseenter", loadEmoji);
         }
     });
+    // Owl keeps every app until it is destroyed
+    onWillDestroy(() => mobileApp?.destroy());
     Object.assign(state, { open, close, toggle });
     return state;
 }
