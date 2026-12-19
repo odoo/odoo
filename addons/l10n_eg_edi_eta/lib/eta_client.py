@@ -1,4 +1,6 @@
 import json
+from urllib.parse import quote
+
 import requests
 
 from odoo import _
@@ -26,6 +28,35 @@ class ETAClient:
             'POST',
             body=body,
             headers=headers,
+        )
+
+    def get_access_token_with_status(self, body, headers):
+        return self._request(
+            self.token_domain,
+            '/connect/token',
+            'POST',
+            body=body,
+            headers=headers,
+            with_status=True,
+        )
+
+    def search_documents(self, params, headers):
+        return self._request(
+            self.api_domain,
+            '/api/v1.0/documents/search',
+            'GET',
+            params=params,
+            headers=headers,
+            with_status=True,
+        )
+
+    def get_document_raw(self, uuid, headers):
+        return self._request(
+            self.api_domain,
+            f'/api/v1.0/documents/{quote(uuid, safe="")}/raw',
+            'GET',
+            headers=headers,
+            with_status=True,
         )
 
     def submit_invoices(self, body, headers):
@@ -97,7 +128,14 @@ class ETAClient:
         method,
         body=None,
         headers=None,
+        params=None,
+        with_status=False,
     ):
+        """ Send a request to the ETA API and return the content of the response.
+
+        :param with_status: return a ``(status_code, content)`` tuple instead, the status code being ``None``
+            when the ETA portal could not be reached.
+        """
         request_url = domain + url
         timeout = (20, 40) if '/pdf' in url else 20
 
@@ -106,23 +144,20 @@ class ETAClient:
                 method,
                 request_url,
                 data=body,
+                params=params,
                 headers=headers,
                 timeout=timeout,
             )
         except requests.exceptions.MissingSchema:
-            return self._parse_error(
-                _("Invalid URL schema. Please check the URL and try again."),
-            )
+            error = _("Invalid URL schema. Please check the URL and try again.")
         except requests.exceptions.ConnectionError:
-            return self._parse_error(
-                _("Failed to connect to ETA. Please try again later."),
-            )
+            error = _("Failed to connect to ETA. Please try again later.")
         except requests.exceptions.Timeout:
-            return self._parse_error(
-                _("Request to ETA timed out. Please try again later"),
-            )
+            error = _("Request to ETA timed out. Please try again later")
+        else:
+            return (response.status_code, response.content) if with_status else response.content
 
-        return response.content
+        return (None, b'') if with_status else self._parse_error(error)
 
     @staticmethod
     def _parse_error(message):
