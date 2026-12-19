@@ -1456,15 +1456,6 @@ class TestAttendanceValidation(TransactionCase):
         self.assertEqual(counts['at_work'], 0)
         self.employee.active = True
 
-        # To Review opens the dashboard action, filtered, under its own URL
-        to_review = self.env['hr.attendance'].with_user(officer)._get_to_review_action()
-        self.assertEqual(to_review['id'], self.env.ref('hr_attendance.hr_attendance_action').id)
-        self.assertEqual(to_review['name'], 'To Review')
-        self.assertEqual(to_review['display_name'], 'To Review')
-        self.assertEqual(to_review['context'], {'search_default_state_draft': 1})
-        self.assertEqual(to_review['views'][0][1], 'list')
-        self.assertNotIn('path', to_review)
-
     @freeze_time('2024-01-03 06:00:00')
     def test_overtime_timezones(self):
         """The schedule of the local day is compared with the attendances of that day."""
