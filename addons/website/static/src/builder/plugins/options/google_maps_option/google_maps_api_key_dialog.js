@@ -1,7 +1,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { Dialog } from "@web/core/dialog/dialog";
-import { useService } from "@web/core/utils/hooks";
-import { Component, proxy, signal, useProps, t } from "@odoo/owl";
+import { Component, proxy, signal, usePlugin, useProps, t } from "@odoo/owl";
+import { GoogleMapsPlugin } from "@website/services/google_maps_plugin";
 
 /**
  * @typedef {import('./google_map_option_plugin.js').ApiKeyValidation} ApiKeyValidation
@@ -17,6 +17,8 @@ export class GoogleMapsApiKeyDialog extends Component {
         close: t.function(),
     });
 
+    googleMaps = usePlugin(GoogleMapsPlugin);
+
     setup() {
         this.modalRef = signal.ref();
         /** @type {{ apiKey?: string, apiKeyValidation: ApiKeyValidation }} */
@@ -24,7 +26,6 @@ export class GoogleMapsApiKeyDialog extends Component {
             apiKey: this.props.originalApiKey,
             apiKeyValidation: { isValid: false },
         });
-        this.googleMapsService = useService("google_maps");
     }
 
     async onClickSave() {
@@ -33,9 +34,7 @@ export class GoogleMapsApiKeyDialog extends Component {
             const buttons = this.modalRef().querySelectorAll("button");
             buttons.forEach((button) => button.setAttribute("disabled", true));
             /** @type {ApiKeyValidation} */
-            const apiKeyValidation = await this.googleMapsService.validateGMapsApiKey(
-                this.state.apiKey
-            );
+            const apiKeyValidation = await this.googleMaps.validateGMapsApiKey(this.state.apiKey);
             this.state.apiKeyValidation = apiKeyValidation;
             if (apiKeyValidation.isValid) {
                 await this.props.onSave(this.state.apiKey);
