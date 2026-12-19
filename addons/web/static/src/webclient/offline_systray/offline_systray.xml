@@ -69,22 +69,22 @@
 
     <t t-name="web.OfflineSystrayTooltip">
         <div>
-            On <t t-out="this.timeStamp"/>
+            On <t t-out="timeStamp"/>
         </div>
-        <t t-if="this.records.length">
+        <t t-if="records.length">
             <div>
                 Records:
-                <t t-foreach="this.records" t-as="record" t-key="record_index">
+                <t t-foreach="records" t-as="record" t-key="record_index">
                     <div>
                         - <t t-out="record"/>
                     </div>
                 </t>
             </div>
         </t>
-        <t t-if="this.changes">
+        <t t-if="changes">
             <div>
-                <t t-if="this.records.length">Changes:</t>
-                <t t-foreach="this.changes" t-as="entry" t-key="entry_index">
+                <t t-if="records.length">Changes:</t>
+                <t t-foreach="changes" t-as="entry" t-key="entry_index">
                     <div>
                         - <t t-out="entry[0]"/>: <t t-out="entry[1]"/><t t-if="entry[2] !== undefined"> → <t t-out="entry[2]"/></t>
                     </div>
