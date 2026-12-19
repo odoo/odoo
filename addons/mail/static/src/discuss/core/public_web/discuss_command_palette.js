@@ -134,8 +134,10 @@ export class DiscussCommandPalette {
     }
 
     async fetch() {
-        await this.store.hasHiddenChannelsFetcher.fetch();
-        await this.store.searchConversations(this.cleanedTerm);
+        await Promise.all([
+            this.store.hasHiddenChannelsFetcher.fetch(),
+            this.store.searchConversations(this.cleanedTerm),
+        ]);
     }
 
     /** @param {Record[]} [filtered] persona or thread to filters, e.g. being build already in a category in a patch such as MENTIONS or RECENT */

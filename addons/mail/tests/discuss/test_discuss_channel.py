@@ -1618,6 +1618,51 @@ class TestChannelInternals(MailCommon, HttpCase):
         channel_ids = [c["id"] for c in result.get("discuss.channel", [])]
         self.assertEqual(channel_ids[0], favorite.id, "Favorite channel should come first")
 
+    @users("employee")
+    def test_search_slim_data_for_unjoined_channels(self):
+        Channel = self.env["discuss.channel"].with_user(self.user_admin)
+        joined, known, mentioned, unjoined = Channel.create(
+            [
+                {"name": "Kiwi joined"},
+                {"name": "Kiwi known"},
+                {"name": "Kiwi mentioned"},
+                {"name": "Kiwi unjoined"},
+            ],
+        )
+        sub_channel = self.test_channel._create_sub_channel(name="Kiwi thread")
+        (joined | known)._add_members(users=self.env.user, post_joined_message=False)
+        mentioned.message_post(
+            body="Hello",
+            message_type="comment",
+            partner_ids=self.env.user.partner_id.ids,
+            subtype_xmlid="mail.mt_comment",
+        )
+        self.authenticate(self.env.user.login, self.env.user.login)
+        result = pop_store_version(
+            self.make_jsonrpc_request("/discuss/search", {"term": "kiwi", "known_channel_ids": [known.id]}),
+        )
+        data_by_channel_id = {data["id"]: data for data in result["discuss.channel"]}
+        self.assertNotIn(known.id, data_by_channel_id)
+        for channel in joined | mentioned:
+            with self.subTest(channel=channel.name):
+                self.assertEqual(data_by_channel_id[channel.id]["fetchChannelInfoState"], "fetched")
+        slim_keys = {
+            "avatar_128_access_token",
+            "avatar_cache_key",
+            "channel_type",
+            "group_public_id",
+            "id",
+            "name",
+            "parent_channel_id",
+        }
+        for channel, expected_keys in (
+            (unjoined, slim_keys),
+            (self.test_channel, slim_keys),
+            (sub_channel, slim_keys | {"create_uid"}),
+        ):
+            with self.subTest(channel=channel.name):
+                self.assertEqual(set(data_by_channel_id[channel.id]), expected_keys)
+
     def test_channel_self_join_no_push_notification(self):
         """When a user joins a channel via the Join button themselves, they
         should NOT receive push notification"""
