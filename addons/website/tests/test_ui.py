@@ -726,6 +726,29 @@ class TestUi(HttpCaseWithWebsiteUser):
     def test_hiding_sidebar_header(self):
         self.start_tour("/", "hide_sidebar_header", login="admin")
 
+<<<<<<< a75247a59ac1cebbc30070be1dbd5a84dda168f9
+||||||| 089ea3e3188ca030945a33043bb1f94867ff88dd
+    def test_header_color_and_undo_redo_issue(self):
+        self.start_tour("/", "undo_redo_header_oriented_issue", login="admin")
+
+=======
+    def test_header_color_and_undo_redo_issue(self):
+        self.start_tour("/", "undo_redo_header_oriented_issue", login="admin")
+
+    def test_header_text_element_reset(self):
+        self.start_tour("/", "header_text_element_reset", login="admin")
+        views = self.env['ir.ui.view'].with_context(active_test=False).search([
+            ('key', '=', 'website.header_text_element'),
+        ])
+        specific_view = views.filtered('website_id')
+        self.assertTrue(specific_view, "Hiding the element should create a website-specific view")
+        self.assertFalse(specific_view.active, "The header text element should be hidden")
+        self.assertFalse(
+            any('EDITED' in arch for arch in views.mapped('arch_db')),
+            "The pending changes should not be saved on the reset view",
+        )
+
+>>>>>>> 110884c65b6d879dc283e2fabd58b43a8a6542d5
     def test_website_edit_megamenu_visibility(self):
         self.start_tour("/", 'edit_megamenu_visibility', login='admin')
 

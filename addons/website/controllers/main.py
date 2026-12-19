@@ -1055,11 +1055,17 @@ class Website(Home):
         :param is_view_data: True = "ir.ui.view", False = "ir.asset"
         :param enable: list of views/assets keys to enable
         :param disable: list of views/assets keys to disable
-        :param reset_view_arch: restore the default template after disabling
+        :param reset_view_arch: restore the default template of the views
+            being disabled
+        :return: ids of the views whose arch was reset, so that the editor can
+            discard its pending changes on them instead of saving them back
+        :rtype: list[int]
         """
+        reset_view_ids = []
         if disable:
             records = self._get_customize_data(disable, is_view_data).filtered('active')
             if reset_view_arch:
+                reset_view_ids = records.ids
                 records.reset_arch(mode='hard')
             records.write({'active': False})
 
@@ -1067,7 +1073,15 @@ class Website(Home):
             records = self._get_customize_data(enable, is_view_data)
             records.filtered(lambda x: not x.active).write({'active': True})
 
+<<<<<<< a75247a59ac1cebbc30070be1dbd5a84dda168f9
     @http.route(['/website/theme_customize_bundle_reload'], type='jsonrpc', auth='user', website=True, readonly=True)
+||||||| 089ea3e3188ca030945a33043bb1f94867ff88dd
+    @http.route(['/website/theme_customize_bundle_reload'], type='json', auth='user', website=True, readonly=True)
+=======
+        return reset_view_ids
+
+    @http.route(['/website/theme_customize_bundle_reload'], type='json', auth='user', website=True, readonly=True)
+>>>>>>> 110884c65b6d879dc283e2fabd58b43a8a6542d5
     def theme_customize_bundle_reload(self):
         """
         Reloads asset bundles and returns their unique URLs.
