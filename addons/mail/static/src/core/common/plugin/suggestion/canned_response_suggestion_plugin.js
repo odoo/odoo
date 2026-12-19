@@ -2,6 +2,7 @@ import { Plugin } from "@html_editor/plugin";
 
 import { compareDatetime, compareStartsWithTerm } from "@mail/utils/common/misc";
 
+import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
 
 /** Suggests the canned responses to insert after `::`. */
@@ -11,6 +12,7 @@ export class CannedResponseSuggestionPlugin extends Plugin {
     resources = {
         suggestion_sources: {
             delimiter: "::",
+            emptyLabel: _t("No canned responses found"),
             // guests have no canned responses
             fetch: () =>
                 this.services["mail.store"].self_user &&

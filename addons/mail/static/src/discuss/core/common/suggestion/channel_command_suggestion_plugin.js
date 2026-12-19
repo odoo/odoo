@@ -2,6 +2,7 @@ import { Plugin } from "@html_editor/plugin";
 
 import { compareStartsWithTerm } from "@mail/utils/common/misc";
 
+import { _t } from "@web/core/l10n/translation";
 import { localeCompare, normalize } from "@web/core/l10n/utils";
 
 /** Suggests the commands of a channel, typed at the start of its composer. */
@@ -12,6 +13,7 @@ export class ChannelCommandSuggestionPlugin extends Plugin {
         suggestion_sources: {
             allowedPosition: 0,
             delimiter: "/",
+            emptyLabel: _t("No commands found"),
             isAvailable: () => Boolean(this.getChannel()),
             keepsDelimiter: true,
             search: (cleanedTerm) => this.search(cleanedTerm),
