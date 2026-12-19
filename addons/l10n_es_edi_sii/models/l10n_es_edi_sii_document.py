@@ -10,6 +10,7 @@ EUSKADI_CIPHERS = "DEFAULT:!DH"
 
 AEAT_BASE_URL = "https://www2.agenciatributaria.gob.es/static_files/common/internet/dep/aplicaciones/es/aeat/ssii_1_1/fact/ws"
 AEAT_TEST_BASE_URL = "https://prewww1.aeat.es/wlpl/SSII-FACT/ws"
+AEAT_SELLO_TEST_BASE_URL = "https://prewww10.aeat.es/wlpl/SSII-FACT/ws"
 
 BIZKAIA_BASE_URL = "https://www.bizkaia.eus/ogasuna/sii/documentos"
 BIZKAIA_TEST_BASE_URL = "https://pruapps.bizkaia.eus/SSII-FACT/ws"
@@ -143,9 +144,15 @@ class L10nEsEdiSiiDocument(models.Model):
         base_url, test_base_url = BASE_URLS[agency]
         test_path = "fe/SiiFactFEV1SOAP" if is_sale else "fr/SiiFactFRV1SOAP"
 
+        # Electronic seal certificates are only accepted by dedicated AEAT endpoints.
+        is_sello = agency == "aeat" and document.company_id.sudo().l10n_es_sii_certificate_id._l10n_es_edi_sii_is_sello_certificate()
+        if is_sello:
+            test_base_url = AEAT_SELLO_TEST_BASE_URL
+
         return {
             "url": f"{base_url}/SuministroFact{suffix}.wsdl",
             "test_url": f"{test_base_url}/{test_path}",
+            "is_sello": is_sello,
         }
 
     # -------------------------------------------------------------------------
@@ -245,6 +252,8 @@ class L10nEsEdiSiiDocument(models.Model):
 
                 if company.l10n_es_sii_test_env and not connection_vals.get('test_url'):
                     service_name += 'Pruebas'
+                if connection_vals.get('is_sello'):
+                    service_name += 'Sello'
 
                 serv = client.bind('siiService', service_name)
 
