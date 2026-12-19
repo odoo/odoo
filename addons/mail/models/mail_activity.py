@@ -193,8 +193,7 @@ class MailActivity(models.Model):
     @api.depends('res_model', 'res_id', 'activity_type_id')
     def _compute_phone(self):
         call_activities = self.filtered(
-            lambda activity: activity.id
-            and activity.res_model
+            lambda activity: activity.res_model
             and activity.res_id
             and activity.activity_category == 'phonecall',
         )
