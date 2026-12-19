@@ -147,6 +147,23 @@
     max-width: 448px !important;
     min-width: 250px;
     width: fit-content;
+
+    /* a light background keeps the text and the status readable (the web popover sets .5 on hover) */
+    .o_calendar_body .o_calendar_popover_link.o_hr_holidays_popover_card.o_calendar_color {
+        --o-calendar-bg-opacity: .25;
+
+        margin-top: 0;
+        border: 1px solid var(--o-calendar-popover-color, var(--info));
+
+        /* waiting for approval: softer and thinner stripes than the events of the calendar */
+        &.o_event_hatched {
+            background: repeating-linear-gradient(
+                45deg,
+                rgb(from var(--o-calendar-event-bg) r g b / .1) 0 6px,
+                rgb(from var(--o-calendar-event-bg) r g b / .25) 6px 12px
+            ) !important;
+        }
+    }
 }
 
 .o_holidays_view_kanban .o_kanban_renderer {
