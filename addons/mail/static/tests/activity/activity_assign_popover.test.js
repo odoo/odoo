@@ -32,7 +32,6 @@ test("activity assign popover simplest layout", async () => {
     await waitFor(".o-mail-ActivityAssignPopover:count(1)");
     await waitFor(".o-mail-ActivityAssignPopover input[type='text']:count(1)");
     await waitFor(".o-mail-ActivityAssignPopover button[aria-label='Assign']:count(1)");
-    await waitFor(".o-mail-ActivityAssignPopover button[aria-label='Discard']:count(1)");
     await contains(".o-mail-ActivityAssignPopover button[aria-label='Discard']:count(1)").click();
     await waitForNone(".o-mail-ActivityAssignPopover");
 });

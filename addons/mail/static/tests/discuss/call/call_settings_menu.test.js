@@ -100,8 +100,6 @@ test("Renders the call settings", async () => {
     await start();
     const rtc = getService("discuss.rtc");
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor(".o-discuss-CallSettings:count(1)");
@@ -137,8 +135,6 @@ test("activate push to talk", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor("input[title='Voice detection sensitivity']:count(1)");
@@ -160,8 +156,6 @@ test("closing call settings stops registering the push-to-talk key", async () =>
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("label[aria-label='Enable Push-to-talk']:count(1)").click();
@@ -181,8 +175,6 @@ test("activate blur", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("button[title='Video']:count(1)").click();
@@ -230,8 +222,6 @@ test("local storage for call settings", async () => {
     await start();
     await openDiscuss(channelId);
     // testing load from local storage
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor("label[aria-label='Enable Push-to-talk']:count(1)");
@@ -316,7 +306,6 @@ test("Changing inputs in Call Settings should pre-ask for browser permission", a
     await start();
     getService("discuss.rtc").microphonePermission = "granted";
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await waitFor(".o-discuss-CallSettings:count(1)");
@@ -339,7 +328,6 @@ test("Can preview camera in the video settings tab", async () => {
     await start();
     getService("discuss.rtc").cameraPermission = "granted";
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("button[title='Video']:count(1)").click();
@@ -362,7 +350,6 @@ test("Disables camera preview when camera capture fails", async () => {
     await start();
     getService("discuss.rtc").cameraPermission = "granted";
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("button[title='Video']:count(1)").click();

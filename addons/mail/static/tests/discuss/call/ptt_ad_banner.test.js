@@ -23,8 +23,6 @@ test("display banner when ptt extension is not enabled", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Voice & Video Settings'):count(1)").click();
     await contains("label[aria-label='Enable Push-to-talk']:count(1)").click();

@@ -1475,7 +1475,6 @@ test("open author avatar card", async () => {
     await start();
     await openDiscuss(channelId_1);
     await waitFor(".o-mail-NotificationItem.o-active:has(:text('General')):count(1)");
-    await waitFor(".o-mail-DiscussContent .o-mail-Message-avatarContainer img:count(1)");
     await contains(".o-mail-DiscussContent .o-mail-Message-avatarContainer img:count(1)").click();
     await waitFor(".o_avatar_card:count(1)");
     await waitFor(".o-mail-avatar-card-name:text('Demo'):count(1)");

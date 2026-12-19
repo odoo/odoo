@@ -125,7 +125,6 @@ test("Turn on both microphone and camera from permission dialog", async () => {
     const rtc = getService("discuss.rtc");
     await openDiscuss(channelId);
     await contains("[title='Start Call']:count(1)").click();
-    await waitFor(".o-discuss-CallActionList button[title='Turn camera on']:count(1)");
     await contains(".o-discuss-CallActionList button[title='Turn camera on']:count(1)").click();
     await waitFor(".modal[role='dialog']:count(1)");
     rtc.microphonePermission = "granted";

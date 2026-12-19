@@ -60,8 +60,6 @@ test("can invite users in channel from chat window", async () => {
     });
     setupChatHub({ opened: [channelId] });
     await start();
-    // dropdown requires an extra delay before click (because handler is registered in useEffect)
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
     const invitePanel = actionPanel('Invite people');
