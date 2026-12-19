@@ -126,15 +126,14 @@ export class ColorUIPlugin extends Plugin {
     }
 
     computeBackgroundColorForTextNode() {
-        const nodes = this.dependencies.selection.getTargetedNodes().filter(isTextNode);
-        if (nodes.length === 0) {
+        const node = this.dependencies.selection.getTargetedNodes().find(isTextNode);
+        if (!node) {
             return;
         }
-        const el = closestElement(nodes[0]);
+        const el = this.dependencies.color.getRemovableColoredElement(node, "backgroundColor");
         if (!el) {
             return;
         }
-
         return this.dependencies.color.getElementColors(el).backgroundColor;
     }
 

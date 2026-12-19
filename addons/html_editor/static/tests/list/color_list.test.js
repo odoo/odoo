@@ -9,6 +9,8 @@ import {
 import { execCommand } from "../_helpers/userCommands";
 import { unformat } from "../_helpers/format";
 import { nodeSize } from "@html_editor/utils/position";
+import { QWebPlugin } from "@html_editor/others/qweb_plugin";
+import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 
 test("should apply color to completely selected list item", async () => {
     await testEditor({
@@ -102,9 +104,9 @@ test("should apply color on fully selected list items with empty text nodes at l
             setColor("rgb(255, 0, 0)", "color")(editor);
         },
         contentAfterEdit:
-            '<ul><li style="color: rgb(255, 0, 0);">[\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff</li><li style="color: rgb(255, 0, 0);">\ufeff<a href="#">\ufeffabc\ufeff</a>\ufeff]</li></ul>',
+            '<ul><li style="color: rgb(255, 0, 0);">[\ufeff<a href="#">\ufeff<font style="color: rgb(255, 0, 0);">abc</font>\ufeff</a>\ufeff</li><li style="color: rgb(255, 0, 0);">\ufeff<a href="#">\ufeff<font style="color: rgb(255, 0, 0);">abc</font>\ufeff</a>\ufeff]</li></ul>',
         contentAfter:
-            '<ul><li style="color: rgb(255, 0, 0);">[<a href="#">abc</a></li><li style="color: rgb(255, 0, 0);"><a href="#">abc</a>]</li></ul>',
+            '<ul><li style="color: rgb(255, 0, 0);">[<a href="#"><font style="color: rgb(255, 0, 0);">abc</font></a></li><li style="color: rgb(255, 0, 0);"><a href="#"><font style="color: rgb(255, 0, 0);">abc</font></a>]</li></ul>',
     });
 });
 
@@ -250,12 +252,80 @@ test("remove color from list item", async () => {
     });
 });
 
+test("should remove color from partially selected list item around a link", async () => {
+    // The link keeps its own color, and the FEFFs around it hold no color.
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);">a[b<a href="#">c</a>d]e</li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfter:
+            '<ol><li style="color: rgb(255, 0, 0);">a<font class="o_default_color">[b</font>' +
+            '<a href="#">c</a><font class="o_default_color">d]</font>e</li></ol>',
+    });
+});
+
+test("should remove color and background color from partially selected list item", async () => {
+    await testEditor({
+        contentBefore:
+            '<ol><li style="color: rgb(255, 0, 0);">a<font style="background-color: rgb(0, 0, 255);">[b]</font>c</li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfter:
+            '<ol><li style="color: rgb(255, 0, 0);">a<font class="o_default_color">[b]</font>c</li></ol>',
+    });
+});
+
+test("should remove color from partially selected list item around a qweb element", async () => {
+    await testEditor({
+        config: { Plugins: [...MAIN_PLUGINS, QWebPlugin] },
+        contentBefore:
+            '<ol><li style="color: rgb(255, 0, 0);">a[b<t t-if="x">cd</t><t t-else="">ef</t>g]h</li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfter:
+            '<ol><li style="color: rgb(255, 0, 0);">a<font class="o_default_color">[b</font>' +
+            '<t t-if="x"><font class="o_default_color">cd</font></t>' +
+            '<t t-else=""><font class="o_default_color">ef</font></t>' +
+            '<font class="o_default_color">g]</font>h</li></ol>',
+    });
+});
+
 test("should remove color from partially selected list item", async () => {
     await testEditor({
         contentBefore: '<ol><li style="color: rgb(255, 0, 0);">ab[cd]ef</li></ol>',
         stepFunction: (editor) => execCommand(editor, "removeFormat"),
         contentAfter:
             '<ol><li style="color: rgb(255, 0, 0);">ab<font class="o_default_color">[cd]</font>ef</li></ol>',
+    });
+});
+
+test("should remove color from partially selected text of a block inside a list item", async () => {
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);"><h1>ab[cd]ef</h1></li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfter:
+            '<ol><li style="color: rgb(255, 0, 0);"><h1>ab<font class="o_default_color">[cd]</font>ef</h1></li></ol>',
+    });
+});
+
+test("should remove color at cursor position inside a colored list item", async () => {
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);">ab[]cd</li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfterEdit:
+            '<ol><li style="color: rgb(255, 0, 0);">ab' +
+            '<font class="o_default_color" data-oe-zws-empty-inline="">\u200B[]</font>' +
+            "cd</li></ol>",
+        contentAfter: '<ol><li style="color: rgb(255, 0, 0);">ab[]cd</li></ol>',
+    });
+});
+
+test("should remove color at cursor position inside a block of a colored list item", async () => {
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);"><p>ab[]cd</p></li></ol>',
+        stepFunction: (editor) => execCommand(editor, "removeFormat"),
+        contentAfterEdit:
+            '<ol><li style="color: rgb(255, 0, 0);"><p>ab' +
+            '<font class="o_default_color" data-oe-zws-empty-inline="">\u200B[]</font>' +
+            "cd</p></li></ol>",
+        contentAfter: '<ol><li style="color: rgb(255, 0, 0);"><p>ab[]cd</p></li></ol>',
     });
 });
 
@@ -355,6 +425,18 @@ test("should change color of subpart of a list item (2)", async () => {
     });
 });
 
+test("should apply color on a subpart of a default colored text in a list item", async () => {
+    await testEditor({
+        contentBefore:
+            '<ol><li style="color: rgb(255, 0, 0);">ab<font class="o_default_color">c[de]f</font>gh</li></ol>',
+        stepFunction: setColor("rgb(0, 0, 255)", "color"),
+        contentAfter:
+            '<ol><li style="color: rgb(255, 0, 0);">ab<font class="o_default_color">c</font>' +
+            '<font style="color: rgb(0, 0, 255);">[de]</font>' +
+            '<font class="o_default_color">f</font>gh</li></ol>',
+    });
+});
+
 test("should apply color to a list containing sublist if list contents are fully selected", async () => {
     await testEditor({
         contentBefore: "<ol><li><p>[abc]</p><ol><li>def</li></ol></li></ol>",
@@ -373,6 +455,22 @@ test("should apply gradient color style only on font inside list item", async ()
         ),
         contentAfter:
             '<ol><li><font class="text-gradient" style="background-image: linear-gradient(135deg, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%);">[abc]</font></li><li>def</li></ol>',
+    });
+});
+
+test("should keep the color of a list item when resetting the background color of a part of it", async () => {
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);">ab[cd]ef</li></ol>',
+        stepFunction: setColor("", "backgroundColor"),
+        contentAfter: '<ol><li style="color: rgb(255, 0, 0);">ab[cd]ef</li></ol>',
+    });
+});
+
+test("should keep the color of a list item when resetting its background color", async () => {
+    await testEditor({
+        contentBefore: '<ol><li style="color: rgb(255, 0, 0);">[abcdef]</li></ol>',
+        stepFunction: setColor("", "backgroundColor"),
+        contentAfter: '<ol><li style="color: rgb(255, 0, 0);">[abcdef]</li></ol>',
     });
 });
 
