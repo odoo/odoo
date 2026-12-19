@@ -718,7 +718,8 @@ pre {
 }
 
 /* Buttons with custom colors */
-.btn-custom:hover, .btn-fill-custom:hover {
+:is(.btn-custom, .btn-fill-custom)[style*="-gradient("]:hover {
+    /* Gradients cannot be shaded: keep their previous hover effect. */
     filter: invert(0.2);
 }
 .btn-outline-custom:not(:hover) {
@@ -726,6 +727,31 @@ pre {
        element style. They must only be shown on hover for outline buttons. */
     background-color: transparent !important;
     background-image: none !important;
+}
+/* Hover colors of theme colors so that they follow the palette. */
+@each $-name in $o-color-picker-color-names {
+    $-color: o-color($-name);
+    $-is-dark: contrast-ratio($-color, #fff) >= contrast-ratio($-color, #000);
+    :is(.btn-custom, .btn-fill-custom, .btn-outline-custom).text-#{$-name}:hover {
+        color: $-color !important;
+    }
+    :is(.btn-custom, .btn-fill-custom).bg-#{$-name}:hover {
+        background-color: mix(if($-is-dark, #000, #fff), $-color, 15%) !important;
+    }
+    .btn.btn-outline-custom.bg-#{$-name}:hover {
+        /* The fill decides the hover text: `.btn` makes this rule beat the text
+           rules of the other theme colors. */
+        color: if($-is-dark, #fff, #000) !important;
+        background-color: $-color !important;
+    }
+}
+
+/* Hover colors of other fills, computed when they are picked. */
+:is(.btn-custom, .btn-fill-custom)[style*="--o-btn-custom-hover-bg"]:hover {
+    background-color: var(--o-btn-custom-hover-bg) !important;
+}
+.btn-outline-custom[style*="--o-btn-outline-custom-hover-color"]:hover {
+    color: var(--o-btn-outline-custom-hover-color) !important;
 }
 
 @mixin o_full_screen_height {
