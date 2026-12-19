@@ -135,6 +135,16 @@ class TestLinkPreview(MailCommon):
                 preview = link_preview.get_link_preview_from_url(url, session)
                 self.assertEqual(preview, expected)
 
+    def test_get_link_preview_from_youtube_consent_redirect(self):
+        redirect = requests.Response()
+        redirect.status_code = 302
+        redirect.url = 'https://www.youtube.com/@SBS_Radio'
+        response = self._patch_without_og_properties()
+        response.url = 'https://consent.youtube.com/m?continue=https%3A%2F%2Fwww.youtube.com%2F%40SBS_Radio%3Fhl%3Den'
+        response.history = [redirect]
+        with patch.object(requests, 'get', return_value=response):
+            self.assertFalse(link_preview.get_link_preview_from_url('https://www.youtube.com/@SBS_Radio'))
+
     def test_link_preview(self):
         with patch.object(requests.Session, 'get', self._patch_with_og_properties), patch.object(requests.Session, 'head', self._patch_head_html):
             throttle = int(self.env['ir.config_parameter'].sudo().get_param('mail.link_preview_throttle', 99))
