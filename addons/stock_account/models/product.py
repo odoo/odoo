@@ -680,11 +680,25 @@ class ProductProduct(models.Model):
         fifo_stack = []
         fifo_stack_size = 0
         if lot:
-            fifo_stack_size = lot.product_qty
+            fifo_stack_size = lot.with_context(allowed_company_ids=self.env.company.ids).product_qty
         else:
+<<<<<<< e9dd1d32cc913dfc68c94ab235ee6d2b7c654ea5
             fifo_stack_size = self._with_valuation_context().with_context(to_date=at_date).qty_available
         fifo_stack_size += stack_size_extra_qty
         if self.uom_id.is_zero(fifo_stack_size):
+||||||| 110bb5990789d08aab1b16f3f6ef5a01051ab71b
+            fifo_stack_size = self._with_valuation_context().with_context(to_date=at_date).qty_available
+        if self.env.context.get('fifo_qty_already_processed'):
+            # When validating multiple moves at the same time, the qty_available won't be up to date yet
+            fifo_stack_size -= self.env.context['fifo_qty_already_processed']
+        if self.uom_id.compare(fifo_stack_size, 0) <= 0:
+=======
+            fifo_stack_size = self.with_context(allowed_company_ids=self.env.company.ids)._with_valuation_context().with_context(to_date=at_date).qty_available
+        if self.env.context.get('fifo_qty_already_processed'):
+            # When validating multiple moves at the same time, the qty_available won't be up to date yet
+            fifo_stack_size -= self.env.context['fifo_qty_already_processed']
+        if self.uom_id.compare(fifo_stack_size, 0) <= 0:
+>>>>>>> 10a76b52acea5005ca6fc2512e066fe7a80d9f7d
             return fifo_stack, 0
 
         # A positive on hand is covered by incoming moves; a negative one (oversold) is
