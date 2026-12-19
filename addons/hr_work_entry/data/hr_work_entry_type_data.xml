@@ -172,6 +172,100 @@
         <field name="count_as">absence</field>
     </record>
 
+<!-- AT : Austria -->
+
+    <record id="at_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work (Arbeitszeit)</field>
+        <field name="color">10</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <!-- 150 %: statutory overtime surcharge of 50 % (§ 10 AZG) -->
+    <record id="at_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime - 150% (Überstunden)</field>
+        <field name="color">2</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="amount_rate">1.5</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract (außerhalb des Dienstverhältnisses)</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.at"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="at_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Generic Time Off (Abwesenheit)</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="color">8</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Time Off (Zeitausgleich)</field>
+        <field name="display_code">CTO</field>
+        <field name="code">LEAVE105</field>
+        <field name="color">4</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from Home (Homeoffice)</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="color">10</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Unpaid Leave (unbezahlter Urlaub)</field>
+        <field name="color">1</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="at_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave with Continued Pay (Krankenstand mit Entgeltfortzahlung)</field>
+        <field name="display_code">STO</field>
+        <field name="code">013.00</field>
+        <field name="color">9</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Paid Time Off (Urlaub)</field>
+        <field name="display_code">PTO</field>
+        <field name="code">016.00</field>
+        <field name="color">8</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
+    <record id="at_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday (Feiertag)</field>
+        <field name="code">006.00</field>
+        <field name="display_code">PH</field>
+        <field name="color">3</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.at"/>
+    </record>
+
 <!-- AU : Australia -->
     <!-- Time Off Entries -->
     <!-- We need a unique work entry type for each time off -->
