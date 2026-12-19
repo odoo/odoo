@@ -2,13 +2,23 @@
 
 import ast
 from odoo import Command, fields
+from odoo.tests import tagged
+
+from odoo.addons.sale.tests.common import TestSaleCommon
 from odoo.addons.sale_project.tests.test_project_profitability import TestProjectProfitabilityCommon
 from odoo.addons.stock_account.tests.test_anglo_saxon_valuation_reconciliation_common import ValuationReconciliationTestCommon
 from odoo.tests import tagged
 
 
+<<<<<<< 9e6483b803a20f683e6c3237874f7ff5bd9fd6a7
 @tagged('-at_install', 'post_install')
 class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon, ValuationReconciliationTestCommon):
+||||||| efc184bd8c5951c59f59df9cb4a0c96e1b9c8128
+class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon):
+=======
+@tagged('-at_install', 'post_install')
+class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon, TestSaleCommon):
+>>>>>>> 0bc10d757fc558a761e9c4177a1b8779890fce90
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -18,8 +28,8 @@ class TestSaleProjectStockProfitability(TestProjectProfitabilityCommon, Valuatio
             'account_id': cls.analytic_account.id,
         })
         cls.cogs_account = cls.env['account.account'].search([
-            ('name', '=', 'Cost of Goods Sold'),
-            ('company_ids', 'in', cls.env.company.id),
+            *cls.env['account.account']._check_company_domain(cls.env.company),
+            ('account_type', '=', 'expense_direct_cost'),
         ], limit=1)
         cls.auto_valuated_product = cls.env['product.product'].create({
             'name': 'auto valuated product',
