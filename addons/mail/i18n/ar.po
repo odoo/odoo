@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-09-09 14:02+0000\n"
 "Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
 "Language-Team: Arabic <https://translate.odoo.com/projects/odoo-master/mail/"
@@ -4566,6 +4566,11 @@ msgid "Default User"
 msgstr "المستخدم الافتراضي"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4925,6 +4930,7 @@ msgstr "تجاهل التحذير"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -6742,6 +6748,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -8523,6 +8530,12 @@ msgstr "التعيين كمنتهي"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Mark as read"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Marked as unread"
 msgstr ""
@@ -8715,6 +8728,7 @@ msgstr "الرسالة %(thread name)s…"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "Message Actions"
 msgstr ""
@@ -10163,6 +10177,12 @@ msgstr "فتح المالك"
 #: code:addons/mail/static/src/core/web/message_patch.js:0
 msgid "Open card"
 msgstr "فتح البطاقة"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Open document"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -15988,6 +16008,12 @@ msgid "You are not allowed to send this scheduled message"
 msgstr "لا يُسمح لك بإرسال هذه الرسالة المجدولة"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
+
+#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
 msgid "You are not allowed to stop the recording"
@@ -16712,12 +16738,6 @@ msgid "has just assigned you the following activity on document"
 msgstr ""
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "المعرف"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -17085,3 +17105,6 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr ""
+
+#~ msgid "id"
+#~ msgstr "المعرف"

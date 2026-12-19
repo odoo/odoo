@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-12-12 22:34+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
@@ -233,16 +233,6 @@ msgstr "A"
 msgid "A time rule must apply on at least one day or on public holidays."
 msgstr ""
 "Uma regra de horário deve se aplicar a pelo menos um dia ou a feriados."
-
-#. module: hr_work_entry
-#. odoo-python
-#: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
-msgid ""
-"A working schedule not linked to a company cannot have a country defined on "
-"one of its work entry types."
-msgstr ""
-"Um horário de trabalho não vinculado a uma empresa não pode ter um país "
-"definido em um de seus tipos de registro de trabalho."
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_ge_work_entry_type_adoption_leave
@@ -3635,12 +3625,18 @@ msgid "Sick Time Off"
 msgstr "Folga por atestado médico"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "Licença médica (remunerada a 80%)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "Licença médica (não remunerada)"
 
@@ -3919,10 +3915,8 @@ msgstr ""
 #: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
 msgid ""
 "The country of the work entry types linked to the attendances must be the "
-"same as the company's country."
+"same as the working schedule's country."
 msgstr ""
-"O país dos tipos de registro de trabalho vinculados ao Controle de Presença "
-"deve ser o mesmo que o país da empresa."
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -4810,3 +4804,17 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… e %d mais"
+
+#~ msgid ""
+#~ "A working schedule not linked to a company cannot have a country defined "
+#~ "on one of its work entry types."
+#~ msgstr ""
+#~ "Um horário de trabalho não vinculado a uma empresa não pode ter um país "
+#~ "definido em um de seus tipos de registro de trabalho."
+
+#~ msgid ""
+#~ "The country of the work entry types linked to the attendances must be the "
+#~ "same as the company's country."
+#~ msgstr ""
+#~ "O país dos tipos de registro de trabalho vinculados ao Controle de "
+#~ "Presença deve ser o mesmo que o país da empresa."

@@ -8,31 +8,31 @@ msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 14:00+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-17 16:09+0000\n"
+"Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
+"Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s20-1/"
 "auth_timeout/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_res_groups
 msgid "Access Groups"
-msgstr "Åtkomstgrupper"
+msgstr "Grupper med åtkomstbehörighet"
 
 #. module: auth_timeout
 #: model:ir.module.module,summary:base.module_auth_timeout
 msgid "Ask for authentication after user inactivity"
-msgstr ""
+msgstr "Begär autentisering efter inaktivitet"
 
 #. module: auth_timeout
 #: model:ir.module.module,shortdesc:base.module_auth_timeout
 msgid "Auth Timeout"
-msgstr ""
+msgstr "Tidsgräns för autentisering"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_auth_totp_device
@@ -75,7 +75,7 @@ msgstr "Har tidsgräns för låsning"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__has_lock_timeout_inactivity
 msgid "Has Lock Timeout Inactivity"
-msgstr "Har Lås Timeout Inaktivitet"
+msgstr "Har tidsgräns för låsning vid inaktivitet"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_auth_totp_device__id
@@ -89,27 +89,27 @@ msgstr "ID"
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity
 msgid "Inactivity timeout"
-msgstr "Timeout för inaktivitet"
+msgstr "Tidsgräns för inaktivitet"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_2fa_selection
 msgid "Lock Timeout 2Fa Selection"
-msgstr "Timeout för låsning 2Fa Val"
+msgstr "Val av tvåfaktorsautentisering vid tidsgräns för låsning"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_in_unit
 msgid "Lock Timeout Delay In Unit"
-msgstr "Lås Timeout Fördröjning I Enhet"
+msgstr "Fördröjd tidsgräns för låsning i enhet"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_delay_unit
 msgid "Lock Timeout Delay Unit"
-msgstr "Lås Timeout Fördröjning Enhet"
+msgstr "Enhet för med fördröjd tidsgräns för låsning"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_2fa_selection
 msgid "Lock Timeout Inactivity 2Fa Selection"
-msgstr "Lås Timeout Inaktivitet 2Fa Val"
+msgstr "Val av tvåfaktorsautentisering vid låsning på grund av inaktivitet"
 
 #. module: auth_timeout
 #: model:ir.model.fields,field_description:auth_timeout.field_res_groups__lock_timeout_inactivity_delay_in_unit
@@ -124,7 +124,7 @@ msgstr "Timeout för låsning Fördröjning inaktivitet Enhet"
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Lock screen"
-msgstr ""
+msgstr "Lås skärmen"
 
 #. module: auth_timeout
 #: model:ir.model.fields.selection,name:auth_timeout.selection__res_groups__lock_timeout_2fa_selection__without_2fa
@@ -178,12 +178,13 @@ msgstr "Timeout för session"
 msgid ""
 "The screen of the users in this group will be locked after a defined delay"
 msgstr ""
+"Användarnas skärmar i den här gruppen låses efter en angiven fördröjning"
 
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid ""
 "The users in this group will be automatically logout at regular intervals"
-msgstr ""
+msgstr "Användarna i den här gruppen loggas ut automatiskt med jämna mellanrum"
 
 #. module: auth_timeout
 #: model:ir.model.fields,help:auth_timeout.field_res_groups__lock_timeout_inactivity
@@ -211,7 +212,7 @@ msgstr "Tidsfrister"
 #. module: auth_timeout
 #: model_terms:ir.ui.view,arch_db:auth_timeout.auth_passkey_groups_form
 msgid "Two-factor authentication"
-msgstr ""
+msgstr "Tvåfaktorsautentisering"
 
 #. module: auth_timeout
 #: model:ir.model,name:auth_timeout.model_res_users

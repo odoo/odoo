@@ -13,17 +13,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-09-11 11:35+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 17:07+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
-"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/"
+"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s20-1/"
 "hr_holidays/nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -77,6 +77,33 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"Verlofaanvragen en -toewijzingen beheren\n"
+"========================================\n"
+"\n"
+"Deze applicatie beheert de verlofplanning van je bedrijf. Werknemers kunnen "
+"hiermee verlof aanvragen. Managers kunnen de verlofaanvragen vervolgens "
+"beoordelen en goedkeuren of afwijzen. Zo houd je controle over de algemene "
+"verlofplanning van het bedrijf of de afdeling.\n"
+"\n"
+"Je kunt verschillende soorten verlof configureren (ziekte, betaalde "
+"dagen, ...) en snel verlof toewijzen aan een werknemer of afdeling met "
+"behulp van verloftoewijzingen. Een werknemer kan ook extra vrije dagen "
+"aanvragen door een nieuwe verloftoewijzing aan te maken. Hierdoor neemt het "
+"totale aantal beschikbare dagen voor dat tijdtype toe (als de aanvraag wordt "
+"geaccepteerd).\n"
+"\n"
+"Je kunt verlof op verschillende manieren bijhouden met de volgende "
+"rapporten:\n"
+"\n"
+"* Verlofoverzicht\n"
+"* Verlof per afdeling\n"
+"* Verlofanalyse\n"
+"\n"
+"Synchronisatie met een interne agenda (Afspraken van de CRM-module) is ook "
+"mogelijk, zodat er automatisch een afspraak wordt aangemaakt wanneer een "
+"verlofaanvraag wordt geaccepteerd door een type afspraak in te stellen bij "
+"het tijdtype.\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -984,6 +1011,8 @@ msgstr "Opbouwfrequentie :"
 msgid ""
 "Accrual will stop until next carry-over date if the accrued time reaches"
 msgstr ""
+"Opbouw stopt tot de volgende overdrachtsdatum als de opgebouwde tijd het "
+"volgende bereikt:"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__message_needaction
@@ -1531,6 +1560,7 @@ msgstr "Terug naar goedkeuring"
 #: code:addons/hr_holidays/static/src/components/selection_badge_with_filter/selection_badge_with_filter.js:0
 msgid "Badges for Selection With Work Entry Request Unit Type Filter"
 msgstr ""
+"Badges voor selectie met filter voor eenheidstype van werkboekingaanvraag"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2566,6 +2596,8 @@ msgstr "Groepeer verlof"
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__time_rule_time_range
 msgid "HH:MM → HH:MM label shown on rule-split and trimmed leaves."
 msgstr ""
+"Label HH:MM → HH:MM dat wordt weergegeven op verlofaanvragen die door een "
+"regel zijn gesplitst of ingekort."
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_employee__hr_responsible_id
@@ -2624,12 +2656,12 @@ msgstr "Verbergen op dashboard"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_search_inherit_hr_holidays
 msgid "Holiday Rate"
-msgstr ""
+msgstr "Feestdagtarief"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_list_inherit_hr_holidays
 msgid "Holiday Rate (%)"
-msgstr ""
+msgstr "Feestdagtarief (%)"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_employee_type_report__holiday_status
@@ -3316,6 +3348,9 @@ msgid ""
 "Net days credited to the allocation from this source record.Positive = "
 "excess credit added; negative = deficit deduction applied."
 msgstr ""
+"Netto aantal dagen dat vanuit dit bronrecord aan de toekenning is "
+"gecrediteerd. Positief = overschot bijgeschreven; negatief = tekort in "
+"mindering gebracht."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3722,6 +3757,7 @@ msgstr ""
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_plan__is_based_on_worked_time
 msgid "Only excludes requests where the time type is set as unpaid kind of."
 msgstr ""
+"Sluit alleen aanvragen uit waarbij het tijdstype als onbetaald is ingesteld."
 
 #. module: hr_holidays
 #. odoo-python
@@ -3735,7 +3771,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__output_leave_ids
 msgid "Output Leave"
-msgstr ""
+msgstr "Output verlof"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3853,7 +3889,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "Uitgeversgarantiecontract"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -3958,13 +3994,13 @@ msgstr "Rapportages"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_hour_from
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_hour_from
 msgid "Request Date Hour From"
-msgstr ""
+msgstr "Aanvraagdatum uur vanaf"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__request_date_hour_to
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_report_calendar__request_date_hour_to
 msgid "Request Date Hour To"
-msgstr ""
+msgstr "Aanvraagdatum uur tot"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -4205,6 +4241,9 @@ msgid ""
 "Set when a time rule trims this leave's end to sub-day precision. Prevents "
 "_compute_date_from_to from snapping the end back to the schedule boundary."
 msgstr ""
+"Ingesteld wanneer een tijdregel het einde van dit verlof inkort tot op "
+"uurniveau. Voorkomt dat _compute_date_from_to de eindtijd terugzet naar de "
+"grens van het werkrooster."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
@@ -4427,6 +4466,8 @@ msgid ""
 "The allocation balance can go negative when the deficit exceeds the "
 "available balance."
 msgstr ""
+"Het toekenningssaldo kan negatief worden wanneer het tekort groter is dan "
+"het beschikbare saldo."
 
 #. module: hr_holidays
 #. odoo-python
@@ -4509,7 +4550,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "The plan will be on hold if the balance reaches"
-msgstr ""
+msgstr "Het plan wordt gepauzeerd als het saldo het volgende bereikt:"
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_date_check3
@@ -4946,7 +4987,7 @@ msgstr "Tijdregel"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_time_rule_allocation_log
 msgid "Time Rule Allocation Credit Log"
-msgstr ""
+msgstr "Logboek toekenningskrediet tijdregels"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_time_rule_source_mixin
@@ -4956,7 +4997,7 @@ msgstr "Tijdregel Bron Mixin"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__time_rule_time_range
 msgid "Time Rule Time Range"
-msgstr ""
+msgstr "Tijdsbereik tijdregel"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_work_entry_type
@@ -5136,7 +5177,7 @@ msgstr "Totaal aantal dagen toegewezen."
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__is_time_rule_trimmed
 msgid "Trimmed by Time Rule"
-msgstr ""
+msgstr "Ingekort door tijdregel"
 
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.mail_activity_type_action_config_hr_holidays
@@ -5630,6 +5671,10 @@ msgid ""
 "in excess. The output unit may be finer than the condition unit (e.g. hour "
 "output on a day leave trims the source to sub-day)."
 msgstr ""
+"Je kunt een tijdtype definiëren dat wordt aangemaakt om de hoeveelheid "
+"overtollige tijd te tellen. De uitvoereenheid kan gedetailleerder zijn dan "
+"de voorwaarde-eenheid (bijv. uuruitvoer bij een dagverlof kort de bron in "
+"tot een deel van een dag)."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
@@ -5638,6 +5683,10 @@ msgid ""
 "missing to fulfill the condition. The output unit may be finer than the "
 "condition unit (e.g. hour output on a day leave trims the source to sub-day)."
 msgstr ""
+"Je kunt een tijdtype definiëren dat wordt aangemaakt om de ontbrekende tijd "
+"te tellen die nodig is om aan de voorwaarde te voldoen. De uitvoereenheid "
+"kan gedetailleerder zijn dan de voorwaarde-eenheid (bijv. uuruitvoer bij een "
+"dagverlof kort de bron in tot een deel van een dag)."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__carryover_options
@@ -5845,6 +5894,9 @@ msgid ""
 "have already been taken for this time type. Changing it now would affect "
 "existing employee balances."
 msgstr ""
+"Je kunt de instelling 'Duurtelling' niet wijzigen omdat er al een of meer "
+"verlofaanvragen voor dit tijdtype zijn opgenomen. Nu wijzigen zou gevolgen "
+"hebben voor bestaande verlofsaldo's van werknemers."
 
 #. module: hr_holidays
 #. odoo-python
@@ -6134,12 +6186,6 @@ msgstr "uur"
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "id"
-msgstr "id"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
@@ -6273,3 +6319,6 @@ msgstr "bevestigen"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "jaar"
+
+#~ msgid "id"
+#~ msgstr "id"

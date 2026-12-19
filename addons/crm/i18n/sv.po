@@ -26,17 +26,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-09-04 12:56+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-17 16:13+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
-"Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s19-4/crm/"
+"Language-Team: Swedish <https://translate.odoo.com/projects/odoo-s20-1/crm/"
 "sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_all_assigned_month_count
@@ -359,6 +359,30 @@ msgid ""
 "</t>\n"
 "        </t>"
 msgstr ""
+"<t>\n"
+"Hej <t t-out=\"object.partner_id and object.partner_id.name or ''\">Acme "
+"Corporation</t>,<br><br>\n"
+"Välkommen till <t t-out=\"object.company_id.name or ''\">My Company (San "
+"Francisco)</t>.\n"
+"Vi är glada att få träffa dig! Nu när du kommit igång, så kommer du att få "
+"upptäcka allt som <t t-out=\"object.company_id.name or ''\">My Company (San "
+"Francisco)</t> har att erbjuda. Mitt namn är <t t-out=\"object.user_id.name "
+"or ''\">Marc Demo</t> och jag kommer att hjälpa dig att få ut så mycket som "
+"möjligt ur Odoo. Vi kanske kan boka in en snabb demo någon gång snart?<br>\n"
+"Vänligen kontakta oss vid eventuella frågor eller funderingar!<br><br>\n"
+"Med vänliga hälsningar,<br>\n"
+"<t t-if=\"object.user_id\">\n"
+"    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
+"    <br>E-post: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@example.com</t>\n"
+"    <br>Telefon: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
+"t>\n"
+"</t>\n"
+"<t t-else=\"\">\n"
+"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
+"t>\n"
+"</t>\n"
+"        </t>"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_defaults
@@ -420,7 +444,7 @@ msgstr "Acceptera e-post från"
 #. module: crm
 #: model:ir.model,name:crm.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupper med åtkomstbehörighet"
 
 #. module: crm
 #. odoo-javascript
@@ -1356,7 +1380,7 @@ msgstr "Sammanställning"
 #. module: crm
 #: model:ir.model,name:crm.model_discuss_channel
 msgid "Discussion Channel"
-msgstr ""
+msgstr "Diskussionskanal"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_calendar_event__display_name
@@ -4776,7 +4800,7 @@ msgstr "t.ex. https://www.odoo.com"
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "e.g. john.doe@email.com"
-msgstr ""
+msgstr "t.ex. john.doe@email.com"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
@@ -4815,12 +4839,6 @@ msgstr "inkommande e-post"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_help
 msgid "join a Team."
 msgstr ""
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
 
 #. module: crm
 #. odoo-javascript
@@ -4879,12 +4897,6 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "typ"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "okänd"
 
@@ -4899,3 +4911,9 @@ msgstr "giltig e-postadress"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "giltigt telefonnummer"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "typ"

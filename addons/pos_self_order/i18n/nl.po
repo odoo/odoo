@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:53+0000\n"
 "PO-Revision-Date: 2026-08-31 19:13+0000\n"
 "Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -869,6 +869,12 @@ msgstr "Hele dag"
 
 #. module: pos_self_order
 #. odoo-python
+#: code:addons/pos_self_order/models/pos_order.py:0
+msgid "Full capacity reached for this timing slot, please select another one."
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-python
 #: code:addons/pos_self_order/models/pos_config.py:0
 msgid "Generic"
 msgstr "Generiek"
@@ -1086,6 +1092,14 @@ msgstr "Het lijkt erop dat"
 #: code:addons/pos_self_order/static/src/app/components/network_connectionLost_popup/network_connectionLost_popup.xml:0
 msgid "It seems that the network connection was lost."
 msgstr "Het lijkt erop dat de netwerkverbinding verbroken is."
+
+#. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
+msgid ""
+"It seems that the slot you selected is no longer available. Please select "
+"another one."
+msgstr ""
 
 #. module: pos_self_order
 #. odoo-python
@@ -1949,6 +1963,13 @@ msgstr "Dienst aan tafel"
 
 #. module: pos_self_order
 #. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
+#: code:addons/pos_self_order/static/src/app/pages/order_history_page/order_history_page.xml:0
+msgid "Service fee:"
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/timeout_popup/timeout_popup.xml:0
 msgid "Session Inactive"
 msgstr "Sessie inactief"
@@ -2355,12 +2376,6 @@ msgid "close"
 msgstr "sluiten"
 
 #. module: pos_self_order
-#. odoo-python
-#: code:addons/pos_self_order/models/pos_config.py:0
-msgid "each"
-msgstr "per stuk"
-
-#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.custom_link_tree
 msgid "empty = all points of sale"
 msgstr "leeg = alle kassasystemen"
@@ -2434,3 +2449,6 @@ msgstr "per extra eenheid"
 #: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
 msgid "x"
 msgstr "x"
+
+#~ msgid "each"
+#~ msgstr "per stuk"

@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-09-10 13:11+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-master/"
@@ -233,16 +233,6 @@ msgstr "A"
 msgid "A time rule must apply on at least one day or on public holidays."
 msgstr ""
 "Eine Zeitregel muss für mindestens einen Tag oder für Feiertage gelten."
-
-#. module: hr_work_entry
-#. odoo-python
-#: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
-msgid ""
-"A working schedule not linked to a company cannot have a country defined on "
-"one of its work entry types."
-msgstr ""
-"Ein Arbeitsplan, der nicht mit einem Unternehmen verknüpft ist, darf bei "
-"keinem seiner Arbeitseintragsarten ein Land definiert haben."
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_ge_work_entry_type_adoption_leave
@@ -3641,12 +3631,18 @@ msgid "Sick Time Off"
 msgstr "Krankheit"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "Kranheitstage (zu 80 % bezahlt)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "Krankheitsurlaub (unbezahlt)"
 
@@ -3928,10 +3924,8 @@ msgstr ""
 #: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
 msgid ""
 "The country of the work entry types linked to the attendances must be the "
-"same as the company's country."
+"same as the working schedule's country."
 msgstr ""
-"Das Land der mit den Anwesenheiten verknüpften Arbeitseintragsarten muss mit "
-"dem Land des Unternehmens übereinstimmen."
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -4820,3 +4814,17 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… und %d weitere"
+
+#~ msgid ""
+#~ "A working schedule not linked to a company cannot have a country defined "
+#~ "on one of its work entry types."
+#~ msgstr ""
+#~ "Ein Arbeitsplan, der nicht mit einem Unternehmen verknüpft ist, darf bei "
+#~ "keinem seiner Arbeitseintragsarten ein Land definiert haben."
+
+#~ msgid ""
+#~ "The country of the work entry types linked to the attendances must be the "
+#~ "same as the company's country."
+#~ msgstr ""
+#~ "Das Land der mit den Anwesenheiten verknüpften Arbeitseintragsarten muss "
+#~ "mit dem Land des Unternehmens übereinstimmen."

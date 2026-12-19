@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-04 17:45+0000\n"
+"POT-Creation-Date: 2026-12-18 17:53+0000\n"
 "PO-Revision-Date: 2026-08-31 17:39+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -31,9 +31,15 @@ msgstr "配置设置"
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_config__display_name
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_order__display_name
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_payment_method__display_name
+#: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_preset__display_name
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "显示名称"
+
+#. module: pos_online_payment_self_order
+#: model:ir.model,name:pos_online_payment_self_order.model_pos_preset
+msgid "Easily load a set of configuration options"
+msgstr ""
 
 #. module: pos_online_payment_self_order
 #: model:ir.model,name:pos_online_payment_self_order.model_ir_http
@@ -46,6 +52,7 @@ msgstr "HTTP 路由"
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_payment_method__id
+#: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_preset__id
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
@@ -160,6 +167,12 @@ msgid ""
 msgstr ""
 "POS 配置中用于自助终端的在线支付方法必须至少有一个已发布的支付提供商支持该 "
 "POS 配置的币别。"
+
+#. module: pos_online_payment_self_order
+#. odoo-python
+#: code:addons/pos_online_payment_self_order/models/pos_order.py:0
+msgid "This timing slot is already passed, please select another one."
+msgstr ""
 
 #. module: pos_online_payment_self_order
 #: model:ir.model.fields,field_description:pos_online_payment_self_order.field_pos_order__use_self_order_online_payment

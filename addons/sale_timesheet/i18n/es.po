@@ -15,10 +15,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 19:48+0000\n"
+"POT-Creation-Date: 2026-12-18 17:53+0000\n"
+"PO-Revision-Date: 2026-12-15 13:05+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
-"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s20-1/"
 "sale_timesheet/es/>\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -112,7 +112,7 @@ msgstr ""
 #. module: sale_timesheet
 #: model:ir.actions.report,print_report_name:sale_timesheet.timesheet_report_account_move
 msgid "('%s Timesheets' % (object.name))"
-msgstr ""
+msgstr "('Partes de horas de %s' % (object.name))"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,job_details:sale_timesheet.job_engineer
@@ -270,7 +270,7 @@ msgstr ""
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.report_timesheet_sale_timesheet
 msgid "<span>Sales Order Item: </span>"
-msgstr ""
+msgstr "<span>Artículo del pedido de venta: </span>"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_rating:sale_timesheet.job_engineer
@@ -351,6 +351,14 @@ msgid ""
 "this line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
+"Según la configuración del producto, la cantidad entregada se puede calcular "
+"de forma automática mediante uno de estos mecanismos:\n"
+"  - Manual: la cantidad se establece de forma manual en la línea\n"
+"  - Analítica de Gastos: la cantidad es la suma de los gastos registrados\n"
+"  - Partes de horas: la cantidad es la suma de horas registradas en las "
+"tareas vinculadas a esta línea\n"
+"  - Movimientos de inventario: la cantidad proviene de los pickings "
+"confirmados\n"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -415,6 +423,20 @@ msgid ""
 "done\"\n"
 "spirit. To be successful, you will have solid solving problem skills."
 msgstr ""
+"Como empleado de nuestra empresa, <b>colaborarás con cada departamento\n"
+"para crear e implementar productos disruptivos.</b> Ven a trabajar a una "
+"empresa en crecimiento\n"
+"que ofrece excelentes beneficios y oportunidades para avanzar y aprender\n"
+"junto a líderes consolidados. Buscamos a un miembro del equipo con "
+"experiencia y\n"
+"destacado.\n"
+"<br><br>\n"
+"Este puesto es tanto <b>creativo como riguroso</b> por naturaleza; "
+"necesitarás pensar\n"
+"de forma innovadora. Esperamos que el candidato sea proactivo y tenga un "
+"espíritu\n"
+"resolutivo. Para triunfar necesitas contar con habilidades sólidas "
+"habilidades para resolver problemas."
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -611,7 +633,7 @@ msgstr "Empleado"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_hr_employee_departure
 msgid "Employee Departure"
-msgstr ""
+msgstr "Baja/salida del empleado"
 
 #. module: sale_timesheet
 #: model:ir.model.fields.selection,name:sale_timesheet.selection__project_project__pricing_type__employee_rate
@@ -773,7 +795,7 @@ msgstr "Facturación"
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_project_task__is_project_map_empty
 msgid "Is Project map empty"
-msgstr "¿El mapa del proyecto está vacío?"
+msgstr "El mapa del proyecto está vacío"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,field_description:sale_timesheet.field_account_analytic_line__is_so_line_edited
@@ -788,7 +810,7 @@ msgstr "Asiento contable"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_reversal
 msgid "Journal Entry Reversal"
-msgstr ""
+msgstr "Reversión del asiento contable"
 
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_line
@@ -870,7 +892,7 @@ msgstr "Servicios por hitos"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.hr_timesheet_line_search
 msgid "Mine"
-msgstr ""
+msgstr "Mío"
 
 #. module: sale_timesheet
 #: model_terms:hr.job,website_description:sale_timesheet.job_engineer
@@ -965,6 +987,8 @@ msgid ""
 "Notify the salesperson about an upsell opportunity when completed work "
 "exceeds"
 msgstr ""
+"Notificar al comercial sobre una oportunidad de venta adicional cuando el "
+"trabajo completado supere"
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__timesheet_revenues
@@ -975,12 +999,12 @@ msgstr ""
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__billable_time
 msgid "Number of hours/days linked to a SOL."
-msgstr "Número de horas/días vinculados a una línea de pedido de venta"
+msgstr "Número de horas/días vinculados a una línea de pedido de venta."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_timesheets_analysis_report__non_billable_time
 msgid "Number of hours/days not linked to a SOL."
-msgstr "Número de horas/días no vinculados a una línea de pedido de venta"
+msgstr "Número de horas/días no vinculados a una línea de pedido de venta."
 
 #. module: sale_timesheet
 #: model:ir.model.fields,help:sale_timesheet.field_sale_advance_payment_inv__date_end_invoice_timesheet
@@ -1279,7 +1303,7 @@ msgstr "Servicios"
 #. module: sale_timesheet
 #: model:ir.model,name:sale_timesheet.model_account_move_send
 msgid "Shared Send Invoice Wizard Functions"
-msgstr ""
+msgstr "Funciones compartidas del asistente de envío de facturas"
 
 #. module: sale_timesheet
 #: model:hr.job,name:sale_timesheet.job_engineer
@@ -1474,13 +1498,13 @@ msgstr "Partes de horas (precio fijo)"
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Manual)"
-msgstr ""
+msgstr "Partes de horas (manual)"
 
 #. module: sale_timesheet
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Milestones)"
-msgstr ""
+msgstr "Partes de horas (hitos)"
 
 #. module: sale_timesheet
 #. odoo-python
@@ -1492,7 +1516,7 @@ msgstr "Partes de horas (no facturables)"
 #. odoo-python
 #: code:addons/sale_timesheet/models/account_analytic_line.py:0
 msgid "Timesheets (Time & Materials)"
-msgstr ""
+msgstr "Partes de horas (tiempo y materiales)"
 
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.timesheets_analysis_report_pivot_invoice_type
@@ -1695,10 +1719,7 @@ msgstr "no facturable"
 #. module: sale_timesheet
 #: model_terms:ir.ui.view,arch_db:sale_timesheet.view_product_timesheet_form
 msgid "of the hours sold."
-msgstr ""
+msgstr "de las horas vendidas."
 
-#. module: sale_timesheet
-#. odoo-python
-#: code:addons/sale_timesheet/models/account_move.py:0
-msgid "project_id"
-msgstr "project_id"
+#~ msgid "project_id"
+#~ msgstr "project_id"

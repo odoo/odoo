@@ -16,17 +16,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-09-11 11:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
+"PO-Revision-Date: 2026-12-18 17:07+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
-"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/mail/"
-"nl/>\n"
+"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s20-1/mail/nl/"
+">\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.module.module,description:base.module_mail
@@ -1191,7 +1191,7 @@ msgstr ""
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_member_indices_chat_check
 msgid "A chat must have member indices."
-msgstr ""
+msgstr "Een chat moet lidindices hebben."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_member_indices_unique
@@ -2457,7 +2457,7 @@ msgstr "Bijlagelinks"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/store_plugin.js:0
 msgid "Attachment not found"
-msgstr ""
+msgstr "Bijlage niet gevonden"
 
 #. module: mail
 #. odoo-javascript
@@ -2717,13 +2717,14 @@ msgstr "Samenstelling batch"
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Batch log cannot support attachments that is not a per-document dict"
-msgstr ""
+msgstr "Batchlogboek ondersteunt geen bijlagen die geen dict per document zijn"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Batch log cannot support recipients that is not a per-document dict"
 msgstr ""
+"Batchlogboek ondersteunt geen ontvangers die geen dict per document zijn"
 
 #. module: mail
 #. odoo-python
@@ -2731,6 +2732,7 @@ msgstr ""
 msgid ""
 "Batch log cannot support tracking values that is not a per-document dict"
 msgstr ""
+"Batchlogboek ondersteunt geen traceerwaarden die geen dict per document zijn"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_activity_plan_template__delay_from__before_plan_date
@@ -2997,7 +2999,6 @@ msgstr "Oproep-artefact"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/call_debrief/call_debrief.js:0
-#, fuzzy
 msgid "Call Debrief"
 msgstr "Oproepoverzicht"
 
@@ -3023,7 +3024,7 @@ msgstr "Gespreksgeschiedenis"
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/discuss_call_history_indicators/discuss_call_history_indicators_field.js:0
 msgid "Call Recording Indicators"
-msgstr ""
+msgstr "Indicatoren voor gespreksopname"
 
 #. module: mail
 #. odoo-javascript
@@ -4679,6 +4680,11 @@ msgid "Default User"
 msgstr "Standaard gebruiker"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4992,7 +4998,6 @@ msgstr "Bespreken: kanaallid dempen opheffen"
 
 #. module: mail
 #: model:ir.actions.server,name:mail.ir_cron_discuss_channel_sync_last_interest_dt_ir_actions_server
-#, fuzzy
 msgid "Discuss: sync channel last interest"
 msgstr "Chat: laatste gebeurtenis in kanaal synchroniseren"
 
@@ -5046,6 +5051,7 @@ msgstr "Waarschuwing negeren"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -5422,7 +5428,7 @@ msgstr "Bewerken"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Edit Client Bundle"
-msgstr ""
+msgstr "Clientbundel bewerken"
 
 #. module: mail
 #. odoo-javascript
@@ -5542,7 +5548,7 @@ msgstr "E-mail bulkmailing"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__email_notification_allow_header
 msgid "Email Notification Allow Header"
-msgstr ""
+msgstr "Koptekst voor e-mailmelding toestaan"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_compose_message__email_layout_xmlid
@@ -6898,6 +6904,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -8412,7 +8419,6 @@ msgstr "Log stap:"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_users__login
-#, fuzzy
 msgid "Login"
 msgstr "Gebruikersnaam"
 
@@ -8715,6 +8721,12 @@ msgstr "Markeren als voltooid"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Mark as read"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/core/common/message_model.js:0
 msgid "Marked as unread"
 msgstr "Gemarkeerd als ongelezen"
@@ -8809,7 +8821,7 @@ msgstr "Aantal leden"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__member_indices
 msgid "Member Indices"
-msgstr ""
+msgstr "Lidindices"
 
 #. module: mail
 #. odoo-javascript
@@ -8909,6 +8921,7 @@ msgstr "Bericht %(thread name)s…"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 #: code:addons/mail/static/src/core/public_web/messaging_menu/messaging_menu_item.js:0
 msgid "Message Actions"
 msgstr "Berichtacties"
@@ -8955,7 +8968,7 @@ msgstr "Berichtmelding"
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__ir_ui_view__technical_usage__mail_post_source
 msgid "Message Post Source"
-msgstr ""
+msgstr "Bron van geplaatst bericht"
 
 #. module: mail
 #: model:ir.model,name:mail.model_mail_message_reaction
@@ -10192,6 +10205,8 @@ msgstr "Alleen beheerders mogen e-mailberichten exporteren"
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"Alleen beheerders kunnen de velden 'model', 'res_id' en 'message_type' "
+"wijzigen."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10222,7 +10237,7 @@ msgstr "Alleen kanalen kunnen alleen-lezen zijn."
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_member_indices_channel_check
 msgid "Only chat should have member indices."
-msgstr ""
+msgstr "Alleen een chat mag lidindices hebben."
 
 #. module: mail
 #. odoo-python
@@ -10383,6 +10398,12 @@ msgstr "Eigenaar openen"
 #: code:addons/mail/static/src/core/web/message_patch.js:0
 msgid "Open card"
 msgstr "Kaart openen"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
+msgid "Open document"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -11275,6 +11296,7 @@ msgstr ""
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Posting with tracking should be done using tracking message type"
 msgstr ""
+"Plaatsen met tracering moet gebeuren met het berichttype voor tracering"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_notification_layout
@@ -11943,6 +11965,8 @@ msgid ""
 "Replace the default SFU client bundle, it should be compatible with the SFU "
 "server you are using"
 msgstr ""
+"Vervang de standaard SFU-clientbundel; deze moet compatibel zijn met de SFU-"
+"server die je gebruikt"
 
 #. module: mail
 #. odoo-javascript
@@ -12240,12 +12264,12 @@ msgstr "Rtc-sessie"
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__sfu_client_source
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form_sfu_client_source
 msgid "SFU Client Bundle"
-msgstr ""
+msgstr "SFU-clientbundel"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__sfu_client_source
 msgid "SFU JS client bundle loaded by every SFU participant"
-msgstr ""
+msgstr "SFU JS-clientbundel die door elke SFU-deelnemer wordt geladen"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__sfu_server_url
@@ -12320,6 +12344,7 @@ msgstr "Opslaan als sjabloon"
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Save detailed RTC connection logs for troubleshooting."
 msgstr ""
+"Gedetailleerde RTC-verbindingslogboeken opslaan voor probleemoplossing."
 
 #. module: mail
 #. odoo-javascript
@@ -12531,7 +12556,6 @@ msgstr "Gesprekken zoeken"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/search_input.xml:0
-#, fuzzy
 msgid "Search is loading..."
 msgstr "Zoekopdracht wordt geladen..."
 
@@ -13075,7 +13099,7 @@ msgstr "Sneltoets"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
 msgid "Show %(count)s more"
-msgstr ""
+msgstr "Nog %(count)s weergeven"
 
 #. module: mail
 #. odoo-javascript
@@ -13923,7 +13947,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "De oproepuitnodiging moet bij het kanaal van het lid horen."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -15128,12 +15152,13 @@ msgstr "Onbekende fout: %(error)s"
 #: code:addons/mail/controllers/messaging_menu.py:0
 msgid "Unknown messaging menu filter %(filter_id)s for tab %(tab_id)s"
 msgstr ""
+"Onbekende filter %(filter_id)s in berichtenmenu voor tabblad %(tab_id)s"
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/controllers/messaging_menu.py:0
 msgid "Unknown messaging menu tab %(tab_id)s"
-msgstr ""
+msgstr "Onbekend tabblad %(tab_id)s in berichtenmenu"
 
 #. module: mail
 #. odoo-javascript
@@ -15346,7 +15371,7 @@ msgstr "Aangepaste e-mailservers gebruiken"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__use_custom_sfu_client
 msgid "Use Custom SFU Bundle"
-msgstr ""
+msgstr "Aangepaste SFU-bundel gebruiken"
 
 #. module: mail
 #. odoo-javascript
@@ -15512,7 +15537,6 @@ msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_users__login
-#, fuzzy
 msgid "Used to log into the system"
 msgstr "Wordt gebruikt om in te loggen op het systeem"
 
@@ -16115,7 +16139,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/views/fields/properties/property_definition.xml:0
 msgid "Whether or not this Property Field is tracked on change"
-msgstr ""
+msgstr "Of dit eigenschapsveld wel of niet wordt gevolgd bij wijzigingen"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity_type__kpi_provider_visibility
@@ -16141,7 +16165,6 @@ msgstr "Of je nu alle ontvangers wilt weergeven of alleen de belangrijkste."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_access__operation
-#, fuzzy
 msgid "Which operation(s) this access applies to, a subset of 'crud'."
 msgstr ""
 "Op welke bewerking(en) deze toegang van toepassing is, een subset van 'crud'."
@@ -16314,13 +16337,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to delete this attachment."
-msgstr ""
+msgstr "Je hebt geen rechten om deze bijlage te verwijderen."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Je mag dit geplande bericht niet verzenden"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16472,7 +16501,7 @@ msgstr "Je kunt geen berichten vastspelden in een alleen-lezen kanaal."
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "You cannot post on this record."
-msgstr ""
+msgstr "Je kunt geen berichten plaatsen op dit record."
 
 #. module: mail
 #. odoo-python
@@ -17077,12 +17106,6 @@ msgid "has just assigned you the following activity on document"
 msgstr "heeft zojuist de volgende activiteit aan je toegewezen in het document"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "id"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -17457,3 +17480,6 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privé"
+
+#~ msgid "id"
+#~ msgstr "id"

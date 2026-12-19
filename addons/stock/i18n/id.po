@@ -17,17 +17,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-09-04 04:09+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-16 05:33+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
-"Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s20-1/"
 "stock/id/>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
@@ -229,6 +229,9 @@ msgid ""
 "1. Empty/transfer the stock to its sublocations.\n"
 "2. Set %(name)s as \"Virtual\"."
 msgstr ""
+"%(name)s masih memiliki stok.\n"
+"1. Kosongkan/transfer stok ke sublokasinya.\n"
+"2. Atur %(name)s menjadi \"Virtual\"."
 
 #. module: stock
 #. odoo-python
@@ -356,7 +359,7 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_view_form
 msgid "(computed:"
-msgstr ""
+msgstr "(terhitung:"
 
 #. module: stock
 #. odoo-python
@@ -489,7 +492,7 @@ msgstr "1 Minggu"
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__lot_label_layout__print_format__4x12
 msgid "4 x 12 per page"
-msgstr ""
+msgstr "4 x 12 per halaman"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
@@ -497,6 +500,8 @@ msgid ""
 "<br/>\n"
 "                        Want to speed up operations?"
 msgstr ""
+"<br/>\n"
+"                        Ingin mempercepat operasi?"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -842,7 +847,7 @@ msgstr "<span class=\"o_stat_text\">Kapasitas Storage</span>"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
 msgid "<span class=\"o_stat_text\">Sublocations</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Sublokasi</span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -1945,7 +1950,7 @@ msgstr "Tersedia"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.js:0
 msgid "Available Inventory"
-msgstr ""
+msgstr "Inventori yang Tersedia"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_product_search_form_view
@@ -2029,7 +2034,7 @@ msgstr "Barcode"
 #. module: stock
 #: model:ir.ui.menu,name:stock.menu_wms_barcode_nomenclature_all
 msgid "Barcode Formats"
-msgstr ""
+msgstr "Format Barcode"
 
 #. module: stock
 #: model:ir.model,name:stock.model_barcode_rule
@@ -2196,7 +2201,7 @@ msgstr "Jumlah Besar"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__bulk_volume
 msgid "Bulk Volume"
-msgstr ""
+msgstr "Volume Bulk"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__weight_bulk
@@ -2258,12 +2263,12 @@ msgstr ""
 #. module: stock
 #: model:ir.model,name:stock.model_report_stock_fleet_report_cmr_batch
 msgid "CMR Batch Report"
-msgstr ""
+msgstr "Laporan Batch CMR"
 
 #. module: stock
 #: model:ir.model,name:stock.model_report_stock_fleet_report_cmr
 msgid "CMR Report"
-msgstr ""
+msgstr "Laporan CMR"
 
 #. module: stock
 #. odoo-python
@@ -2839,6 +2844,8 @@ msgid ""
 "Create new putaway rules to automatically dispatch specific products to "
 "their appropriate destination locations upon receipt."
 msgstr ""
+"Buat aturan penyimpanan baru untuk memindahkan produk tertentu secara "
+"otomatis ke lokasi tujuan yang semestinya pada saat barang diterima."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -3690,7 +3697,7 @@ msgstr "Rute tujuan"
 #: model:ir.actions.act_window,name:stock.stock_quant_action
 #: model:ir.ui.menu,name:stock.menu_valuation
 msgid "Detailed Inventory"
-msgstr ""
+msgstr "Inventaris Mendetail"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_picking_detailed_moves
@@ -3851,6 +3858,8 @@ msgid ""
 "Display instructions tailored to the customer or vendor on inventory "
 "operations."
 msgstr ""
+"Tampilkan instruksi khusus pelanggan atau vendor tertentu pada operasi "
+"inventaris."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_package_type__package_use__disposable
@@ -3998,7 +4007,7 @@ msgstr "Aktifkan Transfer Batch, Wave, dan Cluster"
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__snoozed_until
 #: model:ir.model.fields,field_description:stock.field_stock_picking_batch__end_date
 msgid "End Date"
-msgstr ""
+msgstr "Tanggal Berakhir"
 
 #. module: stock
 #: model_terms:digest.tip,tip_description:stock.digest_tip_stock_0
@@ -4295,7 +4304,7 @@ msgstr "Forecasted Weight"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/product_line/product_line.xml:0
 msgid "Forecasted report"
-msgstr ""
+msgstr "Prakiraan laporan"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_replenishment_info__product_max_qty
@@ -4730,6 +4739,8 @@ msgid ""
 "If set to Automatic, put pickings into batches as they are confirmed when "
 "possible."
 msgstr ""
+"Jika diatur ke Otomatis, atur picking menjadi batch jika sudah ada "
+"konfirmasi bahwa picking batch dapat dilakukan."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__result_package_id
@@ -4761,8 +4772,8 @@ msgid ""
 "If the active field is set to False, it will allow you to hide the "
 "orderpoint without removing it."
 msgstr ""
-"Jika kolom aktif distel ke Salah, Anda dapat menyembunyikan orderpoint tanpa "
-"menghapusnya."
+"Jika field aktif diatur ke False, Anda dapat menyembunyikan titik order "
+"tanpa menghapusnya."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_route__active
@@ -5254,7 +5265,7 @@ msgstr "Lokasi Stok Persediaan"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Inventory Locations"
-msgstr ""
+msgstr "Lokasi Inventaris"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_location__usage__inventory
@@ -5270,12 +5281,12 @@ msgstr "Lokasi Kerugian Persediaan"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_outgoing
 msgid "Inventory Moves (deliveries)"
-msgstr ""
+msgstr "Pergerakan Inventaris (pengiriman)"
 
 #. module: stock
 #: model:ir.actions.act_window,name:stock.stock_move_action_incoming
 msgid "Inventory Moves (receipts)"
-msgstr ""
+msgstr "Pergerakan Inventaris (penerimaan)"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__inventory_name
@@ -5310,7 +5321,7 @@ msgstr "Rute Inventaris"
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_stock_rules_report
 msgid "Inventory Rules Report"
-msgstr ""
+msgstr "Laporan Aturan Inventaris"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_form_editable
@@ -5386,7 +5397,7 @@ msgstr "Apakah Ditandatangani"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__is_snoozed
 msgid "Is Snoozed"
-msgstr ""
+msgstr "Ditunda"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move_line__is_entire_pack
@@ -5924,7 +5935,7 @@ msgstr "Nama Lokasi Ke"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 msgid "Location Tree"
-msgstr ""
+msgstr "Bagan Lokasi"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_location__usage
@@ -6016,7 +6027,7 @@ msgstr "Nomor Lot"
 #: code:addons/stock/controllers/template.py:0
 #: model:ir.model.fields,field_description:stock.field_stock_quant__lot_name
 msgid "Lot or Serial Number"
-msgstr ""
+msgstr "Nomor Lot atau Seri"
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__picking_label_type__label_type__lots
@@ -6131,7 +6142,7 @@ msgstr ""
 #. module: stock
 #: model:ir.actions.act_window,name:stock.action_product_replenish
 msgid "Low on inventory? Let's replenish."
-msgstr ""
+msgstr "Stok mulai menipis? Ayo isi ulang."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__mto_pull_id
@@ -6410,7 +6421,7 @@ msgstr "Mode"
 #. odoo-javascript
 #: code:addons/stock/static/src/widgets/popover_widget.xml:0
 msgid "More information"
-msgstr ""
+msgstr "Info selengkapnya"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_label_layout__move_ids
@@ -6761,7 +6772,7 @@ msgstr "Tidak ada peraturan penyimpanan yang ditemukan. Ayo buat satu!"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_view_help
 msgid "No receipts yet! Create a new one."
-msgstr ""
+msgstr "Belum ada penerimaan! Buat yang baru."
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_orderpoint
@@ -6828,7 +6839,7 @@ msgstr "Tidak Tersedia"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
 msgid "Not Snoozed"
-msgstr "Tidak di-Snooze"
+msgstr "Tidak Ditunda"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
@@ -6847,12 +6858,15 @@ msgid ""
 "Nothing to relocate: please check the selected quantities' locations and "
 "packages."
 msgstr ""
+"Tidak ada yang dapat direlokasi: periksa lokasi dan paket kuantitas yang "
+"dipilih."
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Nothing to relocate: please check the selected quantities' locations."
 msgstr ""
+"Tidak ada yang dapat direlokasi: periksa lokasi kuantitas yang dipilih."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__res_company__annual_inventory_month__11
@@ -7911,7 +7925,7 @@ msgstr "Cetak label sebagai:"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/out_line/out_line.xml:0
 msgid "Print labels"
-msgstr ""
+msgstr "Cetak label"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_label_layout__print_packaging
@@ -8184,13 +8198,13 @@ msgstr "Produk dengan Pelacakan"
 #. odoo-python
 #: code:addons/stock/controllers/template.py:0
 msgid "Product/Display Name"
-msgstr ""
+msgstr "Produk/Nama Tampilan"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/controllers/template.py:0
 msgid "Product/ID"
-msgstr ""
+msgstr "Produk/ID"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_product__property_stock_production
@@ -8637,7 +8651,7 @@ msgstr "Alasan untuk relokasi"
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_info
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__snooze_reason
 msgid "Reason for snoozing this orderpoint."
-msgstr ""
+msgstr "Alasan penundaan di titik order ini."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__stock_picking_type__code__incoming
@@ -8726,6 +8740,9 @@ msgid ""
 "                            locations management traceability, quality "
 "control, etc."
 msgstr ""
+"Kurangi tingkat kehabisan stok dengan peringatan, aplikasi barcode, "
+"proposisi pemulihan,\n"
+"                        pelacakan manajemen lokasi, QC, dsb."
 
 #. module: stock
 #. odoo-javascript
@@ -8805,13 +8822,13 @@ msgstr "Relokasi stok Anda"
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Relocation Request"
-msgstr ""
+msgstr "Permintaan Relokasi"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "Relocation Request: %(message)s"
-msgstr ""
+msgstr "Permintaan Relokasi: %(message)s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_internal_search
@@ -9013,7 +9030,7 @@ msgstr "Laporan"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_quant_relocate_view_form
 msgid "Request Relocation"
-msgstr ""
+msgstr "Minta Relokasi"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_quant_tree_inventory_editable
@@ -9151,7 +9168,7 @@ msgstr "Slip Pengembalian"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "Return Type"
-msgstr ""
+msgstr "Tipe Pengembalian"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__return_id
@@ -9827,7 +9844,7 @@ msgstr "Pengiriman"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Shipping Information"
-msgstr ""
+msgstr "Informasi Pengiriman"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__move_type
@@ -9840,7 +9857,7 @@ msgstr "Kebijakan Pengiriman"
 #: model:ir.model.fields,field_description:stock.field_stock_package__shipping_volume
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Shipping Volume"
-msgstr ""
+msgstr "Volume Pengiriman"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__shipping_weight
@@ -10041,27 +10058,27 @@ msgstr "Tunda"
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_info
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
 msgid "Snooze Info"
-msgstr ""
+msgstr "Info Penundaan"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_snooze
 msgid "Snooze Orderpoint"
-msgstr "Snooze Orderpoint"
+msgstr "Tunda Titik Order"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snooze_reason
 msgid "Snooze Reason"
-msgstr ""
+msgstr "Alasan Penundaan"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_orderpoint_snooze__predefined_date
 msgid "Snooze for"
-msgstr "Snooze untuk"
+msgstr "Tunda untuk"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__snoozed_until
 msgid "Snoozed"
-msgstr "Snooze"
+msgstr "Ditunda"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_zero_demand_confirmation
@@ -10302,7 +10319,7 @@ msgstr "Operasi Stok"
 #. module: stock
 #: model:ir.model,name:stock.model_stock_orderpoint_suggest
 msgid "Stock Orderpoint Min-Max Suggestion"
-msgstr "Saran Min-Maks Titik Pemesanan Stok"
+msgstr "Saran Min-Maks Titik Order Stok"
 
 #. module: stock
 #: model:ir.model,name:stock.model_stock_package_destination
@@ -10511,7 +10528,7 @@ msgstr "Sublokasi"
 #: model_terms:ir.ui.view,arch_db:stock.view_location_search
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse
 msgid "Sublocations"
-msgstr ""
+msgstr "Sublokasi"
 
 #. module: stock
 #. odoo-javascript
@@ -10623,12 +10640,14 @@ msgstr ""
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__weight_uom_rounding
 msgid "Technical field indicating weight's number of decimal places"
-msgstr ""
+msgstr "Field teknis yang menunjukkan jumlah angka desimal berat"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__weight_is_kg
 msgid "Technical field indicating whether weight uom is kg or not (i.e. lb)"
 msgstr ""
+"Field teknis yang menunjukkan apakah satuan ukurnya kg atau bukan (misalnya "
+"lb)"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__show_check_availability
@@ -11033,7 +11052,7 @@ msgstr "Peraturan stok yang membuat pergerakan stok ini"
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "The transfer request has been created"
-msgstr ""
+msgstr "Permintaan transfer telah dibuat"
 
 #. module: stock
 #. odoo-python
@@ -11224,6 +11243,8 @@ msgid ""
 "This note is added to receipt orders (e.g., where to store the product in "
 "the warehouse)."
 msgstr ""
+"Catatan ini ditambahkan ke order penerimaan (misalnya lokasi penyimpanan "
+"produk di gudang)."
 
 #. module: stock
 #. odoo-python
@@ -11501,12 +11522,12 @@ msgstr "Total Reservasi"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Total Shipping Volume"
-msgstr ""
+msgstr "Total Volume Pengiriman"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.vpicktree
 msgid "Total Shipping Weight"
-msgstr ""
+msgstr "Total Berat Pengiriman"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__shipping_volume
@@ -11514,6 +11535,8 @@ msgid ""
 "Total Volume of packages.Packages with no shipping volume specified will "
 "default to their inner pacakages' or products' total volume. "
 msgstr ""
+"Total Volume paket. Paket yang tidak mencantumkan volume pengiriman akan "
+"diatur secara default ke total volume isi paket atau produk. "
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_product_category__total_route_ids
@@ -11523,18 +11546,18 @@ msgstr "Total rute"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__bulk_volume
 msgid "Total volume of products which are not in a package."
-msgstr ""
+msgstr "Total volume produk yang tidak ada di dalam paket."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__shipping_volume
 #: model:ir.model.fields,help:stock.field_stock_package__volume
 msgid "Total volume of the package."
-msgstr ""
+msgstr "Total volume paket."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package__weight
 msgid "Total weight of all the products contained in the package."
-msgstr ""
+msgstr "Total berat semua produk yang ada di dalam paket."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__shipping_weight
@@ -11560,7 +11583,7 @@ msgstr "Total berat dari paket"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__weight
 msgid "Total weight of the products in the picking."
-msgstr ""
+msgstr "Total berat produk dalam picking."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
@@ -11904,7 +11927,7 @@ msgstr "Batalkan Reservasi"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_warehouse_orderpoint_tree_editable
 msgid "Unsnooze"
-msgstr ""
+msgstr "Batalkan Penundaan"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__unwanted_replenish
@@ -12081,7 +12104,7 @@ msgstr "Terlihat untuk semua"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__volume
 msgid "Volume"
-msgstr ""
+msgstr "Volume"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_picking__shipping_volume
@@ -12091,13 +12114,13 @@ msgstr "Volume untuk Pengiriman"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Volume for shipping"
-msgstr ""
+msgstr "Volume pengiriman"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__volume_uom_name
 #: model:ir.model.fields,field_description:stock.field_stock_picking__volume_uom_name
 msgid "Volume unit of measure label"
-msgstr ""
+msgstr "Label satuan ukur volume"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -12160,6 +12183,7 @@ msgstr "Menunggu Transfer"
 #: model:ir.model.fields,field_description:stock.field_stock_rule__warehouse_id
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse__name
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock.quant_search_view
 #: model_terms:ir.ui.view,arch_db:stock.replenishment_option_tree_view
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:stock.stock_reorder_report_search
@@ -12312,7 +12336,7 @@ msgstr "Berat untuk Pengiriman"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_form
 msgid "Weight for shipping"
-msgstr ""
+msgstr "Berat pengiriman"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_package_type__base_weight
@@ -12482,7 +12506,7 @@ msgstr "Apakah pergerakan ditambahkan setelah konfirmasi picking"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse_orderpoint__is_snoozed
 msgid "Whether this orderpoint is snoozed or not."
-msgstr ""
+msgstr "Apakah titik order ini ditunda atau tidak."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package_type__width
@@ -12599,7 +12623,8 @@ msgstr "Anda dapat :"
 #: code:addons/stock/models/stock_orderpoint.py:0
 msgid "You can not create a snoozed orderpoint that is not manually triggered."
 msgstr ""
-"Anda tidak dapat membuat snoozed orderpoint yang tidak secara manual dipicu."
+"Anda tidak dapat membuat titik order tertunda yang tidak dipicu secara "
+"manual."
 
 #. module: stock
 #. odoo-python
@@ -12652,8 +12677,8 @@ msgid ""
 "You can only snooze manual orderpoints. You should rather archive 'auto-"
 "trigger' orderpoints if you do not want them to be triggered."
 msgstr ""
-"Anda hanya dapat snooze orderpoint yang manual. Anda sebaiknya mengarsip "
-"'auto-trigger' orderpoint bila Anda tidak ingin mereka dipicu."
+"Anda hanya dapat menunda titik order manual. Sebaiknya arsipkan titik order "
+"'pemicu otomatis' bila Anda tidak ingin titik order tersebut dipicu."
 
 #. module: stock
 #. odoo-python
@@ -12741,6 +12766,8 @@ msgstr ""
 msgid ""
 "You cannot create a lot number for untracked products. (%(product_name)s)"
 msgstr ""
+"Anda tidak dapat membuat nomor lot untuk produk yang tidak dilacak. (%"
+"(product_name)s)"
 
 #. module: stock
 #. odoo-python
@@ -12900,7 +12927,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/wizard/stock_quant_relocate.py:0
 msgid "You need to create an internal operation type for your warehouse."
-msgstr ""
+msgstr "Anda harus membuat tipe operasi internal untuk gudang."
 
 #. module: stock
 #. odoo-python
@@ -13217,7 +13244,7 @@ msgstr "mis. PO0032"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_picking_type_form
 msgid "e.g. Receipts"
-msgstr ""
+msgstr "cth: Penerimaan"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_move_line_operation_tree
@@ -13254,13 +13281,6 @@ msgstr "fifo"
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_scrap_form_view
 msgid "from location"
 msgstr "dari lokasi"
-
-#. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "id"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -13380,3 +13400,6 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
+
+#~ msgid "id"
+#~ msgstr "id"

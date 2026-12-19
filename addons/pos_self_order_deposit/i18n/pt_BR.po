@@ -7,13 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-12-04 17:38+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"PO-Revision-Date: 2026-12-14 23:33+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
+"s20-1/pos_self_order_deposit/pt_BR/>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Language: pt_BR\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_self_order_deposit
 #: model:ir.module.module,description:base.module_pos_self_order_deposit
@@ -24,6 +27,13 @@ msgid ""
 "- Displays deposit prices on product cards, in the cart, and in order history.\n"
 "- Automatically adds deposit lines when products are added to the cart.\n"
 msgstr ""
+"\n"
+"\n"
+"Este módulo adiciona suporte a depósitos ao Autoatendimento do PDV:\n"
+"- Exibe os preços de depósito nos cartões de produtos, no carrinho e no "
+"histórico de pedidos.\n"
+"- Adiciona linhas de depósito automaticamente quando os produtos são "
+"adicionados ao carrinho.\n"
 
 #. module: pos_self_order_deposit
 #. odoo-python
@@ -32,58 +42,61 @@ msgid ""
 "'%(product)s' is available in Self Order, so its deposit '%(deposit)s' needs"
 " to be available too, since it is added automatically."
 msgstr ""
+"'%(product)s' está disponível no autoatendimento, portanto seu depósito '%"
+"(deposit)s' também precisa estar disponível, já que é adicionado "
+"automaticamente."
 
 #. module: pos_self_order_deposit
 #: model:ir.module.module,summary:base.module_pos_self_order_deposit
 msgid "Add deposit lines to the self order cart"
-msgstr ""
+msgstr "Adicionar linhas de depósito ao carrinho de autoatendimento"
 
 #. module: pos_self_order_deposit
 #. odoo-javascript
 #: code:addons/pos_self_order_deposit/static/src/app/pages/cart_page/cart_page.xml:0
 #: code:addons/pos_self_order_deposit/static/src/app/pages/order_history_page/order_history_page.xml:0
 msgid "Deposits:"
-msgstr ""
+msgstr "Depósitos:"
 
 #. module: pos_self_order_deposit
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_config__display_name
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_order__display_name
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_product_template__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Exibir Nome"
 
 #. module: pos_self_order_deposit
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_config__id
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_pos_order__id
 #: model:ir.model.fields,field_description:pos_self_order_deposit.field_product_template__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pos_self_order_deposit
 #. odoo-python
 #: code:addons/pos_self_order_deposit/models/pos_order.py:0
 msgid "Invalid deposit line"
-msgstr ""
+msgstr "Linha de depósito inválida"
 
 #. module: pos_self_order_deposit
 #: model:ir.module.module,shortdesc:base.module_pos_self_order_deposit
 msgid "POS Self Order - Deposit"
-msgstr ""
+msgstr "Autoatendimento do PDV - Depósito"
 
 #. module: pos_self_order_deposit
 #: model:ir.model,name:pos_self_order_deposit.model_pos_config
 msgid "Point of Sale Configuration"
-msgstr ""
+msgstr "Configuração do Ponto de Venda"
 
 #. module: pos_self_order_deposit
 #: model:ir.model,name:pos_self_order_deposit.model_pos_order
 msgid "Point of Sale Order"
-msgstr ""
+msgstr "Pedido no Ponto de Venda"
 
 #. module: pos_self_order_deposit
 #: model:ir.model,name:pos_self_order_deposit.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "Produto"
 
 #. module: pos_self_order_deposit
 #. odoo-python
@@ -92,6 +105,9 @@ msgid ""
 "You cannot disable Available in Self Order because this product is used as a deposit for the following products:\n"
 " - %(products)s"
 msgstr ""
+"Não é possível desativar Disponível no autoatendimento porque este produto é "
+"usado como depósito para os seguintes produtos:\n"
+" - %(products)s"
 
 #. module: pos_self_order_deposit
 #. odoo-javascript
@@ -101,4 +117,4 @@ msgstr ""
 #: code:addons/pos_self_order_deposit/static/src/app/pages/combo_page/combo_page.xml:0
 #: code:addons/pos_self_order_deposit/static/src/app/pages/order_history_page/order_history_page.xml:0
 msgid "excl. deposit"
-msgstr ""
+msgstr "sem depósito"

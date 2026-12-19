@@ -20,17 +20,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-08-31 14:30+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-4/mrp/th/"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-17 09:35+0000\n"
+"Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
+"Language-Team: Thai <https://translate.odoo.com/projects/odoo-s20-1/mrp/th/"
 ">\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -868,7 +868,7 @@ msgstr "หมายเหตุเพิ่มเติม"
 msgid ""
 "Additional notes for the manufacturing order. Notes added here will also be "
 "displayed in the Shop Floor."
-msgstr "หมายเหตุเพิ่มเติมสำหรับคำสั่งผลิต หมายเหตุที่เพิ่มไว้ที่นี่จะแสดงขึ้นในพื้นที่ผลิตด้วย"
+msgstr "หมายเหตุเพิ่มเติมสำหรับคำสั่งผลิต หมายเหตุที่เพิ่มไว้ที่นี่จะแสดงขึ้นในหน้างานการผลิตด้วย"
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_manager
@@ -3699,7 +3699,7 @@ msgstr ""
 "กระบวนการผลิตถูกดำเนินการที่พื้นที่ผลิต พื้นที่ผลิตสามารถ\n"
 "                แทนที่พนักงานและ/หรือเครื่องจักรได้ พื้นที่ผลิตถูกใช้สำหรับการคำนวณต้นทุน "
 "การจัดตารางงาน การวางแผนกำลังการผลิต เป็นต้น\n"
-"                ในแอปพลิเคชันพื้นที่ผลิต "
+"                ในแอปพลิเคชันหน้างานการผลิต "
 "คุณสามารถเลือกพื้นที่ผลิตที่ต้องการจัดการได้ที่สถานีทำงานของคุณ"
 
 #. module: mrp
@@ -3715,7 +3715,7 @@ msgstr ""
 "กระบวนการผลิตถูกดำเนินการที่พื้นที่ผลิต พื้นที่ผลิตสามารถ\n"
 "                แทนที่พนักงานและ/หรือเครื่องจักรได้ พื้นที่ผลิตถูกใช้สำหรับการคำนวณต้นทุน "
 "การจัดตารางงาน การวางแผนกำลังการผลิต เป็นต้น\n"
-"                ในแอปพลิเคชันพื้นที่ผลิต "
+"                ในแอปพลิเคชันหน้างานการผลิต "
 "คุณสามารถเลือกพื้นที่ผลิตที่ต้องการจัดการที่สถานีงานของคุณ\n"
 "                พื้นที่ผลิตสามารถกำหนดได้ผ่านเมนูการตั้งค่า"
 
@@ -5503,7 +5503,8 @@ msgid ""
 "Run your Shop Floor with work orders for each operation defined on your bill "
 "of material."
 msgstr ""
-"บริหารจัดการพื้นที่ผลิตของคุณด้วยใบสั่งงานสำหรับแต่ละขั้นตอนการผลิตที่กำหนดไว้ในใบบิลวัสดุ (BOM)"
+"บริหารจัดการหน้างานการผลิตของคุณด้วยใบสั่งงานสำหรับแต่ละขั้นตอนการผลิตที่กำหนดไว้ในใบบิลวัสดุ "
+"(BOM)"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_sms_error
@@ -5677,7 +5678,7 @@ msgstr "การตั้งค่าและการปรับเปลี
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "Shop Floor"
-msgstr "พื้นที่ผลิต"
+msgstr "หน้างานการผลิต"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_allocation
@@ -7601,12 +7602,6 @@ msgid ""
 msgstr ""
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr "bom_id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "ยกเลิกแล้ว"
@@ -7626,14 +7621,6 @@ msgstr "ระยะเวลาที่คาดหวัง"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "จากตำแหน่ง"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/mrp_workorder.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "ไอดี"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7694,3 +7681,9 @@ msgstr "ระยะเวลาจริง"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "แยก"
+
+#~ msgid "bom_id"
+#~ msgstr "bom_id"
+
+#~ msgid "id"
+#~ msgstr "ไอดี"

@@ -17,10 +17,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-08-31 14:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
+"PO-Revision-Date: 2026-12-15 13:06+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
-"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/event/"
+"Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s20-1/event/"
 "es/>\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: event
 #: model:ir.module.module,description:base.module_event
@@ -208,7 +208,7 @@ msgid ""
 "new developers."
 msgstr ""
 "<b>Salas técnicas</b>: una especializada para desarrolladores expertos de "
-"Odoo, una para desarrolladores principiantes"
+"Odoo y otra para desarrolladores principiantes."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -341,6 +341,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Attended</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Attended\" "
+"title=\"Attended\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Asistido</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -350,6 +354,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Registered</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"Registered\" "
+"title=\"Registrado\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Registrado</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -359,6 +367,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Cancelled</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"close\" aria-label=\"Cancelled\" "
+"title=\"Cancelado\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> "
+"Cancelado</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -368,6 +380,10 @@ msgid ""
 "                                <span class=\"d-none d-md-inline\"> "
 "Unconfirmed</span>"
 msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"schedule\" aria-label=\"Unconfirmed\" "
+"title=\"Sin confirmar\" role=\"img\"/>\n"
+"                                <span class=\"d-none d-md-inline\"> Sin "
+"confirmar</span>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
@@ -2862,6 +2878,12 @@ msgid ""
 "(event_end_time)s\n"
 "Slot:\t%(slot_name)s"
 msgstr ""
+"No se puede programar una franja fuera del intervalo de tiempo de su "
+"evento.\n"
+"\n"
+"Evento:\t%(event_start_date)s, %(event_start_time)s - %(event_end_date)s, %"
+"(event_end_time)s\n"
+"Franja:\t%(slot_name)s"
 
 #. module: event
 #. odoo-python
@@ -2893,7 +2915,7 @@ msgstr "A6"
 #. module: event
 #: model:portal.entry,description:event.portal_events_client
 msgid "Access all your event tickets"
-msgstr ""
+msgstr "Accede a todas tus entradas de eventos"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__message_needaction
@@ -2991,6 +3013,11 @@ msgid ""
 "From:\t%(start)s - %(end)s\n"
 "To:\t\t%(new_start)s - %(new_end)s\n"
 msgstr ""
+"Al añadir estas franjas, se ajustará automáticamente el intervalo de tiempo "
+"del evento para incluirlas.\n"
+"\n"
+"De:\t%(start)s - %(end)s\n"
+"A:\t\t%(new_start)s - %(new_end)s\n"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__address_search
@@ -3554,7 +3581,7 @@ msgstr "¿Confirmar asistencia?"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Confirm the selected dates."
-msgstr ""
+msgstr "Confirma las fechas seleccionadas."
 
 #. module: event
 #. odoo-javascript
@@ -3788,7 +3815,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Edit Ticket"
-msgstr ""
+msgstr "Editar entrada"
 
 #. module: event
 #: model:event.question,title:event.event_question_email
@@ -3821,6 +3848,9 @@ msgid ""
 "- Set to 0 or 1 to disable.\n"
 "- Enter 2 or more to define the maximum number of allowed entries."
 msgstr ""
+"Activar entradas de acceso múltiple\n"
+"- Establécelo en 0 o 1 para desactivarlas.\n"
+"- Introduce 2 o más para definir el número máximo de accesos permitidos."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_res_config_settings__use_event_barcode
@@ -3862,7 +3892,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__entry_limit
 msgid "Entry Limit"
-msgstr ""
+msgstr "Límite de entradas"
 
 #. module: event
 #: model:ir.model.fields.selection,name:event.selection__event_mail__mail_state__error
@@ -4509,7 +4539,7 @@ msgstr "ID"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "ID of your Google app"
-msgstr ""
+msgstr "ID de tu aplicación de Google"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_exception_icon
@@ -4615,7 +4645,7 @@ msgstr ""
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_registration__ticket_entry_limit
 msgid "Initial Entry Limit"
-msgstr ""
+msgstr "Límite inicial de entradas"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4912,7 +4942,7 @@ msgstr "Espacio por correo"
 #: model:ir.model.fields,field_description:event.field_event_registration__main_registration_id
 #: model_terms:ir.ui.view,arch_db:event.view_registration_search
 msgid "Main Registration"
-msgstr ""
+msgstr "Inscripción principal"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
@@ -4951,7 +4981,7 @@ msgstr "Marketing"
 #: model:ir.model.fields,help:event.field_event_event__activity_type_icon
 #: model:ir.model.fields,help:event.field_event_registration__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "Icono de Material Symbols, p. ej., checklist"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_view_tree_from_event
@@ -5070,6 +5100,8 @@ msgid ""
 "New attendance by this attendee created at %(attendance_datetime)s, see %"
 "(attendance_link)s"
 msgstr ""
+"Nueva asistencia de este asistente creada el %(attendance_datetime)s, "
+"consulta %(attendance_link)s"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event__activity_calendar_event_id
@@ -5098,7 +5130,7 @@ msgstr "Tipo de la siguiente actividad"
 #. module: event
 #: model:res.groups.privilege,placeholder:event.res_groups_privilege_events
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #. module: event
 #: model_terms:ir.actions.act_window,help:event.action_event_registration_report
@@ -5293,7 +5325,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Open the Tickets tab."
-msgstr ""
+msgstr "Abre la pestaña Entradas."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -5338,7 +5370,7 @@ msgstr "Partner"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "Past"
-msgstr ""
+msgstr "Anteriores"
 
 #. module: event
 #: model:event.question,title:event.event_question_phone
@@ -5356,13 +5388,13 @@ msgstr "Número de teléfono"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick a start date."
-msgstr ""
+msgstr "Elige una fecha de inicio."
 
 #. module: event
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Pick an end date."
-msgstr ""
+msgstr "Elige una fecha de finalización."
 
 #. module: event
 #: model_terms:event.event,ticket_instructions:event.event_0
@@ -5591,7 +5623,7 @@ msgstr "La inscripción comenzó"
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 #: model:ir.model.fields,field_description:event.field_event_registration__remaining_entries
 msgid "Remaining Entries"
-msgstr ""
+msgstr "Entradas restantes"
 
 #. module: event
 #. odoo-python
@@ -5653,7 +5685,7 @@ msgstr "Error de envío del SMS"
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Save the ticket."
-msgstr ""
+msgstr "Guarda la entrada."
 
 #. module: event
 #. odoo-javascript
@@ -5714,7 +5746,7 @@ msgstr "Secreto"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.res_config_settings_view_form
 msgid "Secret of your Google app"
-msgstr ""
+msgstr "Secreto de tu aplicación de Google"
 
 #. module: event
 #. odoo-javascript
@@ -5726,7 +5758,7 @@ msgstr "Seleccionar asistente"
 #. odoo-javascript
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_multi_selection_buttons.xml:0
 msgid "Select days to add slots"
-msgstr ""
+msgstr "Selecciona los días para añadir franjas horarias"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_answer_view_tree
@@ -6050,6 +6082,8 @@ msgstr "Respuesta de texto"
 msgid ""
 "The Entry Limit of event tickets %(ticket_names)s cannot be lower than 0."
 msgstr ""
+"El límite de acceso de las entradas del evento %(ticket_names)s no puede ser "
+"inferior a 0."
 
 #. module: event
 #: model:event.event,subtitle:event.event_1
@@ -6104,6 +6138,8 @@ msgid ""
 "The finest OpenWood furniture is coming to your house in a brand new "
 "collection"
 msgstr ""
+"Los mejores muebles de OpenWood llegan a tu casa con una colección "
+"totalmente nueva"
 
 #. module: event
 #. odoo-python
@@ -6174,6 +6210,8 @@ msgid ""
 "The offer may have expired or you may have reached the maximum number of "
 "entries allowed."
 msgstr ""
+"Es posible que la oferta haya caducado o que hayas alcanzado el número "
+"máximo de entradas permitidas."
 
 #. module: event
 #: model_terms:event.event,description:event.event_1
@@ -6203,7 +6241,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
 msgid "There are no event registrations."
-msgstr ""
+msgstr "No hay inscripciones a eventos."
 
 #. module: event
 #. odoo-python
@@ -6245,7 +6283,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "This Card/Ticket is currently unavailable."
-msgstr ""
+msgstr "Esta tarjeta/entrada no está disponible en este momento."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -6377,6 +6415,8 @@ msgstr ""
 msgid ""
 "Ticket types allow you to distinguish your attendees. Let's create a new one."
 msgstr ""
+"Los tipos de entrada te permiten distinguir a tus asistentes. Vamos a crear "
+"uno nuevo."
 
 #. module: event
 #. odoo-javascript
@@ -6472,7 +6512,7 @@ msgstr "Formaciones, conferencias, reuniones, exhibiciones, inscripciones"
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form
 msgid "Transaction"
-msgstr ""
+msgstr "Transacción"
 
 #. module: event
 #: model:res.partner,website_short_description:event.res_partner_event_3
@@ -6563,7 +6603,7 @@ msgstr "Hasta"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "Upcoming"
-msgstr ""
+msgstr "Próximos"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_search
@@ -6579,7 +6619,7 @@ msgstr "Próximos/En curso"
 #. odoo-javascript
 #: code:addons/event/static/src/views/event_slot/calendar/event_slot_calendar_controller.js:0
 msgid "Update Event"
-msgstr ""
+msgstr "Actualizar evento"
 
 #. module: event
 #. odoo-python
@@ -6608,7 +6648,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/js/tours/event_tour.js:0
 msgid "Use the breadcrumbs to go back to your kanban overview."
-msgstr ""
+msgstr "Utiliza las migas de pan para volver a la vista general de kanban."
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__seats_used
@@ -6725,6 +6765,9 @@ msgid ""
 "(registration_id)s. Please try again from the original registration of this "
 "attendee."
 msgstr ""
+"No puedes cancelar la última asistencia de la subinscripción con ID: %"
+"(registration_id)s. Por favor, vuelve a intentarlo desde la inscripción "
+"original de este asistente."
 
 #. module: event
 #. odoo-python
@@ -6823,18 +6866,6 @@ msgid "e.g. VIP Ticket"
 msgstr "p. ej. Entrada VIP"
 
 #. module: event
-#. odoo-python
-#: code:addons/event/controllers/portal.py:0
-msgid "event_begin_date"
-msgstr ""
-
-#. module: event
-#. odoo-python
-#: code:addons/event/models/event_event.py:0
-msgid "event_id"
-msgstr "event_id"
-
-#. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_form
 msgid "events"
 msgstr "eventos"
@@ -6909,3 +6940,9 @@ msgstr "mañana"
 #: model:mail.template,subject:event.event_reminder
 msgid "{{ object.event_id.name }}: {{ object.event_date_range }}"
 msgstr "{{ object.event_id.name }}: {{ object.event_date_range }}"
+
+#~ msgid "event_begin_date"
+#~ msgstr "event_begin_date"
+
+#~ msgid "event_id"
+#~ msgstr "event_id"

@@ -7,13 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-12-04 17:38+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"PO-Revision-Date: 2026-12-14 16:29+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
+"Language-Team: French <https://translate.odoo.com/projects/odoo-s20-1/"
+"pos_deposit/fr/>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Language: fr\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_deposit
 #: model:ir.module.module,description:base.module_pos_deposit
@@ -27,6 +30,20 @@ msgid ""
 "- Quantity Synchronization: Keeps deposit quantities in sync with the related products.\n"
 "- Receipt Display: Displays deposit lines in the correct order on receipts.\n"
 msgstr ""
+"\n"
+"\n"
+"Ce module ajoute la gestion des consignes au point de vente :\n"
+"- Produits de consigne : permet de définir un produit de consigne pour les "
+"produits vendus au point de vente, configurable sur chaque variante de "
+"produit.\n"
+"- Consignes automatiques : ajoute automatiquement le produit de consigne "
+"lorsque le produit principal est ajouté à la commande.\n"
+"- Prise en charge des produits combinés : gère les consignes pour les "
+"produits combinés et leurs composants.\n"
+"- Synchronisation des quantités : maintient les quantités de consigne "
+"synchronisées avec les produits associés.\n"
+"- Affichage sur le reçu : affiche les lignes de consigne dans le bon ordre "
+"sur les reçus.\n"
 
 #. module: pos_deposit
 #. odoo-python
@@ -35,13 +52,15 @@ msgid ""
 "%(deposit)s must be configured as a deposit product before it can be "
 "assigned to %(product)s."
 msgstr ""
+"%(deposit)s doit être configuré comme produit de consigne avant de pouvoir "
+"être assigné à %(product)s."
 
 #. module: pos_deposit
 #. odoo-python
 #: code:addons/pos_deposit/models/product_product.py:0
 #: code:addons/pos_deposit/models/product_template.py:0
 msgid "A deposit product cannot have another deposit product."
-msgstr ""
+msgstr "Un produit de consigne ne peut pas avoir un autre produit de consigne."
 
 #. module: pos_deposit
 #. odoo-python
@@ -50,27 +69,29 @@ msgid ""
 "A product assigned as a deposit to another product cannot be changed into a "
 "non-deposit product."
 msgstr ""
+"Un produit assigné comme consigne à un autre produit ne peut pas être "
+"converti en produit sans consigne."
 
 #. module: pos_deposit
 #: model:ir.module.module,summary:base.module_pos_deposit
 msgid "Add deposit lines for products in the Point of Sale"
-msgstr ""
+msgstr "Ajouter des lignes de consigne pour les produits dans le point de vente"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__deposit_line_ids
 msgid "Deposit Line"
-msgstr ""
+msgstr "Ligne de consigne"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__deposit_main_line_id
 msgid "Deposit Main Line"
-msgstr ""
+msgstr "Ligne principale de consigne"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__deposit_product_id
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__deposit_product_id
 msgid "Deposit Product"
-msgstr ""
+msgstr "Produit de consigne"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__display_name
@@ -79,7 +100,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__display_name
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Nom d'affichage"
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_product__is_deposit
@@ -87,6 +108,8 @@ msgstr ""
 msgid ""
 "Enable this option to use this product for charging refundable deposits."
 msgstr ""
+"Activez cette option pour utiliser ce produit afin de facturer des consignes "
+"remboursables."
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__id
@@ -95,51 +118,53 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__id
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__is_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__is_deposit
 msgid "Is a Deposit Product"
-msgstr ""
+msgstr "Est un produit de consigne"
 
 #. module: pos_deposit
 #: model:ir.module.module,shortdesc:base.module_pos_deposit
 msgid "Point of Sale - Deposit"
-msgstr ""
+msgstr "Point de Vente - Consigne"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_order_line
 msgid "Point of Sale Order Line"
-msgstr ""
+msgstr "Ligne de commande point de vente"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Générateur de reçus de commande Point de vente"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_prep_order
 msgid "Pos Preparation Order"
-msgstr ""
+msgstr "Commande de préparation PdV"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "Produit"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "Variante de produit"
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_template__deposit_product_id
 msgid "The deposit product that is added when this product is sold."
-msgstr ""
+msgstr "Le produit de consigne ajouté lors de la vente de ce produit."
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_product__deposit_product_id
 msgid ""
 "The product used to charge a refundable deposit when this product is sold."
 msgstr ""
+"Le produit utilisé pour facturer une consigne remboursable lors de la vente "
+"de ce produit."

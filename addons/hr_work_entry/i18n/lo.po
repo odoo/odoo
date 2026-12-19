@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.4a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-31 14:54+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -222,14 +222,6 @@ msgstr "A"
 #: model:ir.model.constraint,message:hr_work_entry.constraint_hr_time_rule_at_least_one_day
 msgid "A time rule must apply on at least one day or on public holidays."
 msgstr "ກົດລະບຽບເວລາຕ້ອງນຳໃຊ້ກັບຢ່າງໜ້ອຍໜຶ່ງວັນ ຫຼື ໃນວັນພັກລັດຖະການ."
-
-#. module: hr_work_entry
-#. odoo-python
-#: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
-msgid ""
-"A working schedule not linked to a company cannot have a country defined on "
-"one of its work entry types."
-msgstr "ຕາຕະລາງເຮັດວຽກທີ່ບໍ່ໄດ້ເຊື່ອມໂຍງກັບບໍລິສັດ ຈະບໍ່ສາມາດກຳນົດປະເທດໃນປະເພດລາຍການວຽກໄດ້."
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_ge_work_entry_type_adoption_leave
@@ -3604,12 +3596,18 @@ msgid "Sick Time Off"
 msgstr "ການລາປ່ວຍ"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "ການລາປ່ວຍ (ຈ່າຍ 80%)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "ການລາປ່ວຍ (ບໍ່ໄດ້ຮັບຄ່າຈ້າງ)"
 
@@ -3877,8 +3875,8 @@ msgstr "ປະເທດຂອງປະເພດລາຍການວຽກບໍ
 #: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
 msgid ""
 "The country of the work entry types linked to the attendances must be the "
-"same as the company's country."
-msgstr "ປະເທດຂອງປະເພດລາຍການວຽກທີ່ເຊື່ອມໂຍງກັບການເຂົ້າວຽກ ຕ້ອງຄືກັນກັບປະເທດຂອງບໍລິສັດ."
+"same as the working schedule's country."
+msgstr ""
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -4753,3 +4751,13 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… ແລະ ອີກ %d ລາຍການ"
+
+#~ msgid ""
+#~ "A working schedule not linked to a company cannot have a country defined "
+#~ "on one of its work entry types."
+#~ msgstr "ຕາຕະລາງເຮັດວຽກທີ່ບໍ່ໄດ້ເຊື່ອມໂຍງກັບບໍລິສັດ ຈະບໍ່ສາມາດກຳນົດປະເທດໃນປະເພດລາຍການວຽກໄດ້."
+
+#~ msgid ""
+#~ "The country of the work entry types linked to the attendances must be the "
+#~ "same as the company's country."
+#~ msgstr "ປະເທດຂອງປະເພດລາຍການວຽກທີ່ເຊື່ອມໂຍງກັບການເຂົ້າວຽກ ຕ້ອງຄືກັນກັບປະເທດຂອງບໍລິສັດ."

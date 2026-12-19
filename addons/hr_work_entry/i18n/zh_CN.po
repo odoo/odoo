@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-31 14:56+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -212,14 +212,6 @@ msgstr "A"
 #: model:ir.model.constraint,message:hr_work_entry.constraint_hr_time_rule_at_least_one_day
 msgid "A time rule must apply on at least one day or on public holidays."
 msgstr "工时规则必须至少应用于一天或应用于公共假日。"
-
-#. module: hr_work_entry
-#. odoo-python
-#: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
-msgid ""
-"A working schedule not linked to a company cannot have a country defined on "
-"one of its work entry types."
-msgstr "未关联公司的工作时间表，其工时类型上不能定义国家/地区。"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_ge_work_entry_type_adoption_leave
@@ -3590,12 +3582,18 @@ msgid "Sick Time Off"
 msgstr "病假"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr ""
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "病假（按 80% 支付）"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "病假（无薪）"
 
@@ -3861,8 +3859,8 @@ msgstr "工时类型的国家/地区与关联资源日历的国家/地区不一�
 #: code:addons/hr_work_entry/models/resource_calendar_attendance.py:0
 msgid ""
 "The country of the work entry types linked to the attendances must be the "
-"same as the company's country."
-msgstr "与出勤关联的工时类型的国家/地区必须与公司所在国家/地区一致。"
+"same as the working schedule's country."
+msgstr ""
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_work_entry_type__amount_rate
@@ -4736,3 +4734,13 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… 以及另外 %d 项"
+
+#~ msgid ""
+#~ "A working schedule not linked to a company cannot have a country defined "
+#~ "on one of its work entry types."
+#~ msgstr "未关联公司的工作时间表，其工时类型上不能定义国家/地区。"
+
+#~ msgid ""
+#~ "The country of the work entry types linked to the attendances must be the "
+#~ "same as the company's country."
+#~ msgstr "与出勤关联的工时类型的国家/地区必须与公司所在国家/地区一致。"

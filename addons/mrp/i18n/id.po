@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-12-11 07:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-17 09:35+0000\n"
 "Last-Translator: \"Nurul Aini Akrima Sabila (nuaas)\" <nuaas@odoo.com>\n"
 "Language-Team: Indonesian <https://translate.odoo.com/projects/odoo-s20-1/"
 "mrp/id/>\n"
@@ -86,13 +86,13 @@ msgstr "# Split"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_ready_count
 msgid "# To Do Work Orders"
-msgstr "# SPK Untuk Dilakukan"
+msgstr "# Perintah Kerja Menunggu"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_routing_workcenter__workorder_count
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter__workorder_count
 msgid "# Work Orders"
-msgstr "# SPK"
+msgstr "# Perintah Kerja"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_product_template__used_in_bom_count
@@ -163,13 +163,13 @@ msgstr "%(qty)s Ke %(route)s"
 #. odoo-python
 #: code:addons/mrp/models/mrp_routing.py:0
 msgid "%i work orders"
-msgstr "%i SPK"
+msgstr "%i perintah kerja"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "%s Child MO's"
-msgstr "%s Child MO"
+msgstr "%s Perintah Produksi Turunan"
 
 #. module: mrp
 #. odoo-python
@@ -191,7 +191,7 @@ msgstr "'Bom Overview - %s' % object.display_name"
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_mo_overview
 msgid "'MO Overview - %s' % object.display_name"
-msgstr "'MO Overview - %s' % object.display_name"
+msgstr "'Gambaran Umum Perintah Produksi - %s' % object.display_name"
 
 #. module: mrp
 #: model:ir.actions.report,print_report_name:mrp.action_report_mrp_packages
@@ -299,8 +299,8 @@ msgid ""
 "<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Child "
 "MO's\"/>"
 msgstr ""
-"<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"MO Anak\"/"
-">"
+"<i class=\"oi mx-1 mt-1\" data-icon=\"build\" role=\"img\" title=\"Perintah "
+"Produksi Turunan\"/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_card_view
@@ -429,7 +429,7 @@ msgstr "<span class=\"o_stat_text\">Gambaran Umum BoM</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Child MO</span>"
-msgstr "<span class=\"o_stat_text\">Child MO</span>"
+msgstr "<span class=\"o_stat_text\">Perintah Produksi Turunan</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -516,7 +516,7 @@ msgstr "<span class=\"o_stat_text\">Nomor Seri</span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "<span class=\"o_stat_text\">Source MO</span>"
-msgstr "<span class=\"o_stat_text\">Sumber MO</span>"
+msgstr "<span class=\"o_stat_text\">Perintah Produksi Sumber</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -538,7 +538,8 @@ msgid ""
 msgstr ""
 "<span class=\"text-muted\">\n"
 "                        Mengubah kuantitas barang produksi juga akan "
-"mengubah kuantitas komponen yang akan digunakan untuk order produksi ini.\n"
+"mengubah kuantitas komponen yang akan digunakan untuk perintah produksi "
+"ini.\n"
 "                   </span>"
 
 #. module: mrp
@@ -549,7 +550,7 @@ msgstr "<span invisible=\"time_mode == 'manual'\"> / </span>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
 msgid "<span invisible=\"time_mode == 'manual'\">work orders</span>"
-msgstr "<span invisible=\"time_mode == 'manual'\">SPK</span>"
+msgstr "<span invisible=\"time_mode == 'manual'\">perintah kerja</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
@@ -619,7 +620,7 @@ msgstr "Laporan"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
 msgid "<span>WORK ORDERS</span>"
-msgstr "<span>SPK</span>"
+msgstr "<span>PERINTAH KERJA</span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -664,7 +665,7 @@ msgstr "<strong>Adalah Alasan Blokir? </strong>"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_workorder
 msgid "<strong>Manufacturing Order:</strong><br/>"
-msgstr "<strong>Manufacturing Order:</strong><br/>"
+msgstr "<strong>Perintah Produksi:</strong><br/>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -735,7 +736,7 @@ msgid ""
 "                                Instead, it is used to decompose a BoM into "
 "its components when:"
 msgstr ""
-"BoM tipe Kit tidak diproduksi dengan manufacturing order.<br/>\n"
+"BoM tipe Kit tidak diproduksi dengan perintah produksi.<br/>\n"
 "                                Alih-alih, digunakan untuk menguraikan BoM "
 "menjadi komponennya saat:"
 
@@ -834,7 +835,7 @@ msgstr "Waktu sebenarnya"
 #. odoo-javascript
 #: code:addons/mrp/static/src/views/mrp_workorder_kanban/mrp_workorder_kanban_header.js:0
 msgid "Add Work Orders to planning"
-msgstr "Tambahkan SPK ke perencanaan"
+msgstr "Tambahkan Perintah Kerja ke planning"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_block_wizard_form
@@ -867,7 +868,7 @@ msgstr "Tambah komponen"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Add quality checks to your work orders"
-msgstr "Tambahkan pemeriksaan kualitas ke SPK Anda"
+msgstr "Tambahkan pemeriksaan kualitas ke perintah kerja"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_tag
@@ -887,8 +888,8 @@ msgid ""
 "Additional notes for the manufacturing order. Notes added here will also be "
 "displayed in the Shop Floor."
 msgstr ""
-"Catatan tambahan untuk MO. Catatan yang ditambahkan di sini juga akan "
-"ditampilkan di Shop Floor."
+"Catatan tambahan untuk perintah produksi. Catatan yang ditambahkan di sini "
+"juga akan ditampilkan di Shop Floor."
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_manager
@@ -914,7 +915,7 @@ msgstr "Semua Pergerakan"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__all_move_raw_ids
 msgid "All Move Raw"
-msgstr "Semua Pergerakan Raw"
+msgstr "Semua Pergerakan Mentah"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_view
@@ -927,8 +928,8 @@ msgid ""
 "All automatically generated manufacturing orders for this product will be of "
 "this size."
 msgstr ""
-"Semua pesanan manufaktur secara otomatis dibuat untuk produk ini akan "
-"memiliki ukuran ini."
+"Semua perintah produksi yang dibuat otomatis untuk produk ini akan memiliki "
+"ukuran ini."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_line_bom_qty_zero
@@ -957,7 +958,7 @@ msgstr "Laporan Alokasi"
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__allow_workorder_dependencies
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__allow_workorder_dependencies
 msgid "Allow Work Order Dependencies"
-msgstr "Izinkan Ketergantungan SPK"
+msgstr "Izinkan Dependensi Perintah Kerja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -1041,7 +1042,7 @@ msgid ""
 "Are you sure you want to cancel these manufacturing orders?\n"
 "This action cannot be undone."
 msgstr ""
-"Yakin ingin membatalkan semua MO ini?\n"
+"Yakin ingin membatalkan semua perintah produksi ini?\n"
 "Tindakan ini tidak dapat dibatalkan."
 
 #. module: mrp
@@ -1050,7 +1051,7 @@ msgid ""
 "Are you sure you want to cancel this manufacturing order?\n"
 "This action cannot be undone."
 msgstr ""
-"Yakin ingin membatalkan MO ini?\n"
+"Yakin ingin membatalkan perintah produksi ini?\n"
 "Tindakan ini tidak dapat dibatalkan."
 
 #. module: mrp
@@ -1078,7 +1079,7 @@ msgstr "Tetapkan Nomor Seri"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_serials
 msgid "Assign serial numbers to production order"
-msgstr "Berikan nomor seri untuk pesanan produksi"
+msgstr "Berikan nomor seri untuk perintah produksi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_attachment_count
@@ -1262,13 +1263,13 @@ msgstr "Baris Konfirmasi Backorder"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO"
-msgstr "Backorder MO"
+msgstr "Backorder Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Backorder MO's"
-msgstr "Backorder MO"
+msgstr "Backorder Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__backorder_sequence
@@ -1370,7 +1371,7 @@ msgid ""
 "and work order instructions."
 msgstr ""
 "BoM, juga disebut resep, digunakan untuk menyelesaikan otomatis instruksi "
-"komponen dan SPK."
+"komponen dan perintah kerja."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_bom_form_action
@@ -1382,8 +1383,8 @@ msgid ""
 msgstr ""
 "BoM memungkinkan Anda untuk mendefinisikan daftar bahan\n"
 "                baku yang digunakan untuk membuat produk jadi; melalui "
-"manufacturing\n"
-"                order atau paket produk."
+"perintah\n"
+"                produksi atau paket produk."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_block_wizard_form
@@ -1511,8 +1512,7 @@ msgstr "Produk sampingan %s tidak boleh sama dengan produk BoM."
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_move__byproduct_id
 msgid "By-product line that generated the move in a manufacturing order"
-msgstr ""
-"Baris produk sampingan yang membuat pergerakan dalam manufacturing order"
+msgstr "Baris produk sampingan yang membuat pergerakan dalam perintah produksi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__byproduct_ids
@@ -1555,12 +1555,12 @@ msgstr "Batal"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Cancel Manufacturing Order"
-msgstr "Batalkan MO"
+msgstr "Batalkan Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
 msgid "Cancel Manufacturing Orders"
-msgstr "Batalkan MO"
+msgstr "Batalkan Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_tree_view
@@ -1587,7 +1587,7 @@ msgstr "Dibatalkan"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Cannot delete a manufacturing order in done state."
-msgstr "Tidak dapat menghapus manufacturing order yang dalam status selesai."
+msgstr "Tidak dapat menghapus perintah produksi dengan status selesai."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workcenter_capacity__capacity
@@ -1656,7 +1656,7 @@ msgstr "Lihat Ikhtisar BoM"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__child_ids
 msgid "Child Manufacturing Orders"
-msgstr "Anak Manufacturing Order"
+msgstr "Anak Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
@@ -1766,7 +1766,7 @@ msgstr "Status Komponen"
 #. odoo-javascript
 #: code:addons/mrp/static/src/mrp_forecasted/forecasted_details.xml:0
 msgid "Component of Draft MO"
-msgstr "Komponen dari Draft MO"
+msgstr "Komponen dari Draft Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
@@ -1800,8 +1800,8 @@ msgstr "Lokasi Komponen"
 msgid ""
 "Components will be reserved first for the MO with the highest priorities."
 msgstr ""
-"Komponen akan direservasi terlebih dahulu untuk MO dengan prioritas "
-"tertinggi."
+"Komponen akan direservasi terlebih dahulu untuk Perintah Produksi dengan "
+"prioritas tertinggi."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_routing_workcenter__time_mode__auto
@@ -1846,7 +1846,8 @@ msgstr "Dikonfirmasi"
 msgid ""
 "Conflict: this work order overlaps with another one on the same work center"
 msgstr ""
-"Konflik: SPK ini tumpang tindih dengan SPK lain di pusat kerja yang sama"
+"Konflik: perintah kerja ini tumpang tindih dengan yang lain di pusat kerja "
+"yang sama"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
@@ -1967,7 +1968,7 @@ msgstr "Informasi biaya"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking__production_count
 msgid "Count of MO generated"
-msgstr "Jumlah MO yang dibuat"
+msgstr "Jumlah Perintah Produksi yang dibuat"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_backorder_count
@@ -2021,9 +2022,9 @@ msgid ""
 "Create and confirm Manufacturing Orders this many days in advance, to have "
 "enough time to replenish components or manufacture semi-finished products."
 msgstr ""
-"Buat dan konfirmasi Pesanan Manufaktur lebih dulu sejumlah hari ini, untuk "
-"memiliki cukup waktu untuk memulihkan komponen atau memanufaktur produk yang "
-"baru setengah-selesai."
+"Buat dan konfirmasi Perintah Produksi lebih dulu sejumlah hari ini, agar "
+"waktunya cukup untuk memulihkan komponen atau memanufaktur produk yang baru "
+"setengah jadi."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -2263,7 +2264,7 @@ msgid ""
 msgstr ""
 "Waktu operasi default. Satuan dasar dalam menit.\n"
 "Jika Anda berada dalam mode durasi terhitung, masukkan perkiraan karena "
-"belum ada SPK."
+"belum ada perintah kerja."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -2272,7 +2273,7 @@ msgid ""
 "                bill of materials and manufacturing orders."
 msgstr ""
 "Definisikan komponen dan produk jadi yang Anda ingin gunakan di\n"
-"                BOM dan manufacturing orders."
+"                BoM dan perintah produksi."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__resource_calendar_id
@@ -2599,7 +2600,7 @@ msgstr "Estimasi %s"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "Exception(s) occurred on the manufacturing order(s):"
-msgstr "Pengecualian terjadi pada manufacturign order:"
+msgstr "Pengecualian terjadi pada perintah produksi:"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
@@ -2843,7 +2844,7 @@ msgstr "Buat Nomor Seri"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 msgid "Generate a new BoM from this Manufacturing Order"
-msgstr "Buat BOM baru dari Manufacturing Order ini"
+msgstr "Buat BoM baru dari Perintah Produksi ini"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__generated_mrp_lot_label_to_print
@@ -2853,7 +2854,7 @@ msgstr "Label Nomor Seri/Lot yang Dibuat untuk Dicetak"
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_routing_time
 msgid "Get statistics about the work orders duration related to this routing."
-msgstr "Dapatkan statistik mengenai durasi SPK terkait routing ini."
+msgstr "Dapatkan statistik mengenai durasi perintah kerja terkait routing ini."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__sequence
@@ -3011,8 +3012,8 @@ msgid ""
 "If active, registering production on a work order will automatically unblock "
 "the next work order if it is blocked."
 msgstr ""
-"Jika diaktifkan, mencatat produksi pada SPK akan otomatis membuka blokir SPK "
-"berikutnya jika order tersebut diblokir."
+"Jika diaktifkan, mencatat produksi pada perintah kerja akan otomatis membuka "
+"blokir perintah kerja berikutnya jika perintah tersebut diblokir."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__message_needaction
@@ -3067,7 +3068,7 @@ msgid ""
 "report labels of a MO when it is done."
 msgstr ""
 "Bila kotak ini dicentang, Odoo akan secara otomatis mencetak label laporan "
-"alokasi MO saat selesai."
+"alokasi Perintah Produksi saat selesai."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_picking_type__auto_print_mrp_reception_report
@@ -3076,7 +3077,7 @@ msgid ""
 "report of a MO when it is done and has assigned moves."
 msgstr ""
 "Bila kotak ini dicentang, Odoo akan secara otomatis mencetak laporan alokasi "
-"MO saat selesai dan telah menugaskan pergerakan."
+"Perintah Produksi saat selesai dan telah menugaskan pergerakan."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_picking_type__auto_print_done_mrp_lot
@@ -3085,7 +3086,7 @@ msgid ""
 "of a MO when it is done."
 msgstr ""
 "Bila kotak ini dicentang, Odoo akan secara otomatis mencetak label nomor "
-"seri/lot MO saat selesai."
+"seri/lot Perintah Produksi saat selesai."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_picking_type__auto_print_done_mrp_product_labels
@@ -3093,8 +3094,8 @@ msgid ""
 "If this checkbox is ticked, Odoo will automatically print the product labels "
 "of a MO when it is done."
 msgstr ""
-"Bila kotak ini dicentang, Odoo akan secara otomatis mencetak label produk MO "
-"saat selesai."
+"Bila kotak ini dicentang, Odoo akan secara otomatis mencetak label produk "
+"Perintah Produksi saat selesai."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_stock_picking_type__auto_print_done_production_order
@@ -3103,7 +3104,7 @@ msgid ""
 "order of a MO when it is done."
 msgstr ""
 "Bila kotak ini dicentang, Odoo akan secara otomatis mencetak pesanan "
-"produksi MO saat selesai."
+"produksi Perintah Produksi saat selesai."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
@@ -3116,7 +3117,7 @@ msgstr "Transfer yang Terdampak:"
 msgid ""
 "Impossible to plan the workorder. Please check the workcenter availabilities."
 msgstr ""
-"Mustahil untuk merencanakan workorder. Mohon periksa ketersediaan pusat "
+"Perintah kerja tidak dapat direncanakan. Mohon periksa ketersediaan pusat "
 "kerja."
 
 #. module: mrp
@@ -3153,7 +3154,7 @@ msgstr "Di BoM"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.product_view_search_catalog
 msgid "In the MO"
-msgstr "Di MO"
+msgstr "Di Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__date_deadline
@@ -3161,8 +3162,8 @@ msgid ""
 "Informative date allowing to define when the manufacturing order should be "
 "processed at the latest to fulfill delivery on time."
 msgstr ""
-"Data informatif akan dapat menunjukkan kapan manufacturing order paling "
-"lambat dapat diproses agar pengiriman tetap tepat waktu."
+"Data informatif akan dapat menunjukkan kapan perintah produksi paling lambat "
+"dapat diproses agar pengiriman tetap tepat waktu."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__product_default_code
@@ -3189,7 +3190,8 @@ msgstr "Lokasi Inventaris setelah Produksi"
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__move_line_ids
 msgid "Inventory moves for which you must scan a lot number at this work order"
 msgstr ""
-"Pergerakan stok persediaan yang harus Anda pindai nomor lotnya pada SPK ini"
+"Pergerakan stok persediaan yang harus Anda pindai nomor lotnya pada perintah "
+"kerja ini"
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__validate_button_style__invisible
@@ -3255,9 +3257,9 @@ msgid ""
 "It is not possible to unplan one single Work Order. You should unplan the "
 "Manufacturing Order instead in order to unplan all the linked operations."
 msgstr ""
-"Tidak mungkin untuk membatalkan rencana satu SPK. Anda harus membatalkan "
-"rencana Manufacturing Order untuk dapat membatalkan rencana semua operasi "
-"yang terhubung."
+"Membatalkan rencana satu Perintah Kerja tidak dapat dilakukan. Anda harus "
+"membatalkan rencana Perintah Produksi untuk membatalkan rencana semua "
+"operasi yang terhubung."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__is_planned
@@ -3373,7 +3375,7 @@ msgstr "Terakhir Diperbarui pada"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__last_working_user_id
 msgid "Last user that worked on this work order."
-msgstr "User terakhir yang mengerjakan SPK ini."
+msgstr "User terakhir yang mengerjakan perintah kerja ini."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__components_availability_state__late
@@ -3398,7 +3400,7 @@ msgstr "Ketersediaan Terlambat"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Late MO or Late delivery of components"
-msgstr "MO Terlambat atau pengiriman komponen Terlambat"
+msgstr "Perintah Produksi Terlambat atau pengiriman komponen Terlambat"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__components_availability
@@ -3406,8 +3408,9 @@ msgid ""
 "Latest component availability status for this MO. If green, then the MO's "
 "readiness status is ready, as per BOM configuration."
 msgstr ""
-"Status ketersediaan komponen terkini untuk MO ini. Bila hijau, maka status "
-"kesiapan MO adalah siap, sesuai konfigurasi BOM."
+"Status ketersediaan komponen terkini untuk Perintah Produksi ini. Bila "
+"hijau, maka status kesiapan Perintah Produksi adalah siap, sesuai "
+"konfigurasi BoM."
 
 #. module: mrp
 #: model_terms:product.template,description:mrp.product_product_wood_ply_product_template
@@ -3535,57 +3538,57 @@ msgstr "Nomor Seri/Lot"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_backorder_line__mrp_production_backorder_id
 msgid "MO Backorder"
-msgstr "MO Backorder"
+msgstr "Backorder Perintah Produksi"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview/mrp_mo_overview.xml:0
 #: model_terms:ir.ui.view,arch_db:mrp.mo_overview_content
 msgid "MO Cost"
-msgstr "Biaya MO"
+msgstr "Biaya Perintah Produksi"
 
 #. module: mrp
 #. odoo-javascript
 #: code:addons/mrp/static/src/components/mo_overview_display_filter/mrp_mo_overview_display_filter.js:0
 msgid "MO Costs"
-msgstr "Biaya MO"
+msgstr "Biaya Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "MO Generated by %s"
-msgstr "MO Dibuat oleh %s"
+msgstr "Perintah Produksi Buatan %s"
 
 #. module: mrp
 #: model:ir.actions.client,name:mrp.action_report_mo_overview
 #: model:ir.actions.report,name:mrp.action_report_mrp_mo_overview
 msgid "MO Overview"
-msgstr "Gambaran Umum MO"
+msgstr "Gambaran Umum Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_report_mrp_report_mo_overview
 msgid "MO Overview Report"
-msgstr "Laporan Gambaran Umum MO"
+msgstr "Laporan Gambaran Umum Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "MO Pending"
-msgstr "MO Pending"
+msgstr "Perintah Produksi Tertunda"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__reservation_state
 msgid "MO Readiness"
-msgstr "Kesiapan MO"
+msgstr "Kesiapan Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "MO Ready"
-msgstr "MO Siap"
+msgstr "Perintah Produksi Siap"
 
 #. module: mrp
 #: model:mail.message.subtype,name:mrp.mt_mo_state
 msgid "MO State"
-msgstr "Status MO"
+msgstr "Status Perintah Produksi"
 
 #. module: mrp
 #. odoo-javascript
@@ -3596,7 +3599,7 @@ msgstr "Ikon Boolean MRP"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_mrp_routings
 msgid "MRP Work Orders"
-msgstr "SPK MRP"
+msgstr "Perintah Kerja MRP"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrporder
@@ -3606,7 +3609,7 @@ msgstr "MRP-001"
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_routings
 msgid "Manage Work Order Operations"
-msgstr "Kelola Operasi SPK"
+msgstr "Kelola Operasi Perintah Kerja"
 
 #. module: mrp
 #: model:res.groups,comment:mrp.group_mrp_manager
@@ -3723,7 +3726,7 @@ msgstr "Jenis Operasi Produksi"
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Manufacturing Order"
-msgstr "Manufacturing Order"
+msgstr "Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
@@ -3745,17 +3748,17 @@ msgstr "Manufacturing Order"
 #: model_terms:ir.ui.view,arch_db:mrp.view_production_graph
 #: model_terms:ir.ui.view,arch_db:mrp.view_production_pivot
 msgid "Manufacturing Orders"
-msgstr "Manufacturing Orders"
+msgstr "Perintah Produksi"
 
 #. module: mrp
 #: model:ir.module.module,summary:base.module_mrp
 msgid "Manufacturing Orders & BOMs"
-msgstr "MO & BOM"
+msgstr "Perintah Produksi & BoM"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "Manufacturing Orders which are in confirmed state."
-msgstr "Manufacturing Orders yang dalam status sudah di-konfirmasi."
+msgstr "Perintah Produksi dengan status sudah dikonfirmasi."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__ready_to_produce
@@ -3809,7 +3812,7 @@ msgid ""
 "            * Waiting: The material is not available to start the "
 "production.\n"
 msgstr ""
-"Kesiapan Manufaktur untuk MO ini, sesuai konfigurasi BoM:\n"
+"Kesiapan Manufaktur untuk Perintah Produksi ini, sesuai konfigurasi BoM:\n"
 "            * Siap: Material tersedia untuk memulai produksi.\n"
 "            * Menunggu: Material tidak tersedia untuk memulai produksi.\n"
 
@@ -3957,7 +3960,7 @@ msgstr "Deadline Kegiatan Saya"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_filter
 msgid "My MOs"
-msgstr "MO Saya"
+msgstr "Perintah Produksi Saya"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__name
@@ -3980,7 +3983,7 @@ msgstr "Baru"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "New BoM from %(mo_name)s"
-msgstr "BOM baru dari %(mo_name)s"
+msgstr "BoM baru dari %(mo_name)s"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -4058,7 +4061,7 @@ msgstr "Belum ada data!"
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.mrp_production_action
 msgid "No manufacturing order found. Let's create one."
-msgstr "Tidak ada manufacturing order yang ditemukan. Ayo buat baru."
+msgstr "Tidak ada perintah produksi yang ditemukan. Ayo buat yang baru."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.product_template_action
@@ -4089,7 +4092,7 @@ msgstr "Tidak ada nomor seri valid yang dicantumkan."
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workcenter_workorders_kanban
 #: model_terms:ir.actions.act_window,help:mrp.mrp_workorder_todo
 msgid "No work orders to do!"
-msgstr "Tidak ada SPK untuk dilakukan!"
+msgstr "Tidak ada perintah kerja untuk dilakukan!"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4166,27 +4169,27 @@ msgstr "Jumlah Action"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_in_progress
 msgid "Number of Manufacturing Orders In Progress"
-msgstr "Jumlah Manufacturing Order yang Sedang Berlangsung"
+msgstr "Jumlah Perintah Produksi yang Sedang Berlangsung"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_late
 msgid "Number of Manufacturing Orders Late"
-msgstr "Jumlah Manufacturing Order yang Terlambat"
+msgstr "Jumlah Perintah Produksi yang Terlambat"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_to_close
 msgid "Number of Manufacturing Orders To Close"
-msgstr "Jumlah Manufacturing Order Untuk Ditutup"
+msgstr "Jumlah Perintah Produksi Untuk Ditutup"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_waiting
 msgid "Number of Manufacturing Orders Waiting"
-msgstr "Jumlah Order Produksi yang Menunggu"
+msgstr "Jumlah Perintah Produksi yang Menunggu"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__count_mo_todo
 msgid "Number of Manufacturing Orders to Process"
-msgstr "Jumlah Manufacturing Order untuk Diproses"
+msgstr "Jumlah Perintah Produksi untuk Diproses"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__lot_quantity
@@ -4201,12 +4204,12 @@ msgstr "Jumlah Pembongkaran"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_count
 msgid "Number of all generated MO"
-msgstr "Jumlah semua MO yang dibuat"
+msgstr "Jumlah semua Perintah Produksi yang dibuat"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_all_child_done_count
 msgid "Number of done all generated MO"
-msgstr "Jumlah MO terbuat yang telah diselesaikan"
+msgstr "Jumlah Perintah Produksi yang selesai dibuat"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_error_counter
@@ -4221,7 +4224,7 @@ msgstr "Jumlah kesalahan"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_child_count
 msgid "Number of generated MO"
-msgstr "Jumlah MO yang dibuat"
+msgstr "Jumlah Perintah Produksi yang dibuat"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom__message_needaction_counter
@@ -4255,7 +4258,7 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__mrp_production_source_count
 msgid "Number of source MO"
-msgstr "Jumlah sumber MO"
+msgstr "Jumlah sumber Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4454,13 +4457,15 @@ msgstr "Di Tangan"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid ""
 "Only manufacturing orders in either a draft or confirmed state can be merged"
-msgstr "Hanya MO yang berstatus draft atau dikonfirmasi yang dapat digabungkan"
+msgstr ""
+"Hanya perintah produksi berstatus draft atau dikonfirmasi yang dapat "
+"digabungkan"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "Only manufacturing orders with a Bill of Materials can be %s."
-msgstr "Hanya manufacturing order dengan BoM yang dapat %s."
+msgstr "Hanya perintah produksi dengan BoM yang dapat %s."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -4648,7 +4653,7 @@ msgstr "BoM Induk"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_group__parent_ids
 msgid "Parent Manufacturing Orders"
-msgstr "Induk Manufacturing Order"
+msgstr "Induk Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom_line__parent_product_tmpl_id
@@ -4734,7 +4739,7 @@ msgstr "Tipe Picking"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__picking_ids
 msgid "Picking associated to this manufacturing order"
-msgstr "Picking yang diasosiasikan ke manufacturing order ini"
+msgstr "Picking yang diasosiasikan dengan perintah produksi ini"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_warehouse__pbm_loc_id
@@ -4752,7 +4757,7 @@ msgstr "Rencana"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.workcenter_line_kanban
 msgid "Plan MO"
-msgstr "Rencanakan MO"
+msgstr "Rencanakan Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
@@ -4773,7 +4778,8 @@ msgstr "Rencanakan pada Tanggal"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Plan manufacturing or purchase orders based on forecasts"
-msgstr "Rencanakan manufacturing order atau SPB berdasarkan forecast"
+msgstr ""
+"Rencanakan perintah produksi atau order pembelian berdasarkan prakiraan"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.stock_production_type_kanban
@@ -4794,8 +4800,8 @@ msgid ""
 "Planned cost before the MO is done. Once the MO is done its actual cost "
 "based on consumption."
 msgstr ""
-"Biaya yang direncanakan sebelum MO selesai. Setelah MO selesai, ini adalah "
-"biaya aktual berdasarkan konsumsi."
+"Biaya yang direncanakan sebelum Perintah Produksi selesai. Setelah Perintah "
+"Produksi selesai, ini adalah biaya aktual berdasarkan konsumsi."
 
 #. module: mrp
 #: model:ir.ui.menu,name:mrp.mrp_planning_menu_root
@@ -4813,7 +4819,8 @@ msgstr "Masalah Perencanaan"
 #. odoo-javascript
 #: code:addons/mrp/static/src/widgets/workorder_planning_status.xml:0
 msgid "Planning issue: this work order is scheduled before a dependency"
-msgstr "Masalah perencanaan: SPK ini dijadwalkan sebelum adanya dependensi"
+msgstr ""
+"Masalah perencanaan: perintah kerja ini dijadwalkan sebelum adanya dependensi"
 
 #. module: mrp
 #: model:product.template,name:mrp.product_product_plastic_laminate_product_template
@@ -4840,9 +4847,9 @@ msgid ""
 "It will allow us to retrieve the lots/serial numbers of the correct "
 "components and/or byproducts."
 msgstr ""
-"Silakan tentukan MO.\n"
-"Ini akan memungkinkan kami untuk mengambil nomor lot/seri dari komponen yang "
-"tepat dan/atau byproduct."
+"Harap tentukan perintah produksi.\n"
+"Tindakan ini memungkinkan kami untuk mengambil nomor lot/seri dari komponen "
+"dan/atau produk sampingan yang tepat."
 
 #. module: mrp
 #. odoo-python
@@ -4889,7 +4896,7 @@ msgstr "Pra-Produksi"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_serials_form
 msgid "Prepare MO"
-msgstr "Siapkan MO"
+msgstr "Siapkan Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__previous_date_start
@@ -4962,7 +4969,7 @@ msgstr "Proses Kecacatan"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Process manufacturing orders from the barcode application"
-msgstr "Proses manufacturing order dari aplikasi barcode"
+msgstr "Proses perintah produksi dari aplikasi barcode"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -5213,7 +5220,7 @@ msgstr "Pusat Kerja Produksi"
 #. odoo-javascript
 #: code:addons/mrp/static/src/mrp_forecasted/forecasted_details.xml:0
 msgid "Production of Draft MO"
-msgstr "Pembuatan Draft MO"
+msgstr "Pembuatan Draft Perintah Produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
@@ -5374,8 +5381,9 @@ msgid ""
 "active on the bill of materials, recording quantities will unblock the next "
 "operation."
 msgstr ""
-"Kuantitas yang telah diproses dalam SPK ini. Jika produksi berkelanjutan "
-"aktif pada BoM, pencatatan kuantitas akan membuka blokir operasi berikutnya."
+"Kuantitas yang telah diproses dalam perintah kerja ini. Jika produksi "
+"berkelanjutan aktif pada BoM, pencatatan kuantitas akan membuka blokir "
+"operasi berikutnya."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__production_capacity
@@ -5605,8 +5613,8 @@ msgid ""
 "Run your Shop Floor with work orders for each operation defined on your bill "
 "of material."
 msgstr ""
-"Jalankan Shop Floor Anda dengan SPK untuk setiap operasi didefinisikan di "
-"BoM Anda."
+"Jalankan Shop Floor dengan perintah kerja untuk setiap operasi didefinisikan "
+"di BoM Anda."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_sms_error
@@ -5643,7 +5651,7 @@ msgstr "Pembuangan"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__scrap_count
 msgid "Scrap Move"
-msgstr "Buang Pergerakan"
+msgstr "Pergerakan Buang"
 
 #. module: mrp
 #. odoo-python
@@ -5685,7 +5693,7 @@ msgstr "Cari Produksi"
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Search Work Orders"
-msgstr "Cari SPK"
+msgstr "Cari Perintah Kerja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_workcenter_search
@@ -5750,7 +5758,8 @@ msgid ""
 "Set a quantity that is smaller than the initial demand to split the "
 "manufacturing order."
 msgstr ""
-"Tentukan kuantitas yang lebih kecil dari permintaan awal untuk membagi MO."
+"Tentukan kuantitas yang lebih kecil dari permintaan awal untuk membagi "
+"perintah produksi."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_replenishment_tree_view
@@ -5882,10 +5891,10 @@ msgid ""
 "\n"
 "It’d be a shame to waste all that progress, right?"
 msgstr ""
-"Beberapa SPK sudah selesai, jadi Anda tidak dapat membatalkan rencana "
-"manufacturing order ini.\n"
+"Beberapa perintah kerja sudah selesai, jadi Anda tidak dapat membatalkan "
+"rencana perintah produksi ini.\n"
 "\n"
-"Sayang apabila pekerjaan yang sudah selesai tersebut dibuang, kan?"
+"Sayang sekali jika pekerjaan yang sudah selesai tersebut dibuang, kan?"
 
 #. module: mrp
 #. odoo-python
@@ -5896,8 +5905,8 @@ msgid ""
 "\n"
 "It’d be a shame to waste all that progress, right?"
 msgstr ""
-"Beberapa SPK sudah dimulai, jadi Anda tidak dapat membatalkan rencana "
-"manufacturing order ini.\n"
+"Beberapa perintah kerja sudah dimulai, jadi Anda tidak dapat membatalkan "
+"rencana perintah produksi ini.\n"
 "\n"
 "Sayang apabila pekerjaan yang sudah dilakukan dibuang, kan?"
 
@@ -6193,13 +6202,13 @@ msgstr "Template untuk BoM"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__is_outdated_bom
 msgid "The BoM has been updated since creation of the MO"
-msgstr "BOM telah diupdate semenjak pembuatan MO"
+msgstr "BoM telah diperbarui sejak pembuatan Perintah Produksi"
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workcenter.py:0
 msgid "The Workorder (%s) cannot be started twice!"
-msgstr "SPK (%s) tidak dapat dimulai dua kali!"
+msgstr "Perintah kerja (%s) tidak dapat dimulai dua kali!"
 
 #. module: mrp
 #. odoo-python
@@ -6260,13 +6269,13 @@ msgstr "Replenishment order berikut telah dibuat"
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been planned."
-msgstr "Pesanan manufaktur sudah direncanakan."
+msgstr "Perintah produksi sudah direncanakan."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "The manufacturing order has been unplanned."
-msgstr "Pesanan manufaktur sudah dibatalkan rencananya."
+msgstr "Perintah produksi sudah dibatalkan rencananya."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom_line__operation_id
@@ -6302,8 +6311,9 @@ msgid ""
 "The planned end date of the work order cannot be prior to the planned start "
 "date, please correct this to save the work order."
 msgstr ""
-"Tanggal akhir yang direncanakan untuk SPK ini tidak dapat sebelum tanggal "
-"mulai yang direncanakan, mohon lakukan pembetulan untuk menyimpan SPK."
+"Tanggal akhir yang direncanakan untuk perintah kerja ini tidak dapat sebelum "
+"tanggal mulai yang direncanakan, mohon lakukan pembetulan untuk menyimpan "
+"perintah kerja."
 
 #. module: mrp
 #. odoo-python
@@ -6332,7 +6342,8 @@ msgstr "Kuantitas yang diproduksi harus positif."
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__qty_to_produce
 msgid "The quantity to produce in this workorder in the backorders chain."
-msgstr "Jumlah yang harus diproduksi dalam SPK ini dalam rantai backorder."
+msgstr ""
+"Jumlah yang harus diproduksi dalam perintah kerja ini dalam rantai backorder."
 
 #. module: mrp
 #: model:ir.model.constraint,message:mrp.constraint_mrp_bom_qty_positive
@@ -6353,7 +6364,7 @@ msgstr "Waktu yang tersisa untuk menyelesaikan produksi ini dalam satuan jam."
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__remaining_time
 msgid "The remaining time to finish this work order."
-msgstr "Waktu yang tersisa untuk menyelesaikan SPK ini."
+msgstr "Waktu yang tersisa untuk menyelesaikan perintah kerja ini."
 
 #. module: mrp
 #. odoo-python
@@ -6393,7 +6404,7 @@ msgid ""
 "The total cost share for a manufacturing order's by-products cannot exceed "
 "100."
 msgstr ""
-"Total cost share untuk produk sampingan manufacturing order tidak boleh "
+"Total pembagian biaya untuk produk sampingan perintah produksi tidak boleh "
 "melebihi 100."
 
 #. module: mrp
@@ -6436,7 +6447,8 @@ msgstr "Belum ada pergerakan produk"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "This MO cannot be planned because it has no Work Orders to Plan."
 msgstr ""
-"MO ini tidak dapat direncanakan karena tidak memiliki SPK untuk Direncanakan."
+"Perintah Produksi ini tidak dapat direncanakan karena tidak memiliki "
+"Perintah Kerja untuk Direncanakan."
 
 #. module: mrp
 #. odoo-python
@@ -6462,10 +6474,11 @@ msgid ""
 "the efficiency factor is 200%, however the expected duration will be 30 "
 "minutes."
 msgstr ""
-"Field ini digunakan untuk menghitung durasi yang diharapkan pada SPK di "
-"pusat kerja ini. Contohnya, bila SPK membutuhkan satu jam dan faktor "
-"efisiensi adalah 100%, maka durasi yang diharapkan adalah 1 jam. Bila faktor "
-"efisiensi adalah 200%, durasi yang diharapkan akan menjadi 30 menit."
+"Field ini digunakan untuk menghitung durasi yang diharapkan pada perintah "
+"kerja di pusat kerja ini. Contohnya, bila perintah kerja membutuhkan satu "
+"jam dan faktor efisiensi adalah 100%, maka durasi yang diharapkan adalah 1 "
+"jam. Bila faktor efisiensi adalah 200%, durasi yang diharapkan akan menjadi "
+"30 menit."
 
 #. module: mrp
 #. odoo-javascript
@@ -6530,13 +6543,14 @@ msgid ""
 "This work order is planned at the same time as other work orders in this "
 "work center"
 msgstr ""
-"Perencanaan SPK ini dilakukan bersamaan dengan perencanaan SPK lainnya di "
-"pusat kerja ini"
+"Perencanaan perintah kerja ini dilakukan bersamaan dengan perencanaan "
+"perintah kerja lainnya di pusat kerja ini"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "This work order is planned before its blocked by work order(s)"
-msgstr "SPK ini direncanakan sebelum SPK lain memblokirnya"
+msgstr ""
+"Perintah kerja ini direncanakan sebelum perintah kerja lain memblokirnya"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__time_ids
@@ -6778,7 +6792,7 @@ msgstr "Total durasi yang diharapkan (dalam menit)"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workorder__cost
 msgid "Total real cost of the work order based on duration and hourly cost."
-msgstr "Total biaya riil SPK berdasarkan durasi dan biaya per jam."
+msgstr "Total biaya riil perintah kerja berdasarkan durasi dan biaya per jam."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_to_plan
@@ -6973,7 +6987,7 @@ msgstr "Unit"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_res_config_settings__group_unlocked_by_default
 msgid "Unlock Manufacturing Orders"
-msgstr "Buka kunci Manufacturing Order"
+msgstr "Buka kunci Perintah Produksi"
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_unlocked_by_default
@@ -7012,8 +7026,8 @@ msgid ""
 "Use Manufacturing Orders (MO) to build finished products while consuming "
 "components: i.e. 1 Table = 4 Table Legs + 1 Table Top"
 msgstr ""
-"Gunakan Manufacturing Order (MO) untuk membangun produk jadi selagi "
-"mengonsumsi komponen: misal 1 Meja = 4 Kaki Meja + 1 Atasan Meja"
+"Gunakan Perintah Produksi (MO) untuk membuat produk jadi selagi mengonsumsi "
+"komponen: misal 1 Meja = 4 Kaki Meja + 1 Atasan Meja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.product_product_form_view_bom_button
@@ -7156,7 +7170,7 @@ msgid ""
 "manufacturing orders with different BoMs."
 msgstr ""
 "Saat pengadaan memiliki rute 'buat' dengan tipe operasi yang ditetapkan, "
-"pengadaan akan mencoba membuat Manufacturing Order untuk produk tersebut "
+"pengadaan akan mencoba membuat Perintah Produksi untuk produk tersebut "
 "menggunakan BoM tipe operasi yang sama. Bila tidak, tipe operasi tidak "
 "dipertimbangkan di pencarian BoM. Ini mengizinkan pembuatan peraturan stok "
 "yang akan memicu manufacturing order berbeda dengan BoM yang berbeda-beda "
@@ -7182,7 +7196,7 @@ msgid ""
 "When products are needed in <b>%s</b>, <br/> a manufacturing order is "
 "created to fulfill the need."
 msgstr ""
-"Saat produk dibutuhkan di <b>%s</b>, <br/> manufacturing order dibuat untuk "
+"Saat produk dibutuhkan di <b>%s</b>, <br/> perintah produksi dibuat untuk "
 "memenuhi kebutuhan."
 
 #. module: mrp
@@ -7193,10 +7207,10 @@ msgid ""
 "perfectly integrated into the process. Workers can trigger feedback loops, "
 "maintenance alerts, scrap products, etc."
 msgstr ""
-"Dengan control panel pusat kerja Odoo, pekerja Anda dapat memulai SPK di "
-"toko dan mengikuti instruksi worksheet. Pemeriksaan kualitas secara sempurna "
-"terintegrasi dalam proses tersebut. Pekerja dapat memicu feedback loop, "
-"peringatan maintenance, membuang produk, dsb."
+"Dengan control panel pusat kerja Odoo, pekerja Anda dapat memulai perintah "
+"kerja di toko dan mengikuti instruksi worksheet. Pemeriksaan kualitas secara "
+"sempurna terintegrasi dalam proses tersebut. Pekerja dapat memicu feedback "
+"loop, peringatan maintenance, membuang produk, dsb."
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_consumption_warning
@@ -7205,7 +7219,7 @@ msgid ""
 "consumption quantities for MOs"
 msgstr ""
 "Wizard untuk peringatan mengenai ketidaksesuaian antara kuantitas penggunaan "
-"komponen yang diprediksi dan yang sebenarnya untuk MO"
+"komponen yang diprediksi dan yang sebenarnya untuk Perintah Produksi"
 
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_production_split_multi
@@ -7305,7 +7319,7 @@ msgstr "Gambaran Umum Pusat Kerja"
 #: model:ir.model.fields,field_description:mrp.field_stock_move_line__workorder_id
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_workorder_form_view_filter
 msgid "Work Order"
-msgstr "SPK"
+msgstr "Perintah Kerja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
@@ -7315,14 +7329,14 @@ msgid ""
 "produce a product. They are attached to bills of materials that will define "
 "the required components."
 msgstr ""
-"Operasi SPK memungkinkan Anda untuk membuat dan mengelola operasi manufaktur "
-"yang harus diikuti di pusat kerja Anda untuk membuat produk. Mereka akan "
-"dilampirkan ke BoM yang akan menentukan komponen yang dibutuhkan."
+"Operasi Perintah Kerja memungkinkan Anda untuk membuat dan mengelola operasi "
+"manufaktur yang harus diikuti di pusat kerja Anda untuk membuat produk. "
+"Mereka akan dilampirkan ke BoM yang akan menentukan komponen yang dibutuhkan."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__workorder_id
 msgid "Work Order To Consume"
-msgstr "SPK untuk Dikonsumsi"
+msgstr "Perintah Kerja untuk Dikonsumsi"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_routing_time
@@ -7338,23 +7352,23 @@ msgstr "SPK untuk Dikonsumsi"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_form_view
 #: model_terms:ir.ui.view,arch_db:mrp.res_config_settings_view_form
 msgid "Work Orders"
-msgstr "SPK"
+msgstr "Perintah Kerja"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_report
 msgid "Work Orders Analysis"
-msgstr "Analisis SPK"
+msgstr "Analisis Perintah Kerja"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.mrp_workorder_workcenter_report
 msgid "Work Orders Performance"
-msgstr "Performa SPK"
+msgstr "Performa Perintah Kerja"
 
 #. module: mrp
 #: model:ir.actions.act_window,name:mrp.action_mrp_workorder_production
 #: model:ir.actions.act_window,name:mrp.action_mrp_workorder_workcenter
 msgid "Work Orders Planning"
-msgstr "Perencanaan SPK"
+msgstr "Perencanaan Perintah Kerja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.view_mrp_production_work_order_search
@@ -7369,9 +7383,10 @@ msgid ""
 "                    Operations are defined in the bill of materials or added "
 "in the manufacturing order directly."
 msgstr ""
-"SPK dalah operasi untuk dilakukan sebagai bagian dari manufacturing order.\n"
+"Perintah kerja adalah operasi yang harus dilakukan sebagai bagian dari "
+"perintah produksi.\n"
 "                    Operasi ditentukan di BoM atau ditambahkan langsung di "
-"manufacturing order."
+"perintah produksi."
 
 #. module: mrp
 #: model_terms:ir.actions.act_window,help:mrp.action_mrp_workorder_production
@@ -7383,14 +7398,15 @@ msgid ""
 "            Operations are defined in the bill of materials or added in the "
 "manufacturing order directly."
 msgstr ""
-"SPK dalah operasi untuk dilakukan sebagai bagian dari manufacturing order.\n"
+"Perintah kerja adalah operasi yang harus dilakukan sebagai bagian dari "
+"perintah produksi.\n"
 "                    Operasi ditentukan di BoM atau ditambahkan langsung di "
-"manufacturing order."
+"perintah produksi."
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_workcenter_kanban
 msgid "Work orders in progress. Click to block work center."
-msgstr "SPK sedang berlangsung. Klik untuk memblokir pusat kerja."
+msgstr "Perintah kerja sedang berlangsung. Klik untuk memblokir pusat kerja."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__workcenter_id
@@ -7445,7 +7461,7 @@ msgstr "Jam Kerja"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__working_user_ids
 msgid "Working user on this work order."
-msgstr "User yang mengerjakan SPK ini."
+msgstr "User yang mengerjakan perintah kerja ini."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production_serials__workorder_id
@@ -7455,17 +7471,17 @@ msgstr "Workorder"
 #. module: mrp
 #: model:ir.model,name:mrp.model_mrp_workcenter_productivity_loss_type
 msgid "Workorder Productivity Loss Type"
-msgstr "Tipe Produktivitas SPK Loss"
+msgstr "Jenis Kehilangan Produktivitas Perintah Kerja"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__wo_properties_definition
 msgid "Workorder Properties"
-msgstr "Properti SPK"
+msgstr "Properti Perintah Kerja"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_form_view_inherit
 msgid "Workorder Title..."
-msgstr "Judul SPK..."
+msgstr "Judul Perintah Kerja..."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_production__search_date_category__yesterday
@@ -7504,9 +7520,9 @@ msgid ""
 "You can not delete a Bill of Material with running manufacturing orders.\n"
 "Please close or cancel it first."
 msgstr ""
-"Anda tidak dapat menghapus BoM yang dipakai oleh manufacturing order yang "
-"sedang berjalan. Silakan tutup atau batalkan order produksi tersebut lebih "
-"dahulu."
+"Anda tidak dapat menghapus BoM yang dipakai oleh perintah produksi yang "
+"sedang berjalan. \n"
+"Silakan tutup atau batalkan terlebih dahulu."
 
 #. module: mrp
 #. odoo-python
@@ -7514,8 +7530,8 @@ msgstr ""
 msgid ""
 "You can only merge manufacturing orders of identical products with same BoM."
 msgstr ""
-"Anda hanya dapat menggabungkan manufacturing order untuk produk identik "
-"dengan BoM yang sama."
+"Anda hanya dapat menggabungkan perintah produksi untuk produk identik dengan "
+"BoM yang sama."
 
 #. module: mrp
 #. odoo-python
@@ -7524,7 +7540,7 @@ msgid ""
 "You can only merge manufacturing orders with no additional components or by-"
 "products."
 msgstr ""
-"Anda hanya dapat menggabungkan manufacturing order tanpa komponen tambahan "
+"Anda hanya dapat menggabungkan perintah produksi tanpa komponen tambahan "
 "atau produk sampingan."
 
 #. module: mrp
@@ -7544,13 +7560,15 @@ msgstr "Anda hanya dapat menggabungkan manufaktur dengan status yang sama."
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot cancel a manufacturing order that is already done."
-msgstr "ANda tidak dapat membatalkan pesanan manufaktur yang sudah selesai."
+msgstr "ANda tidak dapat membatalkan perintah produksi yang sudah selesai."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "You cannot change the workcenter of a work order that is done."
-msgstr "Anda tidak dapat mengubah pusat kerja untuk SPK yang sudah selesai."
+msgstr ""
+"Anda tidak dapat mengubah pusat kerja untuk perintah kerja yang sudah "
+"selesai."
 
 #. module: mrp
 #. odoo-python
@@ -7569,7 +7587,7 @@ msgstr "Anda tidak dapat membuat ketergantungan siklus."
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot delete a manufacturing order that is already done."
-msgstr "Anda tidak dapat menghapus pesanan manufaktur yang sudah selesai."
+msgstr "Anda tidak dapat menghapus perintah produksi yang sudah selesai."
 
 #. module: mrp
 #. odoo-python
@@ -7588,15 +7606,16 @@ msgstr "Anda tidak memiliki %s sebagai produk jadi dan di Produk sampingan"
 #. odoo-python
 #: code:addons/mrp/models/mrp_workorder.py:0
 msgid "You cannot link this work order to another manufacturing order."
-msgstr "Anda tidak menghubungkan SPK ini ke manufacturing order lain."
+msgstr ""
+"Anda tidak menghubungkan perintah kerja ini dengan perintah produksi lain."
 
 #. module: mrp
 #. odoo-python
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "You cannot move a manufacturing order once it is cancelled or done."
 msgstr ""
-"Anda tidak dapat menggerakkan manufacturing order setelah dibatalkan atau "
-"sudah selesai."
+"Anda tidak dapat memindahkan perintah produksi setelah dibatalkan atau sudah "
+"selesai."
 
 #. module: mrp
 #. odoo-python
@@ -7631,7 +7650,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/models/mrp_unbuild.py:0
 msgid "You cannot unbuild a undone manufacturing order."
-msgstr "Anda tidak dapat membongkar atau membatalkan manufacturing order."
+msgstr "Anda tidak dapat membongkar atau membatalkan perintah produksi."
 
 #. module: mrp
 #. odoo-python
@@ -7781,12 +7800,6 @@ msgstr ""
 "^FO14,23^A0N,23^FB235,1,0,L^FH^FD"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr "bom_id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "dibatalkan"
@@ -7808,17 +7821,9 @@ msgid "from location"
 msgstr "dari lokasi"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/mrp_workorder.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "it is added as a component in a manufacturing order"
-msgstr "ini ditambahkan sebagai komponen di manufacturing order"
+msgstr "ini ditambahkan sebagai komponen di perintah produksi"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7833,7 +7838,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/report/stock_allocation_report.py:0
 msgid "manufacturing orders"
-msgstr "manufacturing order"
+msgstr "perintah produksi"
 
 #. module: mrp
 #. odoo-python
@@ -7876,3 +7881,9 @@ msgstr "durasi asal"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "pisahkan"
+
+#~ msgid "bom_id"
+#~ msgstr "bom_id"
+
+#~ msgid "id"
+#~ msgstr "id"

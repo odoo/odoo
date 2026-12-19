@@ -7,13 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:37+0000\n"
-"PO-Revision-Date: 2026-12-04 17:37+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"PO-Revision-Date: 2026-12-16 00:33+0000\n"
+"Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
+"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s20-1/"
+"account_hr_expense/ja/>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Language: ja\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_hr_expense
 #: model:ir.module.module,description:base.module_account_hr_expense
@@ -35,6 +38,26 @@ msgid ""
 "\n"
 "This module also uses analytic accounting and is compatible with the invoice on timesheet module so that you are able to automatically re-invoice your customers' expenses if your work by project.\n"
 msgstr ""
+"\n"
+"従業員による経費管理\n"
+"============================\n"
+"\n"
+"このアプリケーションを使用すると、経費の領収書に関連する会計仕訳を作成できま"
+"す。また、経費のカテゴリごとにあらかじめ税設定を行っておくことが可能です。\n"
+"従業員は自身の経費を入力でき、マネジャーによる承認フローを経ることで、自動的"
+"に会計処理へと反映されます。\n"
+"\n"
+"\n"
+"全体の処理フローは以下の通りです:\n"
+"---------------------------------\n"
+"* 経費の下書き作成\n"
+"* 従業員からマネジャーへの提出\n"
+"* マネジャーによる承認\n"
+"* 経理担当者による検証と会計仕訳の作成\n"
+"\n"
+"また、このモジュールは分析会計に対応しており、タイムシートに基づく請求"
+"モジュールとも互換性があるため、プロジェクト単位で業務を行っている場合は、顧"
+"客に対して経費を自動的に再請求(立替経費の請求)することが可能です。\n"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__has_existing_bill
@@ -43,69 +66,74 @@ msgid ""
 "                 - When no bill exists, the payment will be recorded directly on the expense account, as usual.\n"
 "            "
 msgstr ""
+" - 請求書がすでに存在する場合、請求書と照合できるよう、支払いには仕入先の買掛"
+"金勘定が使用されます。\n"
+"                 - 請求書が存在しない場合、支払いは通常どおり費用勘定に直接記"
+"録されます。\n"
+"            "
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "%(employee_name)s: %(expense_name)s"
-msgstr ""
+msgstr "%(employee_name)s: %(expense_name)s"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "- %(expense_name)s"
-msgstr ""
+msgstr "- %(expense_name)s"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
 msgid "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
-msgstr ""
+msgstr "<span class=\"mx-1\" invisible=\"split_possible\">/</span>"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_payment_form_inherit_expense
 msgid "<span class=\"o_stat_text\">Expense</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">経費</span>"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "<span class=\"o_stat_text\">Journal Entry</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">仕訳</span>"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "<span class=\"o_stat_text\">Payment</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">支払</span>"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "<span class=\"text-muted\">A bill is sent separately</span>"
-msgstr ""
+msgstr "<span class=\"text-muted\">請求書は別途送付されます</span>"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__account_id
 msgid "Account"
-msgstr ""
+msgstr "勘定科目"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Accounting"
-msgstr ""
+msgstr "会計"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Accounting Date"
-msgstr ""
+msgstr "会計日"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "All payment methods allowed"
-msgstr ""
+msgstr "すべての支払方法を許可"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__amount_residual
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Amount Due"
-msgstr ""
+msgstr "請求残額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__account_id
@@ -113,104 +141,108 @@ msgid ""
 "An expense account is expected for employee paid expenses and company paid expenses without a matched bill.\n"
 "For company paid expenses with a matched bill, the account needs to be the payable account of the bill."
 msgstr ""
+"従業員による立替経費、および請求書(仕入先請求書)と照合されていない会社支払い"
+"の経費には、費用勘定(経費科目)を指定する必要があります。\n"
+"請求書と照合済みの会社支払いの経費については、その請求書の買掛金勘定(未払金勘"
+"定)を指定する必要があります。"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split_form_view
 msgid "Analytic"
-msgstr ""
+msgstr "分析"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__analytic_distribution
 msgid "Analytic Distribution"
-msgstr ""
+msgstr "分析分配"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_analytic_applicability
 msgid "Analytic Plan's Applicabilities"
-msgstr ""
+msgstr "分析プランの適用条件"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__analytic_precision
 msgid "Analytic Precision"
-msgstr ""
+msgstr "分析精度"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__approval_date
 msgid "Approval Date"
-msgstr ""
+msgstr "承認日"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__approval_state
 msgid "Approval State"
-msgstr ""
+msgstr "承認ステータス"
 
 #. module: account_hr_expense
 #: model:ir.model.fields.selection,name:account_hr_expense.selection__hr_expense_split__approval_state__approved
 msgid "Approved"
-msgstr ""
+msgstr "承認済"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "Bill"
-msgstr ""
+msgstr "仕入先請求書"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__tax_ids
 msgid ""
 "Both price-included and price-excluded taxes will behave as price-included "
 "taxes for expenses."
-msgstr ""
+msgstr "経費では、内税と外税のどちらも内税として扱われます。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__can_edit_account
 msgid "Can Edit Account"
-msgstr ""
+msgstr "勘定科目を編集可能"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_res_company
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__company_id
 msgid "Company"
-msgstr ""
+msgstr "会社"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "構成設定"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__create_uid
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "作成者"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__create_date
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__create_date
 msgid "Created on"
-msgstr ""
+msgstr "作成日"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__currency_id
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "通貨"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__expense_journal_id
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__expense_journal_id
 msgid "Default Expense Journal"
-msgstr ""
+msgstr "デフォルト経費仕訳帳"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Default accounting journal for expenses paid by employees."
-msgstr ""
+msgstr "従業員が支払った経費のデフォルト会計仕訳帳です。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__name
 msgid "Description"
-msgstr ""
+msgstr "説明"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_analytic_applicability__display_name
@@ -229,12 +261,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "表示名"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__distribution_analytic_account_ids
 msgid "Distribution Analytic Account"
-msgstr ""
+msgstr "分配分析勘定"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -242,17 +274,17 @@ msgstr ""
 msgid ""
 "Each expense paid by the company must have a distinct and dedicated journal "
 "entry."
-msgstr ""
+msgstr "会社が支払う各経費には、個別の専用の仕訳が必要です。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__employee_id
 msgid "Employee"
-msgstr ""
+msgstr "従業員"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Employee Expense Journal"
-msgstr ""
+msgstr "従業員経費仕訳帳"
 
 #. module: account_hr_expense
 #: model:account.journal,name:account_hr_expense.hr_expense_account_journal
@@ -265,51 +297,51 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__expense_id
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.account_journal_dashboard_kanban_view_inherit_expense
 msgid "Expense"
-msgstr ""
+msgstr "経費"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.account_journal_dashboard_kanban_view_inherit_expense
 msgid "Expense Bills"
-msgstr ""
+msgstr "経費請求書"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_hr_expense_split
 msgid "Expense Split"
-msgstr ""
+msgstr "経費分割"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__expense_split_line_ids
 msgid "Expense Split Line"
-msgstr ""
+msgstr "経費分割明細行"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_hr_expense_split_wizard
 msgid "Expense Split Wizard"
-msgstr ""
+msgstr "経費分割ウィザード"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Expense can't be manually marked as paid without an accounting entry."
-msgstr ""
+msgstr "会計仕訳がない場合、経費を手動で支払済とすることはできません。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Expense created from a split."
-msgstr ""
+msgstr "分割により作成された経費。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_journal.py:0
 msgid "Expense linked moves"
-msgstr ""
+msgstr "経費の関連仕訳"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Expense split"
-msgstr ""
+msgstr "経費分割"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -317,45 +349,45 @@ msgstr ""
 #: code:addons/account_hr_expense/models/account_payment.py:0
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_form_inherit_expense
 msgid "Expenses"
-msgstr ""
+msgstr "経費"
 
 #. module: account_hr_expense
 #: model:ir.module.module,shortdesc:base.module_account_hr_expense
 msgid "Expenses - Invoicing"
-msgstr ""
+msgstr "経費 - 請求"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Expenses of %(employee)s"
-msgstr ""
+msgstr "%(employee)sの経費"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_account_invoice_filter_inherit_expense
 msgid "Expenses to post"
-msgstr ""
+msgstr "記帳待ちの経費"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Go to Account"
-msgstr ""
+msgstr "勘定科目に移動"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Go to expense(s)"
-msgstr ""
+msgstr "経費に移動"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__has_existing_bill
 msgid "Has Existing Bill"
-msgstr ""
+msgstr "既存の仕入先請求書あり"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_tax__hr_expense_ids
 msgid "Hr Expense"
-msgstr ""
+msgstr "人事経費"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_analytic_applicability__id
@@ -374,115 +406,115 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__id
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: account_hr_expense
 #: model:ir.model.fields.selection,name:account_hr_expense.selection__hr_expense__state__in_payment
 msgid "In Payment"
-msgstr ""
+msgstr "支払処理中"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__tax_ids
 msgid "Included taxes"
-msgstr ""
+msgstr "含まれる税"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_account_invoice_filter_inherit_expense
 msgid "Invoices from an expense, approved but not posted yet"
-msgstr ""
+msgstr "承認済で未記帳の経費からの顧客請求書"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__product_has_cost
 msgid "Is product with non zero cost selected"
-msgstr ""
+msgstr "原価がゼロ以外のプロダクトが選択されているか"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_journal
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__journal_id
 msgid "Journal"
-msgstr ""
+msgstr "仕訳帳"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_move
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__account_move_id
 msgid "Journal Entry"
-msgstr ""
+msgstr "仕訳"
 
 #. module: account_hr_expense
 #: model:mail.message.subtype,name:account_hr_expense.mt_expense_entry_delete
 msgid "Journal Entry Deleted"
-msgstr ""
+msgstr "仕訳が削除されました"
 
 #. module: account_hr_expense
 #: model:mail.message.subtype,name:account_hr_expense.mt_expense_entry_draft
 msgid "Journal Entry Reset to Draft"
-msgstr ""
+msgstr "仕訳を下書きに戻しました"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__account_move_state
 msgid "Journal Entry Status"
-msgstr ""
+msgstr "仕訳ステータス"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_move_line
 msgid "Journal Item"
-msgstr ""
+msgstr "仕訳明細"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_move.py:0
 msgid "Journal entry created from these expenses: %(links)s"
-msgstr ""
+msgstr "これらの経費から仕訳が作成されました：%(links)s"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_move.py:0
 msgid "Journal entry created from this expense: %(link)s"
-msgstr ""
+msgstr "この経費から仕訳が作成されました：%(link)s"
 
 #. module: account_hr_expense
 #: model:mail.message.subtype,description:account_hr_expense.mt_expense_entry_delete
 msgid "Journal entry deleted"
-msgstr ""
+msgstr "仕訳が削除されました"
 
 #. module: account_hr_expense
 #: model:mail.message.subtype,description:account_hr_expense.mt_expense_entry_draft
 msgid "Journal entry reset to draft"
-msgstr ""
+msgstr "仕訳が下書きにリセットされました"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__write_uid
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "最終更新者"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__write_date
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "最終更新日"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__manager_id
 msgid "Manager"
-msgstr ""
+msgstr "マネジャー"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "No work contact found for the employee %(name)s, please configure one."
-msgstr ""
+msgstr "従業員 %(name)s の勤務先連絡先が見つかりません。設定してください。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_bank_statement_line__nb_expenses
 #: model:ir.model.fields,field_description:account_hr_expense.field_account_move__nb_expenses
 msgid "Number of Expenses"
-msgstr ""
+msgstr "経費数"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__split_expense_count
 msgid "Number of Split Expenses"
-msgstr ""
+msgstr "分割経費数"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -492,65 +524,69 @@ msgid ""
 "Give Odoo a hand to find an account by setting up an expense account.\n"
 "%(expense)s %(expense_name)s.\n"
 msgstr ""
+"Odooが経費、対象プロダクト、会社、および仕訳帳を確認しましたが、該当する勘定"
+"科目が見つかりませんでした。\n"
+"経費勘定を設定して、Odooが勘定科目を見つけられるようにしてください。\n"
+"%(expense)s %(expense_name)s。\n"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "Only one expense can be linked to a particular payment"
-msgstr ""
+msgstr "特定の支払にリンクできる経費は1件のみです"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__split_expense_origin_id
 msgid "Origin Split Expense"
-msgstr ""
+msgstr "分割元経費"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__split_expense_origin_id
 msgid "Original expense from a split."
-msgstr ""
+msgstr "分割元の経費。"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Partner"
-msgstr ""
+msgstr "取引先"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_payment_register
 msgid "Pay"
-msgstr ""
+msgstr "支払う"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_payment
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__account_payment_id
 msgid "Payment"
-msgstr ""
+msgstr "支払"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__payment_method_line_id
 msgid "Payment Method"
-msgstr ""
+msgstr "支払方法"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_payment.py:0
 msgid "Payment created for: %s"
-msgstr ""
+msgstr "%sに対する支払が作成されました"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Payment method allowed for expenses paid by company."
-msgstr ""
+msgstr "会社が立替払いした経費に対して使用できる支払方法です。"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.res_config_settings_view_form
 msgid "Payment methods"
-msgstr ""
+msgstr "支払方法"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_company__company_expense_allowed_payment_method_line_ids
 #: model:ir.model.fields,field_description:account_hr_expense.field_res_config_settings__company_expense_allowed_payment_method_line_ids
 msgid "Payment methods available for expenses paid by company"
-msgstr ""
+msgstr "会社が支払う経費に対応可能な支払方法"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -558,54 +594,54 @@ msgstr ""
 msgid ""
 "Please specify if the expenses were paid by the company or reimbursed to the"
 " employee directly."
-msgstr ""
+msgstr "経費を会社が支払ったか、従業員に直接払い戻したかを指定してください。"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_product_template
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__product_id
 msgid "Product"
-msgstr ""
+msgstr "プロダクト"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_hr_employee_public
 msgid "Public Employee"
-msgstr ""
+msgstr "公開従業員"
 
 #. module: account_hr_expense
 #: model:ir.module.module,summary:base.module_account_hr_expense
 msgid "Record accounting entries for your expenses"
-msgstr ""
+msgstr "経費の会計仕訳を記録"
 
 #. module: account_hr_expense
 #: model:ir.model.fields.selection,name:account_hr_expense.selection__hr_expense_split__approval_state__refused
 msgid "Refused"
-msgstr ""
+msgstr "却下済"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "Related"
-msgstr ""
+msgstr "関連"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_ir_actions_report
 msgid "Report Action"
-msgstr ""
+msgstr "レポートアクション"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__selectable_payment_method_line_ids
 msgid "Selectable Payment Method Line"
-msgstr ""
+msgstr "選択可能な支払方法明細行"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Source Document"
-msgstr ""
+msgstr "元ドキュメント"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "Split"
-msgstr ""
+msgstr "分割"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -613,23 +649,23 @@ msgstr ""
 #: code:addons/account_hr_expense/wizard/hr_expense_split_wizard.py:0
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__split_expense_ids
 msgid "Split Expenses"
-msgstr ""
+msgstr "経費を分割"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__split_possible
 msgid "Split Possible"
-msgstr ""
+msgstr "分割可能"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__state
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Status"
-msgstr ""
+msgstr "ステータス"
 
 #. module: account_hr_expense
 #: model:ir.model.fields.selection,name:account_hr_expense.selection__hr_expense_split__approval_state__submitted
 msgid "Submitted"
-msgstr ""
+msgstr "提出済"
 
 #. module: account_hr_expense
 #: model:ir.model,name:account_hr_expense.model_account_tax
@@ -637,64 +673,66 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Tax"
-msgstr ""
+msgstr "税"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.report_expense_account
 msgid "Tax 15%"
-msgstr ""
+msgstr "税 15%"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Tax Excluded"
-msgstr ""
+msgstr "税抜"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__tax_amount
 msgid "Tax amount"
-msgstr ""
+msgstr "税額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__tax_amount_currency
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__tax_amount_currency
 msgid "Tax amount in Currency"
-msgstr ""
+msgstr "通貨建て税額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__tax_amount
 msgid "Tax amount in company currency"
-msgstr ""
+msgstr "会社通貨での税額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__tax_amount_currency
 msgid "Tax amount in currency"
-msgstr ""
+msgstr "通貨建て税額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__tax_amount_currency
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.report_expense_account
 msgid "Taxes"
-msgstr ""
+msgstr "税"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
 msgstr ""
+"勘定科目%(name)s（%(code)s）はアーカイブされています。続行するには有効化して"
+"ください"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_res_company__expense_journal_id
 #: model:ir.model.fields,help:account_hr_expense.field_res_config_settings__expense_journal_id
 msgid ""
 "The company's default journal used when an employee expense is created."
-msgstr ""
+msgstr "従業員経費が作成されたときに使用される会社のデフォルト仕訳帳です。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/res_company.py:0
 msgid "The employee expense journal must be a purchase journal."
-msgstr ""
+msgstr "従業員経費仕訳帳は購買仕訳帳である必要があります。"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -703,16 +741,19 @@ msgid ""
 "The following expenses payment method leads to several accounts payable and this isn't supported:\n"
 "%(expenses)s"
 msgstr ""
+"以下の経費支払方法は複数の買掛金勘定につながるため、サポートされていません"
+"：\n"
+"%(expenses)s"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense__payment_method_line_id
 msgid "The payment method used when the expense is paid by the company."
-msgstr ""
+msgstr "会社が経費を支払う際に使用される支払方法。"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense_split_wizard__split_possible
 msgid "The sum of after split shut remain the same"
-msgstr ""
+msgstr "分割後の合計は同じである必要があります"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -721,74 +762,76 @@ msgid ""
 "The vendor is required for expenses using SEPA Credit Transfer as the payment method.\n"
 "Please set a vendor on the expenses."
 msgstr ""
+"支払方法にSEPA送金(SCT)を使用する経費には仕入先が必須です。\n"
+"経費に仕入先を設定してください。"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_split_form_view
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.view_move_list_expense
 msgid "Total"
-msgstr ""
+msgstr "合計"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__total_amount_currency
 msgid "Total Amount"
-msgstr ""
+msgstr "合計金額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__total_amount_currency
 msgid "Total In Currency"
-msgstr ""
+msgstr "通貨建て合計"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_expenses_analysis_tree_inherit
 msgid "Total Taxes"
-msgstr ""
+msgstr "税金合計"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__untaxed_amount
 msgid "Total Untaxed Amount"
-msgstr ""
+msgstr "税抜合計金額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense__untaxed_amount_currency
 msgid "Total Untaxed Amount In Currency"
-msgstr ""
+msgstr "通貨建て税抜合計金額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,help:account_hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
 msgid "Total amount of the original Expense that we are splitting"
-msgstr ""
+msgstr "分割する元の経費の合計金額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split_wizard__total_amount_currency_original
 msgid "Total amount original"
-msgstr ""
+msgstr "元の合計金額"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.hr_expense_view_form_inherit
 msgid "Unknown"
-msgstr ""
+msgstr "不明"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.report_expense_account
 msgid "Untaxed Amount"
-msgstr ""
+msgstr "税抜金額"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__product_has_tax
 msgid "Whether tax is defined on a selected product"
-msgstr ""
+msgstr "選択したプロダクトに税が定義されているかどうか"
 
 #. module: account_hr_expense
 #: model:ir.model.fields,field_description:account_hr_expense.field_hr_expense_split__wizard_id
 msgid "Wizard"
-msgstr ""
+msgstr "ウィザード"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You can only generate an accounting entry for approved expense(s)."
-msgstr ""
+msgstr "承認済の経費に対してのみ会計仕訳を生成できます。"
 
 #. module: account_hr_expense
 #. odoo-python
@@ -797,45 +840,47 @@ msgid ""
 "You can't create move for employee-paid expenses belonging to different "
 "companies at the same time"
 msgstr ""
+"従業員が支払った、異なる会社に属する経費の仕訳を同時に作成することはできませ"
+"ん"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a journal entry"
-msgstr ""
+msgstr "仕訳に紐付けされた経費はキャンセルできません"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/account_payment.py:0
 msgid ""
 "You cannot do this modification since the payment is linked to an expense."
-msgstr ""
+msgstr "支払が経費に紐付けられているため、この変更は行えません。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot reset to draft an expense linked to a journal entry."
-msgstr ""
+msgstr "仕訳に紐付けられた経費を下書きに戻すことはできません。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You cannot split an expense that is already posted."
-msgstr ""
+msgstr "すでに記帳済みの経費は分割できません。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You do not have the rights to edit this expense."
-msgstr ""
+msgstr "この経費を編集する権限がありません。"
 
 #. module: account_hr_expense
 #. odoo-python
 #: code:addons/account_hr_expense/models/hr_expense.py:0
 msgid "You need to add a manual payment method on the journal (%s)"
-msgstr ""
+msgstr "仕訳帳（%s）に手動の支払方法を追加する必要があります"
 
 #. module: account_hr_expense
 #: model_terms:ir.ui.view,arch_db:account_hr_expense.product_product_expense_view_form_inherit
 msgid "no taxes"
-msgstr ""
+msgstr "税金なし"

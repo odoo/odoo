@@ -7,13 +7,16 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~20.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-04 17:38+0000\n"
-"PO-Revision-Date: 2026-12-04 17:38+0000\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"PO-Revision-Date: 2026-12-14 23:33+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
+"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
+"s20-1/pos_deposit/pt_BR/>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"Language: pt_BR\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: pos_deposit
 #: model:ir.module.module,description:base.module_pos_deposit
@@ -27,6 +30,19 @@ msgid ""
 "- Quantity Synchronization: Keeps deposit quantities in sync with the related products.\n"
 "- Receipt Display: Displays deposit lines in the correct order on receipts.\n"
 msgstr ""
+"\n"
+"\n"
+"Este módulo adiciona o gerenciamento de depósitos ao Ponto de Venda:\n"
+"- Produtos de depósito: permite definir um produto de depósito para produtos "
+"vendidos no PDV, configurável em cada variante de produto.\n"
+"- Depósitos automáticos: adiciona automaticamente o produto de depósito "
+"quando o produto principal é adicionado ao pedido.\n"
+"- Suporte a combos: oferece suporte a depósitos para produtos de combo e "
+"seus produtos filhos.\n"
+"- Sincronização de quantidades: mantém as quantidades de depósito "
+"sincronizadas com os produtos relacionados.\n"
+"- Exibição no recibo: exibe as linhas de depósito na ordem correta nos "
+"recibos.\n"
 
 #. module: pos_deposit
 #. odoo-python
@@ -35,13 +51,15 @@ msgid ""
 "%(deposit)s must be configured as a deposit product before it can be "
 "assigned to %(product)s."
 msgstr ""
+"%(deposit)s deve ser configurado como um produto de depósito antes de poder "
+"ser atribuído a %(product)s."
 
 #. module: pos_deposit
 #. odoo-python
 #: code:addons/pos_deposit/models/product_product.py:0
 #: code:addons/pos_deposit/models/product_template.py:0
 msgid "A deposit product cannot have another deposit product."
-msgstr ""
+msgstr "Um produto de depósito não pode ter outro produto de depósito."
 
 #. module: pos_deposit
 #. odoo-python
@@ -50,27 +68,29 @@ msgid ""
 "A product assigned as a deposit to another product cannot be changed into a "
 "non-deposit product."
 msgstr ""
+"Um produto atribuído como depósito a outro produto não pode ser alterado "
+"para um produto que não seja de depósito."
 
 #. module: pos_deposit
 #: model:ir.module.module,summary:base.module_pos_deposit
 msgid "Add deposit lines for products in the Point of Sale"
-msgstr ""
+msgstr "Adicionar linhas de depósito para produtos no Ponto de Venda"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__deposit_line_ids
 msgid "Deposit Line"
-msgstr ""
+msgstr "Linha de depósito"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__deposit_main_line_id
 msgid "Deposit Main Line"
-msgstr ""
+msgstr "Linha principal de depósito"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__deposit_product_id
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__deposit_product_id
 msgid "Deposit Product"
-msgstr ""
+msgstr "Produto de depósito"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__display_name
@@ -79,7 +99,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__display_name
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Exibir Nome"
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_product__is_deposit
@@ -87,6 +107,8 @@ msgstr ""
 msgid ""
 "Enable this option to use this product for charging refundable deposits."
 msgstr ""
+"Ative esta opção para usar este produto na cobrança de depósitos "
+"reembolsáveis."
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_pos_order_line__id
@@ -95,51 +117,53 @@ msgstr ""
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__id
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: pos_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_product__is_deposit
 #: model:ir.model.fields,field_description:pos_deposit.field_product_template__is_deposit
 msgid "Is a Deposit Product"
-msgstr ""
+msgstr "É um produto de depósito"
 
 #. module: pos_deposit
 #: model:ir.module.module,shortdesc:base.module_pos_deposit
 msgid "Point of Sale - Deposit"
-msgstr ""
+msgstr "Ponto de Venda - Depósito"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_order_line
 msgid "Point of Sale Order Line"
-msgstr ""
+msgstr "Linha do pedido de venda"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_order_receipt
 msgid "Point of Sale Order Receipt Generator"
-msgstr ""
+msgstr "Gerador de recibos de pedidos de Ponto de Venda"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_pos_prep_order
 msgid "Pos Preparation Order"
-msgstr ""
+msgstr "Pedido de preparo do PDV"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_product_template
 msgid "Product"
-msgstr ""
+msgstr "Produto"
 
 #. module: pos_deposit
 #: model:ir.model,name:pos_deposit.model_product_product
 msgid "Product Variant"
-msgstr ""
+msgstr "Variante do produto"
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_template__deposit_product_id
 msgid "The deposit product that is added when this product is sold."
-msgstr ""
+msgstr "O produto de depósito que é adicionado quando este produto é vendido."
 
 #. module: pos_deposit
 #: model:ir.model.fields,help:pos_deposit.field_product_product__deposit_product_id
 msgid ""
 "The product used to charge a refundable deposit when this product is sold."
 msgstr ""
+"O produto usado para cobrar um depósito reembolsável quando este produto é "
+"vendido."

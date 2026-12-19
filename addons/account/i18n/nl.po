@@ -17,17 +17,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-09-09 14:10+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 17:07+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
-"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-master/"
-"account/nl/>\n"
+"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s20-1/account/"
+"nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -1116,14 +1116,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != "
-"'out_refund'\">Verkoopfactuur</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">Leveranciersfactuur</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Boeking</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -2629,7 +2628,7 @@ msgstr "Aflettermodelregel"
 #. module: account
 #: model:onboarding.onboarding,name:account.onboarding_onboarding_account_return_dashboard
 msgid "Account Return Dashboard Onboarding"
-msgstr ""
+msgstr "Onboarding dashboard belastingaangiften"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__account_root_id
@@ -2967,7 +2966,7 @@ msgstr "Overlopende boekingen"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_accrued_orders_wizard__accrual_type
 msgid "Accrual Type"
-msgstr ""
+msgstr "Type overlopende boeking"
 
 #. module: account
 #. odoo-python
@@ -4357,6 +4356,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Automatisch boeken ingeschakeld: %(auto_post_name)s. Volgende boekingsdatum: "
+"%(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -4482,7 +4483,7 @@ msgstr "Beschikbaar Pdf Rapport"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__available_return_partner_bank_ids
 msgid "Available Return Partner Bank"
-msgstr ""
+msgstr "Beschikbare bankrekening partner voor aangiften"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__product_category__property_cost_method__average
@@ -6294,7 +6295,6 @@ msgstr "Controle"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__consolidation_balance
-#, fuzzy
 msgid "Converted balance"
 msgstr "Geconverteerd saldo"
 
@@ -7582,6 +7582,7 @@ msgstr "Standaard btw op inkopen"
 #: code:addons/account/models/company.py:0
 msgid "Default Purchase Tax must be a tax with 'Purchases' type."
 msgstr ""
+"Standaard inkoopbelasting moet een belasting van het type 'Inkoop' zijn."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_sale_tax_id
@@ -7595,6 +7596,7 @@ msgstr "Standaard btw op verkopen"
 #: code:addons/account/models/company.py:0
 msgid "Default Sale Tax must be a tax with 'Sales' type."
 msgstr ""
+"Standaard verkoopbelasting moet een belasting van het type 'Verkoop' zijn."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__company_price_include
@@ -8308,9 +8310,8 @@ msgstr "Documenten digitaliseren"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__document_tax_mode
 #: model:ir.model.fields,field_description:account.field_account_move__document_tax_mode
 #: model:ir.model.fields,field_description:account.field_account_move_line__document_tax_mode
-#, fuzzy
 msgid "Document Tax Mode"
-msgstr "Document-btw-modus"
+msgstr "Document-belastingmodus"
 
 #. module: account
 #. odoo-python
@@ -8586,7 +8587,7 @@ msgstr "EU intracommunautaire verkoop op afstand"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "EU OSS-belastingtoewijzing is succesvol geactiveerd en bijgewerkt."
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8612,7 +8613,6 @@ msgstr "Vroegbet.kortingswinst"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__account_journal_early_pay_discount_gain_account_active
-#, fuzzy
 msgid "Early Discount Gain Account Active"
 msgstr "Rekening voor winst op vroegbetalingskorting actief"
 
@@ -8725,6 +8725,8 @@ msgid ""
 "Email addresses that should receive invoices copy/return reminders. Separate "
 "entries with ';'."
 msgstr ""
+"E-mailadressen die een kopie van facturen of aangifteherinneringen moeten "
+"ontvangen. Scheid meerdere adressen met ';'."
 
 #. module: account
 #. odoo-javascript
@@ -9924,6 +9926,7 @@ msgstr "Meubilair & Inrichting"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Toekomstige activiteiten"
 
@@ -11313,7 +11316,6 @@ msgstr "Voorraadwaarde"
 #: model:account.account,name:account.22_stock_variation
 #: model:account.account,name:account.23_stock_variation
 #: model:account.account,name:account.28_account_account_us_inventory_variation
-#, fuzzy
 msgid "Inventory Variation"
 msgstr "Voorraadvariatie"
 
@@ -11593,7 +11595,7 @@ msgstr "Facturen en creditfacturen moeten minstens één regel voor btw hebben."
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Invoice generated but not sent."
-msgstr ""
+msgstr "Factuur aangemaakt maar niet verzonden."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -12339,7 +12341,6 @@ msgstr "Label op kassabon"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitize_payment_reference
 #: model:ir.model.fields,field_description:account.field_account_move__sanitize_payment_reference
-#, fuzzy
 msgid "Label sanitize"
 msgstr "Label opschonen"
 
@@ -12507,6 +12508,7 @@ msgstr "Te laat"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Te late activiteiten"
 
@@ -13443,6 +13445,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Mijn activiteiten"
 
@@ -13790,6 +13793,9 @@ msgid ""
 "No valid sending method could be applied, so this invoice was not sent "
 "automatically. Please configure a sending method and send it manually."
 msgstr ""
+"Er kon geen geldige verzendmethode worden toegepast, dus deze factuur is "
+"niet automatisch verzonden. Configureer een verzendmethode en verzend de "
+"factuur handmatig."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__non_deductible_amount
@@ -13825,6 +13831,11 @@ msgstr "Niet-handelscrediteuren"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Receivable"
 msgstr "Niet-handelsdebiteuren"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
@@ -14469,7 +14480,7 @@ msgstr "Originele sluitingsdatum"
 #: model:ir.model.fields,field_description:account.field_account_move_line__statement_line_id
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_form
 msgid "Originator Bank Transaction"
-msgstr ""
+msgstr "Oorspronkelijke banktransactie"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__group_tax_id
@@ -15257,7 +15268,6 @@ msgstr ""
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_payment.py:0
-#, fuzzy
 msgid "Payments linked to an Asset Cash account cannot be reconciled."
 msgstr ""
 "Betalingen gekoppeld aan een activa kasrekening kunnen niet worden "
@@ -16114,7 +16124,6 @@ msgstr "RD uitgaven"
 #: model:ir.model.fields,field_description:account.field_account_move_line__consolidation_rate
 #: model:ir.model.fields,field_description:account.field_account_report_external_value__consolidation_rate
 #: model:ir.model.fields,field_description:account.field_res_currency_rate_consolidation_mixin__consolidation_rate
-#, fuzzy
 msgid "Rate"
 msgstr "Percentage/wisselkoers"
 
@@ -16575,7 +16584,6 @@ msgstr "Rapportregel"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_line_comparison
-#, fuzzy
 msgid "Report Line Comparison"
 msgstr "Vergelijking rapportregel"
 
@@ -16693,7 +16701,7 @@ msgstr "Audittrail met beperkte toegang"
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__equity_retained
 msgid "Retained Earnings"
-msgstr ""
+msgstr "Overgedragen resultaat"
 
 #. module: account
 #: model:account.account,description:account.28_account_account_us_pension
@@ -16703,7 +16711,7 @@ msgstr "Kosten pensioenplannen (401K match)"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__return_partner_bank_id
 msgid "Returns Bank Account"
-msgstr ""
+msgstr "Bankrekening voor aangiften"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_digest_digest__kpi_account_total_revenue
@@ -16742,7 +16750,6 @@ msgstr "Omgekeerde boeking"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__reversal_move_count
 #: model:ir.model.fields,field_description:account.field_account_move__reversal_move_count
-#, fuzzy
 msgid "Reversal Move Count"
 msgstr "Aantal omgekeerde boekingen"
 
@@ -16776,6 +16783,11 @@ msgstr "Omgekeerde boeking van: %(move_name)s, %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "Omkering van: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -17135,7 +17147,7 @@ msgstr "Opgeschoonde rekeningnummer"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Opgeschoond bankrekeningnummer"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -19519,6 +19531,10 @@ msgid ""
 "trusted. Go to the Bank Settings, double-check that it is yours or correct "
 "the number, and click on Trust Bank Account to trust it."
 msgstr ""
+"De bedrijfsbankrekening (%(account_number)s) die aan deze factuur is "
+"gekoppeld, is niet vertrouwd. Ga naar de bankinstellingen, controleer of "
+"deze van jou is of corrigeer het nummer, en klik op Bankrekening vertrouwen "
+"om deze te vertrouwen."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax_repartition_line__company_id
@@ -19718,7 +19734,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The entry is using taxes (%(tax_names)s) from a different company."
-msgstr ""
+msgstr "De boeking gebruikt belastingen (%(tax_names)s) van een ander bedrijf."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_product_category__property_account_expense_categ_id
@@ -19892,6 +19908,8 @@ msgid ""
 "The journal of this statement (%(statement_name)s) is hashed, the statement "
 "cannot be reset to draft"
 msgstr ""
+"Het dagboek van dit afschrift (%(statement_name)s) is gehasht; het afschrift "
+"kan niet worden teruggezet naar concept"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_financial_year_op__fiscalyear_last_day
@@ -20065,7 +20083,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "De herhaling eindigt op %(date)s (inbegrepen)."
 
 #. module: account
 #. odoo-python
@@ -20144,11 +20162,6 @@ msgstr ""
 msgid "The sections defined on a report cannot have sections themselves."
 msgstr ""
 "De secties die bepaald zijn op een rapport kunnen zelf geen secties hebben."
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "De geselecteerde"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
@@ -20805,6 +20818,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Deze boeking is ingesteld om automatisch te worden geboekt op de boekdatum: %"
+"(date)s."
 
 #. module: account
 #. odoo-python
@@ -21011,6 +21026,7 @@ msgstr "Vandaag"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Activiteiten van vandaag"
 
@@ -21321,7 +21337,7 @@ msgstr "Waar"
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__allow_out_payment
 #: model:ir.model.fields,field_description:account.field_res_partner_bank__allow_out_payment
 msgid "Trust Bank Account"
-msgstr ""
+msgstr "Bankrekening vertrouwen"
 
 #. module: account
 #. odoo-javascript
@@ -21513,7 +21529,7 @@ msgstr "Niet-afgeletterde boekingen"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__open_on
 msgid "Unreconciled On"
-msgstr ""
+msgstr "Niet afgeletterd op"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__unreconciled_paid_amount
@@ -23323,12 +23339,6 @@ msgid "[Partner id]"
 msgstr "[Partner-id]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "activeer de valuta van de rekening"
@@ -23358,11 +23368,6 @@ msgstr "bedragen voor"
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
 msgstr "en"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "en wordt niet automatisch geboekt."
 
 #. module: account
 #. odoo-javascript
@@ -23556,19 +23561,6 @@ msgid "here"
 msgstr "hier"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "in"
@@ -23581,12 +23573,6 @@ msgid ""
 msgstr ""
 "in zijn geheel en exclusief eventuele kosten die verband houden met de "
 "wetgeving van het land waar de opdrachtgever is gevestigd."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -23620,12 +23606,6 @@ msgstr "onderaan weergegeven voor deze klant."
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "listed below for this vendor."
 msgstr "hieronder weergegeven voor deze leverancier."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -23663,12 +23643,6 @@ msgstr "of"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "uit"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -23815,13 +23789,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"worden geboekt. Sommige kunnen in de toekomst gedateerd zijn of moeten "
-"gehasht worden,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "wordt beveiligd met hash."
 
@@ -23899,3 +23866,44 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n.v.t.' }})"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Verkoopfactuur</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Leveranciersfactuur</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Boeking</span>"
+
+#~ msgid "The selected"
+#~ msgstr "De geselecteerde"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "en wordt niet automatisch geboekt."
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "worden geboekt. Sommige kunnen in de toekomst gedateerd zijn of moeten "
+#~ "gehasht worden,"
