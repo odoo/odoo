@@ -191,6 +191,6 @@ class MailTemplatePreview(models.TransientModel):
             self[field] = field_value
         self.partner_ids = values.get('partner_ids', False) if values else False
         self.recipient_names = ", ".join(
-            [partner.email_formatted or partner.name for partner in self.partner_ids] +
+            [partner.email_formatted or partner.name or partner.display_name for partner in self.partner_ids] +
             [values[field] for field in ("email_to", "email_cc") if values and values.get(field)]
         )
