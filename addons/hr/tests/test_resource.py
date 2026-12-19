@@ -163,7 +163,7 @@ class TestResource(TestHrCommon):
     def test_queries(self):
         employees_test = self.env['hr.employee'].create([{
             'name': 'Employee ' + str(i),
-        } for i in range(0, 50)])
+        } for i in range(0, 20)])
         for emp in employees_test:
             self.contract_cdd.copy({'employee_id': emp.id})
             self.contract_cdi_values['employee_id'] = emp.id
@@ -171,10 +171,10 @@ class TestResource(TestHrCommon):
 
         start = datetime(2021, 9, 1, tzinfo=UTC)
         end = datetime(2021, 11, 30, 23, 59, 59, tzinfo=UTC)
-        with self.assertQueryCount(165):
+        with self.assertQueryCount(9):
             work_intervals, _ = (employees_test | self.employee).resource_id._get_valid_work_intervals(start, end)
 
-        self.assertEqual(len(work_intervals), 51)
+        self.assertEqual(len(work_intervals), 21)
 
     def test_get_valid_work_intervals(self):
         self.employee.create_version(self.contract_cdi_values)

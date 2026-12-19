@@ -6,6 +6,7 @@ from odoo import Command, fields
 from odoo.tests import common, Form
 from odoo.tests.common import TransactionCase
 from odoo.fields import Datetime
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 from odoo.addons.hr.tests.test_utils import get_admin_employee
 from odoo.addons.mail.tests.common import mail_new_test_user
 
@@ -15,12 +16,20 @@ class TestHrHolidaysCommon(common.TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrHolidaysCommon, cls).setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.user.tz = 'Europe/Brussels'
         cls.env.user.company_id.tz = "Europe/Brussels"
         cls.env.company.country_id = cls.env.ref('base.us')
 
+<<<<<<< 614fd47e350140eee542bccf2c78d69989c8d472
         cls.company = cls.add_class_company('base.test_company', {'name': 'Test company', 'country_id': cls.env.ref('base.us').id})
         cls.external_company = cls.add_class_company('base.test_company_template', {'name': 'External Test company', 'country_id': cls.env.ref('base.us').id})
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        cls.company = cls.env['res.company'].create({'name': 'Test company'})
+        cls.external_company = cls.env['res.company'].create({'name': 'External Test company'})
+=======
+        cls.company = cls.env['res.company'].create({'name': 'Test company'})
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
 
         cls.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -37,21 +46,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
             'name': 'Standard 40h/week',
         })
 
-        cls.external_company.resource_calendar_id = cls.env['resource.calendar'].create({
-            'attendance_ids': [
-                (0, 0,
-                    {
-                        'dayofweek': weekday,
-                        'hour_from': hour,
-                        'hour_to': hour + 4,
-                    })
-                for weekday in ['0', '1', '2', '3', '4']
-                for hour in [8, 13]
-            ],
-            'company_id': cls.external_company.id,
-            'name': 'Standard 40h/week',
-        })
-
         cls.env.user.company_id = cls.company
 
         # The available time off types are the ones whose:
@@ -59,9 +53,8 @@ class TestHrHolidaysCommon(common.TransactionCase):
         # 2. Company is false but whose country is one the countries of the selected companies.
         # 3. Company is false and country is false
         # Thus, a time type is defined to be available for `Test company`
-        # For example, the tour 'time_off_request_calendar_view' would succeed (false positive) without this leave type.
-        # However, the tour won't create a time-off request (as expected)because no time-off type is available to be selected on the leave
-        # This would cause the test case that uses the tour to fail.
+        # For example, test_hours_time_off_request_calendar_view creates a time-off request from the calendar: without
+        # this leave type, no time-off type is available to be selected on the leave and the test fails.
         cls.env['hr.work.entry.type'].create({
             'name': 'Test Work Entry Type',
             'code': 'Test Work Entry Type',
@@ -84,8 +77,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
         cls.user_responsible_id = cls.user_responsible.id
         cls.user_employee = mail_new_test_user(cls.env, login='enguerran', password='enguerran', groups='hr_holidays.group_hr_holidays_employee')
         cls.user_employee_id = cls.user_employee.id
-        cls.external_user_employee = mail_new_test_user(cls.env, login='external', password='external', groups='base.group_user')
-        cls.external_user_employee_id = cls.external_user_employee.id
         # Hr Data
         Department = cls.env['hr.department']
 
@@ -110,13 +101,6 @@ class TestHrHolidaysCommon(common.TransactionCase):
             'company_id': cls.company.id,
         })
         cls.employee_emp_id = cls.employee_emp.id
-
-        cls.employee_external = cls.env['hr.employee'].create({
-            'name': 'external Employee',
-            'user_id': cls.external_user_employee_id,
-            'company_id': cls.external_company.id,
-        })
-        cls.external_employee_id = cls.employee_external.id
 
         cls.employee_hruser = cls.env['hr.employee'].create({
             'name': 'Armande HrUser',
