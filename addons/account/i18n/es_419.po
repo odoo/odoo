@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-11-13 19:08+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -1204,14 +1204,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">Factura "
-"de cliente</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">Factura de proveedor</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Asiento contable</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -9801,6 +9800,7 @@ msgstr "Muebles y equipos"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Actividades futuras"
 
@@ -12207,6 +12207,7 @@ msgstr "Atrasado"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Actividades atrasadas"
 
@@ -13098,6 +13099,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Mis actividades"
 
@@ -16254,6 +16256,11 @@ msgstr "Reversión de: %(move_name)s, %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "Reversión de: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19499,11 +19506,6 @@ msgstr ""
 "reporte."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Lo seleccionado"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "La fecha seleccionada"
@@ -20351,6 +20353,7 @@ msgstr "Hoy"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Actividades de hoy"
 
@@ -22553,12 +22556,6 @@ msgid "[Partner id]"
 msgstr "[ID del partner]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "activar la moneda de la factura"
@@ -22582,11 +22579,6 @@ msgstr "todos"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "importes para"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "y no será registrada de manera automática."
 
 #. module: account
 #. odoo-javascript
@@ -22779,19 +22771,6 @@ msgid "here"
 msgstr "aquí"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "en"
@@ -22804,12 +22783,6 @@ msgid ""
 msgstr ""
 "en su totalidad y no incluye ningún costo relacionado con la legislación del "
 "país en el que se encuentra el cliente."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22845,12 +22818,6 @@ msgid "listed below for this vendor."
 msgstr "que se muestra a continuación para este proveedor."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22881,12 +22848,6 @@ msgstr "o"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "de"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -23032,13 +22993,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"se publicará. Alguno de ellos pueden tener fechas en el futuro o necesitarán "
-"hashing,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "se asegurará con hash."
 
@@ -23109,6 +23063,47 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Factura autofacturada (Referencia "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Factura de cliente</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Factura de proveedor</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Asiento contable</span>"
+
+#~ msgid "The selected"
+#~ msgstr "Lo seleccionado"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "y no será registrada de manera automática."
+
+#~ msgid "id"
+#~ msgstr "ID"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "se publicará. Alguno de ellos pueden tener fechas en el futuro o "
+#~ "necesitarán hashing,"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

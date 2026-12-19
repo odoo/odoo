@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-10-21 09:19+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-18 17:14+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/hr/nl/"
 ">\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr
 #. odoo-python
@@ -917,7 +917,7 @@ msgstr "Meteen toepassen"
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_apprenticeship
 msgid "Apprenticeship"
-msgstr "Leerlingschap"
+msgstr "Leerovereenkomst"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -1288,7 +1288,7 @@ msgstr "Chat"
 #. module: hr
 #: model:hr.job,name:hr.job_cto
 msgid "Chief Technical Officer"
-msgstr "Technische directeur"
+msgstr "Technisch directeur"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee_public__child_all_count
@@ -2244,7 +2244,7 @@ msgstr "Noodtelefoon"
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 #: model_terms:ir.ui.view,arch_db:hr.view_users_simple_form_inherit_hr
 msgid "Employee"
-msgstr "Werknemer"
+msgstr "Bediende"
 
 #. module: hr
 #. odoo-python
@@ -3224,7 +3224,7 @@ msgstr "Interim"
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_intern
 msgid "Intern"
-msgstr "Stage"
+msgstr "Stagiair"
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__is_current
@@ -4992,6 +4992,8 @@ msgstr ""
 msgid ""
 "Some of these fields %(field_name)s don't exist on this model (hr.version)."
 msgstr ""
+"Sommige van deze velden %(field_name)s bestaan niet in dit model "
+"(hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__split_legal_name
@@ -5218,6 +5220,8 @@ msgid ""
 "The Badge ID must contain only printable ASCII characters, without spaces, "
 "and be no longer than 18 characters."
 msgstr ""
+"De badge-ID mag alleen afdrukbare ASCII-tekens bevatten, zonder spaties, en "
+"mag niet langer zijn dan 18 tekens."
 
 #. module: hr
 #: model:ir.model.fields,help:hr.field_hr_departure_reason__country_code
@@ -5413,7 +5417,7 @@ msgstr "Er is geen geldige versie die vóór de vertrekdatum van %s begint."
 #. module: hr
 #: model:hr.employee.type,name:hr.contract_type_thesis
 msgid "Thesis"
-msgstr "Scriptie"
+msgstr "Thesisstudent"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6216,6 +6220,9 @@ msgid ""
 "companies you don't have access to. Contact your admin or create a new "
 "working schedule."
 msgstr ""
+"Je kunt deze werktijden niet wijzigen. Het wordt gebruikt door werknemers "
+"van andere bedrijven waar je geen toegang toe hebt. Neem contact op met je "
+"beheerder of maak nieuwe werktijden aan."
 
 #. module: hr
 #. odoo-python
@@ -6402,33 +6409,9 @@ msgid "addresses linked to registered employees"
 msgstr "adressen gekoppeld aan geregistreerde werknemers"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "Bachelor"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "wettelijk samenwonend"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "afdeling"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "gescheiden"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "doctor"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6501,18 +6484,6 @@ msgid "km"
 msgstr "km"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "getrouwd"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "master"
-
-#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
 msgid "mi"
 msgstr "mi"
@@ -6528,12 +6499,6 @@ msgstr "onboardingplan"
 #: code:addons/hr/static/src/views/hr_employee_action_helper/hr_employee_action_helper.xml:0
 msgid "or"
 msgstr "of"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "overige"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
@@ -6554,12 +6519,6 @@ msgid "to see those employees."
 msgstr "om die werknemers te zien."
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "weduwnaar/weduwe"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
@@ -6569,6 +6528,30 @@ msgstr "werk"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "Bachelor"
+
+#~ msgid "cohabitant"
+#~ msgstr "wettelijk samenwonend"
+
+#~ msgid "divorced"
+#~ msgstr "gescheiden"
+
+#~ msgid "doctor"
+#~ msgstr "doctor"
+
+#~ msgid "married"
+#~ msgstr "getrouwd"
+
+#~ msgid "master"
+#~ msgstr "master"
+
+#~ msgid "other"
+#~ msgstr "overige"
+
+#~ msgid "widower"
+#~ msgstr "weduwnaar/weduwe"
 
 #~ msgid "Modified"
 #~ msgstr "Gewijzigd"

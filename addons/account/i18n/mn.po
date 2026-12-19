@@ -36,7 +36,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-08-31 15:54+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -1005,7 +1005,12 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
 
 #. module: account
@@ -9287,6 +9292,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Ирээдүйн үйл ажиллагаанууд"
 
@@ -11736,6 +11742,7 @@ msgstr "Хоцролт"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Хоцорсон ажилбар"
 
@@ -12631,6 +12638,7 @@ msgstr "Баримтын төрлөөс хамааран үнийг үлдэгд
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Миний ажилбарууд"
 
@@ -15855,6 +15863,11 @@ msgstr "%(move_name)s -ын буцаалт, %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "%s-н эсрэг бичилт"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19160,11 +19173,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Тайланд тодорхойлогдсон хэсгүүд өөр хэсгүүдийг агуулж болохгүй."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 #, fuzzy
 msgid "The selected Date"
@@ -20015,6 +20023,7 @@ msgstr "Өнөөдөр"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Өнөөдрийн ажилбар"
 
@@ -22215,12 +22224,6 @@ msgid "[Partner id]"
 msgstr ""
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #, fuzzy
 msgid "activate the currency of the bill"
@@ -22248,11 +22251,6 @@ msgstr "бүгд"
 #, fuzzy
 msgid "amounts for"
 msgstr "дүн:"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr ""
 
 #. module: account
 #. odoo-javascript
@@ -22462,19 +22460,6 @@ msgid "here"
 msgstr "энд"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "дотор"
@@ -22487,12 +22472,6 @@ msgid ""
 msgstr ""
 "Энэ нь бүрэн дүүрэн багтсан бөгөөд харилцагч байрлаж буй улсын хууль "
 "тогтоомжтой холбоотой ямар нэгэн зардлыг оруулаагүй болно."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr ""
 
 #. module: account
 #. odoo-javascript
@@ -22533,12 +22512,6 @@ msgid "listed below for this vendor."
 msgstr "энэ нийлүүлэгчид доорх жагсаалттай."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22570,12 +22543,6 @@ msgstr "эсвэл"
 #, fuzzy
 msgid "out of"
 msgstr "/"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22726,11 +22693,6 @@ msgid ""
 msgstr ""
 "Төлбөр хоцорсон тохиолдолд урьдчилан анхааруулалгүйгээр үйлчилгээний "
 "нийлүүлэлтийг түр зогсоох эрхтэй."
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view

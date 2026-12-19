@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-12-07 11:56+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-18 17:14+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
 "account_peppol/nl/>\n"
@@ -67,7 +67,7 @@ msgstr " Verwacht formaat: %(expected_format)s."
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "%(msg)s (EDI Proxy User Id client \"%(id_client)s\")"
-msgstr ""
+msgstr "%(msg)s (EDI-proxygebruikers-ID client \"%(id_client)s\")"
 
 #. module: account_peppol
 #. odoo-python
@@ -137,7 +137,7 @@ msgstr "<span>Deze informatie wordt samen met je antwoord verzonden.</span>"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "<strong>Contact us</strong>"
-msgstr "<strong>Contact opnemen</strong>"
+msgstr "<strong>Neem contact met ons op</strong>"
 
 #. module: account_peppol
 #: model:mail.template,body_html:account_peppol.mail_template_peppol_registration
@@ -779,6 +779,8 @@ msgid ""
 "Cannot initiate KYC for the selected scheme (unsupported, deprecated, or "
 "removed). Please select a different scheme."
 msgstr ""
+"Kan KYC niet starten voor het geselecteerde schema (niet ondersteund, "
+"verouderd of verwijderd). Selecteer een ander schema."
 
 #. module: account_peppol
 #. odoo-python
@@ -837,7 +839,7 @@ msgstr "Contact"
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Contact email is required."
-msgstr ""
+msgstr "E-mailadres voor contact is verplicht."
 
 #. module: account_peppol
 #. odoo-python
@@ -1057,7 +1059,7 @@ msgstr "Foutmelding"
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "Error importing %(proxy_type)s document (UUID: %(uuid)s):"
-msgstr "Fout bij het importeren van document %(proxy_type)s (UUID: %(uuid)s):"
+msgstr "Fout bij het importeren van %(proxy_type)s-document (UUID: %(uuid)s):"
 
 #. module: account_peppol
 #. odoo-python
@@ -1786,7 +1788,7 @@ msgstr "Peppol: webhook keep-alive"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Please ask your administrator to activate this module."
-msgstr ""
+msgstr "Vraag je beheerder om deze module te activeren."
 
 #. module: account_peppol
 #. odoo-python
@@ -2245,14 +2247,6 @@ msgstr ""
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "The database you are trying to connect to is not suitable for Peppol."
-msgstr ""
-"De database waarmee je verbinding probeert te maken, is niet geschikt voor "
-"Peppol."
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The document could not be found"
 msgstr "Het document werd niet gevonden"
@@ -2399,7 +2393,7 @@ msgstr "Het bericht voldoet niet aan het AS4-beleid."
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "The module was not found. Please update the app list first."
-msgstr ""
+msgstr "De module is niet gevonden. Werk eerst de lijst met apps bij."
 
 #. module: account_peppol
 #. odoo-python
@@ -2482,8 +2476,8 @@ msgid ""
 "There was an error while importing the bill, you can find attached the "
 "incoming XML"
 msgstr ""
-"Er is een fout opgetreden bij het importeren van de leveranciersfactuur, je "
-"vindt de inkomende XML in de bijlage"
+"Er is een fout opgetreden bij het importeren van de factuur; de inkomende "
+"XML is als bijlage toegevoegd"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
@@ -2744,7 +2738,7 @@ msgid ""
 "You accept that any fraudulent activity or spam will result in immediate and "
 "permanent exclusion from the Peppol network."
 msgstr ""
-"Je accepteert dat elke frauduleuze activiteit of spam zal leiden tot "
+"Je accepteert dat elke frauduleuze activiteit of spam leidt tot "
 "onmiddellijke en permanente uitsluiting van het Peppol-netwerk."
 
 #. module: account_peppol
@@ -2754,6 +2748,8 @@ msgid ""
 "You are about to register with the main company. Use another %s to register "
 "with your company."
 msgstr ""
+"Je staat op het punt je te registreren bij het hoofdbedrijf. Gebruik een "
+"andere %s om je te registreren bij je eigen bedrijf."
 
 #. module: account_peppol
 #. odoo-python
@@ -2763,6 +2759,9 @@ msgid ""
 "register with your Slovak DIČ (Tax identification number) first to be "
 "compliant with the new regulation."
 msgstr ""
+"Je staat op het punt je te registreren met je Slowaakse btw-nummer (IČ DPH). "
+"Zorg ervoor dat je je eerst registreert met je Slowaakse DIČ (fiscaal "
+"identificatienummer) om te voldoen aan de nieuwe regelgeving."
 
 #. module: account_peppol
 #. odoo-python
@@ -2794,8 +2793,8 @@ msgid ""
 "You authorize Odoo to act as your Peppol Service Provider to send and "
 "receive e-invoices on your behalf."
 msgstr ""
-"Je machtigt Odoo om op te treden als je Peppol-serviceprovider en namens jou "
-"elektronische facturen te verzenden en te ontvangen."
+"Je machtigt Odoo om op te treden als jouw Peppol-serviceprovider om namens "
+"jou e-facturen te verzenden en te ontvangen."
 
 #. module: account_peppol
 #. odoo-python
@@ -2845,8 +2844,8 @@ msgid ""
 "You confirm that you are authorized to register this company on the Peppol "
 "network as a legal representative."
 msgstr ""
-"Je bevestigt dat je bevoegd bent om dit bedrijf als wettelijk "
-"vertegenwoordiger op het Peppol-netwerk te registreren."
+"Je bevestigt dat je als wettelijk vertegenwoordiger bevoegd bent om dit "
+"bedrijf op het Peppol-netwerk te registreren."
 
 #. module: account_peppol
 #. odoo-python
@@ -2891,7 +2890,7 @@ msgid ""
 "of your invoices."
 msgstr ""
 "Je blijft volledig verantwoordelijk voor de inhoud, juistheid en wettelijke "
-"conformiteit van je facturen."
+"naleving van je facturen."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -2930,6 +2929,9 @@ msgid ""
 "Your company is located in Slovakia. To send and receive invoices via "
 "Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
 msgstr ""
+"Je bedrijf is gevestigd in Slowakije. Om facturen via Peppol te verzenden en "
+"te ontvangen, moet je eerst de module Slowakije - E-facturering (Peppol) "
+"installeren."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -2938,8 +2940,8 @@ msgid ""
 "database duplication or restoration.\n"
 "                                        <br/>"
 msgstr ""
-"Je database is niet meer gekoppeld aan Peppol. Dit kan komen door het "
-"dupliceren of herstellen van een database.\n"
+"Je database is niet meer gekoppeld aan Peppol. Dit kan komen door een "
+"duplicatie of herstel van de database.\n"
 "                                        <br/>"
 
 #. module: account_peppol
@@ -3020,12 +3022,6 @@ msgstr "kon niet worden verzonden via"
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "received"
 msgstr "ontvangen"
@@ -3060,6 +3056,15 @@ msgstr "om facturen te versturen, maar deze"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "gebruikt"
+
+#~ msgid ""
+#~ "The database you are trying to connect to is not suitable for Peppol."
+#~ msgstr ""
+#~ "De database waarmee je verbinding probeert te maken, is niet geschikt "
+#~ "voor Peppol."
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "Contact email and phone number are required."
 #~ msgstr "E-mailadres en telefoonnummer van contactpersoon zijn vereist."

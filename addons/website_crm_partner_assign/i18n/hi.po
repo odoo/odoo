@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-22 17:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-10-21 07:11+0000\n"
 "Last-Translator: \"Ujjawal Pathak (pauj)\" <pauj@odoo.com>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -217,8 +217,8 @@ msgstr ""
 "</ol>\n"
 "<t t-if=\"ctx.get('partner_in_portal')\">\n"
 "    विवरण प्राप्त करने के लिए कृपया अपने <a t-att-href=\"'%s?db=%s' % "
-"(object.get_base_url(), object.env.cr.dbname)\">पार्टनर पोर्टल (Partner Portal)"
-"</a> से कनेक्ट करें.\n"
+"(object.get_base_url(), object.env.cr.dbname)\">पार्टनर पोर्टल (Partner "
+"Portal)</a> से कनेक्ट करें.\n"
 "    <t t-if=\"any(lead['lead_id'].type == 'lead' for lead in "
 "ctx['partner_leads'])\">प्रत्येक लीड पर, दो बटन होते हैं जिन्हें आपको लीड से संपर्क करने "
 "के बाद दबाना चाहिए: \"मुझे दिलचस्पी है\" &amp; \"मुझे दिलचस्पी है नहीं है\".</t><br/>\n"
@@ -227,8 +227,8 @@ msgstr ""
 "    आपके पास अभी तक हमारे डेटाबेस का पोर्टल एक्सेस नहीं है. कृपया \n"
 "    <t t-out=\"ctx.get('partner_id') and ctx['partner_id'].user_id and "
 "ctx['partner_id'].user_id.email and 'your account manager %s (%s)' % "
-"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or 'us'\">"
-"हमसे</t> संपर्क करें.<br/>\n"
+"(ctx['partner_id'].user_id.name,ctx['partner_id'].user_id.email) or "
+"'us'\">हमसे</t> संपर्क करें.<br/>\n"
 "</t>\n"
 "अगर आप 20 दिनों के भीतर लीड से संपर्क नहीं करते हैं, तो लीड किसी अन्य पार्टनर को भेज दी "
 "जाएगी.<br/><br/>\n"
@@ -1274,18 +1274,6 @@ msgid "a single partner: manual selection of partner"
 msgstr ""
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr ""
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr ""
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr "पर"
@@ -1315,16 +1303,4 @@ msgstr " "
 msgid ""
 "several partners: automatic assignment, using GPS coordinates and partner's "
 "grades"
-msgstr ""
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr ""
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
 msgstr ""

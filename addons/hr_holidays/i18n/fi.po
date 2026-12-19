@@ -35,7 +35,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-07 08:19+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -2390,15 +2390,6 @@ msgstr ""
 "lisäksi."
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr ""
-"Jos valittu, käyttäjien pyyntö voi ylittää varatut päivät ja saldo voi "
-"muuttua negatiiviseksi."
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2696,6 +2687,11 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "Maximum gain for the year :"
+msgstr ""
+
+#. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
 msgstr ""
 
 #. module: hr_holidays
@@ -5303,12 +5299,6 @@ msgstr "tunti(a)"
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "id"
-msgstr "tunniste"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
@@ -5435,6 +5425,16 @@ msgstr "vahvistaa"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "vuosi(a)"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr ""
+#~ "Jos valittu, käyttäjien pyyntö voi ylittää varatut päivät ja saldo voi "
+#~ "muuttua negatiiviseksi."
+
+#~ msgid "id"
+#~ msgstr "tunniste"
 
 #~ msgid "This modification is not allowed in the current state."
 #~ msgstr "Tämä muutos ei ole sallittu nykyisessä tilassa."

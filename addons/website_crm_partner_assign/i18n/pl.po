@@ -28,7 +28,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-22 17:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-31 18:30+0000\n"
 "Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -251,12 +251,12 @@ msgstr ""
 "href=\"lead['lead_link']\" t-out=\"lead['lead_id'].name or 'Subject "
 "Undefined'\"> Temat nieokreślony</a>, <t t-"
 "out=\"lead['lead_id'].partner_name or lead['lead_id'].contact_name or "
-"'Contact Name Undefined'\">Imię i nazwisko osoby kontaktowej nieokreślone</t>"
-", <t t-out=\"lead['lead_id'].country_id and lead['lead_id'].country_id.name "
-"or 'Country Undefined'\">Kraj nieokreślony</t>, <t t-"
-"out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">Adres e-mail "
-"nieokreślony</t>, <t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</"
-"t> </li><br/>\n"
+"'Contact Name Undefined'\">Imię i nazwisko osoby kontaktowej nieokreślone</"
+"t>, <t t-out=\"lead['lead_id'].country_id and "
+"lead['lead_id'].country_id.name or 'Country Undefined'\">Kraj nieokreślony</"
+"t>, <t t-out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">Adres "
+"e-mail nieokreślony</t>, <t t-out=\"lead['lead_id'].phone or ''\">+1 "
+"650-123-4567</t> </li><br/>\n"
 "</ol> \n"
 "<t t-if=\"ctx.get('partner_in_portal')\">\n"
 "    Zaloguj się do <a t-att-href=\"'%s?db=%s' % (object.get_base_url(), "
@@ -631,7 +631,8 @@ msgstr "Przyszłe czynności"
 #. module: website_crm_partner_assign
 #: model:mail.template,subject:website_crm_partner_assign.email_template_lead_forward_mail
 msgid "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
-msgstr "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
+msgstr ""
+"Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.view_crm_lead_opportunity_geo_assign_form
@@ -1325,18 +1326,6 @@ msgid "a single partner: manual selection of partner"
 msgstr "pojedynczy partner: ręczny wybór partnera"
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr "activity_date_deadline"
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr "activity_ids"
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr "w"
@@ -1370,14 +1359,14 @@ msgstr ""
 "kilku partnerów: automatyczne przypisanie, przy użyciu współrzędnych GPS i "
 "ocen partnera"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr "user_id"
+#~ msgid "activity_date_deadline"
+#~ msgstr "activity_date_deadline"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
-msgstr "won_status"
+#~ msgid "activity_ids"
+#~ msgstr "activity_ids"
+
+#~ msgid "user_id"
+#~ msgstr "user_id"
+
+#~ msgid "won_status"
+#~ msgstr "won_status"

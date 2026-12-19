@@ -42,7 +42,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-09 11:55+0000\n"
 "Last-Translator: Burkay Yıldızhan <seyil@odoo.com>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -389,11 +389,10 @@ msgid ""
 msgstr ""
 "- Fiyatlarınız vergi hariç ise vergi bazında yuvarlama önerilir. Bu yöntem "
 "önce yuvarlanmamış tüm vergi tutarlarını toplar ve yalnızca nihai vergi "
-"toplamını bir kez yuvarlar; böylece biriken yuvarlama hataları en aza iner.\\"
-"n"
-"                                                                                                                                                                                - "
-"Fiyatlarınız vergi dahil ise satır bazında yuvarlama önerilir. Böylece satır "
-"ara toplamlarının toplamı, vergiler dahil toplama eşit olur."
+"toplamını bir kez yuvarlar; böylece biriken yuvarlama hataları en aza iner."
+"\\n                                                                                                                                                                                "
+"- Fiyatlarınız vergi dahil ise satır bazında yuvarlama önerilir. Böylece "
+"satır ara toplamlarının toplamı, vergiler dahil toplama eşit olur."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_bank_statement_kanban
@@ -608,12 +607,12 @@ msgstr ""
 "                <t t-out=\"object.company_id.name or ''\">YourCompany</t> "
 "tarafından düzenlenen\n"
 "                <t t-if=\"object.invoice_origin\">\n"
-"                    (referans: <t t-out=\"object.invoice_origin or ''\">"
-"SUB003</t>)\n"
+"                    (referans: <t t-out=\"object.invoice_origin or "
+"''\">SUB003</t>)\n"
 "                </t>\n"
-"                <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 143,750.00</span> "
-"tutarındaki\n"
+"                <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span> tutarındaki\n"
 "                <t t-if=\"object.name\">\n"
 "                    <span style=\"font-weight:bold;\" t-out=\"object.name or "
 "''\">RINV/2021/05/0001</span> numaralı kendi kendine faturalama kapsamındaki "
@@ -943,12 +942,12 @@ msgstr ""
 "        <t t-if=\"object.invoice_origin\">\n"
 "            (referans: <t t-out=\"object.invoice_origin or ''\">SUB003</t>)\n"
 "        </t>\n"
-"        <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 143,750.00</span> "
-"tutarındaki\n"
+"        <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span> tutarındaki\n"
 "        <t t-if=\"object.name\">\n"
-"            <span style=\"font-weight:bold;\" t-out=\"object.name or ''\">"
-"RINV/2021/05/0001</span> numaralı iade faturanızı\n"
+"            <span style=\"font-weight:bold;\" t-out=\"object.name or "
+"''\">RINV/2021/05/0001</span> numaralı iade faturanızı\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            iade faturanızı\n"
@@ -993,15 +992,16 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Sayın <t t-out=\"object.partner_id.name or ''\">Azure Interior</t>"
-",<br/><br/>\n"
+"        Sayın <t t-out=\"object.partner_id.name or ''\">Azure Interior</t>,"
+"<br/><br/>\n"
 "        Ödemeniz için teşekkür ederiz.\n"
 "        <t t-out=\"object.company_id.name or ''\">YourCompany</t> tarafından "
-"düzenlenen <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount, object.currency_id) or ''\">$ 10.00</span> tutarındaki\n"
-"        <span style=\"font-weight:bold;\" t-out=\"(object.name or '').replace"
-"('/','-') or ''\">BNK1-2021-05-0002</span> numaralı ödeme makbuzunuzu ekte "
-"bilgilerinize sunarız.\n"
+"düzenlenen <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount, object.currency_id) or ''\">$ 10.00</"
+"span> tutarındaki\n"
+"        <span style=\"font-weight:bold;\" t-out=\"(object.name or "
+"'').replace('/','-') or ''\">BNK1-2021-05-0002</span> numaralı ödeme "
+"makbuzunuzu ekte bilgilerinize sunarız.\n"
 "        <br/><br/>\n"
 "        Sorularınız için bizimle iletişime geçmekten çekinmeyin.\n"
 "        <br/><br/>\n"
@@ -1230,14 +1230,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
-msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">Fatura</"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
 "span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">Tedarikçi Faturası</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Yevmiye Kaydı</span>"
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
+msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -1384,8 +1383,8 @@ msgid ""
 "<span invisible=\"name or name_placeholder or "
 "document_sequence_editable\">Draft</span>"
 msgstr ""
-"<span invisible=\"name or name_placeholder or document_sequence_editable\">"
-"Taslak</span>"
+"<span invisible=\"name or name_placeholder or "
+"document_sequence_editable\">Taslak</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard
@@ -9755,6 +9754,7 @@ msgstr "Mobilya ve Demirbaşlar"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Sonraki Aktiviteler"
 
@@ -12148,6 +12148,7 @@ msgstr "Geciken"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Geciken Aktiviteler"
 
@@ -13029,6 +13030,7 @@ msgstr "Belge türüne bağlı olarak, bir fiyatı bakiyeye dönüştürmek içi
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Aktivitelerim"
 
@@ -16172,6 +16174,11 @@ msgstr "Ters Kayıt: %(move_name)s , %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "Ters Kaydı: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19373,11 +19380,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Bir raporda tanımlanan bölümler, kendi içinde başka bölümler içeremez."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Seçilen"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "Seçilen Tarih"
@@ -20221,6 +20223,7 @@ msgstr "Bugün"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Bugünkü Aktiviteler"
 
@@ -22401,12 +22404,6 @@ msgid "[Partner id]"
 msgstr "[Ortak kimliği]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "faturanın para birimini etkinleştirme"
@@ -22430,11 +22427,6 @@ msgstr "tüm"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "için tutar"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "ve otomatik olarak gönderilmeyecektir."
 
 #. module: account
 #. odoo-javascript
@@ -22627,19 +22619,6 @@ msgid "here"
 msgstr "burada"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "kimlik"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "inç"
@@ -22652,12 +22631,6 @@ msgid ""
 msgstr ""
 "ve müşterinin bulunduğu ülkenin mevzuatı ile ilgili herhangi bir maliyet "
 "içermez."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22693,12 +22666,6 @@ msgid "listed below for this vendor."
 msgstr "bu satıcı için aşağıda listelenmiştir."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22729,12 +22696,6 @@ msgstr "veya"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "out of"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22881,13 +22842,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"yayınlanacaktır. Bazıları ileri tarihli olabilir veya karma işlem "
-"gerektirebilir,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "hash ile güvence altına alınacaktır."
 
@@ -22957,6 +22911,47 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Kendi kendine faturalandırma faturası (Ref "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Fatura</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Tedarikçi Faturası</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Yevmiye Kaydı</span>"
+
+#~ msgid "The selected"
+#~ msgstr "Seçilen"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "ve otomatik olarak gönderilmeyecektir."
+
+#~ msgid "id"
+#~ msgstr "kimlik"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "yayınlanacaktır. Bazıları ileri tarihli olabilir veya karma işlem "
+#~ "gerektirebilir,"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

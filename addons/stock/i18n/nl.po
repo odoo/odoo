@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-10-21 13:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-18 17:14+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/stock/"
 "nl/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: stock
 #. odoo-python
@@ -1578,7 +1578,7 @@ msgstr "Vraag"
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Assign"
-msgstr ""
+msgstr "Toewijzen"
 
 #. module: stock
 #. odoo-javascript
@@ -1600,7 +1600,7 @@ msgstr "Toewijzen aan"
 #. odoo-javascript
 #: code:addons/stock/static/src/allocation_report/allocation_report.xml:0
 msgid "Assigned"
-msgstr ""
+msgstr "Toegewezen"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_package__child_package_dest_ids
@@ -2408,7 +2408,7 @@ msgstr "Getelde aantal"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.product_template_form_view_stock
 msgid "Counterpart Locations"
-msgstr "Tegenboekinglocatie"
+msgstr "Tegenhangende locatie"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_inventory_adjustment_name__counting_date
@@ -3058,7 +3058,7 @@ msgstr "Leverdatum"
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_res_config_settings__module_delivery
 msgid "Delivery Methods"
-msgstr "Verzendmethoden"
+msgstr "Leveringsmethoden"
 
 #. module: stock
 #. odoo-python
@@ -8900,7 +8900,7 @@ msgid ""
 msgstr ""
 "Met verzendconnectoren kun je nauwkeurig de verzendkosten berekenen, "
 "verzendlabels afdrukken en ophaling in je magazijn aanvragen. Pas een "
-"verzendconnector toe op een verzendwijze."
+"verzendconnector toe op een leveringsmethode."
 
 #. module: stock
 #: model:mail.template,name:stock.mail_template_data_delivery_confirmation
@@ -10636,7 +10636,7 @@ msgstr "Type van de geregistreerde uitzonderingsactiviteit."
 #. odoo-javascript
 #: code:addons/stock/static/src/stock_forecasted/forecasted_details.xml:0
 msgid "Unassign"
-msgstr ""
+msgstr "Toewijzing ongedaan maken"
 
 #. module: stock
 #. odoo-python
@@ -11889,13 +11889,6 @@ msgid "from location"
 msgstr "vanuit locatie"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "in"
@@ -12003,6 +11996,9 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} Leveringsorder (Ref {{ object.name or 'nvt' }})"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid ""
 #~ "If this checkbox is ticked, Odoo will automatically show the allocation "

@@ -9,8 +9,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~19.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-06-30 00:51+0000\n"
-"PO-Revision-Date: 2026-08-31 16:01+0000\n"
-"Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
+"PO-Revision-Date: 2026-12-18 17:14+0000\n"
+"Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
 "populate/nl/>\n"
 "Language: nl\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: populate
 #. odoo-python
@@ -133,7 +133,7 @@ msgstr "Kan de job parallel worden uitgevoerd?"
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot grab the advisory lock on the session %s."
-msgstr ""
+msgstr "Kan de advisory lock op sessie %s niet verkrijgen."
 
 #. module: populate
 #. odoo-python
@@ -142,6 +142,8 @@ msgid ""
 "Cannot have both a distribution and weighted values. Please provide either "
 "'distribution' or 'values' with weights, but not both."
 msgstr ""
+"Kan niet zowel een distribution als weigthed values hebben. Geef ofwel "
+"'distribution' ofwel 'values' met weigths op, maar niet beide."
 
 #. module: populate
 #. odoo-python
@@ -170,6 +172,8 @@ msgid ""
 "Cannot specify a null fraction for a required field. Field '%(field_name)s' "
 "is required and cannot have null values."
 msgstr ""
+"Je kunt geen null-fractie opgeven voor een verplicht veld. Veld '%"
+"(field_name)s' is verplicht en kan geen null-waarden hebben."
 
 #. module: populate
 #. odoo-python
@@ -178,6 +182,8 @@ msgid ""
 "Cannot specify a null fraction when using weighted values. The 'null_ratio' "
 "parameter is incompatible with custom weights."
 msgstr ""
+"Je kunt geen null-fractie opgeven bij gebruik van gewogen waarden. De "
+"parameter 'null_ratio' is niet compatibel met aangepaste gewichten."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__child_ids
@@ -462,11 +468,13 @@ msgstr ""
 msgid ""
 "Null fraction must be strictly between 0 and 1, got %(null_ratio)s instead."
 msgstr ""
+"De null-fractie moet strikt tussen 0 en 1 liggen; in plaats daarvan is %"
+"(null_ratio)s verkregen."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__worker_count
 msgid "Number of parallel workers that will run jobs at the same time"
-msgstr ""
+msgstr "Aantal parallelle workers dat tegelijkertijd jobs uitvoert"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parallel
@@ -580,6 +588,8 @@ msgid ""
 "Step cannot be zero for the counter generator. Use `eval` with a static "
 "value instead."
 msgstr ""
+"De stap mag niet nul zijn voor de counter-generator. Gebruik in plaats "
+"daarvan `eval` met een statische waarde."
 
 #. module: populate
 #. odoo-python
@@ -608,6 +618,8 @@ msgid ""
 "The eval generator takes an expression directly instead of a lambda. Use 'x "
 "+ y' instead of 'lambda x, y: x + y'."
 msgstr ""
+"De eval-generator verwacht direct een expressie in plaats van een lambda. "
+"Gebruik 'x + y' in plaats van 'lambda x, y: x + y'."
 
 #. module: populate
 #. odoo-python
@@ -636,7 +648,7 @@ msgstr "De sessie %(session_id)s is al voltooid. Maak een nieuwe sessie aan."
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "This Eval returns the same value, so it cannot be unique."
-msgstr ""
+msgstr "Deze Eval retourneert dezelfde waarde en kan dus niet uniek zijn."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__type
@@ -647,19 +659,19 @@ msgstr "Type"
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "Unique cannot be used with the '%s' generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de generator '%s'."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/scalar.py:0
 msgid "Unique cannot be used with the boolean generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de booleaanse generator."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Unique cannot be used with the selection generator."
-msgstr ""
+msgstr "Unique kan niet worden gebruikt met de selectiegenerator."
 
 #. module: populate
 #. odoo-python
@@ -677,7 +689,7 @@ msgstr "Waarden mogen niet leeg zijn voor de cyclusgenerator."
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Weights cannot be provided for the cycle generator."
-msgstr ""
+msgstr "Gewichten kunnen niet worden opgegeven voor de cycle-generator."
 
 #. module: populate
 #. odoo-python

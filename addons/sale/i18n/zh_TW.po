@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-11-09 07:48+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -1475,15 +1475,12 @@ msgstr "以震撼的報價，擊敗競爭對手！"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__delivery_status
-#, fuzzy
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"藍色：未送貨/未開始交付\n"
-"            橙色：已部份交付\n"
-"            綠色：已全數交付"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -1563,6 +1560,7 @@ msgid "Cancel quotations"
 msgstr "取消報價單"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -6158,6 +6156,16 @@ msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and '報價"
 "單' or '訂單' }} {{ object.name or '(參考編號不適用)' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+
+#, fuzzy
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "藍色：未送貨/未開始交付\n"
+#~ "            橙色：已部份交付\n"
+#~ "            綠色：已全數交付"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px;\">\n"

@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-11-19 18:18+0000\n"
 "Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-s19-4/sale/"
@@ -1475,15 +1475,12 @@ msgstr "Întreceți concurența cu oferte uimitoare!"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__delivery_status
-#, fuzzy
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"Albastru: Nelivrat/Început\n"
-"            Portocaliu: Livrat parțial\n"
-"            Verde: Livrat complet"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -1566,6 +1563,7 @@ msgid "Cancel quotations"
 msgstr "Anulați ofertele"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -6310,8 +6308,18 @@ msgid ""
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and "
-"'Ofertă' or 'Comandă' }} {{ object.name or 'n/a' }} {{ "
-"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+"'Ofertă' or 'Comandă' }} {{ object.name or 'n/a' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+
+#, fuzzy
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "Albastru: Nelivrat/Început\n"
+#~ "            Portocaliu: Livrat parțial\n"
+#~ "            Verde: Livrat complet"
 
 #~ msgid "<strong class=\"d-block mt-3\">Shipping Address</strong>"
 #~ msgstr "<strong class=\"d-block mt-3\">Adresă de livrare</strong>"

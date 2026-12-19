@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:38+0000\n"
-"PO-Revision-Date: 2026-11-24 12:24+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 17:14+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-s19-4/"
 "pos_self_order/nl/>\n"
@@ -109,21 +109,22 @@ msgstr ""
 "                    </div>\n"
 "                    <br/>\n"
 "                    <div>Je order <t t-out=\"object.tracking_number\">...</"
-"t> voor een bedrag van <t t-out=\"format_amount"
-"(object.amount_total,object.currency_id)\">€ xx,xx</t> is bevestigd. <span t-"
-"if=\"object.preset_time or client.street\">De order zal klaar zijn</span> "
-"<span t-if=\"object.preset_time\">om <t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00</"
-"t></span> <span t-if=\"client.street\">op <t t-out=\"street\">straat</t>, <t "
-"t-out=\"state\">provincie</t>, <t t-out=\"client.zip or ''\">postcode</t>, "
-"<t t-out=\"city\">plaats</t>, <t t-out=\"country\">land</t></span></div>\n"
+"t> voor een bedrag van <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">€ xx,xx</t> is "
+"bevestigd. <span t-if=\"object.preset_time or client.street\">De order zal "
+"klaar zijn</span> <span t-if=\"object.preset_time\">om <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00</t></span> <span t-if=\"client.street\">op <t t-"
+"out=\"street\">straat</t>, <t t-out=\"state\">provincie</t>, <t t-"
+"out=\"client.zip or ''\">postcode</t>, <t t-out=\"city\">plaats</t>, <t t-"
+"out=\"country\">land</t></span></div>\n"
 "                    <br/>\n"
 "                    <div>Bedankt,</div>\n"
 "                    <br/>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>Je kunt je bestelbewijs <a t-attf-href=\"{{ "
-"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
-"{{ object.access_token }}\">hier</a>downloaden</div>\n"
+"                        <div>Je kunt je bestelbewijs <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">hier</a>downloaden</div>\n"
 "                        <br/>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Naam winkel</t>\n"
@@ -179,18 +180,18 @@ msgstr ""
 "                    </div>\n"
 "                    <br/>\n"
 "                    <div>Je order <t t-out=\"object.tracking_number\">...</"
-"t> voor een bedrag van <t t-out=\"format_amount"
-"(object.amount_total,object.currency_id)\">€ xx,xx</t> is bevestigd. <span t-"
-"if=\"object.preset_time\">De order zal klaar zijn om <t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00</"
-"t></span></div>\n"
+"t> voor een bedrag van <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">€ xx,xx</t> is "
+"bevestigd. <span t-if=\"object.preset_time\">De order zal klaar zijn om <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00</t></span></div>\n"
 "                    <br/>\n"
 "                    <div>Bedankt,</div>\n"
 "                    <br/>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>Je kunt je bon <a t-attf-href=\"{{ "
-"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
-"{{ object.access_token }}\">hier</a>downloaden</div>\n"
+"                        <div>Je kunt je bon <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">hier</a>downloaden</div>\n"
 "                        <br/>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">Naam winkel</t>\n"
@@ -931,7 +932,7 @@ msgstr "Internetverbinding verbroken"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid combo line"
-msgstr ""
+msgstr "Ongeldige combo-regel"
 
 #. module: pos_self_order
 #. odoo-python
@@ -943,7 +944,7 @@ msgstr "Ongeldige voorinstelling"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid product attribute"
-msgstr ""
+msgstr "Ongeldig productkenmerk"
 
 #. module: pos_self_order
 #. odoo-python
@@ -956,7 +957,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Invalid quantity"
-msgstr ""
+msgstr "Ongeldige hoeveelheid"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -991,7 +992,7 @@ msgstr "Kiosk"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Kiosk Order"
-msgstr ""
+msgstr "Kioskbestelling"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__name
@@ -1237,7 +1238,7 @@ msgstr "Bestelling voor"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.xml:0
 msgid "Order note"
-msgstr ""
+msgstr "Bestelnotitie"
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -1413,13 +1414,13 @@ msgstr "Aangeboden door Google"
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in self-ordering"
-msgstr ""
+msgstr "Voorinstelling is niet beschikbaar in zelfbestelling"
 
 #. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_order.py:0
 msgid "Preset is not available in this configuration"
-msgstr ""
+msgstr "Voorinstelling is niet beschikbaar in deze configuratie"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__link_html
@@ -1614,7 +1615,7 @@ msgstr "Selecteer een tafel"
 #. odoo-javascript
 #: code:addons/pos_self_order/static/src/app/components/slots_popup/slots_popup.xml:0
 msgid "Select an hour"
-msgstr ""
+msgstr "Selecteer een uur"
 
 #. module: pos_self_order
 #: model:ir.model.fields,help:pos_self_order.field_pos_self_order_custom_link__pos_config_ids
@@ -1726,6 +1727,7 @@ msgstr "Afzenderadres"
 #: model:mail.template,description:pos_self_order.takeout_email_template
 msgid "Sent to customers with a link to download their receipt"
 msgstr ""
+"Wordt verzonden naar klanten met een link om hun aankoopbewijs te downloaden"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_self_order_custom_link__sequence
@@ -1819,7 +1821,7 @@ msgstr "Tafelnummer"
 #: code:addons/pos_self_order/receipt/pos_order_receipt.py:0
 #: code:addons/pos_self_order/static/src/overrides/utils/printer/generate_printer_data.js:0
 msgid "Table Tracker %s"
-msgstr ""
+msgstr "Tafeltracker %s"
 
 #. module: pos_self_order
 #: model:ir.model.fields,field_description:pos_self_order.field_pos_order__self_ordering_table_id
@@ -1868,6 +1870,9 @@ msgid ""
 "the address is valid, your geolocation service may be unavailable or unable "
 "to resolve it"
 msgstr ""
+"Het adres voor de levering kon niet worden gelokaliseerd. Controleer het "
+"adres. Als het adres geldig is, is je geolokalisatiedienst mogelijk niet "
+"beschikbaar of kan deze het adres niet vaststellen"
 
 #. module: pos_self_order
 #. odoo-python
@@ -1882,6 +1887,8 @@ msgid ""
 "The order ID isn't linked to the order UUID. This is a sign of a tampered "
 "payload."
 msgstr ""
+"De order-ID is niet gekoppeld aan de order-UUID. Dit is een teken van een "
+"gemanipuleerde payload."
 
 #. module: pos_self_order
 #. odoo-javascript
@@ -2123,12 +2130,6 @@ msgid "close"
 msgstr "sluiten"
 
 #. module: pos_self_order
-#. odoo-python
-#: code:addons/pos_self_order/models/pos_config.py:0
-msgid "each"
-msgstr "per stuk"
-
-#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.custom_link_tree
 msgid "empty = all points of sale"
 msgstr "leeg = alle kassasystemen"
@@ -2195,6 +2196,9 @@ msgstr "per extra eenheid"
 #: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
 msgid "x"
 msgstr "x"
+
+#~ msgid "each"
+#~ msgstr "per stuk"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"

@@ -35,7 +35,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-08-31 15:50+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Croatian <https://translate.odoo.com/projects/odoo-s19-4/"
@@ -1027,7 +1027,12 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
 
 #. module: account
@@ -9741,6 +9746,7 @@ msgstr "Namještaj i oprema"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Buduće aktivnosti"
 
@@ -12266,6 +12272,7 @@ msgstr "Kasni"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Posljednje aktivnosti"
 
@@ -13197,6 +13204,7 @@ msgstr "Množitelj ovisno o tipu dokumenta, za pretvorbu cijene u saldo"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Moje aktivnosti"
 
@@ -16506,6 +16514,11 @@ msgstr "Storno od: %(move_name)s, %(reason)s"
 #, fuzzy
 msgid "Reversal of: %s"
 msgstr "Stornacija: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19819,12 +19832,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Sekcije definirane na izvješću ne mogu same imati sekcije."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-#, fuzzy
-msgid "The selected"
-msgstr "Odabrano"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 #, fuzzy
 msgid "The selected Date"
@@ -20641,6 +20648,7 @@ msgstr "Danas"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Današnje aktivnosti"
 
@@ -22848,13 +22856,6 @@ msgid "[Partner id]"
 msgstr "[ID partnera]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-#, fuzzy
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #, fuzzy
 msgid "activate the currency of the bill"
@@ -22882,12 +22883,6 @@ msgstr "sve"
 #, fuzzy
 msgid "amounts for"
 msgstr "iznosi za"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-#, fuzzy
-msgid "and will not be posted automatically."
-msgstr "i neće biti automatski proknjiženo."
 
 #. module: account
 #. odoo-javascript
@@ -23095,20 +23090,6 @@ msgid "here"
 msgstr "ovdje"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-#, fuzzy
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "u"
@@ -23119,13 +23100,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr ""
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-#, fuzzy
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -23165,13 +23139,6 @@ msgid "listed below for this vendor."
 msgstr "navedeno ispod za ovog dobavljača."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-#, fuzzy
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -23199,13 +23166,6 @@ msgstr "ili"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "od"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-#, fuzzy
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -23354,14 +23314,6 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 #, fuzzy
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"bit će proknjiženo. Neki od njih mogu imati budući datum ili zahtijevati "
-"hashiranje,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-#, fuzzy
 msgid "will be secured with hash."
 msgstr "bit će osigurano s hashom."
 
@@ -23436,6 +23388,40 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} samofakturirani račun (Ref {{ object.name or 'n/"
 "a' }})"
+
+#, fuzzy
+#~ msgid "The selected"
+#~ msgstr "Odabrano"
+
+#, fuzzy
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#, fuzzy
+#~ msgid "and will not be posted automatically."
+#~ msgstr "i neće biti automatski proknjiženo."
+
+#, fuzzy
+#~ msgid "id"
+#~ msgstr "id"
+
+#, fuzzy
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#, fuzzy
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#, fuzzy
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#, fuzzy
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "bit će proknjiženo. Neki od njih mogu imati budući datum ili zahtijevati "
+#~ "hashiranje,"
 
 #, fuzzy
 #~ msgid ""
