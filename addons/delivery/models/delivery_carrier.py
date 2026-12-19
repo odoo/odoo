@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import re
 import json
+import re
 
 import psycopg2
 
@@ -9,6 +9,11 @@ from odoo import SUPERUSER_ID, Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.modules.registry import Registry
 from odoo.tools.safe_eval import expr_eval
+
+from odoo.addons.base_geolocalize.models.base_geocoder import GeoCodingError
+
+_KM_PER_MILE = 1.60934
+_IMPERIAL_COUNTRY_CODES = {"US", "GB", "MM", "LR"}  # Countries measuring distances in miles
 
 
 class DeliveryCarrier(models.Model):
@@ -54,10 +59,14 @@ class DeliveryCarrier(models.Model):
         default="rate_and_ship",
     )
     prod_environment = fields.Boolean(
-        string="Environment", help="Set to True if your credentials are certified for production.",
-        compute="_compute_prod_environment", store=True
+        string="Environment",
+        help="Set to True if your credentials are certified for production.",
+        compute="_compute_prod_environment",
+        store=True,
     )
-    support_test_environment = fields.Boolean(string="Test Environment", compute="_compute_support_test_environment")
+    support_test_environment = fields.Boolean(
+        string="Test Environment", compute="_compute_support_test_environment"
+    )
     debug_logging = fields.Boolean(
         string="Debug logging", help="Log requests in order to ease debugging"
     )
@@ -109,6 +118,19 @@ class DeliveryCarrier(models.Model):
         relation="delivery_zip_prefix_rel",
         column1="carrier_id",
         column2="zip_prefix_id",
+    )
+    max_distance = fields.Float(
+        string="Max Radius",
+        help="Straight-line distance from the warehouse beyond which this delivery method is not"
+        " offered. Set to 0 for no limit.",
+    )
+    distance_unit = fields.Selection(
+        string="Distance Unit",
+        selection=[("km", "km"), ("mi", "mi")],
+        default=lambda self: (
+            "mi" if self.env.company.country_id.code in _IMPERIAL_COUNTRY_CODES else "km"
+        ),
+        required=True,
     )
     pricelist_ids = fields.Many2many(
         string="Pricelists",
@@ -195,8 +217,18 @@ class DeliveryCarrier(models.Model):
         "CHECK(shipping_insurance >= 0 AND shipping_insurance <= 100)",
         "The shipping insurance must be a percentage between 0 and 100.",
     )
-    delivery_cost = fields.Monetary(string="Cost", readonly=True, compute="_compute_delivery_cost", currency_field="delivery_currency_id")
-    delivery_currency_id = fields.Many2one(comodel_name="res.currency", compute="_compute_delivery_currency_id")
+    _max_distance_not_negative = models.Constraint(
+        "CHECK (max_distance >= 0)", "The max radius cannot be negative."
+    )
+    delivery_cost = fields.Monetary(
+        string="Cost",
+        readonly=True,
+        compute="_compute_delivery_cost",
+        currency_field="delivery_currency_id",
+    )
+    delivery_currency_id = fields.Many2one(
+        comodel_name="res.currency", compute="_compute_delivery_currency_id"
+    )
 
     @api.constrains("must_have_tag_ids", "excluded_tag_ids")
     def _check_tags(self):
@@ -263,8 +295,9 @@ class DeliveryCarrier(models.Model):
             c.debug_logging = not c.debug_logging
 
     def install_more_provider(self):
-        # TODO: to check if we need to simply remove `delivery_stock_picking_batch` or if we have to
-        # replace it by `stock_delivery` (with additional condition on `group_stock_picking_batch` ?)
+        # TODO: to check if we need to simply remove `delivery_stock_picking_batch` or if we have
+        # to replace it by `stock_delivery` (with additional condition on
+        # `group_stock_picking_batch` ?)
         exclude_apps = ["delivery_barcode", "delivery_stock_picking_batch", "delivery_iot"]
         return {
             "name": self.env._("Delivery Providers"),
@@ -304,6 +337,7 @@ class DeliveryCarrier(models.Model):
             and self._match_excluded_tags(source)
             and self._match_weight(source)
             and self._match_volume(source)
+            and self._match_distance(partner, source)  # Last, as it may call the geolocation API
         )
 
     def _match_address(self, partner):
@@ -381,6 +415,98 @@ class DeliveryCarrier(models.Model):
             raise UserError(self.env._("Invalid source document type"))
         return total_volume <= self.max_volume
 
+    def _match_distance(self, partner, source):
+        """Check that the partner is within the max radius of the source's origin address.
+
+        Note: self.ensure_one()
+
+        :param res.partner partner: The delivery address to check.
+        :param sale.order|stock.picking source: The document being delivered.
+        :return: Whether the partner is within the max radius, or the radius is not restricted.
+        :rtype: bool
+        """
+        self.ensure_one()
+        if self.delivery_type != "in_house" or not self.max_distance:
+            return True
+
+        partner_coordinates = self._get_partner_coordinates(partner)
+        origin_coordinates = self._get_partner_coordinates(
+            self._get_distance_origin_partner(source)
+        )
+        if not partner_coordinates or not origin_coordinates:
+            return False  # The distance cannot be checked
+
+        distance_km = self.env["base.geocoder"]._get_distance(
+            *partner_coordinates, *origin_coordinates
+        )
+        max_distance_km = (
+            self.max_distance * _KM_PER_MILE if self.distance_unit == "mi" else self.max_distance
+        )
+        return distance_km <= max_distance_km
+
+    def _get_distance_origin_partner(self, source):
+        """Return the address from which the delivery distance is measured.
+
+        :param sale.order|stock.picking source: The document being delivered.
+        :return: The origin address.
+        :rtype: res.partner
+        """
+        return source.company_id.partner_id
+
+    def _get_partner_coordinates(self, partner):
+        """Return the coordinates of the partner, geolocating it first if needed.
+
+        The geolocation is done silently: no notification is sent to the user, and a failure is
+        only logged on the partner so that the provider is not called again until the address
+        changes.
+
+        :param res.partner partner: The partner to locate.
+        :return: The latitude and longitude, or None if the partner cannot be located.
+        :rtype: tuple[float, float] | None
+        """
+        # Unsaved partners (e.g., a public visitor's guessed address) can't store their coordinates
+        partner = partner._origin.sudo()  # Customers and salespeople may not write on contacts
+        if not partner:
+            return None
+        if partner._is_geolocalized():
+            return partner.partner_latitude, partner.partner_longitude
+        if partner.geo_localization_error:
+            return None
+
+        partner = partner.with_context(lang="en_US")  # The provider expects English names
+        address = (
+            partner.street,
+            partner.zip,
+            partner.city,
+            partner.state_id.name,
+            partner.country_id.name,
+        )
+        try:
+            coordinates = partner._geo_localize(*address)
+        except GeoCodingError as error:
+            error_message = str(error)
+            coordinates = None
+        else:
+            error_message = self.env._(
+                "No match found for address: %(address)s",
+                address=self.env["base.geocoder"].geo_query_address(*address),
+            )
+        if not coordinates:
+            partner.write({
+                "geo_localization_error": error_message,
+                "date_localization": fields.Datetime.now(),
+            })
+            return None
+
+        partner.write({
+            "partner_latitude": coordinates[0],
+            "partner_longitude": coordinates[1],
+            "date_localization": fields.Datetime.now(),
+            "should_be_geolocalized": False,
+            "geo_localization_error": False,
+        })
+        return coordinates
+
     @api.onchange("integration_level")
     def _onchange_integration_level(self):
         if self.integration_level == "rate":
@@ -447,7 +573,7 @@ class DeliveryCarrier(models.Model):
         # TODO maybe the currency code?
         self.ensure_one()
         shipment_method_name = self._get_rate_shipment_method_name()
-        if shipment_method_name.endswith('_rate_shipment') and hasattr(self, shipment_method_name):
+        if shipment_method_name.endswith("_rate_shipment") and hasattr(self, shipment_method_name):
             res = getattr(self, shipment_method_name)(order)
             # apply fiscal position
             company = self.company_id or order.company_id or self.env.company
@@ -537,7 +663,9 @@ class DeliveryCarrier(models.Model):
             carrier.product_id.list_price = carrier.fixed_price
 
     def in_house_rate_shipment(self, order):
-        carrier = self._match_address(order.partner_shipping_id)
+        carrier = self._match_address(order.partner_shipping_id) and self._match_distance(
+            order.partner_shipping_id, order
+        )
         if not carrier:
             return {
                 "success": False,
@@ -573,7 +701,7 @@ class DeliveryCarrier(models.Model):
 
     def _get_price_available(self, order):
         self.ensure_one()
-        self = self.sudo()
+        self = self.sudo()  # noqa: PLW0642
         order = order.sudo()
         total = weight = volume = quantity = wv = 0
         for line in order.order_line:
@@ -632,9 +760,9 @@ class DeliveryCarrier(models.Model):
     @api.depends("delivery_currency_id")
     @api.depends_context("carrier_prices_dumped", "formatted_display_name")
     def _compute_display_name(self):
-        """Change display name for the carrier selection in SO"""
+        """Change display name for the carrier selection in SO."""
         carrier_prices_dumped = self.env.context.get("carrier_prices_dumped")
-        formatted_display_name = self.env.context.get('formatted_display_name')
+        formatted_display_name = self.env.context.get("formatted_display_name")
 
         super()._compute_display_name()
 
@@ -650,13 +778,15 @@ class DeliveryCarrier(models.Model):
             delivery_vals = carrier_prices.get(str(carrier.id), {})
 
             if delivery_vals and "display_price" in delivery_vals:
-                formatted_price = carrier.delivery_currency_id.format(delivery_vals.get("display_price", 0.0))
+                formatted_price = carrier.delivery_currency_id.format(
+                    delivery_vals.get("display_price", 0.0)
+                )
                 carrier.display_name = f"{carrier.display_name}\t--{formatted_price}--"
 
     @api.depends("delivery_currency_id")
     @api.depends_context("carrier_prices_dumped")
     def _compute_delivery_cost(self):
-        """Provide Cost column for the list view for carriers from SO selection"""
+        """Provide Cost column for the list view for carriers from SO selection."""
         carrier_prices_dumped = self.env.context.get("carrier_prices_dumped")
 
         if not carrier_prices_dumped:

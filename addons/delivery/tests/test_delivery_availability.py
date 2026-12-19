@@ -9,11 +9,11 @@ from odoo.addons.delivery.tests.common import DeliveryCommon
 @tagged("post_install", "-at_install")
 class TestDeliveryAvailability(DeliveryCommon):
     _test_user_groups = (
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -30,6 +30,15 @@ class TestDeliveryAvailability(DeliveryCommon):
             lambda sol: sol.product_id == cls.product
         )
         cls.product_line.product_uom_qty = 1.0
+
+        # Locate the order's addresses ~18.9 km apart to avoid calling the geolocation provider
+        coordinates_values = {"should_be_geolocalized": False}
+        cls.carrier._get_distance_origin_partner(cls.sale_order).sudo().write(
+            dict(coordinates_values, partner_latitude=23.19341, partner_longitude=72.6349)
+        )
+        cls.sale_order.partner_shipping_id.sudo().write(
+            dict(coordinates_values, partner_latitude=23.02635, partner_longitude=72.60075)
+        )
 
     def test_00_order_with_heavy_product_simple(self):
         self.carrier.write({"max_weight": 10.0})
@@ -269,16 +278,28 @@ class TestDeliveryAvailability(DeliveryCommon):
 
         self.carrier.active = False
 
-        sale_order = self.env['sale.order'].create({
-            'partner_id': self.partner.id,
-            'order_line': [
+        sale_order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
                 Command.create({
-                    'product_id': self.product.id,
-                    'product_uom_qty': 10,
-                    'price_unit': 10.0,
-                }),
+                    "product_id": self.product.id,
+                    "product_uom_qty": 10,
+                    "price_unit": 10.0,
+                })
             ],
         })
 
         action = sale_order.action_open_delivery_wizard()
-        self.assertEqual(action['context']['default_carrier_id'], False)
+        self.assertEqual(action["context"]["default_carrier_id"], False)
+
+    def test_in_house_method_unavailable_beyond_max_radius(self):
+        self.carrier.write({"max_distance": 10, "distance_unit": "km"})
+        self.assertFalse(
+            self.carrier._match_distance(self.sale_order.partner_shipping_id, self.sale_order)
+        )
+
+    def test_max_radius_in_miles_is_converted_to_km(self):
+        self.carrier.write({"max_distance": 12, "distance_unit": "mi"})  # 12 mi is ~19.3 km
+        self.assertTrue(
+            self.carrier._match_distance(self.sale_order.partner_shipping_id, self.sale_order)
+        )
