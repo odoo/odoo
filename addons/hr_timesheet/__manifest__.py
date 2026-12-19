@@ -44,6 +44,9 @@ up a management by affair.
     'demo': [
         'data/hr_timesheet_demo.xml',
     ],
+    'test_data': [
+        'tests/data/hr_timesheet_test_data.xml',
+    ],
     'post_init_hook': 'create_internal_project',
     'uninstall_hook': '_uninstall_hook',
     'assets': {
