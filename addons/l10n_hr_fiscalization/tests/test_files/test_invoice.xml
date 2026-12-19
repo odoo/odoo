@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <tns:RacunZahtjev xmlns:tns="http://www.apis-it.hr/fin/2012/types/f73"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Id="RacunZahtjev"
+            xsi:schemaLocation="http://www.apis-it.hr/fin/2012/types/f73 ../schema/FiskalizacijaSchema.xsd">
+            <tns:Zaglavlje>
+                <tns:IdPoruke>00000000-0000-4000-8000-000000000001</tns:IdPoruke>
+                <tns:DatumVrijeme>15.06.2026T10:00:00</tns:DatumVrijeme>
+            </tns:Zaglavlje>
+            <tns:Racun>
+                <tns:Oib>68139364755</tns:Oib>
+                <tns:USustPdv>true</tns:USustPdv>
+                <tns:DatVrijeme>15.06.2026T10:00:00</tns:DatVrijeme>
+                <tns:OznSlijed>P</tns:OznSlijed>
+                <tns:BrRac>
+                    <tns:BrOznRac>1</tns:BrOznRac>
+                    <tns:OznPosPr>POS1</tns:OznPosPr>
+                    <tns:OznNapUr>1</tns:OznNapUr>
+                </tns:BrRac>
+                <tns:Pdv>
+                    <tns:Porez>
+                        <tns:Stopa>25.00</tns:Stopa>
+                        <tns:Osnovica>100.00</tns:Osnovica>
+                        <tns:Iznos>25.00</tns:Iznos>
+                    </tns:Porez>
+                </tns:Pdv>
+                <tns:Pnp>
+                    <tns:Porez>
+                        <tns:Stopa>3.00</tns:Stopa>
+                        <tns:Osnovica>100.00</tns:Osnovica>
+                        <tns:Iznos>3.00</tns:Iznos>
+                    </tns:Porez>
+                </tns:Pnp>
+                <tns:IznosUkupno>128.00</tns:IznosUkupno>
+                <tns:NacinPlac>G</tns:NacinPlac>
+                <tns:OibOper>01234567896</tns:OibOper>
+                <tns:ZastKod>f4786986f3ecef1b7b48018a7a741026</tns:ZastKod>
+                <tns:NakDost>false</tns:NakDost>
+            </tns:Racun>
+            <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+                <SignedInfo>
+                    <CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                    <SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+                    <Reference URI="#RacunZahtjev">
+                        <Transforms>
+                            <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+                            <Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+                        </Transforms>
+                        <DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+                        <DigestValue>___ignore___</DigestValue>
+                    </Reference>
+                </SignedInfo>
+                <SignatureValue>___ignore___</SignatureValue>
+                <KeyInfo>
+                    <X509Data>
+                        <X509Certificate>___ignore___</X509Certificate>
+                        <X509IssuerSerial>
+                            <X509IssuerName>CN=Odoo Test Fiscal CA, O=Odoo Test, C=HR</X509IssuerName>
+                            <X509SerialNumber>4242</X509SerialNumber>
+                        </X509IssuerSerial>
+                    </X509Data>
+                </KeyInfo>
+            </Signature>
+        </tns:RacunZahtjev>
+    </soapenv:Body>
+</soapenv:Envelope>

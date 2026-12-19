@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <tns:RacunOdgovor xmlns:tns="http://www.apis-it.hr/fin/2012/types/f73">
+            <tns:Zaglavlje>
+                <tns:IdPoruke>9f5c1c4e-2b7d-4e61-9a3b-6f2d8e0c1a47</tns:IdPoruke>
+                <tns:DatumVrijeme>15.06.2026T10:00:00</tns:DatumVrijeme>
+            </tns:Zaglavlje>
+            <tns:Greske>
+                <tns:Greska>
+                    <tns:SifraGreske>s013</tns:SifraGreske>
+                    <tns:PorukaGreske>Račun nije u skladu s poslovnim pravilima.</tns:PorukaGreske>
+                </tns:Greska>
+                <tns:Greska>
+                    <tns:SifraGreske>176</tns:SifraGreske>
+                    <tns:PorukaGreske>Issue date is more than 30 days before the current date.</tns:PorukaGreske>
+                </tns:Greska>
+            </tns:Greske>
+        </tns:RacunOdgovor>
+    </soapenv:Body>
+</soapenv:Envelope>

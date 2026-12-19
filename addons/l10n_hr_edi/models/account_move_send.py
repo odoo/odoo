@@ -58,7 +58,7 @@ class AccountMoveSend(models.AbstractModel):
             invoice_edi_format = move_data.get('invoice_edi_format') or 'ubl_hr'
             return all([
                 self._is_applicable_to_company(method, move.company_id),
-                partner.vat,    # Alternatively, partner GLN when proper support for that is added
+                partner.has_vat,    # Alternatively, partner GLN when proper support for that is added
                 move._need_ubl_cii_xml(invoice_edi_format)
                 or (move.ubl_cii_xml_file and move.l10n_hr_mer_document_status not in {'20', '30', '40'}),
             ])
@@ -78,11 +78,11 @@ class AccountMoveSend(models.AbstractModel):
         for move in moves:
             if move.country_code == 'HR' and move.is_sale_document():
                 if not move.l10n_hr_edi_addendum_id:
-                    move.l10n_hr_edi_addendum_id = self.env['l10n_hr_edi.addendum'].create({'move_id': move.id})
-                move.l10n_hr_edi_addendum_id.write({
-                    'fiscalization_number': move._get_l10n_hr_fiscalization_number(move.name),
-                    'invoice_sending_time': fields.Datetime.now(zoneinfo.ZoneInfo('Europe/Zagreb')),
-                })
+                    move.l10n_hr_edi_addendum_id = self.env['l10n_hr_edi.addendum'].create({
+                        'move_id': move.id,
+                        'fiscalization_number': move._get_l10n_hr_fiscalization_number(move.name),
+                        'invoice_sending_time': fields.Datetime.now(),
+                    })
         return super()._generate_and_send_invoices(moves, from_cron=from_cron, allow_raising=allow_raising, allow_fallback_pdf=allow_fallback_pdf, **custom_settings)
 
     def _call_web_service_after_invoice_pdf_render(self, invoices_data):
