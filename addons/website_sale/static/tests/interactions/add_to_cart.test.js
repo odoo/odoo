@@ -37,3 +37,18 @@ test("doesn't track product when receiving zero quantity", async () => {
 test("doesn't track product when receiving negative quantity", async () => {
     return await testAddToCartHelper(-2);
 });
+
+// The product page refreshes its stock message once the added quantity is positive.
+test("returns the added quantity when adding without the configurator", async () => {
+    onRpc("/shop/cart/add", () => ({
+        cart_quantity: 1,
+        notifications: [],
+        quantity: 1,
+        tracking_info: [],
+    }));
+    onRpc("/website_sale/product_configurator/get_values", () => false);
+
+    await mountWithCleanup(WebClient);
+
+    expect(await getService("cart").add({ productTemplateId: 1 })).toBe(1);
+});

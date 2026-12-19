@@ -32,8 +32,10 @@ let optionVariantImage;
 
 registry.category("web_tour.tours").add("website_sale.custom_attribute_value_advanced", {
     steps: () => [
+        // Changing the quantity must update the price to the quantity-based rule (opw-5037669).
         tourUtils.increaseProductPageQuantity(),
         tourUtils.assertProductPageStrikeThroughPrice('750.00'),
+        tourUtils.assertProductPagePrice('600.00'),
         ...tourUtils.addToCartFromProductPage(),
         {
             trigger: configuratorTourUtils.optionalProductSelector("Conference Chair (TEST) (Steel)"),

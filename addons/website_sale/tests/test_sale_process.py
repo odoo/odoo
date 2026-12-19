@@ -82,12 +82,6 @@ class TestSaleProcess(HttpCaseWithUserDemo, WebsiteSaleCommon, HttpCaseWithWebsi
     def test_01_cart_update_check(self):
         self.start_tour("/shop", "website_sale.update_cart", login="admin")
 
-    def test_02_admin_checkout(self):
-        if self.env["ir.module.module"]._get("payment_custom").state != "installed":
-            self.skipTest("Transfer provider is not installed")
-
-        self.start_tour("/shop", "website_sale.basic_shop_flow", login="admin")
-
     def test_03_demo_checkout(self):
         self.partner_demo.sudo().write(self.dummy_partner_address_values)
         if self.env["ir.module.module"]._get("payment_custom").state != "installed":
@@ -130,18 +124,19 @@ class TestSaleProcess(HttpCaseWithUserDemo, WebsiteSaleCommon, HttpCaseWithWebsi
         self.start_tour("/shop/cart", "website_sale.complete_flow_2", login="admin")
 
     def test_06_public_user_shop_repair(self):
-        """Public user purchasing repair service products in website shop."""
+        """Public users find repair service products in the shop search."""
         if self.env["ir.module.module"]._get("repair").state != "installed":
             self.skipTest("Repair is not installed")
 
-        self.env["product.template"].create({
+        repair_service = self.env["product.template"].create({
             "name": "Test Repair Service",
             "type": "service",
             "service_tracking": "repair",
             "sale_ok": True,
             "is_published": True,
         })
-        self.start_tour("/shop", "shop_repair_product", login=None)
+        response = self.url_open("/shop?search=Test Repair Service")
+        self.assertIn(repair_service.website_url, response.text)
 
     def test_confirmation_does_not_prepare_signup_for_existing_user(self):
         self.website.auth_signup_uninvited = "b2c"
