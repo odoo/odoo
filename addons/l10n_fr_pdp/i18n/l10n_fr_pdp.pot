@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 18:18+0000\n"
-"PO-Revision-Date: 2026-12-04 18:18+0000\n"
+"POT-Creation-Date: 2026-12-18 18:20+0000\n"
+"PO-Revision-Date: 2026-12-18 18:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -813,6 +813,7 @@ msgstr ""
 #. module: l10n_fr_pdp
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__l10n_fr_pdp_status
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__l10n_fr_pdp_status
+#: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_view_account_invoice_filter
 msgid "E-Reporting Status"
 msgstr ""
 
@@ -1466,6 +1467,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_bank_statement_line__pdp_lifecycle_residual
 #: model:ir.model.fields,field_description:l10n_fr_pdp.field_account_move__pdp_lifecycle_residual
 msgid "Lifecycle Residual"
+msgstr ""
+
+#. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_move.py:0
+msgid ""
+"Lines without tax are reported as exempt in French e-reporting: set a tax "
+"with a Tax Exemption Reason Code on them."
 msgstr ""
 
 #. module: l10n_fr_pdp
@@ -2416,6 +2425,14 @@ msgid "Tax %(tax)s is not supported by French e-reporting%(ref_move)s."
 msgstr ""
 
 #. module: l10n_fr_pdp
+#. odoo-python
+#: code:addons/l10n_fr_pdp/models/account_move.py:0
+msgid ""
+"Tax %s is reported as exempt in French e-reporting and requires a Tax "
+"Exemption Reason Code."
+msgstr ""
+
+#. module: l10n_fr_pdp
 #: model_terms:ir.ui.view,arch_db:l10n_fr_pdp.l10n_fr_pdp_list_view_move_ereporting
 msgid "Tax Excluded"
 msgstr ""
@@ -2973,20 +2990,8 @@ msgid "eInvoice format"
 msgstr ""
 
 #. module: l10n_fr_pdp
-#. odoo-python
-#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
-msgid "error"
-msgstr ""
-
-#. module: l10n_fr_pdp
 #: model:ir.model.fields.selection,name:l10n_fr_pdp.selection__account_peppol_response__pdp_ppf_state__received
 msgid "received"
-msgstr ""
-
-#. module: l10n_fr_pdp
-#. odoo-python
-#: code:addons/l10n_fr_pdp/models/account_edi_proxy_user.py:0
-msgid "sent"
 msgstr ""
 
 #. module: l10n_fr_pdp

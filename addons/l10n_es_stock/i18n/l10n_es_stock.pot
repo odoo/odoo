@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 18:07+0000\n"
-"PO-Revision-Date: 2026-11-13 18:07+0000\n"
+"POT-Creation-Date: 2026-12-18 18:20+0000\n"
+"PO-Revision-Date: 2026-12-18 18:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -65,19 +65,13 @@ msgid "DeCA Generate Wizard"
 msgstr ""
 
 #. module: l10n_es_stock
+#: model_terms:ir.ui.view,arch_db:l10n_es_stock.view_picking_internal_search_inherit_l10n_es
+msgid "DeCA Generated"
+msgstr ""
+
+#. module: l10n_es_stock
 #: model:ir.model,name:l10n_es_stock.model_report_l10n_es_stock_report_deca
 msgid "DeCA Report"
-msgstr ""
-
-#. module: l10n_es_stock
-#: model:ir.model.fields,field_description:l10n_es_stock.field_l10n_es_deca_wizard__picking_ids
-msgid "Deliveries"
-msgstr ""
-
-#. module: l10n_es_stock
-#. odoo-python
-#: code:addons/l10n_es_stock/models/ir_attachment.py:0
-msgid "Deliveries of %s"
 msgstr ""
 
 #. module: l10n_es_stock
@@ -101,6 +95,11 @@ msgstr ""
 #. module: l10n_es_stock
 #: model_terms:ir.ui.view,arch_db:l10n_es_stock.l10n_es_deca_wizard_form_view
 msgid "Empty means your company"
+msgstr ""
+
+#. module: l10n_es_stock
+#: model_terms:ir.ui.view,arch_db:l10n_es_stock.l10n_es_deca_wizard_form_view
+msgid "Empty means your company, or the vendor for receipts"
 msgstr ""
 
 #. module: l10n_es_stock
@@ -154,12 +153,13 @@ msgstr ""
 #: model:ir.model.fields,help:l10n_es_stock.field_l10n_es_deca_wizard__sender_id
 msgid ""
 "Sender contact whose details are printed in box 1 of the DeCA (leave blank "
-"if it's your company)"
+"to use your company for deliveries, or the \"Receive From\" contact for "
+"receipts)"
 msgstr ""
 
 #. module: l10n_es_stock
 #: model_terms:ir.ui.view,arch_db:l10n_es_stock.view_picking_form_inherit_deca_report
-msgid "Show deliveries"
+msgid "Show transfers"
 msgstr ""
 
 #. module: l10n_es_stock
@@ -170,14 +170,14 @@ msgstr ""
 #. module: l10n_es_stock
 #. odoo-python
 #: code:addons/l10n_es_stock/models/stock_picking.py:0
-msgid "The DeCA can only be printed for deliveries."
+msgid "The DeCA can only be printed for deliveries and receipts."
 msgstr ""
 
 #. module: l10n_es_stock
 #. odoo-python
 #: code:addons/l10n_es_stock/models/stock_picking.py:0
 msgid ""
-"The DeCA cannot be printed for draft or cancelled deliveries: "
+"The DeCA cannot be printed for draft or cancelled transfers: "
 "%(picking_names)s"
 msgstr ""
 
@@ -191,4 +191,20 @@ msgstr ""
 #. module: l10n_es_stock
 #: model:ir.model.fields,field_description:l10n_es_stock.field_l10n_es_deca_wizard__trailer_license_plate
 msgid "Trailer or semi-trailer license plate"
+msgstr ""
+
+#. module: l10n_es_stock
+#: model:ir.model.fields,field_description:l10n_es_stock.field_l10n_es_deca_wizard__picking_ids
+msgid "Transfers"
+msgstr ""
+
+#. module: l10n_es_stock
+#. odoo-python
+#: code:addons/l10n_es_stock/models/ir_attachment.py:0
+msgid "Transfers of %s"
+msgstr ""
+
+#. module: l10n_es_stock
+#: model_terms:ir.ui.view,arch_db:l10n_es_stock.view_picking_internal_search_inherit_l10n_es
+msgid "Waiting to generate DeCA"
 msgstr ""
