@@ -23,11 +23,23 @@ export class ResPartner extends Base {
             return this._searchString;
         }
 
-        const fields = ["name", "barcode", "phone", "email", "vat", "parent_name", "address"];
+        const fields = [
+            "name",
+            "barcode",
+            "phone",
+            "email",
+            "vat",
+            "additional_identifiers",
+            "parent_name",
+            "address",
+        ];
         this._searchString = fields
             .map((field) => {
                 if (field === "phone" && this[field]) {
                     return this[field].replace(/[+\s()-]/g, "");
+                }
+                if (field === "additional_identifiers") {
+                    return Object.values(this[field] || {}).join(" ");
                 }
                 return this[field] || "";
             })

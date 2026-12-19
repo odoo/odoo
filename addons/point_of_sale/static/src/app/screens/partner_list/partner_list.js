@@ -156,9 +156,18 @@ export class PartnerList extends Component {
         }
         const stripped = query.replace(/[+\s()\-./]/g, "");
         if (/^\d+$/.test(stripped) && stripped.length >= 3) {
-            return ["phone_mobile_search", "barcode", "vat", "zip"];
+            return ["phone_mobile_search", "barcode", "vat", "additional_identifiers", "zip"];
         }
-        return ["complete_name", "ref", "vat", "street", "zip", "email", "barcode"];
+        return [
+            "complete_name",
+            "ref",
+            "vat",
+            "additional_identifiers",
+            "street",
+            "zip",
+            "email",
+            "barcode",
+        ];
     }
     get isBalanceDisplayed() {
         return false;
