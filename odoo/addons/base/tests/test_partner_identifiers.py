@@ -125,7 +125,7 @@ class TestPartnerIdentifiers(TransactionCase):
             'country_id': self.env.ref('base.fi').id,
         })
         partner.vat = 'FI01120389'
-        self.assertEqual((partner.additional_identifiers or {}).get('FI_EN'), '01120389')
+        self.assertEqual((partner.additional_identifiers or {}).get('FI_EN'), '0112038-9')
 
     def test_vat_deduces_no_en(self):
         """Setting a Norwegian VAT should automatically deduce NO_EN, with or without the MVA suffix."""

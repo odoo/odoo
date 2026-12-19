@@ -4,6 +4,7 @@ from stdnum.exceptions import InvalidChecksum, InvalidFormat, ValidationError
 from stdnum.at import uid as at_uid
 from stdnum.at import businessid as at_businessid
 from stdnum.at import tin as at_steuernummer
+from stdnum.fi import ytunnus as fi_en
 from odoo.tools import single_email_re
 
 IN_TAN_RE = re.compile(r'[A-Z]{4}[0-9]{5}[A-Z]')
@@ -49,6 +50,12 @@ def bd_tin_validate(value):
     if not BD_TIN_RE.fullmatch(value):
         raise InvalidFormat()
     return f'{value[:4]}-{value[4:8]}-{value[8:]}'
+
+
+def fi_en_validate(value):
+    """Normalize and validate a Finnish Business ID (Y-tunnus) (8 digits, written 1234567-8)."""
+    fi_en.validate(value)
+    return fi_en.format(value)
 
 
 def hr_mb_validate(value):
