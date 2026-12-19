@@ -13,6 +13,7 @@ export class Unsubscribe extends Interaction {
                     isFollower: !!data.isFollower,
                     enroll: data.enroll,
                     visibility: data.visibility,
+                    leaveMessage: data.leaveMessage,
                 });
             },
         },
