@@ -2668,30 +2668,34 @@ class TestQwebPerformance(TransactionCaseWithUserDemo):
         View.env.transaction.invalidate_ormcache('templates')
         View.invalidate_model()
 
+        # Compiled templates are not cached when templates are modified in the
+        # current transaction: every render compiles the templates it uses (2
+        # for extend_view_2, 1 for first_view), with the same number of queries.
+
         # do not count those fetching queries
         env.user.fetch(['name'])
 
         # warmup
         env['ir.qweb']._render('base.test_extend_view_2')
 
-        check('base.test_extend_view_2', "<div><div>Hello World</div><h1></h1><section></section></div>", queries=0)
-        check(extend_view_2.id, "<div><div>Hello World</div><h1></h1><section></section></div>", queries=0)
-        check(first_view.id, "<div>Hello World</div>", queries=0)
+        check('base.test_extend_view_2', "<div><div>Hello World</div><h1></h1><section></section></div>", queries=0, cachemiss=2)
+        check(extend_view_2.id, "<div><div>Hello World</div><h1></h1><section></section></div>", queries=0, cachemiss=2)
+        check(first_view.id, "<div>Hello World</div>", queries=0, cachemiss=1)
 
         first_view.arch_db = '<div>Hello 2</div>'
 
         check(first_view.id, "<div>Hello 2</div>", queries=1, cachemiss=1)
-        check(extend_view_2.id, "<div><div>Hello 2</div><h1></h1><section></section></div>", queries=1, cachemiss=0)
+        check(extend_view_2.id, "<div><div>Hello 2</div><h1></h1><section></section></div>", queries=1, cachemiss=2)
 
         first_view.arch_db = '<div>Hello</div>'
 
-        check(extend_view_2.id, "<div><div>Hello</div><h1></h1><section></section></div>", queries=3, cachemiss=1)
-        check(first_view.id, "<div>Hello</div>", queries=0)
+        check(extend_view_2.id, "<div><div>Hello</div><h1></h1><section></section></div>", queries=3, cachemiss=2)
+        check(first_view.id, "<div>Hello</div>", queries=0, cachemiss=1)
 
         first_view.arch_db = '<div>Hello1</div>'
 
         check(first_view.id, "<div>Hello1</div>", queries=1, cachemiss=1)
-        check(extend_view_2.id, "<div><div>Hello1</div><h1></h1><section></section></div>", queries=1)
+        check(extend_view_2.id, "<div><div>Hello1</div><h1></h1><section></section></div>", queries=1, cachemiss=2)
 
         first_view.arch_db = '<div>Hello2</div>'
         self.env.invalidate_all()
@@ -2699,20 +2703,59 @@ class TestQwebPerformance(TransactionCaseWithUserDemo):
         # 1 more query on ir_mode_data from _is_studio_view() in apply_inheritance_specs
         # TODO: use key (actually empty for some view) instead of xml_id field
         addons = tuple(self.env.registry._init_modules) + (self.env.context.get('install_module'),)
-        check(extend_view_2.id, "<div><div>Hello2</div><h1></h1><section></section></div>", queries=5, cachemiss=1)
-        check(first_view.id, "<div>Hello2</div>", queries=0)
+        check(extend_view_2.id, "<div><div>Hello2</div><h1></h1><section></section></div>", queries=5, cachemiss=2)
+        check(first_view.id, "<div>Hello2</div>", queries=0, cachemiss=1)
 
         first_view.arch_db = '<div>Hello3</div>'
         self.env.invalidate_all()
 
         check(first_view.id, "<div>Hello3</div>", queries=2, cachemiss=1)
 
-        check(extend_view_2.id, "<div><div>Hello3</div><h1></h1><section></section></div>", queries=3)
+        check(extend_view_2.id, "<div><div>Hello3</div><h1></h1><section></section></div>", queries=3, cachemiss=2)
 
         extend_view_1.arch_db = '<xpath expr="//div" position="inside"><article/></xpath>'
         self.env.invalidate_all()
 
-        check(extend_view_2.id, "<div><div>Hello3</div><article></article><section></section></div>", queries=5, cachemiss=1)
+        check(extend_view_2.id, "<div><div>Hello3</div><article></article><section></section></div>", queries=5, cachemiss=2)
+
+
+class TestQwebSharedCache(TransactionCase):
+    def test_shared_cache(self):
+        view = self.env['ir.ui.view'].create({
+            'name': 'test_shared_cache',
+            'type': 'qweb',
+            'key': 'base.test_shared_cache',
+            'arch': '<div><span t-out="1 / value"/></div>',
+        })
+        IrQweb = type(self.env['ir.qweb'])
+        # templates are modified in this transaction: the shared cache is not used
+        self.assertIsNone(self.env['ir.qweb']._get_template_cache_sequence())
+
+        compiled = []
+        generate_code = IrQweb._generate_code
+
+        def _generate_code(self, template):
+            compiled.append(template)
+            return generate_code(self, template)
+
+        # simulate a transaction that does not modify anything
+        transaction = self.env.transaction
+        with patch.object(transaction.ormcaches__['templates'], 'parent', transaction._registry_caches__['templates'][1]), \
+             patch.object(transaction, '_wrote__', False), \
+             patch.object(IrQweb, '_generate_code', _generate_code):
+            self.assertEqual(str(self.env['ir.qweb']._render(view.id, {'value': 1})), '<div><span>1.0</span></div>')
+            self.assertEqual(compiled, [view.id], "compiled and stored in the shared cache")
+
+            self.env.registry._template_code__.clear()  # as in another process
+            self.assertEqual(str(self.env['ir.qweb']._render(view.id, {'value': 2})), '<div><span>0.5</span></div>')
+            self.assertEqual(compiled, [view.id], "loaded from the shared cache")
+
+            with self.assertRaises(QWebError) as catcher:
+                self.env['ir.qweb']._render(view.id, {'value': 0})
+            self.assertEqual(compiled, [view.id, view.id], "source code regenerated for the error")
+            info = catcher.exception.qweb
+            self.assertEqual(info.path, '/div/span')
+            self.assertEqual(info.element, '<span t-out="1 / value"/>')
 
 
 class TestQwebMocked(BaseCase):

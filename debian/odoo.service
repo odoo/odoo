@@ -8,6 +8,10 @@ User=odoo
 Group=odoo
 ExecStart=/usr/bin/odoo --config /etc/odoo/odoo.conf --logfile /var/log/odoo/odoo-server.log
 KillMode=mixed
+# Private /dev/shm, holding the cache shared by the server processes (compiled
+# templates): it survives Odoo's internal restarts, and is freed when the
+# service stops.
+TemporaryFileSystem=/dev/shm:mode=1777
 
 [Install]
 WantedBy=multi-user.target
