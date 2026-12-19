@@ -578,3 +578,11 @@ class IrUiView(models.Model):
         if website:
             return website.default_lang_id.code
         return super()._get_base_lang()
+
+    @api.depends('website_id')
+    def _compute_invalid_locators(self):
+        # Check each view against the tree it is rendered in: a website-specific
+        # view only on its own website, a generic one in the generic tree,
+        # whatever the caller's website (the field does not depend on context)
+        for website, views in self.grouped('website_id').items():
+            super(IrUiView, views.with_context(website_id=website.id))._compute_invalid_locators()
