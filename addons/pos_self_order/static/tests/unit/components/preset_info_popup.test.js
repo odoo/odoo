@@ -3,6 +3,7 @@ import { mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
 import { setupSelfPosEnv, getFilledSelfOrder } from "../utils";
 import { definePosSelfModels } from "../data/generate_model_definitions";
+import { animationFrame } from "@odoo/hoot-dom";
 
 definePosSelfModels();
 
@@ -82,6 +83,7 @@ test("validated partner keeps the form values locally", async () => {
     expect(receipt.partner.name).toBe("Demo User");
     expect(receipt.partner.street).toBe("Chaussée de Namur 40");
 });
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
 
 test("floating_order_name is the entered name, prefixed by the preset when a partner is needed", async () => {
     const store = await setupSelfPosEnv();
@@ -116,3 +118,35 @@ test("floating_order_name is the entered name, prefixed by the preset when a par
     expect(store.currentOrder.partner_id).not.toBe(false);
     expect(store.currentOrder.partner_id.name).toBe("Jordan");
 });
+||||||| 698b97b385fcc0e82d2b191e59084b8f6fb4e7c4
+=======
+
+test("selectedCountry", async () => {
+    const store = await setupSelfPosEnv();
+    const models = store.models;
+    const usa = store.config.company_id.country_id;
+    usa.state_ids = [];
+    usa.phone_code = 1;
+    const canada = models["res.country"].get(234);
+    canada.phone_code = 1;
+
+    const order = await getFilledSelfOrder(store);
+    const preset = models["pos.preset"].get(10);
+    preset.identification = "name";
+    order.preset_id = preset;
+
+    const comp = await mountWithCleanup(PresetInfoPopup, {
+        props: { close: () => {}, getPayload: () => {} },
+    });
+    expect(comp.selectedCountry.id).toBe(usa.id);
+    expect(".input-group div.form-control").toHaveText(`${comp.flagEmoji(usa.code)} +1`, {
+        inline: true,
+    });
+    comp.state.phoneCountryId = canada.id;
+    await animationFrame();
+    expect(comp.selectedCountry.id).toBe(canada.id);
+    expect(".input-group div.form-control").toHaveText(`${comp.flagEmoji(canada.code)} +1`, {
+        inline: true,
+    });
+});
+>>>>>>> dc1fa2f80647c679545ad0c2475c5dc0d7220fa2

@@ -23,6 +23,7 @@
                         placeholder="Email"
                         t-model.proxy="this.state.email"/>
                     <t t-if="this.preset.needsName || this.preset.needsPartner">
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
                         <div class="d-flex gap-3">
                             <SelectMenu
                                 choices="this.phoneCountryChoices"
@@ -33,7 +34,17 @@
                                 searchPlaceholder.translate="Search country..."
                                 required="true">
                                 <span class="d-flex align-items-center gap-1">
+||||||| 698b97b385fcc0e82d2b191e59084b8f6fb4e7c4
+                        <div class="input-group">
+                            <div class="position-relative w-25 me-3">
+                                <div class="form-control form-control-lg d-flex align-items-center gap-1 pe-none">
+=======
+                        <div class="input-group">
+                            <div class="position-relative flex-shrink-0 me-2">
+                                <div class="form-control form-control-lg d-flex align-items-center gap-1 px-2 pe-none">
+>>>>>>> dc1fa2f80647c679545ad0c2475c5dc0d7220fa2
                                     <t t-out="this.flagEmoji(this.selectedCountry?.code || '')"/>
+<<<<<<< 58511ae6c7113cc3c5c5231cbd87c118e99aa8f1
                                     <span>+<t t-out="this.phoneCode"/></span>
                                 </span>
                                 <t t-set-slot="choice" t-slot-scope="choice">
@@ -44,8 +55,29 @@
                                     </span>
                                 </t>
                             </SelectMenu>
+||||||| 698b97b385fcc0e82d2b191e59084b8f6fb4e7c4
+                                    <span>+<t t-out="this.state.phoneCode"/></span>
+                                </div>
+                                <select class="position-absolute top-0 start-0 w-100 h-100 opacity-0"
+                                        t-custom-model.number="this.state.phoneCode">
+                                    <option t-foreach="this.selfOrder.models['res.country'].getAll()" t-as="c" t-key="c.id" t-att-value="c.phone_code">
+                                        <t t-out="this.flagEmoji(c.code)"/> +<t t-out="c.phone_code"/> <t t-out="c.name"/>
+                                    </option>
+                                </select>
+                            </div>
+=======
+                                    <span>+<t t-out="this.phoneCode"/></span>
+                                </div>
+                                <select class="position-absolute top-0 start-0 w-100 h-100 opacity-0"
+                                        t-custom-model.number="this.state.phoneCountryId">
+                                    <option t-foreach="this.selfOrder.models['res.country'].getAll()" t-as="c" t-key="c.id" t-att-value="c.id">
+                                        <t t-out="this.flagEmoji(c.code)"/> +<t t-out="c.phone_code"/> <t t-out="c.name"/>
+                                    </option>
+                                </select>
+                            </div>
+>>>>>>> dc1fa2f80647c679545ad0c2475c5dc0d7220fa2
                             <input type="tel"
-                                class="form-control form-control-lg"
+                                class="form-control form-control-lg flex-grow-1"
                                 placeholder="Phone"
                                 t-on-input="this.onPhoneInput" />
                         </div>
