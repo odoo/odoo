@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="survey.SurveyResultsDropdown">
+        <Dropdown>
+            <button class="btn btn-primary o-dropdown-caret">See results</button>
+            <t t-set-slot="content">
+                <t t-foreach="this.items" t-as="item" t-key="item.key">
+                    <DropdownItem onSelected="() => this.onItemSelected(item)">
+                        <t t-out="item.label"/>
+                    </DropdownItem>
+                </t>
+            </t>
+        </Dropdown>
+    </t>
+</templates>

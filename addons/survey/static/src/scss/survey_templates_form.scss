@@ -174,22 +174,18 @@ _::-webkit-full-page-media, _:future, :root .o_survey_wrap {
  **********************************************************/
 
 .o_survey_session_open {
-    @media (max-width: 767.98px) {
-        position: absolute;
-        inset-block: 0;
+    --SurveySession__qr-code-width: 200px;
+
+    .o_survey_session_open_card {
+        max-width: 56rem;
     }
 
-    .o_survey_session_open_header {
-        --SurveySession__qr-code-width: 200px;
+    .o_survey_session_open_description {
+        max-height: 6rem;
+    }
 
-        .o_survey_session_open_description {
-            max-height: var(--SurveySession__qr-code-width);
-        }
-
-        .o_survey_session_qrcode {
-            border: 10px solid var(--white);
-            width: var(--SurveySession__qr-code-width);
-        }
+    .o_survey_session_qrcode {
+        width: var(--SurveySession__qr-code-width);
     }
 }
 

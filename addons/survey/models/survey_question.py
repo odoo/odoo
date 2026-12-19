@@ -430,6 +430,38 @@ class SurveyQuestion(models.Model):
                 new_question.triggering_answer_ids = old_question.triggering_answer_ids
         return new_questions
 
+    def action_duplicate(self):
+        """ Duplicate this question, or this section with all its questions.
+
+        - Question: copied with the standard copy().
+        - Section: the section and its questions are copied together and placed at
+        the end of the survey, in the same order. Conditions(triggering_answer_ids)
+        that depend on a question of the section are updated to use the copied answers;
+        conditions that depend on a question outside the section are kept unchanged.
+        """
+        self.ensure_one()
+        if not self.is_page:
+            self.copy()
+            return
+
+        block = self | self.question_ids
+        new_block = block.copy()
+
+        # Place the copied section and its questions at the end of the survey
+        max_sequence = max(self.survey_id.question_and_page_ids.mapped('sequence'))
+        for index, question in enumerate(new_block):
+            question.sequence = max_sequence + 1 + index
+
+        # Update the triggering_answer_ids of the duplicated questions to point to the new answers.
+        answers_map = dict(zip(block.suggested_answer_ids, new_block.suggested_answer_ids))
+        for src, dst in zip(block, new_block):
+            if not src.triggering_answer_ids:
+                continue
+            new_triggers = self.env['survey.question.answer']
+            for answer in src.triggering_answer_ids:
+                new_triggers |= answers_map.get(answer, answer)
+            dst.triggering_answer_ids = new_triggers
+
     @api.model_create_multi
     def create(self, vals_list):
         questions = super().create(vals_list)
