@@ -365,6 +365,18 @@ class TestPosReceipt(PosReceiptCommon):
         self.assertEqual(receipts[0]['extra_data']['general_customer_note'], 'No onions please')
         self.assertEqual(receipts[0]['extra_data']['internal_note'], 'VIP table')
 
+        # Once sent, the notes are not printed again until they change (like the JS)
+        self.env['pos.prep.order'].update_last_order_change(order)
+        changes = order._generate_preparation_change_for_categories(set(self.category.ids))
+        self.assertFalse(order._generate_preparation_receipt_data(changes))
+
+        order.internal_note = 'VIP table, birthday'
+        changes = order._generate_preparation_change_for_categories(set(self.category.ids))
+        receipts = order._generate_preparation_receipt_data(changes)
+        self.assertEqual(len(receipts), 1)
+        self.assertFalse(receipts[0]['extra_data']['general_customer_note'])
+        self.assertEqual(receipts[0]['extra_data']['internal_note'], 'VIP table, birthday')
+
     def test_change_receipt_preset_time_dates_the_pickup_only_when_needed(self):
         """
         Mirror of the JS presetDateTime getter: a pickup on the order's own day prints its
