@@ -1088,7 +1088,7 @@ class TestChannelInternals(MailCommon, HttpCase):
         ])
         self.assertEqual(len(all_notif), 1, "all + mention message = needaction")
         self.assertEqual(len(mentions_notif), 1, "mentions + mention message = needaction")
-        self.assertEqual(len(nothing_notif), 1, "nothing + mention message = no needaction")
+        self.assertEqual(len(nothing_notif), 1, "nothing + mention message = needaction")
 
         # mute the channel
         now = datetime.now()
@@ -1115,7 +1115,7 @@ class TestChannelInternals(MailCommon, HttpCase):
         ])
         self.assertEqual(len(all_notif), 0, "mute + all + normal message = no needaction")
         self.assertEqual(len(mentions_notif), 0, "mute + mentions + normal message = no needaction")
-        self.assertEqual(len(nothing_notif), 0, "mute + nothing + normal message = needaction")
+        self.assertEqual(len(nothing_notif), 0, "mute + nothing + normal message = no needaction")
 
         # sending mention message
         with self.with_user("employee"):
