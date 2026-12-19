@@ -9,7 +9,7 @@ from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.models import mail_message as mail_message_module
 from odoo.addons.mail.tests.common import MailCommon, mail_new_test_user
 from odoo.addons.mail.tools.discuss import Store
-from odoo.tests import Form, RecordCapturer, tagged, users, warmup
+from odoo.tests import Form, tagged, users, warmup
 from odoo.tools import mute_logger, formataddr
 
 
@@ -372,11 +372,11 @@ class TestBaseAPIPerformance(BaseMailPerformance):
 
         self.env.flush_all()
         self.env.invalidate_all()
-        with RecordCapturer(self.env['mail.message']) as capture, self.assertQueryCount(112):
+        with self.mock_mail_app(), self.assertQueryCount(112):
             activities.action_notify()
 
         notifications = self.env['mail.message'].search([
-            ('id', 'in', capture.records.ids),
+            ('id', 'in', self._new_msgs.ids),
             ('model', '=', records._name),
             ('res_id', 'in', records.ids),
             ('message_type', '=', 'user_notification'),

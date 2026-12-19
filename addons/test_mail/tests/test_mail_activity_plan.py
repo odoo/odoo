@@ -9,7 +9,7 @@ from odoo import fields, tools
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.mail.tests.common_activity import ActivityScheduleCase
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import Form, RecordCapturer, tagged, users
+from odoo.tests import Form, tagged, users
 
 
 @tagged('mail_activity', 'mail_activity_plan')
@@ -356,9 +356,9 @@ class TestActivitySchedule(ActivityScheduleCase):
                 self.assertEqual(form.plan_id.template_ids.mapped('responsible_id'), self.user_admin,
                                  "All activities should be assigned to the admin user.")
 
-                with RecordCapturer(self.env['mail.message']) as capture_messages:
+                with self.mock_mail_app():
                     form.save().action_schedule_plan()
-                notifications = capture_messages.records.filtered(
+                notifications = self._new_msgs.filtered(
                     lambda m: m.partner_ids == self.partner_admin
                               and m.model == test_records._name and m.res_id in test_records.ids
                               and re.match(r'2 activities.*test_record_\d', m.subject))
