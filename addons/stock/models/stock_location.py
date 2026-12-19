@@ -325,10 +325,8 @@ class Location(models.Model):
                                              reverse=True)
 
         putaway_location = None
-        locations = self.env.context.get("locations")
-        if not locations:
-            locations = self.child_internal_location_ids
         if putaway_rules:
+            locations = self.env.context.get("locations") or self.child_internal_location_ids
             # get current product qty (qty in current quants and future qty on assigned ml) of all child locations
             qty_by_location = defaultdict(lambda: 0)
             if locations.storage_category_id:
@@ -368,7 +366,11 @@ class Location(models.Model):
             putaway_location = putaway_rules._get_putaway_location(product, quantity, package, packaging, qty_by_location)
 
         if not putaway_location:
-            putaway_location = locations[0] if locations and self.usage == 'view' else self
+            putaway_location = self
+            if self.usage == 'view':
+                locations = self.env.context.get("locations") or self.child_internal_location_ids
+                if locations:
+                    putaway_location = locations[0]
 
         return putaway_location
 
