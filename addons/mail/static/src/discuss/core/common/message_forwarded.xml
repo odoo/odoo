@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.MessageForwarded">
+        <div class="o-mail-MessageForwarded d-flex align-items-center gap-1 mb-1 smaller text-muted">
+            <i class="oi" data-icon="forward" aria-hidden="true"/>
+            <t t-if="this.props.message.forwarded_from_id?.thread?.displayName">
+                <span class="fst-italic">Forwarded from</span>
+                <a class="o_message_redirect o_message_redirect_transformed" t-att-href="this.originalUrl()" data-oe-model="mail.message" t-att-data-oe-id="this.props.message.forwarded_from_id.id">
+                    <t t-call="mail.Message.messageLink" message="this.props.message.forwarded_from_id"/>
+                </a>
+            </t>
+            <span t-else="" class="fst-italic">Forwarded</span>
+        </div>
+    </t>
+</templates>
