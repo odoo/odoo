@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-03 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-07-01 00:39+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -77,8 +77,8 @@ msgid ""
 "<span class=\"fa fa-envelope\" role=\"img\" aria-label=\"Email\" "
 "title=\"Email\"/>"
 msgstr ""
-"<span class=\"fa fa-envelope\" role=\"img\" aria-label=\"電郵\" title=\"電"
-"郵\"/>"
+"<span class=\"fa fa-envelope\" role=\"img\" aria-label=\"電郵\" title=\"電郵"
+"\"/>"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_lead
@@ -231,9 +231,9 @@ msgstr ""
 "    <li t-foreach=\"ctx.get('partner_leads', [])\" t-as=\"lead\"><a t-att-"
 "href=\"lead['lead_link']\" t-out=\"lead['lead_id'].name or '對象未定義'\">對"
 "象未定義</a>，<t t-out=\"lead['lead_id'].partner_name or "
-"lead['lead_id'].contact_name or '聯絡人名稱未定義'\">聯絡人名稱未定義</t>"
-"，<t t-out=\"lead['lead_id'].country_id and lead['lead_id'].country_id.name "
-"or '國家/地區未定義'\">國家/地區未定義</t>，<t t-"
+"lead['lead_id'].contact_name or '聯絡人名稱未定義'\">聯絡人名稱未定義</t>，"
+"<t t-out=\"lead['lead_id'].country_id and lead['lead_id'].country_id.name or "
+"'國家/地區未定義'\">國家/地區未定義</t>，<t t-"
 "out=\"lead['lead_id'].email_from or '電郵地址未定義' or ''\">電郵地址未定義</"
 "t>，<t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</t></li><br/>\n"
 "</ol>\n"
@@ -611,7 +611,8 @@ msgstr "未來活動"
 #. module: website_crm_partner_assign
 #: model:mail.template,subject:website_crm_partner_assign.email_template_lead_forward_mail
 msgid "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
-msgstr "轉寄：潛在客戶：{{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
+msgstr ""
+"轉寄：潛在客戶：{{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.view_crm_lead_opportunity_geo_assign_form
@@ -1224,7 +1225,8 @@ msgstr "此潛在商機為垃圾信件"
 msgid ""
 "This should be a numerical value greater than 0 which will decide the "
 "contention for this partner to take this lead/opportunity."
-msgstr "這應該是一個大於 0 的數值，它將決定此合作夥伴獲取此潛在商機/商機的爭用。"
+msgstr ""
+"這應該是一個大於 0 的數值，它將決定此合作夥伴獲取此潛在商機/商機的爭用。"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.actions.act_window,help:website_crm_partner_assign.res_partner_activation_act
@@ -1299,18 +1301,6 @@ msgid "a single partner: manual selection of partner"
 msgstr "單一合作夥伴：手動選擇合作夥伴"
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr "activity_date_deadline"
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr "activity_ids"
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr " "
@@ -1342,14 +1332,14 @@ msgid ""
 "grades"
 msgstr "多個合作夥伴：自動分配，使用 GPS 坐標和合作夥伴的成績"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr "user_id"
+#~ msgid "activity_date_deadline"
+#~ msgstr "activity_date_deadline"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
-msgstr "won_status"
+#~ msgid "activity_ids"
+#~ msgstr "activity_ids"
+
+#~ msgid "user_id"
+#~ msgstr "user_id"
+
+#~ msgid "won_status"
+#~ msgstr "won_status"

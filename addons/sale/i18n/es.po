@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 17:37+0000\n"
-"PO-Revision-Date: 2026-12-09 17:02+0000\n"
+"PO-Revision-Date: 2026-12-15 14:05+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-3/sale/"
 "es/>\n"
@@ -3152,6 +3152,9 @@ msgid ""
 "customers or sales orders/invoices. The default value comes from the "
 "customer."
 msgstr ""
+"Las posiciones fiscales se utilizan para adaptar los impuestos y las cuentas "
+"a determinados clientes o pedidos de venta/facturas. El valor por defecto "
+"proviene del cliente."
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__amount
@@ -3472,7 +3475,7 @@ msgstr "Incluido"
 #: model:ir.model.fields,field_description:sale.field_res_users__incoterm_id
 #: model:ir.model.fields,field_description:sale.field_sale_order__incoterm
 msgid "Incoterm"
-msgstr ""
+msgstr "Incoterm"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_partner__incoterm_location
@@ -3503,6 +3506,8 @@ msgid ""
 "International Commercial Terms are a series of predefined commercial terms "
 "used in international transactions."
 msgstr ""
+"Los términos comerciales internacionales son una serie de términos "
+"comerciales predefinidos que se utilizan en transacciones internacionales."
 
 #. module: sale
 #. odoo-python
@@ -3981,7 +3986,7 @@ msgstr "Mover hacia arriba"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
 msgid "My"
-msgstr ""
+msgstr "Mi"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
@@ -4146,7 +4151,7 @@ msgstr "Las sillas de oficina pueden dañar el suelo: protégelo"
 #. odoo-javascript
 #: code:addons/sale/static/src/js/quantity_availability/qty_at_date_widget.xml:0
 msgid "On"
-msgstr ""
+msgstr "El"
 
 #. module: sale
 #: model:ir.model.fields.selection,name:sale.selection__sale_order_discount__discount_type__sol_discount
@@ -4414,7 +4419,7 @@ msgstr "Parcialmente entregado"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
 msgid "Partner"
-msgstr ""
+msgstr "Contacto"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order__partner_credit_warning
@@ -4943,7 +4948,7 @@ msgstr "Volver a calcular todos los impuestos según esta posición fiscal"
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "Reference"
-msgstr ""
+msgstr "Referencia"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__origin
@@ -5448,7 +5453,7 @@ msgstr "Número de líneas de servicio"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.account_invoice_form
 msgid "Services"
-msgstr ""
+msgstr "Servicios"
 
 #. module: sale
 #: model:ir.actions.act_window,name:sale.action_service_material
@@ -6433,6 +6438,8 @@ msgstr "Oportunidad de venta adicional"
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Use fixed-price and cost-based services and materials for re-invoicing"
 msgstr ""
+"Utiliza servicios y materiales a precio fijo o basados en el coste para la "
+"refacturación"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -6447,6 +6454,8 @@ msgstr ""
 #: model:mail.template,description:sale.email_template_proforma
 msgid "Used by salespeople when they send pro forma to prospects"
 msgstr ""
+"Utilizado por los comerciales cuando envían facturas proforma a clientes "
+"potenciales"
 
 #. module: sale
 #: model:mail.template,description:sale.email_template_edi_sale
@@ -6745,6 +6754,10 @@ msgid ""
 "Please change the company of your quotation or remove the products from "
 "other companies(%(bad_products)s)."
 msgstr ""
+"Tu presupuesto incluye productos de la empresa %(product_company)s, pero el "
+"presupuesto pertenece a la empresa %(quote_company)s. \n"
+"Cambia la empresa de tu presupuesto o elimina los productos de otras "
+"empresas (%(bad_products)s)."
 
 #. module: sale
 #. odoo-javascript
@@ -6839,7 +6852,7 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} {{ (object.get_portal_last_transaction().state "
 "== 'pending') and 'Pedido pendiente' or 'Pedido' }} (Ref {{ object.name or "
-"'no aplica' }})"
+"'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.mail_template_sale_confirmation
@@ -6854,6 +6867,8 @@ msgid ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Pro "
 "Forma' or 'Order'}} (Ref {{ object.name or 'n/a' }})"
 msgstr ""
+"{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and 'Pro "
+"Forma' or 'Order'}} (Ref. {{ object.name or 'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_edi_sale

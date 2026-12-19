@@ -20,8 +20,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:36+0000\n"
-"PO-Revision-Date: 2026-08-13 04:03+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-17 09:29+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-s19-3/mrp/th/"
 ">\n"
@@ -30,7 +30,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -836,7 +836,7 @@ msgstr "หมายเหตุเพิ่มเติม"
 msgid ""
 "Additional notes for the manufacturing order. Notes added here will also be "
 "displayed in the Shop Floor."
-msgstr "หมายเหตุเพิ่มเติมสำหรับคำสั่งผลิต หมายเหตุที่เพิ่มไว้ที่นี่จะแสดงขึ้นในพื้นที่ผลิตด้วย"
+msgstr "หมายเหตุเพิ่มเติมสำหรับคำสั่งผลิต หมายเหตุที่เพิ่มไว้ที่นี่จะแสดงขึ้นในหน้างานการผลิตด้วย"
 
 #. module: mrp
 #: model:res.groups,name:mrp.group_mrp_manager
@@ -5235,6 +5235,8 @@ msgid ""
 "Run your Shop Floor with work orders for each operation defined on your bill "
 "of material."
 msgstr ""
+"จัดการหน้างานการผลิตของคุณด้วยคำสั่งงานสำหรับแต่ละการดำเนินการที่ระบุไว้ในรายการวัสดุ (BOM) "
+"ของคุณ"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_bom__message_has_sms_error
@@ -5397,7 +5399,7 @@ msgstr "การตั้งค่าและการปรับเปลี
 #: model_terms:ir.actions.act_window,help:mrp.mrp_routing_action
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
 msgid "Shop Floor"
-msgstr "พื้นที่ผลิต"
+msgstr "หน้างานการผลิต"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__show_allocation
@@ -7227,12 +7229,6 @@ msgid "ZPL"
 msgstr "ZPL"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr ""
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "ยกเลิกแล้ว"
@@ -7252,13 +7248,6 @@ msgstr "ระยะเวลาที่คาดหวัง"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "จากตำแหน่ง"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "ไอดี"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7314,6 +7303,9 @@ msgstr "ระยะเวลาจริง"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "แยก"
+
+#~ msgid "id"
+#~ msgstr "ไอดี"
 
 #~ msgid ""
 #~ "You need to supply Lot/Serial Number for products and 'consume' them: %"

@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 17:42+0000\n"
-"PO-Revision-Date: 2026-12-04 19:00+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-15 14:04+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-3/"
 "hr_recruitment/es/>\n"
@@ -173,9 +173,9 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "        <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">Descripción del puesto</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">Descripción del puesto</a>\n"
 "    </div>\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
@@ -198,10 +198,10 @@ msgstr ""
 "height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\"/>\n"
 "    </t>\n"
 "\n"
-"    <h3 style=\"color:#9A6C8E;\"><strong>¿Cuál es el siguiente paso?</strong>"
-"</h3>\n"
-"    En general, <strong>respondemos a las solicitudes en unos días.</strong>"
-"<br/><br/>\n"
+"    <h3 style=\"color:#9A6C8E;\"><strong>¿Cuál es el siguiente paso?</"
+"strong></h3>\n"
+"    En general, <strong>respondemos a las solicitudes en unos días.</"
+"strong><br/><br/>\n"
 "    No dudes en <strong>contactar con nosotros si deseas obtener más "
 "información\n"
 "    sobre tu candidatura.</strong> Si no recibes noticias nuestras\n"
@@ -243,8 +243,8 @@ msgstr ""
 "    </t>\n"
 "    <br/>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br/>\n"
+"        <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br/>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"/>\n"
 "    </t>\n"
@@ -382,21 +382,21 @@ msgstr ""
 "        <br/><br/>\n"
 "        Saludos<br/>\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
-"            <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">"
-"\n"
+"            <t t-if=\"object.recruiter_id and "
+"object.recruiter_id.user_id\">\n"
 "                -- <br/>\n"
 "                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
 "strong><br/>\n"
 "                Correo electrónico: <t t-"
-"out=\"object.recruiter_id.work_email or ''\">mark.brown23@ejemplo.com</t>"
-"<br/>\n"
-"                Teléfono: <t t-out=\"object.recruiter_id.work_phone or ''\">"
-"+1 650-123-4567</t>\n"
+"out=\"object.recruiter_id.work_email or ''\">mark.brown23@ejemplo.com</t><br/"
+">\n"
+"                Teléfono: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+1 650-123-4567</t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                -- <br/>\n"
-"                <t t-out=\"object.company_id.name or ''\">TuEmpresa</t><br/>"
-"\n"
+"                <t t-out=\"object.company_id.name or ''\">TuEmpresa</t><br/"
+">\n"
 "                El equipo de RR. HH.<br/>\n"
 "            </t>\n"
 "        </div>\n"
@@ -990,7 +990,7 @@ msgstr "Aplicado el"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 #. module: hr_recruitment
 #: model:ir.model,website_form_label:hr_recruitment.model_hr_applicant
@@ -2129,7 +2129,7 @@ msgstr "Entrevistadores"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_applicant_in_pool
 msgid "Is Applicant In Pool"
-msgstr "¿El candidato está en la reserva de talentos?"
+msgstr "El candidato está en la reserva de talentos"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__is_mail_template_editor
@@ -3007,7 +3007,7 @@ msgstr "Reclutamiento: rechazar"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Referencia"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -3466,7 +3466,7 @@ msgstr "Etapas"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 msgid "State"
-msgstr ""
+msgstr "Provincia"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_state
@@ -3501,7 +3501,7 @@ msgstr "Asunto..."
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job_tag
 msgid "Tag"
-msgstr ""
+msgstr "Etiqueta"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__name
@@ -4089,12 +4089,6 @@ msgid "e.g. sales-manager"
 msgstr "p. ej. Gerente de Ventas"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "in<br/><span class=\"text-nowrap\">progress</span>"
 msgstr "en<br/><span class=\"text-nowrap\">curso</span>"
@@ -4129,3 +4123,6 @@ msgstr "reserva de talentos"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "to<br/><span class=\"text-nowrap\">recruit</span>"
 msgstr "por<br/><span class=\"text-nowrap\">contratar</span>"
+
+#~ msgid "id"
+#~ msgstr "ID"

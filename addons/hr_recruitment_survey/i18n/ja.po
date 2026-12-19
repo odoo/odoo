@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-03 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-07-29 04:02+0000\n"
 "Last-Translator: Ryoko Tsuda <ryoko@quartile.co>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-s19-3/"
@@ -64,14 +64,14 @@ msgstr ""
 "         <t t-out=\"object.partner_id.name or 'applicant'\">[applicant "
 "name]</t>様<br/><br/>\n"
 "        <t>\n"
-"            現在、選考を進めさせて頂いております。以下の質問にお答え下さい"
-"。\n"
+"            現在、選考を進めさせて頂いております。以下の質問にお答え下さ"
+"い。\n"
 "        </t>\n"
 "        </p><div style=\"margin: 16px 0px 16px 0px;\">\n"
 "            <a t-att-href=\"(object.get_start_url())\" t-attf-"
 "style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
 "font-size:13px;\">\n"
 "                <t>\n"
 "                    書面インタビューを開始する\n"
@@ -192,8 +192,8 @@ msgid ""
 "Choose an interview form for this job position and you will be able to print/"
 "answer this interview from all applicants who apply for this job"
 msgstr ""
-"この職種のインタビューフォームを選ぶと、この職種に応募したすべての"
-"インタビューフォームを印刷できます。"
+"この職種のインタビューフォームを選ぶと、この職種に応募したすべてのインタ"
+"ビューフォームを印刷できます。"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__body
@@ -590,8 +590,8 @@ msgstr "アンケート調査"
 #: model_terms:survey.survey,description_done:hr_recruitment_survey.survey_recruitment_form
 msgid "Thank you for answering this survey. We will come back to you soon."
 msgstr ""
-"アンケートにご回答いただき、ありがとうございました。近日中にご連絡いたします"
-"。"
+"アンケートにご回答いただき、ありがとうございました。近日中にご連絡いたしま"
+"す。"
 
 #. module: hr_recruitment_survey
 #. odoo-python
@@ -616,8 +616,8 @@ msgid ""
 "The following recipients have no user account: %s. You should create user "
 "accounts for them or allow external signup in configuration."
 msgstr ""
-"次の受信者にはユーザアカウントがありません：%s。ユーザアカウントを作成するか"
-"、設定で外部ユーザのサインアップを許可してください。"
+"次の受信者にはユーザアカウントがありません：%s。ユーザアカウントを作成する"
+"か、設定で外部ユーザのサインアップを許可してください。"
 
 #. module: hr_recruitment_survey
 #. odoo-python
@@ -632,8 +632,8 @@ msgid ""
 "This survey does not allow external people to participate. You should create "
 "user accounts or update survey access mode accordingly."
 msgstr ""
-"この調査は外部のユーザの参加を許可していません。ユーザアカウントを作成するか"
-"、調査のアクセスモードを適宜更新してください。"
+"この調査は外部のユーザの参加を許可していません。ユーザアカウントを作成する"
+"か、調査のアクセスモードを適宜更新してください。"
 
 #. module: hr_recruitment_survey
 #: model:ir.model.fields,field_description:hr_recruitment_survey.field_hr_recruitment_survey_invite__survey_users_can_signup
@@ -687,16 +687,13 @@ msgstr ""
 "                 招待を送り、回答を分析します。"
 
 #. module: hr_recruitment_survey
-#. odoo-python
-#: code:addons/hr_recruitment_survey/models/survey_survey.py:0
-msgid "id"
-msgstr "id"
-
-#. module: hr_recruitment_survey
 #: model:ir.model.fields,help:hr_recruitment_survey.field_hr_recruitment_survey_invite__scheduled_date
 msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
 msgstr ""
-"その日付以降にメールを送信します。この日付は UTC タイムゾーンとして扱われます"
-"。"
+"その日付以降にメールを送信します。この日付は UTC タイムゾーンとして扱われま"
+"す。"
+
+#~ msgid "id"
+#~ msgstr "id"
