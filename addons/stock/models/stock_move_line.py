@@ -97,6 +97,8 @@ class StockMoveLine(models.Model):
 
     _free_reservation_index = models.Index("""(id, company_id, product_id, lot_id, location_id, owner_id, package_id)
         WHERE (state IS NULL OR state NOT IN ('cancel', 'done')) AND quantity_product_uom > 0 AND picked IS NOT TRUE""")
+    # used in <stock.quant>._clean_reservations
+    _reserved_index = models.Index("(product_id, location_id) WHERE state IN ('assigned', 'partially_available', 'waiting', 'confirmed')")
 
     @api.depends('product_id', 'product_id.uom_id', 'product_id.uom_ids', 'product_id.seller_ids', 'product_id.seller_ids.product_uom_id')
     def _compute_allowed_uom_ids(self):
