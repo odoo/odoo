@@ -90,6 +90,7 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
             'reference_id': tx.reference,
             'session_type': 'PAY',
             'mode': 'PAYMENT_LINK',
+            'locale': tx.partner_lang.split('_')[0],
             'amount': tx.amount,
             'description': tx.reference,
             'customer': {
