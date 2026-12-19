@@ -6,6 +6,7 @@
             <form>
                 <header>
                     <button name="action_restart" type="object" string="Start" class="btn-primary" invisible="not active"/>
+                    <button name="action_open_editor" type="object" string="Open in Editor" groups="base.group_system" invisible="not active"/>
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
@@ -14,6 +15,7 @@
                     </div>
                     <group>
                         <group>
+                            <field name="starting_menu_id" required="1" options="{'no_create': True}" context="{'web_tutorial_menu_search': True, 'search_view_ref': 'web_tutorial.menu_selection_search'}"/>
                             <field name="sequence"/>
                             <field name="key"/>
                             <field name="group_ids" widget="many2many_tags" placeholder="Everyone"/>
@@ -69,6 +71,16 @@
         </field>
     </record>
 
+    <record id="menu_selection_search" model="ir.ui.view">
+        <field name="model">ir.ui.menu</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <search string="Menu">
+                <field name="display_name" string="Menu"/>
+            </search>
+        </field>
+    </record>
+
     <record id="tutorial_list" model="ir.ui.view">
         <field name="model">web_tutorial.tutorial</field>
         <field name="arch" type="xml">
@@ -77,7 +89,8 @@
                 <field name="title"/>
                 <field name="group_ids" widget="many2many_tags"/>
                 <field name="expand_messages" widget="boolean_toggle"/>
-                <button name="action_restart" type="object" string="Start" class="btn-link" invisible="not active"/>
+                <field name="starting_action_id" column_invisible="True"/>
+                <button name="action_restart" type="object" string="Start" class="btn-link" invisible="not active or not starting_action_id"/>
             </list>
         </field>
     </record>
@@ -99,4 +112,17 @@
         <field name="search_view_id" ref="tutorial_search"/>
     </record>
     <menuitem action="tutorial_action" id="menu_tutorial_action" parent="base.next_id_2" sequence="6"/>
+
+    <record id="tutorial_export_xml_action" model="ir.actions.server">
+        <field name="name">Export XML</field>
+        <field name="model_id" ref="model_web_tutorial_tutorial"/>
+        <field name="binding_model_id" ref="model_web_tutorial_tutorial"/>
+        <field name="binding_view_types">form</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="state">code</field>
+        <field name="code">
+if records:
+    action = records.export_xml_file()
+        </field>
+    </record>
 </odoo>
