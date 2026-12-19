@@ -14,7 +14,7 @@ from typing import Self
 
 from odoo import _, api, fields, models, modules, tools
 from odoo.exceptions import AccessError, MissingError, UserError
-from odoo.fields import Domain
+from odoo.fields import Domain, Prefetch
 from odoo.tools import clean_context, groupby, SQL
 from odoo.tools.constants import IN_MAX
 from odoo.tools.misc import OrderedSet
@@ -1633,7 +1633,7 @@ class MailMessage(models.Model):
     def _records_by_model_name(self):
         ids_by_model = defaultdict(OrderedSet)
         prefetch_ids_by_model = defaultdict(OrderedSet)
-        prefetch_messages = self | self.browse(self._prefetch_ids)
+        prefetch_messages = self.browse(Prefetch.expand_ids(self))
         # prefetch read in sudo because we may have access to only part of the prefetch
         for message in prefetch_messages.sudo().filtered(lambda m: m.model and m.res_id):
             target = ids_by_model if message in self else prefetch_ids_by_model

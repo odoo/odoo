@@ -23,7 +23,7 @@ from odoo.tools.misc import frozendict, SENTINEL, Sentinel, unique
 
 from .domains import Domain
 from .query import Query
-from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, Prefetch, RegistrySetupError, expand_ids, parse_field_expr, setup_warning
+from .utils import COLLECTION_TYPES, SQL_OPERATORS, SUPERUSER_ID, Prefetch, RegistrySetupError, parse_field_expr, setup_warning
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, MutableMapping, Sequence
@@ -1808,9 +1808,9 @@ class Field[T, C]:
 
     def _to_prefetch(self, record: ModelType) -> ModelType:
         """ Return a recordset including ``record`` to prefetch the field. """
-        ids = expand_ids(record.id, record._prefetch_ids)
+        ids = Prefetch.expand_ids(record)
         field_cache = self._get_cache(record.env)
-        prefetch_ids = (id_ for id_ in ids if id_ not in field_cache)
+        prefetch_ids = [id_ for id_ in ids if id_ not in field_cache]
         return record.browse(prefetch_ids)
 
     def _insert_cache(self, records: BaseModel, values: Iterable) -> None:
@@ -2084,10 +2084,11 @@ class Field[T, C]:
             apply_except_missing(recursive_compute, records)
             return
 
+        prefetch_ids = tuple(to_compute_ids)
         for record in records:
             if record.id in to_compute_ids:
-                ids = tuple(itertools.islice(expand_ids(record.id, to_compute_ids), IN_MAX))
-                recs = record.browse(ids).with_prefetch(Prefetch.union(ids, to_compute_ids))
+                ids = tuple(itertools.islice(Prefetch.expand_ids(record, to_compute_ids), IN_MAX))
+                recs = record.browse(ids).with_prefetch(prefetch_ids)
                 try:
                     apply_except_missing(self.compute_value, recs)
                     continue

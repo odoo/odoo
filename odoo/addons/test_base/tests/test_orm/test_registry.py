@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import fields, models
+from odoo.fields import Prefetch
 from odoo.modules.registry import Registry
 from odoo.tests.common import BaseCase, TransactionCase, tagged
 
@@ -48,6 +49,8 @@ class TestRegistry(TransactionCase):
             if '.' not in cache_name:
                 self.env.transaction.invalidate_ormcache(cache_name)
         self.env.cr.transaction._recent_envs.clear()
+        Prefetch.relational.cache_clear()
+        Prefetch.origin.cache_clear()
 
         # Now collect objects
         # This test may fail if your debugger stores references to previous fields.
