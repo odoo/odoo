@@ -2,18 +2,29 @@
 
 from odoo import models
 from odoo.modules.db import FunctionStatus
-from odoo.tools import SQL
+from odoo.tools import SQL, sql
 
 
 class IrAttachment(models.Model):
     _inherit = 'ir.attachment'
 
     def init(self):
-        if self.env.registry.has_trigram:
-            indexed_field = SQL('UNACCENT(index_content)') if self.env.registry.has_unaccent == FunctionStatus.INDEXABLE else SQL('index_content')
+        if not self.env.registry.has_trigram:
+            return
 
-            self.env.cr.execute(SQL('''
-                CREATE INDEX IF NOT EXISTS ir_attachment_index_content_applicant_trgm_idx
-                    ON ir_attachment USING gin (%(indexed_field)s gin_trgm_ops)
-                 WHERE res_model = 'hr.applicant'
-            ''', indexed_field=indexed_field))
+        index_name = 'ir_attachment_index_content_applicant_trgm_idx'
+        indexable = self.env.registry.has_unaccent == FunctionStatus.INDEXABLE
+        indexed_field = self.env.registry.unaccent(SQL('index_content')) if indexable else SQL('index_content')
+
+        if self.env.registry.unaccent_function_name == 'immutable_unaccent':
+            index_def, _comment = sql.index_definition(self.env.cr, index_name)
+            if index_def and indexable and 'immutable_unaccent(' not in index_def:
+                # Index created before immutable_unaccent existed.
+                # Searches no longer use it, rebuild it
+                sql.drop_index(self.env.cr, index_name, self._table)
+
+        self.env.cr.execute(SQL('''
+            CREATE INDEX IF NOT EXISTS %(index_name)s
+                ON ir_attachment USING gin (%(indexed_field)s gin_trgm_ops)
+                WHERE res_model = 'hr.applicant'
+        ''', index_name=SQL.identifier(index_name), indexed_field=indexed_field))

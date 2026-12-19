@@ -376,6 +376,23 @@ def load_modules(
     elif 'base' in reinit_modules:
         registry._reinit_modules.add('base')
 
+    if (
+        update_module
+        and 'base' in upgrade_modules
+        and modules_db.has_unaccent(cr) == modules_db.FunctionStatus.PRESENT
+        and modules_db.create_immutable_unaccent(cr)
+    ):
+        # Databases created before immutable_unaccent existed: only when base
+        # is updated, as all modules are then updated and all their indexes
+        # are (re)built with the wrapper, otherwise the indexes of the modules
+        # not being updated would no longer be used by searches.
+        registry._setup_unaccent(cr)
+
+    if (registry.has_unaccent, registry.unaccent_function_name) != modules_db.get_unaccent(cr):
+        # Another process may have created immutable_unaccent while we waited
+        # for the "registry loading" lock.
+        registry._setup_unaccent(cr)
+
     if 'base' in upgrade_modules:
         cr.execute("update ir_module_module set state=%s where name=%s and state=%s", ('to upgrade', 'base', 'installed'))
 

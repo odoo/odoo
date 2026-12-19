@@ -83,6 +83,14 @@ def _unaccent(x: SQL | str | psycopg2.sql.Composable) -> SQL | str | psycopg2.sq
     return f'unaccent({x})'
 
 
+def _immutable_unaccent(x: SQL | str | psycopg2.sql.Composable) -> SQL | str | psycopg2.sql.Composed:
+    if isinstance(x, SQL):
+        return SQL("immutable_unaccent(%s)", x)
+    if isinstance(x, psycopg2.sql.Composable):
+        return psycopg2.sql.SQL('immutable_unaccent({})').format(x)
+    return f'immutable_unaccent({x})'
+
+
 class Registry(Mapping[str, type["BaseModel"]]):
     """ Model registry for a particular database.
 
@@ -357,13 +365,28 @@ class Registry(Mapping[str, type["BaseModel"]]):
 
         from odoo.modules import db  # noqa: PLC0415
         with closing(self.cursor()) as cr:
-            self.has_unaccent = db.has_unaccent(cr)
+            self._setup_unaccent(cr)
             self.has_trigram = db.has_trigram(cr)
 
-        self.unaccent = _unaccent if self.has_unaccent else lambda x: x  # type: ignore
-        self.unaccent_python = remove_accents if self.has_unaccent else lambda x: x
-
         self.new = self.init = self.registries = None  # type: ignore
+
+    def _setup_unaccent(self, cr: Cursor) -> None:
+        """Determine whether and with which function strings are unaccented in SQL."""
+        from odoo.modules.db import FunctionStatus, get_unaccent  # noqa: PLC0415
+
+        self.has_unaccent, self.unaccent_function_name = get_unaccent(cr)
+        match self.unaccent_function_name:
+            case 'immutable_unaccent':
+                assert self.has_unaccent == FunctionStatus.INDEXABLE
+                self.unaccent = _immutable_unaccent
+            case 'unaccent':
+                assert self.has_unaccent in (FunctionStatus.INDEXABLE, FunctionStatus.PRESENT)
+                self.unaccent = _unaccent
+            case _:
+                assert self.has_unaccent == FunctionStatus.MISSING
+                self.unaccent = lambda x: x  # type: ignore
+
+        self.unaccent_python = remove_accents if self.has_unaccent else lambda x: x
 
     @classmethod
     @locked
@@ -1025,9 +1048,11 @@ class Registry(Mapping[str, type["BaseModel"]]):
         if not expected:
             return
 
+        from odoo.modules.db import FunctionStatus  # noqa: PLC0415
+
         # retrieve existing indexes with their table and access method
         cr.execute("""
-            SELECT idx.relname, tbl.relname, am.amname, ix.indpred IS NOT NULL
+            SELECT idx.relname, tbl.relname, am.amname, ix.indpred IS NOT NULL, pg_get_indexdef(ix.indexrelid)
               FROM pg_index ix
               JOIN pg_class idx ON idx.oid = ix.indexrelid
               JOIN pg_class tbl ON tbl.oid = ix.indrelid
@@ -1036,8 +1061,8 @@ class Registry(Mapping[str, type["BaseModel"]]):
                AND idx.relnamespace = current_schema::regnamespace
         """, [tuple(row[0] for row in expected)])
         existing = {
-            indexname: (tablename, method, partial)
-            for indexname, tablename, method, partial in cr.fetchall()
+            indexname: (tablename, method, partial, indexdef)
+            for indexname, tablename, method, partial, indexdef in cr.fetchall()
         }
 
         for indexname, tablename, field in expected:
@@ -1061,6 +1086,10 @@ class Registry(Mapping[str, type["BaseModel"]]):
                 stale = existing[indexname][1] != expected_method
                 if expected_method == 'btree':
                     stale |= existing[indexname][2] != (index == 'btree_not_null')
+                elif self.unaccent_function_name == 'immutable_unaccent':
+                    # trigram index created before immutable_unaccent existed
+                    # (e.g. on plain unaccent): searches would not use it
+                    stale |= 'immutable_unaccent(' not in existing[indexname][3]
                 will_index &= stale  # create only when stale
             else:
                 stale = False
@@ -1073,12 +1102,11 @@ class Registry(Mapping[str, type["BaseModel"]]):
                     # add `unaccent` to the trigram index only because the
                     # trigram indexes are mainly used for (=)ilike search and
                     # unaccent is added only in these cases when searching
-                    from odoo.modules.db import FunctionStatus  # noqa: PLC0415
                     if self.has_unaccent == FunctionStatus.INDEXABLE:
                         column_expression = self.unaccent(column_expression)
                     elif self.has_unaccent:
                         warnings.warn(
-                            "PostgreSQL function 'unaccent' is present but not immutable, "
+                            "PostgreSQL function 'immutable_unaccent' is missing, "
                             "therefore trigram indexes may not be effective.",
                             stacklevel=1,
                         )
@@ -1103,7 +1131,7 @@ class Registry(Mapping[str, type["BaseModel"]]):
                 except psycopg2.OperationalError:
                     _schema.error("Unable to add index %r for %s", indexname, self)
 
-            elif not index and tablename == existing.get(indexname, (None, None, None))[0]:
+            elif not index and tablename == existing.get(indexname, (None, None, None, None))[0]:
                 _schema.info("Keep unexpected index %s on table %s", indexname, tablename)
 
     def add_foreign_key(
