@@ -9,6 +9,7 @@ class ProductLabelLayout(models.TransientModel):
     _inherit = 'product.label.layout'
 
     move_ids = fields.Many2many('stock.move')
+    quant_ids = fields.Many2many('stock.quant')
     print_packaging = fields.Boolean(
         'Print Packaging',
         help="Print labels with each delivery order line's packaging.",
@@ -24,10 +25,7 @@ class ProductLabelLayout(models.TransientModel):
         super()._save_user_defaults()
         self.env['ir.default'].sudo().set(self._name, 'print_packaging', self.print_packaging, user_id=self.env.uid)
 
-    def _get_label_requests(self):
-        if not self.move_ids:
-            return super()._get_label_requests()
-
+    def _get_move_label_requests(self):
         if self.move_quantity == 'custom':
             if not self.print_packaging:
                 return super()._get_label_requests()
@@ -78,3 +76,22 @@ class ProductLabelLayout(models.TransientModel):
             'copies': int(quantity),
             'packaging': self.env['uom.uom'],
         } for product, quantity in quantities.items() if quantity] + label_requests
+
+    def _get_quant_label_requests(self):
+        label_requests = []
+        for quant in self.quant_ids:
+            product = quant.product_id
+            label_requests.append({
+                'product': product,
+                'barcode_value': product.barcode or '',
+                'copies': quant.quantity if quant.uom_id._has_common_reference(self.env.ref('uom.product_uom_unit', raise_if_not_found=False)) else 1,
+                'packaging': self._get_move_label_packaging(quant),
+            })
+        return label_requests
+
+    def _get_label_requests(self):
+        if self.move_ids:
+            return self._get_move_label_requests()
+        if self.quant_ids:
+            return self._get_quant_label_requests()
+        return super()._get_label_requests()
