@@ -863,7 +863,7 @@ test("Inset card removed while being dragged", async () => {
     );
     await manuallyDispatchProgrammaticEvent(document, "mousemove", { clientX: 10, clientY: 10 });
     expect.verifySteps(["drag 10,10"]);
-    await rtc.toggleVideo("screen", false);
+    await rtc.toggleVideo("screen", { force: false });
     await waitFor("video[type='camera']:not(.o-inset):count(1)");
     await waitForNone(".o-discuss-CallParticipantCard.o-inset");
     await manuallyDispatchProgrammaticEvent(document, "mousemove", { clientX: 200, clientY: 150 });

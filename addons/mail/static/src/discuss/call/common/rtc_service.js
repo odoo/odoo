@@ -84,6 +84,14 @@ const getSequence = () => sequence++;
  */
 
 /**
+ * @typedef {Object} SetVideoOptions
+ * @property {boolean} [activateVideo=false]
+ * @property {boolean} [refreshStream] whether we are requesting a new stream
+ * @property {Window} [sourceWindow] the window to take the video from, e.g. the picture-in-picture
+ *     window. Defaults to the main window.
+ */
+
+/**
  * @return {Promise<{ SfuClient: import("@mail/../lib/odoo_sfu/odoo_sfu").SfuClient, SFU_CLIENT_STATE: SfuClientState }>}
  */
 const loadSfuAssets = memoize(async () => await loadBundle("mail.assets_odoo_sfu"));
@@ -2427,15 +2435,7 @@ export class Rtc extends Record {
      * @param {string} type
      * @param {ContextOptions & ToggleVideoOptions} [options]
      */
-    async toggleVideo(type, options) {
-        let force;
-        let refreshStream;
-        if (typeof options === "boolean") {
-            force = options;
-        } else {
-            force = options?.force;
-            refreshStream = options?.refreshStream;
-        }
+    async toggleVideo(type, options = {}) {
         if (this.isRemote) {
             this.notification.add(UNAVAILABLE_AS_REMOTE, {
                 type: "warning",
@@ -2452,14 +2452,14 @@ export class Rtc extends Record {
                     return;
                 }
                 const track = this.cameraTrack;
-                const isSendingCamera = force ?? !this.isSendingCamera;
+                const isSendingCamera = options.force ?? !this.isSendingCamera;
                 this.isSendingCamera = false;
                 if (
                     (await this.setVideo(track, type, {
                         activateVideo: isSendingCamera,
-                        rootRef: options?.rootRef,
-                        refreshStream,
-                        sourceWindow: options?.sourceWindow,
+                        rootRef: options.rootRef,
+                        refreshStream: options.refreshStream,
+                        sourceWindow: options.sourceWindow,
                     })) === false
                 ) {
                     return;
@@ -2468,11 +2468,11 @@ export class Rtc extends Record {
             }
             case "screen": {
                 const track = this.screenTrack;
-                const isSendingScreen = force ?? !this.isSendingScreen;
+                const isSendingScreen = options.force ?? !this.isSendingScreen;
                 this.isSendingScreen = false;
                 await this.setVideo(track, type, {
                     activateVideo: isSendingScreen,
-                    sourceWindow: options?.sourceWindow,
+                    sourceWindow: options.sourceWindow,
                 });
                 break;
             }
@@ -2546,19 +2546,9 @@ export class Rtc extends Record {
      *
      * @param {MediaStreamTrack} track
      * @param {String} type 'camera' or 'screen'
-     * @param {Object} [options] options
-     * @param {Boolean} [options.activateVideo=false] options
-     * @param {Boolean} [options.refreshStream] whether we are requesting a new stream
-     * @param {Window} [options.sourceWindow] the window to take the video from, e.g. the
-     *   picture-in-picture window. Defaults to the main window.
+     * @param {ContextOptions & SetVideoOptions} [options]
      */
-    async setVideo(track, type, options) {
-        let activateVideo;
-        if (typeof options === "boolean") {
-            activateVideo = options ?? false;
-        } else {
-            activateVideo = options?.activateVideo ?? false;
-        }
+    async setVideo(track, type, options = {}) {
         const cameraRequestId = type === "camera" ? ++this.cameraRequestId : undefined;
         const stopVideo = () => {
             if (track) {
@@ -2583,7 +2573,7 @@ export class Rtc extends Record {
                 }
             }
         };
-        if (!activateVideo) {
+        if (!options.activateVideo) {
             if (type === "screen") {
                 this.soundEffects.play("screen-sharing");
             }
@@ -2596,10 +2586,10 @@ export class Rtc extends Record {
         }
         /** @type {MediaStream} */
         let sourceStream;
-        const sourceWindow = options?.sourceWindow ?? window;
+        const sourceWindow = options.sourceWindow ?? window;
         try {
             if (type === "camera") {
-                if (this.sourceCameraStream && !options?.refreshStream) {
+                if (this.sourceCameraStream && !options.refreshStream) {
                     sourceStream = this.sourceCameraStream;
                 } else {
                     closeStream(this.sourceCameraStream);
