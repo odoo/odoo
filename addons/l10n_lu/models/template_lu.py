@@ -29,10 +29,18 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_sale_tax_id': 'lu_2015_tax_VP-PA-17',
                 'account_purchase_tax_id': 'lu_2015_tax_AP-PA-17',
                 'expense_account_id': 'lu_2011_account_6061',
+<<<<<<< 3ef0e754770ddb7c220769bfa2829aa85b50a8ad
                 'income_account_id': 'lu_2020_account_703001',
                 'receivable_account_id': 'lu_2011_account_4011',
                 'payable_account_id': 'lu_2011_account_44111',
                 'account_stock_valuation_id': 'lu_2011_account_301',
+||||||| b403e3dabb7b4abbf12aa4e6918410a9f0a8aebf
+                'income_account_id': 'lu_2020_account_703001',
+=======
+                'income_account_id': 'lu_2020_account_703',
+                'default_cash_difference_income_account_id': 'lu_2020_account_7488',
+                'default_cash_difference_expense_account_id': 'lu_2020_account_6488',
+>>>>>>> ae17c489b8f3616e215ce74053bad7db08e5aca8
             },
         }
 
@@ -58,6 +66,14 @@ class AccountChartTemplate(models.AbstractModel):
                 ],
             },
         }
+
+    def _post_load_data(self, template_code, company, template_data):
+        super()._post_load_data(template_code, company, template_data)
+        # The parent sets the product category income/expense defaults
+        # directly from the company accounts, bypassing _set_category_defaults;
+        # reapply the LU overrides.
+        if template_code == 'lu':
+            company._set_category_defaults()
 
     def _get_bank_fees_reco_account(self, company):
         # Luxembourgish account for the bank fees reco model. We need to be as precise
