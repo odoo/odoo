@@ -94,6 +94,8 @@ class TestUtm(TestUTMCommon):
             with self.subTest(src=src):
                 found = self.env['utm.mixin']._find_or_create_record("utm.source", src)
                 self.assertNotEqual(found, source)
+        # blank names (e.g. a "?utm_source=%20" cookie) give no record
+        self.assertFalse(self.env['utm.mixin']._find_or_create_record("utm.source", "  "))
 
     def test_find_or_create_with_archived_record(self):
         archived_campaign = self.env['utm.campaign'].create([{
@@ -203,6 +205,20 @@ class TestUtm(TestUTMCommon):
                 utm_batch_nodup.mapped("name"),
                 ["NoDupBatch [2]", "NoDupBatch [4]", "NoDupBatch [6]", "Margoulin"]
             )
+
+    def test_name_generation_with_archived_record(self):
+        """Archived records still hold their name in the unique constraint, so
+        new names must be computed against them too."""
+        self.env['utm.medium'].create({'name': 'Archived Medium', 'active': False})
+        medium = self.env['utm.medium'].create({'name': 'Archived Medium'})
+        self.assertEqual(medium.name, 'Archived Medium [2]')
+
+        self.env['utm.campaign'].create({'title': 'Archived Campaign', 'active': False})
+        campaign = self.env['utm.campaign'].create({'title': 'Archived Campaign'})
+        self.assertEqual(campaign.name, 'Archived Campaign [2]')
+        campaign = self.env['utm.campaign'].create({'title': 'Other Campaign'})
+        campaign.title = 'Archived Campaign'
+        self.assertEqual(campaign.name, 'Archived Campaign [3]')
 
     def test_split_name_and_count(self):
         """ Test for tool '_split_name_and_count' """

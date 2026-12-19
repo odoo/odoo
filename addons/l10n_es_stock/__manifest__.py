@@ -2,11 +2,11 @@
 
 {
     'name': "Spain - Stock - DeCA",
-    'version': '1.1',
+    'version': '1.2',
     'category': 'Accounting/Localizations',
     'description': """
 This module lets the user generate the DeCA
-(Documento electrónico de Control Administrativo) from deliveries.
+(Documento electrónico de Control Administrativo) from deliveries and receipts.
     """,
     'depends': [
         'l10n_es',

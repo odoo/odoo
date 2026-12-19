@@ -1,4 +1,4 @@
-import { Component } from "@odoo/owl";
+import { Component, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { ModelFieldSelector } from "@web/core/model_field_selector/model_field_selector";
 import { registry } from "@web/core/registry";
@@ -18,6 +18,10 @@ export class FieldSelectorField extends Component {
         required: { type: Boolean, optional: true },
     };
 
+    setup() {
+        this.state = useState({ selectorKey: 0 });
+    }
+
     filter(fieldDef) {
         if (fieldDef.type === "separator") {
             // Don't show properties separator
@@ -29,7 +33,13 @@ export class FieldSelectorField extends Component {
         return !this.props.onlySearchable || fieldDef.searchable;
     }
 
-    async update(value) {
+    async update(value, fieldInfo) {
+        if (value && !fieldInfo?.fieldDef) {
+            // if the path doesn't match any field discard it
+            // and remount the selector with the current value
+            this.state.selectorKey++;
+            return;
+        }
         await this.props.record.update({ [this.props.name]: value });
     }
 

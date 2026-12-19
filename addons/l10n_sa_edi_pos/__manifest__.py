@@ -24,5 +24,8 @@ E-invoice implementation for Saudi Arabia; Integration with ZATCA (POS)
         'web.assets_tests': [
             'l10n_sa_edi_pos/static/tests/tours/**/*',
         ],
+        'web.assets_unit_tests': [
+            'l10n_sa_edi_pos/static/tests/unit/**/*',
+        ],
     }
 }

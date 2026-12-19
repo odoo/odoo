@@ -1007,7 +1007,15 @@ class AccountMoveLine(models.Model):
             else:
                 line.discount_allocation_key = False
 
-    @api.depends('account_id', 'company_id', 'currency_rate', 'move_id.line_ids.account_id', 'move_id.line_ids.discount', 'move_id.line_ids.analytic_distribution')
+    @api.depends(
+        'account_id', 'company_id', 'currency_rate',
+        'move_id.line_ids.account_id',
+        'move_id.line_ids.discount',
+        'move_id.line_ids.quantity',
+        'move_id.line_ids.price_unit',
+        'move_id.line_ids.tax_ids',
+        'move_id.line_ids.analytic_distribution',
+    )
     def _compute_discount_allocation_needed(self):
         def _get_discount_before_rounding(line):
             base_line = line.move_id._prepare_product_base_line_for_taxes_computation(line)
@@ -1426,6 +1434,8 @@ class AccountMoveLine(models.Model):
 
     @api.onchange('product_id')
     def _inverse_product_id(self):
+        if self.env.context.get('first_onchange_call') and self.account_id:
+            return
         if self.product_id or not self.account_id:
             self._conditional_add_to_compute('account_id', lambda line: (
                 line.display_type == 'product' and line.move_id.is_invoice(True)
@@ -2659,10 +2669,23 @@ class AccountMoveLine(models.Model):
         all_fully_reconciled_aml_ids = set()
         all_results = []
 
+        def is_exchange_line(aml):
+            # Lines only fixing the amount in company currency are matched first, whatever their date.
+            values = amls_values_map[aml]
+            currency = aml._get_reconciliation_aml_field_value('currency_id', shadowed_aml_values)
+            return (
+                currency != aml.company_currency_id
+                and currency.is_zero(values['amount_residual_currency'])
+                and not aml.company_currency_id.is_zero(values['amount_residual'])
+            )
+
         def process_amls(amls):
             remaining_amls = amls.filtered(lambda aml: aml.id not in all_fully_reconciled_aml_ids)
-            if len(remaining_amls.mapped('partner_id')) > 1:
-                remaining_amls = remaining_amls.sorted(lambda aml: (aml.partner_id and aml.partner_id.id) or False)
+            sort_by_partner = len(remaining_amls.mapped('partner_id')) > 1
+            remaining_amls = remaining_amls.sorted(lambda aml: (
+                sort_by_partner and ((aml.partner_id and aml.partner_id.id) or False),
+                not is_exchange_line(aml),
+            ))
             amls_results, fully_reconciled_aml_ids = self._prepare_reconciliation_amls(
                 [
                     amls_values_map[aml]

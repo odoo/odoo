@@ -99,6 +99,7 @@ jobs:
           NODE_PATH: ${{ github.workspace }}/.runtime/browser/node_modules
           MG_DB_NAME: mg_mms_sp08_test_ci_maritime
         run: |
+          export PATH="$PWD/.runtime/browser/node_modules/.bin:$PATH"
           rtlcss --version
           .venv/bin/python scripts/sp08_claim_ui_seed.py --database "$MG_DB_NAME"
           bash scripts/runtime_odoo.sh --http-interface=127.0.0.1 --http-port=18150 --limit-time-real=600 --logfile=.runtime/sp08-claim-ui-server.log > .runtime/sp08-claim-ui-console.log 2>&1 &

@@ -300,10 +300,10 @@ export class FormatPlugin extends Plugin {
         };
         const targetedTextNodes = targetedNodes.filter(
             (node) =>
-                (isTextNode(node) || isEmptyLineBr(node)) &&
-                !isNonFormattedWhiteSpaces(node) &&
-                this.dependencies.selection.isNodeEditable(node) &&
-                (this.checkPredicates("is_formattable_node_predicates", node) ?? true)
+                this.checkPredicates("is_formattable_node_predicates", node) ??
+                ((isTextNode(node) || isEmptyLineBr(node)) &&
+                    !isNonFormattedWhiteSpaces(node) &&
+                    this.dependencies.selection.isNodeEditable(node))
         );
         const sel = this.dependencies.selection.getSelectionData().deepEditableSelection;
         if (!targetedTextNodes.length && sel.isCollapsed) {
