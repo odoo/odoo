@@ -521,15 +521,15 @@ test("cache fields_get", async () => {
 
 test("re-rendering with the same props does not reload the domain", async () => {
     patchWithCleanup(DomainSelector.prototype, {
-        async onPropsUpdated() {
+        async loadInfo() {
             expect.step("DomainSelector");
-            return super.onPropsUpdated(...arguments);
+            return super.loadInfo(...arguments);
         },
     });
     patchWithCleanup(TreeEditor.prototype, {
-        async onPropsUpdated() {
+        async loadInfo() {
             expect.step("TreeEditor");
-            return super.onPropsUpdated(...arguments);
+            return super.loadInfo(...arguments);
         },
     });
     const parent = await makeDomainSelector({ domain: `[("foo", "=", "kikou")]` });
