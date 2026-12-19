@@ -446,6 +446,7 @@ def date_range(start: D, end: D, step: relativedelta = relativedelta(months=1)) 
         start += step
 
 
+<<<<<<< 110bb5990789d08aab1b16f3f6ef5a01051ab71b
 def sum_intervals(intervals: Iterable[tuple[datetime, datetime, ...]]) -> float:
     """ Sum the intervals duration (unit: hour)"""
     return sum(
@@ -455,6 +456,11 @@ def sum_intervals(intervals: Iterable[tuple[datetime, datetime, ...]]) -> float:
 
 
 def weeknumber(locale: babel.Locale, date: date, first_week_day: int | None = None) -> tuple[int, int]:
+||||||| b9b673cba4ee3c0129a1133af4b2296beac16331
+def weeknumber(locale: babel.Locale, date: date) -> Tuple[int, int]:
+=======
+def weeknumber(locale: babel.Locale, date: date, first_week_day: int | None = None) -> Tuple[int, int]:
+>>>>>>> 2868d616f5cf7f376ed823320aafde4ea5d197ce
     """Computes the year and weeknumber of `date`. The week number is 1-indexed
     (so the first week is week number 1).
 
