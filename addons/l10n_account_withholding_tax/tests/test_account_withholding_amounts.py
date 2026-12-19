@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import Command
+from dateutil.relativedelta import relativedelta
+
+from odoo import Command, fields
 from odoo.tests import tagged
 
 from odoo.addons.account.tests.common import TestTaxCommon
@@ -556,3 +558,49 @@ class TestL10nAccountWithholdingTaxesAmounts(TestTaxCommon):
             },
             soft_checking=True,
         )
+
+    def _make_bill(self, taxes):
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'invoice_line_ids': [Command.create({
+                'name': 'Product Line',
+                'price_unit': 100000.0,
+                'tax_ids': [Command.set((taxes).ids)],
+            })],
+        })
+        invoice.action_post()
+        return invoice
+
+    def _register_partial(self, bill, amount):
+        wizard = self.env['account.payment.register']\
+            .with_context(active_model='account.move', active_ids=bill.ids)\
+            .create({'amount': amount})
+
+        payment = wizard._create_payments()
+        return payment
+
+    def test_base_kept_on_date_change(self):
+        wth_tax_affecting = self.percent_tax(-2, include_base_amount=True, is_withholding_tax_on_payment=True, withholding_sequence_id=self.withholding_sequence.id)
+
+        bill = self._make_bill(wth_tax_affecting)
+        payment = self._register_partial(bill, 50000)
+        line = payment.withholding_line_ids
+        self.assertEqual((line.base_amount, line.amount), (50000, 1000))
+
+        payment.action_draft()
+        payment.date = fields.Date.today() - relativedelta(days=1)
+        self.assertEqual((line.base_amount, line.amount), (50000, 1000))
+
+    def test_base_kept_with_additional_normal_tax(self):
+        wth_tax_affecting = self.percent_tax(-2, include_base_amount=True, is_withholding_tax_on_payment=True, withholding_sequence_id=self.withholding_sequence.id)
+        vat_tax_affecting_affected = self.percent_tax(18, include_base_amount=True, is_base_affected=False)
+
+        bill = self._make_bill(wth_tax_affecting + vat_tax_affecting_affected)
+        payment = self._register_partial(bill, 60000)
+        line = payment.withholding_line_ids
+        self.assertEqual((line.base_amount, line.amount), (50847.46, 1016.95))
+
+        payment.action_draft()
+        payment.date = fields.Date.today() - relativedelta(days=1)
+        self.assertEqual((line.base_amount, line.amount), (50847.46, 1016.95))
