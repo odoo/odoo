@@ -44,13 +44,13 @@ const FOLDING_REGEX = new RegExp(`[${Object.keys(CUSTOM_FOLDINGS).join("")}]`, "
 // but avoids the Brahmic/Indic ranges to preserve script integrity.
 const STRIP_REGEX = /[\u0300-\u036f\p{Cf}]/gu;
 
-// Standard US-ASCII character set (codes from 32 to 126):
+// Standard US-ASCII character set (codes from 32 to 126) and tab/line breaks:
 // Lowercase letters: a to z
 // Uppercase letters: A to Z
 // Digits: 0 to 9
-// Space
+// Space, tab, line feed, carriage return
 // Standard Punctuation: ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _  { | } ~`
-const ASCII_SAFE_REGEX = /^[\x20-\x7E]*$/;
+const ASCII_SAFE_REGEX = /^[\t\n\r\x20-\x7E]*$/;
 
 export function normalize(str) {
     if (!str) {
