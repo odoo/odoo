@@ -3471,19 +3471,23 @@ class HrEmployee(models.Model):
             ]),
         ])._get_versions_with_contract_overlap_with_period(date_from, date_to)
 
-    def _get_unusual_days(self, date_from, date_to=None):
+    def _get_unusual_days(self, date_from, date_to=None, unusual_without_contract=False):
         """Return, for each day of the period, whether it is an "unusual" (non-working) day.
 
         Used by the calendar widgets to grey out days. Each day covered by a
         version in contract is evaluated with that version's calendar
         (``resource.calendar._get_unusual_days``, including public holidays
-        of the company); days between contract periods are unusual. If no
-        version is in contract during the period, all days are returned as
-        **not** unusual. Single employee (or empty recordset).
+        of the company); the days outside the contracts of the employee are
+        unusual, whether a contract covers part of the period or not. An
+        employee without any contract (or an empty recordset) has no unusual
+        day, unless ``unusual_without_contract`` is set. Single employee (or
+        empty recordset).
 
         :param str date_from: start, formatted ``'%Y-%m-%d %H:%M:%S'``
         :param str date_to: end, same format; ``None`` means ``date_from``
             (a single day)
+        :param bool unusual_without_contract: every day is unusual for an
+            employee without any contract
         :return: ``{'YYYY-MM-DD': bool}``, ``True`` for unusual days, both bounds included
         :rtype: dict[str, bool]
         """
@@ -3497,13 +3501,15 @@ class HrEmployee(models.Model):
             self.ensure_one()
         date_from_date = datetime.strptime(date_from, '%Y-%m-%d %H:%M:%S').date()
         date_to_date = datetime.strptime(date_to, '%Y-%m-%d %H:%M:%S').date() if date_to else date_from_date
-        employee_versions = self.env['hr.version'].sudo().search([
+        versions = self.env['hr.version'].sudo().search([
             ('employee_id', '=', self.id),
             ('active', '=', True),
-        ]).filtered(
-            lambda v: v._is_overlapping_period(date_from_date, date_to_date))
+        ])
+        employee_versions = versions.filtered(lambda v: v._is_overlapping_period(date_from_date, date_to_date))
         if not employee_versions:
-            return _generate_unusual_days(date_from_date, date_to_date + timedelta(days=1), value=False)
+            # no contract during the period: unusual like any day out of contract, if the employee has any
+            is_unusual = unusual_without_contract or any(versions.mapped('contract_date_start'))
+            return _generate_unusual_days(date_from_date, date_to_date + timedelta(days=1), value=is_unusual)
         unusual_days = {}
         next_date_to_generate = date_from_date
         for version in employee_versions:

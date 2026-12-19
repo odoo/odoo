@@ -1032,6 +1032,25 @@ class TestHrEmployee(TestHrCommon):
         self.assertFalse(days['2025-01-04'])  # Flexible Saturday
         self.assertTrue(days['2025-11-08'])   # Fixed Saturday
 
+    def test_unusual_days_without_contract_in_period(self):
+        """The days out of contract are unusual even when no contract covers the period, but an employee
+        without any contract has no unusual day."""
+        employee = self.env['hr.employee'].create({
+            'name': 'Test Employee',
+            'date_version': date(2026, 12, 16),
+            'contract_date_start': date(2026, 12, 16),
+            'contract_date_end': date(2026, 12, 31),
+            'tz': 'UTC',
+        })
+        for year in (2025, 2027):
+            days = employee._get_unusual_days(f'{year}-01-01 00:00:00', f'{year}-12-31 23:59:59')
+            self.assertEqual(len(days), 365)
+            self.assertTrue(all(days.values()), f"every day of {year} is out of contract")
+
+        employee_without_contract = self.env['hr.employee'].create({'name': 'Without Contract'})
+        days = employee_without_contract._get_unusual_days('2026-01-01 00:00:00', '2026-12-31 23:59:59')
+        self.assertFalse(any(days.values()))
+
     def test_exclude_archived_employees_from_direct_subordinate_filter(self):
         """ Test that archived subordinates aren't included when searching on child_ids. """
         employee_1, employee_2 = self.env['hr.employee'].create([

@@ -58,6 +58,17 @@ test("time off calendar uses the grid timezone for record reads and unusual days
     expect(contexts.unusualDays.employee_id).toBe(100);
 });
 
+test("time off calendar asks the unusual days of the displayed days", async () => {
+    mockDate("2027-06-15 12:00:00", 0);
+    mockTimeZone("Europe/Brussels");
+    let unusualDaysArgs;
+    await mountYearCalendar({ employee_id: [100] }, ({ args }) => {
+        unusualDaysArgs = args;
+        return {};
+    });
+    expect(unusualDaysArgs).toEqual(["2027-01-01 00:00:00", "2027-12-31 23:59:59"]);
+});
+
 test("calendar rescheduling passes the model context", async () => {
     mockTimeZone("Australia/Sydney");
     const model = Object.create(TimeOffCalendarModel.prototype);
