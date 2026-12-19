@@ -421,3 +421,10 @@ release is performed by the agent. The whole claims phase remains In Progress.
 Corrected source `d649dfba11eacfffc9573594f4fc3b035b37d91f` passed GitHub Actions `49737806585`: maritime 445 clean +445 upgrade on fingerprint `e0016a32ca1890245285547799873e47fa35aa08e254b1d2a5b5aa3c1ea8e7cf`; mixed 476 clean +476 upgrade on `b657495751f1cb0ff8d76ecd2cf244804946c13218aafdd0f7a1f40f14059078`. All 25 new claim native methods passed. Retained five calculation/source races and exact SP07 preservation passed. These results verify that source only.
 
 Followup adds six physical claim/accounting races, eight native EN/AR desktop/mobile receivable/payable workflows, additional Arabic terms and exact released-SP08 calculation/authority preservation. **In Progress / Implemented — Not Verified** until these additions execute on their new source fingerprint. Phase acceptance, Enterprise/Odoo.sh, owner UAT and production migration remain distinct. PR15 was owner-merged as `460f5c1ab6addf93b3e9e8c48487ec983a4c8b10`; no agent merge or production deployment occurred.
+
+
+## التحقق النهائي المحلي للمرحلة الثامنة
+
+اجتازت الشيفرة المشتركة الفعلية في Odoo 19 اختبارات التثبيت والترقية: 445/445 للحزمة البحرية و476/476 للحزمة المشتركة، دون إخفاقات. اجتازت مسارات المطالبات الثمانية بالعربية والإنجليزية على الهاتف والحاسوب، وستة اختبارات تزامن باتصالات PostgreSQL مستقلة، وحفظ السجلات السابقة من الإصدار المرجعي (350 ملفًا مرجعيًا).
+
+الأدلة القابلة للمراجعة في `docs/evidence/sp08-final-common/`. بصمة الإضافات البحرية: `0ee8a820833cf4c0d586d07882cf626faf25ebbbae9e1f7de8be72646f067678`. لا تعني هذه النتائج قبول Enterprise أو Odoo.sh أو قبول المستخدم النهائي. القيود التجارية الأوسع غير المشمولة تظل في سجل المتطلبات؛ المرحلة التاسعة قيد التنفيذ، ولا توجد موافقة نشر إنتاجي.

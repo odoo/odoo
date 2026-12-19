@@ -63,11 +63,21 @@ async function waitField(context,model,id,field,expected){
 }
 async function click(page,name){
  const button=page.locator('button[name="'+name+'"]:visible').first();
- if(!(await button.isVisible())){
+ const deadline=Date.now()+30000;
+ while(Date.now()<deadline){
+  if(await button.isVisible()){
+   await button.click();return;
+  }
   const more=page.locator('.o_statusbar_buttons button:has(i.oi-ellipsis-v):visible').first();
-  if(await more.isVisible())await more.click();
+  if(await more.isVisible()){
+   // Odoo removes More when approval leaves one visible action. Retry
+   // only opening that transient menu; never repeat a business action.
+   try{await more.click({timeout:1000});}
+   catch(error){if(error.name!=='TimeoutError')throw error;}
+  }
+  await new Promise(resolve=>setTimeout(resolve,150));
  }
- await button.waitFor({timeout:30000});await button.click();
+ throw new Error('Native action did not become available: '+name);
 }
 async function open(page,action,id,language,claim=true){
  await page.goto(fixture.base_url+'/odoo/action-'+action+'/'+id);
@@ -79,7 +89,10 @@ async function open(page,action,id,language,claim=true){
   const heading=form.locator('.o_mg_cargo_eyebrow');await heading.waitFor();
   if(language==='ar_001'){
    assert.match(await heading.innerText(),/[\u0600-\u06ff]/);
-   assert.ok((await form.locator('.o_form_label').allTextContents()).some(s=>/[\u0600-\u06ff]/.test(s)));
+   const labels=await form.locator('.o_form_label').allTextContents();
+   for(const expected of ['الشركة','الطرف المقابل','العملة','المبلغ']){
+    assert.ok(labels.some(label=>label.trim()===expected),'Missing Arabic field label: '+expected);
+   }
   }
  }
  const dimensions=await form.evaluate(el=>({client:el.clientWidth,scroll:el.scrollWidth}));

@@ -218,3 +218,10 @@ See sp08_verification.md for source hashes and evidence.
 Retains the existing 19-addon maritime closure and M11 identifiers. Four specialized claim models inherit native shared approval/company/audit capabilities and bind retained voyage/laytime sources. Global company, original vessel and native invoice rules intersect access. The adapter extends `account.move`, `account.move.line`, `account.partial.reconcile` and `account.full.reconcile` to preserve reviewed facts and publish physical invoice revisions for concurrent child edits. Accounting remains the sole ledger. No Enterprise bridge, bank connector, transmission service or offline feature is added.
 
 Verification artifacts are source-bound: 25 new native TransactionCase methods, six new physical claim/accounting races and eight new native EN/AR desktop/mobile browser scenarios. Added race/UI scripts are not successful evidence until execution completes. Historical calculation-subset proof remains unchanged; Enterprise/Odoo.sh and owner UAT remain external gates.
+
+
+## التحقق النهائي المحلي للمرحلة الثامنة
+
+اجتازت الشيفرة المشتركة الفعلية في Odoo 19 اختبارات التثبيت والترقية: 445/445 للحزمة البحرية و476/476 للحزمة المشتركة، دون إخفاقات. اجتازت مسارات المطالبات الثمانية بالعربية والإنجليزية على الهاتف والحاسوب، وستة اختبارات تزامن باتصالات PostgreSQL مستقلة، وحفظ السجلات السابقة من الإصدار المرجعي (350 ملفًا مرجعيًا).
+
+الأدلة القابلة للمراجعة في `docs/evidence/sp08-final-common/`. بصمة الإضافات البحرية: `0ee8a820833cf4c0d586d07882cf626faf25ebbbae9e1f7de8be72646f067678`. لا تعني هذه النتائج قبول Enterprise أو Odoo.sh أو قبول المستخدم النهائي. القيود التجارية الأوسع غير المشمولة تظل في سجل المتطلبات؛ المرحلة التاسعة قيد التنفيذ، ولا توجد موافقة نشر إنتاجي.
