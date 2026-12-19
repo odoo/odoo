@@ -2953,7 +2953,7 @@ test("show warning when blur hardware acceleration is not available", async () =
     await click("[title='Start Call']");
     await click("button[title='Turn camera on']");
     await click("button[title='Video Settings']");
-    await click(":has(:text(Blur background)) .form-switch");
+    await click(".btn:has(:text(Blur background)) .form-switch");
     await waitFor(".o-discuss-BlurPerformanceWarning-button:count(1)");
     expect(".o-discuss-BlurPerformanceWarning-button").toBeVisible();
     await waitFor(".o-discuss-CallDropdown-content:has(:text('Performance Warning:')):count(1)");
@@ -3433,4 +3433,45 @@ test("can hide an ongoing call before joining, kept in local storage", async () 
     await contains("[title='Join the Call']:count(1)").click();
     await waitFor(".o-discuss-Call .o-discuss-CallParticipantCard:count(2)");
     await waitForNone(".o-discuss-CollapsibleCall");
+});
+
+test("mirror own camera, except the rear camera and the screen share", async () => {
+    let trackFacingMode = "user";
+    patch(navigator.mediaDevices, {
+        async getUserMedia(constraints) {
+            const stream = await super.getUserMedia(constraints);
+            if (constraints.video) {
+                const track = stream.getVideoTracks()[0];
+                const getSettings = track.getSettings.bind(track);
+                track.getSettings = () => ({ ...getSettings(), facingMode: trackFacingMode });
+            }
+            return stream;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    const store = getService("mail.store");
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await contains("[title='Turn camera on']:count(1)").click();
+    await contains("[title='Video Settings']:count(1)").click();
+    await contains(
+        ".o-discuss-QuickVideoSettings button:has(:text('Advanced Settings')):count(1)"
+    ).click();
+    await contains(".o-discuss-CallSettings-item[aria-label='Preview Camera']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(2);
+    await contains(".o-discuss-CallSettings-item[aria-label='Mirror camera']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(0);
+    await contains(".o-discuss-CallSettings-item[aria-label='Mirror camera']:count(1)").click();
+    await contains(".modal-header button[title='Close']:count(1)").click();
+    expect("video.oi-flip-horizontal").toHaveCount(1);
+    await contains("[title='Share Screen']:count(1)").click();
+    await waitFor("video[type='screen']");
+    expect("video.oi-flip-horizontal").toHaveCount(1);
+    await contains("[title='Stop Sharing Screen']:count(1)").click();
+    await waitFor("video[type='camera'].oi-flip-horizontal:count(1)");
+    trackFacingMode = "environment";
+    store.settings.cameraInputDeviceId = "rearCameraId"; // trigger getUserMedia again
+    await waitForNone("video[type='camera'].oi-flip-horizontal");
 });
