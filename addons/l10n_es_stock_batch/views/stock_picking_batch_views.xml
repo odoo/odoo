@@ -30,4 +30,23 @@
         <field name="state">code</field>
         <field name="code">action = records.action_l10n_es_print_deca()</field>
     </record>
+
+    <record id="view_picking_batch_internal_search_inherit_l10n_es" model="ir.ui.view">
+        <field name="name">stock.picking.batch.search.inherit.l10n_es_stock</field>
+        <field name="model">stock.picking.batch</field>
+        <field name="inherit_id" ref="stock_picking_batch.stock_picking_batch_filter"/>
+        <field name="arch" type="xml">
+            <filter name="done" position="after">
+                <separator/>
+                <filter name="deca_transfers"
+                        string="Waiting to generate DeCA"
+                        domain="[('picking_ids', 'any', [('picking_type_code', 'in', ('incoming', 'outgoing')),
+                                                         ('state', 'not in', ('draft', 'cancel')),
+                                                         ('l10n_es_deca_attachment_ids', '=', False)])]"/>
+                <filter name="deca_generated"
+                        string="DeCA Generated"
+                        domain="[('picking_ids.l10n_es_deca_attachment_ids', '!=', False)]"/>
+            </filter>
+        </field>
+    </record>
 </odoo>
