@@ -62,12 +62,12 @@ $o-wslides-fs-side-width: 300px;
     }
 
     .o_wslides_js_lesson_quiz {
-        i.o_wslides_js_quiz_icon {
-            cursor: pointer;
+        .o_wslides_js_quiz_icon:hover {
+            color: black !important;
         }
 
-        i.o_wslides_js_quiz_icon:hover {
-            color: black !important;
+        .o_wslides_js_quiz_icon:active {
+            border-color: transparent;
         }
 
         .o_wslides_js_quiz_validation_error, .o_wslides_js_quiz_submit_error {
@@ -94,9 +94,14 @@ $o-wslides-fs-side-width: 300px;
         }
     }
 
-    a.o_wslides_js_quiz_is_correct {
+    button.o_wslides_js_quiz_is_correct {
         color: black;
-        input:checked + i[data-icon="check_circle"]:not(.oi-filled) {
+
+        &:active {
+            border-color: transparent;
+        }
+
+        &[aria-pressed="true"] i[data-icon="check_circle"]:not(.oi-filled) {
             color: var(--o-bs-success) !important;
         }
     }
@@ -144,6 +149,9 @@ $o-wslides-fs-side-width: 300px;
         --Avatar-size: 35px;
     }
 
+    .o_wslides_js_prerequisite_course, .o_wslides_js_course_join_link {
+        color: var(--btn-color);
+    }
 }
 
 .o_wslides_channel_completion_completed {
@@ -458,7 +466,7 @@ $o-wslides-fs-side-width: 300px;
             background-position: center;
         }
 
-        .o_wslides_lesson_aside_collapse.collapsed {
+        .collapsed > .o_wslides_lesson_aside_collapse {
             transform: rotate(90deg);
         }
 
@@ -537,10 +545,10 @@ $o-wslides-fs-side-width: 300px;
 }
 
 .o_wslides_fs_sidebar_section {
-    a[aria-expanded="true"] i[data-icon="arrow_left"]{
+    button[aria-expanded="true"] i[data-icon="arrow_left"]{
         display: none;
     }
-    a[aria-expanded="false"] i[data-icon="arrow_drop_down"]{
+    button[aria-expanded="false"] i[data-icon="arrow_drop_down"]{
         display: none;
     }
 }

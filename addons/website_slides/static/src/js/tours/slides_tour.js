@@ -140,13 +140,13 @@ registerWebsitePreviewTour("slides_tour", {}, () => [
         run: "click",
     },
     {
-        trigger: ":iframe a.o_wslides_js_quiz_is_correct",
+        trigger: ":iframe button.o_wslides_js_quiz_is_correct",
         content: markup(_t("Mark the correct answer by checking the <b>correct</b> mark.")),
         tooltipPosition: "right",
         run: "click",
     },
     {
-        trigger: ":iframe i.o_wslides_js_quiz_comment_answer:last",
+        trigger: ":iframe button.o_wslides_js_quiz_comment_answer:last",
         content: markup(
             _t(
                 "You can add <b>comments</b> on answers. This will be visible with the results if the user select this answer."
@@ -156,7 +156,7 @@ registerWebsitePreviewTour("slides_tour", {}, () => [
         run: "click",
     },
     {
-        trigger: ":iframe a.o_wslides_js_quiz_validate_question",
+        trigger: ":iframe button.o_wslides_js_quiz_validate_question",
         content: markup(_t("<b>Save</b> your question.")),
         tooltipPosition: "left",
         run: "click",
