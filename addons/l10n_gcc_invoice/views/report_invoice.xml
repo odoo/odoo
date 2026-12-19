@@ -325,7 +325,7 @@
 
                 <div class="clearfix pt-4 pb-3">
                     <div id="total" class="row mt-n3">
-                        <div class="col-6">
+                        <div class="col-6 mt-5">
                             <table class="o_total_table table table-borderless" style="page-break-inside: avoid;">
                                 <tr class="o_subtotal">
                                     <td class="text-end">
@@ -400,7 +400,7 @@
                                         <t t-set="payments_vals" t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
                                         <t t-foreach="payments_vals" t-as="payment_vals">
                                             <tr class="o_total">
-                                                <td>
+                                                <td t-if="0"> <!-- kept for stability, remove in master -->
                                                     <i class="row">
                                                         <div class="col-7 oe_form_field oe_payment_label">
                                                             Paid on/دفعت في:
@@ -414,19 +414,25 @@
                                                     <span t-out="payment_vals['amount']"
                                                           t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
                                                 </td>
+                                                <td class="text-end">
+                                                    <i class="oe_form_field oe_payment_label">
+                                                        <span class="d-inline-block">Paid on/دفعت في:</span>
+                                                        <span class="d-inline-block text-nowrap" t-out="payment_vals['date']"/>
+                                                    </i>
+                                                </td>
                                             </tr>
                                         </t>
                                         <t t-if="len(payments_vals) > 0">
                                             <tr class="border-top">
-                                                <td>
+                                                <td class="text-end">
+                                                    <span t-field="o.amount_residual"/>
+                                                </td>
+                                                <td class="text-end">
                                                     <strong>
                                                         Amount Due
                                                         /
                                                         المبلغ المستحق
                                                     </strong>
-                                                </td>
-                                                <td class="text-end">
-                                                    <span t-field="o.amount_residual"/>
                                                 </td>
                                             </tr>
                                         </t>
