@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_gym_memberships_breadcrumbs"
+        inherit_id="portal.portal_breadcrumbs"
+        name="Gym Membership Portal Breadcrumbs">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'gym_memberships'" class="breadcrumb-item active">
+                Gym Memberships
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_memberships" name="My Gym Memberships">
+        <t t-call="portal.portal_layout">
+            <t t-call="portal.portal_searchbar"
+                breadcrumbs_searchbar="True"
+                title.translate="Gym Memberships"/>
+            <div class="container">
+                <div t-if="not memberships" class="alert alert-info" role="status">
+                    You do not have any gym memberships yet.
+                </div>
+                <t t-if="memberships" t-call="portal.portal_table">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Plan</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="memberships" t-as="membership">
+                            <td><span t-field="membership.name"/></td>
+                            <td><span t-field="membership.plan_id.name"/></td>
+                            <td><span t-field="membership.start_date"/></td>
+                            <td><span t-field="membership.end_date"/></td>
+                            <td><span t-field="membership.state" class="badge rounded-pill text-bg-info"/></td>
+                        </tr>
+                    </tbody>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

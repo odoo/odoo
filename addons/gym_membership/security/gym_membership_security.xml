@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_gym_membership_manager" model="res.groups">
+        <field name="name">Gym Membership Manager</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="gym_membership_portal_rule" model="ir.rule">
+        <field name="name">Portal members: own gym memberships</field>
+        <field name="model_id" ref="model_gym_membership"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+</odoo>
