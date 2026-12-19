@@ -19,23 +19,20 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #   2: hasCannedResponses
     #       - fetch res_groups_users_rel
     #       - search_count mail_canned_response
-    #   [enterprise] search_fetch mail_activity_type (voip_config)
-    #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
-    #   11: store add odoobot:
+    #   16: store add odoobot and settings:
     #       - fetch res_partner (_read_format)
     #       - search res_users (_compute_im_status)
     #         [enterprise] search ai_agent (_compute_im_status ai override)
-    #       - fetch res_users (_compute_im_status)
-    #       - search employee (_store_im_status_fields)
     #       - fetch res_users (_read_format)
+    #       - search employee (_store_im_status_fields)
+    #       - fetch res_users (_compute_im_status)
     #       - search presence (_compute_im_status)
     #       - fetch presence (_compute_im_status)
+    #       - search res_users_settings (_find_or_create_for_user)
     #       - fetch hr_employee (_compute_work_location_type)
     #       - search hr_employee_location (_store_im_status_fields hr_homeworking override)
     #       - search hr_leave (_compute_leave_status)
     #       - read group resource_calendar_leaves (_compute_leave_status)
-    #   5: settings:
-    #       - search res_users_settings (_find_or_create_for_user)
     #       - fetch res_users_settings (_store_settings_fields)
     #       - search res_lang_res_users_settings_rel (livechat_lang_ids)
     #       - search im_livechat_expertise_res_users_settings_rel (livechat_expertise_ids)
@@ -97,16 +94,16 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch discuss_channel_member (pinned channel ids)
     #       2: load more:
     #           - search_fetch discuss_channel
-    #   4: livechat tab:
-    #       - search_fetch discuss_channel_member (pinned channel ids, tab domain)
-    #       - search_fetch discuss_channel_member (pinned channel ids, priority domain)
+    #   3: livechat tab:
+    #       - search_fetch discuss_channel_member (pinned channel ids)
+    #         [enterprise] search discuss_channel (social waiting live chats)
     #       2: load more:
     #           - search_fetch discuss_channel
     #   1: read group member (prefetch _compute_self_member_id)
     #   1: search discuss_channel (last message of each channel, add_channels_last_message)
     #   1: search mail_message (_compute_message_needaction)
     #   1: search discuss_channel (add_channels_last_needaction)
-    #   36: channel _to_store_defaults:
+    #   35: channel _to_store_defaults:
     #       - read group member (_compute_invited_member_ids)
     #       - search discuss_channel_rtc_session
     #       - fetch discuss_channel_rtc_session
@@ -132,8 +129,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #               - fetch res_users_settings (livechat username)
     #               - fetch res_users (_read_format)
     #           4: guest:
-    #               - search mail_presence (_compute_im_status)
     #               - fetch mail_guest
+    #               - search mail_presence (_compute_im_status)
     #               - fetch res_country (guest country)
     #               - fetch res_country (livechat override)
     #       - search bus_bus (_bus_last_id)
@@ -146,18 +143,15 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #         [enterprise] search ai_session
     #       - fetch im_livechat_channel_member_history (requested_by_operator)
     #       - fetch livechat_expertise_ids
+    #         [enterprise] search im_livechat_channel_im_user (livechat_channel_has_agents)
     #       - _compute_message_unread
     #       - fetch res_groups (group_ids)
     #       - fetch im_livechat_channel
-    #         [enterprise] search im_livechat_channel_im_user (livechat_channel_has_agents)
-    #   25: store add message:
+    #   24: store add message:
     #       - search mail_message_reaction
-    #       - search mail_message (_filter_accessible_from_query)
-    #       - search mail_message (_filter_accessible_from_query, ordered)
     #       - fetch mail_message
     #       - search mail_message_schedule
     #       - search discuss_channel (linkedSubChannel)
-    #       - search mail_message_res_partner_bookmarked_rel
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
     #       - fetch mail_message_reaction
@@ -165,8 +159,10 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
     #       - search rating_rating
     #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
     #       - search discuss_call_history
     #       - fetch mail_message_subtype
     #       - fetch partner (author)
@@ -176,7 +172,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_call_artifact (_compute_recording_media)
     #       - search mail_message_schedule (last message of the needaction message)
     #       - search discuss_channel (linkedSubChannel of the needaction message)
-    _query_count_messaging_menu_channels = 80
+    _query_count_messaging_menu_channels = 78
     # Queries for _query_count_init_messaging_with_chat_hub (in order):
     #   2: _search_is_member (for current user, first occurrence)
     #       - fetch res_users
@@ -186,8 +182,9 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - fetch discuss_channel (_search_is_member)
     #       - search_fetch discuss_channel (odoobot chat)
     #   1: search discuss_channel (chat hub channel ids)
-    #   26: store add channel, once for the channels of both fetches:
-    #       - read group member (prefetch _compute_self_member_id)
+    #   1: read group member (prefetch _compute_self_member_id)
+    #   1: search discuss_channel (last message of every channel of the request, _get_last_messages)
+    #   25: store add channel, once for the channels of both fetches:
     #       - read group member (_compute_invited_member_ids)
     #       - fetch discuss_channel_member (invited member, _compute_invited_member_ids)
     #       - search discuss_channel_rtc_session
@@ -211,20 +208,16 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search bus_bus (_bus_last_id)
     #       - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
     #       - [calendar] search calendar_event (calendar_event_ids, _compute_meeting_dt)
+    #       - search discuss_channel_res_groups_rel (group_ids)
     #       - count discuss_channel_member (member_count)
     #       - _compute_message_needaction
-    #       - search discuss_channel_res_groups_rel (group_ids)
     #       - fetch res_groups (group_public_id)
     #       - _compute_message_unread
-    #   1: search discuss_channel (last message of every channel of the request, _get_last_messages)
-    #   23: store add message:
+    #   22: store add message:
     #       - search mail_message_reaction
-    #       - search mail_message (_filter_accessible_from_query)
-    #       - search mail_message (_filter_accessible_from_query, ordered)
     #       - fetch mail_message
     #       - search mail_message_schedule
     #       - search discuss_channel (linkedSubChannel)
-    #       - search mail_message_res_partner_bookmarked_rel
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
     #       - fetch mail_message_reaction
@@ -232,8 +225,10 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
     #       - search rating_rating
     #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
     #       - search discuss_call_history (call_history_ids)
     #       - fetch mail_message_subtype
     #       - fetch res_partner (OdooBot, author of the call message)
@@ -241,7 +236,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - fetch res_users (OdooBot)
     #       - fetch discuss_call_history
     #       - search mail_call_artifact
-    _query_count_init_messaging_with_chat_hub = 56
+    _query_count_init_messaging_with_chat_hub = 55
     # Queries for _query_count_page_load (in order):
     #   2: _search_is_member (for current user, first occurrence)
     #       - fetch res_users
@@ -260,17 +255,20 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - fetch res_partner (_systray_get_calendar_event_domain)
     #       - search_read calendar_event (calendar _get_activity_groups override)
     #       - fetch res_role_res_users_rel (_get_activities_to_assign_count)
-    #   5: initialize_counters, mail.message tabs:
+    #   3: initialize_counters, mail.message tabs:
     #       - search mail_message (_filter_accessible_from_query)
     #       - search mail_message_res_partner_bookmarked_rel (bookmark tab)
-    #       - fetch mail_message
-    #       - search mail_notification (notification tab)
-    #       - fetch mail_notification
-    #   7: initialize_counters, discuss.channel tabs:
-    #       - search mail_message (needaction channel ids, once per tab, 4 queries)
+    #       - search mail_message (_filter_accessible_from_query, notification tab)
+    #   8: initialize_counters, discuss.channel tabs:
+    #       - search_fetch discuss_channel_member (unread channel ids)
+    #       - read group mail_message (needaction channel ids)
     #       - search_fetch discuss_channel (important channels)
-    #       - read group member (prefetch _compute_self_member_id)
-    #       - fetch discuss_channel_member (self member, tab domains)
+    #       - search_fetch discuss_channel_member (pinned channel ids, channel tab)
+    #       - read group mail_message (needaction channel ids, channel tab)
+    #       - search_fetch discuss_channel_member (pinned channel ids, chat tab)
+    #       - search_fetch discuss_channel_member (pinned channel ids, livechat tab)
+    #         [enterprise] search discuss_channel (social waiting live chats)
+    #       - search_fetch discuss_channel_member (pinned channel ids, meeting tab)
     #   1: search discuss_channel (chat hub channel ids)
     #   1: read group member (prefetch _compute_self_member_id, chat hub channels)
     #   1: search discuss_channel (last message of every channel of the request, _get_last_messages)
@@ -297,19 +295,16 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search bus_bus (_bus_last_id)
     #       - search_fetch ir_attachment (_compute_avatar_cache_key -> _compute_avatar_128)
     #       - [calendar] search calendar_event (calendar_event_ids, _compute_meeting_dt)
+    #       - search discuss_channel_res_groups_rel (group_ids)
     #       - count discuss_channel_member (member_count)
     #       - _compute_message_needaction
-    #       - search discuss_channel_res_groups_rel (group_ids)
     #       - fetch res_groups (group_public_id)
     #       - _compute_message_unread
     #   22: store add message:
     #       - search mail_message_reaction
-    #       - search mail_message (_filter_accessible_from_query)
-    #       - search mail_message (_filter_accessible_from_query, ordered)
     #       - fetch mail_message
     #       - search mail_message_schedule
     #       - search discuss_channel (linkedSubChannel)
-    #       - search mail_message_res_partner_bookmarked_rel
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
     #       - fetch mail_message_reaction
@@ -317,7 +312,10 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
     #       - search rating_rating
+    #       - fetch mail_notification
+    #       - search mail_message (_filter_accessible_from_query)
     #       - search discuss_call_history (call_history_ids)
     #       - fetch mail_message_subtype
     #       - fetch res_partner (OdooBot, author of the call message)
@@ -325,7 +323,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - fetch res_users (OdooBot)
     #       - fetch discuss_call_history
     #       - search mail_call_artifact
-    _query_count_page_load = 74
+    _query_count_page_load = 73
     # Queries for _query_count_open_channel (in order):
     #   1: fetch res_users (current user)
     #   1: search discuss_channel JOIN member (_search_is_member, first occurrence)
@@ -342,28 +340,25 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search discuss_channel (last message, _get_last_messages)
     #   3: store add channel and members:
     #       - count discuss_channel_member (member_count)
-    #       - fetch discuss_channel_member (channel_role)
     #       - fetch discuss_channel
+    #       - fetch discuss_channel_member (channel_role)
     #   10: member partners:
     #       - fetch res_partner (partner)
     #       - search res_users (partner.user_ids, _store_im_status_fields)
     #         [enterprise] search ai_agent (_compute_im_status ai override)
     #       - fetch res_users (_compute_im_status)
     #       - search mail_presence (_compute_im_status)
+    #       - fetch res_users (_read_format)
     #       - search hr_employee (_store_im_status_fields override)
     #       - fetch hr_employee (_compute_work_location_type)
     #       - search hr_employee_location (_store_im_status_fields override)
     #       - search hr_leave (_compute_leave_status)
     #       - read group resource_calendar_leaves (_compute_leave_status)
-    #       - fetch res_users (_read_format)
-    #   18: store add message:
+    #   17: store add message:
     #       - search mail_message_reaction
-    #       - search mail_message (_filter_accessible_from_query)
     #       - fetch mail_message
     #       - search mail_message_schedule
     #       - search discuss_channel (linkedSubChannel)
-    #       - search mail_message_res_partner_bookmarked_rel
-    #       - fetch res_partner (author)
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
     #       - fetch mail_message_reaction
@@ -371,17 +366,18 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
+    #       - fetch res_partner (author)
     #       - fetch mail_notification
     #       - search rating_rating
     #       - fetch res_partner (reactions)
     #       - fetch mail_message_subtype
     #   1: insert bus_bus (mail.message/mark_as_read)
-    _query_count_open_channel = 43
+    _query_count_open_channel = 42
     # Queries for _query_count_open_chatter (in order):
-    #   6: /mail/thread/messages:
+    #   5: /mail/thread/messages:
     #       - search res_partner (_get_thread_with_access)
     #       - fetch res_partner
-    #       - fetch res_company
     #       - fetch res_users (current user)
     #       - search mail_message (_resolve_messages)
     #       - search mail_notification (set_message_done)
@@ -392,8 +388,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - read group mail_followers (recipientsCount)
     #       - read group mail_message (has_pinned_messages)
     #       - search_fetch mail_scheduled_message (scheduledMessages)
-    #       - search_fetch mail_activity (activities)
     #         [enterprise] search whatsapp_template (canSendWhatsapp)
+    #       - search_fetch mail_activity (activities)
     #       - search ir_attachment (attachments)
     #       - search_fetch mail_followers (followers)
     #   1: search_fetch mail_followers (recipients)
@@ -411,7 +407,6 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #   15: store add message:
     #       - search mail_message_reaction
     #       - search mail_message_schedule
-    #       - search mail_message_res_partner_bookmarked_rel
     #       - search message_attachment_rel
     #       - search mail_message_res_partner_rel
     #       - search mail_message_res_partner_cc_rel
@@ -419,12 +414,13 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_fetch mail_poll (_compute_has_poll end_message_id)
     #       - search mail_message_link_preview
     #       - search mail_notification
+    #       - search mail_message_res_partner_bookmarked_rel
     #       - search rating_rating
     #       - fetch res_partner (author)
     #       - search res_users (author)
     #       - fetch res_users (author)
     #       - fetch mail_message_subtype
-    _query_count_open_chatter = 41
+    _query_count_open_chatter = 40
 
     def setUp(self):
         super().setUp()
