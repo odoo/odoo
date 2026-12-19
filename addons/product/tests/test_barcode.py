@@ -12,7 +12,7 @@ class TestProductBarcode(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env['product.product'].create([
+        cls.product_bc1, cls.product_bc2 = cls.env['product.product'].create([
             {'name': 'BC1', 'barcode': '1'},
             {'name': 'BC2', 'barcode': '2'},
         ])
@@ -135,6 +135,23 @@ class TestProductBarcode(TransactionCase):
         for product in forbidden_products:
             with self.assertRaises(ValidationError):
                 self.env['product.product'].create(product)
+
+    def test_packaging_barcode_unique_across_companies(self):
+        """A product can't use the barcode of a packaging of another company, and vice versa.
+        """
+        company_b = self.add_company('base.test_company', {'name': 'CB'})
+        self.product_bc1.company_id = self.env.company
+        self.product_bc2.company_id = company_b
+        self.env['product.uom'].create({
+            'product_id': self.product_bc1.id, 'uom_id': self.env.ref('uom.product_uom_dozen').id, 'barcode': 'PACKAGING',
+        })
+        with self.assertRaises(ValidationError):
+            self.product_bc2.barcode = 'PACKAGING'
+        with self.assertRaises(ValidationError):
+            self.env['product.uom'].create({
+                'product_id': self.product_bc2.id, 'uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'barcode': '1', 'company_id': company_b.id,
+            })
 
     def test_duplicated_barcodes_in_product_variants(self):
         """
