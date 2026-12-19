@@ -19,6 +19,7 @@ export class FilePlugin extends Plugin {
     static dependencies = ["dom", "history", "selection"];
     static defaultConfig = {
         allowFile: true,
+        allowFilePreview: true,
     };
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -100,7 +101,9 @@ export class FilePlugin extends Plugin {
         // Handles file preview/download from file icon click
         const fileImage = closestElement(ev.target, ".o_file_image");
         if (fileImage) {
-            this.onClickFileImage(fileImage);
+            if (this.config.allowFilePreview) {
+                this.onClickFileImage(fileImage);
+            }
             return;
         }
 

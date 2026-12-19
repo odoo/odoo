@@ -229,6 +229,7 @@ export class WebsiteBuilder extends Component {
         };
         builderProps.config.translatedElements = this.translatedElements;
         builderProps.config.allowVideoFile = true;
+        builderProps.config.allowFilePreview = false;
         builderProps.config.allowedRootAttrs = this.allowedRootAttrs;
         builderProps.getThemeTab = () => this.websiteService.isDesigner && ThemeTab;
         builderProps.animateThemeTabSwitch = true;
