@@ -41,16 +41,19 @@ class ThreadController(StoreController):
     @classmethod
     def _get_thread_with_access_for_post(cls, thread_model, thread_id, **kwargs):
         """ Helper allowing to fetch thread with access when requesting 'create'
-        access on mail.message, aka rights to post on the document. Default
-        behavior is to rely on _mail_post_access but it might be customized.
-        See '_mail_get_operation_for_mail_message_operation'. """
-        thread_su = request.env[thread_model].sudo().browse(int(thread_id))
-        for document_domain, access_mode in thread_su._mail_get_operation_for_mail_message_operation('create'):
-            if thread_su.filtered_domain(document_domain):
-                break
-        else:
-            return request.env[thread_model]  # match _get_thread_with_access void result
-        return cls._get_thread_with_access(thread_model, thread_id, mode=access_mode, **kwargs)
+        access on mail.message, aka rights to post on the document. """
+        return cls._get_thread_with_message_access(thread_model, thread_id, "create", **kwargs)
+
+    @classmethod
+    def _get_thread_with_message_access(cls, thread_model, thread_id, message_operation, **kwargs):
+        """ Simplified getter that filters access params only, making model methods
+        using strong parameters. See 'mail.thread._get_thread_with_message_access'. """
+        return request.env[thread_model]._get_thread_with_message_access(
+            int(thread_id), message_operation, **{
+                key: value for key, value in kwargs.items()
+                if key in request.env[thread_model]._get_allowed_access_params()
+            },
+        )
 
     @classmethod
     def _get_thread_with_access(cls, thread_model, thread_id, mode="read", **kwargs):
@@ -215,18 +218,9 @@ class ThreadController(StoreController):
             if key in thread._get_allowed_message_params()
         }
         if from_create:
-            thread_su = thread.sudo()
-            access_mode = None
-            for domain, mode in thread_su._mail_get_operation_for_mail_message_operation("create"):
-                if thread_su.filtered_domain(domain):
-                    access_mode = mode
-                    break
             if (
                 not request.env.user._is_internal()
-                or not access_mode
-                or not thread.sudo(False)
-                .with_context(allowed_company_ids=[])
-                .has_access(access_mode)
+                or not thread._get_thread_with_message_access(thread.id, "create")
             ):
                 res["message_type"] = "comment"
                 res["subtype_xmlid"] = "mail.mt_comment"
@@ -309,10 +303,10 @@ class ThreadController(StoreController):
 
     @mail_route("/mail/message/update_content", methods=["POST"], type="jsonrpc", auth="public")
     def mail_message_update_content(self, message_id, update_data, **kwargs):
-        message = self._get_message_with_access(message_id, mode="write", **kwargs)
-        if not message or not self._can_edit_message(message, **kwargs):
+        message = self._get_message_with_access(message_id, mode="update", **kwargs)
+        if not message:
             raise NotFound()
-        # sudo: mail.message - access is checked in _get_with_access and _can_edit_message
+        # sudo: mail.message - access is checked in _get_with_access
         message = message.sudo()
         thread = request.env[message.model].browse(message.res_id)
         thread._message_update_content(
@@ -320,13 +314,6 @@ class ThreadController(StoreController):
             **self._prepare_message_data(update_data, thread=thread, from_create=False, **kwargs),
         )
         return Store().add(message, "_store_message_fields")
-
-    # side check for access
-    # ------------------------------------------------------------
-
-    @classmethod
-    def _can_edit_message(cls, message, **kwargs):
-        return message.sudo().is_current_user_or_guest_author or request.env.user._is_admin()
 
     @mail_route("/mail/thread/unsubscribe", methods=["POST"], type="jsonrpc", auth="user")
     def mail_thread_unsubscribe(self, res_model, res_id, partner_ids):

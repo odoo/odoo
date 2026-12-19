@@ -21,15 +21,6 @@ class PortalThreadController(ThreadController):
                 post_data["author_id"] = partner.id
         return post_data
 
-    @classmethod
-    def _can_edit_message(cls, message, hash=None, pid=None, token=None, **kwargs):
-        if message.model and message.res_id and message.env.user._is_public():
-            thread = request.env[message.model].browse(message.res_id)
-            partner = get_portal_partner(thread, _hash=hash, pid=pid, token=token)
-            if partner and message.author_id == partner:
-                return True
-        return super()._can_edit_message(message, hash=hash, pid=pid, token=token, **kwargs)
-
 
 class PortalWebClientController(WebclientController):
     @store_handler("/mail/chatter_fetch", audience="everyone")
@@ -123,21 +114,10 @@ class PortalWebClientController(WebclientController):
         }
 
         def can_react(thread):
-            thread_mode = False
-            # sudo: mail.thread - can read thread to build _mail_get_operation_for_mail_message_operation
-            for domain, operation in thread.sudo()._mail_get_operation_for_mail_message_operation(
-                getattr(thread, "_mail_message_reaction_access", "create"),
-            ):
-                # sudo: mail.thread - can read thread to filter on access domain
-                if thread.sudo().filtered_domain(domain):
-                    thread_mode = operation
-                    break
-            if not thread_mode:
-                return False
-            has_access = cls._get_thread_with_access(
+            has_access = cls._get_thread_with_message_access(
                 thread._name,
                 thread.id,
-                mode=thread_mode,
+                getattr(thread, "_mail_message_reaction_access", "create"),
                 **access_params,
             )
             if request.env.user._is_public():

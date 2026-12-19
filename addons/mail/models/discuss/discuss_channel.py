@@ -1719,12 +1719,23 @@ class DiscussChannel(models.Model):
 
     # access: ThreadController._get_thread_with_access and
     # mail.message._get_with_access call _get_thread_with_access on the thread
-    # model, which filters its kwargs with _get_allowed_access_params.
+    # model, ThreadController._get_thread_with_message_access and pin call
+    # _get_thread_with_message_access. Both filter their kwargs with
+    # _get_allowed_access_params.
     def _get_allowed_access_params(self, *args, **kwargs):
         return MailThread._get_allowed_access_params(self, *args, **kwargs)
 
     def _get_thread_with_access(self, *args, **kwargs):
         return MailThread._get_thread_with_access(self, *args, **kwargs)
+
+    def _get_thread_with_message_access(self, *args, **kwargs):
+        return MailThread._get_thread_with_message_access(self, *args, **kwargs)
+
+    # update: mail.message._get_with_access in update mode calls
+    # _filter_messages_with_update_access on the thread model, see
+    # ThreadController.mail_message_update_content.
+    def _filter_messages_with_update_access(self, *args, **kwargs):
+        return MailThread._filter_messages_with_update_access(self, *args, **kwargs)
 
     # Store: _store_thread_fields is looked up by name and silently skipped when
     # missing, so a channel without it loses the whole payload of

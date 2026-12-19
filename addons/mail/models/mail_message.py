@@ -792,6 +792,15 @@ class MailMessage(models.Model):
         return super()._make_access_error_message(operation, domain)
 
     def _get_with_access(self, mode="read", **kwargs):
+        """ Return messages of self the current user or guest can access with
+        the given mode, using access parameters (see '_get_allowed_access_params').
+
+        Update mode is about updating messages through dedicated tools, with
+        limited capabilities (see 'mail.thread._message_update_content'), not
+        about write access rights on messages: messages have to be readable,
+        then the update rule is given by their document model, see
+        '_filter_messages_with_update_access'.
+        """
         if not self:
             return self
         # access params are document-specific: check them for every model
@@ -799,6 +808,15 @@ class MailMessage(models.Model):
         for res_model in set(self.sudo().mapped('model')) if kwargs else ():
             if invalid := (set(kwargs) - self.env[res_model or 'mail.thread']._get_allowed_access_params()):
                 raise ValueError(f"Invalid parameters to _get_with_access: {invalid}")
+
+        if mode == "update":
+            valid = self.browse()
+            for res_model, messages in self._get_with_access("read", **kwargs).grouped("model").items():
+                thread_model = self.env[res_model] if res_model and res_model in self.env else self.env["mail.thread"]
+                if not hasattr(thread_model, "_filter_messages_with_update_access"):  # not a thread
+                    thread_model = self.env["mail.thread"]
+                valid |= thread_model._filter_messages_with_update_access(messages, **kwargs)
+            return self & valid  # keep caller env (sudo), as access is checked
 
         if self.env.user._is_admin():
             return self
