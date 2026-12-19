@@ -883,6 +883,23 @@ class TestProductAttributeValueConfig(TestProductAttributeValueCommon):
         )
         self.assertEqual(extra_prices, copied_extra_prices)
 
+    def test_copy_extra_prices_with_archived_attribute_value(self):
+        """An archived attribute value isn't copied, it doesn't shift the extra prices of the others."""
+        ptav_ram_16 = self._get_product_value_id(self.computer_ram_attribute_lines, self.ram_16)
+        # A variant used in a combo can't be deleted, removing its value archives it
+        self.env['product.combo'].create({
+            'name': 'Computer combo',
+            'combo_item_ids': [Command.create({'product_id': ptav_ram_16.ptav_product_variant_ids[0].id})],
+        })
+        self.computer_ram_attribute_lines.value_ids = [Command.unlink(self.ram_16.id)]
+        self.assertFalse(ptav_ram_16.ptav_active)
+
+        ptavs = self.computer.attribute_line_ids.product_template_value_ids
+        extra_prices = ptavs.filtered('ptav_active').mapped('price_extra')
+        copied_template = self.computer.copy()
+        copied_extra_prices = copied_template.attribute_line_ids.product_template_value_ids.mapped('price_extra')
+        self.assertEqual(extra_prices, copied_extra_prices)
+
     def test_04_create_product_variant_non_dynamic(self):
         """The goal of this test is to make sure the _create_product_variant does
         not create variant if the type is not dynamic. It can however return a
