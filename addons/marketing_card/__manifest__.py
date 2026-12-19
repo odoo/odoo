@@ -23,6 +23,7 @@
     'assets': {
         'web.assets_backend': [
             'marketing_card/static/src/scss/*',
+            'marketing_card/static/src/views/*',
         ],
         'web.assets_frontend': [
             'marketing_card/static/src/scss/frontend/*.scss',

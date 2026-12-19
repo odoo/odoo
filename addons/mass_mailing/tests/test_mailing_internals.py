@@ -410,6 +410,33 @@ class TestMassMailValues(MassMailCommon):
         self.assertEqual(mailing_form.mailing_model_real, 'res.partner')
 
     @users('user_marketing')
+    def test_mailing_get_recipients_count(self):
+        """ Count is computed on the given (unsaved) values, and capped by limit. """
+        self.env['res.partner'].sudo().create([
+            {'name': f'Recipient {idx}', 'email': f'recipient.{idx}@count.example.com'}
+            for idx in range(3)
+        ])
+        partner_model_id = self.env['ir.model']._get_id('res.partner')
+        values = {
+            'mailing_model_id': partner_model_id,
+            'mailing_domain': repr([('email', 'ilike', 'count.example.com')]),
+        }
+        Mailing = self.env['mailing.mailing']
+
+        # new record
+        self.assertEqual(Mailing.get_recipients_count(values), 3)
+        self.assertEqual(Mailing.get_recipients_count(values, limit=2), 2)
+
+        # existing record: `values` take precedence over saved ones
+        mailing = Mailing.create({
+            'subject': 'Test',
+            'mailing_model_id': partner_model_id,
+            'mailing_domain': repr([('id', '=', 0)]),
+        })
+        self.assertEqual(mailing.recipients_count, 0)
+        self.assertEqual(mailing.get_recipients_count(values), 3)
+
+    @users('user_marketing')
     def test_mailing_create_on_send(self):
         recipient = self.env['res.partner'].create({
             'name': 'Mass Mail Partner',

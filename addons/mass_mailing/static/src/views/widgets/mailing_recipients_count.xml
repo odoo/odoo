@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mass_mailing.MailingRecipientsCount">
+        <i t-if="this.state.showSpinner" class="fa fa-circle-o-notch fa-spin"/>
+        <span t-elif="this.state.count !== null" class="lh-1"><t t-out="this.state.count"/><t t-if="this.state.hasLimitedCount">+</t></span>
+    </t>
+</templates>

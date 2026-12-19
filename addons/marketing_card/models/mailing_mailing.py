@@ -60,14 +60,15 @@ class MailingMailing(models.Model):
         # no point in updating sent mailings
         card_mailings = self.filtered(lambda mailing: mailing.card_campaign_id and mailing.state == 'draft')
         for mailing in card_mailings:
-            recipients = self.env[mailing.mailing_model_real].search(self._parse_mailing_domain())
-            out_of_date_count = self.env['card.card'].search_count([
+            recipient_domain = mailing._parse_mailing_domain()
+            RecipientModel = self.env[mailing.mailing_model_real]
+            up_to_date_count = self.env['card.card'].search_count([
                 ('campaign_id', '=', mailing.card_campaign_id.id),
-                ('res_id', 'in', recipients.ids),
+                ('res_id', 'in', RecipientModel._search(recipient_domain)),
                 ('lang', '=', mailing.card_lang or 'en_US'),
                 ('requires_sync', '=', False),
             ])
-            mailing.card_requires_sync_count = len(recipients) - out_of_date_count
+            mailing.card_requires_sync_count = RecipientModel.search_count(recipient_domain) - up_to_date_count
 
     @api.onchange('card_campaign_id')
     def _onchange_card_campaign_id(self):
