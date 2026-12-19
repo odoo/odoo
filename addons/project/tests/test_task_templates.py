@@ -144,3 +144,17 @@ class TestTaskTemplates(TestProjectCommon, MailCase):
             2,
             "Template parent tasks should count template subtasks in subtask_count.",
         )
+
+    def test_get_template_tasks_excludes_template_subtasks(self):
+        """Ensures that subtasks of task templates are not considered as task templates."""
+        self.env["project.task"].create({
+            "name": "Template Child",
+            "project_id": self.project_with_templates.id,
+            "parent_id": self.template_task.id,
+            "is_template": True,
+        })
+        self.assertEqual(
+            self.project_with_templates.get_template_tasks(),
+            [{"id": self.template_task.id, "name": self.template_task.name}],
+            "Only the top-level task template should be returned, not its template subtasks",
+        )
