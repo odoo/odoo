@@ -146,3 +146,26 @@ class TestProduct(AccountTestInvoicingCommon):
         self.assertFalse(Product._retrieve_product(name='Wireless bluetooth speaker'))
         self.assertEqual(product_A, Product._retrieve_product(name='Network Cable'))
         self.assertEqual(product_A, Product._retrieve_product(name='network cables'))  # case insensitive exact match
+
+    def test_product_line_account_fallback_on_journal_default_account(self):
+        """When neither the product nor its category define an account, the product line should use
+        the default account of the journal, not keep its previous account.
+        """
+        categ = self.env['product.category'].create({
+            'name': 'Category Without Accounts',
+            'property_account_income_categ_id': False,
+            'property_account_expense_categ_id': False,
+        })
+        product = self.env['product.product'].create({'name': 'Product Without Accounts', 'categ_id': categ.id})
+        invoice, bill = self.env['account.move'].create([
+            {
+                'move_type': move_type,
+                'partner_id': self.partner_a.id,
+                'invoice_line_ids': [Command.create({'product_id': self.product_b.id})],
+            }
+            for move_type in ('out_invoice', 'in_invoice')
+        ])
+        (invoice + bill).invoice_line_ids.product_id = product
+
+        self.assertEqual(invoice.invoice_line_ids.account_id, invoice.journal_id.default_account_id)
+        self.assertEqual(bill.invoice_line_ids.account_id, bill.journal_id.default_account_id)

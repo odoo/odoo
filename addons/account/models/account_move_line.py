@@ -611,10 +611,11 @@ class AccountMoveLine(models.Model):
                 fiscal_position = line.move_id.fiscal_position_id
                 accounts = line.with_company(line.company_id).product_id\
                     .product_tmpl_id.get_product_accounts(fiscal_pos=fiscal_position)
+                journal_account = fiscal_position.map_account(line.move_id.journal_id.default_account_id)
                 if line.move_id.is_sale_document(include_receipts=True):
-                    line.account_id = accounts['income'] or line.account_id
+                    line.account_id = accounts['income'] or journal_account or line.account_id
                 elif line.move_id.is_purchase_document(include_receipts=True):
-                    line.account_id = accounts['expense'] or line.account_id
+                    line.account_id = accounts['expense'] or journal_account or line.account_id
             elif line.partner_id:
                 account_id = self.env['account.account']._get_most_frequent_account_for_partner(
                     company_id=line.company_id.id,
