@@ -164,6 +164,7 @@ class PdpFlow10XMLBuilder(models.AbstractModel):
                 None if transaction._is_downpayment()
                 else lambda line: any(tax.tax_exigibility == 'on_payment' for tax in line.tax_ids)
             ),
+            deduct_credit_notes=True,
         )
         move_amount_total = transaction.amount_total
         summary = {}

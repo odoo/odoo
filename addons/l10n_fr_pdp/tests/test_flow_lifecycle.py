@@ -2284,6 +2284,25 @@ class TestPdpReportsFlowLifecycle(TestL10nFrPdpCommon):
             'initial_flow_id': initial_flow.id,
         }])
 
+    def test_credit_note_payment_is_deducted_from_collected_vat(self):
+        """The payment of a credit note reduces the collected VAT, it does not add to it."""
+        invoice = self._create_reporting_invoice(
+            partner=self.b2c_customer,
+            amount=100.0,
+            invoice_date='2025-09-03',
+            tax_ids=self._get_tax_on_payment_20(),
+        )
+        self._register_payment(invoice, '2025-09-09')
+        credit_note = self._create_reporting_credit_note(invoice, '2025-09-10')
+        refund = self._register_payment(credit_note, '2025-09-11')
+
+        xml = self._build_flow_xml(refund.move_id.l10n_fr_pdp_last_flow_id)
+        subtotals = xml.findall('./PaymentsReport/Transactions/Payment/SubTotals')
+        amounts = [float(subtotal.findtext('Amount')) for subtotal in subtotals]
+
+        self.assertEqual(len(subtotals), 2)
+        self.assertAlmostEqual(sum(amounts), 0.0, places=2)
+
     def test_single_payment_reconciled_with_two_invoices_reports_both_invoice_payments(self):
         invoices = self._create_reporting_invoice(
             partner=self.b2bi_customer,
