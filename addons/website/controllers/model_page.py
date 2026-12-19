@@ -64,6 +64,9 @@ class ModelPageController(Controller):
             }
             return request.render(view.key, render_context)
 
+        if page_number < 1:
+            raise werkzeug.exceptions.NotFound()
+
         layout_mode = request.session.get(f'website_{view.id}_layout_mode')
         if not layout_mode:
             # use the default layout set for this page

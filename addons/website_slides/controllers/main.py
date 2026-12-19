@@ -10,7 +10,7 @@ import math
 import werkzeug
 
 from odoo import fields, http, tools, _
-from odoo.addons.base.models.ir_qweb import keep_query
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.portal.controllers.portal_thread import PortalChatter
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
@@ -417,13 +417,10 @@ class WebsiteSlides(WebsiteProfile):
             # What we really want to avoid is combinatorial explosions
             return request.redirect('/slides', code=301)
 
+        if page < 1:
+            raise request.not_found()
         render_values = self.slides_channel_values(
             slide_category=slide_category, slug_tags=slug_tags, my=my, page=page, **post)
-        if page > 1 and not render_values['channels']:
-            # Refining search may reduce results; if no results and not on page 1, reset to page 1.
-            if slug_tags:
-                return request.redirect(f"/slides/tag/{slug_tags}?{keep_query('*')}")
-            return request.redirect(f"/slides?{keep_query('*')}")
         return request.render('website_slides.courses_home', render_values)
 
     def slides_channel_values(self, slide_category=None, slug_tags=None, my=0, page=None, page_size=12, **post):
@@ -454,6 +451,7 @@ class WebsiteSlides(WebsiteProfile):
         order = self._channel_order_by_criterion.get(post.get('sorting'))
         search_count, details, fuzzy_search_term = request.website._search_with_fuzzy(
             "slide_channels_only", search, limit=page * page_size if page else 1000, order=order, options=options)
+        check_page_in_range(page, search_count, page_size)
         channels_all = details[0].get('results', request.env['slide.channel'])
         channels = channels_all[(page - 1) * page_size:page * page_size] if page else channels_all
         tag_groups = request.env['slide.channel.tag.group'].search(
@@ -623,6 +621,7 @@ class WebsiteSlides(WebsiteProfile):
         pager_args['sorting'] = actual_sorting
 
         slide_count = request.env['slide.slide'].sudo().search_count(domain)
+        check_page_in_range(page, slide_count, self._slides_per_page)
         page_count = math.ceil(slide_count / self._slides_per_page)
         pager = request.website.pager(url=pager_url, total=slide_count, page=page,
                                       step=self._slides_per_page, url_args=pager_args,

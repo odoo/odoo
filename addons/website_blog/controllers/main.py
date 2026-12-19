@@ -6,6 +6,7 @@ import babel.dates
 from collections import defaultdict
 
 from odoo import http, fields, tools, models
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.fields import Domain
 from odoo.http import request
@@ -106,6 +107,8 @@ class WebsiteBlog(http.Controller):
         else:
             domain &= Domain("post_date", "<=", fields.Datetime.now())
 
+        if page < 1:
+            raise request.not_found()
         offset = (page - 1) * self._blog_post_per_page
 
         options = self._get_blog_post_search_options(
@@ -118,6 +121,7 @@ class WebsiteBlog(http.Controller):
         )
         total, details, fuzzy_search_term = request.website._search_with_fuzzy("blog_posts_only", search,
             limit=page * self._blog_post_per_page, order="is_published desc, post_date desc, id asc", options=options)
+        check_page_in_range(page, total, self._blog_post_per_page)
         posts = details[0].get('results', BlogPost)
         posts = posts[offset:offset + self._blog_post_per_page]
 
