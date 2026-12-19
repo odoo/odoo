@@ -3,6 +3,16 @@ import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { browser } from "@web/core/browser/browser";
 
 patch(PosStore.prototype, {
+    navigate(routeName, routeParams = {}) {
+        if (
+            this.config?.module_pos_hr &&
+            !this.getCashier() &&
+            !["LoginScreen", "SaverScreen"].includes(routeName)
+        ) {
+            return super.navigate("LoginScreen");
+        }
+        return super.navigate(...arguments);
+    },
     async setup() {
         this.employeeBuffer = [];
         await super.setup(...arguments);
