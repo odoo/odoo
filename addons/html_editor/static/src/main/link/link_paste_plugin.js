@@ -3,6 +3,7 @@ import { URL_REGEX, cleanZWChars, deduceURLfromText } from "./utils";
 import { isImageUrl } from "@html_editor/utils/url";
 import { Plugin } from "@html_editor/plugin";
 import { childNodeIndex } from "@html_editor/utils/position";
+import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 
 /**
  * @typedef {((text: string, url: string) => void | true)[]} paste_url_overrides
@@ -16,6 +17,15 @@ export class LinkPastePlugin extends Plugin {
         before_paste_handlers: this.selectFullySelectedLink.bind(this),
         paste_text_overrides: this.handlePasteText.bind(this),
     };
+
+    setup() {
+        this.addDomListener(this.editable, "keydown", (ev) => {
+            this.isCtrlShiftV = getActiveHotkey(ev) === "control+shift+v";
+        });
+        this.addDomListener(this.editable, "keyup", () => {
+            delete this.isCtrlShiftV;
+        });
+    }
 
     /**
      * @param {EditorSelection} selection
@@ -39,6 +49,17 @@ export class LinkPastePlugin extends Plugin {
             // Let the default paste handle the text.
             return false;
         }
+        const url = deduceURLfromText(text);
+        const selectionIsInsideALink = closestElement(selection.anchorNode, "a");
+        if (url && !selectionIsInsideALink && this.delegateTo("paste_url_overrides", text, url)) {
+            return true;
+        }
+        if (this.isCtrlShiftV) {
+            // Detect if it is plain text paste via ctrl+shift+v.
+            // Return false to let the default paste insert the URL
+            // as text instead of converting it into a link.
+            return false;
+        }
         if (splitAroundUrl.length === 3 && !splitAroundUrl[0] && !splitAroundUrl[2]) {
             // Pasted content is a single URL.
             this.handlePasteTextUrl(selection, text);
@@ -56,9 +77,6 @@ export class LinkPastePlugin extends Plugin {
         const url = deduceURLfromText(text);
         if (selectionIsInsideALink) {
             this.handlePasteTextUrlInsideLink(text, url);
-            return;
-        }
-        if (this.delegateTo("paste_url_overrides", text, url)) {
             return;
         }
         this.dependencies.link.insertLink(url, text);
