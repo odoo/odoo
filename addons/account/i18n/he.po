@@ -42,7 +42,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-10 10:37+0000\n"
 "Last-Translator: Shira Tal <shira@laylinetech.com>\n"
 "Language-Team: Hebrew <https://translate.odoo.com/projects/odoo-20/account/"
@@ -321,6 +321,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "'%(filename)s' (סוג=%(type)s)"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr ""
@@ -939,8 +940,8 @@ msgid ""
 "<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
 "'fixed'\">%</span>"
 msgstr ""
-"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == 'fixed'\">"
-"%</span>"
+"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
+"'fixed'\">%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -964,7 +965,12 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
 
 #. module: account
@@ -1954,7 +1960,8 @@ msgstr ""
 msgid ""
 "A payment with an outstanding account cannot be confirmed without having a "
 "journal entry."
-msgstr "לא ניתן לאשר תשלום לחשבון טרם פירעון מלא ללא רישום ומעקב ביומן חשבונות."
+msgstr ""
+"לא ניתן לאשר תשלום לחשבון טרם פירעון מלא ללא רישום ומעקב ביומן חשבונות."
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_report_line_code_uniq
@@ -2358,8 +2365,8 @@ msgid ""
 "Account codes must be unique. You can't create accounts with these duplicate "
 "codes: %s"
 msgstr ""
-"קודי חשבון חייבים להיות ייחודיים. לא ניתן ליצור חשבונות עם קודים כפולים "
-"אלה:%s"
+"קודי חשבון חייבים להיות ייחודיים. לא ניתן ליצור חשבונות עם קודים כפולים אלה:"
+"%s"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_config_settings__account_journal_early_pay_discount_loss_account_id
@@ -9316,6 +9323,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "פעילויות עתידיות"
 
@@ -11806,6 +11814,7 @@ msgstr "מאחר"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "פעילויות באיחור"
 
@@ -12684,6 +12693,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "הפעילויות שלי"
 
@@ -13064,6 +13074,11 @@ msgid "Non Trade Receivable"
 msgstr "לא נסחר לתקבול"
 
 #. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
+
+#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
 msgid "Non-current Assets"
 msgstr "נכסים שאינם שוטפים"
@@ -13422,8 +13437,8 @@ msgid ""
 "Once everything is set, you are good to continue. You will be able to edit "
 "this later in the <b>Customers</b> menu."
 msgstr ""
-"ברגע שהכל מוגדר, אתה יכול להמשיך. תוכל לערוך זאת מאוחר יותר בתפריט <b>"
-"הלקוחות</b>."
+"ברגע שהכל מוגדר, אתה יכול להמשיך. תוכל לערוך זאת מאוחר יותר בתפריט "
+"<b>הלקוחות</b>."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -15934,6 +15949,11 @@ msgstr "היפוך של: %(move_name)s, %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "היפוך של: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19079,11 +19099,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "לא ניתן להגדיר תתי סעיפים לסעיפים שהוגדרו בדו\"ח זה."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "התאריך הנבחר"
@@ -19862,6 +19877,7 @@ msgstr "היום"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "פעילויות היום"
 
@@ -21510,7 +21526,8 @@ msgstr ""
 #: code:addons/account/models/mail_template.py:0
 msgid ""
 "You cannot delete this mail template, it is used in the invoice sending flow."
-msgstr "אינך יכול למחוק את תבנית הדוא\"ל הזו, היא בשימוש בתהליך שליחת החשבונית."
+msgstr ""
+"אינך יכול למחוק את תבנית הדוא\"ל הזו, היא בשימוש בתהליך שליחת החשבונית."
 
 #. module: account
 #. odoo-python
@@ -21980,12 +21997,6 @@ msgid "[Partner id]"
 msgstr ""
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "הפעלת המטבע של החשבון"
@@ -22014,11 +22025,6 @@ msgstr "סכומים עבור"
 #. odoo-javascript
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
-msgstr ""
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
 msgstr ""
 
 #. module: account
@@ -22216,19 +22222,6 @@ msgid "here"
 msgstr "כאן"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "מספר זיהוי"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "ב"
@@ -22239,12 +22232,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr "במלואו ואינו כולל עלויות כלשהן הנוגעות לחקיקה במדינה בה הלקוח נמצא."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr ""
 
 #. module: account
 #. odoo-javascript
@@ -22281,12 +22268,6 @@ msgid "listed below for this vendor."
 msgstr "רשומים למטה עבור ספק זה."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22321,12 +22302,6 @@ msgstr "או"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "מחוץ ל"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22464,11 +22439,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr ""
 
@@ -22530,6 +22500,9 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
+
+#~ msgid "id"
+#~ msgstr "מספר זיהוי"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

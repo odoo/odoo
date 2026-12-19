@@ -14,9 +14,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:40+0000\n"
-"PO-Revision-Date: 2026-12-07 07:47+0000\n"
-"Last-Translator: Ryoko Tsuda <ryoko@quartile.co>\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
+"PO-Revision-Date: 2026-12-16 11:33+0000\n"
+"Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/"
 "website_crm_partner_assign/ja/>\n"
 "Language: ja\n"
@@ -42,16 +42,16 @@ msgid ""
 "\n"
 msgstr ""
 "\n"
-"このモジュールを使用すると、獲得したリード/案件を販売代理店(リセラー)/"
-"パートナーに転送することができます。\n"
+"このモジュールを使用すると、獲得したリード/案件を販売代理店(リセラー)/パート"
+"ナーに転送することができます。\n"
 "\n"
-"リードの転送は、1件ずつでも複数件まとめてでも実行できます。この操作は、"
-"リード/案件のフォームビューにある *割当済パートナー* セクション、または"
-"リストビューの *アクション* メニューから行えます。\n"
+"リードの転送は、1件ずつでも複数件まとめてでも実行できます。この操作は、リー"
+"ド/案件のフォームビューにある *割当済パートナー* セクション、またはリスト"
+"ビューの *アクション* メニューから行えます。\n"
 "\n"
-"自動割り当ては、パートナーレベルの重み付け(優先度)と位置情報"
-"(ジオロケーション)に基づいて算出されます。パートナーには、自社周辺エリアの"
-"リードが割り当てられます。\n"
+"自動割り当ては、パートナーレベルの重み付け(優先度)と位置情報(ジオロケーショ"
+"ン)に基づいて算出されます。パートナーには、自社周辺エリアのリードが割り当てら"
+"れます。\n"
 "\n"
 
 #. module: website_crm_partner_assign
@@ -88,8 +88,8 @@ msgid ""
 "Displaying results across all countries instead."
 msgstr ""
 "<i class=\"oi oi-filled me-2\" data-icon=\"info\"/>\n"
-"            選択された国に一致するパートナーは見つかりませんでした。代わりに"
-"、すべての国の結果を表示しています。"
+"            選択された国に一致するパートナーは見つかりませんでした。代わり"
+"に、すべての国の結果を表示しています。"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.ref_country
@@ -126,8 +126,8 @@ msgid ""
 msgstr ""
 "<span class=\"input-group-text o_input_group_date_icon\">\n"
 "                                                        <span class=\"oi oi-"
-"filled\" data-icon=\"calendar_today\" role=\"img\" aria-"
-"label=\"カレンダー\"/>\n"
+"filled\" data-icon=\"calendar_today\" role=\"img\" aria-label=\"カレンダー\"/"
+">\n"
 "                                                    </span>"
 
 #. module: website_crm_partner_assign
@@ -198,7 +198,7 @@ msgstr "<strong class=\"col-12 col-sm-3\">顧客</strong>"
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "<strong class=\"col-12 col-sm-4\">Expected Closing</strong>"
-msgstr "<strong class=\"col-12 col-sm-4\">見込成約</strong>"
+msgstr "<strong class=\"col-12 col-sm-4\">見込成約日</strong>"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
@@ -266,11 +266,12 @@ msgstr ""
 "    <li t-foreach=\"ctx.get('partner_leads', [])\" t-as=\"lead\"><a t-att-"
 "href=\"lead['lead_link']\" t-out=\"lead['lead_id'].name or 'Subject "
 "Undefined'\">件名未定義</a>、<t t-out=\"lead['lead_id'].partner_name or "
-"lead['lead_id'].contact_name or 'Contact Name Undefined'\">連絡先名未定義</t>"
-"、 <t t-out=\"lead['lead_id'].country_id and lead['lead_id'].country_id.name "
-"or 'Country Undefined'\">国名未定義</t>、 <t t-"
-"out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">メール未定義</"
-"t>、 <t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</t> </li><br>\n"
+"lead['lead_id'].contact_name or 'Contact Name Undefined'\">連絡先名未定義</"
+"t>、 <t t-out=\"lead['lead_id'].country_id and "
+"lead['lead_id'].country_id.name or 'Country Undefined'\">国名未定義</t>、 <t "
+"t-out=\"lead['lead_id'].email_from or 'Email Undefined' or ''\">メール未定義"
+"</t>、 <t t-out=\"lead['lead_id'].phone or ''\">+1 650-123-4567</t> </"
+"li><br>\n"
 "</ol>\n"
 "<t t-if=\"ctx.get('partner_in_portal')\">\n"
 "    詳細は、<a t-att-href=\"'%s?db=%s' % (object.get_base_url(), "
@@ -293,8 +294,8 @@ msgstr ""
 "ctx['partner_id'].user_id.signature or ''\"></t>\n"
 "<br>\n"
 "<t t-if=\"not ctx.get('partner_id') or not ctx['partner_id'].user_id\">\n"
-"    追伸: 現在、貴社専任のアカウントマネジャーが割り当てられていないようです"
-"。お手数ですが、弊社までお問い合わせください。\n"
+"    追伸: 現在、貴社専任のアカウントマネジャーが割り当てられていないようで"
+"す。お手数ですが、弊社までお問い合わせください。\n"
 "</t>\n"
 "            </t>"
 
@@ -584,7 +585,7 @@ msgstr "見込"
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_lead
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "Expected Closing:"
-msgstr "見込成約:"
+msgstr "見込成約日:"
 
 #. module: website_crm_partner_assign
 #. odoo-python
@@ -642,7 +643,8 @@ msgstr "今後の活動"
 #. module: website_crm_partner_assign
 #: model:mail.template,subject:website_crm_partner_assign.email_template_lead_forward_mail
 msgid "Fwd: Lead: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
-msgstr "Fwd: リード: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
+msgstr ""
+"Fwd: リード: {{ ctx['partner_id'].name if ctx.get('partner_id') else ''}}"
 
 #. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.view_crm_lead_opportunity_geo_assign_form
@@ -1342,18 +1344,6 @@ msgid "a single partner: manual selection of partner"
 msgstr "単一のパートナー: パートナーの手動選択"
 
 #. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_date_deadline"
-msgstr "activity_date_deadline"
-
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "activity_ids"
-msgstr "activity_ids"
-
-#. module: website_crm_partner_assign
 #: model_terms:ir.ui.view,arch_db:website_crm_partner_assign.portal_my_opportunity
 msgid "at"
 msgstr ":"
@@ -1380,17 +1370,17 @@ msgid ""
 "grades"
 msgstr "複数のパートナー: GPS座標とパートナーのグレードを利用した自動割当"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "user_id"
-msgstr "user_id"
+#~ msgid "activity_date_deadline"
+#~ msgstr "activity_date_deadline"
 
-#. module: website_crm_partner_assign
-#. odoo-python
-#: code:addons/website_crm_partner_assign/controllers/main.py:0
-msgid "won_status"
-msgstr "won_status"
+#~ msgid "activity_ids"
+#~ msgstr "activity_ids"
+
+#~ msgid "user_id"
+#~ msgstr "user_id"
+
+#~ msgid "won_status"
+#~ msgstr "won_status"
 
 #~ msgid ""
 #~ "<t>\n"

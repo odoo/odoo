@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 02:17+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -137,8 +137,8 @@ msgid ""
 "                            Test Mode\n"
 "                        </span>"
 msgstr ""
-"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning fs-"
-"6\">\n"
+"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
+"fs-6\">\n"
 "                            测试模式\n"
 "                        </span>"
 
@@ -334,8 +334,8 @@ msgid ""
 "Are you sure you want to void the authorized transaction? "
 "This                                  action can't be undone."
 msgstr ""
-"您确定要作废已授权的交易吗？此操作                                  无法撤销"
-"。"
+"您确定要作废已授权的交易吗？此操作                                  无法撤"
+"销。"
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
@@ -1878,7 +1878,8 @@ msgstr "公司的主要币别，用于显示币别字段。"
 msgid ""
 "The maximum payment amount that this payment provider is available for. "
 "Leave blank to make it available for any payment amount."
-msgstr "这个支付提供商可用的最大支付金额。如果没有设置，任何支付金额都是可用的。"
+msgstr ""
+"这个支付提供商可用的最大支付金额。如果没有设置，任何支付金额都是可用的。"
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_provider__auth_msg
@@ -2155,7 +2156,8 @@ msgstr "令牌化"
 msgid ""
 "Tokenization is the process of saving the payment details as a token that "
 "can later be reused without having to enter the payment details again."
-msgstr "令牌化是将支付信息保存为令牌的过程，以后无需再次输入支付信息即可重复使用。"
+msgstr ""
+"令牌化是将支付信息保存为令牌的过程，以后无需再次输入支付信息即可重复使用。"
 
 #. module: payment
 #. odoo-python
@@ -2281,7 +2283,8 @@ msgstr "不管服务商在网站是否可见，令牌保持功能，但只在管
 msgid ""
 "Whether the transaction happened in a production environment. False for "
 "transactions created before this tracking was implemented."
-msgstr "用于判断交易是否发生在生产环境。追踪功能启用前创建的交易，此字段统一设为否。"
+msgstr ""
+"用于判断交易是否发生在生产环境。追踪功能启用前创建的交易，此字段统一设为否。"
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_transfer
@@ -2526,21 +2529,9 @@ msgid "Zip Code"
 msgstr "邮编"
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_provider.py:0
-msgid "id"
-msgstr "id"
-
-#. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_kanban
 msgid "provider"
 msgstr "服务商"
-
-#. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "source_transaction_id"
-msgstr "source_transaction_id"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning
@@ -2557,15 +2548,18 @@ msgstr ""
 "                    付款。"
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "transaction_id"
-msgstr "transaction_id"
-
-#. module: payment
 #: model:ir.model,name:payment.model_ir_websocket
 msgid "websocket message handling"
 msgstr "websocket 消息处理"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "source_transaction_id"
+#~ msgstr "source_transaction_id"
+
+#~ msgid "transaction_id"
+#~ msgstr "transaction_id"
 
 #~ msgid "Zip"
 #~ msgstr "邮政编码"

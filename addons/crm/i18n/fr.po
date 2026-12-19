@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-06 23:50+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/crm/fr/>\n"
@@ -132,7 +132,8 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Contact Email\"/>"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"E-mail contact\"/>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"E-mail contact\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
@@ -210,8 +211,8 @@ msgid ""
 "invisible=\"use_leads\">Opportunities</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"not use_leads\">Pistes</span>\n"
-"                        <span class=\"o_stat_text\" invisible=\"use_leads\">"
-"Opportunités</span>"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"use_leads\">Opportunités</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
@@ -362,8 +363,8 @@ msgstr ""
 "Bienvenue chez <t t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</t>.\n"
 "Ravi de faire votre connaissance ! Maintenant que vous nous avez rejoints, "
-"vous allez découvrir tout ce que <t t-out=\"object.company_id.name or ''\">"
-"My Company (San Francisco)</t> a à vous offrir. Je m'appelle <t t-"
+"vous allez découvrir tout ce que <t t-out=\"object.company_id.name or "
+"''\">My Company (San Francisco)</t> a à vous offrir. Je m'appelle <t t-"
 "out=\"object.user_id.name or ''\">Marc Demo</t> et je vous aiderai à tirer "
 "le meilleur parti d'Odoo. Pourrions-nous planifier une courte démonstration "
 "prochainement ?<br>\n"
@@ -371,13 +372,13 @@ msgstr ""
 "Cordialement,<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br>Email: <t t-out=\"object.user_id.email or ''\">"
-"mark.brown23@example.com</t>\n"
+"    <br>Email: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@example.com</t>\n"
 "    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
-"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t>"
-"\n"
+"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
+"t>\n"
 "</t>\n"
 "        </t>"
 
@@ -1139,7 +1140,8 @@ msgstr "Pays"
 #. odoo-javascript
 #: code:addons/crm/static/src/components/promote_mail_plugins_dialog/promote_mail_plugins_dialog.xml:0
 msgid "Create Contacts, Leads, Tickets, Projects and Tasks."
-msgstr "Créez des contacts, des pistes, des tickets, des projets et des tâches."
+msgstr ""
+"Créez des contacts, des pistes, des tickets, des projets et des tâches."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__module_website_crm_iap_reveal
@@ -2836,8 +2838,8 @@ msgstr "Aucune donnée trouvée !"
 #: code:addons/crm/models/crm_lead.py:0
 msgid "No detours, no delays - from %(stage_name)s straight to the win! 🚀"
 msgstr ""
-"Pas de détour, pas de délai — de %(stage_name)s directement vers la victoire "
-"! 🚀"
+"Pas de détour, pas de délai — de %(stage_name)s directement vers la "
+"victoire ! 🚀"
 
 #. module: crm
 #. odoo-python
@@ -3477,7 +3479,8 @@ msgstr "En attente"
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Phew, that took some effort — but you nailed it. Good job!"
-msgstr "Ouf, cela a demandé des efforts — mais vous avez réussi. Beau travail !"
+msgstr ""
+"Ouf, cela a demandé des efforts — mais vous avez réussi. Beau travail !"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__phone
@@ -4369,7 +4372,8 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "This will assign leads to all members. Do you want to proceed?"
-msgstr "Ceci va assigner des pistes à tous les membres. Voulez-vous continuer ?"
+msgstr ""
+"Ceci va assigner des pistes à tous les membres. Voulez-vous continuer ?"
 
 #. module: crm
 #: model:digest.tip,name:crm.digest_tip_crm_0
@@ -4966,12 +4970,6 @@ msgid "incoming email"
 msgstr "e-mail entrant"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
-
-#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
 msgid "next %s"
@@ -5027,12 +5025,6 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "type"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "inconnu"
 
@@ -5047,6 +5039,12 @@ msgstr "adresse e-mail valide"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "numéro de téléphone valide"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "type"
 
 #~ msgid ""
 #~ "<t>\n"

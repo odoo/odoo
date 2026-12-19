@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-06 22:49+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-20/sale/"
@@ -1076,7 +1076,8 @@ msgstr ""
 #. module: sale
 #: model:res.groups,name:sale.group_warning_sale
 msgid "A warning can be set on a product or a customer (Sale)"
-msgstr "Прпедупреждение може да бъде настроено за продукт или клиент (продажба)"
+msgstr ""
+"Прпедупреждение може да бъде настроено за продукт или клиент (продажба)"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -1497,7 +1498,8 @@ msgstr ""
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
 
 #. module: sale
@@ -1580,6 +1582,7 @@ msgid "Cancel quotations"
 msgstr "Откажете оферти"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -1623,10 +1626,10 @@ msgstr ""
 "\n"
 "Ако искате да фактурирате въз основа на поръчани количества вместо това:\n"
 "   • За консумативи или складируеми продукти отворете продукта, отидете в "
-"раздела „Обща информация“ и променете „Политика на фактуриране“ от „"
-"Доставени количества“ на „Поръчани количества“.\n"
-"   • За услуги (и други продукти) променете „Политика на фактуриране“ на „"
-"Предплатено/Фиксирана цена“.\n"
+"раздела „Обща информация“ и променете „Политика на фактуриране“ от "
+"„Доставени количества“ на „Поръчани количества“.\n"
+"   • За услуги (и други продукти) променете „Политика на фактуриране“ на "
+"„Предплатено/Фиксирана цена“.\n"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -3708,8 +3711,8 @@ msgid ""
 "Once the quotation is confirmed, it becomes a sales order.<br> You will be "
 "able to create an invoice and collect the payment."
 msgstr ""
-"След като офертата бъде потвърдена, тя се превръща в поръчка за "
-"продажба.<br> Ще можете да създадете фактура и да съберете плащането."
+"След като офертата бъде потвърдена, тя се превръща в поръчка за продажба."
+"<br> Ще можете да създадете фактура и да съберете плащането."
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_res_company__portal_confirmation_pay
@@ -5012,7 +5015,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sale.view_sales_order_filter
 #, fuzzy
 msgid "Show all records whose next activity date is past"
-msgstr "Показване на всички записи, чиято следваща дата на активност е отминала"
+msgstr ""
+"Показване на всички записи, чиято следваща дата на активност е отминала"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -5529,7 +5533,8 @@ msgstr "Търговската поръчка е изтекла."
 #. odoo-python
 #: code:addons/sale/wizard/sale_make_invoice_advance.py:0
 msgid "The value of the down payment amount must be positive."
-msgstr "Стойността на размера на авансовото плащане трябва да бъде положителна."
+msgstr ""
+"Стойността на размера на авансовото плащане трябва да бъде положителна."
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.portal_my_quotations
@@ -6292,8 +6297,8 @@ msgid ""
 "a' }})"
 msgstr ""
 "{{ object.company_id.name }} {{ (object.get_portal_last_transaction().state "
-"== 'pending') and 'Чакаща поръчка' or 'Поръчка' }} (Референция {{ "
-"object.name or 'n/a' }})"
+"== 'pending') and 'Чакаща поръчка' or 'Поръчка' }} (Референция "
+"{{ object.name or 'n/a' }})"
 
 #. module: sale
 #: model:mail.template,subject:sale.email_template_proforma

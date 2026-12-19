@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-06 22:44+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -68,7 +68,8 @@ msgstr "# 產品"
 msgid ""
 "%(item_name)s: end date (%(end_date)s) should be after start date (%"
 "(start_date)s)"
-msgstr "%(item_name)s：結束日期（%(end_date)s）應在開始日期（%(start_date)s）之後"
+msgstr ""
+"%(item_name)s：結束日期（%(end_date)s）應在開始日期（%(start_date)s）之後"
 
 #. module: product
 #. odoo-python
@@ -129,8 +130,8 @@ msgid ""
 "        Note: this cannot be changed once the attribute is used on a product."
 msgstr ""
 "- 立即：屬性及屬性值加入至產品後，立即建立所有可能的款式變體。\n"
-"        - 動態：只在屬性及屬性值加入至銷售訂單時，才建立相應的每個款式變體"
-"。\n"
+"        - 動態：只在屬性及屬性值加入至銷售訂單時，才建立相應的每個款式變"
+"體。\n"
 "        - 從不：永遠不會為該屬性建立款式變體。\n"
 "        請留意：屬性一旦在任何產品上使用，此設定便不可更改。"
 
@@ -1394,6 +1395,7 @@ msgstr ""
 #. module: product
 #. odoo-python
 #: code:addons/product/models/res_company.py:0
+#: code:addons/product/models/res_partner.py:0
 msgid "Default"
 msgstr "預設"
 
@@ -3972,7 +3974,8 @@ msgstr "如果這條規則只能用於一個產品模板，則指定一個模板
 msgid ""
 "Specify the fixed amount to add or subtract (if negative) to the amount "
 "calculated with the discount."
-msgstr "指定一個固定金額，用以加至計算折扣在內的金額（如果為負數，則由該金額減去）。"
+msgstr ""
+"指定一個固定金額，用以加至計算折扣在內的金額（如果為負數，則由該金額減去）。"
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__price_max_margin
@@ -5062,7 +5065,8 @@ msgstr ""
 msgid ""
 "You cannot move the attribute %(attribute)s from the product %(product_src)s "
 "to the product %(product_dest)s."
-msgstr "不可將屬性 %(attribute)s 從產品 %(product_src)s 移動至產品 %(product_dest)s。"
+msgstr ""
+"不可將屬性 %(attribute)s 從產品 %(product_src)s 移動至產品 %(product_dest)s。"
 
 #. module: product
 #. odoo-python
@@ -5475,12 +5479,6 @@ msgid ""
 msgstr ""
 
 #. module: product
-#. odoo-python
-#: code:addons/product/models/product_attribute.py:0
-msgid "attribute_id"
-msgstr "attribute_id"
-
-#. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "csv"
@@ -5600,6 +5598,9 @@ msgstr "到"
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "xlsx"
 msgstr "xlsx"
+
+#~ msgid "attribute_id"
+#~ msgstr "attribute_id"
 
 #~ msgid "'Products packaging - %s' % (object.uom_id.name)"
 #~ msgstr "'產品包裝 - %s' % (object.uom_id.name)"

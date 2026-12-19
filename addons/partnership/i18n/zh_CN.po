@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:24+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-09 04:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -40,17 +40,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:partnership.field_res_partner_grade__active
 msgid "Active"
 msgstr "启用"
-
-#. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_grade_partners
-msgid "Add this grade to a partner or member."
-msgstr "为合作伙伴或成员添加此等级。"
-
-#. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_pricelist_partners
-msgid ""
-"Add this pricelist to a grade in order to assign it to a partner or a member."
-msgstr "将此价格表添加到等级中，以便将其分配给合作伙伴或成员。"
 
 #. module: partnership
 #: model_terms:ir.ui.view,arch_db:partnership.res_partner_grade_view_search
@@ -205,12 +194,6 @@ msgid "Name used to refer to affiliates: partners, members, alumnis, etc..."
 msgstr "用于表示关联人士的名称：合作伙伴、会员、校友等"
 
 #. module: partnership
-#: model_terms:ir.actions.act_window,help:partnership.action_grade_partners
-#: model_terms:ir.actions.act_window,help:partnership.action_pricelist_partners
-msgid "No data yet!"
-msgstr "暂无资料！"
-
-#. module: partnership
 #: model:ir.model,name:partnership.model_res_partner_grade
 msgid "Partner Grade"
 msgstr "合作伙伴等级"
@@ -290,8 +273,8 @@ msgid ""
 "You are trying to assign two different pricelists (one directly and one from "
 "grade (%(grade_name)s))."
 msgstr ""
-"您正在尝试分配两个不同的价目表（一个直接指定，一个来自等级 (%(grade_name)s)）"
-"。"
+"您正在尝试分配两个不同的价目表（一个直接指定，一个来自等级 (%"
+"(grade_name)s)）。"
 
 #. module: partnership
 #. odoo-python
@@ -299,9 +282,21 @@ msgstr ""
 msgid ""
 "You cannot confirm Sale Order %(sale_order_name)s because there are products "
 "assigning different grades."
-msgstr "您无法确认销售订单 %(sale_order_name)s，因为其中有产品分配了不同的等级。"
+msgstr ""
+"您无法确认销售订单 %(sale_order_name)s，因为其中有产品分配了不同的等级。"
 
 #. module: partnership
 #: model_terms:ir.ui.view,arch_db:partnership.view_partner_grade_form
 msgid "e.g. Gold Partner"
 msgstr "例如：金牌合作伙伴"
+
+#~ msgid "Add this grade to a partner or member."
+#~ msgstr "为合作伙伴或成员添加此等级。"
+
+#~ msgid ""
+#~ "Add this pricelist to a grade in order to assign it to a partner or a "
+#~ "member."
+#~ msgstr "将此价格表添加到等级中，以便将其分配给合作伙伴或成员。"
+
+#~ msgid "No data yet!"
+#~ msgstr "暂无资料！"

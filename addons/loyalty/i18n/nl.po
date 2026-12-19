@@ -8,11 +8,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:24+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 01:14+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
-"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-20/loyalty/"
-"nl/>\n"
+"Language-Team: Dutch <https://translate.odoo.com/projects/odoo-20/loyalty/nl/"
+">\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -289,8 +289,8 @@ msgstr ""
 "t/m <t t-out=\"format_date(object.expiration_date) or ''\">05/05/2021</t></"
 "h3>\n"
 "                </div>\n"
-"                <div style=\"padding:0; margin-top:20px;padding-"
-"bottom:10px;\">\n"
+"                <div style=\"padding:0; margin-top:20px;padding-bottom:10px;"
+"\">\n"
 "                    <table role=\"presentation\" border=\"0\" "
 "cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"border-"
 "collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;\">\n"
@@ -301,13 +301,14 @@ msgstr ""
 "                                    <tr>\n"
 "                                        <td align=\"center\" style=\"border-"
 "radius: 5px; background-color: #999999;\">\n"
-"                                            <a t-attf-href=\"{{ "
-"object.get_base_url() }}/shop\" target=\"_blank\" t-attf-style=\"text-"
-"decoration:none; font-family:arial, 'helvetica neue', helvetica, sans-serif; "
-"font-size:18px; color: {{object.company_id.email_primary_color or '#FFFFFF'}}"
-"; border: 1px solid {{object.company_id.email_secondary_color or '#875A7B'}}"
-"; padding:12px 18px; display:inline-block; background-color: {"
-"{object.company_id.email_secondary_color or '#875A7B'}}; border-radius:5px; "
+"                                            <a t-attf-"
+"href=\"{{ object.get_base_url() }}/shop\" target=\"_blank\" t-attf-"
+"style=\"text-decoration:none; font-family:arial, 'helvetica neue', "
+"helvetica, sans-serif; font-size:18px; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; border: 1px solid "
+"{{object.company_id.email_secondary_color or '#875A7B'}}; padding:12px 18px; "
+"display:inline-block; background-color: "
+"{{object.company_id.email_secondary_color or '#875A7B'}}; border-radius:5px; "
 "font-style:normal; line-height:26px; width:auto; text-align:center\">Nu "
 "verzilveren!</a>\n"
 "                                        </td>\n"
@@ -331,7 +332,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_rule_view_kanban
 msgid "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/>"
-msgstr "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Producten\"/>"
+msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Producten\"/>"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_rule_view_kanban
@@ -339,8 +341,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/"
 "><span>All Products</span>"
 msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/><span>"
-"Alle producten</span>"
+"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/"
+"><span>Alle producten</span>"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
@@ -349,8 +351,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"inventory_2\" title=\"Product Categories\"/"
 ">"
 msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"inventory_2\" "
-"title=\"Productcategorieën\"/>"
+"<i class=\"oi oi-fw\" data-icon=\"inventory_2\" title=\"Productcategorieën\"/"
+">"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
@@ -386,8 +388,8 @@ msgstr ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"program_type != 'loyalty'\">Klantenkaarten</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"program_type not in ('promotion', 'buy_x_get_y')\">Promo's</span>"
-"\n"
+"invisible=\"program_type not in ('promotion', 'buy_x_get_y')\">Promo's</"
+"span>\n"
 "                                <span class=\"o_stat_text\" "
 "invisible=\"program_type != 'promo_code'\">Korting</span>\n"
 "                                <span class=\"o_stat_text\" "
@@ -543,8 +545,8 @@ msgstr ""
 "\n"
 "        <t t-foreach=\"object.program_id.reward_ids\" t-as=\"reward\">\n"
 "            <t t-if=\"reward.required_points &lt;= object.points\">\n"
-"                <span t-attf-style=\"font-size: 50px; color: {"
-"{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
+"                <span t-attf-style=\"font-size: 50px; color: "
+"{{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
 "weight: bold;\" t-out=\"reward.description\">Beschrijving van de beloning</"
 "span>\n"
 "                <br>\n"
@@ -556,13 +558,13 @@ msgstr ""
 "    <td valign=\"top\" style=\"text-align: center; font-size: 14px;\">\n"
 "        Gebruik deze promotiecode\n"
 "        <t t-if=\"object.expiration_date\">\n"
-"            vóór <t t-out=\"format_date(object.expiration_date) or ''\">16-"
-"06-2021</t>\n"
+"            vóór <t t-out=\"format_date(object.expiration_date) or "
+"''\">16-06-2021</t>\n"
 "        </t>\n"
 "        <p style=\"margin-top: 16px;\">\n"
 "            <strong style=\"padding: 16px 8px 16px 8px; border-radius: 3px; "
-"background-color: #F1F1F1;\" t-out=\"object.code or ''\">"
-"15637502648479132902</strong>\n"
+"background-color: #F1F1F1;\" t-out=\"object.code or "
+"''\">15637502648479132902</strong>\n"
 "        </p>\n"
 "        <t t-foreach=\"object.program_id.rule_ids\" t-as=\"rule\">\n"
 "            <t t-if=\"rule.minimum_qty not in [0, 1]\">\n"
@@ -1296,6 +1298,12 @@ msgstr "Gratis product - %s"
 #: model:loyalty.reward,description:loyalty.3_cabinets_plus_1_free_reward
 msgid "Free Product - Large Cabinet"
 msgstr "Gratis product - Grote kast"
+
+#. module: loyalty
+#. odoo-python
+#: code:addons/loyalty/models/loyalty_reward.py:0
+msgid "Free Product - [%(products)s, and %(count)s more]"
+msgstr ""
 
 #. module: loyalty
 #. odoo-python
@@ -2052,7 +2060,8 @@ msgstr "Geselecteerde klanten"
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_program.py:0
 msgid "Sell gift cards that people can use to buy products."
-msgstr "Verkoop cadeaubonnen die mensen kunnen gebruiken om producten te kopen."
+msgstr ""
+"Verkoop cadeaubonnen die mensen kunnen gebruiken om producten te kopen."
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_card_view_tree
@@ -2505,12 +2514,6 @@ msgid "loyalty Reward"
 msgstr "loyaliteitsbeloning"
 
 #. module: loyalty
-#. odoo-python
-#: code:addons/loyalty/models/loyalty_rule.py:0
-msgid "money"
-msgstr "bankbiljet"
-
-#. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
 msgid "on the cheapest product"
 msgstr "op het goedkoopste product"
@@ -2600,6 +2603,9 @@ msgstr "x"
 #: code:addons/loyalty/models/loyalty_reward.py:0
 msgid "your order"
 msgstr "je order"
+
+#~ msgid "money"
+#~ msgstr "bankbiljet"
 
 #~ msgid ""
 #~ "<div style=\"padding: 10px; background-color: white;\" class=\"o-mail-"

@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-06 22:43+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/product/"
@@ -241,8 +241,8 @@ msgid ""
 "<a href=\"/contactus\" class=\"mb-2 btn btn-primary "
 "o_translate_inline\">Contact Us</a>"
 msgstr ""
-"<a href=\"/contactus\" class=\"mb-2 btn btn-primary o_translate_inline\">"
-"Contactez-nous</a>"
+"<a href=\"/contactus\" class=\"mb-2 btn btn-primary "
+"o_translate_inline\">Contactez-nous</a>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -1431,6 +1431,7 @@ msgstr "Diminuer la quantité"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/res_company.py:0
+#: code:addons/product/models/res_partner.py:0
 msgid "Default"
 msgstr "Par défaut"
 
@@ -4256,9 +4257,9 @@ msgid ""
 "is not equivalent to \"%(existing_values)s\" for \"%(external_id)s\", \"%"
 "(id)s\""
 msgstr ""
-"Le produit existant a une valeur d’attribut différente. \"%(imported_values)"
-"s\" n’est pas équivalent à \"%(existing_values)s\" pour \"%(external_id)s\", "
-"\"%(id)s\""
+"Le produit existant a une valeur d’attribut différente. \"%"
+"(imported_values)s\" n’est pas équivalent à \"%(existing_values)s\" pour \"%"
+"(external_id)s\", \"%(id)s\""
 
 #. module: product
 #: model_terms:product.template,website_description:product.product_product_4_product_template
@@ -4966,7 +4967,8 @@ msgstr "À quoi s'attendre ?"
 #. module: product
 #: model:ir.model.fields,help:product.field_product_pricelist_item__is_plain_discount
 msgid "Whether the rule lowers the price by exactly its discount percentage."
-msgstr "Indique si la règle réduit le prix exactement du pourcentage de remise."
+msgstr ""
+"Indique si la règle réduit le prix exactement du pourcentage de remise."
 
 #. module: product
 #: model:ir.model.fields,help:product.field_product_tag__visible_to_customers
@@ -5661,12 +5663,6 @@ msgstr ""
 "^FO0,13^A0N,30^FB457,1,0,C^FH^FD"
 
 #. module: product
-#. odoo-python
-#: code:addons/product/models/product_attribute.py:0
-msgid "attribute_id"
-msgstr "attribute_id"
-
-#. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "csv"
@@ -5786,6 +5782,9 @@ msgstr "au"
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "xlsx"
 msgstr "xlsx"
+
+#~ msgid "attribute_id"
+#~ msgstr "attribute_id"
 
 #~ msgid "'Products packaging - %s' % (object.uom_id.name)"
 #~ msgstr "'Emballage des produits - %s' % (object.uom_id.name)"

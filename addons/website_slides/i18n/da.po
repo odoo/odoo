@@ -16,7 +16,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 18:12+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
@@ -284,9 +284,9 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-size: 13px;\"> <p "
 "style=\"margin: 0px; padding: 0px; font-size: 13px;\"> Hej<br><br> Du er "
-"blevet tilmeldt et nyt kursus: <t t-out=\"object.channel_id.name or ''\">"
-"Grundlæggende havearbejde</t>. </p> </div> <div style=\"margin: 32px 0px "
-"32px 0px;\"> <a t-att-href=\"object.invitation_link\" style=\"background-"
+"blevet tilmeldt et nyt kursus: <t t-out=\"object.channel_id.name or "
+"''\">Grundlæggende havearbejde</t>. </p> </div> <div style=\"margin: 32px "
+"0px 32px 0px;\"> <a t-att-href=\"object.invitation_link\" style=\"background-"
 "color: #875A7B; padding: 8px 16px 8px 16px; text-decoration: none; color: "
 "#fff; border-radius: 5px; font-size:13px;\"> <t t-if=\"enroll_mode\"> Klik "
 "her for at starte kurset </t> <t t-else=\"\"> Klik her for at komme i gang </"
@@ -366,14 +366,14 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\"> <div style=\"margin: 0px; "
 "padding: 0px; font-size: 13px;\"> <p style=\"margin: 0px;\">Hej <t t-"
-"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br> <p><b>"
-"Tillykke!</b></p> <p>Du har gennemført kurset <b t-"
+"out=\"object.partner_id.name or ''\">Brandon Freeman</t>,</p><br> "
+"<p><b>Tillykke!</b></p> <p>Du har gennemført kurset <b t-"
 "out=\"object.channel_id.name or ''\">Grundlæggende havearbejde</b></p> <p>Se "
 "de andre tilgængelige kurser.</p><br> <div style=\"padding: 16px 8px 16px "
 "8px; text-align: center;\"> <a href=\"/slides\" t-attf-style=\"background-"
 "color: {{object.channel_id.user_id.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{object.channel_id.user_id.company_id.email_primary_color or '#FFFFFF'}}; "
 "border-radius: 5px;\"> Udforsk kurser </a> </div> God fornøjelse med dette "
 "eksklusive indhold! <t t-if=\"object.channel_id.user_id.signature\"> <br> "
 "<div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"><t t-"
@@ -427,8 +427,8 @@ msgstr ""
 "margin: 16px;\"> </a> </div> <div style=\"padding: 16px 8px 16px 8px; text-"
 "align: center;\"> <a t-att-href=\"object.website_absolute_url\" t-attf-"
 "style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\"> "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\"> "
 "Se <strong t-out=\"object.name or ''\">Dokument</strong></a> </div> <t t-"
 "if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br data-o-mail-"
 "quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div> </t> "
@@ -476,17 +476,17 @@ msgstr ""
 "0px; font-size: 13px;\"> Hej<br><br> <t t-out=\"user.name or ''\">Mitchell "
 "Admin</t> har delt <t t-out=\"object.slide_category or ''\">dokumentet</t> "
 "<strong t-out=\"object.name or ''\">Træer</strong> med dig! </p><div "
-"style=\"margin: 16px 8px 16px 8px; text-align: center;\"> <a t-att-href=\""
-"(object.website_share_url + '?fullscreen=1') if ctx.get('fullscreen') else "
-"object.website_share_url\"> <img t-att-alt=\"object.name\" t-att-"
+"style=\"margin: 16px 8px 16px 8px; text-align: center;\"> <a t-att-"
+"href=\"(object.website_share_url + '?fullscreen=1') if ctx.get('fullscreen') "
+"else object.website_share_url\"> <img t-att-alt=\"object.name\" t-att-"
 "src=\"object.get_image_1024_src()\" style=\"height:auto; width:150px; "
 "margin: 16px;\"> </a> </div> <div style=\"padding: 16px 8px 16px 8px; text-"
-"align: center;\"> <a t-att-href=\"(object.website_share_url + "
-"'?fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\" t-"
+"align: center;\"> <a t-att-href=\"(object.website_share_url + '?"
+"fullscreen=1') if ctx.get('fullscreen') else object.website_share_url\" t-"
 "attf-style=\"background-color: {{user.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;\">"
-"Se <strong t-out=\"object.name or ''\">Træer</strong></a> </div> <t t-"
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{user.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px;"
+"\">Se <strong t-out=\"object.name or ''\">Træer</strong></a> </div> <t t-"
 "if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br data-o-mail-"
 "quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t></div> </t> "
 "</div>\n"
@@ -544,12 +544,12 @@ msgstr ""
 "margin: 16px;\"> </a> </div> </t> <div style=\"padding: 16px 8px 16px 8px; "
 "text-align: center;\"> <a t-att-href=\"object.website_share_url\" t-attf-"
 "style=\"background-color: {{object.user_id.company_id.email_secondary_color "
-"or '#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
+"or '#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
 "radius: 5px;\">Se indhold</a> </div> God fornøjelse med dette eksklusive "
 "indhold! <t t-if=\"user.signature\"> <br> <div data-o-mail-quote=\"1\">--<br "
-"data-o-mail-quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</t>"
-"</div> </t> </div>\n"
+"data-o-mail-quote=\"1\"><t t-out=\"user.signature or ''\">Mitchell Admin</"
+"t></div> </t> </div>\n"
 "            "
 
 #. module: website_slides
@@ -1038,8 +1038,8 @@ msgid ""
 "<span class=\"text-muted text-truncate mw-100\" title=\"Ongoing\">Ongoing</"
 "span>"
 msgstr ""
-"<span class=\"text-muted text-truncate mw-100\" title=\"Ongoing\">"
-"Igangværende</span>"
+"<span class=\"text-muted text-truncate mw-100\" "
+"title=\"Ongoing\">Igangværende</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_view_kanban
@@ -1082,8 +1082,8 @@ msgstr ""
 "class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></span> <span "
 "id=\"next\" class=\"mx-1 mx-sm-2\" title=\"Næste slide\" aria-label=\"Næste "
 "slide\" role=\"button\"><i class=\"oi oi-filled\" data-"
-"icon=\"arrow_circle_right\"/></span> <span id=\"last\" class=\"mx-1 mx-sm-"
-"2\" title=\"Sidste slide\" aria-label=\"Sidste slide\" role=\"button\"><i "
+"icon=\"arrow_circle_right\"/></span> <span id=\"last\" class=\"mx-1 mx-"
+"sm-2\" title=\"Sidste slide\" aria-label=\"Sidste slide\" role=\"button\"><i "
 "class=\"oi\" data-icon=\"skip_next\"/></span>"
 
 #. module: website_slides
@@ -1125,8 +1125,8 @@ msgid ""
 "<span name=\"done_members_count_label\" class=\"text-muted text-truncate "
 "mw-100\" title=\"Finished\">Finished</span>"
 msgstr ""
-"<span name=\"done_members_count_label\" class=\"text-muted text-truncate mw-"
-"100\" title=\"Finished\">Fuldført</span>"
+"<span name=\"done_members_count_label\" class=\"text-muted text-truncate "
+"mw-100\" title=\"Finished\">Fuldført</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_channel_form
@@ -1134,8 +1134,8 @@ msgid ""
 "<span name=\"members_completed_count_label\" class=\"o_stat_text\">Finished</"
 "span>"
 msgstr ""
-"<span name=\"members_completed_count_label\" class=\"o_stat_text\">"
-"Afsluttet</span>"
+"<span name=\"members_completed_count_label\" "
+"class=\"o_stat_text\">Afsluttet</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_slide_form
@@ -1281,7 +1281,8 @@ msgstr "En skovl"
 #. module: website_slides
 #: model:ir.model.constraint,message:website_slides.constraint_slide_slide_exclusion_html_content_and_url
 msgid "A slide is either filled with a url or HTML content. Not both."
-msgstr "En slide er enten fyldt med en URL eller HTML-indhold. Ikke begge dele."
+msgstr ""
+"En slide er enten fyldt med en URL eller HTML-indhold. Ikke begge dele."
 
 #. module: website_slides
 #: model:slide.answer,text_value:website_slides.slide_slide_demo_0_4_question_1_1
@@ -3765,8 +3766,8 @@ msgid ""
 "Impossible to send emails. Select a \"Channel Share Template\" for courses %"
 "(course_names)s first"
 msgstr ""
-"Det er ikke muligt at sende e-mails. Vælg først en ‘skabelon til kanaladgang"
-"’ for kurser %(course_names)s"
+"Det er ikke muligt at sende e-mails. Vælg først en ‘skabelon til "
+"kanaladgang’ for kurser %(course_names)s"
 
 #. module: website_slides
 #. odoo-python
@@ -4805,8 +4806,8 @@ msgid ""
 msgstr ""
 "Valgfrit oversættelsessprog (ISO-kode), der vælges ved afsendelse af en e-"
 "mail. Hvis det ikke er angivet, bruges hovedkontaktens sprog. Det bør "
-"normalt være et pladsholderudtryk, der giver det rigtige sprog, f.eks. {{ "
-"object.partner_id.lang }}."
+"normalt være et pladsholderudtryk, der giver det rigtige sprog, f.eks. "
+"{{ object.partner_id.lang }}."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_channel_form
@@ -4878,7 +4879,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/website_slides/static/src/interactions/slide_like.js:0
 msgid "Please %(a_login_open)slogin%(a_login_close)s to vote for this lesson"
-msgstr "%(a_login_open)sLog ind%(a_login_close)s for at stemme på denne lektion"
+msgstr ""
+"%(a_login_open)sLog ind%(a_login_close)s for at stemme på denne lektion"
 
 #. module: website_slides
 #. odoo-python
@@ -5241,7 +5243,8 @@ msgstr "Ressource"
 #. odoo-python
 #: code:addons/website_slides/models/slide_slide_resource.py:0
 msgid "Resource %(resource_name)s is a link and should not contain a data file"
-msgstr "Ressource %(resource_name)s er et link og bør ikke indeholde en datafil"
+msgstr ""
+"Ressource %(resource_name)s er et link og bør ikke indeholde en datafil"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_resource__resource_type
@@ -6344,7 +6347,8 @@ msgstr "URL på Google Drev-filen eller URL på YouTube-videoen"
 #. odoo-python
 #: code:addons/website_slides/wizard/slide_channel_invite.py:0
 msgid "Unable to post message, please configure the sender's email address."
-msgstr "Kan ikke sende beskeder. Konfigurér venligst afsenderens e-mailadresse."
+msgstr ""
+"Kan ikke sende beskeder. Konfigurér venligst afsenderens e-mailadresse."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_channel_partner_view_tree
@@ -6718,8 +6722,8 @@ msgid ""
 "Welcome on your course's home page. It's still empty for now. Click on "
 "\"<b>New</b>\" to write your first course."
 msgstr ""
-"Velkommen til din kursushjemmeside. Den er stadig tom for nu. Klik på \"<b>"
-"Ny</b>\" for at oprette dit første kursus."
+"Velkommen til din kursushjemmeside. Den er stadig tom for nu. Klik på "
+"\"<b>Ny</b>\" for at oprette dit første kursus."
 
 #. module: website_slides
 #: model:slide.question,question:website_slides.slide_slide_demo_0_4_question_0
@@ -7330,12 +7334,6 @@ msgid "sign in"
 msgstr "log ind"
 
 #. module: website_slides
-#. odoo-python
-#: code:addons/website_slides/models/gamification_karma_tracking.py:0
-msgid "slide.channel"
-msgstr "slide.channel"
-
-#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
 msgid "start"
 msgstr "start"
@@ -7415,3 +7413,6 @@ msgstr "{{ user.name }} delte et {{ object.slide_category }} med dig!"
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 msgid "└<span class=\"ms-1\">Uncategorized</span>"
 msgstr "└<span class=\"ms-1\">Ukategoriseret</span>"
+
+#~ msgid "slide.channel"
+#~ msgstr "slide.channel"

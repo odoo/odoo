@@ -16,8 +16,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-07 00:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 11:35+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/nl/>\n"
@@ -342,8 +342,8 @@ msgstr ""
 "                        <t t-else=\"\">Hallo,</t>\n"
 "                    </div>\n"
 "                    <br>\n"
-"                    <div>Bedankt voor je aankoop bij <t t-out=\"store_name\">"
-"Naam van de winkel</t>!</div>\n"
+"                    <div>Bedankt voor je aankoop bij <t t-"
+"out=\"store_name\">Naam van de winkel</t>!</div>\n"
 "                    <div>In de bijlage vind je je bon de aankoop op <span><t "
 "t-out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
 "MMMM&quot;,                          lang_code=lg) or ''\">datum</t> <t t-"
@@ -416,9 +416,9 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Beste %(client_name)s,<br/>Hier is je aankoopbewijs %(is_invoiced)svoor"
-"             %(pos_name)s voor een bedrag van %(amount)s bij %(company_name)"
-"s. </p>"
+"<p>Beste %(client_name)s,<br/>Hier is je aankoopbewijs %"
+"(is_invoiced)svoor             %(pos_name)s voor een bedrag van %(amount)s "
+"bij %(company_name)s. </p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -621,7 +621,7 @@ msgstr "? Klikken op *Bevestigen* bevestigd de betaling."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "A customer is required on the order to create an invoice."
-msgstr ""
+msgstr "Er is een klant vereist op de order om een factuur aan te maken."
 
 #. module: point_of_sale
 #. odoo-python
@@ -1305,12 +1305,8 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"Er is een fout opgetreden bij het afsluiten van de sessie. Maar maak je geen "
-"zorgen, niet-gesynchroniseerde bestellingen zullen beschikbaar zijn in de "
-"volgende sessie.\n"
-"De pagina wordt nu opnieuw geladen."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1413,13 +1409,13 @@ msgstr "Weet je zeker dat de klant wilt betalen"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to cancel the ongoing payment?"
-msgstr ""
+msgstr "Weet je zeker dat je de lopende betaling wilt annuleren?"
 
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/screens/payment_screen/payment_screen.js:0
 msgid "Are you sure you want to force the ongoing payment?"
-msgstr ""
+msgstr "Weet je zeker dat je de lopende betaling wilt forceren?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4168,7 +4164,7 @@ msgstr ""
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "Fiscalization"
-msgstr ""
+msgstr "Fiscalisering"
 
 #. module: point_of_sale
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_preset__service_fee_type__fixed
@@ -4358,7 +4354,8 @@ msgstr "Cadeaubon"
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_category__sequence
 msgid "Gives the sequence order when displaying a list of product categories."
-msgstr "Geeft de volgorde weer waarin de productcategorieën worden weergegeven."
+msgstr ""
+"Geeft de volgorde weer waarin de productcategorieën worden weergegeven."
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__module_pos_discount
@@ -5019,8 +5016,8 @@ msgid ""
 "order(s)?"
 msgstr ""
 "Het lijkt erop dat de kassaorder(s) %(order_ref)s geen klant hebben. \n"
-"Wil je %(customer_name)s instellen als klant voor de geselecteerde kassaorder"
-"(s)?"
+"Wil je %(customer_name)s instellen als klant voor de geselecteerde "
+"kassaorder(s)?"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6562,7 +6559,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "Only administrators can edit receipt headers and footers"
-msgstr "Enkel beheerders kunnen de kopteksten en voetnota's van bonnen wijzigen"
+msgstr ""
+"Enkel beheerders kunnen de kopteksten en voetnota's van bonnen wijzigen"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_config__only_round_cash_method
@@ -9734,7 +9732,7 @@ msgstr "Sommige orders worden reeds gefactureerd. Probeer later opnieuw."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_session.py:0
 msgid "Some orders are not globally invoiced."
-msgstr ""
+msgstr "Sommige orders worden niet gegroepeerd gefactureerd."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10508,6 +10506,9 @@ msgid ""
 "to %(total)s because they were changed on another device. The order stays "
 "open until the difference is settled."
 msgstr ""
+"De order is gevalideerd met een totaal van %(paid)s, maar de regels bedragen "
+"nu %(total)s omdat ze op een ander apparaat zijn gewijzigd. De bestelling "
+"blijft open totdat het verschil is verrekend."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10542,6 +10543,9 @@ msgid ""
 "payments cannot be posted.\n"
 "Set an outstanding account on it."
 msgstr ""
+"De betaalmethode %(payment_method)s heeft geen rekening betalingen onderweg, "
+"waardoor de betalingen niet kunnen worden geboekt.\n"
+"Stel hiervoor een rekening betalingen onderweg in."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10711,10 +10715,9 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
 msgstr ""
-"De sessie wordt afgesloten door een andere gebruiker. De pagina wordt "
-"opnieuw geladen."
 
 #. module: point_of_sale
 #. odoo-python
@@ -10725,7 +10728,7 @@ msgstr "De starttijd moet vóór de eindtijd liggen."
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "The time at which the POS will post its accounting entries."
-msgstr ""
+msgstr "Het tijdstip waarop de kassa zijn boekingen uitvoert."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11040,6 +11043,7 @@ msgstr "Deze operatie verwijdert alle ${...}"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Deze optie of combinatie van opties is niet beschikbaar"
 
@@ -11066,7 +11070,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This order is being cancelled, please wait a moment."
-msgstr ""
+msgstr "Deze order wordt geannuleerd, even geduld."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11074,6 +11078,8 @@ msgstr ""
 msgid ""
 "This order is currently syncing, please wait a moment before cancelling it."
 msgstr ""
+"Deze order wordt momenteel gesynchroniseerd. Wacht even voordat je deze "
+"annuleert."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11108,7 +11114,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/models/pos_payment_method.js:0
 msgid "This payment method is currently in use."
-msgstr ""
+msgstr "Deze betaalmethode is momenteel in gebruik."
 
 #. module: point_of_sale
 #. odoo-python
@@ -11342,7 +11348,6 @@ msgstr "Totale korting"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
-#, fuzzy
 msgid "Total Items"
 msgstr "Totaal aantal items"
 
@@ -11733,6 +11738,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Waarde"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -12252,7 +12263,6 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/opening_control_popup/opening_control_popup.xml:0
-#, fuzzy
 msgid "You have"
 msgstr "Je hebt"
 
@@ -12375,7 +12385,7 @@ msgstr "en"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
 msgid "at"
-msgstr ""
+msgstr "om"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_validation_screen
@@ -12387,18 +12397,6 @@ msgstr "alvorens verder te gaan."
 #: code:addons/point_of_sale/controllers/main.py:0
 msgid "by Email"
 msgstr "per e-mail"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "cash_machine"
-msgstr "cash_machine"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "default_preset_id"
-msgstr "default_preset_id"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12507,12 +12505,6 @@ msgid "email placeholder"
 msgstr "e-mail placeholder"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "external_qr"
-msgstr "external_qr"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
 msgid "failed. Please try again"
@@ -12556,13 +12548,6 @@ msgstr "http://[printer_ip]/cgi-bin/epos/service.cgi?devid=local_printer"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "iOS devices (iPad, iPhones) are not compatible yet."
 msgstr "iOS-apparaten (iPad, iPhones) zijn nog niet compatibel."
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "id"
-msgstr "id"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12674,12 +12659,6 @@ msgid "point_of_sale.use_lna"
 msgstr "point_of_sale.use_lna"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "preset_id"
-msgstr "preset_id"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "qx9h1"
 msgstr "qx9h1"
@@ -12689,12 +12668,6 @@ msgstr "qx9h1"
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "return"
 msgstr "terug"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "terminal"
-msgstr "terminal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12726,6 +12699,40 @@ msgstr "met een waarde van"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "Er is een fout opgetreden bij het afsluiten van de sessie. Maar maak je "
+#~ "geen zorgen, niet-gesynchroniseerde bestellingen zullen beschikbaar zijn "
+#~ "in de volgende sessie.\n"
+#~ "De pagina wordt nu opnieuw geladen."
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr ""
+#~ "De sessie wordt afgesloten door een andere gebruiker. De pagina wordt "
+#~ "opnieuw geladen."
+
+#~ msgid "cash_machine"
+#~ msgstr "cash_machine"
+
+#~ msgid "default_preset_id"
+#~ msgstr "default_preset_id"
+
+#~ msgid "external_qr"
+#~ msgstr "external_qr"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "preset_id"
+#~ msgstr "preset_id"
+
+#~ msgid "terminal"
+#~ msgstr "terminal"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"

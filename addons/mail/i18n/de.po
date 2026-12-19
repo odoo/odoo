@@ -20,8 +20,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
-"PO-Revision-Date: 2026-12-07 15:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 09:35+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/mail/de/"
 ">\n"
@@ -2526,7 +2526,7 @@ msgstr "Anhanglinks"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/store_service.js:0
 msgid "Attachment not found"
-msgstr ""
+msgstr "Anhang nicht gefunden"
 
 #. module: mail
 #. odoo-javascript
@@ -4756,6 +4756,11 @@ msgid "Default User"
 msgstr "Standardbenutzer"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -5119,6 +5124,7 @@ msgstr "Warnung verwerfen"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -6980,6 +6986,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -8815,7 +8822,7 @@ msgstr "Als erledigt markieren"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Mark as read"
-msgstr ""
+msgstr "Als gelesen markieren"
 
 #. module: mail
 #. odoo-javascript
@@ -10515,7 +10522,7 @@ msgstr "Karte öffnen"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Open document"
-msgstr ""
+msgstr "Dokument öffnen"
 
 #. module: mail
 #. odoo-javascript
@@ -16401,13 +16408,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to delete this attachment."
-msgstr ""
+msgstr "Sie sind nicht berechtigt, diesen Anhang zu löschen."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Sie sind nicht berechtigt, diese geplante Nachricht zu versenden"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -17173,12 +17186,6 @@ msgid "has just assigned you the following activity on document"
 msgstr "hat Ihnen gerade die folgende Aktivität für das Dokument zugewiesen"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -17539,6 +17546,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 Privat"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid "Only administrators can modify 'model' and 'res_id' fields."
 #~ msgstr ""

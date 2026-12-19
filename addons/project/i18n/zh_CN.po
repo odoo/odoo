@@ -20,8 +20,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-09 04:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 03:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/project/zh_Hans/>\n"
@@ -348,16 +348,16 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\">"
-"</t>\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()"
+"\"></t>\n"
 "    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"></t>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "    <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
-"                <t t-out=\"partner.name or ''\">Brandon Freeman</t>，您好"
-"：<br><br>\n"
+"                <t t-out=\"partner.name or ''\">Brandon Freeman</t>，您好："
+"<br><br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                您好：<br><br>\n"
@@ -420,9 +420,9 @@ msgstr ""
 "            </t>\n"
 "            <t t-if=\"object.stage_id.rating_status == 'periodic'\">\n"
 "                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
-"color: #454748;\">只要任务处于<b t-out=\"object.stage_id.name or ''\">进行"
-"中</b>阶段，系统就会<b t-out=\"object.stage_id.rating_status_period or ''\">"
-"每周</b>发送此满意度调查。</span>\n"
+"color: #454748;\">只要任务处于<b t-out=\"object.stage_id.name or ''\">进行中"
+"</b>阶段，系统就会<b t-out=\"object.stage_id.rating_status_period or ''\">每"
+"周</b>发送此满意度调查。</span>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td><br>此致，</td></tr>\n"
@@ -431,19 +431,19 @@ msgstr ""
 "t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"opacity: 0.5;\">\n"
-"            <t t-out=\"object.project_id.company_id.phone or ''\">1 650-123-"
-"4567</t>\n"
+"            <t t-out=\"object.project_id.company_id.phone or ''\">1 "
+"650-123-4567</t>\n"
 "            <t t-if=\"object.project_id.company_id.email\">\n"
-"                | <a t-attf-href=\"mailto:{{ "
-"object.project_id.company_id.email }}\" style=\"text-decoration:none; color: "
-"#454748;\" t-out=\"object.project_id.company_id.email or ''\">"
-"info@yourcompany.com</a>\n"
+"                | <a t-attf-href=\"mailto:"
+"{{ object.project_id.company_id.email }}\" style=\"text-decoration:none; "
+"color: #454748;\" t-out=\"object.project_id.company_id.email or "
+"''\">info@yourcompany.com</a>\n"
 "            </t>\n"
 "            <t t-if=\"object.project_id.company_id.website\">\n"
 "                | <a t-attf-href=\"{{ object.project_id.company_id.website }}"
 "\" style=\"text-decoration:none; color: #454748;\" t-"
-"out=\"object.project_id.company_id.website or ''\">http://www.example.com</a>"
-"\n"
+"out=\"object.project_id.company_id.website or ''\">http://www.example.com</"
+"a>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "    </tbody>\n"
@@ -472,8 +472,8 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    尊敬的<t t-out=\"object.partner_id.name or '客户'\">Brandon Freeman</t>"
-"：<br>\n"
+"    尊敬的<t t-out=\"object.partner_id.name or '客户'\">Brandon Freeman</t>："
+"<br>\n"
 "    很高兴通知您，我们已顺利完成“<strong t-out=\"object.name or ''\">装修</"
 "strong>”项目。\n"
 "    <t t-if=\"user.signature\">\n"
@@ -606,8 +606,8 @@ msgid ""
 "<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"Project "
 "Manager\" title=\"Project Manager\" data-tooltip=\"Project Manager\"/>"
 msgstr ""
-"<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"项目管理"
-"员\" title=\"项目管理员\" data-tooltip=\"项目管理员\"/>"
+"<i class=\"oi oi-filled me-2\" data-icon=\"person\" aria-label=\"项目管理员"
+"\" title=\"项目管理员\" data-tooltip=\"项目管理员\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_milestone_view_kanban
@@ -659,8 +659,8 @@ msgid ""
 "title=\"Unhappy\"/>"
 msgstr ""
 "<i class=\"oi oi-fw o_button_icon text-success\" data-"
-"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"满"
-"意\"/>\n"
+"icon=\"sentiment_satisfied\" invisible=\"rating_avg &lt; 3.66\" title=\"满意"
+"\"/>\n"
 "<i class=\"oi oi-fw o_button_icon text-warning\" data-"
 "icon=\"sentiment_neutral\" invisible=\"rating_avg &lt; 2.33 or rating_avg "
 "&gt;= 3.66\" title=\"一般\"/>\n"
@@ -1094,8 +1094,8 @@ msgid ""
 "Add internal users as team members to give them access to the project. They "
 "can also access tasks they follow."
 msgstr ""
-"将内部用户添加为团队成员，让他们可以访问该项目。他们也可以访问自己关注的任务"
-"。"
+"将内部用户添加为团队成员，让他们可以访问该项目。他们也可以访问自己关注的任"
+"务。"
 
 #. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_3
@@ -1612,8 +1612,8 @@ msgid ""
 "Choose a <b>name</b> for your project. <i>It can be anything you want: the "
 "name of a customer, of a product, of a team, of a construction site, etc.</i>"
 msgstr ""
-"为您的项目选择 1 个<b>名称</b>。<i>可以是任何您想要的名称：客户名称、产品名称"
-"、团队名称、建筑工地名称等。</i>"
+"为您的项目选择 1 个<b>名称</b>。<i>可以是任何您想要的名称：客户名称、产品名"
+"称、团队名称、建筑工地名称等。</i>"
 
 #. module: project
 #. odoo-javascript
@@ -2035,7 +2035,8 @@ msgid ""
 "Customers propose feedbacks by email; Odoo creates tasks automatically, and "
 "you can\n"
 "      communicate on the task directly."
-msgstr "客户通过电子邮件提出反馈；Odoo 会自动创建任务，您可以直接在任务上进行沟通。"
+msgstr ""
+"客户通过电子邮件提出反馈；Odoo 会自动创建任务，您可以直接在任务上进行沟通。"
 
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_task_type__rating_status_period__daily
@@ -2075,7 +2076,8 @@ msgstr "该项目结束的日期。在查看项目的计划时，会考虑到项
 msgid ""
 "Date on which this task was last assigned (or unassigned). Based on this, "
 "you can get statistics on the time it usually takes to assign tasks."
-msgstr "该任务上次指派（或未指派）的日期。据此，您可以统计出指派任务通常所需的时间。"
+msgstr ""
+"该任务上次指派（或未指派）的日期。据此，您可以统计出指派任务通常所需的时间。"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project_stage__rotting_threshold_days
@@ -2775,8 +2777,8 @@ msgid ""
 "If enabled, this stage will be displayed as folded in the Kanban and List "
 "views of your projects. Projects in a folded stage are considered as closed."
 msgstr ""
-"启用后，此阶段在看板和列表视图中将显示为折叠状态，且其中的项目将被视为已关闭"
-"。"
+"启用后，此阶段在看板和列表视图中将显示为折叠状态，且其中的项目将被视为已关"
+"闭。"
 
 #. module: project
 #: model:ir.model.fields,help:project.field_project_project_stage__mail_template_id
@@ -3148,7 +3150,8 @@ msgid ""
 "Manage the lifecycle of your project using the kanban view. Add newly "
 "acquired projects,\n"
 "      assign them and use the"
-msgstr "使用看板视图管理项目的整个生命周期。添加新获取的项目，为其指派人员，并使用"
+msgstr ""
+"使用看板视图管理项目的整个生命周期。添加新获取的项目，为其指派人员，并使用"
 
 #. module: project
 #. odoo-javascript
@@ -3745,8 +3748,8 @@ msgid ""
 "necessarily the model given by alias_model_id (example: project "
 "(parent_model) and task (model))"
 msgstr ""
-"拥有别名的母项模型。拥有别名参考的模型不一定是alias_model_id给出的模型（例如"
-"：project(parent_model) 和任务 (模型)）"
+"拥有别名的母项模型。拥有别名参考的模型不一定是alias_model_id给出的模型（例"
+"如：project(parent_model) 和任务 (模型)）"
 
 #. module: project
 #. odoo-python
@@ -3871,7 +3874,8 @@ msgstr "私密"
 msgid ""
 "Private (non-template) tasks cannot be converted into sub-tasks. Please set "
 "a project on the task to gain access to this feature."
-msgstr "私有（非模板）任务无法转换为子任务。请为该任务指定项目，即可使用此功能。"
+msgstr ""
+"私有（非模板）任务无法转换为子任务。请为该任务指定项目，即可使用此功能。"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_task_card
@@ -4417,7 +4421,8 @@ msgstr "每季度"
 msgid ""
 "Quickly identify tasks awaiting approval or change requests, and spot those "
 "on hold due to unresolved dependencies."
-msgstr "快速识别等待审批或变更请求的任务，并发现因未解决的依赖关系而搁置的任务。"
+msgstr ""
+"快速识别等待审批或变更请求的任务，并发现因未解决的依赖关系而搁置的任务。"
 
 #. module: project
 #: model_terms:digest.tip,tip_description:project.digest_tip_project_7
@@ -4608,7 +4613,7 @@ msgstr "重复"
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task__repeat_unit
 msgid "Repeat Unit"
-msgstr "重复单元"
+msgstr "重复单位"
 
 #. module: project
 #: model:ir.ui.menu,name:project.menu_project_report
@@ -5585,7 +5590,8 @@ msgstr "项目和相关合作伙伴必须与同一家公司有关联。"
 msgid ""
 "The project's company cannot be changed if its analytic account has analytic "
 "lines or if more than one project is linked to it."
-msgstr "如果项目的分析账户有分析项目，或者有多个项目与之关联，则不能更改项目的公司。"
+msgstr ""
+"如果项目的分析账户有分析项目，或者有多个项目与之关联，则不能更改项目的公司。"
 
 #. module: project
 #: model:ir.model.constraint,message:project.constraint_project_project_project_date_greater
@@ -5735,8 +5741,8 @@ msgid ""
 "records to align them under the same company."
 msgstr ""
 "该项目与%(project_company)s相关联，而所选阶段属于%(stage_company)s。有几个选"
-"项可以考虑：要么从项目或阶段中删除公司名称。或者，可以更新这些记录的公司信息"
-"，使它们归属于同一个公司。"
+"项可以考虑：要么从项目或阶段中删除公司名称。或者，可以更新这些记录的公司信"
+"息，使它们归属于同一个公司。"
 
 #. module: project
 #. odoo-python
@@ -5802,7 +5808,8 @@ msgstr "这将存档以下项目中的阶段及其包含的所有任务："
 msgid ""
 "Those represent the different categories of things you have to do (e.g. "
 "\"Call\" or \"Send email\")."
-msgstr "这些代表了你必须做的不同类别的事情（例如：\"打电话 \"或 \"发送电子邮件\"）"
+msgstr ""
+"这些代表了你必须做的不同类别的事情（例如：\"打电话 \"或 \"发送电子邮件\"）"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -6412,14 +6419,16 @@ msgstr "不能删除包含项目的阶段。您应首先删除阶段内的所有
 msgid ""
 "You cannot delete stages containing tasks. You can either archive them or "
 "first delete all of their tasks."
-msgstr "您不能删除包含任务的阶段。 您可以存档它们，也可以先删除它们的所有任务。"
+msgstr ""
+"您不能删除包含任务的阶段。 您可以存档它们，也可以先删除它们的所有任务。"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_delete_wizard
 msgid ""
 "You cannot delete stages containing tasks. You should first delete all of "
 "their tasks."
-msgstr "您不能删除包含任务的阶段。 您可以存档它们，也可以先删除它们的所有任务。"
+msgstr ""
+"您不能删除包含任务的阶段。 您可以存档它们，也可以先删除它们的所有任务。"
 
 #. module: project
 #. odoo-python
@@ -6605,12 +6614,6 @@ msgid "icon."
 msgstr "图标。"
 
 #. module: project
-#. odoo-python
-#: code:addons/project/controllers/portal.py:0
-msgid "project_id"
-msgstr "project_id"
-
-#. module: project
 #: model_terms:ir.ui.view,arch_db:project.milestone_deadline
 msgid "ready to be marked as reached"
 msgstr "准备标记为已达到"
@@ -6672,7 +6675,8 @@ msgstr "来表示您的创意当前处于什么状态。"
 msgid ""
 "{{ object.project_id.company_id.name or user.env.company.name }}: "
 "Satisfaction Survey"
-msgstr "{{ object.project_id.company_id.name or user.env.company.name }}: 满意度调查"
+msgstr ""
+"{{ object.project_id.company_id.name or user.env.company.name }}: 满意度调查"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_card
@@ -6691,6 +6695,9 @@ msgstr "👤 未指派"
 #: code:addons/project/static/src/components/project_many2one_field/project_many2one_field.js:0
 msgid "🔒 Private"
 msgstr "🔒 私密"
+
+#~ msgid "project_id"
+#~ msgstr "project_id"
 
 #~ msgid ""
 #~ "<div>\n"

@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 00:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/hr/fr/>\n"
@@ -160,8 +160,8 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
-"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
-"<small><b>LIRE</b></small></a>"
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
+"target=\"_blank\"><small><b>LIRE</b></small></a>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -370,8 +370,8 @@ msgid ""
 msgstr ""
 "<span class=\"d-flex w-50\">\n"
 "                                                    <span "
-"invisible=\"is_trusted_bank_account\" class=\"text-muted\">Non vérifié</span>"
-"\n"
+"invisible=\"is_trusted_bank_account\" class=\"text-muted\">Non vérifié</"
+"span>\n"
 "                                                    <span invisible=\"not "
 "is_trusted_bank_account\" class=\"text-success\">Vérifié</span>\n"
 "                                                </span>"
@@ -437,8 +437,8 @@ msgid ""
 "<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
 "13px\">Organization Chart</span>"
 msgstr ""
-"<span class=\"text-uppercase fw-bolder\" style=\"font-size: 13px\">"
-"Organigramme</span>"
+"<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
+"13px\">Organigramme</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -507,7 +507,8 @@ msgstr "<strong class=\"s_rating_title\">Collaboration</strong>"
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
 msgid "<strong class=\"s_rating_title\">Compliance and Regulations</strong>"
-msgstr "<strong class=\"s_rating_title\">Conformité et réglementations</strong>"
+msgstr ""
+"<strong class=\"s_rating_title\">Conformité et réglementations</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
@@ -569,7 +570,8 @@ msgstr "<strong class=\"s_rating_title\">Résolution de problèmes</strong>"
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_developer
 msgid "<strong class=\"s_rating_title\">Skill Development</strong>"
-msgstr "<strong class=\"s_rating_title\">Développement des compétences</strong>"
+msgstr ""
+"<strong class=\"s_rating_title\">Développement des compétences</strong>"
 
 #. module: hr
 #: model_terms:hr.job,website_rating:hr.job_hrm
@@ -644,8 +646,8 @@ msgid ""
 "A portal user already exist with the following login: %(login)s. User Name: %"
 "(user_name)s. You should set another email address on the employee."
 msgstr ""
-"Un utilisateur du portail existe déjà avec l’identifiant suivant : %(login)"
-"s. Nom de l’utilisateur : %(user_name)s. Vous devez définir une autre "
+"Un utilisateur du portail existe déjà avec l’identifiant suivant : %"
+"(login)s. Nom de l’utilisateur : %(user_name)s. Vous devez définir une autre "
 "adresse e-mail pour l’employé."
 
 #. module: hr
@@ -5543,7 +5545,8 @@ msgstr "Compétences analytiques avancées"
 #. module: hr
 #: model_terms:hr.job,website_description:hr.job_hrm
 msgid "Strong communication and interpersonal skills"
-msgstr "Excellentes compétences en communication et relations interpersonnelles"
+msgstr ""
+"Excellentes compétences en communication et relations interpersonnelles"
 
 #. module: hr
 #: model_terms:ir.actions.act_window,help:hr.hr_department_kanban_action
@@ -6676,7 +6679,8 @@ msgstr ""
 msgid ""
 "You are receiving this message because you are the HR Responsible of this "
 "employee."
-msgstr "Vous recevez ce message car vous êtes le responsable RH de cet employé."
+msgstr ""
+"Vous recevez ce message car vous êtes le responsable RH de cet employé."
 
 #. module: hr
 #. odoo-javascript
@@ -6870,33 +6874,9 @@ msgid "addresses linked to registered employees"
 msgstr "adresses liées aux employés enregistrés"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "bachelier"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "cohabitant(e)"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "département"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "divorcé(e)"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "docteur"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6979,18 +6959,6 @@ msgid "km"
 msgstr "km"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "marié(e)"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "master"
-
-#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
 msgid "mi"
 msgstr "mi"
@@ -7008,22 +6976,10 @@ msgid "or"
 msgstr "ou"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "autre"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
 msgstr "personnes"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "resource_calendar_id"
-msgstr "resource_calendar_id"
 
 #. module: hr
 #. odoo-python
@@ -7038,18 +6994,6 @@ msgid "to see those employees."
 msgstr "pour voir ces employés."
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "version_ids"
-msgstr "version_ids"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "veuf/veuve"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
@@ -7059,6 +7003,36 @@ msgstr "travail"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "bachelier"
+
+#~ msgid "cohabitant"
+#~ msgstr "cohabitant(e)"
+
+#~ msgid "divorced"
+#~ msgstr "divorcé(e)"
+
+#~ msgid "doctor"
+#~ msgstr "docteur"
+
+#~ msgid "married"
+#~ msgstr "marié(e)"
+
+#~ msgid "master"
+#~ msgstr "master"
+
+#~ msgid "other"
+#~ msgstr "autre"
+
+#~ msgid "resource_calendar_id"
+#~ msgstr "resource_calendar_id"
+
+#~ msgid "version_ids"
+#~ msgstr "version_ids"
+
+#~ msgid "widower"
+#~ msgstr "veuf/veuve"
 
 #~ msgid ""
 #~ "<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"contract\" "

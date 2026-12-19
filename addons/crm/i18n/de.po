@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-06 23:50+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/crm/de/>\n"
@@ -131,7 +131,8 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Contact Email\"/>"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Kontakt-E-Mail\"/>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"mail\" title=\"Kontakt-E-Mail\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
@@ -197,8 +198,8 @@ msgid ""
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Similar Lead</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; 2\">"
-"Ähnliche Leads</span>\n"
+"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; "
+"2\">Ähnliche Leads</span>\n"
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Ähnlicher Lead</span>"
 
@@ -210,8 +211,8 @@ msgid ""
 "invisible=\"use_leads\">Opportunities</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"not use_leads\">Leads</span>\n"
-"                        <span class=\"o_stat_text\" invisible=\"use_leads\">"
-"Verkaufschancen</span>"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"use_leads\">Verkaufschancen</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
@@ -258,8 +259,8 @@ msgid ""
 "                    </span>"
 msgstr ""
 "<span invisible=\"name != 'convert'\">\n"
-"                        Mögliche Duplikate gefunden. Verwenden Sie „"
-"Umwandeln &amp; und mit Duplikaten zusammenführen“, um Ihre Daten vor der "
+"                        Mögliche Duplikate gefunden. Verwenden Sie "
+"„Umwandeln &amp; und mit Duplikaten zusammenführen“, um Ihre Daten vor der "
 "Umwandlung zu bereinigen.\n"
 "                   </span>\n"
 "                    <span invisible=\"name != 'convert_and_merge'\"> \n"
@@ -359,23 +360,23 @@ msgid ""
 "        </t>"
 msgstr ""
 "<t>\n"
-"Guten Tag <t t-out=\"object.partner_id and object.partner_id.name or ''\">"
-"Acme Corporation</t>,<br><br>\n"
+"Guten Tag <t t-out=\"object.partner_id and object.partner_id.name or "
+"''\">Acme Corporation</t>,<br><br>\n"
 "willkommen bei <t t-out=\"object.company_id.name or ''\">Mein Unternehmen "
 "(San Francisco)</t>.\n"
 "Schön, Sie kennenzulernen! Jetzt, wo Sie an Bord sind, können Sie entdecken, "
-"was <t t-out=\"object.company_id.name or ''\">MeinUnternehmen (San Francisco)"
-"</t> alles zu bieten hat. Mein Name ist <t t-out=\"object.user_id.name or "
-"''\">Marc Demo</t> und ich helfe Ihnen dabei, sich in Odoo zurechtzufinden. "
-"Könnten wir eine kurze Demo planen?<br>\n"
+"was <t t-out=\"object.company_id.name or ''\">MeinUnternehmen (San "
+"Francisco)</t> alles zu bieten hat. Mein Name ist <t t-"
+"out=\"object.user_id.name or ''\">Marc Demo</t> und ich helfe Ihnen dabei, "
+"sich in Odoo zurechtzufinden. Könnten wir eine kurze Demo planen?<br>\n"
 "Sie können sich gerne jederzeit melden!<br><br>\n"
 "Viele Grüße<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br>E-Mail: <t t-out=\"object.user_id.email or ''\">"
-"mark.brown23@beispiel.com</t>\n"
-"    <br>Telefon: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>"
-"\n"
+"    <br>E-Mail: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@beispiel.com</t>\n"
+"    <br>Telefon: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
+"t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
 "    <t t-out=\"object.company_id.name or ''\">Mein Unternehmen (San "
@@ -3944,8 +3945,8 @@ msgid ""
 "periodicity<br>(e.g: Monthly, Yearly)."
 msgstr ""
 "Legen Sie wiederkehrende Pläne für Verkaufschancen fest, um die "
-"Erneuerungsintervalle der Verträge anzuzeigen<br>(z. B.: monatlich, jährlich)"
-"."
+"Erneuerungsintervalle der Verträge anzuzeigen<br>(z. B.: monatlich, "
+"jährlich)."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -4856,7 +4857,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "You don't have the access needed to run this cron."
-msgstr "Sie haben nicht den erforderlichen Zugriff, um diesen Cron auszuführen."
+msgstr ""
+"Sie haben nicht den erforderlichen Zugriff, um diesen Cron auszuführen."
 
 #. module: crm
 #. odoo-python
@@ -5000,12 +5002,6 @@ msgid "incoming email"
 msgstr "eingehende E-Mail"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
-
-#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
 msgid "next %s"
@@ -5061,12 +5057,6 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "Typ"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "unbekannt"
 
@@ -5081,6 +5071,12 @@ msgstr "gültige E-Mail-Adresse"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "gültige Telefonnummer"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "Typ"
 
 #~ msgid ""
 #~ "<t>\n"

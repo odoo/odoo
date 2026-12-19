@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-06 22:42+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/product/"
@@ -243,8 +243,8 @@ msgid ""
 "<a href=\"/contactus\" class=\"mb-2 btn btn-primary "
 "o_translate_inline\">Contact Us</a>"
 msgstr ""
-"<a href=\"/contactus\" class=\"mb-2 btn btn-primary o_translate_inline\">"
-"Kontakt</a>"
+"<a href=\"/contactus\" class=\"mb-2 btn btn-primary "
+"o_translate_inline\">Kontakt</a>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_pricelist_item_form_view
@@ -290,8 +290,8 @@ msgid ""
 "<span class=\"text-muted\" invisible=\"product_variant_count &lt;= 1\">Based "
 "on variants</span>"
 msgstr ""
-"<span class=\"text-muted\" invisible=\"product_variant_count &lt;= 1\">"
-"Basierend auf Varianten</span>"
+"<span class=\"text-muted\" invisible=\"product_variant_count &lt;= "
+"1\">Basierend auf Varianten</span>"
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_kanban_view
@@ -527,8 +527,8 @@ msgid ""
 "Add products using the \"Add Products\" button at the top right to\n"
 "                                include them in the report."
 msgstr ""
-"Fügen Sie Produkte hinzu, indem Sie oben rechts auf die Schaltfläche „"
-"Produkte hinzufügen“\n"
+"Fügen Sie Produkte hinzu, indem Sie oben rechts auf die Schaltfläche "
+"„Produkte hinzufügen“\n"
 "                                klicken, um sie dem Bericht hinzuzufügen."
 
 #. module: product
@@ -985,7 +985,8 @@ msgstr "Katalog ist in Reihenfolge"
 #. odoo-python
 #: code:addons/product/models/product_catalog_mixin.py:0
 msgid "Catalog missing the child field to update."
-msgstr "Im Katalog fehlt das untergeordnete Feld, das aktualisiert werden soll."
+msgstr ""
+"Im Katalog fehlt das untergeordnete Feld, das aktualisiert werden soll."
 
 #. module: product
 #: model:ir.actions.act_window,name:product.product_category_action_form
@@ -1435,6 +1436,7 @@ msgstr "Menge verringern"
 #. module: product
 #. odoo-python
 #: code:addons/product/models/res_company.py:0
+#: code:addons/product/models/res_partner.py:0
 msgid "Default"
 msgstr "Standard"
 
@@ -1530,7 +1532,8 @@ msgstr "Schreibtisch mit Trennwand"
 #. module: product
 #: model:product.template,description_sale:product.product_product_3_product_template
 msgid "Desk combination, black-brown: chair + desk + drawer"
-msgstr "Schreibtischkombination, schwarzbraun: Stuhl + Schreibtisch + Schublade"
+msgstr ""
+"Schreibtischkombination, schwarzbraun: Stuhl + Schreibtisch + Schublade"
 
 #. module: product
 #: model:product.combo,name:product.desks_combo
@@ -1698,7 +1701,8 @@ msgstr "Dyson"
 #. module: product
 #: model:ir.model.constraint,message:product.constraint_product_template_attribute_value_attribute_value_unique
 msgid "Each value should be defined only once per attribute per product."
-msgstr "Jeder Wert sollte nur einmal pro Attribut und Produkt definiert werden."
+msgstr ""
+"Jeder Wert sollte nur einmal pro Attribut und Produkt definiert werden."
 
 #. module: product
 #: model_terms:ir.ui.view,arch_db:product.product_document_kanban
@@ -4353,8 +4357,8 @@ msgid ""
 "Click on the 'Configure Variants' button to set the extra attribute prices."
 msgstr ""
 "Der Verkaufspreis kann manuell festgelegt oder anhand der Produktvorlage "
-"berechnet werden. Klicken Sie auf die Schaltfläche „Varianten konfigurieren"
-"“, um die Preise für zusätzliche Attribute festzulegen."
+"berechnet werden. Klicken Sie auf die Schaltfläche „Varianten "
+"konfigurieren“, um die Preise für zusätzliche Attribute festzulegen."
 
 #. module: product
 #. odoo-python
@@ -4363,8 +4367,8 @@ msgid ""
 "The value %(value)s is not defined for the attribute %(attribute)s on the "
 "product %(product)s."
 msgstr ""
-"Der Wert %(value)s ist für das Attribut %(attribute)s des Produkts %(product)"
-"s nicht definiert."
+"Der Wert %(value)s ist für das Attribut %(attribute)s des Produkts %"
+"(product)s nicht definiert."
 
 #. module: product
 #. odoo-python
@@ -5173,8 +5177,8 @@ msgid ""
 "You cannot change the value of the value %(value)s set on product %"
 "(product)s."
 msgstr ""
-"Sie können den Wert des auf Produkt %(product)s eingestellten Wertes %(value)"
-"s nicht ändern."
+"Sie können den Wert des auf Produkt %(product)s eingestellten Wertes %"
+"(value)s nicht ändern."
 
 #. module: product
 #. odoo-python
@@ -5664,12 +5668,6 @@ msgstr ""
 "^FO0,13^A0N,30^FB457,1,0,C^FH^FD"
 
 #. module: product
-#. odoo-python
-#: code:addons/product/models/product_attribute.py:0
-msgid "attribute_id"
-msgstr "attribute_id"
-
-#. module: product
 #. odoo-javascript
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "csv"
@@ -5789,6 +5787,9 @@ msgstr "bis"
 #: code:addons/product/static/src/js/pricelist_report/product_pricelist_report.xml:0
 msgid "xlsx"
 msgstr "xlsx"
+
+#~ msgid "attribute_id"
+#~ msgstr "attribute_id"
 
 #~ msgid "'Products packaging - %s' % (object.uom_id.name)"
 #~ msgstr "'Produktverpackung - %s' % (object.uom_id.name)"

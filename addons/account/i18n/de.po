@@ -29,7 +29,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 15:39+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/account/"
@@ -53,8 +53,8 @@ msgid ""
 "        "
 msgstr ""
 "\n"
-"        Wählen Sie „Verkauf“ für Journale für Ausgangsrechnungen (an Kunden)"
-". \n"
+"        Wählen Sie „Verkauf“ für Journale für Ausgangsrechnungen (an "
+"Kunden). \n"
 "        Wählen Sie „Einkauf“ für Journale für Eingangsrechnungen (von "
 "Lieferanten). \n"
 "        Wählen Sie „Kasse“, „Bank“ oder „Kreditkarte“ für Journale für "
@@ -329,6 +329,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "„%(filename)s“ (type=%(type)s)"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr "„Nicht USt.-pflichtig“ verfügbar"
@@ -379,9 +380,9 @@ msgstr ""
 "- Eine Rundung pro Steuer wird empfohlen, wenn Ihre Preise exklusive Steuern "
 "angegeben sind. Dadurch werden kumulative Rundungsfehler minimiert, da "
 "zunächst alle nicht gerundeten Steuerbeträge addiert und erst dann die "
-"endgültige Steuersumme gerundet wird.\\n"
-"                                                                                                                                                                                - "
-"Eine Rundung pro Zeile wird empfohlen, wenn Ihre Preise inklusive Steuern "
+"endgültige Steuersumme gerundet wird."
+"\\n                                                                                                                                                                                "
+"- Eine Rundung pro Zeile wird empfohlen, wenn Ihre Preise inklusive Steuern "
 "angegeben sind. Auf diese Weise entspricht die Summe der Zeilensummen dem "
 "Gesamtbetrag inklusive Steuern."
 
@@ -604,18 +605,18 @@ msgstr ""
 "                    Gutschriftkorrektur (Gutschriftverfahren)\n"
 "                </t>\n"
 "                <t t-if=\"object.invoice_origin\">\n"
-"                    (mit Referenz: <t t-out=\"object.invoice_origin or ''\">"
-"SUB003</t>)\n"
+"                    (mit Referenz: <t t-out=\"object.invoice_origin or "
+"''\">SUB003</t>)\n"
 "                </t>\n"
 "                in Höhe von <span style=\"font-weight:bold;\" t-"
 "out=\"format_amount(object.amount_total, object.currency_id) or ''\">143 "
 "750,00 €</span>\n"
-"                von <t t-out=\"object.company_id.name or ''\">"
-"IhrUnternehmen</t>.\n"
+"                von <t t-out=\"object.company_id.name or "
+"''\">IhrUnternehmen</t>.\n"
 "                <br><br>\n"
 "                Bei Rückfragen stehen wir gerne zur Verfügung.\n"
-"                <<t t-if=\"not is_html_empty"
-"(object.invoice_user_id.signature)\">\n"
+"                <<t t-if=\"not "
+"is_html_empty(object.invoice_user_id.signature)\">\n"
 "                    <br><br>\n"
 "                    <div data-o-mail-quote=\"1\">--<br data-o-mail-"
 "quote=\"1\"><t t-out=\"object.invoice_user_id.signature or ''\">Mitchell "
@@ -717,8 +718,9 @@ msgstr ""
 "            (mit Referenz: <t t-out=\"object.invoice_origin or ''\">SUB003</"
 "t>)\n"
 "        </t>\n"
-"        in Höhe von <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">143 750,00 €</span>\n"
+"        in Höhe von <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">143 "
+"750,00 €</span>\n"
 "        von <t t-out=\"object.company_id.name or ''\">IhrUnternehmen</t>.\n"
 "        <t t-if=\"object.payment_state in ('paid', 'in_payment')\">\n"
 "            Die Rechnung wurde bereits beglichen\n"
@@ -728,8 +730,8 @@ msgstr ""
 "            <t t-if=\"object.payment_reference\">\n"
 "                <br><br>\n"
 "                Bitte verwenden Sie für Ihre Zahlung den folgenden "
-"Verwendungszweck: <strong t-out=\"object.payment_reference or ''\">RG/2021/"
-"05/0005</strong>\n"
+"Verwendungszweck: <strong t-out=\"object.payment_reference or ''\">RG/"
+"2021/05/0005</strong>\n"
 "                <t t-if=\"object.partner_bank_id\">\n"
 "                    Überweisen Sie den Betrag bitte auf das folgende Konto: "
 "<strong t-out=\"object.partner_bank_id.account_number\"></strong>\n"
@@ -827,8 +829,9 @@ msgstr ""
 "            (mit Referenz: <t t-out=\"object.invoice_origin or ''\">SUB003</"
 "t>)\n"
 "        </t>\n"
-"        in Höhe von <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">143 750,00 €</span>\n"
+"        in Höhe von <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">143 "
+"750,00 €</span>\n"
 "        von <t t-out=\"object.company_id.name or ''\">IhrUnternehmen</t>.\n"
 "        <t t-if=\"object.payment_state in ('paid', 'in_payment')\">\n"
 "            Die Gutschrift wurde bereits beglichen.\n"
@@ -905,11 +908,12 @@ msgstr ""
 "            Gutschrift\n"
 "        </t>\n"
 "        <t t-if=\"object.invoice_origin\">\n"
-"            (mit der Referenz: <t t-out=\"object.invoice_origin or ''\">"
-"SUB003</t>)\n"
+"            (mit der Referenz: <t t-out=\"object.invoice_origin or "
+"''\">SUB003</t>)\n"
 "        </t>\n"
-"        in Höhe von <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">143 750,00 €</span>\n"
+"        in Höhe von <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">143 "
+"750,00 €</span>\n"
 "       von <t t-out=\"object.company_id.name or ''\">IhrUnternehmen</t>.\n"
 "        <br><br>\n"
 "        Bei Rückfragen stehen wir gerne zur Verfügung.\n"
@@ -971,9 +975,9 @@ msgstr ""
 "object.currency_id) or ''\">10,00 €</span>.\n"
 "        Im Anhang finden Sie den <t t-"
 "out=\"object.payment_receipt_title.lower()\">Zahlungsbeleg</t> <span t-"
-"if=\"object.name\" style=\"font-weight:bold;\" t-out=\"object.name.replace('/"
-"','-')\">BNK1-2021-05-0002</span> von <t t-out=\"object.company_id.name or "
-"''\">IhrUnternehmen</t>.\n"
+"if=\"object.name\" style=\"font-weight:bold;\" t-"
+"out=\"object.name.replace('/','-')\">BNK1-2021-05-0002</span> von <t t-"
+"out=\"object.company_id.name or ''\">IhrUnternehmen</t>.\n"
 "        <br><br>\n"
 "        Bei Rückfragen stehen wir Ihnen gerne zur Verfügung.\n"
 "        <br><br>\n"
@@ -1185,8 +1189,8 @@ msgid ""
 "<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
 "'fixed'\">%</span>"
 msgstr ""
-"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == 'fixed'\">"
-"%</span>"
+"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
+"'fixed'\">%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -1210,14 +1214,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">"
-"Rechnung</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">Lieferantenrechnung</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journalbuchung</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -1365,8 +1368,8 @@ msgid ""
 "<span invisible=\"name or name_placeholder or "
 "document_sequence_editable\">Draft</span>"
 msgstr ""
-"<span invisible=\"name or name_placeholder or document_sequence_editable\">"
-"Entwurf</span>"
+"<span invisible=\"name or name_placeholder or "
+"document_sequence_editable\">Entwurf</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard
@@ -1842,8 +1845,8 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-family:Verdana, Arial,sans-"
 "serif; color: #454748;\">\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-"
-"top: 16px; background-color: #F1F1F1; width: 100%; border-"
-"collapse:separate;\">\n"
+"top: 16px; background-color: #F1F1F1; width: 100%; border-collapse:separate;"
+"\">\n"
 "        <tr>\n"
 "            <td align=\"center\">\n"
 "                <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
@@ -1864,8 +1867,8 @@ msgstr ""
 "                                    <td align=\"right\" style=\"padding-"
 "right: 16px;\">\n"
 "                                        <img alt=\"Odoo\" src=\"/web/static/"
-"img/logo_inverse_white_206px.png\" style=\"height: 2em; object-fit: "
-"contain;\" class=\"align-baseline w-auto\">\n"
+"img/logo_inverse_white_206px.png\" style=\"height: 2em; object-fit: contain;"
+"\" class=\"align-baseline w-auto\">\n"
 "                                    </td>\n"
 "                                </tr>\n"
 "                            </table>\n"
@@ -1892,8 +1895,8 @@ msgstr ""
 "                                        </h3>\n"
 "                                        <p style=\"margin-top: 12px;\">\n"
 "                                            Sie haben <t t-"
-"if=\"invoice_count &gt; 1\">neue elektronische Rechnungen</t><t t-else=\"\">"
-"eine neue elektronische Rechnung</t>!\n"
+"if=\"invoice_count &gt; 1\">neue elektronische Rechnungen</t><t t-"
+"else=\"\">eine neue elektronische Rechnung</t>!\n"
 "                                        </p>\n"
 "                                        <t t-set=\"MAX_INVOICES_TO_DISPLAY\" "
 "t-value=\"5\"></t>\n"
@@ -1909,19 +1912,19 @@ msgstr ""
 "                                                <t t-if=\"inv.name or "
 "inv.ref\">\n"
 "                                                    <span style=\"font-"
-"weight:bold;\">Rechnungsref.:</span> <t t-out=\"inv.name or inv.ref\"></t>"
-"<br>\n"
+"weight:bold;\">Rechnungsref.:</span> <t t-out=\"inv.name or inv.ref\"></"
+"t><br>\n"
 "                                                </t>\n"
 "                                                <t t-"
 "if=\"inv.partner_id.name\">\n"
 "                                                    <span style=\"font-"
 "weight:bold;\">Lieferant:</span> <t t-out=\"inv.partner_id.name\"></t><br>\n"
 "                                                </t>\n"
-"                                                <t t-if=\"inv.amount_total\">"
-"\n"
+"                                                <t t-"
+"if=\"inv.amount_total\">\n"
 "                                                    <span style=\"font-"
-"weight:bold;\">Betrag:</span> <t t-out=\"inv.amount_total\" t-options=\""
-"{'widget': 'monetary', 'display_currency': inv.currency_id or "
+"weight:bold;\">Betrag:</span> <t t-out=\"inv.amount_total\" t-"
+"options=\"{'widget': 'monetary', 'display_currency': inv.currency_id or "
 "object.company_id.currency_id}\"></t><br>\n"
 "                                                </t>\n"
 "                                                <t t-"
@@ -1936,11 +1939,11 @@ msgstr ""
 "padding-top: 24px;\">\n"
 "                                            <a t-if=\"invoice_count != 1\" t-"
 "attf-href=\"/odoo/accounting/action-"
-"account.action_account_moves_email_preview?active_ids={{ "
-"invoice_preview_ids }}\" target=\"_blank\" t-attf-style=\"padding: 12px "
-"24px; font-size: 14px; font-weight: bold; color: #FFFFFF; text-decoration: "
-"none !important; background-color: #008384; border-radius:3px; display: "
-"inline-block;\">\n"
+"account.action_account_moves_email_preview?"
+"active_ids={{ invoice_preview_ids }}\" target=\"_blank\" t-attf-"
+"style=\"padding: 12px 24px; font-size: 14px; font-weight: bold; color: "
+"#FFFFFF; text-decoration: none !important; background-color: #008384; border-"
+"radius:3px; display: inline-block;\">\n"
 "                                               Rechnungen einsehen\n"
 "                                            </a>\n"
 "                                            <a t-else=\"\" t-attf-href=\"/"
@@ -2219,16 +2222,16 @@ msgstr ""
 "border-radius:16px; overflow:hidden; box-shadow:0 20px 45px rgba(56, 37, 60, "
 "0.12);\">\n"
 "                    <tr>\n"
-"                        <td colspan=\"2\" style=\"background:linear-gradient"
-"(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; padding:38px;\">"
-"\n"
+"                        <td colspan=\"2\" style=\"background:linear-"
+"gradient(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; "
+"padding:38px;\">\n"
 "                            <table cellpadding=\"0\" cellspacing=\"0\" "
 "border=\"0\" style=\"width:100%;\">\n"
 "                                <tr>\n"
 "                                    <td style=\"font-size:13px; letter-"
 "spacing:0.3px; text-transform:uppercase; opacity:0.78;\">\n"
-"                                        <t t-if=\"object.is_sale_document"
-"(include_receipts=True)\">Ausgangsrechnung</t>\n"
+"                                        <t t-"
+"if=\"object.is_sale_document(include_receipts=True)\">Ausgangsrechnung</t>\n"
 "                                        <t t-else=\"\">Eingangsrechnung</t>\n"
 "                                    </td>\n"
 "                                    <td align=\"right\">\n"
@@ -2239,8 +2242,8 @@ msgstr ""
 "                                </tr>\n"
 "                                <tr>\n"
 "                                    <td colspan=\"2\" style=\"padding-"
-"top:22px; font-size:26px; line-height:1.45; font-weight:600; "
-"color:#ffffff;\">\n"
+"top:22px; font-size:26px; line-height:1.45; font-weight:600; color:#ffffff;"
+"\">\n"
 "                                       Neue Rechnung in <t t-"
 "out=\"object.journal_id.display_name\"></t>\n"
 "                                    </td>\n"
@@ -2270,8 +2273,8 @@ msgstr ""
 "                                                <td style=\"padding:24px "
 "26px;\">\n"
 "                                                    <div style=\"font-"
-"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
-"Dokument</div>\n"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;"
+"\">Dokument</div>\n"
 "                                                    <div style=\"margin-"
 "top:8px; font-size:20px; font-weight:600; color:#2c2431; word-break:break-"
 "word;\">\n"
@@ -2288,8 +2291,8 @@ msgstr ""
 "                                                    <td style=\"padding:24px "
 "26px; border-left:1px solid #efe6f3;\" align=\"right\">\n"
 "                                                        <div style=\"font-"
-"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;\">"
-"Gesamt</div>\n"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;"
+"\">Gesamt</div>\n"
 "                                                        <div style=\"margin-"
 "top:8px; font-size:22px; font-weight:600; color:#2c2431;\">\n"
 "                                                            <t t-"
@@ -2308,8 +2311,8 @@ msgstr ""
 "                                            <tr>\n"
 "                                                <td style=\"padding:0;\">\n"
 "                                                    <div "
-"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-"
-"start;\">\n"
+"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start;"
+"\">\n"
 "                                                        <t t-"
 "if=\"object.partner_id\">\n"
 "                                                            <div "
@@ -2400,13 +2403,14 @@ msgstr ""
 "Ihrer Information beigefügt.\n"
 "                            </div>\n"
 "\n"
-"                            <div style=\"margin-top:32px; text-"
-"align:center;\" t-if=\"object.move_type != 'in_invoice'\">\n"
-"                                <a t-if=\"portal_url\" t-attf-href=\"{{ "
-"portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
-"padding:13px 30px; min-width:210px; background:linear-gradient"
-"(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-decoration:none; "
-"border-radius:12px; font-weight:600; font-size:14px;\" target=\"_blank\">\n"
+"                            <div style=\"margin-top:32px; text-align:center;"
+"\" t-if=\"object.move_type != 'in_invoice'\">\n"
+"                                <a t-if=\"portal_url\" t-attf-"
+"href=\"{{ portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
+"padding:13px 30px; min-width:210px; background:linear-"
+"gradient(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-"
+"decoration:none; border-radius:12px; font-weight:600; font-size:14px;\" "
+"target=\"_blank\">\n"
 "                                    Im Portal anzeigen\n"
 "                                </a>\n"
 "                            </div>\n"
@@ -3294,8 +3298,9 @@ msgid ""
 "Accrual entry created on %(date)s: %(accrual_entry)s.                And its "
 "reverse entry: %(reverse_entry)s."
 msgstr ""
-"Abgrenzungsbuchung erstellt am %(date)s: %(accrual_entry)"
-"s.                    Und seine Gegenbuchung %(reverse_entry)s."
+"Abgrenzungsbuchung erstellt am %(date)s: %"
+"(accrual_entry)s.                    Und seine Gegenbuchung %"
+"(reverse_entry)s."
 
 #. module: account
 #. odoo-javascript
@@ -4350,7 +4355,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Any journal item on '%s' (Receivable) must have a due date."
-msgstr "Jede Buchungszeile in „%s“ (Forderung) muss ein Fälligkeitsdatum haben."
+msgstr ""
+"Jede Buchungszeile in „%s“ (Forderung) muss ein Fälligkeitsdatum haben."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -5578,7 +5584,8 @@ msgstr "KOSTEN, VERSICHERUNG UND FRACHT"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "CSV, XLS and XLSX files cannot be imported automatically."
-msgstr "CSV-, XLS- und XLSX-Dateien können nicht automatisch importiert werden."
+msgstr ""
+"CSV-, XLS- und XLSX-Dateien können nicht automatisch importiert werden."
 
 #. module: account
 #. odoo-python
@@ -8949,7 +8956,8 @@ msgstr "Frühzahlerrabatt von"
 #: code:addons/account/models/account_payment_term.py:0
 msgid ""
 "Early Payment Discount: <b>%(amount)s</b> if paid before <b>%(date)s</b>"
-msgstr "Frühzahlerrabatt: <b>%(amount)s</b> bei Zahlung vor dem <b>%(date)s</b>"
+msgstr ""
+"Frühzahlerrabatt: <b>%(amount)s</b> bei Zahlung vor dem <b>%(date)s</b>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -9438,7 +9446,8 @@ msgstr "Aufwand"
 #. module: account
 #: model:account.account,description:account.22_account_account_us_meals
 msgid "Expenses incurred when eating or drinking at bars or restaurants"
-msgstr "Ausgaben, die beim Essen oder Trinken in Bars oder Restaurants anfallen"
+msgstr ""
+"Ausgaben, die beim Essen oder Trinken in Bars oder Restaurants anfallen"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_vehicles_expense
@@ -9603,7 +9612,8 @@ msgstr "Zahlenangabe"
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Fill in the details of the product or see the suggestion."
-msgstr "Füllen Sie die Produktdetails aus und sehen Sie sich die Vorschläge an."
+msgstr ""
+"Füllen Sie die Produktdetails aus und sehen Sie sich die Vorschläge an."
 
 #. module: account
 #. odoo-javascript
@@ -10172,6 +10182,7 @@ msgstr "Möbel & Ausstattung"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Anstehende Aktivitäten"
 
@@ -10587,7 +10598,8 @@ msgstr "Hotels"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "How total tax amount is computed in orders and invoices"
-msgstr "Wie der gesamte Steuerbetrag in Aufträgen und Rechnungen berechnet wird"
+msgstr ""
+"Wie der gesamte Steuerbetrag in Aufträgen und Rechnungen berechnet wird"
 
 #. module: account
 #. odoo-python
@@ -10944,8 +10956,8 @@ msgstr ""
 msgid ""
 "If you have not installed a chart of account, please install one first.<br>"
 msgstr ""
-"Installieren Sie bitte zuerst einen Kontenplan, falls noch nicht "
-"geschehen.<br>"
+"Installieren Sie bitte zuerst einen Kontenplan, falls noch nicht geschehen."
+"<br>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -10955,8 +10967,8 @@ msgid ""
 "based on the delivery address.                                 This rule "
 "applies regardless of where you are located."
 msgstr ""
-"Wenn Sie Waren und Dienstleistungen an Kunden im"
-"                                 EU-Ausland verkaufen, müssen Sie die "
+"Wenn Sie Waren und Dienstleistungen an Kunden "
+"im                                 EU-Ausland verkaufen, müssen Sie die "
 "Mehrwertsteuer auf der Grundlage der Lieferadresse "
 "berechnen.                                 Diese Regel gilt unabhängig "
 "davon, wo Sie ansässig sind."
@@ -11804,7 +11816,8 @@ msgstr ""
 #: code:addons/account/models/account_tax.py:0
 msgid ""
 "Invoice and credit note distribution should have the same number of lines."
-msgstr "Rechnungen und Gutschriften sollten die gleiche Anzahl an Zeilen haben."
+msgstr ""
+"Rechnungen und Gutschriften sollten die gleiche Anzahl an Zeilen haben."
 
 #. module: account
 #. odoo-python
@@ -12747,6 +12760,7 @@ msgstr "Verspätet"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Verspätete Aktivitäten"
 
@@ -13675,6 +13689,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Meine Aktivitäten"
 
@@ -14063,6 +14078,11 @@ msgid "Non Trade Receivable"
 msgstr "Sonstige Forderungen"
 
 #. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
+
+#. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
 msgid "Non-current Assets"
 msgstr "Anlagevermögen"
@@ -14438,8 +14458,8 @@ msgid ""
 "Once installed, set 'Bank Feeds' to 'File Import' in bank account "
 "settings.This adds a button to import from the Accounting dashboard."
 msgstr ""
-"Sobald dies installiert ist, stellen Sie in den Bankkonto-Einstellungen „"
-"Bank-Feeds“ auf „Datei-Import“ ein. Hierüber fügen Sie eine Schaltfläche "
+"Sobald dies installiert ist, stellen Sie in den Bankkonto-Einstellungen "
+"„Bank-Feeds“ auf „Datei-Import“ ein. Hierüber fügen Sie eine Schaltfläche "
 "hinzu, über die Sie aus dem Buchhaltungsdashboard importieren können."
 
 #. module: account
@@ -14523,8 +14543,8 @@ msgid ""
 "Only the value 'periodic' and 'real_time' are accepted to search on "
 "valuation field."
 msgstr ""
-"Für die Suche im Bewertungsfeld werden nur die Werte „periodic“ und „"
-"real_time“ akzeptiert."
+"Für die Suche im Bewertungsfeld werden nur die Werte „periodic“ und "
+"„real_time“ akzeptiert."
 
 #. module: account
 #. odoo-python
@@ -14669,8 +14689,8 @@ msgstr ""
 "Optionale Übersetzungssprache (ISO-Code), die beim Versenden einer E-Mail "
 "ausgewählt werden kann. Wenn keine Einstellung vorgenommen wird, wird die "
 "Hauptsprache des Partners verwendet. In der Regel sollte dies ein "
-"Platzhalterausdruck sein, der die entsprechende Sprache angibt, z. B. {{ "
-"object.partner_id.lang }}."
+"Platzhalterausdruck sein, der die entsprechende Sprache angibt, z. B. "
+"{{ object.partner_id.lang }}."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_resequence_wizard__ordering
@@ -17024,6 +17044,11 @@ msgid "Reversal of: %s"
 msgstr "Stornierung von: %s"
 
 #. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
+
+#. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_reversal
 msgid "Reverse"
@@ -19284,8 +19309,8 @@ msgstr ""
 "enthalten kann: prefix1, year, prefix2, month, prefix3, seq, suffix.\n"
 "Die Präfix*-Gruppen sind die Trennzeichen zwischen dem Jahr, dem Monat und "
 "der eigentlichen aufsteigenden Sequenznummer (seq).\n"
-"Z. B: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})"
-"(?P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
+"Z. B: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})(?"
+"P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_technology
@@ -19467,8 +19492,8 @@ msgid ""
 "The Availability is set to 'Country Matches' but the field Country is not "
 "set."
 msgstr ""
-"Die Verfügbarkeit ist auf „Land stimmt überein“ gesetzt, aber das Feld „Land"
-"“ ist nicht gesetzt."
+"Die Verfügbarkeit ist auf „Land stimmt überein“ gesetzt, aber das Feld "
+"„Land“ ist nicht gesetzt."
 
 #. module: account
 #. odoo-python
@@ -19577,8 +19602,8 @@ msgid ""
 "that the account's type couldn't be 'receivable' or 'payable'."
 msgstr ""
 "Das Konto wird bereits in einem Journal für „Verkauf“ oder „Einkauf“ "
-"verwendet. Das bedeutet, dass der Kontotyp weder „Debitoren“ noch „Kreditoren"
-"“ sein kann."
+"verwendet. Das bedeutet, dass der Kontotyp weder „Debitoren“ noch "
+"„Kreditoren“ sein kann."
 
 #. module: account
 #. odoo-python
@@ -19752,7 +19777,8 @@ msgstr ""
 #: code:addons/account/models/partner.py:0
 msgid ""
 "The commercial partner has been updated for all related accounting entries."
-msgstr "Der Geschäftspartner wurde für alle zugehörigen Buchungen aktualisiert."
+msgstr ""
+"Der Geschäftspartner wurde für alle zugehörigen Buchungen aktualisiert."
 
 #. module: account
 #. odoo-python
@@ -19762,9 +19788,9 @@ msgid ""
 "trusted. Go to the Bank Settings, double-check that it is yours or correct "
 "the number, and click on Trust Bank Account to trust it."
 msgstr ""
-"Das mit dieser Rechnung verknüpfte Unternehmensbankkonto (%(account_number)"
-"s) ist nicht als vertrauenswürdig eingestuft. Gehen Sie zu den "
-"Bankeinstellungen, prüfen Sie, ob es sich um Ihr Konto handelt oder "
+"Das mit dieser Rechnung verknüpfte Unternehmensbankkonto (%"
+"(account_number)s) ist nicht als vertrauenswürdig eingestuft. Gehen Sie zu "
+"den Bankeinstellungen, prüfen Sie, ob es sich um Ihr Konto handelt oder "
 "korrigieren Sie die Nummer, und klicken Sie auf „Bankkonto als "
 "vertrauenswürdig einstufen“, um es als solches zu markieren."
 
@@ -20395,11 +20421,6 @@ msgstr ""
 "haben."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Die ausgewählten"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "Das ausgewählte Datum"
@@ -20898,8 +20919,8 @@ msgid ""
 "This entry has already been supervised. You need the accounting manager role "
 "to change it."
 msgstr ""
-"Diese Buchung wurde bereits geprüft. Sie benötigen die Rolle „"
-"Buchhaltungsmanager“, um sie zu ändern."
+"Diese Buchung wurde bereits geprüft. Sie benötigen die Rolle "
+"„Buchhaltungsmanager“, um sie zu ändern."
 
 #. module: account
 #. odoo-python
@@ -21223,8 +21244,8 @@ msgid ""
 "in order to validate it."
 msgstr ""
 "Um Zahlungen mit %(method_name)s zu erfassen, muss das Empfänger-Bankkonto "
-"manuell validiert werden. Sie sollten auf das Partnerbankkonto von %(partner)"
-"s gehen, um es zu validieren."
+"manuell validiert werden. Sie sollten auf das Partnerbankkonto von %"
+"(partner)s gehen, um es zu validieren."
 
 #. module: account
 #. odoo-python
@@ -21260,6 +21281,7 @@ msgstr "Heute"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Heutige Aktivitäten"
 
@@ -21376,8 +21398,8 @@ msgstr "Ingesamt unterzeichnet"
 msgid ""
 "Total amount due (including sales orders and this document): %(total_credit)s"
 msgstr ""
-"Fälliger Gesamtbetrag (einschließlich Verkaufsaufträge und dieses Dokuments)"
-": %(total_credit)s"
+"Fälliger Gesamtbetrag (einschließlich Verkaufsaufträge und dieses "
+"Dokuments): %(total_credit)s"
 
 #. module: account
 #. odoo-python
@@ -22434,7 +22456,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "We've noticed some empty lines on your invoice."
-msgstr "Wir haben festgestellt, dass Ihre Rechnung einige leere Zeilen enthält."
+msgstr ""
+"Wir haben festgestellt, dass Ihre Rechnung einige leere Zeilen enthält."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -23247,7 +23270,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry with an archived analytic account: %s"
-msgstr "Sie können keinen Posten mit einer archivierten Kostenstelle buchen: %s"
+msgstr ""
+"Sie können keinen Posten mit einer archivierten Kostenstelle buchen: %s"
 
 #. module: account
 #. odoo-python
@@ -23605,12 +23629,6 @@ msgid "[Partner id]"
 msgstr "[Partner-Id]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "die Währung der Eingangsrechnung aktivieren"
@@ -23640,11 +23658,6 @@ msgstr "Beträge für"
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
 msgstr "und"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "und wird nicht automatisch gebucht."
 
 #. module: account
 #. odoo-javascript
@@ -23843,19 +23856,6 @@ msgid "here"
 msgstr "hier"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "in"
@@ -23868,12 +23868,6 @@ msgid ""
 msgstr ""
 "in ihrer Gesamtheit und umfasst keine Kosten, die sich auf die "
 "Rechtsvorschriften des Landes beziehen, in dem der Kunde ansässig ist."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -23907,12 +23901,6 @@ msgstr "für diesen Kunden."
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "listed below for this vendor."
 msgstr "für diesen Lieferanten."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -23950,12 +23938,6 @@ msgstr "oder"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "von"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -24101,13 +24083,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"werden gebucht. Einige sind ggf. in der Zukunft datiert und müssen gehasht "
-"werden,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "werden mit einem Hash gesichert."
 
@@ -24138,8 +24113,8 @@ msgid ""
 "{{ object.company_id.name }} - New invoice in "
 "{{ object.journal_id.display_name or 'Invoices' }} journal"
 msgstr ""
-"{{ object.company_id.name }} - Neue Rechnung im Journal {{ "
-"object.journal_id.display_name or 'Rechnungen' }}"
+"{{ object.company_id.name }} - Neue Rechnung im Journal "
+"{{ object.journal_id.display_name or 'Rechnungen' }}"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_credit_note
@@ -24178,8 +24153,49 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }}: {{ object.payment_receipt_title }} (Ref. {{ "
-"object.name or 'k. A.' }})"
+"{{ object.company_id.name }}: {{ object.payment_receipt_title }} (Ref. "
+"{{ object.name or 'k. A.' }})"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Rechnung</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Lieferantenrechnung</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journalbuchung</span>"
+
+#~ msgid "The selected"
+#~ msgstr "Die ausgewählten"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "und wird nicht automatisch gebucht."
+
+#~ msgid "id"
+#~ msgstr "ID"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "werden gebucht. Einige sind ggf. in der Zukunft datiert und müssen "
+#~ "gehasht werden,"
 
 #~ msgid "<span>Not Subject to VAT</span>"
 #~ msgstr "<span>Nicht USt.-pflichtig</span>"

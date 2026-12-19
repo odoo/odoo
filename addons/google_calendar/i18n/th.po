@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 17:41+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 00:05+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-20/"
@@ -79,8 +79,7 @@ msgstr "เปิดใช้งาน"
 msgid ""
 "An administrator needs to configure Google Synchronization before you can "
 "use it!"
-msgstr ""
-"ผู้ดูแลระบบต้องกำหนดค่า Google Synchronization ก่อน คุณจึงจะสามารถใช้งานได้!"
+msgstr "ผู้ดูแลระบบต้องกำหนดค่า Google Synchronization ก่อน คุณจึงจะสามารถใช้งานได้!"
 
 #. module: google_calendar
 #. odoo-python
@@ -91,9 +90,9 @@ msgid ""
 "secret on the Google APIs plateform or try to stop and restart your calendar "
 "synchronization."
 msgstr ""
-"เกิดข้อผิดพลาดขณะสร้างโทเค็น รหัสอนุญาตของคุณอาจไม่ถูกต้องหรือหมดอายุแล้ว [%s] คุณควรตรวจสอบ"
-"รหัสไคลเอ็นต์และความลับของคุณบนแพลตฟอร์ม Google APIs หรือลองหยุดและรีสตาร์ทการซิงโครไนซ์ป"
-"ฏิทินของคุณ"
+"เกิดข้อผิดพลาดขณะสร้างโทเค็น รหัสอนุญาตของคุณอาจไม่ถูกต้องหรือหมดอายุแล้ว [%s] "
+"คุณควรตรวจสอบรหัสไคลเอ็นต์และความลับของคุณบนแพลตฟอร์ม Google APIs "
+"หรือลองหยุดและรีสตาร์ทการซิงโครไนซ์ปฏิทินของคุณ"
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_attendee
@@ -340,8 +339,8 @@ msgid ""
 "If the active field is set to false, it will allow you to hide the event "
 "alarm information without removing it."
 msgstr ""
-"หากฟิลด์ที่ใช้งานอยู่ถูกตั้งค่าเป็น \"เท็จ\" จะช่วยให้คุณสามารถซ่อนข้อมูลการเตือนเหตุการณ์โดยไม่ต้องล"
-"บออก"
+"หากฟิลด์ที่ใช้งานอยู่ถูกตั้งค่าเป็น \"เท็จ\" "
+"จะช่วยให้คุณสามารถซ่อนข้อมูลการเตือนเหตุการณ์โดยไม่ต้องลบออก"
 
 #. module: google_calendar
 #: model:ir.model.fields,help:google_calendar.field_res_config_settings__cal_sync_paused
@@ -410,6 +409,12 @@ msgid "Only %s or iterable of dict are supported"
 msgstr ""
 
 #. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/res_users.py:0
+msgid "Only administrators can pause or resume the synchronization."
+msgstr ""
+
+#. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
 msgid "Pause Synchronization"
 msgstr "หยุดการซิงโครไนซ์ชั่วคราว"
@@ -453,8 +458,8 @@ msgid ""
 "The Google Synchronization needs to be configured before you can use it, do "
 "you want to do it now?"
 msgstr ""
-"จำเป็นต้องกำหนดค่า Google Synchronization ก่อน คุณจึงจะสามารถใช้งานได้ คุณต้องการทำตอนนี้"
-"หรือไม่?"
+"จำเป็นต้องกำหนดค่า Google Synchronization ก่อน คุณจึงจะสามารถใช้งานได้ "
+"คุณต้องการทำตอนนี้หรือไม่?"
 
 #. module: google_calendar
 #. odoo-python

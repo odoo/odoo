@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-08 09:29+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-14 11:33+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
 "point_of_sale/da/>\n"
@@ -333,19 +333,19 @@ msgstr ""
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
 "user.lang\"></t>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\">Hej <t t-out=\"client_name\">"
-"Kundenavn</t>,</t>\n"
+"                        <t t-if=\"client_name\">Hej <t t-"
+"out=\"client_name\">Kundenavn</t>,</t>\n"
 "                        <t t-else=\"\">Hej</t>\n"
 "                    </div>\n"
 "                    <br>\n"
-"                    <div>Tak, fordi du handlede hos <t t-out=\"store_name\">"
-"Butiksnavn</t>!</div>\n"
+"                    <div>Tak, fordi du handlede hos <t t-"
+"out=\"store_name\">Butiksnavn</t>!</div>\n"
 "                    <div>Vedhæftet finder du din kvittering for købet af "
 "<span><t t-out=\"format_datetime(dt=object.date_order, tz=tz, "
 "dt_format=&quot;EEEE d MMMM&quot;,                          lang_code=lg) or "
 "''\">dato</t> <t t-out=\"format_time(time=object.date_order, tz=tz, "
-"time_format='short',                          lang_code=lg)\">tidspunkt</t>"
-".</span>\n"
+"time_format='short',                          lang_code=lg)\">tidspunkt</t>."
+"</span>\n"
 "                    </div>\n"
 "                    <br>\n"
 "                    <div>Med venlig hilsen</div>\n"
@@ -412,8 +412,9 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>Hej %(client_name)s.<br/>Her er din kvittering %(is_invoiced)sfor"
-"             %(pos_name)s på %(amount)s fra %(company_name)s. </p>"
+"<p>Hej %(client_name)s.<br/>Her er din kvittering %"
+"(is_invoiced)sfor             %(pos_name)s på %(amount)s fra %"
+"(company_name)s. </p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -1296,11 +1297,8 @@ msgstr ""
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"Der opstod en fejl under lukning af sessionen. Men bare rolig, ikke-"
-"synkroniserede ordrer vil være tilgængelige i næste session.\n"
-"Siden genindlæses nu."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -1461,7 +1459,7 @@ msgstr "Antal vedhæftninger"
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_preset__attendance_ids
 msgid "Attendances"
-msgstr "Fremmødte"
+msgstr "Arbejdstider"
 
 #. module: point_of_sale
 #: model:ir.actions.act_window,name:point_of_sale.pos_product_attribute_action
@@ -2214,7 +2212,8 @@ msgstr "Slank afslappet T-shirt i ren bomuld. Fås i forskellige størrelser"
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.casual_t_shirt_product_template
 msgid "Casual t-shirt 100% cotton. Various colors and sizes available."
-msgstr "Afslappet T-shirt i ren bomuld. Fås i forskellige farver og størrelser."
+msgstr ""
+"Afslappet T-shirt i ren bomuld. Fås i forskellige farver og størrelser."
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.product_pos_category_action
@@ -3035,7 +3034,8 @@ msgstr "Opret nyt produkt"
 msgid ""
 "Create one invoice for all orders related to same customer and same "
 "invoicing address"
-msgstr "Opret én faktura for alle ordrer med samme kunde og faktureringsadresse"
+msgstr ""
+"Opret én faktura for alle ordrer med samme kunde og faktureringsadresse"
 
 #. module: point_of_sale
 #: model_terms:ir.actions.act_window,help:point_of_sale.action_pos_note_model
@@ -4095,7 +4095,8 @@ msgstr "Hurtig betalingsvalidering"
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__use_custom_receipt_info
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_use_custom_receipt_info
 msgid "Fill in if your shop does not have the same info as your company"
-msgstr "Udfyld, hvis din butik ikke har de samme oplysninger som din virksomhed"
+msgstr ""
+"Udfyld, hvis din butik ikke har de samme oplysninger som din virksomhed"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -4965,7 +4966,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/backend/pos_kanban_view/pos_kanban_view.js:0
 msgid "It seems like you do not have enough rights to create a shop."
-msgstr "Det ser ud til, at du ikke har rettigheder nok til at oprette en butik."
+msgstr ""
+"Det ser ud til, at du ikke har rettigheder nok til at oprette en butik."
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5037,7 +5039,8 @@ msgstr "Posteringslinje"
 #: model:ir.model.fields,help:point_of_sale.field_pos_order__sale_journal
 #: model:ir.model.fields,help:point_of_sale.field_res_config_settings__pos_journal_id
 msgid "Journal used for customer invoices and refunds credit notes. "
-msgstr "Journal, der bruges til kundefakturaer og kreditnotaer for refusioner. "
+msgstr ""
+"Journal, der bruges til kundefakturaer og kreditnotaer for refusioner. "
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.res_config_settings_view_form
@@ -7525,8 +7528,8 @@ msgstr ""
 msgid ""
 "Please enter your billing information <small class=\"text-muted\">or</small>"
 msgstr ""
-"Indtast venligst dine faktureringsoplysninger <small class=\"text-muted\">"
-"eller</small>"
+"Indtast venligst dine faktureringsoplysninger <small class=\"text-"
+"muted\">eller</small>"
 
 #. module: point_of_sale
 #. odoo-python
@@ -10676,8 +10679,9 @@ msgstr ""
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
-msgstr "Sessionen bliver lukket af en anden bruger. Siden genindlæses."
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -10995,6 +10999,7 @@ msgstr "Denne proces ødelægger alle ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "Denne mulighed eller kombination af muligheder er ikke tilgængelig"
 
@@ -11248,7 +11253,8 @@ msgstr "For at registrere nye ordrer bedes du starte en ny session."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "To return product(s), you need to open a session in the POS %s"
-msgstr "For at returnere produkt(er) skal du åbne en session i kassesystemet %s"
+msgstr ""
+"For at returnere produkt(er) skal du åbne en session i kassesystemet %s"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11676,6 +11682,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "Værdi"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -12123,7 +12135,8 @@ msgstr "Du kan ikke refundere mere end det udestående antal for dette produkt."
 #. odoo-python
 #: code:addons/point_of_sale/models/pos_config.py:0
 msgid "You cannot remove %(pms)s from %(config)s while it has an open session."
-msgstr "Du kan ikke fjerne %(pms)s fra %(config)s, mens der er en åben session."
+msgstr ""
+"Du kan ikke fjerne %(pms)s fra %(config)s, mens der er en åben session."
 
 #. module: point_of_sale
 #. odoo-python
@@ -12327,18 +12340,6 @@ msgid "by Email"
 msgstr "via e-mail"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "cash_machine"
-msgstr "cash_machine"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "default_preset_id"
-msgstr "default_preset_id"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "discount off on"
@@ -12445,12 +12446,6 @@ msgid "email placeholder"
 msgstr "pladsholder for e-mail"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "external_qr"
-msgstr "external_qr"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
 msgid "failed. Please try again"
@@ -12494,13 +12489,6 @@ msgstr "http://[printer_ip]/cgi-bin/epos/service.cgi?devid=local_printer"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "iOS devices (iPad, iPhones) are not compatible yet."
 msgstr "iOS-enheder (iPad, iPhone) er endnu ikke kompatible."
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "id"
-msgstr "ID"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12612,12 +12600,6 @@ msgid "point_of_sale.use_lna"
 msgstr "point_of_sale.use_lna"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "preset_id"
-msgstr "preset_id"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "qx9h1"
 msgstr "qx9h1"
@@ -12627,12 +12609,6 @@ msgstr "qx9h1"
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "return"
 msgstr "tilbage"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "terminal"
-msgstr "terminal"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12664,6 +12640,37 @@ msgstr "med en værdi på"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "Der opstod en fejl under lukning af sessionen. Men bare rolig, ikke-"
+#~ "synkroniserede ordrer vil være tilgængelige i næste session.\n"
+#~ "Siden genindlæses nu."
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr "Sessionen bliver lukket af en anden bruger. Siden genindlæses."
+
+#~ msgid "cash_machine"
+#~ msgstr "cash_machine"
+
+#~ msgid "default_preset_id"
+#~ msgstr "default_preset_id"
+
+#~ msgid "external_qr"
+#~ msgstr "external_qr"
+
+#~ msgid "id"
+#~ msgstr "ID"
+
+#~ msgid "preset_id"
+#~ msgstr "preset_id"
+
+#~ msgid "terminal"
+#~ msgstr "terminal"
 
 #~ msgid "Leave empty to use the receivable account of customer"
 #~ msgstr "Lad feltet stå tomt for at anvende kundens debitorkonto"

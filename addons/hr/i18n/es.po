@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 00:07+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/hr/es/>\n"
@@ -157,8 +157,8 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
-"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
-"<small><b>MÁS INFORMACIÓN</b></small></a>"
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
+"target=\"_blank\"><small><b>MÁS INFORMACIÓN</b></small></a>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -435,8 +435,8 @@ msgid ""
 "<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
 "13px\">Organization Chart</span>"
 msgstr ""
-"<span class=\"text-uppercase fw-bolder\" style=\"font-size: 13px\">"
-"Organigrama</span>"
+"<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
+"13px\">Organigrama</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -641,9 +641,9 @@ msgid ""
 "A portal user already exist with the following login: %(login)s. User Name: %"
 "(user_name)s. You should set another email address on the employee."
 msgstr ""
-"Ya existe un usuario del portal con el siguiente inicio de sesión: %(login)"
-"s. Nombre de usuario: %(user_name)s. Debes establecer otra dirección de "
-"correo electrónico en el empleado."
+"Ya existe un usuario del portal con el siguiente inicio de sesión: %"
+"(login)s. Nombre de usuario: %(user_name)s. Debes establecer otra dirección "
+"de correo electrónico en el empleado."
 
 #. module: hr
 #. odoo-python
@@ -1139,7 +1139,8 @@ msgstr "Suscripción automática a departamentos"
 #. module: hr
 #: model:ir.model.fields,help:hr.field_discuss_channel__subscription_department_ids
 msgid "Automatically subscribe members of those departments to the channel."
-msgstr "Suscribe automáticamente a los miembros de esos departamentos al canal."
+msgstr ""
+"Suscribe automáticamente a los miembros de esos departamentos al canal."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.mail_activity_plan_view_form
@@ -5349,7 +5350,8 @@ msgstr "Secuencia"
 #. odoo-javascript
 #: code:addons/hr/static/src/fields/hr_org_chart.xml:0
 msgid "Set a manager or reports to show in org chart."
-msgstr "Asigna un responsable o subordinados para mostrarlos en el organigrama."
+msgstr ""
+"Asigna un responsable o subordinados para mostrarlos en el organigrama."
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_config_settings_view_form
@@ -5398,7 +5400,8 @@ msgstr "Mostrar a todos los empleados"
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_version_search_view
 msgid "Show all records whose next activity date is past"
-msgstr "Mostrar todos los registros cuya próxima fecha de actividad haya pasado"
+msgstr ""
+"Mostrar todos los registros cuya próxima fecha de actividad haya pasado"
 
 #. module: hr
 #. odoo-javascript
@@ -5439,8 +5442,8 @@ msgstr ""
 msgid ""
 "Some of these fields %(field_name)s don't exist on this model (hr.version)."
 msgstr ""
-"Algunos de estos campos %(field_name)s no existen en este modelo (hr.version)"
-"."
+"Algunos de estos campos %(field_name)s no existen en este modelo "
+"(hr.version)."
 
 #. module: hr
 #: model:ir.model.fields,field_description:hr.field_hr_employee__split_legal_name
@@ -6799,8 +6802,8 @@ msgstr ""
 "nueva versión del software incorpora mejoras significativas en cuanto a "
 "funcionalidades, ergonomía y configuración.\n"
 "Tendrás que familiarizarte con las herramientas existentes (libros, material "
-"de formación, diapositivas de presentación de Odoo, herramientas comerciales)"
-"\n"
+"de formación, diapositivas de presentación de Odoo, herramientas "
+"comerciales)\n"
 "y participar en su actualización para adaptarlas a la nueva versión del "
 "software y, por supuesto,\n"
 "proponer mejoras que cubran los nuevos ámbitos del software.\n"
@@ -6863,33 +6866,9 @@ msgid "addresses linked to registered employees"
 msgstr "direcciones vinculadas a empleados registrados"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "título de grado"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "cohabitante"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "departamento"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "divorciado"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "doctor"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6972,18 +6951,6 @@ msgid "km"
 msgstr "km"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "casado/a"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "máster"
-
-#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
 msgid "mi"
 msgstr "mi"
@@ -7001,22 +6968,10 @@ msgid "or"
 msgstr "o"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "otro"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
 msgstr "personas"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "resource_calendar_id"
-msgstr "resource_calendar_id"
 
 #. module: hr
 #. odoo-python
@@ -7031,18 +6986,6 @@ msgid "to see those employees."
 msgstr "para ver a esos empleados."
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "version_ids"
-msgstr "version_ids"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "viudo/a"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
@@ -7052,6 +6995,36 @@ msgstr "trabajo"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "título de grado"
+
+#~ msgid "cohabitant"
+#~ msgstr "cohabitante"
+
+#~ msgid "divorced"
+#~ msgstr "divorciado"
+
+#~ msgid "doctor"
+#~ msgstr "doctor"
+
+#~ msgid "married"
+#~ msgstr "casado/a"
+
+#~ msgid "master"
+#~ msgstr "máster"
+
+#~ msgid "other"
+#~ msgstr "otro"
+
+#~ msgid "resource_calendar_id"
+#~ msgstr "resource_calendar_id"
+
+#~ msgid "version_ids"
+#~ msgstr "version_ids"
+
+#~ msgid "widower"
+#~ msgstr "viudo/a"
 
 #~ msgid ""
 #~ "The Badge ID must be alphanumeric without any accents and no longer than "

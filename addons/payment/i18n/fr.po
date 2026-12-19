@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 02:16+0000\n"
 "Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-20/payment/"
@@ -142,8 +142,8 @@ msgid ""
 "                            Test Mode\n"
 "                        </span>"
 msgstr ""
-"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning fs-"
-"6\">\n"
+"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
+"fs-6\">\n"
 "                            Mode test\n"
 "                        </span>"
 
@@ -351,8 +351,8 @@ msgid ""
 "Are you sure you want to void the authorized transaction? "
 "This                                  action can't be undone."
 msgstr ""
-"Êtes-vous sûr de vouloir annuler la transaction autorisée ? Cette"
-"                                  action est irréversible."
+"Êtes-vous sûr de vouloir annuler la transaction autorisée ? "
+"Cette                                  action est irréversible."
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
@@ -1737,7 +1737,8 @@ msgstr "Mode test"
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 msgid "The %(tx_label)s %(ref)s of %(formatted_amount)s encountered an error."
-msgstr "Le %(tx_label)s %(ref)s de %(formatted_amount)s a rencontré une erreur."
+msgstr ""
+"Le %(tx_label)s %(ref)s de %(formatted_amount)s a rencontré une erreur."
 
 #. module: payment
 #. odoo-python
@@ -1782,13 +1783,15 @@ msgstr "Le montant ou la devise est manquant dans les données de paiement."
 #. odoo-python
 #: code:addons/payment/wizards/payment_capture_wizard.py:0
 msgid "The amount to capture must be positive and cannot be superior to %s."
-msgstr "Le montant à capturer doit être positif et ne peut être supérieur à %s."
+msgstr ""
+"Le montant à capturer doit être positif et ne peut être supérieur à %s."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__image
 #: model:ir.model.fields,help:payment.field_payment_method__image_payment_form
 msgid "The base image used for this payment method; in a 64x64 px format."
-msgstr "L'image de base utilisée pour ce mode de paiement ; au format 64x64 px."
+msgstr ""
+"L'image de base utilisée pour ce mode de paiement ; au format 64x64 px."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_method__brand_ids
@@ -2623,21 +2626,9 @@ msgid "Zip Code"
 msgstr "Code postal"
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_provider.py:0
-msgid "id"
-msgstr "id"
-
-#. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_kanban
 msgid "provider"
 msgstr "fournisseur"
-
-#. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "source_transaction_id"
-msgstr "source_transaction_id"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning
@@ -2654,15 +2645,18 @@ msgstr ""
 "paiement."
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "transaction_id"
-msgstr "transaction_id"
-
-#. module: payment
 #: model:ir.model,name:payment.model_ir_websocket
 msgid "websocket message handling"
 msgstr "traitement des messages WebSocket"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "source_transaction_id"
+#~ msgstr "source_transaction_id"
+
+#~ msgid "transaction_id"
+#~ msgstr "transaction_id"
 
 #~ msgid "Zip"
 #~ msgstr "Code postal"

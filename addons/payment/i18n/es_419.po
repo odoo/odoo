@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 02:16+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -40,8 +40,8 @@ msgstr ""
 "<i class=\"oi oe_inline\" data-icon=\"info\" "
 "invisible=\"support_partial_capture != 'full_only'\" title=\"Algunas de las "
 "transacciones que intenta capturar, solo se pueden capturar completas. "
-"Maneje las transacciones individualmente para capturar un importe "
-"parcial.\"/>"
+"Maneje las transacciones individualmente para capturar un importe parcial.\"/"
+">"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.token_form
@@ -138,8 +138,8 @@ msgid ""
 "                            Test Mode\n"
 "                        </span>"
 msgstr ""
-"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning fs-"
-"6\">\n"
+"<span invisible=\"is_live\" class=\"badge rounded-pill text-bg-warning "
+"fs-6\">\n"
 "                            Modo de prueba\n"
 "                        </span>"
 
@@ -340,8 +340,8 @@ msgid ""
 "Are you sure you want to void the authorized transaction? "
 "This                                  action can't be undone."
 msgstr ""
-"¿De verdad quieres anular la transacción autorizada? Esta"
-"                                  acción no se puede deshacer."
+"¿De verdad quieres anular la transacción autorizada? "
+"Esta                                  acción no se puede deshacer."
 
 #. module: payment
 #: model:payment.provider,name:payment.payment_provider_asiapay
@@ -1387,9 +1387,9 @@ msgid ""
 "queue payment data for processing, or pass payment_safe_write=True to the "
 "context after ensuring that the update can tolerate a rollback."
 msgstr ""
-"Las transacciones de pago no deben actualizarse de forma directa. Usa _record"
-"() para poner los datos del pago en la fila para su procesamiento o pasa "
-"payment_safe_write=True al contexto después de confirmar que la "
+"Las transacciones de pago no deben actualizarse de forma directa. Usa "
+"_record() para poner los datos del pago en la fila para su procesamiento o "
+"pasa payment_safe_write=True al contexto después de confirmar que la "
 "actualización admite una reversión."
 
 #. module: payment
@@ -1999,7 +1999,8 @@ msgstr "El proveedor ya tiene un método de pago con este código."
 #. odoo-python
 #: code:addons/payment/models/payment_transaction.py:0
 msgid "The provider must not be archived to make a request."
-msgstr "El proveedor no debe estar archivado para poder realizar una solicitud."
+msgstr ""
+"El proveedor no debe estar archivado para poder realizar una solicitud."
 
 #. module: payment
 #: model:ir.model.fields,help:payment.field_payment_token__provider_ref
@@ -2603,21 +2604,9 @@ msgid "Zip Code"
 msgstr "Código postal"
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_provider.py:0
-msgid "id"
-msgstr "id"
-
-#. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.payment_provider_kanban
 msgid "provider"
 msgstr "proveedor"
-
-#. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "source_transaction_id"
-msgstr "source_transaction_id"
 
 #. module: payment
 #: model_terms:ir.ui.view,arch_db:payment.no_pms_available_warning
@@ -2634,15 +2623,18 @@ msgstr ""
 "                    pago."
 
 #. module: payment
-#. odoo-python
-#: code:addons/payment/models/payment_transaction.py:0
-msgid "transaction_id"
-msgstr "transaction_id"
-
-#. module: payment
 #: model:ir.model,name:payment.model_ir_websocket
 msgid "websocket message handling"
 msgstr "gestión de mensajes de WebSocket"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "source_transaction_id"
+#~ msgstr "source_transaction_id"
+
+#~ msgid "transaction_id"
+#~ msgstr "transaction_id"
 
 #~ msgid "Your order is being processed."
 #~ msgstr "Tu orden se está procesando."

@@ -12,7 +12,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:40+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-11-09 06:51+0000\n"
 "Last-Translator: \"Larissa Manderfeld (lman)\" <lman@odoo.com>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/"
@@ -169,15 +169,15 @@ msgstr ""
 "                            Guten Tag <t t-out=\"object.name or ''\">Marc "
 "Demo</t>,<br><br>\n"
 "                            Sie wurden gebeten, Ihre E-Mail-Adresse zu "
-"bestätigen, um Zugang zur Website <t t-out=\"object.company_id.name or ''\">"
-"IhrUnternehmen</t> zu erhalten.\n"
+"bestätigen, um Zugang zur Website <t t-out=\"object.company_id.name or "
+"''\">IhrUnternehmen</t> zu erhalten.\n"
 "                            Um Ihre E-Mail-Adresse zu bestätigen, klicken "
 "Sie bitte auf die Schaltfläche unten:\n"
 "                           <div style=\"margin: 32px 0px 32px 0px;\">\n"
 "                                <a t-att-href=\"ctx.get('token_url')\" t-"
 "attf-style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
+"'#875A7B'}}; padding: 8px 16px 8px 16px; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; border-radius: 5px; "
 "font-size:13px;\"> \n"
 "                                    Mein Konto bestätigen\n"
 "                               </a>\n"
@@ -685,12 +685,6 @@ msgid "s"
 msgstr "s"
 
 #. module: website_profile
-#. odoo-python
-#: code:addons/website_profile/controllers/main.py:0
-msgid "slides"
-msgstr "Folien"
-
-#. module: website_profile
 #: model_terms:ir.ui.view,arch_db:website_profile.all_user_card
 msgid "this month"
 msgstr "diesen Monat"
@@ -733,6 +727,9 @@ msgstr "Profilvalidierung von {{ object.company_id.name }}"
 #: model_terms:ir.ui.view,arch_db:website_profile.user_profile_sub_nav
 msgid "└ Users"
 msgstr "└ Benutzer"
+
+#~ msgid "slides"
+#~ msgstr "Folien"
 
 #~ msgid ""
 #~ "<t>\n"

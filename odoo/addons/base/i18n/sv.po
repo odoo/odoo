@@ -34,7 +34,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-06 17:49+0000\n"
-"PO-Revision-Date: 2026-12-10 16:42+0000\n"
+"PO-Revision-Date: 2026-12-17 15:33+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-20/base/sv/>"
 "\n"
@@ -1485,7 +1485,7 @@ msgstr ""
 #. module: base
 #: model:ir.model,name:base.model_res_groups
 msgid "Access Groups"
-msgstr "Rättighetsgrupper"
+msgstr "Grupper med åtkomstbehörighet"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_groups__menu_access
@@ -6375,7 +6375,7 @@ msgstr "Guiden Skapa en meny"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_create
 msgid "Create Record"
-msgstr "Skapa rekord"
+msgstr "Skapa handling"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.action_res_partner_bank_account_form
@@ -7217,7 +7217,7 @@ msgstr "Standardfilter"
 #. module: base
 #: model:ir.model,name:base.model_ir_default
 msgid "Default Value"
-msgstr ""
+msgstr "Standardvärde"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_default__json_value
@@ -7464,7 +7464,7 @@ msgstr ""
 #: model:ir.model,name:base.model_res_device
 #: model:ir.model.fields,field_description:base.field_res_session__device_ids
 msgid "Device"
-msgstr ""
+msgstr "Enhet"
 
 #. module: base
 #: model:ir.model,name:base.model_res_device_log
@@ -10225,7 +10225,7 @@ msgstr "Har Diff"
 #: model:ir.model.fields,field_description:base.field_res_partner__has_vat
 #: model:ir.model.fields,field_description:base.field_res_users__has_vat
 msgid "Has Tax ID"
-msgstr ""
+msgstr "Har skatteregistreringsnummer"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_report_paperformat__header_spacing
@@ -14038,7 +14038,7 @@ msgstr "Objekt:"
 #. module: base
 #: model:ir.module.category,name:base.module_category_supply_chain_obox
 msgid "Obox"
-msgstr ""
+msgstr "Obox"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__license__oeel-1
@@ -14964,7 +14964,7 @@ msgstr "Partner"
 #. module: base
 #: model:ir.model,name:base.model_res_partner_category
 msgid "Partner Tag"
-msgstr ""
+msgstr "Partnertagg"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__active_partner
@@ -16417,7 +16417,7 @@ msgstr ""
 #. module: base
 #: model:res.groups,name:base.group_user
 msgid "Role / Light User"
-msgstr ""
+msgstr "Roll / Light user-användare"
 
 #. module: base
 #: model:res.groups,name:base.group_portal
@@ -19879,17 +19879,18 @@ msgid ""
 "actions\n"
 msgstr ""
 "Typ av serveråtgärd. Följande värden är tillgängliga:\n"
-"- \"Update a Record\": uppdatera värdena i en post\n"
+"- \"Uppdatera en handling\": uppdatera en handlings värden\n"
 "- \"Skapa aktivitet\": skapa en aktivitet (Diskutera)\n"
-"- \"Skicka e-post\": posta ett meddelande, en anteckning eller skicka ett e-"
+"- \"Skicka e-post\": skicka ett meddelande, en anteckning eller ett e-"
 "postmeddelande (Diskutera)\n"
-"- \"Skicka SMS\": skicka SMS, logga in dem på dokument (SMS)- \"Lägg till/ta "
-"bort följare\": lägg till eller ta bort följare till en post (Diskutera)\n"
-"- \"Create Record\": skapa en ny post med nya värden\n"
-"- \"Execute Code\": ett block med Python-kod som kommer att köras\n"
-"- \"Send Webhook Notification\": skicka en POST-begäran till ett externt "
-"system, även känt som en Webhook\n"
-"- \"Multi Actions\": definiera en åtgärd som utlöser flera andra "
+"- \"Skicka sms\": skicka sms, logga dem i dokument (sms)\n"
+"- \"Lägg till/ta bort följare\": lägg till eller ta bort följare på en "
+"handling (Diskutera)\n"
+"- \"Skapa handling\": skapa en ny handling med nya värden\n"
+"- \"Verkställ kod\": ett block med Python-kod som kommer att köras\n"
+"- \"Skicka Webhook-notis\": skicka en POST-begäran till ett externt system, "
+"även känt som en Webhook\n"
+"- \"Flera åtgärder\": definiera en åtgärd som triggar flera andra "
 "serveråtgärder\n"
 
 #. module: base
@@ -20345,7 +20346,7 @@ msgstr "Uppgradering"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__url
 msgid "Url"
-msgstr "Url"
+msgstr "URL"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_country__image_url
@@ -20621,7 +20622,7 @@ msgstr "Användare"
 #. module: base
 #: model:ir.ui.menu,name:base.menu_users
 msgid "Users & Companies"
-msgstr "Användare & bolag"
+msgstr "Användare och företag"
 
 #. module: base
 #: model:ir.model,name:base.model_res_users_deletion
@@ -21041,7 +21042,7 @@ msgstr "Hemsida"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__domain
 msgid "Website Domain"
-msgstr ""
+msgstr "Hemsidans domän"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_website_domain_unique
@@ -21058,7 +21059,7 @@ msgstr "Webbplatslänk"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_website__name
 msgid "Website Name"
-msgstr ""
+msgstr "Hemsidans namn"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale
@@ -21301,7 +21302,7 @@ msgstr "Skriv ner din nyckel"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
 msgid "X"
-msgstr ""
+msgstr "X"
 
 #. module: base
 #. odoo-python
@@ -22429,7 +22430,7 @@ msgstr "skriva"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 msgid "x"
-msgstr ""
+msgstr "x"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__value_field_to_show__x2many

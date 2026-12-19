@@ -12,9 +12,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~12.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-28 17:41+0000\n"
-"PO-Revision-Date: 2026-08-31 16:16+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Russian <https://translate.odoo.com/projects/odoo-s19-4/"
+"PO-Revision-Date: 2026-12-18 08:33+0000\n"
+"Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
+"Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/"
 "auth_ldap/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
 "(n%100>=11 && n%100<=14)? 2 : 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_filter
@@ -154,17 +154,107 @@ msgid ""
 "         user to a username that does not exist in LDAP, and setup its "
 "groups\n"
 msgstr ""
+"Добавляет поддержку аутентификации через сервер LDAP.\n"
+"=====================================================\n"
+"Этот модуль позволяет пользователям входить в систему под своим именем "
+"пользователя и паролем LDAP,\n"
+"автоматически создавая для них пользователей Odoo на лету.\n"
+"\n"
+"**Примечание:** модуль работает только на серверах с установленным модулем "
+"Python ``python-ldap``.\n"
+"\n"
+"Настройка:\n"
+"----------\n"
+"После установки модуля необходимо настроить параметры LDAP в меню\n"
+"«Общие настройки». Разные компании могут использовать разные\n"
+"серверы LDAP при условии уникальности имен пользователей (в Odoo имена "
+"пользователей\n"
+"должны быть уникальными, даже в рамках нескольких компаний).\n"
+"\n"
+"Также поддерживается анонимная привязка LDAP (для серверов, которые ее "
+"разрешают):\n"
+"достаточно оставить поля имени пользователя и пароля LDAP пустыми в "
+"настройках LDAP.\n"
+"Это не разрешает анонимную аутентификацию для пользователей – речь идет "
+"только об основной\n"
+"учетной записи LDAP, используемой для проверки существования пользователя "
+"перед попыткой\n"
+"его аутентификации.\n"
+"\n"
+"Для серверов LDAP с поддержкой STARTTLS доступно шифрование соединения –\n"
+"включите параметр TLS в настройках LDAP.\n"
+"\n"
+"Дополнительные параметры настройки LDAP см. в справочной странице "
+"ldap.conf:\n"
+"manpage:`ldap.conf(5)`.\n"
+"\n"
+"Соображения безопасности:\n"
+"-------------------------\n"
+"Пароли LDAP пользователей никогда не хранятся в базе данных Odoo – при "
+"каждой\n"
+"аутентификации выполняется запрос к серверу LDAP. Дублирование паролей не "
+"происходит,\n"
+"и они управляются только в одном месте.\n"
+"\n"
+"Odoo не управляет сменой паролей в LDAP, поэтому для пользователей LDAP "
+"изменение пароля\n"
+"должно выполняться напрямую в каталоге LDAP другими средствами.\n"
+"\n"
+"В базе данных также могут одновременно существовать локальные пользователи "
+"Odoo и\n"
+"пользователи с аутентификацией через LDAP (очевидный пример – учетная запись "
+"администратора).\n"
+"\n"
+"Принцип работы:\n"
+"---------------\n"
+"    * Сначала система пытается аутентифицировать пользователя по локальной\n"
+"      базе данных Odoo;\n"
+"    * если эта попытка не удалась (например, у пользователя нет локального\n"
+"      пароля), система обращается к серверу LDAP;\n"
+"\n"
+"Поскольку по умолчанию у пользователей LDAP в локальной базе данных Odoo "
+"пустой пароль\n"
+"(что означает отсутствие доступа), первый шаг всегда завершается неудачей, и "
+"для\n"
+"аутентификации выполняется запрос к серверу LDAP.\n"
+"\n"
+"Включение STARTTLS гарантирует шифрование запроса аутентификации к серверу "
+"LDAP.\n"
+"\n"
+"Шаблон пользователя:\n"
+"--------------------\n"
+"В настройках LDAP в разделе «Общие настройки» можно выбрать *Шаблон\n"
+"пользователя*. Если он задан, этот пользователь будет использоваться как "
+"шаблон при создании\n"
+"локальных учетных записей для тех, кто впервые проходит аутентификацию через "
+"LDAP. Это\n"
+"позволяет заранее задать группы доступа и меню по умолчанию для новых "
+"пользователей.\n"
+"\n"
+"**Предупреждение:** если задать пароль для шаблона пользователя, этот пароль "
+"будет\n"
+"         назначен в качестве локального пароля каждому новому пользователю "
+"LDAP, фактически\n"
+"         становясь *мастер-паролем* для них (пока не будет изменен вручную). "
+"Обычно\n"
+"         это нежелательно. Простой способ настроить шаблонного пользователя "
+"–\n"
+"         один раз войти под действующим пользователем LDAP, чтобы Odoo "
+"создала локального\n"
+"         пользователя с тем же логином (и пустым паролем), затем "
+"переименовать его\n"
+"         в имя, которого нет в LDAP, и настроить его группы\n"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "An error occurred: %(error)s"
-msgstr ""
+msgstr "Произошла ошибка: %(error)s"
 
 #. module: auth_ldap
 #: model:ir.module.module,shortdesc:base.module_auth_ldap
 msgid "Authentication via LDAP"
-msgstr ""
+msgstr "Аутентификация через LDAP"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__create_user
@@ -179,7 +269,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Cannot contact LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "Не удалось связаться с сервером LDAP по адресу %(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_company
@@ -201,19 +291,19 @@ msgstr "Параметры конфигурации"
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Failed!"
-msgstr ""
+msgstr "Проверка подключения не удалась!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection Test Successful!"
-msgstr ""
+msgstr "Проверка подключения прошла успешно!"
 
 #. module: auth_ldap
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Connection to LDAP server at %(server)s:%(port)d timed out"
-msgstr ""
+msgstr "Превышено время ожидания подключения к серверу LDAP %(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__create_user
@@ -259,7 +349,7 @@ msgstr "ID"
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Invalid credentials for bind DN %(binddn)s"
-msgstr ""
+msgstr "Неверные учетные данные для bind DN %(binddn)s"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.res_company_ldap_view_tree
@@ -366,7 +456,7 @@ msgstr "Настройте параметры поключения к LDAP се�
 #. odoo-python
 #: code:addons/auth_ldap/models/res_company_ldap.py:0
 msgid "Successfully connected to LDAP server at %(server)s:%(port)d"
-msgstr ""
+msgstr "Успешное подключение к серверу LDAP %(server)s:%(port)d"
 
 #. module: auth_ldap
 #: model:ir.model.fields,field_description:auth_ldap.field_res_company_ldap__user
@@ -376,7 +466,7 @@ msgstr "Шаблон пользователя"
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form
 msgid "Test Connection"
-msgstr ""
+msgstr "Проверить подключение"
 
 #. module: auth_ldap
 #: model:ir.model.fields,help:auth_ldap.field_res_company_ldap__ldap_password
@@ -404,7 +494,7 @@ msgstr "Использовать TLS"
 #. module: auth_ldap
 #: model:ir.model,name:auth_ldap.model_res_users
 msgid "User"
-msgstr ""
+msgstr "Пользователь"
 
 #. module: auth_ldap
 #: model_terms:ir.ui.view,arch_db:auth_ldap.view_ldap_installer_form

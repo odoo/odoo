@@ -38,8 +38,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-12-07 07:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-16 14:33+0000\n"
 "Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment/fi/>\n"
@@ -198,9 +198,9 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "        <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">Työn kuvaus</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">Työn kuvaus</a>\n"
 "    </div>\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
@@ -213,18 +213,18 @@ msgstr ""
 "strong><br>\n"
 "            <span>Sähköposti: <t t-out=\"object.recruiter_id.work_email or "
 "''\">admin@yrityksesi.esimerkki.fi</t></span><br>\n"
-"            <span>Puhelin: <t t-out=\"object.recruiter_id.work_phone or ''\">"
-"+358 12345689</t></span>\n"
+"            <span>Puhelin: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+358 12345689</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
 "height: 1px; line-height: 0; margin: 16px 0px 16px 0px;\">\n"
 "    </t>\n"
 "\n"
-"    <h3 style=\"color:#9A6C8E;\"><strong>Mitä tapahtuu seuraavaksi?</strong>"
-"</h3>\n"
-"    Vastaamme hakemuksiin yleensä <strong>muutaman päivän kuluessa.</strong>"
-"<br/><br/>\n"
+"    <h3 style=\"color:#9A6C8E;\"><strong>Mitä tapahtuu seuraavaksi?</"
+"strong></h3>\n"
+"    Vastaamme hakemuksiin yleensä <strong>muutaman päivän kuluessa.</"
+"strong><br/><br/>\n"
 "     Otathan <strong>meihin yhteyttä, mikäli tarvitset palautetta\n"
 "    nopeammin</strong> tai jos et kuule meistä\n"
 "    tarpeeksi pian (vastaa vain tähän sähköpostiin).\n"
@@ -265,8 +265,8 @@ msgstr ""
 "    </t>\n"
 "    <br>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br>\n"
+"        <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"></t>\n"
 "    </t>\n"
@@ -347,15 +347,15 @@ msgstr ""
 "            -- <br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
 "strong><br>\n"
-"            Sähköposti: <t t-out=\"object.recruiter_id.work_email or ''\">"
-"admin@yrityksesi.esimerkki.fi</t><br>\n"
+"            Sähköposti: <t t-out=\"object.recruiter_id.work_email or "
+"''\">admin@yrityksesi.esimerkki.fi</t><br>\n"
 "            Puhelin: <t t-out=\"object.recruiter_id.work_phone or ''\">+358 "
 "12345689</t>\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            -- <br>\n"
-"            <t t-out=\"object.company_id.name or ''\">YrityksesiNimi</t><br>"
-"\n"
+"            <t t-out=\"object.company_id.name or ''\">YrityksesiNimi</"
+"t><br>\n"
 "            HR-tiimi\n"
 "        </t>\n"
 "    </div>\n"
@@ -394,6 +394,34 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
+"        Hyvä,<br/><br/>\n"
+"        Haluamme kiittää sinua mielenkiinnostasi ja ajastasi.<br/>\n"
+"        Toivomme sinulle kaikkea hyvää tulevaisuuteen.\n"
+"        <br/><br/>\n"
+"        Parhain terveisin<br/>\n"
+"        <div style=\"font-size: 11px; color: grey;\">\n"
+"            <t t-if=\"object.recruiter_id and "
+"object.recruiter_id.user_id\">\n"
+"                -- <br/>\n"
+"                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
+"strong><br/>\n"
+"                Sähköposti: <t t-out=\"object.recruiter_id.work_email or "
+"''\">mark.brown23@esimerkki.fi</t><br/>\n"
+"                Puhelin: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+358123456789</t>\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                -- <br/>\n"
+"                <t t-out=\"object.company_id.name or ''\">YrityksesiNimi</"
+"t><br/>\n"
+"                HR-tiimi<br/>\n"
+"            </t>\n"
+"        </div>\n"
+"    </div>\n"
+"</div>\n"
+"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_interest
@@ -505,8 +533,8 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"text-align: center\">\n"
 "        <h2>Onneksi olkoon!</h2>\n"
-"        <div style=\"color:grey;\">Ansioluettelosi on arvioitu "
-"myönteisesti.</div>\n"
+"        <div style=\"color:grey;\">Ansioluettelosi on arvioitu myönteisesti."
+"</div>\n"
 "    </div>\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "        Olemme juuri käyneet läpi ansioluettelosi, joka herätti\n"
@@ -518,9 +546,9 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">Työpaikan kuvaus</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">Työpaikan kuvaus</a>\n"
 "        </div>\n"
 "\n"
 "        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
@@ -529,16 +557,16 @@ msgstr ""
 "strong><br>\n"
 "            <span>Sähköposti: <t t-out=\"object.recruiter_id.work_email or "
 "''\">admin@yrityksesi.esimerkki.fi</t></span><br>\n"
-"            <span>Puhelin: <t t-out=\"object.recruiter_id.work_phone or ''\">"
-"+358 123456789</t></span>\n"
+"            <span>Puhelin: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+358 123456789</t></span>\n"
 "            <br><br>\n"
 "        </t>\n"
 "        Nähdään pian,\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
 "            -- <br>\n"
 "            HR-tiimi\n"
-"            <t t-if=\"'website_url' in object.job_id and hasattr"
-"(object.job_id, 'website_url') and object.job_id.website_url\">\n"
+"            <t t-if=\"'website_url' in object.job_id and "
+"hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
 "                Tutustu <a href=\"/jobs\" style=\"text-"
 "decoration:none;color:#717188;\">kaikkiin avoimiin työpaikkoihimme</a>.<br>\n"
 "            </t>\n"
@@ -583,8 +611,8 @@ msgstr ""
 "object.job_id.address_id.city)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>"
-",\n"
+"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
+"t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.state_id.name)\"></t>\n"
 "        </t>\n"
@@ -595,8 +623,8 @@ msgstr ""
 "        </t>\n"
 "        <br>\n"
 "        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br>\n"
+"            <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"></t>\n"
 "        </t>\n"
@@ -627,10 +655,13 @@ msgstr ""
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
+#, fuzzy
 msgid ""
 "<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
+"title=\"Email\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -638,6 +669,8 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"person\" "
 "title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"person\" "
+"title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
@@ -651,7 +684,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_employee_view_form_inherit_applicant_button
 msgid "<span class=\"o_stat_text\">Applicant</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Hakija</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -665,6 +698,9 @@ msgid ""
 "                                    All applications will lose their hired "
 "date and hired status."
 msgstr ""
+"<span class=\"oi pe-1\" data-icon=\"warning\"/>\n"
+"                                    Kaikki hakemukset menettävät "
+"palkkauspäivämääränsä ja palkattu-tilansa."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -684,7 +720,7 @@ msgstr "<span invisible=\"not salary_proposed_extra\"> + </span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "<span> / </span>"
-msgstr ""
+msgstr "<span> / </span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -719,7 +755,7 @@ msgstr "<span>Katso</span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>päivää</span>"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_defaults
@@ -733,7 +769,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Käyttöoikeusryhmät"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_needaction
@@ -867,7 +903,7 @@ msgstr "Lisää yksityisiä muistiinpanoja hakijasta..."
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Add to New Job"
-msgstr ""
+msgstr "Lisää uuteen työtehtävään"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
@@ -880,7 +916,7 @@ msgstr "Lisää hakemistoon"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Add to this Job"
-msgstr ""
+msgstr "Lisää tähän työtehtävään"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.mail_followers_edit_action_from_hr_recruitment
@@ -892,6 +928,7 @@ msgstr "Lisää/poista seuraajia"
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Added the following talents to %(talent_pools)s: %(talent_names)s."
 msgstr ""
+"Lisättiin seuraavat osaajat kohteeseen %(talent_pools)s: %(talent_names)s."
 
 #. module: hr_recruitment
 #: model:res.groups,name:hr_recruitment.group_hr_recruitment_manager
@@ -991,7 +1028,7 @@ msgstr "Hakija palkattu"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__applicant_name
 msgid "Applicant Name"
-msgstr ""
+msgstr "Hakijan nimi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_notes
@@ -1113,7 +1150,7 @@ msgstr "Haettu"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Apply"
-msgstr ""
+msgstr "Hae"
 
 #. module: hr_recruitment
 #: model:ir.model,website_form_label:hr_recruitment.model_hr_applicant
@@ -1127,7 +1164,7 @@ msgstr "Hae työpaikkaa"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Apply to Jobs"
-msgstr ""
+msgstr "Hae työpaikkoja"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1146,7 +1183,7 @@ msgstr "Arkistoi"
 #: code:addons/hr_recruitment/static/src/views/recruitment_kanban_view.js:0
 #: code:addons/hr_recruitment/static/src/views/recruitment_list_controller.js:0
 msgid "Archive job position"
-msgstr ""
+msgstr "Arkistoi työtehtävä"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__application_status__archived
@@ -1208,7 +1245,7 @@ msgstr "Kandidaatin tutkinto"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__biweekly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__biweekly
 msgid "Bi-Week"
-msgstr ""
+msgstr "Kaksi viikkoa"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_blacklisted
@@ -1275,7 +1312,7 @@ msgstr "Kampanja"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_utm_campaigns
 msgid "Campaigns"
-msgstr ""
+msgstr "Kampanjat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__can_edit_body
@@ -1325,7 +1362,7 @@ msgstr "Yritys"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__company_partner_id
 msgid "Company Partner"
-msgstr ""
+msgstr "Yrityskumppani"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_config_settings
@@ -1486,7 +1523,7 @@ msgstr "Luontipäivä"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__currency_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "Valuutta"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
@@ -1502,7 +1539,7 @@ msgstr "Räätälöi palautunut viesti"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__daily
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__daily
 msgid "Day"
-msgstr ""
+msgstr "Päivä"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__rotting_threshold_days
@@ -1658,7 +1695,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_diploma
 msgid "Diploma"
-msgstr ""
+msgstr "Tutkinto"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -1767,13 +1804,13 @@ msgstr "Kaksoiskappaleiden määrä"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Duplicates the selected Talent profile(s) for the selected Job Position"
-msgstr ""
+msgstr "Monistaa valitut osaajaprofiilit valittuun työtehtävään"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid ""
 "Duplicates this Applicant/Talent profile for the selected Job Position(s)"
-msgstr ""
+msgstr "Monistaa tämän hakija-/osaajaprofiilin valittuihin työtehtäviin"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__email_from
@@ -1850,7 +1887,7 @@ msgstr "Työntekijän nimi"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_contract_type
 msgid "Employee Types"
-msgstr ""
+msgstr "Työntekijätyypit"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_hired_template
@@ -1913,7 +1950,7 @@ msgstr "Laajennettu haastattelija"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__favorite_recruiter_ids
 msgid "Favorite Recruiter"
-msgstr ""
+msgstr "Suosikkirekrytoija"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -1937,7 +1974,7 @@ msgstr "Ensimmäinen haastattelu"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Fold by Default"
-msgstr ""
+msgstr "Taita oletuksena"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__fold
@@ -1964,7 +2001,7 @@ msgstr "Seuraajat (kumppanit)"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "For all companies"
-msgstr ""
+msgstr "Kaikille yrityksille"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -2020,7 +2057,7 @@ msgstr "Palkkausvaihe"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__hourly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__hourly
 msgid "Hour"
-msgstr ""
+msgstr "Tunti"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__id
@@ -2158,6 +2195,8 @@ msgid ""
 "If you archive these job positions, all their applicants will be archived "
 "too. Are you sure?"
 msgstr ""
+"Jos arkistoit nämä työtehtävät, myös kaikki niiden hakijat arkistoidaan. "
+"Oletko varma?"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2168,6 +2207,8 @@ msgid ""
 "If you archive this job position, all its applicants will be archived too. "
 "Are you sure?"
 msgstr ""
+"Jos arkistoit tämän työtehtävän, myös kaikki sen hakijat arkistoidaan. "
+"Oletko varma?"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__normal
@@ -2186,6 +2227,8 @@ msgid ""
 "Incoming emails create applications automatically. Use it for direct "
 "applications or when posting job opportunities on LinkedIn, Monster, etc."
 msgstr ""
+"Saapuvat sähköpostit luovat hakemuksia automaattisesti. Käytä tätä suoriin "
+"hakemuksiin tai julkaistessasi työpaikkoja LinkedInissä, Monsterissa, jne."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_blacklisted
@@ -2264,7 +2307,8 @@ msgstr "Onko varoitus näkyvissä"
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__duration_tracking
 msgid "JSON that maps ids from a many2one field to seconds spent"
-msgstr "JSON, joka kartoittaa many2one-kentän tunnukset käytetyiksi sekunneiksi"
+msgstr ""
+"JSON, joka kartoittaa many2one-kentän tunnukset käytetyiksi sekunneiksi"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_source__job_id
@@ -2302,7 +2346,7 @@ msgstr "Avoimet työpaikat -sivu"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job_platform
 msgid "Job Platform"
-msgstr ""
+msgstr "Työnhakualusta"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job
@@ -2354,7 +2398,7 @@ msgstr "Työtehtäväkohtainen"
 #: model:ir.actions.act_window,name:hr_recruitment.hr_job_tag_action
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_job_tag_menu
 msgid "Job Tags"
-msgstr ""
+msgstr "Työtehtävän tunnisteet"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_5
@@ -2614,7 +2658,7 @@ msgstr "Maisterin tutkinto"
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_job.py:0
 msgid "Matching Talents"
-msgstr ""
+msgstr "Sopivat osaajat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_type_icon
@@ -2625,7 +2669,7 @@ msgstr "Material Symbols -kuvake, esim. muistilista"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_max
 msgid "Maximum Salary"
-msgstr ""
+msgstr "Enimmäispalkka"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__medium_id
@@ -2673,14 +2717,14 @@ msgstr "Viestit"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_min
 msgid "Minimum Salary"
-msgstr ""
+msgstr "Vähimmäispalkka"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__monthly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__monthly
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Month"
-msgstr ""
+msgstr "Kuukausi"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -2837,7 +2881,7 @@ msgstr "Ei vielä tietoja!"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "No email"
-msgstr ""
+msgstr "Ei sähköpostia"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_platforms
@@ -2852,7 +2896,7 @@ msgstr "Ei vielä kykyhakemistoja"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Non-Linked Talents"
-msgstr ""
+msgstr "Linkittämättömät osaajat"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__0
@@ -3104,7 +3148,7 @@ msgstr "Ehdotettu palkan lisä"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Publish job opportunities on your website"
-msgstr ""
+msgstr "Julkaise työpaikkailmoituksia verkkosivullasi"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.stage,name:hr_recruitment.stage_job1
@@ -3121,7 +3165,7 @@ msgstr "Arvostelut"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__done
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Ready"
-msgstr ""
+msgstr "Valmis"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3150,7 +3194,7 @@ msgstr "Rekrytoija"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__recruiter_email
 msgid "Recruiter Work Email"
-msgstr ""
+msgstr "Rekrytoijan työsähköposti"
 
 #. module: hr_recruitment
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment
@@ -3186,7 +3230,7 @@ msgstr "Rekrytointisuunnitelmat"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_recruitment_stage
 msgid "Recruitment Stage"
-msgstr ""
+msgstr "Rekrytointivaihe"
 
 #. module: hr_recruitment
 #: model:mail.template,name:hr_recruitment.email_template_data_applicant_congratulations
@@ -3211,7 +3255,7 @@ msgstr "Rekrytointi: Hylätty"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Reference"
-msgstr ""
+msgstr "Viite"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -3262,7 +3306,7 @@ msgstr "Hylkäämisen syyt"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_applicant_refuse_single
 msgid "Refuse a single applicant"
-msgstr ""
+msgstr "Hylkää yksittäinen hakija"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__application_status__refused
@@ -3302,7 +3346,7 @@ msgstr "Säännöllinen lauseke (regex)"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__model
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__model
 msgid "Related Document Model"
-msgstr ""
+msgstr "Liittyvä asiakirjamalli"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -3363,7 +3407,7 @@ msgstr "Erääntyminen"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Rotting in"
-msgstr ""
+msgstr "Vanhenee"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3409,7 +3453,7 @@ msgstr "Organisaation tarjoama palkka, myös muut hyödyt"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Salary Range"
-msgstr ""
+msgstr "Palkkahaitari"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -3435,7 +3479,7 @@ msgstr "Aikatauluta haastattelu"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__schedule_pay
 msgid "Schedule Pay"
-msgstr ""
+msgstr "Palkanmaksun aikataulu"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__scheduled_date
@@ -3446,7 +3490,7 @@ msgstr "Suunniteltu päivämäärä"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__payment_interval
 msgid "Scheduled Pay"
-msgstr ""
+msgstr "Ajastettu palkka"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__score
@@ -3476,7 +3520,7 @@ msgstr "Toinen haastattelu"
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_graduate
 msgid "Secondary Education"
-msgstr ""
+msgstr "Toisen asteen koulutus"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -3580,7 +3624,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Show for all positions"
-msgstr ""
+msgstr "Näytä kaikille työtehtäville"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__source_id
@@ -3707,7 +3751,7 @@ msgstr "Aihe..."
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job_tag
 msgid "Tag"
-msgstr ""
+msgstr "Tunniste"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__name
@@ -3789,8 +3833,9 @@ msgstr "Kyvyt ja taidot"
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
+#, fuzzy
 msgid "Talents Added To Talent Pool(s)"
-msgstr ""
+msgstr "Osaajapooliin lisätyt osaajat"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_platform_email_uniq
@@ -3836,10 +3881,13 @@ msgstr ""
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__company_id
+#, fuzzy
 msgid ""
 "The company this stage is available to. If not set, it is available to all "
 "companies."
 msgstr ""
+"Yritys, jolle tämä vaihe on käytettävissä. Jos tätä ei ole asetettu, vaihe "
+"on kaikkien yritysten käytettävissä."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__availability
@@ -3973,8 +4021,10 @@ msgstr "Kokeile lähettää sähköpostia"
 
 #. module: hr_recruitment
 #: model_terms:web_tour.tour,rainbow_man_message:hr_recruitment.hr_recruitment_tour
+#, fuzzy
 msgid "Try the Website app to publish job opportunities online."
 msgstr ""
+"Kokeile Verkkosivu-sovellusta julkaistaksesi työpaikkailmoituksia verkossa."
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.mail_activity_type_action_config_hr_applicant
@@ -3998,8 +4048,9 @@ msgstr "UTM-kampanja"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__utm_reference
+#, fuzzy
 msgid "UTM Reference"
-msgstr ""
+msgstr "UTM-viite"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_utm_source
@@ -4037,8 +4088,11 @@ msgstr "Lukemattomat viestit"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
+#, fuzzy
 msgid "Use OCR to fill data from a picture of the Résumé or the file itself"
 msgstr ""
+"Käytä tekstintunnistusta (OCR) tietojen täyttämiseen ansioluettelon kuvasta "
+"tai itse tiedostosta"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_sources
@@ -4085,13 +4139,16 @@ msgstr "Haluatko analysoida, mistä hakemukset tulevat?"
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__weekly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__weekly
+#, fuzzy
 msgid "Week"
-msgstr ""
+msgstr "Viikko"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
+#, fuzzy
 msgid "What are the requirements to move an applicant to this stage?"
 msgstr ""
+"Mitkä ovat vaatimukset myyntimahdollisuuden siirtämiseksi tähän vaiheeseen?"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -4118,8 +4175,9 @@ msgstr "Ilman regexiä: Hakijan nimi on sähköpostin aiheena."
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__yearly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__yearly
+#, fuzzy
 msgid "Year"
-msgstr ""
+msgstr "Vuosi"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4215,8 +4273,9 @@ msgstr "esim. Maisteri"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
+#, fuzzy
 msgid "e.g. Qualification"
-msgstr ""
+msgstr "esim. Pätevyys"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
@@ -4269,20 +4328,16 @@ msgid "e.g. sales-manager"
 msgstr "esim. myyntipäällikkö"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "id"
-msgstr "tunniste"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
+#, fuzzy
 msgid "in<br/><span class=\"text-nowrap\">progress</span>"
-msgstr ""
+msgstr "työn<br/><span class=\"text-nowrap\">alla</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
+#, fuzzy
 msgid "new<br/><span class=\"text-nowrap\">applications</span>"
-msgstr ""
+msgstr "uusia<br/><span class=\"text-nowrap\">hakemuksia</span>"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -4308,8 +4363,12 @@ msgstr "kykyhakemisto"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
+#, fuzzy
 msgid "to<br/><span class=\"text-nowrap\">recruit</span>"
-msgstr ""
+msgstr "vielä<br/><span class=\"text-nowrap\">rekrytoitavana</span>"
+
+#~ msgid "id"
+#~ msgstr "tunniste"
 
 #~ msgid "Ready for Next Stage"
 #~ msgstr "Valmis seuraavaan vaiheeseen"

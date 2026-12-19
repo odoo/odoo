@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-12 13:55+0000\n"
 "Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
 "Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
@@ -263,26 +263,26 @@ msgstr ""
 "                                    <div style=\"margin-bottom: 5px; margin-"
 "top: 18px;\">\n"
 "                                        <a t-attf-href=\"/odoo/accounting/\" "
-"target=\"_blank\" t-attf-style=\"padding: 8px 12px; font-size: 12px; color: {"
-"{ object.email_primary_color or '#FFFFFF' }}; text-decoration: none "
-"!important; font-weight: 400; background-color: {{ "
-"object.email_secondary_color or '#875A7B' }}; border-radius:3px\">\n"
+"target=\"_blank\" t-attf-style=\"padding: 8px 12px; font-size: 12px; color: "
+"{{ object.email_primary_color or '#FFFFFF' }}; text-decoration: none !"
+"important; font-weight: 400; background-color: "
+"{{ object.email_secondary_color or '#875A7B' }}; border-radius:3px\">\n"
 "                                            ارسال فاکتور\n"
 "                                        </a>\n"
 "                                    </div>\n"
 "                                </td>\n"
 "                                <td valign=\"middle\" align=\"right\">\n"
-"                                    <t t-if=\"not object.uses_default_logo\">"
-"\n"
-"                                        <img t-att-src=\"'/"
-"logo.png?company=%s' % object.id\" style=\"height: auto; width: 80px; margin-"
-"right: 10px;\" t-att-alt=\"'%s' % object.name\">\n"
+"                                    <t t-if=\"not "
+"object.uses_default_logo\">\n"
+"                                        <img t-att-src=\"'/logo.png?"
+"company=%s' % object.id\" style=\"height: auto; width: 80px; margin-right: "
+"10px;\" t-att-alt=\"'%s' % object.name\">\n"
 "                                    </t>\n"
 "                                </td>\n"
 "                            </tr>\n"
 "                            <tr>\n"
-"                                <td colspan=\"2\" style=\"text-"
-"align:center;\">\n"
+"                                <td colspan=\"2\" style=\"text-align:center;"
+"\">\n"
 "                                    <hr style=\"background-color:#CCCCCC; "
 "border:none; height:1px; margin:16px 0;\">\n"
 "                                </td>\n"
@@ -298,8 +298,8 @@ msgstr ""
 "collapse:separate;\">\n"
 "                            <tr>\n"
 "                                <td style=\"font-size: 14px;\">\n"
-"                                    <p><t t-out=\"object.name or ''\">"
-"YourCompany</t> گرامی،</p>\n"
+"                                    <p><t t-out=\"object.name or "
+"''\">YourCompany</t> گرامی،</p>\n"
 "\n"
 "                                    <p>شرکت شما با موفقیت به <strong>شبکه "
 "Peppol</strong> افزوده شد.</p>\n"
@@ -363,9 +363,9 @@ msgid ""
 "content (e.g. some part has not been acknowledged, or the digest associated "
 "does not match the signature digest, for NRR)."
 msgstr ""
-"رسیدی برای پیامی که قبلاً توسط MSH تولیدکننده این خطا ارسال شده بود دریافت شد، "
-"اما محتوای آن با محتوای پیام مطابقت ندارد (برای مثال بخشی از آن تأیید نشده، "
-"یا چکیده مرتبط با چکیده امضا برای NRR مطابقت ندارد)."
+"رسیدی برای پیامی که قبلاً توسط MSH تولیدکننده این خطا ارسال شده بود دریافت "
+"شد، اما محتوای آن با محتوای پیام مطابقت ندارد (برای مثال بخشی از آن تأیید "
+"نشده، یا چکیده مرتبط با چکیده امضا برای NRR مطابقت ندارد)."
 
 #. module: account_peppol
 #. odoo-python
@@ -610,8 +610,8 @@ msgid ""
 "An MSH has determined that the message is expired and will not attempt to "
 "forward or deliver it."
 msgstr ""
-"یک MSH تشخیص داده است که پیام منقضی شده و برای ارسال یا تحویل آن تلاشی نخواهد "
-"کرد."
+"یک MSH تشخیص داده است که پیام منقضی شده و برای ارسال یا تحویل آن تلاشی "
+"نخواهد کرد."
 
 #. module: account_peppol
 #. odoo-python
@@ -2221,12 +2221,6 @@ msgstr ""
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "The database you are trying to connect to is not suitable for Peppol."
-msgstr "پایگاه داده‌ای که قصد اتصال به آن را دارید برای Peppol مناسب نیست."
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The document could not be found"
 msgstr "سند پیدا نشد"
@@ -2971,12 +2965,6 @@ msgstr "ارسال نشد از طریق"
 
 #. module: account_peppol
 #. odoo-python
-#: code:addons/account_peppol/models/account_move.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account_peppol
-#. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "received"
 msgstr "دریافت کرده‌اید"
@@ -3011,6 +2999,13 @@ msgstr "استفاده می‌کند، اما این فاکتور"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "برای ارسال فاکتورها از"
+
+#~ msgid ""
+#~ "The database you are trying to connect to is not suitable for Peppol."
+#~ msgstr "پایگاه داده‌ای که قصد اتصال به آن را دارید برای Peppol مناسب نیست."
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "Contact email and phone number are required."
 #~ msgstr "ایمیل و شماره‌ تماس مورد نیاز است."

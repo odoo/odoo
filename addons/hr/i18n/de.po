@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 00:07+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: German <https://translate.odoo.com/projects/odoo-20/hr/de/>\n"
@@ -155,8 +155,8 @@ msgid ""
 "<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
 "target=\"_blank\"><small><b>READ</b></small></a>"
 msgstr ""
-"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" target=\"_blank\">"
-"<small><b>LESEN</b></small></a>"
+"<a href=\"/\" class=\"btn btn-primary o_translate_inline\" "
+"target=\"_blank\"><small><b>LESEN</b></small></a>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.res_users_view_form
@@ -431,8 +431,8 @@ msgid ""
 "<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
 "13px\">Organization Chart</span>"
 msgstr ""
-"<span class=\"text-uppercase fw-bolder\" style=\"font-size: 13px\">"
-"Organigramm</span>"
+"<span class=\"text-uppercase fw-bolder\" style=\"font-size: "
+"13px\">Organigramm</span>"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -638,9 +638,9 @@ msgid ""
 "A portal user already exist with the following login: %(login)s. User Name: %"
 "(user_name)s. You should set another email address on the employee."
 msgstr ""
-"Es existiert bereits ein Portalbenutzer mit folgenden Anmeldedaten: %(login)"
-"s. Benutzername: %(user_name)s. Sie sollten für den Mitarbeiter eine andere "
-"E-Mail-Adresse festlegen."
+"Es existiert bereits ein Portalbenutzer mit folgenden Anmeldedaten: %"
+"(login)s. Benutzername: %(user_name)s. Sie sollten für den Mitarbeiter eine "
+"andere E-Mail-Adresse festlegen."
 
 #. module: hr
 #. odoo-python
@@ -674,8 +674,8 @@ msgid ""
 "company. User Name: %(user_name)s / Employee Name: %(employee)s"
 msgstr ""
 "Es existiert bereits ein Mitarbeiter für dieses Benutzerkonto mit denselben "
-"Anmeldedaten (%(login)s) in diesem Unternehmen. Benutzername: %(user_name)"
-"s / Name des Mitarbeiters: %(employee)s"
+"Anmeldedaten (%(login)s) in diesem Unternehmen. Benutzername: %"
+"(user_name)s / Name des Mitarbeiters: %(employee)s"
 
 #. module: hr
 #. odoo-javascript
@@ -6878,33 +6878,9 @@ msgid "addresses linked to registered employees"
 msgstr "Adressen, die mit registrierten Benutzern verknüpft sind"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "bachelor"
-msgstr "Bachelor"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "cohabitant"
-msgstr "Eheähnliche Gemeinschaft"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_department_form
 msgid "department"
 msgstr "Abteilung"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "divorced"
-msgstr "Geschieden"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "doctor"
-msgstr "Doktortitel"
 
 #. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
@@ -6987,18 +6963,6 @@ msgid "km"
 msgstr "km"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "married"
-msgstr "Verheiratet"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "master"
-msgstr "Master"
-
-#. module: hr
 #: model:ir.model.fields.selection,name:hr.selection__hr_version__distance_home_work_unit__miles
 msgid "mi"
 msgstr "mi"
@@ -7016,22 +6980,10 @@ msgid "or"
 msgstr "oder"
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_employee.py:0
-msgid "other"
-msgstr "Andere"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_hierarchy_view
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_hierarchy_view
 msgid "people"
 msgstr "Personen"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "resource_calendar_id"
-msgstr "resource_calendar_id"
 
 #. module: hr
 #. odoo-python
@@ -7046,18 +6998,6 @@ msgid "to see those employees."
 msgstr ", um diese Mitarbeiter zu sehen."
 
 #. module: hr
-#. odoo-python
-#: code:addons/hr/models/resource_calendar.py:0
-msgid "version_ids"
-msgstr "version_ids"
-
-#. module: hr
-#. odoo-python
-#: code:addons/hr/models/hr_version.py:0
-msgid "widower"
-msgstr "Verwitwet"
-
-#. module: hr
 #: model_terms:ir.ui.view,arch_db:hr.hr_employee_public_view_form
 #: model_terms:ir.ui.view,arch_db:hr.view_employee_form
 msgid "work"
@@ -7067,6 +7007,36 @@ msgstr "Arbeit"
 #: model:ir.model.fields,field_description:hr.field_hr_employee__work_permit_name
 msgid "work_permit_name"
 msgstr "work_permit_name"
+
+#~ msgid "bachelor"
+#~ msgstr "Bachelor"
+
+#~ msgid "cohabitant"
+#~ msgstr "Eheähnliche Gemeinschaft"
+
+#~ msgid "divorced"
+#~ msgstr "Geschieden"
+
+#~ msgid "doctor"
+#~ msgstr "Doktortitel"
+
+#~ msgid "married"
+#~ msgstr "Verheiratet"
+
+#~ msgid "master"
+#~ msgstr "Master"
+
+#~ msgid "other"
+#~ msgstr "Andere"
+
+#~ msgid "resource_calendar_id"
+#~ msgstr "resource_calendar_id"
+
+#~ msgid "version_ids"
+#~ msgstr "version_ids"
+
+#~ msgid "widower"
+#~ msgstr "Verwitwet"
 
 #~ msgid ""
 #~ "<i class=\"oi oi-fw oi-filled me-2 text-primary\" data-icon=\"contract\" "

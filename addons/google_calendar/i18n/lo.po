@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.4a1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 17:41+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-10-28 12:34+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/"
@@ -57,8 +57,8 @@ msgid ""
 "automatically add a video call link to events without a location."
 msgstr ""
 "<i class=\"oi oi-filled oi-sm me-1\" data-icon=\"info\"/>\n"
-"                                ເມື່ອໝາຍເລືອກ, Google Calendar ຈະບໍ່ເພີ່ມລິ້ງໂທວິດີໂອໃສ່ກິ"
-"ດຈະກຳທີ່ບໍ່ມີສະຖານທີ່ແບບອັດຕະໂນມັດ."
+"                                ເມື່ອໝາຍເລືອກ, Google Calendar "
+"ຈະບໍ່ເພີ່ມລິ້ງໂທວິດີໂອໃສ່ກິດຈະກຳທີ່ບໍ່ມີສະຖານທີ່ແບບອັດຕະໂນມັດ."
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_user__access_role
@@ -89,9 +89,9 @@ msgid ""
 "secret on the Google APIs plateform or try to stop and restart your calendar "
 "synchronization."
 msgstr ""
-"ເກີດຂໍ້ຜິດພາດຂຶ້ນໃນຂະນະທີ່ສ້າງໂທເຄັນ. ລະຫັດອະນຸຍາດຂອງທ່ານອາດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ [%s]. ທ່ານຄວນ"
-"ກວດສອບ Client ID ແລະ Secret ຂອງທ່ານໃນແພລັດຟອມ Google APIs ຫຼື ລອງຢຸດ ແລະ ເລີ່ມການຊິ້ງຄ໌"
-"ປະຕິທິນຂອງທ່ານໃໝ່."
+"ເກີດຂໍ້ຜິດພາດຂຶ້ນໃນຂະນະທີ່ສ້າງໂທເຄັນ. ລະຫັດອະນຸຍາດຂອງທ່ານອາດບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ [%s]. "
+"ທ່ານຄວນກວດສອບ Client ID ແລະ Secret ຂອງທ່ານໃນແພລັດຟອມ Google APIs ຫຼື ລອງຢຸດ ແລະ "
+"ເລີ່ມການຊິ້ງຄ໌ປະຕິທິນຂອງທ່ານໃໝ່."
 
 #. module: google_calendar
 #: model:ir.model,name:google_calendar.model_calendar_attendee
@@ -338,8 +338,8 @@ msgid ""
 "If the active field is set to false, it will allow you to hide the event "
 "alarm information without removing it."
 msgstr ""
-"ຖ້າຫາກຊ່ອງເປີດໃຊ້ງານຖືກຕັ້ງເປັນ false, ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງຂໍ້ມູນການແຈ້ງເຕືອນກິດຈະກຳໄດ້ໂດຍບໍ່"
-"ຕ້ອງລຶບມັນອອກ."
+"ຖ້າຫາກຊ່ອງເປີດໃຊ້ງານຖືກຕັ້ງເປັນ false, "
+"ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງຂໍ້ມູນການແຈ້ງເຕືອນກິດຈະກຳໄດ້ໂດຍບໍ່ຕ້ອງລຶບມັນອອກ."
 
 #. module: google_calendar
 #: model:ir.model.fields,help:google_calendar.field_res_config_settings__cal_sync_paused
@@ -406,6 +406,12 @@ msgstr "ການແຈ້ງເຕືອນ"
 #: code:addons/google_calendar/utils/google_api_resource.py:0
 msgid "Only %s or iterable of dict are supported"
 msgstr "ຮອງຮັບສະເພາະ %s ຫຼື iterable ຂອງ dict ເທົ່ານັ້ນ"
+
+#. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/res_users.py:0
+msgid "Only administrators can pause or resume the synchronization."
+msgstr ""
 
 #. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
@@ -484,8 +490,7 @@ msgstr ""
 msgid ""
 "This will affect events in calendars you own, and any other events you are "
 "organizing."
-msgstr ""
-"ສິ່ງນີ້ຈະສົ່ງຜົນກະທົບຕໍ່ກິດຈະກຳໃນປະຕິທິນທີ່ທ່ານເປັນເຈົ້າຂອງ, ແລະ ກິດຈະກຳອື່ນໆ ທີ່ທ່ານກຳລັງຈັດຕັ້ງ."
+msgstr "ສິ່ງນີ້ຈະສົ່ງຜົນກະທົບຕໍ່ກິດຈະກຳໃນປະຕິທິນທີ່ທ່ານເປັນເຈົ້າຂອງ, ແລະ ກິດຈະກຳອື່ນໆ ທີ່ທ່ານກຳລັງຈັດຕັ້ງ."
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_token_validity

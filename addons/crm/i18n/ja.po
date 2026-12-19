@@ -18,11 +18,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-12-06 23:50+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-16 13:29+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
-"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/crm/ja/>"
-"\n"
+"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/crm/ja/"
+">\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -309,8 +309,8 @@ msgstr ""
 "<span>優先度とフィルタに基づいて定期的にリードを割り当てる</span><br/>\n"
 "                                <span invisible=\"not "
 "crm_use_auto_assignment\">\n"
-"                                    全販売チームは、特に指定がない限り"
-"デフォルトで この設定を使用します\n"
+"                                    全販売チームは、特に指定がない限りデフォ"
+"ルトで この設定を使用します\n"
 "                                </span>"
 
 #. module: crm
@@ -362,21 +362,21 @@ msgstr ""
 "うこそ。\n"
 "ご登録いただき誠にありがとうございます！これから <t t-"
 "out=\"object.company_id.name or ''\">My Company (San Francisco)</t> の多彩な"
-"サービスをご活用いただけます。担当の <t t-out=\"object.user_id.name or ''\">"
-"Marc Demo</t> と申します。Odooを最大限にご活用いただけるようサポートいたしま"
-"す。近日中に簡単なデモのお時間をいただけますと幸いです。<br>\n"
-"ご不明な点などございましたら、いつでもお気軽にお問い合わせください。<br><br>"
-"\n"
+"サービスをご活用いただけます。担当の <t t-out=\"object.user_id.name or "
+"''\">Marc Demo</t> と申します。Odooを最大限にご活用いただけるようサポートいた"
+"します。近日中に簡単なデモのお時間をいただけますと幸いです。<br>\n"
+"ご不明な点などございましたら、いつでもお気軽にお問い合わせください。"
+"<br><br>\n"
 "よろしくお願いいたします。<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br>Email: <t t-out=\"object.user_id.email or ''\">"
-"mark.brown23@example.com</t>\n"
+"    <br>Email: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@example.com</t>\n"
 "    <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
-"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t>"
-"\n"
+"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
+"t>\n"
 "</t>\n"
 "        </t>"
 
@@ -665,8 +665,8 @@ msgid ""
 "As you are a member of no Sales Team, you are showed the entire Pipeline.<br/"
 ">"
 msgstr ""
-"あなたはどの販売チームにも所属していないため、パイプライン全体が表示されます"
-"。<br/>"
+"あなたはどの販売チームにも所属していないため、パイプライン全体が表示されま"
+"す。<br/>"
 
 #. module: crm
 #. odoo-javascript
@@ -873,7 +873,8 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__use_opportunities
 msgid "Check this box to manage a presales process with opportunities."
-msgstr "このボックスにチェックを入れて、案件でプリセールスプロセスを管理します。"
+msgstr ""
+"このボックスにチェックを入れて、案件でプリセールスプロセスを管理します。"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__city
@@ -889,7 +890,8 @@ msgstr "市区町村"
 #: model:ir.model.fields,help:crm.field_crm_lead__tag_ids
 msgid ""
 "Classify and analyze your lead/opportunity categories like: Training, Service"
-msgstr "あなたのリード/案件カテゴリを分類し、分析。たとえば：トレーニング、サービス"
+msgstr ""
+"あなたのリード/案件カテゴリを分類し、分析。たとえば：トレーニング、サービス"
 
 #. module: crm
 #. odoo-javascript
@@ -1427,8 +1429,8 @@ msgstr "ドメイン"
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "Drag your opportunity to <b>Won</b> when you get the deal. Congrats!"
 msgstr ""
-"取引が成立したら、案件を<b>成約</b>にドラッグして下さい。おめでとうございます"
-"！"
+"取引が成立したら、案件を<b>成約</b>にドラッグして下さい。おめでとうございま"
+"す！"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__duplicated_lead_ids
@@ -1555,12 +1557,12 @@ msgstr "毎"
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Expected Closing"
-msgstr "成約見込"
+msgstr "見込成約日"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Expected Closing:"
-msgstr "見込成約:"
+msgstr "見込成約日："
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__recurring_revenue_monthly
@@ -1618,8 +1620,8 @@ msgid ""
 "Field used to store sanitized phone number. Helps speeding up searches and "
 "comparisons."
 msgstr ""
-"サニタイズされた電話番号を保存するためのフィールド。検索や比較の"
-"スピードアップに役立ちます。"
+"サニタイズされた電話番号を保存するためのフィールド。検索や比較のスピードアッ"
+"プに役立ちます。"
 
 #. module: crm
 #: model:ir.model,name:crm.model_crm_lead_scoring_frequency_field
@@ -1926,9 +1928,9 @@ msgid ""
 "mobile and phone field in a model."
 msgstr ""
 "ブラックリストに登録されたサニタイズされた電話番号が電話番号であるかどうかを"
-"示します。モデル内に携帯電話フィールドと電話フィールドの両方がある場合に、"
-"　　　どちらの番号がブラックリストに登録されているかを区別するのに役立ちます"
-"。"
+"示します。モデル内に携帯電話フィールドと電話フィールドの両方がある場合"
+"に、　　　どちらの番号がブラックリストに登録されているかを区別するのに役立ち"
+"ます。"
 
 #. module: crm
 #. odoo-javascript
@@ -2205,7 +2207,8 @@ msgstr "リードまたは案件"
 msgid ""
 "Lead/Opportunities automatic assignment is limited to managers or "
 "administrators"
-msgstr "リード/案件自動割り当てを行えるのはマネージャーまたは管理者に限られています。"
+msgstr ""
+"リード/案件自動割り当てを行えるのはマネージャーまたは管理者に限られています。"
 
 #. module: crm
 #: model:mail.message.subtype,description:crm.mt_lead_create
@@ -2483,8 +2486,8 @@ msgid ""
 "Manage members or partners. Members get levels and pricelists, partners "
 "allow lead assignment and commission plans."
 msgstr ""
-"マネジャーまたはパートナーを管理します。メンバーにはレベルと価格表が設定され"
-"、パートナーにはリード割り当てとコミッションプランが許可されます。"
+"マネジャーまたはパートナーを管理します。メンバーにはレベルと価格表が設定さ"
+"れ、パートナーにはリード割り当てとコミッションプランが許可されます。"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_action
@@ -2778,7 +2781,7 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "No closing estimate"
-msgstr "終了予定日未設定"
+msgstr "見込成約日未設定"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_opportunity_report_action
@@ -2817,8 +2820,8 @@ msgstr ""
 #: code:addons/crm/models/crm_team.py:0
 msgid "No new lead allocated to the teams because no lead match their domains."
 msgstr ""
-"チームのドメインに一致するリードがないため、チームに割り当てられた新しい"
-"リードはありません。"
+"チームのドメインに一致するリードがないため、チームに割り当てられた新しいリー"
+"ドはありません。"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_forecast
@@ -2882,7 +2885,8 @@ msgstr "エラー数"
 msgid ""
 "Number of interval type between each cron run (e.g. each 2 days or each 4 "
 "days)"
-msgstr "各定期処理(cron)実行間のインターバルタイプの数 (例: 2日ごと、4日ごとなど)"
+msgstr ""
+"各定期処理(cron)実行間のインターバルタイプの数 (例: 2日ごと、4日ごとなど)"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__lead_all_assigned_month_count
@@ -3055,12 +3059,12 @@ msgstr ""
 "リード管理をより簡単に\n"
 "-------------------------\n"
 "\n"
-"受信メールからリードを自動作成。リードの効率を分析し、キャンペーン、チャネル"
-"、販売チームごとの\n"
+"受信メールからリードを自動作成。リードの効率を分析し、キャンペーン、チャネ"
+"ル、販売チームごとの\n"
 "パフォーマンスを比較できます。\n"
 "\n"
-"重複データの検出、リードの統合、適切な販売担当者への割り当てを1つの操作で完了"
-"。管理業務の\n"
+"重複データの検出、リードの統合、適切な販売担当者への割り当てを1つの操作で完"
+"了。管理業務の\n"
 "手間を減らし、リードの確度評価に集中できます。\n"
 "\n"
 "案件を整理・統合\n"
@@ -3089,19 +3093,19 @@ msgstr ""
 "共有スケジュール\n"
 "--------------------\n"
 "\n"
-"連携されたカレンダーで、会議や電話の予定をスケジューリング。自分と同僚の"
-"スケジュールを\n"
+"連携されたカレンダーで、会議や電話の予定をスケジューリング。自分と同僚のスケ"
+"ジュールを\n"
 "1つの画面で一覧確認できます。マネジャーも\n"
 "チームの稼働状況を簡単に把握可能です。.\n"
 "\n"
 "リードの自動化とマーケティングキャンペーン\n"
 "---------------------------------------\n"
 "\n"
-"Odoo<a href=\"https://www.odoo.com/app/crm\">CRM</a>でタスクを自動化し、"
-"パフォーマンスを最大化。\n"
+"Odoo<a href=\"https://www.odoo.com/app/crm\">CRM</a>でタスクを自動化し、パ"
+"フォーマンスを最大化。\n"
 "\n"
-"マーケティングキャンペーンを活用して、リードの獲得、フォローアップ、"
-"プロモーションを\n"
+"マーケティングキャンペーンを活用して、リードの獲得、フォローアップ、プロモー"
+"ションを\n"
 "自動化しましょう。トリガー(例: 20日間活動なし、プロモーションメールへの返信な"
 "ど)に基づいて、\n"
 "自動化ルール(例: 営業担当者に電話を促す、メールを送信するなど)\n"
@@ -3127,8 +3131,8 @@ msgstr ""
 "\n"
 "### チームの「勝ちたい」気持ちを力に\n"
 "\n"
-"[ゲームメカニクス](http://en.wikipedia.org/wiki/Gamification)を取り入れた"
-"リアルタイムの評価と\n"
+"[ゲームメカニクス](http://en.wikipedia.org/wiki/Gamification)を取り入れたリア"
+"ルタイムの評価と\n"
 "報酬システムで、良い習慣を定着させ、成約率を向上。チャレンジ、個人目標、\n"
 "チームリーダーボードを通じて、明確なビジネス目標のもとに販売チームを\n"
 "一致団結させます。\n"
@@ -3166,8 +3170,8 @@ msgid ""
 "opportunity moves forward in your sales cycle."
 msgstr ""
 "OdooのAIは履歴に基づいて各案件の成功率を予測します。成功率は常に手動で更新す"
-"ることができますが、Odooに任せれば、案件が営業サイクルの中で進捗する間、"
-"スコアが更新されます。"
+"ることができますが、Odooに任せれば、案件が営業サイクルの中で進捗する間、スコ"
+"アが更新されます。"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
@@ -3221,10 +3225,10 @@ msgid ""
 "mainly used by the sales manager in order to do the periodic review with the "
 "channels of the sales pipeline."
 msgstr ""
-"案件分析では、案件に瞬時にアクセスすることができ、案件毎の見込収益、計画"
-"コスト、期限切れ、対話回数などの情報を得ることができます。このレポートは主に"
-"営業マネージャーが営業パイプラインのチャネルの定期的なレビューを行うために使"
-"用されます。"
+"案件分析では、案件に瞬時にアクセスすることができ、案件毎の見込収益、計画コス"
+"ト、期限切れ、対話回数などの情報を得ることができます。このレポートは主に営業"
+"マネージャーが営業パイプラインのチャネルの定期的なレビューを行うために使用さ"
+"れます。"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_graph_forecast
@@ -3487,8 +3491,8 @@ msgstr ""
 "メールゲートウェイを使用したメッセージドキュメント投稿のポリシー\n"
 "- 全員: 誰でも投稿可能\n"
 "- 取引先: 認証済みの取引先のみ\n"
-"- フォロワー: 関連ドキュメントのフォロワーか、フォローしているチャネルの"
-"メンバーのみ\n"
+"- フォロワー: 関連ドキュメントのフォロワーか、フォローしているチャネルのメン"
+"バーのみ\n"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__duplicate_lead_ids
@@ -3851,7 +3855,8 @@ msgstr "シーケンス"
 msgid ""
 "Set Recurring Plans on Opportunities to display the contracts' renewal "
 "periodicity<br>(e.g: Monthly, Yearly)."
-msgstr "案件に定期プランを設定し、契約の更新期間<br>（例：毎月、毎年）を表示します。"
+msgstr ""
+"案件に定期プランを設定し、契約の更新期間<br>（例：毎月、毎年）を表示します。"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -4121,8 +4126,8 @@ msgid ""
 "The email address associated with this channel. New emails received will "
 "automatically create new leads assigned to the channel."
 msgstr ""
-"このチャネルに関連付けられたEメールアドレス。新しいEメールを受信すると、"
-"チャネルに割り当てられた新しいリードが自動的に作成されます。"
+"このチャネルに関連付けられたEメールアドレス。新しいEメールを受信すると、チャ"
+"ネルに割り当てられた新しいリードが自動的に作成されます。"
 
 #. module: crm
 #. odoo-python
@@ -4138,8 +4143,8 @@ msgid ""
 "new record of this model (e.g. a Project Task)"
 msgstr ""
 "このエイリアスに対応した(Odooドキュメント種別)モデル。既存のレコードに返信し"
-"ない任意の受信メールは、このモデルの新しいレコード(例えば、"
-"プロジェクトタスク)の作成を引き起こします"
+"ない任意の受信メールは、このモデルの新しいレコード(例えば、プロジェクトタス"
+"ク)の作成を引き起こします"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_name
@@ -4191,8 +4196,8 @@ msgstr "この分析では、月に何件のリードが作成されたかがわ
 msgid ""
 "This bar allows to filter the opportunities based on scheduled activities."
 msgstr ""
-"このバーで予定されている活動に基づいて案件をフィルタリングすることができます"
-"。"
+"このバーで予定されている活動に基づいて案件をフィルタリングすることができま"
+"す。"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -4222,8 +4227,8 @@ msgid ""
 "contain more than strictly an email address."
 msgstr ""
 "メイン電子メールフィールドには厳密に電子メールアドレス以上のものを含めること"
-"ができるため、このフィールドは電子メールアドレスを検索するために使用されます"
-"。"
+"ができるため、このフィールドは電子メールアドレスを検索するために使用されま"
+"す。"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__lang_code
@@ -4250,8 +4255,8 @@ msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
 msgstr ""
-"これはリンクの発生元です。たとえば、検索エンジン、別のドメイン、または"
-"メーリングリストの名前です。"
+"これはリンクの発生元です。たとえば、検索エンジン、別のドメイン、またはメーリ"
+"ングリストの名前です。"
 
 #. module: crm
 #. odoo-python
@@ -4268,8 +4273,8 @@ msgstr ""
 msgid ""
 "This phone number is blacklisted for SMS Marketing. Click to unblacklist."
 msgstr ""
-"この電話番号はSMSマーケティングのブラックリストに登録されています。"
-"ブラックリストを解除するにはクリックして下さい。"
+"この電話番号はSMSマーケティングのブラックリストに登録されています。ブラックリ"
+"ストを解除するにはクリックして下さい。"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_stage__fold
@@ -4554,8 +4559,8 @@ msgid ""
 "Use the <i>New</i> button, or send an email to %(email_link)s to test the "
 "email gateway."
 msgstr ""
-"<i>新規</i>ボタンを使用する、または%(email_link)s宛にEメールを送り、"
-"メールゲートウェイをテストします。"
+"<i>新規</i>ボタンを使用する、または%(email_link)s宛にEメールを送り、メール"
+"ゲートウェイをテストします。"
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
@@ -4723,8 +4728,8 @@ msgid ""
 "You can make your opportunity advance through your pipeline by clicking on "
 "stages here. Try sending it to the next stage!"
 msgstr ""
-"ここにあるステージをクリックして、案件をパイプライン上で進めることができます"
-"。次のステージに移動させてみましょう!"
+"ここにあるステージをクリックして、案件をパイプライン上で進めることができま"
+"す。次のステージに移動させてみましょう!"
 
 #. module: crm
 #. odoo-python
@@ -4760,8 +4765,8 @@ msgid ""
 msgstr ""
 "案件からミーティングや電話を計画したり、\n"
 "　　　　　見積に変換したり、関連ドキュメントを添付したり、\n"
-"　　　　　すべてのディスカッションを追跡したり、さらに多くのこと"
-"　　　　　　　　　　　を行うことができます。"
+"　　　　　すべてのディスカッションを追跡したり、さらに多くのこ"
+"と　　　　　　　　　　　を行うことができます。"
 
 #. module: crm
 #. odoo-python
@@ -4870,12 +4875,6 @@ msgid "incoming email"
 msgstr "受信メール"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
-
-#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
 msgid "next %s"
@@ -4929,12 +4928,6 @@ msgstr "このEメールアドレスは販売チームメンバーが設定す�
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "タイプ"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "不明"
 
@@ -4949,6 +4942,12 @@ msgstr "有効なメールアドレス"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "有効な電話番号"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "タイプ"
 
 #~ msgid ""
 #~ "<t>\n"

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-06 20:42+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -1092,7 +1092,8 @@ msgstr "<i class=\"oi oi-filled\" data-icon=\"sticky_note_2\" title=\"备注\"/>
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form_quick_create
 msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"videocam\" title=\"Videocall URL\"/>"
-msgstr "<i class=\"oi oi-filled\" data-icon=\"videocam\" title=\"视频通话网址\"/>"
+msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"videocam\" title=\"视频通话网址\"/>"
 
 #. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.view_calendar_event_form_quick_create
@@ -1215,13 +1216,13 @@ msgstr ""
 "要存档这些活动吗？</span>\n"
 "                    <span invisible=\"not has_recurrent_events or "
 "requested_action != 'unlink'\">\n"
-"                        选中的部分活动包含重复周期，将仅对本次出现取消链接"
-"。\n"
+"                        选中的部分活动包含重复周期，将仅对本次出现取消链"
+"接。\n"
 "                    </span>\n"
 "                    <span invisible=\"not has_recurrent_events or "
 "requested_action != 'archive'\">\n"
-"                        选中的部分活动包含重复周期，将仅对本次出现执行存档"
-"。\n"
+"                        选中的部分活动包含重复周期，将仅对本次出现执行存"
+"档。\n"
 "                    </span>"
 
 #. module: calendar
@@ -3511,6 +3512,12 @@ msgid "Sync with"
 msgstr "同步方式"
 
 #. module: calendar
+#. odoo-javascript
+#: code:addons/calendar/static/src/views/attendee_calendar/attendee_calendar_controller.xml:0
+msgid "Synchro is paused"
+msgstr "同步已暂停"
+
+#. module: calendar
 #: model_terms:ir.ui.view,arch_db:calendar.res_config_settings_view_form
 msgid "Synchronize your calendar with Google Calendar"
 msgstr "将日历与 谷歌 日历同步"
@@ -3887,8 +3894,8 @@ msgid ""
 "is removed."
 msgstr ""
 "设为 True 时，此字段会使该活动的通知静音。它允许在不确认的情况下保存活动，并"
-"避免因为创建活动时部分信息未知而向参会者发送更新消息。为避免活动流程出现问题"
-"，应在创建活动时设置草稿状态，且一旦移除就不要再重置。"
+"避免因为创建活动时部分信息未知而向参会者发送更新消息。为避免活动流程出现问"
+"题，应在创建活动时设置草稿状态，且一旦移除就不要再重置。"
 
 #. module: calendar
 #: model:ir.model.fields,help:calendar.field_calendar_alarm__notify_responsible
@@ -6753,9 +6760,6 @@ msgstr "{{object.name}}:活动更新"
 
 #~ msgid "Stop synchro"
 #~ msgstr "停止同步"
-
-#~ msgid "Synchro is paused"
-#~ msgstr "同步已暂停"
 
 #~ msgid "Today's Meetings"
 #~ msgstr "今天的会议"

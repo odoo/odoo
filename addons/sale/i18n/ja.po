@@ -19,11 +19,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-07 07:47+0000\n"
 "Last-Translator: Ryoko Tsuda <ryoko@quartile.co>\n"
-"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/sale/"
-"ja/>\n"
+"Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/sale/ja/"
+">\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -114,8 +114,8 @@ msgid ""
 "(object.state in ('draft', 'sent') and 'Quotation - %s' % (object.name)) or "
 "'Order - %s' % (object.name)"
 msgstr ""
-"(object.state in ('draft', 'sent') and '見積 - %s' % (object.name)) or "
-"'オーダ - %s' % (object.name)"
+"(object.state in ('draft', 'sent') and '見積 - %s' % (object.name)) or 'オー"
+"ダ - %s' % (object.name)"
 
 #. module: sale
 #. odoo-javascript
@@ -863,7 +863,8 @@ msgstr "<span class=\"text-muted fw-normal\">保存済</span>"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal
 msgid "<span id=\"o_sale_portal_use_amount_total\">By paying,</span>"
-msgstr "<span id=\"o_sale_portal_use_amount_total\">支払いを行うことで、</span>"
+msgstr ""
+"<span id=\"o_sale_portal_use_amount_total\">支払いを行うことで、</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sale_advance_payment_inv
@@ -915,7 +916,8 @@ msgstr "<span>税金</span>"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
 msgid "<span>Warning: This quote contains archived product(s)</span>"
-msgstr "<span>警告:この見積もりには アーカイブプロダクトが含まれています。</span>"
+msgstr ""
+"<span>警告:この見積もりには アーカイブプロダクトが含まれています。</span>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -941,7 +943,8 @@ msgstr "<strong class=\"smaller text-uppercase text-muted\">請求書</strong>"
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
 msgid ""
 "<strong class=\"smaller text-uppercase text-muted\">Your advantage</strong>"
-msgstr "<strong class=\"smaller text-uppercase text-muted\">お客様の割引額</strong>"
+msgstr ""
+"<strong class=\"smaller text-uppercase text-muted\">お客様の割引額</strong>"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.report_saleorder_document
@@ -1066,8 +1069,8 @@ msgid ""
 "invoicing,according to their invoicing policy (based on ordered or delivered "
 "quantity)."
 msgstr ""
-"請求ポリシー(オーダ数量または納品済数量に基づく)に従い、請求書発行の準備が整"
-"った全オーダ明細と標準請求書を発行します。"
+"請求ポリシー(オーダ数量または納品済数量に基づく)に従い、請求書発行の準備が"
+"整った全オーダ明細と標準請求書を発行します。"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order_line__is_storable
@@ -1303,12 +1306,12 @@ msgid ""
 "e.g. this option can be useful to share Product description files."
 msgstr ""
 "販売プロセス内で顧客とドキュメントを共有できるようにします。\n"
-"見積もりから: ドキュメントは顧客に送信され、いつでもアクセス可能になります"
-"。\n"
+"見積もりから: ドキュメントは顧客に送信され、いつでもアクセス可能になりま"
+"す。\n"
 "例: プロダクト説明ファイルなどを共有する際に便利です。\n"
 "注文確定時: ドキュメントは顧客に送信され、アクセス可能になります。\n"
-"例： 取扱説明書や、ECで購入されたデジタルコンテンツを共有する際に便利です。 "
-"\n"
+"例： 取扱説明書や、ECで購入されたデジタルコンテンツを共有する際に便利で"
+"す。 \n"
 "プロダクトページ上: ドキュメントはプロダクトページ上で顧客がアクセスできるよ"
 "うになります。\n"
 "例：プロダクト説明ファイルなどを共有する際に便利です。"
@@ -1411,7 +1414,8 @@ msgstr "選択した項目を本当にキャンセルしますか?"
 msgid ""
 "Are you sure you want to void the authorized transaction? This action can't "
 "be undone."
-msgstr "承認済みの取引を無効にしてよろしいですか?この操作は取り消すことができません。"
+msgstr ""
+"承認済みの取引を無効にしてよろしいですか?この操作は取り消すことができません。"
 
 #. module: sale
 #. odoo-python
@@ -1510,11 +1514,9 @@ msgstr "納品した作業に対して請求"
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"青: 配送/開始待ち\n"
-"            オレンジ: 一部納品済\n"
-"            緑: 全納品済"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -1522,7 +1524,8 @@ msgstr ""
 msgid ""
 "Boost sales with online payments or signatures, upsells, and a great "
 "customer portal."
-msgstr "オンライン決済やサイン、アップセル、優れた顧客ポータルで販売を促進します。"
+msgstr ""
+"オンライン決済やサイン、アップセル、優れた顧客ポータルで販売を促進します。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -1533,8 +1536,9 @@ msgid ""
 "products."
 msgstr ""
 "クーポン、プロモーション、ギフトカード、ロイヤリティなど、様々なキャンペーン"
-"で売上を向上させます。特定な条件を設定できます (プロダクト、顧客、最低購入数"
-"、期間)。リワードとしては、値引 (%又は値引額)や無料プロダクトを提供できます。"
+"で売上を向上させます。特定な条件を設定できます (プロダクト、顧客、最低購入"
+"数、期間)。リワードとしては、値引 (%又は値引額)や無料プロダクトを提供できま"
+"す。"
 
 #. module: sale
 #. odoo-javascript
@@ -1593,6 +1597,7 @@ msgid "Cancel quotations"
 msgstr "見積書をキャンセル"
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -1612,8 +1617,8 @@ msgstr ""
 #: code:addons/sale/models/sale_order.py:0
 msgid "Cannot close %(orders_name)s: must be in 'Sales Order' state."
 msgstr ""
-"%(orders_name)s をクローズできません：「販売オーダ」状態である必要があります"
-"。"
+"%(orders_name)s をクローズできません：「販売オーダ」状態である必要がありま"
+"す。"
 
 #. module: sale
 #. odoo-python
@@ -2093,8 +2098,8 @@ msgid ""
 "Default period during which the quote is valid and can still be accepted by "
 "the customer. The default can be changed per order or template."
 msgstr ""
-"見積が有効で、顧客が受諾可能なデフォルト期間。デフォルトはオーダまたは"
-"テンプレートごとに変更できます。"
+"見積が有効で、顧客が受諾可能なデフォルト期間。デフォルトはオーダまたはテンプ"
+"レートごとに変更できます。"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_res_company__sale_discount_product_id
@@ -2196,8 +2201,8 @@ msgid ""
 "Delivery lead time, in days. It's the number of days, promised to the "
 "customer, between the confirmation of the sales order and the delivery."
 msgstr ""
-"納品リードタイム(日)。オーダ確定から納品までに要する、顧客に確約した日数です"
-"。"
+"納品リードタイム(日)。オーダ確定から納品までに要する、顧客に確約した日数で"
+"す。"
 
 #. module: sale
 #: model:product.template,name:sale.advance_product_0_product_template
@@ -2649,9 +2654,9 @@ msgid ""
 "customer. The search tool can also be used to personalise your Invoices "
 "reports and so, match this analysis to your needs."
 msgstr ""
-"このレポートから、お客様に請求される金額の概要を知ることができます。 検索"
-"ツールを使用して請求書のレポートをパーソナライズすることもできます。この分析"
-"を要件に合わせることができます。"
+"このレポートから、お客様に請求される金額の概要を知ることができます。 検索ツー"
+"ルを使用して請求書のレポートをパーソナライズすることもできます。この分析を要"
+"件に合わせることができます。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_pay_modal_amount_selector
@@ -2861,7 +2866,8 @@ msgstr ""
 msgid ""
 "If you change the pricelist, the prices of all order lines will be updated "
 "accordingly."
-msgstr "価格表を変更すると、すべてのオーダ明細の価格がそれに応じて更新されます。"
+msgstr ""
+"価格表を変更すると、すべてのオーダ明細の価格がそれに応じて更新されます。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_order_form
@@ -4766,9 +4772,8 @@ msgid ""
 "invoiced to your customer. Remove the sales order item for the timesheet "
 "entry to be non-billable."
 msgstr ""
-"顧客に請求するために、使用した時間を追加する販売オーダ項目。"
-"タイムシートエントリーを非請求対象にするには、販売オーダ項目を削除して下さい"
-"。"
+"顧客に請求するために、使用した時間を追加する販売オーダ項目。タイムシートエン"
+"トリーを非請求対象にするには、販売オーダ項目を削除して下さい。"
 
 #. module: sale
 #: model:mail.template,name:sale.mail_template_sale_confirmation
@@ -4873,7 +4878,8 @@ msgstr "異なる測定単位やパッケージングでプロダクトを販売
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
 msgid "Sell variants of a product using attributes (size, color, etc.)"
-msgstr "属性（サイズ、色など）を使用してプロダクトのバリエーションを販売できます"
+msgstr ""
+"属性（サイズ、色など）を使用してプロダクトのバリエーションを販売できます"
 
 #. module: sale
 #. odoo-python
@@ -5305,8 +5311,8 @@ msgid ""
 "The Sales Order %(order)s to be reinvoiced is cancelled. You cannot register "
 "an expense on a cancelled Sales Order."
 msgstr ""
-"再請求予定の販売オーダ %(order)s がキャンセルされました。キャンセル済販売"
-"オーダに経費を登録することはできません。"
+"再請求予定の販売オーダ %(order)s がキャンセルされました。キャンセル済販売オー"
+"ダに経費を登録することはできません。"
 
 #. module: sale
 #. odoo-python
@@ -5325,8 +5331,8 @@ msgid ""
 "The Sales Order %(order)s to be reinvoiced must be validated before "
 "registering expenses."
 msgstr ""
-"再請求予定の販売オーダ %(order)s は経費を登録する前に検証される必要があります"
-"。"
+"再請求予定の販売オーダ %(order)s は経費を登録する前に検証される必要がありま"
+"す。"
 
 #. module: sale
 #. odoo-python
@@ -5413,7 +5419,8 @@ msgstr ""
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_sale_advance_payment_inv
 msgid "The new invoice will deduct draft invoices linked to this sale order."
-msgstr "この販売オーダにリンクした請求書ドラフトから新しい請求書が控除されます。"
+msgstr ""
+"この販売オーダにリンクした請求書ドラフトから新しい請求書が控除されます。"
 
 #. module: sale
 #. odoo-python
@@ -5461,7 +5468,8 @@ msgstr "事前に請求される金額の割合。"
 #: model:ir.model.fields,help:sale.field_res_company__prepayment_percent
 #: model:ir.model.fields,help:sale.field_res_config_settings__prepayment_percent
 msgid "The percentage of the amount needed to be paid to confirm quotations."
-msgstr "見積書を確定するために顧客が支払わなければならない必要金額のパーセンテージ。"
+msgstr ""
+"見積書を確定するために顧客が支払わなければならない必要金額のパーセンテージ。"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__prepayment_percent
@@ -5546,8 +5554,9 @@ msgid ""
 "This is the delivery date promised to the customer. If set, the delivery "
 "order will be scheduled based on this date rather than product lead times."
 msgstr ""
-"これは、顧客に対して約束した納品予定日です。設定されている場合、出荷オーダは"
-"、プロダクトのリードタイムではなく、この日付に基づいてスケジュールされます。"
+"これは、顧客に対して約束した納品予定日です。設定されている場合、出荷オーダ"
+"は、プロダクトのリードタイムではなく、この日付に基づいてスケジュールされま"
+"す。"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_account_bank_statement_line__medium_id
@@ -5564,8 +5573,8 @@ msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
 msgstr ""
-"これはリンクの参照元です。たとえば、検索エンジン、別のドメイン、または"
-"メーリングリストの名前です。"
+"これはリンクの参照元です。たとえば、検索エンジン、別のドメイン、またはメーリ"
+"ングリストの名前です。"
 
 #. module: sale
 #. odoo-javascript
@@ -5606,11 +5615,11 @@ msgid ""
 "invoiced yet. If you want to analyse your turnover, you should use the "
 "Invoice Analysis report in the Accounting application."
 msgstr ""
-"このレポートは見積書の分析を行います。 この分析では、販売収益をチェックし、様"
-"々なグループ基準（販売担当、取引先、プロダクトなど）によって並び替えます。こ"
-"のレポートを使用して、まだ請求されていない販売を分析しましょう。 総売上高を分"
-"析したい場合は、会計アプリケーションで請求書分析レポートを使用する必要があり"
-"ます。"
+"このレポートは見積書の分析を行います。 この分析では、販売収益をチェックし、"
+"様々なグループ基準（販売担当、取引先、プロダクトなど）によって並び替えます。"
+"このレポートを使用して、まだ請求されていない販売を分析しましょう。 総売上高を"
+"分析したい場合は、会計アプリケーションで請求書分析レポートを使用する必要があ"
+"ります。"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_order_report_so_salesteam
@@ -5672,8 +5681,8 @@ msgid ""
 "menu *Action*."
 msgstr ""
 "B2Bモードで招待状を送信するには、連絡先を開くか、リスト表示で複数の連絡先を選"
-"択して、ドロップダウンメニューの「アクション」から「ポータルアクセス管理」"
-"オプションをクリックしてください。"
+"択して、ドロップダウンメニューの「アクション」から「ポータルアクセス管理」オ"
+"プションをクリックしてください。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.view_analytic_lines_service_search
@@ -5918,7 +5927,8 @@ msgstr ""
 msgid ""
 "Validity of the quotation. After this date, you will no longer be able to "
 "sign and pay it."
-msgstr "見積もりの有効期限です。この日付を過ぎると、署名や支払いができなくなります。"
+msgstr ""
+"見積もりの有効期限です。この日付を過ぎると、署名や支払いができなくなります。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_config_settings_view_form
@@ -6007,8 +6017,8 @@ msgid ""
 "You can not delete a sent quotation or a confirmed sales order. You must "
 "first cancel it."
 msgstr ""
-"送信された見積または確認済みの受注を削除することはできません。最初に"
-"キャンセルする必要があります。"
+"送信された見積または確認済みの受注を削除することはできません。最初にキャンセ"
+"ルする必要があります。"
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_payment_provider__so_reference_type
@@ -6173,7 +6183,8 @@ msgstr "日"
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.res_partner_view_buttons
 msgid "e.g. This customer has reported recurring issues with previous orders."
-msgstr "例: この顧客は、以前のオーダで繰り返し問題が発生していると報告しています。"
+msgstr ""
+"例: この顧客は、以前のオーダで繰り返し問題が発生していると報告しています。"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.product_template_form_view
@@ -6230,8 +6241,8 @@ msgid ""
 "{{ object.company_id.name }} Order {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
-"{{ object.company_id.name }} オーダ {{ object.name or 'n/a' }} {{ "
-"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+"{{ object.company_id.name }} オーダ {{ object.name or 'n/a' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 
 #. module: sale
 #: model:mail.template,subject:sale.mail_template_sale_payment_executed
@@ -6261,8 +6272,17 @@ msgid ""
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
 "{{ object.company_id.name }} {{ object.state in ('draft', 'sent') and '見積も"
-"り' or 'オーダ' }} {{ object.name or '該当なし' }} {{ "
-"object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+"り' or 'オーダ' }} {{ object.name or '該当なし' }} "
+"{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
+
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "青: 配送/開始待ち\n"
+#~ "            オレンジ: 一部納品済\n"
+#~ "            緑: 全納品済"
 
 #~ msgid ""
 #~ "%(order)s - %(order_line)s: Goods Delivered not Invoiced (perpetual "

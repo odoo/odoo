@@ -30,8 +30,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
-"PO-Revision-Date: 2026-12-10 16:43+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 15:33+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-20/project/"
 "sv/>\n"
@@ -354,27 +354,27 @@ msgid ""
 "            "
 msgstr ""
 "<div>\n"
-"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()\">"
-"</t>\n"
+"    <t t-set=\"access_token\" t-value=\"object._rating_get_access_token()"
+"\"></t>\n"
 "    <t t-set=\"partner\" t-value=\"object._rating_get_partner()\"></t>\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
 "style=\"width:100%; margin:0px auto;\">\n"
 "    <tbody>\n"
 "        <tr><td valign=\"top\" style=\"font-size: 13px;\">\n"
 "            <t t-if=\"partner.name\">\n"
-"                Hej <t t-out=\"partner.name or ''\">Brandon Freeman</t>,<br>"
-"<br>\n"
+"                Hej <t t-out=\"partner.name or ''\">Brandon Freeman</t>,"
+"<br><br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                Hej,<br><br>\n"
 "            </t>\n"
 "            Vänligen spendera lite tid med att ge ett omdöme om våra "
-"tjänster relaterade till uppgiften <strong t-out=\"object.name or ''\">"
-"Planering och budget</strong>\n"
+"tjänster relaterade till uppgiften <strong t-out=\"object.name or "
+"''\">Planering och budget</strong>\n"
 "            <t t-if=\"object._rating_get_operator().name\">\n"
 "                som tilldelats till <strong t-"
-"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>.<br>"
-"\n"
+"out=\"object._rating_get_operator().name or ''\">Mitchell Admin</strong>."
+"<br>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                .<br>\n"
@@ -433,8 +433,8 @@ msgstr ""
 "                <br><span style=\"margin: 0; font-size: 12px; opacity: 0.5; "
 "color: #454748;\">Enkäten skickas ut <b t-"
 "out=\"object.stage_id.rating_status_period or ''\">varje vecka</b> så länge "
-"uppgiften stannar i etappen <b t-out=\"object.stage_id.name or ''\">"
-"Pågående</b>.</span>\n"
+"uppgiften stannar i etappen <b t-out=\"object.stage_id.name or "
+"''\">Pågående</b>.</span>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "        <tr><td><br>Med vänliga hälsningar,</td></tr>\n"
@@ -443,19 +443,19 @@ msgstr ""
 "t>\n"
 "        </td></tr>\n"
 "        <tr><td style=\"opacity: 0.5;\">\n"
-"            <t t-out=\"object.project_id.company_id.phone or ''\">1 650-123-"
-"4567</t>\n"
+"            <t t-out=\"object.project_id.company_id.phone or ''\">1 "
+"650-123-4567</t>\n"
 "            <t t-if=\"object.project_id.company_id.email\">\n"
-"                | <a t-attf-href=\"mailto:{{ "
-"object.project_id.company_id.email }}\" style=\"text-decoration:none; color: "
-"#454748;\" t-out=\"object.project_id.company_id.email or ''\">"
-"info@yourcompany.com</a>\n"
+"                | <a t-attf-href=\"mailto:"
+"{{ object.project_id.company_id.email }}\" style=\"text-decoration:none; "
+"color: #454748;\" t-out=\"object.project_id.company_id.email or "
+"''\">info@yourcompany.com</a>\n"
 "            </t>\n"
 "            <t t-if=\"object.project_id.company_id.website\">\n"
 "                | <a t-attf-href=\"{{ object.project_id.company_id.website }}"
 "\" style=\"text-decoration:none; color: #454748;\" t-"
-"out=\"object.project_id.company_id.website or ''\">http://www.example.com</a>"
-"\n"
+"out=\"object.project_id.company_id.website or ''\">http://www.example.com</"
+"a>\n"
 "            </t>\n"
 "        </td></tr>\n"
 "    </tbody>\n"
@@ -540,7 +540,8 @@ msgstr ""
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
 msgid "<i class=\"oi me-1\" data-icon=\"east\"/>Back to edit mode"
-msgstr "<i class=\"oi me-1\" data-icon=\"east\"/>Tillbaka till redigeringsläget"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"east\"/>Tillbaka till redigeringsläget"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_card
@@ -548,6 +549,8 @@ msgid ""
 "<i class=\"oi me-2\" data-icon=\"schedule\" title=\"Dates\" data-"
 "tooltip=\"Planned Date\"/>"
 msgstr ""
+"<i class=\"oi me-2\" data-icon=\"schedule\" title=\"Datum\" data-"
+"tooltip=\"Planerat datum\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -599,6 +602,8 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"task\" title=\"Tasks\" data-"
 "tooltip=\"Name of Tasks\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"task\" title=\"Uppgifter\" data-"
+"tooltip=\"Namn på uppgifter\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -881,7 +886,7 @@ msgstr ""
 #. module: project
 #: model:ir.model,name:project.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "Grupper med åtkomstbehörighet"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_collaborator__access_mode
@@ -1411,8 +1416,8 @@ msgid ""
 "(orange bullet).\n"
 msgstr ""
 "Ändra automatiskt status när kunden svarar på feedbacken för detta steg.\n"
-" * Bra feedback från kunden uppdaterar statusen till \"Godkänd\" (grön punkt)"
-".\n"
+" * Bra feedback från kunden uppdaterar statusen till \"Godkänd\" (grön "
+"punkt).\n"
 " * Neutral eller dålig feedback gör att kanbanstatus ändras till \"Changes "
 "Requested\" (orange punkt).\n"
 
@@ -1789,7 +1794,7 @@ msgstr "Skapat datum"
 #. module: project
 #: model:ir.actions.act_window,name:project.open_create_project
 msgid "Create Project"
-msgstr ""
+msgstr "Skapa projekt"
 
 #. module: project
 #. odoo-python
@@ -2873,8 +2878,8 @@ msgid ""
 "                    Collaborate efficiently by chatting in real-time or via "
 "email."
 msgstr ""
-"Håll koll på hur dina uppgifter fortskrider från skapande till "
-"slutförande.<br>\n"
+"Håll koll på hur dina uppgifter fortskrider från skapande till slutförande."
+"<br>\n"
 "                    Samarbeta effektivt genom att chatta i realtid eller via "
 "e-post."
 
@@ -2886,8 +2891,8 @@ msgid ""
 "                Collaborate efficiently by chatting in real-time or via "
 "email."
 msgstr ""
-"Håll koll på hur dina uppgifter fortskrider från skapande till "
-"slutförande.<br>\n"
+"Håll koll på hur dina uppgifter fortskrider från skapande till slutförande."
+"<br>\n"
 "                Samarbeta effektivt genom att chatta i realtid eller via e-"
 "post."
 
@@ -3478,12 +3483,12 @@ msgstr ""
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.project_roles_action
 msgid "No project role found. Let's create one!"
-msgstr ""
+msgstr "Inga projektroller hittades. Låt oss skapa en!"
 
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.open_view_project_template
 msgid "No project templates found. Let's create one!"
-msgstr ""
+msgstr "Inga projektmallar hittades. Låt oss skapa en!"
 
 #. module: project
 #: model_terms:ir.actions.act_window,help:project.open_view_project_all
@@ -4032,7 +4037,7 @@ msgstr ""
 #: model:ir.model,name:project.model_project_role
 #: model:ir.model.fields,field_description:project.field_project_template_role_to_users_map__role_id
 msgid "Project Role"
-msgstr ""
+msgstr "Projektroll"
 
 #. module: project
 #: model:ir.actions.act_window,name:project.project_roles_action
@@ -4092,7 +4097,7 @@ msgstr "Projektets olika faser"
 #. module: project
 #: model:ir.model,name:project.model_project_tags
 msgid "Project Tag"
-msgstr ""
+msgstr "Projekttagg"
 
 #. module: project
 #: model:ir.model,name:project.model_project_task_type_delete_wizard
@@ -4205,7 +4210,7 @@ msgstr "Projektstatus - {{ object.name }}"
 #: model_terms:ir.ui.view,arch_db:project.project_project_view_form_simplified
 #: model_terms:ir.ui.view,arch_db:project.project_project_view_form_simplified_template
 msgid "Project's Email"
-msgstr ""
+msgstr "Projektets e-postadress"
 
 #. module: project
 #: model:ir.actions.act_window,name:project.dblc_proj
@@ -4901,7 +4906,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/project/models/project_task.py:0
 msgid "Sorry. You can't set a task as its parent task."
-msgstr "Jag beklagar. Du kan inte ange en uppgift som dess överordnade uppgift."
+msgstr ""
+"Jag beklagar. Du kan inte ange en uppgift som dess överordnade uppgift."
 
 #. module: project
 #. odoo-javascript
@@ -4972,7 +4978,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project.field_project_project_stage__name
 #: model:ir.model.fields,field_description:project.field_project_task_type__name
 msgid "Stage Name"
-msgstr ""
+msgstr "Etappens namn"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task_type__user_id
@@ -5191,7 +5197,7 @@ msgstr "Återkommande uppgifter"
 #. module: project
 #: model:ir.model,name:project.model_task_share_wizard
 msgid "Task Sharing"
-msgstr ""
+msgstr "Uppgiftsdelning"
 
 #. module: project
 #: model:ir.model,name:project.model_project_task_type
@@ -5238,8 +5244,8 @@ msgstr "Aktivitetstitel..."
 msgid ""
 "Task Transferred from Project %(source_project)s to %(destination_project)s"
 msgstr ""
-"Uppgift överförd från projekt  %(source_project)s till %(destination_project)"
-"s"
+"Uppgift överförd från projekt  %(source_project)s till %"
+"(destination_project)s"
 
 #. module: project
 #: model:mail.message.subtype,description:project.mt_task_waiting
@@ -5806,7 +5812,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:project.field_project_update__name
 #: model_terms:ir.ui.view,arch_db:project.project_task_view_tree_main_base
 msgid "Title"
-msgstr "Titel"
+msgstr "Rubrik"
 
 #. module: project
 #: model:project.project.stage,name:project.project_project_stage_0
@@ -6165,8 +6171,8 @@ msgstr "Väntar"
 msgid ""
 "Want a better way to <b>manage your projects</b>? <i>It starts here.</i>"
 msgstr ""
-"Vill du ha ett bättre verktyg för <b>administration av dina projekt</b>? <i>"
-"det börjar här.</i>"
+"Vill du ha ett bättre verktyg för <b>administration av dina projekt</b>? "
+"<i>det börjar här.</i>"
 
 #. module: project
 #. odoo-javascript
@@ -6459,7 +6465,7 @@ msgstr ""
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_role_view_list
 msgid "e.g. Developer"
-msgstr ""
+msgstr "t.ex. Systemutvecklare"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_update_view_form
@@ -6541,12 +6547,6 @@ msgstr ""
 #: code:addons/project/static/src/xml/project_task_kanban_examples.xml:0
 msgid "icon."
 msgstr "ikon."
-
-#. module: project
-#. odoo-python
-#: code:addons/project/controllers/portal.py:0
-msgid "project_id"
-msgstr "project_id"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.milestone_deadline
@@ -6631,6 +6631,9 @@ msgstr "👤 Ej tilldelad"
 #: code:addons/project/static/src/components/project_many2one_field/project_many2one_field.js:0
 msgid "🔒 Private"
 msgstr "🔒 Privat"
+
+#~ msgid "project_id"
+#~ msgstr "project_id"
 
 #~ msgid "<i title=\"Private Task\" class=\"oi\" data-icon=\"lock\"/>"
 #~ msgstr "<i title=\"Privat uppgift\" class=\"oi\" data-icon=\"lock\"/>"

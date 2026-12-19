@@ -29,8 +29,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-12-10 14:35+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-15 16:34+0000\n"
 "Last-Translator: Hanna Kharraziha <hakha@odoo.com>\n"
 "Language-Team: Swedish <https://translate.odoo.com/projects/odoo-20/"
 "website_slides/sv/>\n"
@@ -380,17 +380,17 @@ msgid ""
 "            "
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">"
-"\n"
+"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
+"\">\n"
 "                        Hej<br><br>\n"
 "                        <t t-out=\"user.name or ''\">Mitchell Admin</t> har "
 "delat <strong t-out=\"object.name or ''\">dokument</strong> med dig!\n"
 "                        </p><div style=\"margin: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
 "                            <a t-att-href=\"object.website_absolute_url\">\n"
-"                                <img t-att-alt=\"object.name\" t-attf-src=\"{"
-"{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/image_256\" "
-"style=\"height:auto; width:150px; margin: 16px;\">\n"
+"                                <img t-att-alt=\"object.name\" t-attf-"
+"src=\"{{ ctx.get('base_url') }}/web/image/slide.channel/{{ object.id }}/"
+"image_256\" style=\"height:auto; width:150px; margin: 16px;\">\n"
 "                            </a>\n"
 "                        </div>\n"
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
@@ -400,8 +400,8 @@ msgstr ""
 "'#875A7B'}}; padding: 8px 16px 8px 16px;                                 "
 "text-decoration: none; color: {{user.company_id.email_primary_color or "
 "'#FFFFFF'}}; border-radius: 5px;\">\n"
-"                                Visa <strong t-out=\"object.name or ''\">"
-"Dokument</strong></a>\n"
+"                                Visa <strong t-out=\"object.name or "
+"''\">Dokument</strong></a>\n"
 "                        </div>\n"
 "                        <t t-if=\"user.signature\">\n"
 "                            <br>\n"
@@ -492,14 +492,14 @@ msgid ""
 "            "
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
-"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">"
-"\n"
+"                    <p style=\"margin: 0px; padding: 0px; font-size: 13px;"
+"\">\n"
 "                        Hej<br><br>\n"
 "                        Nytt innehåll har lagts till i kursen <strong t-"
 "out=\"object.channel_id.name or ''\">Träd, trä och trädgårdar</strong> som "
 "du följer:<br><br>\n"
-"                        </p><center><strong t-out=\"object.name or ''\">"
-"Träd</strong></center>\n"
+"                        </p><center><strong t-out=\"object.name or "
+"''\">Träd</strong></center>\n"
 "                        <t t-if=\"object.image_1024\">\n"
 "                            <div style=\"padding: 16px 8px 16px 8px; text-"
 "align: center;\">\n"
@@ -513,10 +513,10 @@ msgstr ""
 "                        <div style=\"padding: 16px 8px 16px 8px; text-align: "
 "center;\">\n"
 "                            <a t-att-href=\"object.website_share_url\" t-"
-"attf-style=\"background-color: {"
-"{object.user_id.company_id.email_secondary_color or '#875A7B'}}; padding: "
-"8px 16px 8px 16px; text-decoration: none; color: {"
-"{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
+"attf-style=\"background-color: "
+"{{object.user_id.company_id.email_secondary_color or '#875A7B'}}; padding: "
+"8px 16px 8px 16px; text-decoration: none; color: "
+"{{object.user_id.company_id.email_primary_color or '#FFFFFF'}}; border-"
 "radius: 5px;\">Visa innehåll</a>\n"
 "                        </div>\n"
 "                        Vi hoppas du finner innehållet intressant!\n"
@@ -541,7 +541,8 @@ msgstr ""
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list
 msgid "<i class=\"oi me-1\" data-icon=\"add\"/><span>Add Content</span>"
-msgstr "<i class=\"oi me-1\" data-icon=\"add\"/><span>Lägg till innehåll</span>"
+msgstr ""
+"<i class=\"oi me-1\" data-icon=\"add\"/><span>Lägg till innehåll</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.lesson_card
@@ -889,8 +890,8 @@ msgid ""
 "<span class=\"badge text-bg-success fw-normal m-1\"><span>Preview</span></"
 "span>"
 msgstr ""
-"<span class=\"badge text-bg-success fw-normal m-1\"><span>"
-"Förhandsgranskning</span></span>"
+"<span class=\"badge text-bg-success fw-normal "
+"m-1\"><span>Förhandsgranskning</span></span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_list_sample
@@ -984,7 +985,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
 msgid ""
 "<span class=\"text-muted fw-bold col-4 col-md-3\">External sources</span>"
-msgstr "<span class=\"text-muted fw-bold col-4 col-md-3\">Externa källor</span>"
+msgstr ""
+"<span class=\"text-muted fw-bold col-4 col-md-3\">Externa källor</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.slide_content_detailed
@@ -1052,11 +1054,11 @@ msgstr ""
 "mx-sm-2\" title=\"Previous slide\" aria-label=\"Previous slide\" "
 "role=\"button\"><i class=\"oi oi-filled\" data-icon=\"arrow_circle_left\"/></"
 "span>\n"
-"                                        <span id=\"next\" class=\"mx-1 mx-sm-"
-"2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
+"                                        <span id=\"next\" class=\"mx-1 mx-"
+"sm-2\" title=\"Next slide\" aria-label=\"Next slide\" role=\"button\"><i "
 "class=\"oi oi-filled\" data-icon=\"arrow_circle_right\"/></span>\n"
-"                                        <span id=\"last\" class=\"mx-1 mx-sm-"
-"2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
+"                                        <span id=\"last\" class=\"mx-1 mx-"
+"sm-2\" title=\"Last slide\" aria-label=\"Last slide\" role=\"button\"><i "
 "class=\"oi\" data-icon=\"skip_next\"/></span>"
 
 #. module: website_slides
@@ -1095,8 +1097,8 @@ msgid ""
 "<span name=\"done_members_count_label\" class=\"text-muted text-truncate "
 "mw-100\" title=\"Finished\">Finished</span>"
 msgstr ""
-"<span name=\"done_members_count_label\" class=\"text-muted text-truncate mw-"
-"100\" title=\"Avslutad\">Avslutad</span>"
+"<span name=\"done_members_count_label\" class=\"text-muted text-truncate "
+"mw-100\" title=\"Avslutad\">Avslutad</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_channel_form
@@ -1104,8 +1106,8 @@ msgid ""
 "<span name=\"members_completed_count_label\" class=\"o_stat_text\">Finished</"
 "span>"
 msgstr ""
-"<span name=\"members_completed_count_label\" class=\"o_stat_text\">"
-"Slutförda</span>"
+"<span name=\"members_completed_count_label\" "
+"class=\"o_stat_text\">Slutförda</span>"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_slide_form
@@ -1312,7 +1314,7 @@ msgstr "Tillgång beviljad"
 #. module: website_slides
 #: model:ir.model,name:website_slides.model_res_groups
 msgid "Access Groups"
-msgstr "Rättighetsgrupper"
+msgstr "Grupper med åtkomstbehörighet"
 
 #. module: website_slides
 #. odoo-python
@@ -2776,7 +2778,8 @@ msgstr "Definierar hur människor kan anmäla sig till din kurs."
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__promote_strategy
 msgid "Defines the content that will be promoted on the course home page"
-msgstr "Definierar innehållet som kommer att marknadsföras på kursens startsida"
+msgstr ""
+"Definierar innehållet som kommer att marknadsföras på kursens startsida"
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_channel__channel_type
@@ -2810,7 +2813,8 @@ msgstr ""
 #: model:ir.model.fields,help:website_slides.field_slide_channel_invite__channel_visibility
 #: model:ir.model.fields,help:website_slides.field_slide_channel_partner__channel_visibility
 msgid "Defines who can access your courses and their content."
-msgstr "Definierar vem som kan få tillgång till dina kurser och deras innehåll."
+msgstr ""
+"Definierar vem som kan få tillgång till dina kurser och deras innehåll."
 
 #. module: website_slides
 #. odoo-javascript
@@ -4788,10 +4792,10 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
-"Valfritt översättningsspråk (ISO-kod) att välja när ett e-postmeddelande "
-"skickas ut. Om det inte anges kommer huvudpartnerns språk att användas. "
-"Detta bör vanligtvis vara ett platshållaruttryck som anger lämpligt språk, "
-"t.ex. {{ object.partner_id.lang }}."
+"Valfritt översättningsspråk (ISO-kod) som går att välja när ett e-"
+"postmeddelande ska skickas ut. Om inte annat anges så kommer huvudpartnerns "
+"språk att användas. Detta avgörs vanligtvis av ett platshållaruttryck som "
+"anger vilket språk som bör användas, t.ex. {{ object.partner_id.lang }}."
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.view_slide_channel_form
@@ -5226,7 +5230,8 @@ msgstr "Resurs"
 #. odoo-python
 #: code:addons/website_slides/models/slide_slide_resource.py:0
 msgid "Resource %(resource_name)s is a link and should not contain a data file"
-msgstr "Resursen %(resource_name)s är en länk och bör inte innehålla en datafil"
+msgstr ""
+"Resursen %(resource_name)s är en länk och bör inte innehålla en datafil"
 
 #. module: website_slides
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide_resource__resource_type
@@ -6037,7 +6042,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_slides/controllers/main.py:0
 msgid "The contact associated with this invitation does not seem to be valid."
-msgstr "Den kontakt som är kopplad till denna inbjudan verkar inte vara giltig."
+msgstr ""
+"Den kontakt som är kopplad till denna inbjudan verkar inte vara giltig."
 
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_slide__is_preview
@@ -6130,7 +6136,8 @@ msgstr "Tredje försöket"
 #. module: website_slides
 #: model:ir.model.fields,help:website_slides.field_slide_answer__comment
 msgid "This comment will be displayed to the user if they select this answer"
-msgstr "Denna kommentar kommer att visas för användaren om de väljer detta svar"
+msgstr ""
+"Denna kommentar kommer att visas för användaren om de väljer detta svar"
 
 #. module: website_slides
 #. odoo-python
@@ -6226,7 +6233,7 @@ msgstr "Den här videon finns redan i den här kanalen med följande innehåll: 
 #: code:addons/website_slides/static/src/js/public/components/slide_upload_dialog/slide_upload_category.xml:0
 #: model:ir.model.fields,field_description:website_slides.field_slide_slide__name
 msgid "Title"
-msgstr "Titel"
+msgstr "Rubrik"
 
 #. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_slides_cards
@@ -7327,12 +7334,6 @@ msgid "sign in"
 msgstr "logga in"
 
 #. module: website_slides
-#. odoo-python
-#: code:addons/website_slides/models/gamification_karma_tracking.py:0
-msgid "slide.channel"
-msgstr "slide.channel"
-
-#. module: website_slides
 #: model_terms:ir.ui.view,arch_db:website_slides.course_join
 msgid "start"
 msgstr "starta"
@@ -7415,3 +7416,6 @@ msgstr "{{ user.name }} delade en {{ object.slide_category }} med dig!"
 #: model_terms:ir.ui.view,arch_db:website_slides.course_nav
 msgid "└<span class=\"ms-1\">Uncategorized</span>"
 msgstr "└<span class=\"ms-1\">Okategoriserad</span>"
+
+#~ msgid "slide.channel"
+#~ msgstr "slide.channel"

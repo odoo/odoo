@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-11-20 11:01+0000\n"
+"PO-Revision-Date: 2026-12-17 19:11+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "auth_totp_mail/es/>\n"
@@ -35,7 +35,7 @@ msgstr ""
 "\n"
 "Correo de invitación a A2F \n"
 "===============\n"
-"Permita que los usuarios puedan invitar a otros usuarios a usar la "
+"Permite que los usuarios puedan invitar a otros usuarios a usar la "
 "autenticación de dos factores\n"
 "mediante un correo que se enviará al usuario deseado. Este correo los "
 "redireccionará a:\n"
@@ -55,7 +55,7 @@ msgstr ""
 #. module: auth_totp_mail
 #: model:ir.module.module,shortdesc:base.module_auth_totp_mail
 msgid "2FA Invite mail"
-msgstr "Correo de invitación A2P"
+msgstr "Correo de invitación A2F"
 
 #. module: auth_totp_mail
 #: model:mail.template,body_html:auth_totp_mail.mail_template_totp_invite
@@ -217,13 +217,13 @@ msgstr ""
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.account_security_alert
 msgid "<span>Consider also</span>"
-msgstr "<span>Considere también</span>"
+msgstr "<span>Considera</span>"
 
 #. module: auth_totp_mail
 #. odoo-python
 #: code:addons/auth_totp_mail/models/res_users.py:0
 msgid "A new device was used to sign in to your account."
-msgstr "Se utilizó un nuevo dispositivo para iniciar sesión en su cuenta."
+msgstr "Se ha utilizado un nuevo dispositivo para iniciar sesión en tu cuenta."
 
 #. module: auth_totp_mail
 #. odoo-python
@@ -231,8 +231,8 @@ msgstr "Se utilizó un nuevo dispositivo para iniciar sesión en su cuenta."
 msgid ""
 "A trusted device has just been removed from your account: %(device_names)s"
 msgstr ""
-"Se acaba de eliminar un dispositivo de confianza de su cuenta: %"
-"(device_names)s"
+"Acaba de eliminarse un dispositivo de confianza de tu cuenta: %(device_names)"
+"s"
 
 #. module: auth_totp_mail
 #: model:ir.model.fields.selection,name:auth_totp_mail.selection__res_config_settings__auth_totp_policy__all_required
@@ -255,13 +255,13 @@ msgstr ""
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.auth_totp_mail_form
 msgid "Check your inbox! We sent a code to"
-msgstr ""
+msgstr "¡Revisa tu bandeja de entrada! Hemos enviado un código a"
 
 #. module: auth_totp_mail
 #. odoo-javascript
 #: code:addons/auth_totp_mail/static/src/services/check_identity/check_identity.xml:0
 msgid "Check your mailbox"
-msgstr ""
+msgstr "Revisa tu bandeja de entrada"
 
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.res_users_view_form
@@ -298,14 +298,14 @@ msgid ""
 "users (including portal users) if they didn't enable any other two-factor "
 "authentication method."
 msgstr ""
-"Establezca la autenticación de dos factores por correo electrónico para los "
-"empleados o todos los usuarios (incluyendo los usuarios del portal) si no "
-"activaron este método."
+"Obliga a utilizar la autenticación en dos pasos por correo electrónico para "
+"los empleados o para todos los usuarios (incluidos los usuarios del portal) "
+"si no han activado ningún otro método de autenticación en dos pasos."
 
 #. module: auth_totp_mail
 #: model:ir.model.fields,field_description:auth_totp_mail.field_res_config_settings__auth_totp_enforce
 msgid "Enforce two-factor authentication"
-msgstr "Forzar la autenticación de dos factores"
+msgstr "Exige la autenticación en dos pasos"
 
 #. module: auth_totp_mail
 #: model:ir.model,name:auth_totp_mail.model_ir_http
@@ -324,7 +324,7 @@ msgstr "ID"
 #: model:mail.template,subject:auth_totp_mail.mail_template_totp_invite
 msgid "Invitation to activate two-factor authentication on your Odoo account"
 msgstr ""
-"Invitación a activar la autenticación de dos factores en su cuenta de Odoo"
+"Invitación para activar la autenticación de dos factores en tu cuenta de Odoo"
 
 #. module: auth_totp_mail
 #. odoo-python
@@ -333,8 +333,8 @@ msgid ""
 "Invitation to use two-factor authentication sent for the following user(s): "
 "%s"
 msgstr ""
-"Se envió la invitación a activar la autenticación de dos factores a los "
-"siguientes usuarios: %s"
+"Los siguientes usuarios han recibido la invitación para activar la "
+"autenticación de dos factores: %s"
 
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.view_users_form
@@ -350,7 +350,7 @@ msgstr "Invitar a usar la autenticación de dos factores"
 #. odoo-python
 #: code:addons/auth_totp_mail/models/res_users.py:0
 msgid "New Connection to your Account"
-msgstr "Nueva conexión a su cuenta"
+msgstr "Nueva conexión a tu cuenta"
 
 #. module: auth_totp_mail
 #: model:ir.actions.server,name:auth_totp_mail.action_activate_two_factor_authentication
@@ -389,18 +389,18 @@ msgstr "Actualización de seguridad: dispositivo eliminado"
 #. module: auth_totp_mail
 #: model:mail.template,name:auth_totp_mail.mail_template_totp_invite
 msgid "Settings: 2Fa Invitation"
-msgstr "Configuración: invitación 2Fa"
+msgstr "Ajustes: invitación A2F"
 
 #. module: auth_totp_mail
 #: model:mail.template,name:auth_totp_mail.mail_template_totp_mail_code
 msgid "Settings: 2Fa New Login"
-msgstr "Configuración: nuevo inicio de sesión A2F"
+msgstr "Ajustes: nuevo inicio de sesión A2F"
 
 #. module: auth_totp_mail
 #. odoo-javascript
 #: code:addons/auth_totp_mail/static/src/services/check_identity/check_identity.xml:0
 msgid "Six-digit authentication code"
-msgstr ""
+msgstr "Código de autenticación de seis dígitos"
 
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.res_users_view_form
@@ -416,19 +416,19 @@ msgstr "Política de cumplimiento de autenticación de dos factores"
 #. odoo-python
 #: code:addons/auth_totp_mail/models/res_users.py:0
 msgid "Two-factor authentication has been activated on your account"
-msgstr "La autenticación de dos factores ha sido activada en su cuenta"
+msgstr "La autenticación de dos factores se ha activado en tu cuenta"
 
 #. module: auth_totp_mail
 #. odoo-python
 #: code:addons/auth_totp_mail/models/res_users.py:0
 msgid "Two-factor authentication has been deactivated on your account"
-msgstr "La autenticación de dos factores ha sido desactivada en su cuenta"
+msgstr "La autenticación de dos factores se ha desactivado en tu cuenta"
 
 #. module: auth_totp_mail
 #. odoo-javascript
 #: code:addons/auth_totp_mail/static/src/services/check_identity/check_identity.xml:0
 msgid "Use an authentication code sent by email"
-msgstr ""
+msgstr "Utilizar un código de autenticación enviado por correo electrónico"
 
 #. module: auth_totp_mail
 #: model:ir.model,name:auth_totp_mail.model_res_users
@@ -445,18 +445,18 @@ msgstr "Error de verificación. Comprueba de nuevo el código de 6 dígitos"
 #. odoo-javascript
 #: code:addons/auth_totp_mail/static/src/services/check_identity/check_identity.xml:0
 msgid "Verify"
-msgstr ""
+msgstr "Verificar"
 
 #. module: auth_totp_mail
 #. odoo-javascript
 #: code:addons/auth_totp_mail/static/src/services/check_identity/check_identity.xml:0
 msgid "We sent a 6-digit code to your email address."
-msgstr ""
+msgstr "Te hemos enviado un código de 6 dígitos a tu correo electrónico."
 
 #. module: auth_totp_mail
 #: model:mail.template,subject:auth_totp_mail.mail_template_totp_mail_code
 msgid "Your two-factor authentication code"
-msgstr "Su código de autenticación de dos factores"
+msgstr "Tu código de autenticación de dos factores"
 
 #. module: auth_totp_mail
 #: model_terms:ir.ui.view,arch_db:auth_totp_mail.account_security_alert

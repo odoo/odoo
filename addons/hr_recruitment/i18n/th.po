@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-12-06 23:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-14 09:56+0000\n"
 "Last-Translator: Nusara Boonma <nuboo@odoo.com>\n"
 "Language-Team: Thai <https://translate.odoo.com/projects/odoo-20/"
 "hr_recruitment/th/>\n"
@@ -174,9 +174,9 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "        <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">รายละเอียดงาน</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">รายละเอียดงาน</a>\n"
 "    </div>\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
@@ -187,10 +187,10 @@ msgstr ""
 "        <p>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
 "strong><br>\n"
-"            <span>อีเมล: <t t-out=\"object.recruiter_id.work_email or ''\">"
-"admin@yourcompany.example.com</t></span><br>\n"
-"            <span>โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or ''\">"
-"+1 650-123-4567</t></span>\n"
+"            <span>อีเมล: <t t-out=\"object.recruiter_id.work_email or "
+"''\">admin@yourcompany.example.com</t></span><br>\n"
+"            <span>โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+1 650-123-4567</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
@@ -199,8 +199,8 @@ msgstr ""
 "\n"
 "    <h3 style=\"color:#9A6C8E;\"><strong>ขั้นตอนต่อไปคืออะไร?</strong></h3>\n"
 "    โดยปกติแล้วเราจะ<strong>ตอบกลับใบสมัครภายในสองสามวัน</strong><br><br>\n"
-"    คุณสามารถ<strong>ติดต่อเราได้ หากต้องการข้อเสนอแนะที่รวดเร็วขึ้น</strong> หรือหากคุณไม่"
-"ได้รับข่าวสารจากเราเร็วพอ (เพียงตอบกลับอีเมลนี้)\n"
+"    คุณสามารถ<strong>ติดต่อเราได้ หากต้องการข้อเสนอแนะที่รวดเร็วขึ้น</strong> "
+"หรือหากคุณไม่ได้รับข่าวสารจากเราเร็วพอ (เพียงตอบกลับอีเมลนี้)\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
 "medium none; clear: both; display: block; font-size: 0px; min-height: 1px; "
@@ -239,8 +239,8 @@ msgstr ""
 "    </t>\n"
 "    <br>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br>\n"
+"        <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"></t>\n"
 "    </t>\n"
@@ -293,6 +293,43 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
+"<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
+"    สวัสดีค่ะ/ครับ<br><br>\n"
+"    ขอขอบคุณที่ให้ความสนใจร่วมเป็นส่วนหนึ่งของทีม\n"
+"    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b> "
+"เราขอแจ้งให้ทราบว่า\n"
+"    แม้เรซูเม่ของคุณจะมีความโดดเด่น แต่ทีมสรรหาบุคลากรได้พิจารณาใบสมัครของคุณแล้ว\n"
+"    และ<b>ไม่ได้คัดเลือกเข้าสู่การพิจารณาในขั้นตอนถัดไป</b>\n"
+"    <br><br>\n"
+"    โปรดทราบว่ากระบวนการสรรหาบุคลากรเป็นเรื่องละเอียดอ่อนและอาจเกิดความผิดพลาดได้\n"
+"    หากคุณคิดว่าเราอาจพิจารณาผิดพลาด หรือต้องการข้อมูลเพิ่มเติมเกี่ยวกับการตัดสินใจของเรา\n"
+"    สามารถตอบกลับอีเมลฉบับนี้ได้ทันที\n"
+"    <br><br>\n"
+"    อย่างไรก็ตาม เราจะเก็บเรซูเม่ของคุณไว้ในระบบ\n"
+"    และจะติดต่อกลับหากมีโอกาสในอนาคตที่เหมาะสมกับทักษะและประสบการณ์ของคุณมากยิ่งขึ้น\n"
+"    <br><br>\n"
+"    เราขออวยพรให้คุณประสบความสำเร็จในการหางาน\n"
+"    และหวังว่าจะได้มีโอกาสพิจารณาคุณสำหรับตำแหน่งงานอื่นในอนาคต\n"
+"    <br><br>\n"
+"    ขอขอบคุณ\n"
+"    <div style=\"font-size: 11px; color: grey;\">\n"
+"        <t t-if=\"object.recruiter_id\">\n"
+"            -- <br>\n"
+"            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
+"strong><br>\n"
+"            อีเมล: <t t-out=\"object.recruiter_id.work_email or "
+"''\">admin@yourcompany.example.com</t><br>\n"
+"            โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
+"650-123-4567</t>\n"
+"        </t>\n"
+"        <t t-else=\"\">\n"
+"            -- <br>\n"
+"            <t t-out=\"object.company_id.name or ''\">YourCompany</t><br>\n"
+"            ทีมฝ่ายทรัพยากรบุคคล\n"
+"        </t>\n"
+"    </div>\n"
+"</div>\n"
+"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_not_interested
@@ -326,6 +363,34 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\">\n"
+"    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
+"        สวัสดีค่ะ/ครับ,<br><br>\n"
+"        เราขอขอบคุณสำหรับความสนใจและเวลาของคุณ<br>\n"
+"        เราขออวยพรให้คุณประสบความสำเร็จในทุกสิ่งที่มุ่งหวังในอนาคต\n"
+"        <br><br>\n"
+"        ขอแสดงความนับถือ<br>\n"
+"        <div style=\"font-size: 11px; color: grey;\">\n"
+"            <t t-if=\"object.recruiter_id and "
+"object.recruiter_id.user_id\">\n"
+"                -- <br>\n"
+"                <strong t-out=\"object.recruiter_id.name or ''\">Marc Demo</"
+"strong><br>\n"
+"                อีเมล: <t t-out=\"object.recruiter_id.work_email or "
+"''\">mark.brown23@example.com</t><br>\n"
+"                โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or ''\">+1 "
+"650-123-4567</t>\n"
+"            </t>\n"
+"            <t t-else=\"\">\n"
+"                -- <br>\n"
+"                <t t-out=\"object.company_id.name or ''\">YourCompany</"
+"t><br>\n"
+"                ทีมฝ่ายทรัพยากรบุคคล<br>\n"
+"            </t>\n"
+"        </div>\n"
+"    </div>\n"
+"</div>\n"
+"        "
 
 #. module: hr_recruitment
 #: model:mail.template,body_html:hr_recruitment.email_template_data_applicant_interest
@@ -440,34 +505,35 @@ msgstr ""
 "        <div style=\"color:grey;\">เรซูเม่ของคุณได้รับการตอบกลับที่ดี</div>\n"
 "    </div>\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
-"        เราได้ตรวจสอบเรซูเม่ของคุณและรู้สึกสนใจเป็นอย่างยิ่ง เนื่องจากเราคิดว่าคุณอาจเหมาะสมกั"
-"บตำแหน่งงานนี้ ใบสมัครของคุณจึงได้รับคัดเลือกเบื้องต้นสำหรับการติดต่อพูดคุยหรือนัดสัมภาษณ์\n"
+"        เราได้ตรวจสอบเรซูเม่ของคุณและรู้สึกสนใจเป็นอย่างยิ่ง "
+"เนื่องจากเราคิดว่าคุณอาจเหมาะสมกับตำแหน่งงานนี้ "
+"ใบสมัครของคุณจึงได้รับคัดเลือกเบื้องต้นสำหรับการติดต่อพูดคุยหรือนัดสัมภาษณ์\n"
 "        <br><br>\n"
 "        <div t-if=\"'website_url' in object.job_id and "
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">รายละเอียดงาน</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">รายละเอียดงาน</a>\n"
 "        </div>\n"
 "\n"
 "        <t t-if=\"object.recruiter_id and object.recruiter_id.user_id\">\n"
 "            คุณจะได้รับการติดต่อกลับในเร็วๆ นี้จาก:<br>\n"
 "            <strong t-out=\"object.recruiter_id.name or ''\">Mitchell Admin</"
 "strong><br>\n"
-"            <span>อีเมล: <t t-out=\"object.recruiter_id.work_email or ''\">"
-"admin@yourcompany.example.com</t></span><br>\n"
-"            <span>โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or ''\">"
-"+1 650-123-4567</t></span>\n"
+"            <span>อีเมล: <t t-out=\"object.recruiter_id.work_email or "
+"''\">admin@yourcompany.example.com</t></span><br>\n"
+"            <span>โทรศัพท์: <t t-out=\"object.recruiter_id.work_phone or "
+"''\">+1 650-123-4567</t></span>\n"
 "            <br><br>\n"
 "        </t>\n"
 "        แล้วพบกันเร็วๆ นี้,\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
 "            -- <br>\n"
 "            ทีมฝ่ายทรัพยากรบุคคล\n"
-"            <t t-if=\"'website_url' in object.job_id and hasattr"
-"(object.job_id, 'website_url') and object.job_id.website_url\">\n"
+"            <t t-if=\"'website_url' in object.job_id and "
+"hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
 "                ดู<a href=\"/jobs\" style=\"text-"
 "decoration:none;color:#717188;\">ตำแหน่งงานทั้งหมดของเรา</a><br>\n"
 "            </t>\n"
@@ -481,8 +547,8 @@ msgstr ""
 "        <br><br>\n"
 "        ขั้นตอนต่อไปจะเป็นการพูดคุยทางโทรศัพท์หรือนัดพบที่สำนักงานของเรา\n"
 "        <br>\n"
-"        คุณสามารถ<strong>ติดต่อเราได้ หากต้องการข้อเสนอแนะที่รวดเร็วขึ้น</strong> หรือหาก"
-"คุณยังไม่ได้รับข่าวสารจากเราเร็วพอ (เพียงตอบกลับอีเมลนี้)\n"
+"        คุณสามารถ<strong>ติดต่อเราได้ หากต้องการข้อเสนอแนะที่รวดเร็วขึ้น</strong> "
+"หรือหากคุณยังไม่ได้รับข่าวสารจากเราเร็วพอ (เพียงตอบกลับอีเมลนี้)\n"
 "        <br>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
@@ -511,8 +577,8 @@ msgstr ""
 "object.job_id.address_id.city)\"></t>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>"
-",\n"
+"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
+"t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.state_id.name)\"></t>\n"
 "        </t>\n"
@@ -523,8 +589,8 @@ msgstr ""
 "        </t>\n"
 "        <br>\n"
 "        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br>\n"
+"            <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"></t>\n"
 "        </t>\n"
@@ -540,8 +606,8 @@ msgid ""
 "<div><b>Try to send an email</b> to the applicant.</div><div><i>Tips: All "
 "emails sent or received are saved in the history here</i>"
 msgstr ""
-"<div><b>ลองส่งอีเมล</b> ถึงผู้สมัคร</div><div><i>ทิป: อีเมลที่ส่งหรือรับทั้งหมดจะถูกบันทึกไว้ในป"
-"ระวัติที่นี่</i>"
+"<div><b>ลองส่งอีเมล</b> ถึงผู้สมัคร</div><div><i>ทิป: "
+"อีเมลที่ส่งหรือรับทั้งหมดจะถูกบันทึกไว้ในประวัติที่นี่</i>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -549,6 +615,8 @@ msgid ""
 "<i class=\"oi oi-2x\" data-icon=\"schedule\" role=\"img\" aria-"
 "label=\"Activities\"/>"
 msgstr ""
+"<i class=\"oi oi-2x\" data-icon=\"schedule\" role=\"img\" aria-"
+"label=\"Activities\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -556,6 +624,8 @@ msgid ""
 "<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"oi oi-filled flex-shrink-0 me-1 text-center\" data-icon=\"mail\" "
+"title=\"Email\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -563,6 +633,8 @@ msgid ""
 "<i class=\"oi oi-filled\" data-icon=\"person\" "
 "title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 msgstr ""
+"<i class=\"oi oi-filled\" data-icon=\"person\" "
+"title=\"new_applications_icon\" aria-hidden=\"true\"/>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
@@ -570,13 +642,13 @@ msgid ""
 "<i class=\"oi\" data-icon=\"attach_file\" role=\"img\" aria-"
 "label=\"Documents\"/>"
 msgstr ""
-"<i class=\"oi\" data-icon=\"attach_file\" role=\"img\" aria-label=\"เอกสา"
-"ร\"/>"
+"<i class=\"oi\" data-icon=\"attach_file\" role=\"img\" aria-label=\"เอกสาร\"/"
+">"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_employee_view_form_inherit_applicant_button
 msgid "<span class=\"o_stat_text\">Applicant</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">ผู้สมัคร</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -590,6 +662,8 @@ msgid ""
 "                                    All applications will lose their hired "
 "date and hired status."
 msgstr ""
+"<span class=\"oi pe-1\" data-icon=\"warning\"/>\n"
+"                                    ใบสมัครทั้งหมดจะสูญเสียวันที่จ้างงานและสถานะการจ้างงาน"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -609,12 +683,12 @@ msgstr "<span invisible=\"not salary_proposed_extra\"> + </span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "<span> / </span>"
-msgstr ""
+msgstr "<span> / </span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "<span> new applications</span>"
-msgstr ""
+msgstr "<span> ใบสมัครใหม่</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
@@ -634,7 +708,7 @@ msgstr "<span>รายงาน</span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_kanban
 msgid "<span>Talents</span>"
-msgstr ""
+msgstr "<span>ผู้มีความสามารถ</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -644,7 +718,7 @@ msgstr "<span>มุมมอง</span>"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "<span>days</span>"
-msgstr ""
+msgstr "<span>วัน</span>"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_defaults
@@ -657,7 +731,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_groups
 msgid "Access Groups"
-msgstr ""
+msgstr "กลุ่มการเข้าถึง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_needaction
@@ -682,12 +756,12 @@ msgstr "กิจกรรม"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Activities of"
-msgstr ""
+msgstr "กิจกรรมของ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__activity_count
 msgid "Activity Count"
-msgstr ""
+msgstr "จำนวนกิจกรรม"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__activity_exception_decoration
@@ -747,12 +821,12 @@ msgstr "ประเภทกิจกรรม"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Add Applicants to Pool"
-msgstr ""
+msgstr "เพิ่มผู้สมัครเข้าคลังผู้สมัคร"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.talent_pool_add_applicants_view_form
 msgid "Add Applicants to the Pool"
-msgstr ""
+msgstr "เพิ่มผู้สมัครเข้าคลังผู้สมัคร"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.hr_job_stage_act
@@ -770,27 +844,27 @@ msgstr "เพิ่มแท็กใหม่"
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "Add applicant(s) to the pool"
-msgstr ""
+msgstr "เพิ่มผู้สมัครเข้าคลังผู้สมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_job_add_applicants
 msgid "Add applicants to a job"
-msgstr ""
+msgstr "เพิ่มผู้สมัครเข้าตำแหน่งงาน"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_talent_pool_add_applicants
 msgid "Add applicants to talent pool"
-msgstr ""
+msgstr "เพิ่มผู้สมัครเข้าคลังผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Add private notes about this applicant..."
-msgstr ""
+msgstr "เพิ่มบันทึกส่วนตัวเกี่ยวกับผู้สมัครรายนี้..."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Add to New Job"
-msgstr ""
+msgstr "เพิ่มไปยังตำแหน่งงานใหม่"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
@@ -798,23 +872,23 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_kanban_view_applicant
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.talent_pool_add_applicants_view_form
 msgid "Add to Pool"
-msgstr ""
+msgstr "เพิ่มเข้าคลัง"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Add to this Job"
-msgstr ""
+msgstr "เพิ่มไปยังตำแหน่งงานนี้"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.mail_followers_edit_action_from_hr_recruitment
 msgid "Add/Remove Followers"
-msgstr ""
+msgstr "เพิ่ม/ลบผู้ติดตาม"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Added the following talents to %(talent_pools)s: %(talent_names)s."
-msgstr ""
+msgstr "ได้เพิ่มผู้มีความสามารถต่อไปนี้ไปยัง %(talent_pools)s: %(talent_names)s"
 
 #. module: hr_recruitment
 #: model:res.groups,name:hr_recruitment.group_hr_recruitment_manager
@@ -914,7 +988,7 @@ msgstr "ผู้สมัครได้รับการว่าจ้าง
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_employee__applicant_name
 msgid "Applicant Name"
-msgstr ""
+msgstr "ชื่อผู้สมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__applicant_notes
@@ -1016,8 +1090,7 @@ msgstr "การสมัคร"
 msgid ""
 "Applications received from this Email won't be linked to a contact.There "
 "will be no email address set on the Applicant either."
-msgstr ""
-"ใบสมัครที่ได้รับจากอีเมลนี้จะไม่เชื่อมโยงกับผู้ติดต่อ ผู้สมัครจะไม่มีการตั้งค่าที่อยู่อีเมลเช่นกัน"
+msgstr "ใบสมัครที่ได้รับจากอีเมลนี้จะไม่เชื่อมโยงกับผู้ติดต่อ ผู้สมัครจะไม่มีการตั้งค่าที่อยู่อีเมลเช่นกัน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__application_count
@@ -1033,7 +1106,7 @@ msgstr "นำไปใช้เมื่อ"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid "Apply"
-msgstr ""
+msgstr "สมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model,website_form_label:hr_recruitment.model_hr_applicant
@@ -1047,7 +1120,7 @@ msgstr "สมัครงาน"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.crm_case_tree_view_job
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Apply to Jobs"
-msgstr ""
+msgstr "สมัครงาน"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -1066,7 +1139,7 @@ msgstr "เก็บถาวร"
 #: code:addons/hr_recruitment/static/src/views/recruitment_kanban_view.js:0
 #: code:addons/hr_recruitment/static/src/views/recruitment_list_controller.js:0
 msgid "Archive job position"
-msgstr ""
+msgstr "เก็บถาวรตำแหน่งงาน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__application_status__archived
@@ -1126,7 +1199,7 @@ msgstr "ปริญญาตรี"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__biweekly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__biweekly
 msgid "Bi-Week"
-msgstr ""
+msgstr "สองสัปดาห์"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_blacklisted
@@ -1164,7 +1237,7 @@ msgstr "โดยตำแหน่งงาน"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_talent_pools
 msgid "By Talent Pools"
-msgstr ""
+msgstr "ตามกลุ่มผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model_terms:digest.tip,tip_description:hr_recruitment.digest_tip_hr_recruitment_0
@@ -1174,8 +1247,9 @@ msgid ""
 "statistics according to the source of the application: LinkedIn, Monster, "
 "Indeed, etc."
 msgstr ""
-"โดยการตั้งค่านามแฝงให้กับตำแหน่งงาน อีเมลที่ส่งไปยังที่อยู่นี้จะสร้างการสมัครโดยอัตโนมัติ คุณยังสามาร"
-"ถใช้ตัวติดตามหลายตัวเพื่อรับสถิติตามแหล่งที่มาของการสมัคร: LinkedIn, Monster, Indeed เป็นต้น"
+"โดยการตั้งค่านามแฝงให้กับตำแหน่งงาน อีเมลที่ส่งไปยังที่อยู่นี้จะสร้างการสมัครโดยอัตโนมัติ "
+"คุณยังสามารถใช้ตัวติดตามหลายตัวเพื่อรับสถิติตามแหล่งที่มาของการสมัคร: LinkedIn, Monster, "
+"Indeed เป็นต้น"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_calendar_event
@@ -1191,7 +1265,7 @@ msgstr "แคมเปญ"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_utm_campaigns
 msgid "Campaigns"
-msgstr ""
+msgstr "แคมเปญ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__can_edit_body
@@ -1241,7 +1315,7 @@ msgstr "บริษัท"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__company_partner_id
 msgid "Company Partner"
-msgstr ""
+msgstr "พาร์ทเนอร์ของบริษัท"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_config_settings
@@ -1323,7 +1397,7 @@ msgstr "สร้างพนักงาน"
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_talent_pool.py:0
 msgid "Create Talent"
-msgstr ""
+msgstr "สร้างผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model:ir.model,website_form_label:hr_recruitment.model_res_partner
@@ -1356,7 +1430,7 @@ msgstr "สร้างตำแหน่งงานแรก"
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/job_add_applicants.py:0
 msgid "Created %(amount)s new applications for: %(names)s"
-msgstr ""
+msgstr "สร้างใบสมัครใหม่ %(amount)s รายการ สำหรับ: %(names)s"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__create_uid
@@ -1401,7 +1475,7 @@ msgstr "วันที่สร้าง"
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__currency_id
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__currency_id
 msgid "Currency"
-msgstr ""
+msgstr "สกุลเงิน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__no_of_employee
@@ -1417,7 +1491,7 @@ msgstr "ข้อความตีกลับที่กำหนดเอง
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__daily
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__daily
 msgid "Day"
-msgstr ""
+msgstr "วัน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__rotting_threshold_days
@@ -1426,16 +1500,18 @@ msgid ""
 "disable.  Changing this parameter will not affect the rotting status/date of "
 "resources last updated before this change."
 msgstr ""
+"จำนวนวันก่อนที่ผู้สมัครในขั้นตอนนี้จะเข้าสู่สถานะค้าง         ตั้งค่าเป็น 0 เพื่อปิดใช้งาน  "
+"การเปลี่ยนพารามิเตอร์นี้จะไม่ส่งผลต่อสถานะ/วันที่ค้างของทรัพยากรที่อัปเดตล่าสุดก่อนการเปลี่ยนแปลงนี้"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__rotting_days
 msgid "Day count since this resource was last updated"
-msgstr ""
+msgstr "จำนวนวันนับตั้งแต่ทรัพยากรนี้ได้รับการอัปเดตล่าสุด"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rotting_days
 msgid "Days Rotting"
-msgstr ""
+msgstr "จำนวนวันที่ค้าง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__day_close
@@ -1450,7 +1526,7 @@ msgstr "วันที่จะเปิด"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__rotting_threshold_days
 msgid "Days to rot"
-msgstr ""
+msgstr "จำนวนวันก่อนค้าง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_defaults
@@ -1472,8 +1548,8 @@ msgid ""
 "empty, the default email address will be used which is in human resources "
 "settings"
 msgstr ""
-"กำหนดที่อยู่ติดต่อเฉพาะสำหรับตำแหน่งงานนี้ หากเว้นว่างไว้ ระบบจะใช้ที่อยู่อีเมลเริ่มต้นซึ่งอยู่ในการตั้งค่"
-"าทรัพยากรบุคคล"
+"กำหนดที่อยู่ติดต่อเฉพาะสำหรับตำแหน่งงานนี้ หากเว้นว่างไว้ "
+"ระบบจะใช้ที่อยู่อีเมลเริ่มต้นซึ่งอยู่ในการตั้งค่าทรัพยากรบุคคล"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.hr_job_stage_act
@@ -1536,7 +1612,7 @@ msgstr "แผนก"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
 msgid "Describe the talent pool and common traits among talent pool applicants"
-msgstr ""
+msgstr "อธิบายกลุ่มผู้มีความสามารถและลักษณะร่วมของผู้สมัครในกลุ่มผู้มีความสามารถ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__name
@@ -1562,13 +1638,12 @@ msgstr "ไดเจส"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Digitize your résumé to extract name and email automatically."
-msgstr ""
-"เปลี่ยนเรซูเม่ของคุณให้เป็นแบบดิจิทัลเพื่อดึงชื่อและอีเมลออกมาโดยอัตโนมัติ"
+msgstr "เปลี่ยนเรซูเม่ของคุณให้เป็นแบบดิจิทัลเพื่อดึงชื่อและอีเมลออกมาโดยอัตโนมัติ"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_diploma
 msgid "Diploma"
-msgstr ""
+msgstr "ประกาศนียบัตร"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -1660,13 +1735,13 @@ msgstr "ทำซ้ำ"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__duplicate_applicant_ids_domain
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__duplicate_applicant_ids_domain
 msgid "Duplicate Applicant Ids Domain"
-msgstr ""
+msgstr "โดเมนรหัสผู้สมัครที่ซ้ำกัน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__duplicate_applicant_ids
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__duplicate_applicant_ids
 msgid "Duplicate Applications"
-msgstr ""
+msgstr "ทำสำเนาใบสมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__duplicates_count
@@ -1677,13 +1752,13 @@ msgstr "จำนวนรายการที่ซ้ำกัน"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Duplicates the selected Talent profile(s) for the selected Job Position"
-msgstr ""
+msgstr "ทำสำเนาโปรไฟล์ผู้มีความสามารถที่เลือกสำหรับตำแหน่งงานที่เลือก"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_view_form
 msgid ""
 "Duplicates this Applicant/Talent profile for the selected Job Position(s)"
-msgstr ""
+msgstr "ทำสำเนาโปรไฟล์ผู้สมัคร/ผู้มีความสามารถนี้สำหรับตำแหน่งงานที่เลือก"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__email_from
@@ -1704,7 +1779,7 @@ msgstr "นามแฝงอีเมล"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_refuse_single_view_form
 msgid "Email Body..."
-msgstr ""
+msgstr "เนื้อหาอีเมล..."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__template_id
@@ -1759,7 +1834,7 @@ msgstr "ชื่อพนักงาน"
 #. module: hr_recruitment
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_recruitment_contract_type
 msgid "Employee Types"
-msgstr ""
+msgstr "ประเภทพนักงาน"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_hired_template
@@ -1796,7 +1871,7 @@ msgstr "คาดหวัง"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__expected_degree
 msgid "Expected Degree"
-msgstr ""
+msgstr "วุฒิการศึกษาที่คาดหวัง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_department__expected_employee
@@ -1822,7 +1897,7 @@ msgstr "ผู้สัมภาษณ์เพิ่มเติม"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__favorite_recruiter_ids
 msgid "Favorite Recruiter"
-msgstr ""
+msgstr "ผู้สรรหาที่ชื่นชอบ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -1844,7 +1919,7 @@ msgstr "สัมภาษณ์ครั้งแรก"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Fold by Default"
-msgstr ""
+msgstr "พับไว้ตามค่าเริ่มต้น"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__fold
@@ -1871,7 +1946,7 @@ msgstr "ผู้ติดตาม (พาร์ทเนอร์)"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "For all companies"
-msgstr ""
+msgstr "สำหรับบริษัททั้งหมด"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -1927,7 +2002,7 @@ msgstr "ขั้นตอนการจ้าง"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__hourly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__hourly
 msgid "Hour"
-msgstr ""
+msgstr "ชั่วโมง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__id
@@ -1967,8 +2042,7 @@ msgstr "ไอดี"
 msgid ""
 "ID of the parent record holding the alias (example: project holding the task "
 "creation alias)"
-msgstr ""
-"ไอดีของบันทึกหลักที่มีนามแฝง (ตัวอย่าง: โปรเจ็กต์ที่มีนามแฝงในการสร้างงาน)"
+msgstr "ไอดีของบันทึกหลักที่มีนามแฝง (ตัวอย่าง: โปรเจ็กต์ที่มีนามแฝงในการสร้างงาน)"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__activity_exception_icon
@@ -2007,16 +2081,14 @@ msgstr "หากเลือก ขั้นตอนนี้ใช้เพ�
 msgid ""
 "If set, a message is posted on the applicant using the template when the "
 "applicant is set to the stage."
-msgstr ""
-"หากตั้งค่าไว้ ข้อความจะถูกบันทึกบนผู้สมัครโดยใช้เทมเพลตเมื่อผู้สมัครตั้งค่าขั้นตอน"
+msgstr "หากตั้งค่าไว้ ข้อความจะถูกบันทึกบนผู้สมัครโดยใช้เทมเพลตเมื่อผู้สมัครตั้งค่าขั้นตอน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_bounced_content
 msgid ""
 "If set, this content will automatically be sent out to unauthorized users "
 "instead of the default message."
-msgstr ""
-"หากตั้งค่าไว้ เนื้อหานี้จะถูกส่งไปยังผู้ใช้ที่ไม่ได้รับอนุญาตโดยอัตโนมัติแทนข้อความเริ่มต้น"
+msgstr "หากตั้งค่าไว้ เนื้อหานี้จะถูกส่งไปยังผู้ใช้ที่ไม่ได้รับอนุญาตโดยอัตโนมัติแทนข้อความเริ่มต้น"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__emp_is_active
@@ -2031,8 +2103,7 @@ msgstr ""
 msgid ""
 "If the active field is set to false, it will allow you to hide the case "
 "without removing it."
-msgstr ""
-"หากฟิลด์ที่ใช้งานอยู่ถูกตั้งค่าเป็นเท็จ ฟิลด์นี้จะอนุญาตให้คุณซ่อนเคสโดยไม่ต้องลบออก"
+msgstr "หากฟิลด์ที่ใช้งานอยู่ถูกตั้งค่าเป็นเท็จ ฟิลด์นี้จะอนุญาตให้คุณซ่อนเคสโดยไม่ต้องลบออก"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__is_blacklisted
@@ -2048,8 +2119,8 @@ msgid ""
 "If the sanitized phone number is on the blacklist, the contact won't receive "
 "mass mailing sms anymore, from any list"
 msgstr ""
-"หากหมายเลขโทรศัพท์ที่ถูกต้องอยู่ในบัญชีดำ ผู้ติดต่อจะไม่ได้รับ SMS ทางเมลกลุ่มจากรายการใด ๆ อีกต่อ"
-"ไป"
+"หากหมายเลขโทรศัพท์ที่ถูกต้องอยู่ในบัญชีดำ ผู้ติดต่อจะไม่ได้รับ SMS ทางเมลกลุ่มจากรายการใด ๆ "
+"อีกต่อไป"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2058,6 +2129,8 @@ msgid ""
 "If you archive these job positions, all their applicants will be archived "
 "too. Are you sure?"
 msgstr ""
+"หากคุณเก็บถาวรตำแหน่งงานเหล่านี้ ผู้สมัครทั้งหมดในตำแหน่งเหล่านี้จะถูกเก็บถาวรไปด้วย "
+"คุณแน่ใจหรือไม่?"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2068,6 +2141,7 @@ msgid ""
 "If you archive this job position, all its applicants will be archived too. "
 "Are you sure?"
 msgstr ""
+"หากคุณเก็บถาวรตำแหน่งงานนี้ ผู้สมัครทั้งหมดในตำแหน่งงานนี้จะถูกเก็บถาวรไปด้วย คุณแน่ใจหรือไม่?"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__normal
@@ -2086,6 +2160,8 @@ msgid ""
 "Incoming emails create applications automatically. Use it for direct "
 "applications or when posting job opportunities on LinkedIn, Monster, etc."
 msgstr ""
+"อีเมลขาเข้าจะสร้างใบสมัครโดยอัตโนมัติ ใช้สำหรับการสมัครโดยตรงหรือเมื่อลงประกาศรับสมัครงานบน "
+"LinkedIn, Monster ฯลฯ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_blacklisted
@@ -2094,8 +2170,8 @@ msgid ""
 "distinguish which number is blacklisted             when there is both a "
 "mobile and phone field in a model."
 msgstr ""
-"ระบุว่าหมายเลขโทรศัพท์ที่ถูกต้องในบัญชีดำเป็นหมายเลขโทรศัพท์หรือไม่ ช่วยแยกแยะว่าหมายเลขที่ถูกขึ้นบั"
-"ญชีดำเมื่อมีฟิลด์มือถือและโทรศัพท์ในโมเดล"
+"ระบุว่าหมายเลขโทรศัพท์ที่ถูกต้องในบัญชีดำเป็นหมายเลขโทรศัพท์หรือไม่ "
+"ช่วยแยกแยะว่าหมายเลขที่ถูกขึ้นบัญชีดำเมื่อมีฟิลด์มือถือและโทรศัพท์ในโมเดล"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__industry_id
@@ -2118,8 +2194,8 @@ msgid ""
 "Interviewer right will give access to all job position/applications where "
 "the employee is defined. It will allow to refuse, plan meetings."
 msgstr ""
-"สิทธิ์ของผู้สัมภาษณ์จะสามารถเข้าถึงตำแหน่งงาน/ใบสมัครงานทั้งหมดที่มีการระบุตัวพนักงานไว้ และสามาร"
-"ถปฏิเสธหรือวางแผนการประชุมได้"
+"สิทธิ์ของผู้สัมภาษณ์จะสามารถเข้าถึงตำแหน่งงาน/ใบสมัครงานทั้งหมดที่มีการระบุตัวพนักงานไว้ "
+"และสามารถปฏิเสธหรือวางแผนการประชุมได้"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__interviewer_ids
@@ -2130,7 +2206,7 @@ msgstr "ผู้สัมภาษณ์"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_applicant_in_pool
 msgid "Is Applicant In Pool"
-msgstr ""
+msgstr "ผู้สมัครอยู่ในคลัง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__is_mail_template_editor
@@ -2152,7 +2228,7 @@ msgstr "เป็นผู้ติดตาม"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_pool_applicant
 msgid "Is Pool Applicant"
-msgstr ""
+msgstr "เป็นผู้สมัครในคลัง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__is_warning_visible
@@ -2195,12 +2271,12 @@ msgstr "สถานที่ทำงาน"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "Job Page"
-msgstr ""
+msgstr "หน้าตำแหน่งงาน"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job_platform
 msgid "Job Platform"
-msgstr ""
+msgstr "แพลตฟอร์มรับสมัครงาน"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job
@@ -2241,7 +2317,7 @@ msgstr "คุณสมบัติของงาน"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__job_source_ids
 msgid "Job Source"
-msgstr ""
+msgstr "แหล่งที่มาของงาน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_stage__job_ids
@@ -2252,7 +2328,7 @@ msgstr "งานเฉพาะ"
 #: model:ir.actions.act_window,name:hr_recruitment.hr_job_tag_action
 #: model:ir.ui.menu,name:hr_recruitment.menu_hr_job_tag_menu
 msgid "Job Tags"
-msgstr ""
+msgstr "แท็กตำแหน่งงาน"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_5
@@ -2350,7 +2426,7 @@ msgstr "มาสร้างตำแหน่งงานกันเถอะ
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
 msgid "Let's create a job position."
-msgstr ""
+msgstr "มาสร้างตำแหน่งงานกันเถอะ"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2359,8 +2435,8 @@ msgid ""
 "Let's create the position. An email will be setup for applications, and a "
 "public job description, if you use the Website app."
 msgstr ""
-"มาสร้างตำแหน่งกันเถอะ อีเมลจะถูกตั้งค่าสำหรับการสมัครและรายละเอียดงานสาธารณะ หากคุณใช้แอปเ"
-"ว็บไซต์"
+"มาสร้างตำแหน่งกันเถอะ อีเมลจะถูกตั้งค่าสำหรับการสมัครและรายละเอียดงานสาธารณะ "
+"หากคุณใช้แอปเว็บไซต์"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2394,7 +2470,7 @@ msgstr "ตัวอย่าง ข้อมูล"
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
 msgid "Load sample data"
-msgstr ""
+msgstr "โหลดข้อมูลตัวอย่าง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__alias_incoming_local
@@ -2459,38 +2535,37 @@ msgstr ""
 "--------------------------------------- \n"
 "\n"
 "เผยแพร่ส่งเสริมและจัดระเบียบของคุณ ข้อเสนองานด้วยใบสมัคร Odoo \n"
-"<a href=\"https://www.odoo.com/page/recruitment\">การสรรหาบุคลากรแบบโอเพ่นซอร์"
-"ส</a> \n"
+"<a href=\"https://www.odoo.com/page/"
+"recruitment\">การสรรหาบุคลากรแบบโอเพ่นซอร์ส</a> \n"
 "\n"
-"จัดระเบียบกระดานงานของคุณโปรโมตประกาศงานของคุณและติดตามการส่งใบสมัครได้อย่างง่ายดาย ติดต"
-"ามผู้สมัครทุกคนและสร้างฐานข้อมูลทักษะและโปรไฟล์ด้วยเอกสารที่จัดทำดัชนี \n"
+"จัดระเบียบกระดานงานของคุณโปรโมตประกาศงานของคุณและติดตามการส่งใบสมัครได้อย่างง่ายดาย "
+"ติดตามผู้สมัครทุกคนและสร้างฐานข้อมูลทักษะและโปรไฟล์ด้วยเอกสารที่จัดทำดัชนี \n"
 "\n"
 "โพสต์งานของคุณบนบอร์ดหางานที่ดีที่สุด\n"
 " --------------------------------- \n"
 "\n"
-"เชื่อมต่อโดยอัตโนมัติกับเว็บไซต์รับสมัครงานที่มีชื่อเสียงที่สุด linkedIn, Monster, Craigslist, "
-"... ทุกตำแหน่งงานมีที่อยู่อีเมลใหม่ที่กำหนดโดยอัตโนมัติเพื่อกำหนดเส้นทางการสมัครไปยังตำแหน่งงานที่เ"
-"หมาะสมโดยอัตโนมัติ ไม่ว่าผู้สมัครจะติดต่อคุณทางอีเมลหรือใช้แบบฟอร์มออนไลน์คุณจะได้รับข้อมูลทั้งหมดที่จั"
-"ดทำดัชนีโดยอัตโนมัติ (เรซูเม่จดหมายจูงใจ) และคุณสามารถตอบได้ในคลิกเดียวโดยนำเทมเพลตคำตอบก"
-"ลับมาใช้ใหม่ \n"
+"เชื่อมต่อโดยอัตโนมัติกับเว็บไซต์รับสมัครงานที่มีชื่อเสียงที่สุด linkedIn, Monster, "
+"Craigslist, ... "
+"ทุกตำแหน่งงานมีที่อยู่อีเมลใหม่ที่กำหนดโดยอัตโนมัติเพื่อกำหนดเส้นทางการสมัครไปยังตำแหน่งงานที่เหมาะสมโดยอัตโนมัติ "
+"ไม่ว่าผู้สมัครจะติดต่อคุณทางอีเมลหรือใช้แบบฟอร์มออนไลน์คุณจะได้รับข้อมูลทั้งหมดที่จัดทำดัชนีโดยอัตโนมัติ "
+"(เรซูเม่จดหมายจูงใจ) และคุณสามารถตอบได้ในคลิกเดียวโดยนำเทมเพลตคำตอบกลับมาใช้ใหม่ \n"
 "\n"
 "ปรับแต่งกระบวนการสรรหาของคุณ \n"
 "---------------------------------- \n"
 "\n"
-"ใช้มุมมองคัมบังและปรับแต่งขั้นตอนของกระบวนการสรรหาของคุณ ; คุณสมบัติเบื้องต้นการสัมภาษณ์ครั้งแรก"
-"การสัมภาษณ์ครั้งที่สองต่อรอง ... \n"
+"ใช้มุมมองคัมบังและปรับแต่งขั้นตอนของกระบวนการสรรหาของคุณ ; "
+"คุณสมบัติเบื้องต้นการสัมภาษณ์ครั้งแรกการสัมภาษณ์ครั้งที่สองต่อรอง ... \n"
 "\n"
-"รับสถิติที่ถูกต้องเกี่ยวกับขั้นตอนการรับสมัครของคุณ รับรายงานเพื่อเปรียบเทียบประสิทธิภาพของการลงทุนต่"
-"างๆของคุณบนกระดานงานภายนอก \n"
+"รับสถิติที่ถูกต้องเกี่ยวกับขั้นตอนการรับสมัครของคุณ "
+"รับรายงานเพื่อเปรียบเทียบประสิทธิภาพของการลงทุนต่างๆของคุณบนกระดานงานภายนอก \n"
 "\n"
 "ปรับปรุงกระบวนการสรรหาของคุณ\n"
 " ----------------------------------- \n"
 "\n"
-"ติดตามผู้สมัครในกระบวนการรับสมัครของคุณด้วยมุมมองคัมบังอัจฉริยะ ประหยัดเวลาด้วยการสื่อสารอัตโนมั"
-"ติด้วยเทมเพลตอีเมล \n"
+"ติดตามผู้สมัครในกระบวนการรับสมัครของคุณด้วยมุมมองคัมบังอัจฉริยะ "
+"ประหยัดเวลาด้วยการสื่อสารอัตโนมัติด้วยเทมเพลตอีเมล \n"
 "\n"
-"เอกสารเช่นประวัติย่อและจดหมายจูงใจจะได้รับการจัดทำดัชนีโดยอัตโนมัติช่วยให้คุณค้นหาทักษะเฉพาะและ"
-"สร้างฐานข้อมูลโปรไฟล์ได้อย่างง่ายดาย\n"
+"เอกสารเช่นประวัติย่อและจดหมายจูงใจจะได้รับการจัดทำดัชนีโดยอัตโนมัติช่วยให้คุณค้นหาทักษะเฉพาะและสร้างฐานข้อมูลโปรไฟล์ได้อย่างง่ายดาย\n"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_licenced
@@ -2501,18 +2576,18 @@ msgstr "ปริญญาโท"
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_job.py:0
 msgid "Matching Talents"
-msgstr ""
+msgstr "ผู้มีศักยภาพที่ตรงกัน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__activity_type_icon
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__activity_type_icon
 msgid "Material Symbols icon e.g. checklist"
-msgstr ""
+msgstr "ไอคอน Material Symbols เช่น checklist"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_max
 msgid "Maximum Salary"
-msgstr ""
+msgstr "เงินเดือนสูงสุด"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__medium_id
@@ -2560,14 +2635,14 @@ msgstr "ข้อความ"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__salary_min
 msgid "Minimum Salary"
-msgstr ""
+msgstr "เงินเดือนขั้นต่ำ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__monthly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__monthly
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Month"
-msgstr ""
+msgstr "เดือน"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -2644,7 +2719,7 @@ msgstr "การจ้างพนักงานใหม่"
 #: model:mail.message.subtype,name:hr_recruitment.mt_talent_new
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_kanban
 msgid "New Talent"
-msgstr ""
+msgstr "ผู้มีศักยภาพใหม่"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_tree_activity
@@ -2684,7 +2759,7 @@ msgstr "การประชุมถัดไป"
 #. module: hr_recruitment
 #: model:res.groups.privilege,placeholder:hr_recruitment.res_groups_privilege_recruitment
 msgid "No"
-msgstr ""
+msgstr "ไม่"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -2695,13 +2770,13 @@ msgstr "ไม่มีการประชุม"
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_talent_pool_applications
 msgid "No Talents in the pool yet"
-msgstr ""
+msgstr "ยังไม่มีผู้มีศักยภาพในกลุ่ม"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "No applications found."
-msgstr ""
+msgstr "ไม่พบใบสมัคร"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_applications
@@ -2724,7 +2799,7 @@ msgstr "ยังไม่มีข้อมูล!"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "No email"
-msgstr ""
+msgstr "ไม่มีอีเมล"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_platforms
@@ -2734,12 +2809,12 @@ msgstr "ไม่มีการกำหนดกฎเกณฑ์"
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_talent_pool
 msgid "No talent pools yet"
-msgstr ""
+msgstr "ยังไม่มีกลุ่มผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Non-Linked Talents"
-msgstr ""
+msgstr "ผู้มีศักยภาพที่ไม่ได้เชื่อมโยง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__priority__0
@@ -2777,7 +2852,7 @@ msgstr "จำนวนการสมัครใหม่ในโฟลว์
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__open_application_count
 msgid "Number of applications that are still ongoing (not hired or refused)"
-msgstr ""
+msgstr "จำนวนใบสมัครที่ยังอยู่ระหว่างดำเนินการ (ยังไม่ได้รับเข้าทำงานหรือถูกปฏิเสธ)"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__delay_close
@@ -2799,8 +2874,7 @@ msgstr "จํานวนข้อผิดพลาด"
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__no_of_hired_employee
 msgid ""
 "Number of hired employees for this job position during recruitment phase."
-msgstr ""
-"จำนวนพนักงานที่ได้รับการว่าจ้างสำหรับตำแหน่งงานนี้ ระหว่างกระบวนการสรรหา"
+msgstr "จำนวนพนักงานที่ได้รับการว่าจ้างสำหรับตำแหน่งงานนี้ ระหว่างกระบวนการสรรหา"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__message_needaction_counter
@@ -2850,12 +2924,12 @@ msgstr "การโพสต์ออนไลน์"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__open_application_count
 msgid "Open Application Count"
-msgstr ""
+msgstr "จำนวนใบสมัครที่เปิดอยู่"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_view_tree_inherit
 msgid "Open Applications"
-msgstr ""
+msgstr "เปิดแอปพลิเคชัน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_force_thread_id
@@ -2864,8 +2938,8 @@ msgid ""
 "attached, even if they did not reply to it. If set, this will disable the "
 "creation of new records completely."
 msgstr ""
-"ไอดีทางเลือกของเธรด (บันทึก) ที่จะแนบข้อความขาเข้าทั้งหมด แม้ว่าพวกเขาจะไม่ตอบกลับก็ตาม หากตั้"
-"งค่าไว้ การดำเนินการนี้จะปิดใช้งานการสร้างการบันทึกใหม่ทั้งหมด"
+"ไอดีทางเลือกของเธรด (บันทึก) ที่จะแนบข้อความขาเข้าทั้งหมด แม้ว่าพวกเขาจะไม่ตอบกลับก็ตาม "
+"หากตั้งค่าไว้ การดำเนินการนี้จะปิดใช้งานการสร้างการบันทึกใหม่ทั้งหมด"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_applicant_get_refuse_reason__lang
@@ -2876,6 +2950,9 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
+"ภาษาสำหรับแปล (รหัส ISO) ที่เลือกใช้เมื่อส่งอีเมล (ไม่บังคับ) หากไม่ได้ตั้งค่า "
+"ระบบจะใช้ภาษาของพาร์ทเนอร์หลัก โดยปกติควรเป็นค่าตัวแทนที่ระบุภาษาที่เหมาะสม เช่น "
+"{{ object.partner_id.lang }}"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2946,12 +3023,12 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__pool_applicant_id
 msgid "Pool Applicant"
-msgstr ""
+msgstr "ผู้สมัครในคลัง"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__pool_manager
 msgid "Pool Manager"
-msgstr ""
+msgstr "ผู้จัดการคลังผู้สมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__probability
@@ -2983,12 +3060,12 @@ msgstr "เงินเดือนพิเศษที่เสนอ"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Publish job opportunities on your website"
-msgstr ""
+msgstr "เผยแพร่ตำแหน่งงานที่เปิดรับบนเว็บไซต์ของคุณ"
 
 #. module: hr_recruitment
 #: model:hr.recruitment.stage,name:hr_recruitment.stage_job1
 msgid "Qualification"
-msgstr ""
+msgstr "แบบฟอร์มคุณสมบัติ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__rating_ids
@@ -3000,7 +3077,7 @@ msgstr "การให้คะแนน"
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__kanban_state__done
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Ready"
-msgstr ""
+msgstr "พร้อม"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3029,7 +3106,7 @@ msgstr "ผู้สรรหา"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__recruiter_email
 msgid "Recruiter Work Email"
-msgstr ""
+msgstr "อีเมลที่ทำงานของผู้สรรหา"
 
 #. module: hr_recruitment
 #: model:ir.module.module,shortdesc:base.module_hr_recruitment
@@ -3065,7 +3142,7 @@ msgstr "แผนการสรรหาบุคลากร"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_recruitment_stage
 msgid "Recruitment Stage"
-msgstr ""
+msgstr "ขั้นตอนการรับสมัคร"
 
 #. module: hr_recruitment
 #: model:mail.template,name:hr_recruitment.email_template_data_applicant_congratulations
@@ -3090,7 +3167,7 @@ msgstr "การรับสมัคร: ปฏิเสธ"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Reference"
-msgstr ""
+msgstr "ข้อมูลอ้างอิง"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
@@ -3110,7 +3187,7 @@ msgstr "วันที่ปฏิเสธ"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__duplicates
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__duplicates
 msgid "Refuse Duplicate Applications"
-msgstr ""
+msgstr "ปฏิเสธใบสมัครที่ซ้ำกัน"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -3141,7 +3218,7 @@ msgstr "เหตุผลการปฏิเสธ"
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_applicant_refuse_single
 msgid "Refuse a single applicant"
-msgstr ""
+msgstr "ปฏิเสธผู้สมัครรายเดียว"
 
 #. module: hr_recruitment
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__application_status__refused
@@ -3158,8 +3235,7 @@ msgstr "ปฏิเสธ"
 msgid ""
 "Refused automatically because this application has been identified as a "
 "duplicate of %(link)s"
-msgstr ""
-"ปฏิเสธโดยอัตโนมัติเนื่องจากแอปพลิเคชันนี้ได้รับการระบุว่าซ้ำกับ %(link)s"
+msgstr "ปฏิเสธโดยอัตโนมัติเนื่องจากแอปพลิเคชันนี้ได้รับการระบุว่าซ้ำกับ %(link)s"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_2
@@ -3180,7 +3256,7 @@ msgstr "Regex"
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__model
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_refuse_single__model
 msgid "Related Document Model"
-msgstr ""
+msgstr "โมเดลเอกสารที่เกี่ยวข้อง"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -3236,12 +3312,12 @@ msgstr "เนื้อหาของเรซูเม่"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__is_rotting
 msgid "Rotting"
-msgstr ""
+msgstr "ไม่มีความเคลื่อนไหว"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Rotting in"
-msgstr ""
+msgstr "ไม่มีความเคลื่อนไหวใน"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3287,7 +3363,7 @@ msgstr "เงินเดือนที่เสนอโดยองค์ก
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_survey
 msgid "Salary Range"
-msgstr ""
+msgstr "ช่วงเงินเดือน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__phone_sanitized
@@ -3313,7 +3389,7 @@ msgstr "ตารางเวลาสัมภาษณ์"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__schedule_pay
 msgid "Schedule Pay"
-msgstr ""
+msgstr "กำหนดการจ่ายเงิน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_applicant_get_refuse_reason__scheduled_date
@@ -3324,7 +3400,7 @@ msgstr "วันที่ตามกำหนดการ"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__payment_interval
 msgid "Scheduled Pay"
-msgstr ""
+msgstr "การจ่ายเงินตามกำหนด"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_recruitment_degree__score
@@ -3334,7 +3410,7 @@ msgstr "คะแนน"
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_score_range
 msgid "Score should be between 0 and 100%"
-msgstr ""
+msgstr "คะแนนควรอยู่ระหว่าง 0 ถึง 100%"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
@@ -3354,30 +3430,29 @@ msgstr "สัมภาษณ์ครั้งที่สอง"
 #. module: hr_recruitment
 #: model:hr.recruitment.degree,name:hr_recruitment.degree_graduate
 msgid "Secondary Education"
-msgstr ""
+msgstr "มัธยมศึกษา"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Select the campaign the applicant was part of"
-msgstr ""
+msgstr "เลือกแคมเปญที่ผู้สมัครเคยเข้าร่วม"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__address_id
 msgid ""
 "Select the location where the applicant will work. Addresses listed here are "
 "defined on the company's contact information."
-msgstr ""
-"เลือกสถานที่ที่ผู้สมัครจะทำงาน ที่อยู่ที่แสดงไว้ที่นี่ถูกกำหนดไว้ในข้อมูลติดต่อของบริษัท"
+msgstr "เลือกสถานที่ที่ผู้สมัครจะทำงาน ที่อยู่ที่แสดงไว้ที่นี่ถูกกำหนดไว้ในข้อมูลติดต่อของบริษัท"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Select the way applicant found the offer"
-msgstr ""
+msgstr "เลือกช่องทางที่ผู้สมัครพบข้อเสนอ"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Select where the applicant comes from"
-msgstr ""
+msgstr "เลือกแหล่งที่มาของผู้สมัคร"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_res_config_settings__module_hr_recruitment_extract
@@ -3411,7 +3486,7 @@ msgstr "ส่งแบบสอบถามการสัมภาษณ์ใ
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "Send applications to"
-msgstr ""
+msgstr "ส่งใบสมัครไปยัง"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
@@ -3437,8 +3512,7 @@ msgstr "ลำดับ"
 msgid ""
 "Set this template to a recruitment stage to send it when applications reach "
 "that stage"
-msgstr ""
-"ตั้งค่าเทมเพลตนี้เป็นขั้นตอนการรับสมัครเพื่อส่งเมื่อใบสมัครถึงขั้นตอนนั้น"
+msgstr "ตั้งค่าเทมเพลตนี้เป็นขั้นตอนการรับสมัครเพื่อส่งเมื่อใบสมัครถึงขั้นตอนนั้น"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.action_hr_recruitment_configuration
@@ -3454,7 +3528,7 @@ msgstr "แสดงบันทึกทั้งหมดที่มีวั
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "Show for all positions"
-msgstr ""
+msgstr "แสดงสำหรับทุกตำแหน่งงาน"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__source_id
@@ -3495,12 +3569,12 @@ msgstr "งานเฉพาะที่ใช้ขั้นตอนนี้
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_get_refuse_reason_view_form
 msgid "Specify Refused Applicants..."
-msgstr ""
+msgstr "ระบุผู้สมัครที่ถูกปฏิเสธ..."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Spontaneous application"
-msgstr ""
+msgstr "ใบสมัครงานทั่วไป"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__stage_id
@@ -3530,8 +3604,7 @@ msgstr "การเปลี่ยนแปลงสถานะ"
 msgid ""
 "Stage of the applicant before being in the current stage. Used for lost "
 "cases analysis."
-msgstr ""
-"ขั้นตอนของผู้สมัครก่อนที่จะอยู่ในขั้นตอนปัจจุบัน ใช้สำหรับการวิเคราะห์กรณีที่สูญหาย"
+msgstr "ขั้นตอนของผู้สมัครก่อนที่จะอยู่ในขั้นตอนปัจจุบัน ใช้สำหรับการวิเคราะห์กรณีที่สูญหาย"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_recruitment_stage_act
@@ -3579,7 +3652,7 @@ msgstr "หัวเรื่อง..."
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_hr_job_tag
 msgid "Tag"
-msgstr ""
+msgstr "ป้าย"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_category__name
@@ -3624,31 +3697,31 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__talent_pool_count
 msgid "Talent Pool Count"
-msgstr ""
+msgstr "จำนวนกลุ่มผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_talent_pool__description
 msgid "Talent Pool Description"
-msgstr ""
+msgstr "คำอธิบายกลุ่มผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__talent_pool_ids
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_search_bis
 msgid "Talent Pools"
-msgstr ""
+msgstr "กลุ่มผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "Talent created"
-msgstr ""
+msgstr "สร้างผู้มีศักยภาพแล้ว"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/models/hr_applicant.py:0
 msgid "Talent must belong to at least one Talent Pool."
-msgstr ""
+msgstr "ผู้มีศักยภาพต้องอยู่ในกลุ่มผู้มีศักยภาพอย่างน้อยหนึ่งกลุ่ม"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.action_hr_talent_pool_applications
@@ -3656,13 +3729,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_kanban
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.job_add_applicants_from_job_view_form
 msgid "Talents"
-msgstr ""
+msgstr "ผู้มีศักยภาพ"
 
 #. module: hr_recruitment
 #. odoo-python
 #: code:addons/hr_recruitment/wizard/talent_pool_add_applicants.py:0
 msgid "Talents Added To Talent Pool(s)"
-msgstr ""
+msgstr "เพิ่มผู้มีศักยภาพไปยังกลุ่มผู้มีศักยภาพแล้ว"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_job_platform_email_uniq
@@ -3679,9 +3752,9 @@ msgid ""
 "they can refuse him. You don't need to have Recruitment rights to be set as "
 "an interviewer."
 msgstr ""
-"ผู้สัมภาษณ์ที่ตั้งตำแหน่งงานสามารถดูผู้สมัครทั้งหมดที่อยู่ในนั้นได้ พวกเขาสามารถเข้าถึงข้อมูล เอกสารแน"
-"บ การจัดการการประชุม และสามารถปฏิเสธเขาได้ คุณไม่จำเป็นต้องมีสิทธิ์ในการสรรหาบุคลากรจึงจะกำ"
-"หนดให้เป็นผู้สัมภาษณ์ได้"
+"ผู้สัมภาษณ์ที่ตั้งตำแหน่งงานสามารถดูผู้สมัครทั้งหมดที่อยู่ในนั้นได้ พวกเขาสามารถเข้าถึงข้อมูล "
+"เอกสารแนบ การจัดการการประชุม และสามารถปฏิเสธเขาได้ "
+"คุณไม่จำเป็นต้องมีสิทธิ์ในการสรรหาบุคลากรจึงจะกำหนดให้เป็นผู้สัมภาษณ์ได้"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__recruiter_id
@@ -3690,8 +3763,8 @@ msgid ""
 "job             position. The Recruiter is automatically added to all "
 "meetings with the Applicant."
 msgstr ""
-"ผู้สรรหาจะเป็นค่าเริ่มต้นสำหรับผู้สมัครทั้งหมดในตำแหน่งงานนี้ ผู้สรรหาจะถูกเพิ่มในการประชุมทั้งหมดกับผู้"
-"สมัครโดยอัตโนมัติ"
+"ผู้สรรหาจะเป็นค่าเริ่มต้นสำหรับผู้สมัครทั้งหมดในตำแหน่งงานนี้ "
+"ผู้สรรหาจะถูกเพิ่มในการประชุมทั้งหมดกับผู้สมัครโดยอัตโนมัติ"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -3706,7 +3779,7 @@ msgstr "ไม่สามารถลบแคมเปญ UTM '%s' ได้ �
 msgid ""
 "The company this stage is available to. If not set, it is available to all "
 "companies."
-msgstr ""
+msgstr "บริษัทที่สามารถใช้ขั้นตอนนี้ได้ หากไม่ได้ตั้งค่า จะสามารถใช้ได้กับทุกบริษัท"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__availability
@@ -3720,8 +3793,8 @@ msgid ""
 "email that does not reply to an existing record will cause the creation of a "
 "new record of this model (e.g. a Project Task)"
 msgstr ""
-"โมเดล (ชนิดเอกสาร Odoo) ซึ่งสอดคล้องกับนามแฝงนี้ อีเมลขาเข้าใดๆ ที่ไม่ตอบกลับบันทึกที่มีอยู่จะทำใ"
-"ห้เกิดการสร้างบันทึกใหม่ของโมเดลนี้ (เช่น โปรเจ็กต์งาน)"
+"โมเดล (ชนิดเอกสาร Odoo) ซึ่งสอดคล้องกับนามแฝงนี้ อีเมลขาเข้าใดๆ "
+"ที่ไม่ตอบกลับบันทึกที่มีอยู่จะทำให้เกิดการสร้างบันทึกใหม่ของโมเดลนี้ (เช่น โปรเจ็กต์งาน)"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_name_uniq
@@ -3739,7 +3812,7 @@ msgstr ""
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_talent_pool__no_of_talents
 msgid "The number of talents in this talent pool."
-msgstr ""
+msgstr "จำนวนผู้มีศักยภาพในกลุ่มผู้มีศักยภาพนี้"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job_platform__regex
@@ -3747,16 +3820,15 @@ msgid ""
 "The regex facilitates to extract information from the subject or body of the "
 "received email to autopopulate the Applicant's name field"
 msgstr ""
-"regex อำนวยความสะดวกในการดึงข้อมูลจากหัวเรื่องหรือเนื้อหาของอีเมลที่ได้รับเพื่อเติมฟิลด์ชื่อของผู้สมั"
-"ครโดยอัตโนมัติ"
+"regex "
+"อำนวยความสะดวกในการดึงข้อมูลจากหัวเรื่องหรือเนื้อหาของอีเมลที่ได้รับเพื่อเติมฟิลด์ชื่อของผู้สมัครโดยอัตโนมัติ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__medium_id
 msgid ""
 "This displays how the applicant has reached out, e.g. via Email, LinkedIn, "
 "Website, etc."
-msgstr ""
-"นี่แสดงให้เห็นว่าผู้สมัครได้ติดต่อมาอย่างไร เช่น ทางอีเมล LinkedIn เว็บไซต์ เป็นต้น"
+msgstr "นี่แสดงให้เห็นว่าผู้สมัครได้ติดต่อมาอย่างไร เช่น ทางอีเมล LinkedIn เว็บไซต์ เป็นต้น"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__email_normalized
@@ -3779,8 +3851,7 @@ msgstr ""
 msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
-msgstr ""
-"นี่เป็นที่มาของลิงก์ เช่น เครื่องมือค้นหา โดเมนอื่นๆ หรือชื่อรายการอีเมล"
+msgstr "นี่เป็นที่มาของลิงก์ เช่น เครื่องมือค้นหา โดเมนอื่นๆ หรือชื่อรายการอีเมล"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__fold
@@ -3825,7 +3896,7 @@ msgstr "ตัวติดตาม"
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_talent_pool_applications
 msgid "Try adding some to the pool"
-msgstr ""
+msgstr "ลองเพิ่มลงในกลุ่ม"
 
 #. module: hr_recruitment
 #: model_terms:digest.tip,tip_description:hr_recruitment.digest_tip_hr_recruitment_0
@@ -3835,7 +3906,7 @@ msgstr "ลองส่งอีเมล"
 #. module: hr_recruitment
 #: model_terms:web_tour.tour,rainbow_man_message:hr_recruitment.hr_recruitment_tour
 msgid "Try the Website app to publish job opportunities online."
-msgstr ""
+msgstr "ลองใช้แอปเว็บไซต์เพื่อเผยแพร่ตำแหน่งงานว่างออนไลน์"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.mail_activity_type_action_config_hr_applicant
@@ -3858,7 +3929,7 @@ msgstr "แคมเปญ UTM"
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__utm_reference
 msgid "UTM Reference"
-msgstr ""
+msgstr "ข้อมูลอ้างอิง UTM"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_utm_source
@@ -3897,7 +3968,7 @@ msgstr "ข้อความที่ยังไม่ได้อ่าน"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Use OCR to fill data from a picture of the Résumé or the file itself"
-msgstr ""
+msgstr "ใช้ OCR เพื่อกรอกข้อมูลจากรูปภาพของเรซูเม่หรือตัวไฟล์เอง"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_sources
@@ -3911,8 +3982,8 @@ msgid ""
 "process. Select the form to use in the job position detail form. This relies "
 "on the Survey app."
 msgstr ""
-"ใช้แบบฟอร์มสัมภาษณ์ที่เหมาะกับตำแหน่งงานแต่ละตำแหน่งในระหว่างกระบวนการสรรหา เลือกแบบฟอร์มที่"
-"จะใช้ในแบบฟอร์มรายละเอียดตำแหน่งงาน ขึ้นขึ้นอยู่กับแอปแบบสอบถาม"
+"ใช้แบบฟอร์มสัมภาษณ์ที่เหมาะกับตำแหน่งงานแต่ละตำแหน่งในระหว่างกระบวนการสรรหา "
+"เลือกแบบฟอร์มที่จะใช้ในแบบฟอร์มรายละเอียดตำแหน่งงาน ขึ้นขึ้นอยู่กับแอปแบบสอบถาม"
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_users
@@ -3944,12 +4015,12 @@ msgstr "ต้องการวิเคราะห์ว่าการสม
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__weekly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__weekly
 msgid "Week"
-msgstr ""
+msgstr "สัปดาห์"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "What are the requirements to move an applicant to this stage?"
-msgstr ""
+msgstr "มีข้อกำหนดอะไรบ้างในการย้ายผู้สมัครมายังขั้นตอนนี้?"
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3966,7 +4037,7 @@ msgstr "เมื่อคุณปฏิเสธการสมัคร ค�
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "Who can access applicants"
-msgstr ""
+msgstr "ผู้ที่สามารถเข้าถึงผู้สมัครได้"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.action_hr_job_platforms
@@ -3977,7 +4048,7 @@ msgstr "หากไม่มี regex: ชื่อของผู้สมั�
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_applicant__schedule_pay__yearly
 #: model:ir.model.fields.selection,name:hr_recruitment.selection__hr_job__payment_interval__yearly
 msgid "Year"
-msgstr ""
+msgstr "ปี"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4004,8 +4075,8 @@ msgid ""
 "recruitment sources in Recruitment:\n"
 "%(recruitment_sources)s"
 msgstr ""
-"คุณไม่สามารถลบแหล่งที่มา UTM เหล่านี้ได้ เนื่องจากเชื่อมโยงกับแหล่งการสรรหาบุคลากรต่อไปนี้ในการส"
-"รรหาบุคลากร:\n"
+"คุณไม่สามารถลบแหล่งที่มา UTM เหล่านี้ได้ "
+"เนื่องจากเชื่อมโยงกับแหล่งการสรรหาบุคลากรต่อไปนี้ในการสรรหาบุคลากร:\n"
 "%(recruitment_sources)s"
 
 #. module: hr_recruitment
@@ -4043,12 +4114,12 @@ msgstr "การสมัครงานของคุณ: {{ object.job_id.na
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
 msgid "e.g French-speaking, Immediately Available, Own a car"
-msgstr ""
+msgstr "เช่น พูดภาษาฝรั่งเศสได้, พร้อมเริ่มงานทันที, มีรถยนต์ส่วนตัว"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
 msgid "e.g Reserve, Developers, Sales"
-msgstr ""
+msgstr "เช่น สำรอง, นักพัฒนา, การขาย"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.quick_create_applicant_form
@@ -4073,7 +4144,7 @@ msgstr "เช่น ปริญญาโท"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_recruitment_stage_form
 msgid "e.g. Qualification"
-msgstr ""
+msgstr "เช่น คุณสมบัติ"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_simple_form
@@ -4083,7 +4154,7 @@ msgstr "เช่น ผู้จัดการฝ่ายขาย"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
 msgid "e.g. Trainee"
-msgstr ""
+msgstr "เช่น ผู้ฝึกงาน"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_job_platform_form
@@ -4126,26 +4197,20 @@ msgid "e.g. sales-manager"
 msgstr "เช่น sales-manager"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "id"
-msgstr "ไอดี"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "in<br/><span class=\"text-nowrap\">progress</span>"
-msgstr ""
+msgstr "กำลัง<br/><span class=\"text-nowrap\">ดำเนินการ</span>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "new<br/><span class=\"text-nowrap\">applications</span>"
-msgstr ""
+msgstr "ใบสมัคร<br/><span class=\"text-nowrap\">ใหม่</span>"
 
 #. module: hr_recruitment
 #. odoo-javascript
 #: code:addons/hr_recruitment/static/src/views/recruitment_helper_view.xml:0
 msgid "or"
-msgstr ""
+msgstr "หรือ"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_applicant_get_refuse_reason__scheduled_date
@@ -4153,7 +4218,7 @@ msgstr ""
 msgid ""
 "send emails after that date. This date is considered as being in UTC "
 "timezone."
-msgstr ""
+msgstr "ส่งอีเมลหลังจากวันที่ดังกล่าว วันที่นี้ถือว่าอยู่ในเขตเวลา UTC"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
@@ -4164,7 +4229,10 @@ msgstr "กลุ่มความสามารถพิเศษ"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "to<br/><span class=\"text-nowrap\">recruit</span>"
-msgstr ""
+msgstr "ที่ต้อง<br/><span class=\"text-nowrap\">รับสมัคร</span>"
+
+#~ msgid "id"
+#~ msgstr "ไอดี"
 
 #~ msgid "Ready for Next Stage"
 #~ msgstr "เตรียมพร้อมสำหรับขั้นตอนถัดไป"

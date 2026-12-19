@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 17:41+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 07:47+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-20/"
@@ -61,9 +61,9 @@ msgid ""
 "automatically add a video call link to events without a location."
 msgstr ""
 "<i class=\"oi oi-filled oi-sm me-1\" data-icon=\"info\"/>\n"
-"                                このチェックボックスをオンにすると、Google"
-"カレンダーは場所が指定されていないイベントにビデオ通話リンクを自動的に追加し"
-"なくなります。"
+"                                このチェックボックスをオンにすると、Googleカ"
+"レンダーは場所が指定されていないイベントにビデオ通話リンクを自動的に追加しな"
+"くなります。"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_calendar_user__access_role
@@ -413,6 +413,12 @@ msgid "Only %s or iterable of dict are supported"
 msgstr "%s または dict のイテラブルのみがサポートされています"
 
 #. module: google_calendar
+#. odoo-python
+#: code:addons/google_calendar/models/res_users.py:0
+msgid "Only administrators can pause or resume the synchronization."
+msgstr ""
+
+#. module: google_calendar
 #: model_terms:ir.ui.view,arch_db:google_calendar.res_config_settings_view_form
 msgid "Pause Synchronization"
 msgstr "同期を停止"
@@ -455,7 +461,8 @@ msgstr "Googleカレンダーとレコードを同期する"
 msgid ""
 "The Google Synchronization needs to be configured before you can use it, do "
 "you want to do it now?"
-msgstr "Google同期を使用するには、事前に設定する必要があります。今すぐしますか？"
+msgstr ""
+"Google同期を使用するには、事前に設定する必要があります。今すぐしますか？"
 
 #. module: google_calendar
 #. odoo-python
@@ -480,8 +487,8 @@ msgid ""
 "This event has more than 5 reminders, only the first 5 will be synced to "
 "Google Calendar."
 msgstr ""
-"このイベントには5件を超えるリマインダーがあるため、最初の5件のみがGoogle"
-"カレンダーに同期されます。"
+"このイベントには5件を超えるリマインダーがあるため、最初の5件のみがGoogleカレ"
+"ンダーに同期されます。"
 
 #. module: google_calendar
 #: model:ir.model.fields,help:google_calendar.field_google_calendar_account_reset__delete_events
@@ -489,8 +496,8 @@ msgid ""
 "This will affect events in calendars you own, and any other events you are "
 "organizing."
 msgstr ""
-"これは、所有するカレンダー内のイベント、および主催しているその他のすべての"
-"イベントに影響します。"
+"これは、所有するカレンダー内のイベント、および主催しているその他のすべてのイ"
+"ベントに影響します。"
 
 #. module: google_calendar
 #: model:ir.model.fields,field_description:google_calendar.field_res_users__google_calendar_token_validity

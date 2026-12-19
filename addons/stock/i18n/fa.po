@@ -28,11 +28,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-12 16:33+0000\n"
 "Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/stock/"
-"fa/>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/stock/fa/"
+">\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -422,8 +422,8 @@ msgstr ""
 "* مجازی: مکان مجازی که برای ایجاد ساختار سلسله‌مراتبی برای انبار شما با تجمیع "
 "مکان‌های زیرمجموعه آن استفاده می‌شود. نمی‌تواند مستقیماً حاوی کالا باشد\n"
 "* داخلی: مکان‌های فیزیکی داخل انبارهای شما،\n"
-"* مشتری: مکان مجازی که نشان‌دهنده مکان مقصد برای کالاهای ارسالی به مشتریان شما "
-"است\n"
+"* مشتری: مکان مجازی که نشان‌دهنده مکان مقصد برای کالاهای ارسالی به مشتریان "
+"شما است\n"
 "* کسری انبار: مکان مجازی که به عنوان طرف مقابل برای عملیات انبارداری انجام "
 "شده جهت اصلاح سطح موجودی (انبارگردانی فیزیکی) عمل می‌کند\n"
 "* تولید: مکان مجازی طرف مقابل برای عملیات تولید. یعنی این مکان قطعات را مصرف "
@@ -558,17 +558,17 @@ msgstr ""
 "                <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
 "                    <t t-out=\"object.partner_id.display_name or ''\">Marc "
 "Demo</t> گرامی،<br><br>\n"
-"                    بدین‌وسیله به اطلاع می‌رسانیم که اقلام زیر از محموله تحویلی "
-"شما\n"
+"                    بدین‌وسیله به اطلاع می‌رسانیم که اقلام زیر از محموله "
+"تحویلی شما\n"
 "                    <strong><t t-out=\"object.name\">WH/OUT/EXAMPLE</t></"
 "strong> مشمول فراخوان محصول هستند:<br><br>\n"
 "\n"
 "                    <strong>محصول(ها):</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_products_dict', {}).get(str"
-"(object.id))\">[EXAMPLE] Drawer</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_products_dict', "
+"{}).get(str(object.id))\">[EXAMPLE] Drawer</t><br><br>\n"
 "                    <strong>سری ساخت / شماره(های) سریال:</strong><br>\n"
-"                    <t t-out=\"ctx.get('recalled_lots_dict', {}).get(str"
-"(object.id))\">0000000000029</t><br><br>\n"
+"                    <t t-out=\"ctx.get('recalled_lots_dict', "
+"{}).get(str(object.id))\">0000000000029</t><br><br>\n"
 "\n"
 "                    بابت مشکل پیش‌آمده پوزش می‌طلبیم.<br><br>\n"
 "                    با احترام،\n"
@@ -628,8 +628,8 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        سلام <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>"
-"،<br><br>\n"
+"        سلام <t t-out=\"object.partner_id.name or ''\">Brandon Freeman</t>،"
+"<br><br>\n"
 "        <t t-if=\"hasattr(object, 'delivery_type') and object.delivery_type "
 "== 'in_store'\">\n"
 "            سفارش شما تحویل گرفته شد.\n"
@@ -645,8 +645,8 @@ msgstr ""
 "                <t t-set=\"multiple_carrier_tracking\" t-"
 "value=\"object.get_multiple_carrier_tracking()\"></t>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
 "                        <br><a t-att-href=\"line[1]\" target=\"_blank\" t-"
 "out=\"line[0] or ''\"></a>\n"
 "                    </t>\n"
@@ -712,7 +712,8 @@ msgstr "<span class=\"col-6\">در انتظار</span>"
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_no_package_section_line
 msgid "<span class=\"ms-1\">Products with no package assigned</span>"
 msgstr ""
-"<span class=\"ms-1\">محصولاتی که بسته‌ای برای آنها در نظر گرفته نشده است</span>"
+"<span class=\"ms-1\">محصولاتی که بسته‌ای برای آنها در نظر گرفته نشده است</"
+"span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_package_barcode
@@ -3988,8 +3989,8 @@ msgid ""
 "Estimate the daily average future demand volume based on past period or "
 "choose Custom Demand to enter manually average daily demand."
 msgstr ""
-"میانگین روزانه حجم تقاضای آینده را بر اساس دوره گذشته برآورد کنید، یا «"
-"تقاضای سفارشی» را انتخاب کنید تا میانگین تقاضای روزانه را به‌صورت دستی وارد "
+"میانگین روزانه حجم تقاضای آینده را بر اساس دوره گذشته برآورد کنید، یا "
+"«تقاضای سفارشی» را انتخاب کنید تا میانگین تقاضای روزانه را به‌صورت دستی وارد "
 "کنید."
 
 #. module: stock
@@ -6592,8 +6593,8 @@ msgid ""
 "No Stock On Hand. This analysis gives you an overview of the current stock "
 "level of your products."
 msgstr ""
-"موجودی فعلی وجود ندارد. این تحلیل، یک نمای کلی از سطح موجودی فعلی محصولات شما "
-"ارائه می‌دهد."
+"موجودی فعلی وجود ندارد. این تحلیل، یک نمای کلی از سطح موجودی فعلی محصولات "
+"شما ارائه می‌دهد."
 
 #. module: stock
 #. odoo-javascript
@@ -6606,8 +6607,7 @@ msgstr "هیچ تخصیصی لازم نیست پیدا شود."
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "No backorder has been planned for undelivered demanded quantities: %s"
-msgstr ""
-"برای مقادیر درخواستیِ تحویل‌نشده هیچ سفارش معوقی برنامه‌ریزی نشده است: %s"
+msgstr "برای مقادیر درخواستیِ تحویل‌نشده هیچ سفارش معوقی برنامه‌ریزی نشده است: %s"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.help_message_template
@@ -6859,8 +6859,8 @@ msgid ""
 "Only %(nbr_done)s %(uom)s of %(product)s delivered in contrast to the "
 "expected %(nbr_demanded)s %(uom)s"
 msgstr ""
-"از %(product)s فقط %(nbr_done)s %(uom)s تحویل شد، در حالی که %(nbr_demanded)"
-"s %(uom)s انتظار می‌رفت"
+"از %(product)s فقط %(nbr_done)s %(uom)s تحویل شد، در حالی که %"
+"(nbr_demanded)s %(uom)s انتظار می‌رفت"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_picking_type_kanban
@@ -7719,8 +7719,8 @@ msgid ""
 "Press the \"New\" button to define the quantity for a product in your stock "
 "or import quantities from a spreadsheet via the Actions menu"
 msgstr ""
-"با استفاده از دکمه «جدید» مقادیر جدیدی برای محصولات انبار خود وارد کنید یا از "
-"طریق منوی «عملیات» مقادیر را از صفحه گسترده ایمپورت کنید"
+"با استفاده از دکمه «جدید» مقادیر جدیدی برای محصولات انبار خود وارد کنید یا "
+"از طریق منوی «عملیات» مقادیر را از صفحه گسترده ایمپورت کنید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__price_unit
@@ -8729,8 +8729,8 @@ msgid ""
 "Quantity To Order has been manually forced, this quantity will be ordered "
 "instead."
 msgstr ""
-"محصولات را تا حداکثر مقدار تعیین‌شده تجدید موجودی کنید. اگر مقدار سفارش به‌صورت "
-"دستی تعیین شده باشد، همان مقدار سفارش داده می‌شود."
+"محصولات را تا حداکثر مقدار تعیین‌شده تجدید موجودی کنید. اگر مقدار سفارش "
+"به‌صورت دستی تعیین شده باشد، همان مقدار سفارش داده می‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_product_replenish
@@ -9419,8 +9419,7 @@ msgstr "انتخاب پشتیبانی نمی‌شود."
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Sell and purchase products in different units of measure or packagings"
-msgstr ""
-"محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف خرید و فروش کنید"
+msgstr "محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف خرید و فروش کنید"
 
 #. module: stock
 #. odoo-python
@@ -10296,8 +10295,8 @@ msgid ""
 "Store and retrieve information regarding every Lot/Serial Number (condition, "
 "product info, ...)."
 msgstr ""
-"ذخیره و بازیابی اطلاعات مربوط به هر سری ساخت/شماره سریال (شرایط، اطلاعات محصول"
-"، و...)."
+"ذخیره و بازیابی اطلاعات مربوط به هر سری ساخت/شماره سریال (شرایط، اطلاعات "
+"محصول، و...)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_multi_locations
@@ -10682,8 +10681,8 @@ msgid ""
 "The procurement quantity will be rounded up to a multiple of this unit/"
 "packaging. If it is not set, it is not rounded."
 msgstr ""
-"تعداد تدارکات به مضربی از این واحد/بسته‌بندی گرد خواهد شد. اگر تنظیم نشده باشد"
-"، گرد نمی‌شود."
+"تعداد تدارکات به مضربی از این واحد/بسته‌بندی گرد خواهد شد. اگر تنظیم نشده "
+"باشد، گرد نمی‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -12948,13 +12947,6 @@ msgid "from location"
 msgstr "از محل"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "id"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "در"
@@ -13070,6 +13062,9 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} سفارش تحویل (مرجع {{ object.name or 'n/a' }})"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "'Location - %s' % object.name"
 #~ msgstr "'مکان- %s' % object.name"

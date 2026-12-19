@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-12 16:34+0000\n"
 "Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
 "Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
@@ -103,8 +103,8 @@ msgstr ""
 "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"
 "                    <t t-set=\"client\" t-value=\"object.partner_id\"></t>\n"
 "                    <t t-set=\"client_name\" t-value=\"client.name\"></t>\n"
-"                    <t t-set=\"street\" t-value=\"client.street or ''\"></t>"
-"\n"
+"                    <t t-set=\"street\" t-value=\"client.street or ''\"></"
+"t>\n"
 "                    <t t-set=\"state\" t-value=\"client.state_id.name or "
 "''\"></t>\n"
 "                    <t t-set=\"city\" t-value=\"client.city or ''\"></t>\n"
@@ -117,28 +117,28 @@ msgstr ""
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
 "user.lang\"></t>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\">سلام <t t-out=\"client_name\">"
-"نام مشتری</t>،</t>\n"
+"                        <t t-if=\"client_name\">سلام <t t-"
+"out=\"client_name\">نام مشتری</t>،</t>\n"
 "                        <t t-else=\"\">سلام،</t>\n"
 "                    </div>\n"
 "                    <br>\n"
-"                    <div>سفارش شماره <t t-out=\"object.tracking_number\">"
-"...</t> شما به مبلغ <t t-out=\"format_amount"
-"(object.amount_total,object.currency_id)\">$xx.xx</t> تأیید شد. <span t-"
-"if=\"object.preset_time or client.street\">جزئیات تحویل:</span> <span t-"
-"if=\"object.preset_time\">ساعت <t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00 "
-"pm</t></span> <span t-if=\"client.street\">در نشانی <t t-out=\"street\">"
-"خیابان</t>، <t t-out=\"state\">استان</t>، <t t-out=\"client.zip or ''\">کد "
-"پستی</t>، <t t-out=\"city\">شهر</t>، <t t-out=\"country\">کشور</t></span></"
-"div>\n"
+"                    <div>سفارش شماره <t t-out=\"object.tracking_number\">..."
+"</t> شما به مبلغ <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">$xx.xx</t> "
+"تأیید شد. <span t-if=\"object.preset_time or client.street\">جزئیات تحویل:</"
+"span> <span t-if=\"object.preset_time\">ساعت <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 pm</t></span> <span t-if=\"client.street\">در نشانی <t "
+"t-out=\"street\">خیابان</t>، <t t-out=\"state\">استان</t>، <t t-"
+"out=\"client.zip or ''\">کد پستی</t>، <t t-out=\"city\">شهر</t>، <t t-"
+"out=\"country\">کشور</t></span></div>\n"
 "                    <br>\n"
 "                    <div>با سپاس،</div>\n"
 "                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>می‌توانید رسید خود را از <a t-attf-href=\"{{ "
-"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
-"{{ object.access_token }}\">اینجا</a> دانلود کنید.</div>\n"
+"                        <div>می‌توانید رسید خود را از <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">اینجا</a> دانلود کنید.</div>\n"
 "                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">نام فروشگاه</t>\n"
@@ -188,24 +188,24 @@ msgstr ""
 "                    <t t-set=\"lg\" t-value=\"object.partner_id.lang or "
 "user.lang\"></t>\n"
 "                    <div>\n"
-"                        <t t-if=\"client_name\">سلام <t t-out=\"client_name\">"
-"نام مشتری</t>،</t>\n"
+"                        <t t-if=\"client_name\">سلام <t t-"
+"out=\"client_name\">نام مشتری</t>،</t>\n"
 "                        <t t-else=\"\">سلام،</t>\n"
 "                    </div>\n"
 "                    <br>\n"
-"                    <div>سفارش شماره <t t-out=\"object.tracking_number\">"
-"...</t> شما به مبلغ <t t-out=\"format_amount"
-"(object.amount_total,object.currency_id)\">$xx.xx</t> تأیید شد. <span t-"
-"if=\"object.preset_time\">ساعت <t t-out=\"format_time"
-"(time=object.preset_time, tz=tz, time_format='short', lang_code=lg)\">12:00 "
-"pm</t> آماده تحویل خواهد بود.</span></div>\n"
+"                    <div>سفارش شماره <t t-out=\"object.tracking_number\">..."
+"</t> شما به مبلغ <t t-"
+"out=\"format_amount(object.amount_total,object.currency_id)\">$xx.xx</t> "
+"تأیید شد. <span t-if=\"object.preset_time\">ساعت <t t-"
+"out=\"format_time(time=object.preset_time, tz=tz, time_format='short', "
+"lang_code=lg)\">12:00 pm</t> آماده تحویل خواهد بود.</span></div>\n"
 "                    <br>\n"
 "                    <div>با سپاس،</div>\n"
 "                    <br>\n"
 "                    <div t-if=\"object.state == 'paid'\">\n"
-"                        <div>می‌توانید رسید خود را از <a t-attf-href=\"{{ "
-"object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?access_token="
-"{{ object.access_token }}\">اینجا</a> دانلود کنید.</div>\n"
+"                        <div>می‌توانید رسید خود را از <a t-attf-"
+"href=\"{{ object.get_base_url() }}/pos-self-order/receipt/{{ object.id }}?"
+"access_token={{ object.access_token }}\">اینجا</a> دانلود کنید.</div>\n"
 "                        <br>\n"
 "                    </div>\n"
 "                    <t t-out=\"store_name\">نام فروشگاه</t>\n"
@@ -849,6 +849,12 @@ msgstr "تمام روز"
 
 #. module: pos_self_order
 #. odoo-python
+#: code:addons/pos_self_order/models/pos_order.py:0
+msgid "Full capacity reached for this timing slot, please select another one."
+msgstr ""
+
+#. module: pos_self_order
+#. odoo-python
 #: code:addons/pos_self_order/models/pos_config.py:0
 msgid "Generic"
 msgstr "عمومی"
@@ -1047,6 +1053,14 @@ msgid "It seems that the network connection was lost."
 msgstr "به نظر می‌رسد اتصال شبکه قطع شده است."
 
 #. module: pos_self_order
+#. odoo-javascript
+#: code:addons/pos_self_order/static/src/app/pages/cart_page/cart_page.js:0
+msgid ""
+"It seems that the slot you selected is no longer available. Please select "
+"another one."
+msgstr ""
+
+#. module: pos_self_order
 #. odoo-python
 #: code:addons/pos_self_order/models/pos_config.py:0
 #: model:ir.actions.act_window,name:pos_self_order.action_pos_self_order_search_view
@@ -1097,7 +1111,8 @@ msgstr "عرض جغرافیایی"
 #. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.res_config_settings_view_form_menu
 msgid "Let your customers order using their mobile or a kiosk."
-msgstr "به مشتریان اجازه دهید با استفاده از تلفن همراه یا کیوسک سفارش ثبت کنند."
+msgstr ""
+"به مشتریان اجازه دهید با استفاده از تلفن همراه یا کیوسک سفارش ثبت کنند."
 
 #. module: pos_self_order
 #: model:ir.model.fields.selection,name:pos_self_order.selection__pos_self_order_custom_link__style__light
@@ -2306,12 +2321,6 @@ msgid "close"
 msgstr "بستن"
 
 #. module: pos_self_order
-#. odoo-python
-#: code:addons/pos_self_order/models/pos_config.py:0
-msgid "each"
-msgstr "هر کدام"
-
-#. module: pos_self_order
 #: model_terms:ir.ui.view,arch_db:pos_self_order.custom_link_tree
 msgid "empty = all points of sale"
 msgstr "خالی = همه پایانه‌های فروش"
@@ -2385,3 +2394,6 @@ msgstr "برای هر واحد اضافه"
 #: code:addons/pos_self_order/static/src/app/pages/combo_page/combo_page.xml:0
 msgid "x"
 msgstr "x"
+
+#~ msgid "each"
+#~ msgstr "هر کدام"

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo 9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-25 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-10-25 05:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/sale_stock/"
@@ -242,12 +242,16 @@ msgid "Available in stock"
 msgstr "ມີພ້ອມໃນສາງ"
 
 #. module: sale_stock
+#: model_terms:ir.ui.view,arch_db:sale_stock.portal_my_orders
+msgid "Cancelled"
+msgstr ""
+
+#. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_replenishment_info__sale_delay
 msgid ""
 "Choose the maximum number of days within which the product should be "
 "available for delivery to a customer or for use in other situations."
-msgstr ""
-"ເລືອກຈຳນວນມື້ສູງສຸດທີ່ສິນຄ້າຄວນພ້ອມສຳລັບການຈັດສົ່ງໃຫ້ລູກຄ້າ ຫຼື ສຳລັບນຳໃຊ້ໃນກໍລະນີອື່ນໆ."
+msgstr "ເລືອກຈຳນວນມື້ສູງສຸດທີ່ສິນຄ້າຄວນພ້ອມສຳລັບການຈັດສົ່ງໃຫ້ລູກຄ້າ ຫຼື ສຳລັບນຳໃຊ້ໃນກໍລະນີອື່ນໆ."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_stock_rules_report__so_route_ids
@@ -314,9 +318,9 @@ msgid ""
 "shipping, the shipping policy of the order will be taken into account to "
 "either use the minimum or maximum lead time of the order lines."
 msgstr ""
-"ວັນທີຈັດສົ່ງທີ່ທ່ານສາມາດສັນຍາກັບລູກຄ້າ, ຄິດໄລ່ຈາກໄລຍະເວລາລໍຖ້າຕ່ຳສຸດຂອງລາຍການສັ່ງຊື້ໃນກໍລະນີຂອງສິນຄ້າບໍລິ"
-"ການ. ໃນກໍລະນີຂອງການຈັດສົ່ງ, ນະໂຍບາຍການຈັດສົ່ງຂອງໃບສັ່ງຊື້ຈະຖືກນຳມາພິຈາລະນາເພື່ອໃຊ້ໄລຍະເວລາລໍຖ້າຕ່"
-"ຳສຸດ ຫຼື ສູງສຸດຂອງລາຍການສັ່ງຊື້."
+"ວັນທີຈັດສົ່ງທີ່ທ່ານສາມາດສັນຍາກັບລູກຄ້າ, "
+"ຄິດໄລ່ຈາກໄລຍະເວລາລໍຖ້າຕ່ຳສຸດຂອງລາຍການສັ່ງຊື້ໃນກໍລະນີຂອງສິນຄ້າບໍລິການ. ໃນກໍລະນີຂອງການຈັດສົ່ງ, "
+"ນະໂຍບາຍການຈັດສົ່ງຂອງໃບສັ່ງຊື້ຈະຖືກນຳມາພິຈາລະນາເພື່ອໃຊ້ໄລຍະເວລາລໍຖ້າຕ່ຳສຸດ ຫຼື ສູງສຸດຂອງລາຍການສັ່ງຊື້."
 
 #. module: sale_stock
 #. odoo-javascript
@@ -550,8 +554,8 @@ msgid ""
 "for delivery that many days earlier than the actual promised date, to cope "
 "with unexpected delays in the supply chain."
 msgstr ""
-"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກກຳນົດສົ່ງກ່ອນວັນທີສັນຍາຕົວຈິງເພື່ອຮັບມືກັ"
-"ບຄວາມຊັກຊ້າທີ່ບໍ່ຄາດຄິດ."
+"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. "
+"ສິນຄ້າຈະຖືກກຳນົດສົ່ງກ່ອນວັນທີສັນຍາຕົວຈິງເພື່ອຮັບມືກັບຄວາມຊັກຊ້າທີ່ບໍ່ຄາດຄິດ."
 
 #. module: sale_stock
 #: model:ir.model.fields,help:sale_stock.field_res_company__security_lead
@@ -562,8 +566,8 @@ msgid ""
 "for procurement and delivery that many days earlier than the actual promised "
 "date, to cope with unexpected delays in the supply chain."
 msgstr ""
-"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກວາງແຜນຈັດຊື້ ແລະ ສົ່ງມອບກ່ອນວັນທີສັນ"
-"ຍາຕົວຈິງ."
+"ໄລຍະເວລາປ້ອງກັນຄວາມຜິດພາດສຳລັບວັນທີທີ່ສັນຍາກັບລູກຄ້າ. ສິນຄ້າຈະຖືກວາງແຜນຈັດຊື້ ແລະ "
+"ສົ່ງມອບກ່ອນວັນທີສັນຍາຕົວຈິງ."
 
 #. module: sale_stock
 #: model:ir.model.fields,field_description:sale_stock.field_sale_order_line__qty_delivered_method
@@ -622,8 +626,7 @@ msgstr "ສັ່ງຊື້ຜິດພາດ"
 msgid ""
 "Please download and print the label, attach it to your package, and send the "
 "package to the address below:"
-msgstr ""
-"ກະລຸນາດາວໂຫຼດ ແລະ ພິມໃບກຳກັບ, ຕິດໃສ່ກັບກ່ອງພັດສະດຸ, ແລ້ວສົ່ງມາຍັງທີ່ຢູ່ດ້ານລຸ່ມນີ້:"
+msgstr "ກະລຸນາດາວໂຫຼດ ແລະ ພິມໃບກຳກັບ, ຕິດໃສ່ກັບກ່ອງພັດສະດຸ, ແລ້ວສົ່ງມາຍັງທີ່ຢູ່ດ້ານລຸ່ມນີ້:"
 
 #. module: sale_stock
 #. odoo-javascript
@@ -924,8 +927,8 @@ msgid ""
 "The ordered quantity of a sale order line cannot be decreased below the "
 "amount already delivered. Instead, create a return in your inventory."
 msgstr ""
-"ຈຳນວນທີ່ສັ່ງຊື້ຂອງແຖວລາຍການຂາຍບໍ່ສາມາດຫຼຸດລົງຕ່ຳກວ່າຈຳນວນທີ່ໄດ້ຈັດສົ່ງແລ້ວ. ໃຫ້ສ້າງການສົ່ງຄືນໃນສາງສິນຄ້າ"
-"ຂອງທ່ານແທນ."
+"ຈຳນວນທີ່ສັ່ງຊື້ຂອງແຖວລາຍການຂາຍບໍ່ສາມາດຫຼຸດລົງຕ່ຳກວ່າຈຳນວນທີ່ໄດ້ຈັດສົ່ງແລ້ວ. "
+"ໃຫ້ສ້າງການສົ່ງຄືນໃນສາງສິນຄ້າຂອງທ່ານແທນ."
 
 #. module: sale_stock
 #. odoo-javascript

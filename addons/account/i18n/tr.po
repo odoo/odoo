@@ -42,7 +42,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-06 23:05+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/account/"
@@ -339,6 +339,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "'%(filename)s' (tür=%(type)s)"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr "'KDV'den Muaf' Kullanılabilir"
@@ -389,9 +390,9 @@ msgstr ""
 "- Fiyatlarınız vergisiz ise, vergi başına yuvarlama yapılması önerilir. Bu, "
 "yuvarlanmamış tüm vergi tutarlarını önce toplar ve nihai vergi toplamını "
 "yalnızca bir kez yuvarlar, böylece kümülatif yuvarlama hatalarını en aza "
-"indirir.\\n"
-"                                                                                                                                                                                - "
-"Fiyatlarınız vergili ise, satır başına yuvarlama yapılması önerilir. Bu "
+"indirir."
+"\\n                                                                                                                                                                                "
+"- Fiyatlarınız vergili ise, satır başına yuvarlama yapılması önerilir. Bu "
 "şekilde, satır alt toplamının toplamı, vergiler dahil toplam tutara eşit "
 "olur."
 
@@ -615,13 +616,13 @@ msgstr ""
 "                    kendi kendine faturalanan alacak notu\n"
 "                </t>\n"
 "                <t t-if=\"object.invoice_origin\">\n"
-"                    (referans: <t t-out=\"object.invoice_origin or ''\">"
-"SUB003</t>)\n"
+"                    (referans: <t t-out=\"object.invoice_origin or "
+"''\">SUB003</t>)\n"
 "                </t>\n"
 "                <t t-out=\"object.company_id.name or ''\">YourCompany</t> "
-"firmasından <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 143,750.00</span> "
-"tutarında.\n"
+"firmasından <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span> tutarında.\n"
 "                <br><br>\n"
 "                Herhangi bir sorunuz olursa bizimle iletişime geçmekten "
 "çekinmeyin.\n"
@@ -719,8 +720,8 @@ msgstr ""
 "        <t t-out=\"object.company_id.name or ''\">YourCompany</t> "
 "firmasından\n"
 "        <t t-if=\"object.name\">\n"
-"            <span style=\"font-weight:bold;\" t-out=\"object.name or ''\">"
-"INV/2021/05/0005</span> numaralı faturanız\n"
+"            <span style=\"font-weight:bold;\" t-out=\"object.name or "
+"''\">INV/2021/05/0005</span> numaralı faturanız\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            faturanız\n"
@@ -728,9 +729,9 @@ msgstr ""
 "        <t t-if=\"object.invoice_origin\">\n"
 "            (referans: <t t-out=\"object.invoice_origin or ''\">SUB003</t>)\n"
 "        </t>\n"
-"        <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 143,750.00</span> "
-"tutarında.\n"
+"        <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span> tutarında.\n"
 "        <t t-if=\"object.payment_state in ('paid', 'in_payment')\">\n"
 "            Bu fatura ödenmiştir.\n"
 "        </t>\n"
@@ -741,8 +742,8 @@ msgstr ""
 "                Lütfen ödemeniz için şu iletişim bilgisini kullanın: <strong "
 "t-out=\"object.payment_reference or ''\">INV/2021/05/0005</strong>\n"
 "                <t t-if=\"object.partner_bank_id\">\n"
-"                    <strong t-out=\"object.partner_bank_id.account_number\">"
-"</strong> nolu hesap üzerinde\n"
+"                    <strong t-"
+"out=\"object.partner_bank_id.account_number\"></strong> nolu hesap üzerinde\n"
 "                </t>\n"
 "                .\n"
 "            </t>\n"
@@ -827,8 +828,8 @@ msgstr ""
 "        <br><br>\n"
 "        İşte\n"
 "        <t t-if=\"object.name\">\n"
-"            <span style=\"font-weight:bold;\" t-out=\"object.name or ''\">"
-"INV/2021/05/0005</span> numaralı kendinize ait fatura\n"
+"            <span style=\"font-weight:bold;\" t-out=\"object.name or "
+"''\">INV/2021/05/0005</span> numaralı kendinize ait fatura\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            kendinize ait fatura\n"
@@ -836,9 +837,9 @@ msgstr ""
 "        <t t-if=\"object.invoice_origin\">\n"
 "            (referans: <t t-out=\"object.invoice_origin or ''\">SUB003</t>)\n"
 "        </t>\n"
-"        <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 143,750.00</span> "
-"tutarında\n"
+"        <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"143,750.00</span> tutarında\n"
 "        <t t-out=\"object.company_id.name or ''\">YourCompany</t> "
 "tarafından.\n"
 "        <t t-if=\"object.payment_state in ('paid', 'in_payment')\">\n"
@@ -918,11 +919,11 @@ msgstr ""
 "        <t t-if=\"object.invoice_origin\"> \n"
 "            (referans: <t t-out=\"object.invoice_origin or ''\">SUB003</t>)\n"
 "       </t> \n"
-"       <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\"> 'da 143.750,00 $ "
-"tutarında</span>\n"
-"       <t t-out=\"object.company_id.name or ''\"> adresinden YourCompany</t>"
-".\n"
+"       <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\"> 'da "
+"143.750,00 $ tutarında</span>\n"
+"       <t t-out=\"object.company_id.name or ''\"> adresinden YourCompany</"
+"t>.\n"
 "       <br/><br/> \n"
 "        Herhangi bir sorunuz olursa lütfen bizimle iletişime geçmekten "
 "çekinmeyin.\n"
@@ -969,8 +970,8 @@ msgid ""
 msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        Sayın <t t-out=\"object.partner_id.name or ''\">Azure Interior</t>"
-"<br><br>\n"
+"        Sayın <t t-out=\"object.partner_id.name or ''\">Azure Interior</"
+"t><br><br>\n"
 "        <t t-if=\"object.partner_type == 'customer' and object.payment_type "
 "== 'outbound'\">İadenizi işleme aldık:</t>\n"
 "        <t t-elif=\"object.partner_type == 'supplier' and "
@@ -1194,8 +1195,8 @@ msgid ""
 "<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
 "'fixed'\">%</span>"
 msgstr ""
-"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == 'fixed'\">"
-"%</span>"
+"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
+"'fixed'\">%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -1219,14 +1220,13 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
-msgstr ""
-"<span class=\"o_stat_text\" invisible=\"move_type != 'out_refund'\">Fatura</"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
 "span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'in_refund'\">Satıcı Faturası</span>\n"
-"                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Yevmiye Kaydı</span>"
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
+msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_lock_exception_form
@@ -1373,8 +1373,8 @@ msgid ""
 "<span invisible=\"name or name_placeholder or "
 "document_sequence_editable\">Draft</span>"
 msgstr ""
-"<span invisible=\"name or name_placeholder or document_sequence_editable\">"
-"Taslak</span>"
+"<span invisible=\"name or name_placeholder or "
+"document_sequence_editable\">Taslak</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.autopost_bills_wizard
@@ -1845,8 +1845,8 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px; font-family:Verdana, Arial,sans-"
 "serif; color: #454748;\">\n"
 "    <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-"
-"top: 16px; background-color: #F1F1F1; width: 100%; border-"
-"collapse:separate;\">\n"
+"top: 16px; background-color: #F1F1F1; width: 100%; border-collapse:separate;"
+"\">\n"
 "       <tr>\n"
 "            <td align=\"center\">\n"
 "               <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
@@ -1861,14 +1861,14 @@ msgstr ""
 "                                   <td align=\"left\" style=\"padding-left: "
 "16px;\">\n"
 "                                        <t t-if=\"invoice_count &gt; 1\"> "
-"yeni elektronik fatura aldınız!</t><t t-else=\"\">yeni bir elektronik "
-"fatura!</t>\n"
+"yeni elektronik fatura aldınız!</t><t t-else=\"\">yeni bir elektronik fatura!"
+"</t>\n"
 "                                    </td>\n"
 "                                   <td align=\"right\" style=\"padding-"
 "right: 16px;\">\n"
 "                                        <img alt=\"Odoo\" src=\"/web/static/"
-"img/logo_inverse_white_206px.png\" style=\"height: 2em; object-fit: "
-"contain;\" class=\"align-baseline w-auto\"/>\n"
+"img/logo_inverse_white_206px.png\" style=\"height: 2em; object-fit: contain;"
+"\" class=\"align-baseline w-auto\"/>\n"
 "                                   </td>\n"
 "                                </tr>\n"
 "                           </table>\n"
@@ -1918,11 +1918,11 @@ msgstr ""
 "                                                    <span style=\"font-"
 "weight:bold;\">Satıcı</span> <t t-out=\"inv.partner_id.name\"/><br/>\n"
 "                                                </t>\n"
-"                                               <t t-if=\"inv.amount_total\">"
-"\n"
+"                                               <t t-"
+"if=\"inv.amount_total\">\n"
 "                                                    <span style=\"font-"
-"weight:bold;\">Tutar</span> <t t-out=\"inv.amount_total\" t-options=\""
-"{'widget': 'monetary', 'display_currency': inv.currency_id or "
+"weight:bold;\">Tutar</span> <t t-out=\"inv.amount_total\" t-"
+"options=\"{'widget': 'monetary', 'display_currency': inv.currency_id or "
 "object.company_id.currency_id}\"/><br/>\n"
 "                                                </t>\n"
 "                                               <t t-"
@@ -1937,11 +1937,11 @@ msgstr ""
 "padding-top: 24px;\">\n"
 "                                           <a t-if=\"invoice_count != 1\" t-"
 "attf-href=\"/odoo/accounting/action-"
-"account.action_account_moves_email_preview?active_ids={{ "
-"invoice_preview_ids }}\" target=\"_blank\" t-attf-style=\"padding: 12px "
-"24px; font-size: 14px; font-weight: bold; color: #FFFFFF; text-decoration: "
-"none !important; background-color: #008384; border-radius:3px; display: "
-"inline-block;\">\n"
+"account.action_account_moves_email_preview?"
+"active_ids={{ invoice_preview_ids }}\" target=\"_blank\" t-attf-"
+"style=\"padding: 12px 24px; font-size: 14px; font-weight: bold; color: "
+"#FFFFFF; text-decoration: none !important; background-color: #008384; border-"
+"radius:3px; display: inline-block;\">\n"
 "                                               Faturalara Danışın\n"
 "                                           </a>\n"
 "                                            <a t-else=\"\" t-attf-href=\"/"
@@ -1961,8 +1961,8 @@ msgstr ""
 "                                        <p style=\"text-align: center; "
 "margin-top: 16px;\">\n"
 "                                            Gelen faturalar için e-posta "
-"alma aboneliğinizi iptal etmek isterseniz <a t-attf-href=\"/my/journal/{{ "
-"object.id }}/unsubscribe\">buraya</a> tıklayın.\n"
+"alma aboneliğinizi iptal etmek isterseniz <a t-attf-href=\"/my/journal/"
+"{{ object.id }}/unsubscribe\">buraya</a> tıklayın.\n"
 "                                       </p>\n"
 "                                    </td>\n"
 "                               </tr>\n"
@@ -2210,8 +2210,8 @@ msgid ""
 "            "
 msgstr ""
 "<t t-set=\"portal_url\" t-value=\"object.get_portal_url()\"/>\n"
-"<t t-set=\"unsubscribe_url\" t-value=\"ctx.get('unsubscribe_url', False)\"/>"
-"\n"
+"<t t-set=\"unsubscribe_url\" t-value=\"ctx.get('unsubscribe_url', False)\"/"
+">\n"
 "\n"
 "<div style=\"margin:0; padding:0; color:#2c2431;\">\n"
 "    <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" "
@@ -2223,16 +2223,16 @@ msgstr ""
 "border-radius:16px; overflow:hidden; box-shadow:0 20px 45px rgba(56, 37, 60, "
 "0.12);\">\n"
 "                    <tr> \n"
-"                       <td colspan=\"2\" style=\"background:linear-gradient"
-"(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; padding:38px;\">"
-"\n"
+"                       <td colspan=\"2\" style=\"background:linear-"
+"gradient(140deg,#714B67 0%,#8a6381 55%,#bfa8c2 100%); color:#ffffff; "
+"padding:38px;\">\n"
 "                            <table cellpadding=\"0\" cellspacing=\"0\" "
 "border=\"0\" style=\"width:100%;\"> \n"
 "                               <tr>\n"
 "                                    <td style=\"font-size:13px; letter-"
 "spacing:0.3px; text-transform:uppercase; opacity:0.78;\"> \n"
-"                                       <t t-if=\"object.is_sale_document"
-"(include_receipts=True)\"> Giden Fatura</t>\n"
+"                                       <t t-"
+"if=\"object.is_sale_document(include_receipts=True)\"> Giden Fatura</t>\n"
 "                                        <t t-else=\"\">Gelen Fatura</t>\n"
 "                                    </td>\n"
 "                                   <td align=\"right\">\n"
@@ -2243,8 +2243,8 @@ msgstr ""
 "                                </tr> \n"
 "                               <tr>\n"
 "                                    <td colspan=\"2\" style=\"padding-"
-"top:22px; font-size:26px; line-height:1.45; font-weight:600; "
-"color:#ffffff;\"> \n"
+"top:22px; font-size:26px; line-height:1.45; font-weight:600; color:#ffffff;"
+"\"> \n"
 "                                       <t t-"
 "out=\"object.journal_id.display_name\"/>\n"
 "                                    </td> 'da yeni fatura \n"
@@ -2266,17 +2266,17 @@ msgstr ""
 "border=\"0\" style=\"width:100%; border-collapse:separate; border-spacing:0 "
 "16px;\"> \n"
 "                               <tr>\n"
-"                                    <td colspan=\"2\" style=\"padding:0;\"> "
-"\n"
+"                                    <td colspan=\"2\" "
+"style=\"padding:0;\"> \n"
 "                                       <table cellpadding=\"0\" "
 "cellspacing=\"0\" border=\"0\" style=\"width:100%; background:#fbf7fc; "
 "border-radius:16px;\">\n"
 "                                            <tr> \n"
-"                                               <td style=\"padding:24px "
-"26px;\">\n"
+"                                               <td style=\"padding:24px 26px;"
+"\">\n"
 "                                                    <div style=\"font-"
-"size:12px; color:#8d7a92; text-transform:uppercase; letter-"
-"spacing:0.45px;\"> Belge</div>\n"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;"
+"\"> Belge</div>\n"
 "                                                    <div style=\"margin-"
 "top:8px; font-size:20px; font-weight:600; color:#2c2431; word-break:break-"
 "word;\">\n"
@@ -2293,8 +2293,8 @@ msgstr ""
 "                                                    <td style=\"padding:24px "
 "26px; border-left:1px solid #efe6f3;\" align=\"right\"> \n"
 "                                                       <div style=\"font-"
-"size:12px; color:#8d7a92; text-transform:uppercase; letter-"
-"spacing:0.45px;\"> Toplam</div>\n"
+"size:12px; color:#8d7a92; text-transform:uppercase; letter-spacing:0.45px;"
+"\"> Toplam</div>\n"
 "                                                        <div style=\"margin-"
 "top:8px; font-size:22px; font-weight:600; color:#2c2431;\">\n"
 "                                                           <t t-"
@@ -2307,15 +2307,15 @@ msgstr ""
 "                                   </td>\n"
 "                                </tr> \n"
 "                               <tr>\n"
-"                                    <td colspan=\"2\" style=\"padding:0;\"> "
-"\n"
+"                                    <td colspan=\"2\" "
+"style=\"padding:0;\"> \n"
 "                                       <table cellpadding=\"0\" "
 "cellspacing=\"0\" border=\"0\" style=\"width:100%; margin-top:18px;\">\n"
 "                                            <tr> \n"
 "                                               <td style=\"padding:0;\">\n"
 "                                                    <div "
-"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-"
-"start;\"> \n"
+"style=\"display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start;"
+"\"> \n"
 "                                                       <t t-"
 "if=\"object.partner_id\">\n"
 "                                                            <div "
@@ -2406,13 +2406,14 @@ msgstr ""
 "eklenmiştir.\n"
 "                           </div>\n"
 "\n"
-"                            <div style=\"margin-top:32px; text-"
-"align:center;\" t-if=\"object.move_type != 'in_invoice'\"> \n"
-"                               <a t-if=\"portal_url\" t-attf-href=\"{{ "
-"portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
-"padding:13px 30px; min-width:210px; background:linear-gradient"
-"(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-decoration:none; "
-"border-radius:12px; font-weight:600; font-size:14px;\" target=\"_blank\"> \n"
+"                            <div style=\"margin-top:32px; text-align:center;"
+"\" t-if=\"object.move_type != 'in_invoice'\"> \n"
+"                               <a t-if=\"portal_url\" t-attf-"
+"href=\"{{ portal_url }}\" style=\"display:inline-block; margin:0 10px 14px; "
+"padding:13px 30px; min-width:210px; background:linear-"
+"gradient(135deg,#714B67 0%,#9b77a3 100%); color:#FFFFFF; text-"
+"decoration:none; border-radius:12px; font-weight:600; font-size:14px;\" "
+"target=\"_blank\"> \n"
 "                                    Portalda Görüntüle\n"
 "                               </a>\n"
 "                            </div> \n"
@@ -2428,8 +2429,8 @@ msgstr ""
 "                                <t t-if=\"unsubscribe_url\"> \n"
 "                                    Bu mesajları almayı durdurmak mı "
 "istiyorsunuz? <a t-attf-href=\"{{ unsubscribe_url }}\" "
-"style=\"color:#8f8596; text-decoration:underline;\" target=\"_blank\">"
-"Aboneliğinizi buradan iptal edin</a>.\n"
+"style=\"color:#8f8596; text-decoration:underline;\" "
+"target=\"_blank\">Aboneliğinizi buradan iptal edin</a>.\n"
 "                               </t>\n"
 "                            </p> \n"
 "                       </td>\n"
@@ -2571,7 +2572,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/company.py:0
 msgid "A new Hard Lock Date must be posterior (or equal) to the previous one."
-msgstr "Yeni bir Sert Tarih Kiliti, bir öncekinden sonra (veya aynı) olmalıdır."
+msgstr ""
+"Yeni bir Sert Tarih Kiliti, bir öncekinden sonra (veya aynı) olmalıdır."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -2639,8 +2641,8 @@ msgid ""
 "A statement (%(statement_name)s) belonging to a hashed journal (%"
 "(journal_code)s) cannot having an ending balance that is negative."
 msgstr ""
-"Bir hash'lenmiş günlüğe (%(journal_code)s) ait bir ifade (%(statement_name)s)"
-", negatif bir kapanış bakiyesine sahip olamaz."
+"Bir hash'lenmiş günlüğe (%(journal_code)s) ait bir ifade (%"
+"(statement_name)s), negatif bir kapanış bakiyesine sahip olamaz."
 
 #. module: account
 #. odoo-python
@@ -3280,8 +3282,8 @@ msgid ""
 "Accrual entry created on %(date)s: %(accrual_entry)s.                And its "
 "reverse entry: %(reverse_entry)s."
 msgstr ""
-"%(date)s tarihinde oluşturulan tahakkuk kaydı: %(accrual_entry)"
-"s.                Ve ters kaydı: %(reverse_entry)s."
+"%(date)s tarihinde oluşturulan tahakkuk kaydı: %"
+"(accrual_entry)s.                Ve ters kaydı: %(reverse_entry)s."
 
 #. module: account
 #. odoo-javascript
@@ -3691,8 +3693,8 @@ msgstr "Düzeltme Kaydı Kaynak Kayıt Sayısı"
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "Adjusting Entry {link} {percent}%% of {amount} recognized from {date}"
 msgstr ""
-"Girişin Ayarlanması {link} {date}'ten itibaren muhasebeleştirilen {amount}"
-"'ın {percent}%%'si"
+"Girişin Ayarlanması {link} {date}'ten itibaren muhasebeleştirilen "
+"{amount}'ın {percent}%%'si"
 
 #. module: account
 #. odoo-python
@@ -6360,7 +6362,8 @@ msgstr ""
 #. module: account
 #: model:account.account,description:account.22_account_account_us_general_subcontracting
 msgid "Compensation to external workers and consultants for services"
-msgstr "Dışarıdan çalışanlara ve danışmanlara hizmetler için ödenen tazminatlar"
+msgstr ""
+"Dışarıdan çalışanlara ve danışmanlara hizmetler için ödenen tazminatlar"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__use_sections
@@ -6521,7 +6524,8 @@ msgstr "Satır türüne bağlı olarak bölüm adını veya hata mesajını içe
 #. odoo-python
 #: code:addons/account/wizard/account_merge_wizard.py:0
 msgid "Contains hashed entries, but %s also has hashed entries."
-msgstr "Özetlenmiş kayıtlar içeriyor, ancak %s de özetlenmiş kayıtlar içeriyor."
+msgstr ""
+"Özetlenmiş kayıtlar içeriyor, ancak %s de özetlenmiş kayıtlar içeriyor."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__body
@@ -10109,6 +10113,7 @@ msgstr "Mobilya ve Demirbaşlar"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Sonraki Aktiviteler"
 
@@ -12370,7 +12375,8 @@ msgstr "Yevmiye, ters kayıtla aynı tür olmalıdır."
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__automatic_entry_default_journal_id
 msgid "Journal used by default for moving the period of an entry"
-msgstr "Bir girdinin dönemini taşımak için varsayılan olarak kullanılan yevmiye"
+msgstr ""
+"Bir girdinin dönemini taşımak için varsayılan olarak kullanılan yevmiye"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__account_opening_journal_id
@@ -12666,6 +12672,7 @@ msgstr "Geciken"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Geciken Aktiviteler"
 
@@ -12744,7 +12751,8 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Let your customers pay their invoices on your portal"
-msgstr "Müşterilerinizin faturalarını portalınız üzerinden ödemelerini sağlayın"
+msgstr ""
+"Müşterilerinizin faturalarını portalınız üzerinden ödemelerini sağlayın"
 
 #. module: account
 #. odoo-javascript
@@ -12782,7 +12790,8 @@ msgstr "Ruhsatlar ve İzinler"
 #. module: account
 #: model:account.account,description:account.22_account_account_us_software
 msgid "Licenses or computer services (like repairs or upgrades)"
-msgstr "Lisanslar veya bilgisayar hizmetleri (onarımlar veya yükseltmeler gibi)"
+msgstr ""
+"Lisanslar veya bilgisayar hizmetleri (onarımlar veya yükseltmeler gibi)"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__open_on
@@ -13578,6 +13587,7 @@ msgstr "Belge türüne bağlı olarak, bir fiyatı bakiyeye dönüştürmek içi
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Aktivitelerim"
 
@@ -13962,6 +13972,11 @@ msgstr "Ticari Olmayan Borç"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Receivable"
 msgstr "Ticari Olmayan Alacak"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
@@ -14428,7 +14443,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "Only vendor bills allow for deductibility of product/services."
-msgstr "Sadece satıcı faturaları ürün/hizmetlerin düşülebilirliğine izin verir."
+msgstr ""
+"Sadece satıcı faturaları ürün/hizmetlerin düşülebilirliğine izin verir."
 
 #. module: account
 #. odoo-python
@@ -14561,8 +14577,8 @@ msgid ""
 msgstr ""
 "Bir e-posta gönderirken seçmek için isteğe bağlı çeviri dili (ISO kodu). "
 "Ayarlanmazsa, ana ortağın dili kullanılacaktır. Bu genellikle uygun dili "
-"sağlayan bir yer tutucu ifade olmalıdır, örneğin {{ object.partner_id.lang }}"
-"."
+"sağlayan bir yer tutucu ifade olmalıdır, örneğin "
+"{{ object.partner_id.lang }}."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_resequence_wizard__ordering
@@ -15061,7 +15077,8 @@ msgstr "Ödeme"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Pay your bills in one-click using Euro SEPA Service / ISO20022"
-msgstr "Euro SEPA Hizmeti / ISO20022 kullanarak faturalarınızı tek tıkla ödeyin"
+msgstr ""
+"Euro SEPA Hizmeti / ISO20022 kullanarak faturalarınızı tek tıkla ödeyin"
 
 #. module: account
 #. odoo-python
@@ -15489,7 +15506,8 @@ msgstr "Bina varlıkları için dönemsel amortisman masrafı."
 #. module: account
 #: model:account.account,description:account.22_account_account_us_expense_technology
 msgid "Periodic depreciation expense for capitalized technology assets."
-msgstr "Aktifleştirilmiş teknoloji varlıkları için dönemsel amortisman masrafı."
+msgstr ""
+"Aktifleştirilmiş teknoloji varlıkları için dönemsel amortisman masrafı."
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_expense_furniture
@@ -16893,6 +16911,11 @@ msgstr "Ters Kayıt: %(move_name)s , %(reason)s"
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Reversal of: %s"
 msgstr "Ters Kaydı: %s"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
@@ -19122,8 +19145,8 @@ msgstr ""
 "year, prefix2, month, prefix3, seq, suffix.\n"
 "The prefix* groups are the separators between the year, month and the actual "
 "increasing sequence number (seq).\n"
-"e.g: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})"
-"(?P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
+"e.g: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})(?"
+"P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_technology
@@ -19659,9 +19682,9 @@ msgid ""
 "(expected_total)s. In order to post the invoice/bill, you can adjust its "
 "lines or the expected Total (tax inc.)."
 msgstr ""
-"Geçerli toplam %(current_total)s'dir ancak beklenen toplam %(expected_total)"
-"s'dir. müşteri faturası/tedarikçi faturası onaylamak için satırlarını veya "
-"beklenen Toplamı (vergi dahil) ayarlayabilirsiniz."
+"Geçerli toplam %(current_total)s'dir ancak beklenen toplam %"
+"(expected_total)s'dir. müşteri faturası/tedarikçi faturası onaylamak için "
+"satırlarını veya beklenen Toplamı (vergi dahil) ayarlayabilirsiniz."
 
 #. module: account
 #. odoo-python
@@ -20190,11 +20213,6 @@ msgstr ""
 #: code:addons/account/models/account_report.py:0
 msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Bir raporda tanımlanan bölümler, kendi içinde başka bölümler içeremez."
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Seçilen"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
@@ -21041,6 +21059,7 @@ msgstr "Bugün"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Bugünkü Aktiviteler"
 
@@ -22408,7 +22427,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_line.py:0
 msgid "You are trying to reconcile some entries that are already reconciled."
-msgstr "Daha önce denkleştirilmiş bazı kayıtları denkleştirmeye çalışıyorsunuz."
+msgstr ""
+"Daha önce denkleştirilmiş bazı kayıtları denkleştirmeye çalışıyorsunuz."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__invoice_reference_model
@@ -22733,7 +22753,8 @@ msgstr "Bu şirket için belge düzenini yapılandıramazsınız."
 msgid ""
 "You cannot create a fiscal position with a country outside of the selected "
 "country group."
-msgstr "Seçili ülke grubunun dışındaki bir ülkeyle mali koşul oluşturamazsınız."
+msgstr ""
+"Seçili ülke grubunun dışındaki bir ülkeyle mali koşul oluşturamazsınız."
 
 #. module: account
 #. odoo-python
@@ -23131,7 +23152,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot validate a document with an inactive currency: %s"
-msgstr "Etkin olmayan bir para birimine sahip bir belgeyi doğrulayamazsınız: %s"
+msgstr ""
+"Etkin olmayan bir para birimine sahip bir belgeyi doğrulayamazsınız: %s"
 
 #. module: account
 #. odoo-python
@@ -23323,12 +23345,6 @@ msgid "[Partner id]"
 msgstr "[Ortak kimliği]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "faturanın para birimini etkinleştirme"
@@ -23358,11 +23374,6 @@ msgstr "için tutar"
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
 msgstr "ve"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "ve otomatik olarak gönderilmeyecektir."
 
 #. module: account
 #. odoo-javascript
@@ -23561,19 +23572,6 @@ msgid "here"
 msgstr "burada"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "kimlik"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "inç"
@@ -23586,12 +23584,6 @@ msgid ""
 msgstr ""
 "ve müşterinin bulunduğu ülkenin mevzuatı ile ilgili herhangi bir maliyet "
 "içermez."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -23625,12 +23617,6 @@ msgstr "bu müşteri için aşağıda listelenmiştir."
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "listed below for this vendor."
 msgstr "bu satıcı için aşağıda listelenmiştir."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -23668,12 +23654,6 @@ msgstr "veya"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "out of"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -23820,13 +23800,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"yayınlanacaktır. Bazıları ileri tarihli olabilir veya karma işlem "
-"gerektirebilir,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "hash ile güvence altına alınacaktır."
 
@@ -23878,8 +23851,8 @@ msgid ""
 "{{ object.company_id.name }} Self-billing credit note (Ref {{ object.name or "
 "'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }} Kendi kendine faturalama alacak notu (Ref {{ "
-"object.name or 'n/a' }})"
+"{{ object.company_id.name }} Kendi kendine faturalama alacak notu (Ref "
+"{{ object.name or 'n/a' }})"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_self_billing_invoice
@@ -23887,8 +23860,8 @@ msgid ""
 "{{ object.company_id.name }} Self-billing invoice (Ref {{ object.name or 'n/"
 "a' }})"
 msgstr ""
-"{{ object.company_id.name }} Kendi kendine faturalandırma faturası (Ref {{ "
-"object.name or 'n/a' }})"
+"{{ object.company_id.name }} Kendi kendine faturalandırma faturası (Ref "
+"{{ object.name or 'n/a' }})"
 
 #. module: account
 #: model:mail.template,subject:account.mail_template_data_payment_receipt
@@ -23896,8 +23869,49 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }} {{ object.payment_receipt_title }} (Kaynak {{ "
-"object.name or 'n/a' }})"
+"{{ object.company_id.name }} {{ object.payment_receipt_title }} (Kaynak "
+"{{ object.name or 'n/a' }})"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Invoice</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Journal Entry</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" invisible=\"move_type != "
+#~ "'out_refund'\">Fatura</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'in_refund'\">Satıcı Faturası</span>\n"
+#~ "                                <span class=\"o_stat_text\" "
+#~ "invisible=\"move_type != 'entry'\">Yevmiye Kaydı</span>"
+
+#~ msgid "The selected"
+#~ msgstr "Seçilen"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "ve otomatik olarak gönderilmeyecektir."
+
+#~ msgid "id"
+#~ msgstr "kimlik"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "yayınlanacaktır. Bazıları ileri tarihli olabilir veya karma işlem "
+#~ "gerektirebilir,"
 
 #~ msgid "<span>Not Subject to VAT</span>"
 #~ msgstr "<span>KDV'den Muaf</span>"

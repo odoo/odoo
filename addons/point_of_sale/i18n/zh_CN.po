@@ -16,8 +16,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-12-09 04:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-17 03:33+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/point_of_sale/zh_Hans/>\n"
@@ -335,8 +335,8 @@ msgstr ""
 "                    <br>\n"
 "                    <div>感谢您在 <t t-out=\"store_name\">店名</t> 购买！</"
 "div>\n"
-"                    <div>随附您在 <span><t t-out=\"format_datetime"
-"(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
+"                    <div>随附您在 <span><t t-"
+"out=\"format_datetime(dt=object.date_order, tz=tz, dt_format=&quot;EEEE d "
 "MMMM&quot;,                          lang_code=lg) or ''\">日期</t> <t t-"
 "out=\"format_time(time=object.date_order, tz=tz, "
 "time_format='short',                          lang_code=lg)\">时间</t> 购买的"
@@ -407,8 +407,9 @@ msgid ""
 "(is_invoiced)sfor             %(pos_name)s amounting in %(amount)s from %"
 "(company_name)s. </p>"
 msgstr ""
-"<p>亲爱的 %(client_name)s：<br/>附上您的收据 %(is_invoiced)s 销售点："
-"             %(pos_name)s，总金额：%(amount)s，公司：%(company_name)s。</p>"
+"<p>亲爱的 %(client_name)s：<br/>附上您的收据 %(is_invoiced)s 销售"
+"点：             %(pos_name)s，总金额：%(amount)s，公司：%(company_name)s。</"
+"p>"
 
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_order_receipt
@@ -1212,7 +1213,7 @@ msgstr "授权差异的总金额"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/feedback_payment_summary/feedback_payment_summary.xml:0
 msgid "Amount Paid"
-msgstr "已付金额"
+msgstr "已支付金额"
 
 #. module: point_of_sale
 #. odoo-python
@@ -1257,10 +1258,8 @@ msgstr "上传产品价格错误。确认POS机上的所有价格清单准确。
 msgid ""
 "An error occurred while closing the session. But don't worry, unsynced "
 "orders will be available in the next session.\n"
-"The page will now, be reloaded."
+"Reload this page to continue."
 msgstr ""
-"关闭会话时发生错误。但请放心，未同步的订单将在下一个会话中可用。\n"
-"页面现在将重新加载。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -4572,7 +4571,8 @@ msgstr "如果此订单明细是退款，那么订单明细的退款在本字段
 msgid ""
 "If you are on a secure server (HTTPS) please make sure you manually accepted "
 "the certificate by accessing %s. "
-msgstr "如果您使用的是安全服务器（HTTPS），请确保您通过访问 %s 手动接受了证书。 "
+msgstr ""
+"如果您使用的是安全服务器（HTTPS），请确保您通过访问 %s 手动接受了证书。 "
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -5123,8 +5123,8 @@ msgid ""
 "Only cash and bank journals are allowed."
 msgstr ""
 "留空则使用客户的应收账款科目。\n"
-"定义在关闭会话后将累计付款（如果启用“识别客户”，则为单笔付款）记入的日记账"
-"。\n"
+"定义在关闭会话后将累计付款（如果启用“识别客户”，则为单笔付款）记入的日记"
+"账。\n"
 "对于现金日记账，系统通过银行交易直接记入该日记账中的默认科目。\n"
 "对于银行日记账，系统会记入此支付方式中指定的未结科目。\n"
 "仅允许使用现金和银行日记账。"
@@ -5268,7 +5268,8 @@ msgstr ""
 msgid ""
 "Local Network Access is enabled for this POS, but your browser version does "
 "not support it. Please update your browser to the latest version."
-msgstr "此 POS 已启用局域网访问，但您的浏览器版本不支持。请将浏览器更新到最新版本。"
+msgstr ""
+"此 POS 已启用局域网访问，但您的浏览器版本不支持。请将浏览器更新到最新版本。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -6981,7 +6982,7 @@ msgstr "POS：产品延后清理"
 #: model:ir.model.fields.selection,name:point_of_sale.selection__pos_order__state__paid
 #: model:ir.model.fields.selection,name:point_of_sale.selection__report_pos_order__state__paid
 msgid "Paid"
-msgstr "已支"
+msgstr "已支付"
 
 #. module: point_of_sale
 #: model:product.template,name:point_of_sale.product_pain_au_chocolat_product_template
@@ -10043,7 +10044,8 @@ msgstr "公司必须设置财政国家/地区。"
 msgid ""
 "The connection to the local database was lost. Reloading the page will "
 "restore it and prevent any loss of unsaved orders."
-msgstr "与本地数据库的连接已断开。重新加载页面将恢复连接，并避免未保存订单的丢失。"
+msgstr ""
+"与本地数据库的连接已断开。重新加载页面将恢复连接，并避免未保存订单的丢失。"
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_payment__foreign_currency_id
@@ -10106,8 +10108,8 @@ msgid ""
 "The fiscal position used in the original order is not loaded. Make sure it "
 "is loaded by adding it in the pos configuration."
 msgstr ""
-"原始订单中使用的财务状况未加载。请确保通过在 POS 配置中添加该财务状况来加载它"
-"。"
+"原始订单中使用的财务状况未加载。请确保通过在 POS 配置中添加该财务状况来加载"
+"它。"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -10282,7 +10284,8 @@ msgid ""
 "The point of sale will only display products which are within one of the "
 "selected category trees. If no category is specified, all available products "
 "will be shown"
-msgstr "营业点将仅显示所选类别树之一内的产品。 如果未指定类别，将显示所有可用产品"
+msgstr ""
+"营业点将仅显示所选类别树之一内的产品。 如果未指定类别，将显示所有可用产品"
 
 #. module: point_of_sale
 #. odoo-python
@@ -10403,8 +10406,9 @@ msgstr "会话打开时间过长，请考虑关闭。"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
-msgid "The session is being closed by another user. The page will be reloaded."
-msgstr "其他用户正在关闭会话。页面将重新加载。"
+msgid ""
+"The session is being closed by another user. Reload this page to continue."
+msgstr ""
 
 #. module: point_of_sale
 #. odoo-python
@@ -10640,8 +10644,8 @@ msgid ""
 "this maximum is reached, the user will have an error message at the closing "
 "of his session saying that he needs to contact his manager."
 msgstr ""
-"该字段定义了在关闭一个会话时候理论的余额和实际余额的最大差额如果达到该最大值"
-"，用户就会得到一个错误信息告知他需要联系他的经理."
+"该字段定义了在关闭一个会话时候理论的余额和实际余额的最大差额如果达到该最大"
+"值，用户就会得到一个错误信息告知他需要联系他的经理."
 
 #. module: point_of_sale
 #: model:ir.model.fields,help:point_of_sale.field_pos_config__group_pos_manager_id
@@ -10686,6 +10690,7 @@ msgstr "此操作将会删除所有 ${"
 #. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/product_configurator_popup/product_configurator_popup.xml:0
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
 msgid "This option or combination of options is not available"
 msgstr "此选项或选项组合不可用"
 
@@ -10695,7 +10700,8 @@ msgstr "此选项或选项组合不可用"
 msgid ""
 "This order already has refund lines for %s. We can't change the customer "
 "associated to it. Create a new order for the new customer."
-msgstr "此订单已有 %s 的退款项目。我们无法修改与其相关的客户。为新客户创建新的订单。"
+msgstr ""
+"此订单已有 %s 的退款项目。我们无法修改与其相关的客户。为新客户创建新的订单。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -11166,7 +11172,7 @@ msgstr "唯一代码"
 #. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_session_sales_details
 msgid "Unit"
-msgstr "单元"
+msgstr "单位"
 
 #. module: point_of_sale
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_order_line__price_unit
@@ -11200,7 +11206,7 @@ msgstr "未命名产品"
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/utils/debug/debug_widget.xml:0
 msgid "Unpaid"
-msgstr "未付"
+msgstr "未支付"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -11353,6 +11359,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:point_of_sale.field_pos_bill__value
 msgid "Value"
 msgstr "值"
+
+#. module: point_of_sale
+#. odoo-javascript
+#: code:addons/point_of_sale/static/src/app/services/pos_store.js:0
+msgid "Variant does not exist"
+msgstr ""
 
 #. module: point_of_sale
 #: model:product.template,description_sale:point_of_sale.product_green_hood_product_template
@@ -11604,7 +11616,8 @@ msgstr "您只能取消与（处于新订单或已取消订单状态）订单相
 msgid ""
 "You can't reset this invoice to draft because the POS session is still open. "
 "Please close the ongoing session first, then try again."
-msgstr "当前收银会话未结束，无法将该发票重置为草稿。请先关闭进行中的收银会话后重试。"
+msgstr ""
+"当前收银会话未结束，无法将该发票重置为草稿。请先关闭进行中的收银会话后重试。"
 
 #. module: point_of_sale
 #. odoo-python
@@ -11941,18 +11954,6 @@ msgid "by Email"
 msgstr "通过电子邮件"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "cash_machine"
-msgstr "cash_machine"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "default_preset_id"
-msgstr "default_preset_id"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/orderline/orderline.xml:0
 msgid "discount off on"
@@ -12059,12 +12060,6 @@ msgid "email placeholder"
 msgstr "电子邮件占位符"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "external_qr"
-msgstr "external_qr"
-
-#. module: point_of_sale
 #. odoo-javascript
 #: code:addons/point_of_sale/static/src/app/components/popups/send_receipt_popup/send_receipt_popup.xml:0
 msgid "failed. Please try again"
@@ -12108,13 +12103,6 @@ msgstr "http://[printer_ip]/cgi-bin/epos/service.cgi?devid=local_printer"
 #: code:addons/point_of_sale/static/src/backend/lna_checklist/lna_checklist.xml:0
 msgid "iOS devices (iPad, iPhones) are not compatible yet."
 msgstr "iOS 设备（iPad、iPhone）目前尚不兼容。"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_order.py:0
-#: code:addons/point_of_sale/models/pos_session.py:0
-msgid "id"
-msgstr "id"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12226,12 +12214,6 @@ msgid "point_of_sale.use_lna"
 msgstr "point_of_sale.use_lna"
 
 #. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_preset.py:0
-msgid "preset_id"
-msgstr "preset_id"
-
-#. module: point_of_sale
 #: model_terms:ir.ui.view,arch_db:point_of_sale.ticket_request_with_code
 msgid "qx9h1"
 msgstr "qx9h1"
@@ -12241,12 +12223,6 @@ msgstr "qx9h1"
 #: code:addons/point_of_sale/models/pos_order.py:0
 msgid "return"
 msgstr "退货"
-
-#. module: point_of_sale
-#. odoo-python
-#: code:addons/point_of_sale/models/pos_payment_method.py:0
-msgid "terminal"
-msgstr "终端"
 
 #. module: point_of_sale
 #. odoo-javascript
@@ -12278,6 +12254,36 @@ msgstr "值为"
 #: model_terms:ir.ui.view,arch_db:point_of_sale.pos_sale_details_receipt_product_line
 msgid "x"
 msgstr "x"
+
+#~ msgid ""
+#~ "An error occurred while closing the session. But don't worry, unsynced "
+#~ "orders will be available in the next session.\n"
+#~ "The page will now, be reloaded."
+#~ msgstr ""
+#~ "关闭会话时发生错误。但请放心，未同步的订单将在下一个会话中可用。\n"
+#~ "页面现在将重新加载。"
+
+#~ msgid ""
+#~ "The session is being closed by another user. The page will be reloaded."
+#~ msgstr "其他用户正在关闭会话。页面将重新加载。"
+
+#~ msgid "cash_machine"
+#~ msgstr "cash_machine"
+
+#~ msgid "default_preset_id"
+#~ msgstr "default_preset_id"
+
+#~ msgid "external_qr"
+#~ msgstr "external_qr"
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "preset_id"
+#~ msgstr "preset_id"
+
+#~ msgid "terminal"
+#~ msgstr "终端"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0; padding: 0; font-size: 14px;\">\n"

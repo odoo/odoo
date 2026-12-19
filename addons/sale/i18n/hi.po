@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:50+0000\n"
 "PO-Revision-Date: 2026-12-06 22:50+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Hindi <https://translate.odoo.com/projects/odoo-20/sale/hi/>\n"
@@ -1437,15 +1437,12 @@ msgstr ""
 
 #. module: sale
 #: model:ir.model.fields,help:sale.field_sale_order__delivery_status
-#, fuzzy
 msgid ""
 "Blue: Not Delivered/Started\n"
 "            Orange: Partially Delivered\n"
-"            Green: Fully Delivered"
+"            Green: Fully Delivered\n"
+"            Red: Cancelled"
 msgstr ""
-"नीला: डिलीवर/शुरू नहीं किया गया\n"
-"            नारंगी: आंशिक रूप से डिलीवर किया गया\n"
-"            हरा: पूरी तरह से डिलीवर किया गया"
 
 #. module: sale
 #: model_terms:ir.actions.act_window,help:sale.action_quotations
@@ -1525,6 +1522,7 @@ msgid "Cancel quotations"
 msgstr ""
 
 #. module: sale
+#: model:ir.model.fields.selection,name:sale.selection__sale_order__delivery_status__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_order__state__cancel
 #: model:ir.model.fields.selection,name:sale.selection__sale_report__state__cancel
 msgid "Cancelled"
@@ -1843,8 +1841,7 @@ msgstr ""
 msgid ""
 "Create invoices, register payments and keep track of the discussions with "
 "your customers."
-msgstr ""
-"इनवॉइस बनाएं, पेमेंट रजिस्टर करें और अपने ग्राहकों से हुई बातचीत का पूरा रिकॉर्ड रखें।"
+msgstr "इनवॉइस बनाएं, पेमेंट रजिस्टर करें और अपने ग्राहकों से हुई बातचीत का पूरा रिकॉर्ड रखें।"
 
 #. module: sale
 #: model:ir.model.fields,field_description:sale.field_sale_order_line__service_tracking
@@ -5507,8 +5504,7 @@ msgstr "यह डिलीवरी का तरीका है, जैसे
 msgid ""
 "This is the source of the link, e.g. Search Engine, another domain, or name "
 "of email list"
-msgstr ""
-"यह लिंक का सोर्स है, जैसे- सर्च इंजन, कोई अन्य डोमेन, या ईमेल सूची का नाम"
+msgstr "यह लिंक का सोर्स है, जैसे- सर्च इंजन, कोई अन्य डोमेन, या ईमेल सूची का नाम"
 
 #. module: sale
 #. odoo-javascript
@@ -6043,8 +6039,7 @@ msgstr ""
 #: code:addons/sale/static/src/js/sale_action_helper/sale_action_helper_dialog.xml:0
 #, fuzzy
 msgid "Your browser does not support iframe."
-msgstr ""
-"आपके ब्राउज़र में दूसरी वेबसाइट को दिखाने वाला आईफ्रेम फीचर काम नहीं कर रहा है।"
+msgstr "आपके ब्राउज़र में दूसरी वेबसाइट को दिखाने वाला आईफ्रेम फीचर काम नहीं कर रहा है।"
 
 #. module: sale
 #: model_terms:ir.ui.view,arch_db:sale.sale_order_portal_template
@@ -6193,6 +6188,16 @@ msgid ""
 "'Quotation' or 'Order' }} {{ object.name or 'n/a' }} "
 "{{ object.client_order_ref and ('(' + object.client_order_ref + ')') or '' }}"
 msgstr ""
+
+#, fuzzy
+#~ msgid ""
+#~ "Blue: Not Delivered/Started\n"
+#~ "            Orange: Partially Delivered\n"
+#~ "            Green: Fully Delivered"
+#~ msgstr ""
+#~ "नीला: डिलीवर/शुरू नहीं किया गया\n"
+#~ "            नारंगी: आंशिक रूप से डिलीवर किया गया\n"
+#~ "            हरा: पूरी तरह से डिलीवर किया गया"
 
 #~ msgid "Categories"
 #~ msgstr "कैटगरी"

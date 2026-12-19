@@ -10,11 +10,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-07 01:21+0000\n"
 "Last-Translator: \"Anastasiia Koroleva (koan)\" <koan@odoo.com>\n"
-"Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/mrp/ru/>"
-"\n"
+"Language-Team: Russian <https://translate.odoo.com/projects/odoo-20/mrp/ru/"
+">\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -58,8 +58,8 @@ msgid ""
 "(destination)s</b>, <br/> as specified from <b>%(operation)s</b> destination."
 msgstr ""
 " <br/><br/> Произведенная продукция будет перемещена на склад <b>%"
-"(destination)s</b>, <br/> как указано в месте назначения для <b>%(operation)"
-"s</b>."
+"(destination)s</b>, <br/> как указано в месте назначения для <b>%"
+"(operation)s</b>."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__all_available
@@ -360,8 +360,8 @@ msgstr ""
 "<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
 "absolute\">Учет рабочего времени</span>\n"
 "                                        <span class=\"o_annotation "
-"o_annotation_2 o_annotation_end position-absolute\">Контроль качества</span>"
-"\n"
+"o_annotation_2 o_annotation_end position-absolute\">Контроль качества</"
+"span>\n"
 "                                        <span class=\"o_annotation "
 "o_annotation_3 o_annotation_start position-absolute\">Обратная связь</span>\n"
 "                                        <span class=\"o_annotation "
@@ -1106,7 +1106,8 @@ msgstr "Автоматическая печать Выполненный про�
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_print_generated_mrp_lot
 msgid "Auto Print Generated Lot/SN Label"
-msgstr "Автоматическая печать сгенерированной этикетки партии/секретного номера"
+msgstr ""
+"Автоматическая печать сгенерированной этикетки партии/секретного номера"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__auto_print_done_mrp_lot
@@ -4094,9 +4095,9 @@ msgid ""
 "of Materials, which means that operations can still be planned on it/them. "
 "To prevent this, deletion of the work center is recommended instead."
 msgstr ""
-"Обратите внимание, что архивированный рабочий центр(ы): '%s' все еще связан"
-"(ы) с активной спецификацией материалов, что означает, что на нем(них) все "
-"еще могут планироваться операции. Чтобы предотвратить это, рекомендуется "
+"Обратите внимание, что архивированный рабочий центр(ы): '%s' все еще "
+"связан(ы) с активной спецификацией материалов, что означает, что на нем(них) "
+"все еще могут планироваться операции. Чтобы предотвратить это, рекомендуется "
 "удалить рабочий центр."
 
 #. module: mrp
@@ -7638,12 +7639,6 @@ msgid ""
 msgstr ""
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr "bom_id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "отменен"
@@ -7663,14 +7658,6 @@ msgstr "ожидаемая продолжительность"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "от местоположения"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/mrp_workorder.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7738,6 +7725,12 @@ msgstr "реальная продолжительность"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "сплит"
+
+#~ msgid "bom_id"
+#~ msgstr "bom_id"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid ""
 #~ "You need to supply Lot/Serial Number for products and 'consume' them: %"

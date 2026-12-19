@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-08 09:29+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/crm/da/>\n"
@@ -195,8 +195,8 @@ msgid ""
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Similar Lead</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; 2\">"
-"Lignende leads</span>\n"
+"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; "
+"2\">Lignende leads</span>\n"
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Lignende leads</span>"
 
@@ -208,8 +208,8 @@ msgid ""
 "invisible=\"use_leads\">Opportunities</span>"
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"not use_leads\">Leads</span>\n"
-"                        <span class=\"o_stat_text\" invisible=\"use_leads\">"
-"Salgsmuligheder</span>"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"use_leads\">Salgsmuligheder</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
@@ -305,8 +305,8 @@ msgid ""
 "default.\n"
 "                                </span>"
 msgstr ""
-"<span>Tildel regelmæssigt leads baseret på prioriteter og filtre.</span><br/>"
-"\n"
+"<span>Tildel regelmæssigt leads baseret på prioriteter og filtre.</span><br/"
+">\n"
 "                               <span invisible=\"not "
 "crm_use_auto_assignment\"> \n"
 "                                    Alle salgsteams vil som standard bruge "
@@ -368,14 +368,14 @@ msgstr ""
 "Med venlig hilsen<br>\n"
 "<t t-if=\"object.user_id\">\n"
 "    <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"    <br>E-mail: <t t-out=\"object.user_id.email or ''\">"
-"mark.brown23@example.com</t>\n"
-"    <br>Telefon: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>"
-"\n"
+"    <br>E-mail: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@example.com</t>\n"
+"    <br>Telefon: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
+"t>\n"
 "</t>\n"
 "<t t-else=\"\">\n"
-"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t>"
-"\n"
+"    <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</"
+"t>\n"
 "</t>\n"
 "        </t>"
 
@@ -2603,8 +2603,8 @@ msgid ""
 "Member preferred assignment domain for user %(user)s and team %(team)s is "
 "incorrectly formatted"
 msgstr ""
-"Formatet for det foretrukne ansvarsområde ved tildeling til brugeren %(user)"
-"s og teamet %(team)s er ugyldigt"
+"Formatet for det foretrukne ansvarsområde ved tildeling til brugeren %"
+"(user)s og teamet %(team)s er ugyldigt"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__module_partnership
@@ -3629,7 +3629,8 @@ msgstr "Bedømmelser"
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "Ready to boost your sales? Let's have a look at your <b>Pipeline</b>."
-msgstr "Klar til at booste dit salg? Lad os tage et kig på din <b>Pipeline</b>."
+msgstr ""
+"Klar til at booste dit salg? Lad os tage et kig på din <b>Pipeline</b>."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.merge_opportunity_form
@@ -4397,8 +4398,8 @@ msgid ""
 "To work with the CRM, you should <a name=\"%d\" type=\"action\" "
 "tabindex=\"-1\">join a Team.</a>"
 msgstr ""
-"For at arbejde med CRM skal du <a name=\"%d\" type=\"action\" tabindex=\"-"
-"1\">være med i et team.</a>"
+"For at arbejde med CRM skal du <a name=\"%d\" type=\"action\" "
+"tabindex=\"-1\">være med i et team.</a>"
 
 #. module: crm
 #. odoo-python
@@ -4911,12 +4912,6 @@ msgid "incoming email"
 msgstr "indgående e-mail"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
-
-#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
 msgid "next %s"
@@ -4970,12 +4965,6 @@ msgstr "til din CRM. Denne e-mailadresse kan konfigureres af salgsteamet."
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "type"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "ukendt"
 
@@ -4990,6 +4979,12 @@ msgstr "gyldig e-mailadresse"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "gyldigt telefonnummer"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "type"
 
 #~ msgid ""
 #~ "<t>\n"

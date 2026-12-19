@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 10.saas~18\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-12-06 20:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-18 12:29+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/hr_holidays/"
 "lo/>\n"
@@ -73,6 +73,28 @@ msgid ""
 "also possible in order to automatically create a meeting when a time off "
 "request is accepted by setting up a type of meeting in the time type.\n"
 msgstr ""
+"\n"
+"ຈັດການຄຳຂໍລາພັກ ແລະ ການຈັດສັນມື້ພັກ\n"
+"====================================\n"
+"\n"
+"ແອັບພລິເຄຊັນນີ້ຄວບຄຸມຕາຕະລາງການລາພັກຂອງບໍລິສັດທ່ານ. ມັນຊ່ວຍໃຫ້ພະນັກງານສາມາດສົ່ງຄຳຂໍລາພັກໄດ້. "
+"ຈາກນັ້ນ, ຜູ້ຈັດການສາມາດກວດສອບຄຳຂໍລາພັກ ແລະ ອະນຸມັດ ຫຼື ປະຕິເສດໄດ້. ດ້ວຍວິທີນີ້ "
+"ທ່ານສາມາດຄວບຄຸມແຜນການລາພັກໂດຍລວມຂອງບໍລິສັດ ຫຼື ພະແນກໄດ້.\n"
+"\n"
+"ທ່ານສາມາດຕັ້ງຄ່າປະເພດການລາພັກໄດ້ຫຼາຍຮູບແບບ (ລາປ່ວຍ, ມື້ພັກທີ່ໄດ້ຮັບຄ່າຈ້າງ, ...) ແລະ "
+"ຈັດສັນມື້ພັກໃຫ້ພະນັກງານ ຫຼື ພະແນກໄດ້ຢ່າງວ່ອງໄວ ໂດຍໃຊ້ການຈັດສັນການລາພັກ. "
+"ພະນັກງານຍັງສາມາດຂໍມື້ພັກເພີ່ມເຕີມໄດ້ໂດຍການສ້າງຄຳຂໍຈັດສັນການລາພັກໃໝ່. "
+"ມັນຈະເພີ່ມຈຳນວນມື້ທີ່ໃຊ້ໄດ້ທັງໝົດສຳລັບປະເພດເວລານັ້ນ (ຖ້າຄຳຂໍໄດ້ຮັບການອະນຸມັດ).\n"
+"\n"
+"ທ່ານສາມາດຕິດຕາມການລາພັກໃນຮູບແບບຕ່າງໆໄດ້ຕາມລາຍງານດັ່ງລຸ່ມນີ້:\n"
+"\n"
+"* ສະຫຼຸບການລາພັກ\n"
+"* ການລາພັກຕາມພະແນກ\n"
+"* ການວິເຄາະການລາພັກ\n"
+"\n"
+"ນອກຈາກນີ້ ຍັງສາມາດເຊື່ອມຕໍ່ຂໍ້ມູນກັບກຳນົດການພາຍໃນ (ການປະຊຸມຂອງໂມດູນ CRM) ໄດ້ "
+"ເພື່ອສ້າງການປະຊຸມໂດຍອັດຕະໂນມັດເມື່ອຄຳຂໍລາພັກໄດ້ຮັບການອະນຸມັດ "
+"ໂດຍການຕັ້ງຄ່າປະເພດການປະຊຸມໃນປະເພດເວລານັ້ນ.\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -261,7 +283,7 @@ msgstr "%(start_date)s → %(end_date)s (%(duration)s)"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "%(success_count)s time off request(s) created successfully."
-msgstr ""
+msgstr "ສ້າງຄຳຂໍລາພັກ %(success_count)s ລາຍການສຳເລັດແລ້ວ."
 
 #. module: hr_holidays
 #. odoo-python
@@ -529,6 +551,8 @@ msgstr ""
 msgid ""
 "<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"to\" title=\"To\"/>"
 msgstr ""
+"<i class=\"oi\" data-icon=\"arrow_forward\" aria-label=\"ເຖິງ\" title=\"ເຖິງ\"/"
+">"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
@@ -1682,7 +1706,7 @@ msgstr "ກັບມາເບິ່ງໃໝ່ພາຍຫຼັງ ເພື�
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
 msgid "Choose a Time Type"
-msgstr ""
+msgstr "ເລືອກປະເພດເວລາ"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -2349,7 +2373,7 @@ msgstr "ບໍ່ລວມລາຍການທີ່ຖືກປະຕິເສ
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/views/hr_leave_export.js:0
 msgid "External ID"
-msgstr ""
+msgstr "ລະຫັດພາຍນອກ"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__employee_requests
@@ -3724,7 +3748,7 @@ msgstr "ຄວນນັບວັນພັກລັດຖະການລວມເ
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_publisher_warranty_contract
 msgid "Publisher Warranty Contract"
-msgstr ""
+msgstr "ສັນຍາຮັບປະກັນຜູ້ເຜີຍແຜ່"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__rating_ids
@@ -4630,7 +4654,7 @@ msgstr "ຄຳອະທິບາຍການລາພັກ"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "Time Off Generated"
-msgstr ""
+msgstr "ສ້າງການລາພັກແລ້ວ"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_work_entry_type__leave_notif_subtype_id
@@ -5394,6 +5418,9 @@ msgid ""
 "in excess. The output unit may be finer than the condition unit (e.g. hour "
 "output on a day leave trims the source to sub-day)."
 msgstr ""
+"ທ່ານສາມາດກຳນົດປະເພດເວລາທີ່ຈະຖືກສ້າງຂຶ້ນເພື່ອນັບຈຳນວນເວລາທີ່ເກີນ. "
+"ຫົວໜ່ວຍຜົນລັບອາດຈະລະອຽດກວ່າຫົວໜ່ວຍເງື່ອນໄຂ (ຕົວຢ່າງ: ຜົນລັບເປັນຊົ່ວໂມງໃນການລາພັກແບບມື້ "
+"ຈະຕັດແຫຼ່ງຂໍ້ມູນໃຫ້ເປັນສ່ວນຍ່ອຍຂອງມື້)."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_time_rule_view_form_inherit_hr_holidays
@@ -5402,6 +5429,9 @@ msgid ""
 "missing to fulfill the condition. The output unit may be finer than the "
 "condition unit (e.g. hour output on a day leave trims the source to sub-day)."
 msgstr ""
+"ທ່ານສາມາດກຳນົດປະເພດເວລາທີ່ຈະຖືກສ້າງຂຶ້ນເພື່ອນັບຈຳນວນເວລາທີ່ຂາດ ເພື່ອໃຫ້ຄົບຕາມເງື່ອນໄຂ. "
+"ຫົວໜ່ວຍຜົນລັບອາດຈະລະອຽດກວ່າຫົວໜ່ວຍເງື່ອນໄຂ (ຕົວຢ່າງ: ຜົນລັບເປັນຊົ່ວໂມງໃນການລາພັກແບບມື້ "
+"ຈະຕັດແຫຼ່ງຂໍ້ມູນໃຫ້ເປັນສ່ວນຍ່ອຍຂອງມື້)."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__carryover_options
@@ -5524,14 +5554,6 @@ msgstr "ທ່ານບໍ່ສາມາດອະນຸມັດການລາ
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave.py:0
-msgid ""
-"You cannot create a time off request for an employee of type company "
-"executive."
-msgstr "ທ່ານບໍ່ສາມາດສ້າງຄຳຮ້ອງຂໍລາພັກໃຫ້ແກ່ພະນັກງານປະເພດຜູ້ບໍລິຫານບໍລິສັດໄດ້."
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid ""
 "You cannot delete an allocation request which has some validated leaves."
@@ -5597,6 +5619,9 @@ msgid ""
 "have already been taken for this time type. Changing it now would affect "
 "existing employee balances."
 msgstr ""
+"ທ່ານບໍ່ສາມາດແກ້ໄຂການຕັ້ງຄ່າ 'ການນັບໄລຍະເວລາ' ໄດ້ ເນື່ອງຈາກມີການລາພັກໜຶ່ງລາຍການ ຫຼື "
+"ຫຼາຍກວ່ານັ້ນຖືກໃຊ້ໄປແລ້ວສຳລັບປະເພດເວລານີ້. "
+"ການປ່ຽນແປງໃນຕອນນີ້ຈະສົ່ງຜົນກະທົບຕໍ່ຍອດມື້ພັກຄົງເຫຼືອທີ່ມີຢູ່ຂອງພະນັກງານ."
 
 #. module: hr_holidays
 #. odoo-python
@@ -5859,12 +5884,6 @@ msgstr "ຊົ່ວໂມງ"
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "id"
-msgstr "ລະຫັດ"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
@@ -6001,6 +6020,14 @@ msgstr "ຢັ້ງຢືນ"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "ປີ"
+
+#~ msgid ""
+#~ "You cannot create a time off request for an employee of type company "
+#~ "executive."
+#~ msgstr "ທ່ານບໍ່ສາມາດສ້າງຄຳຮ້ອງຂໍລາພັກໃຫ້ແກ່ພະນັກງານປະເພດຜູ້ບໍລິຫານບໍລິສັດໄດ້."
+
+#~ msgid "id"
+#~ msgstr "ລະຫັດ"
 
 #~ msgid ""
 #~ "You can define a time type that will be created to count the amount of "

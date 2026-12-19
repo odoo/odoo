@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-18 17:39+0000\n"
-"PO-Revision-Date: 2026-11-10 13:33+0000\n"
+"PO-Revision-Date: 2026-12-16 21:03+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "sale_expense/es/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sale_expense
 #: model:ir.module.module,description:base.module_sale_expense
@@ -38,12 +38,12 @@ msgid ""
 "on the expense.\n"
 msgstr ""
 "\n"
-"Volver a facturar el gasto del empleado\n"
+"Refacturar el gasto del empleado\n"
 "==========================\n"
 "\n"
-"Cree algunos productos para los que pueda volver a facturar los costes.\n"
-"Este módulo permite facturar de nuevo los gastos de los empleados creando el "
-"pedido directamente sobre el gasto.\n"
+"Crea algunos productos para los que puedas refacturar los costes.\n"
+"Este módulo refacturar los gastos de los empleados al crear el pedido de "
+"venta directamente sobre el gasto.\n"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__expense_count
@@ -53,7 +53,7 @@ msgstr "N.° de gastos"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__attach_receipts_to_invoice
 msgid "Attach receipts to future customer invoices"
-msgstr ""
+msgstr "Adjuntar recibos a futuras facturas de cliente"
 
 #. module: sale_expense
 #: model:ir.model.fields,help:sale_expense.field_hr_expense__attach_receipts_to_invoice
@@ -61,19 +61,21 @@ msgid ""
 "Attach the expense receipts to customer invoices generated later from the "
 "related sales order"
 msgstr ""
+"Adjuntar los recibos de gastos a las facturas de cliente generadas "
+"posteriormente a partir del pedido de venta asociado"
 
 #. module: sale_expense
 #. odoo-javascript
 #: code:addons/sale_expense/static/src/views/attachment_selector.js:0
 #: model:ir.model,name:sale_expense.model_expense_attachment_selection_wizard
 msgid "Attachment Selection"
-msgstr ""
+msgstr "Selección de archivos adjuntos"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/models/sale_order.py:0
 msgid "Attachments Selection"
-msgstr ""
+msgstr "Selección de archivos adjuntos"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__can_be_reinvoiced
@@ -131,7 +133,7 @@ msgstr "Gastos"
 #. odoo-python
 #: code:addons/sale_expense/models/product_template.py:0
 msgid "Expenses of this product may not be added to a Sales Order."
-msgstr ""
+msgstr "Los gastos de este producto no se pueden añadir a un pedido de venta."
 
 #. module: sale_expense
 #. odoo-python
@@ -139,8 +141,8 @@ msgstr ""
 msgid ""
 "Expenses will be added to the Sales Order at their actual cost when posted."
 msgstr ""
-"Los gastos se añadirán al pedido de venta a su coste real cuando se "
-"registren."
+"Los gastos se añadirán al pedido de venta por su coste real cuando se "
+"contabilicen."
 
 #. module: sale_expense
 #. odoo-python
@@ -150,7 +152,7 @@ msgid ""
 "price, pricelist, etc.) when posted."
 msgstr ""
 "Los gastos se añadirán al pedido de venta a su precio de venta (precio del "
-"producto, lista de precios, etc.) cuando se publiquen."
+"producto, lista de precios, etc.) cuando se contabilicen."
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_account_move__id
@@ -176,12 +178,12 @@ msgstr ""
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.expense_attachment_selection_wizard_view
 msgid "Import Attachments"
-msgstr ""
+msgstr "Importar archivos adjuntos"
 
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.sale_order_form_view_inherit
 msgid "Import Expense Attachments"
-msgstr ""
+msgstr "Importar archivos adjuntos de gastos"
 
 #. module: sale_expense
 #: model_terms:ir.ui.view,arch_db:sale_expense.product_product_view_form_inherit_sale_expense
@@ -191,7 +193,7 @@ msgstr "Facturación"
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_sale_order__is_linked_to_expense_with_attachment
 msgid "Is Linked To Expense With Attachment"
-msgstr ""
+msgstr "Está vinculado a un gasto con archivo adjunto"
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_account_move
@@ -218,12 +220,14 @@ msgstr "Última actualización el"
 #: code:addons/sale_expense/models/sale_order.py:0
 msgid "No attachment found to import from linked expense(s)"
 msgstr ""
+"No se ha encontrado ningún archivo adjunto para importar de los gastos "
+"vinculados"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
 msgid "Please select at least one attachment to import."
-msgstr ""
+msgstr "Por favor, selecciona al menos un archivo adjunto para importar."
 
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_product_template
@@ -239,17 +243,17 @@ msgstr "Presupuesto, pedidos de venta, entregas y control de facturas"
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_id
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense_split__sale_order_id
 msgid "Reinvoice to"
-msgstr ""
+msgstr "Refacturar a"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__sale_order_id
 msgid "Sale Order"
-msgstr ""
+msgstr "Pedido de venta"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_hr_expense__sale_order_line_id
 msgid "Sale Order Line"
-msgstr "Línea de pedido de venta"
+msgstr "Línea del pedido de venta"
 
 #. module: sale_expense
 #: model:ir.module.module,shortdesc:base.module_sale_expense
@@ -265,15 +269,17 @@ msgstr "Pedido de venta"
 #. module: sale_expense
 #: model:ir.model,name:sale_expense.model_sale_order_line
 msgid "Sales Order Line"
-msgstr "Línea de pedido de venta"
+msgstr "Línea del pedido de venta"
 
 #. module: sale_expense
 #: model:ir.model.fields,field_description:sale_expense.field_expense_attachment_selection_wizard__selected_attachments
 msgid "Selected Attachments"
-msgstr ""
+msgstr "Archivos adjuntos seleccionados"
 
 #. module: sale_expense
 #. odoo-python
 #: code:addons/sale_expense/wizard/expense_attachment_selection_wizard.py:0
 msgid "The following expense receipts were attached from reinvoiced expenses."
 msgstr ""
+"Se han adjuntado los siguientes justificantes de gastos a partir de gastos "
+"refacturados."

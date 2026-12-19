@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-06 23:06+0000\n"
 "Last-Translator: \"Tony Ng (ngto)\" <ngto@odoo.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -176,8 +176,8 @@ msgid ""
 "%(attachment_name)s (detached by %(user)s on %(date)s)%"
 "(attachment_extension)s"
 msgstr ""
-"%(attachment_name)s (由 %(user)s 於 %(date)s 取消附上)%(attachment_extension)"
-"s"
+"%(attachment_name)s (由 %(user)s 於 %(date)s 取消附上)%"
+"(attachment_extension)s"
 
 #. module: account
 #. odoo-python
@@ -291,6 +291,7 @@ msgid "'%(filename)s' (type=%(type)s)"
 msgstr "\"%(filename)s\"（類型為 %(type)s）"
 
 #. module: account
+#: model:ir.model.fields,field_description:account.field_account_financial_year_op__company_vat_disabled_available
 #: model:ir.model.fields,field_description:account.field_res_company__vat_disabled_available
 msgid "'Not Subject to VAT' Available"
 msgstr ""
@@ -762,8 +763,8 @@ msgid ""
 msgstr ""
 "<i class=\"oi oi-fw\" data-icon=\"check\" aria-label=\"已付\" title=\"已付\" "
 "role=\"img\"/>\n"
-"                                    <span class=\"d-none d-md-inline\"> 已"
-"付</span>"
+"                                    <span class=\"d-none d-md-inline\"> 已付"
+"</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_invoices
@@ -903,8 +904,8 @@ msgid ""
 "<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
 "'fixed'\">%</span>"
 msgstr ""
-"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == 'fixed'\">"
-"%</span>"
+"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
+"'fixed'\">%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -928,7 +929,12 @@ msgid ""
 "                                <span class=\"o_stat_text\" "
 "invisible=\"move_type != 'in_refund'\">Vendor Bill</span>\n"
 "                                <span class=\"o_stat_text\" "
-"invisible=\"move_type != 'entry'\">Journal Entry</span>"
+"invisible=\"move_type != 'entry'\">Journal Entry</span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('out_invoice', 'out_receipt')\">Credit Note</"
+"span>\n"
+"                                <span class=\"o_stat_text\" "
+"invisible=\"move_type not in ('in_invoice', 'in_receipt')\">Refund</span>"
 msgstr ""
 
 #. module: account
@@ -1776,7 +1782,8 @@ msgid ""
 "                journals. This feature provides an easy way to follow up "
 "cash\n"
 "                payments on a daily basis."
-msgstr "收銀機能簡化管理現金賬流水記項的工作。此功能方便用戶每天點算和跟進現金付款。"
+msgstr ""
+"收銀機能簡化管理現金賬流水記項的工作。此功能方便用戶每天點算和跟進現金付款。"
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_journal_group_uniq_name
@@ -1803,8 +1810,8 @@ msgid ""
 "A bank account with Account Number %(number)s already exists for Partner %"
 "(partner)s, but is archived. Please unarchive it instead."
 msgstr ""
-"合作夥伴 %(partner)s 已有一個銀行賬戶，賬戶號碼為 %(number)s，但該賬戶已封存"
-"。請改為將它取消封存。"
+"合作夥伴 %(partner)s 已有一個銀行賬戶，賬戶號碼為 %(number)s，但該賬戶已封"
+"存。請改為將它取消封存。"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_bank_statement_tree
@@ -2365,8 +2372,8 @@ msgid ""
 "Account that will be set on lines created in cash basis journal entry and "
 "used to keep track of the tax base amount."
 msgstr ""
-"此賬戶會是現金流水賬記項所產生的資料行用以誌賬的賬戶，並用作追蹤計稅基準金額"
-"。"
+"此賬戶會是現金流水賬記項所產生的資料行用以誌賬的賬戶，並用作追蹤計稅基準金"
+"額。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position_account__account_dest_id
@@ -6784,7 +6791,8 @@ msgstr "重新排序的日期(含)"
 msgid ""
 "Date (inclusive) to which the numbers are resequenced. If not set, all "
 "Journal Entries up to the end of the period are resequenced."
-msgstr "編碼重新排序的日期(含). 如果未設定，則將重新排序期末之前的所有日記帳分錄."
+msgstr ""
+"編碼重新排序的日期(含). 如果未設定，則將重新排序期末之前的所有日記帳分錄."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_date_range
@@ -7267,8 +7275,8 @@ msgid ""
 "used by itself, however it can still be used in a group. 'adjustment' is "
 "used to perform tax adjustment."
 msgstr ""
-"決定可選取稅項的位置。注意：“無”表示稅項不能單獨使用，但它仍可在稅組中使用。“"
-"調整”是用作執行稅項調整。"
+"決定可選取稅項的位置。注意：“無”表示稅項不能單獨使用，但它仍可在稅組中使用。"
+"“調整”是用作執行稅項調整。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax__price_include
@@ -8887,7 +8895,8 @@ msgid ""
 "Fiscal positions are used to adapt taxes and accounts for particular "
 "customers or sales orders/invoices. The default value comes from the "
 "customer."
-msgstr "財務狀況用於調整特定客戶的稅金和科目或銷售訂單/應收憑單. 預設值來自客戶."
+msgstr ""
+"財務狀況用於調整特定客戶的稅金和科目或銷售訂單/應收憑單. 預設值來自客戶."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_financial_year_op__fiscalyear_last_day
@@ -9244,6 +9253,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "未來活動"
 
@@ -9896,7 +9906,8 @@ msgstr "如果設定，如果嘗試這樣做，那麼序號較低的稅金可能
 msgid ""
 "If set, the amount computed by this tax will be assigned to the same "
 "analytic account as the invoice line (if any)"
-msgstr "若設定，此稅項計算得出的金額，會分配至發票資料行（如有）所使用的相同分析賬戶"
+msgstr ""
+"若設定，此稅項計算得出的金額，會分配至發票資料行（如有）所使用的相同分析賬戶"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -11722,6 +11733,7 @@ msgstr "逾期"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "逾期活動"
 
@@ -12289,7 +12301,8 @@ msgstr ""
 msgid ""
 "Matching number for this line, 'P' if it is only partially reconcile, or the "
 "name of the full reconcile if it exists."
-msgstr "此明細的匹配編號，如果只是部分核銷則為\"P\"，如果存在則為完整核銷的名稱."
+msgstr ""
+"此明細的匹配編號，如果只是部分核銷則為\"P\"，如果存在則為完整核銷的名稱."
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_reconcile_model__rule_type__matching_rule
@@ -12611,6 +12624,7 @@ msgstr "取決於文件類型的乘數，將價格轉換為餘額"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "我的活動"
 
@@ -12909,7 +12923,8 @@ msgstr ""
 msgid ""
 "No journal could be found in company %(company_name)s for any of those "
 "types: %(journal_types)s"
-msgstr "在公司 %(company_name)s 中找不到任何這些類型的日記帳: %(journal_types)s"
+msgstr ""
+"在公司 %(company_name)s 中找不到任何這些類型的日記帳: %(journal_types)s"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_account_moves_email_preview
@@ -12989,6 +13004,11 @@ msgstr "非交易應付款"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Non Trade Receivable"
 msgstr "非交易應收款"
+
+#. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_account_search
+msgid "Non-Trade Accounts"
+msgstr ""
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_non_current
@@ -13562,8 +13582,8 @@ msgid ""
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
 "發送電子郵件所使用的翻譯語言之 ISO 代碼，可選填。若未有設定，會使用合作夥伴的"
-"主要語言。通常會是佔位表達式，指示適當的語言，例如：{{ "
-"object.partner_id.lang }}。"
+"主要語言。通常會是佔位表達式，指示適當的語言，例如："
+"{{ object.partner_id.lang }}。"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_resequence_wizard__ordering
@@ -13683,7 +13703,8 @@ msgid ""
 "Our invoices are payable within 21 working days, unless another payment "
 "timeframe is indicated on either the invoice or the order. In the event of "
 "non-payment by the due date,"
-msgstr "帳款應在 21 個工作日內支付，除非應收憑單或訂單上註明了另一個付款時間範圍,"
+msgstr ""
+"帳款應在 21 個工作日內支付，除非應收憑單或訂單上註明了另一個付款時間範圍,"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_method__payment_type__outbound
@@ -14377,7 +14398,8 @@ msgstr "付款"
 msgid ""
 "Payments are used to register liquidity movements. You can process those "
 "payments by your own means or by using installed facilities."
-msgstr "支付用於登記流動性. 您可以通過自己的方式或使用安裝的設備來處理這些付款."
+msgstr ""
+"支付用於登記流動性. 您可以通過自己的方式或使用安裝的設備來處理這些付款."
 
 #. module: account
 #. odoo-python
@@ -15854,6 +15876,11 @@ msgid "Reversal of: %s"
 msgstr "撤銷對象： %s"
 
 #. module: account
+#: model_terms:ir.ui.view,arch_db:account.view_move_form
+msgid "Reversals"
+msgstr ""
+
+#. module: account
 #: model:ir.actions.act_window,name:account.action_view_account_move_reversal
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_reversal
 msgid "Reverse"
@@ -16444,7 +16471,8 @@ msgstr "選擇特定的寄送發票以及交貨位址"
 msgid ""
 "Select this if the taxes should use cash basis, which will create an entry "
 "for such taxes on a given account during reconciliation."
-msgstr "如果稅金應使用現金基礎，選擇此項，這將在對帳期間在給定科目中建立此稅項的單據."
+msgstr ""
+"如果稅金應使用現金基礎，選擇此項，這將在對帳期間在給定科目中建立此稅項的單據."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__selected_payment_method_codes
@@ -16851,7 +16879,8 @@ msgstr "共享傳送發票精靈功能"
 msgid ""
 "Shorter name used for display. The journal entries of this journal will also "
 "be named using this prefix by default."
-msgstr "用於顯示的較短名稱. 預設情況下，此日記帳的日記帳分錄也將使用此前綴命名."
+msgstr ""
+"用於顯示的較短名稱. 預設情況下，此日記帳的日記帳分錄也將使用此前綴命名."
 
 #. module: account
 #: model:res.groups,name:account.group_account_readonly
@@ -17089,7 +17118,8 @@ msgstr "來源郵件"
 msgid ""
 "Specify an arbitrary value that will be accrued on a         default account "
 "for the entire order, regardless of the products on the different lines."
-msgstr "指定一個任意值，該值將在整個訂單的預設項目上累積，而不管不同明細上的產品如何."
+msgstr ""
+"指定一個任意值，該值將在整個訂單的預設項目上累積，而不管不同明細上的產品如何."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_cash_rounding__strategy
@@ -17956,7 +17986,8 @@ msgstr "稅項亦以當地貨幣在發票上顯示"
 msgid ""
 "Taxes exigible on payment and on invoice cannot be mixed on the same journal "
 "item if they share some tag."
-msgstr "如果付款和應收憑單上的稅費共享某些標籤，則它們不能在同一日記帳項目中混合使用."
+msgstr ""
+"如果付款和應收憑單上的稅費共享某些標籤，則它們不能在同一日記帳項目中混合使用."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__display_invoice_tax_company_currency
@@ -18026,8 +18057,8 @@ msgstr ""
 "用於強制執行系統通常會誤解的複雜序列組合的技術欄位. 這是一個正規表達式，可以"
 "包含以下所有捕獲組:prefix1、year、prefix2、month、prefix3、seq、suffix.  "
 "prefix* 組是年、月和實際遞增編號 (seq) 之間的分隔符. 例如:^(?P<prefix1> .*?)"
-"(?P<year> \\d{4})(?P<prefix2> \\D*?)(?P<month> \\d{2})(?P<prefix3> \\D+?)"
-"(?P<seq> \\d+)(?P<suffix> \\D*?)$"
+"(?P<year> \\d{4})(?P<prefix2> \\D*?)(?P<month> \\d{2})(?P<prefix3> \\D+?)(?"
+"P<seq> \\d+)(?P<suffix> \\D*?)$"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_technology
@@ -18184,8 +18215,8 @@ msgid ""
 "The %s chart template shouldn't be selected directly. Instead, you should "
 "directly select the chart template related to your country."
 msgstr ""
-"不應直接選擇 %s 圖表範本。相反，你應該直接選擇與你適用國家/地區相關的圖表範本"
-"。"
+"不應直接選擇 %s 圖表範本。相反，你應該直接選擇與你適用國家/地區相關的圖表範"
+"本。"
 
 #. module: account
 #. odoo-python
@@ -18278,7 +18309,8 @@ msgstr "日記帳分錄順序不符合目前格式. 只有會計師可以更改�
 msgid ""
 "The Payment Term must have at least one percent line and the sum of the "
 "percent must be 100%."
-msgstr "付款期限必須至少有一行計算百分比的資料行，而所有百分比的總和必須為 100%。"
+msgstr ""
+"付款期限必須至少有一行計算百分比的資料行，而所有百分比的總和必須為 100%。"
 
 #. module: account
 #. odoo-python
@@ -18300,7 +18332,8 @@ msgstr ""
 msgid ""
 "The account is already in use in a 'sale' or 'purchase' journal. This means "
 "that the account's type couldn't be 'receivable' or 'payable'."
-msgstr "該科目已在'銷售'或'採購'日記帳中使用. 這意味著科目的類型不能是'應收'或'應付'."
+msgstr ""
+"該科目已在'銷售'或'採購'日記帳中使用. 這意味著科目的類型不能是'應收'或'應付'."
 
 #. module: account
 #. odoo-python
@@ -18308,7 +18341,8 @@ msgstr "該科目已在'銷售'或'採購'日記帳中使用. 這意味著科目
 msgid ""
 "The account selected on your journal entry forces to provide a secondary "
 "currency. You should remove the secondary currency on the account."
-msgstr "在您的日記帳分錄中選擇的科目強制提供輔助幣別. 您應該刪除科目上的輔助幣別."
+msgstr ""
+"在您的日記帳分錄中選擇的科目強制提供輔助幣別. 您應該刪除科目上的輔助幣別."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_setup_bank_manual_config__journal_id
@@ -18704,7 +18738,8 @@ msgstr ""
 msgid ""
 "The following error prevented '%(candidate)s' QR-code to be generated though "
 "it was detected as eligible: "
-msgstr "雖然偵測到「%(candidate)s」符合資格，但以下錯誤導致系統未能為其產生二維碼： "
+msgstr ""
+"雖然偵測到「%(candidate)s」符合資格，但以下錯誤導致系統未能為其產生二維碼： "
 
 #. module: account
 #. odoo-python
@@ -19003,11 +19038,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "報表上定義的分節，不可再包含分節。"
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr ""
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "所選日期"
@@ -19140,7 +19170,8 @@ msgstr "對於發票和退款單，此日記帳的順序不同，但您選擇了
 msgid ""
 "The sequences of this journal are different for Payments and non-Payments "
 "but you selected some of both types."
-msgstr "此日記帳的序列對於付款和未付款是不同的，但您選擇了這兩種類型中的一部份."
+msgstr ""
+"此日記帳的序列對於付款和未付款是不同的，但您選擇了這兩種類型中的一部份."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__deductible_percentage
@@ -19550,8 +19581,8 @@ msgid ""
 "This journal is for self-billing invoices. Invoices will be created using a "
 "different sequence per partner."
 msgstr ""
-"此日記賬用於記錄自助開立賬單發票。建立不同合作夥伴的發票時，會使用不同的序列"
-"。"
+"此日記賬用於記錄自助開立賬單發票。建立不同合作夥伴的發票時，會使用不同的序"
+"列。"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_report_line__hide_if_zero
@@ -19780,6 +19811,7 @@ msgstr "今天"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "今天的活動"
 
@@ -20072,8 +20104,9 @@ msgid ""
 "limit.                                      Set a value greater than 0.0 to "
 "activate a credit limit check"
 msgstr ""
-"為合作夥伴建立發票及銷售單時，若單據的應收總金額超過指定限額，便觸發警報。"
-"                                      設定大於 0.0 的數值以啟用信用額度檢查"
+"為合作夥伴建立發票及銷售單時，若單據的應收總金額超過指定限額，便觸發警"
+"報。                                      設定大於 0.0 的數值以啟用信用額度檢"
+"查"
 
 #. module: account
 #. odoo-python
@@ -20123,7 +20156,8 @@ msgid ""
 "Type of QR-code to be generated for the payment of this invoice, when "
 "printing it. If left blank, the first available and usable method will be "
 "used."
-msgstr "列印時為支付此帳款而建立的二維碼類型. 如果留空，將使用第一個可用和可用的方法."
+msgstr ""
+"列印時為支付此帳款而建立的二維碼類型. 如果留空，將使用第一個可用和可用的方法."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account__activity_exception_decoration
@@ -20948,7 +20982,8 @@ msgstr ""
 msgid ""
 "When targeting an expression for carryover, the label of that expression "
 "must start with _applied_carryover_"
-msgstr "當以表達式為目標進行結轉時，該表達式的標籤必須以 _applied_carryover_ 開頭"
+msgstr ""
+"當以表達式為目標進行結轉時，該表達式的標籤必須以 _applied_carryover_ 開頭"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__show_on_dashboard
@@ -21558,7 +21593,8 @@ msgstr ""
 msgid ""
 "You cannot modify the taxes related to a posted journal item, you should "
 "reset the journal entry to draft to do so."
-msgstr "您不能修改與已過帳日記帳項目相關的稅費，您應該將日記帳分錄重置為草稿來這樣做."
+msgstr ""
+"您不能修改與已過帳日記帳項目相關的稅費，您應該將日記帳分錄重置為草稿來這樣做."
 
 #. module: account
 #. odoo-python
@@ -21697,7 +21733,8 @@ msgstr "您不能對具有資產負債科目的明細使用稅款"
 msgid ""
 "You cannot use the field carryover_target in an expression that does not "
 "have the label starting with _carryover_"
-msgstr "若表達式中沒有以 _carryover_ 開頭的標籤，便不可使用欄位 carryover_target"
+msgstr ""
+"若表達式中沒有以 _carryover_ 開頭的標籤，便不可使用欄位 carryover_target"
 
 #. module: account
 #. odoo-python
@@ -21800,7 +21837,8 @@ msgid ""
 "You should configure the 'Gain Exchange Rate Account' in your company "
 "settings, to manage automatically the booking of accounting entries related "
 "to differences between exchange rates."
-msgstr "您應該在您的公司設定中設定'匯率收益科目'，以自動管理與匯率差異相關的會計分錄."
+msgstr ""
+"您應該在您的公司設定中設定'匯率收益科目'，以自動管理與匯率差異相關的會計分錄."
 
 #. module: account
 #. odoo-python
@@ -21809,7 +21847,8 @@ msgid ""
 "You should configure the 'Loss Exchange Rate Account' in your company "
 "settings, to manage automatically the booking of accounting entries related "
 "to differences between exchange rates."
-msgstr "您應該在公司設定中設定'匯率虧損科目'，以自動管理與匯率差異相關的會計分錄."
+msgstr ""
+"您應該在公司設定中設定'匯率虧損科目'，以自動管理與匯率差異相關的會計分錄."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
@@ -21888,12 +21927,6 @@ msgid "[Partner id]"
 msgstr ""
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr ""
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "於應付帳單啟用此幣別"
@@ -21922,11 +21955,6 @@ msgstr "以下項目的金額："
 #. odoo-javascript
 #: code:addons/account/static/src/components/invoice_guide/invoice_guide.xml:0
 msgid "and"
-msgstr ""
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
 msgstr ""
 
 #. module: account
@@ -22124,19 +22152,6 @@ msgid "here"
 msgstr "此處"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr ":"
@@ -22147,12 +22162,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr "不包括與客戶所在國家/地區的稅金法律相關的任何費用."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22189,12 +22198,6 @@ msgid "listed below for this vendor."
 msgstr "關於此供應商的資訊列出如下。"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22229,12 +22232,6 @@ msgstr "或"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "除外"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22370,11 +22367,6 @@ msgstr "在出現逾期付款時將獲授權，可在沒有事先警告的情況
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr ""
 
@@ -22411,13 +22403,14 @@ msgstr ""
 msgid ""
 "{{ object.company_id.name }} Credit Note (Ref {{ object.name or 'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }} 退款單（參考編號： {{ object.name or '不適用' }}"
-"）"
+"{{ object.company_id.name }} 退款單（參考編號： {{ object.name or '不適"
+"用' }}）"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_invoice
 msgid "{{ object.company_id.name }} Invoice (Ref {{ object.name or 'n/a' }})"
-msgstr "{{ object.company_id.name }} 發票（參考編號： {{ object.name or '不適用' }}）"
+msgstr ""
+"{{ object.company_id.name }} 發票（參考編號： {{ object.name or '不適用' }}）"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_self_billing_credit_note
@@ -22443,6 +22436,18 @@ msgid ""
 "{{ object.company_id.name }} {{ object.payment_receipt_title }} (Ref "
 "{{ object.name or 'n/a' }})"
 msgstr ""
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
 
 #~ msgid ""
 #~ "<div style=\"margin: 0px; padding: 0px;\">\n"

@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:24+0000\n"
+"POT-Creation-Date: 2026-12-18 17:49+0000\n"
 "PO-Revision-Date: 2026-12-07 01:14+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -292,8 +292,8 @@ msgstr ""
 "hasta el <t t-out=\"format_date(object.expiration_date) or ''\">05/05/2021</"
 "t></h3>\n"
 "                </div>\n"
-"                <div style=\"padding:0; margin-top:20px;padding-"
-"bottom:10px;\">\n"
+"                <div style=\"padding:0; margin-top:20px;padding-bottom:10px;"
+"\">\n"
 "                    <table role=\"presentation\" border=\"0\" "
 "cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"border-"
 "collapse:collapse;mso-table-lspace:0;mso-table-rspace:0;\">\n"
@@ -304,15 +304,16 @@ msgstr ""
 "                                    <tr>\n"
 "                                        <td align=\"center\" style=\"border-"
 "radius: 5px; background-color: #999999;\">\n"
-"                                            <a t-attf-href=\"{{ "
-"object.get_base_url() }}/shop\" target=\"_blank\" t-attf-style=\"text-"
-"decoration:none; font-family:arial, 'helvetica neue', helvetica, sans-serif; "
-"font-size:18px; color: {{object.company_id.email_primary_color or '#FFFFFF'}}"
-"; border: 1px solid {{object.company_id.email_secondary_color or '#875A7B'}}"
-"; padding:12px 18px; display:inline-block; background-color: {"
-"{object.company_id.email_secondary_color or '#875A7B'}}; border-radius:5px; "
-"font-style:normal; line-height:26px; width:auto; text-align:center\">¡"
-"Canjéala ahora!</a>\n"
+"                                            <a t-attf-"
+"href=\"{{ object.get_base_url() }}/shop\" target=\"_blank\" t-attf-"
+"style=\"text-decoration:none; font-family:arial, 'helvetica neue', "
+"helvetica, sans-serif; font-size:18px; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; border: 1px solid "
+"{{object.company_id.email_secondary_color or '#875A7B'}}; padding:12px 18px; "
+"display:inline-block; background-color: "
+"{{object.company_id.email_secondary_color or '#875A7B'}}; border-radius:5px; "
+"font-style:normal; line-height:26px; width:auto; text-"
+"align:center\">¡Canjéala ahora!</a>\n"
 "                                        </td>\n"
 "                                    </tr>\n"
 "                                </table>\n"
@@ -335,7 +336,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_rule_view_kanban
 msgid "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/>"
-msgstr "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Productos\"/>"
+msgstr ""
+"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Productos\"/>"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_rule_view_kanban
@@ -343,8 +345,8 @@ msgid ""
 "<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Products\"/"
 "><span>All Products</span>"
 msgstr ""
-"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Productos\"/><span>"
-"Todos los productos</span>"
+"<i class=\"oi oi-fw\" data-icon=\"deployed_code\" title=\"Productos\"/"
+"><span>Todos los productos</span>"
 
 #. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
@@ -541,8 +543,8 @@ msgstr ""
 "<tr>\n"
 "    <td valign=\"top\" style=\"text-align: center; font-size: 14px;\">\n"
 "        <t t-if=\"object._mail_get_customer().name\">\n"
-"            Felicidades, <t t-out=\"object._mail_get_customer().name or ''\">"
-"Brandon Freeman</t>.<br>\n"
+"            Felicidades, <t t-out=\"object._mail_get_customer().name or "
+"''\">Brandon Freeman</t>.<br>\n"
 "        </t>\n"
 "\n"
 "        Esta es la recompensa de <t t-"
@@ -550,8 +552,8 @@ msgstr ""
 "\n"
 "        <t t-foreach=\"object.program_id.reward_ids\" t-as=\"reward\">\n"
 "            <t t-if=\"reward.required_points &lt;= object.points\">\n"
-"                <span t-attf-style=\"font-size: 50px; color: {"
-"{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
+"                <span t-attf-style=\"font-size: 50px; color: "
+"{{object.program_id.company_id.email_secondary_color or '#875A7B'}}; font-"
 "weight: bold;\" t-out=\"reward.description\">Descripción de la recompensa</"
 "span>\n"
 "                <br>\n"
@@ -563,13 +565,13 @@ msgstr ""
 "    <td valign=\"top\" style=\"text-align: center; font-size: 14px;\">\n"
 "        Usa el código promocional\n"
 "        <t t-if=\"object.expiration_date\">\n"
-"            antes de esta fecha: <t t-out=\"format_date"
-"(object.expiration_date) or ''\">2021-06-16</t>\n"
+"            antes de esta fecha: <t t-"
+"out=\"format_date(object.expiration_date) or ''\">2021-06-16</t>\n"
 "        </t>\n"
 "        <p style=\"margin-top: 16px;\">\n"
 "            <strong style=\"padding: 16px 8px 16px 8px; border-radius: 3px; "
-"background-color: #F1F1F1;\" t-out=\"object.code or ''\">"
-"15637502648479132902</strong>\n"
+"background-color: #F1F1F1;\" t-out=\"object.code or "
+"''\">15637502648479132902</strong>\n"
 "        </p>\n"
 "        <t t-foreach=\"object.program_id.rule_ids\" t-as=\"rule\">\n"
 "            <t t-if=\"rule.minimum_qty not in [0, 1]\">\n"
@@ -613,7 +615,8 @@ msgstr "Un cupón/tarjeta de lealtad debe de tener un código único."
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_card.py:0
 msgid "A customer can only have one active loyalty card per program."
-msgstr "Un cliente solo puede tener una tarjeta de lealtad activa por programa."
+msgstr ""
+"Un cliente solo puede tener una tarjeta de lealtad activa por programa."
 
 #. module: loyalty
 #: model:ir.model.constraint,message:loyalty.constraint_loyalty_history_issued_and_used_positive
@@ -1306,6 +1309,12 @@ msgstr "Producto gratis - Gabinete grande"
 #. module: loyalty
 #. odoo-python
 #: code:addons/loyalty/models/loyalty_reward.py:0
+msgid "Free Product - [%(products)s, and %(count)s more]"
+msgstr ""
+
+#. module: loyalty
+#. odoo-python
+#: code:addons/loyalty/models/loyalty_reward.py:0
 msgid "Free Product - [%s]"
 msgstr "Producto gratis - [%s]"
 
@@ -1897,7 +1906,8 @@ msgstr "Variante del producto"
 #. module: loyalty
 #: model:ir.model.fields,help:loyalty.field_loyalty_program__payment_program_discount_product_id
 msgid "Product used in the sales order to apply the discount."
-msgstr "Producto que se utiliza en la orden de venta para aplicar el descuento."
+msgstr ""
+"Producto que se utiliza en la orden de venta para aplicar el descuento."
 
 #. module: loyalty
 #: model:ir.model.fields,help:loyalty.field_loyalty_reward__discount_line_product_id
@@ -2190,7 +2200,8 @@ msgstr ""
 #. module: loyalty
 #: model:ir.model.constraint,message:loyalty.constraint_loyalty_reward_product_qty_positive
 msgid "The reward product quantity must be strictly positive."
-msgstr "La cantidad del producto de recompensa debe ser estrictamente positivo."
+msgstr ""
+"La cantidad del producto de recompensa debe ser estrictamente positivo."
 
 #. module: loyalty
 #: model:ir.model.fields,help:loyalty.field_loyalty_program__date_from
@@ -2520,12 +2531,6 @@ msgid "loyalty Reward"
 msgstr "Recompensa de lealtad"
 
 #. module: loyalty
-#. odoo-python
-#: code:addons/loyalty/models/loyalty_rule.py:0
-msgid "money"
-msgstr "dinero"
-
-#. module: loyalty
 #: model_terms:ir.ui.view,arch_db:loyalty.loyalty_reward_view_kanban
 msgid "on the cheapest product"
 msgstr "en el producto más barato"
@@ -2615,6 +2620,9 @@ msgstr "x"
 #: code:addons/loyalty/models/loyalty_reward.py:0
 msgid "your order"
 msgstr "tu orden"
+
+#~ msgid "money"
+#~ msgstr "dinero"
 
 #~ msgid ""
 #~ "<div style=\"padding: 10px; background-color: white;\" class=\"o-mail-"

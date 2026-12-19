@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-08 09:29+0000\n"
 "Last-Translator: Mads Søndergaard <msn@edora.dk>\n"
 "Language-Team: Danish <https://translate.odoo.com/projects/odoo-20/"
@@ -587,8 +587,8 @@ msgid ""
 "fs-5\">Mailings</span>"
 msgstr ""
 "<i class=\"oi text-muted me-1\" data-icon=\"send\" aria-hidden=\"true\"/>\n"
-"                                    <span class=\"text-muted fs-5\">"
-"Udsendelser</span>"
+"                                    <span class=\"text-muted "
+"fs-5\">Udsendelser</span>"
 
 #. module: mass_mailing
 #: model_terms:ir.ui.view,arch_db:mass_mailing.view_mail_mass_mailing_form
@@ -635,8 +635,8 @@ msgid ""
 "                        <span class=\"o_stat_text\" "
 "invisible=\"mailing_contact_ids.length == 1\">Mailing Contacts</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"mailing_contact_ids.length != 1\">"
-"Udsendelseskontakt</span>\n"
+"<span class=\"o_stat_text\" invisible=\"mailing_contact_ids.length != "
+"1\">Udsendelseskontakt</span>\n"
 "                        <span class=\"o_stat_text\" "
 "invisible=\"mailing_contact_ids.length == 1\">Udsendelseskontakter</span>"
 
@@ -845,8 +845,7 @@ msgid ""
 "exists.\\n\\nDo you want to proceed ?"
 msgstr ""
 "Der findes allerede en lignende skabelon med emnet %(subject)s og modellen %"
-"(modelName)s.\\n\\n"
-"Vil du fortsætte?"
+"(modelName)s.\\n\\nVil du fortsætte?"
 
 #. module: mass_mailing
 #: model:ir.model.fields,field_description:mass_mailing.field_utm_campaign__ab_testing_winner_mailing_id
@@ -1631,7 +1630,8 @@ msgstr "Af John Doe"
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/js/tours/mass_mailing_tour.js:0
 msgid "By using the <b>Breadcrumb</b>, you can navigate back to the overview."
-msgstr "Ved at bruge <b>Brødkrummen</b> kan du navigere tilbage til oversigten."
+msgstr ""
+"Ved at bruge <b>Brødkrummen</b> kan du navigere tilbage til oversigten."
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -1842,8 +1842,8 @@ msgid ""
 "<b>Save as Template</b> to save your mailings,<br>\n"
 "                or create a new Template from scratch."
 msgstr ""
-"Klik <i class=\"oi\" role=\"img\" data-icon=\"more_vert\"></i> og vælg <b>"
-"Gem som skabelon</b> for at gemme dine udsendelser,<br>\n"
+"Klik <i class=\"oi\" role=\"img\" data-icon=\"more_vert\"></i> og vælg "
+"<b>Gem som skabelon</b> for at gemme dine udsendelser,<br>\n"
 "                eller opret en ny skabelon fra bunden."
 
 #. module: mass_mailing
@@ -4382,8 +4382,8 @@ msgid ""
 "\">Customer Service</span>"
 msgstr ""
 "Michael Fletcher<br/>\n"
-"                   <span style=\"font-size: 12px; font-weight: bolder;\">"
-"Kundeservice</span>"
+"                   <span style=\"font-size: 12px; font-weight: bolder;"
+"\">Kundeservice</span>"
 
 #. module: mass_mailing
 #: model:ir.model.fields.selection,name:mass_mailing.selection__mailing_trace__failure_type__mail_email_missing
@@ -5136,8 +5136,8 @@ msgid ""
 msgstr ""
 "Valgfrit oversættelsessprog (ISO-kode), der vælges ved afsendelse af en e-"
 "mail. Hvis det ikke er angivet, bruges den primære kontakts sprog. Det bør "
-"normalt være et pladsholderudtryk, der giver det rette sprog, f.eks. {{ "
-"object.partner_id.lang }}."
+"normalt være et pladsholderudtryk, der giver det rette sprog, f.eks. "
+"{{ object.partner_id.lang }}."
 
 #. module: mass_mailing
 #: model:ir.actions.act_window,name:mass_mailing.mailing_subscription_optout_action
@@ -7549,7 +7549,8 @@ msgstr "Du hører ikke fra os igen."
 #: model_terms:ir.ui.view,arch_db:mass_mailing.unsubscribe_form
 msgid ""
 "You will not receive any news from those mailing lists you are a member of:"
-msgstr "Du modtager ikke længere nyheder fra de mailinglister, du er medlem af:"
+msgstr ""
+"Du modtager ikke længere nyheder fra de mailinglister, du er medlem af:"
 
 #. module: mass_mailing
 #. odoo-javascript
@@ -7760,12 +7761,6 @@ msgid "hit reply and let's work together."
 msgstr "tryk på svar, så arbejder vi sammen."
 
 #. module: mass_mailing
-#. odoo-python
-#: code:addons/mass_mailing/models/mailing_subscription.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: mass_mailing
 #. odoo-javascript
 #: code:addons/mass_mailing/static/src/xml/mailing_portal_subscription_form.xml:0
 msgid "in our block list"
@@ -7914,6 +7909,9 @@ msgstr "du vil stråle af stolthed"
 #: model_terms:ir.ui.view,arch_db:mass_mailing.mailing_contact_view_tree
 msgid "✉ Blacklisted"
 msgstr "✉ Blacklistet"
+
+#~ msgid "id"
+#~ msgstr "ID"
 
 #~ msgid "Favorite"
 #~ msgstr "Favorit"

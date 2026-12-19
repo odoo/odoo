@@ -19,7 +19,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
 "PO-Revision-Date: 2026-12-12 15:22+0000\n"
 "Last-Translator: mohammad saeedian <saeedian.moh@gmail.com>\n"
 "Language-Team: Persian <https://translate.odoo.com/projects/odoo-20/"
@@ -403,8 +403,8 @@ msgstr ""
 "                        <li>نوع زمان: <t t-"
 "out=\"object.work_entry_type_id.name\"></t></li>\n"
 "                        <li><t t-out=\"object.request_date_from\"></t> → <t "
-"t-out=\"object.request_date_to\"></t> (<t t-out=\"object.duration_display\">"
-"</t>)</li>\n"
+"t-out=\"object.request_date_to\"></t> (<t t-"
+"out=\"object.duration_display\"></t>)</li>\n"
 "                        <li t-if=\"object.name\">علت: <t t-"
 "out=\"object.name\"></t></li>\n"
 "                    </ul>\n"
@@ -454,8 +454,8 @@ msgstr ""
 "out=\"object.accrual_plan_id.name or ''\"></t></li>\n"
 "                    </ul>\n"
 "                    <br>\n"
-"                    در صورت هرگونه پرسش، با مسئول منابع انسانی تماس "
-"بگیرید.<br><br>\n"
+"                    در صورت هرگونه پرسش، با مسئول منابع انسانی تماس بگیرید."
+"<br><br>\n"
 "                    با احترام،<br>\n"
 "                    <t t-out=\"object.env.user.name or ''\"></t>\n"
 "                </div>\n"
@@ -597,8 +597,8 @@ msgid ""
 "= 'hour'\">Hours</span>"
 msgstr ""
 "<span class=\"ml8\" invisible=\"unit_of_measure == 'hour'\">روز</span>\n"
-"                            <span class=\"ml8\" invisible=\"unit_of_measure "
-"!= 'hour'\">ساعت</span>"
+"                            <span class=\"ml8\" invisible=\"unit_of_measure !"
+"= 'hour'\">ساعت</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_kanban
@@ -623,14 +623,14 @@ msgid ""
 "tooltip=\"You can take time from the employee, with the rate of your choice "
 "(100% means 1:1).\">?</sup></span>"
 msgstr ""
-"<span class=\"o_form_label\" invisible=\"threshold_operator == 'less_than'\">"
-"تخصیص <sup class=\"d-print-none text-info p-1 ms-1\" data-tooltip=\"می‌توانید "
-"با نرخ دلخواه خود (100% یعنی 1:1) به کارمند زمان اعطا کنید تا بتواند در ازای "
-"آن مرخصی بگیرد.\">?</sup></span>\n"
-"                <span class=\"o_form_label\" invisible=\"threshold_operator "
-"!= 'less_than'\">کسر <sup class=\"d-print-none text-info p-1 ms-1\" data-"
-"tooltip=\"می‌توانید با نرخ دلخواه خود (100% یعنی 1:1) از زمان کارمند کسر "
-"کنید.\">?</sup></span>"
+"<span class=\"o_form_label\" invisible=\"threshold_operator == "
+"'less_than'\">تخصیص <sup class=\"d-print-none text-info p-1 ms-1\" data-"
+"tooltip=\"می‌توانید با نرخ دلخواه خود (100% یعنی 1:1) به کارمند زمان اعطا "
+"کنید تا بتواند در ازای آن مرخصی بگیرد.\">?</sup></span>\n"
+"                <span class=\"o_form_label\" invisible=\"threshold_operator !"
+"= 'less_than'\">کسر <sup class=\"d-print-none text-info p-1 ms-1\" data-"
+"tooltip=\"می‌توانید با نرخ دلخواه خود (100% یعنی 1:1) از زمان کارمند کسر کنید."
+"\">?</sup></span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_public_form_view_inherit
@@ -667,8 +667,8 @@ msgid ""
 "emphasis\">Time Off</span>"
 msgstr ""
 "<span class=\"o_stat_value text-danger-emphasis\">تعریف نشده</span>\n"
-"                        <span class=\"o_stat_text text-danger-emphasis\">"
-"مرخصی</span>"
+"                        <span class=\"o_stat_text text-danger-"
+"emphasis\">مرخصی</span>"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form_dashboard
@@ -1180,8 +1180,8 @@ msgstr "همه روزها"
 msgid ""
 "All public holidays for %(year)s are already present for: %(companies)s."
 msgstr ""
-"همه تعطیلات عمومی سال %(year)s از قبل برای این شرکت‌ها وجود دارد: %(companies)"
-"s."
+"همه تعطیلات عمومی سال %(year)s از قبل برای این شرکت‌ها وجود دارد: %"
+"(companies)s."
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_time_rule__leave_compensation_rate
@@ -2817,8 +2817,8 @@ msgid ""
 "If you modify this request, it will need to be approved again. Do you wish "
 "to continue?"
 msgstr ""
-"اگر این درخواست را تغییر دهید، باید دوباره تأیید شود. آیا می‌خواهید ادامه دهید"
-"؟"
+"اگر این درخواست را تغییر دهید، باید دوباره تأیید شود. آیا می‌خواهید ادامه "
+"دهید؟"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__count_days_as
@@ -3335,7 +3335,8 @@ msgstr "درخواست تخصیص جدید"
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid ""
 "New Allocation Request created by %(user)s: %(count)s Days of %(leave_type)s"
-msgstr "درخواست تخصیص جدید توسط %(user)s ایجاد شد: %(count)s روز %(leave_type)s"
+msgstr ""
+"درخواست تخصیص جدید توسط %(user)s ایجاد شد: %(count)s روز %(leave_type)s"
 
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.action_hr_leave_allocation_generate_multi_wizard
@@ -3750,7 +3751,8 @@ msgstr "برنامه ریزی شده"
 msgid ""
 "Please select a work entry type for all public holidays before adding them."
 msgstr ""
-"لطفاً پیش از افزودن تعطیلات عمومی، برای همه آن‌ها یک نوع سند کارکرد انتخاب کنید."
+"لطفاً پیش از افزودن تعطیلات عمومی، برای همه آن‌ها یک نوع سند کارکرد انتخاب "
+"کنید."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_view_search
@@ -3799,8 +3801,8 @@ msgstr "تعطیلات عمومی"
 #: code:addons/hr_holidays/wizard/load_public_holiday_wizard.py:0
 msgid "Public holiday data is not available for %(year)s for: %(companies)s."
 msgstr ""
-"اطلاعات تعطیلات عمومی سال %(year)s برای این شرکت‌ها در دسترس نیست: %(companies)"
-"s."
+"اطلاعات تعطیلات عمومی سال %(year)s برای این شرکت‌ها در دسترس نیست: %"
+"(companies)s."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_work_entry_type__include_public_holidays_in_duration
@@ -4527,7 +4529,8 @@ msgstr ""
 msgid ""
 "There is no valid allocation to cover this request for the following "
 "employees: %s"
-msgstr "هیچ تخصیص معتبری برای پوشش این درخواست برای کارمندان زیر وجود ندارد: %s"
+msgstr ""
+"هیچ تخصیص معتبری برای پوشش این درخواست برای کارمندان زیر وجود ندارد: %s"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4681,8 +4684,8 @@ msgid ""
 "Time Off Allocation Confirmed: {{ object.work_entry_type_id.name }} "
 "({{ object.duration_display }})"
 msgstr ""
-"تأیید تخصیص مرخصی: {{ object.work_entry_type_id.name }} ({{ "
-"object.duration_display }})"
+"تأیید تخصیص مرخصی: {{ object.work_entry_type_id.name }} "
+"({{ object.duration_display }})"
 
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.hr_leave_report_action
@@ -5344,8 +5347,8 @@ msgid ""
 "When enabled, employees will see a notice that this leave type requires a "
 "supporting document."
 msgstr ""
-"در صورت فعال بودن، به کارمندان اطلاع داده می‌شود که این نوع مرخصی نیازمند مدرک "
-"پشتیبان است."
+"در صورت فعال بودن، به کارمندان اطلاع داده می‌شود که این نوع مرخصی نیازمند "
+"مدرک پشتیبان است."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
@@ -5360,8 +5363,8 @@ msgid ""
 "to zero), Carried over (accrued time carried over to the next period.)"
 msgstr ""
 "هنگامی که زمان انتقال رسید، بر اساس تنظیمات طرح، انتخاب کنید که با زمان "
-"مرخصی استفاده نشده چه اتفاقی بیفتد: از بین برود (زمان به صفر بازنشانی می‌شود)"
-"، منتقل شود (زمان انباشته شده به دوره بعد منتقل می‌شود.)"
+"مرخصی استفاده نشده چه اتفاقی بیفتد: از بین برود (زمان به صفر بازنشانی "
+"می‌شود)، منتقل شود (زمان انباشته شده به دوره بعد منتقل می‌شود.)"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__cap_accrued_time
@@ -5652,15 +5655,6 @@ msgstr "نمی‌توانید این مرخصی را تأیید کنید."
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave.py:0
-msgid ""
-"You cannot create a time off request for an employee of type company "
-"executive."
-msgstr ""
-"نمی‌توانید برای کارمندی از نوع مدیر ارشد شرکت، درخواست مرخصی ایجاد کنید."
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid ""
 "You cannot delete an allocation request which has some validated leaves."
@@ -5710,7 +5704,8 @@ msgid ""
 "You cannot have a cap on yearly accrued time without setting a maximum "
 "amount."
 msgstr ""
-"نمی‌توانید بدون تعیین حداکثر مقدار، برای زمان انباشته‌شده سالانه سقف تعیین کنید."
+"نمی‌توانید بدون تعیین حداکثر مقدار، برای زمان انباشته‌شده سالانه سقف تعیین "
+"کنید."
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_valid_max_carriedover_duration_value
@@ -5743,8 +5738,8 @@ msgid ""
 "the balance of those employees would be affected by this change."
 msgstr ""
 "نمی‌توانید تنظیم «شامل تعطیلات عمومی» را تغییر دهید، زیرا یک یا چند مرخصی از "
-"این نوع زمان با تعطیلات عمومی همپوشانی دارند و این تغییر بر مانده آن کارمندان "
-"تأثیر می‌گذارد."
+"این نوع زمان با تعطیلات عمومی همپوشانی دارند و این تغییر بر مانده آن "
+"کارمندان تأثیر می‌گذارد."
 
 #. module: hr_holidays
 #. odoo-python
@@ -6000,12 +5995,6 @@ msgstr "ساعت"
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "id"
-msgstr "id"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_work_entry_type.py:0
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
@@ -6144,6 +6133,15 @@ msgstr "تأیید کردن"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
 msgstr "سال"
+
+#~ msgid ""
+#~ "You cannot create a time off request for an employee of type company "
+#~ "executive."
+#~ msgstr ""
+#~ "نمی‌توانید برای کارمندی از نوع مدیر ارشد شرکت، درخواست مرخصی ایجاد کنید."
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "By Employee's Approver"
 #~ msgstr "توسط تأییدکننده‌ی کارمند"

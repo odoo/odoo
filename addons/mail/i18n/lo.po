@@ -9,8 +9,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:37+0000\n"
-"PO-Revision-Date: 2026-12-07 01:17+0000\n"
+"POT-Creation-Date: 2026-12-18 17:48+0000\n"
+"PO-Revision-Date: 2026-12-18 12:30+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-20/mail/lo/>\n"
 "Language: lo\n"
@@ -301,7 +301,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
 msgid "%(count)s followers"
-msgstr ""
+msgstr "ຜູ້ຕິດຕາມ %(count)s ຄົນ"
 
 #. module: mail
 #. odoo-python
@@ -746,7 +746,7 @@ msgstr "1 ຂໍ້ຄວາມ"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_empty_channel.js:0
 msgid "1 follower"
-msgstr ""
+msgstr "ຜູ້ຕິດຕາມ 1 ຄົນ"
 
 #. module: mail
 #. odoo-javascript
@@ -2427,7 +2427,7 @@ msgstr "ລິ້ງໄຟລ໌ຄັດຕິດ"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/store_service.js:0
 msgid "Attachment not found"
-msgstr ""
+msgstr "ບໍ່ພົບໄຟລ໌ແນບ"
 
 #. module: mail
 #. odoo-javascript
@@ -2649,7 +2649,7 @@ msgstr "ຄຳເຕືອນກ່ຽວກັບປະສິດທິພາບ
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
 msgid "Background blur could not be loaded"
-msgstr ""
+msgstr "ບໍ່ສາມາດໂຫຼດພື້ນຫຼັງແບບມົວໄດ້"
 
 #. module: mail
 #. odoo-javascript
@@ -4600,6 +4600,11 @@ msgid "Default User"
 msgstr "ຜູ້ໃຊ້ເລີ່ມຕົ້ນ"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
+msgid "Default Value"
+msgstr ""
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -4950,6 +4955,7 @@ msgstr "ປິດການແຈ້ງເຕືອນ"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -6773,6 +6779,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -8547,7 +8554,7 @@ msgstr "ໝາຍວ່າສຳເລັດ"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Mark as read"
-msgstr ""
+msgstr "ໝາຍວ່າອ່ານແລ້ວ"
 
 #. module: mail
 #. odoo-javascript
@@ -10001,6 +10008,7 @@ msgstr "ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທ
 msgid ""
 "Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
+"ສະເພາະຜູ້ດູແລລະບົບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂຊ່ອງຂໍ້ມູນ 'model', 'res_id' ແລະ 'message_type' ໄດ້."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_discuss_channel__is_readonly
@@ -10195,7 +10203,7 @@ msgstr "ເປີດບັດ"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/messaging_menu/message_in_card.xml:0
 msgid "Open document"
-msgstr ""
+msgstr "ເປີດເອກະສານ"
 
 #. module: mail
 #. odoo-javascript
@@ -12809,7 +12817,7 @@ msgstr "ປຸ່ມລັດ"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/public_web/messaging_menu_patch.js:0
 msgid "Show %(count)s more"
-msgstr ""
+msgstr "ສະແດງເພີ່ມອີກ %(count)s"
 
 #. module: mail
 #. odoo-javascript
@@ -12894,6 +12902,7 @@ msgid ""
 "Showing the first %(count)s messages found. Narrow your search or scroll to "
 "see more."
 msgstr ""
+"ກຳລັງສະແດງ %(count)s ຂໍ້ຄວາມທຳອິດທີ່ພົບ. ຈຳກັດຂອບເຂດການຄົ້ນຫາຂອງທ່ານ ຫຼື ເລື່ອນເພື່ອເບິ່ງເພີ່ມເຕີມ."
 
 #. module: mail
 #. odoo-javascript
@@ -13595,7 +13604,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel_member.py:0
 msgid "The call invitation must belong to the member's channel."
-msgstr ""
+msgstr "ຄຳເຊີນການໂທຕ້ອງເປັນຂອງຊ່ອງສະມາຊິກ."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_category_name_unique
@@ -14468,7 +14477,7 @@ msgstr "ການແປພາສາຫຼົ້ມເຫຼວ"
 #. odoo-python
 #: code:addons/mail/controllers/google_translate.py:0
 msgid "Translation service unavailable"
-msgstr ""
+msgstr "ບໍລິການແປພາສາບໍ່ພ້ອມໃຊ້ງານ"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -15891,13 +15900,19 @@ msgstr "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ສ
 #. odoo-python
 #: code:addons/mail/controllers/attachment.py:0
 msgid "You are not allowed to delete this attachment."
-msgstr ""
+msgstr "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ລຶບໄຟລ໌ແນບນີ້."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "ທ່ານບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ສົ່ງຂໍ້ຄວາມທີ່ມີກຳນົດເວລານີ້"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -16040,7 +16055,7 @@ msgstr "ທ່ານບໍ່ສາມາດປັກໝຸດຂໍ້ຄວາ
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "You cannot post on this record."
-msgstr ""
+msgstr "ທ່ານບໍ່ສາມາດໂພສໃນບັນທຶກນີ້ໄດ້."
 
 #. module: mail
 #. odoo-python
@@ -16633,12 +16648,6 @@ msgid "has just assigned you the following activity on document"
 msgstr "ຫາກໍ່ມອບໝາຍກິດຈະກຳດັ່ງຕໍ່ໄປນີ້ໃຫ້ທ່ານໃນເອກະສານ"
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "id"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -16992,6 +17001,9 @@ msgstr ""
 #: code:addons/mail/models/mail_canned_response.py:0
 msgid "🔒 Private"
 msgstr "🔒 ສ່ວນຕົວ"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "Only administrators can modify 'model' and 'res_id' fields."
 #~ msgstr "ສະເພາະຜູ້ເບິ່ງແຍງລະບົບເທົ່ານັ້ນທີ່ສາມາດແກ້ໄຂຟິວ 'model' ແລະ 'res_id' ໄດ້."
