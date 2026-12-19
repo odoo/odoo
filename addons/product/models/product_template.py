@@ -1302,20 +1302,57 @@ class ProductTemplate(models.Model):
         self.ensure_one()
         archived_products = self.with_context(active_test=False).product_variant_ids.filtered(lambda l: not l.active)
         active_combinations = set(tuple(product.product_template_attribute_value_ids.ids) for product in self.product_variant_ids)
+        variant_lines = (
+            self.valid_product_template_attribute_line_ids._without_no_variant_attributes()
+        )
+        archived_combinations = list(
+            {
+                tuple(product.product_template_attribute_value_ids.ids)
+                for product in archived_products
+                if product.product_template_attribute_value_ids.attribute_line_id >= variant_lines
+                and product.product_template_attribute_value_ids
+                and all(
+                    ptav.ptav_active or combination_ids and ptav.id in combination_ids
+                    for ptav in product.product_template_attribute_value_ids
+                )
+            } - active_combinations
+        )
         return {
             'exclusions': self._complete_inverse_exclusions(
                 self._get_own_attribute_exclusions(combination_ids=combination_ids)
             ),
-            'archived_combinations': list(set(
-                tuple(product.product_template_attribute_value_ids.ids)
-                for product in archived_products
-                if product.product_template_attribute_value_ids and all(
-                    ptav.ptav_active or combination_ids and ptav.id in combination_ids
-                    for ptav in product.product_template_attribute_value_ids
-                )
-            ) - active_combinations),
+            # Deleted variants can't be picked either, so they are muted like archived ones
+            'archived_combinations': archived_combinations + self._get_deleted_combination_ids(),
             'mapped_attribute_names': self._get_mapped_attribute_names(),
         }
+
+    def _get_deleted_combination_ids(self):
+        """Return the attribute combinations of this template whose variant was deleted.
+
+        Without dynamic attributes, every combination gets a variant up front, so a missing one
+        was deleted and `_is_combination_possible` rejects it. Archived variants still exist and
+        are reported separately by `_get_attribute_exclusions`.
+
+        :return: list of deleted combinations, each as a tuple of
+            `product.template.attribute.value` ids.
+        :rtype: list[tuple[int]]
+        """
+        self.ensure_one()
+        if self.has_dynamic_attributes():
+            return []
+        lines = self.valid_product_template_attribute_line_ids._without_no_variant_attributes()
+        possible = {
+            frozenset(combination)
+            for combination in itertools.product(
+                *(line.product_template_value_ids._only_active().ids for line in lines)
+            )
+        }
+        existing = {
+            frozenset(variant.product_template_attribute_value_ids.ids)
+            for variant in self.sudo().with_context(active_test=False).product_variant_ids
+        }
+        # An empty tuple would match every hypothetical combination client-side
+        return [tuple(sorted(combination)) for combination in possible - existing if combination]
 
     @api.model
     def _complete_inverse_exclusions(self, exclusions):
