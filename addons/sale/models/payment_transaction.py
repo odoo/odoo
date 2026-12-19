@@ -213,6 +213,10 @@ class PaymentTransaction(models.Model):
                     raise_if_nothing_to_invoice=False
                 )._create_invoices(final=True)
                 invoices = downpayment_invoices + final_invoices
+                invoices.filtered(lambda inv: not (
+                    inv.invoice_payment_term_id.early_discount
+                    and inv.invoice_payment_term_id.early_pay_discount_computation == 'mixed'
+                )).invoice_payment_term_id = False
 
                 # Setup access token in advance to avoid serialization failure between
                 # edi postprocessing of invoice and displaying the sale order on the portal
