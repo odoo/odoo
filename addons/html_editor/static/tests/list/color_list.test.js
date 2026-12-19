@@ -376,6 +376,16 @@ test("should apply gradient color style only on font inside list item", async ()
     });
 });
 
+test("should preserve background color when applying text color to fully selected list item", async () => {
+    await testEditor({
+        contentBefore:
+            '<ul><li>[a<font style="background-color: rgb(0, 0, 255);">b</font>c]</li></ul>',
+        stepFunction: setColor("rgb(255, 0, 0)", "color"),
+        contentAfter:
+            '<ul><li style="color: rgb(255, 0, 0);">[a<font style="background-color: rgb(0, 0, 255);">b</font>c]</li></ul>',
+    });
+});
+
 test("should be able to remove background-color from list item", async () => {
     await testEditor({
         contentBefore: `<ul><li style="background-color: red;">[a]</li></ul>`,
