@@ -4,7 +4,7 @@ import functools
 import io
 import qrcode
 import re
-from urllib.parse import urlunsplit
+from urllib.parse import quote, urlunsplit
 
 import werkzeug.urls
 
@@ -40,7 +40,7 @@ class Auth_TotpWizard(models.TransientModel):
             issuer = global_issuer or w.user_id.company_id.display_name
             w.url = url = urlunsplit((
                 'otpauth', 'totp',
-                werkzeug.urls.url_quote(f'{issuer}:{w.user_id.login}', safe=':'),
+                quote(f'{issuer}:{w.user_id.login}', safe=':'),
                 werkzeug.urls.url_encode({
                     'secret': compress(w.secret),
                     'issuer': issuer,
