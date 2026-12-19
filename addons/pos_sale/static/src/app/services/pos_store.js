@@ -118,6 +118,11 @@ patch(PosStore.prototype, {
                     continue;
                 }
 
+                const converted_line = converted_lines.find((l) => l.id === line.id);
+                if (!converted_line) {
+                    continue;
+                }
+
                 if (line.is_downpayment) {
                     line.product_id = this.config.down_payment_product_id;
                 }
@@ -168,7 +173,6 @@ patch(PosStore.prototype, {
                 const newLine = await this.addLineToCurrentOrder(newLineValues, {}, false);
                 previousProductLine = newLine;
 
-                const converted_line = converted_lines.find((l) => l.id === line.id);
                 if (
                     newLine.getProduct().tracking !== "none" &&
                     (this.pickingType.use_create_lots || this.pickingType.use_existing_lots) &&

@@ -80,6 +80,21 @@ export class SaleOrderLine extends models.ServerModel {
             },
             write_date: "2025-07-03 17:04:14",
         },
+        {
+            id: 5,
+            display_name: "S00003 - Down Payment (ref: INV/2026/00012 on 03/07/2025)",
+            name: "Down Payment (ref: INV/2026/00012 on 03/07/2025)",
+            is_downpayment: true,
+            product_id: false,
+            product_uom_qty: 0,
+            price_unit: 0,
+            price_total: 0,
+            qty_invoiced: 0,
+            qty_to_invoice: 0,
+            tax_ids: [],
+            extra_tax_data: {},
+            write_date: "2025-07-03 17:04:14",
+        },
     ];
 
     async read_converted(ids) {
@@ -93,7 +108,9 @@ export class SaleOrderLine extends models.ServerModel {
             false,
             false
         );
-        return records;
+        return records.filter(
+            (line) => line.product_id || (line.is_downpayment && line.price_unit)
+        );
     }
 }
 
