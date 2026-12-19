@@ -32,11 +32,17 @@
                                     Today: <strong t-out="this.hoursToday"/>
                                 </p>
                             </div>
-                            <button class="btn btn-primary w-100"
-                            t-on-click="() => this.props.kioskConfirm(this.props.employeeData.id, false)">
-                                <t t-if="this.isCheckedIn">Check-out</t>
-                                <t t-else="">Check-in <i class="oi ms-1" data-icon="login"/></t>
-                            </button>
+                            <div class="d-flex flex-column gap-2 w-100">
+                                <button class="btn btn-primary w-100"
+                                t-on-click="() => this.props.kioskConfirm(this.props.employeeData.id, false)">
+                                    <t t-if="this.isCheckedIn">Check-out</t>
+                                    <t t-else="">Check-in <i class="oi ms-1" data-icon="login"/></t>
+                                </button>
+                                <button class="btn btn-secondary w-100"
+                                        t-on-click="() => this.props.backToManualSelection()">
+                                    Back
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
