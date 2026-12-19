@@ -28,6 +28,14 @@ import { getVisibleElements } from "../utils/ui";
  *  callback: HotkeyCallback,
  *  activeElement: HTMLElement,
  * }} HotkeyRegistration
+ *
+ * @typedef {{
+ *  hotkey: string,
+ *  activeElement: HTMLElement,
+ *  isRepeated: boolean,
+ *  target: EventTarget,
+ *  shouldProtectEditable: boolean,
+ * }} HotkeyDispatchInfo
  */
 
 const ALPHANUM_KEYS = "abcdefghijklmnopqrstuvwxyz0123456789".split("");
@@ -165,7 +173,7 @@ export const hotkeyService = {
 
             // Special case: open hotkey overlays
             if (!overlaysVisible && hotkey === hotkeyService.overlayModifier) {
-                if (addHotkeyOverlays(activeElement)) {
+                if (addHotkeyOverlays(activeElement, event.target)) {
                     event.preventDefault();
                 }
                 return;
@@ -177,22 +185,15 @@ export const hotkeyService = {
                 return;
             }
 
-            // Protect any editable target that does not explicitly accept hotkeys
-            // NB: except for ESC, which is always allowed as hotkey in editables.
-            const targetIsEditable =
-                event.target instanceof HTMLElement &&
-                (/input|textarea/i.test(event.target.tagName) || event.target.isContentEditable) &&
-                !event.target.matches("input[type=checkbox], input[type=radio]");
-            const shouldProtectEditable =
-                targetIsEditable && !event.target.dataset.allowHotkeys && singleKey !== "escape";
-
             // Finally, prepare and dispatch.
             const infos = {
                 activeElement,
                 hotkey,
                 isRepeated: event.repeat,
                 target: event.target,
-                shouldProtectEditable,
+                // Protect any editable target that does not explicitly accept hotkeys
+                // NB: except for ESC, which is always allowed as hotkey in editables.
+                shouldProtectEditable: blocksHotkeys(event.target) && singleKey !== "escape",
             };
             const dispatched = dispatch(infos);
             if (dispatched) {
@@ -217,33 +218,17 @@ export const hotkeyService = {
          *   method (NB: in descending order of insertion = newer first)
          * - then all registrations done through the DOM [data-hotkey] attribute
          *
-         * @param {{
-         *  activeElement: HTMLElement,
-         *  hotkey: string,
-         *  isRepeated: boolean,
-         *  target: EventTarget,
-         *  shouldProtectEditable: boolean,
-         * }} infos
+         * @param {HotkeyDispatchInfo} infos
          * @returns {boolean} true if has been dispatched
          */
         function dispatch(infos) {
-            const { activeElement, hotkey, isRepeated, target, shouldProtectEditable } = infos;
-
             // Prepare registrations and the common filter
             const reversedRegistrations = Array.from(registrations.values()).reverse();
-            const domRegistrations = getDomRegistrations(hotkey, activeElement);
+            const domRegistrations = getDomRegistrations(infos.hotkey, infos.activeElement);
             const allRegistrations = reversedRegistrations.concat(domRegistrations);
 
             // Find all candidates
-            const candidates = allRegistrations.filter(
-                (reg) =>
-                    reg.hotkey === hotkey &&
-                    (reg.allowRepeat || !isRepeated) &&
-                    (reg.bypassEditableProtection || !shouldProtectEditable) &&
-                    (reg.global || reg.activeElement === activeElement) &&
-                    (!reg.isAvailable || reg.isAvailable(target)) &&
-                    (!reg.area || (target && reg.area() && reg.area().contains(target)))
-            );
+            const candidates = allRegistrations.filter((reg) => canDispatch(reg, infos));
 
             // First candidate
             let winner = candidates.shift();
@@ -260,11 +245,48 @@ export const hotkeyService = {
             if (winner) {
                 winner.callback({
                     area: winner.area && winner.area(),
-                    target,
+                    target: infos.target,
                 });
                 return true;
             }
             return false;
+        }
+
+        /**
+         * Whether the given registration would be triggered by the hotkey described
+         * by `infos`.
+         *
+         * @param {HotkeyRegistration} registration
+         * @param {HotkeyDispatchInfo} infos
+         * @returns {boolean}
+         */
+        function canDispatch(registration, infos) {
+            const { activeElement, hotkey, isRepeated, target, shouldProtectEditable } = infos;
+            return (
+                registration.hotkey === hotkey &&
+                (registration.allowRepeat || !isRepeated) &&
+                (registration.bypassEditableProtection || !shouldProtectEditable) &&
+                (registration.global || registration.activeElement === activeElement) &&
+                (!registration.isAvailable || registration.isAvailable(target)) &&
+                (!registration.area ||
+                    (target && registration.area() && registration.area().contains(target)))
+            );
+        }
+
+        /**
+         * Whether the target is an editable element (input, textarea, contenteditable) that
+         * hasn't opted in to hotkeys with data-allow-hotkeys.
+         *
+         * @param {HTMLElement} target
+         * @returns {boolean}
+         */
+        function blocksHotkeys(target) {
+            return (
+                target instanceof HTMLElement &&
+                (/input|textarea/i.test(target.tagName) || target.isContentEditable) &&
+                !target.matches("input[type=checkbox], input[type=radio]") &&
+                !target.dataset.allowHotkeys
+            );
         }
 
         /**
@@ -304,35 +326,53 @@ export const hotkeyService = {
         /**
          * Add the hotkey overlays respecting the ui active element.
          * @param {HTMLElement} activeElement
+         * @param {EventTarget} target
          * @returns {boolean} true if overlays were actually displayed
          */
-        function addHotkeyOverlays(activeElement) {
-            // Gather the hotkeys to overlay registered through the useHotkey hook.
-            const hotkeysFromHookToHighlight = [];
-            for (const [, registration] of registrations) {
-                const overlayElement = registration.withOverlay?.();
-                if (overlayElement) {
-                    hotkeysFromHookToHighlight.push({
-                        hotkey: registration.hotkey.replace(
-                            `${hotkeyService.overlayModifier}+`,
-                            ""
-                        ),
-                        el: overlayElement,
-                    });
+        function addHotkeyOverlays(activeElement, target) {
+            const items = new Map();
+            const infos = {
+                activeElement,
+                target,
+                isRepeated: false,
+                shouldProtectEditable: blocksHotkeys(target),
+            };
+
+            // Gather the hotkeys to overlay registered through the DOM datasets.
+            for (const el of getVisibleElements(activeElement, "[data-hotkey]:not(:disabled)")) {
+                const hotkey =
+                    `${hotkeyService.overlayModifier}+${el.dataset.hotkey}`.toLowerCase();
+                if (!items.has(hotkey)) {
+                    items.set(hotkey, { hotkey: el.dataset.hotkey, el });
                 }
             }
 
-            // Gather the hotkeys to overlay registered through the DOM datasets.
-            const hotkeysFromDomToHighlight = getVisibleElements(
-                activeElement,
-                "[data-hotkey]:not(:disabled)"
-            ).map((el) => ({ hotkey: el.dataset.hotkey, el }));
+            // Gather the hotkeys to overlay registered through the useHotkey hook.
+            for (const [, reg] of registrations) {
+                if (!canDispatch(reg, { ...infos, hotkey: reg.hotkey })) {
+                    continue;
+                }
 
-            const items = [...hotkeysFromDomToHighlight, ...hotkeysFromHookToHighlight];
-            if (!items.length) {
+                const overlayElement = reg.withOverlay?.();
+                if (overlayElement) {
+                    items.set(reg.hotkey, {
+                        hotkey: reg.hotkey.replace(`${hotkeyService.overlayModifier}+`, ""),
+                        el: overlayElement,
+                    });
+                } else if (items.has(reg.hotkey)) {
+                    console.debug(
+                        `The hotkey "${
+                            items.get(reg.hotkey).hotkey
+                        }" is being shadowed by a hotkey, no overlay will be displayed.`
+                    );
+                    items.delete(reg.hotkey);
+                }
+            }
+
+            if (!items.size) {
                 return false;
             }
-            for (const item of items) {
+            for (const item of items.values()) {
                 const hotkey = item.hotkey;
                 const overlay = document.createElement("div");
                 overlay.classList.add(
