@@ -326,7 +326,8 @@ class TestHrVersion(TestHrCommon):
 
     def test_2_versions_contract_synchronisation(self):
         """
-        When an employee has two versions, the synchronisation should stop
+        When an employee has two versions, only the first version of the contract
+        follows its start date
         """
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
@@ -339,7 +340,7 @@ class TestHrVersion(TestHrCommon):
 
         v2 = employee.create_version({'date_version': '2021-01-01'})
         employee.write({'contract_date_start': '2020-01-01'})
-        self.assertEqual(v1.date_version, date(2019, 1, 1))
+        self.assertEqual(v1.date_version, date(2020, 1, 1))
         self.assertEqual(v2.date_version, date(2021, 1, 1))
 
         # Archived versions do not count.
@@ -840,6 +841,23 @@ class TestHrVersion(TestHrCommon):
             employee.write({'contract_date_start': '2025-12-15'})
             self.assertEqual(version.contract_date_start, date(2025, 12, 15))
             self.assertEqual(version.date_version, date(2025, 12, 15))
+
+    def test_new_contract_start_date_moves_first_version(self):
+        """ Ensure that moving the start of a new contract also moves the effective date of its first version. """
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2026-05-01',
+            'contract_date_start': '2026-05-01',
+            'contract_date_end': '2026-10-01',
+        })
+        v1 = employee.version_id
+        v2 = employee.create_contract('2026-10-02')
+        v3 = employee.create_version({'date_version': '2026-12-01'})
+
+        v2.write({'contract_date_start': '2026-11-01'})
+        self.assertEqual(v2.date_version, date(2026, 11, 1), "The first version should start with its contract")
+        self.assertEqual(v3.contract_date_start, date(2026, 11, 1), "Versions of a contract should share its start date")
+        self.assertEqual(v1.date_version, date(2026, 5, 1), "Versions of the previous contract should not move")
 
     def test_version_date_start_end_search(self):
         employee = self.env['hr.employee'].create({
