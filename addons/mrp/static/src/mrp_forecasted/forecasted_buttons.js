@@ -1,17 +1,11 @@
-import { ForecastedButtons } from "@stock/stock_forecasted/forecasted_buttons";
+import { ForecastedButtons, forecastedButtonsProps } from "@stock/stock_forecasted/forecasted_buttons";
 import { patch } from "@web/core/utils/patch";
-import { onWillStart } from "@odoo/owl";
+import { t } from "@odoo/owl";
+
+forecastedButtonsProps.bomId = t.or([t.number(), t.boolean()]);
+forecastedButtonsProps.variantBomIds = t.object();
 
 patch(ForecastedButtons.prototype, {
-    setup() {
-        super.setup();
-        onWillStart(async () =>{
-            const fields = this.resModel === "product.template" ? ['bom_ids'] : ['bom_ids', 'variant_bom_ids'];
-            const res = (await this.orm.call(this.resModel, 'read', [this.productId], { fields }))[0];
-            this.bomId = res.variant_bom_ids ? res.variant_bom_ids[0] || res.bom_ids[0] : res.bom_ids[0];
-        });
-    },
-
     async _onClickBom(){
         return this.actionPlugin.doAction("mrp.action_report_mrp_bom", {
             additionalContext: {
@@ -21,5 +15,9 @@ patch(ForecastedButtons.prototype, {
                 mode: "forecast",
             },
         });
-    }
+    },
+
+    get bomId() {
+        return this.props.variantBomIds[this.productId] || this.props.bomId || Object.values(this.props.variantBomIds)[0];
+    },
 });
