@@ -152,6 +152,39 @@ class TestCalendarReschedule(TestHrHolidaysCommon):
         self.assertEqual(leave.request_date_to, fields.Date.from_string("2024-03-05"))
 
     @freeze_time("2024-01-08")
+    def test_resize_extends_request_by_whole_days(self):
+        type_half_day = self.type_manager.sudo().copy({"code": "RESCH_HALF", "request_unit": "half_day"})
+        for work_entry_type, request_date, request_duration in [
+            (self.type_manager, "2024-02-05", "full"),
+            (type_half_day, "2024-02-07", "am"),
+        ]:
+            with self.subTest(request_unit=work_entry_type.request_unit):
+                leave = (
+                    self.env["hr.leave"]
+                    .with_user(self.user_employee_id)
+                    .create(
+                        {
+                            "name": "Resized",
+                            "employee_id": self.employee_emp_id,
+                            "work_entry_type_id": work_entry_type.id,
+                            "request_date_from": request_date,
+                            "request_date_to": request_date,
+                            "request_duration": request_duration,
+                        },
+                    )
+                )
+                leave.reschedule_from_calendar(
+                    leave.request_date_hour_from,
+                    leave.request_date_hour_to + relativedelta(days=1),
+                )
+                first_day = fields.Date.from_string(request_date)
+                self.assertRecordValues(leave, [{
+                    "request_date_from": first_day,
+                    "request_date_to": first_day + relativedelta(days=1),
+                    "request_duration": "full",
+                }])
+
+    @freeze_time("2024-01-08")
     def test_hourly_resize_moves_request_hours(self):
         # an hourly leave's extent lives in request_hour_from/to
         leave = (

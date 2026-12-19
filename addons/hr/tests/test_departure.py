@@ -2,7 +2,6 @@
 
 from datetime import date, datetime
 
-from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
 
 from odoo import Command
@@ -24,7 +23,7 @@ class TestDeparture(MailCase, TestHrCommon):
             'contract_date_start': date.today(),
         })
 
-        cls.emp_A, cls.emp_B, cls.emp_C, cls.emp_D = cls.env['hr.employee'].create([
+        cls.emp_A, cls.emp_D = cls.env['hr.employee'].create([
             {
                 'name': f'Employee {code}',
                 'parent_id': cls.emp_boss.id,
@@ -32,7 +31,7 @@ class TestDeparture(MailCase, TestHrCommon):
                 'work_email': f'employee_{code}@example.com',
                 'contract_date_start': date(2025, 2, 1),
                 'contract_date_end': False,
-            } for code in ['A', 'B', 'C', 'D']
+            } for code in ['A', 'D']
         ])
 
         cls.user_A = cls.env['res.users'].create({
@@ -43,18 +42,6 @@ class TestDeparture(MailCase, TestHrCommon):
             'employee_ids': cls.emp_A.ids,
         })
 
-    @freeze_time('2025-06-01')
-    def test_immediate_departure(self):
-        departure = self.env['hr.employee.departure'].create([{
-            'employee_id': self.emp_A.id,
-            'dismissal_date': date.today() + relativedelta(days=-1),
-            'departure_reason_id': self.env.ref('hr.departure_fired').id,
-            'departure_description': "Didn't bring coffee",
-        }])
-        self.assertTrue(departure.apply_immediately)
-        departure.action_register()
-        self.assertEqual(departure.apply_date, date.today(), "The departure should have been applied.")
-
     @freeze_time('2025-06-02')
     def test_departure_actions_to_true(self):
         dep_date = date(2025, 6, 1)
@@ -62,7 +49,9 @@ class TestDeparture(MailCase, TestHrCommon):
             'employee_id': self.emp_A.id,
             'dismissal_date': dep_date,
         }])
+        self.assertTrue(departure.apply_immediately)
         departure.action_register()
+        self.assertEqual(departure.apply_date, date.today(), "The departure should have been applied.")
         self.assertFalse(self.emp_A.active, "Employee A should be archived.")
         self.assertFalse(self.user_A.active, "Employee A's user should be archived.")
         self.assertEqual(self.emp_A.contract_date_end, dep_date, "Employee A's contract dates should end at the departure date.")
