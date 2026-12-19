@@ -35,7 +35,7 @@ class ResCountry(models.Model):
         ):
             address_format_fields.append("state_id")
 
-        if self.zip_applicability == "not_applicable":
+        if self.zip_applicability == "not_applicable" and "zip" in address_format_fields:
             address_format_fields.remove("zip")
 
         # Maps `res.country` 'address_format' fields to `res.partner` fields that have to be set on

@@ -425,3 +425,12 @@ class TestPortalAddresses(BaseCommon, HttpCase):
             self.archive_url, params={'partner_id': child_partner.id},
         )
         self.assertFalse(child_partner.active)
+
+    def test_country_info_zip_not_applicable_without_zip_in_format(self):
+        """Check country info for a country without zip in its address format."""
+        country_am = self.quick_ref('base.am')
+        country_am.zip_applicability = 'not_applicable'
+        res = self.make_jsonrpc_request(
+            f'/my/address/country_info/{country_am.id}', {'address_type': 'billing'},
+        )
+        self.assertNotIn('zip', res['address_fields'])
