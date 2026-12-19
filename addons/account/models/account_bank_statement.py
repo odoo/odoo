@@ -56,17 +56,17 @@ class AccountBankStatement(models.Model):
 
     company_id = fields.Many2one(
         comodel_name='res.company',
-        related='journal_id.company_id', store=True, index=True,
+        related='journal_id.company_id', store=True, index=True, precompute=True,
     )
 
     currency_id = fields.Many2one(
         comodel_name='res.currency',
-        compute='_compute_currency_id', store=True,
+        compute='_compute_currency_id', store=True, precompute=True,
     )
 
     journal_id = fields.Many2one(
         comodel_name='account.journal',
-        compute='_compute_journal_id', store=True,
+        compute='_compute_journal_id', store=True, precompute=True,
         check_company=True,
     )
 

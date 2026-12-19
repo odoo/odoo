@@ -14,8 +14,7 @@ class L10n_ArEarningsScaleLine(models.Model):
     )
     currency_id = fields.Many2one(
         comodel_name='res.currency',
-        default=lambda self: self.env.ref('base.ARS'),
-        store=False,
+        compute='_compute_currency_id',
     )
     from_amount = fields.Monetary(
         string='From $',
@@ -34,6 +33,10 @@ class L10n_ArEarningsScaleLine(models.Model):
         string='Add %',
         help="Percentage to apply to the part of the taxable amount (tax base + tax basis of the previous month - non-taxable minimum) that exceeds the 'From $' of this bracket."
     )
+
+    def _compute_currency_id(self):
+        # computed rather than a default, so that the ORM rounds the amounts on create
+        self.currency_id = self.env.ref('base.ARS')
 
     @api.depends('to_amount', 'scale_id.line_ids.to_amount')
     def _compute_from_amount(self):
