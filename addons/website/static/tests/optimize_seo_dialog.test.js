@@ -8,6 +8,8 @@ import {
     onRpc,
 } from "@web/../tests/web_test_helpers";
 import { MainComponentsContainer } from "@web/core/main_components_container";
+import { patch } from "@web/core/utils/patch";
+import { lcpMeasurement } from "@website/components/dialog/lcp_measurement_utils";
 import { OptimizeSEODialog } from "@website/components/dialog/seo";
 import { defineWebsiteModels } from "./builder/website_helpers";
 
@@ -34,6 +36,10 @@ async function openSeoDialog(path) {
     onRpc("/website/get_media_elements", () => "[]");
     onRpc("/website/get_languages", () => []);
     onRpc("product.public.category", "write", () => true);
+    // Skip the LCP measurement on save: it waits for real iframes to load and
+    // paint, so the save would not be done when the test checks its result.
+    // The measurement is tested in seo_lcp.test.js.
+    patch(lcpMeasurement, { measureLcpImages: async () => ({}) });
     // the dialog checks the headings of the page's <main>
     getFixture().append(document.createElement("main"));
     await mountWithCleanup(MainComponentsContainer);
