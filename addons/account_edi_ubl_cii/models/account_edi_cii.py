@@ -505,8 +505,9 @@ class AccountEdiCii(models.AbstractModel):
             seller_tax_registrations.append({'scheme': 'VA', 'value': supplier_vat})
         if (stnr := invoice.company_id._get_l10n_de_stnr()):
             seller_tax_registrations.append({'scheme': 'FC', 'value': stnr})
+        supplier_scheme, supplier_endpoint = supplier._get_routing_scheme_endpoint()
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': supplier.global_location_number or (supplier.routing_endpoint if supplier.routing_scheme == '0088' else None),
+            'gln': supplier.global_location_number or (supplier_endpoint if supplier_scheme == '0088' else None),
             'name': supplier.name,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
@@ -522,8 +523,8 @@ class AccountEdiCii(models.AbstractModel):
                 'city': supplier.city,
                 'country_code': supplier.country_id.code,
             },
-            'routing_scheme': supplier.routing_scheme,
-            'routing_endpoint': supplier.routing_endpoint,
+            'routing_scheme': supplier_scheme,
+            'routing_endpoint': supplier_endpoint,
             'partner_tax_registrations': seller_tax_registrations,
         })
 
@@ -595,8 +596,9 @@ class AccountEdiCii(models.AbstractModel):
         buyer_tax_registrations = []
         if not self._cii_is_vat_void(customer.vat):
             buyer_tax_registrations.append({'scheme': 'VA', 'value': customer.vat})
+        partner_scheme, partner_endpoint = commercial_partner._get_routing_scheme_endpoint()
         return self._cii_get_partner_trade_party_node(vals, {
-            'gln': commercial_partner.global_location_number or (commercial_partner.routing_endpoint if commercial_partner.routing_scheme == '0088' else None),
+            'gln': commercial_partner.global_location_number or (partner_endpoint if partner_scheme == '0088' else None),
             'name': commercial_partner.name,
             'partner_specified_legal_organization': legal_organization_val,
             'partner_specified_legal_organization_scheme': scheme_id,
@@ -612,8 +614,8 @@ class AccountEdiCii(models.AbstractModel):
                 'city': customer.city,
                 'country_code': customer.country_id.code,
             },
-            'routing_scheme': commercial_partner.routing_scheme,
-            'routing_endpoint': commercial_partner.routing_endpoint,
+            'routing_scheme': partner_scheme,
+            'routing_endpoint': partner_endpoint,
             'partner_tax_registrations': buyer_tax_registrations,
         })
 

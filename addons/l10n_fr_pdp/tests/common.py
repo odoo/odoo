@@ -187,7 +187,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
             'zip': '35043',
             'vat': 'FR74968515759',
             'phone': '+33612345678',
-            'pdp_identifier': '968515759_96851575905899'  # Should set company_id, routing_scheme and routing_endpoint
+            'pdp_identifier': '968515759_96851575905899'  # Should set company_id and routing_identifier
         })
         cls.env['res.partner.bank'].create({
             'account_number': 'FR5000400440116243',

@@ -105,17 +105,11 @@ class L10nFRAccountEdiCii(models.AbstractModel):
         """
         if vals['company']._get_peppol_proxy_type() == 'pdp':
             constraints.update({
-                'buyer_peppol_eas': self._check_required_fields(
-                    vals['customer'].commercial_partner_id, 'routing_scheme'
+                'buyer_routing_identifier': self._check_required_fields(
+                    vals['customer'].commercial_partner_id, 'routing_identifier'
                 ),
-                'buyer_peppol_endpoint': self._check_required_fields(
-                    vals['customer'].commercial_partner_id, 'routing_endpoint'
-                ),
-                'seller_peppol_eas': self._check_required_fields(
-                    vals['supplier'].commercial_partner_id, 'routing_scheme'
-                ),
-                'seller_peppol_endpoint': self._check_required_fields(
-                    vals['supplier'].commercial_partner_id, 'routing_endpoint'
+                'seller_routing_identifier': self._check_required_fields(
+                    vals['supplier'].commercial_partner_id, 'routing_identifier'
                 ),
             })
 

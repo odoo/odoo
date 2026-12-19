@@ -23,7 +23,7 @@ class PeppolAuthentication(http.Controller):
                 return request.redirect('/odoo/settings/#account')
 
         state = state or 'success'
-        connect_data = request.env['peppol.registration']._decode_connect_token(connect_token)
+        connect_data = request.env['peppol.registration'].sudo()._decode_connect_token(connect_token)
         if not connect_data:
             _logger.warning("Invalid request token auth_type=%s connect_token=%s", auth_type, connect_token[:6] + '...')
             return redirect('failure')

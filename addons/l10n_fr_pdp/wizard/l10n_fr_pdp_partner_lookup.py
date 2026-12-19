@@ -29,11 +29,12 @@ class L10nFrPdpPartnerLookup(models.TransientModel):
     def action_change_pdp_endpoint(self):
         self.ensure_one()
         # Change the peppol endpoint of the partner by the selected annuaire line
+        scheme = self.partner_id._get_routing_scheme()
+        new_identifier = f"{scheme or '0225'}:{self.selected_line_id.identifier}"
         if self.partner_id.routing_identifier_override:
-            scheme = self.partner_id.routing_scheme
-            self.partner_id.routing_identifier_override = f"{scheme}:{self.selected_line_id.identifier}"
+            self.partner_id.routing_identifier_override = new_identifier
         else:
-            self.partner_id.routing_endpoint = self.selected_line_id.identifier
+            self.partner_id.routing_identifier = new_identifier
 
 
 class L10nFrPdpAnnuaireLine(models.TransientModel):

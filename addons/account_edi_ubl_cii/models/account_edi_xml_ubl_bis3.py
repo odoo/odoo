@@ -34,7 +34,7 @@ class AccountEdiXmlUBLBIS3(models.AbstractModel):
 
     @api.model
     def _is_customer_behind_chorus_pro(self, customer):
-        return customer.routing_scheme and customer.routing_endpoint and f"{customer.routing_scheme}:{customer.routing_endpoint}" == f'0009:{CHORUS_PRO_SIRET}'
+        return customer.routing_identifier == f'0009:{CHORUS_PRO_SIRET}'
 
     # -------------------------------------------------------------------------
     # EXPORT

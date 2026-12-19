@@ -19,8 +19,7 @@ class TestUblExportBis3FRChorusPro(TestUblBis3Common, TestUblCiiCommonChorusPro,
         # TestUblCiiFRCommon sets a 9957 identifier (based on the VAT),
         # but Chorus Pro expects french suppliers to be identified by their siret
         cls.env.company.partner_id.write({
-            'routing_scheme': '0009',
-            'routing_endpoint': '40678483500521'
+            'routing_identifier': '0009:40678483500521',
         })
 
     @classmethod
@@ -73,8 +72,7 @@ class TestUblExportBis3FRChorusPro(TestUblBis3Common, TestUblCiiCommonChorusPro,
             'name': "Chorus Pro - Ville du Lamentin (Martinique)",
             'vat': "FR19219722139",
             'additional_identifiers': {'FR_SIRET': "21972213900017"},
-            'routing_scheme': chorus_eas,
-            'routing_endpoint': chorus_endpoint,
+            'routing_identifier': f'{chorus_eas}:{chorus_endpoint}',
             'country_id': self.env.ref('base.mq').id,  # Martinique (DROM)
             'invoice_edi_format': 'ubl_bis3',
         })

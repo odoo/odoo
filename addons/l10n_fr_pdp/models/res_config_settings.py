@@ -48,10 +48,11 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.l10n_fr_pdp_late_payment_penalties_automatic',
         readonly=False,
     )
+    pdp_identifier = fields.Char(related='company_id.pdp_identifier')
 
     def action_open_peppol_form(self):
         self.ensure_one()
-        if self.country_code != 'FR' and self.routing_scheme != '0225':
+        if self.country_code != 'FR' and not self.pdp_identifier:
             return super().action_open_peppol_form()
         return self.company_id._action_open_pdp_form()
 

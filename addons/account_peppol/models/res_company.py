@@ -83,9 +83,6 @@ class ResCompany(models.Model):
 
         return self.env['res.company']
 
-    def _have_unauthorized_peppol_parent_company(self):  # TODO : remove in master
-        return False
-
     def _reset_peppol_configuration(self, soft=False):
         """
         Reset all peppol configuration fields to their default value before registering.
@@ -105,7 +102,7 @@ class ResCompany(models.Model):
 
             self._compute_account_peppol_contact_email()
             self._compute_account_peppol_phone_number()
-        self.partner_id._compute_routing_scheme_endpoint()
+        self.partner_id._compute_routing_identifier()
 
     @api.model
     def _check_phonenumbers_import(self):
@@ -150,7 +147,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         return (
             self.account_fiscal_country_id.code in FR_AND_OVERSEAS_TERRITORIES
-            or self.routing_scheme in {'0225', '0009', '9957', '0002'}
+            or self._get_routing_scheme() in {'0225', '0009', '9957', '0002'}
         )
 
     # -------------------------------------------------------------------------
@@ -289,7 +286,7 @@ class ResCompany(models.Model):
         config_param = self.env['ir.config_parameter'].sudo().get_str('account_peppol.edi.mode')
         # by design, we can only have zero or one proxy user per company with type Peppol
         peppol_user = self.sudo().account_edi_proxy_client_ids.filtered(lambda u: u.proxy_type in self.env['account_edi_proxy_client.user']._get_peppol_proxy_types())
-        demo_if_demo_identifier = 'demo' if (temporary_eas or self.routing_scheme) == 'odemo' else False
+        demo_if_demo_identifier = 'demo' if (temporary_eas or self._get_routing_scheme()) == 'odemo' else False
         return demo_if_demo_identifier or peppol_user.edi_mode or config_param or 'prod'
 
     def _get_peppol_webhook_endpoint(self):
@@ -320,7 +317,7 @@ class ResCompany(models.Model):
         external_provider = None
         error_msg = ''
         if (
-            (participant_info := self.partner_id._peppol_lookup_participant(edi_identification)) is not None
+            (participant_info := self.partner_id._peppol_lookup_participant_formats_accepted(edi_identification)) is not None
             and (is_company_on_peppol := self.partner_id._check_peppol_participant_exists(participant_info, edi_identification))
         ):
             error_msg = _(

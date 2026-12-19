@@ -4,7 +4,8 @@
             <fieldset t-if="routing_scheme_list" class="col-lg-6 portal_peppol_toggle">
                 <t t-set="current_eas" t-value="(partner_sudo.routing_identifier or '').partition(':')[0]"/>
                 <div class="form-floating">
-                    <select name="routing_scheme" class="form-select">
+                    <select name="routing_scheme" id="routing_scheme" class="form-select">
+                        <option value="" t-att-selected="not current_eas"/>
                         <option
                             t-foreach="routing_scheme_list"
                             t-as="eas"
@@ -26,6 +27,7 @@
                 <div class="form-floating">
                     <input
                         name="routing_endpoint"
+                        id="routing_endpoint"
                         type="text"
                         class="form-control"
                         t-att-value="current_endpoint"

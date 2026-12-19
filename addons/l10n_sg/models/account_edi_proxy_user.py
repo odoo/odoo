@@ -7,7 +7,7 @@ class AccountEdiProxyUser(models.Model):
     def _peppol_get_participant_status(self):
         sg_receiver_domain = [
             ('company_id.account_peppol_proxy_state', '=', 'receiver'),
-            ('company_id.routing_scheme', '=', '0195'),
+            ('company_id.routing_identifier', '=like', '0195:%'),
         ]
         prev_sg_receivers = self.filtered_domain(sg_receiver_domain)
         super()._peppol_get_participant_status()

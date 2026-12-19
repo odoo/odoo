@@ -142,11 +142,11 @@ class ResCompany(models.Model):
             return self.env._("French e-invoicing identifier")
         return super()._get_einvoicing_identifier_name()
 
-    @api.depends('partner_id.routing_identifier')
+    @api.depends('routing_identifier')
     def _compute_pdp_identifier(self):
         for record in self:
-            partner = record.partner_id
-            record.pdp_identifier = partner.routing_endpoint if partner.routing_scheme == '0225' else False
+            scheme, endpoint = record._get_routing_scheme_endpoint()
+            record.pdp_identifier = endpoint if scheme == '0225' else False
 
     def _inverse_pdp_identifier(self):
         for record in self:
@@ -158,7 +158,7 @@ class ResCompany(models.Model):
                 raise UserError(self.env._("The identifier %s is not valid. The expected format is: SIREN, SIREN_SIRET, SIREN_SIRET_CodeRoutage or SIREN_SuffixeAdressage", record.pdp_identifier))
             siret = match.group(2)[1:] if match and match.group(2) else False  # Remove `_` at the start
             # Set the registry identifier first: writes `additional_identifiers`, which
-            # would recompute `routing_scheme`/`routing_endpoint` and overwrite the 0225
+            # would recompute `routing_identifier` and overwrite the 0225
             # routing set below otherwise.
             if registry := (siret or siren):
                 record.partner_id._set_additional_identifier('FR_SIRET' if len(registry) == 14 else 'FR_SIREN', registry)

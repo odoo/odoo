@@ -10,12 +10,9 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
-    def test_routing_scheme_endpoint(self):
+    def test_routing_identifier(self):
         def reset_routing_identifier(partner):
-            partner.write({
-                'routing_scheme': False,
-                'routing_endpoint': False
-            })
+            partner.routing_identifier = False
 
         partner = self.env['res.partner'].create({
             'name': "A new partner",
@@ -24,68 +21,51 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
             'vat': 'NL123456782B90'
         })
 
-        # Base case -> (0184, additional_identifiers)
+        # Base case -> 0184:additional_identifiers
         self.assertEqual(
-            (partner.routing_scheme, partner.routing_endpoint),
-            ('0184', partner._get_additional_identifier('DK_CVR')),
+            partner.routing_identifier,
+            f"0184:{partner._get_additional_identifier('DK_CVR')}",
         )
         reset_routing_identifier(partner)
 
-        # No EN -> (9944, vat)
+        # No EN -> 9944:vat
         partner.additional_identifiers = False
         self.assertEqual(
-            (partner.routing_scheme, partner.routing_endpoint),
-            ('9944', partner.vat),
+            partner.routing_identifier,
+            f'9944:{partner.vat}',
         )
         reset_routing_identifier(partner)
 
-        # No EN nor vat -> (0184, False)
+        # No EN nor vat -> False
         partner.vat = False
-        self.assertEqual(
-            (partner.routing_scheme, partner.routing_endpoint),
-            (False, False),
-        )
+        self.assertFalse(partner.routing_identifier)
 
-        # Create a partner, fill the peppol fields, then set the country
+        # Create a partner, fill the routing identifier, then set the country
         partner_1 = self.env['res.partner'].create({
             'name': "A new partner",
             'vat': '12345674',
-            'routing_scheme': '0184',
-            'routing_endpoint': '12345674'
+            'routing_identifier': '0184:12345674',
         })
         partner_1.country_id = self.env.ref('base.ba').id
-        self.assertEqual(
-            (partner_1.routing_scheme, partner_1.routing_endpoint),
-            ('0184', '12345674'),
-        )
+        self.assertEqual(partner_1.routing_identifier, '0184:12345674')
 
-        # Create a partner, set the country, then fill the peppol fields
+        # Create a partner, set the country, then fill the routing identifier
         partner_2 = self.env['res.partner'].create({
             'name': "A new partner",
             'country_id': self.env.ref('base.ba').id,
         })
         partner_2.write({
             'vat': '12345674',
-            'routing_scheme': '0184',
-            'routing_endpoint': '12345674',
+            'routing_identifier': '0184:12345674',
         })
-        self.assertEqual(
-            (partner_2.routing_scheme, partner_2.routing_endpoint),
-            ('0184', '12345674'),
-        )
+        self.assertEqual(partner_2.routing_identifier, '0184:12345674')
 
         # Change the country, the value is not changed since there is no better value so far
         partner_2.country_id = self.env.ref('base.dk')
-        self.assertEqual(
-            (partner_2.routing_scheme, partner_2.routing_endpoint),
-            ('0184', '12345674'),
-        )
+        self.assertEqual(partner_2.routing_identifier, '0184:12345674')
         # Change the country and add a new additional identifier, endpoint is recomputed
         partner_2.additional_identifiers = {'BE_EN': '0477.472.701'}
-        self.assertEqual(
-            (partner_2.routing_scheme, partner_2.routing_endpoint),
-            ('0208', '0477472701'),
-        )
+        self.assertEqual(partner_2.routing_identifier, '0208:0477472701')
 
     def test_partner_ubl_cii_formats(self):
         def _get_ubl_cii_formats_info(self):
@@ -134,8 +114,7 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
             'additional_identifiers': {'BE_EN': '0477.472.701'},
             'vat': False
         })
-        self.assertEqual(partner.routing_scheme, '0208')
-        self.assertEqual(partner.routing_endpoint, '0477472701')
+        self.assertEqual(partner.routing_identifier, '0208:0477472701')
 
     def test_validate_fr_vat_routing_identifier(self):
         """ A France VAT (EAS 9957) used as routing scheme/endpoint is validated as a VAT:
@@ -145,17 +124,14 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
 
         # A valid France VAT is accepted as the routing endpoint.
         partner.routing_identifier = '9957:FR23334175221'
-        self.assertRecordValues(partner, [{
-            'routing_scheme': '9957',
-            'routing_endpoint': 'FR23334175221',
-        }])
+        self.assertEqual(partner.routing_identifier, '9957:FR23334175221')
 
         # An invalid France VAT is rejected with a VAT validation error.
         with self.assertRaisesRegex(ValidationError, "for partner does not seem to be valid"):
             partner.routing_identifier = '9957:FR00000000000'
 
     def test_routing_identifier_override(self):
-        """ Test that the routing identifier override updates the routing scheme and endpoint."""
+        """ Test that the routing identifier override updates the routing identifier."""
         partner = self.env['res.partner'].create({
             'name': "Route Partner",
             'country_id': self.env.ref('base.be').id,
@@ -165,9 +141,6 @@ class TestPartnerRoutingFields(AccountTestInvoicingCommon):
         # Without routing_identifier_override, the routing_identifier is computed from the VAT.
         self.assertTrue(partner.routing_identifier)
 
-        # Setting the routing_identifier_override updates the routing scheme, endpoint and identifier.
+        # Setting the routing_identifier_override updates the routing identifier.
         partner.routing_identifier_override = '9925:BE0505665156'
-        self.assertEqual(
-            (partner.routing_scheme, partner.routing_endpoint, partner.routing_identifier),
-            ('9925', 'BE0505665156', '9925:BE0505665156')
-        )
+        self.assertEqual(partner.routing_identifier, '9925:BE0505665156')

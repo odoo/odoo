@@ -13,7 +13,7 @@ class AccountEDIProxyUser(models.Model):
     def _cron_peppol_get_new_tax_data_documents(self):
         edi_users = self.search([
             ('company_id.account_peppol_proxy_state', 'in', ('sender', 'smp_registration', 'receiver')),
-            ('company_id.routing_scheme', '=', '0245'),
+            ('company_id.routing_identifier', '=like', '0245:%'),
             ('proxy_type', 'in', self._get_peppol_proxy_types()),
         ])
         edi_users._peppol_get_new_tax_data_documents()
