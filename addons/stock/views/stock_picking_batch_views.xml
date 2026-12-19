@@ -19,6 +19,7 @@
                         invisible="state != 'draft' or not show_check_availability" data-hotkey="w"/>
                     <button name="action_print" invisible="state not in ('in_progress', 'done')" string="Print" type="object" data-hotkey="o"/>
                     <button string="Print Labels" type="object" name="action_open_label_layout" data-hotkey="shift+o"/>
+                    <button name="action_reset_to_ready" string="Set to In Progress" type="object" invisible="state != 'done'" groups="stock.group_stock_manager"/>
                     <button name="action_cancel" string="Cancel" type="object" invisible="state != 'in_progress'" data-hotkey="x"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
                 </header>
