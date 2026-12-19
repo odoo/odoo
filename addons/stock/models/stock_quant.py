@@ -1130,6 +1130,8 @@ class StockQuant(models.Model):
             ).lot_stock_id
 
     def _apply_inventory(self, date=None):
+        counted_quants = self
+        self |= self._write_off_misplaced_quants()
         # Consider the inventory_quantity as set => recompute the inventory_diff_quantity if needed
         self.inventory_quantity_set = True
         move_vals = []
@@ -1164,11 +1166,46 @@ class StockQuant(models.Model):
         if date:
             moves.date = date
         moves._trigger_assign()
-        self.location_id.sudo().write({'last_inventory_date': fields.Date.context_today(self)})
-        date_by_location = {loc: loc._get_next_inventory_date() for loc in self.mapped('location_id')}
-        for quant in self:
+        counted_quants.location_id.sudo().last_inventory_date = fields.Date.context_today(self)
+        date_by_location = {loc: loc._get_next_inventory_date() for loc in counted_quants.mapped('location_id')}
+        for quant in counted_quants:
             quant.inventory_date = date_by_location[quant.location_id]
         self.action_clear_inventory_quantity()
+
+    def _write_off_misplaced_quants(self):
+        counted_quants = self.filtered(
+            lambda q: q.location_id.usage == 'internal' and q.uom_id.compare(q.inventory_quantity, 0) > 0)
+
+        serial_quants = counted_quants.filtered(lambda q: q.lot_id and q.tracking == 'serial')
+        packed_quants = counted_quants.filtered('package_id')
+        other_quants = self.search([
+            ('quantity', '>', 0),
+            ('location_id.usage', '=', 'internal'),
+            '|', ('inventory_quantity_set', '!=', True),
+                 ('inventory_quantity', '<=', 0),
+            '|', ('lot_id', 'in', serial_quants.lot_id.ids),
+                 ('package_id', 'in', packed_quants.package_id.ids),
+        ]) - self
+
+        serial_places = {(q.company_id, q.lot_id): (q.location_id, q.package_id) for q in serial_quants}
+        content_locations = {(q.package_id, q.product_id, q.lot_id): q.location_id for q in packed_quants}
+        misplaced_serials = other_quants.filtered(
+            lambda q: serial_places.get((q.company_id, q.lot_id), (q.location_id, q.package_id)) != (q.location_id, q.package_id))
+        misplaced_content = other_quants.filtered(
+            lambda q: content_locations.get((q.package_id, q.product_id, q.lot_id), q.location_id) != q.location_id)
+        misplaced_quants = misplaced_serials | misplaced_content
+        misplaced_quants.inventory_quantity = 0
+
+        # A package breaks out of its container if its contents are split.
+        for package in misplaced_content.package_id:
+            while container := package.parent_package_id:
+                if (container.contained_quant_ids - misplaced_quants).filtered(
+                        lambda q: q.uom_id.compare(q.quantity, 0) > 0):
+                    package.parent_package_id = False
+                    break
+                # Likewise its parent.
+                package = container
+        return misplaced_quants
 
     @api.model
     def _update_available_quantity(self, product_id, location_id, quantity=False, reserved_quantity=False, lot_id=None, package_id=None, owner_id=None, in_date=None):
