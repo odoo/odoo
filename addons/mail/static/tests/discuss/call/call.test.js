@@ -1993,5 +1993,80 @@ test("camera turns on without blur when the blur model fails", async () => {
     await click("button[title='Turn camera on']");
     await waitFor(".o_notification:has(:text('Background blur could not be loaded'))");
     await waitFor("button[title='Stop camera']");
-    await waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
+    await expect.waitForSteps(["warn: Blur model unavailable", "blur model closed"]);
+});
+
+test("meeting chat shows pinned messages button when pinned message is not loaded", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        body: "Pinned message",
+        model: "discuss.channel",
+        res_id: channelId,
+        pinned_at: "2025-10-09 11:15:04",
+    });
+    let lastMessageId;
+    for (let i = 0; i < 40; i++) {
+        lastMessageId = pyEnv["mail.message"].create({
+            body: `Message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    // mark all as read so the thread loads the most recent messages
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: lastMessageId + 1,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Message", { count: 30 });
+    await contains(".o-mail-Message", { text: "Pinned message", count: 0 });
+    await click("[title='Start Video Call']");
+    await click("button[title='Fullscreen']");
+    await click(".o-mail-Meeting button[title='Chat']");
+    await contains(".o-mail-Meeting .o-mail-Message", { text: "Message 39" });
+    await contains(".o-mail-Meeting .o-mail-Message", { text: "Pinned message", count: 0 });
+    await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
+    await contains(".o-discuss-PinnedMessagesPanel .o-mail-Message:has(:text('Pinned message'))");
+});
+
+test("another member leaving a call before we join removes their card when logRtc is enabled", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Bob" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const memberId = pyEnv["discuss.channel.member"].create({
+        channel_id: channelId,
+        partner_id: partnerId,
+    });
+    const rtcSessionId = pyEnv["discuss.channel.rtc.session"].create({
+        channel_id: channelId,
+        channel_member_id: memberId,
+    });
+    pyEnv["discuss.channel"].write([channelId], {
+        rtc_session_ids: [rtcSessionId],
+    });
+
+    const env = await start();
+    env.services["discuss.rtc"].store.settings.logRtc = true;
+    await openDiscuss(channelId);
+    await contains(".o-discuss-CallParticipantCard");
+
+    pyEnv["bus.bus"]._sendone(
+        pyEnv["discuss.channel"].search_read([["id", "=", channelId]])[0],
+        "mail.record/insert",
+        {
+            "discuss.channel": [
+                {
+                    id: channelId,
+                    rtc_session_ids: [["DELETE", rtcSessionId]],
+                },
+            ],
+        }
+    );
+
+    await contains(".o-discuss-CallParticipantCard", { count: 0 });
 });
