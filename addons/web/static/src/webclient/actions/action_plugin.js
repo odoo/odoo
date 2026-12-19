@@ -1653,7 +1653,7 @@ export function useActionManager(router = _router) {
         } else if (params.type === "action") {
             // execute a given action, so load it first
             context.active_id = params.resId || null;
-            context.active_ids = params.resIds;
+            context.active_ids = params.resId ? [params.resId] : params.resIds;
             context.active_model = params.resModel;
             action = await keepLast.add(_loadAction(params.name, context));
         } else {
