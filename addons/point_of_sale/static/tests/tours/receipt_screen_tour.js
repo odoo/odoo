@@ -218,6 +218,28 @@ registry.category("web_tour.tours").add("test_free_text_custom_attribute_on_rece
         ].flat(),
 });
 
+registry.category("web_tour.tours").add("test_edit_payment_with_required_customer", {
+    steps: () => [
+        Chrome.startPoS(),
+        Dialog.confirm("Open Register"),
+        ProductScreen.clickDisplayedProduct("Letter Tray"),
+        ProductScreen.clickPayButton(),
+        PaymentScreen.clickPaymentMethod("Bank"),
+        PaymentScreen.clickValidate(),
+        ReceiptScreen.receiptIsThere(),
+        { trigger: ".edit-order-payment", run: "click" },
+        { trigger: '.nav-item > a:contains("Payments")', run: "click" },
+        { trigger: "tr.o_data_row:first-child .o_data_cell[name=payment_method_id]", run: "click" },
+        { trigger: "tr.o_data_row:first-child .o_data_cell[name=payment_method_id]", run: "edit Customer Account Test" },
+        { trigger: ".o-autocomplete--dropdown-item:contains('Customer Account Test')", run: "click" },
+        { trigger: ".o_field_widget[name=partner_id] input", run: "edit Partner Full" },
+        { trigger: ".o-autocomplete--dropdown-item:contains('Partner Full')", run: "click" },
+        { trigger: ".o_form_button_save", run: "click" },
+        { trigger: "body:not(:has(.modal))" },
+        { trigger: ".pos-receipt .paymentlines:contains('Customer Account Test')" },
+    ].flat(),
+});
+
 registry.category("web_tour.tours").add("test_receipt_screen_edit_payment_lines", {
     steps: () =>
         [
