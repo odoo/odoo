@@ -22,6 +22,7 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { cookie } from "@web/core/browser/cookie";
 import { createElementWithContent } from "@web/core/utils/html";
 import { Mutex } from "@web/core/utils/concurrency";
+import { computeDrillDownParams } from "@web/views/utils";
 import { ReportViewMeasures } from "@web/views/view_components/report_view_measures";
 import { Widget } from "@web/views/widgets/widget";
 
@@ -874,8 +875,10 @@ export class GraphRenderer extends Component {
      * @param {Array} domain
      * @param {Array} views
      * @param {Object} context
+     * @param {boolean} [newWindow]
+     * @param {Object} [options]
      */
-    openView(domain, views, context, newWindow) {
+    openView(domain, views, context, newWindow, options) {
         this.actionService.doAction(
             {
                 context,
@@ -887,10 +890,7 @@ export class GraphRenderer extends Component {
                 type: "ir.actions.act_window",
                 views,
             },
-            {
-                newWindow,
-                viewType: "list",
-            }
+            { ...options, newWindow }
         );
     }
     /**
@@ -905,15 +905,11 @@ export class GraphRenderer extends Component {
             }
         });
 
-        const views = {};
-        for (const [viewId, viewType] of this.env.config.views || []) {
-            views[viewType] = viewId;
-        }
-        function getView(viewType) {
-            return [views[viewType] || false, viewType];
-        }
-        const actionViews = [getView("list"), getView("form")];
-        this.openView(domain, actionViews, context, isMiddleClick);
+        const { views, options } = computeDrillDownParams(
+            this.env.config.views,
+            this.uiService.isSmall
+        );
+        this.openView(domain, views, context, isMiddleClick, options);
     }
 
     /**
