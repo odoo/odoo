@@ -3203,6 +3203,26 @@ class TestPoSSalePayment(TestPointOfSaleHttpCommon, PaymentCommon):
         self.assertTrue(so_downpayment_lines.is_downpayment)
         self.assertEqual(so_downpayment_lines.account_id.id, account.id)
 
+    def test_amount_unpaid_invoice_linked_to_online_deposit(self):
+        sale_order = self.env['sale.order'].sudo().create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.product_a.id,
+                'product_uom_qty': 1,
+                'price_unit': 1000,
+                'tax_ids': False,
+            })],
+        })
+        sale_order.action_confirm()
+        tx = self._create_transaction(flow='direct', amount=300, sale_order_ids=[sale_order.id], state='done')
+        tx._post_process()
+        self.assertEqual(sale_order.amount_unpaid, 700)
+
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+        invoice.transaction_ids = tx
+        self.assertEqual(sale_order.amount_unpaid, 0)
+
     def test_settled_so_invoice_keeps_so_customer_reference(self):
         self.main_pos_config.open_ui()
         product = self.desk_pad.product_variant_id
