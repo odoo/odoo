@@ -8,6 +8,33 @@ from freezegun import freeze_time
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestUblImportBis3InvoiceBERetrieveTax(TestUblImportBis3InvoiceBE):
 
+    def test_standard_rated_bill_skips_reverse_charge_tax(self):
+        # Both taxes have the same rate, but the first one cancels the VAT.
+        reverse = self.percent_tax(21.0, type_tax_use='purchase', sequence=1, repartition_line_ids=[
+            Command.create({'document_type': document, 'repartition_type': kind, 'factor_percent': factor})
+            for document in ('invoice', 'refund')
+            for kind, factor in [('base', 100), ('tax', 100), ('tax', -100)]
+        ])
+        standard = self.percent_tax(21.0, type_tax_use='purchase', sequence=2)
+        invoice = self._import_invoice_as_attachment_on(
+            test_name='test_partial_import_tax_manual_tax_amounts',
+            journal=self.company_data['default_journal_purchase'],
+        )
+        self.assertEqual(invoice.invoice_line_ids.tax_ids, standard)
+        self.assertAlmostEqual(invoice.tax_totals['tax_amount_currency'], invoice.amount_tax)
+        self.assertAlmostEqual(invoice.tax_totals['total_amount_currency'], 1210.01)
+
+        # The same rate must still be eligible for a reverse charge lookup.
+        taxes = self.env['account.tax']
+        values = {
+            'amount_type': 'percent',
+            'amount': 21.0,
+            'type_tax_use': 'purchase',
+            'ubl_cii_tax_category_code': 'AE',
+        }
+        taxes._import_retrieve_tax([taxes._import_retrieve_tax_from_price_include_exclude], invoice.company_id, [values])
+        self.assertEqual(values['tax'], reverse)
+
     def test_partial_import_tax_manual_tax_amounts(self):
         # Fail to retrieve the tax.
         invoice = self._import_invoice_as_attachment_on(
