@@ -24,14 +24,18 @@ class SaleReport(models.Model):
     order_reference = fields.Reference(selection_add=[('pos.order', 'POS Order')])
 
     def _select_pos(self):
+        # The quantities of a PoS line are floats, those of a sales line numerics: they are cast
+        # here, for both parts of the UNION ALL to have the same column types. PostgreSQL then
+        # flattens the UNION ALL and computes only the columns a query reads, instead of every
+        # column of every PoS line.
         select_ = f"""
             -MIN(l.id) AS id,
             l.product_id AS product_id,
             NULL AS line_invoice_status,
             t.uom_id AS product_uom_id,
             SUM(l.qty) AS product_uom_qty,
-            SUM(l.qty_delivered) AS qty_delivered,
-            SUM(l.qty - l.qty_delivered) AS qty_to_deliver,
+            SUM(l.qty_delivered)::numeric AS qty_delivered,
+            SUM(l.qty - l.qty_delivered)::numeric AS qty_to_deliver,
             CASE WHEN pos.account_move IS NOT NULL THEN SUM(l.qty) ELSE 0 END AS qty_invoiced,
             CASE WHEN pos.account_move IS NULL THEN SUM(l.qty) ELSE 0 END AS qty_to_invoice,
             AVG(l.price_unit)
@@ -138,32 +142,24 @@ class SaleReport(models.Model):
         """
 
     def _group_by_pos(self):
+        # The lines of an order are grouped by the columns of the line; every other column depends
+        # on the order or on the product: grouping by their primary key keeps the same groups with
+        # a narrow sort key.
         return """
             l.order_id,
             l.product_id,
             l.price_unit,
             l.discount,
             l.qty,
-            t.uom_id,
-            t.categ_id,
             pos.id,
-            pos.name,
-            pos.date_order,
-            pos.partner_id,
-            pos.user_id,
-            pos.state,
-            pos.company_id,
-            pos.pricelist_id,
-            p.product_tmpl_id,
-            partner.commercial_partner_id,
-            partner.country_id,
-            partner.industry_id,
-            partner.state_id,
-            partner.zip,
-            u.factor,
-            pos.crm_team_id,
-            account_currency_table.rate,
-            picking.warehouse_id"""
+            partner.id,
+            p.id,
+            t.id,
+            u.id,
+            session.id,
+            config.id,
+            picking.id,
+            account_currency_table.rate"""
 
     def _query(self):
         res = super()._query()
