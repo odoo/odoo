@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import datetime
+import errno
 import glob
 import json
 import os
@@ -14,6 +15,7 @@ from freezegun import freeze_time
 from odoo.http.router import root
 from odoo.http.session import (
     SESSION_DELETION_TIMER,
+    SESSION_FILE_OPEN_ATTEMPTS,
     SESSION_LIFETIME,
     SESSION_ROTATION_INTERVAL,
     SESSION_ROTATION_INTERVAL_HEADER_SKIP,
@@ -491,6 +493,57 @@ class TestSessionStoreRefresh(BaseCase):
         self.assertIn(self.session.sid, self.store.refresh([self.session]))
         self.store.delete(self.session)
         self.assertEqual(self.store.refresh([self.session]), {})
+
+
+class TestSessionStoreTransientlyMissingFile(BaseCase):
+    """A session file replaced on a network file system is briefly absent."""
+
+    def setUp(self):
+        super().setUp()
+        tmpdir = TemporaryDirectory()
+        self.addCleanup(tmpdir.cleanup)
+        self.store = SessionStore(path=tmpdir.name)
+        self.session = self.store.new()
+        self.session['uid'] = 1
+        self.store.save(self.session)
+
+    def _failing_open(self, failures):
+        """Patch ``open`` to fail ``failures`` times on the session file."""
+        session_path = self.store.get_session_path(self.session.sid)
+        real_open = open
+        calls = []
+
+        def failing_open(path, *args, **kwargs):
+            if path == session_path and len(calls) < failures:
+                calls.append(path)
+                raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), path)
+            return real_open(path, *args, **kwargs)
+
+        return failing_open, calls
+
+    def test_get_retries_transiently_missing_file(self):
+        failing_open, calls = self._failing_open(failures=2)
+        with patch('builtins.open', side_effect=failing_open):
+            session = self.store.get(self.session.sid)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(session.sid, self.session.sid)
+        self.assertEqual(session['uid'], 1)
+        self.assertFalse(session.is_new)
+
+    def test_get_gives_up_when_file_stays_missing(self):
+        failing_open, calls = self._failing_open(failures=100)
+        with patch('builtins.open', side_effect=failing_open), self.assertLogs('odoo.http', 'DEBUG'):
+            session = self.store.get(self.session.sid)
+        self.assertEqual(len(calls), SESSION_FILE_OPEN_ATTEMPTS)
+        self.assertTrue(session.is_new)
+        self.assertNotEqual(session.sid, self.session.sid)
+
+    def test_refresh_retries_transiently_missing_file(self):
+        failing_open, calls = self._failing_open(failures=1)
+        with patch('builtins.open', side_effect=failing_open):
+            refreshed = self.store.refresh([self.session])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(refreshed[self.session.sid].sid, self.session.sid)
 
 
 # HttpCase because session rotation needs to be tested on the file store instead of memory store
