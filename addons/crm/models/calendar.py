@@ -25,7 +25,20 @@ class CalendarEvent(models.Model):
 
     opportunity_id = fields.Many2one(
         'crm.lead', 'Opportunity', domain="[('type', '=', 'opportunity')]",
+        compute='_compute_opportunity_id', readonly=False, store=True,
         index=True, ondelete='set null')
+
+    @api.depends('res_model', 'res_id')
+    def _compute_opportunity_id(self):
+        """ Keep the opportunity in sync with the linked document, so that a lead
+        set through the generic 'Linked to' field is also shown on the lead. """
+        lead_ids = {event.res_id for event in self if event.res_model == 'crm.lead' and event.res_id}
+        existing_lead_ids = set(self.env['crm.lead'].browse(lead_ids).exists().ids)
+        for event in self:
+            if event.res_model == 'crm.lead' and event.res_id in existing_lead_ids:
+                event.opportunity_id = event.res_id
+            else:
+                event.opportunity_id = False
 
     def _compute_is_highlighted(self):
         super(CalendarEvent, self)._compute_is_highlighted()
