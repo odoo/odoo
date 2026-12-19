@@ -927,6 +927,23 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
         bill = self.env['account.move'].browse(po.action_create_invoice()['res_id'])
         self.assertEqual(bill.invoice_line_ids.name, po.order_line.name)
 
+    def test_view_bills_in_inactive_branch(self):
+        """The bills button of an order whose bill was moved to a branch that
+        is not active must not crash."""
+        company = self.env.company
+        branch = self.env['res.company'].create({
+            'name': 'Branch',
+            'country_id': company.country_id.id,
+            'parent_id': company.id,
+        })
+        self.env.user.company_ids += branch
+        po = self.init_purchase(confirm=True, products=[self.product_order])
+        po.action_create_invoice()
+        po.invoice_ids.with_context(allowed_company_ids=(company + branch).ids).company_id = branch
+
+        action = po.with_context(allowed_company_ids=company.ids).action_view_invoice()
+        self.assertEqual(action['type'], 'ir.actions.act_window_close')
+
 
 @tagged('post_install', '-at_install')
 class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
