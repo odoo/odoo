@@ -210,12 +210,8 @@ class HrAttendance(models.Model):
         check in) between them, in check in order: each one expects up to its worked hours, the
         last one what remains. Only the check in day counts: an attendance over midnight expects the
         hours of the day it starts on, whatever its length. A refused attendance did not happen: it
-        expects nothing, the other attendances of the day share the day.
-
-        The expected hours of a day are the work intervals of
-        ``hr.employee._get_expected_attendances_batch`` (working schedule, time off deduced) within
-        that local day. A schedule line never crosses midnight, so a timed night schedule splits each
-        night between two days: night workers need a schedule by duration.
+        expects nothing, the other attendances of the day share the day. See
+        :meth:`_get_expected_hours_by_day` for the expected hours of a day.
         """
         attendances, invalid = self.partitioned(lambda a: a.employee_id and a.check_in)
         for attendance in invalid:
@@ -226,20 +222,7 @@ class HrAttendance(models.Model):
         same_day = attendances | (attendances._search_same_day_attendances() - attendances._origin)
         attendances_by_day = same_day.filtered(lambda a: (a.employee_id, a.date) in days).grouped(
             lambda a: (a.employee_id, a.date))
-        # the expected hours of each local day, one fetch per timezone (the employee's on that day)
-        hours_by_day = defaultdict(float)
-        for tz_name, tz_attendances in attendances.grouped(lambda a: a.employee_id._get_tz(a.date)).items():
-            tz = ZoneInfo(tz_name)
-            dates = tz_attendances.mapped('date')
-            expected_by_employee = tz_attendances.employee_id._get_expected_attendances_batch(
-                datetime.combine(min(dates), time.min, tz),
-                datetime.combine(max(dates) + timedelta(days=1), time.min, tz),
-            )
-            for employee_id, shifts in expected_by_employee.items():
-                for start, stop, _attendance in shifts:
-                    # in UTC, so that a change of offset does not change the duration
-                    duration = stop.astimezone(UTC) - start.astimezone(UTC)
-                    hours_by_day[employee_id, start.astimezone(tz).date()] += duration.total_seconds() / 3600
+        hours_by_day = attendances._get_expected_hours_by_day()
         expected_by_attendance = {}
         for (employee, day), day_attendances in attendances_by_day.items():
             refused, day_attendances = day_attendances.partitioned(lambda a: a.state == 'refused')
@@ -256,6 +239,33 @@ class HrAttendance(models.Model):
             expected_by_attendance[last] = remaining
         for attendance in attendances:
             attendance.expected_hours = expected_by_attendance[attendance]
+
+    def _get_expected_hours_by_day(self):
+        """Return the hours expected from the employees on the days (``date``) of the attendances.
+
+        The expected hours of a day are the work intervals of
+        ``hr.employee._get_expected_attendances_batch`` (working schedule, time off deduced) within
+        that local day. A schedule line never crosses midnight, so a timed night schedule splits each
+        night between two days: night workers need a schedule by duration.
+
+        :return: ``{(employee_id, day): hours}``, 0 for the missing days
+        :rtype: defaultdict
+        """
+        # one fetch per timezone (the employee's on that day)
+        hours_by_day = defaultdict(float)
+        for tz_name, tz_attendances in self.grouped(lambda a: a.employee_id._get_tz(a.date)).items():
+            tz = ZoneInfo(tz_name)
+            dates = tz_attendances.mapped('date')
+            expected_by_employee = tz_attendances.employee_id._get_expected_attendances_batch(
+                datetime.combine(min(dates), time.min, tz),
+                datetime.combine(max(dates) + timedelta(days=1), time.min, tz),
+            )
+            for employee_id, shifts in expected_by_employee.items():
+                for start, stop, _attendance in shifts:
+                    # in UTC, so that a change of offset does not change the duration
+                    duration = stop.astimezone(UTC) - start.astimezone(UTC)
+                    hours_by_day[employee_id, start.astimezone(tz).date()] += duration.total_seconds() / 3600
+        return hours_by_day
 
     @api.depends('worked_hours', 'expected_hours', 'state', 'check_out')
     def _compute_overtime_hours(self):
