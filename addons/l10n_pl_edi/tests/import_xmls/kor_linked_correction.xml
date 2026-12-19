@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Faktura xmlns="http://crd.gov.pl/wzor/2025/06/25/13775/"
+         xmlns:etd="http://crd.gov.pl/xml/schematy/dziedzinowe/mf/2022/01/05/eD/DefinicjeTypy/"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <Naglowek>
+        <KodFormularza kodSystemowy="FA (3)" wersjaSchemy="1-0E">FA</KodFormularza>
+        <WariantFormularza>3</WariantFormularza>
+        <DataWytworzeniaFa>2026-01-20T10:00:00Z</DataWytworzeniaFa>
+        <SystemInfo>Test</SystemInfo>
+    </Naglowek>
+    <Podmiot1>
+        <DaneIdentyfikacyjne>
+            <NIP>2342342348</NIP>
+            <Nazwa>Linked Supplier</Nazwa>
+        </DaneIdentyfikacyjne>
+        <Adres>
+            <KodKraju>PL</KodKraju>
+            <AdresL1>ul. Testowa 1 00-001 Warszawa</AdresL1>
+        </Adres>
+    </Podmiot1>
+    <Podmiot2>
+        <DaneIdentyfikacyjne>
+            <NIP>1234567883</NIP>
+            <Nazwa>Buyer Company</Nazwa>
+        </DaneIdentyfikacyjne>
+        <Adres>
+            <KodKraju>PL</KodKraju>
+            <AdresL1>Test Street 1 00-001 Warsaw</AdresL1>
+        </Adres>
+        <JST>2</JST>
+        <GV>2</GV>
+    </Podmiot2>
+    <Fa>
+        <KodWaluty>PLN</KodWaluty>
+        <P_1>2026-01-20</P_1>
+        <P_2>KOR/2026/003</P_2>
+        <P_13_1>-200.00</P_13_1>
+        <P_14_1>-46.00</P_14_1>
+        <P_15>-246.00</P_15>
+        <Adnotacje>
+            <P_16>2</P_16>
+            <P_17>2</P_17>
+            <P_18>2</P_18>
+            <P_18A>2</P_18A>
+            <Zwolnienie>
+                <P_19N>1</P_19N>
+            </Zwolnienie>
+            <NoweSrodkiTransportu>
+                <P_22N>1</P_22N>
+            </NoweSrodkiTransportu>
+            <P_23>2</P_23>
+            <PMarzy>
+                <P_PMarzyN>1</P_PMarzyN>
+            </PMarzy>
+        </Adnotacje>
+        <RodzajFaktury>KOR</RodzajFaktury>
+        <PrzyczynaKorekty>Test correction</PrzyczynaKorekty>
+        <TypKorekty>1</TypKorekty>
+        <DaneFaKorygowanej>
+            <DataWystFaKorygowanej>2026-01-15</DataWystFaKorygowanej>
+            <NrFaKorygowanej>FV/2026/001</NrFaKorygowanej>
+            <NrKSeF>1</NrKSeF>
+            <NrKSeFFaKorygowanej>2342342348-20260115-ABCDEF123456-AB</NrKSeFFaKorygowanej>
+        </DaneFaKorygowanej>
+        <FaWiersz>
+            <NrWierszaFa>1</NrWierszaFa>
+            <P_7>Widget</P_7>
+            <P_8A>szt.</P_8A>
+            <P_8B>-2.0</P_8B>
+            <P_9A>100.00</P_9A>
+            <P_11>-200.00</P_11>
+            <P_12>23</P_12>
+        </FaWiersz>
+    </Fa>
+</Faktura>
