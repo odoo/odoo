@@ -611,7 +611,7 @@ export class MailThread extends models.ServerModel {
         store._add_record_fields(this.env[this._name].browse(thread.id), fields, true);
         const res = {};
         if (request_list) {
-            res.hasReadAccess = true;
+            res.hasReadAccess = thread.hasReadAccess ?? true;
             res.hasWriteAccess = thread.hasWriteAccess ?? true; // mimic user with write access by default
             res["canPostOnReadonly"] = this._mail_post_access === "read";
         }
