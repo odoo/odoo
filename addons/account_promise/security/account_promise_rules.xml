@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="rule_account_payment_promise_company" model="ir.rule">
+        <field name="name">Payment Promises: Multi-company</field>
+        <field name="model_id" ref="model_account_payment_promise"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[
+            (4, ref('group_account_promise_user')),
+            (4, ref('group_account_promise_accountant'))
+        ]"/>
+    </record>
+
+</odoo>
