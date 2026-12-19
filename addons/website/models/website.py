@@ -118,6 +118,9 @@ class Website(models.CachedModel):
     def website_domain(self):
         return Domain('website_id', 'in', [False, *self.ids])
 
+    def _theme_domain(self):
+        return Domain('theme_id', 'in', [False, *self.theme_id.ids])
+
     def _active_languages(self):
         return self.env['res.lang'].search([]).ids
 
@@ -369,6 +372,11 @@ class Website(models.CachedModel):
 
         if 'logo' in values:
             self._ensure_logo_media_attachment()
+
+        if 'theme_id' in values:
+            # Which theme views and assets apply depends on the website's theme
+            self.env.transaction.invalidate_ormcache('assets')
+            self.env.transaction.invalidate_ormcache('templates')
 
         if any(key in values for key in ["cdn_activated", "cdn_url", "cdn_filters", "domain"]):
             # invalidate the caches from static node at compile time
@@ -841,7 +849,7 @@ class Website(models.CachedModel):
                                         industry_name='', website_type='', positioning='', skip_ai=False):
         self._check_configurator_access()
         Module = self.env['ir.module.module']
-        domain = Module.get_themes_domain()
+        domain = self.env['theme.utils']._get_themes_domain()
         domain = Domain.AND([[('name', '!=', 'theme_default')], domain])
         client_themes = Module.search(domain).mapped('name')
         manifests = {
