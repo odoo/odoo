@@ -40,3 +40,4 @@ from . import test_res_users
 from . import test_res_users_has_group
 from . import test_vat_numbers
 from . import test_wizard_base_partner_merge
+from . import test_with_group

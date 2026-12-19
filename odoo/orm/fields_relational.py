@@ -895,8 +895,12 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
     def _check_sudo_commands(self, comodel):
         # if the model doesn't accept sudo commands
         if not comodel._allow_sudo_commands:
-            # Then, disable sudo and reset the transaction origin user
-            return comodel.sudo(False).with_user(comodel.env.transaction.default_env.uid)
+            # Then, disable sudo and reset the transaction origin user, with its
+            # access scope (see with_group()), whatever the current user is
+            default_env = comodel.env.transaction.default_env
+            return comodel.with_env(comodel.env(
+                user=default_env.uid, su=False, access_scope=default_env.access_scope,
+            ))
         return comodel
 
     def to_sql(self, table):
