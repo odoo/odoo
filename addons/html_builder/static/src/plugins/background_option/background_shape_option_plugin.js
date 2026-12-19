@@ -114,10 +114,7 @@ export class BackgroundShapeOptionPlugin extends Plugin {
         // Add the "selectedColor" key on bg shape introduced before the
         // computed background shape color feature.
         for (const bgShapeEl of selectElements(this.editable, "[data-oe-shape-data]")) {
-            const shapeData = JSON.parse(bgShapeEl.dataset.oeShapeData.replace(/'/g, '"'));
-            if (!Object.hasOwn(shapeData, "selectedColor")) {
-                this.markShape(bgShapeEl, { selectedColor: true });
-            }
+            this.markSelectedColorIfMissing(bgShapeEl, true);
         }
     }
     /**
@@ -166,6 +163,12 @@ export class BackgroundShapeOptionPlugin extends Plugin {
         ) {
             return;
         }
+        // Without a neighbor there is no color to match: keep the current
+        // color, unless it makes the shape invisible on its own snippet.
+        if (!this.getAdjacentEl(editingEl) && !this.isShapeBlendingIn(editingEl, colors)) {
+            this.markSelectedColorIfMissing(editingEl, false);
+            return;
+        }
         const newColors = this.getImplicitColors(editingEl, shape, colors);
         const computedConnectionsColors = this.getComputedConnectionsColors(
             editingEl,
@@ -179,6 +182,22 @@ export class BackgroundShapeOptionPlugin extends Plugin {
             colors: newColors,
             selectedColor,
         }));
+    }
+    /**
+     * Whether the shape has the same color as the background of its snippet,
+     * which makes it invisible.
+     *
+     * @param {HTMLElement} editingEl
+     * @param {Object} colors - the current colors of the shape
+     * @returns {Boolean}
+     */
+    isShapeBlendingIn(editingEl, colors) {
+        const shapeColor = normalizeColor(
+            Object.values(colors)[0] || "",
+            getHtmlStyle(this.document)
+        );
+        const bgHexColor = rgbToHex(getComputedStyle(editingEl).backgroundColor);
+        return rgbToHex(shapeColor).toLowerCase() === bgHexColor;
     }
     /**
      * A shape is eligible to receive a computed color if it is a visible (or
@@ -500,6 +519,18 @@ export class BackgroundShapeOptionPlugin extends Plugin {
             delete editingElement.dataset.oeShapeData;
         } else {
             editingElement.dataset.oeShapeData = JSON.stringify(shapeData);
+        }
+    }
+    /**
+     * Stores the color selection state of a shape if it does not have one yet.
+     *
+     * @param {HTMLElement} editingElement
+     * @param {Boolean} selectedColor
+     */
+    markSelectedColorIfMissing(editingElement, selectedColor) {
+        const shapeData = JSON.parse(editingElement.dataset.oeShapeData.replace(/'/g, '"'));
+        if (!Object.hasOwn(shapeData, "selectedColor")) {
+            this.markShape(editingElement, { selectedColor });
         }
     }
     /**
