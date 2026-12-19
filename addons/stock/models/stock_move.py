@@ -1738,6 +1738,14 @@ Please change the quantity done or the rounding precision in your settings.""",
         quantities = move_create_proc.with_context(consumed_from_stock_dict=consumed_from_stock_dict)._prepare_procurement_qty()
         for move, quantity in zip(move_create_proc, quantities):
             values = move._prepare_procurement_values()
+            if not self.env['stock.rule']._get_rule(move.product_id, move.location_id, values):
+                # Nothing can replenish the source location (no buy/manufacture/resupply
+                # rule): fall back to MTS instead of blocking with a "No rule found" error.
+                if move.procure_method == 'make_to_order':
+                    move.procure_method = 'make_to_stock'
+                    move_waiting.discard(move.id)
+                    move_to_confirm.add(move.id)
+                continue
             origin = move._prepare_procurement_origin()
             procurement_requests.append(self.env['stock.rule'].Procurement(
                 move.product_id, quantity, move.product_uom,
