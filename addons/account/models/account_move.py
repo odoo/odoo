@@ -2666,25 +2666,21 @@ class AccountMove(models.Model):
         sale_moves = self.filtered(lambda move: move.is_sale_document(include_receipts=True) and move.state == 'draft')
         if not sale_moves:
             return
-        CashRounding = self.env['account.cash.rounding']
-        cash_roundings = CashRounding.search([
-            *CashRounding._check_company_domain(sale_moves.company_id),
-            '|', '|',
-            ('currency_ids', 'in', sale_moves.currency_id.ids),
-            ('partner_category_ids', 'in', sale_moves.partner_id.category_id.ids),
-            ('payment_method_line_ids', 'in', sale_moves.preferred_payment_method_line_id.ids),
-        ])
+        cash_roundings = self.env['account.cash.rounding']._search_applicable(
+            companies=sale_moves.company_id,
+            currencies=sale_moves.currency_id,
+            partners=sale_moves.partner_id,
+            payment_method_lines=sale_moves.preferred_payment_method_line_id,
+        )
         if not cash_roundings:
             return
         for move in sale_moves:
-            move.invoice_cash_rounding_id = next((
-                cash_rounding
-                for cash_rounding in cash_roundings
-                if (not cash_rounding.company_id or cash_rounding.company_id == move.company_id)
-                and (not cash_rounding.currency_ids or move.currency_id in cash_rounding.currency_ids)
-                and (not cash_rounding.partner_category_ids or move.partner_id.category_id & cash_rounding.partner_category_ids)
-                and (not cash_rounding.payment_method_line_ids or move.preferred_payment_method_line_id in cash_rounding.payment_method_line_ids)
-            ), False)
+            move.invoice_cash_rounding_id = cash_roundings._get_first_applicable(
+                company=move.company_id,
+                currency=move.currency_id,
+                partner=move.partner_id,
+                payment_method_line=move.preferred_payment_method_line_id,
+            )
 
     # -------------------------------------------------------------------------
     # ALERTS
@@ -8630,39 +8626,6 @@ class AccountMove(models.Model):
         with the Documents app.
         """
         return self.message_main_attachment_id
-
-    def get_cash_roundings(self, limit=5):
-        """
-        returns the most relevant rounding methods to the current invoice (or active company if invoice not saved yet).
-        """
-
-        # should be called only on one invoice (saved or not)
-        if len(self) > 1:
-            return
-
-        CashRounding = self.env['account.cash.rounding']
-
-        query = CashRounding._search(
-            domain=CashRounding._check_company_domain(self.company_id or self.env.company),
-            order=CashRounding._order,
-            limit=limit,
-        )
-        if self.invoice_cash_rounding_id:
-            query.order = SQL(
-                "(%s = %s) DESC, %s",
-                query.table.id,
-                self.invoice_cash_rounding_id.id,
-                query.order,
-            )
-        rows = self.env.execute_query(query.select(
-            query.table.id,
-            query.table.name,
-            SQL("COUNT(*) OVER ()"),
-        ))
-        return {
-            'total_length': rows[0][2] if rows else 0,
-            'records': [{'id': rounding_method_id, 'display_name': name} for rounding_method_id, name, _count in rows],
-        }
 
     def _get_document_partner_ident_line(self):
         return (self.partner_id and (

@@ -290,6 +290,7 @@ export class Checkout extends Interaction {
             'tr[name="o_order_total_untaxed"] .monetary_field'
         );
         const amountTax = targetEl.querySelector('#order_tax_lines_container');
+        const cashRounding = targetEl.querySelector('tr[name="o_order_cash_rounding"]');
         const amountTotal = targetEl.parentElement.querySelectorAll(
             'tr[name="o_order_total"] .monetary_field, #amount_total_summary.monetary_field'
         );
@@ -309,6 +310,12 @@ export class Checkout extends Interaction {
         if (amountTax) {
             const tempDiv = createElementWithContent('table', result.amount_tax_lines);
             amountTax.replaceWith(...tempDiv.children);
+        }
+        if (cashRounding) {
+            cashRounding.classList.toggle('d-none', !result.amount_cash_rounding);
+            setElementContent(
+                cashRounding.querySelector('.monetary_field'), result.amount_cash_rounding || ''
+            );
         }
         amountTotal.forEach(total => setElementContent(total, result.amount_total));
         const productsTable = targetEl.querySelector('.o_cart_products_table');
@@ -480,6 +487,7 @@ export class Checkout extends Interaction {
             'amount_delivery',
             'amount_untaxed',
             'amount_tax_lines',
+            'amount_cash_rounding',
             'amount_total',
             'website_sale.cart_summary_content',
         ];

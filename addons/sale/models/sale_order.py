@@ -261,6 +261,16 @@ class SaleOrder(models.Model):
         check_company=True,
         domain=[("payment_type", "=", "inbound")],
     )
+    cash_rounding_id = fields.Many2one(
+        string="Cash Rounding Method",
+        help="Defines the smallest coinage of the currency that can be used to pay by cash.",
+        comodel_name="account.cash.rounding",
+        compute="_compute_cash_rounding_id",
+        precompute=True,
+        store=True,
+        readonly=False,
+        check_company=True,
+    )
     pricelist_id = fields.Many2one(
         comodel_name="product.pricelist",
         string="Pricelist",
@@ -647,6 +657,27 @@ class SaleOrder(models.Model):
                 order.partner_id.property_inbound_payment_method_line_id
             )
 
+    @api.depends(
+        "company_id", "currency_id", "partner_invoice_id", "preferred_payment_method_line_id"
+    )
+    def _compute_cash_rounding_id(self):
+        quotations = self.filtered(lambda order: order.state in ("draft", "sent"))
+        if not quotations:
+            return
+        cash_roundings = self.env["account.cash.rounding"]._search_applicable(
+            companies=quotations.company_id,
+            currencies=quotations.currency_id,
+            partners=quotations.partner_invoice_id,
+            payment_method_lines=quotations.preferred_payment_method_line_id,
+        )
+        for order in quotations:
+            order.cash_rounding_id = cash_roundings._get_first_applicable(
+                company=order.company_id,
+                currency=order.currency_id,
+                partner=order.partner_invoice_id,
+                payment_method_line=order.preferred_payment_method_line_id,
+            )
+
     @api.depends("partner_id", "company_id")
     def _compute_pricelist_id(self):
         for order in self:
@@ -732,7 +763,13 @@ class SaleOrder(models.Model):
     def _get_priced_lines(self):
         return self.order_line.filtered(lambda x: not x.display_type)
 
-    @api.depends("order_line.price_subtotal", "currency_id", "company_id", "payment_term_id")
+    @api.depends(
+        "order_line.price_subtotal",
+        "currency_id",
+        "company_id",
+        "payment_term_id",
+        "cash_rounding_id",
+    )
     def _compute_amounts(self):
         AccountTax = self.env["account.tax"]
         for order in self:
@@ -745,6 +782,7 @@ class SaleOrder(models.Model):
                 base_lines=base_lines,
                 currency=order.currency_id or order.company_id.currency_id,
                 company=order.company_id,
+                cash_rounding=order.cash_rounding_id,
             )
             order.amount_untaxed = tax_totals["base_amount_currency"]
             order.amount_tax = tax_totals["tax_amount_currency"]
@@ -847,7 +885,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -951,7 +995,14 @@ class SaleOrder(models.Model):
                 tx.amount for tx in order.transaction_ids if tx.state in ("authorized", "done")
             )
 
-    @api.depends("amount_total", "amount_paid", "amount_invoiced", "transaction_ids.invoice_ids")
+    @api.depends(
+        "amount_total",
+        "amount_paid",
+        "amount_invoiced",
+        "transaction_ids.invoice_ids",
+        "cash_rounding_id",
+        "order_line.invoice_lines.move_id.line_ids.amount_currency",
+    )
     def _compute_amount_unpaid(self):
         for order in self:
             online_payments_invoices = order.transaction_ids.filtered(
@@ -966,6 +1017,12 @@ class SaleOrder(models.Model):
             offline_invoice_amount = sum(
                 math.copysign(line.price_total, -line.balance) for line in offline_invoice_lines
             )
+            if order.cash_rounding_id:  # The order total is rounded, so are its invoices
+                offline_invoice_amount -= sum(
+                    line.amount_currency
+                    for line in offline_invoice_lines.move_id.line_ids
+                    if line.display_type == "rounding"
+                )
 
             order.amount_unpaid = max(
                 order.amount_total - order.amount_paid - offline_invoice_amount, 0
@@ -1198,7 +1255,13 @@ class SaleOrder(models.Model):
                 )
 
     @api.depends_context("lang")
-    @api.depends("order_line.price_subtotal", "currency_id", "company_id", "payment_term_id")
+    @api.depends(
+        "order_line.price_subtotal",
+        "currency_id",
+        "company_id",
+        "payment_term_id",
+        "cash_rounding_id",
+    )
     def _compute_tax_totals(self):
         AccountTax = self.env["account.tax"]
         for order in self:
@@ -1211,6 +1274,7 @@ class SaleOrder(models.Model):
                 base_lines=base_lines,
                 currency=order.currency_id or order.company_id.currency_id,
                 company=order.company_id,
+                cash_rounding=order.cash_rounding_id.sudo(),
             )
 
     @api.depends("order_line.margin", "amount_untaxed")
@@ -1787,7 +1851,7 @@ class SaleOrder(models.Model):
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
             if self.pending_email_template_id and mail_template == self.env.ref(
-                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+                "sale.mail_template_sale_payment_executed", raise_if_not_found=False
             ):
                 # Only one email can wait, and the waiting one is what the customer expects.
                 return
@@ -1960,6 +2024,9 @@ class SaleOrder(models.Model):
         }
         if self.journal_id:
             values["journal_id"] = self.journal_id.id
+        # Without a method on the order, let the invoice select one (e.g. Hungarian cash payments)
+        if self.cash_rounding_id:
+            values["invoice_cash_rounding_id"] = self.cash_rounding_id.id
         return values
 
     @api.readonly

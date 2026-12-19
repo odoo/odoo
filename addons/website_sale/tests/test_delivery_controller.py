@@ -169,10 +169,15 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
     def test_order_summary_values_render_line_prices(self):
         self.website.sudo().show_line_subtotals_tax_selection = "tax_included"
         fiscal_position = self.env["account.fiscal.position"].sudo().create({"name": "Foreign"})
-        tax_21, tax_20 = self.env["account.tax"].sudo().create([
-            {"name": "Tax 21%", "amount": 21},
-            {"name": "Tax 20%", "amount": 20, "fiscal_position_ids": fiscal_position.ids},
-        ])
+        tax_21, tax_20 = (
+            self
+            .env["account.tax"]
+            .sudo()
+            .create([
+                {"name": "Tax 21%", "amount": 21},
+                {"name": "Tax 20%", "amount": 20, "fiscal_position_ids": fiscal_position.ids},
+            ])
+        )
         tax_20.original_tax_ids = tax_21
         product = self._create_product(list_price=100.0, taxes_id=tax_21.ids)
         order = self._create_so(order_line=[Command.create({"product_id": product.id})])
@@ -185,3 +190,16 @@ class TestWebsiteSaleDeliveryController(PaymentCommon, WebsiteSaleCommon):
             ]
 
         self.assertIn("120.00", summary_content)
+
+    def test_order_summary_values_include_cash_rounding(self):
+        cash_rounding = self.env["account.cash.rounding"].sudo().create({"name": "Round to 1.00"})
+        product = self._create_product(list_price=10.75, taxes_id=None)
+        order = self._create_so(
+            order_line=[Command.create({"product_id": product.id})],
+            cash_rounding_id=cash_rounding.id,
+        )
+
+        with self.mock_request(sale_order_id=order.id):
+            summary_values = self.Controller._order_summary_values(order)
+
+        self.assertIn("0.25", summary_values["amount_cash_rounding"])
