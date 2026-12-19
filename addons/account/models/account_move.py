@@ -1486,9 +1486,50 @@ class AccountMove(models.Model):
         for move in self:
             move.reversal_move_count = len(move.reversal_move_ids)
 
+    def _get_reconcile_domain_info(self):
+        self.ensure_one()
+        pay_term_lines = self.line_ids.filtered(lambda line: line.account_id.account_type in ('asset_receivable', 'liability_payable'))
+        return Domain([
+            ('account_id', 'in', pay_term_lines.account_id.ids),
+            ('parent_state', '=', 'posted'),
+            '|', *self._check_company_domain(self.company_id), ('company_id', 'child_of', self.company_id.id),
+            ('partner_id', '=', self.commercial_partner_id.id),
+            ('reconciled', '=', False),
+            ('balance', '<' if self.is_inbound() else '>', 0.0),
+            '|', ('amount_residual', '!=', 0.0), ('amount_residual_currency', '!=', 0.0),
+        ])
+
+    def _prepare_payments_widget_line_vals(self, line):
+        self.ensure_one()
+        if line.currency_id == self.currency_id:
+            # Same Currencies.
+            amount = abs(line.amount_residual_currency)
+        else:
+            # Different Currencies: convert from company_currency to move_currency.
+            amount = line.company_currency_id._convert(
+                abs(line.amount_residual),
+                self.currency_id,
+                self.company_id,
+                line.date,
+            )
+
+        if self.currency_id.is_zero(amount):
+            return None
+
+        return {
+            'move_name': line.move_id.name,
+            'amount': amount,
+            'currency_id': self.currency_id.id,
+            'id': line.id,
+            'move_id': line.move_id.id,
+            'date': fields.Date.to_string(line.date),
+            'account_payment_id': line.payment_id.id,
+            'ref': line.ref or "",
+        }
+
     @api.depends('commercial_partner_id')
     def _compute_payments_widget_to_reconcile_info(self):
-
+        limit = 5
         for move in self:
             move.invoice_outstanding_credits_debits_widget = False
 
@@ -1498,53 +1539,28 @@ class AccountMove(models.Model):
                     or not move._origin:  # unsaved record: no move id to reconcile with
                 continue
 
-            pay_term_lines = move.line_ids\
-                .filtered(lambda line: line.account_id.account_type in ('asset_receivable', 'liability_payable'))
-
-            domain = [
-                ('account_id', 'in', pay_term_lines.account_id.ids),
-                ('parent_state', '=', 'posted'),
-                '|', *move._check_company_domain(move.company_id), ('company_id', 'child_of', move.company_id.id),
-                ('partner_id', '=', move.commercial_partner_id.id),
-                ('reconciled', '=', False),
-                ('balance', '<' if move.is_inbound() else '>', 0.0),
-                '|', ('amount_residual', '!=', 0.0), ('amount_residual_currency', '!=', 0.0),
-            ]
+            domain = move._get_reconcile_domain_info()
 
             payments_widget_vals = {
                 'outstanding': True,
                 'content': [],
                 'move_id': move._origin.id,
-                'title': _('Outstanding credits') if move.is_inbound() else _('Outstanding debits')
+                'title': _('Outstanding credits') if move.is_inbound() else _('Outstanding debits'),
             }
 
-            for line in self.env['account.move.line'].search(domain):
-
-                if line.currency_id == move.currency_id:
-                    # Same foreign currency.
-                    amount = abs(line.amount_residual_currency)
-                else:
-                    # Different foreign currencies.
-                    amount = line.company_currency_id._convert(
-                        abs(line.amount_residual),
-                        move.currency_id,
-                        move.company_id,
-                        line.date,
-                    )
-
-                if move.currency_id.is_zero(amount):
+            for line in self.env['account.move.line'].with_context(
+                                preferred_aml_value=move.direction_sign * move.amount_residual,
+                                preferred_aml_currency_id=move.currency_id.id,
+                            ).search(domain, limit=limit + 1):
+                line_vals = move._prepare_payments_widget_line_vals(line)
+                if not line_vals:
                     continue
 
-                payments_widget_vals['content'].append({
-                    'move_name': line.move_id.name,
-                    'amount': amount,
-                    'currency_id': move.currency_id.id,
-                    'id': line.id,
-                    'move_id': line.move_id.id,
-                    'date': fields.Date.to_string(line.date),
-                    'account_payment_id': line.payment_id.id,
-                    'ref': line.ref or "",
-                })
+                if len(payments_widget_vals['content']) == limit:
+                    payments_widget_vals['has_more_lines'] = True
+                    break
+
+                payments_widget_vals['content'].append(line_vals)
 
             if payments_widget_vals['content']:
                 move.invoice_outstanding_credits_debits_widget = payments_widget_vals
@@ -7183,9 +7199,23 @@ class AccountMove(models.Model):
         :param line_id: The id of the line to reconcile with the current invoice.
         '''
         self.ensure_one()
-        lines = self.env['account.move.line'].browse(line_id)
-        lines += self.line_ids.filtered(lambda line: line.account_id == lines[0].account_id and not line.reconciled)
+        lines = self.env['account.move.line'].browse(line_id).filtered(lambda line: not line.reconciled)
+        if not lines:
+            return False
+        lines += self.line_ids.filtered(lambda line: line.account_id in lines.account_id and not line.reconciled)
         return lines.reconcile()
+
+    def get_outstanding_payments_dialog_data(self):
+        """Return domain, context, and title for the outstanding payments SelectCreateDialog."""
+        self.ensure_one()
+        return {
+            'title': _('Outstanding credits') if self.is_inbound() else _('Outstanding debits'),
+            'domain': list(self._get_reconcile_domain_info()),
+            'context': {
+                'preferred_aml_value': self.direction_sign * self.amount_residual,
+                'preferred_aml_currency_id': self.currency_id.id,
+            },
+        }
 
     def js_remove_outstanding_partial(self, partial_id):
         ''' Called by the 'payment' widget to remove a reconciled entry to the present invoice.
