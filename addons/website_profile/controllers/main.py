@@ -114,7 +114,11 @@ class WebsiteProfile(http.Controller):
     def view_user_profile(self, user_id, **post):
         user_sudo, denial_reason = self._check_user_profile_access(user_id)
         if denial_reason:
-            return request.render('website_profile.profile_access_denied', {'denial_reason': denial_reason})
+            if request.env.user._is_public():
+                # Public visitors have no karma: ask them to log in rather than
+                # serving the denial page.
+                return request.redirect_query('/web/login', {'redirect': request.httprequest.full_path})
+            return request.render('website_profile.profile_access_denied', {'denial_reason': denial_reason}, status=404)
         params = self._prepare_user_profile_parameters(**post)
         values = {
             **self._prepare_user_values(**post),
