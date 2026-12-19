@@ -19,6 +19,7 @@ class Partner(http.Controller):
         if importlib.util.find_spec('vobject') is None:
             raise UserError(self.env._('vobject library is not installed'))
 
+        partners = request.env['res.partner']
         if partner_ids:
             partner_ids = list(filter(None, (int(pid) for pid in partner_ids.split(',') if pid.isdigit())))
             partners = request.env['res.partner'].browse(partner_ids)
@@ -45,4 +46,4 @@ class Partner(http.Controller):
                 ('Content-Disposition', content_disposition(f"{partner.name or partner.email}.vcf")),
             ])
 
-        return request.not_found()
+        raise request.not_found()
