@@ -59,9 +59,14 @@ class SaleOrder(models.Model):
         self.ensure_one()
         if self.is_pickup_required:
             pickup_location_data_json = json.loads(pickup_location_data)
+            parent_address = (
+                self.partner_shipping_id.parent_id
+                if self.partner_shipping_id.pickup_delivery_method_id
+                else self.partner_shipping_id
+            )
             address = self.env["res.partner"]._address_from_json(
                 pickup_location_data_json,
-                self.partner_id,
+                parent_address,
                 pickup_delivery_method_id=self.carrier_id.id,
             )
             if address:
