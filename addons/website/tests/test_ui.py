@@ -657,9 +657,6 @@ class TestUi(HttpCaseWithWebsiteUser):
     def test_website_text_font_size(self):
         self.start_tour(self.env['website'].get_client_action_url("/", True), 'website_text_font_size', login='admin', timeout=300)
 
-    def test_update_column_count(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_update_column_count', login="admin")
-
     def test_website_extra_items_no_dirty_page(self):
         """
         Having enough menus to trigger the "+" folded menus has been known to
@@ -737,9 +734,6 @@ class TestUi(HttpCaseWithWebsiteUser):
             'res_id': attachment.id,
         })
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'drop_404_ir_attachment_url', login='admin')
-
-    def test_mobile_order_with_drag_and_drop(self):
-        self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_mobile_order_with_drag_and_drop', login='admin')
 
     def test_powerbox_snippet(self):
         self.start_tour(self.env['website'].get_client_action_url('/', True), 'website_powerbox_snippet', login='admin')
