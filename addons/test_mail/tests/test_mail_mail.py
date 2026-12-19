@@ -683,6 +683,8 @@ class TestMailMail(MailCommon):
         """ Test various values on mail.mail, notably default values """
         msg = self.env['mail.mail'].create({})
         self.assertEqual(msg.message_type, 'email_outgoing', 'Mails should have outgoing email type by default')
+        msg.write({'body_html': '<p>Hi</p><!--[if mso]><a href="/x">Hi</a><![endif]-->', 'email_to': 'test@example.com'})
+        self.assertEqual(msg._prepare_outgoing_list()[0]['body_alternative'], 'Hi')
 
 @tagged('mail_mail', 'mail_server')
 class TestMailMailServer(MailCommon):
