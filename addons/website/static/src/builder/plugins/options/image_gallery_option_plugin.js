@@ -376,6 +376,7 @@ class ImageGalleryOption extends Plugin {
                         formatMimetype: "image/webp",
                         ...newDataset,
                     },
+                    keepOriginalIfLighter: true,
                 });
                 update();
             }

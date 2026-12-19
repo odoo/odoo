@@ -55,10 +55,12 @@ export class ImagePostProcessPlugin extends Plugin {
      * @param {Object} newDataset an object containing the modifications to apply
      * @param {Function} [onImageInfoLoaded] can be used to fill
      * newDataset after having access to image info, return true to cancel call
+     * @param {boolean} [keepOriginalIfLighter] keep the original image if it
+     * is lighter than the resized and/or converted one
      * @returns {{ url: string, newDataset: object }} Object containing the image
      * URL and the updated dataset.
      */
-    async _processImage({ img, newDataset = {}, onImageInfoLoaded }) {
+    async _processImage({ img, newDataset = {}, onImageInfoLoaded, keepOriginalIfLighter }) {
         const processContext = {};
         if (!newDataset.originalSrc || !newDataset.mimetypeBeforeConversion) {
             Object.assign(newDataset, await loadImageInfo(img));
@@ -90,6 +92,9 @@ export class ImagePostProcessPlugin extends Plugin {
             filterOptions,
             aspectRatio,
             quality,
+            rotate,
+            scaleX,
+            scaleY,
         } = data;
 
         const { postProcessCroppedCanvas, perspective, getHeight } = processContext;
@@ -242,16 +247,30 @@ export class ImagePostProcessPlugin extends Plugin {
         const dataURL = canvas.toDataURL(newDataset.mimetype, quality / 100);
         const newSize = getDataURLBinarySize(dataURL);
         const originalSize = getImageSizeFromCache(originalSrc);
-        const isChanged =
+        // Re-encoding an already well compressed image can produce a heavier
+        // file.
+        const canKeepOriginal = keepOriginalIfLighter && !processContext.svg;
+        const isTransformed =
             !!perspective ||
             !!glFilter ||
-            originalImg.width !== canvas.width ||
-            originalImg.height !== canvas.height ||
+            !!parseFloat(rotate) ||
+            parseFloat(scaleX) === -1 ||
+            parseFloat(scaleY) === -1 ||
             originalImg.width !== processedCanvas.width ||
             originalImg.height !== processedCanvas.height;
+        const isResizedOrConverted =
+            newDataset.mimetype !== mimetypeBeforeConversion ||
+            originalImg.width !== canvas.width ||
+            originalImg.height !== canvas.height;
+        const isChanged = isTransformed || (!canKeepOriginal && isResizedOrConverted);
 
-        let url =
-            isChanged || originalSize >= newSize ? dataURL : await loadImageDataURL(originalSrc);
+        const isOriginalKept = !isChanged && originalSize < newSize;
+        let url = isOriginalKept ? await loadImageDataURL(originalSrc) : dataURL;
+        if (isOriginalKept && canKeepOriginal) {
+            newDataset.resizeWidth = undefined;
+            newDataset.formatMimetype = undefined;
+            newDataset.mimetype = mimetypeBeforeConversion;
+        }
         [url, newDataset] = await this.postProcessImage(url, newDataset, processContext);
         return { url, newDataset };
     }
