@@ -559,7 +559,8 @@ export class ToggleBodyBgImageAction extends BuilderAction {
     }
     async apply({ editingElement: el } = {}) {
         await this.dependencies.media.openMediaDialog(
-            this.getMediaDialogProps({ editingElement: el })
+            this.getMediaDialogProps({ editingElement: el }),
+            this.editable
         );
     }
     getMediaDialogProps({ editingElement }) {
@@ -569,7 +570,10 @@ export class ToggleBodyBgImageAction extends BuilderAction {
             save: async (imageEl) => {
                 const { type: currentType, image: currentImage } = this.getCurrentConfig();
                 const oldConfig = { type: currentType, image: currentImage };
-                const newConfig = { type: currentType, image: imageEl.src };
+                const newConfig = {
+                    type: currentType,
+                    image: imageEl.dataset.originalSrc || imageEl.getAttribute("src"),
+                };
                 await this.applyConfig(oldConfig, newConfig);
             },
         };
