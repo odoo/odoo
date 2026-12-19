@@ -74,8 +74,8 @@ class TestStockValuationCommon(BaseCommon):
         return credit_note
 
     def _close(self, auto_post=True, at_date=None):
-        action = self.company.action_close_stock_valuation(at_date=at_date, auto_post=auto_post)
-        return action['res_id'] and self.env['account.move'].browse(action['res_id'])
+        action = self.company.sudo().action_close_stock_valuation(at_date=at_date, auto_post=auto_post)
+        return action['res_id'] and self.env['account.move'].sudo().browse(action['res_id'])
 
     def _use_price_diff(self):
         # SETUP: account.account master-data -> sudo
