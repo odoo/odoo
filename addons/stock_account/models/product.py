@@ -213,14 +213,11 @@ class ProductProduct(models.Model):
                     groupby=['product_id'],
                     aggregates=['id:recordset']
                 )
-                # Collect all lots and trigger batch computation of total_value
-                env['stock.lot'].browse(
-                        lot.id
-                        for _, lots in lots_by_product
-                        for lot in lots
-                ).mapped('total_value')
+                # Replay lot history once for the whole batch instead of once per ORM prefetch window.
+                all_lots = env['stock.lot'].concat(*(lots for _, lots in lots_by_product))
+                values, _ = all_lots._get_value_by_lot_id()
                 for product, lots in lots_by_product:
-                    value = sum(lots.mapped('total_value'))
+                    value = sum(values[lot.id] for lot in lots)
                     std_price_by_product_id[product.id] = value / product.qty_available if product.qty_available else product.standard_price
                     total_value_by_product_id[product.id] = value
 
@@ -426,7 +423,7 @@ class ProductProduct(models.Model):
             return {lot.product_id.id: lot_avg_cost[lot.id]}, {lot.product_id.id: lot_value[lot.id]}
         return std_price_by_product_id, value_by_product_id
 
-    def _run_average_batch_lot(self, at_date=None, lots=None, force_recompute=False):
+    def _run_average_batch_lot(self, at_date=None, lots=None, force_recompute=False, lot_only=False):
         lots = lots or self.env['stock.lot']
         if not at_date and not force_recompute:
             std_price_by_product_id = {p.id: p.standard_price for p in self}
@@ -462,16 +459,23 @@ class ProductProduct(models.Model):
         if oldest_manual_value and all(manual_value_dates):
             moves_domain &= Domain([('date', '>=', oldest_manual_value)])
 
+        # Lot costs and values are computed independently of the product replay.
+        # Skip it only after applying product revaluations to lots and determining the move cutoff.
+        if lot_only:
+            product_value_by_product = {}
         products_with_manual_value = self.env['product.product'].concat(*product_value_by_product.keys())
         qty_by_product_id = {
             product.id: product.qty_available
             for product in products_with_manual_value.with_context(to_date=oldest_manual_value, skip_in_progress=True, allowed_company_ids=self.env.company.ids)
         }
-        lots_with_manual_value = self.env['stock.lot'].concat(*product_value_by_lot.keys())
-        qty_by_lot_id = {
-            lot.id: lot.product_qty
-            for lot in lots_with_manual_value.with_context(to_date=oldest_manual_value, skip_in_progress=True, allowed_company_ids=self.env.company.ids)
-        }
+        lots_with_manual_value = self.env['stock.lot'].concat(
+            *(lot for lot, pv in product_value_by_lot.items() if pv)
+        )
+        qty_by_lot = lots_with_manual_value.with_context(
+            to_date=oldest_manual_value,
+            skip_in_progress=True,
+            allowed_company_ids=self.env.company.ids,
+        )._get_product_qty_by_lot() if lots_with_manual_value else {}
 
         # --- Product-level state initialization ---
         std_price_by_product_id = {}
@@ -495,7 +499,7 @@ class ProductProduct(models.Model):
         for lot, pv in product_value_by_lot.items():
             if not pv:
                 continue
-            quantity = qty_by_lot_id.get(lot.id, 0.0)
+            quantity = qty_by_lot.get(lot, 0.0)
             lot_quantity[lot.id] = quantity
             lot_avg_cost[lot.id] = pv.value
             lot_value[lot.id] = pv.value * quantity
@@ -558,6 +562,7 @@ class ProductProduct(models.Model):
 
             return quantity, average_cost, value
 
+        lot_ids = set(lots.ids)
         # Limit the memory usage since it's possible to have millions of stock.move
         for moves_batch in split_every(batch_size, moves.ids):
             moves_batch = self.env['stock.move'].browse(moves_batch)
@@ -568,13 +573,14 @@ class ProductProduct(models.Model):
                 qty_by_lot = valued_qty_by_move_by_lot.get(move.id, {})
                 move_valued_qty = qty_by_lot.get(False, 0.0)
 
-                quantity_by_product_id[product.id], std_price_by_product_id[product.id], value_by_product_id[product.id] = replay_move(
-                    move, product, move_valued_qty,
-                )
+                if not lot_only:
+                    quantity_by_product_id[product.id], std_price_by_product_id[product.id], value_by_product_id[product.id] = replay_move(
+                        move, product, move_valued_qty,
+                    )
 
                 if lots:
                     for lot, lot_qty in qty_by_lot.items():
-                        if not lot or not lot_qty or lot not in lots:
+                        if not lot or not lot_qty or lot.id not in lot_ids:
                             continue
                         lot_quantity[lot.id], lot_avg_cost[lot.id], lot_value[lot.id] = replay_move(
                             move, product, move_valued_qty, lot=lot, lot_valued_qty=lot_qty,

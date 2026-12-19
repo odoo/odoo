@@ -25,6 +25,20 @@ class StockLot(models.Model):
         """Compute totals of multiple svl related values"""
         company_id = self.env.company
         self.company_currency_id = company_id.currency_id
+        total_value_by_lot_id, valued_quantity_by_lot_id = self._get_value_by_lot_id()
+        for lot in self:
+            lot.total_value = total_value_by_lot_id[lot.id]
+            quantity = valued_quantity_by_lot_id[lot.id]
+            lot.avg_cost = total_value_by_lot_id[lot.id] / quantity if quantity else 0
+
+    def _get_value_by_lot_id(self):
+        """Return two dictionaries keyed by lot ID, one for total values and one for valued quantities.
+
+        Valuing all lots together lets product valuation replay AVCO moves once
+        per company without computing ``total_value`` in separate prefetch batches.
+        """
+        if not self:
+            return {}, {}
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
@@ -38,13 +52,18 @@ class StockLot(models.Model):
                 at_date=at_date,
                 force_recompute=True,
                 lots=avco_lots,
+                lot_only=True,
             )
+            qty_by_lot = lots._get_product_qty_by_lot()
+            available_by_lot = qty_by_lot
+            if lots.env.context.get('warehouse_id'):
+                available_by_lot = lots.with_context(warehouse_id=False)._get_product_qty_by_lot()
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
                 valuated_product = lot.product_id
-                qty_valued = lot.product_qty
-                qty_available = lot.with_context(warehouse_id=False).product_qty
+                qty_valued = qty_by_lot.get(lot, 0.0)
+                qty_available = available_by_lot.get(lot, 0.0)
                 if valuated_product.uom_id.is_zero(qty_valued):
                     continue
                 elif valuated_product.cost_method == 'standard' or valuated_product.uom_id.is_zero(qty_available):
@@ -61,10 +80,7 @@ class StockLot(models.Model):
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
 
-        for lot in self:
-            lot.total_value = total_value_by_lot_id[lot.id]
-            quantity = valued_quantity_by_lot_id[lot.id]
-            lot.avg_cost = total_value_by_lot_id[lot.id] / quantity if quantity else 0
+        return total_value_by_lot_id, valued_quantity_by_lot_id
 
     # TODO: remove avg cost column in master and merge the two compute methods
     def _compute_avg_cost(self):
@@ -99,6 +115,7 @@ class StockLot(models.Model):
         _, _, std_price_by_lot_id, _ = avco_lots.product_id._run_average_batch_lot(
             lots=avco_lots,
             force_recompute=True,
+            lot_only=True,
         )
         for lot in lots:
             lot = lot.with_context(disable_auto_revaluation=True)
