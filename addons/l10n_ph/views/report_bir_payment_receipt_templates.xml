@@ -6,9 +6,11 @@
     -->
     <template id="report_bir_payment_receipt_document" inherit_id="account.report_payment_receipt_document" primary="True">
         <!-- The document title is significantly bigger than, and separate from, the Odoo sequence. -->
-        <xpath expr="//h3[.//span[@t-field='o.payment_receipt_title']]" position="replace">
-            <h3 class="text-uppercase fs-1 mb-0"><span t-field="o.payment_receipt_title">Payment Receipt</span></h3>
-            <span class="fs-5 d-block mt-1" t-field="o.name">PBNK1/2026/00001</span>
+        <xpath expr="//t[@t-set='layout_document_title']" position="replace">
+            <t t-set="layout_document_title">
+                <span class="text-uppercase fs-1" t-field="o.payment_receipt_title">Payment Receipt</span>
+                <span class="fs-5" t-field="o.name">PBNK1/2026/00001</span>
+            </t>
         </xpath>
 
         <!-- The payer is labelled as such. -->
