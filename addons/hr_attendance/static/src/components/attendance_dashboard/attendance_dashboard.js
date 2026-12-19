@@ -1,8 +1,9 @@
-import { Component, onWillStart, proxy, t, useOnChange, useProps } from "@odoo/owl";
+import { Component, onWillStart, proxy, t, useOnChange, usePlugin, useProps } from "@odoo/owl";
 import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
 import { KeepLast } from "@web/core/utils/concurrency";
-import { useBus, useService } from "@web/core/utils/hooks";
+import { useBus } from "@web/core/utils/hooks";
+import { ORM } from "@web/core/orm_plugin";
 
 /**
  * Clickable counters in the control panel of the attendance views, each toggling a filter of the
@@ -18,7 +19,7 @@ export class AttendanceDashboard extends Component {
     props = useProps({ list: t.any().optional(), model: t.any().optional() });
 
     setup() {
-        this.orm = useService("orm");
+        this.orm = usePlugin(ORM);
         this.keepLast = new KeepLast();
         this.state = proxy({ counts: {}, activeFilterIds: [] });
         useBus(this.env.searchModel, "update", () => this.updateActiveFilters());

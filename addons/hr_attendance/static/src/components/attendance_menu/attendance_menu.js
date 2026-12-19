@@ -5,13 +5,17 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { rpc, ConnectionLostError } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
+import { ActionPlugin } from "@web/webclient/actions/action_plugin";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { formatFloatTime, formatDateTime } from "@web/views/fields/formatters";
 import { getPropertyFieldInfo } from "@web/views/fields/field";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { Record } from "@web/model/record";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { useSubEnv } from "@web/owl2/utils";
+import { useEnv, useSubEnv } from "@web/owl2/utils";
 import { AttendanceInlineForm } from "@hr_attendance/components/attendance_inline_form/attendance_inline_form";
 import { AttendanceVideoStream } from "@hr_attendance/components/attendance_video_stream/attendance_video_stream";
 import { LazySessionPlugin } from "@web/webclient/lazy_session_plugin";
@@ -34,13 +38,14 @@ export class ActivityMenu extends Component {
     static template = "hr_attendance.attendance_menu";
 
     setup() {
-        this.ui = useService("ui");
-        this.action = useService("action");
+        this.ui = usePlugin(UIPlugin);
+        this.action = usePlugin(ActionPlugin);
         this.lazySession = usePlugin(LazySessionPlugin);
-        this.notification = useService("notification");
-        this.dialogService = useService("dialog");
-        const { services } = this.env;
-        const datetimePicker = services.datetime_picker;
+        this.notification = usePlugin(NotificationPlugin);
+        this.dialogService = usePlugin(DialogPlugin);
+        this.globalBus = usePlugin(GlobalBusPlugin);
+        const datetimePicker = useService("datetime_picker");
+        const { services } = useEnv();
         const attendanceDateTimePicker = Object.create(datetimePicker);
         // Keep datetime picker popovers within the dropdown scope.
         attendanceDateTimePicker.create = (params, options) =>
@@ -71,7 +76,7 @@ export class ActivityMenu extends Component {
         this.attendanceRecord = null;
         this.dropdown = useDropdownState();
         // opened by the Attendances app of the users who do not manage attendances
-        useBus(this.env.bus, "HR_ATTENDANCE:OPEN_SYSTRAY", () => this.dropdown.open());
+        useBus(this.globalBus.bus, "HR_ATTENDANCE:OPEN_SYSTRAY", () => this.dropdown.open());
 
         onWillStart(() => {
             this.lazySession.getValue("attendance_check_in_ability", (hasAbility) => {
@@ -458,10 +463,10 @@ export class ActivityMenu extends Component {
  * in/out panel of the systray over the current screen (a bottom sheet on touch devices).
  */
 function openAttendanceHome() {
-    const action = useService("action");
-    const ui = useService("ui");
+    const action = usePlugin(ActionPlugin);
+    const ui = usePlugin(UIPlugin);
     const bus = usePlugin(GlobalBusPlugin).bus;
-    if (!ui.isSmall) {
+    if (!ui.isSmall()) {
         return "hr_attendance.hr_attendance_my_action";
     }
     bus.trigger("HR_ATTENDANCE:OPEN_SYSTRAY");
