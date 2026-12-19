@@ -2232,6 +2232,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_to': 20,
         })
         self.assertEqual(irregular_leave.duration_display, '6:12 hours')
+        self.assertEqual(irregular_leave.number_of_days, 1.07)
 
         irregular_leave2 = self.env['hr.leave'].with_user(self.user_employee_id).create({
             'name': 'Wednesday To Friday',
@@ -2243,6 +2244,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_hour_to': 9,
         })
         self.assertEqual(irregular_leave2.duration_display, '8:36 hours')
+        self.assertEqual(irregular_leave2.number_of_days, 1.394)
 
     def test_time_off_creation_without_allocation(self):
         work_entry_type = self.env['hr.work.entry.type'].create({
@@ -3224,7 +3226,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             form.work_entry_type_id = self.holidays_type_hours
             form.request_date_hour_from = self._utc(datetime(2030, 9, 3, 9, 0))
             form.request_date_hour_to = self._utc(datetime(2030, 9, 3, 12, 0))
-        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.5}])
+        self.assertRecordValues(form.record, [{'number_of_hours': 3, 'number_of_days': 0.375}])
 
     def test_a_write_that_moves_one_bound_answers_the_other(self):
         """ A save has nothing of the pair in cache: the bound the client did not write
