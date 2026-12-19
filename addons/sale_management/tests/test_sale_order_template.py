@@ -177,3 +177,24 @@ class TestSaleOrderTemplate(SaleManagementCommon):
             order_form.partner_id = self.partner
             order_form.sale_order_template_id = template
         self.assertRecordValues(order_form.record.order_line, expected_values)
+
+    def test_template_journal_of_order_company(self):
+        """The invoicing journal of a shared template is company dependent: the one of the order
+        company must be used, not the one of the current company."""
+        other_journal = self.env['account.journal'].sudo().create({
+            'name': "Other Company Sales",
+            'code': 'OSJ',
+            'type': 'sale',
+            'company_id': self.other_company.id,
+        })
+        self.empty_order_template.company_id = False
+        self.empty_order_template.with_company(self.other_company).journal_id = other_journal
+        self.env.user.company_ids |= self.other_company
+
+        order = self.env['sale.order'].create({
+            'partner_id': self.partner.id,
+            'company_id': self.other_company.id,
+            'sale_order_template_id': self.empty_order_template.id,
+        })
+
+        self.assertEqual(order.journal_id, other_journal)
