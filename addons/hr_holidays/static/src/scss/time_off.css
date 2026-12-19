@@ -196,6 +196,20 @@
                 flex-wrap: wrap;
                 align-items: baseline;
             }
+            .o_hr_holidays_value > .o_hr_holidays_name {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+            .o_hr_holidays_value > .o_hr_holidays_name + .o_hr_holidays_card { /* Amount */
+                width: 7rem;
+            }
+            .o_hr_holidays_value > .o_hr_holidays_button {
+                box-sizing: content-box;
+                min-width: 14rem;
+            }
+            .o_hr_holidays_name .o_many2one > span {
+                white-space: normal;
+            }
         }
     }
 
