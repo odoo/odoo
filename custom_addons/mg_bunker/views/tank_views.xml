@@ -1,0 +1,7 @@
+<odoo>
+<record id="tank_list" model="ir.ui.view"><field name="name">mg.bunker.tank.list</field><field name="model">mg.bunker.tank</field><field name="arch" type="xml"><list><field name="code"/><field name="name"/><field name="vessel_id"/><field name="product_id"/><field name="capacity"/><field name="uom_id"/><field name="company_id" groups="base.group_multi_company"/></list></field></record>
+<record id="tank_form" model="ir.ui.view"><field name="name">mg.bunker.tank.form</field><field name="model">mg.bunker.tank</field><field name="arch" type="xml"><form string="سجل خزان الوقود"><sheet><div class="alert alert-info">السعة مواصفة فنية وليست رصيد وقود. لا ينشئ هذا السجل حركة مخزون أو قيدًا محاسبيًا.</div><group><field name="name"/><field name="code"/><field name="vessel_id" readonly="id"/><field name="product_id" readonly="id"/><field name="capacity"/><field name="uom_id" readonly="id"/><field name="specification_reference"/><field name="active"/><field name="company_id" groups="base.group_multi_company"/></group></sheet><chatter/></form></field></record>
+<record id="action_tanks" model="ir.actions.act_window"><field name="name">خزانات الوقود البحري</field><field name="res_model">mg.bunker.tank</field><field name="view_mode">list,form</field></record>
+<menuitem id="menu_bunker" name="الوقود البحري" parent="mg_maritime_core.menu_maritime_root" sequence="45" groups="mg_logistics_core.group_logistics_user"/>
+<menuitem id="menu_tanks" name="سجل الخزانات" parent="menu_bunker" action="action_tanks"/>
+</odoo>

@@ -175,3 +175,8 @@ The suite now selects `mg_voyage_control`; it selects `mg_voyage_estimation` tra
 ## MG-SP06 dependency boundary
 
 `mg_general_cargo` depends on the retained voyage-control/commercial/governance closure and native `stock` for `stock.package.type`. It extends shipment/line/allocation and existing hold/hatch masters rather than importing higher cargo logic into a lower anchor. The suite selects the new bridge and receives voyage-control transitively. Source units, cargo observations and private evidence do not add an inventory ownership or accounting subledger. Full maritime accounting, budget, agency, bunker and integration consumers remain higher future boundaries.
+
+
+## اعتماديات شريحة سجل الخزانات
+
+`mg_bunker → mg_maritime_security → mg_maritime_governance → mg_maritime_core`. لا اعتماد عكسي؛ الوحدة اختيارية ولم تضاف لحزمة التثبيت الشاملة.

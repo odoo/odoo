@@ -1,5 +1,6 @@
 flowchart TD
   %% Generated from manifests; arrows run dependency --> consumer.
+  mg_bunker["mg_bunker"]
   mg_chartering["mg_chartering"]
   mg_container["mg_container"]
   mg_general_cargo["mg_general_cargo"]
@@ -24,6 +25,7 @@ flowchart TD
   mg_voyage["mg_voyage"]
   mg_voyage_control["mg_voyage_control"]
   mg_voyage_estimation["mg_voyage_estimation"]
+  mg_maritime_security --> mg_bunker
   mg_vessel_management --> mg_chartering
   mg_shipment --> mg_container
   mg_voyage_control --> mg_general_cargo
