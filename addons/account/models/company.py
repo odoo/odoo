@@ -1514,7 +1514,10 @@ class ResCompany(models.Model):
             inventory_data = self.env.context.get('inventory_data')
         else:
             inventory_data = self.get_inventory_value(at_date)
-        accounting_data = self.get_inventory_accounting_value(at_date)
+        if 'accounting_data' in self.env.context:
+            accounting_data = self.env.context['accounting_data']
+        else:
+            accounting_data = self.get_inventory_accounting_value(at_date)
 
         amls_vals_list = []
         accounts = inventory_data.keys() | accounting_data.keys()
