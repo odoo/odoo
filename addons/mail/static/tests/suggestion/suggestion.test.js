@@ -303,6 +303,25 @@ test('display channel mention suggestions on typing "#"', async () => {
     await contains(".o-mail-Composer-suggestionList .o-open");
 });
 
+test('archived channels are not suggested on typing "#"', async () => {
+    const pyEnv = await startServer();
+    const [channelId, archivedChannelId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Archived channel" },
+    ]);
+    await start();
+    await openDiscuss(channelId);
+    await insertText(".o-mail-Composer-input", "#");
+    await contains(".o-mail-Composer-suggestion", { count: 2 });
+    await contains(".o-mail-Composer-suggestion", { text: "Archived channel" });
+    await contains(".o-mail-DiscussSidebarChannel", { text: "Archived channel" });
+    pyEnv["discuss.channel"].write([archivedChannelId], { active: false });
+    await contains(".o-mail-DiscussSidebarChannel", { text: "Archived channel", count: 0 });
+    await insertText(".o-mail-Composer-input", "#", { replace: true });
+    await contains(".o-mail-Composer-suggestion", { count: 1 });
+    await contains(".o-mail-Composer-suggestion", { text: "General" });
+});
+
 test("mention a channel", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
