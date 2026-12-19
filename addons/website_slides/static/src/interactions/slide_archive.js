@@ -26,20 +26,6 @@ export class SlideArchive extends Interaction {
                 const isArchived = await this.waitFor(rpc("/slides/slide/archive", { slide_id: slideId, }));
                 if (isArchived) {
                     this.el.closest(".o_wslides_slides_list_slide")?.remove();
-                    const categories = document.querySelectorAll(".o_wslides_slide_list_category");
-                    for (const category of categories) {
-                        const categoryHeaderEl = category.querySelector(".o_wslides_slide_list_category_header");
-                        const categorySlideEl = category.querySelector(".o_wslides_slides_list_slide:not(.o_not_editable)");
-                        const emptyFlagContainerEl = categoryHeaderEl.querySelector(".o_wslides_slides_list_drag");
-                        const emptyFlagEl = emptyFlagContainerEl.querySelector("small");
-
-                        if (!categorySlideEl && !emptyFlagEl) {
-                            const smallEl = document.createElement("small");
-                            smallEl.classList.add("ms-1", "text-muted", "fw-bold");
-                            smallEl.innerText = _t("(empty)");
-                            this.insert(smallEl, emptyFlagContainerEl);
-                        }
-                    }
                 }
             },
             cancel: () => { },

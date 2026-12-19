@@ -2,6 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.tools import format_amount
 
 
 class SlideChannel(models.Model):
@@ -75,6 +76,19 @@ class SlideChannel(models.Model):
         action = self.env["ir.actions.actions"]._for_xml_id("website_sale_slides.sale_report_action_slides")
         action['domain'] = [('product_id', 'in', self.product_id.ids)]
         return action
+
+    def _search_render_results(self, fetch_fields, mapping, icon, limit):
+        """Add the price to the search metadata of the courses the visitor can buy, as on their page."""
+        results_data = super()._search_render_results(fetch_fields, mapping, icon, limit)
+        # search the products to apply ACLs on published status, to avoid access errors
+        products = self.env['product.product'].search([('id', 'in', self.product_id.ids), ('website_published', '=', True)])
+        for channel, data in zip(self, results_data):
+            if channel.enroll != 'payment' or channel.is_member or channel.product_id not in products:
+                continue
+            combination_info = channel.product_id._get_combination_info_variant()
+            price = format_amount(self.env, combination_info['price'], combination_info['currency'])
+            data['search_item_metadata'] = ' · '.join(filter(None, [data['search_item_metadata'], price]))
+        return results_data
 
     def _build_course_detail_jsonld_vals(self):
         vals = super()._build_course_detail_jsonld_vals()
