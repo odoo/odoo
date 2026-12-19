@@ -10,7 +10,7 @@ from pytz import timezone
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_round, lazy, str2bool
+from odoo.tools import float_round, formatLang, lazy, str2bool
 
 
 def _generate_random_reward_code():
@@ -1368,7 +1368,11 @@ class SaleOrder(models.Model):
                 elif not minimum_amount_matched:
                     program_result['error'] = _(
                         "To take advantage of this offer, your order must include at least %(amount)s %(currency)s of the eligible products.",
-                        amount=min(program.rule_ids.mapped('minimum_amount')),
+                        amount=formatLang(
+                            self.env,
+                            min(program.rule_ids.mapped('minimum_amount')),
+                            digits=program.currency_id.decimal_places,
+                        ),
                         currency=program.currency_id.name,
                     )
                 elif not product_qty_matched:
