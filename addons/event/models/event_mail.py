@@ -375,7 +375,7 @@ class EventMailScheduler(models.Model):
     def _warn_template_error(self, scheduler, exception):
         # We warn ~ once by hour ~ instead of every 10 min if the interval unit is more than 'hours'.
         if random.random() < 0.1666 or scheduler.interval_unit in ('now', 'hours'):
-            ex_s = exception_to_unicode(exception)
+            ex_s = exception_to_unicode(exception) or repr(exception)
             try:
                 event, template = scheduler.event_id, scheduler.template_ref
                 emails = list(set([event.organizer_id.email, event.user_id.email, template.write_uid.email]))
@@ -427,15 +427,22 @@ You receive this email because you are:
             '|', ('interval_type', '!=', 'after_sub'), ('event_id.date_end', '>', self.env.cr.now()),
         ])
 
+        can_commit = autocommit and not getattr(threading.current_thread(), 'testing', False)
         for scheduler in schedulers:
+            event_id = scheduler.event_id.id
             try:
                 # Prevent a mega prefetch of the registration ids of all the events of all the schedulers
                 self.browse(scheduler.id).execute()
             except Exception as e:
-                _logger.exception(e)
-                self.env.invalidate_all()
+                _logger.exception("Failed to run scheduler ID %s (event ID %s)", scheduler.id, event_id)
+                if can_commit:
+                    # schedulers commit after each batch, with their progress: roll back
+                    # the failed batch, otherwise its mails are kept and sent again later
+                    self.env.cr.rollback()
+                else:
+                    self.env.invalidate_all()
                 self._warn_template_error(scheduler, e)
-            else:
-                if autocommit and not getattr(threading.current_thread(), 'testing', False):
-                    self.env.cr.commit()
+
+            if can_commit:
+                self.env.cr.commit()
         return True
