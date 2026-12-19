@@ -30,7 +30,7 @@
                 <SearchInput inputClassNames="'o-py-1_5'" inputRef="this.searchInputRef" search="this.search" placeholder.translate="Search by name or email" autofocus="true" onClear="() => this.onClearSearch()"/>
             </div>
         </div>
-        <div class="o-mail-FollowerList-list o-scrollbar-thin overflow-y-auto" t-ref="this.listRef">
+        <div class="o-mail-FollowerList-list overflow-y-auto" t-ref="this.listRef">
             <div t-if="this.followerListView.followers.length" class="d-flex flex-column gap-1">
                 <Follower t-foreach="this.followerListView.followers" t-as="follower" t-key="follower.id" follower="follower" onFollowerChanged="this.props.onFollowerChanged"/>
                 <button type="button" t-if="!this.followersFullyLoaded()" t-key="this.followerListView.followers.length" class="o-navigable btn btn-link" t-on-click="() => this.loadFollowers()" t-ref="this.loadMoreRef">Load more</button>

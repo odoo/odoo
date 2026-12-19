@@ -13,27 +13,6 @@ import { _t } from "@web/core/l10n/translation";
 /** How far in from the edge of the panel, in px, the grip covers what is under it. */
 const GRIP_REACH = 12;
 
-let scrollbarWidth;
-let scrollbarWidthPixelRatio;
-
-/**
- * The space the browser keeps for a vertical scrollbar: none for an overlay one (e.g. Firefox,
- * macOS). The same for every element, it only changes with the zoom, which changes the device
- * pixel ratio.
- */
-function getScrollbarWidth() {
-    if (scrollbarWidthPixelRatio !== window.devicePixelRatio) {
-        scrollbarWidthPixelRatio = window.devicePixelRatio;
-        const probe = document.createElement("div");
-        probe.style.cssText =
-            "position: absolute; visibility: hidden; overflow-y: scroll; width: 100px;";
-        document.body.append(probe);
-        scrollbarWidth = probe.offsetWidth - probe.clientWidth;
-        probe.remove();
-    }
-    return scrollbarWidth;
-}
-
 function useResizablePanel({ props, folded, isFolded, containerRef, handleRef, foldedRef }) {
     let isChangingSize = false;
     let grabOffset = 0;
@@ -90,11 +69,6 @@ function useResizablePanel({ props, folded, isFolded, containerRef, handleRef, f
         if (!props.resizable || isFolded()) {
             return;
         }
-        const container = containerRef();
-        container.style.setProperty(
-            "--o-resizable-panel-scrollbar-width",
-            `${getScrollbarWidth()}px`
-        );
         const width = computeFinalWidth(preferredWidth);
         if (width !== currentWidth) {
             applyWidth(width);
@@ -343,14 +317,8 @@ export class ResizablePanel extends Component {
         });
     }
 
-    /**
-     * Rendered on each new panel element: it is at its width before anything measures it. The
-     * content can keep the space of its scrollbar with `--o-resizable-panel-scrollbar-width`.
-     */
+    /** Rendered on each new panel element: it is at its width before anything measures it. */
     getStyle() {
-        return [
-            `width: ${this.resizablePanel.getWidth()}px`,
-            `--o-resizable-panel-scrollbar-width: ${getScrollbarWidth()}px`,
-        ].join("; ");
+        return `width: ${this.resizablePanel.getWidth()}px`;
     }
 }

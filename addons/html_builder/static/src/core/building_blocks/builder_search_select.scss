@@ -84,11 +84,8 @@
 .o_hb_selectMenu_dropdown {
     --SelectMenu-padding: 0;
 
-    /* Besides the horizontal padding ($o-hb-row-padding-left + map-get($spacers, 2)),
-       we also need to reduce the width by an extra “Spacer 2” to compensate for the
-       editor’s scrollbar. */
-    width: o-to-rem($o-we-sidebar-width) - (2 * map-get($spacers, 2)) - o-to-rem($o-hb-row-padding-left);
-    scrollbar-color: var(--o-we-bg-lightest) var(--o-we-bg-darker);
+    /* The width of the editor, without its horizontal padding. */
+    width: o-to-rem($o-we-sidebar-width) - map-get($spacers, 2) - o-to-rem($o-hb-row-padding-left);
 
     .o_filtered_text {
         --SelectMenu__filteredText-bg-color: color-mix(in srgb, var(--o-we-color-accent) 25%, transparent);
