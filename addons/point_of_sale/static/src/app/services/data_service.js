@@ -720,10 +720,6 @@ export class PosData {
     }
 
     async missingRecursive(recordMap, idsMap = {}, acc = {}) {
-        if (this.network.offline) {
-            return acc;
-        }
-
         const missingRecords = {};
         const recordInMapByModelIds = Object.entries(recordMap).reduce((acc, [model, records]) => {
             acc[model] = new Set(records.map((r) => r.id));
@@ -777,6 +773,10 @@ export class PosData {
                     }
                 }
             }
+        }
+
+        if (this.network.offline) {
+            return acc;
         }
 
         const newRecordMap = {};
@@ -868,6 +868,9 @@ export class PosData {
     }
 
     async checkAndDeleteMissingOrders(results) {
+        if (this.network.offline) {
+            return;
+        }
         if (results && results["pos.order"]) {
             const ids = new Set(results["pos.order"].filter((o) => o.isSynced).map((o) => o.id));
             if (ids.size) {
