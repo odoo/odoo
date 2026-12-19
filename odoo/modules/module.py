@@ -17,6 +17,7 @@ from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping
 from os.path import join as opj
 
+import odoo.i18n
 import odoo.release as release
 import odoo.tools as tools
 import odoo.upgrade
@@ -161,6 +162,11 @@ def initialize_sys_path() -> None:
         if up not in odoo.upgrade.__path__:
             odoo.upgrade.__path__.append(up)
 
+    # hook odoo.i18n on i18n-path
+    for path in tools.config['i18n_path']:
+        if path not in odoo.i18n.__path__:
+            odoo.i18n.__path__.append(path)
+
     # create decrecated module alias from odoo.addons.base.maintenance.migrations to odoo.upgrade
     spec = importlib.machinery.ModuleSpec("odoo.addons.base.maintenance", None, is_package=True)
     maintenance_pkg = importlib.util.module_from_spec(spec)
@@ -172,6 +178,7 @@ def initialize_sys_path() -> None:
     if not getattr(initialize_sys_path, 'called', False):  # only initialize once
         odoo.addons.__path__._path_finder = lambda *a: None  # prevent path invalidation
         odoo.upgrade.__path__._path_finder = lambda *a: None  # prevent path invalidation
+        odoo.i18n.__path__._path_finder = lambda *a: None  # prevent path invalidation
         sys.meta_path.insert(0, UpgradeHook())
         initialize_sys_path.called = True  # type: ignore
 
