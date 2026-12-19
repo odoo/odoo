@@ -6,6 +6,7 @@ import logging
 from odoo import api, Command, models, fields
 from odoo.addons.sms.tools.sms_tools import sms_content_to_rendered_html
 from odoo.tools import html2plaintext
+from odoo.tools.mail import LEGACY_MARKS
 
 _logger = logging.getLogger(__name__)
 
@@ -170,7 +171,7 @@ class MailThread(models.AbstractModel):
         sms_all = self.env['sms.sms'].sudo()
 
         # pre-compute SMS data
-        body = sms_content or html2plaintext(message.body)
+        body = sms_content or html2plaintext(message.body, inline_marks=LEGACY_MARKS)
         sms_base_vals = {
             'body': body,
             'mail_message_id': message.id,
