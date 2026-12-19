@@ -1,0 +1,95 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp08_test_local_ui",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_laytime_claims",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "0ee8a820833cf4c0d586d07882cf626faf25ebbbae9e1f7de8be72646f067678",
+  "started_at_utc": "2026-12-16T12:03:34.394814+00:00",
+  "scope": "Distinct physical PostgreSQL connections, native ORM and ordinary actors; synthetic NONBANK offsets only.",
+  "races": {
+    "first_claim_anchor": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry": "UserError"
+    },
+    "recognition_before_child_edit": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry": "UserError"
+    },
+    "child_edit_before_recognition": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry_reads_changed_maturity": true
+    },
+    "whole_invoice_deduplication": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry": "UserError"
+    },
+    "settlement_before_unreconciliation": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry": "UserError",
+      "bank_execution_certified": false
+    },
+    "agreement_versions": {
+      "passed": true,
+      "backend_pids": [
+        1416,
+        1440
+      ],
+      "stale_result": "SerializationFailure",
+      "fresh_retry_versions": [
+        1,
+        2
+      ]
+    }
+  },
+  "cleanup": {
+    "synthetic_company_and_users_archived": true,
+    "no_account_payments_or_stock_moves": true,
+    "native_nonbank_ledger_history_preserved": true
+  },
+  "custom_source_sha256": "0ee8a820833cf4c0d586d07882cf626faf25ebbbae9e1f7de8be72646f067678",
+  "completed_at_utc": "2026-12-16T12:04:07.913291+00:00"
+}

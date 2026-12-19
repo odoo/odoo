@@ -99,3 +99,10 @@ Reconstruct native claim preparation, independently approved agreements, immutab
 ### SP08 followup verification work
 
 Native d649dfba source passed 445/445 maritime and 476/476 mixed clean/upgrade, retained five physical calculation races and SP07 source/PDF preservation in CI run49737806585. Add six claim/accounting races, eight native bilingual desktop/mobile workflows, exact SP08 preservation, Arabic claim terms and requirement/model/workflow mappings. Followup additions await actual CI; no full phase/Enterprise/UAT acceptance is asserted.
+
+
+## التحقق النهائي المحلي للمرحلة الثامنة
+
+اجتازت الشيفرة المشتركة الفعلية في Odoo 19 اختبارات التثبيت والترقية: 445/445 للحزمة البحرية و476/476 للحزمة المشتركة، دون إخفاقات. اجتازت مسارات المطالبات الثمانية بالعربية والإنجليزية على الهاتف والحاسوب، وستة اختبارات تزامن باتصالات PostgreSQL مستقلة، وحفظ السجلات السابقة من الإصدار المرجعي (350 ملفًا مرجعيًا).
+
+الأدلة القابلة للمراجعة في `docs/evidence/sp08-final-common/`. بصمة الإضافات البحرية: `0ee8a820833cf4c0d586d07882cf626faf25ebbbae9e1f7de8be72646f067678`. لا تعني هذه النتائج قبول Enterprise أو Odoo.sh أو قبول المستخدم النهائي. القيود التجارية الأوسع غير المشمولة تظل في سجل المتطلبات؛ المرحلة التاسعة قيد التنفيذ، ولا توجد موافقة نشر إنتاجي.
