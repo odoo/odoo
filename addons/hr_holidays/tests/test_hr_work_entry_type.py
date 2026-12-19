@@ -542,3 +542,41 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         for user, expected in ((self.user_responsible, False), (self.user_hrmanager, True)):
             wizard = self.env['hr.leave.generate.multi.wizard'].with_user(user).new({})
             self.assertEqual(not_selectable_type in wizard.allowed_work_entry_type_ids._origin, expected)
+
+    @freeze_time('2026-06-01')
+    def test_time_off_time_types_sorted_by_allocation_then_code(self):
+        """The time types of a time off list the ones with an allocation first, then by code"""
+        allocated, variant, not_allocated, generic, used_up = self.env['hr.work.entry.type'].create([
+            {'name': 'Allocated', 'code': 'ZZZ.00', 'sequence': 3, 'requires_allocation': True},
+            {'name': 'Variant', 'code': 'AAA.08', 'sequence': 1, 'requires_allocation': False},
+            {'name': 'Not Allocated', 'code': 'AAA.04', 'sequence': 2, 'requires_allocation': True},
+            {'name': 'Generic', 'code': 'AAA.00', 'sequence': 4, 'requires_allocation': False},
+            {'name': 'Used Up', 'code': 'AAA.02', 'sequence': 5, 'requires_allocation': True,
+             'leave_validation_type': 'no_validation', 'request_unit': 'day', 'unit_of_measure': 'day'},
+        ])
+        self.env['hr.leave.allocation'].create([{
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': work_entry_type.id,
+            'number_of_days': number_of_days,
+            'date_from': date(2026, 1, 1),
+        } for work_entry_type, number_of_days in ((allocated, 10), (used_up, 1))])
+        self.env['hr.leave'].create({
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': used_up.id,
+            'request_date_from': date(2026, 6, 2),
+            'request_date_to': date(2026, 6, 2),
+        })
+        types = allocated | variant | not_allocated | generic | used_up
+        WorkEntryType = self.env['hr.work.entry.type'].with_context(employee_id=self.employee_emp_id)
+        self.assertFalse(WorkEntryType.browse(used_up.id).has_valid_allocation)
+        time_off_context = self.env['hr.leave']._fields['work_entry_type_id'].context
+
+        self.assertEqual(
+            WorkEntryType.with_context(**time_off_context).search([('id', 'in', types.ids)]).ids,
+            (used_up | allocated | generic | not_allocated | variant).ids,
+        )
+        self.assertEqual(
+            WorkEntryType.search([('id', 'in', types.ids)]).ids,
+            (variant | not_allocated | allocated | generic | used_up).ids,
+            "Outside of a time off, the time types keep their sequence order",
+        )
