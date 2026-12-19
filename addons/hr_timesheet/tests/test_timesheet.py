@@ -9,12 +9,15 @@ from odoo.fields import Command
 from odoo.tests import tagged, Form, TransactionCase, new_test_user
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class TestCommonTimesheet(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super(TestCommonTimesheet, cls).setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -1290,6 +1293,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertFalse(future_timesheet.exists(), "Future timesheets must be deleted when an employee with a departure date is archived.")
         self.assertFalse(employee_no_wizard.active, "The second employee should be archived.")
         self.assertTrue(future_timesheet_no_wizard.exists(), "Future timesheets must NOT be deleted when an employee is archived without the departure wizard.")
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
 
     def test_timesheet_manager_follows_employee_manager(self):
         manager_1, manager_2 = self.env['hr.employee'].create([{'name': 'Manager 1'}, {'name': 'Manager 2'}])
@@ -1314,3 +1318,141 @@ class TestTimesheet(TestCommonTimesheet):
         })
         self.assertEqual(self.empl_employee.current_version_id, new_version)
         self.assertEqual(timesheet.manager_id, manager_1, "A new current version updates the timesheets")
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+=======
+
+    # task analysis report
+
+    def test_progress_includes_subtasks(self):
+        self.task1.allocated_hours = 2.0
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask One',
+            'project_id': self.project_customer.id,
+            'parent_id': self.task1.id,
+        })
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'project_id': self.project_customer.id,
+            'task_id': subtask.id,
+            'unit_amount': 2.0,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+
+        task_report = self.env['report.project.task.user'].search([('task_id', '=', self.task1.id)])
+        self.assertEqual(len(task_report), 1, "The task should have exactly one row in the task analysis report")
+        self.assertEqual(self.task1.progress, 1.0)
+        self.assertEqual(
+            task_report.progress, self.task1.progress * 100,
+            "The progress in the task analysis report should account for the time spent on the sub-tasks, as the task does",
+        )
+
+    def test_remaining_hours_includes_subtasks(self):
+        self.task1.allocated_hours = 2.0
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask One',
+            'project_id': self.project_customer.id,
+            'parent_id': self.task1.id,
+        })
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'project_id': self.project_customer.id,
+            'task_id': subtask.id,
+            'unit_amount': 2.0,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+
+        task_report = self.env['report.project.task.user'].search([('task_id', '=', self.task1.id)])
+        self.assertEqual(len(task_report), 1, "The task should have exactly one row in the task analysis report")
+        self.assertEqual(self.task1.remaining_hours, 0.0)
+        self.assertEqual(
+            task_report.remaining_hours, self.task1.remaining_hours,
+            "The time remaining in the task analysis report should subtract the time spent on the sub-tasks, as the task does",
+        )
+
+    # task quick create
+
+    def test_create_task_with_valid_expressions(self):
+        # tuple format = (display name, [expected name, expected tags count, expected users count, expected priority, expected planned hours])
+        valid_expressions = {
+            'task A 30H 2.5h #tag1 @user_employee2 2H #tag2 @user_employee 5h !': ('task A', 2, 2, "1", 39.5),
+            'task A 30.H 2.h 1H #tag2 ! @user_employee ! @user_employee2 2.13h !': ('task A 30.H 2.h', 1, 2, "1", 3.13),
+        }
+
+        for expression, values in valid_expressions.items():
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, values)
+
+    def test_create_task_with_invalid_expressions(self):
+        invalid_expressions = (
+            '30H #tag1 @raouf1 @raouf2 !',
+            '30h #tag1 @raouf1 @raouf2 !',
+        )
+
+        for expression in invalid_expressions:
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, (expression, 0, 0, '0', 0))
+
+    # employee delete wizard: it refuses the deletion as long as the employee has
+    # timesheets, and offers to archive the employee instead
+
+    def _open_wizard(self, employees, user):
+        action = employees.with_user(user).action_unlink_wizard()
+        self.assertEqual(action['res_model'], 'hr.employee.delete.wizard')
+        return self.env['hr.employee.delete.wizard'].browse(action['res_id'])
+
+    def test_delete_employee_without_timesheet(self):
+        wizard = self._open_wizard(self.empl_employee2, self.user_manager)
+        self.assertFalse(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_confirm_delete()
+        self.assertFalse(self.empl_employee2.exists(), "The employee should have been deleted")
+
+    def test_archive_employee_with_timesheet(self):
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_archive()
+        self.assertFalse(self.empl_employee.active, "The employee should have been archived")
+        self.assertTrue(self.timesheet.exists(), "The timesheets of the employee should be kept")
+
+    def test_delete_archived_employee_with_timesheet_as_approver(self):
+        """ Once the employee is archived, the only way out is to delete their timesheets,
+            so the wizard gives the approver a way to reach them.
+        """
+        self.empl_employee.action_archive()
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertFalse(wizard.has_active_employee)
+
+        action = wizard.action_open_timesheets()
+        self.assertEqual(
+            self.env['account.analytic.line'].search(action['domain']), self.timesheet,
+            "The action should list the timesheets of the archived employee")
+
+    def test_delete_archived_employee_with_timesheet_without_approval_rights(self):
+        user_hr = new_test_user(
+            self.env, 'user_hr',
+            groups='hr.group_hr_manager,hr_timesheet.group_hr_timesheet_user',
+        )
+        self.empl_employee.action_archive()
+        with self.assertRaises(UserError):
+            self.empl_employee.with_user(user_hr).action_unlink_wizard()
+
+    def test_delete_employees_of_which_only_one_has_timesheets(self):
+        employees = self.empl_employee | self.empl_employee2
+        wizard = self._open_wizard(employees, self.user_manager)
+        self.assertTrue(wizard.has_timesheet, "One of the employees has a timesheet")
+
+        wizard.action_archive()
+        self.assertFalse(employees.filtered('active'), "Both employees should have been archived")
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e

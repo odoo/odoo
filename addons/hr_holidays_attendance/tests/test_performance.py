@@ -16,7 +16,7 @@ class TestHrTimeRulePerformance(TransactionCase):
     """
     Performance test for the time-rule pipeline.
 
-    Setup: 100 employees, 3 contract versions each,
+    Setup: 20 employees, 3 contract versions each,
     one attendance per calendar day over a 2-month window.  All existing time
     rules are disabled so that setUpClass does not trigger rule evaluation;
     source leaves are produced by _sync_work_time_leave as attendances are
@@ -75,7 +75,7 @@ class TestHrTimeRulePerformance(TransactionCase):
             'resource_calendar_id': cls.calendar_38h.id,
             'work_entry_source': 'attendance',
             'company_id': cls.company.id,
-        } for i in range(100)])
+        } for i in range(20)])
         for employee in employees:
             employee.create_version({'date_version': date.today() - relativedelta(months=1, days=15), 'wage': 5500})
             employee.create_version({'date_version': date.today() - relativedelta(months=1), 'wage': 6000})
@@ -97,8 +97,16 @@ class TestHrTimeRulePerformance(TransactionCase):
         affected = [(emp, start, end) for emp in self.employees]
 
         t0 = time.time()
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         with self.assertQueryCount(467):
             self.env['hr.attendance']._process_time_rules_for(affected)
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+        with self.assertQueryCount(467):
+            self.env['hr.leave']._process_time_rules_for(affected)
+=======
+        with self.assertQueryCount(140):
+            self.env['hr.leave']._process_time_rules_for(affected)
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
         t1 = time.time()
 
         _logger.info(

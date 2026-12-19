@@ -14,17 +14,17 @@ class TestAttendanceManager(TransactionCase):
         super().setUpClass()
         cls.env.company.country_id = cls.env.ref('base.us')
         # Create an attendance manager
-        cls.luisa = new_test_user(cls.env, login='luisa', groups='hr_attendance.group_hr_attendance_manager')
+        cls.luisa = new_test_user(cls.env, login='luisa', groups='hr_attendance.group_hr_attendance_manager', context={'no_reset_password': True})
 
         # Create a normal user
-        cls.marc = new_test_user(cls.env, login='marc', groups='base.group_user')
+        cls.marc = new_test_user(cls.env, login='marc', groups='base.group_user', context={'no_reset_password': True})
         cls.marc_employee = cls.env['hr.employee'].create({
             'name': 'Marc Employee',
             'user_id': cls.marc.id,
         })
         cls.marc_employee.attendance_manager_id = cls.marc
 
-        cls.ryan = new_test_user(cls.env, login='ryan', groups='base.group_user')
+        cls.ryan = new_test_user(cls.env, login='ryan', groups='base.group_user', context={'no_reset_password': True})
 
         # Create another employee
         cls.abigail_employee, cls.ryan_employee = cls.env['hr.employee'].create([

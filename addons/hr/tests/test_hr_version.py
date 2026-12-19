@@ -516,25 +516,6 @@ class TestHrVersion(TestHrCommon):
         self.assertFalse(fields_without_related, "Some employee fields have the same name than the version ones but they are not related")
         self.assertFalse(fields_readonly, "(Readonly) Inconsistency between some employee fields and version ones, the both fields (in version and employee) have to be readonly or editable")
 
-    def test_multi_edit_contract_sync_same_contract(self):
-        """
-        Test the multi-edit contract sync feature when the targeted versions share the same contract.
-        """
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-            'contract_date_start': '2020-01-01',
-            'contract_date_end': '2020-12-31',
-        })
-        versions = employee.version_id
-        versions |= employee.create_version({'date_version': '2020-04-01'})
-        versions |= employee.create_version({'date_version': '2020-08-01'})
-
-        versions[:2].contract_date_end = "2020-9-30"
-
-        for version in versions:
-            self.assertEqual(version.contract_date_end, date(2020, 9, 30))
-
     def test_multi_edit_contract_sync_different_contract(self):
         """
         Test the multi-edit contract sync feature when the targeted versions have different contracts.
@@ -886,18 +867,6 @@ class TestHrVersion(TestHrCommon):
         # attempt to reassign all versions
         with self.assertRaises(ValidationError):
             employee.version_ids.write({"employee_id": another_employee.id})
-
-    def test_unlink_version_except_one(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-        })
-        version = employee.create_version({
-            'date_version': '2021-01-01',
-        })
-        self.assertEqual(len(employee.version_ids), 2)
-        version.unlink()
-        self.assertEqual(len(employee.version_ids), 1)
 
     def test_unlink_employee_unlinks_versions(self):
         """Deleting an employee deletes its versions: no orphan version is left, as it

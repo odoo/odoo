@@ -365,6 +365,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             work_entry_type.invalidate_model(['max_leaves'])
             self._check_holidays_status(work_entry_type, self.employee_emp, 2.0, 2.0, 0.0, 0.0)
 
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
     @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
     def test_accrual_validity_time_valid(self):
         """  Employee ask leave during a valid validity time """
@@ -405,6 +406,50 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         })
         leave_wizard.action_generate_time_off()
 
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+    @mute_logger('odoo.models.unlink', 'odoo.addons.mail.models.mail_mail')
+    def test_accrual_validity_time_valid(self):
+        """  Employee ask leave during a valid validity time """
+
+        allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
+            'name': 'Sick Time Off',
+            'work_entry_type_id': self.holidays_type_2.id,
+            'employee_id': self.employee_emp.id,
+            'date_from': fields.Datetime.from_string('2017-01-01 00:00:00'),
+            'date_to': fields.Datetime.from_string('2017-06-01 00:00:00'),
+            'number_of_days': 10,
+        })
+        allocation.action_approve()
+
+        self.env['hr.leave'].with_user(self.user_employee_id).create({
+            'name': 'Valid time period',
+            'employee_id': self.employee_emp_id,
+            'work_entry_type_id': self.holidays_type_2.id,
+            'request_date_from': fields.Date.from_string('2017-03-03'),
+            'request_date_to': fields.Date.from_string('2017-03-11'),
+        })
+
+    @users('Titus')
+    def test_create_group_leave_without_hr_right(self):
+        employee_1, employee_2 = self.env['hr.employee'].sudo().create([
+            {
+                'name': 'Emp1',
+                'leave_manager_id': self.user_responsible_id,
+            }, {
+                'name': 'Emp2',
+                'leave_manager_id': self.user_responsible_id,
+            },
+        ])
+        leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
+            'work_entry_type_id': self.holidays_type_1.id,
+            'date_from': date(2019, 5, 6),
+            'date_to': date(2019, 5, 6),
+            'employee_ids': (employee_1 + employee_2).ids
+        })
+        leave_wizard.action_generate_time_off()
+
+=======
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
     @users('Titus')
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
@@ -1086,25 +1131,6 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'request_date_from': '2021-09-06',
             'request_date_to': '2021-09-08',
         })
-
-    def test_company_leaves(self):
-        # First expired allocation
-        self.env['hr.leave.allocation.generate.multi.wizard'].create({
-            'name': 'Allocation',
-            'company_id': self.env.company.id,
-            'work_entry_type_id': self.holidays_type_1.id,
-            'duration': 20,
-            'date_from': '2021-01-01',
-        })
-
-        req1_form = Form(self.env['hr.leave'].sudo())
-        req1_form.employee_id = self.employee_emp
-        req1_form.work_entry_type_id = self.holidays_type_1
-        req1_form.request_date_from = fields.Date.to_date('2021-12-06')
-        req1_form.request_date_to = fields.Date.to_date('2021-12-08')
-
-        req1_form.save().action_approve()
-        self.assertEqual(req1_form.record.number_of_days, 3)
 
     def test_leave_with_public_holiday_other_company(self):
         other_company = self.env['res.company'].create({

@@ -6,6 +6,8 @@ from odoo import Command
 from odoo.tests import new_test_user, tagged
 from odoo.tests.common import HttpCase, TransactionCase
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class HrHolidaysOvertimeCommon(TransactionCase):
     """Shared setup for overtime time-rule tests."""
@@ -13,7 +15,12 @@ class HrHolidaysOvertimeCommon(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+<<<<<<< 6fa1f36d387554545ba156b531c062e7d487d3da
         cls.env.company.country_id = cls.env.ref('base.us')
+||||||| 6062f40f26a2b7071c8b42b9d22dfd7169ebde97
+=======
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+>>>>>>> 16e4a1ba4d7eb3b47a3536511e70cba1581ba36e
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'name': 'Standard 40h/week',
             'attendance_ids': [
