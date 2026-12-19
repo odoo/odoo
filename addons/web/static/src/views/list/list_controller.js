@@ -562,7 +562,7 @@ export class ListController extends Component {
 
     async beforeExecuteActionButton(clickParams) {
         if (clickParams.special !== "cancel" && this.editedRecord) {
-            return this.editedRecord.save();
+            return this.editedRecord.save({ canSaveOffline: false });
         }
     }
 
