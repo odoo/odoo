@@ -443,6 +443,9 @@ class ThreadedServer(CommonServer):
             # timeout to avoid chrome headless preconnect during tests
             if config['test_enable']:
                 client.settimeout(5)
+            else:
+                sock_timeout = os.environ.get('ODOO_HTTP_SOCKET_TIMEOUT')
+                client.settimeout(float(sock_timeout) if sock_timeout else 2)
 
             http_socket = HTTPSocket(client, address, prelude=prelude)
             http_socket.process_request()
