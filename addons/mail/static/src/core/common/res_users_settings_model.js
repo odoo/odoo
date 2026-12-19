@@ -14,10 +14,20 @@ export class ResUsersSettings extends Record {
     get channelNotifications() {
         return this.channel_notifications === false ? "mentions" : this.channel_notifications;
     }
+    /** @type {boolean} */
+    reaction_notifications;
     volume_settings_ids = fields.Many("res.users.settings.volumes", {
         inverse: "user_setting_id",
     });
     volumeSettingsTimeouts = new Map();
+
+    /** @param {boolean} value */
+    async setReactionNotifications(value) {
+        this.reaction_notifications = value;
+        await this.store.orm.call("res.users.settings", "set_res_users_settings", [[this.id]], {
+            new_settings: { reaction_notifications: value },
+        });
+    }
 
     /**
      * @param {Object} param0
