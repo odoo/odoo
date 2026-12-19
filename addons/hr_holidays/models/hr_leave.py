@@ -9,9 +9,11 @@ from dateutil import rrule
 from dateutil.relativedelta import relativedelta
 from math import ceil, floor
 from markupsafe import Markup
+from typing import NamedTuple
 
 from odoo import api, fields, models
 from odoo.addons.base.models.res_partner import _tz_get
+from odoo.addons.hr_holidays.tools.leave_consumption_utils import LEAVE_CONSUMPTION_PRECISION
 from odoo.addons.resource.models.utils import HOURS_PER_DAY
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Command, Date, Domain
@@ -34,6 +36,22 @@ POSITION_DEPENDS = ('date_from', 'date_to', 'tz', 'request_date_from', 'request_
 
 NO_ALLOCATION_ERROR = 'no_allocation'
 NOT_ENOUGH_ALLOCATION_ERROR = 'not_enough_allocation'
+
+
+class PoolDuration(NamedTuple):
+    """A working day of a pool request, or one of its halves."""
+    period: str  # 'full', 'am' or 'pm'
+    days: float
+    hours: float
+
+
+class PoolSlice(NamedTuple):
+    """What a pool request takes from one allocation of a member of the pool on one day."""
+    date: date
+    period: str  # 'full', 'am' or 'pm'
+    allocation: models.BaseModel
+    days: float
+    hours: float
 
 
 class HrLeave(models.Model):
@@ -85,7 +103,7 @@ class HrLeave(models.Model):
             '|',
                 ('requires_allocation', '=', False),
                 ('has_valid_allocation', '=', True),
-        ])
+        ]) & self.env['hr.work.entry.type']._get_requestable_domain()
 
     @api.model
     def default_get(self, fields):
@@ -165,6 +183,9 @@ class HrLeave(models.Model):
         tracking=True)
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
+    requested_work_entry_type_id = fields.Many2one(
+        'hr.work.entry.type', string="Requested As", readonly=True, copy=False,
+        help="The time type the employee requested, replaced on approval by the ones it is made of.")
     work_entry_type_requires_allocation = fields.Boolean(related="work_entry_type_id.requires_allocation")
     count_as = fields.Selection(related='work_entry_type_id.count_as')
     color = fields.Integer("Color", related='work_entry_type_id.color')
@@ -260,6 +281,7 @@ class HrLeave(models.Model):
     # warning message
     dashboard_warning_message = fields.Char(compute='_compute_dashboard_warning_message')
     allocation_display_warning = fields.Char(compute='_compute_allocation_warning')
+    pool_split_preview = fields.Text(compute='_compute_pool_split_preview', export_string_translation=False)
 
     time_rule_id = fields.Many2one('hr.time.rule', string="Time Rule", copy=False, index=True)
     source_leave_id = fields.Many2one('hr.leave', string="Source Leave", copy=False, index=True)
@@ -305,7 +327,7 @@ class HrLeave(models.Model):
             Domain.TRUE
             if self.env.user.has_group('hr_holidays.group_hr_holidays_manager')
             else Domain('time_off_selectable', '=', True)
-        )
+        ) & self.env['hr.work.entry.type']._get_requestable_domain()
         work_entry_types_by_country = dict(self.env['hr.work.entry.type']._read_group(
             domain=Domain.AND([selectable_domain, [('country_id', 'in', self.company_id.country_id.ids + [False])]]),
             groupby=['country_id'],
@@ -344,13 +366,18 @@ class HrLeave(models.Model):
         today = fields.Date.context_today(self)
         for leave in self:
             is_multi_employee = self.env.context.get('default_is_multi_employee', False)
+            if not is_multi_employee and (pool_error := leave._get_pool_errors().get(leave)):
+                leave.allocation_display_warning = pool_error
+                continue
 
             if not leave.employee_id or is_multi_employee or not leave.work_entry_type_requires_allocation or not leave.work_entry_type_id.time_off_selectable:
                 continue
 
-            # A saved request is already deducted from the balance, don't count it twice
-            remaining, _allocated = leave.with_context(ignored_leave_ids=leave._origin.ids)._get_allocation_balance(
-                leave.request_date_from or today)[leave]
+            # A saved request is already deducted from the balance, don't count it twice.
+            # The pool requests to approve only get what it leaves.
+            remaining, _allocated = leave.with_context(
+                ignored_leave_ids=leave._origin.ids, ignore_pool_requests=True,
+            )._get_allocation_balance(leave.request_date_from or today)[leave]
             is_hour = leave.work_entry_type_id.unit_of_measure == 'hour'
             request_amount = leave.number_of_hours if is_hour else leave.number_of_days
             max_excess = leave.work_entry_type_id.max_allowed_negative if leave.work_entry_type_id.allows_negative else 0
@@ -362,6 +389,34 @@ class HrLeave(models.Model):
                 else:
                     leave.allocation_display_warning = self.env._(
                         "Only %(remaining)s day(s) available", remaining=float_round(remaining, precision_digits=2))
+
+    @api.depends('employee_id', 'work_entry_type_id', 'request_date_from', 'request_date_to', 'number_of_days', 'number_of_hours', 'state')
+    @api.depends_context('default_is_multi_employee')
+    def _compute_pool_split_preview(self):
+        self.pool_split_preview = False
+        if self.env.context.get('default_is_multi_employee'):
+            return
+        for leave in self:
+            if (
+                not leave.work_entry_type_id.pool_member_ids
+                or not leave.employee_id
+                or not leave.date_from
+                or not leave.date_to
+                or leave.state not in (False, 'confirm', 'validate1')
+            ):
+                continue
+            balance = leave._get_pool_balance(ignore_pool_requests=bool(leave._origin))
+            slices, missing_days = leave._get_pool_split(balance)
+            if not slices or leave._get_pool_split_error(balance, slices, missing_days):
+                continue
+            days_by_member = defaultdict(float)
+            for pool_slice in slices:
+                days_by_member[pool_slice.allocation.work_entry_type_id] += pool_slice.days
+            title = self.env._("If approved now, this time off uses:") if leave._origin else self.env._("This time off uses:")
+            leave.pool_split_preview = "\n".join([title, *(
+                self.env._("- %(time_type)s: %(days)g day(s)", time_type=member.name, days=float_round(days, precision_digits=2))
+                for member, days in sorted(days_by_member.items(), key=lambda item: item[0].pool_sequence)
+            )])
 
     @api.depends("work_entry_type_request_unit", "last_several_days")
     def _compute_allowed_request_durations(self):
@@ -1582,6 +1637,15 @@ class HrLeave(models.Model):
             if holiday.dashboard_warning_message:
                 raise ValidationError(holiday.dashboard_warning_message)
 
+    @api.constrains('state', 'work_entry_type_id')
+    def _check_pool_request_split(self):
+        """Forbid an approved request of a pool: payroll only knows the members."""
+        for leave in self:
+            if leave.state == 'validate' and leave.work_entry_type_id.pool_member_ids:
+                raise ValidationError(self.env._(
+                    "A time off of type %(time_type)s cannot be created as approved. Create it to approve, then approve it: "
+                    "it gets its actual time types at that moment.", time_type=leave.work_entry_type_id.name))
+
     @api.constrains('date_from', 'date_to', 'employee_id')
     def _check_date_state(self):
         if self.env.context.get('leave_skip_state_check'):
@@ -1611,6 +1675,9 @@ class HrLeave(models.Model):
         :raise ValidationError: when a request is not covered or is on a mandatory day
         """
         if not self.env.context.get('multi_leave_request'):
+            pool_errors = self._get_pool_errors()
+            if pool_errors:
+                raise ValidationError(next(iter(pool_errors.values())))
             allocation_errors = self._get_allocation_errors()
             if allocation_errors:
                 employee, work_entry_type, error = allocation_errors[0]
@@ -1667,6 +1734,81 @@ class HrLeave(models.Model):
             "%(name)s does not have a valid allocation for the leave type %(leave_type)s to cover that request.",
             name=employee.name, leave_type=work_entry_type.name)
 
+    def _get_pool_errors(self):
+        """Return why the requests cannot be shared between the members of their pool.
+
+        A request to approve leaves the others what they reserved. Once its approval has started it
+        no longer does, as the first request approved is the first served.
+
+        :return: ``{leave: message}`` for the pool requests that cannot be approved
+        :rtype: dict
+        """
+        errors = {}
+        if self.env.context.get('skip_allocation_check'):
+            return errors
+        for leave in self:
+            members = leave.work_entry_type_id.pool_member_ids
+            if (
+                not members
+                or not leave.employee_id
+                or not leave.date_from
+                or not leave.date_to
+                or leave.state in ("cancel", "refuse")
+            ):
+                continue
+            consumed_leaves = leave._get_pool_balance(ignore_pool_requests=leave.state in ('validate1', 'validate'))
+            error = leave._get_pool_split_error(consumed_leaves, *leave._get_pool_split(consumed_leaves))
+            if error:
+                errors[leave] = error
+        return errors
+
+    def _get_pool_split_error(self, consumed_leaves, slices, missing_days):
+        self.ensure_one()
+        if missing_days:
+            return self._get_pool_error_message(consumed_leaves, missing_days)
+        return None
+
+    def _get_pool_balance(self, ignore_pool_requests):
+        """Return the balance of the members of the pool, without the request itself."""
+        self.ensure_one()
+        return self.employee_id.with_context(
+            ignored_leave_ids=self._origin.ids,
+            ignore_pool_requests=ignore_pool_requests,
+        )._get_consumed_leaves(self.work_entry_type_id.pool_member_ids, self.request_date_from)[0][self.employee_id]
+
+    def _get_pool_error_message(self, consumed_leaves, missing_days):
+        """Return the message of a pool request that is not covered, with what each member has left.
+
+        :param dict consumed_leaves
+        :param float missing_days: days of the request no member covers
+        :rtype: str
+        """
+        self.ensure_one()
+        remaining_lines = []
+        for member in self.work_entry_type_id.pool_member_ids.sorted('pool_sequence'):
+            remaining = float_round(sum(
+                data[f'{member.unit_of_measure}_virtual_remaining_leaves']
+                for allocation, data in consumed_leaves.get(member, {}).items()
+                if allocation and allocation.date_from <= self.request_date_to
+                and (not allocation.date_to or allocation.date_to >= self.request_date_from)
+            ), precision_digits=2)
+            if remaining <= 0:
+                continue
+            values = {'time_type': member.name, 'remaining': remaining}
+            if member.unit_of_measure == 'hour':
+                line = self.env._("- %(time_type)s: %(remaining)g hour(s)", **values)
+            else:
+                line = self.env._("- %(time_type)s: %(remaining)g day(s)", **values)
+            if member.request_unit == 'day':
+                line = self.env._("%(line)s, full days only", line=line)
+            remaining_lines.append(line)
+        message = self.env._(
+            "%(employee)s does not have enough time off left: %(missing)g of the %(requested)g day(s) requested are not covered.",
+            employee=self.employee_id.name, missing=missing_days, requested=self.number_of_days)
+        if not remaining_lines:
+            return message
+        return "\n".join([message, self.env._("Time off left:"), *remaining_lines])
+
     def _check_mandatory_days(self):
         if self.env.user.has_group('hr_holidays.group_hr_holidays_user'):
             return
@@ -1722,7 +1864,7 @@ class HrLeave(models.Model):
     def _check_double_validation_rules(self, employees, state):
         """Check the rights to approve requests of a type validated twice (``'both'``).
 
-        Time off administrators may do everything. Otherwise, a first approval (``'validate1'``)
+        The superuser and the time off administrators may do everything. Otherwise, a first approval (``'validate1'``)
         requires being the time off approver of the employees or a time off officer, and the
         second one (``'validate'``) being a time off officer.
 
@@ -1730,7 +1872,7 @@ class HrLeave(models.Model):
         :param str state: target state
         :raise AccessError: when not allowed
         """
-        if self.env.user.has_group('hr_holidays.group_hr_holidays_manager'):
+        if self.env.su or self.env.user.has_group('hr_holidays.group_hr_holidays_manager'):
             return
 
         is_leave_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
@@ -1779,6 +1921,8 @@ class HrLeave(models.Model):
                 allocation_errors = time_off_leaves._get_allocation_errors()
                 employees_without_allocation = employees_without_allocation.union(
                     employee for employee, _work_entry_type, _error in allocation_errors)
+                for leave in time_off_leaves._get_pool_errors():
+                    employees_without_allocation |= leave.employee_id
                 zero_duration_employees = time_off_leaves._get_zero_duration_employees()
                 invalid_leaves = time_off_leaves.filtered(
                     lambda leave: leave.employee_id in employees_without_allocation | zero_duration_employees)
@@ -1836,7 +1980,7 @@ class HrLeave(models.Model):
             # Automatic validation should be done in sudo, because user might not have the rights to do it by himself
             # skip_time_rules: bulk trigger below, once resource.calendar.leaves exist for all auto-approved leaves
             holiday_sudo.with_context(skip_time_rules=True).action_approve()
-            holiday_sudo.message_subscribe(partner_ids=self._get_responsible_for_approval().partner_id.ids)
+            holiday_sudo.message_subscribe(partner_ids=holiday_sudo._get_responsible_for_approval().partner_id.ids)
             holiday_sudo.message_post(body=self.env._("The time off has been automatically approved"), subtype_xmlid="mail.mt_comment")  # Message from OdooBot (sudo)
         elif not self.env.context.get('import_file'):
             holiday_sudo.activity_update()
@@ -2259,6 +2403,8 @@ class HrLeave(models.Model):
         validate it, otherwise to ``'validate1'`` (first approval of a type validated twice)
         when the user can approve it. Time off officers can validate in one step.
 
+        A request of a pool is replaced by requests of its members when it is validated
+
         :param bool check_state: ``False`` to skip the rights check: types validated twice go
             to ``'validate1'``, others are validated
         :raise UserError: when the user can neither approve nor validate a request
@@ -2271,10 +2417,87 @@ class HrLeave(models.Model):
         if invalid_leaves:
             raise UserError(self.env._('You cannot approve this leave.'))
         leave_to_approve.write({'state': 'validate1', 'first_approver_id': current_employee.id})
-        leave_to_validate._action_validate(check_state)
+        pool_requests = leave_to_validate.filtered(lambda leave: leave.work_entry_type_id.pool_member_ids)
+        (leave_to_validate - pool_requests)._action_validate(check_state)
+        if pool_requests:
+            parts = pool_requests._split_and_validate_pool_requests()
+            if self.env.context.get('skip_time_rules'):
+                (parts - pool_requests)._trigger_time_rules()
         if not self.env.context.get('leave_fast_create'):
             self.activity_update()
         return True
+
+    def _split_and_validate_pool_requests(self):
+        parts = self._split_pool_requests().sudo()
+        parts._action_validate()
+        return parts
+
+    def _split_pool_requests(self):
+        """Replace each pool request by consecutive requests of the members of its pool.
+
+        The other pool requests to approve are not taken into account: the first request approved is
+        the first served. The request itself becomes its first part, the other parts are created.
+
+        :return: the requests and the ones created, still to validate
+        :rtype: hr.leave
+        :raise ValidationError: when the members cannot cover a request anymore
+        """
+        # sudo: the approver may not write on every field of the requests, nor create one for the employees
+        self_sudo = self.sudo().with_context(clean_context(self.env.context), leave_skip_state_check=True)
+        create_sudo = self_sudo.with_context(skip_copy_check=True, leave_fast_create=True)
+        parts = self_sudo
+        values_by_employee = {}
+        for leave_sudo in self_sudo.sorted('id'):
+            if leave_sudo.employee_id in values_by_employee:
+                parts |= create_sudo.create([values for values_list in values_by_employee.values() for values in values_list])
+                values_by_employee.clear()
+            balance = leave_sudo._get_pool_balance(ignore_pool_requests=True)
+            slices, missing_days = leave_sudo._get_pool_split(balance)
+            if error := leave_sudo._get_pool_split_error(balance, slices, missing_days):
+                raise ValidationError(error)
+            if not slices:
+                # no working day
+                continue
+            first_values, *other_values = leave_sudo._get_pool_parts_values(slices)
+            # before the creation of the other parts, as the request would overlap them with its original dates
+            leave_sudo.write(first_values)
+            values_by_employee[leave_sudo.employee_id] = [
+                leave_sudo.with_context(skip_copy_check=True).copy_data({
+                    **values, 'first_approver_id': leave_sudo.first_approver_id.id})[0]
+                for values in other_values
+            ]
+        parts |= create_sudo.create([values for values_list in values_by_employee.values() for values in values_list])
+        return parts.with_env(self.env)
+
+    def _get_pool_parts_values(self, slices):
+        """Return the values of the requests that replace the pool request, in chronological order.
+
+        The consecutive days of a member are a single request. A half day is a request of its own.
+
+        :param list slices: see :meth:`_get_pool_split`
+        :rtype: list[dict]
+        """
+        self.ensure_one()
+        parts_values = []
+        for pool_slice in slices:
+            member = pool_slice.allocation.work_entry_type_id
+            last_values = parts_values[-1] if parts_values else {}
+            if (
+                last_values.get('work_entry_type_id') == member.id
+                and last_values['request_duration'] == pool_slice.period
+                and (pool_slice.period == 'full' or last_values['request_date_to'] == pool_slice.date)
+            ):
+                # Same member and consecutive period => extend the previous request
+                last_values['request_date_to'] = pool_slice.date
+                continue
+            parts_values.append({
+                'work_entry_type_id': member.id,
+                'requested_work_entry_type_id': self.work_entry_type_id.id,
+                'request_date_from': pool_slice.date,
+                'request_date_to': pool_slice.date,
+                'request_duration': pool_slice.period,
+            })
+        return parts_values
 
     def action_back_to_approval(self):
         """Reset to ``'confirm'`` the requests the user may reset; others are ignored."""
@@ -3218,6 +3441,132 @@ class HrLeave(models.Model):
                     **current_leave._get_extra_default_leave_values_for_split(),
                 })
         return res
+
+    def _get_pool_work_days(self):
+        """Return the working days of the pool request, public holidays and other absences deducted.
+
+        :return: list of ``(date, day, halves)``: ``day`` is a :class:`PoolDuration` and ``halves``
+            the ones of its morning and afternoon, empty when the day cannot be shared
+        :rtype: list[tuple]
+        """
+        self.ensure_one()
+        if not self.employee_id or not self.date_from or not self.date_to:
+            return []
+        # sudo: the schedule is on the version of the employee
+        employee, calendar = self.employee_id.sudo(), self.sudo().resource_calendar_id
+        domain = [
+            ('count_as', '=', 'absence'),
+            ('company_id', '=', self.company_id.id),
+            '|', ('holiday_id', '=', False), ('holiday_id', 'not in', self._origin.ids),
+        ]
+        work_intervals = calendar._work_intervals_batch(
+            self.date_from.replace(tzinfo=UTC), self.date_to.replace(tzinfo=UTC),
+            resources_per_tz=employee.resource_id._get_resources_per_tz(), domain=domain,
+            compute_leaves=not self.work_entry_type_id.include_public_holidays_in_duration,
+        )[employee.resource_id.id]
+        tz = ZoneInfo(employee._get_tz())
+
+        def get_duration(period, start, stop):
+            data = calendar._get_attendance_intervals_days_data(work_intervals & Intervals([(start, stop, set())]))
+            return PoolDuration(period, float_round(data['days'], precision_rounding=0.5), data['hours'])
+
+        work_days = []
+        for offset in range((self.request_date_to - self.request_date_from).days + 1):
+            current_date = self.request_date_from + timedelta(days=offset)
+            start = datetime.combine(current_date, time.min, tzinfo=tz)
+            stop = datetime.combine(current_date + timedelta(days=1), time.min, tzinfo=tz)
+            duration = get_duration(self.request_duration if self._is_half_day() else 'full', start, stop)
+            if not duration.days:
+                continue
+            halves = []
+            if duration.days == 1:
+                midday = datetime.combine(
+                    current_date, float_to_time(employee._get_hours_for_date(current_date, 'morning')[1]), tzinfo=tz)
+                halves = [get_duration('am', start, midday), get_duration('pm', midday, stop)]
+                if any(half.days != 0.5 for half in halves):
+                    halves = []
+            work_days.append((current_date, duration, halves))
+        return work_days
+
+    def _get_pool_split(self, consumed_leaves):
+        """Share the pool request between the members of its pool. Nothing is written.
+
+        Each working day goes to the first member that covers it, in its own unit: a member
+        requested by full days never takes a half day. When a member only has half a day left, the
+        next one in the order takes the other half. If it can only take the whole day, it does, and
+        the half day is kept for later.
+
+        The members are used by ``pool_sequence``, then by the end of their allocations, among the
+        allocations valid on that day.
+
+        :param dict consumed_leaves: ``{member: {allocation: data}}`` of the employee
+        :return: ``(slices, missing_days)``: the :class:`PoolSlice` in chronological order and the
+            number of days no member can cover
+        :rtype: tuple[list[PoolSlice], float]
+        """
+        self.ensure_one()
+        remaining = {
+            allocation: data[f'{member.unit_of_measure}_virtual_remaining_leaves']
+            for member in self.work_entry_type_id.pool_member_ids
+            for allocation, data in consumed_leaves.get(member, {}).items()
+            if allocation
+        }
+
+        def get_allocations_by_member(current_date):
+            """The members that have something left on ``current_date``, in the order to use them."""
+            allocations = self.env['hr.leave.allocation'].union(
+                allocation for allocation, amount in remaining.items()
+                if allocation.date_from <= current_date <= (allocation.date_to or date.max)
+                and float_compare(amount, 0, LEAVE_CONSUMPTION_PRECISION) > 0
+            ).sorted(lambda allocation: (
+                allocation.work_entry_type_id.pool_sequence, allocation.date_to or date.max, allocation.id))
+            return list(allocations.grouped('work_entry_type_id').items())
+
+        def get_cost(member, duration):
+            """What ``duration`` takes from the balance of ``member``, in days and in hours."""
+            # a type requested by full days counts a short day as one day
+            return {'day': 1 if member.request_unit == 'day' else duration.days, 'hour': duration.hours}
+
+        def can_take(member, allocations, duration):
+            if member.request_unit == 'day' and duration.period != 'full':
+                # day request unit type can't be taken as a half day
+                return False
+            available = sum(remaining[allocation] for allocation in allocations)
+            return float_compare(
+                available, get_cost(member, duration)[member.unit_of_measure], LEAVE_CONSUMPTION_PRECISION) >= 0
+
+        def get_cover(members, day, halves):
+            for index, (member, allocations) in enumerate(members):
+                if can_take(member, allocations, day):
+                    return [(member, allocations, day)]
+                if halves and can_take(member, allocations, halves[0]):
+                    for other_member, other_allocations in members[index + 1:]:
+                        if can_take(other_member, other_allocations, halves[1]):
+                            return [(member, allocations, halves[0]), (other_member, other_allocations, halves[1])]
+                        if can_take(other_member, other_allocations, day):
+                            return [(other_member, other_allocations, day)]
+            return []
+
+        slices = []
+        missing_days = 0
+        for current_date, day, halves in self._get_pool_work_days():
+            cover = get_cover(get_allocations_by_member(current_date), day, halves)
+            if not cover:
+                missing_days += day.days
+            for member, allocations, duration in cover:
+                cost = get_cost(member, duration)
+                to_take = total = cost[member.unit_of_measure]
+                for allocation in allocations:
+                    taken = min(remaining[allocation], to_take)
+                    if float_compare(taken, 0, LEAVE_CONSUMPTION_PRECISION) <= 0:
+                        break
+                    remaining[allocation] -= taken
+                    to_take -= taken
+                    # a day can be paid by several allocations, each one for its share
+                    share = taken / total
+                    slices.append(PoolSlice(
+                        current_date, duration.period, allocation, days=cost['day'] * share, hours=cost['hour'] * share))
+        return slices, missing_days
 
     def _get_extra_default_leave_values_for_split(self):
         """Hook returning extra values for the requests created when splitting.
