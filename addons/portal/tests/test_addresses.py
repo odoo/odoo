@@ -191,6 +191,30 @@ class TestPortalAddresses(BaseCommon, HttpCase):
                 [{**self.default_address_values, "vat": "BE0926372368"}],
             )
 
+    def test_update_phone_with_unchanged_required_vat(self):
+        partner = self.portal_user.partner_id
+        partner.vat = 'BE0926372368'
+        self.authenticate(self.portal_user.login, self.portal_user.login)
+
+        with patch(
+            'odoo.addons.portal.models.res_partner.ResPartner._has_confirmed_documents',
+            return_value=True,
+        ):
+            res = self._submit_address_values({
+                **self.default_address_values,
+                'name': partner.name,
+                'vat': partner.vat,
+                'required_fields': 'vat',
+                'csrf_token': self.csrf_token(),
+                'partner_id': partner.id,
+            })
+
+        self.assertEqual(res, {'redirectUrl': '/my/addresses'})
+        self.assertRecordValues(partner, [{
+            'phone': self.default_address_values['phone'],
+            'vat': 'BE0926372368',
+        }])
+
     def test_vat_update_with_parent_name(self):
         self.authenticate(self.portal_user.login, self.portal_user.login)
         csrf_token = self.csrf_token()
