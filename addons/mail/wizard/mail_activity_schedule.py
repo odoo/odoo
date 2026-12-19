@@ -207,7 +207,7 @@ class MailActivitySchedule(models.TransientModel):
         self.plan_schedule_line_ids = False
         for scheduler in self:
             schedule_line_values_list = []
-            for template in scheduler.plan_id.template_ids:
+            for template in scheduler._plan_filter_activity_templates_to_schedule():
                 schedule_line_values = {
                     'line_description': template.summary or template.activity_type_id.name,
                 }
