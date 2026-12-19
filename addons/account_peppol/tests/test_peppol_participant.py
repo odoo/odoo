@@ -7,6 +7,7 @@ from odoo.tests.common import tagged, TransactionCase, freeze_time
 from odoo.tools import mute_logger
 from odoo.tools.misc import file_open
 
+from odoo.addons.account_edi_ubl_cii.models.account_edi_common import DEPRECATED_PEPPOL_EAS, GENERIC_PEPPOL_EAS
 from odoo.addons.account_peppol.tests.common import PeppolConnectorCommon
 
 
@@ -24,6 +25,7 @@ class TestPeppolParticipant(PeppolConnectorCommon):
         })
 
         cls.env.company.write({
+            'country_id': cls.env.ref('base.be').id,
             'peppol_eas': '0208',
             'peppol_endpoint': '0239843188',
             'account_peppol_phone_number': '+32483123456',
@@ -149,7 +151,12 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             }])
 
     def test_peppol_registration_register_as_self(self):
-        self.env.company.write({'child_ids': [Command.create({'name': 'Branch A'})]})
+        self.env.company.write({
+            'child_ids': [Command.create({
+                'name': 'Branch A',
+                'country_id': self.env.ref('base.be').id,
+            })],
+        })
         branch = self.env.company.child_ids
 
         settings = self.env['res.config.settings'].with_context(allowed_company_ids=branch.ids).create({})
@@ -237,6 +244,8 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             'phone_number': False,
             'contact_email': False,
         }])
+        with self.assertRaisesRegex(ValidationError, "A country is required on the company to register on Peppol."):
+            wizard.button_register_with_kyc()
 
         # Register the parent company.
         wizard = self.env['peppol.registration'].with_context(allowed_company_ids=self.env.company.ids).create({})
@@ -398,8 +407,8 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             self._mock_connect(),
         ]):
             wizard = self.env['peppol.registration'].create({
-                'peppol_eas': '0088',
-                'peppol_endpoint': '88888888888',
+                'peppol_eas': '0208',
+                'peppol_endpoint': '0239843188',
                 'phone_number': '+32483123456',
                 'contact_email': 'yourcompany@test.example.com',
             })
@@ -408,16 +417,16 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             self.env.company.account_edi_proxy_client_ids._peppol_get_participant_status()
         self.env.company.vat = 'BE0475646428'
         self.assertRecordValues(self.env.company.partner_id, [{
-            'peppol_eas': '0088',
-            'peppol_endpoint': '88888888888',
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0239843188',
         }])
 
         with Form(self.env.company.partner_id) as partner:
             # Test with NewID record
             partner.vat = 'BE0477472701'
         self.assertRecordValues(self.env.company.partner_id, [{
-            'peppol_eas': '0088',
-            'peppol_endpoint': '88888888888',
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0239843188',
         }])
 
         company_partner = self.env.company.partner_id
@@ -428,8 +437,8 @@ class TestPeppolParticipant(PeppolConnectorCommon):
 
         company_partner.vat = 'BE0477472701'
         self.assertRecordValues(company_partner, [{
-            'peppol_eas': '0088',
-            'peppol_endpoint': '88888888888',
+            'peppol_eas': '0208',
+            'peppol_endpoint': '0239843188',
         }])
 
         self.env.company.vat = 'BE0475646428'
@@ -437,3 +446,63 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             'peppol_eas': '0208',
             'peppol_endpoint': '0475646428',
         }])
+
+    def test_registration_wizard_peppol_eas(self):
+        """ The registration wizard only offers the EAS registrable in the company's country:
+        - countries with exclusive schemes (e.g. Belgium with 0208) only offer those,
+        - other countries offer their national schemes and the generic ones (DUNS, GLN, LEI, GS1).
+        """
+        def selectable_eas(company=None):
+            peppol_registration = self.env['peppol.registration'].with_company(company or self.env.company)
+            return {eas for eas, _label in peppol_registration._get_peppol_eas_selection()}
+
+        # Belgium has exclusive Peppol schemes (0208), so the wizard should only allow that scheme.
+        self.assertEqual(selectable_eas(), {'0208'})
+
+        # A non-registrable scheme already set on the company is cleared in the wizard
+        self.env.company.partner_id.write({'peppol_eas': '9925', 'peppol_endpoint': 'BE0239843188'})
+        self.assertFalse(self.env['peppol.registration'].create({}).peppol_eas)
+
+        # A branch without an address falls back to its parent company's country
+        self.env.company.write({'child_ids': [Command.create({'name': 'Branch without country'})]})
+        self.assertEqual(selectable_eas(self.env.company.child_ids), {'0208'})
+
+        # Other countries offer their national schemes and the generic ones
+        self.env.company.country_id = self.env.ref('base.de')
+        self.assertEqual(selectable_eas(), {'9930', '0246', '0204'} | GENERIC_PEPPOL_EAS)
+
+        # France does not offer 0225: it is only used through the PDP registration
+        self.env.company.country_id = self.env.ref('base.fr')
+        self.assertEqual(selectable_eas(), {'0002', '0009', '9957'} | GENERIC_PEPPOL_EAS)
+
+    def test_partner_available_peppol_eas(self):
+        """ Contacts are offered the schemes of their address and VAT countries, the generic ones
+        and the scheme they already use. """
+        with self._mock_requests([self._mock_lookup_participant()]):
+            partner_form = Form(self.env['res.partner'])
+            partner_form.name = "Contact"
+
+            # Without country nor VAT, nothing restricts the schemes
+            all_eas = set(self.env['res.partner']._fields['peppol_eas'].get_values(self.env)) - DEPRECATED_PEPPOL_EAS - {'odemo'}
+            self.assertEqual(set(partner_form.available_peppol_eas), all_eas)
+
+            # Address country: its national schemes and the generic ones
+            partner_form.country_id = self.env.ref('base.be')
+            self.assertEqual(set(partner_form.available_peppol_eas), {'0208', '9925'} | GENERIC_PEPPOL_EAS)
+
+            # A VAT number of another country adds that country's schemes
+            partner_form.vat = 'FR23334175221'
+            self.assertEqual(
+                set(partner_form.available_peppol_eas),
+                {'0208', '9925', '0002', '0009', '0225', '9957'} | GENERIC_PEPPOL_EAS,
+            )
+
+            # Greece VAT numbers start with EL, which is not a country code: the address country still gives 9933
+            partner_form.vat = False
+            partner_form.country_id = self.env.ref('base.gr')
+            partner_form.vat = 'EL094259216'
+            self.assertEqual(set(partner_form.available_peppol_eas), {'9933'} | GENERIC_PEPPOL_EAS)
+
+            # The scheme already used stays available, even when deprecated
+            partner_form.peppol_eas = '9955'
+            self.assertEqual(set(partner_form.available_peppol_eas), {'9933', '9955'} | GENERIC_PEPPOL_EAS)

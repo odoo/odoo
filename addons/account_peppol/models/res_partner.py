@@ -67,14 +67,15 @@ class ResPartner(models.Model):
             else:
                 partner.available_peppol_edi_formats = list(dict(self._fields['invoice_edi_format'].selection))
 
-    @api.depends('peppol_eas')
-    def _compute_available_peppol_eas(self):
+    @api.model
+    def _get_peppol_eas_by_country(self, country_code):
         # EXTENDS 'account_edi_ubl_cii'
-        super()._compute_available_peppol_eas()
-        is_demo = self.env.company._get_peppol_edi_mode() == 'demo'
-        for partner in self:
-            if not is_demo and partner.available_peppol_eas and 'odemo' in partner.available_peppol_eas:
-                partner.available_peppol_eas = [eas for eas in partner.available_peppol_eas if eas != 'odemo']
+        country_eas = super()._get_peppol_eas_by_country(country_code)
+        if self.env.company._get_peppol_edi_mode() == 'demo':
+            country_eas.add('odemo')
+        else:
+            country_eas.discard('odemo')
+        return country_eas
 
     # -------------------------------------------------------------------------
     # HELPERS
