@@ -38,7 +38,6 @@ const RE_COL_MATCH = /(^| )col(-[\w\d]+)*( |$)/;
 const RE_COL_MD_MATCH = /(^| )col-md(-\d+)*( |$)/;
 const RE_OFFSET_MATCH = /(^| )offset(-[\w\d]+)+( |$)/;
 const RE_OFFSET_MD_MATCH = /(^| )offset-md(-\d+)+( |$)/;
-const RE_PADDING_MATCH = /[ ]*padding[^;]*;/g;
 const RE_PADDING = /([\d.]+)/;
 const RE_WHITESPACE = /[\s\u200b]*/;
 const SELECTORS_IGNORE = /(^\*$|:hover|:before|:after|:active|:link|::|')|@page/; // :not(:has) should be legal
@@ -618,35 +617,7 @@ export function classToStyle(element, cssRules) {
                 node.appendChild(document.createTextNode("\u00A0"));
             });
         }
-        // Outlook
         if (
-            node.nodeName === "A" &&
-            node.classList.contains("btn") &&
-            !node.classList.contains("btn-link") &&
-            !node.children.length
-        ) {
-            writes.push(() => {
-                node.before(
-                    createMso(`<table align="center" border="0"
-                    role="presentation" cellpadding="0" cellspacing="0"
-                    style="border-radius: 6px; border-collapse: separate !important;">
-                        <tbody>
-                            <tr>
-                                <td style="${node.style.cssText
-                                    .replace(RE_PADDING_MATCH, "")
-                                    .replaceAll('"', "&quot;")}" ${
-                        node.parentElement.style.textAlign === "center" ? 'align="center" ' : ""
-                    }bgcolor="${blendColors(node.style.backgroundColor)}">
-                    `)
-                );
-                node.after(
-                    createMso(`</td>
-                        </tr>
-                    </tbody>
-                </table>`)
-                );
-            });
-        } else if (
             node.nodeName === "IMG" &&
             node.classList.contains("mx-auto") &&
             node.classList.contains("d-block")
@@ -1484,6 +1455,79 @@ function responsiveToStaticForOutlook(element) {
         td.before(createMso(outlookTd.outerHTML.replace("</td>", "")));
         // The opening tag of `td` is for the others.
         _hideForOutlook(td, "opening");
+    }
+    equalizeCardHeights(element);
+    applyVmlToButtons(element);
+}
+
+function equalizeCardHeights(element) {
+    for (const td of element.querySelectorAll(".s_three_columns .align-items-stretch td")) {
+        const cards = [...td.querySelectorAll(":scope > div.o_stacking_wrapper table.card")];
+        if (cards.length < 2) {
+            continue;
+        }
+        // is there is no `align-items-*` it is considered stretch.
+        const alignedRow = td.closest(
+            ".align-items-start, .align-items-center, .align-items-end, .s_three_columns"
+        );
+        if (!alignedRow.classList.contains("s_three_columns")) {
+            continue;
+        }
+        const cardBodies = cards.map((card) => card.querySelector("td.card-body"));
+        const heights = cardBodies.map((body) => body.offsetHeight);
+        const maxHeight = Math.max(...heights);
+        for (const body of cardBodies) {
+            if (!body.hasAttribute("height")) {
+                // Set fixed height attribute + valign directly on card-body td
+                // To make the height work for Outlook 2019
+                body.setAttribute("height", maxHeight);
+                body.setAttribute("valign", "top");
+                body.style.setProperty("height", maxHeight + "px");
+            }
+        }
+    }
+}
+
+function applyVmlToButtons(element) {
+    function computeArcsize(style, heightPx) {
+        const radius = parseFloat(style.borderRadius || style.borderTopLeftRadius) || 0;
+        if (!radius || !heightPx) {
+            return 0;
+        }
+        return Math.round((radius / heightPx) * 100);
+    }
+
+    for (const btn of element.querySelectorAll("a.btn")) {
+        const style = btn.style;
+        const rawBg = style.backgroundColor || style.background;
+        if (!rawBg) {
+            continue;
+        }
+
+        const bg = blendColors(rawBg, btn.parentElement);
+        const arcsize = computeArcsize(style, btn.offsetHeight);
+        const href = btn.getAttribute("href") || "";
+        const target = btn.getAttribute("target") || "_blank";
+        const rel = btn.getAttribute("rel") || "noopener";
+
+        const msoA = btn.cloneNode(true);
+        msoA.style.removeProperty("background-color");
+        msoA.style.removeProperty("background");
+        msoA.style.removeProperty("border-radius");
+
+        btn.before(
+            createMso(
+                `<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" ` +
+                    `href="${href}" rel="${rel}" target="${target}" ` +
+                    `style="mso-wrap-style:none;mso-position-horizontal:center;mso-position-vertical:top;" ` +
+                    `arcsize="${arcsize}%" stroke="f" fillcolor="${bg}">` +
+                    `<w:anchorlock></w:anchorlock><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:true;"><center>` +
+                    msoA.outerHTML +
+                    `</center></v:textbox></v:roundrect>`
+            )
+        );
+
+        _hideForOutlook(btn);
     }
 }
 /**
