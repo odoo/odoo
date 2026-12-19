@@ -1,0 +1,8 @@
+diff --git a/addons/web/static/lib/hoot/hoot.js b/addons/web/static/lib/hoot/hoot.js
+index 31fad92ab305a8eeb9a4eda717a15bd2f28b546a..ed236e01753331996708323e4da5e4c9772bbcf8 100644
+--- a/addons/web/static/lib/hoot/hoot.js
++++ b/addons/web/static/lib/hoot/hoot.js
+@@ -58,2 +58,3 @@ export const getFixture = exposeMethod(runner.fixture, "getFixture");
+ // Other test runner functions
++export const claimJobs = exposeMethod(runner, "claimJobs");
+ export const createJobScopedGetter = exposeMethod(runner, "createJobScopedGetter");

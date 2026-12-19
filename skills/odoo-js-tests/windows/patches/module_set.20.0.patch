@@ -1,0 +1,31 @@
+diff --git a/addons/web/static/tests/_framework/module_set.hoot.js b/addons/web/static/tests/_framework/module_set.hoot.js
+index 3a97004988c02513a269a17623b1b4d48d728f81..d7674f7c4b1347284d299b8c515b27b2baa79c3a 100644
+--- a/addons/web/static/tests/_framework/module_set.hoot.js
++++ b/addons/web/static/tests/_framework/module_set.hoot.js
+@@ -3,2 +3,3 @@
+ import {
++    claimJobs,
+     delay,
+@@ -660,4 +661,8 @@ export async function runTests(options) {
+ 
+-    // Run all test files
+-    const filteredSuitePaths = new Set(suites.map((s) => s.fullName));
++    // Run all test files in the order of their suites (only the ones claimed by
++    // this runner if they are shared)
++    const moduleNamesBySuitePath = new Map(
++        testModuleNames.map((moduleName) => [getSuitePath(moduleName), moduleName])
++    );
++    const fileSuites = suites.filter((suite) => moduleNamesBySuitePath.has(suite.fullName));
+     let currentAddonsKey = "";
+@@ -665,3 +670,4 @@ export async function runTests(options) {
+     let lastNumberTests = 0;
+-    for (const moduleName of testModuleNames) {
++    for await (const fileSuite of claimJobs(fileSuites)) {
++        const moduleName = moduleNamesBySuitePath.get(fileSuite.fullName);
+         if (lastSuiteName) {
+@@ -671,5 +677,2 @@ export async function runTests(options) {
+         const suitePath = getSuitePath(moduleName);
+-        if (!filteredSuitePaths.has(suitePath)) {
+-            continue;
+-        }
+ 
