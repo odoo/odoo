@@ -175,17 +175,6 @@ export class RtcSession extends Record {
     stoppedTalkingAt;
     isActuallyTalking = this.computed(() => this.isTalking && !this.isMute);
     isVideoStreaming = this.computed(() => this.is_screen_sharing_on || this.is_camera_on);
-    shortStatus = this.computed(() => {
-        if (this.is_screen_sharing_on) {
-            return "live";
-        }
-        if (this.is_deaf) {
-            return "deafen";
-        }
-        if (this.isMute) {
-            return "mute";
-        }
-    });
     talkingTime = 0;
     localVolume;
     /** @type {RTCPeerConnection} */

@@ -215,10 +215,6 @@ export class FilterContentPlugin extends Plugin {
         });
     }
 
-    provideListStyleRules(rules) {
-        rules.allow(/^list-style(-.*)?$/);
-    }
-
     fixTextDecorationLine({ propertyName, propertyInfo, styleInfo }) {
         if (propertyName !== "text-decoration-line") {
             return false;
