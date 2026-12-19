@@ -33,6 +33,35 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
 
         cls.sale_order.prepayment_percent = 1.0
 
+    def _confirm_order_with_price(self, price):
+        order = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [
+                Command.create({
+                    "product_id": self.service_product.id,
+                    "product_uom_qty": 1,
+                    "price_unit": price,
+                })
+            ],
+        })
+        order.action_confirm()
+        return order
+
+    def _mark_as_paid(self, order, without_journal_entry=False, **values):
+        action = order.action_register_payment()
+        payment = self.env[action["res_model"]].with_context(action["context"]).create(values)
+        if without_journal_entry:
+            payment.outstanding_account_id = False  # Like journals without outstanding account
+        payment.action_post()
+        return payment
+
+    def _post_down_payment_invoice(self, order, amount):
+        self.env["sale.advance.payment.inv"].create({
+            "sale_order_ids": [Command.set(order.ids)],
+            "advance_payment_method": "downpayment",
+            "amount": amount,
+        })._create_invoices(order).action_post()
+
     @mute_logger("odoo.http", "werkzeug")
     def test_payment_amount_must_not_be_less_than_prepayment_amount(self):
         """Test that accessing the portal page with a payment amount below prepayment amount raises
@@ -375,6 +404,70 @@ class TestSalePayment(AccountPaymentCommon, MailCase, PaymentHttpCommon, SaleCom
         self.assertEqual(self.sale_order.state, "draft")
         self.assertFalse(tx.invoice_ids)
         self.assertFalse(self.sale_order.invoice_ids)
+
+    def test_payment_registered_after_the_invoice_is_reconciled_with_it(self):
+        order = self._confirm_order_with_price(100)
+        invoice = order._create_invoices()
+        invoice.action_post()
+        self._mark_as_paid(order, amount=100)
+
+        self.assertEqual(invoice.amount_residual, 0)
+
+    def test_payment_used_by_an_invoice_is_not_deducted_twice_from_the_amount_left(self):
+        order = self._confirm_order_with_price(100)
+        self._mark_as_paid(order, amount=30)
+        self._post_down_payment_invoice(order, 30)
+
+        self.assertEqual(order.amount_unpaid, 70)
+
+    def test_invoice_paid_without_journal_entry_is_not_paid_again(self):
+        order = self._confirm_order_with_price(100)
+        invoice = order._create_invoices()
+        invoice.action_post()
+        self._mark_as_paid(order, without_journal_entry=True, amount=100)
+        self._mark_as_paid(order, without_journal_entry=True, amount=100)
+
+        self.assertEqual(len(invoice.matched_payment_ids), 1)
+
+    def _mark_as_paid_with_token(self):
+        quotation = self.env["sale.order"].create({
+            "partner_id": self.partner.id,
+            "order_line": [Command.create({"product_id": self.product.id, "tax_ids": False})],
+        })
+        payment_method_line = self.provider.journal_id.inbound_payment_method_line_ids.filtered(
+            lambda line: line.payment_provider_id == self.provider
+        )
+        payment = self._mark_as_paid(
+            quotation,
+            journal_id=self.provider.journal_id.id,
+            payment_method_line_id=payment_method_line.id,
+            payment_token_id=self._create_token().id,
+        )
+        return quotation, payment.payment_transaction_id.sudo()
+
+    def test_quotation_is_not_paid_before_the_saved_token_charge_succeeds(self):
+        quotation, _tx = self._mark_as_paid_with_token()
+
+        self.assertRecordValues(quotation, [{"state": "draft", "amount_paid": 0}])
+
+    def test_successful_saved_token_charge_confirms_the_quotation(self):
+        quotation, tx = self._mark_as_paid_with_token()
+        tx = tx.with_context(payment_safe_write=True)  # No API call was made; safe to replay
+        with mute_logger("odoo.addons.sale.models.payment_transaction"):
+            tx._set_done()
+            tx._post_process()
+
+        self.assertEqual(quotation.state, "sale")
+
+    def test_payment_without_journal_entry_not_needed_by_an_invoice_pays_the_next_one(self):
+        order = self._confirm_order_with_price(100)
+        self._mark_as_paid(order, without_journal_entry=True, amount=50)
+        self._mark_as_paid(order, without_journal_entry=True, amount=50)
+        self._post_down_payment_invoice(order, 50)
+        final_invoice = order._create_invoices(final=True)
+        final_invoice.action_post()
+
+        self.assertEqual(final_invoice.payment_state, final_invoice._get_invoice_in_payment_state())
 
     def test_split_payment_without_prepayment_does_not_confirm_order(self):
         """Test that a partial payment doesn't confirm an order that doesn't require prepayment."""

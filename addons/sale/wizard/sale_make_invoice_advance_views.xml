@@ -41,9 +41,6 @@
                 <group invisible="not has_down_payments">
                     <field name="amount_invoiced"/>
                 </group>
-                <group invisible="amount_paid == 0">
-                    <field name="amount_paid"/>
-                </group>
                 <group invisible="advance_payment_method == 'downpayment'">
                     <field name="amount_to_invoice"/>
                 </group>

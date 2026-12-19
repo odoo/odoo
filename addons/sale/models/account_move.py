@@ -154,7 +154,7 @@ class AccountMove(models.Model):
         return res
 
     def _post(self, soft=True):
-        # Auto-reconcile the invoice with payments coming from transactions.
+        # Auto-reconcile the invoice with payments coming from transactions or from its orders.
         # It's useful when you have a "paid" sale order (using a payment transaction) and you
         # invoice it later.
         posted = super()._post(soft)
@@ -171,7 +171,77 @@ class AccountMove(models.Model):
             )
             for line in move_lines:
                 invoice.js_assign_outstanding_line(line.id)
+        posted._reconcile_order_payments()
         return posted
+
+    def _reconcile_order_payments(self):
+        """Pay the customer invoices with the payments of their orders, oldest invoices first."""
+        for invoice in self.filtered(lambda move: move.move_type == "out_invoice").sorted("id"):
+            orders = invoice.line_ids.sale_line_ids.order_id
+            # The invoice isn't linked to the online transactions paid without journal entry
+            payments = orders.sudo()._get_payments()  # The poster may not read the payments
+            if not payments:
+                continue
+            # The payment of a transaction is created after its invoice, and pays it
+            pending_amount = sum(
+                invoice.transaction_ids.filtered(
+                    lambda tx: tx.state == "done" and not tx.payment_id
+                ).mapped("amount")
+            )
+            amount_left = invoice._get_amount_left_to_pay()
+            if invoice.currency_id.compare_amounts(pending_amount, amount_left) >= 0:
+                continue
+            invoice._reconcile_payment_entries(payments)
+            invoice._link_payments_without_entry(payments)
+
+    def _reconcile_payment_entries(self, payments):
+        """Reconcile the invoice with the journal entries of the payments until it's paid."""
+        self.ensure_one()
+        receivable_accounts = self.line_ids.filtered(
+            lambda line: line.account_type == "asset_receivable"
+        ).account_id
+        payment_lines = payments.move_id.line_ids.filtered(
+            lambda line: line.account_id in receivable_accounts and not line.reconciled
+        )
+        for line in payment_lines:
+            if self.currency_id.compare_amounts(self._get_amount_left_to_pay(), 0) <= 0:
+                break
+            self.js_assign_outstanding_line(line.id)
+
+    def _link_payments_without_entry(self, payments):
+        """Link the payments without journal entry only if they cover the amount left to pay, as
+        linking one marks the whole invoice as paid."""
+        self.ensure_one()
+        payments_without_entry = payments.filtered(
+            lambda payment: (
+                not payment.move_id
+                and not payment.invoice_ids.filtered(lambda move: move.state != "cancel")
+            )
+        )
+        amount_left = self._get_amount_left_to_pay()
+        if self.currency_id.compare_amounts(amount_left, 0) <= 0:
+            return
+        # Link the oldest payments only, to leave the others to the next invoices
+        payments_to_link = self.env["account.payment"]
+        amount_to_link = 0
+        for payment in payments_without_entry.sorted("id"):
+            payments_to_link |= payment
+            amount_to_link += payment.currency_id._convert(
+                payment.amount, self.currency_id, company=self.company_id, date=payment.date
+            )
+            if self.currency_id.compare_amounts(amount_to_link, amount_left) >= 0:
+                self.matched_payment_ids |= payments_to_link
+                return
+
+    def _get_amount_left_to_pay(self):
+        """Return the residual, or nothing once a payment without journal entry is linked, as it
+        marks the whole invoice as paid."""
+        self.ensure_one()
+        if self.matched_payment_ids.filtered(
+            lambda payment: not payment.move_id and payment.state in ("paid", "reconciled")
+        ):
+            return 0
+        return self.amount_residual
 
     def _invoice_paid_hook(self):
         res = super()._invoice_paid_hook()

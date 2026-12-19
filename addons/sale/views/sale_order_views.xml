@@ -436,13 +436,19 @@
                         <field name="invoice_count" widget="statinfo" string="Invoices"/>
                     </button>
                     <button
-                        name="action_view_payment_transaction"
+                        name="action_view_payments"
                         type="object"
                         class="oe_stat_button"
                         icon="payments"
-                        invisible="not transaction_count"
-                        groups="account.group_account_invoice,base.group_no_one">
-                        <field name="transaction_count" widget="statinfo" string="Payments"/>
+                        invisible="not amount_paid"
+                        groups="account.group_account_invoice"
+                    >
+                        <div class="o_form_field o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="amount_paid" widget="monetary"/>
+                            </span>
+                            <span class="o_stat_text">Payments</span>
+                        </div>
                     </button>
                 </div>
                 <div
