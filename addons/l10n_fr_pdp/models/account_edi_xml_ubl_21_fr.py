@@ -72,6 +72,24 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         if self._pdp_is_b2g(customer) and len(document_id) > 20:
             constraints["ubl_21_fr_cpro_len_id"] = self.env._("The invoice number must not exceed 20 characters: %s", document_id)
 
+        # [BR-FR-CPRO-15]
+        order_reference = vals['document_node'].get('cac:OrderReference', {}).get('cbc:ID', {}).get('_text') or ''
+        if self._pdp_is_b2g(customer) and len(order_reference) > 50:
+            constraints["ubl_21_fr_cpro_len_order_ref"] = self.env._("The order reference must not exceed 50 characters: %s", order_reference)
+
+        # [BR-FR-CPRO-31] & [BR-FR-CPRO-42]
+        if self._pdp_is_b2g(customer):
+            pdf_filename = invoice.invoice_pdf_report_id.name or invoice._get_invoice_report_filename()
+            attachment_filenames = [
+                *self.env.context.get('ubl_21_fr_extra_attachment_filenames', []),
+                pdf_filename,
+            ]
+            if long_filenames := [name for name in attachment_filenames if name and len(name) > 50]:
+                constraints["ubl_21_fr_cpro_len_additional_doc"] = self.env._(
+                    "Attached document and invoice PDF filenames must not exceed 50 characters: %s",
+                    ", ".join(long_filenames),
+                )
+
         return constraints
 
     def _get_invoice_node(self, vals):
@@ -212,7 +230,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             party_id_scheme = "0009"
         else:  # id_type == 'siren'
             party_id_scheme = "0002"
-        # [UBL-SR-16] Buyer identifier shall occur maximum once
+        # [UBL-SR-16] Buyer identifier shall occur maximum once (except under EXTENDED-CTC-FR for [BR-FR-CPRO-11])
         vals['party_node']['cac:PartyIdentification'] = [{
             'cbc:ID': {'_text': party_id, 'schemeID': party_id_scheme},
         }]
@@ -227,6 +245,23 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                     'schemeID': '0231',
                 },
             })
+
+    def _ubl_add_accounting_customer_party_identification_nodes(self, vals):
+        # [BR-FR-CPRO-11] Report B2G service/routing code as a second BT-46 with scheme 0224
+        super()._ubl_add_accounting_customer_party_identification_nodes(vals)
+        commercial_partner = vals['party_vals']['partner'].commercial_partner_id
+        if self._pdp_needs_b2g_fields(commercial_partner):
+            service_code = (
+                    (vals['invoice'].buyer_reference or '').strip()
+                    or commercial_partner._l10n_fr_pdp_get_routing_code()
+            )
+            if service_code:
+                vals['party_node']['cac:PartyIdentification'].append({
+                    'cbc:ID': {
+                        '_text': service_code,
+                        'schemeID': '0224',
+                    },
+                })
 
     def _ubl_add_party_legal_entity_nodes(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
