@@ -1167,6 +1167,7 @@ SERVICES_MAPPING = {
     "translation_mode": ['TranslationModePlugin', '@test_translation_mode/translation_mode_plugin'],
     "ui": ['UIPlugin', '@web/core/ui/ui_plugin'],
     "view": ['ViewPlugin', '@web/views/view_plugin'],
+    "website_helpdesk_livechat_core_web": ['WebsiteHelpdeskLivechatCoreWebPlugin', '@website_helpdesk_livechat/core/web/website_helpdesk_livechat_core_web_plugin'],
     "website_menus": ['WebsiteMenusPlugin', '@website/core/website_menus_plugin'],
     "website_page": ['WebsitePagePlugin', '@website/core/website_page_plugin'],
     "worker_service": ['WorkerPlugin', '@bus/services/worker_plugin'],
