@@ -1,6 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
 import operator
 from ast import literal_eval
 from collections import defaultdict
@@ -457,7 +456,7 @@ class EventTrackController(http.Controller):
     @http.route(['''/event/<model("event.event"):event>/track_proposal/post'''], type='http', auth="public", methods=['POST'], website=True)
     def event_track_proposal_post(self, event, **post):
         if (event.website_id and event.website_id.id != self.env.context['website_id']) or not event.website_track_proposal:
-            return json.dumps({'error': 'forbidden'})
+            return request.make_json_response({'error': 'forbidden'})
 
         # Only accept existing tag indices. Use search instead of browse + exists:
         # this prevents users to register colorless tags if not allowed to (ACL).
@@ -485,7 +484,7 @@ class EventTrackController(http.Controller):
                         'phone': post.get('contact_phone'),
                     })
             else:
-                return json.dumps({'error': 'invalidFormInputs'})
+                return request.make_json_response({'error': 'invalidFormInputs'})
         # If the speaker email is the same as logged user's, then also uses its partner on track, same as above.
         else:
             valid_speaker_email = tools.email_normalize(post['partner_email'])
@@ -512,7 +511,7 @@ class EventTrackController(http.Controller):
         if request.env.user != self.env.website.user_id:
             track.sudo().message_subscribe(partner_ids=request.env.user.partner_id.ids)
 
-        return json.dumps({'success': True})
+        return request.make_json_response({'success': True})
 
     # ACL : This route is necessary since rpc search_read method in js is not accessible to all users (e.g. public user).
     @http.route(['''/event/track_tag/search_read'''], type='jsonrpc', auth="public", website=True)

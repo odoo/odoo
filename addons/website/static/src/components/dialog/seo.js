@@ -473,9 +473,7 @@ class Keyword extends Component {
             );
             this.state.suggestions = [
                 ...new Set(
-                    JSON.parse(suggestions)
-                        .map((word) => word.replace(regex, "").trim())
-                        .filter(Boolean)
+                    suggestions.map((word) => word.replace(regex, "").trim()).filter(Boolean)
                 ),
             ].slice(0, 5);
         });
@@ -975,7 +973,7 @@ export class SeoChecks extends Component {
 
         const results = await rpc("/website/get_media_elements", { models });
         const { img: altAttributes = [], video: videoDescriptionAttributes = [] } = Object.groupBy(
-            JSON.parse(results),
+            results,
             (el) => el.type
         );
         return { altAttributes, videoDescriptionAttributes };

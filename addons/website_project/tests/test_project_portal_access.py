@@ -7,8 +7,8 @@ from odoo.tests import tagged, HttpCase
 
 from odoo.addons.mail.controllers.thread import ThreadController
 from odoo.addons.project.tests.test_project_sharing import TestProjectSharingCommon
+from odoo.addons.website.tests.common import mock_website_request
 from odoo.addons.website_project.controllers.main import WebsiteForm
-from odoo.addons.http_routing.tests.common import MockRequest
 
 
 class TestProjectPortalAccess(TestProjectSharingCommon, HttpCase):
@@ -21,7 +21,7 @@ class TestProjectPortalAccess(TestProjectSharingCommon, HttpCase):
         match = search(r"redirect=([^&]+)", share_link)
         redirect = match.groups()
 
-        with self.with_user('chell'), MockRequest(self.env, path=share_link):
+        with self.with_user('chell'), mock_website_request(self.env, path=share_link):
             ThreadController().mail_message_post(
                 thread_model='project.task',
                 thread_id=self.task_no_collabo.id,
@@ -160,7 +160,7 @@ class TestProjectPortalAccess(TestProjectSharingCommon, HttpCase):
             with self.subTest(user=user, email=email, phone_field=phone_field):
                 with (
                     self.env.registry.cursor() as test_cr,
-                    MockRequest(self.env(cr=test_cr, user=user)) as request,
+                    mock_website_request(self.env(cr=test_cr, user=user)) as request,
                 ):
                     # The email_normalized of the partners don't seem to
                     # be properly computed in the form processing if we don't do this

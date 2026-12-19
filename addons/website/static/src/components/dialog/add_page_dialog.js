@@ -550,14 +550,11 @@ export class AddPageDialog extends Component {
     async createPage(sectionsArch, name = "", addMenu = false, pageTitle = "") {
         // Remove any leading slash.
         const pageName = name.replace(/^\/*/, "") || _t("New Page");
-        const data = await this.http.post(`/website/add/${encodeURIComponent(pageName)}`, {
-            // Needed to be passed as a (falsy) string because false would be
-            // converted to 'false' with a POST.
-            sections_arch: sectionsArch || "",
-            add_menu: addMenu || "",
-
+        const data = await rpc("/website/add", {
+            name: pageName,
+            sections_arch: sectionsArch,
+            add_menu: addMenu,
             website_id: this.props.websiteId,
-            csrf_token: odoo.csrf_token,
             page_title: pageTitle,
         });
         if (data.view_id) {

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
-
 from odoo.http import request, route
 
 from odoo.addons.website_event_booth.controllers.event_booth import (
@@ -23,7 +21,7 @@ class WebsiteEventBoothController(WebsiteEventController):
             kwargs['contact_email'],
             booth_category=booth_category)
         if error_code:
-            return json.dumps({'error': error_code})
+            return request.make_json_response({'error': error_code})
 
         booth_values = self._prepare_booth_registration_values(event, kwargs)
         order_sudo = request.cart or self.env.website._create_cart()
@@ -36,7 +34,7 @@ class WebsiteEventBoothController(WebsiteEventController):
             registration_values=booth_values,
         )
         if order_sudo.amount_total:
-            return json.dumps({'redirect': '/shop/cart'})
+            return request.make_json_response({'redirect': '/shop/cart'})
         else:
             order_sudo.action_confirm()
             self.env.website.sale_reset()
