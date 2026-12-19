@@ -11,6 +11,7 @@ import {
 import { childNodeIndex, leftPos, rightPos } from "@html_editor/utils/position";
 import { callbacksForCursorUpdate } from "@html_editor/utils/selection";
 import { withSequence } from "../utils/resource";
+import { NATIVE_MUTATION_TYPES } from "@html_editor/core/dom_observer_plugin";
 
 /** @typedef {import("../core/selection_plugin").Cursors} Cursors */
 
@@ -39,6 +40,28 @@ export class FeffPlugin extends Plugin {
 
     /** @type {import("plugins").EditorResources} */
     resources = {
+        // FEFFs are kept out of history: they are computed again after each
+        // revert (undo, redo, savepoint restoration) instead.
+        is_mutation_savable_predicates: (mutation) => {
+            const nodes = [...mutation.addedNodes, ...mutation.removedNodes];
+            if (
+                mutation.type === NATIVE_MUTATION_TYPES.CHILD_LIST &&
+                nodes.length &&
+                nodes.every((node) => isTextNode(node) && node.data === "\ufeff")
+            ) {
+                return false;
+            }
+        },
+        // Before the DOM observer (sequence 0) processes the pending
+        // mutations, so that the FEFF mutations are in the same batch.
+        pending_history_commit_data_processors: withSequence(-1, (data) => {
+            if (data.relatedCommit) {
+                this.updateFeffsAfterRevert();
+            }
+            return data;
+        }),
+        // A savepoint restored up to the last commit makes no commit.
+        on_savepoint_restored_handlers: () => this.updateFeffsAfterRevert(),
         normalize_processors: withSequence(Infinity, this.updateFeffs.bind(this)),
         // Must be after link selection plugin's clean for save
         clean_for_save_processors: withSequence(20, this.cleanForSave.bind(this)),
@@ -104,7 +127,11 @@ export class FeffPlugin extends Plugin {
      * @param {Cursors} [cursors]
      * @param {Object} [options]
      */
-    removeFeffs(root, cursors, { exclude = () => false, excludeLegit = true } = {}) {
+    removeFeffs(
+        root,
+        cursors,
+        { exclude = () => false, excludeLegit = true, cleanAncestors = true } = {}
+    ) {
         if (excludeLegit) {
             const excludeParam = exclude;
             exclude = (node) =>
@@ -120,13 +147,15 @@ export class FeffPlugin extends Plugin {
             const restoreSpaces = prepareUpdate(...leftPos(node), ...rightPos(node));
             const parent = node.parentNode;
             cleanTextNode(node, "\ufeff", cursors);
-            cleanEmptyAncestors(
-                parent,
-                cursors,
-                (node) =>
-                    node.hasAttribute("data-oe-zws-empty-inline") ||
-                    this.dependencies.properties.get(node, "removable", true) !== true
-            );
+            if (cleanAncestors) {
+                cleanEmptyAncestors(
+                    parent,
+                    cursors,
+                    (node) =>
+                        node.hasAttribute("data-oe-zws-empty-inline") ||
+                        this.dependencies.properties.get(node, "removable", true) !== true
+                );
+            }
             restoreSpaces();
         }
     }
@@ -261,7 +290,13 @@ export class FeffPlugin extends Plugin {
         return feffNodes;
     }
 
-    updateFeffs(root) {
+    /**
+     * @param {Element} root
+     * @param {Object} [options]
+     * @param {boolean} [options.cleanAncestors=true] remove the ancestors left
+     *        empty by the removal of FEFFs
+     */
+    updateFeffs(root, { cleanAncestors = true } = {}) {
         const cursors = this.getCursors();
         // Pad based on selectors
         const feffNodesBasedOnSelectors = this.padWithFeffs(root, cursors);
@@ -272,9 +307,20 @@ export class FeffPlugin extends Plugin {
         const feffNodesToKeep = new Set([...feffNodesBasedOnSelectors, ...customFeffNodes]);
         this.removeFeffs(root, cursors, {
             exclude: (node) => feffNodesToKeep.has(node),
+            cleanAncestors,
         });
         cursors.restore();
         return root;
+    }
+
+    /**
+     * Computes the FEFFs again after a revert. History does not revert them,
+     * as their mutations are not recorded. Only the FEFFs change: the
+     * normalization is skipped on revert (see 8b8ab850d85b1), so the ancestors
+     * left empty are kept, as the reverted commit left them.
+     */
+    updateFeffsAfterRevert() {
+        this.updateFeffs(this.editable, { cleanAncestors: false });
     }
 
     /**
