@@ -97,7 +97,7 @@ export class TableUIPlugin extends Plugin {
                 this.setActiveTd(targetCell);
             }
         } else if (this.activeTd) {
-            const isOverlay = target.closest(".o-we-table-menu");
+            const isOverlay = target.closest(".oe-local-overlay");
             if (isOverlay) {
                 return;
             }
