@@ -141,7 +141,20 @@ class AccountMove(models.Model):
                 return abs(first_product_line.balance / amount_currency)
         return 1.0
 
+    def _l10n_eg_eta_get_sent_document_type(self):
+        self.ensure_one()
+        if not self.l10n_eg_uuid or not self.l10n_eg_eta_json_doc_file:
+            return False
+        eta_json = json.loads(base64.b64decode(self.l10n_eg_eta_json_doc_file))
+        return eta_json.get('request', {}).get('documentType')
+
     def _l10n_eg_eta_is_export(self):
+        # Follow the type actually sent for the original document: documents sent before the
+        # export types existed were submitted as 'i'/'d' even to foreign receivers, and their
+        # credit/debit notes must match.
+        origin = self.env['account.edi.format']._l10n_eg_eta_get_origin_move(self)
+        if origin and (origin_sent_type := origin._l10n_eg_eta_get_sent_document_type()):
+            return origin_sent_type in ('ei', 'ec', 'ed')
         return self.partner_id.commercial_partner_id.country_code != 'EG'
 
     def _get_l10n_eg_eta_document_type(self):
