@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:48+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-02 13:04+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Korean <https://translate.odoo.com/projects/odoo-19/mail/ko/"
@@ -3520,6 +3520,7 @@ msgid "Default User"
 msgstr "기본 사용자"
 
 #. module: mail
+#: model:ir.model,name:mail.model_ir_default
 #: model:ir.model.fields,field_description:mail.field_mail_alias__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin__alias_defaults
 #: model:ir.model.fields,field_description:mail.field_mail_alias_mixin_optional__alias_defaults
@@ -3797,6 +3798,7 @@ msgstr "경고 닫기"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_cron__display_name
+#: model:ir.model.fields,field_description:mail.field_ir_default__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_http__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__display_name
 #: model:ir.model.fields,field_description:mail.field_ir_model__display_name
@@ -5374,6 +5376,7 @@ msgstr "ICE:"
 #: model:ir.model.fields,field_description:mail.field_ir_attachment__id
 #: model:ir.model.fields,field_description:mail.field_ir_config_parameter__id
 #: model:ir.model.fields,field_description:mail.field_ir_cron__id
+#: model:ir.model.fields,field_description:mail.field_ir_default__id
 #: model:ir.model.fields,field_description:mail.field_ir_http__id
 #: model:ir.model.fields,field_description:mail.field_ir_mail_server__id
 #: model:ir.model.fields,field_description:mail.field_ir_model__id
@@ -13213,6 +13216,12 @@ msgstr "이 예약 메시지를 보낼 수 없습니다."
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/models/ir_default.py:0
+msgid "You are not allowed to set default values on this model."
+msgstr ""
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to test personal mail servers."
 msgstr ""
@@ -13794,12 +13803,6 @@ msgid "has just assigned you the following activity:"
 msgstr "을 통해 다음 활동이 배정되었습니다."
 
 #. module: mail
-#. odoo-python
-#: code:addons/mail/wizard/mail_activity_schedule.py:0
-msgid "id"
-msgstr "id"
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/relative_time.js:0
 msgid "in a few seconds"
@@ -14115,6 +14118,9 @@ msgstr "“%(member_name)s”의 “%(channel_name)s”"
 #: code:addons/mail/static/src/core/web/activity.js:0
 msgid "“%s”"
 msgstr ""
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "Only administrators can modify 'model' and 'res_id' fields."
 #~ msgstr "관리자만 'model' 및 'res_id' 필드를 수정할 수 있습니다."

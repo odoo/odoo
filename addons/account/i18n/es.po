@@ -33,8 +33,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
-"PO-Revision-Date: 2026-12-09 10:05+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-15 11:14+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-19/account/"
 "es/>\n"
@@ -3616,13 +3616,13 @@ msgstr "Etiqueta de origen de asientos de ajuste"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__adjusting_entry_origin_move_ids
 #: model:ir.model.fields,field_description:account.field_account_move__adjusting_entry_origin_move_ids
 msgid "Adjusting Entry Origin Moves"
-msgstr "Movimientos de origen de asientos de ajuste"
+msgstr "Asientos de origen de los asientos de ajuste"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__adjusting_entry_origin_moves_count
 #: model:ir.model.fields,field_description:account.field_account_move__adjusting_entry_origin_moves_count
 msgid "Adjusting Entry Origin Moves Count"
-msgstr "Número de movimientos de origen de asientos de ajuste"
+msgstr "Número de asientos de origen de los asientos de ajuste"
 
 #. module: account
 #. odoo-python
@@ -3829,7 +3829,7 @@ msgstr "Permitir conciliación"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__module_account_check_printing
 msgid "Allow check printing and deposits"
-msgstr "Permita la impresión de cheques y depósitos"
+msgstr "Permitir la impresión y el ingreso de cheques"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -3896,8 +3896,8 @@ msgid ""
 "Always positive amount concerned by this matching expressed in the company "
 "currency."
 msgstr ""
-"Importe siempre positivo afectado por este emparejamiento expresado en la "
-"moneda de la compañía."
+"Importe siempre positivo de esta conciliación, expresado en la moneda de la "
+"empresa."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_partial_reconcile__credit_amount_currency
@@ -3905,8 +3905,8 @@ msgid ""
 "Always positive amount concerned by this matching expressed in the credit "
 "line foreign currency."
 msgstr ""
-"Importe siempre positivo afectado por este emparejamiento expresado en "
-"moneda extranjera de la línea de crédito."
+"Importe siempre positivo de esta conciliación, expresado en la moneda "
+"extranjera del apunte del haber."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_partial_reconcile__debit_amount_currency
@@ -3914,8 +3914,8 @@ msgid ""
 "Always positive amount concerned by this matching expressed in the debit "
 "line foreign currency."
 msgstr ""
-"Importe siempre positivo afectado por este emparejamiento expresado en "
-"moneda extranjera de la línea de débito."
+"Importe siempre positivo de esta conciliación, expresado en la moneda "
+"extranjera del apunte del debe."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_accrued_orders_wizard__amount
@@ -3950,7 +3950,7 @@ msgstr "Importe adeudado"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_residual_signed
 #: model:ir.model.fields,field_description:account.field_account_move__amount_residual_signed
 msgid "Amount Due Signed"
-msgstr "Importe adeudado firmado"
+msgstr "Importe adeudado con signo"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model__match_amount_max
@@ -3965,7 +3965,7 @@ msgstr "Parámetro de importe mínimo"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__amount_signed
 msgid "Amount Signed"
-msgstr "Importe firmado"
+msgstr "Importe con signo"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_reconcile_model_line__amount_type
@@ -4015,7 +4015,7 @@ msgstr "Importes a liquidar"
 #. odoo-python
 #: code:addons/account/models/account_account.py:0
 msgid "An Off-Balance account can not be reconcilable"
-msgstr "Una cuenta fuera de balance no puede ser conciliada"
+msgstr "Una cuenta fuera de balance no puede ser conciliable"
 
 #. module: account
 #. odoo-python
@@ -4207,9 +4207,9 @@ msgid ""
 "later time, in accordance with its journal's sequence. The tax lock date is "
 "automatically set when the tax closing entry is posted."
 msgstr ""
-"Cualquier asiento con impuestos anterior a o hasta esta fecha se pospondrá "
-"para una fecha posterior de acuerdo con la secuencia de su diario. La fecha "
-"de bloqueo de impuestos se establece automáticamente al publicar el asiento "
+"Cualquier asiento con impuestos hasta esta fecha, inclusive, se pospondrá a "
+"una fecha posterior de acuerdo con la secuencia de su diario. La fecha de "
+"bloqueo de impuestos se establece automáticamente al contabilizar el asiento "
 "de cierre fiscal."
 
 #. module: account
@@ -4449,7 +4449,9 @@ msgstr "Autocompletar"
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_vendor_bill_id
 #: model:ir.model.fields,help:account.field_account_move__invoice_vendor_bill_id
 msgid "Auto-complete from a previous bill or refund."
-msgstr "Autocompletar a partir de una factura o reembolso previo."
+msgstr ""
+"Autocompletar a partir de una factura de proveedor o una factura "
+"rectificativa anterior."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__payment_ids
@@ -4641,7 +4643,7 @@ msgstr "Volver a la factura rectificativa"
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Invoice"
-msgstr "Atrás a la factura"
+msgstr "Volver a la factura"
 
 #. module: account
 #. odoo-javascript
@@ -4806,12 +4808,12 @@ msgstr "Partner bancario"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_tree
 msgid "Bank Reconciliation Move Presets"
-msgstr "Preconfiguración de conciliación de movimientos bancarios"
+msgstr "Asientos predefinidos para la conciliación bancaria"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
 msgid "Bank Reconciliation Move preset"
-msgstr "Preconfiguración de conciliación de movimientos bancarios"
+msgstr "Asiento predefinido para la conciliación bancaria"
 
 #. module: account
 #: model:account.group,name:account.2_us_group_650
@@ -4847,7 +4849,7 @@ msgstr "Extractos bancarios"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__account_journal_suspense_account_id
 msgid "Bank Suspense"
-msgstr "Suspensión bancaria"
+msgstr "Cuenta transitoria bancaria"
 
 #. module: account
 #. odoo-python
@@ -5054,8 +5056,7 @@ msgid ""
 "Below text serves as a suggestion and doesn’t engage Odoo S.A. "
 "responsibility."
 msgstr ""
-"El texto a continuación sirve como sugerencia y no compromete la "
-"responsabilidad de Odoo S.A. de C.V."
+"El siguiente texto sirve como sugerencia y no responsabiliza a Odoo S.A."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__bank_bic
@@ -5099,7 +5100,7 @@ msgstr "Referencia de factura"
 #: model_terms:ir.ui.view,arch_db:account.view_account_bill_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Bills"
-msgstr "Facturas"
+msgstr "Facturas de proveedores"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_account_invoice_report_all_supp
@@ -5178,7 +5179,7 @@ msgstr "Rama:"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__include_initial_balance
 msgid "Bring Accounts Balance Forward"
-msgstr "Adelantar soldo de cuentas"
+msgstr "Arrastrar el saldo de las cuentas"
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.open_account_journal_dashboard_kanban
@@ -5392,7 +5393,7 @@ msgstr ""
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Cannot create an accrual entry with orders in different currencies."
 msgstr ""
-"No se puede crear un asiento devengado con pedidos en distintas monedas."
+"No se puede crear un asiento de devengo con pedidos en distintas monedas."
 
 #. module: account
 #. odoo-python
@@ -5492,7 +5493,7 @@ msgstr "Criterio de caja"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__tax_cash_basis_created_move_ids
 #: model:ir.model.fields,field_description:account.field_account_move__tax_cash_basis_created_move_ids
 msgid "Cash Basis Entries"
-msgstr "Entrada con criterio de caja"
+msgstr "Asientos con criterio de caja"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__tax_cash_basis_journal_id
@@ -5573,12 +5574,12 @@ msgstr "Reducción de impuestos por descuento por pronto pago"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_journal_early_pay_discount_gain_account_id
 msgid "Cash Discount Write-Off Gain Account"
-msgstr "Cuenta de ganancia por desajuste por descuento por pronto pago"
+msgstr "Cuenta de ganancias por ajustes de descuentos por pronto pago"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__account_journal_early_pay_discount_loss_account_id
 msgid "Cash Discount Write-Off Loss Account"
-msgstr "Cuenta de pérdida por desajuste por descuento por pronto pago"
+msgstr "Cuenta de pérdidas por ajustes de descuentos por pronto pago"
 
 #. module: account
 #: model:account.account,name:account.1_cash_journal_default_account_158
@@ -5715,7 +5716,7 @@ msgstr "Plan contable"
 #. module: account
 #: model:onboarding.onboarding.step,done_text:account.onboarding_onboarding_step_chart_of_accounts
 msgid "Chart of accounts set!"
-msgstr "Plan contable configurado"
+msgstr "¡Plan contable configurado!"
 
 #. module: account
 #. odoo-python
@@ -5777,7 +5778,7 @@ msgstr "Compruebe por qué."
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Checks"
-msgstr "Controles"
+msgstr "Cheques"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__children_ids
@@ -5928,7 +5929,7 @@ msgstr "Entidad comercial"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__commercial_partner_country
 msgid "Commercial Partner Country"
-msgstr "País del socio comercial"
+msgstr "País del contacto comercial"
 
 #. module: account
 #: model:account.account,name:account.2_account_account_us_common_stock
@@ -6730,7 +6731,7 @@ msgstr "Haber"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__credit_amount_currency
 msgid "Credit Amount Currency"
-msgstr "Moneda del importe del crédito"
+msgstr "Importe del haber en moneda"
 
 #. module: account
 #. odoo-python
@@ -6762,7 +6763,7 @@ msgstr "Créditos concedidos"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__credit_move_id
 msgid "Credit Move"
-msgstr "Movimiento de crédito"
+msgstr "Apunte del haber"
 
 #. module: account
 #. odoo-python
@@ -6820,7 +6821,7 @@ msgstr "Tarjeta de crédito"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_credit_ids
 msgid "Credit journal items that are matched with this journal item."
-msgstr "Apuntes contables de crédito que coincidan con este apunte contable."
+msgstr "Apuntes del haber conciliados con este apunte contable."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_partner__credit_limit
@@ -6913,12 +6914,12 @@ msgstr "La moneda siempre debe proporcionarse para generar un código QR"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__credit_currency_id
 msgid "Currency of the credit journal item."
-msgstr "Moneda del apunte contable de crédito."
+msgstr "Moneda del apunte del haber."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__debit_currency_id
 msgid "Currency of the debit journal item."
-msgstr "Moneda del apunte contable de débito."
+msgstr "Moneda del apunte del debe."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_currency_rate
@@ -7159,7 +7160,7 @@ msgstr "Comprobación de inalterabilidad de datos"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_hash_integrity
 msgid "Data Inalterability Check Report -"
-msgstr "Informe de inalterabilidad de datos de cheque"
+msgstr "Informe de comprobación de la inalterabilidad de los datos -"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_hash_integrity
@@ -7193,7 +7194,8 @@ msgstr "Fecha"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_resequence_wizard__first_date
 msgid "Date (inclusive) from which the numbers are resequenced."
-msgstr "Fecha (inclusiva) a la cual se vuelven a secuenciar los números."
+msgstr ""
+"Fecha, inclusive, a partir de la cual se vuelve a asignar la numeración."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_resequence_wizard__end_date
@@ -7208,7 +7210,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_date_range
 msgid "Date Range"
-msgstr "Rango de fecha"
+msgstr "Intervalo de fechas"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_expression__date_scope
@@ -7293,17 +7295,17 @@ msgstr "Debe"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__debit_amount_currency
 msgid "Debit Amount Currency"
-msgstr "Moneda del importe de débito"
+msgstr "Importe del debe en moneda"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__debit_move_id
 msgid "Debit Move"
-msgstr "Movimiento de débito"
+msgstr "Apunte del debe"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__matched_debit_ids
 msgid "Debit journal items that are matched with this journal item."
-msgstr "Apuntes contables de débito que coinciden con este apunte contable."
+msgstr "Apuntes del debe conciliados con este apunte contable."
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__res_company__fiscalyear_last_month__12
@@ -8250,7 +8252,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_journal_dashboard.py:0
 msgid "Drop to create journal entries with attachments."
-msgstr "Suelte para crear asientos de diario con archivos adjuntos."
+msgstr "Suelte para crear asientos contables con archivos adjuntos."
 
 #. module: account
 #. odoo-python
@@ -8373,6 +8375,8 @@ msgstr "Venta a distancia intracomunitaria de la UE"
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
 msgstr ""
+"La correspondencia de impuestos del régimen OSS de la UE se ha activado y "
+"actualizado correctamente."
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8584,15 +8588,15 @@ msgstr "Habilitar PEPPOL"
 #: model:ir.model.fields,help:account.field_res_company__account_use_credit_limit
 #: model:ir.model.fields,help:account.field_res_config_settings__account_use_credit_limit
 msgid "Enable the use of credit limit on partners."
-msgstr "Habilite el uso de crédito concedido en los contactos."
+msgstr "Habilita el uso de límites de crédito en los contactos."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_res_company__restrictive_audit_trail
 #: model:ir.model.fields,help:account.field_res_config_settings__restrictive_audit_trail
 msgid "Enable this option to prevent deletion of journal item related logs"
 msgstr ""
-"Activa esta opción para evitar que se eliminen registros relacionados con el "
-"apunte contable"
+"Active esta opción para impedir que se eliminen los registros de auditoría "
+"relacionados con los apuntes contables"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_report__filter_hide_0_lines__by_default
@@ -8628,7 +8632,7 @@ msgstr "Añadir una descripción"
 #: model:ir.actions.act_window,name:account.action_move_line_form
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "Entries"
-msgstr "Entradas"
+msgstr "Asientos"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__entries_count
@@ -8639,7 +8643,7 @@ msgstr "Número de asientos"
 #. odoo-python
 #: code:addons/account/models/company.py:0
 msgid "Entries are correctly hashed"
-msgstr "Los asientos se codificaron correctamente"
+msgstr "Los hashes de los asientos son correctos"
 
 #. module: account
 #. odoo-python
@@ -8651,7 +8655,7 @@ msgstr "Los asientos no son de la misma cuenta: %s"
 #. odoo-python
 #: code:addons/account/wizard/accrued_orders.py:0
 msgid "Entries can only be created for a single company at a time."
-msgstr "Los asientos solo pueden ser creados por una sola empresa a la vez."
+msgstr "Solo se pueden crear asientos para una compañía cada vez."
 
 #. module: account
 #. odoo-python
@@ -8758,7 +8762,7 @@ msgstr "IVA de la Unión Europea"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Even magicians can't post nothing!"
-msgstr "¡Ni siquiera los magos pueden publicar nada!"
+msgstr "¡Ni siquiera los magos pueden contabilizar la nada!"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term__example_amount
@@ -9002,7 +9006,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_tax.py:0
 msgid "False"
-msgstr "False"
+msgstr "Falso"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_aml_ir_filters
@@ -9363,8 +9367,8 @@ msgstr "Para el porcentaje, introduzca una razón entre 0-100."
 #: code:addons/account/models/account_move.py:0
 msgid "For this entry to be automatically posted, it required a bill date."
 msgstr ""
-"Se requiere una fecha de facturación para que esta entrada se contabilice "
-"automáticamente."
+"Para que este asiento se contabilice automáticamente, se necesita la fecha "
+"de la factura de proveedor."
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_move_line_check_non_accountable_fields_null
@@ -9397,9 +9401,9 @@ msgid ""
 "Forces all journal items in this account to have a specific currency (i.e. "
 "bank journals). If no currency is set, entries can use any currency."
 msgstr ""
-"Fuerza a todos los elementos de diario en esta cuenta a tener una moneda "
-"específica (por ejemplo, diarios bancarios). Si no se establece ninguna "
-"moneda, las entradas pueden usar cualquier moneda."
+"Obliga a que todos los apuntes contables de esta cuenta utilicen una moneda "
+"específica (por ejemplo, en diarios bancarios). Si no se establece ninguna "
+"moneda, los asientos pueden utilizar cualquier moneda."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__foreign_currency_id
@@ -9605,6 +9609,7 @@ msgstr "Mobiliario y enseres"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Actividades futuras"
 
@@ -9660,7 +9665,7 @@ msgstr "Plan contable genérico"
 #. module: account
 #: model:account.report,name:account.generic_tax_report
 msgid "Generic Tax report"
-msgstr "Informe genérico de Impuestos"
+msgstr "Informe genérico de impuestos"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -9862,13 +9867,13 @@ msgstr "Tiene un factor negativo"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__has_posted_entries
 msgid "Has Posted Entries"
-msgstr "Tiene asientos publicados"
+msgstr "Tiene asientos contabilizados"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__has_reconciled_entries
 #: model:ir.model.fields,field_description:account.field_account_move__has_reconciled_entries
 msgid "Has Reconciled Entries"
-msgstr "Tiene asientos reconciliados"
+msgstr "Tiene asientos conciliados"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_journal__has_sequence_holes
@@ -9883,7 +9888,7 @@ msgstr "Tiene líneas de extracto bancario"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_secure_entries_wizard__hash_date
 msgid "Hash All Entries"
-msgstr "Hashear todos los asientos"
+msgstr "Generar el hash de todos los asientos"
 
 #. module: account
 #: model:ir.actions.report,name:account.action_report_account_hash_integrity
@@ -9941,7 +9946,7 @@ msgstr "Ocultar opción del criterio de caja"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__hide_writeoff_section
 msgid "Hide Writeoff Section"
-msgstr "Ocultar sección de desajuste"
+msgstr "Ocultar la sección de diferencias de pago"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report_line__hide_if_zero
@@ -9960,9 +9965,9 @@ msgid ""
 "date are secured. Only journal entries after the hard lock date are "
 "considered."
 msgstr ""
-"Fecha máxima para que todos los asientos contables publicados antes de "
-"(incluyendo) la fecha estén asegurados. Solo se toman en cuenta los asientos "
-"contables posteriores a la fecha de bloqueo permanente."
+"Fecha máxima hasta la que todos los asientos contabilizados están "
+"protegidos, incluida esa fecha. Solo se consideran los asientos posteriores "
+"a la fecha de bloqueo permanente."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__highest_name
@@ -10241,8 +10246,8 @@ msgid ""
 "If set, taxes with a lower sequence might affect this one, provided they try "
 "to do it."
 msgstr ""
-"Si está establecido, los impuestos con una secuencia menor que esta serán "
-"afectados por ello, en caso de que traten de hacerlo."
+"Si se activa, los impuestos con una secuencia menor podrán afectar a la base "
+"de este impuesto, siempre que estén configurados para ello."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax__analytic
@@ -10257,7 +10262,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 msgid "If set, this account is used to automatically balance entries."
 msgstr ""
-"Si se establece, esta cuenta se utiliza para la compensación automática de "
+"Si se establece, esta cuenta se utiliza para cuadrar automáticamente los "
 "asientos."
 
 #. module: account
@@ -10303,10 +10308,10 @@ msgid ""
 "sequence from the entry back to the last hashed entry. The hash can also be "
 "performed on demand by the Secure Entries wizard."
 msgstr ""
-"Si está marcado, al publicar un asiento se genera un hash retroactivo en "
-"todos los movimientos de la secuencia desde el primer hasta el último "
-"asiento con hash. También es posible generar un hash con el asistente para "
-"asegurar asientos."
+"Si se marca, al contabilizar un asiento se generan retroactivamente los "
+"hashes de todos los asientos de la secuencia, desde ese asiento hacia atrás "
+"hasta el último asiento con hash. También se pueden generar bajo demanda con "
+"el asistente de protección de asientos."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -10756,7 +10761,7 @@ msgstr "Referencia interna"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_config_settings__transfer_account_id
 msgid "Internal Transfer"
-msgstr "Traslado interno"
+msgstr "Transferencia interna"
 
 #. module: account
 #. odoo-python
@@ -10765,7 +10770,7 @@ msgstr "Traslado interno"
 #: model:account.reconcile.model,name:account.2_internal_transfer_reco
 #: model:ir.actions.act_window,name:account.action_account_payments_transfer
 msgid "Internal Transfers"
-msgstr "Traslados internos"
+msgstr "Transferencias internas"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__account_type
@@ -11251,7 +11256,7 @@ msgstr "Facturas a validar"
 #: model:ir.model.fields,help:account.field_account_payment__reconciled_bill_ids
 #: model:ir.model.fields,help:account.field_account_payment__reconciled_invoice_ids
 msgid "Invoices whose journal items have been reconciled with these payments."
-msgstr "Facturas cuyas apuntes individuales se han conciliado con estos pagos."
+msgstr "Facturas cuyos apuntes contables se han conciliado con estos pagos."
 
 #. module: account
 #: model:res.groups,comment:account.group_account_invoice
@@ -11397,7 +11402,7 @@ msgstr "Está conciliado"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__is_refund
 msgid "Is Refund"
-msgstr "Es un reembolso"
+msgstr "Es una factura rectificativa"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_register__is_register_payment_on_draft
@@ -11678,8 +11683,8 @@ msgid ""
 "Journal items where the account allows reconciliation no matter the residual "
 "amount"
 msgstr ""
-"Apuntes contables que la cuenta permite conciliar sin importar el monto "
-"residual"
+"Apuntes contables cuya cuenta permite la conciliación, independientemente "
+"del importe pendiente"
 
 #. module: account
 #. odoo-python
@@ -11697,8 +11702,8 @@ msgstr "Diario utilizado por defecto para mover el periodo de un asiento"
 msgid ""
 "Journal where the opening entry of this company's accounting has been posted."
 msgstr ""
-"Diario en el que se ha publicado el asiento de apertura de la contabilidad "
-"de esta empresa."
+"Diario en el que se ha contabilizado el asiento de apertura de la "
+"contabilidad de esta compañía."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_automatic_entry_wizard__journal_id
@@ -11986,6 +11991,7 @@ msgstr "Vencidas"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Actividades retrasadas"
 
@@ -12215,7 +12221,7 @@ msgstr "Bloquear campos de confianza"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Log changes to posted journal entries immutably"
 msgstr ""
-"Registre los cambios de los asientos contables publicados de forma inmutable."
+"Registrar de forma inmutable los cambios en los asientos contabilizados"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.bill_preview
@@ -12266,7 +12272,7 @@ msgstr "Maquinaria y utillaje"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__made_sequence_gap
 #: model:ir.model.fields,field_description:account.field_account_move__made_sequence_gap
 msgid "Made Sequence Gap"
-msgstr "Hizó un espacio en la secuencia"
+msgstr "Ha creado un salto en la secuencia"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__mail_attachments_widget
@@ -12313,7 +12319,7 @@ msgstr "Moneda principal de su compañía"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_accrued_orders_wizard
 msgid "Make Accrual Entries"
-msgstr "Crear asientos devengados"
+msgstr "Crear asientos de devengo"
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_reports_management_menu
@@ -12502,12 +12508,12 @@ msgstr "Expresión regular de coincidencia"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__matched_credit_ids
 msgid "Matched Credits"
-msgstr "Créditos conciliados"
+msgstr "Apuntes del haber conciliados"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__matched_debit_ids
 msgid "Matched Debits"
-msgstr "Débitos conciliados"
+msgstr "Apuntes del debe conciliados"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_full_reconcile__reconciled_line_ids
@@ -12519,13 +12525,13 @@ msgstr "Apuntes contables conciliados"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__matched_payment_ids
 #: model:ir.model.fields,field_description:account.field_account_move__matched_payment_ids
 msgid "Matched Payments"
-msgstr "Pagos emparejados"
+msgstr "Pagos conciliados"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_payment.py:0
 msgid "Matched Transactions"
-msgstr "Transacciones emparejadas"
+msgstr "Transacciones conciliadas"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__full_reconcile_id
@@ -12588,7 +12594,7 @@ msgstr "Nota"
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: model_terms:ir.ui.view,arch_db:account.report_payment_receipt_document
 msgid "Memo:"
-msgstr "Memo:"
+msgstr "Nota:"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_merge_wizard_form
@@ -12853,6 +12859,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Mis actividades"
 
@@ -13301,8 +13308,8 @@ msgid ""
 "Note that the easiest way to create a vendor credit note is to do it "
 "directly from the vendor bill."
 msgstr ""
-"Tenga en cuenta que la manera más sencilla para crear una factura "
-"rectificativa es crearla directamente desde la factura del cliente."
+"Tenga en cuenta que la forma más sencilla de crear una factura rectificativa "
+"de proveedor es hacerlo directamente desde la factura del proveedor."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position__note
@@ -13640,7 +13647,8 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 msgid "Only posted/cancelled journal entries can be reset to draft."
 msgstr ""
-"Solo se pueden reestablecer a borrador los asientos publicados o cancelados."
+"Solo se pueden restablecer a borrador los asientos contabilizados o "
+"cancelados."
 
 #. module: account
 #. odoo-python
@@ -13672,8 +13680,8 @@ msgid ""
 "Oops! You can only change the period or account for posted entries! Other "
 "ones aren't up for an adventure like that!"
 msgstr ""
-"Lo sentimos, solo puede cambiar el periodo o la cuenta de los asientos "
-"publicados. ¡Los demás no están preparados para una aventura así!"
+"¡Vaya! Solo puede cambiar el periodo o la cuenta de los asientos "
+"contabilizados. ¡Los demás no están preparados para una aventura así!"
 
 #. module: account
 #. odoo-python
@@ -13727,7 +13735,7 @@ msgstr "Asiento contable de apertura"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_financial_year_op__opening_move_posted
 msgid "Opening Move Posted"
-msgstr "Movimiento de apertura publicado"
+msgstr "Asiento de apertura contabilizado"
 
 #. module: account
 #. odoo-python
@@ -13932,7 +13940,7 @@ msgstr "Cuentas de pagos pendientes"
 #: model:account.account,name:account.1_account_journal_payment_debit_account_id
 #: model:account.account,name:account.2_account_journal_payment_debit_account_id
 msgid "Outstanding Receipts"
-msgstr "Recibos pendientes"
+msgstr "Cobros pendientes"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -13956,7 +13964,7 @@ msgstr "Débitos pendientes"
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Overdue"
-msgstr "De retraso"
+msgstr "Vencidas"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_payment_register__installments_mode__overdue
@@ -14076,7 +14084,7 @@ msgstr "Pagado el"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__paired_internal_transfer_payment_id
 msgid "Paired Internal Transfer Payment"
-msgstr "Pago por transferencia interna emparejada"
+msgstr "Pago asociado de transferencia interna"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_group__parent_id
@@ -14142,7 +14150,7 @@ msgstr "Pagado parcialmente"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 #: model_terms:ir.ui.view,arch_db:account.view_account_various_payment_tree
 msgid "Partner"
-msgstr "Socio"
+msgstr "Contacto"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__partner_company_registry_placeholder
@@ -14266,7 +14274,7 @@ msgstr "Por pagar y por cobrar"
 #: model:ir.model.fields,field_description:account.field_account_move__origin_payment_id
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
 msgid "Payment"
-msgstr "Pagos"
+msgstr "Pago"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_method_line__payment_account_id
@@ -14383,7 +14391,7 @@ msgstr "Título del recibo de pago"
 #: model:ir.model.fields,field_description:account.field_account_payment__payment_reference
 #: model_terms:ir.ui.view,arch_db:account.report_statement
 msgid "Payment Reference"
-msgstr "Referencia del pago"
+msgstr "Referencia de pago"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__payment_state
@@ -14696,12 +14704,12 @@ msgstr "URL de acceso al portal"
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Post"
-msgstr "Publicación"
+msgstr "Contabilizar"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "Post All Entries"
-msgstr "Publicar todos los asientos"
+msgstr "Contabilizar todos los asientos"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
@@ -14726,7 +14734,7 @@ msgstr "Correo y mensajería"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Posted"
-msgstr "Registrado"
+msgstr "Contabilizado"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__posted_before
@@ -14737,13 +14745,13 @@ msgstr "Publicado antes"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Posted Journal Entries"
-msgstr "Asientos contables publicados"
+msgstr "Asientos contables contabilizados"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_payment_filter
 msgid "Posted Journal Items"
-msgstr "Apuntes contables publicados"
+msgstr "Apuntes contables contabilizados"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax_group__preceding_subtotal
@@ -14830,7 +14838,7 @@ msgstr "Prepagos"
 msgid ""
 "Preset to create journal entries during a invoices and payments matching"
 msgstr ""
-"Preajuste para crear asientos contables durante el emparejamiento de "
+"Configuración para crear asientos contables durante la conciliación de "
 "facturas y pagos"
 
 #. module: account
@@ -15069,7 +15077,7 @@ msgstr "Factura rectificativa proforma de proveedor"
 #: model:ir.model.fields,field_description:account.field_res_partner__property_inbound_payment_method_line_id
 #: model:ir.model.fields,field_description:account.field_res_users__property_inbound_payment_method_line_id
 msgid "Property Inbound Payment Method Line"
-msgstr "Línea de método de pago de entrada de la propiedad"
+msgstr "Propiedad de la línea del método de cobro"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_partner__property_outbound_payment_method_line_id
@@ -15289,7 +15297,7 @@ msgstr "Recibo"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 msgid "Receipts"
-msgstr "Recepciones"
+msgstr "Recibos"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_account__account_type__asset_receivable
@@ -15352,7 +15360,7 @@ msgstr "Conciliado"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__reconciled_bill_ids
 msgid "Reconciled Bills"
-msgstr "Facturas conciliadas"
+msgstr "Facturas de proveedores conciliadas"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment__reconciled_invoice_ids
@@ -15467,7 +15475,7 @@ msgstr "Reembolso creado"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_in_invoice_refund_tree
 msgid "Refund Currency"
-msgstr "Moneda del reembolso"
+msgstr "Moneda de la factura rectificativa"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.action_move_in_refund_type
@@ -15691,18 +15699,18 @@ msgstr "Restablecer a borrador"
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_payment_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Residual"
-msgstr "Remanente"
+msgstr "Importe pendiente"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_residual
 #: model:ir.model.fields,field_description:account.field_account_move_line__amount_residual
 msgid "Residual Amount"
-msgstr "Importe residual"
+msgstr "Importe pendiente"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__amount_residual_currency
 msgid "Residual Amount in Currency"
-msgstr "Importe residual en moneda"
+msgstr "Importe pendiente en moneda"
 
 #. module: account
 #. odoo-python
@@ -15714,7 +15722,7 @@ msgstr "Importe residual"
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_payment_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Residual in Currency"
-msgstr "Remanente en moneda"
+msgstr "Importe pendiente en moneda"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__activity_user_id
@@ -16266,7 +16274,7 @@ msgstr "Asegurar asientos contables"
 #: model:ir.model.fields,field_description:account.field_account_journal__restrict_mode_hash_table
 #: model:ir.model.fields,field_description:account.field_account_move__restrict_mode_hash_table
 msgid "Secure Posted Entries with Hash"
-msgstr "Asegurar asientos publicados con hash"
+msgstr "Proteger los asientos contabilizados mediante hash"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__secured
@@ -16287,7 +16295,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/wizard/account_secure_entries_wizard.py:0
 msgid "Securing these entries will create at least one gap in the sequence."
-msgstr "Asegurar estos asientos creará al menos un espacio en la secuencia."
+msgstr "Proteger estos asientos creará al menos un salto en la secuencia."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__access_token
@@ -16379,7 +16387,7 @@ msgstr "Autofacturación"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
 msgid "Self Billing Credit Note"
-msgstr "Nota de crédito de autofactura"
+msgstr "Factura rectificativa por autofacturación"
 
 #. module: account
 #: model:mail.template,name:account.email_template_edi_self_billing_credit_note
@@ -16498,12 +16506,11 @@ msgid ""
 "emails are compromised. Once verified, you can activate the ability to send "
 "money."
 msgstr ""
-"Con frecuencia se reciben correos que contienen facturas falsas con cuentas "
-"fraudulentas, a esta práctica se le llama phishing. Es importante verificar "
-"los nuevos números de cuenta y la mejor manera de hacerlo es llamar al "
-"proveedor, esto es esencial porque si esto llega a pasar, quiere decir que "
-"el correo del proveedor está en peligro. Una vez que haya comprobado que la "
-"información es correcta puede activar la función de enviar dinero."
+"El envío de facturas falsas con un número de cuenta fraudulento es una "
+"práctica habitual de phishing. Para protegerse, verifique siempre los nuevos "
+"números de cuenta bancaria, preferiblemente llamando al proveedor, ya que el "
+"phishing suele producirse cuando sus cuentas de correo se han visto "
+"comprometidas. Una vez verificados, puede activar la opción de enviar dinero."
 
 #. module: account
 #. odoo-python
@@ -16679,8 +16686,8 @@ msgstr "Establezca un precio."
 #: model:ir.model.fields,help:account.field_res_users__use_partner_credit_limit
 msgid "Set a value greater than 0.0 to activate a credit limit check"
 msgstr ""
-"Establezca un valor superior a 0,0 para activar una comprobación del crédito "
-"concedido"
+"Establezca un valor superior a 0,0 para activar la comprobación del límite "
+"de crédito"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account_tag__active
@@ -16785,7 +16792,7 @@ msgstr "Mostrar composición"
 #: model:ir.model.fields,field_description:account.field_res_partner__show_credit_limit
 #: model:ir.model.fields,field_description:account.field_res_users__show_credit_limit
 msgid "Show Credit Limit"
-msgstr "Mostrar crédito concedido"
+msgstr "Mostrar límite de crédito"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__show_delivery_date
@@ -17064,7 +17071,7 @@ msgstr "Extracto"
 #. odoo-python
 #: code:addons/account/models/account_bank_statement.py:0
 msgid "Statement %(date)s"
-msgstr "%(date)s del extracto de cuenta"
+msgstr "Extracto de cuenta %(date)s"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__statement_line_id
@@ -17680,7 +17687,7 @@ msgstr "Validez fiscal"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_tax_signed
 #: model:ir.model.fields,field_description:account.field_account_move__amount_tax_signed
 msgid "Tax Signed"
-msgstr "Impuesto firmado"
+msgstr "Impuesto con signo"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_product_product__tax_string
@@ -18057,7 +18064,8 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 msgid "The Bill/Refund date is required to validate this document."
 msgstr ""
-"Se requiere la fecha de Facturación / Reembolso para validar este documento."
+"Se requiere la fecha de la factura o de la factura rectificativa para "
+"validar este documento."
 
 #. module: account
 #. odoo-python
@@ -18072,7 +18080,7 @@ msgid ""
 "The Early Payment Discount functionality can only be used with payment terms "
 "using a single 100% line. "
 msgstr ""
-"La función de descuento por pago anticipado solo puede ser usada con "
+"La función de descuento por pago anticipado solo puede usarse con "
 "condiciones de pago que utilicen una única línea del 100 %. "
 
 #. module: account
@@ -18105,7 +18113,7 @@ msgid ""
 "The ISO country code in two chars. \n"
 "You can use this field for quick search."
 msgstr ""
-"EL código ISO del país en dos caracteres.\n"
+"El código ISO del país en dos caracteres. \n"
 "Puede utilizar este campo para una búsqueda rápida."
 
 #. module: account
@@ -18244,7 +18252,7 @@ msgid ""
 "someone with approval rights to check it."
 msgstr ""
 "La cuenta bancaria de tu empresa no es de confianza. Pídele a un "
-"administrador o a alguien con derechos de aprobación que la verifique."
+"administrador o a alguien con permisos de aprobación que la revise."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__statement_id
@@ -18260,10 +18268,10 @@ msgid ""
 "(expected_date)s (every %(mean)s (± %(wiggle)s) days).\n"
 "Please verify if this date is accurate."
 msgstr ""
-"La frecuencia de facturación para %(partner_name)s es atípica. Según sus "
-"datos históricos, la fecha esperada para la próxima factura es después del %"
+"La frecuencia de facturación de %(partner_name)s parece inusual. Según sus "
+"datos históricos, la próxima factura no se espera antes del %"
 "(expected_date)s (cada %(mean)s (± %(wiggle)s) días).\n"
-"Verifique si esta fecha es correcta."
+"Compruebe si esta fecha es correcta."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__tax_cash_basis_created_move_ids
@@ -18325,7 +18333,7 @@ msgstr ""
 msgid ""
 "The commercial partner has been updated for all related accounting entries."
 msgstr ""
-"Se ha actualizado el socio comercial para todos los asientos contables "
+"Se ha actualizado el contacto comercial en todos los asientos contables "
 "relacionados."
 
 #. module: account
@@ -18397,9 +18405,9 @@ msgid ""
 "(expected_total)s. In order to post the invoice/bill, you can adjust its "
 "lines or the expected Total (tax inc.)."
 msgstr ""
-"El total actual de impuestos es %(current_total)s pero el total esperado es %"
-"(expected_total)s. Para publicar la factura, puede ajustar sus líneas o el "
-"total esperado (con impuestos incluidos)."
+"El total actual es %(current_total)s, pero el total esperado es %"
+"(expected_total)s. Para contabilizar la factura, puede ajustar sus líneas o "
+"el total esperado (impuestos incluidos)."
 
 #. module: account
 #. odoo-python
@@ -18408,8 +18416,8 @@ msgid ""
 "The date is being set prior to: %(lock_date_info)s. The Journal Entry will "
 "be accounted on %(invoice_date)s upon posting."
 msgstr ""
-"La fecha se establece antes de %(lock_date_info)s. El asiento se "
-"contabilizará el %(invoice_date)s tras su publicación."
+"La fecha se está estableciendo antes de: %(lock_date_info)s. Al "
+"contabilizarlo, el asiento tendrá la fecha contable %(invoice_date)s."
 
 #. module: account
 #. odoo-python
@@ -18494,7 +18502,7 @@ msgstr "El asiento %(name)s (ID %(id)s) debe ser un borrador."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The entry is not balanced."
-msgstr "El asiento no está balanceado."
+msgstr "El asiento no está cuadrado."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__secured
@@ -18579,7 +18587,7 @@ msgid ""
 "The following entries are unbalanced:\n"
 "\n"
 msgstr ""
-"Los siguientes asientos no están balanceados:\n"
+"Los siguientes asientos no están cuadrados:\n"
 "\n"
 
 #. module: account
@@ -18695,7 +18703,8 @@ msgstr "La longitud del prefijo del código inicial y final debe ser la misma"
 msgid ""
 "The move could not be posted for the following reason: %(error_message)s"
 msgstr ""
-"El asiento no se puede publicar debido al siguiente motivo: %(error_message)s"
+"No se ha podido contabilizar el asiento por el siguiente motivo: %"
+"(error_message)s"
 
 #. module: account
 #. odoo-python
@@ -18867,15 +18876,15 @@ msgid ""
 "The residual amount on a journal item expressed in its currency (possibly "
 "not the company currency)."
 msgstr ""
-"El importe residual en un apunte contable expresado en su moneda "
-"(probablemente diferente de la utilizada por la compañía)."
+"El importe pendiente de un apunte contable, expresado en su moneda (que "
+"puede ser distinta de la moneda de la compañía)."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__amount_residual
 msgid ""
 "The residual amount on a journal item expressed in the company currency."
 msgstr ""
-"El importe residual en un apunte contable expresado en la moneda de la "
+"El importe pendiente de un apunte contable, expresado en la moneda de la "
 "compañía."
 
 #. module: account
@@ -18904,11 +18913,6 @@ msgstr ""
 "informe."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "El seleccionado"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "La fecha seleccionada"
@@ -18920,11 +18924,11 @@ msgid ""
 "entry transferred to it will be converted into this currency, causing\n"
 "                        the loss of any pre-existing foreign currency amount."
 msgstr ""
-"La cuenta de destino seleccionada está configurada para usar una moneda "
-"específica. Cada entrada transferida se convertirá a esta moneda, lo que "
-"provocará\n"
-"                        la pérdida de cualquier importe en moneda extranjera "
-"preexistente."
+"La cuenta de destino seleccionada está configurada para utilizar una moneda "
+"específica. Cada asiento traspasado a ella se convertirá a esa moneda, lo "
+"que provocará\n"
+"                        la pérdida de cualquier importe previo en moneda "
+"extranjera."
 
 #. module: account
 #. odoo-python
@@ -19125,15 +19129,15 @@ msgid ""
 "There are entries that cannot be hashed. They can be protected by the Hard "
 "Lock Date."
 msgstr ""
-"Hay asientos que no se pueden hashear, pero puede protegerlos con la fecha "
-"de bloqueo permanente."
+"Hay asientos para los que no se puede generar un hash. Pueden protegerse "
+"mediante la fecha de bloqueo permanente."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 #: code:addons/account/wizard/account_validate_account_move.py:0
 msgid "There are no journal items in the draft state to post."
-msgstr "No hay apuntes contables en estado de borrador a publicar."
+msgstr "No hay apuntes contables en borrador para contabilizar."
 
 #. module: account
 #. odoo-python
@@ -19155,7 +19159,7 @@ msgid ""
 "should either post or delete them."
 msgstr ""
 "Todavía hay asientos en borrador en el periodo que desea bloquear "
-"permanentemente. Debe publicarlos o eliminarlos."
+"permanentemente. Debe contabilizarlos o eliminarlos."
 
 #. module: account
 #. odoo-python
@@ -19372,9 +19376,9 @@ msgid ""
 "country. Check company fiscal country in the settings and tax country in "
 "taxes configuration."
 msgstr ""
-"Esta entrada contiene uno o más impuestos que son incompatibles con su país "
-"fiscal. Compruebe el país fiscal de la compañía en los ajustes y el país "
-"fiscal en la configuración de impuestos."
+"Este asiento contiene uno o más impuestos incompatibles con su país fiscal. "
+"Compruebe el país fiscal de la compañía en los ajustes y el país de los "
+"impuestos en su configuración."
 
 #. module: account
 #. odoo-python
@@ -19383,9 +19387,9 @@ msgid ""
 "This entry contains taxes that are not compatible with your fiscal position. "
 "Check the country set in fiscal position and in your tax configuration."
 msgstr ""
-"Esta entrada contiene impuestos que no son compatibles con su posición "
-"fiscal. Compruebe el país establecido en la posición fiscal y en su "
-"configuración de impuestos."
+"Este asiento contiene impuestos incompatibles con su posición fiscal. "
+"Compruebe el país establecido en la posición fiscal y en la configuración de "
+"los impuestos."
 
 #. module: account
 #. odoo-python
@@ -19409,7 +19413,7 @@ msgstr "Este asiento se ha revertido desde %s"
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "This entry transfers the following amounts to %(destination)s"
-msgstr "Este asiento transferirá los siguientes importes a %(destination)s"
+msgstr "Este asiento traspasa los siguientes importes a %(destination)s"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_line__date_maturity
@@ -19502,7 +19506,7 @@ msgstr ""
 #: code:addons/account/models/account_move.py:0
 msgid "This move is configured to be auto-posted on %(date)s"
 msgstr ""
-"Este asiento está configurado para publicarse automáticamente el %(date)s"
+"Este asiento está configurado para contabilizarse automáticamente el %(date)s"
 
 #. module: account
 #. odoo-python
@@ -19518,13 +19522,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "This move will be posted at the accounting date: %(date)s"
-msgstr "Este movimiento se publicará en la fecha contable: %(date)s"
+msgstr "Este asiento se contabilizará en la fecha contable: %(date)s"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/services/account_move_service.js:0
 msgid "This operation will create a gap in the sequence."
-msgstr "Esta operación creará un espacio en la secuencia."
+msgstr "Esta operación creará un salto en la secuencia."
 
 #. module: account
 #. odoo-python
@@ -19534,14 +19538,14 @@ msgid ""
 "If you want to change its Unit of Measure, please archive this product and "
 "create a new one."
 msgstr ""
-"Este producto ya está siendo utilizado en asientos contables publicados.\n"
-"Si desea cambiar su unidad de medida, archívelo y cree uno nuevo en su lugar."
+"Este producto ya se utiliza en asientos contabilizados.\n"
+"Si desea cambiar su unidad de medida, archive este producto y cree uno nuevo."
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_reconcile_model.py:0
 msgid "This reconciliation model has created no entry so far"
-msgstr "Este modelo de conciliación no ha creado ninguna entrada hasta ahora"
+msgstr "Este modelo de conciliación todavía no ha creado ningún asiento"
 
 #. module: account
 #. odoo-python
@@ -19553,7 +19557,7 @@ msgstr "Este asiento recurrente se originó de %s"
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__auto_post_until
 #: model:ir.model.fields,help:account.field_account_move__auto_post_until
 msgid "This recurring move will be posted up to and including this date."
-msgstr "Este movimiento recurrente se publicará hasta e incluida esta fecha."
+msgstr "Este asiento recurrente se contabilizará hasta esta fecha, inclusive."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -19696,7 +19700,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/wizard/account_move_reversal.py:0
 msgid "To reverse a journal entry, it has to be posted first."
-msgstr "Para revertir un asiento contable, primero debe publicarlo."
+msgstr "Para revertir un asiento contable, primero debe contabilizarlo."
 
 #. module: account
 #. odoo-javascript
@@ -19718,6 +19722,7 @@ msgstr "Hoy"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Actividades de hoy"
 
@@ -19796,12 +19801,12 @@ msgstr "Total por cobrar"
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_payment_tree
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Total Residual"
-msgstr "Remanente total"
+msgstr "Total pendiente"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_line_tree
 msgid "Total Residual in Currency"
-msgstr "Remanente total en moneda"
+msgstr "Total pendiente en moneda"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__amount_total_signed
@@ -19924,12 +19929,12 @@ msgstr "Transacciones"
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "Transfer"
-msgstr "Traslado"
+msgstr "Traspaso"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_automatic_entry_wizard_form
 msgid "Transfer Date"
-msgstr "Fecha de traslado"
+msgstr "Fecha de traspaso"
 
 #. module: account
 #: model:ir.actions.act_window,name:account.account_automatic_entry_wizard_action
@@ -19946,7 +19951,7 @@ msgstr "Contrapartida de transferencia"
 #. odoo-python
 #: code:addons/account/wizard/account_automatic_entry_wizard.py:0
 msgid "Transfer entry to %s"
-msgstr "Transferir el asiento a %s"
+msgstr "Asiento de traspaso a %s"
 
 #. module: account
 #. odoo-python
@@ -19999,7 +20004,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_tax.py:0
 msgid "True"
-msgstr "True"
+msgstr "Verdadero"
 
 #. module: account
 #. odoo-javascript
@@ -20156,24 +20161,24 @@ msgstr "No pagadas"
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Unposted"
-msgstr "No publicado"
+msgstr "Sin contabilizar"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_filter
 msgid "Unposted Journal Entries"
-msgstr "Asientos contables no publicados"
+msgstr "Asientos contables sin contabilizar"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "Unposted Journal Items"
-msgstr "Apuntes contables no publicados"
+msgstr "Apuntes contables sin contabilizar"
 
 #. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_payment_field/account_payment.xml:0
 #: model:ir.actions.server,name:account.action_account_unreconcile
 msgid "Unreconcile"
-msgstr "Romper conciliación"
+msgstr "Deshacer conciliación"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
@@ -20183,7 +20188,7 @@ msgstr "No conciliado"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_secure_entries_wizard__unreconciled_bank_statement_line_ids
 msgid "Unreconciled Bank Statement Line"
-msgstr "Línea de extracto bancario no conciliado"
+msgstr "Línea de extracto bancario no conciliada"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__filter_unreconciled
@@ -20616,7 +20621,8 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_partial_reconcile__draft_caba_move_vals
 msgid "Values that created the draft cash-basis entry"
-msgstr "Valores que crearon el asiento de criterio de caja"
+msgstr ""
+"Valores utilizados para crear el asiento en borrador con criterio de caja"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__variant_report_ids
@@ -20864,8 +20870,8 @@ msgid ""
 "When an internal transfer is posted, a paired payment is created. They are "
 "cross referenced through this field"
 msgstr ""
-"Se crea un pago emparejado cuando se publica una transferencia interna. Se "
-"referencian de forma cruzada en este campo"
+"Al contabilizar una transferencia interna se crea un pago asociado. Ambos "
+"pagos quedan vinculados mediante este campo"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_report_line__print_on_new_page
@@ -20912,7 +20918,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_move_line_filter
 msgid "With residual"
-msgstr "Con residual"
+msgstr "Con importe pendiente"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_search
@@ -20964,7 +20970,7 @@ msgstr "Desajuste es cuenta de cambio"
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_move_line_check_credit_debit
 msgid "Wrong credit or debit value in accounting entry!"
-msgstr "¡Valor de crédito o débito incorrecto en el asiento contable!"
+msgstr "¡Valor incorrecto en el haber o en el debe del asiento contable!"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_partner_property_form
@@ -21071,7 +21077,7 @@ msgstr "Solo puede generar documentos de ventas."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You can only register payment for posted journal entries."
-msgstr "Solo puede publicar el pago de los asientos publicados."
+msgstr "Solo puede registrar pagos para asientos contabilizados."
 
 #. module: account
 #. odoo-python
@@ -21135,8 +21141,8 @@ msgid ""
 "You can't change the company of your tax since there are some journal items "
 "linked to it."
 msgstr ""
-"No puede cambiar la compañía del impuesto, ya que hay algunos asientos que "
-"lo usan."
+"No puede cambiar la compañía del impuesto porque hay apuntes contables "
+"vinculados a él."
 
 #. module: account
 #. odoo-python
@@ -21184,9 +21190,8 @@ msgid ""
 "You can't delete a posted journal item. Don’t play games with your "
 "accounting records; reset the journal entry to draft before deleting it."
 msgstr ""
-"No puede eliminar un apunte contable publicado. No tome a la ligera sus "
-"registros contables; reestablezca el apunte contable a borrador antes de "
-"eliminarlo."
+"No puede eliminar un apunte contabilizado. No juegue con sus registros "
+"contables: restablezca el asiento a borrador antes de eliminarlo."
 
 #. module: account
 #. odoo-python
@@ -21198,7 +21203,7 @@ msgstr "No se puede eliminar un informe que tiene variantes"
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "You can't generate invoices that are not posted."
-msgstr "No puede generar facturas que no están publicadas."
+msgstr "No puede generar facturas que no estén contabilizadas."
 
 #. module: account
 #. odoo-python
@@ -21276,7 +21281,8 @@ msgstr ""
 msgid ""
 "You cannot add/modify entries prior to and inclusive of: %(lock_date_info)s."
 msgstr ""
-"No puede añadir/modificar asientos de antes o incluyendo %(lock_date_info)s."
+"No puede añadir ni modificar asientos con fecha anterior o igual a: %"
+"(lock_date_info)s."
 
 #. module: account
 #. odoo-python
@@ -21293,7 +21299,7 @@ msgid ""
 "You cannot change the currency of the company since some journal items "
 "already exist"
 msgstr ""
-"No puede cambiar la moneda de la compañía, ya que contiene asientos contables"
+"No puede cambiar la moneda de la compañía porque ya existen apuntes contables"
 
 #. module: account
 #. odoo-python
@@ -21332,8 +21338,8 @@ msgid ""
 "You cannot create a move already in the posted state. Please create a draft "
 "move and post it after."
 msgstr ""
-"No puede crear un asiento directamente en estado publicado. Cree por favor "
-"un asiento borrador, y publíquelo después."
+"No puede crear un asiento directamente en estado contabilizado. Cree un "
+"asiento en borrador y contabilícelo después."
 
 #. module: account
 #. odoo-python
@@ -21550,8 +21556,8 @@ msgid ""
 "You cannot modify the taxes related to a posted journal item, you should "
 "reset the journal entry to draft to do so."
 msgstr ""
-"No puede modificar los impuestos relacionados con un asiento publicado. Debe "
-"restablecer el asiento a borrador para hacerlo."
+"No puede modificar los impuestos relacionados con un apunte contabilizado. "
+"Para hacerlo, debe restablecer el asiento a borrador."
 
 #. module: account
 #. odoo-python
@@ -21565,13 +21571,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry in an archived journal (%(journal)s)"
-msgstr "No puede publicar un asiento en un diario archivado (%(journal)s)"
+msgstr "No puede contabilizar un asiento en un diario archivado (%(journal)s)"
 
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You cannot post an entry with an archived analytic account: %s"
-msgstr "No puedes registrar un asiento con una cuenta analítica archivada: %s"
+msgstr ""
+"No puede contabilizar un asiento con una cuenta analítica archivada: %s"
 
 #. module: account
 #. odoo-python
@@ -21790,7 +21797,7 @@ msgstr "No tiene los permisos de acceso necesarios para realizar esta acción."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "You don't have the access rights to post an invoice."
-msgstr "No tiene los permisos de acceso para publicar facturas."
+msgstr "No tiene permisos de acceso para contabilizar una factura."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -21933,12 +21940,6 @@ msgid "[Partner id]"
 msgstr "[ID del partner]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "activar la moneda de la factura"
@@ -21962,11 +21963,6 @@ msgstr "todas"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "importes para"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "y no se contabilizarán automáticamente."
 
 #. module: account
 #. odoo-javascript
@@ -22164,19 +22160,6 @@ msgid "here"
 msgstr "aquí"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "en"
@@ -22191,16 +22174,10 @@ msgstr ""
 "país en el que se encuentra el cliente."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
-
-#. module: account
 #. odoo-javascript
 #: code:addons/account/static/src/components/account_batch_sending_summary/account_batch_sending_summary.xml:0
 msgid "invoice(s)"
-msgstr "factura(s)"
+msgstr "facturas"
 
 #. module: account
 #. odoo-python
@@ -22246,18 +22223,6 @@ msgid "listed below for this vendor."
 msgstr "que encuentra a continuación para este proveedor."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_lock_exception.py:0
-msgid "move_id"
-msgstr "move_id"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22288,12 +22253,6 @@ msgstr "o/u"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "de"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22439,12 +22398,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"se contabilizarán. Algunos pueden tener fecha futura o requerir hashing."
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "se asegurarán con hash."
 
@@ -22484,8 +22437,8 @@ msgstr ""
 msgid ""
 "{{ object.company_id.name }} Credit Note (Ref {{ object.name or 'n/a' }})"
 msgstr ""
-"{{ object.company_id.name }} Factura rectificativa (Ref {{ object.name or 'n/"
-"a' }})"
+"{{ object.company_id.name }} Factura rectificativa (Ref. {{ object.name or "
+"'n/a' }})"
 
 #. module: account
 #: model:mail.template,subject:account.email_template_edi_invoice
@@ -22517,6 +22470,34 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Factura de autofacturación (ref. {{ object.name "
 "or 'n/a' }})"
+
+#~ msgid "The selected"
+#~ msgstr "Lo seleccionado"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "y no se contabilizarán automáticamente."
+
+#~ msgid "id"
+#~ msgstr "ID"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_id"
+#~ msgstr "move_id"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "se contabilizarán. Algunos pueden tener fecha futura o requerir hashing."
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

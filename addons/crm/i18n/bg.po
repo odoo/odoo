@@ -24,11 +24,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-20 18:35+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-02 12:24+0000\n"
 "Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
-"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-19/crm/"
-"bg/>\n"
+"Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-19/crm/bg/"
+">\n"
 "Language: bg\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -62,7 +62,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
 msgid "%(assigned)s leads allocated to %(team_name)s team."
-msgstr "%(assigned)s потенциални клиенти, разпределени към  %(team_name)s екип."
+msgstr ""
+"%(assigned)s потенциални клиенти, разпределени към  %(team_name)s екип."
 
 #. module: crm
 #. odoo-python
@@ -82,8 +83,8 @@ msgstr "%(duplicates)s дублираните потенциални клиен�
 msgid ""
 "%(members_assigned)s leads assigned among %(member_count)s salespersons."
 msgstr ""
-"%(members_assigned)s потенциални клиенти, разпределени между %(member_count)"
-"s търговците."
+"%(members_assigned)s потенциални клиенти, разпределени между %"
+"(member_count)s търговците."
 
 #. module: crm
 #. odoo-python
@@ -214,8 +215,8 @@ msgid ""
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Similar Lead</span>"
 msgstr ""
-"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; 2\">"
-"Подобни потенциални клиенти</span>\n"
+"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; "
+"2\">Подобни потенциални клиенти</span>\n"
 "                                    <span class=\"o_stat_text\" "
 "invisible=\"duplicate_lead_count &gt; 1\">Подобен потенциален клиент</span>"
 
@@ -228,8 +229,8 @@ msgid ""
 msgstr ""
 "<span class=\"o_stat_text\" invisible=\"not use_leads\">Потенциални клиенти</"
 "span>\n"
-"                        <span class=\"o_stat_text\" invisible=\"use_leads\">"
-"Възможности</span>"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"use_leads\">Възможности</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
@@ -430,14 +431,14 @@ msgstr ""
 "                    <span style=\"font-size: 20px; font-weight: bold;\" t-"
 "out=\"object.name or ''\">Интерес към вашите продукти</span>\n"
 "                </td><td valign=\"middle\" align=\"right\">\n"
-"                    <img t-attf-src=\"/logo.png?company={{ "
-"object.company_id.id }}\" style=\"padding: 0px; margin: 0px; height: 48px;\" "
-"t-att-alt=\"object.company_id.name\"/>\n"
+"                    <img t-attf-src=\"/logo.png?"
+"company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; "
+"height: 48px;\" t-att-alt=\"object.company_id.name\"/>\n"
 "                </td></tr>\n"
 "                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
-"                    <hr width=\"100%\" style=\"background-color:rgb"
-"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin:4px 0px 32px 0px;\"/>\n"
+"                    <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin:4px 0px 32px 0px;\"/>\n"
 "                </td></tr>\n"
 "            </table>\n"
 "        </td>\n"
@@ -457,15 +458,15 @@ msgstr ""
 "or ''\">My Company (San Francisco)</t>.\n"
 "                            Радваме се да се запознаем! Вече сте с нас и ще "
 "откриете какво предлага <t t-out=\"object.company_id.name or ''\">My Company "
-"(San Francisco)</t> . Аз се наричам <t t-out=\"object.user_id.name or ''\">"
-"Marc Demo</t> и ще ви помогна да извлечете максимума от Odoo. Може ли скоро "
-"да насрочим кратка демонстрация?<br/>\n"
+"(San Francisco)</t> . Аз се наричам <t t-out=\"object.user_id.name or "
+"''\">Marc Demo</t> и ще ви помогна да извлечете максимума от Odoo. Може ли "
+"скоро да насрочим кратка демонстрация?<br/>\n"
 "                            Не се колебайте да се свържете с нас по всяко "
 "време!<br/><br/>\n"
 "                            С уважение,<br/>\n"
 "                            <t t-if=\"object.user_id\">\n"
-"                                <b><t t-out=\"object.user_id.name or ''\">"
-"Marc Demo</t></b>\n"
+"                                <b><t t-out=\"object.user_id.name or "
+"''\">Marc Demo</t></b>\n"
 "                                <br/>Имейл: <t t-out=\"object.user_id.email "
 "or ''\">mark.brown23@example.com</t>\n"
 "                                <br/>Телефон: <t t-"
@@ -485,18 +486,18 @@ msgstr ""
 "    <tr>\n"
 "        <td align=\"center\" style=\"min-width: 590px; padding: 0 8px 0 8px; "
 "font-size:11px;\">\n"
-"            <hr width=\"100%\" style=\"background-color:rgb(204,204,204)"
-";border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin: 16px 0px 4px 0px;\"/>\n"
+"            <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 4px 0px;\"/>\n"
 "            <b t-out=\"object.company_id.name or ''\">My Company (San "
 "Francisco)</b><br/>\n"
 "            <div style=\"color: #999999;\">\n"
 "                <t t-out=\"object.company_id.phone or ''\">+1 650-123-4567</"
 "t>\n"
 "                <t t-if=\"object.company_id.email\">\n"
-"                    | <a t-attf-href=\"'mailto:%s' % {{ "
-"object.company_id.email }}\" style=\"text-decoration:none; color: #999999;\" "
-"t-out=\"object.company_id.email or ''\">info@yourcompany.com</a>\n"
+"                    | <a t-attf-href=\"'mailto:%s' % "
+"{{ object.company_id.email }}\" style=\"text-decoration:none; color: "
+"#999999;\" t-out=\"object.company_id.email or ''\">info@yourcompany.com</a>\n"
 "                </t>\n"
 "                <t t-if=\"object.company_id.website\">\n"
 "                    | <a t-attf-href=\"'%s' % {{ object.company_id.website }}"
@@ -511,9 +512,9 @@ msgstr ""
 "</td></tr>\n"
 "<!-- POWERED BY -->\n"
 "<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
-"    Създадено с <a target=\"_blank\" href=\"https://"
-"www.odoo.com?utm_source=db&amp;utm_medium=email\" t-attf-style=\"color: {"
-"{object.company_id.email_secondary_color or '#875A7B'}};;\">Odoo</a>\n"
+"    Създадено с <a target=\"_blank\" href=\"https://www.odoo.com?"
+"utm_source=db&amp;utm_medium=email\" t-attf-style=\"color: "
+"{{object.company_id.email_secondary_color or '#875A7B'}};;\">Odoo</a>\n"
 "</td></tr>\n"
 "</table>\n"
 "        "
@@ -2972,7 +2973,8 @@ msgstr "Няма намерени данни!"
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "No detours, no delays - from %(stage_name)s straight to the win! 🚀"
-msgstr "Без отклонения, без забавяния — от %(stage_name)s право към победата! 🚀"
+msgstr ""
+"Без отклонения, без забавяния — от %(stage_name)s право към победата! 🚀"
 
 #. module: crm
 #. odoo-python
@@ -3067,7 +3069,8 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__lead_all_assigned_month_count
 msgid "Number of leads and opportunities assigned this last month."
-msgstr "Брой потенциални клиенти и възможности, възложени през последния месец."
+msgstr ""
+"Брой потенциални клиенти и възможности, възложени през последния месец."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team_member__lead_day_count
@@ -3081,7 +3084,8 @@ msgstr ""
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team_member__lead_month_count
 msgid "Number of leads assigned to this member in the last 30 days"
-msgstr "Брой потенциални клиенти, назначени на този член през последните 30 дни"
+msgstr ""
+"Брой потенциални клиенти, назначени на този член през последните 30 дни"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_needaction_counter
@@ -3704,7 +3708,8 @@ msgstr "Изчистен номер"
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
 msgid "Schedule activities to keep track of everything you have to do."
-msgstr "Планирайте дейностите, за да следите всичко, което трябва да направите."
+msgstr ""
+"Планирайте дейностите, за да следите всичко, което трябва да направите."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -4073,7 +4078,8 @@ msgstr ""
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_opportunity_report_action_lead
 msgid "This analysis shows you how many leads have been created per month."
-msgstr "Този анализ ви показва колко потенциални клиенти са създадени на месец."
+msgstr ""
+"Този анализ ви показва колко потенциални клиенти са създадени на месец."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
@@ -4716,12 +4722,6 @@ msgid "incoming email"
 msgstr "входяща поща"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lost_reason.py:0
-msgid "lost_reason_id"
-msgstr "lost_reason_id"
-
-#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
 msgid "next %s"
@@ -4777,12 +4777,6 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "type"
-msgstr "вид"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "неизвестен"
 
@@ -4797,6 +4791,12 @@ msgstr "валиден имейл адрес"
 #: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 msgid "valid phone number"
 msgstr "валиден телефонен номер"
+
+#~ msgid "lost_reason_id"
+#~ msgstr "lost_reason_id"
+
+#~ msgid "type"
+#~ msgstr "вид"
 
 #~ msgid "# Meetings"
 #~ msgstr "# Срещи"

@@ -9,9 +9,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:35+0000\n"
-"PO-Revision-Date: 2026-08-02 23:35+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-14 22:33+0000\n"
+"Last-Translator: Tomáš Píšek <Tomas.Pisek@seznam.cz>\n"
 "Language-Team: Slovak <https://translate.odoo.com/projects/odoo-19/"
 "account_edi_ubl_cii/sk/>\n"
 "Language: sk\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -32,7 +32,7 @@ msgstr "%(invoice_name)s - Vytvorené pomocou Odoo"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:0
 msgid "%s should have a CVR number in the Company ID field."
-msgstr ""
+msgstr "%s by mala mať číslo CVR v poli ID spoločnosti."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -55,6 +55,11 @@ msgid ""
 "                        Preview\n"
 "                    </span>"
 msgstr ""
+"<span style=\"font-size: 16px; font-weight: bold; color: #ffffff; display: "
+"inline-block; vertical-align: middle; text-transform: uppercase; margin: 0px "
+"8px; letter-spacing: 0.5px;\">\n"
+"                        Náhľad\n"
+"                    </span>"
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
@@ -66,6 +71,8 @@ msgstr "A"
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint_eu.py:0
 msgid "A buyer reference or purchase order reference must be provided."
 msgstr ""
+"Je potrebné uviesť referenciu kupujúceho alebo referenciu nákupnej "
+"objednávky."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -120,7 +127,7 @@ msgstr "Andorra VAT"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "At least one Invoice Line is required [IBR-016]."
-msgstr ""
+msgstr "Vyžaduje sa aspoň jeden riadok faktúry [IBR-016]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -176,7 +183,7 @@ msgstr "BIS3 DE (XRechnung)"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_cii
 msgid "Base helpers for CII"
-msgstr ""
+msgstr "Základné pomocné funkcie pre CII"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl
@@ -212,25 +219,25 @@ msgstr "Sieť obchodných registrov"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Country Code is missing [IBR-011]."
-msgstr ""
+msgstr "Chýba kód krajiny kupujúceho [IBR-011]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address / Endpoint ID is missing [IBR-080]."
-msgstr ""
+msgstr "Chýba elektronická adresa kupujúceho / ID koncového bodu [IBR-080]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Electronic Address Scheme Identifier is missing [IBR-063]."
-msgstr ""
+msgstr "Chýba identifikátor schémy elektronickej adresy kupujúceho [IBR-063]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Buyer Name is missing [IBR-007]."
-msgstr ""
+msgstr "Chýba názov kupujúceho [IBR-007]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -249,7 +256,7 @@ msgstr "Nenašiel sa pôvodný súbor, skúste ho importovať znova"
 #: code:addons/account_edi_ubl_cii/models/account_edi_common.py:0
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "Charge"
-msgstr ""
+msgstr "Prirážka"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -289,7 +296,7 @@ msgstr "Bežné funkcie pre dokumenty EDI: generovanie údajov, obmedzenia atď.
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_res_company
 msgid "Companies"
-msgstr ""
+msgstr "Spoločnosti"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -316,6 +323,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT and "
 "country. A new partner was created."
 msgstr ""
+"Nepodarilo sa načítať partnera zodpovedajúceho '%s' s rovnakým IČ DPH a "
+"krajinou. Bol vytvorený nový partner."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -324,6 +333,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same VAT. A new "
 "partner was created."
 msgstr ""
+"Nepodarilo sa načítať partnera zodpovedajúceho '%s' s rovnakým IČ DPH. Bol "
+"vytvorený nový partner."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -332,6 +343,8 @@ msgid ""
 "Could not retrieve a partner corresponding to '%s' with the same endpoint. A "
 "new partner was created."
 msgstr ""
+"Nepodarilo sa načítať partnera zodpovedajúceho '%s' s rovnakým koncovým "
+"bodom. Bol vytvorený nový partner."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -370,6 +383,8 @@ msgid ""
 "Could not retrieve the tax for line '%(line)s': a new tax '%(tax_name)s' was "
 "created."
 msgstr ""
+"Nepodarilo sa načítať daň pre položku '%(line)s': bola vytvorená nová daň '%"
+"(tax_name)s'."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -384,6 +399,8 @@ msgid ""
 "Could not retrieve the tax: %(amount)s %% for the document level allowance/"
 "charge."
 msgstr ""
+"Nepodarilo sa načítať daň: %(amount)s %% pre zľavu/prirážku na úrovni "
+"dokladu."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,website_form_label:account_edi_ubl_cii.model_res_partner
@@ -399,7 +416,7 @@ msgstr "Chorvátsko VAT"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Currency Code is missing [IBR-005]."
-msgstr ""
+msgstr "Chýba kód meny [IBR-005]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9928
@@ -474,7 +491,7 @@ msgstr "Zobrazovaný názov"
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid ""
 "Document Allowance %(charge)s of line %(line)s: Amount is missing [IBR-031]."
-msgstr ""
+msgstr "Zľava dokladu %(charge)s položky %(line)s: chýba suma [IBR-031]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -483,13 +500,15 @@ msgid ""
 "Document Allowance %(charge)s of line %(line)s: Reason or Reason Code is "
 "required [IBR-033]."
 msgstr ""
+"Zľava dokladu %(charge)s položky %(line)s: vyžaduje sa dôvod alebo kód "
+"dôvodu [IBR-033]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid ""
 "Document Charge %(charge)s of line %(line)s: Amount is missing [IBR-036]."
-msgstr ""
+msgstr "Prirážka dokladu %(charge)s položky %(line)s: chýba suma [IBR-036]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -498,6 +517,8 @@ msgid ""
 "Document Charge %(charge)s of line %(line)s: Reason or Reason Code is "
 "required [IBR-038]."
 msgstr ""
+"Prirážka dokladu %(charge)s položky %(line)s: vyžaduje sa dôvod alebo kód "
+"dôvodu [IBR-038]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -587,7 +608,7 @@ msgstr "Export mimo EÚ"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_xml_cii
 msgid "Factur-x/ZUGFeRD CII 2.2.0"
-msgstr ""
+msgstr "Factur-x/ZUGFeRD CII 2.2.0"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__au
@@ -683,13 +704,13 @@ msgstr "Identifikačné kľúče GS1"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "General discount"
-msgstr ""
+msgstr "Všeobecná zľava"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl.py:0
 msgid "General upsell"
-msgstr ""
+msgstr "Všeobecný upsell"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -791,7 +812,7 @@ msgstr "Dodávky v rámci Spoločenstva"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Invoice Issue Date is missing [IBR-003]."
-msgstr ""
+msgstr "Chýba dátum vystavenia faktúry [IBR-003]."
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
@@ -890,43 +911,43 @@ msgstr "Lichtenštajnsko VAT"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoice line net amount is missing [IBR-024]."
-msgstr ""
+msgstr "Riadok %s: Chýba čistá suma riadku faktúry [IBR-024]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity is missing [IBR-022]."
-msgstr ""
+msgstr "Riadok %s: Chýba fakturované množstvo [IBR-022]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Invoiced quantity unit of measure code is missing [IBR-023]."
-msgstr ""
+msgstr "Riadok %s: Chýba kód mernej jednotky fakturovaného množstva [IBR-023]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item name is missing [IBR-025]."
-msgstr ""
+msgstr "Riadok %s: Chýba názov položky [IBR-025]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item net price MUST NOT be negative [IBR-027]."
-msgstr ""
+msgstr "Riadok %s: Čistá cena položky NESMIE byť záporná [IBR-027]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item net price is missing [IBR-026]."
-msgstr ""
+msgstr "Riadok %s: Chýba čistá cena položky [IBR-026]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Line %s: Item tax category code is missing [IBR-SR-58]."
-msgstr ""
+msgstr "Riadok %s: Chýba kód daňovej kategórie položky [IBR-SR-58]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0200
@@ -941,7 +962,7 @@ msgstr "Litva VAT"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0240
 msgid "Luxembourg Register of legal persons"
-msgstr ""
+msgstr "Luxemburský register právnických osôb"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9938
@@ -1024,6 +1045,11 @@ msgid "Odoo"
 msgstr "Odoo"
 
 #. module: account_edi_ubl_cii
+#: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0248
+msgid "Oman VAT Identification Number (VATIN)"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.view_partner_property_form
 msgid "Peppol Address"
 msgstr "Peppol Adresa"
@@ -1095,6 +1121,11 @@ msgid ""
 "met, the customer will be liable for the payment of the tax, interest, and "
 "penalties due in relation to this condition."
 msgstr ""
+"Prenesenie daňovej povinnosti: Ak zákazník do jedného mesiaca od prijatia "
+"faktúry nevznesie písomnú námietku, má sa za to, že uznáva, že je "
+"zdaniteľnou osobou povinnou podávať pravidelné daňové priznania. Ak táto "
+"podmienka nie je splnená, zákazník bude zodpovedný za úhradu dane, úrokov a "
+"pokút splatných v súvislosti s touto podmienkou."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9947
@@ -1148,25 +1179,26 @@ msgstr "San Marino VAT"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Country Code is missing [IBR-009]."
-msgstr ""
+msgstr "Chýba kód krajiny predávajúceho [IBR-009]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address / Endpoint ID is missing [IBR-081]."
-msgstr ""
+msgstr "Chýba elektronická adresa / ID koncového bodu predávajúceho [IBR-081]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Electronic Address Scheme Identifier is missing [IBR-062]."
 msgstr ""
+"Chýba identifikátor schémy elektronickej adresy predávajúceho [IBR-062]."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:0
 msgid "Seller Name is missing [IBR-006]."
-msgstr ""
+msgstr "Chýba názov predávajúceho [IBR-006]."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9948
@@ -1186,7 +1218,7 @@ msgstr "Singapur UEN"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0245
 msgid "Slovakia DIČ (Tax identification number)"
-msgstr ""
+msgstr "Slovensko DIČ"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9950
@@ -1284,7 +1316,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/models/res_partner.py:0
 msgid "The Peppol endpoint is not valid. A valid email is required"
-msgstr ""
+msgstr "Koncový bod Peppol nie je platný. Vyžaduje sa platný e-mail"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1304,6 +1336,9 @@ msgid ""
 "Identification Number (TIN). If your business is VAT-registered, this is the "
 "first 10 digits of your 15-digit TRN. Expected format: 1001234567."
 msgstr ""
+"Koncový bod Peppol nie je platný. Zadajte platné 10-miestne daňové "
+"identifikačné číslo (TIN). Ak je vaša spoločnosť registrovaná pre DPH, ide o "
+"prvých 10 číslic vášho 15-miestneho TRN. Očakávaný formát: 1001234567."
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -1326,6 +1361,9 @@ msgid ""
 "line for product '%(product)s' because it is not compatible with the "
 "product's Unit of Measure '%(product_uom)s'. The UoM was left empty."
 msgstr ""
+"Merná jednotka '%(uom)s' (z kódu jednotky '%(code)s') bola na riadku pre "
+"produkt '%(product)s' ignorovaná, pretože nie je kompatibilná s mernou "
+"jednotkou produktu '%(product_uom)s'. Merná jednotka zostala prázdna."
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,help:account_edi_ubl_cii.field_account_tax__ubl_cii_tax_category_code
@@ -1420,6 +1458,9 @@ msgid ""
 "                    <strong style=\"color: #495057;\">It is not an official "
 "document.</strong>"
 msgstr ""
+"Toto je vizuálne zobrazenie obsahu XML.<br/>\n"
+"                    <strong style=\"color: #495057;\">Nejde o oficiálny "
+"dokument.</strong>"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9952
@@ -1449,17 +1490,17 @@ msgstr "UBL BIS Billing 3.0.12"
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_cen_en16931
 msgid "UBL CEN-EN16931"
-msgstr ""
+msgstr "UBL CEN-EN16931"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint
 msgid "UBL PINT"
-msgstr ""
+msgstr "UBL PINT"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model,name:account_edi_ubl_cii.model_account_edi_ubl_pint_eu
 msgid "UBL PINT-EU Layer"
-msgstr ""
+msgstr "Vrstva UBL PINT-EU"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__0193
@@ -1486,12 +1527,12 @@ msgstr "USA EIN"
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_available_tax_category_codes
 msgid "Ubl Cii Available Tax Category Codes"
-msgstr ""
+msgstr "Dostupné kódy daňových kategórií UBL CII"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_available_tax_exemption_reason_codes
 msgid "Ubl Cii Available Tax Exemption Reason Codes"
-msgstr ""
+msgstr "Dostupné kódy dôvodov oslobodenia od dane UBL CII"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_account_tax__ubl_cii_requires_exemption_reason
@@ -1529,7 +1570,7 @@ msgstr "Neznámy partner"
 #. odoo-python
 #: code:addons/account_edi_ubl_cii/wizard/account_move_send_wizard.py:0
 msgid "Unsupported file type via %s"
-msgstr ""
+msgstr "Nepodporovaný typ súboru cez %s"
 
 #. module: account_edi_ubl_cii
 #. odoo-python
@@ -2283,7 +2324,7 @@ msgstr ""
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-f
 msgid "VATEX-FR-F - Second-hand sales"
-msgstr ""
+msgstr "VATEX-FR-F - Predaj použitého tovaru"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-franchise
@@ -2293,12 +2334,12 @@ msgstr "VATEX-FR-FRANCHISE – Francúzska domáca franšíza DPH v základnej s
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-i
 msgid "VATEX-FR-I - Sales of works of art"
-msgstr ""
+msgstr "VATEX-FR-I - Predaj umeleckých diel"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__account_tax__ubl_cii_tax_exemption_reason_code__vatex-fr-j
 msgid "VATEX-FR-J - Sales of antiques"
-msgstr ""
+msgstr "VATEX-FR-J - Predaj starožitností"
 
 #. module: account_edi_ubl_cii
 #: model:ir.model.fields.selection,name:account_edi_ubl_cii.selection__res_partner__peppol_eas__9953
@@ -2357,6 +2398,12 @@ msgid "Z - Zero rated goods"
 msgstr "Z – Tovar s nulovou sadzbou"
 
 #. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
+msgid "customer"
+msgstr ""
+
+#. module: account_edi_ubl_cii
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_res_partner__invoice_edi_format
 #: model:ir.model.fields,field_description:account_edi_ubl_cii.field_res_users__invoice_edi_format
 msgid "eInvoice format"
@@ -2371,6 +2418,12 @@ msgstr "factur-x.xml"
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata
 msgid "fx"
 msgstr "fx"
+
+#. module: account_edi_ubl_cii
+#. odoo-python
+#: code:addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:0
+msgid "supplier"
+msgstr ""
 
 #. module: account_edi_ubl_cii
 #: model_terms:ir.ui.view,arch_db:account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata

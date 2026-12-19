@@ -20,7 +20,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-12-11 06:53+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-19/account/"
@@ -9446,6 +9446,7 @@ msgstr "家具および設備"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "今後の活動"
 
@@ -11785,6 +11786,7 @@ msgstr "遅延"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "期限超過の活動"
 
@@ -12641,6 +12643,7 @@ msgstr "価格を残高に変換するための、ドキュメントタイプに
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "自分の活動"
 
@@ -18551,11 +18554,6 @@ msgstr ""
 "レポートに定義されたセクションはそれ自体セクションを有することはできません。"
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "選択された"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "選択された日付"
@@ -19339,6 +19337,7 @@ msgstr "今日"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "本日の活動"
 
@@ -21485,12 +21484,6 @@ msgid "[Partner id]"
 msgstr "[Partner id]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "請求書が使う通貨を有効にしてください"
@@ -21514,11 +21507,6 @@ msgstr "全て"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "以下に対する金額:"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "自動的に記帳されません。"
 
 #. module: account
 #. odoo-javascript
@@ -21715,19 +21703,6 @@ msgid "here"
 msgstr "クリック"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "ID"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "に"
@@ -21738,12 +21713,6 @@ msgid ""
 "in its entirety and does not include any costs relating to the legislation "
 "of the country in which the client is located."
 msgstr "はその全体であり、顧客が所在する国の法律に関連する費用は含まれません。"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -21794,18 +21763,6 @@ msgid "listed below for this vendor."
 msgstr "この仕入先ように以下のようにリスト化されています:"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_lock_exception.py:0
-msgid "move_id"
-msgstr "move_id"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -21835,12 +21792,6 @@ msgstr "又は"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "から"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -21983,13 +21934,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"が記帳されます。一部は将来の日付になっているか、ハッシュ化が必要な場合があ"
-"り、"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "はハッシュでセキュアされます。"
 
@@ -22060,6 +22004,35 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }}支払明細書 (セルフビリング) (参照番号 "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid "The selected"
+#~ msgstr "選択された"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "自動的に記帳されません。"
+
+#~ msgid "id"
+#~ msgstr "ID"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_id"
+#~ msgstr "move_id"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "が記帳されます。一部は将来の日付になっているか、ハッシュ化が必要な場合があ"
+#~ "り、"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-03 17:35+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-12 22:35+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/"
@@ -165,9 +165,9 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "        <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">ລາຍລະອຽດວຽກ</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">ລາຍລະອຽດວຽກ</a>\n"
 "    </div>\n"
 "\n"
 "    <hr width=\"97%\" style=\"background-color: rgb(204,204,204); border: "
@@ -178,10 +178,10 @@ msgstr ""
 "        <p>\n"
 "            <strong t-out=\"object.user_id.name or ''\">Mitchell Admin</"
 "strong><br/>\n"
-"            <span>ອີເມລ: <t t-out=\"object.user_id.email or ''\">"
-"admin@yourcompany.example.com</t></span><br/>\n"
-"            <span>ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 650-123-"
-"4567</t></span>\n"
+"            <span>ອີເມລ: <t t-out=\"object.user_id.email or "
+"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"            <span>ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 "
+"650-123-4567</t></span>\n"
 "        </p>\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
 "border: medium none; clear: both; display: block; font-size: 0px; min-"
@@ -230,8 +230,8 @@ msgstr ""
 "    </t>\n"
 "    <br/>\n"
 "    <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"        <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br/>\n"
+"        <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br/>\n"
 "        <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"/>\n"
 "    </t>\n"
@@ -287,8 +287,8 @@ msgstr ""
 "<div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "    ສະບາຍດີ,<br/><br/>\n"
 "    ຂອບໃຈທີ່ທ່ານໃຫ້ຄວາມສົນໃຈຮ່ວມງານກັບທີມງານ\n"
-"    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b>. ພວກເຮົ"
-"າ\n"
+"    <b><t t-out=\"object.company_id.name or ''\">YourCompany</t></b>. "
+"ພວກເຮົາ\n"
 "    ຢາກແຈ້ງໃຫ້ທ່ານຊາບວ່າ, ເຖິງແມ່ນວ່າຊີວະປະຫວັດຂອງທ່ານຈະມີຄວາມ\n"
 "    ໂດດເດັ່ນ, ແຕ່ທີມງານຮັບສະໝັກຂອງພວກເຮົາໄດ້ກວດສອບໃບສະໝັກຂອງທ່ານແລ້ວ\n"
 "    ແລະ <b>ບໍ່ໄດ້ຄັດເລືອກເພື່ອພິຈາລະນາໃນຂັ້ນຕອນຕໍ່ໄປ</b>.\n"
@@ -312,10 +312,10 @@ msgstr ""
 "            -- <br/>\n"
 "            <strong t-out=\"object.user_id.name or ''\">Mitchell Admin</"
 "strong><br/>\n"
-"            ອີເມລ: <t t-out=\"object.user_id.email or ''\">"
-"admin@yourcompany.example.com</t><br/>\n"
-"            ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>"
-"\n"
+"            ອີເມລ: <t t-out=\"object.user_id.email or "
+"''\">admin@yourcompany.example.com</t><br/>\n"
+"            ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</"
+"t>\n"
 "        </t>\n"
 "        <t t-else=\"\">\n"
 "            -- <br/>\n"
@@ -369,15 +369,15 @@ msgstr ""
 "                -- <br/>\n"
 "                <strong t-out=\"object.user_id.name or ''\">Marc Demo</"
 "strong><br/>\n"
-"                ອີເມລ: <t t-out=\"object.user_id.email or ''\">"
-"mark.brown23@example.com</t><br/>\n"
-"                ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 650-123-"
-"4567</t>\n"
+"                ອີເມລ: <t t-out=\"object.user_id.email or "
+"''\">mark.brown23@example.com</t><br/>\n"
+"                ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 "
+"650-123-4567</t>\n"
 "            </t>\n"
 "            <t t-else=\"\">\n"
 "                -- <br/>\n"
-"                <t t-out=\"object.company_id.name or ''\">YourCompany</t>"
-"<br/>\n"
+"                <t t-out=\"object.company_id.name or ''\">YourCompany</t><br/"
+">\n"
 "                ທີມງານບຸກຄະລາກອນ (HR Team)<br/>\n"
 "            </t>\n"
 "        </div>\n"
@@ -495,8 +495,8 @@ msgstr ""
 "<div style=\"margin: 0px; padding: 0px;\">\n"
 "    <div style=\"text-align: center\">\n"
 "        <h2>ຂໍສະແດງຄວາມຍິນດີ!</h2>\n"
-"        <div style=\"color:grey;\">ຊີວະປະຫວັດຂອງທ່ານໄດ້ຮັບການກວດສອບໃນທາງທີ່ດີ.</div>"
-"\n"
+"        <div style=\"color:grey;\">ຊີວະປະຫວັດຂອງທ່ານໄດ້ຮັບການກວດສອບໃນທາງທີ່ດີ.</"
+"div>\n"
 "    </div>\n"
 "    <div style=\"font-size: 13px; margin: 0px; padding: 0px;\">\n"
 "        ພວກເຮົາຫາກໍກວດສອບຊີວະປະຫວັດຂອງທ່ານ, ແລະ ມັນໄດ້ຮັບຄວາມ\n"
@@ -508,27 +508,27 @@ msgstr ""
 "object.job_id.website_url\" style=\"padding: 16px 8px 16px 8px;\">\n"
 "            <a t-att-href=\"object.job_id.website_url\" t-attf-"
 "style=\"background-color: {{object.company_id.email_secondary_color or "
-"'#875A7B'}}; text-decoration: none; color: {"
-"{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px 8px "
-"16px; border-radius: 5px;\">ລາຍລະອຽດວຽກ</a>\n"
+"'#875A7B'}}; text-decoration: none; color: "
+"{{object.company_id.email_primary_color or '#FFFFFF'}}; padding: 8px 16px "
+"8px 16px; border-radius: 5px;\">ລາຍລະອຽດວຽກ</a>\n"
 "        </div>\n"
 "\n"
 "        <t t-if=\"object.user_id\">\n"
 "            ທ່ານຈະໄດ້ຮັບການຕິດຕໍ່ໃນໄວໆນີ້ໂດຍ:<br/>\n"
 "            <strong t-out=\"object.user_id.name or ''\">Mitchell Admin</"
 "strong><br/>\n"
-"            <span>ອີເມລ: <t t-out=\"object.user_id.email or ''\">"
-"admin@yourcompany.example.com</t></span><br/>\n"
-"            <span>ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 650-123-"
-"4567</t></span>\n"
+"            <span>ອີເມລ: <t t-out=\"object.user_id.email or "
+"''\">admin@yourcompany.example.com</t></span><br/>\n"
+"            <span>ເບີໂທ: <t t-out=\"object.user_id.phone or ''\">+1 "
+"650-123-4567</t></span>\n"
 "            <br/><br/>\n"
 "        </t>\n"
 "        ແລ້ວພົບກັນໄວໆນີ້,\n"
 "        <div style=\"font-size: 11px; color: grey;\">\n"
 "            -- <br/>\n"
 "            ທີມງານບຸກຄະລາກອນ (HR Team)\n"
-"            <t t-if=\"'website_url' in object.job_id and hasattr"
-"(object.job_id, 'website_url') and object.job_id.website_url\">\n"
+"            <t t-if=\"'website_url' in object.job_id and "
+"hasattr(object.job_id, 'website_url') and object.job_id.website_url\">\n"
 "                ຄົ້ນຫາ <a href=\"/jobs\" style=\"text-"
 "decoration:none;color:#717188;\">ວຽກທັງໝົດຂອງພວກເຮົາ</a>.<br/>\n"
 "            </t>\n"
@@ -542,8 +542,8 @@ msgstr ""
 "        <br/><br/>\n"
 "        ຂັ້ນຕອນຕໍ່ໄປແມ່ນການໂທສຳພາດ ຫຼື ການນັດພົບຢູ່ຫ້ອງການຂອງພວກເຮົາ.\n"
 "        <br/>\n"
-"        ທ່ານສາມາດ <strong>ຕິດຕໍ່ຫາພວກເຮົາໄດ້ຫາກຕ້ອງການການຕອບກັບທີ່ໄວຂຶ້ນ</strong> ຫຼື ຫາກທ່າ"
-"ນບໍ່ໄດ້ຮັບຂ່າວສານຈາກພວກເຮົາໄວພໍ (ພຽງແຕ່ຕອບກັບອີເມລນີ້).\n"
+"        ທ່ານສາມາດ <strong>ຕິດຕໍ່ຫາພວກເຮົາໄດ້ຫາກຕ້ອງການການຕອບກັບທີ່ໄວຂຶ້ນ</strong> ຫຼື "
+"ຫາກທ່ານບໍ່ໄດ້ຮັບຂ່າວສານຈາກພວກເຮົາໄວພໍ (ພຽງແຕ່ຕອບກັບອີເມລນີ້).\n"
 "        <br/>\n"
 "\n"
 "        <hr width=\"97%\" style=\"background-color: rgb(204,204,204); "
@@ -572,8 +572,8 @@ msgstr ""
 "object.job_id.address_id.city)\"/>\n"
 "        </t>\n"
 "        <t t-if=\"object.job_id.address_id.state_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</t>"
-",\n"
+"            <t t-out=\"object.job_id.address_id.state_id.name or ''\">C1</"
+"t>,\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.state_id.name)\"/>\n"
 "        </t>\n"
@@ -584,8 +584,8 @@ msgstr ""
 "        </t>\n"
 "        <br/>\n"
 "        <t t-if=\"object.job_id.address_id.country_id.name\">\n"
-"            <t t-out=\"object.job_id.address_id.country_id.name or ''\">"
-"Argentina</t><br/>\n"
+"            <t t-out=\"object.job_id.address_id.country_id.name or "
+"''\">Argentina</t><br/>\n"
 "            <t t-set=\"location\" t-value=\"'%s, %s' % (location, "
 "object.job_id.address_id.country_id.name)\"/>\n"
 "        </t>\n"
@@ -601,8 +601,8 @@ msgid ""
 "<div><b>Try to send an email</b> to the applicant.</div><div><i>Tips: All "
 "emails sent or received are saved in the history here</i>"
 msgstr ""
-"<div><b>ລອງສົ່ງອີເມວ</b> ຫາຜູ້ສະໝັກ.</div><div><i>ຄຳແນະນຳ: ອີເມວທັງໝົດທີ່ສົ່ງ ຫຼື ຮັບ ແມ່ນຖືກເກັ"
-"ບໄວ້ໃນປະຫວັດຢູ່ບ່ອນນີ້</i>"
+"<div><b>ລອງສົ່ງອີເມວ</b> ຫາຜູ້ສະໝັກ.</div><div><i>ຄຳແນະນຳ: ອີເມວທັງໝົດທີ່ສົ່ງ ຫຼື ຮັບ "
+"ແມ່ນຖືກເກັບໄວ້ໃນປະຫວັດຢູ່ບ່ອນນີ້</i>"
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
@@ -649,8 +649,8 @@ msgstr ""
 "text-danger ps-3\">\n"
 "                                </span>\n"
 "                                <span class=\"text-danger\">\n"
-"                                    ໃບສະໝັກທັງໝົດຈະສູນເສຍວັນທີຮັບເຂົ້າເຮັດວຽກ ແລະ ສະຖານ"
-"ະການຮັບເຂົ້າເຮັດວຽກ.\n"
+"                                    ໃບສະໝັກທັງໝົດຈະສູນເສຍວັນທີຮັບເຂົ້າເຮັດວຽກ ແລະ "
+"ສະຖານະການຮັບເຂົ້າເຮັດວຽກ.\n"
 "                                </span>\n"
 "                            </span>"
 
@@ -699,8 +699,7 @@ msgstr "<span>ເບິ່ງ</span>"
 msgid ""
 "A Python dictionary that will be evaluated to provide default values when "
 "creating new records for this alias."
-msgstr ""
-"Python dictionary ທີ່ຈະຖືກປະເມີນເພື່ອໃຫ້ຄ່າເລີ່ມຕົ້ນ ເມື່ອສ້າງບັນທຶກໃໝ່ສຳລັບນາມແຝງນີ້."
+msgstr "Python dictionary ທີ່ຈະຖືກປະເມີນເພື່ອໃຫ້ຄ່າເລີ່ມຕົ້ນ ເມື່ອສ້າງບັນທຶກໃໝ່ສຳລັບນາມແຝງນີ້."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__message_needaction
@@ -996,8 +995,8 @@ msgid ""
 "                so that you can easily search through their content."
 msgstr ""
 "ຜູ້ສະໝັກ ແລະ ຊີວະປະຫວັດທີ່ແນບມານັ້ນຈະຖືກສ້າງຂຶ້ນໂດຍອັດຕະໂນມັດເມື່ອມີການສົ່ງອີເມລ.\n"
-"                ຫາກທ່ານຕິດຕັ້ງໂມດູນຈັດການເອກະສານ, ຊີວະປະຫວັດທັງໝົດຈະຖືກເຮັດດັດຊະນີໂດຍອັດຕະໂນ"
-"ມັດ,\n"
+"                ຫາກທ່ານຕິດຕັ້ງໂມດູນຈັດການເອກະສານ, "
+"ຊີວະປະຫວັດທັງໝົດຈະຖືກເຮັດດັດຊະນີໂດຍອັດຕະໂນມັດ,\n"
 "                ເພື່ອໃຫ້ທ່ານສາມາດຄົ້ນຫາຜ່ານເນື້ອຫາຂອງພວກເຂົາໄດ້ຢ່າງງ່າຍດາຍ."
 
 #. module: hr_recruitment
@@ -1093,8 +1092,7 @@ msgstr "ມອບໝາຍແລ້ວ"
 #: code:addons/hr_recruitment/wizard/applicant_refuse_reason.py:0
 msgid ""
 "At least one applicant doesn't have a email; you can't use send email option."
-msgstr ""
-"ມີຜູ້ສະໝັກຢ່າງໜ້ອຍໜຶ່ງຄົນທີ່ບໍ່ມີອີເມລ; ທ່ານບໍ່ສາມາດໃຊ້ຕົວເລືອກການສົ່ງອີເມລໄດ້."
+msgstr "ມີຜູ້ສະໝັກຢ່າງໜ້ອຍໜຶ່ງຄົນທີ່ບໍ່ມີອີເມລ; ທ່ານບໍ່ສາມາດໃຊ້ຕົວເລືອກການສົ່ງອີເມລໄດ້."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.applicant_send_mail_view_form
@@ -1188,8 +1186,9 @@ msgid ""
 "statistics according to the source of the application: LinkedIn, Monster, "
 "Indeed, etc."
 msgstr ""
-"ໂດຍການຕັ້ງນາມແຝງໃຫ້ກັບຕຳແໜ່ງງານ, ອີເມວທີ່ສົ່ງໄປຫາທີ່ຢູ່ນີ້ຈະສ້າງໃບສະໝັກໂດຍອັດຕະໂນມັດ. ທ່ານຍັງສາມາດໃ"
-"ຊ້ຕົວຕິດຕາມຫຼາຍຕົວເພື່ອຮັບສະຖິຕິຕາມແຫຼ່ງທີ່ມາຂອງໃບສະໝັກ: LinkedIn, Monster, Indeed, ແລະ ອື່ນໆ."
+"ໂດຍການຕັ້ງນາມແຝງໃຫ້ກັບຕຳແໜ່ງງານ, ອີເມວທີ່ສົ່ງໄປຫາທີ່ຢູ່ນີ້ຈະສ້າງໃບສະໝັກໂດຍອັດຕະໂນມັດ. "
+"ທ່ານຍັງສາມາດໃຊ້ຕົວຕິດຕາມຫຼາຍຕົວເພື່ອຮັບສະຖິຕິຕາມແຫຼ່ງທີ່ມາຂອງໃບສະໝັກ: LinkedIn, Monster, "
+"Indeed, ແລະ ອື່ນໆ."
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_calendar_event
@@ -1434,8 +1433,8 @@ msgid ""
 "disable.  Changing this parameter will not affect the rotting status/date of "
 "resources last updated before this change."
 msgstr ""
-"ຈຳນວນມື້ກ່ອນທີ່ຜູ້ສະໝັກໃນຂັ້ນຕອນນີ້ຈະກາຍເປັນຜູ້ສະໝັກທີ່ຄ້າງດົນ. ຕັ້ງເປັນ 0 ເພື່ອປິດການໃຊ້ງານ. ການປ່ຽນແປງຄ່"
-"ານີ້ຈະບໍ່ມີຜົນຕໍ່ສະຖານະ/ວັນທີຂອງຂໍ້ມູນທີ່ໄດ້ຮັບການອັບເດດຄັ້ງລ່າສຸດກ່ອນການປ່ຽນແປງນີ້."
+"ຈຳນວນມື້ກ່ອນທີ່ຜູ້ສະໝັກໃນຂັ້ນຕອນນີ້ຈະກາຍເປັນຜູ້ສະໝັກທີ່ຄ້າງດົນ. ຕັ້ງເປັນ 0 ເພື່ອປິດການໃຊ້ງານ. "
+"ການປ່ຽນແປງຄ່ານີ້ຈະບໍ່ມີຜົນຕໍ່ສະຖານະ/ວັນທີຂອງຂໍ້ມູນທີ່ໄດ້ຮັບການອັບເດດຄັ້ງລ່າສຸດກ່ອນການປ່ຽນແປງນີ້."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__rotting_days
@@ -1482,8 +1481,8 @@ msgid ""
 "empty, the default email address will be used which is in human resources "
 "settings"
 msgstr ""
-"ກຳນົດທີ່ຢູ່ຕິດຕໍ່ສະເພາະສຳລັບຕຳແໜ່ງງານນີ້. ຫາກທ່ານປະວ່າງໄວ້, ລະບົບຈະໃຊ້ທີ່ຢູ່ອີເມວເລີ່ມຕົ້ນທີ່ຕັ້ງໄວ້ໃນການຕັ້ງຄ່"
-"າຊັບພະຍາກອນມະນຸດ"
+"ກຳນົດທີ່ຢູ່ຕິດຕໍ່ສະເພາະສຳລັບຕຳແໜ່ງງານນີ້. ຫາກທ່ານປະວ່າງໄວ້, "
+"ລະບົບຈະໃຊ້ທີ່ຢູ່ອີເມວເລີ່ມຕົ້ນທີ່ຕັ້ງໄວ້ໃນການຕັ້ງຄ່າຊັບພະຍາກອນມະນຸດ"
 
 #. module: hr_recruitment
 #: model_terms:ir.actions.act_window,help:hr_recruitment.hr_job_stage_act
@@ -1494,8 +1493,8 @@ msgid ""
 "                    hired."
 msgstr ""
 "ກຳນົດຂັ້ນຕອນຂອງຂະບວນການຮັບສະໝັກຂອງທ່ານຢູ່ບ່ອນນີ້, ຕົວຢ່າງ:\n"
-"                    ການໂທກວດສອບຄຸນສົມບັດ, ການສຳພາດຄັ້ງທີ 1, ການສຳພາດຄັ້ງທີ 2, ປະຕິເສ"
-"ດ,\n"
+"                    ການໂທກວດສອບຄຸນສົມບັດ, ການສຳພາດຄັ້ງທີ 1, ການສຳພາດຄັ້ງທີ 2, "
+"ປະຕິເສດ,\n"
 "                    ຮັບເຂົ້າເຮັດວຽກ."
 
 #. module: hr_recruitment
@@ -1547,8 +1546,7 @@ msgstr "ພະແນກ"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_talent_pool_view_form
 msgid "Describe the talent pool and common traits among talent pool applicants"
-msgstr ""
-"ອະທິບາຍກ່ຽວກັບສາງລວມຜູ້ມີຄວາມສາມາດ ແລະ ຄຸນລັກສະນະທົ່ວໄປຂອງຜູ້ສະໝັກໃນສາງນີ້"
+msgstr "ອະທິບາຍກ່ຽວກັບສາງລວມຜູ້ມີຄວາມສາມາດ ແລະ ຄຸນລັກສະນະທົ່ວໄປຂອງຜູ້ສະໝັກໃນສາງນີ້"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant_refuse_reason__name
@@ -1574,8 +1572,7 @@ msgstr "ສະຫຼຸບຂໍ້ມູນ"
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.res_config_settings_view_form
 msgid "Digitize your résumé to extract name and email automatically."
-msgstr ""
-"ປ່ຽນຊີວະປະຫວັດຂອງທ່ານໃຫ້ເປັນຂໍ້ມູນດິຈິຕອນເພື່ອແຍກຊື່ ແລະ ອີເມລໂດຍອັດຕະໂນມັດ."
+msgstr "ປ່ຽນຊີວະປະຫວັດຂອງທ່ານໃຫ້ເປັນຂໍ້ມູນດິຈິຕອນເພື່ອແຍກຊື່ ແລະ ອີເມລໂດຍອັດຕະໂນມັດ."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -1720,8 +1717,7 @@ msgstr "ແພັດເບບອີເມວ"
 msgid ""
 "Email alias for this job position. New emails will automatically create new "
 "applicants for this job position."
-msgstr ""
-"ນາມແຝງອີເມວສຳລັບຕຳແໜ່ງງານນີ້. ອີເມວໃໝ່ຈະສ້າງຜູ້ສະໝັກໃໝ່ສຳລັບຕຳແໜ່ງນີ້ໂດຍອັດຕະໂນມັດ."
+msgstr "ນາມແຝງອີເມວສຳລັບຕຳແໜ່ງງານນີ້. ອີເມວໃໝ່ຈະສ້າງຜູ້ສະໝັກໃໝ່ສຳລັບຕຳແໜ່ງນີ້ໂດຍອັດຕະໂນມັດ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__email_cc
@@ -1835,8 +1831,7 @@ msgstr "ຜູ້ໃຊ້ທີ່ຊື່ນຊອບ"
 msgid ""
 "Field used to store sanitized phone number. Helps speeding up searches and "
 "comparisons."
-msgstr ""
-"ຟິວທີ່ໃຊ້ເພື່ອເກັບເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບໃຫ້ຖືກຕ້ອງ. ຊ່ວຍໃຫ້ການຄົ້ນຫາ ແລະ ການປຽບທຽບໄວຂຶ້ນ."
+msgstr "ຟິວທີ່ໃຊ້ເພື່ອເກັບເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບໃຫ້ຖືກຕ້ອງ. ຊ່ວຍໃຫ້ການຄົ້ນຫາ ແລະ ການປຽບທຽບໄວຂຶ້ນ."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.ir_attachment_hr_recruitment_list_view
@@ -2021,16 +2016,14 @@ msgstr "ຫາກໝາຍໄວ້, ຂັ້ນຕອນນີ້ຈະຖື�
 msgid ""
 "If set, a message is posted on the applicant using the template when the "
 "applicant is set to the stage."
-msgstr ""
-"ຫາກຕັ້ງໄວ້, ຂໍ້ຄວາມຈະຖືກໂພສຫາຜູ້ສະໝັກໂດຍໃຊ້ແພັດເບບນີ້ ເມື່ອຜູ້ສະໝັກຖືກປ່ຽນມາຢູ່ຂັ້ນຕອນນີ້."
+msgstr "ຫາກຕັ້ງໄວ້, ຂໍ້ຄວາມຈະຖືກໂພສຫາຜູ້ສະໝັກໂດຍໃຊ້ແພັດເບບນີ້ ເມື່ອຜູ້ສະໝັກຖືກປ່ຽນມາຢູ່ຂັ້ນຕອນນີ້."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__alias_bounced_content
 msgid ""
 "If set, this content will automatically be sent out to unauthorized users "
 "instead of the default message."
-msgstr ""
-"ຫາກຕັ້ງໄວ້, ເນື້ອໃນນີ້ຈະຖືກສົ່ງອອກໄປຫາຜູ້ໃຊ້ທີ່ບໍ່ໄດ້ຮັບອະນຸຍາດໂດຍອັດຕະໂນມັດ ແທນຂໍ້ຄວາມເລີ່ມຕົ້ນ."
+msgstr "ຫາກຕັ້ງໄວ້, ເນື້ອໃນນີ້ຈະຖືກສົ່ງອອກໄປຫາຜູ້ໃຊ້ທີ່ບໍ່ໄດ້ຮັບອະນຸຍາດໂດຍອັດຕະໂນມັດ ແທນຂໍ້ຄວາມເລີ່ມຕົ້ນ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__emp_is_active
@@ -2045,8 +2038,7 @@ msgstr ""
 msgid ""
 "If the active field is set to false, it will allow you to hide the case "
 "without removing it."
-msgstr ""
-"ຫາກຊ່ອງເປີດໃຊ້ຖືກຕັ້ງເປັນ false, ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງກໍລະນີໄດ້ໂດຍບໍ່ຕ້ອງລຶບມັນອອກ."
+msgstr "ຫາກຊ່ອງເປີດໃຊ້ຖືກຕັ້ງເປັນ false, ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງກໍລະນີໄດ້ໂດຍບໍ່ຕ້ອງລຶບມັນອອກ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__is_blacklisted
@@ -2062,8 +2054,8 @@ msgid ""
 "If the sanitized phone number is on the blacklist, the contact won't receive "
 "mass mailing sms anymore, from any list"
 msgstr ""
-"ຫາກເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບແລ້ວຢູ່ໃນລາຍຊື່ທີ່ຖືກບລັອກ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບ SMS ຂ່າວສານຈຳນວນຫຼາຍອີກຕໍ່ໄປ ຈ"
-"າກທຸກໆລາຍການ"
+"ຫາກເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບແລ້ວຢູ່ໃນລາຍຊື່ທີ່ຖືກບລັອກ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບ SMS ຂ່າວສານຈຳນວນຫຼາຍອີກຕໍ່ໄປ "
+"ຈາກທຸກໆລາຍການ"
 
 #. module: hr_recruitment
 #. odoo-python
@@ -2090,8 +2082,8 @@ msgid ""
 "Incoming emails create applications automatically. Use it for direct "
 "applications or when posting job offers on LinkedIn, Monster, etc."
 msgstr ""
-"ອີເມລຂາເຂົ້າຈະສ້າງໃບສະໝັກໂດຍອັດຕະໂນມັດ. ໃຊ້ສຳລັບການສະໝັກໂດຍກົງ ຫຼື ເມື່ອມີການປະກາດຮັບສະໝັກວຽກໃ"
-"ນ LinkedIn, Monster, ແລະ ອື່ນໆ."
+"ອີເມລຂາເຂົ້າຈະສ້າງໃບສະໝັກໂດຍອັດຕະໂນມັດ. ໃຊ້ສຳລັບການສະໝັກໂດຍກົງ ຫຼື "
+"ເມື່ອມີການປະກາດຮັບສະໝັກວຽກໃນ LinkedIn, Monster, ແລະ ອື່ນໆ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__phone_blacklisted
@@ -2100,8 +2092,8 @@ msgid ""
 "distinguish which number is blacklisted             when there is both a "
 "mobile and phone field in a model."
 msgstr ""
-"ລະບຸວ່າເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບ ແລະ ຖືກບລັອກນັ້ນແມ່ນເບີໂທລະສັບ. ຊ່ວຍແຍກແຍະວ່າເບີໃດຖືກບລັອກ ເມື່ອມີທັງ"
-"ຟິວເບີມືຖື ແລະ ເບີໂທລະສັບໃນໂມເດວ."
+"ລະບຸວ່າເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບ ແລະ ຖືກບລັອກນັ້ນແມ່ນເບີໂທລະສັບ. ຊ່ວຍແຍກແຍະວ່າເບີໃດຖືກບລັອກ "
+"ເມື່ອມີທັງຟິວເບີມືຖື ແລະ ເບີໂທລະສັບໃນໂມເດວ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_job__industry_id
@@ -2124,8 +2116,8 @@ msgid ""
 "Interviewer right will give access to all job position/applications where "
 "the employee is defined. It will allow to refuse, plan meetings."
 msgstr ""
-"ສິດທິຂອງຜູ້ສຳພາດຈະໃຫ້ການເຂົ້າເຖິງທຸກຕຳແໜ່ງງານ/ໃບສະໝັກທີ່ພະນັກງານຖືກກຳນົດໄວ້. ມັນຈະອະນຸຍາດໃຫ້ມີການປ"
-"ະຕິເສດ ແລະ ວາງແຜນການປະຊຸມໄດ້."
+"ສິດທິຂອງຜູ້ສຳພາດຈະໃຫ້ການເຂົ້າເຖິງທຸກຕຳແໜ່ງງານ/ໃບສະໝັກທີ່ພະນັກງານຖືກກຳນົດໄວ້. "
+"ມັນຈະອະນຸຍາດໃຫ້ມີການປະຕິເສດ ແລະ ວາງແຜນການປະຊຸມໄດ້."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,field_description:hr_recruitment.field_hr_applicant__interviewer_ids
@@ -2377,8 +2369,8 @@ msgid ""
 "Let's create the position. An email will be setup for applications, and a "
 "public job description, if you use the Website app."
 msgstr ""
-"ມາສ້າງຕຳແໜ່ງງານກັນ. ລະບົບຈະຕັ້ງຄ່າອີເມວສຳລັບການສະໝັກ ແລະ ລາຍລະອຽດວຽກແບບສາທາລະນະ ຫາກທ່ານໃ"
-"ຊ້ແອັບເວັບໄຊທ໌."
+"ມາສ້າງຕຳແໜ່ງງານກັນ. ລະບົບຈະຕັ້ງຄ່າອີເມວສຳລັບການສະໝັກ ແລະ ລາຍລະອຽດວຽກແບບສາທາລະນະ "
+"ຫາກທ່ານໃຊ້ແອັບເວັບໄຊທ໌."
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -2681,8 +2673,7 @@ msgstr "ຈຳນວນໃບສະໝັກທີ່ເຂົ້າມາໃໝ
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__open_application_count
 msgid "Number of applications that are still ongoing (not hired or refused)"
-msgstr ""
-"ຈຳນວນໃບສະໝັກທີ່ຍັງຢູ່ໃນຂັ້ນຕອນດຳເນີນການ (ຍັງບໍ່ໄດ້ຮັບເຂົ້າເຮັດວຽກ ຫຼື ຖືກປະຕິເສດ)"
+msgstr "ຈຳນວນໃບສະໝັກທີ່ຍັງຢູ່ໃນຂັ້ນຕອນດຳເນີນການ (ຍັງບໍ່ໄດ້ຮັບເຂົ້າເຮັດວຽກ ຫຼື ຖືກປະຕິເສດ)"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__delay_close
@@ -2704,8 +2695,7 @@ msgstr "ຈຳນວນຂໍ້ຜິດພາດ"
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__no_of_hired_employee
 msgid ""
 "Number of hired employees for this job position during recruitment phase."
-msgstr ""
-"ຈຳນວນພະນັກງານທີ່ຖືກຮັບເຂົ້າເຮັດວຽກໃນຕຳແໜ່ງນີ້ໃນລະຫວ່າງຂັ້ນຕອນການຮັບສະໝັກ."
+msgstr "ຈຳນວນພະນັກງານທີ່ຖືກຮັບເຂົ້າເຮັດວຽກໃນຕຳແໜ່ງນີ້ໃນລະຫວ່າງຂັ້ນຕອນການຮັບສະໝັກ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__message_needaction_counter
@@ -2769,8 +2759,8 @@ msgid ""
 "attached, even if they did not reply to it. If set, this will disable the "
 "creation of new records completely."
 msgstr ""
-"ໄອດີທາງເລືອກຂອງເທຣດ (ບັນທຶກ) ທີ່ຂໍ້ຄວາມຂາເຂົ້າທັງໝົດຈະຖືກແນບໃສ່, ເຖິງແມ່ນວ່າພວກເຂົາຈະບໍ່ໄດ້ຕອບກັບມັນ"
-"ກໍຕາມ. ຫາກຕັ້ງໄວ້, ມັນຈະປິດການສ້າງບັນທຶກໃໝ່ໂດຍສິ້ນເຊີງ."
+"ໄອດີທາງເລືອກຂອງເທຣດ (ບັນທຶກ) ທີ່ຂໍ້ຄວາມຂາເຂົ້າທັງໝົດຈະຖືກແນບໃສ່, "
+"ເຖິງແມ່ນວ່າພວກເຂົາຈະບໍ່ໄດ້ຕອບກັບມັນກໍຕາມ. ຫາກຕັ້ງໄວ້, ມັນຈະປິດການສ້າງບັນທຶກໃໝ່ໂດຍສິ້ນເຊີງ."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_applicant_get_refuse_reason__lang
@@ -2781,9 +2771,9 @@ msgid ""
 "usually be a placeholder expression that provides the appropriate language, "
 "e.g. {{ object.partner_id.lang }}."
 msgstr ""
-"ພາສາແປທີ່ເລືອກໄດ້ (ລະຫັດ ISO) ສຳລັບເລືອກໃນເວລາສົ່ງອີເມລ. ຫາກບໍ່ໄດ້ກຳນົດໄວ້, ຈະໃຊ້ພາສາຫຼັກຂອງຄູ່ຄ້"
-"າ. ໂດຍປົກກະຕິຄວນເປັນຕົວແທນຂໍ້ຄວາມ (placeholder expression) ທີ່ໃຫ້ພາສາທີ່ເໝາະສົມ ເຊັ່ນ: {{ "
-"object.partner_id.lang }}."
+"ພາສາແປທີ່ເລືອກໄດ້ (ລະຫັດ ISO) ສຳລັບເລືອກໃນເວລາສົ່ງອີເມລ. ຫາກບໍ່ໄດ້ກຳນົດໄວ້, "
+"ຈະໃຊ້ພາສາຫຼັກຂອງຄູ່ຄ້າ. ໂດຍປົກກະຕິຄວນເປັນຕົວແທນຂໍ້ຄວາມ (placeholder expression) "
+"ທີ່ໃຫ້ພາສາທີ່ເໝາະສົມ ເຊັ່ນ: {{ object.partner_id.lang }}."
 
 #. module: hr_recruitment
 #. odoo-javascript
@@ -3063,8 +3053,7 @@ msgstr "ປະຕິເສດແລ້ວ"
 msgid ""
 "Refused automatically because this application has been identified as a "
 "duplicate of %(link)s"
-msgstr ""
-"ຖືກປະຕິເສດໂດຍອັດຕະໂນມັດ ເນື່ອງຈາກໃບສະໝັກນີ້ຖືກລະບຸວ່າຊໍ້າຊ້ອນກັບ %(link)s"
+msgstr "ຖືກປະຕິເສດໂດຍອັດຕະໂນມັດ ເນື່ອງຈາກໃບສະໝັກນີ້ຖືກລະບຸວ່າຊໍ້າຊ້ອນກັບ %(link)s"
 
 #. module: hr_recruitment
 #: model:hr.applicant.refuse.reason,name:hr_recruitment.refuse_reason_2
@@ -3240,8 +3229,7 @@ msgstr "ເລືອກແຄມເປນທີ່ຜູ້ສະໝັກເປ
 msgid ""
 "Select the location where the applicant will work. Addresses listed here are "
 "defined on the company's contact information."
-msgstr ""
-"ເລືອກສະຖານທີ່ທີ່ຜູ້ສະໝັກຈະໄປເຮັດວຽກ. ທີ່ຢູ່ທີ່ລະບຸຢູ່ນີ້ແມ່ນຖືກກຳນົດໄວ້ໃນຂໍ້ມູນການຕິດຕໍ່ຂອງບໍລິສັດ."
+msgstr "ເລືອກສະຖານທີ່ທີ່ຜູ້ສະໝັກຈະໄປເຮັດວຽກ. ທີ່ຢູ່ທີ່ລະບຸຢູ່ນີ້ແມ່ນຖືກກຳນົດໄວ້ໃນຂໍ້ມູນການຕິດຕໍ່ຂອງບໍລິສັດ."
 
 #. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.hr_applicant_view_form
@@ -3322,8 +3310,7 @@ msgstr "ລຳດັບ"
 msgid ""
 "Set this template to a recruitment stage to send it when applications reach "
 "that stage"
-msgstr ""
-"ຕັ້ງແພັດເບບນີ້ໃສ່ຂັ້ນຕອນການຮັບສະໝັກ ເພື່ອສົ່ງມັນເມື່ອໃບສະໝັກມາຮອດຂັ້ນຕອນນັ້ນ"
+msgstr "ຕັ້ງແພັດເບບນີ້ໃສ່ຂັ້ນຕອນການຮັບສະໝັກ ເພື່ອສົ່ງມັນເມື່ອໃບສະໝັກມາຮອດຂັ້ນຕອນນັ້ນ"
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.action_hr_recruitment_configuration
@@ -3415,8 +3402,7 @@ msgstr "ປ່ຽນຂັ້ນຕອນແລ້ວ"
 msgid ""
 "Stage of the applicant before being in the current stage. Used for lost "
 "cases analysis."
-msgstr ""
-"ຂັ້ນຕອນຂອງຜູ້ສະໝັກກ່ອນທີ່ຈະມາຢູ່ຂັ້ນຕອນປັດຈຸບັນ. ໃຊ້ສຳລັບການວິເຄາະກໍລະນີທີ່ພາດໄປ."
+msgstr "ຂັ້ນຕອນຂອງຜູ້ສະໝັກກ່ອນທີ່ຈະມາຢູ່ຂັ້ນຕອນປັດຈຸບັນ. ໃຊ້ສຳລັບການວິເຄາະກໍລະນີທີ່ພາດໄປ."
 
 #. module: hr_recruitment
 #: model:ir.actions.act_window,name:hr_recruitment.hr_recruitment_stage_act
@@ -3540,9 +3526,9 @@ msgid ""
 "they can refuse him. You don't need to have Recruitment rights to be set as "
 "an interviewer."
 msgstr ""
-"ຜູ້ສຳພາດທີ່ຖືກຕັ້ງໄວ້ໃນຕຳແໜ່ງງານສາມາດເຫັນຜູ້ສະໝັກທັງໝົດໃນນັ້ນ. ພວກເຂົາສາມາດເຂົ້າເຖິງຂໍ້ມູນ, ເອກະສານຄັດ"
-"ຕິດ, ການຈັດການການປະຊຸມ ແລະ ສາມາດປະຕິເສດຜູ້ສະໝັກໄດ້. ທ່ານບໍ່ຈຳເປັນຕ້ອງມີສິດໃນການຮັບສະໝັກກໍສາມາດຖື"
-"ກຕັ້ງເປັນຜູ້ສຳພາດໄດ້."
+"ຜູ້ສຳພາດທີ່ຖືກຕັ້ງໄວ້ໃນຕຳແໜ່ງງານສາມາດເຫັນຜູ້ສະໝັກທັງໝົດໃນນັ້ນ. ພວກເຂົາສາມາດເຂົ້າເຖິງຂໍ້ມູນ, "
+"ເອກະສານຄັດຕິດ, ການຈັດການການປະຊຸມ ແລະ ສາມາດປະຕິເສດຜູ້ສະໝັກໄດ້. "
+"ທ່ານບໍ່ຈຳເປັນຕ້ອງມີສິດໃນການຮັບສະໝັກກໍສາມາດຖືກຕັ້ງເປັນຜູ້ສຳພາດໄດ້."
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_job__user_id
@@ -3551,8 +3537,8 @@ msgid ""
 "job             position. The Recruiter is automatically added to all "
 "meetings with the Applicant."
 msgstr ""
-"ຜູ້ຮັບສະໝັກຈະເປັນຄ່າເລີ່ມຕົ້ນສຳລັບຜູ້ສະໝັກທັງໝົດໃນຕຳແໜ່ງງານນີ້. ຜູ້ຮັບສະໝັກຈະຖືກເພີ່ມເຂົ້າໃນທຸກການປະຊຸມກັບຜູ້ສ"
-"ະໝັກໂດຍອັດຕະໂນມັດ."
+"ຜູ້ຮັບສະໝັກຈະເປັນຄ່າເລີ່ມຕົ້ນສຳລັບຜູ້ສະໝັກທັງໝົດໃນຕຳແໜ່ງງານນີ້. "
+"ຜູ້ຮັບສະໝັກຈະຖືກເພີ່ມເຂົ້າໃນທຸກການປະຊຸມກັບຜູ້ສະໝັກໂດຍອັດຕະໂນມັດ."
 
 #. module: hr_recruitment
 #. odoo-python
@@ -3580,8 +3566,8 @@ msgid ""
 "email that does not reply to an existing record will cause the creation of a "
 "new record of this model (e.g. a Project Task)"
 msgstr ""
-"ໂມເດວ (ປະເພດເອກະສານ Odoo) ທີ່ນາມແຝງນີ້ກ່ຽວຂ້ອງ. ອີເມວຂາເຂົ້າໃດໆທີ່ບໍ່ໄດ້ຕອບກັບບັນທຶກທີ່ມີຢູ່ ຈະເຮັດໃ"
-"ຫ້ເກີດການສ້າງບັນທຶກໃໝ່ຂອງໂມເດວນີ້ (ຕົວຢ່າງ: ໜ້າວຽກໂຄງການ)"
+"ໂມເດວ (ປະເພດເອກະສານ Odoo) ທີ່ນາມແຝງນີ້ກ່ຽວຂ້ອງ. ອີເມວຂາເຂົ້າໃດໆທີ່ບໍ່ໄດ້ຕອບກັບບັນທຶກທີ່ມີຢູ່ "
+"ຈະເຮັດໃຫ້ເກີດການສ້າງບັນທຶກໃໝ່ຂອງໂມເດວນີ້ (ຕົວຢ່າງ: ໜ້າວຽກໂຄງການ)"
 
 #. module: hr_recruitment
 #: model:ir.model.constraint,message:hr_recruitment.constraint_hr_recruitment_degree_name_uniq
@@ -3615,8 +3601,7 @@ msgstr ""
 msgid ""
 "These job positions and all related applicants will be archived. Are you "
 "sure?"
-msgstr ""
-"ຕຳແໜ່ງງານເຫຼົ່ານີ້ ແລະ ຜູ້ສະໝັກທັງໝົດທີ່ກ່ຽວຂ້ອງຈະຖືກເກັບເອກະສານໄວ້. ທ່ານໝັ້ນໃຈບໍ່?"
+msgstr "ຕຳແໜ່ງງານເຫຼົ່ານີ້ ແລະ ຜູ້ສະໝັກທັງໝົດທີ່ກ່ຽວຂ້ອງຈະຖືກເກັບເອກະສານໄວ້. ທ່ານໝັ້ນໃຈບໍ່?"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_applicant__medium_id
@@ -3658,16 +3643,14 @@ msgstr ""
 #: code:addons/hr_recruitment/static/src/views/recruitment_list_controller.js:0
 msgid ""
 "This job position and all related applicants will be archived. Are you sure?"
-msgstr ""
-"ຕຳແໜ່ງງານນີ້ ແລະ ຜູ້ສະໝັກທັງໝົດທີ່ກ່ຽວຂ້ອງຈະຖືກເກັບເອກະສານໄວ້. ທ່ານໝັ້ນໃຈບໍ່?"
+msgstr "ຕຳແໜ່ງງານນີ້ ແລະ ຜູ້ສະໝັກທັງໝົດທີ່ກ່ຽວຂ້ອງຈະຖືກເກັບເອກະສານໄວ້. ທ່ານໝັ້ນໃຈບໍ່?"
 
 #. module: hr_recruitment
 #: model:ir.model.fields,help:hr_recruitment.field_hr_recruitment_stage__fold
 msgid ""
 "This stage is folded in the kanban view when there are no records in that "
 "stage to display."
-msgstr ""
-"ຂັ້ນຕອນນີ້ຈະຖືກພັບໄວ້ໃນມຸມມອງ kanban ເມື່ອບໍ່ມີບັນທຶກໃນຂັ້ນຕອນນັ້ນທີ່ຈະສະແດງ."
+msgstr "ຂັ້ນຕອນນີ້ຈະຖືກພັບໄວ້ໃນມຸມມອງ kanban ເມື່ອບໍ່ມີບັນທຶກໃນຂັ້ນຕອນນັ້ນທີ່ຈະສະແດງ."
 
 #. module: hr_recruitment
 #: model:digest.tip,name:hr_recruitment.digest_tip_hr_recruitment_0
@@ -3787,8 +3770,8 @@ msgid ""
 "process. Select the form to use in the job position detail form. This relies "
 "on the Survey app."
 msgstr ""
-"ໃຊ້ຟອມການສຳພາດທີ່ອອກແບບມາສະເພາະສຳລັບແຕ່ລະຕຳແໜ່ງງານໃນລະຫວ່າງຂະບວນການຮັບສະໝັກ. ເລືອກຟອມທີ່ຈ"
-"ະໃຊ້ໃນໜ້າລາຍລະອຽດຂອງຕຳແໜ່ງງານ. ສ່ວນນີ້ແມ່ນໃຊ້ງານຮ່ວມກັບແອັບແບບສຳຫຼວດ (Survey)."
+"ໃຊ້ຟອມການສຳພາດທີ່ອອກແບບມາສະເພາະສຳລັບແຕ່ລະຕຳແໜ່ງງານໃນລະຫວ່າງຂະບວນການຮັບສະໝັກ. "
+"ເລືອກຟອມທີ່ຈະໃຊ້ໃນໜ້າລາຍລະອຽດຂອງຕຳແໜ່ງງານ. ສ່ວນນີ້ແມ່ນໃຊ້ງານຮ່ວມກັບແອັບແບບສຳຫຼວດ (Survey)."
 
 #. module: hr_recruitment
 #: model:ir.model,name:hr_recruitment.model_res_users
@@ -3889,8 +3872,7 @@ msgstr ""
 msgid ""
 "You can define the requirements here. They will be displayed when you hover "
 "over the stage title."
-msgstr ""
-"ທ່ານສາມາດກຳນົດຄວາມຕ້ອງການໄດ້ທີ່ນີ້. ຂໍ້ມູນຈະສະແດງຂຶ້ນເມື່ອທ່ານວາງເມົ້າໄວ້ເທິງຫົວຂໍ້ຂອງຂັ້ນຕອນ."
+msgstr "ທ່ານສາມາດກຳນົດຄວາມຕ້ອງການໄດ້ທີ່ນີ້. ຂໍ້ມູນຈະສະແດງຂຶ້ນເມື່ອທ່ານວາງເມົ້າໄວ້ເທິງຫົວຂໍ້ຂອງຂັ້ນຕອນ."
 
 #. module: hr_recruitment
 #. odoo-python
@@ -4027,12 +4009,6 @@ msgid "e.g. sales-manager"
 msgstr "ຕົວຢ່າງ: sales-manager"
 
 #. module: hr_recruitment
-#. odoo-python
-#: code:addons/hr_recruitment/models/hr_applicant.py:0
-msgid "id"
-msgstr "ໄອດີ"
-
-#. module: hr_recruitment
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "in<br/>progress"
 msgstr "ກຳລັງ<br/>ດຳເນີນການ"
@@ -4065,6 +4041,9 @@ msgstr "ສາງລວມຜູ້ມີຄວາມສາມາດ"
 #: model_terms:ir.ui.view,arch_db:hr_recruitment.view_hr_job_kanban
 msgid "to<br/>recruit"
 msgstr "ເພື່ອ<br/>ຮັບສະໝັກ"
+
+#~ msgid "id"
+#~ msgstr "ໄອດີ"
 
 #~ msgid ""
 #~ "<div>Great job! You hired a new colleague!</div><div>Try the Website app "

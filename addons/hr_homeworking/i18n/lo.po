@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-07 13:41+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/"
@@ -232,11 +232,11 @@ msgstr "ວັນຈັນ"
 #. module: hr_homeworking
 #: model:ir.model.constraint,message:hr_homeworking.constraint_hr_employee_location_uniq_exceptional_per_day
 msgid ""
-"Only one default work location and one exceptional work location per day per"
-" employee."
+"Only one default work location and one exceptional work location per day per "
+"employee."
 msgstr ""
-"ສາມາດກຳນົດສະຖານທີ່ເຮັດວຽກຫຼັກ ແລະ ສະຖານທີ່ເຮັດວຽກກໍລະນີພິເສດໄດ້ພຽງຢ່າງລະໜຶ່ງບ່ອນຕໍ່ມື້ຕໍ່ພະນັກງານໜຶ່ງຄົ"
-"ນ."
+"ສາມາດກຳນົດສະຖານທີ່ເຮັດວຽກຫຼັກ ແລະ "
+"ສະຖານທີ່ເຮັດວຽກກໍລະນີພິເສດໄດ້ພຽງຢ່າງລະໜຶ່ງບ່ອນຕໍ່ມື້ຕໍ່ພະນັກງານໜຶ່ງຄົນ."
 
 #. module: hr_homeworking
 #. odoo-javascript
@@ -274,8 +274,7 @@ msgstr "ວັນອາທິດ"
 #. module: hr_homeworking
 #: model:ir.model.fields,help:hr_homeworking.field_hr_employee__exceptional_location_id
 msgid "This is the exceptional, non-weekly, location set for today."
-msgstr ""
-"ນີ້ແມ່ນສະຖານທີ່ກໍລະນີພິເສດ ທີ່ບໍ່ແມ່ນລາຍອາທິດ ທີ່ຖືກກຳນົດໄວ້ສຳລັບມື້ນີ້."
+msgstr "ນີ້ແມ່ນສະຖານທີ່ກໍລະນີພິເສດ ທີ່ບໍ່ແມ່ນລາຍອາທິດ ທີ່ຖືກກຳນົດໄວ້ສຳລັບມື້ນີ້."
 
 #. module: hr_homeworking
 #: model:ir.model.fields,field_description:hr_homeworking.field_hr_employee__thursday_location_id
@@ -293,6 +292,12 @@ msgstr "ວັນພະຫັດ"
 #: model:ir.model.fields,field_description:hr_homeworking.field_hr_employee_public__today_location_name
 msgid "Today Location Name"
 msgstr "ຊື່ສະຖານທີ່ຂອງມື້ນີ້"
+
+#. module: hr_homeworking
+#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_filter
+#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_tree
+msgid "Today's Work Location"
+msgstr ""
 
 #. module: hr_homeworking
 #: model:ir.model.fields,field_description:hr_homeworking.field_hr_employee__tuesday_location_id
@@ -337,13 +342,7 @@ msgstr "ວັນພຸດ"
 
 #. module: hr_homeworking
 #: model:ir.model,name:hr_homeworking.model_hr_work_location
-#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_tree
 msgid "Work Location"
-msgstr "ສະຖານທີ່ເຮັດວຽກ"
-
-#. module: hr_homeworking
-#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_filter
-msgid "Work location"
 msgstr "ສະຖານທີ່ເຮັດວຽກ"
 
 #. module: hr_homeworking
@@ -351,3 +350,6 @@ msgstr "ສະຖານທີ່ເຮັດວຽກ"
 #: code:addons/hr_homeworking/models/hr_work_location.py:0
 msgid "You cannot delete locations that are being used by your employees"
 msgstr "ທ່ານບໍ່ສາມາດລຶບສະຖານທີ່ ທີ່ກຳລັງຖືກນຳໃຊ້ໂດຍພະນັກງານຂອງທ່ານໄດ້"
+
+#~ msgid "Work location"
+#~ msgstr "ສະຖານທີ່ເຮັດວຽກ"

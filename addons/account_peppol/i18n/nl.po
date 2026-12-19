@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:36+0000\n"
-"PO-Revision-Date: 2026-08-27 10:02+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 16:33+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/"
 "account_peppol/nl/>\n"
@@ -20,13 +20,13 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid " (Customer not on %(network_name)s)"
-msgstr ""
+msgstr " (Klant niet op %(network_name)s)"
 
 #. module: account_peppol
 #. odoo-python
@@ -44,7 +44,7 @@ msgstr " (%(eas)s ontbreekt/ontbreken)"
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid " (Previously sent)"
-msgstr ""
+msgstr " (Eerder verzonden)"
 
 #. module: account_peppol
 #. odoo-python
@@ -68,7 +68,7 @@ msgstr " Verwacht formaat: %(expected_format)s."
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "%(msg)s (EDI Proxy User Id client \"%(id_client)s\")"
-msgstr ""
+msgstr "%(msg)s (EDI-proxygebruikers-ID client \"%(id_client)s\")"
 
 #. module: account_peppol
 #. odoo-python
@@ -90,7 +90,7 @@ msgstr ""
 #: code:addons/account_peppol/exceptions.py:0
 #: code:addons/account_peppol/tools/peppol_errors.py:0
 msgid "%s"
-msgstr ""
+msgstr "%s"
 
 #. module: account_peppol
 #. odoo-python
@@ -133,7 +133,7 @@ msgstr "<span><strong>Verbinding met Peppol verbroken!</strong></span>"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "<strong>Contact us</strong>"
-msgstr ""
+msgstr "<strong>Neem contact met ons op</strong>"
 
 #. module: account_peppol
 #: model:mail.template,body_html:account_peppol.mail_template_peppol_registration
@@ -317,6 +317,9 @@ msgid ""
 "A 0% tax cannot use Tax Category 'S' (Standard). Please update the Tax "
 "Category in the Advanced Options of the tax configuration."
 msgstr ""
+"Een belasting van 0% kan geen gebruikmaken van belastingcategorie 'S' "
+"(Standard). Werk de belastingcategorie bij in de geavanceerde opties van de "
+"belastingconfiguratie."
 
 #. module: account_peppol
 #. odoo-python
@@ -757,6 +760,8 @@ msgstr "PEPPOL annuleren"
 #: code:addons/account_peppol/models/account_move.py:0
 msgid "Cannot cancel an entry that has already been sent via %(network_name)s"
 msgstr ""
+"Een boeking die al via %(network_name)s is verzonden kan niet geannuleerd "
+"worden"
 
 #. module: account_peppol
 #. odoo-python
@@ -765,6 +770,8 @@ msgid ""
 "Cannot initiate KYC for the selected scheme (unsupported, deprecated, or "
 "removed). Please select a different scheme."
 msgstr ""
+"Kan KYC niet starten voor het geselecteerde schema (niet ondersteund, "
+"verouderd of verwijderd). Selecteer een ander schema."
 
 #. module: account_peppol
 #. odoo-python
@@ -842,7 +849,7 @@ msgstr "Contact"
 #. odoo-python
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Contact email is required."
-msgstr ""
+msgstr "E-mailadres voor contact is verplicht."
 
 #. module: account_peppol
 #. odoo-python
@@ -869,7 +876,7 @@ msgstr "Een klant aanmaken"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/peppol_info/peppol_info.xml:0
 msgid "Create, send, and receive e-invoices for free."
-msgstr ""
+msgstr "Gratis elektronische facturen maken, versturen en ontvangen."
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_account_peppol_service__create_uid
@@ -1084,7 +1091,7 @@ msgstr "Foutmelding"
 #. odoo-python
 #: code:addons/account_peppol/models/account_edi_proxy_user.py:0
 msgid "Error importing %(proxy_type)s document (UUID: %(uuid)s):"
-msgstr ""
+msgstr "Fout bij het importeren van %(proxy_type)s-document (UUID: %(uuid)s):"
 
 #. module: account_peppol
 #. odoo-python
@@ -1121,6 +1128,9 @@ msgid ""
 "reason code is 'VATEX-EU-O'. You can change this in the Advanced Options of "
 "the tax configuration."
 msgstr ""
+"Voor belasting(en) %(taxes)s: Belastingcategorie 'O' moet worden gebruikt "
+"wanneer de code voor de vrijstellingsreden 'VATEX-EU-O' is. Je kunt dit "
+"wijzigen in de geavanceerde opties van de belastingconfiguratie."
 
 #. module: account_peppol
 #. odoo-python
@@ -1144,7 +1154,7 @@ msgstr "Volledig geautomatiseerd"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Go to module"
-msgstr ""
+msgstr "Naar de module"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -1198,6 +1208,8 @@ msgid ""
 "If you are not subject to VAT, you should not have a VAT number on your "
 "company/contacts and your clients should not have one either."
 msgstr ""
+"Als je niet btw-plichtig bent, zou je geen btw-nummer moeten hebben op je "
+"bedrijf/contacten en zouden je klanten er ook geen moeten hebben."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
@@ -1211,6 +1223,8 @@ msgid ""
 "If you want to be invoiced via %(network_name)s, your configuration must be "
 "valid."
 msgstr ""
+"Als je via %(network_name)s gefactureerd wilt worden, moet je configuratie "
+"geldig zijn."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -1224,6 +1238,8 @@ msgid ""
 "Invoice %(invoice_name)s exceeds the size limit of 64 MB to be sent via %"
 "(network_name)s."
 msgstr ""
+"Factuur %(invoice_name)s overschrijdt de maximale grootte van 64 MB om via %"
+"(network_name)s te worden verzonden."
 
 #. module: account_peppol
 #. odoo-python
@@ -1232,6 +1248,9 @@ msgid ""
 "Invoice lines using Tax Category 'O' cannot use a percentage-based tax. "
 "Please update the tax type in Advanced Options."
 msgstr ""
+"Factuurregels die belastingcategorie 'O' gebruiken, kunnen geen belasting op "
+"basis van een percentage gebruiken. Werk het belastingtype bij in "
+"Geavanceerde opties."
 
 #. module: account_peppol
 #. odoo-python
@@ -1240,6 +1259,9 @@ msgid ""
 "Invoice lines with Tax Category 'Exempt from VAT' must have a tax rate of 0. "
 "You can change this in the Advanced Options of the tax configuration."
 msgstr ""
+"Factuurregels met belastingcategorie 'Vrijgesteld van btw' moeten een "
+"belastingtarief van 0 hebben. Je kunt dit wijzigen in de geavanceerde opties "
+"van de belastingconfiguratie."
 
 #. module: account_peppol
 #. odoo-python
@@ -1248,6 +1270,9 @@ msgid ""
 "Invoice lines with Tax Category 'Reverse charge' must have a tax rate of 0. "
 "You can change this in the Advanced Options of the tax configuration."
 msgstr ""
+"Factuurregels met belastingcategorie 'Btw verlegd' moeten een "
+"belastingtarief van 0 hebben. Je kunt dit wijzigen in de geavanceerde opties "
+"van de btw-configuratie."
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_res_partner__invoice_sending_method
@@ -1320,6 +1345,8 @@ msgid ""
 "Missing Buyer Country. Please add the Country Code to the client's contact "
 "information."
 msgstr ""
+"Land van de koper ontbreekt. Voeg de landcode toe aan de contactgegevens van "
+"de klant."
 
 #. module: account_peppol
 #. odoo-python
@@ -1328,6 +1355,8 @@ msgid ""
 "Missing Invoiced Item VAT category code. Action Required: Install the module "
 "account_edi_ubl_cii_tax_extension."
 msgstr ""
+"Btw-categoriecode van het gefactureerde item ontbreekt. Actie vereist: "
+"Installeer de module account_edi_ubl_cii_tax_extension."
 
 #. module: account_peppol
 #. odoo-python
@@ -1336,6 +1365,8 @@ msgid ""
 "Missing Reverse Charge details. Please set the Exemption Reason to 'Reverse "
 "charge' in the Advanced Options of the tax configuration."
 msgstr ""
+"Gegevens voor 'Btw verlegd' ontbreken. Stel de vrijstellingsreden in op 'Btw "
+"verlegd' in de geavanceerde opties van de belastingconfiguratie."
 
 #. module: account_peppol
 #. odoo-python
@@ -1344,6 +1375,8 @@ msgid ""
 "Missing VAT category code. Action Required: Install the module "
 "account_edi_ubl_cii_tax_extension."
 msgstr ""
+"Btw-categoriecode ontbreekt. Actie vereist: Installeer de module "
+"account_edi_ubl_cii_tax_extension."
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__phone_number
@@ -1414,7 +1447,7 @@ msgstr "Odoo Demo ID"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/peppol_info/peppol_info.xml:0
 msgid "Odoo keeps you up to date with new regulations."
-msgstr ""
+msgstr "Odoo houdt je op de hoogte van nieuwe regelgeving."
 
 #. module: account_peppol
 #. odoo-python
@@ -1478,7 +1511,7 @@ msgstr "Partner kan dit formaat niet ontvangen"
 #. odoo-python
 #: code:addons/account_peppol/wizard/account_move_send_wizard.py:0
 msgid "Partner doesn't have a valid configuration for %(network_name)s."
-msgstr ""
+msgstr "Partner heeft geen geldige configuratie voor %(network_name)s."
 
 #. module: account_peppol
 #: model:ir.model.fields.selection,name:account_peppol.selection__res_partner__peppol_verification_state__not_valid
@@ -1499,7 +1532,7 @@ msgstr "In afwachting van ontvangst"
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Peppol"
-msgstr ""
+msgstr "Peppol"
 
 #. module: account_peppol
 #. odoo-python
@@ -1548,12 +1581,12 @@ msgstr "Peppol-documenten: Factuur kan niet worden verwijderd"
 #. odoo-python
 #: code:addons/account_peppol/models/res_company.py:0
 msgid "Peppol EAS and/or Endpoint identifier"
-msgstr ""
+msgstr "Peppol EAS en/of eindpuntidentificator"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__peppol_eas
 msgid "Peppol Eas"
-msgstr ""
+msgstr "Peppol Eas"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__peppol_endpoint
@@ -1567,7 +1600,7 @@ msgstr "Eindpunt Peppol"
 #. odoo-python
 #: code:addons/account_peppol/exceptions.py:0
 msgid "Peppol Error"
-msgstr ""
+msgstr "Peppol fout"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__peppol_external_provider
@@ -1591,7 +1624,7 @@ msgstr "Peppol-ID moet anders zijn dan dat van het moederbedrijf."
 #: model:ir.model.fields,field_description:account_peppol.field_account_bank_statement_line__peppol_is_sent
 #: model:ir.model.fields,field_description:account_peppol.field_account_move__peppol_is_sent
 msgid "Peppol Is Sent"
-msgstr "Peppol is verzonden"
+msgstr "Peppol Is verzonden"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_res_company__peppol_metadata
@@ -1651,6 +1684,8 @@ msgstr "Peppol Gebruik Moederbedrijf"
 msgid ""
 "Peppol allows for complete automation of sending and receiving e-invoices."
 msgstr ""
+"Peppol maakt volledige automatisering van het verzenden en ontvangen van e-"
+"facturen mogelijk."
 
 #. module: account_peppol
 #. odoo-python
@@ -1683,6 +1718,8 @@ msgstr "Peppol-factuur ontvangen"
 msgid ""
 "Peppol is the secure standard for e-invoices used in EU and across the world."
 msgstr ""
+"Peppol is de veilige standaard voor e-facturen die in de EU en de rest van "
+"de wereld wordt gebruikt."
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_res_company__peppol_metadata_updated_at
@@ -1716,7 +1753,7 @@ msgstr "Peppol: Registratie-update"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Please ask your administrator to activate this module."
-msgstr ""
+msgstr "Vraag je beheerder om deze module te activeren."
 
 #. module: account_peppol
 #. odoo-python
@@ -1745,6 +1782,7 @@ msgstr "Installeer de phonenumbers bibliotheek."
 #: code:addons/account_peppol/wizard/peppol_registration.py:0
 msgid "Please make sure the Contact email is a valid email address."
 msgstr ""
+"Zorg ervoor dat het e-mailadres van het contact een geldig e-mailadres is."
 
 #. module: account_peppol
 #. odoo-python
@@ -1990,7 +2028,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_peppol/controllers/portal.py:0
 msgid "That country is not available with %(network_name)s."
-msgstr ""
+msgstr "Dat land is niet beschikbaar voor %(network_name)s."
 
 #. module: account_peppol
 #. odoo-python
@@ -2059,6 +2097,8 @@ msgid ""
 "The Peppol endpoint is missing in the XML file. Action Required: Update the "
 "account and account_edi_ubl_cii modules to resolve this."
 msgstr ""
+"Het Peppol-eindpunt ontbreekt in het XML-bestand. Actie vereist: Werk de "
+"modules account en account_edi_ubl_cii bij om dit op te lossen."
 
 #. module: account_peppol
 #. odoo-python
@@ -2083,6 +2123,9 @@ msgid ""
 "The Tax Category must be 'AE' when using Exemption Reason code 'VATEX-EU-"
 "AE'. You can change this in the Advanced Options of the tax configuration."
 msgstr ""
+"De belastingcategorie moet 'AE' zijn bij gebruik van de "
+"vrijstellingsredencode 'VATEX-EU-AE'. Je kunt dit wijzigen in de "
+"Geavanceerde opties van de belastingconfiguratie."
 
 #. module: account_peppol
 #. odoo-python
@@ -2109,14 +2152,6 @@ msgstr "Het XML-document is niet geldig volgens het XSD-schema."
 #: code:addons/account_peppol/exceptions.py:0
 msgid "The XML document is not valid according to the schematron."
 msgstr "Het XML-document is niet geldig volgens de schematronregels."
-
-#. module: account_peppol
-#. odoo-python
-#: code:addons/account_peppol/wizard/peppol_registration.py:0
-msgid "The database you are trying to connect to is not suitable for Peppol."
-msgstr ""
-"De database waarmee je verbinding probeert te maken, is niet geschikt voor "
-"Peppol."
 
 #. module: account_peppol
 #. odoo-python
@@ -2202,6 +2237,8 @@ msgid ""
 "The exemption reason code is invalid. Action Required: Install the module "
 "account_edi_ubl_cii_tax_extension."
 msgstr ""
+"De code van de vrijstellingsreden is ongeldig. Vereiste actie: installeer de "
+"module account_edi_ubl_cii_tax_extension."
 
 #. module: account_peppol
 #. odoo-javascript
@@ -2276,7 +2313,7 @@ msgstr "Het bericht voldoet niet aan het AS4-beleid."
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "The module was not found. Please update the app list first."
-msgstr ""
+msgstr "De module is niet gevonden. Werk eerst de lijst met apps bij."
 
 #. module: account_peppol
 #. odoo-python
@@ -2351,6 +2388,8 @@ msgid ""
 "There was an error while importing the bill, you can find attached the "
 "incoming XML"
 msgstr ""
+"Er is een fout opgetreden bij het importeren van de factuur; de inkomende "
+"XML is als bijlage toegevoegd"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.account_peppol_view_move_form
@@ -2460,6 +2499,8 @@ msgstr ""
 msgid ""
 "To use the Approved Platform for French E-Invoicing install the module '%s'."
 msgstr ""
+"Om het goedgekeurde platform voor Franse elektronische facturatie te "
+"gebruiken, installeer de module '%s'."
 
 #. module: account_peppol
 #. odoo-python
@@ -2469,6 +2510,9 @@ msgid ""
 "'%s'.\n"
 "The module was not found. Please update the app list first."
 msgstr ""
+"Om het goedgekeurde platform voor Franse elektronische facturatie te "
+"gebruiken, installeer je de module '%s'.\n"
+"De module is niet gevonden. Werk eerst de applijst bij."
 
 #. module: account_peppol
 #. odoo-python
@@ -2526,7 +2570,7 @@ msgstr "Onbekende Peppol-fout: %s"
 #. odoo-python
 #: code:addons/account_peppol/models/res_config_settings.py:0
 msgid "Update App List"
-msgstr ""
+msgstr "Applijst bijwerken"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_peppol_registration__use_parent_connection
@@ -2584,7 +2628,7 @@ msgstr "Welkom bij Peppol"
 #. odoo-javascript
 #: code:addons/account_peppol/static/src/components/peppol_info/peppol_info.xml:0
 msgid "What is Peppol and why is it great?"
-msgstr ""
+msgstr "Wat is Peppol en waarom is het geweldig?"
 
 #. module: account_peppol
 #. odoo-python
@@ -2596,13 +2640,13 @@ msgstr "Waarom zou ik Franse elektronische facturatie gebruiken?"
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "Why should I use Peppol?"
-msgstr ""
+msgstr "Waarom zou ik Peppol gebruiken?"
 
 #. module: account_peppol
 #. odoo-python
 #: code:addons/account_peppol/models/account_move_send.py:0
 msgid "Why should you use it?"
-msgstr ""
+msgstr "Waarom zou je het gebruiken?"
 
 #. module: account_peppol
 #: model:ir.model.fields,field_description:account_peppol.field_account_peppol_service__wizard_id
@@ -2627,6 +2671,8 @@ msgid ""
 "You accept that any fraudulent activity or spam will result in immediate and "
 "permanent exclusion from the Peppol network."
 msgstr ""
+"Je accepteert dat elke frauduleuze activiteit of spam leidt tot "
+"onmiddellijke en permanente uitsluiting van het Peppol-netwerk."
 
 #. module: account_peppol
 #. odoo-python
@@ -2635,6 +2681,8 @@ msgid ""
 "You are about to register with the main company. Use another %s to register "
 "with your company."
 msgstr ""
+"Je staat op het punt je te registreren bij het hoofdbedrijf. Gebruik een "
+"andere %s om je te registreren bij je eigen bedrijf."
 
 #. module: account_peppol
 #. odoo-python
@@ -2644,6 +2692,9 @@ msgid ""
 "register with your Slovak DIČ (Tax identification number) first to be "
 "compliant with the new regulation."
 msgstr ""
+"Je staat op het punt je te registreren met je Slowaakse btw-nummer (IČ DPH). "
+"Zorg ervoor dat je je eerst registreert met je Slowaakse DIČ (fiscaal "
+"identificatienummer) om te voldoen aan de nieuwe regelgeving."
 
 #. module: account_peppol
 #. odoo-python
@@ -2686,6 +2737,8 @@ msgid ""
 "You authorize Odoo to act as your Peppol Service Provider to send and "
 "receive e-invoices on your behalf."
 msgstr ""
+"Je machtigt Odoo om op te treden als jouw Peppol-serviceprovider om namens "
+"jou e-facturen te verzenden en te ontvangen."
 
 #. module: account_peppol
 #. odoo-python
@@ -2725,6 +2778,8 @@ msgid ""
 "You confirm that you are authorized to register this company on the Peppol "
 "network as a legal representative."
 msgstr ""
+"Je bevestigt dat je als wettelijk vertegenwoordiger bevoegd bent om dit "
+"bedrijf op het Peppol-netwerk te registreren."
 
 #. module: account_peppol
 #. odoo-python
@@ -2768,6 +2823,8 @@ msgid ""
 "You remain fully responsible for the content, accuracy, and legal compliance "
 "of your invoices."
 msgstr ""
+"Je blijft volledig verantwoordelijk voor de inhoud, juistheid en wettelijke "
+"naleving van je facturen."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -2815,6 +2872,9 @@ msgid ""
 "Your company is located in Slovakia. To send and receive invoices via "
 "Peppol, you first need to install the Slovak - E-Invoicing (Peppol) module."
 msgstr ""
+"Je bedrijf is gevestigd in Slowakije. Om facturen via Peppol te verzenden en "
+"te ontvangen, moet je eerst de module Slowakije - E-facturering (Peppol) "
+"installeren."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
@@ -2823,6 +2883,9 @@ msgid ""
 "database duplication or restoration.\n"
 "                                        <br/>"
 msgstr ""
+"Je database is niet meer gekoppeld aan Peppol. Dit kan komen door een "
+"duplicatie of herstel van de database.\n"
+"                                        <br/>"
 
 #. module: account_peppol
 #. odoo-javascript
@@ -2922,12 +2985,12 @@ msgstr "met Peppol"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "could not be sent via"
-msgstr ""
+msgstr "kon niet worden verzonden via"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "sent via"
-msgstr ""
+msgstr "verzonden via"
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.peppol_registration_form
@@ -2937,7 +3000,7 @@ msgstr "ondersteuning"
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.res_config_settings_view_form
 msgid "to reconnect your database to Peppol."
-msgstr ""
+msgstr "om je database opnieuw aan Peppol te koppelen."
 
 #. module: account_peppol
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
@@ -2948,6 +3011,12 @@ msgstr "om facturen te versturen, maar deze"
 #: model_terms:ir.ui.view,arch_db:account_peppol.mail_notification_layout_with_responsible_signature_and_peppol
 msgid "uses"
 msgstr "gebruikt"
+
+#~ msgid ""
+#~ "The database you are trying to connect to is not suitable for Peppol."
+#~ msgstr ""
+#~ "De database waarmee je verbinding probeert te maken, is niet geschikt "
+#~ "voor Peppol."
 
 #~ msgid "Contact email and phone number are required."
 #~ msgstr "E-mailadres en telefoonnummer van contactpersoon zijn vereist."

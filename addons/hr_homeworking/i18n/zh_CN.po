@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-06 09:40+0000\n"
 "Last-Translator: \"Chloe Wang (chwa)\" <chwa@odoo.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
@@ -293,6 +293,12 @@ msgid "Today Location Name"
 msgstr "今日地点名称"
 
 #. module: hr_homeworking
+#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_filter
+#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_tree
+msgid "Today's Work Location"
+msgstr ""
+
+#. module: hr_homeworking
 #: model:ir.model.fields,field_description:hr_homeworking.field_hr_employee__tuesday_location_id
 #: model:ir.model.fields,field_description:hr_homeworking.field_hr_employee_public__tuesday_location_id
 msgid "Tuesday"
@@ -335,13 +341,7 @@ msgstr ""
 
 #. module: hr_homeworking
 #: model:ir.model,name:hr_homeworking.model_hr_work_location
-#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_tree
 msgid "Work Location"
-msgstr "工作地点"
-
-#. module: hr_homeworking
-#: model_terms:ir.ui.view,arch_db:hr_homeworking.view_employee_filter
-msgid "Work location"
 msgstr "工作地点"
 
 #. module: hr_homeworking
@@ -349,6 +349,9 @@ msgstr "工作地点"
 #: code:addons/hr_homeworking/models/hr_work_location.py:0
 msgid "You cannot delete locations that are being used by your employees"
 msgstr "您不能删除员工正在使用的位置"
+
+#~ msgid "Work location"
+#~ msgstr "工作地点"
 
 #~ msgid ""
 #~ "<span class=\"text-muted fst-italic oe_inline\" colspan=\"2\">Specify "

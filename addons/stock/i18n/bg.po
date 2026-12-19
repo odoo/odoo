@@ -25,7 +25,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-25 17:50+0000\n"
 "Last-Translator: Toma Tomov <toma.tomov@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-19/stock/"
@@ -645,8 +645,8 @@ msgstr ""
 "                <t t-set=\"multiple_carrier_tracking\" t-"
 "value=\"object.get_multiple_carrier_tracking()\"/>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
 "                        <br/><a t-att-href=\"line[1]\" target=\"_blank\" t-"
 "out=\"line[0] or ''\"/>\n"
 "                    </t>\n"
@@ -668,8 +668,8 @@ msgstr ""
 "        <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "            <br/>\n"
 "            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
-"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></div>"
-"\n"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
@@ -2044,7 +2044,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_picking.py:0
 msgid "Changing the operation type of this record is forbidden at this point."
-msgstr "Промяната на типа на операцията на този запис е забранена на този етап."
+msgstr ""
+"Промяната на типа на операцията на този запис е забранена на този етап."
 
 #. module: stock
 #. odoo-python
@@ -3642,8 +3643,8 @@ msgid ""
 "Due to receipts scheduled in the future, you might end up with "
 "excessive stock . Check the Forecasted Report  before reordering"
 msgstr ""
-"Поради планирани в бъдеще получавания може да се окажете с излишни "
-"наличности . Проверете прогнозния отчет  преди да поръчате отново"
+"Поради планирани в бъдеще получавания може да се окажете с "
+"излишни наличности . Проверете прогнозния отчет  преди да поръчате отново"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move__procurement_values
@@ -3747,8 +3748,8 @@ msgstr ""
 "Насладете се на бързо темпо с приложението за баркодове на Odoo. То е "
 "изключително бързо и работи дори без стабилна интернет връзка. Поддържа "
 "всички потоци: корекции на запасите, събиране на партиди, преместване на "
-"партиди или палети, проверки на ниски запаси и др. Отидете в менюто „"
-"Приложения“, за да активирате интерфейса за баркодове."
+"партиди или палети, проверки на ниски запаси и др. Отидете в менюто "
+"„Приложения“, за да активирате интерфейса за баркодове."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__tracking
@@ -3954,8 +3955,8 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Прогнозно количество (изчислено като Налично количество - Изходящо + "
-"Входящо - Количество за премахване)\n"
+"Прогнозно количество (изчислено като Налично количество - Изходящо + Входящо "
+"- Количество за премахване)\n"
 "В контекст с едно складово местоположение това включва стоки, съхранявани в "
 "това местоположение или което и да е от неговите подчинени.\n"
 "В контекст с един склад това включва стоки, съхранявани в складовото "
@@ -5067,7 +5068,8 @@ msgstr "Готовите количества може ли да се редак
 #: code:addons/stock/models/stock_quant.py:0
 msgid ""
 "It is not possible to unreserve more products of %s than you have in stock."
-msgstr "Не може да се отрезервира повече от продукт %s, отколкото имате налични"
+msgstr ""
+"Не може да се отрезервира повече от продукт %s, отколкото имате налични"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__move_type
@@ -7202,7 +7204,8 @@ msgstr "Проблем с планирането"
 #. odoo-python
 #: code:addons/stock/models/stock_warehouse.py:0
 msgid "Please contact your administrator to configure your warehouse."
-msgstr "Моля, свържете се с вашия администратор, за да конфигурира вашия склад."
+msgstr ""
+"Моля, свържете се с вашия администратор, за да конфигурира вашия склад."
 
 #. module: stock
 #. odoo-python
@@ -7468,12 +7471,14 @@ msgstr "Движения на продукти (ред на складово д�
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Потвърдено количество на продукт"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "Актуализирано количество на продукт"
 
@@ -8707,7 +8712,8 @@ msgstr "Запазете"
 #. odoo-python
 #: code:addons/stock/models/product.py:0
 msgid "Save the product form before updating the Quantity On Hand."
-msgstr "Запазете формуляра на продукта, преди да обновите наличното количество."
+msgstr ""
+"Запазете формуляра на продукта, преди да обновите наличното количество."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__inventory_date
@@ -9048,8 +9054,8 @@ msgstr ""
 "Най-близка локация: продуктите/партидите, най-близки до целевата локация, ще "
 "бъдат изведени първи.\n"
 "FEFO: продуктите/партидите с най-близка дата на извеждане ще бъдат изведени "
-"първи (наличността на този метод зависи от настройката „Срокове на годност“)"
-".\n"
+"първи (наличността на този метод зависи от настройката „Срокове на "
+"годност“).\n"
 "Най-малко пакети: FIFO, но с възможно най-малък брой пакети, когато има "
 "няколко пакета, съдържащи един и същ продукт."
 
@@ -11028,7 +11034,8 @@ msgstr "Потребител"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__user_id
 msgid "User assigned to do product count."
-msgstr "Потребител, на когото е възложено да извърши преброяване на продуктите."
+msgstr ""
+"Потребител, на когото е възложено да извърши преброяване на продуктите."
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_validate_picking
@@ -11398,8 +11405,8 @@ msgid ""
 "When products arrive in <b>%(source_location)s</b>, <br> <b>%(operation)s</"
 "b> are created to send them to <b>%(destination)s</b>."
 msgstr ""
-"Когато продукти пристигнат в <b>%(source_location)s</b>, <br> се създават <b>"
-"%(operation)s</b>, за да бъдат изпратени към <b>%(destination)s</b>."
+"Когато продукти пристигнат в <b>%(source_location)s</b>, <br> се създават "
+"<b>%(operation)s</b>, за да бъдат изпратени към <b>%(destination)s</b>."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__location_dest_from_rule
@@ -11550,8 +11557,8 @@ msgid ""
 "Lots/Serial Numbers\"."
 msgstr ""
 "Нямате право да създавате партиден или сериен номер с този тип операция. За "
-"да промените това, отидете на типа операция и отметнете квадратчето „"
-"Създаване на нови партиди/серийни номера“."
+"да промените това, отидете на типа операция и отметнете квадратчето "
+"„Създаване на нови партиди/серийни номера“."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_package_destination_form_view
@@ -11804,8 +11811,8 @@ msgstr ""
 #: code:addons/stock/models/stock_move.py:0
 msgid "You cannot unreserve a stock move that has been set to 'Done'."
 msgstr ""
-"Не можете да отрезервирате складово движение, което е зададено като „"
-"Извършено\"."
+"Не можете да отрезервирате складово движение, което е зададено като "
+"„Извършено\"."
 
 #. module: stock
 #. odoo-python
@@ -11830,7 +11837,8 @@ msgstr ""
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_backorder_confirmation
 msgid "You have processed less products than the initial demand."
-msgstr "Обработили сте по-малко продукти, отколкото са  посочени за необходими."
+msgstr ""
+"Обработили сте по-малко продукти, отколкото са  посочени за необходими."
 
 #. module: stock
 #. odoo-python
@@ -12223,13 +12231,6 @@ msgid "from location"
 msgstr "от местонахождение"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "id"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "в"
@@ -12332,6 +12333,9 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Поръчка за доставка (Реф. {{ object.name or 'n/"
 "a' }})"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "2023-01-01"
 #~ msgstr "2023-01-01"

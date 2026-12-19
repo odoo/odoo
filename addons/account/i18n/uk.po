@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
-"PO-Revision-Date: 2026-11-30 10:33+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-17 11:37+0000\n"
 "Last-Translator: Alina Lisnenko <alina.lisnenko@erp.co.ua>\n"
 "Language-Team: Ukrainian <https://translate.odoo.com/projects/odoo-19/"
 "account/uk/>\n"
@@ -8306,7 +8306,7 @@ msgstr "Дистанційні продажі в межах ЄС"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "Податкове зіставлення EU OSS успішно активовано та оновлено."
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -9537,6 +9537,7 @@ msgstr "Меблі та обладнання"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Майбутні дії"
 
@@ -11907,6 +11908,7 @@ msgstr "Запізнено"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Останні дії"
 
@@ -12773,6 +12775,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Мої дії"
 
@@ -18773,11 +18776,6 @@ msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Розділи, визначені у звіті, не можуть самі мати розділи."
 
 #. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Вибраний"
-
-#. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
 msgid "The selected Date"
 msgstr "Обрана дата"
@@ -19580,6 +19578,7 @@ msgstr "Сьогодні"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Сьогоднішні дії"
 
@@ -21790,12 +21789,6 @@ msgid "[Partner id]"
 msgstr "[Partner id]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "активуйте валюту на рахунку постачальника"
@@ -21819,11 +21812,6 @@ msgstr "всі"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "сума для"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "і не буде проведено автоматично."
 
 #. module: account
 #. odoo-javascript
@@ -22021,19 +22009,6 @@ msgid "here"
 msgstr "тут"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "в"
@@ -22046,12 +22021,6 @@ msgid ""
 msgstr ""
 "у повному обсязі і не включає жодних витрат, пов'язаних із законодавством "
 "країни, в якій знаходиться клієнт."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22103,18 +22072,6 @@ msgid "listed below for this vendor."
 msgstr "перелічені нижче для цього постачальника."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_lock_exception.py:0
-msgid "move_id"
-msgstr "move_id"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22145,12 +22102,6 @@ msgstr "або"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "з"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22296,13 +22247,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"будуть опубліковані. Деякі з них можуть мати майбутню дату або потребувати "
-"хешування,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "буде захищено хешем."
 
@@ -22372,6 +22316,35 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Самостійне виставлення рахунків (Ref "
 "{{ object.name or 'n/a' }})"
+
+#~ msgid "The selected"
+#~ msgstr "Вибраний"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "і не буде проведено автоматично."
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_id"
+#~ msgstr "move_id"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "будуть опубліковані. Деякі з них можуть мати майбутню дату або "
+#~ "потребувати хешування,"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

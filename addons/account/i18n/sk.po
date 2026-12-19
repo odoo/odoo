@@ -24,8 +24,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
-"PO-Revision-Date: 2026-11-12 12:45+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-14 20:59+0000\n"
 "Last-Translator: Tomáš Píšek <Tomas.Pisek@seznam.cz>\n"
 "Language-Team: Slovak <https://translate.odoo.com/projects/odoo-19/account/"
 "sk/>\n"
@@ -35,7 +35,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n "
 ">= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -1286,7 +1286,7 @@ msgstr "<span class=\"o_stat_text\">Účtový záznam</span>"
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "<span class=\"o_stat_text\">Journal Items</span>"
-msgstr ""
+msgstr "<span class=\"o_stat_text\">Položky denníka</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -2867,7 +2867,7 @@ msgstr "Počet účtových záznamov"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__account_move_line_ids
 msgid "Account Move Line"
-msgstr ""
+msgstr "Riadok účtovného zápisu"
 
 #. module: account
 #: model:ir.model,name:account.model_account_move_reversal
@@ -2942,7 +2942,7 @@ msgstr "Párovací účet"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__account_reconcile_model_line_ids
 msgid "Account Reconcile Model Line"
-msgstr ""
+msgstr "Riadok modelu párovania"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__account_root_id
@@ -4436,6 +4436,8 @@ msgid ""
 "Auto-posting enabled: %(auto_post_name)s. Next accounting date: %"
 "(move_date)s."
 msgstr ""
+"Automatické účtovanie povolené: %(auto_post_name)s. Ďalší dátum účtovania: %"
+"(move_date)s."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__autopost_bills
@@ -4578,7 +4580,7 @@ msgstr "Späť na faktúru"
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Credit Note"
-msgstr ""
+msgstr "Späť na dobropis"
 
 #. module: account
 #. odoo-javascript
@@ -4590,7 +4592,7 @@ msgstr "Späť na faktúru"
 #. odoo-javascript
 #: code:addons/account/static/src/components/product_catalog/kanban_controller.js:0
 msgid "Back to Refund"
-msgstr ""
+msgstr "Späť na refundáciu"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -6259,12 +6261,12 @@ msgstr "Nepodarilo sa nahrať súbory"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__count_reconciled_lines
 msgid "Count Reconciled Lines"
-msgstr ""
+msgstr "Počet spárovaných riadkov"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__count_reconciled_lines_excluding_exchange_diff
 msgid "Count Reconciled Lines Excluding Exchange Diff"
-msgstr ""
+msgstr "Počet spárovaných riadkov bez kurzových rozdielov"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -7663,7 +7665,7 @@ msgstr "Zľava (%)"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__discount_allocation_dirty
 msgid "Discount Allocation Dirty"
-msgstr ""
+msgstr "Neaktuálne rozdelenie zľavy"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__discount_allocation_key
@@ -8285,7 +8287,7 @@ msgstr "Predaj na diaľku v rámci Európskej únie"
 #. odoo-python
 #: code:addons/account/models/res_config_settings.py:0
 msgid "EU OSS tax mapping has been successfully activated and updated."
-msgstr ""
+msgstr "Daňové mapovanie EÚ OSS bolo úspešne aktivované a aktualizované."
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -8388,7 +8390,7 @@ msgstr "Elektronická výmena dát"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "Electronic Invoicing"
-msgstr ""
+msgstr "Elektronická fakturácia"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.portal_my_details
@@ -8417,6 +8419,8 @@ msgid ""
 "Email addresses that should receive invoices copy/return reminders. Separate "
 "entries with ';'."
 msgstr ""
+"E-mailové adresy, na ktoré sa majú posielať kópie faktúr/dobropisov. "
+"Jednotlivé položky oddeľte znakom ';'."
 
 #. module: account
 #. odoo-javascript
@@ -8596,17 +8600,17 @@ msgstr "Názov dokladu"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__epd_dirty
 msgid "Epd Dirty"
-msgstr ""
+msgstr "Neaktuálne EPD"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__epd_key
 msgid "Epd Key"
-msgstr ""
+msgstr "Kľúč EPD"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__epd_needed
 msgid "Epd Needed"
-msgstr ""
+msgstr "Potrebné EPD"
 
 #. module: account
 #: model:account.account,name:account.2_account_account_us_equipment
@@ -8853,7 +8857,7 @@ msgstr "Dodatočné začiarkavacie políčka Edi"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__extra_edis
 msgid "Extra Edis"
-msgstr ""
+msgstr "Doplnkové EDI"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__extra_tax_data
@@ -9024,12 +9028,12 @@ msgstr "Prvá nová sekvencia"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__first_reconciled_lines_id
 msgid "First Reconciled Lines"
-msgstr ""
+msgstr "Prvé spárované riadky"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_line__first_reconciled_lines_excluding_exchange_diff_id
 msgid "First Reconciled Lines Excluding Exchange Diff"
-msgstr ""
+msgstr "Prvé spárované riadky bez kurzových rozdielov"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__auto_post_origin_id
@@ -9051,7 +9055,7 @@ msgstr "Kód fiškálnej krajiny"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_tax__company_country_code
 msgid "Fiscal Country Code of the Company"
-msgstr ""
+msgstr "Kód fiškálnej krajiny spoločnosti"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_payment_term__fiscal_country_codes
@@ -9510,6 +9514,7 @@ msgstr "Nábytok a zariadenie"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Future Activities"
 msgstr "Budúce aktivity"
 
@@ -11007,7 +11012,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_move_send.py:0
 msgid "Invoice generated but not sent."
-msgstr ""
+msgstr "Faktúra bola vygenerovaná, ale nebola odoslaná."
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -11242,7 +11247,7 @@ msgstr "Je záznamom"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__is_exact_move_duplicate
 #: model:ir.model.fields,field_description:account.field_account_move__is_exact_move_duplicate
 msgid "Is Exact Move Duplicate"
-msgstr ""
+msgstr "Je presný duplikát účtovného zápisu"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_account__message_is_follower
@@ -11881,6 +11886,7 @@ msgstr "Oneskorené"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Late Activities"
 msgstr "Omeškané aktivity"
 
@@ -12750,6 +12756,7 @@ msgstr ""
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "My Activities"
 msgstr "Moje aktivity"
 
@@ -12839,7 +12846,7 @@ msgstr "Potrebné podmienky"
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__needed_terms_dirty
 #: model:ir.model.fields,field_description:account.field_account_move__needed_terms_dirty
 msgid "Needed Terms Dirty"
-msgstr ""
+msgstr "Neaktuálne potrebné podmienky"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_payment__amount_signed
@@ -13063,6 +13070,9 @@ msgid ""
 "No valid sending method could be applied, so this invoice was not sent "
 "automatically. Please configure a sending method and send it manually."
 msgstr ""
+"Nebolo možné použiť žiadny platný spôsob odoslania, preto táto faktúra "
+"nebola odoslaná automaticky. Nakonfigurujte spôsob odoslania a odošlite ju "
+"manuálne."
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_move_line__display_type__non_deductible_product
@@ -13477,7 +13487,7 @@ msgstr "Online platby"
 #. odoo-python
 #: code:addons/account/models/partner.py:0
 msgid "Only Accounting managers can create foreign taxes."
-msgstr ""
+msgstr "Iba správcovia účtovníctva môžu vytvárať zahraničné dane."
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_report__only_tax_exigible
@@ -14925,7 +14935,7 @@ msgstr "Rozdelenie zisku alebo straty"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_analytic_line__analytic_profitability
 msgid "Profitability"
-msgstr ""
+msgstr "Ziskovosť"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.report_invoice_document
@@ -16013,7 +16023,7 @@ msgstr "Vylepšené číslo účtu"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_bank_statement_line__sanitized_account_number
 msgid "Sanitized Bank Account Number"
-msgstr ""
+msgstr "Vyčistené číslo bankového účtu"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_company_form_view_onboarding
@@ -16634,7 +16644,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__show_aba_routing
 msgid "Show Aba Routing"
-msgstr ""
+msgstr "Zobraziť smerovanie ABA"
 
 #. module: account
 #: model:res.groups,name:account.group_account_readonly
@@ -17998,6 +18008,7 @@ msgid ""
 "The account code can only contain alphanumeric characters and dots. (account "
 "code: %s)"
 msgstr ""
+"Kód účtu môže obsahovať iba alfanumerické znaky a bodky. (kód účtu: %s)"
 
 #. module: account
 #. odoo-python
@@ -18363,7 +18374,7 @@ msgstr "Záznam používa účty (%(accounts_codes_names)s) z inej spoločnosti.
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The entry is using taxes (%(tax_names)s) from a different company."
-msgstr ""
+msgstr "Zápis používa dane (%(tax_names)s) z inej spoločnosti."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_product_category__property_account_expense_categ_id
@@ -18667,7 +18678,7 @@ msgstr "Model párovania bude dostupný pre vybrané účtovné denníky."
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "The recurrence will end on %(date)s (included)."
-msgstr ""
+msgstr "Opakovanie sa skončí dňa %(date)s (vrátane)."
 
 #. module: account
 #. odoo-python
@@ -18732,11 +18743,6 @@ msgstr ""
 #: code:addons/account/models/account_report.py:0
 msgid "The sections defined on a report cannot have sections themselves."
 msgstr "Oddiely definované vo výkaze nemôžu mať vlastné oddiely."
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "The selected"
-msgstr "Vybrané"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_secure_entries_wizard__hash_date
@@ -19340,6 +19346,8 @@ msgid ""
 "This move is configured to be posted automatically at the accounting date: %"
 "(date)s."
 msgstr ""
+"Tento účtovný zápis je nastavený na automatické zaúčtovanie k dátumu "
+"účtovania: %(date)s."
 
 #. module: account
 #. odoo-python
@@ -19545,6 +19553,7 @@ msgstr "Dnes"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_invoice_filter
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_search
+#: model_terms:ir.ui.view,arch_db:account.view_partner_bank_search_inherit
 msgid "Today Activities"
 msgstr "Dnešné aktivity"
 
@@ -19896,7 +19905,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_analytic_line__analytic_profitability__uncategorized
 msgid "Uncategorized"
-msgstr ""
+msgstr "Nezaradené"
 
 #. module: account
 #. odoo-python
@@ -20846,6 +20855,13 @@ msgid ""
 "2/ filter on this journal and on 'Unposted' entries\n"
 "3/ select them all and post or delete them through the action menu"
 msgstr ""
+"Nemôžete archivovať denník, ktorý obsahuje návrhy účtovných zápisov.\n"
+"\n"
+"Ak chcete pokračovať:\n"
+"1/ prejdite do Účtovníctvo > Účtovníctvo > Účtovné doklady\n"
+"2/ vyfiltrujte tento denník a 'Nezaúčtované' zápisy\n"
+"3/ vyberte ich všetky a zaúčtujte ich alebo odstráňte prostredníctvom ponuky "
+"akcií"
 
 #. module: account
 #. odoo-python
@@ -20918,7 +20934,7 @@ msgstr ""
 #. module: account
 #: model:ir.model.fields,help:account.field_base_document_layout__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
-msgstr ""
+msgstr "Môžete použiť '/' na označenie, že zákazník nemá IČ DPH."
 
 #. module: account
 #. odoo-python
@@ -21336,6 +21352,8 @@ msgid ""
 "You cannot modify the following readonly fields on the posted move %(move)s: "
 "%(fields)s"
 msgstr ""
+"Nemôžete upraviť nasledujúce polia iba na čítanie v zaúčtovanom účtovnom "
+"zápise %(move)s: %(fields)s"
 
 #. module: account
 #. odoo-python
@@ -21717,12 +21735,6 @@ msgid "[Partner id]"
 msgstr "[ID partnera]"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_move.py:0
-msgid "account.move.line"
-msgstr "account.move.line"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "activate the currency of the bill"
 msgstr "aktivovať menu faktúry"
@@ -21746,11 +21758,6 @@ msgstr "všetko"
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "amounts for"
 msgstr "sumy pre"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "and will not be posted automatically."
-msgstr "a nebudú automaticky potvrdené."
 
 #. module: account
 #. odoo-javascript
@@ -21948,19 +21955,6 @@ msgid "here"
 msgstr "tu"
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_journal.py:0
-#: code:addons/account/models/account_journal_dashboard.py:0
-#: code:addons/account/models/account_move.py:0
-#: code:addons/account/models/account_move_line.py:0
-#: code:addons/account/models/company.py:0
-#: code:addons/account/wizard/account_automatic_entry_wizard.py:0
-#: code:addons/account/wizard/account_secure_entries_wizard.py:0
-#: code:addons/account/wizard/accrued_orders.py:0
-msgid "id"
-msgstr "id"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
 msgid "in"
 msgstr "v"
@@ -21973,12 +21967,6 @@ msgid ""
 msgstr ""
 "v celom rozsahu a nezahŕňa žiadne náklady súvisiace s legislatívou krajiny, "
 "v ktorej sa klient nachádza."
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "in_invoice"
-msgstr "in_invoice"
 
 #. module: account
 #. odoo-javascript
@@ -22030,18 +22018,6 @@ msgid "listed below for this vendor."
 msgstr "pre tohto dodávateľa uvedený nižšie."
 
 #. module: account
-#. odoo-python
-#: code:addons/account/models/account_lock_exception.py:0
-msgid "move_id"
-msgstr "move_id"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "move_type"
-msgstr "move_type"
-
-#. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_default_terms_and_conditions
 msgid ""
 "must be notified of any claim by means of a letter sent by recorded delivery "
@@ -22072,12 +22048,6 @@ msgstr "alebo"
 #: model_terms:ir.ui.view,arch_db:account.view_account_payment_register_form
 msgid "out of"
 msgstr "z"
-
-#. module: account
-#. odoo-python
-#: code:addons/account/controllers/portal.py:0
-msgid "out_invoice"
-msgstr "out_invoice"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
@@ -22223,13 +22193,6 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
-msgid "will be posted. Some of them may be future-dated or require hashing,"
-msgstr ""
-"budú zaúčtované. Niektoré z nich môžu byť datované do budúcnosti alebo "
-"vyžadovať hashovanie,"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.validate_account_move_view
 msgid "will be secured with hash."
 msgstr "budú zabezpečené hashom."
 
@@ -22300,6 +22263,35 @@ msgid ""
 msgstr ""
 "{{ object.company_id.name }} Selfbilling faktúra (Ref. {{ object.name or 'n/"
 "a' }})"
+
+#~ msgid "The selected"
+#~ msgstr "Vybrané"
+
+#~ msgid "account.move.line"
+#~ msgstr "account.move.line"
+
+#~ msgid "and will not be posted automatically."
+#~ msgstr "a nebudú automaticky potvrdené."
+
+#~ msgid "id"
+#~ msgstr "id"
+
+#~ msgid "in_invoice"
+#~ msgstr "in_invoice"
+
+#~ msgid "move_id"
+#~ msgstr "move_id"
+
+#~ msgid "move_type"
+#~ msgstr "move_type"
+
+#~ msgid "out_invoice"
+#~ msgstr "out_invoice"
+
+#~ msgid "will be posted. Some of them may be future-dated or require hashing,"
+#~ msgstr ""
+#~ "budú zaúčtované. Niektoré z nich môžu byť datované do budúcnosti alebo "
+#~ "vyžadovať hashovanie,"
 
 #~ msgid ""
 #~ "%(auto_post_name)s auto-posting enabled. Next accounting date: %"

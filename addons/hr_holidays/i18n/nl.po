@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:48+0000\n"
-"PO-Revision-Date: 2026-09-29 08:04+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 16:32+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/"
 "hr_holidays/nl/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -200,7 +200,7 @@ msgstr "%(person)s: %(duration)s (%(start)s)"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "%(success_count)s time off request(s) created successfully."
-msgstr ""
+msgstr "%(success_count)s verlofaanvraag/-aanvragen succesvol aangemaakt."
 
 #. module: hr_holidays
 #. odoo-python
@@ -939,7 +939,7 @@ msgstr "Toewijzingen"
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__employee_requests
 msgid "Allow Employee Requests"
-msgstr "Werknemersaanvragen toestaan"
+msgstr "Aanvragen van werknemers toestaan"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__allows_negative
@@ -1368,13 +1368,13 @@ msgid ""
 "\n"
 "This error has been triggered by:\n"
 msgstr ""
-"Als het contract van deze werknemer wordt gewijzigd, veranderd zijn "
-"werkschema in een periode waarin hij al verlof heeft opgenomen. Door dit "
-"werkschema te wijzigen, verandert de duur van dit verlof zodanig dat de "
-"werknemer niet langer over de vereiste toewijzing beschikt. Controleer dit "
-"verlof en/of deze toewijzingen voordat je het contract wijzigt.\n"
+"Het wijzigen van het contract van deze werknemer verandert zijn werkrooster "
+"in een periode waarin hij al verlof heeft opgenomen. Het wijzigen van dit "
+"werkrooster verandert de duur van dit verlof zodanig dat de werknemer niet "
+"langer over de vereiste toewijzing daarvoor beschikt. Controleer dit verlof "
+"en/of deze toewijzingen voordat je het contract wijzigt.\n"
 "\n"
-"Deze fout werd geactiveerd door:\n"
+"Deze fout is geactiveerd door:\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -1840,7 +1840,7 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_calendar_leaves__display_name
 #: model:ir.model.fields,field_description:hr_holidays.field_resource_resource__display_name
 msgid "Display Name"
-msgstr "Schermnaam"
+msgstr "Weergavenaam"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
@@ -2521,6 +2521,9 @@ msgid ""
 "corresponding entry in the calendar application. There will be no entry if "
 "this stays unchecked."
 msgstr ""
+"Als dit veld is aangevinkt, krijgt elk verlofverzoek van dit type een "
+"bijbehorende vermelding in de Agenda-app. Als dit niet is aangevinkt, wordt "
+"er geen vermelding gemaakt."
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_duration_check
@@ -3160,8 +3163,8 @@ msgid ""
 "Non-visible allocations can still be selected when taking a leave, but will "
 "simply not be displayed on the leave dashboard."
 msgstr ""
-"Niet zichtbare toewijzingen kunnen steeds geselecteerd worden bij het nemen "
-"van verlof, maar worden gewoon niet weergegeven op het verlofdashboard."
+"Niet-zichtbare toewijzingen kunnen nog steeds geselecteerd worden bij het "
+"nemen van verlof, maar worden gewoon niet weergegeven op het verlofdashboard."
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_type__allocation_validation_type__no_validation
@@ -3448,7 +3451,7 @@ msgstr "Afdrukken"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_hr_employee_public
 msgid "Public Employee"
-msgstr "Ambtenaar"
+msgstr "Openbare werknemer"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3611,7 +3614,7 @@ msgstr "Resource agenda"
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_resource_calendar_leaves
 msgid "Resource Time Off Detail"
-msgstr "Resource verlof detail"
+msgstr "Afwezigheidsdetails van resource"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_resource_calendar
@@ -4378,7 +4381,7 @@ msgstr "Verlofomschrijving"
 #. odoo-python
 #: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
 msgid "Time Off Generated"
-msgstr ""
+msgstr "Verlof gegenereerd"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__leave_notif_subtype_id
@@ -5364,7 +5367,7 @@ msgstr "toewijzingsdatum"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "and a balance cap is set to"
-msgstr ""
+msgstr "en een saldomaximum is ingesteld op"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5513,12 +5516,6 @@ msgstr "uur"
 
 #. module: hr_holidays
 #. odoo-python
-#: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
-msgid "id"
-msgstr "id"
-
-#. module: hr_holidays
-#. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_type.py:0
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
@@ -5662,7 +5659,10 @@ msgstr "bevestigen"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
-msgstr "jaar(en)"
+msgstr "jaar"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid ""
 #~ "If checked, users request can exceed the allocated days and balance can "

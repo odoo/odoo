@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"POT-Creation-Date: 2026-12-18 17:52+0000\n"
 "PO-Revision-Date: 2026-08-04 00:33+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/"
@@ -62,21 +62,20 @@ msgstr "ເປີດໃຊ້ງານ"
 msgid ""
 "An administrator needs to configure Outlook Synchronization before you can "
 "use it!"
-msgstr ""
-"ຜູ້ດູແລລະບົບຈຳເປັນຕ້ອງຕັ້ງຄ່າການຊິ້ງຂໍ້ມູນ Outlook ກ່ອນທີ່ທ່ານຈະສາມາດນຳໃຊ້ໄດ້!"
+msgstr "ຜູ້ດູແລລະບົບຈຳເປັນຕ້ອງຕັ້ງຄ່າການຊິ້ງຂໍ້ມູນ Outlook ກ່ອນທີ່ທ່ານຈະສາມາດນຳໃຊ້ໄດ້!"
 
 #. module: microsoft_calendar
 #. odoo-python
 #: code:addons/microsoft_calendar/models/res_users.py:0
 msgid ""
-"An error occurred while generating the token. Your authorization code may be"
-" invalid or has already expired [%s]. You should check your Client ID and "
+"An error occurred while generating the token. Your authorization code may be "
+"invalid or has already expired [%s]. You should check your Client ID and "
 "secret on the Microsoft Azure portal or try to stop and restart your "
 "calendar synchronisation."
 msgstr ""
-"ເກີດຂໍ້ຜິດພາດໃນຂະນະທີ່ສ້າງ token. ລະຫັດການອະນຸຍາດຂອງທ່ານອາດຈະບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ [%s]. ທ່າ"
-"ນຄວນກວດສອບ Client ID ແລະ secret ຢູ່ເທິງ Microsoft Azure portal ຫຼື ລອງຢຸດ ແລະ ເລີ່ມກາ"
-"ນຊິ້ງຂໍ້ມູນປະຕິທິນໃໝ່."
+"ເກີດຂໍ້ຜິດພາດໃນຂະນະທີ່ສ້າງ token. ລະຫັດການອະນຸຍາດຂອງທ່ານອາດຈະບໍ່ຖືກຕ້ອງ ຫຼື ໝົດອາຍຸແລ້ວ [%s]. "
+"ທ່ານຄວນກວດສອບ Client ID ແລະ secret ຢູ່ເທິງ Microsoft Azure portal ຫຼື ລອງຢຸດ ແລະ "
+"ເລີ່ມການຊິ້ງຂໍ້ມູນປະຕິທິນໃໝ່."
 
 #. module: microsoft_calendar
 #: model:ir.model,name:microsoft_calendar.model_calendar_attendee
@@ -183,13 +182,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/microsoft_calendar/models/calendar.py:0
 msgid ""
-"Due to an Outlook Calendar limitation, recurrence updates must be done directly in Outlook Calendar.\n"
-"If this recurrence is not shown in Outlook Calendar, you must delete it in Odoo Calendar and recreate it in Outlook Calendar."
+"Due to an Outlook Calendar limitation, recurrence updates must be done "
+"directly in Outlook Calendar.\n"
+"If this recurrence is not shown in Outlook Calendar, you must delete it in "
+"Odoo Calendar and recreate it in Outlook Calendar."
 msgstr ""
 "ເນື່ອງຈາກຂໍ້ຈຳກັດຂອງ Outlook Calendar, ການອັບເດດການເກີດຊ້ຳຕ້ອງເຮັດໂດຍກົງໃນ Outlook "
 "Calendar.\n"
-"ຖ້າການເກີດຊ້ຳນີ້ບໍ່ສະແດງໃນ Outlook Calendar, ທ່ານຕ້ອງລຶບມັນໃນ Odoo Calendar ແລະ ສ້າງມັນໃໝ່ໃ"
-"ນ Outlook Calendar."
+"ຖ້າການເກີດຊ້ຳນີ້ບໍ່ສະແດງໃນ Outlook Calendar, ທ່ານຕ້ອງລຶບມັນໃນ Odoo Calendar ແລະ "
+"ສ້າງມັນໃໝ່ໃນ Outlook Calendar."
 
 #. module: microsoft_calendar
 #. odoo-python
@@ -215,12 +216,16 @@ msgstr "ກົດລະບຽບການເກີດຊ້ຳຂອງກິດ
 #. odoo-python
 #: code:addons/microsoft_calendar/models/calendar.py:0
 msgid ""
-"For a correct synchronization between Odoo and Outlook Calendar, all attendees must have an email address. However, some events do not respect this condition. As long as the events are incorrect, the calendars will not be synchronized.\n"
+"For a correct synchronization between Odoo and Outlook Calendar, all "
+"attendees must have an email address. However, some events do not respect "
+"this condition. As long as the events are incorrect, the calendars will not "
+"be synchronized.\n"
 "Either update the events/attendees or archive these events %(details)s:\n"
 "%(invalid_events)s"
 msgstr ""
-"ເພື່ອການຊິ້ງຂໍ້ມູນທີ່ຖືກຕ້ອງລະຫວ່າງ Odoo ແລະ Outlook Calendar, ຜູ້ເຂົ້າຮ່ວມທຸກຄົນຕ້ອງມີທີ່ຢູ່ອີເມວ. ແນວ"
-"ໃດກໍຕາມ, ບາງກິດຈະກຳບໍ່ເປັນໄປຕາມເງື່ອນໄຂນີ້. ຕາບໃດທີ່ກິດຈະກຳຍັງບໍ່ຖືກຕ້ອງ, ປະຕິທິນຈະບໍ່ຖືກຊິ້ງຂໍ້ມູນ.\n"
+"ເພື່ອການຊິ້ງຂໍ້ມູນທີ່ຖືກຕ້ອງລະຫວ່າງ Odoo ແລະ Outlook Calendar, ຜູ້ເຂົ້າຮ່ວມທຸກຄົນຕ້ອງມີທີ່ຢູ່ອີເມວ. "
+"ແນວໃດກໍຕາມ, ບາງກິດຈະກຳບໍ່ເປັນໄປຕາມເງື່ອນໄຂນີ້. ຕາບໃດທີ່ກິດຈະກຳຍັງບໍ່ຖືກຕ້ອງ, "
+"ປະຕິທິນຈະບໍ່ຖືກຊິ້ງຂໍ້ມູນ.\n"
 "ໃຫ້ອັບເດດກິດຈະກຳ/ຜູ້ເຂົ້າຮ່ວມ ຫຼື ເກັບກິດຈະກຳເຫຼົ່ານີ້ໄວ້ %(details)s:\n"
 "%(invalid_events)s"
 
@@ -231,8 +236,8 @@ msgid ""
 "For having a different organizer in your event, it is necessary that the "
 "organizer have its Odoo Calendar synced with Outlook Calendar."
 msgstr ""
-"ເພື່ອໃຫ້ມີຜູ້ຈັດງານທີ່ແຕກຕ່າງກັນໃນກິດຈະກຳຂອງທ່ານ, ຈຳເປັນຕ້ອງໃຫ້ຜູ້ຈັດງານນັ້ນຊິ້ງຂໍ້ມູນ Odoo Calendar ຂອ"
-"ງເຂົາເຈົ້າກັບ Outlook Calendar ແລ້ວ."
+"ເພື່ອໃຫ້ມີຜູ້ຈັດງານທີ່ແຕກຕ່າງກັນໃນກິດຈະກຳຂອງທ່ານ, ຈຳເປັນຕ້ອງໃຫ້ຜູ້ຈັດງານນັ້ນຊິ້ງຂໍ້ມູນ Odoo Calendar "
+"ຂອງເຂົາເຈົ້າກັບ Outlook Calendar ແລ້ວ."
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_alarm_manager__id
@@ -253,8 +258,8 @@ msgid ""
 "If the active field is set to false, it will allow you to hide the event "
 "alarm information without removing it."
 msgstr ""
-"ຫາກຊ່ອງການເປີດໃຊ້ງານຖືກຕັ້ງເປັນ False, ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງຂໍ້ມູນການເຕືອນກິດຈະກຳໄດ້ໂດຍບໍ່ຕ້ອ"
-"ງລຶບມັນອອກ."
+"ຫາກຊ່ອງການເປີດໃຊ້ງານຖືກຕັ້ງເປັນ False, "
+"ມັນຈະຊ່ວຍໃຫ້ທ່ານສາມາດເຊື່ອງຂໍ້ມູນການເຕືອນກິດຈະກຳໄດ້ໂດຍບໍ່ຕ້ອງລຶບມັນອອກ."
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,help:microsoft_calendar.field_res_config_settings__cal_microsoft_sync_paused
@@ -267,8 +272,7 @@ msgstr "ລະບຸວ່າການຊິ້ງຂໍ້ມູນກັບ Ou
 msgid ""
 "It is necessary adding the proposed organizer as attendee before saving the "
 "event."
-msgstr ""
-"ຈຳເປັນຕ້ອງເພີ່ມຜູ້ຈັດງານທີ່ສະເໜີມາເປັນຜູ້ເຂົ້າຮ່ວມກ່ອນທີ່ຈະບັນທຶກກິດຈະກຳ."
+msgstr "ຈຳເປັນຕ້ອງເພີ່ມຜູ້ຈັດງານທີ່ສະເໜີມາເປັນຜູ້ເຂົ້າຮ່ວມກ່ອນທີ່ຈະບັນທຶກກິດຈະກຳ."
 
 #. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_res_users__microsoft_last_sync_date
@@ -358,6 +362,12 @@ msgid "Notification"
 msgstr "ການແຈ້ງເຕືອນ"
 
 #. module: microsoft_calendar
+#. odoo-python
+#: code:addons/microsoft_calendar/models/res_users.py:0
+msgid "Only administrators can pause or resume the synchronization."
+msgstr ""
+
+#. module: microsoft_calendar
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_event__microsoft_id
 #: model:ir.model.fields,field_description:microsoft_calendar.field_calendar_recurrence__microsoft_id
 #: model:ir.model.fields,field_description:microsoft_calendar.field_microsoft_calendar_sync__microsoft_id
@@ -389,8 +399,8 @@ msgid ""
 "the day of the previous event, and cannot be moved to or after the day of "
 "the following event."
 msgstr ""
-"ຂໍ້ຈຳກັດຂອງ Outlook: ໃນການເກີດຊ້ຳ, ກິດຈະກຳບໍ່ສາມາດຍ້າຍໄປໃນວັນ ຫຼື ກ່ອນວັນຂອງກິດຈະກຳທີ່ຜ່ານມາໄ"
-"ດ້, ແລະ ບໍ່ສາມາດຍ້າຍໄປໃນວັນ ຫຼື ຫຼັງວັນຂອງກິດຈະກຳຖັດໄປໄດ້."
+"ຂໍ້ຈຳກັດຂອງ Outlook: ໃນການເກີດຊ້ຳ, ກິດຈະກຳບໍ່ສາມາດຍ້າຍໄປໃນວັນ ຫຼື "
+"ກ່ອນວັນຂອງກິດຈະກຳທີ່ຜ່ານມາໄດ້, ແລະ ບໍ່ສາມາດຍ້າຍໄປໃນວັນ ຫຼື ຫຼັງວັນຂອງກິດຈະກຳຖັດໄປໄດ້."
 
 #. module: microsoft_calendar
 #: model:ir.actions.server,name:microsoft_calendar.ir_cron_sync_all_cals_ir_actions_server
@@ -436,8 +446,8 @@ msgstr "ຊິ້ງຂໍ້ມູນສະເພາະກິດຈະກຳໃ
 #. odoo-javascript
 #: code:addons/microsoft_calendar/static/src/views/microsoft_calendar/microsoft_calendar_controller.js:0
 msgid ""
-"The Outlook Synchronization needs to be configured before you can use it, do"
-" you want to do it now?"
+"The Outlook Synchronization needs to be configured before you can use it, do "
+"you want to do it now?"
 msgstr ""
 "ຈຳເປັນຕ້ອງຕັ້ງຄ່າການຊິ້ງຂໍ້ມູນ Outlook ກ່ອນທີ່ທ່ານຈະສາມາດນຳໃຊ້ໄດ້, ທ່ານຕ້ອງການເຮັດຕອນນີ້ເລີຍບໍ່?"
 

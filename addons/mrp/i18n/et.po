@@ -29,11 +29,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-03 02:03+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
-"Language-Team: Estonian <https://translate.odoo.com/projects/odoo-19/mrp/et/>"
-"\n"
+"Language-Team: Estonian <https://translate.odoo.com/projects/odoo-19/mrp/et/"
+">\n"
 "Language: et\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -335,8 +335,8 @@ msgstr ""
 "<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
 "absolute\">Ajakell</span>\n"
 "                                        <span class=\"o_annotation "
-"o_annotation_2 o_annotation_end position-absolute\">Kvaliteedikontroll</span>"
-"\n"
+"o_annotation_2 o_annotation_end position-absolute\">Kvaliteedikontroll</"
+"span>\n"
 "                                        <span class=\"o_annotation "
 "o_annotation_3 o_annotation_start position-absolute\">Tagasiside</span>\n"
 "                                        <span class=\"o_annotation "
@@ -493,8 +493,8 @@ msgid ""
 msgstr ""
 "<span invisible=\"time_mode == 'auto' and workorder_count != 0\">minutit</"
 "span>\n"
-"                                                                               "
-"<span invisible=\"time_mode == 'manual'\"> / viimane </span>"
+"                                                                               <span "
+"invisible=\"time_mode == 'manual'\"> / viimane </span>"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_routing_workcenter_form_view
@@ -678,8 +678,8 @@ msgid ""
 "                                Instead, it is used to decompose a BoM into "
 "its components when:"
 msgstr ""
-"Komplekti tüüpi materjalide loetelu (BoM) ei toodeta tootmistellimusega.<br/>"
-"\n"
+"Komplekti tüüpi materjalide loetelu (BoM) ei toodeta tootmistellimusega.<br/"
+">\n"
 "                                Selle asemel kasutatakse seda materjalide "
 "loetelu (BoM) komponentideks lahtivõtmiseks, kui:"
 
@@ -1281,8 +1281,8 @@ msgid ""
 "                order or a pack of products."
 msgstr ""
 "Koostematerjalide nimekiri võimaldab kirjeldada kõik toormaterjalid,\n"
-"                mida kasutatakse lõpp-toote toomiseks läbi tootmistellimuse "
-"\n"
+"                mida kasutatakse lõpp-toote toomiseks läbi "
+"tootmistellimuse \n"
 "                või toodete pakkimise."
 
 #. module: mrp
@@ -4134,7 +4134,8 @@ msgstr "Laos"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid ""
 "Only manufacturing orders in either a draft or confirmed state can be %s."
-msgstr "Tootmistellimused peavad olema \"Mustand\" või \"Kinnitatud\" olekus%s."
+msgstr ""
+"Tootmistellimused peavad olema \"Mustand\" või \"Kinnitatud\" olekus%s."
 
 #. module: mrp
 #. odoo-python
@@ -4226,7 +4227,8 @@ msgstr "Operatsioonide otsingufiltrid"
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__needed_by_operation_ids
 msgid "Operations that cannot start before this operation is completed."
-msgstr "Operatsioonid, mida ei saa alustada enne selle operatsiooni lõpetamist."
+msgstr ""
+"Operatsioonid, mida ei saa alustada enne selle operatsiooni lõpetamist."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_routing_workcenter__blocked_by_operation_ids
@@ -7126,10 +7128,10 @@ msgstr ""
 "                        <b invisible=\"consumption != 'strict'\">\n"
 "                            Palun vaadake üle koostisosade tarbimine või "
 "paluge juhil kinnitada\n"
-"                            <span invisible=\"mrp_production_count != 1\">"
-"see tootmistellimus</span>\n"
-"                            <span invisible=\"mrp_production_count == 1\">"
-"need tootmistellimused</span>.\n"
+"                            <span invisible=\"mrp_production_count != "
+"1\">see tootmistellimus</span>\n"
+"                            <span invisible=\"mrp_production_count == "
+"1\">need tootmistellimused</span>.\n"
 "                        </b>"
 
 #. module: mrp
@@ -7208,12 +7210,6 @@ msgid "ZPL"
 msgstr "ZPL"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr "bom_id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "tühistatud"
@@ -7238,13 +7234,6 @@ msgstr "eeldatav kestus"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "asukohast"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7307,6 +7296,12 @@ msgstr "tegelik kestus"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "poolita"
+
+#~ msgid "bom_id"
+#~ msgstr "bom_id"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "100"
 #~ msgstr "100"

@@ -23,17 +23,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-10 11:36+0000\n"
 "Last-Translator: Tomáš Píšek <Tomas.Pisek@seznam.cz>\n"
-"Language-Team: Slovak <https://translate.odoo.com/projects/odoo-19/stock/sk/>"
-"\n"
+"Language-Team: Slovak <https://translate.odoo.com/projects/odoo-19/stock/sk/"
+">\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && "
-"n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
+"Plural-Forms: nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n "
+">= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2026.6.1\n"
 
 #. module: stock
@@ -388,7 +388,8 @@ msgstr "(čiarový kód SČ)"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_stock_replenishment_info
 msgid "), a replenishment must be done to reach the maximum level of stock ("
-msgstr "), je potrebné doplniť zásoby, aby sa dosiahla maximálna úroveň zásob ("
+msgstr ""
+"), je potrebné doplniť zásoby, aby sa dosiahla maximálna úroveň zásob ("
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.alternative_zpl_label
@@ -633,8 +634,8 @@ msgstr ""
 "                <t t-set=\"multiple_carrier_tracking\" t-"
 "value=\"object.get_multiple_carrier_tracking()\"/>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
 "                        <br/><a t-att-href=\"line[1]\" target=\"_blank\" t-"
 "out=\"line[0] or ''\"/>\n"
 "                    </t>\n"
@@ -655,8 +656,8 @@ msgstr ""
 "        <t t-if=\"user.signature\" data-o-mail-quote-container=\"1\">\n"
 "            <br/>\n"
 "            <div data-o-mail-quote=\"1\">--<br data-o-mail-quote=\"1\"/><t t-"
-"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></div>"
-"\n"
+"out=\"user.signature or ''\" data-o-mail-quote=\"1\">Mitchell Admin</t></"
+"div>\n"
 "        </t>\n"
 "    </p>\n"
 "</div>\n"
@@ -667,8 +668,8 @@ msgstr ""
 msgid ""
 "<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Date\" title=\"Date\"/>"
 msgstr ""
-"<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Dátum\" "
-"title=\"Dátum\"/>"
+"<i class=\"fa fa-clock-o\" role=\"img\" aria-label=\"Dátum\" title=\"Dátum\"/"
+">"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_picking
@@ -2212,8 +2213,8 @@ msgid ""
 "                                    <strong>(please go to Home&gt;Apps to "
 "install)</strong>"
 msgstr ""
-"Vypočítajte náklady na dopravu a odošlite zásielku prostredníctvom FedEx<br/>"
-"\n"
+"Vypočítajte náklady na dopravu a odošlite zásielku prostredníctvom FedEx<br/"
+">\n"
 "                                    <strong>(prejdite na hlavnú stránku a "
 "nainštalujte si aplikáciu)</strong>"
 
@@ -3723,8 +3724,8 @@ msgstr ""
 "Vychutnajte si rýchly zážitok s aplikáciou Odoo na čiarové kódy. Je bleskovo "
 "rýchla a funguje aj bez stabilného internetového pripojenia. Podporuje "
 "všetky pracovné postupy: úpravy zásob, skladový presun v dávkach, presun "
-"šarží alebo paliet, kontroly nízkych stavov zásob atď. Prejdite do ponuky „"
-"Aplikácie“, aby ste aktivovali rozhranie pre čiarové kódy."
+"šarží alebo paliet, kontroly nízkych stavov zásob atď. Prejdite do ponuky "
+"„Aplikácie“, aby ste aktivovali rozhranie pre čiarové kódy."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__tracking
@@ -4253,7 +4254,8 @@ msgstr "Horizont"
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking_type__reservation_method
 msgid "How products in transfers of this operation type should be reserved."
-msgstr "Ako by sa mali rezervovať produkty na presunoch s týmto typom operácie."
+msgstr ""
+"Ako by sa mali rezervovať produkty na presunoch s týmto typom operácie."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_barcode_rule__id
@@ -5126,7 +5128,8 @@ msgstr "Zachovať súčasné riadky"
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_conflict_form_view
 msgid ""
 "Keep the <strong>Counted Quantity</strong> (the Difference will be updated)"
-msgstr "Použiť <strong>Spočítané množstvo</strong> (rozdiel bude aktualizovaný)"
+msgstr ""
+"Použiť <strong>Spočítané množstvo</strong> (rozdiel bude aktualizovaný)"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_inventory_conflict_form_view
@@ -7439,12 +7442,14 @@ msgstr "Pohyby produktu (riadok skladového pohybu)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Potvrdené množstvo produktu"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "Množstvo produktu aktualizované"
 
@@ -8489,8 +8494,8 @@ msgstr ""
 "čiarového kódu sa naskenovaním opakovane použiteľnej škatule pridajú výrobky "
 "do tohto boxu.\n"
 "        Jednorazové boxy sa opätovne nepoužívajú, pri naskenovaní "
-"jednorazového boxu v aplikácii čiarového kódu sa produkty pridajú do presunu "
-"."
+"jednorazového boxu v aplikácii čiarového kódu sa produkty pridajú do "
+"presunu ."
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_revert_inventory_adjustment
@@ -9727,8 +9732,8 @@ msgid ""
 "Technical Field used to decide whether the button \"Allocation\" should be "
 "displayed."
 msgstr ""
-"Technické pole, ktoré sa používa na rozhodnutie, či sa má zobraziť tlačidlo „"
-"Pridelenie“."
+"Technické pole, ktoré sa používa na rozhodnutie, či sa má zobraziť tlačidlo "
+"„Pridelenie“."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_product_product__lot_sequence_id
@@ -9798,8 +9803,8 @@ msgid ""
 "Otherwise, the serial number should be corrected to prevent inconsistent "
 "data."
 msgstr ""
-"Sériové číslo (%(serial_number)s) sa už používa v lokáciach: %(location_list)"
-"s.\n"
+"Sériové číslo (%(serial_number)s) sa už používa v lokáciach: %"
+"(location_list)s.\n"
 "\n"
 "Je to očakávané správanie? K tejto situácii môže napríklad dôjsť, ak je "
 "operácia dodania overená skôr, ako je overená príslušná operácia príjmu. V "
@@ -9904,7 +9909,8 @@ msgstr "Boli vytvorené presuny medzi skladmi"
 #. module: stock
 #: model:ir.model.constraint,message:stock.constraint_stock_location_inventory_freq_nonneg
 msgid "The inventory frequency (days) for a location must be non-negative"
-msgstr "Frekvencia inventúry zásob (dni) pre danú lokáciu musí byť kladné číslo"
+msgstr ""
+"Frekvencia inventúry zásob (dni) pre danú lokáciu musí byť kladné číslo"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_replenishment_info__product_min_qty
@@ -10207,8 +10213,8 @@ msgstr ""
 msgid ""
 "This lot %(lot_name)s is incompatible with this product %(product_name)s"
 msgstr ""
-"Táto šarža %(lot_name)s nie je kompatibilná s týmto produktom %(product_name)"
-"s"
+"Táto šarža %(lot_name)s nie je kompatibilná s týmto produktom %"
+"(product_name)s"
 
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.stock_move_action
@@ -11720,8 +11726,8 @@ msgstr "Nemôžete rozdeliť návrh skladového pohybu. Najskôr musí byť potv
 #: code:addons/stock/models/stock_move.py:0
 msgid "You cannot split a stock move that has been set to 'Done' or 'Cancel'."
 msgstr ""
-"Nie je možné rozdeliť skladový pohyb, ktorý bol nastavený na „Hotové“ alebo „"
-"Zrušené\"."
+"Nie je možné rozdeliť skladový pohyb, ktorý bol nastavený na „Hotové“ alebo "
+"„Zrušené\"."
 
 #. module: stock
 #. odoo-python
@@ -11864,8 +11870,8 @@ msgstr ""
 "zásob.\n"
 "           Vyberte množstvo, ktoré chcete nakúpiť alebo vyrobiť, a vytvorte "
 "objednávky jedným kliknutím.\n"
-"           Ak chcete v budúcnosti ušetriť čas, nastavte pravidlá ako „"
-"automatické“."
+"           Ak chcete v budúcnosti ušetriť čas, nastavte pravidlá ako "
+"„automatické“."
 
 #. module: stock
 #: model_terms:res.company,lunch_notify_message:stock.res_company_1
@@ -12148,13 +12154,6 @@ msgid "from location"
 msgstr "z lokácie"
 
 #. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr "id"
-
-#. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
 msgid "in"
 msgstr "v"
@@ -12256,6 +12255,9 @@ msgid ""
 "{{ object.company_id.name }} Delivery Order (Ref {{ object.name or 'n/a' }})"
 msgstr ""
 "{{ object.company_id.name }} Dodací príkaz (Ref. {{ object.name or 'n/a' }})"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid ""
 #~ "\n"

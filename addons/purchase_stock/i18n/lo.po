@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-03 23:45+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/"
@@ -40,8 +40,7 @@ msgstr "%(value)s ສຳລັບ %(quantity)s %(unit)s ຈາກ %(bills)s"
 #. odoo-python
 #: code:addons/purchase_stock/models/stock_move.py:0
 msgid "%(value)s for %(quantity)s %(unit)s from %(quotation)s (not billed)"
-msgstr ""
-"%(value)s ສຳລັບ %(quantity)s %(unit)s ຈາກ %(quotation)s (ຍັງບໍ່ໄດ້ອອກບິນ)"
+msgstr "%(value)s ສຳລັບ %(quantity)s %(unit)s ຈາກ %(quotation)s (ຍັງບໍ່ໄດ້ອອກບິນ)"
 
 #. module: purchase_stock
 #. odoo-python
@@ -125,7 +124,8 @@ msgstr "ສິນຄ້າທີ່ຈັດເກັບໄດ້ ແມ່ນ�
 #. module: purchase_stock
 #: model:ir.model.fields,help:purchase_stock.field_purchase_order_line__qty_received_method
 msgid ""
-"According to product configuration, the received quantity can be automatically computed by mechanism:\n"
+"According to product configuration, the received quantity can be "
+"automatically computed by mechanism:\n"
 "  - Manual: the quantity is set manually on the line\n"
 "  - Stock Moves: the quantity comes from confirmed pickings\n"
 msgstr ""
@@ -156,8 +156,8 @@ msgid ""
 "Allow Make to Order, or automate PO, when a product is sold and get direct "
 "links between documents."
 msgstr ""
-"ອະນຸຍາດໃຫ້ເຮັດຕາມຄຳສັ່ງຊື້ (Make to Order), ຫຼື ອອກໃບສັ່ງຊື້ອັດຕະໂນມັດ ເມື່ອສິນຄ້າຖືກຂາຍ ແລະ ເຊື່ອມ"
-"ຕໍ່ເອກະສານໂດຍກົງ."
+"ອະນຸຍາດໃຫ້ເຮັດຕາມຄຳສັ່ງຊື້ (Make to Order), ຫຼື ອອກໃບສັ່ງຊື້ອັດຕະໂນມັດ ເມື່ອສິນຄ້າຖືກຂາຍ ແລະ "
+"ເຊື່ອມຕໍ່ເອກະສານໂດຍກົງ."
 
 #. module: purchase_stock
 #: model:ir.model.fields.selection,name:purchase_stock.selection__res_partner__group_rfq__all
@@ -246,6 +246,11 @@ msgid "Custom Description"
 msgstr "ຄຳອະທິບາຍກຳນົດເອງ"
 
 #. module: purchase_stock
+#: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_order_view_form_inherit
+msgid "Customer address"
+msgstr ""
+
+#. module: purchase_stock
 #: model:ir.model.fields.selection,name:purchase_stock.selection__res_partner__group_rfq__day
 msgid "Daily"
 msgstr "ລາຍວັນ"
@@ -264,8 +269,7 @@ msgstr "ຈຳນວນວັນທີ່ຕ້ອງການເພື່ອຢ
 #: model:ir.model.fields,help:purchase_stock.field_res_company__days_to_purchase
 #: model:ir.model.fields,help:purchase_stock.field_res_config_settings__days_to_purchase
 msgid "Days needed to confirm a PO, define when a PO should be validated"
-msgstr ""
-"ຈຳນວນວັນທີ່ຕ້ອງການເພື່ອຢືນຢັນໃບສັ່ງຊື້, ກຳນົດເວລາທີ່ໃບສັ່ງຊື້ຄວນຖືກກວດສອບ"
+msgstr "ຈຳນວນວັນທີ່ຕ້ອງການເພື່ອຢືນຢັນໃບສັ່ງຊື້, ກຳນົດເວລາທີ່ໃບສັ່ງຊື້ຄວນຖືກກວດສອບ"
 
 #. module: purchase_stock
 #. odoo-python
@@ -279,19 +283,23 @@ msgstr "ຈຳນວນວັນໃນການຊື້"
 #: model:ir.model.fields,help:purchase_stock.field_res_partner__group_rfq
 #: model:ir.model.fields,help:purchase_stock.field_res_users__group_rfq
 msgid ""
-"Define if RFQ should be grouped         together based on expected arrival, except for dropship operations.\n"
-"         On Order: Replenishment needs will be grouped together except for MTO.\n"
-"         Daily: Replenishment needs will be grouped if the expected arrival is the same day\n"
-"         Weekly: Replenishment needs will be grouped if the expected arrival is the same week or week day\n"
+"Define if RFQ should be grouped         together based on expected arrival, "
+"except for dropship operations.\n"
+"         On Order: Replenishment needs will be grouped together except for "
+"MTO.\n"
+"         Daily: Replenishment needs will be grouped if the expected arrival "
+"is the same day\n"
+"         Weekly: Replenishment needs will be grouped if the expected arrival "
+"is the same week or week day\n"
 "         Always: Replenishment needs will always be grouped."
 msgstr ""
 "ກຳນົດວ່າໃບຂໍລາຄາຄວນຖືກລວມເຂົ້າກັນຫຼືບໍ່ ອີງຕາມການມາເຖິງທີ່ຄາດໄວ້, ຍົກເວັ້ນການດຳເນີນການ "
 "dropship.\n"
 "         ຕາມຄຳສັ່ງ (On Order): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນ ຍົກເວັ້ນ MTO.\n"
-"         ລາຍວັນ (Daily): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນ ຖ້າວັນທີມາເຖິງທີ່ຄາດໄວ້ແມ່ນວັນດຽວກັ"
-"ນ.\n"
-"         ລາຍອາທິດ (Weekly): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນ ຖ້າວັນທີມາເຖິງແມ່ນໃນອາທິດດຽວກັ"
-"ນ.\n"
+"         ລາຍວັນ (Daily): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນ "
+"ຖ້າວັນທີມາເຖິງທີ່ຄາດໄວ້ແມ່ນວັນດຽວກັນ.\n"
+"         ລາຍອາທິດ (Weekly): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນ "
+"ຖ້າວັນທີມາເຖິງແມ່ນໃນອາທິດດຽວກັນ.\n"
 "         ສະເໝີ (Always): ຄວາມຕ້ອງການເຕີມສິນຄ້າຈະຖືກລວມກັນສະເໝີ."
 
 #. module: purchase_stock
@@ -386,8 +394,7 @@ msgstr "ຜູ້ສະໜອງທີ່ມີຜົນ"
 msgid ""
 "Either the vendor set directly or the one computed to be used by this "
 "replenishment"
-msgstr ""
-"ບໍ່ວ່າຈະເປັນຜູ້ສະໜອງທີ່ຕັ້ງຄ່າໂດຍກົງ ຫຼື ຜູ້ທີ່ຖືກຄິດໄລ່ເພື່ອໃຊ້ໃນການເຕີມສິນຄ້ານີ້"
+msgstr "ບໍ່ວ່າຈະເປັນຜູ້ສະໜອງທີ່ຕັ້ງຄ່າໂດຍກົງ ຫຼື ຜູ້ທີ່ຖືກຄິດໄລ່ເພື່ອໃຊ້ໃນການເຕີມສິນຄ້ານີ້"
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.exception_on_po
@@ -440,15 +447,17 @@ msgstr "ສ້າງຮ່າງບິນຜູ້ສະໜອງ."
 #. odoo-javascript
 #: code:addons/purchase_stock/static/src/product_catalog/search/search_panel.js:0
 msgid ""
-"Get recommendations of products to purchase at %(vendorName)s based on stock on hand, incoming quantities, and expected sales volumes.\n"
+"Get recommendations of products to purchase at %(vendorName)s based on stock "
+"on hand, incoming quantities, and expected sales volumes.\n"
 "\n"
-" Set a reference period to estimate sales, and use the percentage to take into account seasonality and the increase/decrease of business."
+" Set a reference period to estimate sales, and use the percentage to take "
+"into account seasonality and the increase/decrease of business."
 msgstr ""
-"ຮັບຄຳແນະນຳສິນຄ້າທີ່ຈະຊື້ຈາກ %(vendorName)s ອີງຕາມສິນຄ້າໃນສາງ, ຈຳນວນຂາເຂົ້າ, ແລະ ປະລິມານການ"
-"ຂາຍທີ່ຄາດໄວ້.\n"
+"ຮັບຄຳແນະນຳສິນຄ້າທີ່ຈະຊື້ຈາກ %(vendorName)s ອີງຕາມສິນຄ້າໃນສາງ, ຈຳນວນຂາເຂົ້າ, ແລະ "
+"ປະລິມານການຂາຍທີ່ຄາດໄວ້.\n"
 "\n"
-" ຕັ້ງຄ່າໄລຍະເວລາອ້າງອີງເພື່ອປະເມີນການຂາຍ, ແລະ ໃຊ້ເປີເຊັນເພື່ອພິຈາລະນາຕາມລະດູການ ແລະ ການເພີ່ມຂຶ້"
-"ນ/ຫຼຸດລົງຂອງທຸລະກິດ."
+" ຕັ້ງຄ່າໄລຍະເວລາອ້າງອີງເພື່ອປະເມີນການຂາຍ, ແລະ ໃຊ້ເປີເຊັນເພື່ອພິຈາລະນາຕາມລະດູການ ແລະ "
+"ການເພີ່ມຂຶ້ນ/ຫຼຸດລົງຂອງທຸລະກິດ."
 
 #. module: purchase_stock
 #. odoo-javascript
@@ -703,8 +712,8 @@ msgstr "ຈຸດສັ່ງຊື້"
 #: model:ir.model.fields,help:purchase_stock.field_res_partner__on_time_rate
 #: model:ir.model.fields,help:purchase_stock.field_res_users__on_time_rate
 msgid ""
-"Over the past x days; the number of products received on time divided by the"
-" number of ordered products.x is either the System Parameter "
+"Over the past x days; the number of products received on time divided by the "
+"number of ordered products.x is either the System Parameter "
 "purchase_stock.on_time_delivery_days or the default 365"
 msgstr ""
 "ໃນໄລຍະ x ມື້ຜ່ານມາ; ຈຳນວນສິນຄ້າທີ່ໄດ້ຮັບກົງເວລາຫານດ້ວຍຈຳນວນສິນຄ້າທີ່ສັ່ງຊື້. x ແມ່ນພາຣາມີເຕີລະບົບ "
@@ -805,8 +814,8 @@ msgid ""
 "Put an address if you want to deliver directly from the vendor to the "
 "customer. Otherwise, keep empty to deliver to your own company."
 msgstr ""
-"ໃສ່ທີ່ຢູ່ຖ້າທ່ານຕ້ອງການຈັດສົ່ງໂດຍກົງຈາກຜູ້ສະໜອງໃຫ້ລູກຄ້າ. ຖ້າບໍ່ດັ່ງນັ້ນ, ໃຫ້ປະວ່າງໄວ້ເພື່ອຈັດສົ່ງໃຫ້ບໍລິສັດຂອງທ່າ"
-"ນເອງ."
+"ໃສ່ທີ່ຢູ່ຖ້າທ່ານຕ້ອງການຈັດສົ່ງໂດຍກົງຈາກຜູ້ສະໜອງໃຫ້ລູກຄ້າ. ຖ້າບໍ່ດັ່ງນັ້ນ, "
+"ໃຫ້ປະວ່າງໄວ້ເພື່ອຈັດສົ່ງໃຫ້ບໍລິສັດຂອງທ່ານເອງ."
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.purchase_order_view_form_inherit
@@ -1055,23 +1064,23 @@ msgstr "ຈຳນວນໃນໃບສັ່ງຊື້ຂອງທ່ານໜ
 #: code:addons/purchase_stock/models/purchase_order_line.py:0
 msgid ""
 "The warehouse of operation type (%(operation_type)s) is inconsistent with "
-"location (%(location)s) of reordering rule (%(reordering_rule)s) for product"
-" %(product)s. Change the operation type or cancel the request for quotation."
+"location (%(location)s) of reordering rule (%(reordering_rule)s) for product "
+"%(product)s. Change the operation type or cancel the request for quotation."
 msgstr ""
-"ສາງຂອງປະເພດການດຳເນີນການ (%(operation_type)s) ບໍ່ກົງກັບສະຖານທີ່ (%(location)s) ຂອງກົດເ"
-"ກນການສັ່ງຊື້ຄືນ (%(reordering_rule)s) ສຳລັບສິນຄ້າ %(product)s. ກະລຸນາປ່ຽນປະເພດການດຳເນີນກ"
-"ານ ຫຼື ຍົກເລີກໃບຂໍລາຄາ."
+"ສາງຂອງປະເພດການດຳເນີນການ (%(operation_type)s) ບໍ່ກົງກັບສະຖານທີ່ (%(location)s) "
+"ຂອງກົດເກນການສັ່ງຊື້ຄືນ (%(reordering_rule)s) ສຳລັບສິນຄ້າ %(product)s. "
+"ກະລຸນາປ່ຽນປະເພດການດຳເນີນການ ຫຼື ຍົກເລີກໃບຂໍລາຄາ."
 
 #. module: purchase_stock
 #. odoo-python
 #: code:addons/purchase_stock/models/stock_rule.py:0
 msgid ""
-"There is no matching vendor price to generate the purchase order for product"
-" %s (no vendor defined, minimum quantity not reached, dates not valid, ...)."
-" Go on the product form and complete the list of vendors."
+"There is no matching vendor price to generate the purchase order for product "
+"%s (no vendor defined, minimum quantity not reached, dates not valid, ...). "
+"Go on the product form and complete the list of vendors."
 msgstr ""
-"ບໍ່ມີລາຄາຜູ້ສະໜອງທີ່ກົງກັນເພື່ອສ້າງໃບສັ່ງຊື້ສຳລັບສິນຄ້າ %s (ບໍ່ໄດ້ກຳນົດຜູ້ສະໜອງ, ຈຳນວນບໍ່ເຖິງຂັ້ນຕ່ຳ, ວັນທີບໍ່ຖືກ"
-"ຕ້ອງ, ...). ກະລຸນາໄປທີ່ຟອມສິນຄ້າ ແລະ ຕື່ມລາຍຊື່ຜູ້ສະໜອງໃຫ້ຄົບຖ້ວນ."
+"ບໍ່ມີລາຄາຜູ້ສະໜອງທີ່ກົງກັນເພື່ອສ້າງໃບສັ່ງຊື້ສຳລັບສິນຄ້າ %s (ບໍ່ໄດ້ກຳນົດຜູ້ສະໜອງ, ຈຳນວນບໍ່ເຖິງຂັ້ນຕ່ຳ, "
+"ວັນທີບໍ່ຖືກຕ້ອງ, ...). ກະລຸນາໄປທີ່ຟອມສິນຄ້າ ແລະ ຕື່ມລາຍຊື່ຜູ້ສະໜອງໃຫ້ຄົບຖ້ວນ."
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
@@ -1082,22 +1091,22 @@ msgid ""
 "manufacturing orders, etc. are triggered based on what way to replenish is "
 "set on the product (Buy or Manufacture route)."
 msgstr ""
-"ນີ້ຈະເພີ່ມເສັ້ນທາງການເຕີມສິນຄ້າຕາມຄຳສັ່ງ (MTO) ເພື່ອໃຊ້ກັບສິນຄ້າ ເພື່ອສ້າງການເຕີມສິນຄ້າຕາມຄວາມຕ້ອງການ"
-"ທີ່ເຊື່ອມໂຍງກັບໃບສັ່ງຂາຍຂອງທ່ານທັນທີທີ່ໄດ້ຮັບການຢືນຢັນ. ໃບສັ່ງຊື້, ໃບສັ່ງຜະລິດ, ແລະອື່ນໆ ຈະຖືກກະຕຸ້ນຕາມວິທີ"
-"ການເຕີມສິນຄ້າທີ່ຕັ້ງໄວ້ (ຊື້ ຫຼື ຜະລິດ)."
+"ນີ້ຈະເພີ່ມເສັ້ນທາງການເຕີມສິນຄ້າຕາມຄຳສັ່ງ (MTO) ເພື່ອໃຊ້ກັບສິນຄ້າ "
+"ເພື່ອສ້າງການເຕີມສິນຄ້າຕາມຄວາມຕ້ອງການທີ່ເຊື່ອມໂຍງກັບໃບສັ່ງຂາຍຂອງທ່ານທັນທີທີ່ໄດ້ຮັບການຢືນຢັນ. ໃບສັ່ງຊື້, "
+"ໃບສັ່ງຜະລິດ, ແລະອື່ນໆ ຈະຖືກກະຕຸ້ນຕາມວິທີການເຕີມສິນຄ້າທີ່ຕັ້ງໄວ້ (ຊື້ ຫຼື ຜະລິດ)."
 
 #. module: purchase_stock
 #: model_terms:ir.ui.view,arch_db:purchase_stock.res_config_settings_view_form_purchase
 msgid ""
-"This adds a dropshipping route to apply on products in order to request your"
-" vendors to deliver to your customers. A product to dropship will generate a"
-" purchase request for quotation once the sales order confirmed. This is a "
-"on-demand flow. The requested delivery address will be the customer delivery"
-" address and not your warehouse."
+"This adds a dropshipping route to apply on products in order to request your "
+"vendors to deliver to your customers. A product to dropship will generate a "
+"purchase request for quotation once the sales order confirmed. This is a on-"
+"demand flow. The requested delivery address will be the customer delivery "
+"address and not your warehouse."
 msgstr ""
-"ນີ້ຈະເພີ່ມເສັ້ນທາງ dropshipping ເພື່ອໃຊ້ກັບສິນຄ້າ ເພື່ອຮ້ອງຂໍໃຫ້ຜູ້ສະໜອງຈັດສົ່ງໃຫ້ລູກຄ້າຂອງທ່ານໂດຍກົງ. ສິ"
-"ນຄ້າແບບ dropship ຈະສ້າງໃບຂໍລາຄາຊື້ທັນທີທີ່ໃບສັ່ງຂາຍຖືກຢືນຢັນ. ນີ້ແມ່ນຂັ້ນຕອນການເຮັດວຽກຕາມຄວາມຕ້ອງກ"
-"ານ. ທີ່ຢູ່ຈັດສົ່ງທີ່ລະບຸຈະແມ່ນທີ່ຢູ່ຂອງລູກຄ້າ ແລະ ບໍ່ແມ່ນສາງຂອງທ່ານ."
+"ນີ້ຈະເພີ່ມເສັ້ນທາງ dropshipping ເພື່ອໃຊ້ກັບສິນຄ້າ ເພື່ອຮ້ອງຂໍໃຫ້ຜູ້ສະໜອງຈັດສົ່ງໃຫ້ລູກຄ້າຂອງທ່ານໂດຍກົງ. "
+"ສິນຄ້າແບບ dropship ຈະສ້າງໃບຂໍລາຄາຊື້ທັນທີທີ່ໃບສັ່ງຂາຍຖືກຢືນຢັນ. "
+"ນີ້ແມ່ນຂັ້ນຕອນການເຮັດວຽກຕາມຄວາມຕ້ອງການ. ທີ່ຢູ່ຈັດສົ່ງທີ່ລະບຸຈະແມ່ນທີ່ຢູ່ຂອງລູກຄ້າ ແລະ ບໍ່ແມ່ນສາງຂອງທ່ານ."
 
 #. module: purchase_stock
 #. odoo-python
@@ -1246,11 +1255,11 @@ msgstr "ເມື່ອສິນຄ້າຖືກຊື້, ພວກມັນ�
 #: code:addons/purchase_stock/models/stock_rule.py:0
 msgid ""
 "When products are needed in <b>%s</b>, <br/> a request for quotation is "
-"created to fulfill the need.<br/>Note: This rule will be used in combination"
-" with the rules<br/>of the reception route(s)"
+"created to fulfill the need.<br/>Note: This rule will be used in combination "
+"with the rules<br/>of the reception route(s)"
 msgstr ""
-"ເມື່ອມີຄວາມຕ້ອງການສິນຄ້າໃນ <b>%s</b>, <br/> ໃບຂໍລາຄາຈະຖືກສ້າງຂຶ້ນເພື່ອຕອບສະໜອງຄວາມຕ້ອງກາ"
-"ນ.<br/>ໝາຍເຫດ: ກົດເກນນີ້ຈະຖືກໃຊ້ຮ່ວມກັບກົດເກນ<br/>ຂອງເສັ້ນທາງການຮັບສິນຄ້າ"
+"ເມື່ອມີຄວາມຕ້ອງການສິນຄ້າໃນ <b>%s</b>, <br/> ໃບຂໍລາຄາຈະຖືກສ້າງຂຶ້ນເພື່ອຕອບສະໜອງຄວາມຕ້ອງການ."
+"<br/>ໝາຍເຫດ: ກົດເກນນີ້ຈະຖືກໃຊ້ຮ່ວມກັບກົດເກນ<br/>ຂອງເສັ້ນທາງການຮັບສິນຄ້າ"
 
 #. module: purchase_stock
 #. odoo-python

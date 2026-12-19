@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-08 02:12+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/"
@@ -30,17 +30,17 @@ msgstr ""
 
 #. module: stock_account
 #. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid " [Accounted on %s]"
-msgstr " [Contabilizado em %s]"
-
-#. module: stock_account
-#. odoo-python
 #: code:addons/stock_account/models/stock_lot.py:0
 msgid "%(lot)s price update from %(old_price)s to %(new_price)s by %(user)s"
 msgstr ""
 "%(lot)s atualização de preço de %(old_price)s para %(new_price)s pelo %"
 "(user)s"
+
+#. module: stock_account
+#. odoo-python
+#: code:addons/stock_account/models/stock_quant.py:0
+msgid "%(name)s [Accounted on %(date)s]"
+msgstr ""
 
 #. module: stock_account
 #. odoo-python
@@ -795,18 +795,6 @@ msgid "Product Moves (Stock Move Line)"
 msgstr "Movimentações do produto (linha da movimentação de estoque)"
 
 #. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Confirmed"
-msgstr "Quantidade de produtos confirmada"
-
-#. module: stock_account
-#. odoo-python
-#: code:addons/stock_account/models/stock_quant.py:0
-msgid "Product Quantity Updated"
-msgstr "Quantidade de produtos atualizada"
-
-#. module: stock_account
 #: model:ir.model,name:stock_account.model_product_value
 #: model:ir.model.fields.selection,name:stock_account.selection__stock_avco_report__res_model_name__product_value
 msgid "Product Value"
@@ -1209,6 +1197,15 @@ msgstr "stock_move_id"
 #: model_terms:ir.ui.view,arch_db:stock_account.stock_account_report_invoice_document
 msgid "units"
 msgstr "unidades"
+
+#~ msgid " [Accounted on %s]"
+#~ msgstr " [Contabilizado em %s]"
+
+#~ msgid "Product Quantity Confirmed"
+#~ msgstr "Quantidade de produtos confirmada"
+
+#~ msgid "Product Quantity Updated"
+#~ msgstr "Quantidade de produtos atualizada"
 
 #~ msgid "6.00"
 #~ msgstr "6,00"

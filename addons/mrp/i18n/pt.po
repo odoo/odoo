@@ -23,7 +23,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:37+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-05 14:06+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Portuguese <https://translate.odoo.com/projects/odoo-19/mrp/"
@@ -53,8 +53,8 @@ msgstr ""
 "componentes foram acionados.\n"
 " * Em progresso: a produção iniciou (na OP ou na OT).\n"
 " * A ser fechado: a produção foi concluída, a OP deve ser fechada.\n"
-" * Concluído: a OP está fechada, as movimentações de estoque foram lançadas. "
-"\n"
+" * Concluído: a OP está fechada, as movimentações de estoque foram "
+"lançadas. \n"
 " * Cancelado: a OP foi cancelada, não pode mais ser confirmada."
 
 #. module: mrp
@@ -70,8 +70,8 @@ msgid ""
 " <br/><br/> The manufactured products will be moved towards <b>%"
 "(destination)s</b>, <br/> as specified from <b>%(operation)s</b> destination."
 msgstr ""
-" <br/><br/> Os produtos produzidos serão movidos para <b>%(destination)s</b>"
-", <br/> como especificado no destino de <b>%(operation)s</b>."
+" <br/><br/> Os produtos produzidos serão movidos para <b>%(destination)s</"
+"b>, <br/> como especificado no destino de <b>%(operation)s</b>."
 
 #. module: mrp
 #: model:ir.model.fields.selection,name:mrp.selection__mrp_bom__ready_to_produce__all_available
@@ -2605,8 +2605,8 @@ msgid ""
 "Otherwise, this includes goods stored in any Stock Location with 'internal' "
 "type."
 msgstr ""
-"Quantidade prevista (calculado como quantidade em mãos - saída + "
-"recebimento - quantidade a remover)\n"
+"Quantidade prevista (calculado como quantidade em mãos - saída + recebimento "
+"- quantidade a remover)\n"
 "Em um contexto com um único local de estoque, isso inclui mercadorias "
 "armazenadas neste local, ou qualquer um de seus secundários.\n"
 "Em um contexto com um único armazém, isso inclui mercadorias armazenadas no "
@@ -5143,8 +5143,8 @@ msgstr "Data Agendada"
 msgid ""
 "Scheduled before the previous work order, planned from %(start)s to %(end)s"
 msgstr ""
-"Agendado antes da ordem de trabalho anterior, planejado a partir de %(start)"
-"s até %(end)s"
+"Agendado antes da ordem de trabalho anterior, planejado a partir de %"
+"(start)s até %(end)s"
 
 #. module: mrp
 #. odoo-javascript
@@ -7136,12 +7136,6 @@ msgid "ZPL"
 msgstr "ZPL"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr ""
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "cancelados"
@@ -7166,13 +7160,6 @@ msgstr "duração prevista"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "do local"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7237,6 +7224,9 @@ msgstr "duração real"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "divididas"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "100"
 #~ msgstr "100"

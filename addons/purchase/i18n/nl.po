@@ -13,8 +13,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:47+0000\n"
-"PO-Revision-Date: 2026-09-02 12:29+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 16:32+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/purchase/"
 "nl/>\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: purchase
 #: model:ir.actions.report,print_report_name:purchase.action_report_purchase_order
@@ -713,7 +713,7 @@ msgstr "Sectie toevoegen"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Add several variants to the purchase order from a grid"
-msgstr "Voeg meerdere varianten toe aan de inkooporder vanuit een matrix"
+msgstr "Voeg meerdere varianten toe aan de inkooporder vanuit een raster"
 
 #. module: purchase
 #. odoo-javascript
@@ -2451,7 +2451,7 @@ msgstr "Inkoopomschrijving"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_purchase_product_matrix
 msgid "Purchase Grid Entry"
-msgstr "Inkoop matrix ingave"
+msgstr "Inkoop rasterinvoer"
 
 #. module: purchase
 #. odoo-python
@@ -2468,7 +2468,7 @@ msgstr "Inkoopregel Waarschuwingsbericht"
 #. module: purchase
 #: model:ir.model,name:purchase.model_purchase_bill_line_match
 msgid "Purchase Line and Vendor Bill line matching view"
-msgstr "Regels van inkooporders en leveranciersfacturen linken"
+msgstr "Weergave voor matchen van inkooporder- en leveranciersfactuurregels"
 
 #. module: purchase
 #. odoo-python
@@ -2703,7 +2703,7 @@ msgstr "Aantal te factureren"
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_history_tree
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_portal_content
 msgid "Quantity"
-msgstr "Hoeveelheid"
+msgstr "Aantal"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
@@ -3266,6 +3266,8 @@ msgstr "De prijs van één eenheid van de maateenheid van het product"
 #: code:addons/purchase/models/res_partner.py:0
 msgid "The partner cannot be deleted because it is used as a dropship address"
 msgstr ""
+"De partner kan niet worden verwijderd omdat hij wordt gebruikt als adres "
+"voor dropshipping"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.act_res_partner_2_purchase_order
@@ -3315,7 +3317,7 @@ msgstr ""
 #: model:ir.model.fields,help:purchase.field_res_partner__property_purchase_currency_id
 #: model:ir.model.fields,help:purchase.field_res_users__property_purchase_currency_id
 msgid "This currency will be used for purchases from the current partner"
-msgstr "Deze valuta wordt gebruikt voor inkopen bij de huidige partner."
+msgstr "Deze valuta wordt gebruikt voor aankopen bij de huidige partner."
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.view_product_supplier_inherit
@@ -3557,7 +3559,7 @@ msgstr "Validatiefout"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "Variant Grid Entry"
-msgstr "Variantenmatrix ingave"
+msgstr "Varianten rasterinvoer"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__partner_id
@@ -3818,31 +3820,6 @@ msgid "or create new"
 msgstr "of maak nieuwe"
 
 #. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/account_invoice.py:0
-#: code:addons/purchase/models/purchase_order.py:0
-msgid "partner_id"
-msgstr "partner_id"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/purchase_order.py:0
-msgid "res_id"
-msgstr "res_id"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/models/purchase_order.py:0
-msgid "res_model_id"
-msgstr "res_model_id"
-
-#. module: purchase
-#. odoo-python
-#: code:addons/purchase/controllers/portal.py:0
-msgid "state"
-msgstr "status"
-
-#. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchaseorder_document
 #: model_terms:ir.ui.view,arch_db:purchase.report_purchasequotation_document
 msgid "to create quotes automatically."
@@ -3865,6 +3842,18 @@ msgstr "met"
 #: model:mail.template,subject:purchase.email_template_edi_purchase_reminder
 msgid "{{ object.company_id.name }} Order (Ref {{ object.name or 'n/a' }})"
 msgstr "{{ object.company_id.name }} Order (Ref {{ object.name or 'n.v.t' }})"
+
+#~ msgid "partner_id"
+#~ msgstr "partner_id"
+
+#~ msgid "res_id"
+#~ msgstr "res_id"
+
+#~ msgid "res_model_id"
+#~ msgstr "res_model_id"
+
+#~ msgid "state"
+#~ msgstr "status"
 
 #~ msgid "%(amount)s due %(date)s"
 #~ msgstr "%(amount)s verschuldigd %(date)s"

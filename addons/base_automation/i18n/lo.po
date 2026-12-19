@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 10.saas~18\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-10-26 21:55+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-07 05:40+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/"
@@ -33,7 +33,7 @@ msgstr ""
 
 #. module: base_automation
 #. odoo-javascript
-#: code:addons/base_automation/static/src/kanban_header_patch.js:0
+#: code:addons/base_automation/static/src/group_config_menu_patch.js:0
 msgid "\"%s\" tag is added"
 msgstr "ເພີ່ມແທັກ \"%s\" ແລ້ວ"
 
@@ -44,8 +44,8 @@ msgid ""
 "\"On live update\" automation rules can only be used with \"Execute Python "
 "Code\" action type."
 msgstr ""
-"ກົດລະບຽບການເຮັດວຽກອັດຕະໂນມັດແບບ \"ອັບເດດສົດ\" ສາມາດໃຊ້ໄດ້ກັບປະເພດການດຳເນີນການ \"ປະຕິບັດລະ"
-"ຫັດ Python\" ເທົ່ານັ້ນ."
+"ກົດລະບຽບການເຮັດວຽກອັດຕະໂນມັດແບບ \"ອັບເດດສົດ\" ສາມາດໃຊ້ໄດ້ກັບປະເພດການດຳເນີນການ "
+"\"ປະຕິບັດລະຫັດ Python\" ເທົ່ານັ້ນ."
 
 #. module: base_automation
 #. odoo-javascript
@@ -69,8 +69,7 @@ msgstr "<code>env</code>: ສະພາບແວດລ້ອມທີ່ການ
 msgid ""
 "<code>model</code>: model of the record on which the action is triggered; is "
 "a void recordset"
-msgstr ""
-"<code>model</code>: ໂມເດວຂອງບັນທຶກທີ່ການດຳເນີນການຖືກກະຕຸ້ນ; ເປັນຊຸດບັນທຶກທີ່ຫວ່າງເປົ່າ"
+msgstr "<code>model</code>: ໂມເດວຂອງບັນທຶກທີ່ການດຳເນີນການຖືກກະຕຸ້ນ; ເປັນຊຸດບັນທຶກທີ່ຫວ່າງເປົ່າ"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -87,8 +86,8 @@ msgid ""
 "<code>time</code>, <code>datetime</code>, <code>dateutil</code>, "
 "<code>timezone</code>: useful Python libraries"
 msgstr ""
-"<code>time</code>, <code>datetime</code>, <code>dateutil</code>, <code>"
-"timezone</code>: ຫ້ອງສະໝຸດ Python ທີ່ເປັນປະໂຫຍດ"
+"<code>time</code>, <code>datetime</code>, <code>dateutil</code>, "
+"<code>timezone</code>: ຫ້ອງສະໝຸດ Python ທີ່ເປັນປະໂຫຍດ"
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
@@ -115,68 +114,19 @@ msgstr ""
 "<em>ທຸກໆຄັ້ງ</em> ທີ່ຟິວທີ່ຕິດຕາມມີການປ່ຽນແປງ, <em>ບໍ່ວ່າທ່ານຈະບັນທຶກຫຼືບໍ່ກໍຕາມ</em>."
 
 #. module: base_automation
+#: model_terms:ir.ui.view,arch_db:base_automation.view_server_action_form
+msgid "<span class=\"o_stat_text\">Automation</span>"
+msgstr ""
+
+#. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "<span class=\"text-muted\"> Available variables: </span>"
 msgstr "<span class=\"text-muted\"> ຕົວປ່ຽນທີ່ມີໃຫ້: </span>"
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid ""
-"<span invisible=\"evaluation_type != 'value'\">to</span>\n"
-"                                                                <span "
-"invisible=\"evaluation_type != 'equation'\">as</span>"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_needaction
+msgid "Action Needed"
 msgstr ""
-"<span invisible=\"evaluation_type != 'value'\">ໄປຫາ</span>\n"
-"                                                                <span "
-"invisible=\"evaluation_type != 'equation'\">ເປັນ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid ""
-"<span invisible=\"trigger != 'on_time_created'\">after creation</span>\n"
-"                                    <span invisible=\"trigger != "
-"'on_time_updated'\">after last update</span>\n"
-"                                    <span invisible=\"trigger != "
-"'on_time'\">after</span>"
-msgstr ""
-"<span invisible=\"trigger != 'on_time_created'\">ຫຼັງຈາກການສ້າງ</span>\n"
-"                                    <span invisible=\"trigger != "
-"'on_time_updated'\">ຫຼັງຈາກການອັບເດດຫຼ້າສຸດ</span>\n"
-"                                    <span invisible=\"trigger != 'on_time'\">"
-"ຫຼັງຈາກ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "<span>by adding</span>"
-msgstr "<span>ໂດຍການເພີ່ມ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "<span>by clearing it</span>"
-msgstr "<span>ໂດຍການລ້າງອອກ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "<span>by removing</span>"
-msgstr "<span>ໂດຍການເອົາອອກ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "<span>by setting it to</span>"
-msgstr "<span>ໂດຍການກຳນົດໃຫ້ເປັນ</span>"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid ""
-"<strong><i class=\"fa fa-lock\"/> Keep it secret, keep it safe.</strong>"
-msgstr ""
-"<strong><i class=\"fa fa-lock\"/> ຮັກສາໄວ້ເປັນຄວາມລັບ, ຮັກສາໃຫ້ປອດໄພ.</strong>"
-
-#. module: base_automation
-#: model:ir.model.fields,field_description:base_automation.field_ir_actions_server__name
-#: model:ir.model.fields,field_description:base_automation.field_ir_cron__name
-msgid "Action Name"
-msgstr "ຊື່ການດຳເນີນການ"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__action_server_ids
@@ -194,21 +144,29 @@ msgid "Active"
 msgstr "ເປີດໃຊ້ງານ"
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "Add an action"
-msgstr "ເພີ່ມການດຳເນີນການ"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_ids
+msgid "Activities"
+msgstr ""
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Add followers"
-msgstr "ເພີ່ມຜູ້ຕິດຕາມ"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
 
 #. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Add followers: %(partner_names)s"
-msgstr "ເພີ່ມຜູ້ຕິດຕາມ: %(partner_names)s"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_mode__after
+msgid "After"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_time_created
@@ -228,9 +186,13 @@ msgstr "ນຳໃຊ້ກັບ"
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_search
 msgid "Archived"
 msgstr "ເກັບໄວ້ໃນຄັງ"
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
 
 #. module: base_automation
 #: model_terms:ir.actions.act_window,help:base_automation.base_automation_act
@@ -266,7 +228,7 @@ msgstr "ກົດລະບຽບອັດຕະໂນມັດ: ກວດສອ�
 
 #. module: base_automation
 #. odoo-javascript
-#: code:addons/base_automation/static/src/kanban_header_patch.js:0
+#: code:addons/base_automation/static/src/group_config_menu_patch.js:0
 msgid "Automations"
 msgstr "ລະບົບອັດຕະໂນມັດ"
 
@@ -276,48 +238,14 @@ msgid "Based on date field"
 msgstr "ອີງຕາມຟິວວັນທີ"
 
 #. module: base_automation
+#: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_mode__before
+msgid "Before"
+msgstr ""
+
+#. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__filter_pre_domain
 msgid "Before Update Domain"
 msgstr "ໂດເມນກ່ອນການອັບເດດ"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid ""
-"Change the URL's secret if you think the URL is no longer secure. You will "
-"have to update any automated system that calls this webhook to the new URL."
-msgstr ""
-"ປ່ຽນຄວາມລັບຂອງ URL ຖ້າທ່ານຄິດວ່າ URL ນັ້ນບໍ່ປອດໄພອີກຕໍ່ໄປ. ທ່ານຈະຕ້ອງອັບເດດທຸກລະບົບອັດຕະໂນມັດທີ່ເອີ້"
-"ນ webhook ນີ້ໃຫ້ເປັນ URL ໃໝ່."
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Compute"
-msgstr "ຄຳນວນ"
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Create %(model_name)s with name %(value)s"
-msgstr "ສ້າງ %(model_name)s ດ້ວຍຊື່ %(value)s"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Create a new Record"
-msgstr "ສ້າງບັນທຶກໃໝ່"
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Create activity: %(activity_name)s"
-msgstr "ສ້າງກິດຈະກຳ: %(activity_name)s"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Create next activity"
-msgstr "ສ້າງກິດຈະກຳຖັດໄປ"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__create_uid
@@ -336,46 +264,31 @@ msgid "Custom"
 msgstr "ກຳນົດເອງ"
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "Date Field"
-msgstr "ຟິວວັນທີ"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_type__day
 msgid "Days"
 msgstr "ມື້"
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range
 msgid "Delay"
 msgstr "ຊັກຊ້າ"
 
 #. module: base_automation
-#: model:ir.model.fields,help:base_automation.field_base_automation__trg_date_range
-msgid ""
-"Delay after the trigger date. You can put a negative number if you need a "
-"delay before the trigger date, like sending a reminder 15 minutes before a "
-"meeting."
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_mode
+msgid "Delay mode"
 msgstr ""
-"ໄລຍະເວລາຊັກຊ້າຫຼັງຈາກວັນທີກະຕຸ້ນ. ທ່ານສາມາດໃສ່ຕົວເລກລົບໄດ້ ຖ້າທ່ານຕ້ອງການໄລຍະເວລາກ່ອນວັນທີກະຕຸ້ນ, "
-"ເຊັ່ນ: ການສົ່ງແຈ້ງເຕືອນ 15 ນາທີກ່ອນການປະຊຸມ."
 
 #. module: base_automation
-#: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range
-msgid "Delay after trigger date"
-msgstr "ໄລຍະເວລາຊັກຊ້າຫຼັງຈາກວັນທີກະຕຸ້ນ"
+#. odoo-python
+#: code:addons/base_automation/models/base_automation.py:0
+msgid ""
+"Delay must be positive. Set 'Delay mode' to 'Before' to negate the delay."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_range_type
-msgid "Delay type"
-msgstr "ປະເພດຄວາມຊັກຊ້າ"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "Delete Action"
-msgstr "ລົບການດຳເນີນການ"
+msgid "Delay unit"
+msgstr ""
 
 #. module: base_automation
 #. odoo-javascript
@@ -391,41 +304,21 @@ msgstr "ຄຳອະທິບາຍ"
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-msgid "Disable Automation Rule"
-msgstr "ປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດ"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-msgid ""
-"Disabling this automation rule will enable you to continue your workflow\n"
-"                but any data created after this could potentially be "
-"corrupted,\n"
-"                as you are effectively disabling a customization that may "
-"set\n"
-"                important and/or required fields."
+msgid "Disable"
 msgstr ""
-"ການປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດນີ້ຈະຊ່ວຍໃຫ້ທ່ານເຮັດວຽກຕໍ່ໄປໄດ້\n"
-"                ແຕ່ຂໍ້ມູນໃດໆ ທີ່ສ້າງຂຶ້ນຫຼັງຈາກນີ້ອາດຈະເກີດຄວາມເສຍຫາຍໄດ້,\n"
-"                ເນື່ອງຈາກທ່ານກຳລັງປິດການປັບແຕ່ງທີ່ອາດຈະມີການກຳນົດ\n"
-"                ຟິວທີ່ສຳຄັນ ແລະ/ຫຼື ທີ່ຈຳເປັນ."
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__display_name
+#: model:ir.model.fields,field_description:base_automation.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:base_automation.field_ir_cron__display_name
 msgid "Display Name"
 msgstr "ຊື່ທີ່ສະແດງ"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-msgid "Edit Automation Rule"
-msgstr "ແກ້ໄຂກົດລະບຽບອັດຕະໂນມັດ"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Email"
-msgstr "ອີເມວ"
+msgid "Edit"
+msgstr ""
 
 #. module: base_automation
 #. odoo-javascript
@@ -440,20 +333,8 @@ msgid ""
 "Email, follower or activity action types cannot be used when deleting "
 "records, as there are no more records to apply these changes to!"
 msgstr ""
-"ປະເພດການດຳເນີນການ ອີເມວ, ຜູ້ຕິດຕາມ ຫຼື ກິດຈະກຳ ບໍ່ສາມາດໃຊ້ໄດ້ເມື່ອມີການລົບບັນທຶກ, ເນື່ອງຈາກບໍ່ມີບັນທຶກ"
-"ໃຫ້ກັບການປ່ຽນແປງເຫຼົ່ານີ້ອີກຕໍ່ໄປ!"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Execute Python Code"
-msgstr "ປະຕິບັດລະຫັດ Python"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Execute several actions"
-msgstr "ປະຕິບັດຫຼາຍການດຳເນີນການ"
+"ປະເພດການດຳເນີນການ ອີເມວ, ຜູ້ຕິດຕາມ ຫຼື ກິດຈະກຳ ບໍ່ສາມາດໃຊ້ໄດ້ເມື່ອມີການລົບບັນທຶກ, "
+"ເນື່ອງຈາກບໍ່ມີບັນທຶກໃຫ້ກັບການປ່ຽນແປງເຫຼົ່ານີ້ອີກຕໍ່ໄປ!"
 
 #. module: base_automation
 #. odoo-javascript
@@ -462,25 +343,40 @@ msgid "External"
 msgstr "ພາຍນອກ"
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "Extra Conditions"
-msgstr "ເງື່ອນໄຂເພີ່ມເຕີມ"
-
-#. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__on_change_field_ids
 msgid "Fields that trigger the onchange."
 msgstr "ຟິວທີ່ກະຕຸ້ນການປ່ຽນແປງ (onchange)."
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Generic User"
-msgstr "ຜູ້ໃຊ້ທົ່ວໄປ"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: base_automation
+#. odoo-python
+#: code:addons/base_automation/models/base_automation.py:0
+msgid "Following child actions have warnings: %(children)s"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__model_is_mail_thread
 msgid "Has Mail Thread"
 msgstr "ມີການສົນທະນາທາງເມວ"
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__has_message
+msgid "Has Message"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_type__hour
@@ -489,22 +385,62 @@ msgstr "ຊົ່ວໂມງ"
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__id
+#: model:ir.model.fields,field_description:base_automation.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:base_automation.field_ir_cron__id
 msgid "ID"
 msgstr "ລະຫັດ (ID)"
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__message_has_error
+#: model:ir.model.fields,help:base_automation.field_base_automation__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__filter_domain
 msgid ""
 "If present, this condition must be satisfied before executing the automation "
 "rule."
-msgstr ""
-"ຖ້າມີ, ເງື່ອນໄຂນີ້ຕ້ອງໄດ້ຮັບການຕອບສະໜອງກ່ອນທີ່ຈະປະຕິບັດກົດລະບຽບອັດຕະໂນມັດ."
+msgstr "ຖ້າມີ, ເງື່ອນໄຂນີ້ຕ້ອງໄດ້ຮັບການຕອບສະໜອງກ່ອນທີ່ຈະປະຕິບັດກົດລະບຽບອັດຕະໂນມັດ."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__filter_pre_domain
 msgid ""
-"If present, this condition must be satisfied before the update of the record."
-msgstr "ຖ້າມີ, ເງື່ອນໄຂນີ້ຕ້ອງໄດ້ຮັບການຕອບສະໜອງກ່ອນການອັບເດດບັນທຶກ."
+"If present, this condition must be satisfied before the update of the "
+"record. Not checked on record creation."
+msgstr ""
+
+#. module: base_automation
+#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
+msgid ""
+"If renewed, update the secret URL in the third-party app that calls this "
+"webhook."
+msgstr ""
+
+#. module: base_automation
+#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_search
+msgid "Include Archived"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_is_follower
+msgid "Is Follower"
+msgstr ""
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -527,11 +463,6 @@ msgid "Last Updated on"
 msgstr "ອັບເດດຫຼ້າສຸດເມື່ອ"
 
 #. module: base_automation
-#: model:ir.model.fields,field_description:base_automation.field_base_automation__least_delay_msg
-msgid "Least Delay Msg"
-msgstr "ຂໍ້ຄວາມຄວາມຊັກຊ້າໜ້ອຍທີ່ສຸດ"
-
-#. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__log_webhook_calls
 msgid "Log Calls"
 msgstr "ບັນທຶກການເອີ້ນໃຊ້"
@@ -548,8 +479,18 @@ msgid ""
 "Mail event can not be configured on model %s. Only models with discussion "
 "feature can be used."
 msgstr ""
-"ບໍ່ສາມາດກຳນົດຄ່າເຫດການເມວໃນໂມເດວ %s ໄດ້. ສາມາດໃຊ້ໄດ້ສະເພາະໂມເດວທີ່ມີຄຸນສົມບັດການສົນທະນາເທົ່ານັ້"
-"ນ."
+"ບໍ່ສາມາດກຳນົດຄ່າເຫດການເມວໃນໂມເດວ %s ໄດ້. "
+"ສາມາດໃຊ້ໄດ້ສະເພາະໂມເດວທີ່ມີຄຸນສົມບັດການສົນທະນາເທົ່ານັ້ນ."
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_ids
+msgid "Messages"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_type__minutes
@@ -570,23 +511,41 @@ msgstr "ຊື່ໂມເດວ"
 #. odoo-python
 #: code:addons/base_automation/models/ir_actions_server.py:0
 msgid ""
-"Model of action %(action_name)s should match the one from automated rule "
-"%(rule_name)s."
+"Model of action %(action_name)s should match the one from automated rule %"
+"(rule_name)s."
 msgstr ""
 "ໂມເດວຂອງການດຳເນີນການ %(action_name)s ຄວນກົງກັບໂມເດວຈາກກົດລະບຽບອັດຕະໂນມັດ %"
 "(rule_name)s."
 
 #. module: base_automation
-#: model:ir.model.fields,help:base_automation.field_base_automation__model_id
-msgid "Model on which the automation rule runs."
-msgstr "ໂມເດວທີ່ກົດລະບຽບອັດຕະໂນມັດເຮັດວຽກ."
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trg_date_range_type__month
 msgid "Months"
 msgstr "ເດືອນ"
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
 
 #. module: base_automation
 #. odoo-python
@@ -595,18 +554,29 @@ msgid "No record to run the automation on was found."
 msgstr "ບໍ່ພົບບັນທຶກທີ່ຈະໃຫ້ລະບົບອັດຕະໂນມັດເຮັດວຽກ."
 
 #. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/base_automation.py:0
-msgid ""
-"Note that this automation rule can be triggered up to %d minutes after its "
-"schedule."
-msgstr ""
-"ໝາຍເຫດ: ກົດລະບຽບອັດຕະໂນມັດນີ້ສາມາດຖືກກະຕຸ້ນໄດ້ຊ້າສຸດ %d ນາທີ ຫຼັງຈາກກຳນົດເວລາຂອງມັນ."
-
-#. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
 msgid "Notes"
 msgstr "ໝາຍເຫດ"
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__on_change_field_ids
@@ -625,8 +595,13 @@ msgstr "ເມື່ອຖືກເກັບເຂົ້າຄັງ"
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create
-msgid "On creation"
-msgstr "ເມື່ອສ້າງ"
+msgid "On create"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create_or_write
+msgid "On create and edit"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_unlink
@@ -644,11 +619,6 @@ msgid "On outgoing message"
 msgstr "ເມື່ອມີຂໍ້ຄວາມອອກ"
 
 #. module: base_automation
-#: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_create_or_write
-msgid "On save"
-msgstr "ເມື່ອບັນທຶກ"
-
-#. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_unarchive
 msgid "On unarchived"
 msgstr "ເມື່ອຖືກຍົກເລີກການເກັບເຂົ້າຄັງ"
@@ -664,16 +634,9 @@ msgid "On webhook"
 msgstr "ເມື່ອມີ webhook"
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Post as Message"
-msgstr "ໂພສເປັນຂໍ້ຄວາມ"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Post as Note"
-msgstr "ໂພສເປັນໝາຍເຫດ"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__previous_domain
+msgid "Previous Domain"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_priority_set
@@ -681,26 +644,50 @@ msgid "Priority is set to"
 msgstr "ລະດັບຄວາມສຳຄັນຖືກກຳນົດເປັນ"
 
 #. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__record_getter
 msgid "Record Getter"
 msgstr "ຕົວດຶງຂໍ້ມູນບັນທຶກ"
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Remove followers"
-msgstr "ເອົາຜູ້ຕິດຕາມອອກ"
+#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
+msgid "Renew"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
 
 #. module: base_automation
 #. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Remove followers: %(partner_names)s"
-msgstr "ເອົາຜູ້ຕິດຕາມອອກ: %(partner_names)s"
+#: code:addons/base_automation/models/base_automation.py:0
+msgid "Scheduled Action"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model,name:base_automation.model_ir_cron
+msgid "Scheduled Actions"
+msgstr ""
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "Rotate Secret"
-msgstr "ປ່ຽນລະຫັດຄວາມລັບໃໝ່"
+msgid "Scheduled action"
+msgstr ""
+
+#. module: base_automation
+#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
+msgid "Secret URL"
+msgstr ""
 
 #. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
@@ -718,24 +705,6 @@ msgid "Select fields..."
 msgstr "ເລືອກຟິວ..."
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Send SMS Text Message"
-msgstr "ສົ່ງຂໍ້ຄວາມ SMS"
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Send SMS: %(template_name)s"
-msgstr "ສົ່ງ SMS: %(template_name)s"
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Send Webhook Notification"
-msgstr "ສົ່ງການແຈ້ງເຕືອນ Webhook"
-
-#. module: base_automation
 #: model_terms:ir.actions.act_window,help:base_automation.base_automation_act
 msgid ""
 "Send an email when an object changes state, archive records\n"
@@ -748,16 +717,12 @@ msgstr ""
 "                ວຽກເມື່ອມີການເພີ່ມແທັກສະເພາະໃດໜຶ່ງ."
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Send email"
-msgstr "ສົ່ງອີເມວ"
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Send email: %(template_name)s"
-msgstr "ສົ່ງອີເມວ: %(template_name)s"
+#: model_terms:digest.tip,tip_description:base_automation.digest_tip_base_automation_0
+msgid ""
+"Send an email when an object changes state, archive records after a month of "
+"inactivity or remind yourself to follow-up on tasks when a specific tag is "
+"added.<br>With Automation Rules, you can automate any workflow."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model,name:base_automation.model_ir_actions_server
@@ -765,26 +730,23 @@ msgid "Server Action"
 msgstr "ການດຳເນີນການຂອງເຊີເວີ"
 
 #. module: base_automation
+#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
+msgid "Set an explicit name"
+msgstr ""
+
+#. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_selection_field_id
 msgid ""
 "Some triggers need a reference to a selection field. This field is used to "
 "store it."
-msgstr ""
-"ຕົວກະຕຸ້ນບາງຢ່າງຕ້ອງການການອ້າງອີງເຖິງຟິວການເລືອກ. ຟິວນີ້ຖືກນຳໃຊ້ເພື່ອເກັບຂໍ້ມູນນັ້ນ."
+msgstr "ຕົວກະຕຸ້ນບາງຢ່າງຕ້ອງການການອ້າງອີງເຖິງຟິວການເລືອກ. ຟິວນີ້ຖືກນຳໃຊ້ເພື່ອເກັບຂໍ້ມູນນັ້ນ."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_field_ref
 msgid ""
 "Some triggers need a reference to another field. This field is used to store "
 "it."
-msgstr ""
-"ຕົວກະຕຸ້ນບາງຢ່າງຕ້ອງການການອ້າງອີງເຖິງຟິວອື່ນ. ຟິວນີ້ຖືກນຳໃຊ້ເພື່ອເກັບຂໍ້ມູນນັ້ນ."
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Specific User"
-msgstr "ຜູ້ໃຊ້ສະເພາະ"
+msgstr "ຕົວກະຕຸ້ນບາງຢ່າງຕ້ອງການການອ້າງອີງເຖິງຟິວອື່ນ. ຟິວນີ້ຖືກນຳໃຊ້ເພື່ອເກັບຂໍ້ມູນນັ້ນ."
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_stage_set
@@ -793,7 +755,7 @@ msgstr "ຂັ້ນຕອນຖືກກຳນົດເປັນ"
 
 #. module: base_automation
 #. odoo-javascript
-#: code:addons/base_automation/static/src/kanban_header_patch.js:0
+#: code:addons/base_automation/static/src/group_config_menu_patch.js:0
 msgid "Stage is set to \"%s\""
 msgstr "ຂັ້ນຕອນຖືກກຳນົດເປັນ \"%s\""
 
@@ -801,6 +763,15 @@ msgstr "ຂັ້ນຕອນຖືກກຳນົດເປັນ \"%s\""
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_state_set
 msgid "State is set to"
 msgstr "ສະຖານະຖືກກຳນົດເປັນ"
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_tag_set
@@ -816,15 +787,14 @@ msgstr "ບັນທຶກເປົ້າໝາຍ"
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid "Target model of actions %(action_names)s are different from rule model."
-msgstr ""
-"ໂມເດວເປົ້າໝາຍຂອງການດຳເນີນການ %(action_names)s ແຕກຕ່າງຈາກໂມເດວຂອງກົດລະບຽບ."
+msgstr "ໂມເດວເປົ້າໝາຍຂອງການດຳເນີນການ %(action_names)s ແຕກຕ່າງຈາກໂມເດວຂອງກົດລະບຽບ."
 
 #. module: base_automation
 #. odoo-python
 #: code:addons/base_automation/models/base_automation.py:0
 msgid ""
-"The \"%(trigger_value)s\" %(trigger_label)s can only be used with the "
-"\"%(state_value)s\" action type"
+"The \"%(trigger_value)s\" %(trigger_label)s can only be used with the \"%"
+"(state_value)s\" action type"
 msgstr ""
 "\"%(trigger_value)s\" %(trigger_label)s ສາມາດໃຊ້ໄດ້ກັບປະເພດການດຳເນີນການ \"%"
 "(state_value)s\" ເທົັ້ນັ້ນ"
@@ -848,18 +818,29 @@ msgstr ""
 "                \""
 
 #. module: base_automation
+#. odoo-python
+#: code:addons/base_automation/models/base_automation.py:0
+msgid "The scheduled action for Automation Rules seems to have vanished."
+msgstr ""
+
+#. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__record_getter
 msgid ""
 "This code will be run to find on which record the automation rule should be "
 "run."
-msgstr ""
-"ລະຫັດນີ້ຈະຖືກປະຕິບັດເພື່ອຊອກຫາວ່າກົດລະບຽບອັດຕະໂນມັດຄວນເຮັດວຽກກັບບັນທຶກໃດ."
+msgstr "ລະຫັດນີ້ຈະຖືກປະຕິບັດເພື່ອຊອກຫາວ່າກົດລະບຽບອັດຕະໂນມັດຄວນເຮັດວຽກກັບບັນທຶກໃດ."
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_trigger_selection_field.js:0
 msgid "Timing Conditions"
 msgstr "ເງື່ອນໄຂເວລາ"
+
+#. module: base_automation
+#: model:digest.tip,name:base_automation.digest_tip_base_automation_0
+#: model_terms:digest.tip,tip_description:base_automation.digest_tip_base_automation_0
+msgid "Tip: Automate everything with Automation Rules"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trigger
@@ -892,36 +873,9 @@ msgid "Trigger Reference"
 msgstr "ການອ້າງອີງຕົວກະຕຸ້ນ"
 
 #. module: base_automation
-#: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_field_ref_display_name
-msgid "Trigger Reference Display Name"
-msgstr "ຊື່ທີ່ສະແດງຂອງການອ້າງອີງຕົວກະຕຸ້ນ"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.ir_actions_server_view_form_automation
-msgid "Type"
-msgstr "ປະເພດ"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "URL"
-msgstr "URL"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "URL will be created once the rule is saved."
-msgstr "URL ຈະຖືກສ້າງຂຶ້ນເມື່ອກົດລະບຽບຖືກບັນທຶກ."
-
-#. module: base_automation
-#. odoo-python
-#: code:addons/base_automation/models/ir_actions_server.py:0
-msgid "Update"
-msgstr "ອັບເດດ"
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Update the Record"
-msgstr "ອັບເດດບັນທຶກ"
+#: model:ir.model.fields,help:base_automation.field_base_automation__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__url
@@ -938,6 +892,11 @@ msgstr "ການນຳໃຊ້"
 #: model:ir.model.fields,field_description:base_automation.field_base_automation__trg_date_calendar_id
 msgid "Use Calendar"
 msgstr "ໃຊ້ປະຕິທິນ"
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__url
+msgid "Use this URL in the third-party app to call this webhook."
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields.selection,name:base_automation.selection__base_automation__trigger__on_user_set
@@ -974,18 +933,21 @@ msgid "Webhook UUID"
 msgstr "Webhook UUID"
 
 #. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_actions_one2many_field.js:0
-msgid "Weeks"
-msgstr "ອາທິດ"
+#: model:ir.model.fields,field_description:base_automation.field_base_automation__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: base_automation
+#: model:ir.model.fields,help:base_automation.field_base_automation__website_message_ids
+msgid "Website communication history"
+msgstr ""
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_date_calendar_id
 msgid ""
-"When calculating a day-based timed condition, it is possibleto use a "
+"When calculating a day-based timed condition, it is possible to use a "
 "calendar to compute the date based on working days."
 msgstr ""
-"ເມື່ອຄຳນວນເງື່ອນໄຂເວລາແບບລາຍວັນ, ສາມາດໃຊ້ປະຕິທິນເພື່ອຄຳນວນວັນທີໂດຍອີງຕາມມື້ເຮັດວຽກ."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__trg_date_id
@@ -995,8 +957,8 @@ msgid ""
 "be checked at creation and update."
 msgstr ""
 "ເມື່ອໃດທີ່ຄວນຈະກະຕຸ້ນເງື່ອນໄຂ.\n"
-"                ຖ້າມີ, ຈະຖືກກວດສອບໂດຍຕົວຕັ້ງເວລາ (scheduler). ຖ້າຫວ່າງໄວ້, ຈະຖືກກວດສອບຕ"
-"ອນສ້າງ ແລະ ອັບເດດ."
+"                ຖ້າມີ, ຈະຖືກກວດສອບໂດຍຕົວຕັ້ງເວລາ (scheduler). ຖ້າຫວ່າງໄວ້, "
+"ຈະຖືກກວດສອບຕອນສ້າງ ແລະ ອັບເດດ."
 
 #. module: base_automation
 #: model:ir.model.fields,help:base_automation.field_base_automation__active
@@ -1020,15 +982,8 @@ msgstr ""
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-msgid ""
-"You can ask an administrator to disable or correct this automation rule."
-msgstr "ທ່ານສາມາດຂໍໃຫ້ຜູ້ດູແລລະບົບປິດໃຊ້ງານ ຫຼື ແກ້ໄຂກົດລະບຽບອັດຕະໂນມັດນີ້."
-
-#. module: base_automation
-#. odoo-javascript
-#: code:addons/base_automation/static/src/base_automation_error_dialog.xml:0
-msgid "You can disable this automation rule or edit it to solve the issue."
-msgstr "ທ່ານສາມາດປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດນີ້ ຫຼື ແກ້ໄຂມັນເພື່ອແກ້ໄຂບັນຫາ."
+msgid "You can ask an administrator to disable or fix this automation."
+msgstr ""
 
 #. module: base_automation
 #. odoo-python
@@ -1040,23 +995,236 @@ msgstr ""
 "ທ່ານບໍ່ສາມາດສົ່ງອີເມວ, ເພີ່ມຜູ້ຕິດຕາມ ຫຼື ສ້າງກິດຈະກຳສຳລັບບັນທຶກທີ່ຖືກລົບໄປແລ້ວໄດ້. ມັນບໍ່ສາມາດເຮັດວຽກໄດ້."
 
 #. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid ""
-"Your webhook URL contains a secret. Don't share it online or carelessly."
-msgstr "URL ຂອງ webhook ຂອງທ່ານມີຄວາມລັບ. ຢ່າແບ່ງປັນມັນທາງອອນໄລນ໌ ຫຼື ປະໝາດ."
-
-#. module: base_automation
 #: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_kanban
 msgid "based on"
 msgstr "ອີງຕາມ"
-
-#. module: base_automation
-#: model_terms:ir.ui.view,arch_db:base_automation.view_base_automation_form
-msgid "e.g. Support flow"
-msgstr "ຕົວຢ່າງ: ຂະບວນການຊ່ວຍເຫຼືອ"
 
 #. module: base_automation
 #. odoo-javascript
 #: code:addons/base_automation/static/src/base_automation_actions_one2many_field.xml:0
 msgid "no action defined..."
 msgstr "ບໍ່ມີການດຳເນີນການທີ່ກຳນົດໄວ້..."
+
+#~ msgid ""
+#~ "<span invisible=\"evaluation_type != 'value'\">to</span>\n"
+#~ "                                                                <span "
+#~ "invisible=\"evaluation_type != 'equation'\">as</span>"
+#~ msgstr ""
+#~ "<span invisible=\"evaluation_type != 'value'\">ໄປຫາ</span>\n"
+#~ "                                                                <span "
+#~ "invisible=\"evaluation_type != 'equation'\">ເປັນ</span>"
+
+#~ msgid ""
+#~ "<span invisible=\"trigger != 'on_time_created'\">after creation</span>\n"
+#~ "                                    <span invisible=\"trigger != "
+#~ "'on_time_updated'\">after last update</span>\n"
+#~ "                                    <span invisible=\"trigger != "
+#~ "'on_time'\">after</span>"
+#~ msgstr ""
+#~ "<span invisible=\"trigger != 'on_time_created'\">ຫຼັງຈາກການສ້າງ</span>\n"
+#~ "                                    <span invisible=\"trigger != "
+#~ "'on_time_updated'\">ຫຼັງຈາກການອັບເດດຫຼ້າສຸດ</span>\n"
+#~ "                                    <span invisible=\"trigger != "
+#~ "'on_time'\">ຫຼັງຈາກ</span>"
+
+#~ msgid "<span>by adding</span>"
+#~ msgstr "<span>ໂດຍການເພີ່ມ</span>"
+
+#~ msgid "<span>by clearing it</span>"
+#~ msgstr "<span>ໂດຍການລ້າງອອກ</span>"
+
+#~ msgid "<span>by removing</span>"
+#~ msgstr "<span>ໂດຍການເອົາອອກ</span>"
+
+#~ msgid "<span>by setting it to</span>"
+#~ msgstr "<span>ໂດຍການກຳນົດໃຫ້ເປັນ</span>"
+
+#~ msgid ""
+#~ "<strong><i class=\"fa fa-lock\"/> Keep it secret, keep it safe.</strong>"
+#~ msgstr ""
+#~ "<strong><i class=\"fa fa-lock\"/> ຮັກສາໄວ້ເປັນຄວາມລັບ, ຮັກສາໃຫ້ປອດໄພ.</strong>"
+
+#~ msgid "Action Name"
+#~ msgstr "ຊື່ການດຳເນີນການ"
+
+#~ msgid "Add an action"
+#~ msgstr "ເພີ່ມການດຳເນີນການ"
+
+#~ msgid "Add followers"
+#~ msgstr "ເພີ່ມຜູ້ຕິດຕາມ"
+
+#~ msgid "Add followers: %(partner_names)s"
+#~ msgstr "ເພີ່ມຜູ້ຕິດຕາມ: %(partner_names)s"
+
+#~ msgid ""
+#~ "Change the URL's secret if you think the URL is no longer secure. You "
+#~ "will have to update any automated system that calls this webhook to the "
+#~ "new URL."
+#~ msgstr ""
+#~ "ປ່ຽນຄວາມລັບຂອງ URL ຖ້າທ່ານຄິດວ່າ URL ນັ້ນບໍ່ປອດໄພອີກຕໍ່ໄປ. "
+#~ "ທ່ານຈະຕ້ອງອັບເດດທຸກລະບົບອັດຕະໂນມັດທີ່ເອີ້ນ webhook ນີ້ໃຫ້ເປັນ URL ໃໝ່."
+
+#~ msgid "Compute"
+#~ msgstr "ຄຳນວນ"
+
+#~ msgid "Create %(model_name)s with name %(value)s"
+#~ msgstr "ສ້າງ %(model_name)s ດ້ວຍຊື່ %(value)s"
+
+#~ msgid "Create a new Record"
+#~ msgstr "ສ້າງບັນທຶກໃໝ່"
+
+#~ msgid "Create activity: %(activity_name)s"
+#~ msgstr "ສ້າງກິດຈະກຳ: %(activity_name)s"
+
+#~ msgid "Create next activity"
+#~ msgstr "ສ້າງກິດຈະກຳຖັດໄປ"
+
+#~ msgid "Date Field"
+#~ msgstr "ຟິວວັນທີ"
+
+#~ msgid ""
+#~ "Delay after the trigger date. You can put a negative number if you need a "
+#~ "delay before the trigger date, like sending a reminder 15 minutes before "
+#~ "a meeting."
+#~ msgstr ""
+#~ "ໄລຍະເວລາຊັກຊ້າຫຼັງຈາກວັນທີກະຕຸ້ນ. ທ່ານສາມາດໃສ່ຕົວເລກລົບໄດ້ "
+#~ "ຖ້າທ່ານຕ້ອງການໄລຍະເວລາກ່ອນວັນທີກະຕຸ້ນ, ເຊັ່ນ: ການສົ່ງແຈ້ງເຕືອນ 15 ນາທີກ່ອນການປະຊຸມ."
+
+#~ msgid "Delay after trigger date"
+#~ msgstr "ໄລຍະເວລາຊັກຊ້າຫຼັງຈາກວັນທີກະຕຸ້ນ"
+
+#~ msgid "Delay type"
+#~ msgstr "ປະເພດຄວາມຊັກຊ້າ"
+
+#~ msgid "Delete Action"
+#~ msgstr "ລົບການດຳເນີນການ"
+
+#~ msgid "Disable Automation Rule"
+#~ msgstr "ປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດ"
+
+#~ msgid ""
+#~ "Disabling this automation rule will enable you to continue your workflow\n"
+#~ "                but any data created after this could potentially be "
+#~ "corrupted,\n"
+#~ "                as you are effectively disabling a customization that may "
+#~ "set\n"
+#~ "                important and/or required fields."
+#~ msgstr ""
+#~ "ການປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດນີ້ຈະຊ່ວຍໃຫ້ທ່ານເຮັດວຽກຕໍ່ໄປໄດ້\n"
+#~ "                ແຕ່ຂໍ້ມູນໃດໆ ທີ່ສ້າງຂຶ້ນຫຼັງຈາກນີ້ອາດຈະເກີດຄວາມເສຍຫາຍໄດ້,\n"
+#~ "                ເນື່ອງຈາກທ່ານກຳລັງປິດການປັບແຕ່ງທີ່ອາດຈະມີການກຳນົດ\n"
+#~ "                ຟິວທີ່ສຳຄັນ ແລະ/ຫຼື ທີ່ຈຳເປັນ."
+
+#~ msgid "Edit Automation Rule"
+#~ msgstr "ແກ້ໄຂກົດລະບຽບອັດຕະໂນມັດ"
+
+#~ msgid "Email"
+#~ msgstr "ອີເມວ"
+
+#~ msgid "Execute Python Code"
+#~ msgstr "ປະຕິບັດລະຫັດ Python"
+
+#~ msgid "Execute several actions"
+#~ msgstr "ປະຕິບັດຫຼາຍການດຳເນີນການ"
+
+#~ msgid "Extra Conditions"
+#~ msgstr "ເງື່ອນໄຂເພີ່ມເຕີມ"
+
+#~ msgid "Generic User"
+#~ msgstr "ຜູ້ໃຊ້ທົ່ວໄປ"
+
+#~ msgid ""
+#~ "If present, this condition must be satisfied before the update of the "
+#~ "record."
+#~ msgstr "ຖ້າມີ, ເງື່ອນໄຂນີ້ຕ້ອງໄດ້ຮັບການຕອບສະໜອງກ່ອນການອັບເດດບັນທຶກ."
+
+#~ msgid "Least Delay Msg"
+#~ msgstr "ຂໍ້ຄວາມຄວາມຊັກຊ້າໜ້ອຍທີ່ສຸດ"
+
+#~ msgid "Model on which the automation rule runs."
+#~ msgstr "ໂມເດວທີ່ກົດລະບຽບອັດຕະໂນມັດເຮັດວຽກ."
+
+#~ msgid ""
+#~ "Note that this automation rule can be triggered up to %d minutes after "
+#~ "its schedule."
+#~ msgstr ""
+#~ "ໝາຍເຫດ: ກົດລະບຽບອັດຕະໂນມັດນີ້ສາມາດຖືກກະຕຸ້ນໄດ້ຊ້າສຸດ %d ນາທີ ຫຼັງຈາກກຳນົດເວລາຂອງມັນ."
+
+#~ msgid "On creation"
+#~ msgstr "ເມື່ອສ້າງ"
+
+#~ msgid "On save"
+#~ msgstr "ເມື່ອບັນທຶກ"
+
+#~ msgid "Post as Message"
+#~ msgstr "ໂພສເປັນຂໍ້ຄວາມ"
+
+#~ msgid "Post as Note"
+#~ msgstr "ໂພສເປັນໝາຍເຫດ"
+
+#~ msgid "Remove followers"
+#~ msgstr "ເອົາຜູ້ຕິດຕາມອອກ"
+
+#~ msgid "Remove followers: %(partner_names)s"
+#~ msgstr "ເອົາຜູ້ຕິດຕາມອອກ: %(partner_names)s"
+
+#~ msgid "Rotate Secret"
+#~ msgstr "ປ່ຽນລະຫັດຄວາມລັບໃໝ່"
+
+#~ msgid "Send SMS Text Message"
+#~ msgstr "ສົ່ງຂໍ້ຄວາມ SMS"
+
+#~ msgid "Send SMS: %(template_name)s"
+#~ msgstr "ສົ່ງ SMS: %(template_name)s"
+
+#~ msgid "Send Webhook Notification"
+#~ msgstr "ສົ່ງການແຈ້ງເຕືອນ Webhook"
+
+#~ msgid "Send email"
+#~ msgstr "ສົ່ງອີເມວ"
+
+#~ msgid "Send email: %(template_name)s"
+#~ msgstr "ສົ່ງອີເມວ: %(template_name)s"
+
+#~ msgid "Specific User"
+#~ msgstr "ຜູ້ໃຊ້ສະເພາະ"
+
+#~ msgid "Trigger Reference Display Name"
+#~ msgstr "ຊື່ທີ່ສະແດງຂອງການອ້າງອີງຕົວກະຕຸ້ນ"
+
+#~ msgid "Type"
+#~ msgstr "ປະເພດ"
+
+#~ msgid "URL"
+#~ msgstr "URL"
+
+#~ msgid "URL will be created once the rule is saved."
+#~ msgstr "URL ຈະຖືກສ້າງຂຶ້ນເມື່ອກົດລະບຽບຖືກບັນທຶກ."
+
+#~ msgid "Update"
+#~ msgstr "ອັບເດດ"
+
+#~ msgid "Update the Record"
+#~ msgstr "ອັບເດດບັນທຶກ"
+
+#~ msgid "Weeks"
+#~ msgstr "ອາທິດ"
+
+#~ msgid ""
+#~ "When calculating a day-based timed condition, it is possibleto use a "
+#~ "calendar to compute the date based on working days."
+#~ msgstr "ເມື່ອຄຳນວນເງື່ອນໄຂເວລາແບບລາຍວັນ, ສາມາດໃຊ້ປະຕິທິນເພື່ອຄຳນວນວັນທີໂດຍອີງຕາມມື້ເຮັດວຽກ."
+
+#~ msgid ""
+#~ "You can ask an administrator to disable or correct this automation rule."
+#~ msgstr "ທ່ານສາມາດຂໍໃຫ້ຜູ້ດູແລລະບົບປິດໃຊ້ງານ ຫຼື ແກ້ໄຂກົດລະບຽບອັດຕະໂນມັດນີ້."
+
+#~ msgid "You can disable this automation rule or edit it to solve the issue."
+#~ msgstr "ທ່ານສາມາດປິດໃຊ້ງານກົດລະບຽບອັດຕະໂນມັດນີ້ ຫຼື ແກ້ໄຂມັນເພື່ອແກ້ໄຂບັນຫາ."
+
+#~ msgid ""
+#~ "Your webhook URL contains a secret. Don't share it online or carelessly."
+#~ msgstr "URL ຂອງ webhook ຂອງທ່ານມີຄວາມລັບ. ຢ່າແບ່ງປັນມັນທາງອອນໄລນ໌ ຫຼື ປະໝາດ."
+
+#~ msgid "e.g. Support flow"
+#~ msgstr "ຕົວຢ່າງ: ຂະບວນການຊ່ວຍເຫຼືອ"

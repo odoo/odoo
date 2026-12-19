@@ -15,8 +15,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:37+0000\n"
-"PO-Revision-Date: 2026-08-31 15:04+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
+"PO-Revision-Date: 2026-12-18 16:32+0000\n"
 "Last-Translator: Bren Driesen <brdri@odoo.com>\n"
 "Language-Team: Dutch <https://translate.odoo.com/projects/odoo-19/mrp/nl/>\n"
 "Language: nl\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__state
@@ -325,8 +325,8 @@ msgstr ""
 "<span class=\"o_annotation o_annotation_1 o_annotation_end position-"
 "absolute\">Timer</span>\n"
 "                                        <span class=\"o_annotation "
-"o_annotation_2 o_annotation_end position-absolute\">Kwaliteitscontrole</span>"
-"\n"
+"o_annotation_2 o_annotation_end position-absolute\">Kwaliteitscontrole</"
+"span>\n"
 "                                        <span class=\"o_annotation "
 "o_annotation_3 o_annotation_start position-absolute\">Terugkoppelingslus</"
 "span>\n"
@@ -671,8 +671,8 @@ msgid ""
 "                                Instead, it is used to decompose a BoM into "
 "its components when:"
 msgstr ""
-"Een stuklist van het type kit wordt niet geproduceerd met een "
-"productieorder.<br/>\n"
+"Een stuklist van het type kit wordt niet geproduceerd met een productieorder."
+"<br/>\n"
 "In plaats daarvan wordt deze gebruikt om een stuklijst in zijn onderdelen te "
 "ontleden wanneer:"
 
@@ -2775,7 +2775,8 @@ msgstr ""
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_workcenter__sequence
 msgid "Gives the sequence order when displaying a list of work centers."
-msgstr "Geeft de volgorde weer bij het weergeven van een lijst van werkplekken."
+msgstr ""
+"Geeft de volgorde weer bij het weergeven van een lijst van werkplekken."
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_bom_line__sequence
@@ -3016,8 +3017,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/mrp/report/mrp_report_bom_structure.py:0
 msgid "Impossible to plan. Please check the workcenter availabilities."
-msgstr ""
-"Onmogelijk te plannen. Controleer de beschikbaarheid van het werkcentrum."
+msgstr "Onmogelijk te plannen. Controleer de beschikbaarheid van het werkplek."
 
 #. module: mrp
 #. odoo-javascript
@@ -3513,7 +3513,8 @@ msgstr "Beheer bewerkingen met werkorders"
 #: model:res.groups,comment:mrp.group_mrp_manager
 msgid ""
 "Manage the manufacturing processes and generate reports on those processes."
-msgstr "Beheer de productieprocessen en genereer rapporten over deze processen."
+msgstr ""
+"Beheer de productieprocessen en genereer rapporten over deze processen."
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_move__manual_consumption
@@ -4900,7 +4901,7 @@ msgstr "Producten"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__progress
 msgid "Progress Done (%)"
-msgstr "Voortgang gereed (%)"
+msgstr "Voortgang voltooid (%)"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_production__propagate_cancel
@@ -4947,7 +4948,7 @@ msgstr "Hvh"
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_production_workorder_tree_editable_view
 #: model_terms:ir.ui.view,arch_db:mrp.report_mrp_bom
 msgid "Quantity"
-msgstr "Hoeveelheid"
+msgstr "Aantal"
 
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_mrp_workorder__qty_produced
@@ -6333,7 +6334,7 @@ msgstr "Verplaatsingen"
 #. module: mrp
 #: model:ir.model.fields,field_description:mrp.field_stock_picking_type__code
 msgid "Type of Operation"
-msgstr "Soort bewerking"
+msgstr "Bewerkingstype"
 
 #. module: mrp
 #: model:ir.model.fields,help:mrp.field_mrp_production__activity_exception_decoration
@@ -7194,10 +7195,10 @@ msgstr ""
 "                        <b invisible=\"consumption != 'strict'\">\n"
 "                            Controleer het verbruik van je onderdelen of "
 "vraag aan een manager om\n"
-"                            <span invisible=\"mrp_production_count != 1\">"
-"deze productieorder</span>\n"
-"                            <span invisible=\"mrp_production_count == 1\">"
-"deze productieorders</span> te bevestigen.\n"
+"                            <span invisible=\"mrp_production_count != "
+"1\">deze productieorder</span>\n"
+"                            <span invisible=\"mrp_production_count == "
+"1\">deze productieorders</span> te bevestigen.\n"
 "                        </b>"
 
 #. module: mrp
@@ -7280,12 +7281,6 @@ msgid "ZPL"
 msgstr "ZPL"
 
 #. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_routing.py:0
-msgid "bom_id"
-msgstr "bom_id"
-
-#. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.exception_on_mo
 msgid "cancelled"
 msgstr "geannuleerd"
@@ -7310,13 +7305,6 @@ msgstr "verwachte duur"
 #: model_terms:ir.ui.view,arch_db:mrp.stock_warn_insufficient_qty_unbuild_form_view
 msgid "from location"
 msgstr "vanuit locatie"
-
-#. module: mrp
-#. odoo-python
-#: code:addons/mrp/models/mrp_production.py:0
-#: code:addons/mrp/models/stock_picking.py:0
-msgid "id"
-msgstr "id"
 
 #. module: mrp
 #: model_terms:ir.ui.view,arch_db:mrp.mrp_bom_form_view
@@ -7381,6 +7369,12 @@ msgstr "werkelijke duur"
 #: code:addons/mrp/models/mrp_production.py:0
 msgid "split"
 msgstr "splitsen"
+
+#~ msgid "bom_id"
+#~ msgstr "bom_id"
+
+#~ msgid "id"
+#~ msgstr "id"
 
 #~ msgid "100"
 #~ msgstr "100"

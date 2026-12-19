@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-05-16 13:48+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-02 19:36+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/crm/lo/>\n"
@@ -26,24 +26,9 @@ msgid "# Leads/Opps assigned this month"
 msgstr "# ຜູ້ມຸ່ງຫວັງ/ໂອກາດ ທີ່ຖືກມອບໝາຍໃນເດືອນນີ້"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__calendar_event_count
-msgid "# Meetings"
-msgstr "# ການປະຊຸມ"
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__number_of_months
 msgid "# Months"
 msgstr "# ເດືອນ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__opportunities_count
-msgid "# Opportunities"
-msgstr "# ໂອກາດ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__opportunities_overdue_count
-msgid "# Overdue Opportunities"
-msgstr "# ໂອກາດທີ່ກາຍກຳນົດ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_unassigned_count
@@ -77,21 +62,28 @@ msgstr "%(duplicates)s ຜູ້ມຸ່ງຫວັງທີ່ຊ້ຳກັ
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "%(members_assigned)s leads assigned among %(member_count)s salespersons."
+msgid ""
+"%(members_assigned)s leads assigned among %(member_count)s salespersons."
 msgstr ""
 "%(members_assigned)s ຜູ້ມຸ່ງຫວັງຖືກມອບໝາຍໃຫ້ລະຫວ່າງ %(member_count)s ພະນັກງານຂາຍ."
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/res_config_settings.py:0
-msgid "%s and %s"
-msgstr "%s ແລະ %s"
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "%s's opportunity"
 msgstr "ໂອກາດຂອງ %s"
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/res_users.py:0
+msgid "(Team Leader)"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "(sample data)"
+msgstr ""
 
 #. module: crm
 #. odoo-javascript
@@ -102,10 +94,12 @@ msgstr "<b>ສ້າງໂອກາດທຳອິດຂອງທ່ານ.</b>"
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
-msgid "<b>Drag &amp; drop opportunities</b> between columns as you progress in your sales cycle."
+msgid ""
+"<b>Drag &amp; drop opportunities</b> between columns as you progress in your "
+"sales cycle."
 msgstr ""
-"<b>ລາກ ແລະ ວາງ ໂອກາດ</b> ລະຫວ່າງຖັນຕ່າງໆ ໃນຂະນະທີ່ທ່ານດຳເນີນຂັ້ນຕອນໃນຮອບວຽນການຂາຍຂອງທ່າ"
-"ນ."
+"<b>ລາກ ແລະ ວາງ ໂອກາດ</b> ລະຫວ່າງຖັນຕ່າງໆ "
+"ໃນຂະນະທີ່ທ່ານດຳເນີນຂັ້ນຕອນໃນຮອບວຽນການຂາຍຂອງທ່ານ."
 
 #. module: crm
 #. odoo-javascript
@@ -114,80 +108,93 @@ msgid "<b>Write a few letters</b> to look for a company, or create a new one."
 msgstr "<b>ພິມຕົວອັກສອນບາງຕົວ</b> ເພື່ອຄົ້ນຫາບໍລິສັດ, ຫຼື ສ້າງບໍລິສັດໃໝ່."
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_partner_kanban_view
-msgid "<i class=\"fa fa-fw fa-star\" aria-label=\"Opportunities\" role=\"img\" title=\"Opportunities\"/>"
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-briefcase\" title=\"Opportunity Name\"/>"
 msgstr ""
-"<i class=\"fa fa-fw fa-star\" aria-label=\"Opportunities\" role=\"img\" "
-"title=\"ໂອກາດ\"/>"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "<i class=\"fa fa-gear\" role=\"img\" title=\"Switch to automatic probability\" aria-label=\"Switch to automatic probability\"/>"
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-building\" title=\"Company\"/>"
 msgstr ""
-"<i class=\"fa fa-gear\" role=\"img\" title=\"ປ່ຽນເປັນຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດ\" "
-"aria-label=\"ປ່ຽນເປັນຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດ\"/>"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-envelope\" title=\"Contact Email\"/>"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "<i class=\"fa fa-info-circle me-2\" title=\"Assigned Lead Count\"/>"
+msgstr "<i class=\"fa fa-info-circle me-2\" title=\"ຈຳນວນຜູ້ມຸ່ງຫວັງທີ່ຖືກມອບໝາຍ\"/>"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-mobile fa-lg\" title=\"Contact Phone\"/>"
 msgstr ""
-"<i class=\"fa fa-info-circle me-2\" title=\"ຈຳນວນຜູ້ມຸ່ງຫວັງທີ່ຖືກມອບໝາຍ\"/>"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-money\" title=\"Expected Revenue\"/>"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-refresh\" title=\"Recurring Revenue\"/>"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "<i class=\"fa fa-user\" title=\"Contact\"/>"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid "<i title=\"Update now\" role=\"img\" aria-label=\"Update now\" class=\"fa fa-fw fa-refresh\"/>"
+msgid ""
+"<i class=\"oi oi-arrow-right\"/>\n"
+"                                Install Extension"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
+msgid ""
+"<i title=\"Update now\" role=\"img\" aria-label=\"Update now\" class=\"fa fa-"
+"fw fa-refresh\"/>"
 msgstr ""
 "<i title=\"ອັບເດດຕອນນີ້\" role=\"img\" aria-label=\"ອັບເດດຕອນນີ້\" class=\"fa fa-"
 "fw fa-refresh\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" title=\"By saving this change, the customer email will also be updated.\" attrs=\"{'invisible': [('partner_email_update', '=', False)]}\"/>"
-msgstr ""
+msgid ""
 "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
-"title=\"ເມື່ອບັນທຶກການປ່ຽນແປງນີ້, ອີເມລຂອງລູກຄ້າກໍ່ຈະຖືກອັບເດດນຳ.\" attrs=\"{'invisible': ["
-"('partner_email_update', '=', False)]}\"/>"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" title=\"By saving this change, the customer phone number will also be updated.\" attrs=\"{'invisible': [('partner_phone_update', '=', False)]}\"/>"
+"title=\"By saving this change, the customer email will also be updated.\" "
+"invisible=\"not partner_email_update\"/>"
 msgstr ""
-"<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
-"title=\"ເມື່ອບັນທຶກການປ່ຽນແປງນີ້, ເບີໂທລະສັບຂອງລູກຄ້າກໍ່ຈະຖືກອັບເດດນຳ.\" attrs=\""
-"{'invisible': [('partner_phone_update', '=', False)]}\"/>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('calendar_event_count', '&lt;', 2)]}\"> Meetings</span>\n"
-"                                    <span class=\"o_stat_text\" attrs=\"{'invisible': [('calendar_event_count', '&gt;', 1)]}\"> Meeting</span>"
+"<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
+"title=\"By saving this change, the customer phone number will also be "
+"updated.\" invisible=\"not partner_phone_update\"/>"
 msgstr ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('calendar_event_count', "
-"'&lt;', 2)]}\"> ການປະຊຸມ</span>\n"
-"                                    <span class=\"o_stat_text\" attrs=\""
-"{'invisible': [('calendar_event_count', '&gt;', 1)]}\"> ການປະຊຸມ</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('duplicate_lead_count', '&lt;', 2)]}\">Similar Leads</span>\n"
-"                                    <span class=\"o_stat_text\" attrs=\"{'invisible': [('duplicate_lead_count', '&gt;', 1)]}\">Similar Lead</span>"
+"<span class=\"o_stat_text\" invisible=\"duplicate_lead_count &lt; "
+"2\">Similar Leads</span>\n"
+"                                    <span class=\"o_stat_text\" "
+"invisible=\"duplicate_lead_count &gt; 1\">Similar Lead</span>"
 msgstr ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('duplicate_lead_count', "
-"'&lt;', 2)]}\">ຜູ້ມຸ່ງຫວັງທີ່ຄ້າຍຄືກັນ</span>\n"
-"                                    <span class=\"o_stat_text\" attrs=\""
-"{'invisible': [('duplicate_lead_count', '&gt;', 1)]}\">ຜູ້ມຸ່ງຫວັງທີ່ຄ້າຍຄືກັນ</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.utm_campaign_view_form
 msgid ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('use_leads', '=', False)]}\">Leads</span>\n"
-"                        <span class=\"o_stat_text\" attrs=\"{'invisible': [('use_leads', '=', True)]}\">Opportunities</span>"
+"<span class=\"o_stat_text\" invisible=\"not use_leads\">Leads</span>\n"
+"                        <span class=\"o_stat_text\" "
+"invisible=\"use_leads\">Opportunities</span>"
 msgstr ""
-"<span class=\"o_stat_text\" attrs=\"{'invisible': [('use_leads', '=', False)"
-"]}\">ຜູ້ມຸ່ງຫວັງ</span>\n"
-"                        <span class=\"o_stat_text\" attrs=\"{'invisible': ["
-"('use_leads', '=', True)]}\">ໂອກາດ</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
@@ -196,39 +203,19 @@ msgstr "<span class=\"o_stat_text\"> ຜູ້ມຸ່ງຫວັງ</span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "<span class=\"oe_grey p-2 text-nowrap\"> at </span>"
-msgstr "<span class=\"oe_grey p-2 text-nowrap\"> ທີ່ </span>"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid ""
-"<span class=\"oe_grey p-2\" groups=\"crm.group_use_recurring_revenues\"> + </span>\n"
-"                                        <span class=\"oe_grey p-2\" groups=\"!crm.group_use_recurring_revenues\"> at </span>"
+"<span class=\"opacity-50 p-2 text-nowrap d-none d-sm-block\"> at </span>"
 msgstr ""
-"<span class=\"oe_grey p-2\" groups=\"crm.group_use_recurring_revenues\"> + </"
-"span>\n"
-"                                        <span class=\"oe_grey p-2\" "
-"groups=\"!crm.group_use_recurring_revenues\"> ທີ່ </span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "<span class=\"oe_grey p-2\"> %</span>"
-msgstr "<span class=\"oe_grey p-2\"> %</span>"
+msgid "<span class=\"opacity-50 p-2\"> %</span>"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
-msgid "<span class=\"oe_inline\"> (max) </span>"
-msgstr "<span class=\"oe_inline\"> (ສູງສຸດ) </span>"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
-msgid "<span class=\"oe_inline\"> / </span>"
-msgstr "<span class=\"oe_inline\"> / </span>"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
-msgid "<span class=\"text-bg-danger\">Lost</span>"
-msgstr "<span class=\"text-bg-danger\">ເສຍ</span>"
+msgid "<span> leads assigned the last 30 days out of a maximum of </span>"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
@@ -252,18 +239,15 @@ msgstr "<span>ລວມ ຜູ້ມຸ່ງຫວັງ/ໂອກາດ</span>
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid ""
-"<span>Periodically assign leads based on rules</span><br/>\n"
-"                                <span attrs=\"{'invisible': [('crm_use_auto_assignment', '=', False)]}\">\n"
-"                                    All sales teams will use this setting by default unless\n"
+"<span>Periodically assign leads based on priorities and filters.</span><br/"
+">\n"
+"                                <span invisible=\"not "
+"crm_use_auto_assignment\">\n"
+"                                    All sales teams will use this setting by "
+"default unless\n"
 "                                    specified otherwise.\n"
 "                                </span>"
 msgstr ""
-"<span>ມອບໝາຍຜູ້ມຸ່ງຫວັງເປັນໄລຍະໂດຍອີງຕາມກົດລະບຽບ</span><br/>\n"
-"                                <span attrs=\"{'invisible': ["
-"('crm_use_auto_assignment', '=', False)]}\">\n"
-"                                    ທຸກທີມຂາຍຈະໃຊ້ການຕັ້ງຄ່ານີ້ເປັນຄ່າເລີ່ມຕົ້ນ ເວັ້ນເສຍແຕ່\n"
-"                                    ຈະຖືກກຳນົດເປັນຢ່າງອື່ນ.\n"
-"                                </span>"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
@@ -273,77 +257,6 @@ msgstr "<span>ເຂົ້າໃນອັນນີ້.</span>"
 #. module: crm
 #: model:mail.template,body_html:crm.mail_template_demo_crm_lead
 msgid ""
-"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-top: 16px; background-color: #F1F1F1; font-family:Verdana, Arial,sans-serif; color: #454748; width: 100%; border-collapse:separate;\"><tr><td align=\"center\">\n"
-"<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"padding: 24px; background-color: white; color: #454748; border-collapse:separate;\">\n"
-"<tbody>\n"
-"    <!-- HEADER -->\n"
-"    <tr>\n"
-"        <td align=\"center\" style=\"min-width: 590px;\">\n"
-"            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"100%\" style=\"background-color: white; padding: 0; border-collapse:separate;\">\n"
-"                <tr><td valign=\"middle\">\n"
-"                    <span style=\"font-size: 10px;\">Your Lead/Opportunity</span><br>\n"
-"                    <span style=\"font-size: 20px; font-weight: bold;\" t-out=\"object.name or ''\">Interest in your products</span>\n"
-"                </td><td valign=\"middle\" align=\"right\">\n"
-"                    <img t-attf-src=\"/logo.png?company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; height: 48px;\" t-att-alt=\"object.company_id.name\">\n"
-"                </td></tr>\n"
-"                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
-"                    <hr width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; margin:4px 0px 32px 0px;\">\n"
-"                </td></tr>\n"
-"            </table>\n"
-"        </td>\n"
-"    </tr>\n"
-"    <!-- CONTENT -->\n"
-"    <tr>\n"
-"        <td style=\"min-width: 590px;\">\n"
-"            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" style=\"min-width: 590px; background-color: white; padding: 0px 8px 0px 8px; border-collapse:separate;\">\n"
-"                <tr>\n"
-"                    <td valign=\"top\" style=\"font-size: 13px;\">\n"
-"                        <div>\n"
-"                            Hi <t t-out=\"object.partner_id and object.partner_id.name or ''\">Deco Addict</t>,<br><br>\n"
-"                            Welcome to <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t>.\n"
-"                            It's great to meet you! Now that you're on board, you'll discover what <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t> has to offer. My name is <t t-out=\"object.user_id.name or ''\">Marc Demo</t> and I'll help you get the most out of Odoo. Could we plan a quick demo soon?<br>\n"
-"                            Feel free to reach out at any time!<br><br>\n"
-"                            Best,<br>\n"
-"                            <t t-if=\"object.user_id\">\n"
-"                                <b><t t-out=\"object.user_id.name or ''\">Marc Demo</t></b>\n"
-"                                <br>Email: <t t-out=\"object.user_id.email or ''\">mark.brown23@example.com</t>\n"
-"                                <br>Phone: <t t-out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
-"                            </t>\n"
-"                            <t t-else=\"\">\n"
-"                                <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)</t>\n"
-"                            </t>\n"
-"                        </div>\n"
-"                    </td>\n"
-"                </tr>\n"
-"            </table>\n"
-"        </td>\n"
-"    </tr>\n"
-"    <!-- FOOTER -->\n"
-"    <tr>\n"
-"        <td align=\"center\" style=\"min-width: 590px; padding: 0 8px 0 8px; font-size:11px;\">\n"
-"            <hr width=\"100%\" style=\"background-color:rgb(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-height:1px;line-height:0; margin: 16px 0px 4px 0px;\">\n"
-"            <b t-out=\"object.company_id.name or ''\">My Company (San Francisco)</b><br>\n"
-"            <div style=\"color: #999999;\">\n"
-"                <t t-out=\"object.company_id.phone or ''\">+1 650-123-4567</t>\n"
-"                <t t-if=\"object.company_id.email\">\n"
-"                    | <a t-attf-href=\"'mailto:%s' % {{ object.company_id.email }}\" style=\"text-decoration:none; color: #999999;\" t-out=\"object.company_id.email or ''\">info@yourcompany.com</a>\n"
-"                </t>\n"
-"                <t t-if=\"object.company_id.website\">\n"
-"                    | <a t-attf-href=\"'%s' % {{ object.company_id.website }}\" style=\"text-decoration:none; color: #999999;\" t-out=\"object.company_id.website or ''\">http://www.example.com</a>\n"
-"                </t>\n"
-"            </div>\n"
-"        </td>\n"
-"    </tr>\n"
-"</tbody>\n"
-"</table>\n"
-"</td></tr>\n"
-"<!-- POWERED BY -->\n"
-"<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
-"    Powered by <a target=\"_blank\" href=\"https://www.odoo.com?utm_source=db&amp;utm_medium=email\" style=\"color: #875A7B;\">Odoo</a>\n"
-"</td></tr>\n"
-"</table>\n"
-"        "
-msgstr ""
 "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-top: "
 "16px; background-color: #F1F1F1; font-family:Verdana, Arial,sans-serif; "
 "color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
@@ -359,19 +272,19 @@ msgstr ""
 "width=\"100%\" style=\"background-color: white; padding: 0; border-"
 "collapse:separate;\">\n"
 "                <tr><td valign=\"middle\">\n"
-"                    <span style=\"font-size: 10px;\">ໂອກາດ/ລູກຄ້າທີ່ຄາດຫວັງຂອງທ່າ"
-"ນ</span><br>\n"
+"                    <span style=\"font-size: 10px;\">Your Lead/Opportunity</"
+"span><br/>\n"
 "                    <span style=\"font-size: 20px; font-weight: bold;\" t-"
-"out=\"object.name or ''\">ຄວາມສົນໃຈໃນຜະລິດຕະພັນຂອງທ່ານ</span>\n"
+"out=\"object.name or ''\">Interest in your products</span>\n"
 "                </td><td valign=\"middle\" align=\"right\">\n"
-"                    <img t-attf-src=\"/logo.png?company={{ "
-"object.company_id.id }}\" style=\"padding: 0px; margin: 0px; height: 48px;\" "
-"t-att-alt=\"object.company_id.name\">\n"
+"                    <img t-attf-src=\"/logo.png?"
+"company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; "
+"height: 48px;\" t-att-alt=\"object.company_id.name\"/>\n"
 "                </td></tr>\n"
 "                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
-"                    <hr width=\"100%\" style=\"background-color:rgb"
-"(204,204,204);border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin:4px 0px 32px 0px;\">\n"
+"                    <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin:4px 0px 32px 0px;\"/>\n"
 "                </td></tr>\n"
 "            </table>\n"
 "        </td>\n"
@@ -385,24 +298,24 @@ msgstr ""
 "                <tr>\n"
 "                    <td valign=\"top\" style=\"font-size: 13px;\">\n"
 "                        <div>\n"
-"                            ສະບາຍດີ <t t-out=\"object.partner_id and "
-"object.partner_id.name or ''\">Deco Addict</t>,<br><br>\n"
-"                            ຍິນດີຕ້ອນຮັບສູ່ <t t-out=\"object.company_id.name or "
-"''\">My Company (San Francisco)</t>.<br>\n"
-"                            ຍິນດີທີ່ໄດ້ຮູ້ຈັກກັບທ່ານ! ຕອນນີ້ທ່ານໄດ້ເຂົ້າມາເປັນສ່ວນໜຶ່ງແລ້ວ, ທ່ານຈະໄ"
-"ດ້ພົບກັບສິ່ງທີ່ <t t-out=\"object.company_id.name or ''\">My Company (San Francisco)"
-"</t> ມີໃຫ້ບໍລິການ. ຂ້າພະເຈົ້າຊື່ <t t-out=\"object.user_id.name or ''\">Marc Demo</t> "
-"ແລະ ຈະຊ່ວຍໃຫ້ທ່ານນຳໃຊ້ Odoo ໃຫ້ເກີດປະໂຫຍດສູງສຸດ. ພວກເຮົາສາມາດນັດໝາຍເພື່ອສາທິດການນຳໃຊ້ໂດຍຫຍໍ້ໃ"
-"ນໄວໆນີ້ໄດ້ບໍ່?<br>\n"
-"                            ສາມາດຕິດຕໍ່ສອບຖາມໄດ້ທຸກເວລາ!<br><br>\n"
-"                            ດ້ວຍຄວາມເຄົາລົບ,<br>\n"
+"                            Hi <t t-out=\"object.partner_id and "
+"object.partner_id.name or ''\">Acme Corporation</t>,<br/><br/>\n"
+"                            Welcome to <t t-out=\"object.company_id.name or "
+"''\">My Company (San Francisco)</t>.\n"
+"                            It's great to meet you! Now that you're on "
+"board, you'll discover what <t t-out=\"object.company_id.name or ''\">My "
+"Company (San Francisco)</t> has to offer. My name is <t t-"
+"out=\"object.user_id.name or ''\">Marc Demo</t> and I'll help you get the "
+"most out of Odoo. Could we plan a quick demo soon?<br/>\n"
+"                            Feel free to reach out at any time!<br/><br/>\n"
+"                            Best,<br/>\n"
 "                            <t t-if=\"object.user_id\">\n"
-"                                <b><t t-out=\"object.user_id.name or ''\">"
-"Marc Demo</t></b>\n"
-"                                <br>ອີເມວ: <t t-out=\"object.user_id.email or "
-"''\">mark.brown23@example.com</t>\n"
-"                                <br>ເບີໂທລະສັບ: <t t-"
-"out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+"                                <b><t t-out=\"object.user_id.name or "
+"''\">Marc Demo</t></b>\n"
+"                                <br/>Email: <t t-out=\"object.user_id.email "
+"or ''\">mark.brown23@example.com</t>\n"
+"                                <br/>Phone: <t t-out=\"object.user_id.phone "
+"or ''\">+1 650-123-4567</t>\n"
 "                            </t>\n"
 "                            <t t-else=\"\">\n"
 "                                <t t-out=\"object.company_id.name or ''\">My "
@@ -418,18 +331,18 @@ msgstr ""
 "    <tr>\n"
 "        <td align=\"center\" style=\"min-width: 590px; padding: 0 8px 0 8px; "
 "font-size:11px;\">\n"
-"            <hr width=\"100%\" style=\"background-color:rgb(204,204,204)"
-";border:medium none;clear:both;display:block;font-size:0px;min-"
-"height:1px;line-height:0; margin: 16px 0px 4px 0px;\">\n"
+"            <hr width=\"100%\" style=\"background-"
+"color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+"size:0px;min-height:1px;line-height:0; margin: 16px 0px 4px 0px;\"/>\n"
 "            <b t-out=\"object.company_id.name or ''\">My Company (San "
-"Francisco)</b><br>\n"
+"Francisco)</b><br/>\n"
 "            <div style=\"color: #999999;\">\n"
 "                <t t-out=\"object.company_id.phone or ''\">+1 650-123-4567</"
 "t>\n"
 "                <t t-if=\"object.company_id.email\">\n"
-"                    | <a t-attf-href=\"'mailto:%s' % {{ "
-"object.company_id.email }}\" style=\"text-decoration:none; color: #999999;\" "
-"t-out=\"object.company_id.email or ''\">info@yourcompany.com</a>\n"
+"                    | <a t-attf-href=\"'mailto:%s' % "
+"{{ object.company_id.email }}\" style=\"text-decoration:none; color: "
+"#999999;\" t-out=\"object.company_id.email or ''\">info@yourcompany.com</a>\n"
 "                </t>\n"
 "                <t t-if=\"object.company_id.website\">\n"
 "                    | <a t-attf-href=\"'%s' % {{ object.company_id.website }}"
@@ -444,26 +357,71 @@ msgstr ""
 "</td></tr>\n"
 "<!-- POWERED BY -->\n"
 "<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
-"    ຂັບເຄື່ອນໂດຍ <a target=\"_blank\" href=\"https://"
-"www.odoo.com?utm_source=db&amp;utm_medium=email\" style=\"color: #875A7B;\">"
-"Odoo</a>\n"
+"    Powered by <a target=\"_blank\" href=\"https://www.odoo.com?"
+"utm_source=db&amp;utm_medium=email\" t-attf-style=\"color: "
+"{{object.company_id.email_secondary_color or '#875A7B'}};;\">Odoo</a>\n"
 "</td></tr>\n"
 "</table>\n"
 "        "
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_defaults
-msgid "A Python dictionary that will be evaluated to provide default values when creating new records for this alias."
-msgstr ""
-"Python dictionary ທີ່ຈະຖືກປະເມີນເພື່ອໃຫ້ຄ່າເລີ່ມຕົ້ນເມື່ອສ້າງບັນທຶກໃໝ່ສຳລັບນາມແຝງນີ້."
+msgid ""
+"A Python dictionary that will be evaluated to provide default values when "
+"creating new records for this alias."
+msgstr "Python dictionary ທີ່ຈະຖືກປະເມີນເພື່ອໃຫ້ຄ່າເລີ່ມຕົ້ນເມື່ອສ້າງບັນທຶກໃໝ່ສຳລັບນາມແຝງນີ້."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_3
-msgid "A great tip to boost sales efficiency is to always define a next step on each opportunity. To manage ongoing activities, click on any status of the progress bar to filter opportunities based on their next activities' status. Click on the grey area of the progress bar to see all opportunities that have no next activity."
+msgid ""
+"A great tip to boost sales efficiency is to always define a next step on "
+"each opportunity. To manage ongoing activities, click on any status of the "
+"progress bar to filter opportunities based on their next activities' status. "
+"Click on the grey area of the progress bar to see all opportunities that "
+"have no next activity."
 msgstr ""
-"ເຄັດລັບທີ່ດີໃນການເພີ່ມປະສິດທິພາບການຂາຍແມ່ນການກຳນົດຂັ້ນຕອນຕໍ່ໄປໃນແຕ່ລະໂອກາດສະເໝີ. ເພື່ອຈັດການກິດຈະກ"
-"ຳທີ່ກຳລັງດຳເນີນຢູ່, ໃຫ້ຄລິກໃສ່ສະຖານະໃດໜຶ່ງຂອງແຖບຄວາມຄືບໜ້າເພື່ອຕອງໂອກາດໂດຍອີງຕາມສະຖານະກິດຈະກຳຕໍ່"
-"ໄປ. ຄລິກໃສ່ພື້ນທີ່ສີເທົາຂອງແຖບຄວາມຄືບໜ້າເພື່ອເບິ່ງທຸກໂອກາດທີ່ບໍ່ມີກິດຈະກຳຕໍ່ໄປ."
+"ເຄັດລັບທີ່ດີໃນການເພີ່ມປະສິດທິພາບການຂາຍແມ່ນການກຳນົດຂັ້ນຕອນຕໍ່ໄປໃນແຕ່ລະໂອກາດສະເໝີ. "
+"ເພື່ອຈັດການກິດຈະກຳທີ່ກຳລັງດຳເນີນຢູ່, "
+"ໃຫ້ຄລິກໃສ່ສະຖານະໃດໜຶ່ງຂອງແຖບຄວາມຄືບໜ້າເພື່ອຕອງໂອກາດໂດຍອີງຕາມສະຖານະກິດຈະກຳຕໍ່ໄປ. "
+"ຄລິກໃສ່ພື້ນທີ່ສີເທົາຂອງແຖບຄວາມຄືບໜ້າເພື່ອເບິ່ງທຸກໂອກາດທີ່ບໍ່ມີກິດຈະກຳຕໍ່ໄປ."
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "A lead in a Won stage cannot be lost. Move it to another stage first."
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "A new lead has been created and is not assigned to any team."
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "A new lead has been created for the team \"%(team_name)s\"."
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "AI"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "AI-computed chances of winning"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "AI-computed chances of winning for"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
@@ -480,6 +438,7 @@ msgstr "ຕ້ອງດຳເນີນການ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__active
 #: model:ir.model.fields,field_description:crm.field_crm_lost_reason__active
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__active
+#: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 msgid "Active"
 msgstr "ເຄື່ອນໄຫວ"
@@ -493,6 +452,7 @@ msgstr "ຜູ້ມຸ່ງຫວັງທີ່ເຄື່ອນໄຫວ"
 #: model:ir.actions.act_window,name:crm.crm_activity_report_action
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_ids
 #: model:ir.ui.menu,name:crm.crm_activity_report_menu
+#: model:ir.ui.menu,name:crm.crm_team_menu_config_activities
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 msgid "Activities"
 msgstr "ກິດຈະກຳ"
@@ -505,9 +465,17 @@ msgid "Activities Analysis"
 msgstr "ການວິເຄາະກິດຈະກຳ"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_res_users__target_sales_done
-msgid "Activities Done Target"
-msgstr "ເປົ້າໝາຍກິດຈະກຳທີ່ສຳເລັດ"
+#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action
+#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action_team
+msgid ""
+"Activities marked as Done on Leads will appear here, providing an overview "
+"of lead interactions."
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
+msgid "Activities of"
+msgstr ""
 
 #. module: crm
 #: model:ir.model,name:crm.model_mail_activity
@@ -524,6 +492,11 @@ msgstr "ຄຳອະທິບາຍກິດຈະກຳ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr "ການຕົບແຕ່ງກິດຈະກຳທີ່ຍົກເວັ້ນ"
+
+#. module: crm
+#: model:ir.ui.menu,name:crm.mail_activity_plan_menu_config_lead
+msgid "Activity Plans"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_state
@@ -552,9 +525,17 @@ msgid "Activity by"
 msgstr "ກິດຈະກຳໂດຍ"
 
 #. module: crm
-#: model:ir.actions.client,name:crm.crm_lead_action_configure_properties_field
-msgid "Add Properties"
-msgstr "ເພີ່ມຄຸນສົມບັດ"
+#: model_terms:ir.actions.act_window,help:crm.mail_activity_plan_action_lead
+msgid ""
+"Activity plans are used to assign a list of activities in just a few clicks\n"
+"                    (e.g. \"Demo Preparation Process\", "
+"\"Qualification\", ...)"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
+msgid "Activity type"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -567,16 +548,16 @@ msgid "Add a qualification step before the creation of an opportunity"
 msgstr "ເພີ່ມຂັ້ນຕອນການກວດສອບຄຸນສົມບັດກ່ອນການສ້າງໂອກາດ"
 
 #. module: crm
-#. odoo-javascript
-#: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
-msgid "Add next %s"
-msgstr "ເພີ່ມ %s ຕໍ່ໄປ"
+#: model:ir.actions.act_window,name:crm.mail_followers_edit_action_from_lead
+msgid "Add/Remove Followers"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__assignment_domain
-msgid "Additional filter domain when fetching unassigned leads to allocate to the team."
-msgstr ""
-"ໂດເມນການຕອງເພີ່ມເຕີມເມື່ອດຶງຂໍ້ມູນຜູ້ມຸ່ງຫວັງທີ່ຍັງບໍ່ທັນໄດ້ມອບໝາຍເພື່ອຈັດສັນໃຫ້ທີມ."
+msgid ""
+"Additional filter domain when fetching unassigned leads to allocate to the "
+"team."
+msgstr "ໂດເມນການຕອງເພີ່ມເຕີມເມື່ອດຶງຂໍ້ມູນຜູ້ມຸ່ງຫວັງທີ່ຍັງບໍ່ທັນໄດ້ມອບໝາຍເພື່ອຈັດສັນໃຫ້ທີມ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -600,6 +581,21 @@ msgid "Alias Contact Security"
 msgstr "ຄວາມປອດໄພຂອງນາມແຝງຜູ້ຕິດຕໍ່"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team__alias_domain_id
+msgid "Alias Domain"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team__alias_domain
+msgid "Alias Domain Name"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team__alias_full_name
+msgid "Alias Email"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_name
 msgid "Alias Name"
 msgstr "ຊື່ນາມແຝງ"
@@ -608,11 +604,6 @@ msgstr "ຊື່ນາມແຝງ"
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_status
 msgid "Alias Status"
 msgstr "ສະຖານະນາມແຝງ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__alias_domain
-msgid "Alias domain"
-msgstr "ໂດເມນນາມແຝງ"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_status
@@ -642,12 +633,13 @@ msgstr "ນຳໃຊ້ການລຶບຂໍ້ມູນຊ້ຳຊ້ອນ
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
+#: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_form
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_recurring_plan_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
-#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Archived"
 msgstr "ຈັດເກັບແລ້ວ"
 
@@ -655,11 +647,13 @@ msgstr "ຈັດເກັບແລ້ວ"
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
 msgid ""
-"As you are a member of no Sales Team, you are showed the Pipeline of the <b>first team by default.</b>\n"
-"                                        To work with the CRM, you should <a name=\"%d\" type=\"action\" tabindex=\"-1\">join a team.</a>"
+"As you are a member of no Sales Team, you are showed the Pipeline of the "
+"<b>first team by default.</b>\n"
+"                                        To work with the CRM, you should <a "
+"name=\"%d\" type=\"action\" tabindex=\"-1\">join a team.</a>"
 msgstr ""
-"ເນື່ອງຈາກທ່ານບໍ່ໄດ້ເປັນສະມາຊິກຂອງທີມຂາຍໃດໆ, ທ່ານຈະຖືກສະແດງ Pipeline ຂອງ <b>ທີມທຳອິດໂດຍຄ່າເລີ່"
-"ມຕົ້ນ.</b>\n"
+"ເນື່ອງຈາກທ່ານບໍ່ໄດ້ເປັນສະມາຊິກຂອງທີມຂາຍໃດໆ, ທ່ານຈະຖືກສະແດງ Pipeline ຂອງ "
+"<b>ທີມທຳອິດໂດຍຄ່າເລີ່ມຕົ້ນ.</b>\n"
 "                                        ເພື່ອເຮັດວຽກກັບ CRM, ທ່ານຄວນ <a "
 "name=\"%d\" type=\"action\" tabindex=\"-1\">ເຂົ້າຮ່ວມທີມ.</a>"
 
@@ -667,11 +661,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
 msgid ""
-"As you are a member of no Sales Team, you are showed the Pipeline of the <b>first team by default.</b>\n"
-"                                        To work with the CRM, you should join a team."
+"As you are a member of no Sales Team, you are showed the Pipeline of the "
+"<b>first team by default.</b>\n"
+"                                        To work with the CRM, you should "
+"join a team."
 msgstr ""
-"ເນື່ອງຈາກທ່ານບໍ່ໄດ້ເປັນສະມາຊິກຂອງທີມຂາຍໃດໆ, ທ່ານຈະຖືກສະແດງ Pipeline ຂອງ <b>ທີມທຳອິດໂດຍຄ່າເລີ່"
-"ມຕົ້ນ.</b>\n"
+"ເນື່ອງຈາກທ່ານບໍ່ໄດ້ເປັນສະມາຊິກຂອງທີມຂາຍໃດໆ, ທ່ານຈະຖືກສະແດງ Pipeline ຂອງ "
+"<b>ທີມທຳອິດໂດຍຄ່າເລີ່ມຕົ້ນ.</b>\n"
 "                                        ເພື່ອເຮັດວຽກກັບ CRM, ທ່ານຄວນເຂົ້າຮ່ວມທີມ."
 
 #. module: crm
@@ -769,14 +765,15 @@ msgid "Average Leads Capacity (on 30 days)"
 msgstr "ຄວາມສາມາດສະເລ່ຍຂອງຜູ້ມຸ່ງຫວັງ (ໃນ 30 ວັນ)"
 
 #. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Belgium"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__is_blacklisted
 msgid "Blacklist"
 msgstr "ລາຍຊື່ຕິດແບລັກລິສ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__mobile_blacklisted
-msgid "Blacklisted Phone Is Mobile"
-msgstr "ເບີໂທລະສັບທີ່ຕິດແບລັກລິສແມ່ນເບີມືຖື"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__phone_blacklisted
@@ -827,11 +824,6 @@ msgid "Calendar Event"
 msgstr "ເຫດການປະຕິທິນ"
 
 #. module: crm
-#: model:mail.activity.type,name:crm.mail_activity_demo_call_demo
-msgid "Call for Demo"
-msgstr "ໂທເພື່ອຂໍເບິ່ງການສາທິດ"
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__campaign_id
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -845,8 +837,6 @@ msgid "Campaign:"
 msgstr "ແຄມເປນ:"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
 #: model_terms:ir.ui.view,arch_db:crm.merge_opportunity_form
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
@@ -854,16 +844,39 @@ msgid "Cancel"
 msgstr "ຍົກເລີກ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
+msgid "Capacity"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_stage.py:0
+msgid ""
+"Changing the value of 'Is Won Stage' may induce a large number of "
+"operations, as the probabilities of opportunities in this stage will be "
+"recomputed on saving."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_tree
 msgid "Channel"
 msgstr "ຊ່ອງທາງ"
 
 #. module: crm
-#: model:ir.model.fields,help:crm.field_crm_team__use_leads
-msgid "Check this box to filter and qualify incoming requests as leads before converting them into opportunities and assigning them to a salesperson."
+#: model_terms:digest.tip,tip_description:crm.digest_tip_crm_6
+msgid ""
+"Check the Stage Tracker of Leads to identify bottlenecks in your Sales "
+"process."
 msgstr ""
-"ໝາຍເອົາຫ້ອງນີ້ເພື່ອຕອງ ແລະ ກວດສອບຄຸນສົມບັດຂອງຄຳຮ້ອງຂໍທີ່ເຂົ້າມາໃນຖານະຜູ້ມຸ່ງຫວັງ ກ່ອນທີ່ຈະປ່ຽນເປັນໂອກາ"
-"ດ ແລະ ມອບໝາຍໃຫ້ພະນັກງານຂາຍ."
+
+#. module: crm
+#: model:ir.model.fields,help:crm.field_crm_team__use_leads
+msgid ""
+"Check this box to filter and qualify incoming requests as leads before "
+"converting them into opportunities and assigning them to a salesperson."
+msgstr ""
+"ໝາຍເອົາຫ້ອງນີ້ເພື່ອຕອງ ແລະ ກວດສອບຄຸນສົມບັດຂອງຄຳຮ້ອງຂໍທີ່ເຂົ້າມາໃນຖານະຜູ້ມຸ່ງຫວັງ "
+"ກ່ອນທີ່ຈະປ່ຽນເປັນໂອກາດ ແລະ ມອບໝາຍໃຫ້ພະນັກງານຂາຍ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__use_opportunities
@@ -882,17 +895,25 @@ msgstr "ເມືອງ"
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_activity_report__tag_ids
 #: model:ir.model.fields,help:crm.field_crm_lead__tag_ids
-msgid "Classify and analyze your lead/opportunity categories like: Training, Service"
-msgstr ""
-"ຈັດປະເພດ ແລະ ວິເຄາະປະເພດຜູ້ມຸ່ງຫວັງ/ໂອກາດຂອງທ່ານ ເຊັ່ນ: ການຝຶກອົບຮົມ, ການບໍລິການ"
+msgid ""
+"Classify and analyze your lead/opportunity categories like: Training, Service"
+msgstr "ຈັດປະເພດ ແລະ ວິເຄາະປະເພດຜູ້ມຸ່ງຫວັງ/ໂອກາດຂອງທ່ານ ເຊັ່ນ: ການຝຶກອົບຮົມ, ການບໍລິການ"
 
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
-msgid "Click on the breadcrumb to go back to your Pipeline. Odoo will save all modifications as you navigate."
+msgid ""
+"Click on the breadcrumb to go back to your Pipeline. Odoo will save all "
+"modifications as you navigate."
 msgstr ""
-"ຄລິກໃສ່ breadcrumb ເພື່ອກັບຄືນໄປຫາ Pipeline ຂອງທ່ານ. Odoo ຈະບັນທຶກການແກ້ໄຂທັງໝົດໃນຂະນະທີ່ທ່າ"
-"ນເລື່ອນເບິ່ງ."
+"ຄລິກໃສ່ breadcrumb ເພື່ອກັບຄືນໄປຫາ Pipeline ຂອງທ່ານ. Odoo "
+"ຈະບັນທຶກການແກ້ໄຂທັງໝົດໃນຂະນະທີ່ທ່ານເລື່ອນເບິ່ງ."
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Close opportunities to get insights."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__date_closed
@@ -912,8 +933,14 @@ msgstr "ຜູ້ມຸ່ງຫວັງທີ່ປິດແລ້ວ/ຕາ�
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead_lost__lost_feedback
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
 msgid "Closing Note"
 msgstr "ບັນທຶກການປິດ"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead_scoring_frequency_field__color
+msgid "Color"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__color
@@ -922,15 +949,26 @@ msgstr "ດັດສະນີສີ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__company_id
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__commercial_partner_id
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__commercial_partner_id
 #: model:ir.model.fields,field_description:crm.field_crm_lead__company_id
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner
 msgid "Company"
 msgstr "ບໍລິສັດ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Company Information"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__lead_partner_name
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__lead_partner_name
 #: model:ir.model.fields,field_description:crm.field_crm_lead__partner_name
 msgid "Company Name"
 msgstr "ຊື່ບໍລິສັດ"
@@ -952,6 +990,12 @@ msgid "Completion Date"
 msgstr "ວັນທີສຳເລັດ"
 
 #. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Computed by Odoo AI using your data."
+msgstr ""
+
+#. module: crm
 #: model:ir.model,name:crm.model_res_config_settings
 msgid "Config Settings"
 msgstr "ຕັ້ງຄ່າການຕັ້ງຄ່າ"
@@ -962,13 +1006,7 @@ msgid "Configuration"
 msgstr "ການຕັ້ງຄ່າ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
-msgid "Configure a custom domain"
-msgstr "ຕັ້ງຄ່າໂດເມນທີ່ກຳນົດເອງ"
-
-#. module: crm
-#. odoo-javascript
-#: code:addons/crm/static/src/js/tours/crm.js:0
+#: model_terms:web_tour.tour,rainbow_man_message:crm.crm_tour
 msgid "Congrats, best of luck catching such big fish! :)"
 msgstr "ຍິນດີນຳ, ຂໍໃຫ້ໂຊກດີກັບການໄດ້ລູກຄ້າລາຍໃຫຍ່ແບບນີ້! :)"
 
@@ -978,7 +1016,15 @@ msgid "Consider leads created as of the:"
 msgstr "ພິຈາລະນາຜູ້ມຸ່ງຫວັງທີ່ຖືກສ້າງຂຶ້ນຕັ້ງແຕ່ວັນທີ:"
 
 #. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Consulting"
+msgstr ""
+
+#. module: crm
 #: model:ir.model,name:crm.model_res_partner
+#: model:ir.model.fields,field_description:crm.field_crm_lead__partner_id
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "Contact"
 msgstr "ຜູ້ຕິດຕໍ່"
 
@@ -988,19 +1034,36 @@ msgid "Contact Details:"
 msgstr "ລາຍລະອຽດຜູ້ຕິດຕໍ່:"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "Contact Email"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Contact Information"
 msgstr "ຂໍ້ມູນການຕິດຕໍ່"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__lead_contact_name
+#: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__lead_contact_name
 #: model:ir.model.fields,field_description:crm.field_crm_lead__contact_name
 msgid "Contact Name"
 msgstr "ຊື່ຜູ້ຕິດຕໍ່"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "Contact Phone"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Contact:"
 msgstr "ຜູ້ຕິດຕໍ່:"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Contacts"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__name
@@ -1054,8 +1117,6 @@ msgid "Convert to opportunities"
 msgstr "ປ່ຽນເປັນໂອກາດ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model:ir.actions.act_window,name:crm.action_crm_lead2opportunity_partner
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner__name__convert
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner_mass__name__convert
@@ -1064,9 +1125,10 @@ msgstr "ປ່ຽນເປັນໂອກາດ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid "Convert visitors of your website into leads and perform data enrichment based on their IP address"
-msgstr ""
-"ປ່ຽນຜູ້ເຂົ້າຊົມເວັບໄຊທ໌ຂອງທ່ານໃຫ້ເປັນຜູ້ມຸ່ງຫວັງ ແລະ ເພີ່ມຂໍ້ມູນໂດຍອີງຕາມທີ່ຢູ່ IP ຂອງພວກເຂົາ"
+msgid ""
+"Convert visitors of your website into leads and perform data enrichment "
+"based on their IP address"
+msgstr "ປ່ຽນຜູ້ເຂົ້າຊົມເວັບໄຊທ໌ຂອງທ່ານໃຫ້ເປັນຜູ້ມຸ່ງຫວັງ ແລະ ເພີ່ມຂໍ້ມູນໂດຍອີງຕາມທີ່ຢູ່ IP ຂອງພວກເຂົາ"
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__email_state__correct
@@ -1100,9 +1162,19 @@ msgid "Create Opportunity"
 msgstr "ສ້າງໂອກາດ"
 
 #. module: crm
+#: model:ir.model,website_form_label:crm.model_res_partner
+msgid "Create a Customer"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_all_leads
 msgid "Create a Lead"
 msgstr "ສ້າງຜູ້ມຸ່ງຫວັງ"
+
+#. module: crm
+#: model_terms:ir.actions.act_window,help:crm.mail_activity_plan_action_lead
+msgid "Create a Lead Activity Plan"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lost_reason_action
@@ -1136,6 +1208,7 @@ msgstr "ສ້າງຜູ້ມຸ່ງຫວັງໃໝ່"
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
+#: model:ir.model,website_form_label:crm.model_crm_lead
 msgid "Create an Opportunity"
 msgstr "ສ້າງໂອກາດ"
 
@@ -1211,23 +1284,17 @@ msgid "Custom Bounced Message"
 msgstr "ຂໍ້ຄວາມຕີກັບທີ່ກຳນົດເອງ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__partner_id
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__partner_id
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__partner_id
-#: model:ir.model.fields,field_description:crm.field_crm_lead__partner_id
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
-#: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner
 msgid "Customer"
 msgstr "ລູກຄ້າ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid "Customer Email"
-msgstr "ອີເມລລູກຄ້າ"
+#: model:ir.model.fields,field_description:crm.field_crm_lead__commercial_partner_id
+msgid "Customer Company"
+msgstr ""
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.res_partner_menu_customer
@@ -1241,9 +1308,19 @@ msgid "Date Closed"
 msgstr "ວັນທີປິດ"
 
 #. module: crm
+#: model:ir.model.fields,help:crm.field_crm_lead__rotting_days
+msgid "Day count since this resource was last updated"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__crm_auto_assignment_interval_type__days
 msgid "Days"
 msgstr "ວັນ"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__rotting_days
+msgid "Days Rotting"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__day_open
@@ -1254,6 +1331,11 @@ msgstr "ຈຳນວນວັນທີ່ຈະມອບໝາຍ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__day_close
 msgid "Days to Close"
 msgstr "ຈຳນວນວັນທີ່ຈະປິດ"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_stage__rotting_threshold_days
+msgid "Days to rot"
+msgstr ""
 
 #. module: crm
 #. odoo-python
@@ -1288,23 +1370,31 @@ msgstr "ທ່ານຮູ້ບໍ່ວ່າອີເມລທີ່ສົ່
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_0
-msgid "Did you know emails sent to a Sales Team alias generate opportunities in your pipeline?"
-msgstr ""
-"ທ່ານຮູ້ບໍ່ວ່າອີເມລທີ່ສົ່ງຫາຊື່ນາມແຝງຂອງທີມຂາຍ ຈະສ້າງໂອກາດໃນ Pipeline ຂອງທ່ານ?"
+msgid ""
+"Did you know emails sent to a Sales Team alias generate opportunities in "
+"your pipeline?"
+msgstr "ທ່ານຮູ້ບໍ່ວ່າອີເມລທີ່ສົ່ງຫາຊື່ນາມແຝງຂອງທີມຂາຍ ຈະສ້າງໂອກາດໃນ Pipeline ຂອງທ່ານ?"
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_4
-msgid "Did you know you can search a company by name or VAT number to instantly fill in all its data? Odoo autocompletes everything for you: logo, address, company size, business information, social media accounts, etc."
+msgid ""
+"Did you know you can search a company by name or VAT number to instantly "
+"fill in all its data? Odoo autocompletes everything for you: logo, address, "
+"company size, business information, social media accounts, etc."
 msgstr ""
-"ທ່ານຮູ້ບໍ່ວ່າທ່ານສາມາດຄົ້ນຫາບໍລິສັດດ້ວຍຊື່ ຫຼື ເລກປະຈຳຕົວຜູ້ເສຍພາສີ ເພື່ອຕື່ມຂໍ້ມູນທັງໝົດໄດ້ທັນທີ? Odoo ຈະຕື່ມຂໍ້ມູ"
-"ນໃຫ້ທ່ານໂດຍອັດຕະໂນມັດ: ໂລໂກ້, ທີ່ຢູ່, ຂະໜາດບໍລິສັດ, ຂໍ້ມູນທຸລະກິດ, ບັນຊີສື່ສັງຄົມອອນລາຍ ແລະ ອື່ນໆ."
+"ທ່ານຮູ້ບໍ່ວ່າທ່ານສາມາດຄົ້ນຫາບໍລິສັດດ້ວຍຊື່ ຫຼື ເລກປະຈຳຕົວຜູ້ເສຍພາສີ ເພື່ອຕື່ມຂໍ້ມູນທັງໝົດໄດ້ທັນທີ? Odoo "
+"ຈະຕື່ມຂໍ້ມູນໃຫ້ທ່ານໂດຍອັດຕະໂນມັດ: ໂລໂກ້, ທີ່ຢູ່, ຂະໜາດບໍລິສັດ, ຂໍ້ມູນທຸລະກິດ, ບັນຊີສື່ສັງຄົມອອນລາຍ ແລະ "
+"ອື່ນໆ."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_5
-msgid "Did you know you can turn a list of opportunities into a map view, using the top-right map icon? A lot of screens in Odoo can be turned into a map: tasks, contacts, delivery orders, etc."
+msgid ""
+"Did you know you can turn a list of opportunities into a map view, using the "
+"top-right map icon? A lot of screens in Odoo can be turned into a map: "
+"tasks, contacts, delivery orders, etc."
 msgstr ""
-"ທ່ານຮູ້ບໍ່ວ່າທ່ານສາມາດປ່ຽນລາຍການໂອກາດໃຫ້ເປັນມຸມມອງແຜນທີ່ໄດ້ ໂດຍການໃຊ້ໄອຄອນແຜນທີ່ຢູ່ມຸມຂວາເທິງ? ຫຼາຍ"
-"ໜ້າຈໍໃນ Odoo ສາມາດປ່ຽນເປັນແຜນທີ່ໄດ້: ໜ້າວຽກ, ຜູ້ຕິດຕໍ່, ໃບບັນທຶກການສົ່ງເຄື່ອງ ແລະ ອື່ນໆ."
+"ທ່ານຮູ້ບໍ່ວ່າທ່ານສາມາດປ່ຽນລາຍການໂອກາດໃຫ້ເປັນມຸມມອງແຜນທີ່ໄດ້ ໂດຍການໃຊ້ໄອຄອນແຜນທີ່ຢູ່ມຸມຂວາເທິງ? "
+"ຫຼາຍໜ້າຈໍໃນ Odoo ສາມາດປ່ຽນເປັນແຜນທີ່ໄດ້: ໜ້າວຽກ, ຜູ້ຕິດຕໍ່, ໃບບັນທຶກການສົ່ງເຄື່ອງ ແລະ ອື່ນໆ."
 
 #. module: crm
 #: model:ir.model,name:crm.model_digest_digest
@@ -1312,6 +1402,13 @@ msgid "Digest"
 msgstr "ສະຫຼຸບຂໍ້ມູນ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_calendar_event__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__display_name
@@ -1324,6 +1421,15 @@ msgstr "ສະຫຼຸບຂໍ້ມູນ"
 #: model:ir.model.fields,field_description:crm.field_crm_merge_opportunity__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__display_name
 #: model:ir.model.fields,field_description:crm.field_crm_stage__display_name
+#: model:ir.model.fields,field_description:crm.field_crm_team__display_name
+#: model:ir.model.fields,field_description:crm.field_crm_team_member__display_name
+#: model:ir.model.fields,field_description:crm.field_digest_digest__display_name
+#: model:ir.model.fields,field_description:crm.field_ir_config_parameter__display_name
+#: model:ir.model.fields,field_description:crm.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:crm.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:crm.field_res_partner__display_name
+#: model:ir.model.fields,field_description:crm.field_res_users__display_name
+#: model:ir.model.fields,field_description:crm.field_utm_campaign__display_name
 msgid "Display Name"
 msgstr "ຊື່ທີ່ສະແດງ"
 
@@ -1334,23 +1440,38 @@ msgid "Do not have access, skip this data for user's digest email"
 msgstr "ບໍ່ມີສິດເຂົ້າເຖິງ, ຂ້າມຂໍ້ມູນນີ້ສຳລັບອີເມລສະຫຼຸບຂອງຜູ້ໃຊ້"
 
 #. module: crm
-#: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner__action__nothing
-#: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner_mass__action__nothing
-msgid "Do not link to a customer"
-msgstr "ບໍ່ຕ້ອງເຊື່ອມໂຍງຫາລູກຄ້າ"
+#. odoo-python
+#: code:addons/crm/models/crm_stage.py:0
+msgid "Do you really want to update this stage?"
+msgstr ""
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Does not have a"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Does not have an"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Domain"
 msgstr "ໂດເມນ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner
+msgid "Don't link to a company"
+msgstr ""
+
+#. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "Drag your opportunity to <b>Won</b> when you get the deal. Congrats!"
-msgstr ""
-"ລາກໂອກາດຂອງທ່ານໄປທີ່ <b>Won (ຊະນະ)</b> ເມື່ອທ່ານໄດ້ຮັບຂໍ້ຕົກລົງ. ຍິນດີນຳ!"
+msgstr "ລາກໂອກາດຂອງທ່ານໄປທີ່ <b>Won (ຊະນະ)</b> ເມື່ອທ່ານໄດ້ຮັບຂໍ້ຕົກລົງ. ຍິນດີນຳ!"
 
 #. module: crm
 #. odoo-python
@@ -1361,8 +1482,7 @@ msgstr "ໄລຍະເວລາ: %s"
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_forecast
 msgid "Easily set expected closing dates and overview your revenue streams."
-msgstr ""
-"ກຳນົດວັນທີປິດທີ່ຄາດໄວ້ໄດ້ຢ່າງງ່າຍດາຍ ແລະ ເບິ່ງພາບລວມຂອງກະແສລາຍຮັບຂອງທ່ານ."
+msgstr "ກຳນົດວັນທີປິດທີ່ຄາດໄວ້ໄດ້ຢ່າງງ່າຍດາຍ ແລະ ເບິ່ງພາບລວມຂອງກະແສລາຍຮັບຂອງທ່ານ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
@@ -1373,11 +1493,11 @@ msgstr "ແກ້ໄຂ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__email_from
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "Email"
 msgstr "ອີເມລ"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team__alias_email
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "Email Alias"
 msgstr "ນາມແຝງອີເມລ"
@@ -1403,14 +1523,14 @@ msgid "Email cc:"
 msgstr "ສຳເນົາອີເມລ (cc):"
 
 #. module: crm
+#: model:ir.model.fields,help:crm.field_crm_team__alias_domain
+msgid "Email domain e.g. 'example.com' in 'odoo@example.com'"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Email:"
 msgstr "ອີເມລ:"
-
-#. module: crm
-#: model:mail.activity.type,name:crm.mail_activity_type_demo_email_with_template
-msgid "Email: Welcome Demo"
-msgstr "ອີເມລ: ຍິນດີຕ້ອນຮັບການສາທິດ"
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__lead_enrich_auto__auto
@@ -1429,9 +1549,10 @@ msgstr "ເພີ່ມຂໍ້ມູນຜູ້ມຸ່ງຫວັງເມ
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__module_crm_iap_enrich
-msgid "Enrich your leads automatically with company data based on their email address."
-msgstr ""
-"ເພີ່ມຂໍ້ມູນຜູ້ມຸ່ງຫວັງຂອງທ່ານໂດຍອັດຕະໂນມັດດ້ວຍຂໍ້ມູນບໍລິສັດໂດຍອີງຕາມທີ່ຢູ່ອີເມລ."
+msgid ""
+"Enrich your leads automatically with company data based on their email "
+"address."
+msgstr "ເພີ່ມຂໍ້ມູນຜູ້ມຸ່ງຫວັງຂອງທ່ານໂດຍອັດຕະໂນມັດດ້ວຍຂໍ້ມູນບໍລິສັດໂດຍອີງຕາມທີ່ຢູ່ອີເມລ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -1440,10 +1561,12 @@ msgstr "ເພີ່ມຂໍ້ມູນຜູ້ມຸ່ງຫວັງຂອ
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_stage__requirements
-msgid "Enter here the internal requirements for this stage (ex: Offer sent to customer). It will appear as a tooltip over the stage's name."
+msgid ""
+"Enter here the internal requirements for this stage (ex: Offer sent to "
+"customer). It will appear as a tooltip over the stage's name."
 msgstr ""
-"ໃສ່ຄວາມຕ້ອງການພາຍໃນສຳລັບຂັ້ນຕອນນີ້ທີ່ນີ້ (ເຊັ່ນ: ສົ່ງຂໍ້ສະເໜີໃຫ້ລູກຄ້າແລ້ວ). ມັນຈະປະກົດເປັນ tooltip ເທິ"
-"ງຊື່ຂອງຂັ້ນຕອນ."
+"ໃສ່ຄວາມຕ້ອງການພາຍໃນສຳລັບຂັ້ນຕອນນີ້ທີ່ນີ້ (ເຊັ່ນ: ສົ່ງຂໍ້ສະເໜີໃຫ້ລູກຄ້າແລ້ວ). ມັນຈະປະກົດເປັນ tooltip "
+"ເທິງຊື່ຂອງຂັ້ນຕອນ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__date_deadline
@@ -1488,18 +1611,14 @@ msgid "Expected Revenues"
 msgstr "ລາຍຮັບທີ່ຄາດໄວ້"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
-msgid "Extended Filters"
-msgstr "ຕົວກອງຂະຫຍາຍ"
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Exploration"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Extra Info"
-msgstr "ຂໍ້ມູນເພີ່ມເຕີມ"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Extra Information"
 msgstr "ຂໍ້ມູນເພີ່ມເຕີມ"
 
 #. module: crm
@@ -1508,6 +1627,8 @@ msgid "Extra fields..."
 msgstr "ຟິວເພີ່ມເຕີມ..."
 
 #. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
 #: model:ir.model.fields,field_description:crm.field_crm_lead_scoring_frequency_field__field_id
 msgid "Field"
 msgstr "ຟິວ (Field)"
@@ -1519,9 +1640,10 @@ msgstr "ປ້າຍຊື່ຟິວ"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__phone_sanitized
-msgid "Field used to store sanitized phone number. Helps speeding up searches and comparisons."
-msgstr ""
-"ຟິວທີ່ໃຊ້ເພື່ອເກັບເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບໃຫ້ສະອາດ. ຊ່ວຍໃຫ້ການຄົ້ນຫາ ແລະ ການປຽບທຽບໄວຂຶ້ນ."
+msgid ""
+"Field used to store sanitized phone number. Helps speeding up searches and "
+"comparisons."
+msgstr "ຟິວທີ່ໃຊ້ເພື່ອເກັບເບີໂທລະສັບທີ່ຖືກຈັດຮູບແບບໃຫ້ສະອາດ. ຊ່ວຍໃຫ້ການຄົ້ນຫາ ແລະ ການປຽບທຽບໄວຂຶ້ນ."
 
 #. module: crm
 #: model:ir.model,name:crm.model_crm_lead_scoring_frequency_field
@@ -1532,11 +1654,6 @@ msgstr "ຟິວທີ່ສາມາດໃຊ້ສຳລັບການຄຳ
 #: model:ir.model.fields,field_description:crm.field_crm_stage__fold
 msgid "Folded in Pipeline"
 msgstr "ພັບໄວ້ໃນ Pipeline"
-
-#. module: crm
-#: model:mail.activity.type,name:crm.mail_activity_demo_followup_quote
-msgid "Follow-up Quote"
-msgstr "ຕິດຕາມໃບສະເໜີລາຄາ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_follower_ids
@@ -1555,11 +1672,12 @@ msgstr "ໄອຄອນ Font awesome ເຊັ່ນ fa-tasks"
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_1
-msgid "For a sales team, there is nothing worse than being dry on leads. Fortunately, in just a few clicks, you can generate leads specifically targeted to your needs: company size, industry, etc. To help you test the feature, we offer you 200 credits for free."
+msgid ""
+"For a sales team, there is nothing worse than being dry on leads. "
+"Fortunately, in just a few clicks, you can generate leads specifically "
+"targeted to your needs: company size, industry, etc. To help you test the "
+"feature, we offer you 20 credits for free."
 msgstr ""
-"ສຳລັບທີມຂາຍ, ບໍ່ມີຫຍັງຮ້າຍແຮງໄປກວ່າການຂາດແຄນຜູ້ມຸ່ງຫວັງ. ໂຊກດີທີ່ພຽງແຕ່ບໍ່ເທົ່າໃດຄລິກ, ທ່ານສາມາດສ້າງຜູ້"
-"ມຸ່ງຫວັງທີ່ກຳນົດເປົ້າໝາຍຕາມຄວາມຕ້ອງການຂອງທ່ານ: ຂະໜາດບໍລິສັດ, ອຸດສາຫະກຳ ແລະ ອື່ນໆ. ເພື່ອຊ່ວຍໃຫ້ທ່ານ"
-"ທົດລອງໃຊ້ງານ, ພວກເຮົາໃຫ້ 200 ເຄຣດິດຟຣີ."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__force_assignment
@@ -1624,17 +1742,15 @@ msgid "Go, go, go! Congrats for your first deal."
 msgstr "ໄປຕໍ່ເລີຍ! ຍິນດີນຳສຳລັບຂໍ້ຕົກລົງທຳອິດຂອງທ່ານ."
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
-#: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
-#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
-#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
-msgid "Group By"
-msgstr "ຈັດກຸ່ມໂດຍ"
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__has_message
 msgid "Has Message"
 msgstr "ມີຂໍ້ຄວາມ"
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Has a"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__priority__2
@@ -1642,11 +1758,26 @@ msgid "High"
 msgstr "ສູງ"
 
 #. module: crm
+#: model:ir.model.fields,help:crm.field_crm_stage__rotting_threshold_days
+msgid ""
+"Highlight opportunities that haven't been updated for this many "
+"days.         Set to 0 to disable. Changing this parameter will not affect "
+"the rotting status/date of resources last updated before this change."
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Historic win rate"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__crm_auto_assignment_interval_type__hours
 msgid "Hours"
 msgstr "ຊົ່ວໂມງ"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_calendar_event__id
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__id
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__id
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner_mass__id
@@ -1659,12 +1790,23 @@ msgstr "ຊົ່ວໂມງ"
 #: model:ir.model.fields,field_description:crm.field_crm_merge_opportunity__id
 #: model:ir.model.fields,field_description:crm.field_crm_recurring_plan__id
 #: model:ir.model.fields,field_description:crm.field_crm_stage__id
+#: model:ir.model.fields,field_description:crm.field_crm_team__id
+#: model:ir.model.fields,field_description:crm.field_crm_team_member__id
+#: model:ir.model.fields,field_description:crm.field_digest_digest__id
+#: model:ir.model.fields,field_description:crm.field_ir_config_parameter__id
+#: model:ir.model.fields,field_description:crm.field_mail_activity__id
+#: model:ir.model.fields,field_description:crm.field_res_config_settings__id
+#: model:ir.model.fields,field_description:crm.field_res_partner__id
+#: model:ir.model.fields,field_description:crm.field_res_users__id
+#: model:ir.model.fields,field_description:crm.field_utm_campaign__id
 msgid "ID"
 msgstr "ID"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_parent_thread_id
-msgid "ID of the parent record holding the alias (example: project holding the task creation alias)"
+msgid ""
+"ID of the parent record holding the alias (example: project holding the task "
+"creation alias)"
 msgstr "ID ຂອງບັນທຶກຫຼັກທີ່ຖືນາມແຝງ (ຕົວຢ່າງ: ໂຄງການທີ່ຖືນາມແຝງການສ້າງໜ້າວຽກ)"
 
 #. module: crm
@@ -1680,7 +1822,9 @@ msgstr "ໄອຄອນເພື່ອບົ່ງບອກກິດຈະກຳ
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead2opportunity_partner__force_assignment
 #: model:ir.model.fields,help:crm.field_crm_lead2opportunity_partner_mass__force_assignment
-msgid "If checked, forces salesman to be updated on updated opportunities even if already set."
+msgid ""
+"If checked, forces salesman to be updated on updated opportunities even if "
+"already set."
 msgstr ""
 "ຖ້າໝາຍເອົາ, ຈະບັງຄັບໃຫ້ອັບເດດພະນັກງານຂາຍໃນໂອກາດທີ່ມີການອັບເດດ ເຖິງແມ່ນວ່າຈະຖືກຕັ້ງຄ່າໄວ້ແລ້ວກໍ່ຕາມ."
 
@@ -1696,30 +1840,27 @@ msgid "If checked, some messages have a delivery error."
 msgstr "ຖ້າໝາຍເອົາ, ບາງຂໍ້ຄວາມມີຂໍ້ຜິດພາດໃນການສົ່ງ."
 
 #. module: crm
-#: model:ir.model.fields,help:crm.field_res_partner__team_id
-#: model:ir.model.fields,help:crm.field_res_users__team_id
-msgid "If set, this Sales Team will be used for sales and assignments related to this partner"
-msgstr ""
-"ຖ້າຕັ້ງຄ່າໄວ້, ທີມຂາຍນີ້ຈະຖືກໃຊ້ສຳລັບການຂາຍ ແລະ ການມອບໝາຍທີ່ກ່ຽວຂ້ອງກັບຄູ່ຄ້ານີ້"
-
-#. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_bounced_content
-msgid "If set, this content will automatically be sent out to unauthorized users instead of the default message."
+msgid ""
+"If set, this content will automatically be sent out to unauthorized users "
+"instead of the default message."
 msgstr ""
 "ຖ້າຕັ້ງຄ່າໄວ້, ເນື້ອຫານີ້ຈະຖືກສົ່ງຫາຜູ້ໃຊ້ທີ່ບໍ່ໄດ້ຮັບອະນຸຍາດໂດຍອັດຕະໂນມັດ ແທນທີ່ຈະເປັນຂໍ້ຄວາມເລີ່ມຕົ້ນ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__is_blacklisted
 #: model:ir.model.fields,help:crm.field_crm_lead__partner_is_blacklisted
-msgid "If the email address is on the blacklist, the contact won't receive mass mailing anymore, from any list"
-msgstr ""
-"ຖ້າທີ່ຢູ່ອີເມລຢູ່ໃນແບລັກລິສ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບອີເມລກຸ່ມອີກຕໍ່ໄປ ຈາກທຸກລາຍຊື່"
+msgid ""
+"If the email address is on the blacklist, the contact won't receive mass "
+"mailing anymore, from any list"
+msgstr "ຖ້າທີ່ຢູ່ອີເມລຢູ່ໃນແບລັກລິສ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບອີເມລກຸ່ມອີກຕໍ່ໄປ ຈາກທຸກລາຍຊື່"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__phone_sanitized_blacklisted
-msgid "If the sanitized phone number is on the blacklist, the contact won't receive mass mailing sms anymore, from any list"
-msgstr ""
-"ຖ້າເບີໂທລະສັບທີ່ຈັດຮູບແບບແລ້ວຢູ່ໃນແບລັກລິສ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບ SMS ກຸ່ມອີກຕໍ່ໄປ ຈາກທຸກລາຍຊື່"
+msgid ""
+"If the sanitized phone number is on the blacklist, the contact won't receive "
+"mass mailing sms anymore, from any list"
+msgstr "ຖ້າເບີໂທລະສັບທີ່ຈັດຮູບແບບແລ້ວຢູ່ໃນແບລັກລິສ, ຜູ້ຕິດຕໍ່ຈະບໍ່ໄດ້ຮັບ SMS ກຸ່ມອີກຕໍ່ໄປ ຈາກທຸກລາຍຊື່"
 
 #. module: crm
 #: model:ir.ui.menu,name:crm.menu_import_crm
@@ -1738,34 +1879,20 @@ msgid "Inactive"
 msgstr "ບໍ່ເຄື່ອນໄຫວ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lost_reason_view_search
-msgid "Include archived"
-msgstr "ລວມເອົາທີ່ຈັດເກັບແລ້ວ"
-
-#. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__email_state__incorrect
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__phone_state__incorrect
 msgid "Incorrect"
 msgstr "ບໍ່ຖືກຕ້ອງ"
 
 #. module: crm
-#: model:ir.model.fields,help:crm.field_crm_lead__mobile_blacklisted
-msgid "Indicates if a blacklisted sanitized phone number is a mobile number. Helps distinguish which number is blacklisted             when there is both a mobile and phone field in a model."
-msgstr ""
-"ບົ່ງບອກວ່າເບີໂທລະສັບທີ່ຕິດແບລັກລິສເປັນເບີມືຖືຫຼືບໍ່. ຊ່ວຍແຍກແຍະວ່າເບີໃດຕິດແບລັກລິສ ເມື່ອມີທັງຟິວມືຖື ແລະ ໂທລ"
-"ະສັບໃນໂມເດລ."
-
-#. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__phone_blacklisted
-msgid "Indicates if a blacklisted sanitized phone number is a phone number. Helps distinguish which number is blacklisted             when there is both a mobile and phone field in a model."
+msgid ""
+"Indicates if a blacklisted sanitized phone number is a phone number. Helps "
+"distinguish which number is blacklisted             when there is both a "
+"mobile and phone field in a model."
 msgstr ""
-"ບົ່ງບອກວ່າເບີໂທລະສັບທີ່ຕິດແບລັກລິສເປັນເບີບ້ານຫຼືບໍ່. ຊ່ວຍແຍກແຍະວ່າເບີໃດຕິດແບລັກລິສ ເມື່ອມີທັງຟິວມືຖື ແລະ ໂທ"
-"ລະສັບໃນໂມເດລ."
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Internal Notes"
-msgstr "ບັນທຶກພາຍໃນ"
+"ບົ່ງບອກວ່າເບີໂທລະສັບທີ່ຕິດແບລັກລິສເປັນເບີບ້ານຫຼືບໍ່. ຊ່ວຍແຍກແຍະວ່າເບີໃດຕິດແບລັກລິສ ເມື່ອມີທັງຟິວມືຖື ແລະ "
+"ໂທລະສັບໃນໂມເດລ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_interval_type
@@ -1776,9 +1903,10 @@ msgstr ""
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/res_config_settings.py:0
-msgid "Invalid repeat frequency. Consider changing frequency type instead of using large numbers."
-msgstr ""
-"ຄວາມຖີ່ໃນການເຮັດຊ້ຳບໍ່ຖືກຕ້ອງ. ພິຈາລະນາປ່ຽນປະເພດຄວາມຖີ່ແທນການໃຊ້ຕົວເລກຈຳນວນຫຼາຍ."
+msgid ""
+"Invalid repeat frequency. Consider changing frequency type instead of using "
+"large numbers."
+msgstr "ຄວາມຖີ່ໃນການເຮັດຊ້ຳບໍ່ຖືກຕ້ອງ. ພິຈາລະນາປ່ຽນປະເພດຄວາມຖີ່ແທນການໃຊ້ຕົວເລກຈຳນວນຫຼາຍ."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__message_is_follower
@@ -1791,6 +1919,11 @@ msgid "Is Partner Visible"
 msgstr "ຄູ່ຄ້າສະແດງໃຫ້ເຫັນຫຼືບໍ່"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_activity_report__won_status
+msgid "Is Won"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_stage__is_won
 msgid "Is Won Stage?"
 msgstr "ເປັນຂັ້ນຕອນທີ່ຊະນະຫຼືບໍ່?"
@@ -1801,6 +1934,11 @@ msgid "Is automated probability?"
 msgstr "ເປັນຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດຫຼືບໍ່?"
 
 #. module: crm
+#: model:ir.model.fields,help:crm.field_crm_lead__duration_tracking
+msgid "JSON that maps ids from a many2one field to seconds spent"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__function
 msgid "Job Position"
 msgstr "ຕຳແໜ່ງງານ"
@@ -1809,11 +1947,6 @@ msgstr "ຕຳແໜ່ງງານ"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Job Position:"
 msgstr "ຕຳແໜ່ງງານ:"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__kanban_state
-msgid "Kanban State"
-msgstr "ສະຖານະ Kanban"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_digest_digest__kpi_crm_lead_created_value
@@ -1836,19 +1969,31 @@ msgid "Language"
 msgstr "ພາສາ"
 
 #. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Language is"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Language:"
 msgstr "ພາສາ:"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__date_action_last
+#: model:ir.model.fields,field_description:crm.field_crm_lead__date_automation_last
 msgid "Last Action"
 msgstr "ການດຳເນີນການຫຼ້າສຸດ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
-msgid "Last Action:"
-msgstr "ການດຳເນີນການຫຼ້າສຸດ:"
+msgid "Last Automation:"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Last Meeting"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__date_last_stage_update
@@ -1893,6 +2038,7 @@ msgid "Late Activities"
 msgstr "ກິດຈະກຳທີ່ຊ້າກວ່າກຳນົດ"
 
 #. module: crm
+#: model:ir.model,name:crm.model_crm_lead
 #: model:ir.model.fields.selection,name:crm.selection__crm_activity_report__lead_type__lead
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__lead
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_leads
@@ -1901,10 +2047,25 @@ msgid "Lead"
 msgstr "ຜູ້ມຸ່ງຫວັງ"
 
 #. module: crm
+#: model:ir.actions.act_window,name:crm.mail_activity_plan_action_lead
+msgid "Lead Activity Plans"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__assignment_enabled
 #: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_enabled
 msgid "Lead Assign"
 msgstr "ມອບໝາຍຜູ້ມຸ່ງຫວັງ"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
+msgid "Lead Assignment"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
+msgid "Lead Assignment Filter"
+msgstr ""
 
 #. module: crm
 #. odoo-python
@@ -1931,6 +2092,11 @@ msgstr "ການສ້າງຜູ້ມຸ່ງຫວັງ"
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Lead Mining"
 msgstr "ການຂຸດຄົ້ນຜູ້ມຸ່ງຫວັງ"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_team_member_view_form
+msgid "Lead Priority Filter"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__lead_properties_definition
@@ -1969,11 +2135,6 @@ msgid "Lead Tags"
 msgstr "ແທັກຜູ້ມຸ່ງຫວັງ"
 
 #. module: crm
-#: model:ir.model.fields,help:crm.field_crm_team_member__lead_month_count
-msgid "Lead assigned to this member those last 30 days"
-msgstr "ຜູ້ມຸ່ງຫວັງທີ່ຖືກມອບໝາຍໃຫ້ສະມາຊິກຜູ້ນີ້ໃນ 30 ວັນທີ່ຜ່ານມາ"
-
-#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Lead or Opportunity"
@@ -1982,14 +2143,10 @@ msgstr "ຜູ້ມຸ່ງຫວັງ ຫຼື ໂອກາດ"
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "Lead/Opportunities automatic assignment is limited to managers or administrators"
-msgstr ""
-"ການມອບໝາຍຜູ້ມຸ່ງຫວັງ/ໂອກາດແບບອັດຕະໂນມັດແມ່ນຈຳກັດໄວ້ສຳລັບຜູ້ຈັດການ ຫຼື ຜູ້ເບິ່ງແຍງລະບົບ"
-
-#. module: crm
-#: model:ir.model,name:crm.model_crm_lead
-msgid "Lead/Opportunity"
-msgstr "ຜູ້ມຸ່ງຫວັງ/ໂອກາດ"
+msgid ""
+"Lead/Opportunities automatic assignment is limited to managers or "
+"administrators"
+msgstr "ການມອບໝາຍຜູ້ມຸ່ງຫວັງ/ໂອກາດແບບອັດຕະໂນມັດແມ່ນຈຳກັດໄວ້ສຳລັບຜູ້ຈັດການ ຫຼື ຜູ້ເບິ່ງແຍງລະບົບ"
 
 #. module: crm
 #: model:mail.message.subtype,description:crm.mt_lead_create
@@ -2021,6 +2178,11 @@ msgid "Leads (30 days)"
 msgstr "ລູກຄ້າເປົ້າໝາຍ (30 ວັນ)"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team_member__lead_day_count
+msgid "Leads (last 24h)"
+msgstr ""
+
+#. module: crm
 #: model:ir.actions.act_window,name:crm.action_report_crm_lead_salesteam
 #: model:ir.actions.act_window,name:crm.crm_opportunity_report_action_lead
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_graph_lead
@@ -2030,11 +2192,14 @@ msgstr "ການວິເຄາະ ລູກຄ້າເປົ້າໝາຍ"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.action_report_crm_lead_salesteam
-msgid "Leads Analysis allows you to check different CRM related information like the treatment delays or number of leads per state. You can sort out your leads analysis by different groups to get accurate grained analysis."
+msgid ""
+"Leads Analysis allows you to check different CRM related information like "
+"the treatment delays or number of leads per state. You can sort out your "
+"leads analysis by different groups to get accurate grained analysis."
 msgstr ""
-"ການວິເຄາະ ລູກຄ້າເປົ້າໝາຍ ຊ່ວຍໃຫ້ທ່ານກວດສອບຂໍ້ມູນຕ່າງໆ ທີ່ກ່ຽວຂ້ອງກັບ CRM ເຊັ່ນ ຄວາມຊັກຊ້າໃນການຈັດກາ"
-"ນ ຫຼື ຈຳນວນຂອງ ລູກຄ້າເປົ້າໝາຍ ຕາມແຕ່ລະສະຖານະ. ທ່ານສາມາດຈັດລຽງການວິເຄາະ ລູກຄ້າເປົ້າໝາຍ ຕາມກຸ່ມ"
-"ຕ່າງໆ ເພື່ອໃຫ້ໄດ້ການວິເຄາະທີ່ລະອຽດ ແລະ ຊັດເຈນ."
+"ການວິເຄາະ ລູກຄ້າເປົ້າໝາຍ ຊ່ວຍໃຫ້ທ່ານກວດສອບຂໍ້ມູນຕ່າງໆ ທີ່ກ່ຽວຂ້ອງກັບ CRM ເຊັ່ນ "
+"ຄວາມຊັກຊ້າໃນການຈັດການ ຫຼື ຈຳນວນຂອງ ລູກຄ້າເປົ້າໝາຍ ຕາມແຕ່ລະສະຖານະ. "
+"ທ່ານສາມາດຈັດລຽງການວິເຄາະ ລູກຄ້າເປົ້າໝາຍ ຕາມກຸ່ມຕ່າງໆ ເພື່ອໃຫ້ໄດ້ການວິເຄາະທີ່ລະອຽດ ແລະ ຊັດເຈນ."
 
 #. module: crm
 #. odoo-python
@@ -2063,14 +2228,6 @@ msgid "Leads or Opportunities"
 msgstr "ລູກຄ້າເປົ້າໝາຍ ຫຼື ໂອກາດ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_team.py:0
-#: code:addons/crm/models/crm_team_member.py:0
-msgid "Leads team allocation should be done for at least 0.2 or maximum 30 work days, not %.2f."
-msgstr ""
-"ການຈັດສັນທີມງານ ລູກຄ້າເປົ້າໝາຍ ຄວນເຮັດຢ່າງໜ້ອຍ 0.2 ຫຼື ສູງສຸດ 30 ວັນເຮັດວຽກ, ບໍ່ແມ່ນ %.2f."
-
-#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 msgid "Leads that are assigned to me"
 msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ມອບໝາຍໃຫ້ຂ້ອຍ"
@@ -2082,9 +2239,10 @@ msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ຍັງບໍ່�
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
-msgid "Leads that you selected that have duplicates. If the list is empty, it means that no duplicates were found"
-msgstr ""
-"ລູກຄ້າເປົ້າໝາຍ ທີ່ທ່ານເລືອກມີຂໍ້ມູນທີ່ຊ້ຳກັນ. ຖ້າລາຍການວ່າງເປົ່າ, ໝາຍຄວາມວ່າບໍ່ພົບຂໍ້ມູນຊ້ຳ"
+msgid ""
+"Leads that you selected that have duplicates. If the list is empty, it means "
+"that no duplicates were found"
+msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ທ່ານເລືອກມີຂໍ້ມູນທີ່ຊ້ຳກັນ. ຖ້າລາຍການວ່າງເປົ່າ, ໝາຍຄວາມວ່າບໍ່ພົບຂໍ້ມູນຊ້ຳ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_lead2opportunity_partner_mass
@@ -2103,9 +2261,21 @@ msgstr "ຈຳນວນ ລູກຄ້າເປົ້າໝາຍ/ໂອກາ�
 
 #. module: crm
 #. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Learn More"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "Let's <b>Schedule an Activity.</b>"
 msgstr "ມາ <b>ວາງແຜນກິດຈະກຳ</b> ນຳກັນ"
+
+#. module: crm
+#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action
+#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action_team
+msgid "Let's get to work!"
+msgstr ""
 
 #. module: crm
 #. odoo-javascript
@@ -2121,15 +2291,28 @@ msgstr "ເຊື່ອມຕໍ່ກັບລູກຄ້າທີ່ມີຢ
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__partner_id
-msgid "Linked partner (optional). Usually created when converting the lead. You can find a partner by its Name, TIN, Email or Internal Reference."
+msgid ""
+"Linked partner (optional). Usually created when converting the lead. You can "
+"find a partner by its Name, TIN, Email or Internal Reference."
 msgstr ""
-"ຄູ່ຄ້າທີ່ເຊື່ອມໂຍງ (ທາງເລືອກ). ປົກກະຕິແລ້ວຈະຖືກສ້າງຂຶ້ນເມື່ອປ່ຽນຈາກ ລູກຄ້າເປົ້າໝາຍ. ທ່ານສາມາດຄົ້ນຫາຄູ່ຄ້າ"
-"ດ້ວຍ ຊື່, ເລກປະຈຳຕົວຜູ້ເສຍພາສີ, ອີເມວ ຫຼື ລະຫັດອ້າງອີງພາຍໃນ."
+"ຄູ່ຄ້າທີ່ເຊື່ອມໂຍງ (ທາງເລືອກ). ປົກກະຕິແລ້ວຈະຖືກສ້າງຂຶ້ນເມື່ອປ່ຽນຈາກ ລູກຄ້າເປົ້າໝາຍ. "
+"ທ່ານສາມາດຄົ້ນຫາຄູ່ຄ້າດ້ວຍ ຊື່, ເລກປະຈຳຕົວຜູ້ເສຍພາສີ, ອີເມວ ຫຼື ລະຫັດອ້າງອີງພາຍໃນ."
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team__alias_incoming_local
+msgid "Local-part based incoming detection"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__lang_code
 msgid "Locale Code"
 msgstr "ລະຫັດພາສາ"
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Located in"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_my_activities
@@ -2139,14 +2322,19 @@ msgstr "ເບິ່ງຄືວ່າບໍ່ມີແຜນການໃດໆ
 #. module: crm
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
-msgid "Looks like nothing is planned. :(<br><br><i>Tip: Schedule activities to keep track of everything you have to do!</i>"
+msgid ""
+"Looks like nothing is planned. :(<br><br><i>Tip: Schedule activities to keep "
+"track of everything you have to do!</i>"
 msgstr ""
-"ເບິ່ງຄືວ່າບໍ່ມີແຜນການໃດໆ. :(<br><br><i>ຄຳແນະນຳ: ວາງແຜນກິດຈະກຳເພື່ອຕິດຕາມທຸກຢ່າງທີ່ທ່ານຕ້ອງເຮັ"
-"ດ!</i>"
+"ເບິ່ງຄືວ່າບໍ່ມີແຜນການໃດໆ. :(<br><br><i>ຄຳແນະນຳ: ວາງແຜນກິດຈະກຳເພື່ອຕິດຕາມທຸກຢ່າງທີ່ທ່ານຕ້ອງເຮັດ!"
+"</i>"
 
 #. module: crm
+#: model:ir.model.fields.selection,name:crm.selection__crm_activity_report__won_status__lost
+#: model:ir.model.fields.selection,name:crm.selection__crm_lead__won_status__lost
+#: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
+#: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_kanban_forecast
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
@@ -2195,9 +2383,17 @@ msgid "Low"
 msgstr "ຕ່ຳ"
 
 #. module: crm
-#: model:mail.activity.type,name:crm.mail_activity_demo_make_quote
-msgid "Make Quote"
-msgstr "ສ້າງໃບສະເໜີລາຄາ"
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_kanban/crm_column_progress.xml:0
+msgid "MRR"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
+msgid ""
+"Make and receive calls from Odoo with Ringover's dialer. Track calls, SMS "
+"messages, and get AI-powered transcripts of your conversations."
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -2205,11 +2401,21 @@ msgid "Manage Recurring Plans"
 msgstr "ຈັດການແຜນການທີ່ເກີດຂຶ້ນຊ້ຳ"
 
 #. module: crm
-#: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_action
-msgid "Manual assign allow to trigger assignment from team form view using an action button. Automatic configures a cron running repeatedly assignment in all teams."
+#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
+msgid ""
+"Manage members or partners. Members get grades and pricelists, partners "
+"allow lead assignment and commission plans."
 msgstr ""
-"ການມອບໝາຍດ້ວຍຕົນເອງ ອະນຸຍາດໃຫ້ເປີດການມອບໝາຍຈາກໜ້າຟອມທີມໂດຍໃຊ້ປຸ່ມຄຳສັ່ງ. ສ່ວນແບບອັດຕະໂນມັດ ຈ"
-"ະຕັ້ງຄ່າໃຫ້ລະບົບເຮັດວຽກຊ້ຳໆ ເພື່ອມອບໝາຍໃຫ້ທຸກໆທີມ."
+
+#. module: crm
+#: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_action
+msgid ""
+"Manual assign allow to trigger assignment from team form view using an "
+"action button. Automatic configures a cron running repeatedly assignment in "
+"all teams."
+msgstr ""
+"ການມອບໝາຍດ້ວຍຕົນເອງ ອະນຸຍາດໃຫ້ເປີດການມອບໝາຍຈາກໜ້າຟອມທີມໂດຍໃຊ້ປຸ່ມຄຳສັ່ງ. ສ່ວນແບບອັດຕະໂນມັດ "
+"ຈະຕັ້ງຄ່າໃຫ້ລະບົບເຮັດວຽກຊ້ຳໆ ເພື່ອມອບໝາຍໃຫ້ທຸກໆທີມ."
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__res_config_settings__crm_auto_assignment_action__manual
@@ -2217,17 +2423,11 @@ msgid "Manually"
 msgstr "ດ້ວຍຕົນເອງ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
 #: model:ir.actions.act_window,name:crm.crm_lead_lost_action
+#: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_leads
+#: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
 msgid "Mark Lost"
 msgstr "ໝາຍວ່າເສຍ"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid "Mark Won"
-msgstr "ໝາຍວ່າຊະນະ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
@@ -2269,6 +2469,16 @@ msgid "Medium:"
 msgstr "ຊ່ອງທາງ:"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__meeting_display_date
+msgid "Meeting Display Date"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__meeting_display_label
+msgid "Meeting Display Label"
+msgstr ""
+
+#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
 msgid "Meeting scheduled at %s"
@@ -2283,9 +2493,23 @@ msgstr "ການປະຊຸມ"
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team_member.py:0
-msgid "Member assignment domain for user %(user)s and team %(team)s is incorrectly formatted"
+msgid ""
+"Member assignment domain for user %(user)s and team %(team)s is incorrectly "
+"formatted"
+msgstr "ການກຳນົດຂອບເຂດສະມາຊິກສຳລັບຜູ້ໃຊ້ %(user)s ແລະ ທີມ %(team)s ແມ່ນຢູ່ໃນຮູບແບບທີ່ບໍ່ຖືກຕ້ອງ"
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_team_member.py:0
+msgid ""
+"Member preferred assignment domain for user %(user)s and team %(team)s is "
+"incorrectly formatted"
 msgstr ""
-"ການກຳນົດຂອບເຂດສະມາຊິກສຳລັບຜູ້ໃຊ້ %(user)s ແລະ ທີມ %(team)s ແມ່ນຢູ່ໃນຮູບແບບທີ່ບໍ່ຖືກຕ້ອງ"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_res_config_settings__module_partnership
+msgid "Membership / Partnership"
+msgstr ""
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.action_merge_opportunities
@@ -2330,17 +2554,6 @@ msgid "Minutes"
 msgstr "ນາທີ"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__mobile
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Mobile"
-msgstr "ມືຖື"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
-msgid "Mobile:"
-msgstr "ມືຖື:"
-
-#. module: crm
 #: model:crm.recurring.plan,name:crm.crm_recurring_plan_monthly
 msgid "Monthly"
 msgstr "ລາຍເດືອນ"
@@ -2358,6 +2571,7 @@ msgstr "ຫຼາຍທີມ"
 #. module: crm
 #: model:ir.actions.act_window,name:crm.crm_lead_action_my_activities
 #: model:ir.ui.menu,name:crm.crm_lead_menu_my_activities
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_my_activities_filter
 msgid "My Activities"
 msgstr "ກິດຈະກຳຂອງຂ້ອຍ"
@@ -2385,7 +2599,8 @@ msgid "My Pipeline"
 msgstr "ຂະບວນການຂາຍ ຂອງຂ້ອຍ"
 
 #. module: crm
-#: model:crm.stage,name:crm.stage_lead1
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0 model:crm.stage,name:crm.stage_lead1
 msgid "New"
 msgstr "ໃໝ່"
 
@@ -2398,12 +2613,6 @@ msgstr "ລູກຄ້າເປົ້າໝາຍ ໃໝ່"
 #: model:ir.model.fields,field_description:crm.field_digest_digest__kpi_crm_lead_created
 msgid "New Leads"
 msgstr "ລູກຄ້າເປົ້າໝາຍ ໃໝ່ໆ"
-
-#. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_team.py:0
-msgid "New Opportunities"
-msgstr "ໂອກາດການຂາຍ ໃໝ່"
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.action_opportunity_form
@@ -2431,19 +2640,15 @@ msgid "Next Activity Type"
 msgstr "ປະເພດກິດຈະກຳຖັດໄປ"
 
 #. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Next Meeting"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "Next Run"
 msgstr "ການເຮັດວຽກຄັ້ງຖັດໄປ"
-
-#. module: crm
-#: model:ir.model.fields.selection,name:crm.selection__crm_lead__kanban_state__green
-msgid "Next activity is planned"
-msgstr "ມີການວາງແຜນກິດຈະກຳຖັດໄປແລ້ວ"
-
-#. module: crm
-#: model:ir.model.fields.selection,name:crm.selection__crm_lead__kanban_state__red
-msgid "Next activity late"
-msgstr "ກິດຈະກຳຖັດໄປ ຊັກຊ້າ"
 
 #. module: crm
 #. odoo-python
@@ -2454,32 +2659,49 @@ msgstr "ບໍ່"
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
+msgid "No Meeting"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
 msgid "No Subject"
 msgstr "ບໍ່ມີຫົວຂໍ້"
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "No allocated leads to %(team_name)s team and its salespersons because no unassigned lead matches its domain."
+msgid ""
+"No allocated leads to %(team_name)s team and its salespersons because no "
+"unassigned lead matches its domain."
 msgstr ""
-"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ທີມ %(team_name)s ແລະ ພະນັກງານຂາຍ ເພາະບໍ່ມີລາຍການທີ່ຍັງບໍ່ໄດ້ມອບໝ"
-"າຍໃດທີ່ກົງກັບເງື່ອນໄຂ."
+"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ທີມ %(team_name)s ແລະ ພະນັກງານຂາຍ "
+"ເພາະບໍ່ມີລາຍການທີ່ຍັງບໍ່ໄດ້ມອບໝາຍໃດທີ່ກົງກັບເງື່ອນໄຂ."
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "No allocated leads to %(team_name)s team because it has no capacity. Add capacity to its salespersons."
+msgid ""
+"No allocated leads to %(team_name)s team because it has no capacity. Add "
+"capacity to its salespersons."
 msgstr ""
-"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ທີມ %(team_name)s ເພາະທີມບໍ່ມີຄວາມສາມາດໃນການຮັບວຽກ. ກະລຸນາເພີ່ມ"
-"ຄວາມສາມາດໃຫ້ກັບພະນັກງານຂາຍ."
+"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ທີມ %(team_name)s ເພາະທີມບໍ່ມີຄວາມສາມາດໃນການຮັບວຽກ. "
+"ກະລຸນາເພີ່ມຄວາມສາມາດໃຫ້ກັບພະນັກງານຂາຍ."
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "No allocated leads to any team or salesperson. Check your Sales Teams and Salespersons configuration as well as unassigned leads."
+msgid ""
+"No allocated leads to any team or salesperson. Check your Sales Teams and "
+"Salespersons configuration as well as unassigned leads."
 msgstr ""
-"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ກັບທີມ ຫຼື ພະນັກງານຂາຍໃດໆ. ກະລຸນາກວດສອບການຕັ້ງຄ່າ ທີມຂາຍ ແລະ ພະນັ"
-"ກງານຂາຍ ລວມທັງລາຍການທີ່ຍັງບໍ່ໄດ້ມອບໝາຍ."
+"ບໍ່ມີການຈັດສັນ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ກັບທີມ ຫຼື ພະນັກງານຂາຍໃດໆ. ກະລຸນາກວດສອບການຕັ້ງຄ່າ ທີມຂາຍ ແລະ "
+"ພະນັກງານຂາຍ ລວມທັງລາຍການທີ່ຍັງບໍ່ໄດ້ມອບໝາຍ."
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "No closing estimate"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_opportunity_report_action
@@ -2488,36 +2710,32 @@ msgid "No data found!"
 msgstr "ບໍ່ພົບຂໍ້ມູນ!"
 
 #. module: crm
-#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action
-#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action_team
-msgid "No data yet!"
-msgstr "ຍັງບໍ່ມີຂໍ້ມູນ!"
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "No detours, no delays - from %(stage_name)s straight to the win! 🚀"
+msgstr ""
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "No lead assigned to salespersons because no unassigned lead matches their domains."
-msgstr ""
-"ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ຖືກມອບໝາຍໃຫ້ພະນັກງານຂາຍ ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂຂອງພວກເຂົາ."
+msgid ""
+"No lead assigned to salespersons because no unassigned lead matches their "
+"domains."
+msgstr "ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ຖືກມອບໝາຍໃຫ້ພະນັກງານຂາຍ ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂຂອງພວກເຂົາ."
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
-msgid "No new lead allocated to %(team_name)s team because no unassigned lead matches its domain."
-msgstr ""
-"ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ໃໝ່ຖືກຈັດສັນໃຫ້ທີມ %(team_name)s ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂ."
+msgid ""
+"No new lead allocated to %(team_name)s team because no unassigned lead "
+"matches its domain."
+msgstr "ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ໃໝ່ຖືກຈັດສັນໃຫ້ທີມ %(team_name)s ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂ."
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_team.py:0
 msgid "No new lead allocated to the teams because no lead match their domains."
-msgstr ""
-"ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ໃໝ່ຖືກຈັດສັນໃຫ້ກັບທີມຕ່າງໆ ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂ."
-
-#. module: crm
-#: model:ir.model.fields.selection,name:crm.selection__crm_lead__kanban_state__grey
-msgid "No next activity planned"
-msgstr "ບໍ່ມີການວາງແຜນກິດຈະກຳຖັດໄປ"
+msgstr "ບໍ່ມີ ລູກຄ້າເປົ້າໝາຍ ໃໝ່ຖືກຈັດສັນໃຫ້ກັບທີມຕ່າງໆ ເພາະບໍ່ມີລາຍການໃດທີ່ກົງກັບເງື່ອນໄຂ."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lead_action_forecast
@@ -2540,7 +2758,13 @@ msgid "Not enough stock"
 msgstr "ເຄື່ອງໃນສາງບໍ່ພໍ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Not specified"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__description
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Notes"
 msgstr "ໝາຍເຫດ"
 
@@ -2567,9 +2791,10 @@ msgstr "ຈຳນວນຂໍ້ຜິດພາດ"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_res_config_settings__crm_auto_assignment_interval_number
-msgid "Number of interval type between each cron run (e.g. each 2 days or each 4 days)"
-msgstr ""
-"ຈຳນວນໄລຍະຫ່າງລະຫວ່າງການເຮັດວຽກຂອງລະບົບແຕ່ລະຄັ້ງ (ເຊັ່ນ: ທຸກໆ 2 ວັນ ຫຼື ທຸກໆ 4 ວັນ)"
+msgid ""
+"Number of interval type between each cron run (e.g. each 2 days or each 4 "
+"days)"
+msgstr "ຈຳນວນໄລຍະຫ່າງລະຫວ່າງການເຮັດວຽກຂອງລະບົບແຕ່ລະຄັ້ງ (ເຊັ່ນ: ທຸກໆ 2 ວັນ ຫຼື ທຸກໆ 4 ວັນ)"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__lead_all_assigned_month_count
@@ -2577,9 +2802,21 @@ msgid "Number of leads and opportunities assigned this last month."
 msgstr "ຈຳນວນ ລູກຄ້າເປົ້າໝາຍ ແລະ ໂອກາດ ທີ່ຖືກມອບໝາຍໃນເດືອນຜ່ານມາ."
 
 #. module: crm
+#: model:ir.model.fields,help:crm.field_crm_team_member__lead_day_count
+msgid ""
+"Number of leads assigned to this member in the last 24 hours (lost leads "
+"excluded)"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,help:crm.field_crm_team_member__lead_month_count
+msgid "Number of leads assigned to this member in the last 30 days"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_needaction_counter
-msgid "Number of messages which requires an action"
-msgstr "ຈຳນວນຂໍ້ຄວາມທີ່ຕ້ອງການການດຳເນີນການ"
+msgid "Number of messages requiring action"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__message_has_error_counter
@@ -2590,29 +2827,33 @@ msgstr "ຈຳນວນຂໍ້ຄວາມທີ່ມີຂໍ້ຜິດພ
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
 msgid ""
 "Odoo helps you keep track of your sales pipeline to follow\n"
-"                    up potential sales and better forecast your future revenues."
+"                    up potential sales and better forecast your future "
+"revenues."
 msgstr ""
 "Odoo ຊ່ວຍໃຫ້ທ່ານຕິດຕາມ ຂະບວນການຂາຍ ເພື່ອຕິດຕາມ\n"
 "                    ການຂາຍທີ່ມີໂອກາດ ແລະ ຄາດການລາຍຮັບໃນອະນາຄົດໄດ້ດີຂຶ້ນ."
 
 #. module: crm
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_2
-msgid "Odoo's artificial intelligence engine predicts the success rate of each opportunity based on your history. You can always update the success rate manually, but if you let Odoo do the job the score is updated while the opportunity moves forward in your sales cycle."
+msgid ""
+"Odoo's artificial intelligence engine predicts the success rate of each "
+"opportunity based on your history. You can always update the success rate "
+"manually, but if you let Odoo do the job the score is updated while the "
+"opportunity moves forward in your sales cycle."
 msgstr ""
-"ລະບົບປັນຍາປະດິດ (AI) ຂອງ Odoo ຄາດການອັດຕາຄວາມສຳເລັດຂອງແຕ່ລະໂອກາດ ໂດຍອີງຕາມປະຫວັດຂອງທ່າ"
-"ນ. ທ່ານສາມາດປັບປ່ຽນອັດຕາຄວາມສຳເລັດດ້ວຍຕົນເອງໄດ້ສະເໝີ, ແຕ່ຖ້າໃຫ້ Odoo ຈັດການ ລະບົບຈະປັບປຸງຄະແນ"
-"ນໃຫ້ໂດຍອັດຕະໂນມັດເມື່ອໂອກາດກ້າວໄປສູ່ຂັ້ນຕອນຖັດໄປໃນວົງຈອນການຂາຍ."
+"ລະບົບປັນຍາປະດິດ (AI) ຂອງ Odoo ຄາດການອັດຕາຄວາມສຳເລັດຂອງແຕ່ລະໂອກາດ "
+"ໂດຍອີງຕາມປະຫວັດຂອງທ່ານ. ທ່ານສາມາດປັບປ່ຽນອັດຕາຄວາມສຳເລັດດ້ວຍຕົນເອງໄດ້ສະເໝີ, ແຕ່ຖ້າໃຫ້ Odoo "
+"ຈັດການ ລະບົບຈະປັບປຸງຄະແນນໃຫ້ໂດຍອັດຕະໂນມັດເມື່ອໂອກາດກ້າວໄປສູ່ຂັ້ນຕອນຖັດໄປໃນວົງຈອນການຂາຍ."
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
+msgid "Ongoing"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Open Opportunities"
 msgstr "ໂອກາດການຂາຍ ທີ່ກຳລັງດຳເນີນຢູ່"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
-msgid "Open Opportunity"
-msgstr "ໂອກາດການຂາຍ ທີ່ເປີດຢູ່"
 
 #. module: crm
 #: model:ir.model,name:crm.model_crm_lost_reason
@@ -2620,6 +2861,8 @@ msgid "Opp. Lost Reason"
 msgstr "ເຫດຜົນທີ່ເສຍ ໂອກາດ"
 
 #. module: crm
+#. odoo-python
+#: code:addons/crm/models/res_partner.py:0
 #: model:ir.actions.act_window,name:crm.crm_case_form_view_salesteams_opportunity
 #: model:ir.actions.act_window,name:crm.crm_lead_opportunities
 #: model:ir.model.fields,field_description:crm.field_crm_lead2opportunity_partner__duplicated_lead_ids
@@ -2645,21 +2888,22 @@ msgstr "ການວິເຄາະ ໂອກາດການຂາຍ"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.action_report_crm_opportunity_salesteam
-msgid "Opportunities Analysis gives you an instant access to your opportunities with information such as the expected revenue, planned cost, missed deadlines or the number of interactions per opportunity. This report is mainly used by the sales manager in order to do the periodic review with the channels of the sales pipeline."
+msgid ""
+"Opportunities Analysis gives you an instant access to your opportunities "
+"with information such as the expected revenue, planned cost, missed "
+"deadlines or the number of interactions per opportunity. This report is "
+"mainly used by the sales manager in order to do the periodic review with the "
+"channels of the sales pipeline."
 msgstr ""
-"ການວິເຄາະ ໂອກາດການຂາຍ ຊ່ວຍໃຫ້ທ່ານເຂົ້າເຖິງຂໍ້ມູນໂອກາດຂອງທ່ານໄດ້ທັນທີ ເຊັ່ນ ລາຍຮັບທີ່ຄາດໄວ້, ຕົ້ນທຶນທີ່"
-"ວາງແຜນ, ກຳນົດເວລາທີ່ກາຍກຳນົດ ຫຼື ຈຳນວນການພົວພັນຕໍ່ແຕ່ລະໂອກາດ. ບົດລາຍງານນີ້ສ່ວນໃຫຍ່ແມ່ນໃຊ້ໂດຍຜູ້ຈັດ"
-"ການຝ່າຍຂາຍ ເພື່ອກວດກາຄືນເປັນໄລຍະກັບຊ່ອງທາງຕ່າງໆຂອງ ຂະບວນການຂາຍ."
+"ການວິເຄາະ ໂອກາດການຂາຍ ຊ່ວຍໃຫ້ທ່ານເຂົ້າເຖິງຂໍ້ມູນໂອກາດຂອງທ່ານໄດ້ທັນທີ ເຊັ່ນ ລາຍຮັບທີ່ຄາດໄວ້, "
+"ຕົ້ນທຶນທີ່ວາງແຜນ, ກຳນົດເວລາທີ່ກາຍກຳນົດ ຫຼື ຈຳນວນການພົວພັນຕໍ່ແຕ່ລະໂອກາດ. "
+"ບົດລາຍງານນີ້ສ່ວນໃຫຍ່ແມ່ນໃຊ້ໂດຍຜູ້ຈັດການຝ່າຍຂາຍ ເພື່ອກວດກາຄືນເປັນໄລຍະກັບຊ່ອງທາງຕ່າງໆຂອງ "
+"ຂະບວນການຂາຍ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_graph_forecast
 msgid "Opportunities Forecast"
 msgstr "ການຄາດການ ໂອກາດການຂາຍ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__opportunities_amount
-msgid "Opportunities Revenues"
-msgstr "ລາຍຮັບຈາກ ໂອກາດການຂາຍ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_digest_digest__kpi_crm_opportunities_won
@@ -2676,8 +2920,6 @@ msgstr "ໂອກາດການຂາຍ ທີ່ມອບໝາຍໃຫ້�
 #: model:ir.model.fields,field_description:crm.field_calendar_event__opportunity_id
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__lead_id
 #: model:ir.model.fields,field_description:crm.field_crm_lead__name
-#: model:ir.model.fields,field_description:crm.field_res_partner__opportunity_count
-#: model:ir.model.fields,field_description:crm.field_res_users__opportunity_count
 #: model:ir.model.fields.selection,name:crm.selection__crm_activity_report__lead_type__opportunity
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__type__opportunity
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
@@ -2686,6 +2928,12 @@ msgstr "ໂອກາດການຂາຍ ທີ່ມອບໝາຍໃຫ້�
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Opportunity"
 msgstr "ໂອກາດການຂາຍ"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_res_partner__opportunity_count
+#: model:ir.model.fields,field_description:crm.field_res_users__opportunity_count
+msgid "Opportunity Count"
+msgstr ""
 
 #. module: crm
 #: model:mail.message.subtype,name:crm.mt_lead_create
@@ -2732,16 +2980,19 @@ msgid "Opportunity won"
 msgstr "ໂອກາດການຂາຍ ຊະນະແລ້ວ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
+msgid "Opportunity's Name"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_force_thread_id
-msgid "Optional ID of a thread (record) to which all incoming messages will be attached, even if they did not reply to it. If set, this will disable the creation of new records completely."
+msgid ""
+"Optional ID of a thread (record) to which all incoming messages will be "
+"attached, even if they did not reply to it. If set, this will disable the "
+"creation of new records completely."
 msgstr ""
 "ລະຫັດ ID ເສີມຂອງຫົວຂໍ້ (record) ທີ່ຂໍ້ຄວາມຂາເຂົ້າທັງໝົດຈະຖືກແນບໃສ່, ເຖິງແມ່ນວ່າຈະບໍ່ໄດ້ຕອບກັບກໍຕາມ. "
 "ຖ້າຕັ້ງຄ່າໄວ້, ລະບົບຈະປິດການສ້າງຂໍ້ມູນໃໝ່ທັງໝົດ."
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
-msgid "Organization / Contact"
-msgstr "ອົງກອນ / ຜູ້ຕິດຕໍ່"
 
 #. module: crm
 #: model:crm.recurring.plan,name:crm.crm_recurring_plan_over_3_years
@@ -2755,25 +3006,14 @@ msgstr "ຫຼາຍກວ່າ 5 ປີ "
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.crm_lead_action_team_overdue_opportunity
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Overdue Opportunities"
 msgstr "ໂອກາດການຂາຍ ທີ່ກາຍກຳນົດ"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__opportunities_overdue_amount
-msgid "Overdue Opportunities Revenues"
-msgstr "ລາຍຮັບຈາກ ໂອກາດການຂາຍ ທີ່ກາຍກຳນົດ"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
-msgid "Overdue Opportunity"
-msgstr "ໂອກາດການຂາຍ ທີ່ກາຍກຳນົດ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_team__alias_user_id
-msgid "Owner"
-msgstr "ເຈົ້າຂອງ"
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Ownership"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_parent_model_id
@@ -2787,7 +3027,10 @@ msgstr "ລະຫັດ ID ຂອງຫົວຂໍ້ຂໍ້ມູນແມ�
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_parent_model_id
-msgid "Parent model holding the alias. The model holding the alias reference is not necessarily the model given by alias_model_id (example: project (parent_model) and task (model))"
+msgid ""
+"Parent model holding the alias. The model holding the alias reference is not "
+"necessarily the model given by alias_model_id (example: project "
+"(parent_model) and task (model))"
 msgstr ""
 "ໂມເດວແມ່ທີ່ຖືນາມແຝງ. ໂມເດວທີ່ຖືການອ້າງອີງນາມແຝງ ບໍ່ຈຳເປັນຕ້ອງແມ່ນໂມເດວທີ່ໃຫ້ໂດຍ "
 "alias_model_id (ຕົວຢ່າງ: ໂຄງການ (ໂມເດວແມ່) ແລະ ໜ້າວຽກ (ໂມເດວ))"
@@ -2808,8 +3051,24 @@ msgid "Partner is blacklisted"
 msgstr "ຄູ່ຄ້າຢູ່ໃນບັນຊີດຳ"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_optout
+msgid "Pause assignment"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields.selection,name:crm.selection__crm_activity_report__won_status__pending
+#: model:ir.model.fields.selection,name:crm.selection__crm_lead__won_status__pending
+msgid "Pending"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Phew, that took some effort — but you nailed it. Good job!"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__phone
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "Phone"
 msgstr "ໂທລະສັບ"
 
@@ -2819,14 +3078,14 @@ msgid "Phone Blacklisted"
 msgstr "ເບີໂທລະສັບຢູ່ໃນບັນຊີດຳ"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__phone_mobile_search
+msgid "Phone Number"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__phone_state
 msgid "Phone Quality"
 msgstr "ຄຸນນະພາບຂອງສາຍໂທ"
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__phone_mobile_search
-msgid "Phone/Mobile"
-msgstr "ໂທລະສັບ/ມືຖື"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
@@ -2863,12 +3122,6 @@ msgid "Plan Name"
 msgstr "ຊື່ແຜນການ"
 
 #. module: crm
-#. odoo-python
-#: code:addons/crm/models/crm_lead.py:0
-msgid "Please select more than one element (lead or opportunity) from the list view."
-msgstr "ກະລຸນາເລືອກຫຼາຍກວ່າໜຶ່ງລາຍການ (ລູກຄ້າເປົ້າໝາຍ ຫຼື ໂອກາດ) ຈາກໜ້າລາຍການ."
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead_pls_update__pls_fields
 msgid "Pls Fields"
 msgstr "ຟິວ PLS"
@@ -2884,7 +3137,8 @@ msgid ""
 "Policy to post a message on the document using the mailgateway.\n"
 "- everyone: everyone can post\n"
 "- partners: only authenticated partners\n"
-"- followers: only followers of the related document or members of following channels\n"
+"- followers: only followers of the related document or members of following "
+"channels\n"
 msgstr ""
 "ນະໂຍບາຍໃນການໂພສຂໍ້ຄວາມໃສ່ເອກະສານໂດຍໃຊ້ mailgateway.\n"
 "- ທຸກຄົນ: ທຸກຄົນສາມາດໂພສໄດ້\n"
@@ -2914,8 +3168,12 @@ msgstr "ປ້າຍຊື່ຟິວ ການໃຫ້ຄະແນນ ລູ�
 #. module: crm
 #: model:ir.actions.server,name:crm.website_crm_score_cron_ir_actions_server
 msgid "Predictive Lead Scoring: Recompute Automated Probabilities"
+msgstr "ການໃຫ້ຄະແນນ ລູກຄ້າເປົ້າໝາຍ ແບບຄາດການ: ຄິດໄລ່ຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດຄືນໃໝ່"
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_domain_preferred
+msgid "Preference assignment Domain"
 msgstr ""
-"ການໃຫ້ຄະແນນ ລູກຄ້າເປົ້າໝາຍ ແບບຄາດການ: ຄິດໄລ່ຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດຄືນໃໝ່"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__priority
@@ -2946,6 +3204,8 @@ msgstr "ຄວາມເປັນໄປໄດ້:"
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__lead_properties
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Properties"
 msgstr "ຄຸນສົມບັດ"
 
@@ -2988,8 +3248,7 @@ msgstr "ການໃຫ້ຄະແນນ"
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "Ready to boost your sales? Let's have a look at your <b>Pipeline</b>."
-msgstr ""
-"ພ້ອມທີ່ຈະເພີ່ມຍອດຂາຍຂອງທ່ານແລ້ວບໍ? ມາເບິ່ງ <b>ຂະບວນການຂາຍ</b> ຂອງທ່ານກັນເລີຍ."
+msgstr "ພ້ອມທີ່ຈະເພີ່ມຍອດຂາຍຂອງທ່ານແລ້ວບໍ? ມາເບິ່ງ <b>ຂະບວນການຂາຍ</b> ຂອງທ່ານກັນເລີຍ."
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__alias_force_thread_id
@@ -3063,11 +3322,6 @@ msgid "Requirements"
 msgstr "ຂໍ້ກຳນົດ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
-msgid "Reschedule"
-msgstr "ກຳນົດເວລາໃໝ່"
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__activity_user_id
 msgid "Responsible User"
 msgstr "ຜູ້ຮັບຜິດຊອບ"
@@ -3076,6 +3330,17 @@ msgstr "ຜູ້ຮັບຜິດຊອບ"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "Restore"
 msgstr "ກູ້ຄືນ"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
+msgid "Ringover VOIP Phone"
+msgstr ""
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__is_rotting
+#: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
+msgid "Rotting"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_res_config_settings__crm_use_auto_assignment
@@ -3105,9 +3370,6 @@ msgstr "ການຂາຍ"
 #: model:ir.model.fields,field_description:crm.field_crm_lead__team_id
 #: model:ir.model.fields,field_description:crm.field_crm_lead_scoring_frequency__team_id
 #: model:ir.model.fields,field_description:crm.field_crm_merge_opportunity__team_id
-#: model:ir.model.fields,field_description:crm.field_crm_stage__team_id
-#: model:ir.model.fields,field_description:crm.field_res_partner__team_id
-#: model:ir.model.fields,field_description:crm.field_res_users__team_id
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_opportunity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -3126,6 +3388,7 @@ msgid "Sales Team:"
 msgstr "ທີມງານຂາຍ:"
 
 #. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_stage__team_ids
 #: model:ir.ui.menu,name:crm.crm_team_config
 msgid "Sales Teams"
 msgstr "ທີມງານຂາຍຕ່າງໆ"
@@ -3175,9 +3438,21 @@ msgid "Search Opportunities"
 msgstr "ຄົ້ນຫາ ໂອກາດການຂາຍ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.merge_opportunity_form
-msgid "Select Leads/Opportunities"
-msgstr "ເລືອກ ລູກຄ້າເປົ້າໝາຍ/ໂອກາດ"
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "See AI-computed chances details"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
+msgid "Select a Lost Reason..."
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Select at least two Leads/Opportunities from the list to merge them."
+msgstr ""
 
 #. module: crm
 #: model:ir.actions.act_window,name:crm.action_lead_mail_compose
@@ -3193,16 +3468,12 @@ msgstr "ລຳດັບ"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_recurring_plan_action
-msgid "Set Recurring Plans on Opportunities to display the contracts' renewal periodicity<br>(e.g: Monthly, Yearly)."
+msgid ""
+"Set Recurring Plans on Opportunities to display the contracts' renewal "
+"periodicity<br>(e.g: Monthly, Yearly)."
 msgstr ""
-"ຕັ້ງແຜນການທີ່ເກີດຂຶ້ນຊ້ຳໃນ ໂອກາດການຂາຍ ເພື່ອສະແດງຮອບວຽນການຕໍ່ສັນຍາ <br>(ເຊັ່ນ: ລາຍເດືອນ, ລາຍ"
-"ປີ)."
-
-#. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead_lost__set_reason
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_lost_view_form
-msgid "Set a Loss Reason"
-msgstr "ກຳນົດເຫດຜົນທີ່ເສຍ"
+"ຕັ້ງແຜນການທີ່ເກີດຂຶ້ນຊ້ຳໃນ ໂອກາດການຂາຍ ເພື່ອສະແດງຮອບວຽນການຕໍ່ສັນຍາ <br>(ເຊັ່ນ: ລາຍເດືອນ, "
+"ລາຍປີ)."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_stage_action
@@ -3214,6 +3485,11 @@ msgstr "ກຳນົດສະຖານະໃໝ່ໃນ ຂະບວນກາ�
 #: model:ir.ui.menu,name:crm.crm_config_settings_menu
 msgid "Settings"
 msgstr "ການຕັ້ງຄ່າ"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_stage_form
+msgid "Shared with all teams"
+msgstr ""
 
 #. module: crm
 #: model:res.groups,name:crm.group_use_lead
@@ -3254,14 +3530,8 @@ msgstr "ສະແດງສະເພາະ ໂອກາດການຂາຍ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_team__assignment_optout
-#: model:ir.model.fields,field_description:crm.field_crm_team_member__assignment_optout
 msgid "Skip auto assignment"
 msgstr "ຂ້າມການມອບໝາຍອັດຕະໂນມັດ"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_case_tree_view_oppor
-msgid "Snooze 7d"
-msgstr "ເລື່ອນອອກໄປ 7 ວັນ"
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__source_id
@@ -3272,14 +3542,15 @@ msgid "Source"
 msgstr "ແຫຼ່ງທີ່ມາ"
 
 #. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Source is"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid "Source:"
 msgstr "ແຫຼ່ງທີ່ມາ:"
-
-#. module: crm
-#: model:ir.model.fields,help:crm.field_crm_stage__team_id
-msgid "Specific team that uses this stage. Other teams will not be able to see or use this stage."
-msgstr "ທີມສະເພາະທີ່ໃຊ້ສະຖານະນີ້. ທີມອື່ນຈະບໍ່ສາມາດເຫັນ ຫຼື ໃຊ້ສະຖານະນີ້ໄດ້."
 
 #. module: crm
 #. odoo-python
@@ -3335,12 +3606,6 @@ msgstr ""
 "            ຢູ່ໃນຂັ້ນຕອນໃດຂອງວົງຈອນການຂາຍ."
 
 #. module: crm
-#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action
-#: model_terms:ir.actions.act_window,help:crm.crm_activity_report_action_team
-msgid "Start scheduling activities on your opportunities"
-msgstr "ເລີ່ມວາງແຜນກິດຈະກຳໃນ ໂອກາດການຂາຍ ຂອງທ່ານ"
-
-#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__state_id
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "State"
@@ -3358,6 +3623,11 @@ msgstr ""
 "ກາຍກຳນົດ: ວັນຄົບກຳນົດໄດ້ຜ່ານໄປແລ້ວ\n"
 "ມື້ນີ້: ວັນທີກິດຈະກຳແມ່ນມື້ນີ້\n"
 "ວາງແຜນແລ້ວ: ກິດຈະກຳໃນອະນາຄົດ."
+
+#. module: crm
+#: model:ir.model.fields,field_description:crm.field_crm_lead__duration_tracking
+msgid "Status time"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_lead__street
@@ -3391,6 +3661,11 @@ msgid "Subtype"
 msgstr "ປະເພດຍ່ອຍ"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Switch to AI-computed probabilities"
+msgstr ""
+
+#. module: crm
 #: model:ir.model,name:crm.model_ir_config_parameter
 msgid "System Parameter"
 msgstr "ຄ່າກຳນົດຂອງລະບົບ"
@@ -3400,6 +3675,12 @@ msgstr "ຄ່າກຳນົດຂອງລະບົບ"
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_opportunities_filter
 msgid "Tag"
 msgstr "ແທັກ"
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Tagged as"
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_activity_report__tag_ids
@@ -3427,48 +3708,56 @@ msgstr "ສະມາຊິກທີມງານ"
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_merge_summary
 msgid ""
 "The contacts below have been added as followers of this lead\n"
-"                        because they have been contacted less than 30 days ago on"
+"                        because they have been contacted less than 30 days "
+"ago on"
 msgstr ""
 "ລາຍຊື່ຜູ້ຕິດຕໍ່ຂ້າງລຸ່ມນີ້ຖືກເພີ່ມເປັນຜູ້ຕິດຕາມ ລູກຄ້າເປົ້າໝາຍ ນີ້\n"
 "                        ຍ້ອນວ່າພວກເຂົາໄດ້ຖືກຕິດຕໍ່ມາບໍ່ຮອດ 30 ວັນກ່ອນ ໃນວັນທີ"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_id
-msgid "The email address associated with this channel. New emails received will automatically create new leads assigned to the channel."
+msgid ""
+"The email address associated with this channel. New emails received will "
+"automatically create new leads assigned to the channel."
 msgstr ""
-"ອີເມວທີ່ກ່ຽວຂ້ອງກັບຊ່ອງທາງນີ້. ອີເມວໃໝ່ທີ່ໄດ້ຮັບຈະສ້າງເປັນ ລູກຄ້າເປົ້າໝາຍ ໃໝ່ທີ່ມອບໝາຍໃຫ້ກັບຊ່ອງທາງນີ້ໂດຍອັ"
-"ດຕະໂນມັດ."
+"ອີເມວທີ່ກ່ຽວຂ້ອງກັບຊ່ອງທາງນີ້. ອີເມວໃໝ່ທີ່ໄດ້ຮັບຈະສ້າງເປັນ ລູກຄ້າເປົ້າໝາຍ "
+"ໃໝ່ທີ່ມອບໝາຍໃຫ້ກັບຊ່ອງທາງນີ້ໂດຍອັດຕະໂນມັດ."
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "The lead %s cannot be won and lost at the same time."
+msgstr ""
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_model_id
-msgid "The model (Odoo Document Kind) to which this alias corresponds. Any incoming email that does not reply to an existing record will cause the creation of a new record of this model (e.g. a Project Task)"
+msgid ""
+"The model (Odoo Document Kind) to which this alias corresponds. Any incoming "
+"email that does not reply to an existing record will cause the creation of a "
+"new record of this model (e.g. a Project Task)"
 msgstr ""
-"ໂມເດວ (ປະເພດເອກະສານ Odoo) ທີ່ນາມແຝງນີ້ກ່ຽວຂ້ອງ. ອີເມວຂາເຂົ້າໃດໆທີ່ບໍ່ແມ່ນການຕອບກັບຂໍ້ມູນທີ່ມີຢູ່ ຈະເ"
-"ຮັດໃຫ້ເກີດການສ້າງຂໍ້ມູນໃໝ່ໃນໂມເດວນີ້ (ເຊັ່ນ: ໜ້າວຽກໂຄງການ)"
+"ໂມເດວ (ປະເພດເອກະສານ Odoo) ທີ່ນາມແຝງນີ້ກ່ຽວຂ້ອງ. ອີເມວຂາເຂົ້າໃດໆທີ່ບໍ່ແມ່ນການຕອບກັບຂໍ້ມູນທີ່ມີຢູ່ "
+"ຈະເຮັດໃຫ້ເກີດການສ້າງຂໍ້ມູນໃໝ່ໃນໂມເດວນີ້ (ເຊັ່ນ: ໜ້າວຽກໂຄງການ)"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__alias_name
-msgid "The name of the email alias, e.g. 'jobs' if you want to catch emails for <jobs@example.odoo.com>"
+msgid ""
+"The name of the email alias, e.g. 'jobs' if you want to catch emails for "
+"<jobs@example.odoo.com>"
 msgstr ""
 "ຊື່ຂອງນາມແຝງອີເມວ, ເຊັ່ນ 'jobs' ຖ້າທ່ານຕ້ອງການຮັບອີເມວສຳລັບ <jobs@example.odoo.com>"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__partner_name
-msgid "The name of the future partner company that will be created while converting the lead into opportunity"
-msgstr ""
-"ຊື່ຂອງບໍລິສັດຄູ່ຄ້າໃນອະນາຄົດທີ່ຈະຖືກສ້າງຂຶ້ນ ໃນຂະນະທີ່ປ່ຽນຈາກ ລູກຄ້າເປົ້າໝາຍ ເປັນ ໂອກາດການຂາຍ"
+msgid ""
+"The name of the future partner company that will be created while converting "
+"the lead into opportunity"
+msgstr "ຊື່ຂອງບໍລິສັດຄູ່ຄ້າໃນອະນາຄົດທີ່ຈະຖືກສ້າງຂຶ້ນ ໃນຂະນະທີ່ປ່ຽນຈາກ ລູກຄ້າເປົ້າໝາຍ ເປັນ ໂອກາດການຂາຍ"
 
 #. module: crm
 #: model:ir.model.constraint,message:crm.constraint_crm_recurring_plan_check_number_of_months
 msgid "The number of month can't be negative."
 msgstr "ຈຳນວນເດືອນ ບໍ່ສາມາດເປັນຄ່າລົບໄດ້."
-
-#. module: crm
-#: model:ir.model.fields,help:crm.field_crm_team__alias_user_id
-msgid "The owner of records created upon receiving emails on this alias. If this field is not set the system will attempt to find the right owner based on the sender (From) address, or will use the Administrator account if no system user is found for that address."
-msgstr ""
-"ເຈົ້າຂອງຂໍ້ມູນທີ່ຖືກສ້າງຂຶ້ນເມື່ອໄດ້ຮັບອີເມວຜ່ານນາມແຝງນີ້. ຖ້າບໍ່ໄດ້ກຳນົດຟິວນີ້, ລະບົບຈະພະຍາຍາມຊອກຫາເຈົ້າຂອ"
-"ງທີ່ເໝາະສົມໂດຍອີງຕາມທີ່ຢູ່ຜູ້ສົ່ງ (From), ຫຼື ຈະໃຊ້ບັນຊີ Administrator ຖ້າບໍ່ພົບຜູ້ໃຊ້ໃນລະບົບສຳລັບທີ່ຢູ່ນັ້ນ."
 
 #. module: crm
 #: model:ir.model.constraint,message:crm.constraint_crm_lead_check_probability
@@ -3482,26 +3771,29 @@ msgstr "ອັດຕາຄວາມສຳເລັດຖືກຄິດໄລ່
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_pls_update_view_form
-msgid "The success rate is computed based on the stage, but you can add more fields in the statistical analysis."
+msgid ""
+"The success rate is computed based on the stage, but you can add more fields "
+"in the statistical analysis."
 msgstr ""
 "ອັດຕາຄວາມສຳເລັດຖືກຄິດໄລ່ໂດຍອີງຕາມສະຖານະ, ແຕ່ທ່ານສາມາດເພີ່ມຟິວອື່ນໆເຂົ້າໃນການວິເຄາະທາງສະຖິຕິໄດ້."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_opportunity_report_action_lead
 msgid "This analysis shows you how many leads have been created per month."
-msgstr ""
-"ການວິເຄາະນີ້ສະແດງໃຫ້ເຫັນວ່າ ມີ ລູກຄ້າເປົ້າໝາຍ ຈຳນວນເທົ່າໃດທີ່ຖືກສ້າງຂຶ້ນໃນແຕ່ລະເດືອນ."
+msgstr "ການວິເຄາະນີ້ສະແດງໃຫ້ເຫັນວ່າ ມີ ລູກຄ້າເປົ້າໝາຍ ຈຳນວນເທົ່າໃດທີ່ຖືກສ້າງຂຶ້ນໃນແຕ່ລະເດືອນ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_case_kanban_view_leads
-msgid "This bar allows to filter the opportunities based on scheduled activities."
+msgid ""
+"This bar allows to filter the opportunities based on scheduled activities."
 msgstr "ແຖບນີ້ຊ່ວຍໃຫ້ທ່ານສາມາດກັ່ນຕອງ ໂອກາດການຂາຍ ໂດຍອີງຕາມກິດຈະກຳທີ່ວາງແຜນໄວ້."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid "This can be used to automatically assign leads to sales persons based on rules"
-msgstr ""
-"ນີ້ສາມາດໃຊ້ເພື່ອມອບໝາຍ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ພະນັກງານຂາຍໂດຍອັດຕະໂນມັດ ຕາມກົດເກນທີ່ກຳນົດ"
+msgid ""
+"This can be used to automatically assign leads to sales persons based on "
+"rules"
+msgstr "ນີ້ສາມາດໃຊ້ເພື່ອມອບໝາຍ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ພະນັກງານຂາຍໂດຍອັດຕະໂນມັດ ຕາມກົດເກນທີ່ກຳນົດ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -3511,14 +3803,14 @@ msgstr "ນີ້ສາມາດໃຊ້ເພື່ອຄິດໄລ່ຄວ
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 msgid "This email is blacklisted for mass mailings. Click to unblacklist."
-msgstr ""
-"ອີເມວນີ້ຢູ່ໃນບັນຊີດຳສຳລັບການສົ່ງອີເມວຈຳນວນຫຼາຍ. ຄລິກເພື່ອຖອນອອກຈາກບັນຊີດຳ."
+msgstr "ອີເມວນີ້ຢູ່ໃນບັນຊີດຳສຳລັບການສົ່ງອີເມວຈຳນວນຫຼາຍ. ຄລິກເພື່ອຖອນອອກຈາກບັນຊີດຳ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__email_normalized
-msgid "This field is used to search on email address as the primary email field can contain more than strictly an email address."
-msgstr ""
-"ຟິວນີ້ໃຊ້ເພື່ອຄົ້ນຫາທີ່ຢູ່ອີເມວ ເພາະຟິວອີເມວຫຼັກອາດມີຂໍ້ມູນອື່ນນອກເໜືອຈາກທີ່ຢູ່ອີເມວເທົ່ານັ້ນ."
+msgid ""
+"This field is used to search on email address as the primary email field can "
+"contain more than strictly an email address."
+msgstr "ຟິວນີ້ໃຊ້ເພື່ອຄົ້ນຫາທີ່ຢູ່ອີເມວ ເພາະຟິວອີເມວຫຼັກອາດມີຂໍ້ມູນອື່ນນອກເໜືອຈາກທີ່ຢູ່ອີເມວເທົ່ານັ້ນ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__lang_code
@@ -3527,7 +3819,9 @@ msgstr "ຟິວນີ້ໃຊ້ເພື່ອຕັ້ງຄ່າ/ດຶ�
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__campaign_id
-msgid "This is a name that helps you keep track of your different campaign efforts, e.g. Fall_Drive, Christmas_Special"
+msgid ""
+"This is a name that helps you keep track of your different campaign efforts, "
+"e.g. Fall_Drive, Christmas_Special"
 msgstr ""
 "ນີ້ແມ່ນຊື່ທີ່ຊ່ວຍໃຫ້ທ່ານຕິດຕາມຄວາມພະຍາຍາມຂອງແຄມເປນຕ່າງໆ ເຊັ່ນ: Fall_Drive, "
 "Christmas_Special"
@@ -3539,27 +3833,36 @@ msgstr "ນີ້ແມ່ນວິທີການສົ່ງ, ເຊັ່ນ:
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_lead__source_id
-msgid "This is the source of the link, e.g. Search Engine, another domain, or name of email list"
+msgid ""
+"This is the source of the link, e.g. Search Engine, another domain, or name "
+"of email list"
+msgstr "ນີ້ແມ່ນແຫຼ່ງທີ່ມາຂອງລິ້ງ, ເຊັ່ນ: Search Engine, ໂດເມນອື່ນ, ຫຼື ຊື່ຂອງລາຍຊື່ອີເມວ"
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid ""
+"This new lead created by %(creation_source)s was automatically assigned to "
+"team leader %(user_name)s"
 msgstr ""
-"ນີ້ແມ່ນແຫຼ່ງທີ່ມາຂອງລິ້ງ, ເຊັ່ນ: Search Engine, ໂດເມນອື່ນ, ຫຼື ຊື່ຂອງລາຍຊື່ອີເມວ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "This phone number is blacklisted for SMS Marketing. Click to unblacklist."
-msgstr ""
-"ເບີໂທລະສັບນີ້ຢູ່ໃນບັນຊີດຳສຳລັບການຕະຫຼາດຜ່ານ SMS. ຄລິກເພື່ອຖອນອອກຈາກບັນຊີດຳ."
+msgid ""
+"This phone number is blacklisted for SMS Marketing. Click to unblacklist."
+msgstr "ເບີໂທລະສັບນີ້ຢູ່ໃນບັນຊີດຳສຳລັບການຕະຫຼາດຜ່ານ SMS. ຄລິກເພື່ອຖອນອອກຈາກບັນຊີດຳ."
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_stage__fold
-msgid "This stage is folded in the kanban view when there are no records in that stage to display."
-msgstr ""
-"ສະຖານະນີ້ຈະຖືກພັບໄວ້ໃນມຸມມອງ Kanban ເມື່ອບໍ່ມີຂໍ້ມູນໃດໆໃນສະຖານະນັ້ນທີ່ຈະສະແດງ."
+msgid ""
+"This stage is folded in the kanban view when there are no records in that "
+"stage to display."
+msgstr "ສະຖານະນີ້ຈະຖືກພັບໄວ້ໃນມຸມມອງ Kanban ເມື່ອບໍ່ມີຂໍ້ມູນໃດໆໃນສະຖານະນັ້ນທີ່ຈະສະແດງ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
 msgid "This will assign leads to all members. Do you want to proceed?"
-msgstr ""
-"ນີ້ຈະມອບໝາຍ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ກັບສະມາຊິກທຸກຄົນ. ທ່ານຕ້ອງການດຳເນີນການຕໍ່ບໍ?"
+msgstr "ນີ້ຈະມອບໝາຍ ລູກຄ້າເປົ້າໝາຍ ໃຫ້ກັບສະມາຊິກທຸກຄົນ. ທ່ານຕ້ອງການດຳເນີນການຕໍ່ບໍ?"
 
 #. module: crm
 #: model:digest.tip,name:crm.digest_tip_crm_0
@@ -3580,6 +3883,12 @@ msgid "Tip: Do not waste time recording customers' data"
 msgstr "ຄຳແນະນຳ: ຢ່າເສຍເວລາໃນການບັນທຶກຂໍ້ມູນລູກຄ້າດ້ວຍຕົນເອງ"
 
 #. module: crm
+#: model:digest.tip,name:crm.digest_tip_crm_6
+#: model_terms:digest.tip,tip_description:crm.digest_tip_crm_6
+msgid "Tip: Identify Bottlenecks at a glance"
+msgstr ""
+
+#. module: crm
 #: model:digest.tip,name:crm.digest_tip_crm_3
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_3
 msgid "Tip: Manage your pipeline"
@@ -3592,24 +3901,26 @@ msgid "Tip: Opportunity win rate is predicted with AI"
 msgstr "ຄຳແນະນຳ: ອັດຕາການຊະນະຂອງໂອກາດ ແມ່ນຖືກຄາດການດ້ວຍ AI"
 
 #. module: crm
+#: model:digest.tip,name:crm.digest_tip_crm_7
+#: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
+msgid "Tip: Turn Sales Forecasting into Child's Play"
+msgstr ""
+
+#. module: crm
 #: model:digest.tip,name:crm.digest_tip_crm_5
 #: model_terms:digest.tip,tip_description:crm.digest_tip_crm_5
 msgid "Tip: Turn a selection of opportunities into a map"
 msgstr "ຄຳແນະນຳ: ປ່ຽນ ໂອກາດການຂາຍ ທີ່ເລືອກໃຫ້ເປັນແຜນທີ່"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_crm_lead__title
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Title"
-msgstr "ຄຳນຳໜ້າຊື່"
-
-#. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "To prevent data loss, Leads and Opportunities can only be merged by groups of %(max_length)s."
+msgid ""
+"To prevent data loss, Leads and Opportunities can only be merged by groups "
+"of %(max_length)s."
 msgstr ""
-"ເພື່ອປ້ອງກັນຂໍ້ມູນສູນຫາຍ, ລູກຄ້າເປົ້າໝາຍ ແລະ ໂອກາດ ສາມາດຮວມກັນໄດ້ພຽງແຕ່ກຸ່ມລະ %(max_length)s ລ"
-"າຍການ."
+"ເພື່ອປ້ອງກັນຂໍ້ມູນສູນຫາຍ, ລູກຄ້າເປົ້າໝາຍ ແລະ ໂອກາດ ສາມາດຮວມກັນໄດ້ພຽງແຕ່ກຸ່ມລະ %(max_length)s "
+"ລາຍການ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.view_crm_case_leads_filter
@@ -3624,9 +3935,16 @@ msgid "Too expensive"
 msgstr "ແພງເກີນໄປ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-msgid "Tracking"
-msgstr "ການຕິດຕາມ"
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Top Negatives"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "Top Positives"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
@@ -3635,7 +3953,9 @@ msgstr "ຍ້ອນຫຼັງ 12 ເດືອນ"
 
 #. module: crm
 #: model:ir.model.fields,help:crm.field_crm_team__lead_all_assigned_month_exceeded
-msgid "True if the monthly lead assignment count is greater than the maximum assignment limit, false otherwise."
+msgid ""
+"True if the monthly lead assignment count is greater than the maximum "
+"assignment limit, false otherwise."
 msgstr ""
 "ເປັນຈິງ ຖ້າຈຳນວນການມອບໝາຍ ລູກຄ້າເປົ້າໝາຍ ປະຈຳເດືອນສູງກວ່າຂີດຈຳກັດສູງສຸດ, ຖ້າບໍ່ດັ່ງນັ້ນຈະເປັນເທັດ."
 
@@ -3684,11 +4004,6 @@ msgstr "ຍັງບໍ່ໄດ້ມອບໝາຍ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
-msgid "Unassigned Lead"
-msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ຍັງບໍ່ໄດ້ມອບໝາຍ"
-
-#. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.crm_team_view_kanban_dashboard
 msgid "Unassigned Leads"
 msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ຍັງບໍ່ໄດ້ມອບໝາຍຕ່າງໆ"
 
@@ -3725,9 +4040,10 @@ msgstr "ໃຊ້ ລູກຄ້າເປົ້າໝາຍ"
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_lost_reason_action
-msgid "Use Lost Reasons to report on why opportunities are lost (e.g.\"Undercut by competitors\")."
-msgstr ""
-"ໃຊ້ ເຫດຜົນທີ່ເສຍ ເພື່ອລາຍງານວ່າເປັນຫຍັງໂອກາດຈຶ່ງເສຍໄປ (ເຊັ່ນ: \"ຖືກຕັດລາຄາໂດຍຄູ່ແຂ່ງ\")."
+msgid ""
+"Use Lost Reasons to report on why opportunities are lost (e.g.\"Undercut by "
+"competitors\")."
+msgstr "ໃຊ້ ເຫດຜົນທີ່ເສຍ ເພື່ອລາຍງານວ່າເປັນຫຍັງໂອກາດຈຶ່ງເສຍໄປ (ເຊັ່ນ: \"ຖືກຕັດລາຄາໂດຍຄູ່ແຂ່ງ\")."
 
 #. module: crm
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead2opportunity_partner_mass__action__each_exist_or_create
@@ -3738,8 +4054,10 @@ msgstr "ໃຊ້ຄູ່ຄ້າທີ່ມີຢູ່ ຫຼື ສ້າ�
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_lead
 msgid ""
 "Use leads if you need a qualification step before creating an\n"
-"                    opportunity or a customer. It can be a business card you received,\n"
-"                    a contact form filled in your website, or a file of unqualified\n"
+"                    opportunity or a customer. It can be a business card you "
+"received,\n"
+"                    a contact form filled in your website, or a file of "
+"unqualified\n"
 "                    prospects you import, etc."
 msgstr ""
 "ໃຊ້ ລູກຄ້າເປົ້າໝາຍ ຖ້າທ່ານຕ້ອງການຂັ້ນຕອນການຄັດເລືອກກ່ອນທີ່ຈະສ້າງ\n"
@@ -3749,29 +4067,42 @@ msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
-msgid "Use leads if you need a qualification step before creating an opportunity or a customer. It can be a business card you received, a contact form filled in your website, or a file of unqualified prospects you import, etc. Once qualified, the lead can be converted into a business opportunity and/or a new customer in your address book."
+msgid ""
+"Use leads if you need a qualification step before creating an opportunity or "
+"a customer. It can be a business card you received, a contact form filled in "
+"your website, or a file of unqualified prospects you import, etc. Once "
+"qualified, the lead can be converted into a business opportunity and/or a "
+"new customer in your address book."
 msgstr ""
-"ໃຊ້ ລູກຄ້າເປົ້າໝາຍ ຖ້າທ່ານຕ້ອງການຂັ້ນຕອນການຄັດເລືອກກ່ອນທີ່ຈະສ້າງ ໂອກາດການຂາຍ ຫຼື ລູກຄ້າ. ມັນອາດຈະເ"
-"ປັນນາມບັດ, ແບບຟອມຕິດຕໍ່ໃນເວັບໄຊ, ຫຼື ໄຟລ໌ລາຍຊື່ລູກຄ້າທີ່ນຳເຂົ້າ. ເມື່ອຜ່ານການຄັດເລືອກແລ້ວ, ລູກຄ້າເປົ້າໝາ"
-"ຍ ສາມາດປ່ຽນເປັນ ໂອກາດການຂາຍ ແລະ/ຫຼື ລູກຄ້າໃໝ່ໃນສະໝຸດລາຍຊື່ຂອງທ່ານ."
+"ໃຊ້ ລູກຄ້າເປົ້າໝາຍ ຖ້າທ່ານຕ້ອງການຂັ້ນຕອນການຄັດເລືອກກ່ອນທີ່ຈະສ້າງ ໂອກາດການຂາຍ ຫຼື ລູກຄ້າ. "
+"ມັນອາດຈະເປັນນາມບັດ, ແບບຟອມຕິດຕໍ່ໃນເວັບໄຊ, ຫຼື ໄຟລ໌ລາຍຊື່ລູກຄ້າທີ່ນຳເຂົ້າ. ເມື່ອຜ່ານການຄັດເລືອກແລ້ວ, "
+"ລູກຄ້າເປົ້າໝາຍ ສາມາດປ່ຽນເປັນ ໂອກາດການຂາຍ ແລະ/ຫຼື ລູກຄ້າໃໝ່ໃນສະໝຸດລາຍຊື່ຂອງທ່ານ."
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
-msgid "Use the top left <i>Create</i> button, or send an email to"
-msgstr "ໃຊ້ປຸ່ມ <i>ສ້າງ</i> ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ສົ່ງອີເມວຫາ"
+msgid "Use the <i>New</i> button, or send an email to"
+msgstr ""
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "Use the top left <i>Create</i> button, or send an email to %(email_link)s to test the email gateway."
+msgid ""
+"Use the <i>New</i> button, or send an email to %(email_link)s to test the "
+"email gateway."
 msgstr ""
-"ໃຊ້ປຸ່ມ <i>ສ້າງ</i> ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ສົ່ງອີເມວຫາ %(email_link)s ເພື່ອທົດສອບລະບົບຮັບ-ສົ່ງອີເມວ."
+
+#. module: crm
+#: model_terms:digest.tip,tip_description:crm.digest_tip_crm_7
+msgid ""
+"Use the CRM Forecast Kanban to easily define when Opportunities are expected "
+"to be won."
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
-msgid "Use the top left Create button, or configure an email alias to test the email gateway."
+msgid ""
+"Use the New button, or configure an email alias to test the email gateway."
 msgstr ""
-"ໃຊ້ປຸ່ມ ສ້າງ ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ຕັ້ງຄ່ານາມແຝງອີເມວເພື່ອທົດສອບລະບົບຮັບ-ສົ່ງອີເມວ."
 
 #. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_opportunity_report_action
@@ -3807,6 +4138,11 @@ msgstr "ຕົວປ່ຽນ"
 #: model:ir.model.fields.selection,name:crm.selection__crm_lead__priority__3
 msgid "Very High"
 msgstr "ສູງຫຼາຍ"
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "Visible to all"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
@@ -3860,6 +4196,8 @@ msgstr "ມີຫຍັງຜິດພາດເກີດຂຶ້ນ?"
 
 #. module: crm
 #: model:crm.stage,name:crm.stage_lead4
+#: model:ir.model.fields.selection,name:crm.selection__crm_activity_report__won_status__won
+#: model:ir.model.fields.selection,name:crm.selection__crm_lead__won_status__won
 #: model_terms:ir.ui.view,arch_db:crm.crm_activity_report_view_search
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_kanban_forecast
@@ -3874,15 +4212,27 @@ msgid "Won Count"
 msgstr "ຈຳນວນທີ່ຊະນະ"
 
 #. module: crm
-#: model:ir.model.fields,field_description:crm.field_res_users__target_sales_won
-msgid "Won in Opportunities Target"
-msgstr "ເປົ້າໝາຍໂອກາດທີ່ຊະນະ"
+#: model:ir.model.fields,field_description:crm.field_crm_lead__won_status
+msgid "Won/Lost"
+msgstr ""
 
 #. module: crm
 #. odoo-python
 #: code:addons/crm/models/crm_lead.py:0
-msgid "Yeah! Deal of the last 7 days for the team."
-msgstr "ສຸດຍອດ! ຜົນງານການປິດການຂາຍໃນ 7 ວັນຜ່ານມາສຳລັບທີມ."
+msgid "Wow, that was fast. That deal didn’t stand a chance!"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Yay, your first win from %(utm_source_name)s!"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "Yeah! Best deal out of the last 7 days for the team."
+msgstr ""
 
 #. module: crm
 #: model:crm.recurring.plan,name:crm.crm_recurring_plan_yearly
@@ -3899,8 +4249,7 @@ msgstr "ແມ່ນ"
 #. odoo-javascript
 #: code:addons/crm/static/src/js/tours/crm.js:0
 msgid "You can make your opportunity advance through your pipeline from here."
-msgstr ""
-"ທ່ານສາມາດຊຸກຍູ້ ໂອກາດການຂາຍ ຂອງທ່ານໃຫ້ກ້າວໄປຕາມ ຂະບວນການຂາຍ ໄດ້ຈາກບ່ອນນີ້."
+msgstr "ທ່ານສາມາດຊຸກຍູ້ ໂອກາດການຂາຍ ຂອງທ່ານໃຫ້ກ້າວໄປຕາມ ຂະບວນການຂາຍ ໄດ້ຈາກບ່ອນນີ້."
 
 #. module: crm
 #. odoo-python
@@ -3921,15 +4270,34 @@ msgid "You just beat your personal record for the past 7 days."
 msgstr "ທ່ານຫາກໍ່ທຳລາຍສະຖິຕິສ່ວນຕົວຂອງທ່ານໃນຮອບ 7 ວັນຜ່ານມາ."
 
 #. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "You just expanded the map! First win in %(country)s."
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.actions.act_window,help:crm.crm_case_form_view_salesteams_opportunity
 msgid ""
 "You will be able to plan meetings and phone calls from\n"
-"                    opportunities, convert them into quotations, attach related\n"
+"                    opportunities, convert them into quotations, attach "
+"related\n"
 "                    documents, track all discussions, and much more."
 msgstr ""
 "ທ່ານຈະສາມາດວາງແຜນການປະຊຸມ ແລະ ການໂທລະສັບຈາກ\n"
 "                    ໂອກາດການຂາຍ, ປ່ຽນໃຫ້ເປັນໃບສະເໜີລາຄາ, ແນບເອກະສານ\n"
 "                    ທີ່ກ່ຽວຂ້ອງ, ຕິດຕາມການສົນທະນາທັງໝົດ ແລະ ອື່ນໆອີກຫຼາຍຢ່າງ."
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "You're on a winning streak. 3 deals in 3 days, congrats!"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "You're on fire! Fifth deal won today 🔥"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -3942,9 +4310,14 @@ msgid "Zip"
 msgstr "ລະຫັດໄປສະນີ"
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
-msgid "e.g. \"0123456789\""
-msgstr "ຕົວຢ່າງ: \"02012345678\""
+#: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
+msgid "alias"
+msgstr ""
+
+#. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
+msgid "at"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
@@ -3953,18 +4326,12 @@ msgid "e.g. \"Monthly\""
 msgstr "ຕົວຢ່າງ: \"ລາຍເດືອນ\""
 
 #. module: crm
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
-msgid "e.g. \"email@address.com\""
-msgstr "ຕົວຢ່າງ: \"email@address.com\""
-
-#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_stage_form
 msgid "e.g. Negotiation"
 msgstr "ຕົວຢ່າງ: ການເຈລະຈາ"
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_lead_view_form
-#: model_terms:ir.ui.view,arch_db:crm.quick_create_opportunity_form
 msgid "e.g. Product Pricing"
 msgstr "ຕົວຢ່າງ: ການຕັ້ງລາຄາສິນຄ້າ"
 
@@ -3979,6 +4346,17 @@ msgid "e.g. https://www.odoo.com"
 msgstr "ຕົວຢ່າງ: https://www.odoo.com"
 
 #. module: crm
+#: model_terms:ir.ui.view,arch_db:crm.sales_team_form_view_in_crm
+msgid "e.g. mycompany.com"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "email address"
+msgstr ""
+
+#. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.res_config_settings_view_form
 msgid "for the leads created as of the"
 msgstr "ສຳລັບ ລູກຄ້າເປົ້າໝາຍ ທີ່ຖືກສ້າງຂຶ້ນຕັ້ງແຕ່ວັນທີ"
@@ -3989,9 +4367,57 @@ msgid "generate opportunities in your pipeline?<br>"
 msgstr "ສ້າງ ໂອກາດການຂາຍ ໃນ ຂະບວນການຂາຍ ຂອງທ່ານບໍ?<br>"
 
 #. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "has value"
+msgstr ""
+
+#. module: crm
+#. odoo-python
+#: code:addons/crm/models/crm_lead.py:0
+msgid "incoming email"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/forecast_kanban/forecast_kanban_column_quick_create.js:0
+msgid "next %s"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "phone number"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "sample data"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "stage"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "team"
+msgstr ""
+
+#. module: crm
 #: model:ir.model.fields,field_description:crm.field_crm_stage__team_count
 msgid "team_count"
 msgstr "ຈຳນວນທີມ"
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "this lead"
+msgstr ""
 
 #. module: crm
 #: model_terms:ir.ui.view,arch_db:crm.crm_action_helper
@@ -4008,3 +4434,569 @@ msgstr "ເຂົ້າສູ່ CRM ຂອງທ່ານ. ທີ່ຢູ່�
 #: code:addons/crm/models/crm_lead.py:0
 msgid "unknown"
 msgstr "ບໍ່ລະບຸ"
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "valid email address"
+msgstr ""
+
+#. module: crm
+#. odoo-javascript
+#: code:addons/crm/static/src/views/crm_form/crm_pls_tooltip_button.xml:0
+msgid "valid phone number"
+msgstr ""
+
+#~ msgid "# Meetings"
+#~ msgstr "# ການປະຊຸມ"
+
+#~ msgid "# Opportunities"
+#~ msgstr "# ໂອກາດ"
+
+#~ msgid "# Overdue Opportunities"
+#~ msgstr "# ໂອກາດທີ່ກາຍກຳນົດ"
+
+#~ msgid "%s and %s"
+#~ msgstr "%s ແລະ %s"
+
+#~ msgid ""
+#~ "<i class=\"fa fa-fw fa-star\" aria-label=\"Opportunities\" role=\"img\" "
+#~ "title=\"Opportunities\"/>"
+#~ msgstr ""
+#~ "<i class=\"fa fa-fw fa-star\" aria-label=\"Opportunities\" role=\"img\" "
+#~ "title=\"ໂອກາດ\"/>"
+
+#~ msgid ""
+#~ "<i class=\"fa fa-gear\" role=\"img\" title=\"Switch to automatic "
+#~ "probability\" aria-label=\"Switch to automatic probability\"/>"
+#~ msgstr ""
+#~ "<i class=\"fa fa-gear\" role=\"img\" "
+#~ "title=\"ປ່ຽນເປັນຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດ\" aria-"
+#~ "label=\"ປ່ຽນເປັນຄວາມເປັນໄປໄດ້ແບບອັດຕະໂນມັດ\"/>"
+
+#~ msgid ""
+#~ "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
+#~ "title=\"By saving this change, the customer email will also be updated.\" "
+#~ "attrs=\"{'invisible': [('partner_email_update', '=', False)]}\"/>"
+#~ msgstr ""
+#~ "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
+#~ "title=\"ເມື່ອບັນທຶກການປ່ຽນແປງນີ້, ອີເມລຂອງລູກຄ້າກໍ່ຈະຖືກອັບເດດນຳ.\" "
+#~ "attrs=\"{'invisible': [('partner_email_update', '=', False)]}\"/>"
+
+#~ msgid ""
+#~ "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
+#~ "title=\"By saving this change, the customer phone number will also be "
+#~ "updated.\" attrs=\"{'invisible': [('partner_phone_update', '=', False)]}"
+#~ "\"/>"
+#~ msgstr ""
+#~ "<span class=\"fa fa-exclamation-triangle text-warning oe_edit_only\" "
+#~ "title=\"ເມື່ອບັນທຶກການປ່ຽນແປງນີ້, ເບີໂທລະສັບຂອງລູກຄ້າກໍ່ຈະຖືກອັບເດດນຳ.\" "
+#~ "attrs=\"{'invisible': [('partner_phone_update', '=', False)]}\"/>"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('calendar_event_count', '&lt;', 2)]}\"> Meetings</span>\n"
+#~ "                                    <span class=\"o_stat_text\" "
+#~ "attrs=\"{'invisible': [('calendar_event_count', '&gt;', 1)]}\"> Meeting</"
+#~ "span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('calendar_event_count', '&lt;', 2)]}\"> ການປະຊຸມ</span>\n"
+#~ "                                    <span class=\"o_stat_text\" "
+#~ "attrs=\"{'invisible': [('calendar_event_count', '&gt;', 1)]}\"> ການປະຊຸມ</"
+#~ "span>"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('duplicate_lead_count', '&lt;', 2)]}\">Similar Leads</span>\n"
+#~ "                                    <span class=\"o_stat_text\" "
+#~ "attrs=\"{'invisible': [('duplicate_lead_count', '&gt;', 1)]}\">Similar "
+#~ "Lead</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('duplicate_lead_count', '&lt;', 2)]}\">ຜູ້ມຸ່ງຫວັງທີ່ຄ້າຍຄືກັນ</span>\n"
+#~ "                                    <span class=\"o_stat_text\" "
+#~ "attrs=\"{'invisible': [('duplicate_lead_count', '&gt;', 1)]}"
+#~ "\">ຜູ້ມຸ່ງຫວັງທີ່ຄ້າຍຄືກັນ</span>"
+
+#~ msgid ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': [('use_leads', '=', "
+#~ "False)]}\">Leads</span>\n"
+#~ "                        <span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('use_leads', '=', True)]}\">Opportunities</span>"
+#~ msgstr ""
+#~ "<span class=\"o_stat_text\" attrs=\"{'invisible': [('use_leads', '=', "
+#~ "False)]}\">ຜູ້ມຸ່ງຫວັງ</span>\n"
+#~ "                        <span class=\"o_stat_text\" attrs=\"{'invisible': "
+#~ "[('use_leads', '=', True)]}\">ໂອກາດ</span>"
+
+#~ msgid "<span class=\"oe_grey p-2 text-nowrap\"> at </span>"
+#~ msgstr "<span class=\"oe_grey p-2 text-nowrap\"> ທີ່ </span>"
+
+#~ msgid ""
+#~ "<span class=\"oe_grey p-2\" groups=\"crm.group_use_recurring_revenues\"> "
+#~ "+ </span>\n"
+#~ "                                        <span class=\"oe_grey p-2\" "
+#~ "groups=\"!crm.group_use_recurring_revenues\"> at </span>"
+#~ msgstr ""
+#~ "<span class=\"oe_grey p-2\" groups=\"crm.group_use_recurring_revenues\"> "
+#~ "+ </span>\n"
+#~ "                                        <span class=\"oe_grey p-2\" "
+#~ "groups=\"!crm.group_use_recurring_revenues\"> ທີ່ </span>"
+
+#~ msgid "<span class=\"oe_grey p-2\"> %</span>"
+#~ msgstr "<span class=\"oe_grey p-2\"> %</span>"
+
+#~ msgid "<span class=\"oe_inline\"> (max) </span>"
+#~ msgstr "<span class=\"oe_inline\"> (ສູງສຸດ) </span>"
+
+#~ msgid "<span class=\"oe_inline\"> / </span>"
+#~ msgstr "<span class=\"oe_inline\"> / </span>"
+
+#~ msgid "<span class=\"text-bg-danger\">Lost</span>"
+#~ msgstr "<span class=\"text-bg-danger\">ເສຍ</span>"
+
+#~ msgid ""
+#~ "<span>Periodically assign leads based on rules</span><br/>\n"
+#~ "                                <span attrs=\"{'invisible': "
+#~ "[('crm_use_auto_assignment', '=', False)]}\">\n"
+#~ "                                    All sales teams will use this setting "
+#~ "by default unless\n"
+#~ "                                    specified otherwise.\n"
+#~ "                                </span>"
+#~ msgstr ""
+#~ "<span>ມອບໝາຍຜູ້ມຸ່ງຫວັງເປັນໄລຍະໂດຍອີງຕາມກົດລະບຽບ</span><br/>\n"
+#~ "                                <span attrs=\"{'invisible': "
+#~ "[('crm_use_auto_assignment', '=', False)]}\">\n"
+#~ "                                    ທຸກທີມຂາຍຈະໃຊ້ການຕັ້ງຄ່ານີ້ເປັນຄ່າເລີ່ມຕົ້ນ "
+#~ "ເວັ້ນເສຍແຕ່\n"
+#~ "                                    ຈະຖືກກຳນົດເປັນຢ່າງອື່ນ.\n"
+#~ "                                </span>"
+
+#~ msgid ""
+#~ "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-"
+#~ "top: 16px; background-color: #F1F1F1; font-family:Verdana, Arial,sans-"
+#~ "serif; color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
+#~ "align=\"center\">\n"
+#~ "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
+#~ "style=\"padding: 24px; background-color: white; color: #454748; border-"
+#~ "collapse:separate;\">\n"
+#~ "<tbody>\n"
+#~ "    <!-- HEADER -->\n"
+#~ "    <tr>\n"
+#~ "        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+#~ "width=\"100%\" style=\"background-color: white; padding: 0; border-"
+#~ "collapse:separate;\">\n"
+#~ "                <tr><td valign=\"middle\">\n"
+#~ "                    <span style=\"font-size: 10px;\">Your Lead/"
+#~ "Opportunity</span><br>\n"
+#~ "                    <span style=\"font-size: 20px; font-weight: bold;\" t-"
+#~ "out=\"object.name or ''\">Interest in your products</span>\n"
+#~ "                </td><td valign=\"middle\" align=\"right\">\n"
+#~ "                    <img t-attf-src=\"/logo.png?"
+#~ "company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; "
+#~ "height: 48px;\" t-att-alt=\"object.company_id.name\">\n"
+#~ "                </td></tr>\n"
+#~ "                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
+#~ "                    <hr width=\"100%\" style=\"background-"
+#~ "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+#~ "size:0px;min-height:1px;line-height:0; margin:4px 0px 32px 0px;\">\n"
+#~ "                </td></tr>\n"
+#~ "            </table>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "    <!-- CONTENT -->\n"
+#~ "    <tr>\n"
+#~ "        <td style=\"min-width: 590px;\">\n"
+#~ "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+#~ "width=\"590\" style=\"min-width: 590px; background-color: white; padding: "
+#~ "0px 8px 0px 8px; border-collapse:separate;\">\n"
+#~ "                <tr>\n"
+#~ "                    <td valign=\"top\" style=\"font-size: 13px;\">\n"
+#~ "                        <div>\n"
+#~ "                            Hi <t t-out=\"object.partner_id and "
+#~ "object.partner_id.name or ''\">Deco Addict</t>,<br><br>\n"
+#~ "                            Welcome to <t t-out=\"object.company_id.name "
+#~ "or ''\">My Company (San Francisco)</t>.\n"
+#~ "                            It's great to meet you! Now that you're on "
+#~ "board, you'll discover what <t t-out=\"object.company_id.name or ''\">My "
+#~ "Company (San Francisco)</t> has to offer. My name is <t t-"
+#~ "out=\"object.user_id.name or ''\">Marc Demo</t> and I'll help you get the "
+#~ "most out of Odoo. Could we plan a quick demo soon?<br>\n"
+#~ "                            Feel free to reach out at any time!<br><br>\n"
+#~ "                            Best,<br>\n"
+#~ "                            <t t-if=\"object.user_id\">\n"
+#~ "                                <b><t t-out=\"object.user_id.name or "
+#~ "''\">Marc Demo</t></b>\n"
+#~ "                                <br>Email: <t t-"
+#~ "out=\"object.user_id.email or ''\">mark.brown23@example.com</t>\n"
+#~ "                                <br>Phone: <t t-"
+#~ "out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+#~ "                            </t>\n"
+#~ "                            <t t-else=\"\">\n"
+#~ "                                <t t-out=\"object.company_id.name or "
+#~ "''\">My Company (San Francisco)</t>\n"
+#~ "                            </t>\n"
+#~ "                        </div>\n"
+#~ "                    </td>\n"
+#~ "                </tr>\n"
+#~ "            </table>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "    <!-- FOOTER -->\n"
+#~ "    <tr>\n"
+#~ "        <td align=\"center\" style=\"min-width: 590px; padding: 0 8px 0 "
+#~ "8px; font-size:11px;\">\n"
+#~ "            <hr width=\"100%\" style=\"background-"
+#~ "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+#~ "size:0px;min-height:1px;line-height:0; margin: 16px 0px 4px 0px;\">\n"
+#~ "            <b t-out=\"object.company_id.name or ''\">My Company (San "
+#~ "Francisco)</b><br>\n"
+#~ "            <div style=\"color: #999999;\">\n"
+#~ "                <t t-out=\"object.company_id.phone or ''\">+1 "
+#~ "650-123-4567</t>\n"
+#~ "                <t t-if=\"object.company_id.email\">\n"
+#~ "                    | <a t-attf-href=\"'mailto:%s' % "
+#~ "{{ object.company_id.email }}\" style=\"text-decoration:none; color: "
+#~ "#999999;\" t-out=\"object.company_id.email or ''\">info@yourcompany.com</"
+#~ "a>\n"
+#~ "                </t>\n"
+#~ "                <t t-if=\"object.company_id.website\">\n"
+#~ "                    | <a t-attf-href=\"'%s' % "
+#~ "{{ object.company_id.website }}\" style=\"text-decoration:none; color: "
+#~ "#999999;\" t-out=\"object.company_id.website or ''\">http://"
+#~ "www.example.com</a>\n"
+#~ "                </t>\n"
+#~ "            </div>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "</tbody>\n"
+#~ "</table>\n"
+#~ "</td></tr>\n"
+#~ "<!-- POWERED BY -->\n"
+#~ "<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "    Powered by <a target=\"_blank\" href=\"https://www.odoo.com?"
+#~ "utm_source=db&amp;utm_medium=email\" style=\"color: #875A7B;\">Odoo</a>\n"
+#~ "</td></tr>\n"
+#~ "</table>\n"
+#~ "        "
+#~ msgstr ""
+#~ "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding-"
+#~ "top: 16px; background-color: #F1F1F1; font-family:Verdana, Arial,sans-"
+#~ "serif; color: #454748; width: 100%; border-collapse:separate;\"><tr><td "
+#~ "align=\"center\">\n"
+#~ "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" width=\"590\" "
+#~ "style=\"padding: 24px; background-color: white; color: #454748; border-"
+#~ "collapse:separate;\">\n"
+#~ "<tbody>\n"
+#~ "    <!-- HEADER -->\n"
+#~ "    <tr>\n"
+#~ "        <td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+#~ "width=\"100%\" style=\"background-color: white; padding: 0; border-"
+#~ "collapse:separate;\">\n"
+#~ "                <tr><td valign=\"middle\">\n"
+#~ "                    <span style=\"font-size: 10px;\">ໂອກາດ/"
+#~ "ລູກຄ້າທີ່ຄາດຫວັງຂອງທ່ານ</span><br>\n"
+#~ "                    <span style=\"font-size: 20px; font-weight: bold;\" t-"
+#~ "out=\"object.name or ''\">ຄວາມສົນໃຈໃນຜະລິດຕະພັນຂອງທ່ານ</span>\n"
+#~ "                </td><td valign=\"middle\" align=\"right\">\n"
+#~ "                    <img t-attf-src=\"/logo.png?"
+#~ "company={{ object.company_id.id }}\" style=\"padding: 0px; margin: 0px; "
+#~ "height: 48px;\" t-att-alt=\"object.company_id.name\">\n"
+#~ "                </td></tr>\n"
+#~ "                <tr><td colspan=\"2\" style=\"text-align:center;\">\n"
+#~ "                    <hr width=\"100%\" style=\"background-"
+#~ "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+#~ "size:0px;min-height:1px;line-height:0; margin:4px 0px 32px 0px;\">\n"
+#~ "                </td></tr>\n"
+#~ "            </table>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "    <!-- CONTENT -->\n"
+#~ "    <tr>\n"
+#~ "        <td style=\"min-width: 590px;\">\n"
+#~ "            <table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" "
+#~ "width=\"590\" style=\"min-width: 590px; background-color: white; padding: "
+#~ "0px 8px 0px 8px; border-collapse:separate;\">\n"
+#~ "                <tr>\n"
+#~ "                    <td valign=\"top\" style=\"font-size: 13px;\">\n"
+#~ "                        <div>\n"
+#~ "                            ສະບາຍດີ <t t-out=\"object.partner_id and "
+#~ "object.partner_id.name or ''\">Deco Addict</t>,<br><br>\n"
+#~ "                            ຍິນດີຕ້ອນຮັບສູ່ <t t-out=\"object.company_id.name "
+#~ "or ''\">My Company (San Francisco)</t>.<br>\n"
+#~ "                            ຍິນດີທີ່ໄດ້ຮູ້ຈັກກັບທ່ານ! ຕອນນີ້ທ່ານໄດ້ເຂົ້າມາເປັນສ່ວນໜຶ່ງແລ້ວ, "
+#~ "ທ່ານຈະໄດ້ພົບກັບສິ່ງທີ່ <t t-out=\"object.company_id.name or ''\">My Company (San "
+#~ "Francisco)</t> ມີໃຫ້ບໍລິການ. ຂ້າພະເຈົ້າຊື່ <t t-out=\"object.user_id.name or "
+#~ "''\">Marc Demo</t> ແລະ ຈະຊ່ວຍໃຫ້ທ່ານນຳໃຊ້ Odoo ໃຫ້ເກີດປະໂຫຍດສູງສຸດ. "
+#~ "ພວກເຮົາສາມາດນັດໝາຍເພື່ອສາທິດການນຳໃຊ້ໂດຍຫຍໍ້ໃນໄວໆນີ້ໄດ້ບໍ່?<br>\n"
+#~ "                            ສາມາດຕິດຕໍ່ສອບຖາມໄດ້ທຸກເວລາ!<br><br>\n"
+#~ "                            ດ້ວຍຄວາມເຄົາລົບ,<br>\n"
+#~ "                            <t t-if=\"object.user_id\">\n"
+#~ "                                <b><t t-out=\"object.user_id.name or "
+#~ "''\">Marc Demo</t></b>\n"
+#~ "                                <br>ອີເມວ: <t t-out=\"object.user_id.email "
+#~ "or ''\">mark.brown23@example.com</t>\n"
+#~ "                                <br>ເບີໂທລະສັບ: <t t-"
+#~ "out=\"object.user_id.phone or ''\">+1 650-123-4567</t>\n"
+#~ "                            </t>\n"
+#~ "                            <t t-else=\"\">\n"
+#~ "                                <t t-out=\"object.company_id.name or "
+#~ "''\">My Company (San Francisco)</t>\n"
+#~ "                            </t>\n"
+#~ "                        </div>\n"
+#~ "                    </td>\n"
+#~ "                </tr>\n"
+#~ "            </table>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "    <!-- FOOTER -->\n"
+#~ "    <tr>\n"
+#~ "        <td align=\"center\" style=\"min-width: 590px; padding: 0 8px 0 "
+#~ "8px; font-size:11px;\">\n"
+#~ "            <hr width=\"100%\" style=\"background-"
+#~ "color:rgb(204,204,204);border:medium none;clear:both;display:block;font-"
+#~ "size:0px;min-height:1px;line-height:0; margin: 16px 0px 4px 0px;\">\n"
+#~ "            <b t-out=\"object.company_id.name or ''\">My Company (San "
+#~ "Francisco)</b><br>\n"
+#~ "            <div style=\"color: #999999;\">\n"
+#~ "                <t t-out=\"object.company_id.phone or ''\">+1 "
+#~ "650-123-4567</t>\n"
+#~ "                <t t-if=\"object.company_id.email\">\n"
+#~ "                    | <a t-attf-href=\"'mailto:%s' % "
+#~ "{{ object.company_id.email }}\" style=\"text-decoration:none; color: "
+#~ "#999999;\" t-out=\"object.company_id.email or ''\">info@yourcompany.com</"
+#~ "a>\n"
+#~ "                </t>\n"
+#~ "                <t t-if=\"object.company_id.website\">\n"
+#~ "                    | <a t-attf-href=\"'%s' % "
+#~ "{{ object.company_id.website }}\" style=\"text-decoration:none; color: "
+#~ "#999999;\" t-out=\"object.company_id.website or ''\">http://"
+#~ "www.example.com</a>\n"
+#~ "                </t>\n"
+#~ "            </div>\n"
+#~ "        </td>\n"
+#~ "    </tr>\n"
+#~ "</tbody>\n"
+#~ "</table>\n"
+#~ "</td></tr>\n"
+#~ "<!-- POWERED BY -->\n"
+#~ "<tr><td align=\"center\" style=\"min-width: 590px;\">\n"
+#~ "    ຂັບເຄື່ອນໂດຍ <a target=\"_blank\" href=\"https://www.odoo.com?"
+#~ "utm_source=db&amp;utm_medium=email\" style=\"color: #875A7B;\">Odoo</a>\n"
+#~ "</td></tr>\n"
+#~ "</table>\n"
+#~ "        "
+
+#~ msgid "Activities Done Target"
+#~ msgstr "ເປົ້າໝາຍກິດຈະກຳທີ່ສຳເລັດ"
+
+#~ msgid "Add Properties"
+#~ msgstr "ເພີ່ມຄຸນສົມບັດ"
+
+#~ msgid "Add next %s"
+#~ msgstr "ເພີ່ມ %s ຕໍ່ໄປ"
+
+#~ msgid "Alias domain"
+#~ msgstr "ໂດເມນນາມແຝງ"
+
+#~ msgid "Blacklisted Phone Is Mobile"
+#~ msgstr "ເບີໂທລະສັບທີ່ຕິດແບລັກລິສແມ່ນເບີມືຖື"
+
+#~ msgid "Call for Demo"
+#~ msgstr "ໂທເພື່ອຂໍເບິ່ງການສາທິດ"
+
+#~ msgid "Configure a custom domain"
+#~ msgstr "ຕັ້ງຄ່າໂດເມນທີ່ກຳນົດເອງ"
+
+#~ msgid "Customer Email"
+#~ msgstr "ອີເມລລູກຄ້າ"
+
+#~ msgid "Do not link to a customer"
+#~ msgstr "ບໍ່ຕ້ອງເຊື່ອມໂຍງຫາລູກຄ້າ"
+
+#~ msgid "Email: Welcome Demo"
+#~ msgstr "ອີເມລ: ຍິນດີຕ້ອນຮັບການສາທິດ"
+
+#~ msgid "Extended Filters"
+#~ msgstr "ຕົວກອງຂະຫຍາຍ"
+
+#~ msgid "Extra Information"
+#~ msgstr "ຂໍ້ມູນເພີ່ມເຕີມ"
+
+#~ msgid "Follow-up Quote"
+#~ msgstr "ຕິດຕາມໃບສະເໜີລາຄາ"
+
+#~ msgid ""
+#~ "For a sales team, there is nothing worse than being dry on leads. "
+#~ "Fortunately, in just a few clicks, you can generate leads specifically "
+#~ "targeted to your needs: company size, industry, etc. To help you test the "
+#~ "feature, we offer you 200 credits for free."
+#~ msgstr ""
+#~ "ສຳລັບທີມຂາຍ, ບໍ່ມີຫຍັງຮ້າຍແຮງໄປກວ່າການຂາດແຄນຜູ້ມຸ່ງຫວັງ. ໂຊກດີທີ່ພຽງແຕ່ບໍ່ເທົ່າໃດຄລິກ, "
+#~ "ທ່ານສາມາດສ້າງຜູ້ມຸ່ງຫວັງທີ່ກຳນົດເປົ້າໝາຍຕາມຄວາມຕ້ອງການຂອງທ່ານ: ຂະໜາດບໍລິສັດ, ອຸດສາຫະກຳ ແລະ "
+#~ "ອື່ນໆ. ເພື່ອຊ່ວຍໃຫ້ທ່ານທົດລອງໃຊ້ງານ, ພວກເຮົາໃຫ້ 200 ເຄຣດິດຟຣີ."
+
+#~ msgid "Group By"
+#~ msgstr "ຈັດກຸ່ມໂດຍ"
+
+#~ msgid ""
+#~ "If set, this Sales Team will be used for sales and assignments related to "
+#~ "this partner"
+#~ msgstr "ຖ້າຕັ້ງຄ່າໄວ້, ທີມຂາຍນີ້ຈະຖືກໃຊ້ສຳລັບການຂາຍ ແລະ ການມອບໝາຍທີ່ກ່ຽວຂ້ອງກັບຄູ່ຄ້ານີ້"
+
+#~ msgid "Include archived"
+#~ msgstr "ລວມເອົາທີ່ຈັດເກັບແລ້ວ"
+
+#~ msgid ""
+#~ "Indicates if a blacklisted sanitized phone number is a mobile number. "
+#~ "Helps distinguish which number is blacklisted             when there is "
+#~ "both a mobile and phone field in a model."
+#~ msgstr ""
+#~ "ບົ່ງບອກວ່າເບີໂທລະສັບທີ່ຕິດແບລັກລິສເປັນເບີມືຖືຫຼືບໍ່. ຊ່ວຍແຍກແຍະວ່າເບີໃດຕິດແບລັກລິສ ເມື່ອມີທັງຟິວມືຖື ແລະ "
+#~ "ໂທລະສັບໃນໂມເດລ."
+
+#~ msgid "Internal Notes"
+#~ msgstr "ບັນທຶກພາຍໃນ"
+
+#~ msgid "Kanban State"
+#~ msgstr "ສະຖານະ Kanban"
+
+#~ msgid "Last Action:"
+#~ msgstr "ການດຳເນີນການຫຼ້າສຸດ:"
+
+#~ msgid "Lead assigned to this member those last 30 days"
+#~ msgstr "ຜູ້ມຸ່ງຫວັງທີ່ຖືກມອບໝາຍໃຫ້ສະມາຊິກຜູ້ນີ້ໃນ 30 ວັນທີ່ຜ່ານມາ"
+
+#~ msgid "Lead/Opportunity"
+#~ msgstr "ຜູ້ມຸ່ງຫວັງ/ໂອກາດ"
+
+#~ msgid ""
+#~ "Leads team allocation should be done for at least 0.2 or maximum 30 work "
+#~ "days, not %.2f."
+#~ msgstr ""
+#~ "ການຈັດສັນທີມງານ ລູກຄ້າເປົ້າໝາຍ ຄວນເຮັດຢ່າງໜ້ອຍ 0.2 ຫຼື ສູງສຸດ 30 ວັນເຮັດວຽກ, ບໍ່ແມ່ນ %.2f."
+
+#~ msgid "Make Quote"
+#~ msgstr "ສ້າງໃບສະເໜີລາຄາ"
+
+#~ msgid "Mark Won"
+#~ msgstr "ໝາຍວ່າຊະນະ"
+
+#~ msgid "Mobile"
+#~ msgstr "ມືຖື"
+
+#~ msgid "Mobile:"
+#~ msgstr "ມືຖື:"
+
+#~ msgid "New Opportunities"
+#~ msgstr "ໂອກາດການຂາຍ ໃໝ່"
+
+#~ msgid "Next activity is planned"
+#~ msgstr "ມີການວາງແຜນກິດຈະກຳຖັດໄປແລ້ວ"
+
+#~ msgid "Next activity late"
+#~ msgstr "ກິດຈະກຳຖັດໄປ ຊັກຊ້າ"
+
+#~ msgid "No data yet!"
+#~ msgstr "ຍັງບໍ່ມີຂໍ້ມູນ!"
+
+#~ msgid "No next activity planned"
+#~ msgstr "ບໍ່ມີການວາງແຜນກິດຈະກຳຖັດໄປ"
+
+#~ msgid "Number of messages which requires an action"
+#~ msgstr "ຈຳນວນຂໍ້ຄວາມທີ່ຕ້ອງການການດຳເນີນການ"
+
+#~ msgid "Open Opportunity"
+#~ msgstr "ໂອກາດການຂາຍ ທີ່ເປີດຢູ່"
+
+#~ msgid "Opportunities Revenues"
+#~ msgstr "ລາຍຮັບຈາກ ໂອກາດການຂາຍ"
+
+#~ msgid "Organization / Contact"
+#~ msgstr "ອົງກອນ / ຜູ້ຕິດຕໍ່"
+
+#~ msgid "Overdue Opportunities Revenues"
+#~ msgstr "ລາຍຮັບຈາກ ໂອກາດການຂາຍ ທີ່ກາຍກຳນົດ"
+
+#~ msgid "Overdue Opportunity"
+#~ msgstr "ໂອກາດການຂາຍ ທີ່ກາຍກຳນົດ"
+
+#~ msgid "Owner"
+#~ msgstr "ເຈົ້າຂອງ"
+
+#~ msgid "Phone/Mobile"
+#~ msgstr "ໂທລະສັບ/ມືຖື"
+
+#~ msgid ""
+#~ "Please select more than one element (lead or opportunity) from the list "
+#~ "view."
+#~ msgstr "ກະລຸນາເລືອກຫຼາຍກວ່າໜຶ່ງລາຍການ (ລູກຄ້າເປົ້າໝາຍ ຫຼື ໂອກາດ) ຈາກໜ້າລາຍການ."
+
+#~ msgid "Reschedule"
+#~ msgstr "ກຳນົດເວລາໃໝ່"
+
+#~ msgid "Select Leads/Opportunities"
+#~ msgstr "ເລືອກ ລູກຄ້າເປົ້າໝາຍ/ໂອກາດ"
+
+#~ msgid "Set a Loss Reason"
+#~ msgstr "ກຳນົດເຫດຜົນທີ່ເສຍ"
+
+#~ msgid "Snooze 7d"
+#~ msgstr "ເລື່ອນອອກໄປ 7 ວັນ"
+
+#~ msgid ""
+#~ "Specific team that uses this stage. Other teams will not be able to see "
+#~ "or use this stage."
+#~ msgstr "ທີມສະເພາະທີ່ໃຊ້ສະຖານະນີ້. ທີມອື່ນຈະບໍ່ສາມາດເຫັນ ຫຼື ໃຊ້ສະຖານະນີ້ໄດ້."
+
+#~ msgid "Start scheduling activities on your opportunities"
+#~ msgstr "ເລີ່ມວາງແຜນກິດຈະກຳໃນ ໂອກາດການຂາຍ ຂອງທ່ານ"
+
+#~ msgid ""
+#~ "The owner of records created upon receiving emails on this alias. If this "
+#~ "field is not set the system will attempt to find the right owner based on "
+#~ "the sender (From) address, or will use the Administrator account if no "
+#~ "system user is found for that address."
+#~ msgstr ""
+#~ "ເຈົ້າຂອງຂໍ້ມູນທີ່ຖືກສ້າງຂຶ້ນເມື່ອໄດ້ຮັບອີເມວຜ່ານນາມແຝງນີ້. ຖ້າບໍ່ໄດ້ກຳນົດຟິວນີ້, "
+#~ "ລະບົບຈະພະຍາຍາມຊອກຫາເຈົ້າຂອງທີ່ເໝາະສົມໂດຍອີງຕາມທີ່ຢູ່ຜູ້ສົ່ງ (From), ຫຼື ຈະໃຊ້ບັນຊີ "
+#~ "Administrator ຖ້າບໍ່ພົບຜູ້ໃຊ້ໃນລະບົບສຳລັບທີ່ຢູ່ນັ້ນ."
+
+#~ msgid "Title"
+#~ msgstr "ຄຳນຳໜ້າຊື່"
+
+#~ msgid "Tracking"
+#~ msgstr "ການຕິດຕາມ"
+
+#~ msgid "Unassigned Lead"
+#~ msgstr "ລູກຄ້າເປົ້າໝາຍ ທີ່ຍັງບໍ່ໄດ້ມອບໝາຍ"
+
+#~ msgid "Use the top left <i>Create</i> button, or send an email to"
+#~ msgstr "ໃຊ້ປຸ່ມ <i>ສ້າງ</i> ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ສົ່ງອີເມວຫາ"
+
+#~ msgid ""
+#~ "Use the top left <i>Create</i> button, or send an email to %(email_link)s "
+#~ "to test the email gateway."
+#~ msgstr ""
+#~ "ໃຊ້ປຸ່ມ <i>ສ້າງ</i> ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ສົ່ງອີເມວຫາ %(email_link)s ເພື່ອທົດສອບລະບົບຮັບ-"
+#~ "ສົ່ງອີເມວ."
+
+#~ msgid ""
+#~ "Use the top left Create button, or configure an email alias to test the "
+#~ "email gateway."
+#~ msgstr "ໃຊ້ປຸ່ມ ສ້າງ ຢູ່ມຸມຊ້າຍເທິງ, ຫຼື ຕັ້ງຄ່ານາມແຝງອີເມວເພື່ອທົດສອບລະບົບຮັບ-ສົ່ງອີເມວ."
+
+#~ msgid "Won in Opportunities Target"
+#~ msgstr "ເປົ້າໝາຍໂອກາດທີ່ຊະນະ"
+
+#~ msgid "Yeah! Deal of the last 7 days for the team."
+#~ msgstr "ສຸດຍອດ! ຜົນງານການປິດການຂາຍໃນ 7 ວັນຜ່ານມາສຳລັບທີມ."
+
+#~ msgid "e.g. \"0123456789\""
+#~ msgstr "ຕົວຢ່າງ: \"02012345678\""
+
+#~ msgid "e.g. \"email@address.com\""
+#~ msgstr "ຕົວຢ່າງ: \"email@address.com\""

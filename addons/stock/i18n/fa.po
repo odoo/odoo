@@ -29,11 +29,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-08-09 11:30+0000\n"
 "Last-Translator: Aliraza Habibitanha <alireza.habibitanha@gmail.com>\n"
-"Language-Team: Persian <https://translate.odoo.com/projects/odoo-19/stock/"
-"fa/>\n"
+"Language-Team: Persian <https://translate.odoo.com/projects/odoo-19/stock/fa/"
+">\n"
 "Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -155,8 +155,8 @@ msgstr ""
 "توان رزرو کرد.\n"
 "* آماده: انتقال آماده پردازش است.\n"
 "(الف) سیاست حمل و نقل \"در اسرع وقت\" است: حداقل یک محصول رزرو شده است.\n"
-"(ب) سیاست حمل و نقل \"وقتی همه محصولات آماده هستند\" است: همه محصولات رزرو شده "
-"اند.\n"
+"(ب) سیاست حمل و نقل \"وقتی همه محصولات آماده هستند\" است: همه محصولات رزرو "
+"شده اند.\n"
 "* انجام شد: انتقال پردازش شده است.\n"
 "* لغو شده: انتقال لغو شده است."
 
@@ -440,8 +440,8 @@ msgstr ""
 "* مجازی: مکان مجازی که برای ایجاد ساختار سلسله‌مراتبی برای انبار شما با تجمیع "
 "مکان‌های زیرمجموعه آن استفاده می‌شود. نمی‌تواند مستقیماً حاوی کالا باشد\n"
 "* داخلی: مکان‌های فیزیکی داخل انبارهای شما،\n"
-"* مشتری: مکان مجازی که نشان‌دهنده مکان مقصد برای کالاهای ارسالی به مشتریان شما "
-"است\n"
+"* مشتری: مکان مجازی که نشان‌دهنده مکان مقصد برای کالاهای ارسالی به مشتریان "
+"شما است\n"
 "* کسری انبار: مکان مجازی که به عنوان طرف مقابل برای عملیات انبارداری انجام "
 "شده جهت اصلاح سطح موجودی (انبارگردانی فیزیکی) عمل می‌کند\n"
 "* تولید: مکان مجازی طرف مقابل برای عملیات تولید. یعنی این مکان قطعات را مصرف "
@@ -620,11 +620,11 @@ msgid ""
 "</div>\n"
 "        "
 msgstr ""
-"<div dir=\"rtl\" style=\"margin: 0px; padding: 0px; font-family: "
-"IRANSansX;\">\n"
+"<div dir=\"rtl\" style=\"margin: 0px; padding: 0px; font-family: IRANSansX;"
+"\">\n"
 "    <p style=\"margin: 0px; padding: 0px; font-size: 13px;\">\n"
-"        <t t-out=\"object.partner_id.name or ''\">احسان امیری</t> سلام،<br/>"
-"<br/>\n"
+"        <t t-out=\"object.partner_id.name or ''\">احسان امیری</t> سلام،<br/"
+"><br/>\n"
 "        خرسندیم که به اطلاع شما برسانیم سفارش شما ارسال شده است.\n"
 "        <t t-if=\"hasattr(object, 'carrier_tracking_ref') and "
 "object.carrier_tracking_ref\">\n"
@@ -634,8 +634,8 @@ msgstr ""
 "                <t t-set=\"multiple_carrier_tracking\" t-"
 "value=\"object.get_multiple_carrier_tracking()\"/>\n"
 "                <t t-if=\"multiple_carrier_tracking\">\n"
-"                    <t t-foreach=\"multiple_carrier_tracking\" t-as=\"line\">"
-"\n"
+"                    <t t-foreach=\"multiple_carrier_tracking\" t-"
+"as=\"line\">\n"
 "                        <br/>\n"
 "                        <a t-att-href=\"line[1]\" target=\"_blank\" t-"
 "out=\"line[0] or ''\"/>\n"
@@ -659,8 +659,8 @@ msgstr ""
 "            <br/>\n"
 "            <div data-o-mail-quote=\"1\">\n"
 "                --<br data-o-mail-quote=\"1\"/>\n"
-"                <t t-out=\"user.signature or ''\" data-o-mail-quote=\"1\">"
-"میکائیل ادمین‌زاده</t>\n"
+"                <t t-out=\"user.signature or ''\" data-o-mail-"
+"quote=\"1\">میکائیل ادمین‌زاده</t>\n"
 "            </div>\n"
 "        </t>\n"
 "    </p>\n"
@@ -709,7 +709,8 @@ msgstr "<span class=\"col-6\">در انتظار</span>"
 #: model_terms:ir.ui.view,arch_db:stock.stock_report_delivery_no_package_section_line
 msgid "<span class=\"ms-1\">Products with no package assigned</span>"
 msgstr ""
-"<span class=\"ms-1\">محصولاتی که بسته‌ای برای آنها در نظر گرفته نشده است</span>"
+"<span class=\"ms-1\">محصولاتی که بسته‌ای برای آنها در نظر گرفته نشده است</"
+"span>"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_package_barcode
@@ -1215,8 +1216,8 @@ msgid ""
 "bins, racks)."
 msgstr ""
 "عملیات مسیر را برای پردازش حرکت محصول در انبار(های) خود اضافه و سفارشی کنید: "
-"به عنوان مثال. تخلیه > کنترل کیفیت > انبار برای محصولات ورودی، انتخاب > "
-"بسته > ارسال برای محصولات خروجی.\n"
+"به عنوان مثال. تخلیه > کنترل کیفیت > انبار برای محصولات ورودی، انتخاب > بسته "
+"> ارسال برای محصولات خروجی.\n"
 "  همچنین می‌توانید استراتژی‌های قرار دادن را در مکان‌های انبار تنظیم کنید تا "
 "محصولات ورودی را فوراً به مکان‌های خاص کودک ارسال کنید (مانند سطل‌های خاص، "
 "قفسه‌ها)."
@@ -1231,8 +1232,8 @@ msgid ""
 "specific child locations straight away (e.g. specific bins, racks)."
 msgstr ""
 "عملیات مسیر را برای پردازش حرکت محصول در انبار(های) خود اضافه و سفارشی کنید: "
-"به عنوان مثال. تخلیه > کنترل کیفیت > انبار برای محصولات ورودی، انتخاب > "
-"بسته > ارسال برای محصولات خروجی. همچنین می‌توانید استراتژی‌های قرار دادن را در "
+"به عنوان مثال. تخلیه > کنترل کیفیت > انبار برای محصولات ورودی، انتخاب > بسته "
+"> ارسال برای محصولات خروجی. همچنین می‌توانید استراتژی‌های قرار دادن را در "
 "مکان‌های انبار تنظیم کنید تا محصولات ورودی را فوراً به مکان‌های خاص کودک ارسال "
 "کنید (مانند سطل‌های خاص، قفسه‌ها)."
 
@@ -1422,8 +1423,8 @@ msgid ""
 "Annual inventory month for products not in a location with a cyclic "
 "inventory date. Set to no month if no automatic annual inventory."
 msgstr ""
-"ماه موجودی سالانه برای محصولاتی که در مکانی با تاریخ موجودی چرخه‌ای نیستند. در "
-"صورت عدم موجودی خودکار سالانه، روی بدون ماه تنظیم کنید."
+"ماه موجودی سالانه برای محصولاتی که در مکانی با تاریخ موجودی چرخه‌ای نیستند. "
+"در صورت عدم موجودی خودکار سالانه، روی بدون ماه تنظیم کنید."
 
 #. module: stock
 #. odoo-python
@@ -1863,7 +1864,8 @@ msgstr ""
 #: model:ir.model.fields,help:stock.field_stock_location__active
 msgid ""
 "By unchecking the active field, you may hide a location without deleting it."
-msgstr "با برداشتن علامت فیلد فعال، ممکن است یک مکان را بدون حذف آن پنهان کنید."
+msgstr ""
+"با برداشتن علامت فیلد فعال، ممکن است یک مکان را بدون حذف آن پنهان کنید."
 
 #. module: stock
 #. odoo-python
@@ -2531,7 +2533,8 @@ msgstr "با استفاده از"
 #. module: stock
 #: model_terms:ir.actions.act_window,help:stock.action_product_stock_view
 msgid "Create some storable products to see their stock info in this view."
-msgstr "برای مشاهده اطلاعات موجودی در این نما، چند محصول قابل ذخیره ایجاد کنید."
+msgstr ""
+"برای مشاهده اطلاعات موجودی در این نما، چند محصول قابل ذخیره ایجاد کنید."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_lot_label_layout__create_uid
@@ -2684,8 +2687,8 @@ msgstr ""
 "در زمینه ای با یک انبار واحد، این شامل کالاهای ذخیره شده در محل انبار این "
 "انبار یا هر یک از فرزندان آن می شود.\n"
 "در محل انبار این فروشگاه یا هر یک از فرزندان آن ذخیره می شود.\n"
-"در غیر این صورت، این شامل کالاهای ذخیره شده در هر مکان انبار با نوع \"داخلی\" "
-"می شود."
+"در غیر این صورت، این شامل کالاهای ذخیره شده در هر مکان انبار با نوع "
+"\"داخلی\" می شود."
 
 #. module: stock
 #: model:ir.model.fields.selection,name:stock.selection__product_label_layout__move_quantity__custom
@@ -2999,8 +3002,8 @@ msgid ""
 "            consumptions, inventories, etc."
 msgstr ""
 "مکان های خود را طوری تعریف کنید که ساختار و سازمان انبار شما را منعکس کند.\n"
-"            Odoo قادر به مدیریت مکان‌های فیزیکی (انبارها، قفسه‌ها، سطلو غیره)، "
-"\n"
+"            Odoo قادر به مدیریت مکان‌های فیزیکی (انبارها، قفسه‌ها، سطلو "
+"غیره)، \n"
 "            مکان‌های شریک (مشتریان، فروشندگان) و مکان‌های مجازی است که همتای\n"
 "            عملیات انبار هستند مانند مصرف سفارشات تولید، موجودی‌ها و غیره."
 
@@ -4105,7 +4108,8 @@ msgstr "یک قابلیت ردیابی کامل از فروشندگان به م�
 msgid ""
 "Give to the more specialized category, a higher priority to have them in top "
 "of the list."
-msgstr "به دسته های تخصصی تر، اولویت بیشتری بدهید تا در بالای لیست قرار بگیرند."
+msgstr ""
+"به دسته های تخصصی تر، اولویت بیشتری بدهید تا در بالای لیست قرار بگیرند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_warehouse__sequence
@@ -4492,8 +4496,8 @@ msgid ""
 "If this is checked only, it will suppose you want to create new Lots/Serial "
 "Numbers, so you can provide them in a text field. "
 msgstr ""
-"اگر فقط علامت زده شود، فرض می‌شود که می‌خواهید سری ساخت/شماره سریال جدیدی ایجاد "
-"کنید، بنابراین می‌توانید آنها را در یک فیلد متنی ارائه کنید. "
+"اگر فقط علامت زده شود، فرض می‌شود که می‌خواهید سری ساخت/شماره سریال جدیدی "
+"ایجاد کنید، بنابراین می‌توانید آنها را در یک فیلد متنی ارائه کنید. "
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_move_line__picking_type_use_existing_lots
@@ -4657,7 +4661,8 @@ msgstr "محموله ی در حال آمدن"
 #. odoo-javascript
 #: code:addons/stock/static/src/client_actions/multi_print.js:0
 msgid "Incorrect type of action submitted as a report, skipping action"
-msgstr "اقدام با نوع نادرست به عنوان گزارش ارسال شده است، اقدام نادیده گرفته شد"
+msgstr ""
+"اقدام با نوع نادرست به عنوان گزارش ارسال شده است، اقدام نادیده گرفته شد"
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_quant__inventory_diff_quantity
@@ -4794,8 +4799,7 @@ msgstr "شماره مرجع داخلی در صورتی که با شماره سر
 #: code:addons/stock/models/product.py:0
 msgid ""
 "Invalid rule's configuration, the following rule causes an endless loop: %s"
-msgstr ""
-"پیکربندی قانون نامعتبر، قانون زیر باعث ایجاد یک حلقه بی‌پایان می‌شود: %s"
+msgstr "پیکربندی قانون نامعتبر، قانون زیر باعث ایجاد یک حلقه بی‌پایان می‌شود: %s"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_quant__inventory_quantity_auto_apply
@@ -6093,8 +6097,8 @@ msgid ""
 "No Stock On Hand. This analysis gives you an overview of the current stock "
 "level of your products."
 msgstr ""
-"موجودی فعلی وجود ندارد. این تحلیل، یک نمای کلی از سطح موجودی فعلی محصولات شما "
-"ارائه می‌دهد."
+"موجودی فعلی وجود ندارد. این تحلیل، یک نمای کلی از سطح موجودی فعلی محصولات "
+"شما ارائه می‌دهد."
 
 #. module: stock
 #. odoo-javascript
@@ -7151,8 +7155,8 @@ msgid ""
 "Press the \"New\" button to define the quantity for a product in your stock "
 "or import quantities from a spreadsheet via the Actions menu"
 msgstr ""
-"با استفاده از دکمه «جدید» مقادیر جدیدی برای محصولات انبار خود وارد کنید یا از "
-"طریق منوی «عملیات» مقادیر را از صفحه گسترده ایمپورت کنید"
+"با استفاده از دکمه «جدید» مقادیر جدیدی برای محصولات انبار خود وارد کنید یا "
+"از طریق منوی «عملیات» مقادیر را از صفحه گسترده ایمپورت کنید"
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__price_unit
@@ -7364,12 +7368,14 @@ msgstr "انتقال محصول (سطر انتقال کوجودی)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "مقدار محصول تایید شد"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr "مقدار محصول به روز شد"
 
@@ -7774,8 +7780,8 @@ msgstr ""
 "مقدار محصولات ورودی برنامه ریزی شده\n"
 "در زمینه‌ای با یک مکان انبار واحد، این شامل کالاهایی است که به این مکان یا هر "
 "یک از فرزندان آن می‌رسند.\n"
-"در زمینه ای با یک انبار واحد، این شامل کالاهایی است که به محل این انبار یا هر "
-"یک از فرزندان آن می رسند.\n"
+"در زمینه ای با یک انبار واحد، این شامل کالاهایی است که به محل این انبار یا "
+"هر یک از فرزندان آن می رسند.\n"
 "در غیر این صورت، این شامل کالاهایی می شود که به هر مکان انبار با نوع "
 "\"داخلی\" می رسند."
 
@@ -7791,10 +7797,10 @@ msgid ""
 "type."
 msgstr ""
 "مقدار محصولات خروجی برنامه ریزی شده\n"
-"در زمینه ای با یک مکان انبار واحد، این شامل کالاهایی است که از این مکان یا هر "
-"یک از فرزندان آن خارج می شوند.\n"
-"در زمینه ای با یک انبار واحد، این شامل کالاهایی است که از محل این انبار یا هر "
-"یک از فرزندان آن خارج می شوند.\n"
+"در زمینه ای با یک مکان انبار واحد، این شامل کالاهایی است که از این مکان یا "
+"هر یک از فرزندان آن خارج می شوند.\n"
+"در زمینه ای با یک انبار واحد، این شامل کالاهایی است که از محل این انبار یا "
+"هر یک از فرزندان آن خارج می شوند.\n"
 "در غیر این صورت، این شامل کالاهایی می شود که از هر مکان انبار با نوع "
 "\"داخلی\" خارج می شوند."
 
@@ -8640,7 +8646,8 @@ msgid ""
 "manually a value here would set it as expected date for all the stock moves."
 msgstr ""
 "زمان برنامه ریزی شده برای پردازش قسمت اول محموله. تنظیم دستی یک مقدار در "
-"اینجا، آن را به عنوان تاریخ مورد انتظار برای همه انتقالات موجودی تعیین می کند."
+"اینجا، آن را به عنوان تاریخ مورد انتظار برای همه انتقالات موجودی تعیین می "
+"کند."
 
 #. module: stock
 #: model:ir.actions.server,name:stock.action_scrap
@@ -8771,8 +8778,7 @@ msgstr "انتخاب پشتیبانی نمی‌شود."
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Sell and purchase products in different units of measure or packagings"
-msgstr ""
-"محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف خرید و فروش کنید"
+msgstr "محصولات را با واحدهای اندازه‌گیری یا بسته‌بندی‌های مختلف خرید و فروش کنید"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
@@ -9556,8 +9562,8 @@ msgid ""
 "Store and retrieve information regarding every Lot/Serial Number (condition, "
 "product info, ...)."
 msgstr ""
-"ذخیره و بازیابی اطلاعات مربوط به هر سری ساخت/شماره سریال (شرایط، اطلاعات محصول"
-"، و...)."
+"ذخیره و بازیابی اطلاعات مربوط به هر سری ساخت/شماره سریال (شرایط، اطلاعات "
+"محصول، و...)."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_res_config_settings__group_stock_multi_locations
@@ -9566,8 +9572,8 @@ msgid ""
 "Store products in specific locations of your warehouse (e.g. bins, racks) "
 "and to track inventory accordingly."
 msgstr ""
-"محصولات را در مکان‌های خاصی از انبار خود ذخیره کنید (مانند سطل‌ها، قفسه‌ها) و بر "
-"این اساس موجودی را ردیابی کنید."
+"محصولات را در مکان‌های خاصی از انبار خود ذخیره کنید (مانند سطل‌ها، قفسه‌ها) و "
+"بر این اساس موجودی را ردیابی کنید."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_putaway_list
@@ -9895,8 +9901,8 @@ msgid ""
 "The procurement quantity will be rounded up to a multiple of this unit/"
 "packaging. If it is not set, it is not rounded."
 msgstr ""
-"تعداد تدارکات به مضربی از این واحد/بسته‌بندی گرد خواهد شد. اگر تنظیم نشده باشد"
-"، گرد نمی‌شود."
+"تعداد تدارکات به مضربی از این واحد/بسته‌بندی گرد خواهد شد. اگر تنظیم نشده "
+"باشد، گرد نمی‌شود."
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
@@ -10043,7 +10049,8 @@ msgid ""
 "This checkbox is just indicative, it doesn't validate or generate any "
 "product moves."
 msgstr ""
-"این چک‌باکس صرفاً اطلاع‌رسانی است و هیچ حرکتی در محصولات را تأیید یا ایجاد نمی‌کند."
+"این چک‌باکس صرفاً اطلاع‌رسانی است و هیچ حرکتی در محصولات را تأیید یا ایجاد "
+"نمی‌کند."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_rule__name
@@ -10617,8 +10624,7 @@ msgstr "مکان های حمل و نقل"
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.res_config_settings_view_form
 msgid "Transport management: organize packs in your fleet, or carriers."
-msgstr ""
-"مدیریت حمل و نقل: بسته‌ها را برای ناوگان یا حمل‌کنندگان سازمان‌دهی کنید."
+msgstr "مدیریت حمل و نقل: بسته‌ها را برای ناوگان یا حمل‌کنندگان سازمان‌دهی کنید."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_warehouse_orderpoint__trigger
@@ -11490,8 +11496,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/stock/models/stock_location.py:0
 msgid "You can't disable locations %s because they still contain products."
-msgstr ""
-"شما نمی‌توانید مکان‌های %s را غیرفعال کنید زیرا هنوز حاوی محصولات هستند."
+msgstr "شما نمی‌توانید مکان‌های %s را غیرفعال کنید زیرا هنوز حاوی محصولات هستند."
 
 #. module: stock
 #. odoo-python
@@ -11624,8 +11629,8 @@ msgid ""
 "You cannot take products from or deliver products to a location of type "
 "\"view\" (%s)."
 msgstr ""
-"شما نمی توانید محصولات را از یک مکان از نوع \"view\" (%s) بگیرید یا محصولات را "
-"تحویل دهید."
+"شما نمی توانید محصولات را از یک مکان از نوع \"view\" (%s) بگیرید یا محصولات "
+"را تحویل دهید."
 
 #. module: stock
 #. odoo-python
@@ -12042,13 +12047,6 @@ msgstr "فیفو"
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_scrap_form_view
 msgid "from location"
 msgstr "از محل"
-
-#. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view

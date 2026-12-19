@@ -26,7 +26,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-02-24 14:12+0000\n"
-"PO-Revision-Date: 2026-12-04 20:33+0000\n"
+"PO-Revision-Date: 2026-12-15 13:44+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-19/base/es/>"
 "\n"
@@ -15494,6 +15494,9 @@ msgid ""
 "User: %(user)s\n"
 "Groups: %(allowed_groups_msg)s"
 msgstr ""
+"\n"
+"Usuario: %(user)s\n"
+"Grupos: %(allowed_groups_msg)s"
 
 #. module: base
 #: model:ir.module.module,description:base.module_sales_team
@@ -15833,7 +15836,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__time_format__%i:%m:%s_%p
 msgid " 1:00:00 PM"
-msgstr ""
+msgstr " 13:00:00 h"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_delivery_mondialrelay
@@ -15882,7 +15885,7 @@ msgstr "%(company_currency_name)s por %(rate_currency_name)s"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "%(date_label)s - %(author)s"
-msgstr ""
+msgstr "%(date_label)s - %(author)s"
 
 #. module: base
 #. odoo-python
@@ -15955,7 +15958,7 @@ msgstr "%s (copia)"
 #. odoo-python
 #: code:addons/base/models/properties_base_definition.py:0
 msgid "%s Properties"
-msgstr ""
+msgstr "Propiedades de %s"
 
 #. module: base
 #. odoo-python
@@ -16070,7 +16073,6 @@ msgstr "'new' está reservado y no se puede usar como ruta."
 #. module: base
 #. odoo-python
 #: code:addons/fields.py:0 code:addons/fields_relational.py:0
-#, fuzzy
 msgid "(Record: %(record)s, User: %(user)s)"
 msgstr "(Registro: %(record)s, Usuario: %(user)s)"
 
@@ -16108,13 +16110,12 @@ msgstr "- %(description)s (%(model)s)"
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "- Only a root company can be set on “%(record)s”. Currently set to “%"
 "(company)s”"
 msgstr ""
-"- Solo puede establecer una compañía principal en “%(record)s”, por el "
-"momento es “%(company)s”."
+"- Solo se puede establecer una empresa principal en «%(record)s». "
+"Actualmente, está establecida en «%(company)s»"
 
 #. module: base
 #. odoo-python
@@ -16123,6 +16124,8 @@ msgid ""
 "- Record is company “%(company)s” while “%(field)s” (%(fname)s: %(values)s) "
 "belongs to another company."
 msgstr ""
+"- El registro es la empresa «%(company)s», mientras que «%(field)s» (%(fname)"
+"s: %(values)s) pertenece a otra empresa."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.report_irmodeloverview
@@ -16185,6 +16188,8 @@ msgid ""
 "- “%(record)s” belongs to company “%(company)s” while “%(field)s” (%"
 "(fname)s: %(values)s) belongs to another company."
 msgstr ""
+"- «%(record)s» pertenece a la empresa «%(company)s», mientras que «%(field)s"
+"» (%(fname)s: %(values)s) pertenece a otra empresa."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_enable_profiling_wizard__duration__days_1
@@ -16265,6 +16270,9 @@ msgid ""
 "                        No Outgoing Servers yet\n"
 "                    </b>"
 msgstr ""
+"<b class=\"o_view_nocontent_smiling_face\">\n"
+"                        Todavía no hay servidores de correo saliente\n"
+"                    </b>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -16303,7 +16311,7 @@ msgstr "<code>dateutil</code> (Módulo Python)"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "<code>env</code>: environment on which the action is triggered"
-msgstr "<code>env</code>: entorno en el que se activa la acción."
+msgstr "<code>env</code>: entorno en el que se activa la acción"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -16312,7 +16320,7 @@ msgid ""
 "specific precision"
 msgstr ""
 "<code>float_compare()</code>: función de utilidad para comparar flotas "
-"basada en una precisión específica."
+"basada en una precisión específica"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -16330,7 +16338,7 @@ msgid ""
 "a void recordset"
 msgstr ""
 "<code>model</code>: modelo del registro en el cual se activa la acción. Es "
-"un conjunto de registros vacío."
+"un conjunto de registros vacío"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
@@ -16598,6 +16606,9 @@ msgid ""
 "                                            Check if they are yours.\n"
 "                                        </span>"
 msgstr ""
+"<span class=\"text-muted\">\n"
+"                                            Comprueba si son tuyos.\n"
+"                                        </span>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
@@ -17172,7 +17183,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "A sequence must only be used with character fields."
-msgstr "Una secuencia solo se debe utilizar con campos de caracteres."
+msgstr "Una secuencia solo debe utilizarse con campos de caracteres."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_partner_merge_automatic_wizard__exclude_contact
@@ -17739,6 +17750,11 @@ msgid ""
 "productive,\n"
 "                responsive and profitable."
 msgstr ""
+"Acme Corporation diseña, desarrolla, integra y mantiene procesos de recursos "
+"humanos y de la cadena\n"
+"                de suministro para que nuestros clientes sean más "
+"productivos,\n"
+"                ágiles y rentables."
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_2
@@ -17748,6 +17764,9 @@ msgid ""
 "Chain processes in order to make our customers more productive, responsive "
 "and profitable."
 msgstr ""
+"Acme Corporation diseña, desarrolla, integra y mantiene procesos de recursos "
+"humanos y de la cadena de suministro para que nuestros clientes sean más "
+"productivos, ágiles y rentables."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_2
@@ -17757,6 +17776,11 @@ msgid ""
 "                with Open Sources software to manage their businesses. Our\n"
 "                consultants are experts in the following areas:"
 msgstr ""
+"Acme Corporation integra ERP para empresas internacionales y ayuda a las "
+"pymes\n"
+"                con software de código abierto para gestionar sus negocios. "
+"Nuestros\n"
+"                consultores son expertos en las siguientes áreas:"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_actions_act_window_view__act_window_id
@@ -17920,7 +17944,7 @@ msgstr "Modelo padre activo"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Actual Code"
-msgstr ""
+msgstr "Código actual"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_sequence__number_next_actual
@@ -17937,7 +17961,7 @@ msgstr "Añadir"
 #: model_terms:ir.ui.view,arch_db:base.view_users_form
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Add API Key"
-msgstr ""
+msgstr "Añadir clave API"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_pos_avatax
@@ -18193,6 +18217,7 @@ msgstr "Añadir"
 #: model:res.partner,website_short_description:base.res_partner_address_31
 msgid "Addison Olson is a mighty sales representative at Acme Corporation."
 msgstr ""
+"Addison Olson es un destacado representante comercial de Acme Corporation."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_31
@@ -19237,8 +19262,8 @@ msgid ""
 "Ambiguous specification for field '%(field)s', only provide one of name, "
 "external id or database id"
 msgstr ""
-"Especificación ambigua para el campo '%(field)s'. Especifique solo el "
-"nombre, el ID externo o el ID de la base de datos."
+"Especificación ambigua para el campo «%(field)s». Especifica solo el nombre, "
+"el ID externo o el ID de la base de datos"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_partner__tz__america/adak
@@ -20197,6 +20222,8 @@ msgid ""
 "An error occurred while evaluating the domain:\n"
 "%(error)s"
 msgstr ""
+"Se ha producido un error al evaluar el dominio:\n"
+"%(error)s"
 
 #. module: base
 #. odoo-python
@@ -20276,6 +20303,11 @@ msgid ""
 "Thanks to the following constraint: %(field_display)s\n"
 "How about archiving the record instead?"
 msgstr ""
+"Otro modelo está utilizando el registro que intentas eliminar.\n"
+"\n"
+"El modelo que lo impide es: %(model_display)s\n"
+"Debido a la siguiente restricción: %(field_display)s\n"
+"¿Prefieres archivar el registro?"
 
 #. module: base
 #. odoo-python
@@ -23236,6 +23268,10 @@ msgid ""
 "                                    the rightmost column (value) contains "
 "the translations"
 msgstr ""
+"Formato CSV: puedes editarlo directamente con tu programa de hojas de "
+"cálculo favorito;\n"
+"                                    la columna situada más a la derecha "
+"(value) contiene las traducciones"
 
 #. module: base
 #: model:res.country,vat_label:base.ar
@@ -23318,7 +23354,7 @@ msgid ""
 "Can not create Many-To-One records indirectly, import the field separately"
 msgstr ""
 "No se puede crear un registro many2one indirectamente. Importe el campo por "
-"separado."
+"separado"
 
 #. module: base
 #. odoo-python
@@ -23448,7 +23484,7 @@ msgstr "¡No se puede duplicar la configuración!"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot grab a lock on records"
-msgstr ""
+msgstr "No es posible bloquear el acceso a los registros"
 
 #. module: base
 #. odoo-python
@@ -23466,7 +23502,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Cannot update a record without specifying its id or xml_id"
-msgstr ""
+msgstr "No se puede actualizar un registro sin especificar su id o xml_id"
 
 #. module: base
 #. odoo-python
@@ -23764,8 +23800,8 @@ msgid ""
 "Changing the type of a field is not yet supported. Please drop it and create "
 "it again!"
 msgstr ""
-"Todavía no es posible cambiar el tipo de un campo. Elimínelo y créelo de "
-"nuevo."
+"Todavía no es posible cambiar el tipo de un campo. ¡Elimínalo y créalo de "
+"nuevo!"
 
 #. module: base
 #. odoo-python
@@ -23804,8 +23840,8 @@ msgstr "Base de impresión de cheques"
 #: model:ir.model.fields,help:base.field_res_users__is_company
 msgid "Check if the contact is a company, otherwise it is a person"
 msgstr ""
-"Marque esta casilla si el contacto es una compañía. En caso contrario, es "
-"una persona."
+"Marca esta casilla si el contacto es una empresa. En caso contrario, es una "
+"persona"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_account_check_printing
@@ -23974,18 +24010,18 @@ msgid ""
 "using its SSL certificate (Recommended)\n"
 "- encryption only: encrypt the data but skip server authentication"
 msgstr ""
-"Elija el esquema de encriptación de la conexión:\n"
-"- Ninguno: Las sesiones SMTP se realizan en texto plano.\n"
-"- TLS (STARTTLS): Se solicita encriptación TLS al inicio de la sesión SMTP "
+"Elige el esquema de encriptación de la conexión:\n"
+"- Ninguno: las sesiones SMTP se realizan en texto plano.\n"
+"- TLS (STARTTLS): se solicita encriptación TLS al inicio de la sesión SMTP "
 "(recomendado).\n"
-"- SSL/TLS: Las sesiones SMTP se encriptan con SSL/TLS a través de un puerto "
+"- SSL/TLS: las sesiones SMTP se encriptan con SSL/TLS a través de un puerto "
 "dedicado (por defecto: 465)\n"
 "\n"
-"Elija una variante adicional para SSL o TLS:\n"
-"- Encriptación y validación: encripte los datos y autentique el servidor con "
+"Elige una variante adicional para SSL o TLS:\n"
+"- Encriptación y validación: encripta los datos y autentica el servidor con "
 "su certificado SSL (recomendado).\n"
-"- Solo encriptación: encripte los datos pero omita la autenticación del "
-"servidor."
+"- Solo encriptación: encripta los datos, pero omite la autenticación del "
+"servidor"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_website_documents
@@ -24142,14 +24178,14 @@ msgstr "Código"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_server_action_history_wizard__code_diff
 msgid "Code Diff"
-msgstr ""
+msgstr "Diferencias del código"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "Code History"
-msgstr ""
+msgstr "Historial del código"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__compute
@@ -24917,8 +24953,8 @@ msgstr "Valor de contexto"
 #: model:ir.model.fields,help:base.field_ir_embedded_actions__context
 msgid "Context dictionary as Python expression, empty by default (Default: {})"
 msgstr ""
-"Diccionario que representa el contexto como una expresión Python, vacío por "
-"defecto (Por defecto: {})."
+"Diccionario que representa el contexto como una expresión Python, vacío de "
+"forma predeterminada (Predeterminado: {})"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_hr_sign
@@ -25026,6 +25062,9 @@ msgid ""
 "have a 'company_id' or 'company_ids' field, and isn't company-dependent "
 "either."
 msgstr ""
+"No se ha podido generar un dominio dependiente de la empresa para el campo "
+"%s. El modelo no tiene un campo 'company_id' o 'company_ids', ni depende de "
+"la empresa."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model__count
@@ -25809,7 +25848,7 @@ msgstr "Vista personalizada"
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_ir_model_fields_name_manual_field
 msgid "Custom fields must have a name that starts with 'x_'!"
-msgstr "Los campos personalizados deben tener un nombre que empiece con 'x_'"
+msgstr "¡Los campos personalizados deben tener un nombre que empiece con «x_»!"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_country__name_position
@@ -26237,7 +26276,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__limit
 msgid "Default limit for the list view"
-msgstr "Límite por defecto para la vista de lista."
+msgstr "Límite predeterminado para la vista de lista"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_report_paperformat__default
@@ -26284,7 +26323,7 @@ msgstr "Eliminar"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_apikeys
 msgid "Delete API key."
-msgstr "Eliminar clave API"
+msgstr "Eliminar clave API."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_access__perm_unlink
@@ -26303,6 +26342,8 @@ msgid ""
 "Deleting the public user is not allowed. Deleting this profile will "
 "compromise critical functionalities."
 msgstr ""
+"No se permite eliminar el usuario público. Eliminar este perfil "
+"comprometería funcionalidades esenciales."
 
 #. module: base
 #. odoo-python
@@ -26367,10 +26408,9 @@ msgid ""
 "Demo data should only be used on test databases!\n"
 "                             Once they are loaded, they cannot be removed!"
 msgstr ""
-"Los datos de demostración solo deben utilizarse en las bases de datos de "
+"Los datos de la demostración solo deben utilizarse en las bases de datos de "
 "prueba.\n"
-"                             Una vez que están cargados, no se pueden "
-"eliminar."
+"                             ¡Una vez cargados, no se pueden eliminar!"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_demo_failure
@@ -27172,6 +27212,7 @@ msgstr "Đồng"
 #: model:res.partner,website_short_description:base.res_partner_address_3
 msgid "Douglas Fletcher is a mighty functional consultant at Acme Corporation"
 msgstr ""
+"Douglas Fletcher es un destacado consultor funcional de Acme Corporation"
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_3
@@ -27605,7 +27646,7 @@ msgstr "Correo electrónico"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_users__email_domain_placeholder
 msgid "Email Domain Placeholder"
-msgstr ""
+msgstr "Texto de ejemplo del dominio de correo electrónico"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_marketing_email_marketing
@@ -27843,7 +27884,7 @@ msgstr "Escriba la descripción y el propósito de la clave."
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_identitycheck_view_form
 msgid "Enter your password"
-msgstr "Introduce tu contraseña"
+msgstr "Ingrese su contraseña"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_website_event_track_gantt
@@ -28816,7 +28857,7 @@ msgstr "Fecha de expiración"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_apikeys_view_kanban
 msgid "Expires on:"
-msgstr ""
+msgstr "Caduca el:"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_report_paperformat__report_ids
@@ -29161,7 +29202,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/fields_relational.py:0
 msgid "Failed to write field %s"
-msgstr ""
+msgstr "No se ha podido escribir en el campo %s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron__failure_count
@@ -29209,8 +29250,8 @@ msgstr "Provincias"
 msgid ""
 "Federal States belong to countries and are part of your contacts' addresses."
 msgstr ""
-"Los estados federales pertenecen a países que son parte de sus direcciones "
-"de contacto"
+"Los estados federales pertenecen a países que son parte de tus direcciones "
+"de contacto."
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_delivery_fedex_rest
@@ -29670,7 +29711,7 @@ msgid ""
 msgstr ""
 "Primer modo de vista en dispositivos móviles y entornos con pantallas "
 "pequeñas (default='kanban'). Si no se puede encontrar entre los modos de "
-"vista disponibles, se usará el mismo modo que para pantallas más grandes."
+"vista disponibles, se usará el mismo modo que para pantallas más grandes"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_account_fiscal_categories_fleet
@@ -29722,7 +29763,7 @@ msgstr "Florería, jardines, flores, naturaleza, verde, belleza, tiendas"
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_address_4
 msgid "Floyd Steward is a mighty analyst at Acme Corporation."
-msgstr ""
+msgstr "Floyd Steward es un destacado analista de Acme Corporation."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_4
@@ -29750,7 +29791,7 @@ msgstr "Folio 27 210 x 330 mm"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Following child actions have warnings: %(children)s"
-msgstr "Las siguientes acciones hijas tienen advertencias: %(children)s"
+msgstr "Las siguientes acciones subordinadas tienen advertencias: %(children)s"
 
 #. module: base
 #. odoo-python
@@ -29759,8 +29800,8 @@ msgid ""
 "Following child actions should have the same groups (%(groups)s): %"
 "(children)s"
 msgstr ""
-"Las acciones siguientes deben tener los mismos grupos (%(groups)s): %"
-"(children)s"
+"Las siguientes acciones subordinadas deben tener los mismos grupos (%(groups)"
+"s): %(children)s"
 
 #. module: base
 #. odoo-python
@@ -29768,7 +29809,8 @@ msgstr ""
 msgid ""
 "Following child actions should have the same model (%(model)s): %(children)s"
 msgstr ""
-"Las acciones siguientes deben tener el mismo modelo (%(model)s): %(children)s"
+"Las siguientes acciones secundarias deben tener el mismo modelo (%(model)s): "
+"%(children)s"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__font
@@ -29855,13 +29897,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Forbidden attribute used in arch (%s)."
-msgstr "Atributo prohibido usado en la arquitectura  (%s)."
+msgstr "Atributo prohibido usado en la arquitectura (%s)."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Forbidden owl directive used in arch (%s)."
-msgstr "Directiva owl prohibida usada en la arquitectura  (%s)."
+msgstr "Directiva owl prohibida utilizada en la arquitectura (%s)."
 
 #. module: base
 #. odoo-python
@@ -30678,9 +30720,10 @@ msgid ""
 "remove the following fields from the webhook payload:\n"
 "%(restricted_fields)s"
 msgstr ""
-"Los campos restringidos a grupos no se pueden incluir en cargas de webhook "
-"ya que puede causar que cualquier usuario filtre información confidencial. "
-"Tendrá que quitar los siguientes campos de la carga de webhook:\n"
+"Los campos cuyo acceso está restringido a grupos no pueden incluirse en los "
+"datos enviados por un webhook, ya que cualquier usuario podría divulgar "
+"información confidencial por accidente. Debe quitar los siguientes campos de "
+"los datos del webhook:\n"
 "%(restricted_fields)s"
 
 #. module: base
@@ -30693,7 +30736,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Grouping by HTML properties is not supported."
-msgstr ""
+msgstr "No se admite la agrupación por propiedades HTML."
 
 #. module: base
 #. odoo-python
@@ -31035,7 +31078,7 @@ msgstr "Espaciado del encabezado"
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__company_details
 msgid "Header text displayed at the top of all reports."
-msgstr "Texto de encabezado en la parte de arriba de todos los informes"
+msgstr "Texto de encabezado en la parte de arriba de todos los informes."
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_health_and_fitness
@@ -31419,15 +31462,15 @@ msgid ""
 "I'll be happy to send a webhook for you, but you really need to give me a "
 "URL to reach out to..."
 msgstr ""
-"Para poder enviarle un webhook es necesario que nos indique la URL en la que "
-"lo podemos contactar..."
+"Con gusto enviaré un webhook, pero primero debes proporcionar una URL de "
+"destino..."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid ""
 "I'm sorry to say that JSON fields (such as '%s') are currently not supported."
-msgstr "Los campos JSON (como “%s”) no son compatibles por el momento."
+msgstr "Actualmente no se admiten campos JSON (como '%s')."
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_iap_crm
@@ -31708,12 +31751,12 @@ msgid ""
 "few records (e.g. Stages, Job Positions, Event Types, etc.)."
 msgstr ""
 "Si está seleccionado todos los informes del modelo objetivo se incluirán\n"
-"en un resultado de grupo (p. ej. los filtros de \"agrupar por\", columnas "
+"en un resultado de grupo (p. ej., los filtros de «agrupar por», columnas "
 "Kanban, etc.).\n"
-"Tenga en cuenta que puede reducir mucho el rendimiento si el modelo "
-"objetivo\n"
-"del campo contiene muchos registros. Usualmente se usa en modelos con\n"
-"pocos informes (p. ej. etapas, puestos de trabajo, tipos de eventos, ec.)"
+"Ten en cuenta que puede reducir el rendimiento si el modelo objetivo\n"
+"del campo contiene muchos registros. Por lo general, se utiliza en modelos "
+"con\n"
+"pocos informes (p. ej., etapas, puestos de trabajo, tipos de eventos, etc.)."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_mail_server__smtp_debug
@@ -31742,7 +31785,7 @@ msgid ""
 msgstr ""
 "Si esta función está activada, la acción almacenará los datos relacionados "
 "utilizados en las vistas de lista, kanban y formulario en caché para "
-"aumentar la velocidad de carga."
+"aumentar la velocidad de carga"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_rule__global
@@ -31831,8 +31874,8 @@ msgid ""
 "If you check this box, your customized translations will be overwritten and "
 "replaced by the official ones."
 msgstr ""
-"Si selecciona esta casilla, sus traducciones personalizadas serán "
-"sobreescritas y reemplazadas por las traducciones oficiales"
+"Si seleccionas esta casilla, tus traducciones personalizadas se "
+"sobreescribirán y se reemplazarán por las traducciones oficiales."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_base_language_import__overwrite
@@ -32316,7 +32359,7 @@ msgstr "India - Informe de stock (GST)"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,2,0]
 msgid "Indian Grouping"
-msgstr ""
+msgstr "Agrupación numérica de la India"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_in_hr_payroll
@@ -32527,7 +32570,7 @@ msgstr "Versión instalada"
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Installing"
-msgstr ""
+msgstr "Instalando"
 
 #. module: base
 #: model:ir.module.module,description:base.module_bus
@@ -32750,7 +32793,7 @@ msgstr "Notas internas..."
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_lang__grouping__[3,0]
 msgid "International Grouping"
-msgstr ""
+msgstr "Agrupación numérica internacional"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_iot
@@ -32791,9 +32834,9 @@ msgid ""
 "separated list of valid field names (optionally followed by asc/desc for the "
 "direction)"
 msgstr ""
-"Se especificó una orden \"inválida\" (%s). Una especificación de orden "
-"\"válida\" es una lista de campos de nombres válidos que están separados por "
-"una coma  (opcionalmente seguidos por asc/desc para la dirección)."
+"La «orden» especificada no es válida (%s). Una especificación de «orden» "
+"válida es una lista de nombres de campos válidos que están separados por una "
+"coma (opcionalmente seguidos por asc/desc para indicar la dirección)"
 
 #. module: base
 #. odoo-python
@@ -32996,6 +33039,8 @@ msgid ""
 "Invalid value in Default Value field. Expected type '%(field_type)s' for '%"
 "(model_name)s.%(field_name)s'."
 msgstr ""
+"Valor no válido en el campo Valor predeterminado. Se esperaba el tipo '%"
+"(field_type)s' para '%(model_name)s.%(field_name)s'."
 
 #. module: base
 #. odoo-python
@@ -33011,6 +33056,10 @@ msgid ""
 "You might have used an invalid starting tag in the architecture.\n"
 "Allowed types are: %(valid_types)s"
 msgstr ""
+"Tipo de vista no válido: '%(view_type)s'.\n"
+"Es posible que hayas utilizado una etiqueta inicial no válida en la "
+"arquitectura.\n"
+"Los tipos permitidos son: %(valid_types)s"
 
 #. module: base
 #. odoo-python
@@ -33184,7 +33233,7 @@ msgstr "Es una compañía"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_company__is_company_details_empty
 msgid "Is Company Details Empty"
-msgstr "¿Los detalles de la compañía están vacíos?"
+msgstr "Los detalles de la empresa están vacíos"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_res_currency__is_current_company_currency
@@ -33861,7 +33910,7 @@ msgstr "Nombre del idioma"
 #. odoo-python
 #: code:addons/base/models/res_lang.py:0
 msgid "Language code cannot be modified."
-msgstr "No puede modificar el código del idioma"
+msgstr "No se puede modificar el código del idioma."
 
 #. module: base
 #: model:ir.actions.act_window,name:base.res_lang_act_window
@@ -34357,6 +34406,8 @@ msgstr "Límite"
 #: code:addons/base/models/res_users.py:0
 msgid "Limit of %s API keys is reached for programmatic creation"
 msgstr ""
+"Se ha alcanzado el límite de %s claves API para la creación mediante "
+"programación"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_logging__line
@@ -34616,7 +34667,6 @@ msgstr "Localización"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale_localizations
-#, fuzzy
 msgid "Localizations"
 msgstr "Localizaciones"
 
@@ -35477,7 +35527,7 @@ msgstr "Operaciones many2many"
 #. odoo-python
 #: code:addons/base/models/ir_model.py:0
 msgid "Many2one %(field)s on model %(model)s does not exist!"
-msgstr "El campo %(field)s Many2one en el modelo %(model)s no existe."
+msgstr "¡El campo %(field)s Many2one en el modelo %(model)s no existe!"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_model_relation
@@ -36102,7 +36152,7 @@ msgstr "Varios"
 #. odoo-python
 #: code:addons/template_inheritance.py:0
 msgid "Missing 'expr' attribute in xpath specification"
-msgstr ""
+msgstr "Falta el atributo «expr» en la especificación xpath"
 
 #. module: base
 #. odoo-python
@@ -36247,7 +36297,7 @@ msgstr "Información general del modelo"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__res_model
 msgid "Model name of the object to open in the view window"
-msgstr "Nombre del modelo del objeto a abrir en la ventana de la vista."
+msgstr "Nombre del modelo del objeto a abrir en la ventana de vista"
 
 #. module: base
 #. odoo-python
@@ -36911,7 +36961,7 @@ msgid ""
 "the displayed value might already be obsolete"
 msgstr ""
 "Siguiente número que se utilizará. Este número tiende a aumentar con "
-"frecuencia, por lo que es posible que el valor mostrado ya sea obsoleto."
+"frecuencia, por lo que es posible que el valor mostrado ya sea obsoleto"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_cron__nextcall
@@ -36941,7 +36991,7 @@ msgid ""
 msgstr ""
 "Nicole es <b>la autora de varios libros</b>, entre ellos se encuentra el "
 "best seller de Amazon\n"
-"\"¡Cómo Azure y Odoo cambiarán el mundo del negocio!\""
+"«¡Cómo Azure y Odoo transformarán el mundo del negocio!»."
 
 #. module: base
 #: model_terms:res.partner,website_description:base.res_partner_address_16
@@ -37010,7 +37060,7 @@ msgstr "No (False)"
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.action_country
 msgid "No Country Found!"
-msgstr "¡No se ha encontrado el país!"
+msgstr "¡No se encontró el país!"
 
 #. module: base
 #. odoo-python
@@ -37021,7 +37071,7 @@ msgstr "¡No se pudo encontrar una vista por defecto de tipo '%s'!"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "No file could be exported."
-msgstr ""
+msgstr "No se ha podido exportar ningún archivo."
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_sequence__implementation__no_gap
@@ -37039,6 +37089,7 @@ msgstr "Ningún grupo actualmente permite esta operación."
 #: code:addons/fields_relational.py:0
 msgid "No inverse field \"%(inverse_field)s\" found for \"%(comodel)s\""
 msgstr ""
+"No se ha encontrado el campo inverso «%(inverse_field)s» para «%(comodel)s»"
 
 #. module: base
 #. odoo-python
@@ -37246,7 +37297,7 @@ msgstr "Número de permisos de acceso que se aplican al usuario actual"
 #. module: base
 #: model:ir.model.fields,help:base.field_res_users__groups_count
 msgid "Number of groups that apply to the current user"
-msgstr "Número de grupos que se aplican al usuario actual."
+msgstr "Número de grupos que aplican al usuario actual"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_base_module_update__added
@@ -37296,7 +37347,7 @@ msgstr "OHADA - Contabilidad"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "ORM API Documentation"
-msgstr ""
+msgstr "Documentación de la API del ORM"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_window_action_form
@@ -39492,7 +39543,7 @@ msgid ""
 "corrupted file(s)"
 msgstr ""
 "Odoo no puede fusionar los PDF generados porque hay %(num_errors)s archivos "
-"dañados."
+"dañados"
 
 #. module: base
 #. odoo-python
@@ -39694,7 +39745,7 @@ msgstr "¡Solo se permite un tipo de cambio al día!"
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_properties_base_definition_unique_properties_field_id
 msgid "Only one definition per properties field"
-msgstr ""
+msgstr "Solo se permite una definición por campo de propiedades"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_decimal_precision_name_uniq
@@ -39756,7 +39807,7 @@ msgstr "Abrir una ventana"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__config_url
 msgid "Open profiles config"
-msgstr ""
+msgstr "Abrir la configuración de los perfiles"
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_5
@@ -39788,7 +39839,7 @@ msgid ""
 "Optional domain filtering of the destination data, as a Python expression"
 msgstr ""
 "Filtro de dominio opcional de los datos de destino, escrito como una "
-"expresión Python."
+"expresión Python"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_url__help
@@ -40368,14 +40419,13 @@ msgid ""
 "due. My Company (San Francisco) will be authorized to suspend any provision "
 "of services without prior warning in the event of late payment."
 msgstr ""
-"Nuestras facturas se pueden pagar dentro de 21 días laborables, a no ser que "
-"se indique un margen de tiempo diferente, ya sea en la factura o en el "
-"pedido. En el caso de que no se pague para la fecha acordada, My Company "
-"(San Francisco) se reserva el derecho a pedir un pago de intereses fijo que "
-"puede ser del 10% de la suma que sigue sin pagarse para el último día. My "
-"Company (San Francisco) tendrá la autorización de suspender cualquier "
-"servicio provisional sin dar aviso previo en caso de que haya un pago "
-"atrasado."
+"Nuestras facturas se pueden pagar en un periodo de 21 días laborables, a no "
+"ser que se indique otro plazo diferente en la factura o en el pedido. En el "
+"caso de incumplimiento de pago a la fecha acordada, Mi Empresa (San "
+"Francisco) se reserva el derecho a solicitar el pago de intereses fijo "
+"equivalente al 10 % del importe pendiente. Mi Empresa (San Francisco) podrá "
+"suspender la prestación de servicios sin aviso previo en caso de que haya un "
+"pago atrasado."
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_outdoor_activities
@@ -41733,7 +41783,7 @@ msgstr "Integración de planificación con las vacaciones"
 #: model:ir.model.fields,field_description:base.field_res_device__platform
 #: model:ir.model.fields,field_description:base.field_res_device_log__platform
 msgid "Platform"
-msgstr "Platforma."
+msgstr "Plataforma"
 
 #. module: base
 #. odoo-python
@@ -41751,8 +41801,8 @@ msgid ""
 "Please confirm that you want to <b>irreversibly</b> make this database a "
 "demo database."
 msgstr ""
-"Por favor, confirma que deseas convertir, <b>de forma irreversible,</b> esta "
-"base de datos en una base de datos de demostración."
+"Por favor, confirme que desea convertir <b>irreversiblemente</b> esta base "
+"de datos en una base de datos de demostración."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_access_view_form
@@ -42287,7 +42337,7 @@ msgstr "Resultados del análisis de rendimiento de software"
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "Programmatic API keys are not enabled"
-msgstr ""
+msgstr "Las claves API creadas mediante programación no están habilitadas"
 
 #. module: base
 #: model:ir.model,name:base.model_ir_cron_progress
@@ -42693,17 +42743,17 @@ msgstr "Definición básica de propiedades"
 #. module: base
 #: model:ir.model,name:base.model_properties_base_definition_mixin
 msgid "Properties Base Definition Mixin"
-msgstr ""
+msgstr "Mixin de definición base de propiedades"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_properties_base_definition__properties_definition
 msgid "Properties Definition"
-msgstr ""
+msgstr "Definición de propiedades"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_properties_base_definition__properties_field_id
 msgid "Properties Field"
-msgstr ""
+msgstr "Campo de propiedades"
 
 #. module: base
 #. odoo-python
@@ -42712,9 +42762,9 @@ msgid ""
 "Properties of base fields cannot be altered in this manner! Please modify "
 "them through Python code, preferably through a custom addon!"
 msgstr ""
-"¡Las propiedades de los campos base no se pueden modificar de esta forma! "
-"Modifique las propiedades mediante código Python, preferentemente a través "
-"de un módulo personalizado."
+"Las propiedades de los campos base no se pueden modificar de esta forma. ¡"
+"Modifica las propiedades mediante código Python, preferentemente a través de "
+"un módulo personalizado!"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_industry_real_estate
@@ -43140,7 +43190,7 @@ msgstr "Campo Qweb Many2many"
 #. module: base
 #: model:ir.model,name:base.model_ir_qweb_field_one2many
 msgid "Qweb field one2many"
-msgstr ""
+msgstr "Campo QWeb one2many"
 
 #. module: base
 #: model:res.partner.industry,full_name:base.res_partner_industry_R
@@ -43393,7 +43443,7 @@ msgstr "¡Error de recursión en las dependencias de los módulos!"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Recursion found in child server actions"
-msgstr "Recursión encontrada en las acciones del servidor hijo"
+msgstr "Se ha detectado recursividad en las acciones de servidor secundarias"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_model_data__reference
@@ -43790,7 +43840,7 @@ msgstr "Extensión de restaurante para la aplicación Punto de venta "
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.server_action_history_wizard_view
 msgid "Restore Revision"
-msgstr ""
+msgstr "Restaurar revisión"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__reset_view_arch_wizard__reset_mode__soft
@@ -43817,7 +43867,7 @@ msgstr "Revisión"
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "Revision Code"
-msgstr ""
+msgstr "Código de la revisión"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_device_view_tree
@@ -44778,7 +44828,7 @@ msgstr "Ámbito"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_users_apikeys_view_kanban
 msgid "Scope:"
-msgstr ""
+msgstr "Ámbito:"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_ui_view__type__search
@@ -45334,12 +45384,12 @@ msgstr "Acción de servidor"
 #. module: base
 #: model:ir.model,name:base.model_ir_actions_server_history
 msgid "Server Action History"
-msgstr ""
+msgstr "Historial de acciones del servidor"
 
 #. module: base
 #: model:ir.model,name:base.model_server_action_history_wizard
 msgid "Server Action History Wizard"
-msgstr ""
+msgstr "Asistente de historial de acciones del servidor"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.action_server_action
@@ -45360,8 +45410,8 @@ msgstr "Acción del servidor"
 msgid ""
 "Server action %(action_name)s has one or more warnings, address them first."
 msgstr ""
-"La acción del servidor %(action_name)s tiene una o más advertencias, "
-"resuélvalas."
+"La acción de servidor %(action_name)s tiene una o más advertencias. "
+"Resuélvelas primero."
 
 #. module: base
 #. odoo-python
@@ -45569,7 +45619,7 @@ msgstr "Mostrar todo"
 #: model:ir.model.fields,field_description:base.field_ir_actions_server__show_code_history
 #: model:ir.model.fields,field_description:base.field_ir_cron__show_code_history
 msgid "Show Code History"
-msgstr ""
+msgstr "Mostrar historial del código"
 
 #. module: base
 #: model:ir.actions.act_window,name:base.act_view_currency_rates
@@ -45746,15 +45796,14 @@ msgstr "Saltar estos contactos"
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "Skipping a company check for model %(model_name)s. Its fields %"
 "(field_names)s are set as company-dependent, but the model doesn't have a "
 "`company_id` or `company_ids` field!"
 msgstr ""
-"Omitiendo la verificación de la compañía para el modelo%(model_name)s. Los "
-"campos (%(field_names)s) están configurados como dependientes de la "
-"compañía, pero el modelo no tiene el campo `company_id` ni `company_ids`."
+"Se omite la comprobación de empresa para el modelo %(model_name)s. Sus "
+"campos %(field_names)s están definidos como dependientes de la empresa, ¡"
+"pero el modelo no tiene un campo `company_id` o `company_ids`!"
 
 #. module: base
 #. odoo-python
@@ -45962,6 +46011,12 @@ msgid ""
 "\n"
 "Records: %(records)s, User: %(user)s"
 msgstr ""
+"No tienes permiso para acceder a este documento. Ponte en contacto con el "
+"administrador del sistema.\n"
+"\n"
+"(Operación: %(operation)s)\n"
+"\n"
+"Registros: %(records)s, Usuario: %(user)s"
 
 #. module: base
 #. odoo-python
@@ -46369,7 +46424,7 @@ msgstr "Tablero de hojas de cálculo para suscripciones"
 #: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_hr_timesheet
 #: model:ir.module.module,shortdesc:base.module_spreadsheet_dashboard_sale_timesheet
 msgid "Spreadsheet dashboard for time sheets"
-msgstr "Tablero para partes de horas"
+msgstr "Tablero de hoja de cálculo para partes de horas"
 
 #. module: base
 #: model:ir.module.module,description:base.module_documents_spreadsheet_survey
@@ -46750,7 +46805,7 @@ msgstr "Sufijo"
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__suffix
 msgid "Suffix value of the record for the sequence"
-msgstr "Valor del sufijo del registro para la secuencia."
+msgstr "Valor del sufijo del registro para la secuencia"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_module_module__summary
@@ -46985,7 +47040,7 @@ msgstr "Archivo TGZ"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "TGZ format: bundles multiple PO(T) files as a single archive"
-msgstr "Formato TGZ: Empaqueta mútliples archivos PO(T) como un solo archivo."
+msgstr "Formato TGZ: empaqueta múltiples archivos PO(T) como un solo archivo"
 
 #. module: base
 #: model:res.country,vat_label:base.ug
@@ -47279,7 +47334,7 @@ msgstr "Falta el nombre de la plantilla."
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "Template not found: '%s'"
-msgstr ""
+msgstr "No se ha encontrado la plantilla: «%s»"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.TMT
@@ -47630,6 +47685,8 @@ msgid ""
 "The International Grouping will represent 123456789 to be 123,456,789.00; "
 "The Indian Grouping will represent 123456789 to be 12,34,56,789.00"
 msgstr ""
+"El formato internacional representará 123456789 como 123,456,789.00 y el "
+"formato indio representará 123456789 como 12,34,56,789.00"
 
 #. module: base
 #: model:res.partner,website_short_description:base.res_partner_10
@@ -47707,17 +47764,17 @@ msgstr ""
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_country_code_uniq
 msgid "The code of the country must be unique!"
-msgstr "El código del país debe ser único."
+msgstr "¡El código del país debe ser único!"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_lang_code_uniq
 msgid "The code of the language must be unique!"
-msgstr "El código del idioma debe ser único."
+msgstr "¡El código del idioma debe ser único!"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_country_state_name_code_uniq
 msgid "The code of the state must be unique by country!"
-msgstr "El código de la provincia debe ser único por país"
+msgstr "¡El código de la provincia debe ser único por país!"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_partner_bank_unique_number
@@ -47753,7 +47810,7 @@ msgstr "No puede cambiar la jerarquía de la empresa."
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_company_name_uniq
 msgid "The company name must be unique!"
-msgstr "El nombre de la empresa debe ser único"
+msgstr "¡El nombre de la empresa debe ser único!"
 
 #. module: base
 #: model_terms:ir.actions.act_window,help:base.act_ir_actions_todo_form
@@ -47778,12 +47835,12 @@ msgstr ""
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_country_group_check_code_uniq
 msgid "The country group code must be unique!"
-msgstr "El código de grupo del país debe ser único."
+msgstr "¡El código de grupo del país debe ser único!"
 
 #. module: base
 #: model:ir.model.constraint,message:base.constraint_res_currency_unique_name
 msgid "The currency code must be unique!"
-msgstr "El código de moneda debe ser único"
+msgstr "¡El código de moneda debe ser único!"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__inverse_rate
@@ -47808,6 +47865,8 @@ msgid ""
 "The definition needs to be linked to a properties field. Those fields are "
 "not: %s."
 msgstr ""
+"La definición debe estar vinculada a un campo de propiedades. Los siguientes "
+"campos no lo son: %s."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_failures_dialog
@@ -47933,7 +47992,6 @@ msgstr ""
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid "The following languages are not activated: %(missing_names)s"
 msgstr "Los siguientes idiomas no están activados: %(missing_names)s"
 
@@ -47957,7 +48015,7 @@ msgstr "El grupo con todos sus grupos implícitos."
 #. odoo-python
 #: code:addons/base/models/ir_ui_view.py:0
 msgid "The group “%(name)s” defined in view does not exist!"
-msgstr "El grupo \"%(name)s\" que está definido en la vista no existe."
+msgstr "¡El grupo «%(name)s» que está definido en la vista no existe!"
 
 #. module: base
 #. odoo-python
@@ -48057,7 +48115,7 @@ msgstr "El nombre del modelo debe empezar con 'x_'."
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__model_id
 msgid "The model this field belongs to"
-msgstr "El modelo al que pertenece este campo."
+msgstr "El modelo al que pertenece este campo"
 
 #. module: base
 #. odoo-python
@@ -48121,13 +48179,13 @@ msgid ""
 "correct!"
 msgstr ""
 "El nuevo tipo está muy lejos del tipo anterior.\n"
-"Los tipos de cambio incorrectos pueden causar problemas críticos. Asegúrese "
-"de que el tipo es correcto."
+"Los tipos de cambio incorrectos pueden causar problemas críticos. ¡Asegúrate "
+"de que el tipo es correcto!"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_sequence__number_increment
 msgid "The next number of the sequence will be incremented by this number"
-msgstr "El número siguiente de la secuencia será incrementado por este número."
+msgstr "El siguiente número de la secuencia se incrementará por este número"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -48183,10 +48241,10 @@ msgid ""
 "You can't traverse non-relational fields (even in the quantum realm). Make "
 "sure only the last field in the path is non-relational."
 msgstr ""
-"La ruta contenida en el campo %(searched_field)s incluye un campo no "
-"relacional (%(current_field)s) que no es el último campo en la ruta. No "
-"puede cruzar los campos no relacionales, así que asegúrese que solo el "
-"último campo en la ruta sea no relacional."
+"La ruta del campo «%(searched_field)s» contiene un campo no relacional (%"
+"(current_field)s) que no es el último de la ruta. No se pueden recorrer "
+"campos no relacionales (ni siquiera en el reino cuántico). Asegúrate de que "
+"solo el último campo de la ruta sea no relacional."
 
 #. module: base
 #. odoo-python
@@ -48261,12 +48319,13 @@ msgstr ""
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid or does not belong to the current user."
 msgstr ""
+"La clave API proporcionada no es válida o no pertenece al usuario actual."
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "The provided API key is invalid."
-msgstr ""
+msgstr "La clave API proporcionada no es válida."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency_rate__rate
@@ -48281,12 +48340,11 @@ msgstr "El tipo de la moneda respecto a la moneda del tipo 1 "
 #. module: base
 #: model:ir.model.fields,help:base.field_res_currency__rate
 msgid "The rate of the currency to the currency of rate 1."
-msgstr "El tipo de la moneda respecto a la moneda del tipo 1"
+msgstr "El tipo de la moneda respecto a la moneda del tipo 1."
 
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "The record %(xml_id)s has the module prefix %(module_name)s. This is the "
 "part before the '.' in the external id. Because the prefix refers to an "
@@ -48295,12 +48353,12 @@ msgid ""
 "For example, __import__, resulting in the external id __import__.%"
 "(record_id)s."
 msgstr ""
-"El registro %(xml_id)s tiene el prefijo de módulo %(module_name)s, es la "
-"parte antes del \".\" en el ID externo. Como el prefijo se refiere a un "
-"módulo existente, el registro se debería borrar cuando se actualice el "
-"módulo. Debe ya sea no usar ni prefijo ni punto o un prefijo que no sea de "
-"un módulo existente. Por ejemplo, __import__, lo cual resultará en id "
-"__import__.%(record_id)s."
+"El registro %(xml_id)s tiene el prefijo de módulo %(module_name)s. Es la "
+"parte anterior al '.' del identificador externo. Como el prefijo corresponde "
+"a un módulo existente, el registro se eliminaría al actualizar el módulo. "
+"Utiliza un identificador sin prefijo ni punto, o un prefijo que no "
+"corresponda a un módulo existente. Por ejemplo, __import__, que daría como "
+"resultado el identificador externo __import__.%(record_id)s."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_res_company__company_registry
@@ -48410,7 +48468,7 @@ msgstr ""
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__model
 msgid "The technical name of the model this field belongs to"
-msgstr "El nombre técnico del modelo al que pertenece este campo."
+msgstr "El nombre técnico del modelo al que pertenece este campo"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_report__report_type
@@ -48448,6 +48506,9 @@ msgid ""
 "\n"
 "Detail: %(detail)s\n"
 msgstr ""
+"El valor de %(field_display)s ya existe.\n"
+"\n"
+"Detalle: %(detail)s\n"
 
 #. module: base
 #. odoo-python
@@ -48605,6 +48666,9 @@ msgid ""
 "file encoding, please be sure to view and edit\n"
 "                               using the same encoding."
 msgstr ""
+"Este archivo se ha generado con la codificación universal <strong>Unicode/"
+"UTF-8</strong> de archivos. Asegúrate de verlo y editarlo\n"
+"                               utilizando la misma codificación."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_act_window__views
@@ -49446,7 +49510,7 @@ msgstr "Pendiente"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "To avoid a mess, no company crossover is allowed!"
-msgstr ""
+msgstr "¡Para evitar confusiones, no se permiten cruces entre empresas!"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_module_module__state__to_install
@@ -49535,10 +49599,12 @@ msgid ""
 "                Famous Managing Partner."
 msgstr ""
 "Toni Rhodes trabaja en el sector de IT <b>desde hace 10 años</b>. También es "
-"famoso\n"
-"por vender trampas para ratones. Con este truco logró reducir\n"
-"el presupuesto de IT a casi la mitad en los últimos 2 años.\n"
-"Partner de gerencia famoso"
+"conocido\n"
+"                         por vender trampas para ratones. Con este truco "
+"logró reducir\n"
+"                         el presupuesto de IT a casi la mitad en los últimos "
+"2 años.\n"
+"                         Partner senior reconocido."
 
 #. module: base
 #. odoo-python
@@ -49684,17 +49750,17 @@ msgstr "Traducir"
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__html_translate
 msgid "Translate HTML terms"
-msgstr ""
+msgstr "Traducir términos HTML"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__xml_translate
 msgid "Translate XML terms"
-msgstr ""
+msgstr "Traducir términos XML"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_model_fields__translate__standard
 msgid "Translate as a whole"
-msgstr ""
+msgstr "Traducir el contenido completo"
 
 #. module: base
 #: model:ir.ui.menu,name:base.menu_translation
@@ -49704,12 +49770,11 @@ msgstr "Traducciones"
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "Translations for model translated fields only accept falsy values and str"
 msgstr ""
-"Las traducciones para los campos de modelos traducidos solo aceptan valores "
-"falsy y str"
+"Las traducciones de los campos traducibles de los modelos solo aceptan "
+"valores evaluados como falsos y cadenas str"
 
 #. module: base
 #: model:ir.module.module,description:base.module_stock_fleet
@@ -50019,12 +50084,13 @@ msgstr "Código URL"
 #: code:addons/base/models/ir_attachment.py:0
 msgid "URL attachment (%s) shouldn't be migrated to local."
 msgstr ""
+"El archivo adjunto de tipo URL (%s) no debe migrarse al almacenamiento local."
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_actions_server__webhook_url
 #: model:ir.model.fields,help:base.field_ir_cron__webhook_url
 msgid "URL to send the POST request to."
-msgstr "URL al cual enviar la solicitud POST"
+msgstr "URL a la cual enviar la solicitud POST."
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_us_reports
@@ -50172,7 +50238,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/models.py:0
 msgid "Uh-oh! You’ve got some company inconsistencies here:"
-msgstr ""
+msgstr "¡Vaya! Hay incoherencias entre empresas:"
 
 #. module: base
 #: model:res.country,name:base.ua
@@ -50187,13 +50253,12 @@ msgstr "Ucrania - Contabilidad"
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "Unable to delete %(record)s because it is used as the default value of %"
 "(field)s"
 msgstr ""
-"No se ha podido eliminar %(record)s ya que se utiliza como un valor por "
-"defecto para %(field)s"
+"No se puede eliminar %(record)s porque se utiliza como valor predeterminado "
+"de %(field)s"
 
 #. module: base
 #. odoo-python
@@ -50230,8 +50295,8 @@ msgid ""
 "Unable to order by %s: fields used for ordering must be present on the model "
 "and stored."
 msgstr ""
-"Es imposible ordenar por %s: los campos que se usan para ordenar deben estar "
-"presentes y guardados en el modelo"
+"No es posible ordenar por %s. Los campos que se utilizan para ordenar deben "
+"estar presentes y almacenados en el modelo."
 
 #. module: base
 #. odoo-python
@@ -50265,6 +50330,8 @@ msgid ""
 "Unicode strings with encoding declaration are not supported in XML.\n"
 "Remove the encoding declaration."
 msgstr ""
+"No se admiten cadenas Unicode con declaración de codificación en XML.\n"
+"Elimina la declaración de codificación."
 
 #. module: base
 #. odoo-python
@@ -50448,11 +50515,9 @@ msgstr "Identificador de base de datos '%s' desconocido"
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid "Unknown error during import: %(error_type)s: %(error_message)s"
 msgstr ""
-"Ocurrió un error desconocido durante la importación: %(error_type)s: %"
-"(error_message)s"
+"Error desconocido durante la importación: %(error_type)s: %(error_message)s"
 
 #. module: base
 #. odoo-python
@@ -50543,6 +50608,8 @@ msgstr "Biblioteca de imágenes de Unsplash"
 #: code:addons/domains.py:0
 msgid "Unsupported operator on %(field_label)s %(model_label)s in %(domain)s"
 msgstr ""
+"Operador no compatible en %(field_label)s %(model_label)s dentro de %(domain)"
+"s"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_appointment_account_payment
@@ -50590,7 +50657,7 @@ msgstr "Actualizar lista de módulos"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_users_form_simple_modif
 msgid "Update Preferences"
-msgstr ""
+msgstr "Actualizar preferencias"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__ir_actions_server__state__object_write
@@ -50610,6 +50677,9 @@ msgid ""
 "Updating records with different property fields definitions is not "
 "supported. Update by separate definition instead."
 msgstr ""
+"No se admite la actualización de registros con definiciones de campos de "
+"propiedades diferentes. Actualiza por separado los registros de cada "
+"definición."
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.module_form
@@ -50627,7 +50697,7 @@ msgstr "Actualizar módulo"
 #: model_terms:ir.ui.view,arch_db:base.module_form
 #: model_terms:ir.ui.view,arch_db:base.module_view_kanban
 msgid "Upgrading"
-msgstr ""
+msgstr "Actualizando"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_attachment__url
@@ -50943,7 +51013,7 @@ msgstr "Registros de entrada de usuarios"
 msgid "User specific embedded action. If empty, shared embedded action"
 msgstr ""
 "Acción incrustada específica para el usuario. Si se deja en blanco, la "
-"acción incrustada es compartida."
+"acción incrustada es compartida"
 
 #. module: base
 #: model:ir.model,name:base.model_change_password_user
@@ -51287,7 +51357,7 @@ msgstr "Consulta y crea informes"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_server_action_form
 msgid "View code history and restore a previous version"
-msgstr ""
+msgstr "Ver el historial del código y restaurar a una versión anterior"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.ir_profile_view_list
@@ -51671,7 +51741,7 @@ msgstr "Pago en el sitio web"
 #. module: base
 #: model:ir.module.category,name:base.module_category_website_sale
 msgid "Website Sale"
-msgstr ""
+msgstr "Sitio web y Ventas"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_test_website_sale_full
@@ -51936,7 +52006,7 @@ msgid ""
 "mechanism for that field)"
 msgstr ""
 "Si los valores de este campo pueden ser traducidos (activa el mecanismo de "
-"traducción para ese campo)."
+"traducción para ese campo)"
 
 #. module: base
 #: model:ir.model.fields,help:base.field_ir_model_fields__company_dependent
@@ -52167,7 +52237,7 @@ msgstr "Tema Yes - Boda"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.demo_force_install_form
 msgid "Yes, I understand the risks"
-msgstr "Sí, entiendo los riesgos"
+msgstr "Si entiendo los riesgos"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_yoga_pilates
@@ -52181,7 +52251,7 @@ msgid ""
 "You are not allowed to access '%(document_kind)s' (%(document_model)s) "
 "records."
 msgstr ""
-"No puede ingresar a los registros '%(document_kind)s' (%(document_model)s)"
+"No puedes acceder a los registros «%(document_kind)s» (%(document_model)s)."
 
 #. module: base
 #. odoo-python
@@ -52189,7 +52259,7 @@ msgstr ""
 msgid ""
 "You are not allowed to create '%(document_kind)s' (%(document_model)s) "
 "records."
-msgstr "No puede crear informes '%(document_kind)s' (%(document_model)s)"
+msgstr "No puedes crear registros «%(document_kind)s» (%(document_model)s)."
 
 #. module: base
 #. odoo-python
@@ -52197,7 +52267,7 @@ msgstr "No puede crear informes '%(document_kind)s' (%(document_model)s)"
 msgid ""
 "You are not allowed to delete '%(document_kind)s' (%(document_model)s) "
 "records."
-msgstr "No puede borrar informes '%(document_kind)s' (%(document_model)s)"
+msgstr "No puedes eliminar registros «%(document_kind)s» (%(document_model)s)."
 
 #. module: base
 #. odoo-python
@@ -52205,7 +52275,7 @@ msgstr "No puede borrar informes '%(document_kind)s' (%(document_model)s)"
 msgid ""
 "You are not allowed to modify '%(document_kind)s' (%(document_model)s) "
 "records."
-msgstr "No puede modificar informes '%(document_kind)s' (%(document_model)s)"
+msgstr "No puedes modificar registros «%(document_kind)s» (%(document_model)s)."
 
 #. module: base
 #. odoo-python
@@ -52242,7 +52312,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/base/models/properties_base_definition.py:0
 msgid "You can not change the field of a base definition"
-msgstr ""
+msgstr "No se puede cambiar el campo de una definición base"
 
 #. module: base
 #. odoo-python
@@ -52389,12 +52459,12 @@ msgstr "No puede desactivar el usuario que está usando ahora mismo."
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "You cannot delete %(to_delete_record)s, as it is used by %"
 "(on_restrict_record)s"
 msgstr ""
-"No puede eliminar %(to_delete_record)s, %(on_restrict_record)s lo utiliza"
+"No se puede eliminar %(to_delete_record)s porque lo utiliza %"
+"(on_restrict_record)s"
 
 #. module: base
 #. odoo-python
@@ -52503,13 +52573,12 @@ msgstr ""
 #. module: base
 #. odoo-python
 #: code:addons/models.py:0
-#, fuzzy
 msgid ""
 "You cannot use “%(property_name)s” because the linked “%(model_name)s” model "
 "doesn't exist or is invalid"
 msgstr ""
-"No puede usar “%(property_name)s” porque el modelo vinculado “%(model_name)s"
-"” no existe o no es válido"
+"No puedes utilizar «%(property_name)s» porque el modelo vinculado «%"
+"(model_name)s» no existe o no es válido"
 
 #. module: base
 #. odoo-python
@@ -52521,12 +52590,17 @@ msgid ""
 "\n"
 "Operation: %(operation)s"
 msgstr ""
+"No tienes suficientes permisos para acceder al campo «%(field)s» de %"
+"(document_kind)s (%(document_model)s). Ponte en contacto con el "
+"administrador del sistema.\n"
+"\n"
+"Operación: %(operation)s"
 
 #. module: base
 #. odoo-python
 #: code:addons/base/models/ir_actions.py:0
 msgid "You don't have enough access rights to run this action."
-msgstr "No tiene suficientes permisos de acceso para ejecutar esta acción."
+msgstr "No tienes suficientes permisos de acceso para ejecutar esta acción."
 
 #. module: base
 #. odoo-python
@@ -52618,9 +52692,7 @@ msgstr ""
 msgid ""
 "Your server does not seem to support SSL, you may want to try STARTTLS "
 "instead"
-msgstr ""
-"Su servidor no parece soportar SSL. Tal vez quiera probar STARTTLS en su "
-"lugar."
+msgstr "Parece que tu servidor no es compatible con SSL, prueba con STARTTLS"
 
 #. module: base
 #: model:res.currency,currency_unit_label:base.CNH
@@ -52798,7 +52870,7 @@ msgstr "crear"
 #. odoo-python
 #: code:addons/models.py:0
 msgid "custom field access rules"
-msgstr ""
+msgstr "reglas de acceso de campos personalizados"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.STN
@@ -52835,7 +52907,7 @@ msgstr "delivery_mondialrelay"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "do not contain translatable terms.<br/>"
-msgstr ""
+msgstr "no contienen términos traducibles.<br/>"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
@@ -52845,7 +52917,7 @@ msgstr "documentación"
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.wizard_lang_export
 msgid "does not contain translatable terms.<br/>"
-msgstr ""
+msgstr "no contiene términos traducibles.<br/>"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__base_module_update__state__done
@@ -52871,7 +52943,7 @@ msgstr "p. ej. “Roadshow”"
 #. odoo-python
 #: code:addons/base/models/res_users.py:0
 msgid "e.g. %(placeholder)s"
-msgstr ""
+msgstr "p. ej., %(placeholder)s"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.view_partner_form
@@ -53202,7 +53274,7 @@ msgstr "one2many"
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_profile__others
 msgid "others"
-msgstr ""
+msgstr "otros"
 
 #. module: base
 #. odoo-python

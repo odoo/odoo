@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-24 17:38+0000\n"
+"POT-Creation-Date: 2026-12-18 17:51+0000\n"
 "PO-Revision-Date: 2026-10-13 12:33+0000\n"
 "Last-Translator: Ulevičienė <vilma.uleviciene@mededu.lt>\n"
 "Language-Team: Lithuanian <https://translate.odoo.com/projects/odoo-19/stock/"
@@ -41,8 +41,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < "
-"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 "
-": n % 1 != 0 ? 2: 3);\n"
+"11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? "
+"1 : n % 1 != 0 ? 2: 3);\n"
 "X-Generator: Weblate 2026.8.1\n"
 
 #. module: stock
@@ -2852,8 +2852,8 @@ msgstr ""
 "Mažiausias pakuočių skaičius: pirmiausia bus išimami produktai/partijos, "
 "kurie buvo sandėliuojami pakuotėse su mažiausiu kiekiu.\n"
 "FEFO: pirmiausia bus išimami produktai/partijos, kurių išėmimo data yra "
-"artimiausia (šio metodo prieinamumas priklauso nuo nustatymo „Galiojimo datos"
-"“)."
+"artimiausia (šio metodo prieinamumas priklauso nuo nustatymo „Galiojimo "
+"datos“)."
 
 #. module: stock
 #: model:ir.model.fields,field_description:stock.field_stock_move__delay_alert_date
@@ -4307,7 +4307,8 @@ msgstr ""
 msgid ""
 "If this shipment was split, then this field links to the shipment which "
 "contains the already processed part."
-msgstr "Jeigu siunta buvo išskaidyta, šis laukas nurodo apdorotos siuntos dalį."
+msgstr ""
+"Jeigu siunta buvo išskaidyta, šis laukas nurodo apdorotos siuntos dalį."
 
 #. module: stock
 #: model:ir.model.fields,help:stock.field_stock_picking__picking_type_entire_packs
@@ -5100,7 +5101,8 @@ msgstr ""
 #: model:ir.model.fields,help:stock.field_stock_route__company_id
 #: model:ir.model.fields,help:stock.field_stock_rule__route_company_id
 msgid "Leave this field empty if this route is shared between all companies"
-msgstr "Palikite šį laukelį tuščią, jei šia vieta yra dalijamasi visų kompanijų"
+msgstr ""
+"Palikite šį laukelį tuščią, jei šia vieta yra dalijamasi visų kompanijų"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.report_stock_rule
@@ -5128,7 +5130,8 @@ msgstr ""
 #: model:ir.model.fields,help:stock.field_stock_quant__company_id
 #: model:ir.model.fields,help:stock.field_stock_quant_relocate__company_id
 msgid "Let this field empty if this location is shared between companies"
-msgstr "Palikite šį laukelį tuščią, jei šia vieta yra dalijamasi tarp kompanijų"
+msgstr ""
+"Palikite šį laukelį tuščią, jei šia vieta yra dalijamasi tarp kompanijų"
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.view_move_form
@@ -7116,12 +7119,14 @@ msgstr "Produkto perkėlimai (atsargų perkėlimo eilutė)"
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Confirmed"
 msgstr "Patvirtintas produktų kiekis"
 
 #. module: stock
 #. odoo-python
 #: code:addons/stock/models/stock_move.py:0
+#: code:addons/stock/models/stock_quant.py:0
 msgid "Product Quantity Updated"
 msgstr ""
 
@@ -9594,9 +9599,9 @@ msgid ""
 "rounding precision defined on the unit of measure \"%(unit)s\". Please "
 "change the quantity done or the rounding precision of your unit of measure."
 msgstr ""
-"Produkto „%(product)s “ nurodytas kiekis neatitinka matavimo vieneto „%(unit)"
-"s “ apibrėžto apvalinimo tikslumo. Prašome pakeisti nurodytą kiekį arba "
-"matavimo vieneto apvalinimo tikslumą."
+"Produkto „%(product)s “ nurodytas kiekis neatitinka matavimo vieneto „%"
+"(unit)s “ apibrėžto apvalinimo tikslumo. Prašome pakeisti nurodytą kiekį "
+"arba matavimo vieneto apvalinimo tikslumą."
 
 #. module: stock
 #. odoo-python
@@ -11332,8 +11337,8 @@ msgstr ""
 "prognozėmis.\n"
 "            Pasirinkite pirkti ar vykdyti gamybą, ir vienu paspaudimu "
 "pateikite užsakymus.\n"
-"            Norėdami sutaupyti laiko ateityje, nustatykite taisykles kaip „"
-"automatines“."
+"            Norėdami sutaupyti laiko ateityje, nustatykite taisykles kaip "
+"„automatines“."
 
 #. module: stock
 #: model_terms:res.company,lunch_notify_message:stock.res_company_1
@@ -11611,13 +11616,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_scrap_form_view
 msgid "from location"
 msgstr "iš vietos"
-
-#. module: stock
-#. odoo-python
-#: code:addons/stock/models/stock_move_line.py:0
-#: code:addons/stock/models/stock_warehouse.py:0
-msgid "id"
-msgstr ""
 
 #. module: stock
 #: model_terms:ir.ui.view,arch_db:stock.stock_warn_insufficient_qty_form_view
