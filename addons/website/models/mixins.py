@@ -595,9 +595,10 @@ class WebsitePublishedMixin(models.AbstractModel):
 
         return True
 
-    def website_publish_button(self):
+    def website_publish_button(self, value=None):
         self.ensure_one()
-        value = not self.website_published
+        if value is None:
+            value = not self.website_published
         self.write({'website_published': value, 'publish_on': False})
         return value
 
