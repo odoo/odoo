@@ -60,6 +60,20 @@ class AccountMove(models.Model):
             },
         ]
 
+    def _l10n_th_get_credit_debit_note_tax_invoices(self):
+        self.ensure_one()
+        origin = self.reversed_entry_id
+        if not origin and 'debit_origin_id' in self._fields:
+            origin = self.debit_origin_id  # noqa: OLS03028
+        note_date = self._get_accounting_date_source()
+        tax_invoices = origin.l10n_th_tax_invoice_ids.filtered(
+            lambda tax_invoice: tax_invoice.state == 'posted' and tax_invoice.date <= note_date,
+        )
+        # A note on a partly paid invoice corrects its unpaid part, which no tax invoice covers yet.
+        if tax_invoices and origin.currency_id.compare_amounts(sum(tax_invoices.mapped('total_amount')), origin.amount_total) < 0:
+            return self.env['l10n_th.tax.invoice']
+        return tax_invoices
+
     @api.model
     def _get_th_moves_domain(self, additional_domain=None):
         domain = Domain([
