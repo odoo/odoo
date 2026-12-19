@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="th_partner_address_form" model="ir.ui.view">
+        <field name="name">th.partner.form.address.inherit.l10n_th_edi_inet</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="l10n_th.th_partner_address_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='city'][last()]" position="after">
+                <field name="l10n_th_subdistrict_id" invisible="country_code and country_code != 'TH'"
+                       placeholder="Sub-district" class="o_address_city d-block"
+                       options="{'no_open': True, 'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
