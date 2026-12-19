@@ -58,7 +58,7 @@ except ImportError:
 from odoo import api, sql_db
 from odoo.http.server import HTTPSocket
 from odoo.modules.registry import Registry
-from odoo.orm.cache import log_ormcache_stats
+from odoo.orm.cache import log_ormcache_stats, shared_caches_size
 from odoo.release import nt_service_name
 from odoo.tools import OrderedSet, config, gc, osutil, profiler
 from odoo.tools.misc import dumpstacks, mute_logger, stripped_sys_argv
@@ -78,9 +78,18 @@ def set_limit_memory_hard():
     if odoo.evented and config['limit_memory_hard_gevent']:
         limit_memory_hard = config['limit_memory_hard_gevent']
     if limit_memory_hard:
+        # the maps of the shared caches take address space, but not memory of
+        # the process (see shared_caches_size)
+        limit_memory_hard += shared_caches_size(reserve=True)
         rlimit = resource.RLIMIT_AS
         _soft, hard = resource.getrlimit(rlimit)
         resource.setrlimit(rlimit, (limit_memory_hard, hard))
+
+
+def process_memory() -> int:
+    """ The memory used by the current process, to check the limits: without
+    the maps of the shared caches, which are not its own. """
+    return memory_info(psutil.Process(os.getpid())) - shared_caches_size()
 
 
 def pipe_new():
@@ -320,7 +329,7 @@ class ThreadedServer(CommonServer):
             raise KeyboardInterrupt()
 
     def process_limit(self):
-        memory = memory_info(psutil.Process(os.getpid()))
+        memory = process_memory()
         if config['limit_memory_soft'] and memory > config['limit_memory_soft']:
             self.logger.warning("Server memory limit (%s) reached.", memory)
             self.limits_reached_threads.add(threading.current_thread())
@@ -676,7 +685,7 @@ class GeventServer(CommonServer):
         if self.ppid != os.getppid():
             self.logger.warning("Parent changed: %s", self.pid)
             restart = True
-        memory = memory_info(psutil.Process(self.pid))
+        memory = process_memory()
         limit_memory_soft = config['limit_memory_soft_gevent'] or config['limit_memory_soft']
         if limit_memory_soft and memory > limit_memory_soft:
             self.logger.warning("Virtual memory limit reached: %s", memory)
@@ -1214,7 +1223,7 @@ class Worker:
             self.logger.info("Max request (%s) reached.", self.request_count)
             self.alive = False
         # Reset the worker if it consumes too much memory (e.g. caused by a memory leak).
-        memory = memory_info(psutil.Process(os.getpid()))  # TODO: optimize this line
+        memory = process_memory()  # TODO: optimize this line
         if config['limit_memory_soft'] and memory > config['limit_memory_soft']:
             self.logger.info("Virtual memory limit (%s) reached.", memory)
             self.alive = False      # Commit suicide after the request.

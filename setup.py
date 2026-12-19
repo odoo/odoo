@@ -40,6 +40,7 @@ setup(
         'lxml',  # windows binary http://www.lfd.uci.edu/~gohlke/pythonlibs/
         'lxml_html_clean',
         'libsass',
+        'lmdb',
         'MarkupSafe',
         'num2words',
         'ofxparse',

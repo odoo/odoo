@@ -69,6 +69,7 @@ from odoo.http.session import (
     session_store,
 )
 from odoo.http.session import Session as OdooHttpSession
+from odoo.orm.cache import clear_shared_caches
 from odoo.orm.environments import CacheLayer
 from odoo.orm.model_classes import is_model_definition
 from odoo.modules.registry import Registry
@@ -210,7 +211,9 @@ def flushing_cursor(cr: Cursor):
                 # simulate signaling already here
                 layer.parent = parent = LRU(999999)
                 layer.update_parent()
-            registry_caches[name] = (registry_caches[name][0], parent)
+            # like signaling, a new cache comes with a new sequence (used by shmcache)
+            seq, data = registry_caches[name]
+            registry_caches[name] = (seq + (parent is not data), parent)
 
         cr._closing = True  # do a quick clean
         cr.transaction._state_stack__ = []  # replace the stack
@@ -1395,6 +1398,7 @@ class TransactionCase(BaseCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.registry = Registry(get_db_name())
+        clear_shared_caches()
 
         def signal_changes(cr, names):
             if 'registry' in names:
@@ -1416,6 +1420,8 @@ class TransactionCase(BaseCase):
         def reset_registry(registry, *, registry_sequence, caches):
             registry.registry_sequence = registry_sequence
             registry.registry_caches__ = caches
+            registry._template_code__.clear()
+            clear_shared_caches()
 
         cls.addClassCleanup(
             reset_registry, cls.registry,
@@ -1528,6 +1534,8 @@ class TransactionCase(BaseCase):
         def reset_registry(registry, *, registry_sequence, caches):
             registry.registry_sequence = registry_sequence
             registry.registry_caches__ = caches
+            registry._template_code__.clear()
+            clear_shared_caches()
 
         self.addCleanup(
             # for flushing cursor

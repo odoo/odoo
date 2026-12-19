@@ -11,7 +11,8 @@ import threading
 import time
 import typing
 
-from odoo.tools.misc import get_object_size
+from odoo.tools.misc import SENTINEL, get_object_size
+from odoo.tools.shmcache import get_shared_cache, mapped_size
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -179,6 +180,91 @@ class ormcache:
             return value
         else:
             return self.method(*args, **kwargs)
+
+
+class shmcache(ormcache):
+    """ Like :class:`ormcache`, but the values are stored in a cache shared by
+    all processes (see :mod:`odoo.tools.shmcache`), without local copy. Keys
+    and values must be marshal-able. The values are invalidated like those of
+    :class:`ormcache`: the key includes the database and the signaling
+    sequences of the caches that invalidate ``cache``. """
+
+    def determine_key(self) -> None:
+        super().determine_key()
+        key, self.qualname = self.key, f'{self.method.__module__}.{self.method.__qualname__}'
+        self.key = lambda *args, **kwargs: key(*args, **kwargs)[2:]
+
+    def lookup(self, *args, **kwargs):
+        from .registry import _CACHES_BY_KEY  # noqa: PLC0415
+        model: BaseModel = args[0]
+        transaction = model.env.transaction
+        if not is_cache_shared(transaction, self.cache_name):
+            return self.method(*args, **kwargs)
+        sequences = tuple(transaction._registry_caches__[name][0] for name, names in _CACHES_BY_KEY.items() if self.cache_name in names)
+        # the sum of the sequences grows with each signaling: the generation
+        key = ((get_database_identity(model.env), self.qualname), sum(sequences), sequences, *self.key(*args, **kwargs))
+        counter = _COUNTERS[model.pool.db_name, self.method]
+        counter.cache_name = f'shm:{self.cache_name}'
+        cache = get_shared_cache()
+        value = cache.get(key, SENTINEL)
+        if value is SENTINEL:
+            counter.miss += 1
+            start = time.monotonic()
+            value = self.method(*args, **kwargs)
+            counter.gen_time += time.monotonic() - start
+            when_committed(model.env, functools.partial(cache.set, key, value))
+        else:
+            counter.hit += 1
+        return value
+
+
+def clear_shared_caches() -> None:
+    """ Clear the cache of :class:`shmcache` (for tests, which roll back data
+    and signaling sequences). """
+    get_shared_cache().clear()
+
+
+def shared_caches_size(*, reserve: bool = False) -> int:
+    """ Return the virtual memory of the maps of the shared cache in the
+    current process, which is not its own memory (see
+    :func:`odoo.tools.shmcache.mapped_size`). With ``reserve``, include the map
+    that the process may open later. """
+    return mapped_size(reserve=reserve)
+
+
+def when_committed(env, func: Callable[[], None]) -> None:
+    """ Call ``func`` to share a value computed in the transaction: now, or
+    after commit if the transaction has written, as the value may depend on
+    uncommitted data. """
+    if env.transaction._wrote__:
+        env.cr.postcommit.add(func)
+    else:
+        func()
+
+
+def is_cache_shared(transaction, cache_name: str) -> bool:
+    """ Return whether the transaction sees the cache shared by transactions:
+    the cache has not been invalidated in the transaction (savepoints included). """
+    from .environments import CacheLayer  # noqa: PLC0415
+    if not (shared := getattr(transaction, '_registry_caches__', None)) or cache_name not in shared:
+        return False  # mocked transaction
+    root, layer = shared[cache_name][1], transaction.ormcaches__.get(cache_name)
+    while isinstance(layer, CacheLayer) and layer is not root:
+        layer = layer.parent
+    return layer is root
+
+
+def get_database_identity(env) -> tuple:
+    """ Identify the database: its name is not enough, as a database can be
+    dropped and recreated (or restored) with the same name. """
+    registry = env.registry
+    if (identity := getattr(registry, '_database_identity', None)) is None:
+        env.cr.execute("""
+            SELECT current_database(), oid, (SELECT value FROM ir_config_parameter WHERE key = 'database.uuid')
+              FROM pg_database WHERE datname = current_database()
+        """)
+        identity = registry._database_identity = env.cr.fetchone()
+    return identity
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)
