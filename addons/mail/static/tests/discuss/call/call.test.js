@@ -54,7 +54,7 @@ import {
     queryFirst,
     test,
 } from "@odoo/hoot";
-import { press, waitFor, waitUntil } from "@odoo/hoot-dom";
+import { press, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import {
     Command,
     getService,
@@ -1289,6 +1289,47 @@ test("Closing PiP natively with mic warning, leaving, then rejoining, generates 
     await click("[title='Channel Actions']");
     await click(".o-dropdown-item:contains('Start Call')");
     await contains(".o-discuss-Call");
+});
+
+test("Picture in Picture fits its call bar to the window with a single More", async () => {
+    const { popoutIframe } = mockPipWindow();
+    await startCallWithRecordingPermissions();
+    await click(".o-mail-ActionList-button[name='more-action:call-layout']");
+    await click(".o-dropdown-item[name='picture-in-picture']");
+    const target = popoutIframe.contentDocument;
+    const root = target.body;
+    const bar = ".o-mail-Meeting .o-discuss-CallActionList-bar";
+    const more = `${bar} [name='more-action:single-more']`;
+    popoutIframe.style.width = "1200px";
+    await waitFor(`${bar} [name='camera-on']`, { root });
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    await waitFor(`${bar} [name='raise-hand']`, { root });
+    await waitFor(more, { root });
+    await waitForNone(`${bar} [name='more-action:call-layout']`, { root });
+    await click(more, { target });
+    await waitFor(".o-dropdown--menu [name='meeting-chat']", { root });
+    await waitFor(".o-dropdown--menu [name='record-call']", { root });
+    await click(more, { target });
+    popoutIframe.style.width = `${queryFirst(bar, { root }).offsetWidth}px`;
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    await waitForNone(`${bar} [name='raise-hand']`, { root });
+    popoutIframe.style.width = "200px";
+    await waitFor(`${bar} [name='mute']`, { root });
+    await waitFor(`${bar} [name='camera-on']`, { root });
+    await waitForNone(`${bar} [name='quick-voice-settings']`, { root });
+    await waitForNone(`${bar} [name='quick-video-settings']`, { root });
+    await waitForNone(`${bar} [name='share-screen']`, { root });
+    await click(more, { target });
+    await waitFor(".o-dropdown--menu [name='share-screen']", { root });
+    await waitFor(".o-dropdown--menu [name='raise-hand']", { root });
+    await waitForNone(".o-dropdown--menu [name='quick-voice-settings']", { root });
+    await waitForNone(".o-dropdown--menu [name='quick-video-settings']", { root });
+    await click(more, { target });
+    popoutIframe.style.width = "1200px";
+    await waitFor(`${bar} [name='quick-voice-settings']`, { root });
+    await waitFor(`${bar} [name='quick-video-settings']`, { root });
+    await waitFor(`${bar} [name='share-screen']`, { root });
+    await waitFor(`${bar} [name='raise-hand']`, { root });
 });
 
 test("Systray icon shows latest action", async () => {
