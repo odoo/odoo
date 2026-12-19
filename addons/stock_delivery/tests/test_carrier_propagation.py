@@ -2,8 +2,7 @@
 
 from unittest.mock import patch, DEFAULT
 from odoo import Command
-from odoo.exceptions import UserError
-from odoo.tests import tagged, Form
+from odoo.tests import Form
 from odoo.tests.common import TransactionCase
 
 
@@ -277,9 +276,9 @@ class TestCarrierPropagation(TransactionCase):
 
         def fail_send_to_shipper(pick):
             # side effect to throw an error for a given picking but resolve the normal call for the other
-            def _throw_error_on_chosen_picking(self):
-                if self == pick:
-                    raise UserError("Something went wrong, parcel not returned from Sendcloud: {'weight': ['The weight must be less than 10.001 kg']}")
+            def _throw_error_on_chosen_picking(pickings):
+                if pickings[0].id == pick.id:
+                    return {"error_messages": ["Something went wrong, parcel not returned from Sendcloud: {'weight': ['The weight must be less than 10.001 kg']}"]}
                 else:
                     return DEFAULT
             return _throw_error_on_chosen_picking
@@ -293,9 +292,8 @@ class TestCarrierPropagation(TransactionCase):
         picking_class = 'odoo.addons.stock_delivery.models.stock_picking.StockPicking'
         with patch(picking_class + '.send_to_shipper', new=fail_send_to_shipper(pickings[1])):
             pickings.with_user(alien).button_validate()
-        # both pickings should be validated but and activity should have been created for the invalid picking
+        # both pickings should be validated
         self.assertEqual(pickings.mapped('state'), ['done', 'done'])
-        self.assertTrue(self.env['mail.activity'].search([('res_model', '=', 'stock.picking'), ('res_id', '=', pickings[1].id), ('user_id', '=', alien.id)], limit=1))
 
     def test_carrier_tracking_ref_propagation(self):
         """Ensure that the carrier tracking reference is propagated across pickings

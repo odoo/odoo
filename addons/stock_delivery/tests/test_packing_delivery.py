@@ -263,10 +263,18 @@ class TestPackingDelivery(TestPackingCommon):
         picking_ship.move_ids.picked = True
         picking_ship.button_validate()
 
+        mocked_return = {
+            "exact_price": 123,
+            "tracking_number": "666",
+            "delivery_labels": [],
+            "return_labels": [],
+            "shipment_docs": [],
+            "error_messages": [],
+        }
         # Mock carrier delivery method
         with patch(
             'odoo.addons.stock_delivery.models.delivery_carrier.DeliveryCarrier.in_house_send_shipping',
-            return_value=[{'exact_price': 0, 'tracking_number': "666"}]
+            return_value=mocked_return
         ):
             picking_ship.send_to_shipper()
 
