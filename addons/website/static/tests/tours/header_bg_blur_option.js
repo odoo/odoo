@@ -111,6 +111,7 @@ registry.category("web_tour.tours").add("header_bg_blur_option", {
             content: "Check that the blur option is hidden again",
             trigger: `body:not(:has(${headerBlurRangeSelector}))`,
         },
+        checkHeaderBlurValue(0),
         {
             content: "Click on the 'undo' button.",
             trigger: ".o_hb_snippets_top_actions button[data-icon='undo']",
