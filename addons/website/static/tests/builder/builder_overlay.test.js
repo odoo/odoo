@@ -4,7 +4,7 @@ import {
     setupWebsiteBuilder,
 } from "@website/../tests/builder/website_helpers";
 import { contains } from "@web/../tests/web_test_helpers";
-import { queryOne } from "@odoo/hoot-dom";
+import { queryOne, queryRect } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
 
 defineWebsiteModels();
@@ -116,6 +116,68 @@ test("Resize horizontally (sizingX)", async () => {
     await dragActions.drop();
     expect(":iframe .row > div").toHaveClass("col-lg-1 offset-lg-11");
     expect(".oe_overlay.oe_active").toHaveRect(":iframe .row > div");
+});
+
+test("Resize horizontally a column without a size class", async () => {
+    await setupWebsiteBuilder(
+        `
+        <section style="width: 600px;">
+            <div class="container">
+                <div class="row">
+                    <div class="col-auto" style="width: 200px;"><p>A</p></div>
+                    <div class="col exact"><p>TEST</p></div>
+                </div>
+                <div class="row">
+                    <div class="col-auto" style="width: 170px;"><p>B</p></div>
+                    <div class="col odd"><p>TEST</p></div>
+                </div>
+                <div class="row border px-3">
+                    <div class="col-9 bordered"><p>TEST</p></div>
+                </div>
+            </div>
+        </section>
+        `,
+        { loadIframeBundles: true }
+    );
+    await contains(":iframe .exact").click();
+    const { width } = queryRect(":iframe .exact");
+    const eHandleSelector = ".oe_overlay.oe_active .o_handle.e:not(.o_grid_handle)";
+    const wHandleSelector = ".oe_overlay.oe_active .o_handle.w:not(.o_grid_handle)";
+    const drag = async (handleSelector, offsets = [], column = ":iframe .exact") => {
+        await contains(column).click();
+        const dragActions = await contains(handleSelector).drag({
+            position: { x: 0, y: 0 },
+            initialPointerMoveDistance: 0,
+        });
+        for (const x of offsets) {
+            await dragActions.moveTo(handleSelector, { position: { x, y: 0 } });
+        }
+        await dragActions.drop();
+    };
+
+    // Pressing a handle, or dragging it back to where it was, changes nothing.
+    await drag(eHandleSelector);
+    await drag(wHandleSelector);
+    await drag(eHandleSelector, [-50, 0]);
+    expect(queryOne(":iframe .exact").className).not.toMatch(/col-|offset-/);
+    expect(queryRect(":iframe .exact").width).toBeCloseTo(width);
+
+    // The column is resized from its width.
+    await drag(eHandleSelector, [-50]);
+    expect(":iframe .exact").toHaveClass("col-lg-7");
+
+    // A width between two steps (430px, 50px steps) starts from the step below.
+    await drag(eHandleSelector, [-40], ":iframe .odd");
+    expect(":iframe .odd").toHaveClass("col-lg-7");
+
+    // The row border and padding are not part of the grid: 9 steps wide.
+    await drag(eHandleSelector, [-50], ":iframe .bordered");
+    expect(":iframe .bordered").toHaveClass("col-lg-8");
+
+    // Same in the mobile view, where it has no size class either.
+    await contains("button[data-action='mobile']").click();
+    await drag(wHandleSelector, [50]);
+    expect(":iframe .exact").toHaveClass(["col-7", "offset-1"]);
 });
 
 // TODO to fix issue hoot (after rebase)?
