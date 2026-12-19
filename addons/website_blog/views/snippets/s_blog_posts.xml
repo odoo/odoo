@@ -121,68 +121,58 @@
         </a>
     </div>
 </template>
-<!-- Horizontal layout -->
+<!-- Horizontal layout (same design as the blog page's "List" layout) -->
 <template id="dynamic_filter_template_blog_post_horizontal" name="Horizontal"
         data-number-of-elements="1">
-    <div t-foreach="records" t-as="data" class="s_blog_posts_post w-100">
+    <article t-foreach="records" t-as="data" t-attf-class="s_blog_posts_post position-relative w-100 pb-4 {{not data_last and 'border-bottom'}}">
         <t t-set="record" t-value="data['_record']"/>
-        <div t-attf-class="pb-4 {{not data_last and 'border-bottom'}}">
-            <div class="row flex-md-nowrap">
-                <div class="s_blog_posts_post_cover_col col mb-2 mb-md-0">
-                    <a class="d-block h-100 text-decoration-none" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" tabindex="-1" aria-hidden="true">
-                        <div class="s_blog_posts_post_cover h-100">
-                            <t t-call="website.record_cover"
-                                _record="record"
-                                additionnal_classes.f="h-100 rounded-3 overflow-hidden o_snippet_not_selectable"/>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-12 col-md d-flex flex-column justify-content-between">
-                    <a class="mb-2 mb-md-5 text-decoration-none text-reset" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
-                        <div t-if="is_sample" class="h5 o_ribbon_right bg-primary text-uppercase">Sample</div>
-                        <h4 class="mb-2 mt-0" t-field="record.name"/>
-                        <t t-call="website_blog.s_dynamic_snippet_template_date" date_custom_class.f="small"/>
-                        <p class="s_blog_posts_post_subtitle o_line_clamp mt-1 mb-0 lead" t-field="record.subtitle"/>
-                    </a>
-                    <div class="d-flex justify-content-between small">
-                        <t t-call="website_blog.s_dynamic_snippet_template_author"/>
-                        <span class="text-muted" t-if="blog_posts_post_category_active">In <t t-call="website_blog.s_dynamic_snippet_template_category"/>
-                            <a t-if="is_sample" class="fw-bold" href="#">Sample</a>
-                        </span>
-                    </div>
-                </div>
+        <t t-set="show_blog" t-value="blog_posts_post_category_active and record.blog_id"/>
+        <div class="row">
+            <div class="s_blog_posts_post_cover_col col-md-4 mb-3 mb-md-0">
+                <a class="d-block text-reset text-decoration-none" t-att-href="data['call_to_action_url']" tabindex="-1" aria-hidden="true">
+                    <t t-call="website.record_cover"
+                        _record="record"
+                        additionnal_classes.f="s_blog_posts_post_cover h-auto ratio ratio-16x9 rounded overflow-hidden o_snippet_not_selectable"/>
+                </a>
+            </div>
+            <div class="col-md">
+                <div t-if="is_sample" class="h5 o_ribbon_right bg-primary text-uppercase">Sample</div>
+                <a t-if="show_blog" t-attf-href="/blog/{{slug(record.blog_id)}}" class="d-block small fw-bold" t-field="record.blog_id"/>
+                <a class="d-block text-reset" t-att-href="data['call_to_action_url']">
+                    <h3 t-attf-class="s_blog_posts_post_title h5 {{show_blog and 'mt-1'}}" t-field="record.name"/>
+                </a>
+                <p t-if="blog_posts_post_teaser_active" class="o_line_clamp" t-field="record.teaser"/>
+                <t t-call="website_blog.s_dynamic_snippet_template_published_info"
+                    _avatar_classes.f="d-none d-lg-flex"
+                    _info_classes.f="flex-lg-column"
+                    _separator_classes.f="d-lg-none"/>
             </div>
         </div>
-    </div>
+    </article>
 </template>
-<!-- Card layout -->
+<!-- Card layout (same design as the blog page's "Cards" design) -->
 <template id="dynamic_filter_template_blog_post_card" name="Card"
         data-extra-classes="g-3"
         data-column-classes="col-12 col-sm-6 col-lg-4 col-xxl-3">
-    <div t-foreach="records" t-as="data" class="s_blog_posts_post w-100">
+    <article t-foreach="records" t-as="data" class="s_blog_posts_post card h-100">
         <t t-set="record" t-value="data['_record']"/>
-        <div class="card h-100">
-            <a class="text-decoration-none text-reset" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
-                <div class="s_blog_posts_post_cover card-img-top ratio ratio-16x9">
-                    <t t-call="website.record_cover"
-                        _record="record"
-                        additionnal_classes.f="position-absolute w-100 h-100 bg-600 o_snippet_not_selectable"/>
-                </div>
-                <div class="card-body">
-                    <div t-if="is_sample" class="h5 o_ribbon_right bg-primary text-uppercase">Sample</div>
-                    <h5 class="text-truncate" t-field="record.name"/>
-                    <t t-call="website_blog.s_dynamic_snippet_template_date" date_custom_class.f="small"/>
-                    <t t-call="website_blog.s_dynamic_snippet_template_teaser"/>
-                </div>
+        <t t-set="show_blog" t-value="blog_posts_post_category_active and record.blog_id"/>
+        <a class="d-block text-reset text-decoration-none" t-att-href="data['call_to_action_url']" tabindex="-1" aria-hidden="true">
+            <t t-call="website.record_cover"
+                _record="record"
+                additionnal_classes.f="s_blog_posts_post_cover card-img-top ratio ratio-16x9 overflow-hidden o_snippet_not_selectable"/>
+        </a>
+        <div class="card-body">
+            <div t-if="is_sample" class="h5 o_ribbon_right bg-primary text-uppercase">Sample</div>
+            <a t-if="show_blog" t-attf-href="/blog/{{slug(record.blog_id)}}" class="d-block small fw-bold" t-field="record.blog_id"/>
+            <a class="d-block text-reset" t-att-href="data['call_to_action_url']">
+                <h3 t-attf-class="s_blog_posts_post_title h5 {{show_blog and 'mt-1'}}" t-field="record.name"/>
             </a>
-            <div class="card-footer d-flex justify-content-between mt-auto border-0 p-3 pt-0 bg-transparent small">
-                <t t-call="website_blog.s_dynamic_snippet_template_author"/>
-                <span class="text-muted" t-if="blog_posts_post_category_active">In <t t-call="website_blog.s_dynamic_snippet_template_category"/>
-                    <a t-if="is_sample" class="fw-bold" href="#">Sample</a>
-                </span>
-            </div>
+            <p t-if="blog_posts_post_teaser_active" class="o_line_clamp small" t-field="record.teaser"/>
         </div>
-    </div>
+        <t t-call="website_blog.s_dynamic_snippet_template_published_info"
+            _additional_classes.f="align-items-center mt-auto p-3 pt-0"/>
+    </article>
 </template>
 
 <!-- Single record templates -->
@@ -310,12 +300,30 @@
     </div>
 </template>
 
-<!-- Blog Post Teaser (optional for Card and List layouts) -->
+<!-- Blog Post Author and Date, as on the blog page (Card and Horizontal layouts) -->
+<template id="website_blog.s_dynamic_snippet_template_published_info" name="Blog Post Author and Date">
+    <t t-set="show_author" t-value="blog_posts_post_author_active and record.author_id"/>
+    <t t-set="show_date" t-value="blog_posts_post_date_active and record.published_date"/>
+    <div t-if="show_author or show_date" t-attf-class="d-flex {{ _additional_classes }}">
+        <div t-if="show_author and record.author_avatar" t-field="record.author_avatar"
+            t-options='{"widget": "image", "alt": "", "class": "o_avatar me-2 rounded-circle", "qweb_img_raw_data": is_sample}'
+            t-attf-class="flex-shrink-0 {{ _avatar_classes }}"/>
+        <div t-attf-class="small lh-sm d-flex flex-wrap gap-1 {{ _info_classes }}">
+            <div t-if="show_author" t-out="record.author_name"/>
+            <div t-if="show_date">
+                <span t-if="show_author" t-attf-class="text-muted {{ _separator_classes }}" aria-hidden="true">&#8226;</span>
+                <span class="text-muted" t-field="record.published_date" t-options="{'widget': 'date', 'format': 'long', 'date_only': True}"/>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Blog Post Teaser (optional for List and Solo layouts) -->
 <template id="website_blog.s_dynamic_snippet_template_teaser" name="Blog Post Teaser">
     <p t-if="blog_posts_post_teaser_active" t-attf-class="s_blog_posts_post_teaser o_line_clamp {{ teaser_custom_class }}" t-field="record.teaser"/>
 </template>
 
-<!-- Blog Post Date (optional for Card, Horizontal and List layouts) -->
+<!-- Blog Post Date (optional for List and Solo layouts) -->
 <template id="website_blog.s_dynamic_snippet_template_date" name="Blog Post Date">
     <span t-if="blog_posts_post_date_active" t-attf-class="s_blog_posts_post_date text-muted {{ date_custom_class }}" t-field="record.published_date" t-options='{"format": "MMM d, yyyy"}' />
 </template>
