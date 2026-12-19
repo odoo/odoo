@@ -1105,6 +1105,43 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(version_2.date_start, date(2024, 1, 1))
         self.assertFalse(version_2.date_end)
 
+    def test_new_contract_start_date_moves_its_first_version(self):
+        """
+        Changing the start date of a contract following another one moves the version starting
+        that contract (its date is shown in the versions timeline). Moving it on or past another
+        version of the employee is refused.
+        """
+        employee = self.env['hr.employee'].create({
+            'name': 'Second Contract',
+            'date_version': date(2025, 1, 1),
+            'contract_date_start': date(2025, 1, 1),
+            'contract_date_end': date(2025, 6, 30),
+        })
+        version_1 = employee.version_id
+        # As the "+" of the versions timeline: the new contract starts the day after the previous one
+        version_2 = employee.create_version({
+            'date_version': date(2025, 7, 1),
+            'contract_date_start': date(2025, 7, 1),
+            'contract_date_end': False,
+        })
+
+        # Later start date, written from the employee form showing the new version
+        employee.with_context(version_id=version_2.id).write({'contract_date_start': date(2025, 8, 1)})
+        self.assertEqual(version_2.date_version, date(2025, 8, 1))
+        self.assertEqual(version_2.date_start, date(2025, 8, 1))
+        self.assertEqual(version_1.date_version, date(2025, 1, 1))
+        self.assertEqual(version_1.date_end, date(2025, 6, 30))
+
+        version_2.contract_date_start = date(2025, 7, 15)
+        self.assertEqual(version_2.date_version, date(2025, 7, 15))
+
+        version_3 = employee.create_version({'date_version': date(2025, 9, 1)})
+        for new_date_start in (date(2025, 9, 1), date(2025, 10, 1)):
+            with self.assertRaises(ValidationError):
+                version_3.contract_date_start = new_date_start
+        self.assertEqual(version_2.date_version, date(2025, 7, 15))
+        self.assertEqual(version_3.contract_date_start, date(2025, 7, 15))
+
     def test_work_address_follows_work_location(self):
         """The work address of a version is the address of its work location (the company's address without one)."""
         company_address = self.env.company.partner_id

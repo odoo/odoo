@@ -331,9 +331,12 @@ class HrVersion(models.Model):
 
         All versions of a contract share the same ``contract_date_start`` and
         ``contract_date_end``: writing one of these fields on a version writes
-        them on every active version of the same contract (writing a start date
-        on the only version of an employee also moves its ``date_version``;
-        on versions not yet in contract, only the written versions are affected).
+        them on every active version of the same contract (on versions not yet
+        in contract, only the written versions are affected). Writing a start
+        date also moves the ``date_version`` of the only version of an
+        employee, or of the first version of a contract following another
+        version of the employee when it starts on the contract start date, to
+        the new date.
         Writing them on versions of different contracts of the same employee at
         once is refused. Pass ``sync_contract_dates=True`` in the context to
         bypass the propagation and write the values as is.
@@ -346,8 +349,9 @@ class HrVersion(models.Model):
         Also notifies the employee when ``hr_responsible_id`` changes.
 
         :raise ValidationError: when unassigning or archiving all the versions
-            of an employee, or writing contract dates on versions of different
-            contracts at once
+            of an employee, writing contract dates on versions of different
+            contracts at once, or moving the first version of a contract on or
+            past another version of the employee
         """
         if 'hr_responsible_id' in vals:
             new_responsible = self.env['res.users'].browse(vals['hr_responsible_id'])
@@ -427,8 +431,35 @@ class HrVersion(models.Model):
                 for contract_versions in versions_to_sync.values():
                     all_versions_to_sync |= next(iter(contract_versions.values()))
 
+                contract_first_version = all_versions_to_sync[:1]
+                new_date_start = dates_vals["contract_date_start"]
+                move_first_version = (
+                    employee
+                    and contract_first_version
+                    and new_date_start
+                    and new_date_start != first_version.contract_date_start
+                    and contract_first_version.date_version == first_version.contract_date_start
+                    and any(v.date_version < contract_first_version.date_version for v in employee.version_ids)
+                )
+                if move_first_version:
+                    low_date, high_date = sorted((contract_first_version.date_version, new_date_start))
+                    if blocking_version := (employee.version_ids - contract_first_version).filtered(
+                        lambda v: low_date <= v.date_version <= high_date,
+                    )[:1]:
+                        raise ValidationError(self.env._(
+                            "The contract of %(employee)s cannot start on %(date)s: it would move its first version"
+                            " on or past the version of %(version_date)s. Change or delete that version first.",
+                            employee=employee.name,
+                            date=format_date_abbr(self.env, new_date_start),
+                            version_date=format_date_abbr(self.env, blocking_version.date_version),
+                        ))
+
                 if all_versions_to_sync:
                     all_versions_to_sync.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(dates_vals)
+                if move_first_version:
+                    contract_first_version.with_context(sync_contract_dates=True, skip_employee_tracking=True).write({
+                        "date_version": new_date_start,
+                    })
 
             else:
                 versions.with_context(sync_contract_dates=True, skip_employee_tracking=True).write(dates_vals)
