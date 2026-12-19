@@ -6,7 +6,7 @@
         snippet_name.f="s_events"
         snippet_classes="'s_event_upcoming_snippet %s' % snippet_extra_classes"
         main_page_url.f="/event"
-        custom_template_data.f='{"events_event_time_active":true, "events_event_location_active":true}'
+        custom_template_data.f='{"events_event_time_active":true, "events_event_location_active":true, "events_event_status_active":true}'
         snippet_title.f="Upcoming Events"
         snippet_description.f="Explore what’s happening next and join the moments that matter.">
         <t t-out="0"/>
@@ -65,6 +65,20 @@
     </t>
 </template>
 
+<!-- Helper for the registration status. `record` is set by caller -->
+<template id="s_events_registration_status" name="Event Registration Status">
+    <t t-if="record.event_registrations_sold_out">Sold Out</t>
+    <t t-elif="not record.event_registrations_started">Registrations not yet open</t>
+    <t t-else="">Registrations Closed</t>
+</template>
+
+<!-- Badge for a finished event. The editor shows it when the "When finished" option hides the event. -->
+<template id="s_events_finished_badge" name="Event Finished Badge">
+    <small class="o_events_finished_badge badge bg-black-75 shadow-sm position-absolute start-0 top-0 z-1 mt-2 ms-2 d-none">
+        <i class="oi me-2" data-icon="event_busy" role="img" aria-hidden="true"/>Finished
+    </small>
+</template>
+
 <!-- Multi record templates-->
 <!-- Picture Layout -->
 <template id="dynamic_filter_template_event_event_picture" name="Picture Layout" priority="5"
@@ -73,6 +87,7 @@
         data-column-classes="col-12 col-sm-6 col-lg-4">
     <div t-foreach="records" t-as="data" class="s_events_event w-100">
         <t t-set="record" t-value="data['_record']._set_tz_context()"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <a class="s_events_event_cover position-relative d-flex align-items-center rounded overflow-hidden text-decoration-none ratio ratio-1x1"
            t-att-href="data['call_to_action_url']">
             <t t-call="website.record_cover"
@@ -94,6 +109,9 @@
                     </span>
                     <div class="d-flex justify-content-center" t-if="events_event_location_active" t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true'}"/>
                 </time>
+                <span t-if="events_event_status_active and not registrations_open" class="position-absolute bottom-0 start-0 px-3 py-2 w-100 text-bg-light small">
+                    <t t-call="website_event.s_events_registration_status"/>
+                </span>
             </div>
         </a>
     </div>
@@ -104,6 +122,7 @@
         data-column-classes="col-12 col-sm-6 col-lg-4 col-xxl-3">
     <t t-foreach="records" t-as="data">
         <t t-set="record" t-value="data['_record']._set_tz_context()"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
         <a t-att-href="data['call_to_action_url']" class="s_events_event card h-100 text-decoration-none">
             <div class="s_events_event_cover">
                 <t t-call="website.record_cover"
@@ -117,6 +136,9 @@
                         <span t-field="record.date_begin" t-options="{'format': 'dd', 'tz_name': record.date_tz}"
                             class="s_events_event_day fw-light lh-1"/>
                     </div>
+                    <span t-if="events_event_status_active and not registrations_open" class="position-absolute bottom-0 start-0 px-3 py-2 w-100 text-bg-light small">
+                        <t t-call="website_event.s_events_registration_status"/>
+                    </span>
                 </t>
             </div>
             <div class="card-body d-flex flex-column gap-2 justify-content-between">
@@ -143,37 +165,53 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
-        <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
-            <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
-            <div class="position-relative p-4 p-lg-5">
-                <div class="py-lg-5">
-                    <h2 t-field="record.name"/>
-                    <p class="lead" t-field="record.subtitle"/>
-                </div>
-                <div class="o_cc o_cc5 position-lg-absolute top-100 start-50 w-100 d-flex flex-wrap gap-4 w-xl-75 mt-3 mt-lg-0 mx-0 px-4 py-4 py-lg-3 rounded">
-                    <div t-if="events_event_time_active" class="me-lg-5 order-1 order-lg-0">
-                        <p class="mb-2 fw-bold">Time</p>
-                        <span>
-                            <i class="oi me-2" data-icon="schedule" role="img" aria-hidden="true"/>
-                            <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
+        <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
+            <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
+            <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
+                <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
+                <div class="position-relative p-4 p-lg-5">
+                    <div class="py-lg-5">
+                        <h2 t-field="record.name"/>
+                        <p class="lead" t-field="record.subtitle"/>
+                        <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
                         </span>
                     </div>
-                    <div t-if="events_event_location_active" class="order-1 order-lg-0">
-                        <p class="mb-2 fw-bold">Location</p>
-                        <div class="d-flex align-items-center">
-                            <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
-                            <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                    <div class="o_cc o_cc5 position-lg-absolute top-100 start-50 w-100 d-flex flex-wrap gap-4 w-xl-75 mt-3 mt-lg-0 mx-0 px-4 py-4 py-lg-3 rounded">
+                        <div t-if="events_event_time_active" class="me-lg-5 order-1 order-lg-0">
+                            <p class="mb-2 fw-bold">Time</p>
+                            <span>
+                                <i class="oi me-2" data-icon="schedule" role="img" aria-hidden="true"/>
+                                <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
+                            </span>
                         </div>
-                    </div>
-                    <div class="d-flex flex-wrap align-items-center justify-content-lg-end w-100 w-lg-auto ms-lg-auto order-0">
-                        <p class="h4-fs mb-0 me-3" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
-                        <div class="d-none d-lg-block ps-3 border-start">
-                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary">Register</a>
+                        <div t-if="events_event_location_active" class="order-1 order-lg-0">
+                            <p class="mb-2 fw-bold">Location</p>
+                            <div class="d-flex align-items-center">
+                                <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
+                                <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                            </div>
                         </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-lg-end w-100 w-lg-auto ms-lg-auto order-0">
+                            <p class="h4-fs mb-0 me-3" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
+                            <div class="d-none d-lg-block ps-3 border-start">
+                                <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary">
+                                    <t t-if="registrations_open">Register</t>
+                                    <t t-else="">Event Info</t>
+                                </a>
+                            </div>
+                        </div>
+                        <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="d-lg-none btn btn-primary w-100 mt-3 order-1">
+                            <t t-if="registrations_open">Register</t>
+                            <t t-else="">Event Info</t>
+                        </a>
                     </div>
-                    <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="d-lg-none btn btn-primary w-100 mt-3 order-1">Register</a>
                 </div>
             </div>
         </div>
@@ -186,28 +224,41 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
-        <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
-            <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
-            <div class="position-relative d-flex flex-column gap-5 w-100 h-100 p-4 p-lg-5">
-                <div class="d-flex flex-column flex-lg-row gap-lg-5">
-                    <div class="flex-grow-1 order-1 order-lg-0">
-                        <h2 t-field="record.name"/>
-                        <p class="lead" t-field="record.subtitle"/>
+        <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
+            <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
+            <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
+                <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
+                <div class="position-relative d-flex flex-column gap-5 w-100 h-100 p-4 p-lg-5">
+                    <div class="d-flex flex-column flex-lg-row gap-lg-5">
+                        <div class="flex-grow-1 order-1 order-lg-0">
+                            <h2 t-field="record.name"/>
+                            <p class="lead" t-field="record.subtitle"/>
+                            <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                                <t t-call="website_event.s_events_registration_status"/>
+                            </span>
+                        </div>
+                        <p class="h3-fs text-end">
+                            <span class="" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
+                            <span class="text-nowrap" t-if="events_event_time_active">at <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></span>
+                        </p>
                     </div>
-                    <p class="h3-fs text-end">
-                        <span class="" t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
-                        <span class="text-nowrap" t-if="events_event_time_active">at <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></span>
-                    </p>
-                </div>
-                <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-5">
-                    <div class="flex-grow-1 order-1 order-md-0">
-                        <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-lg btn-primary w-100 w-lg-auto text-nowrap">Register Now</a>
-                    </div>
-                    <div t-if="events_event_location_active" class="d-flex align-items-center fs-5">
-                        <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
-                        <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3 gap-md-5">
+                        <div class="flex-grow-1 order-1 order-md-0">
+                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-lg btn-primary w-100 w-lg-auto text-nowrap">
+                                <t t-if="registrations_open">Register Now</t>
+                                <t t-else="">Event Info</t>
+                            </a>
+                        </div>
+                        <div t-if="events_event_location_active" class="d-flex align-items-center fs-5">
+                            <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
+                            <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -221,31 +272,44 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <t t-set="bg" t-value="record._get_background()"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
-        <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
-            <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
-            <div class="position-relative d-flex align-items-center justify-content-between gap-4 flex-wrap flex-md-nowrap w-100 h-100 p-4 p-lg-5">
-                <div>
-                    <h2 t-field="record.name"/>
-                    <p class="lead" t-field="record.subtitle"/>
-                </div>
-                <div class="s_card card o_cc o_cc1 w-100 w-md-auto border-0 shadow" data-snippet="s_card" data-name="Card" data-vxml="001">
-                    <div class="card-body p-4">
-                        <strong>Date</strong>
-                        <p><i class="oi oi-filled me-2" data-icon="calendar_today" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/></p>
-                        <div t-if="events_event_time_active" class="s_events_event_time">
-                            <strong>Time</strong>
-                            <p><i class="oi me-2" data-icon="schedule" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></p>
-                        </div>
-                        <div t-if="events_event_location_active">
-                            <strong>Location</strong>
-                            <div class="d-flex align-items-center mb-2">
-                                <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
-                                <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+        <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
+            <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
+            <div class="w-100 rounded" t-att-style="'background-image: ' + bg + '; background-size: cover; background-position: center;'">
+                <div class="position-absolute w-100 h-100 rounded bg-black-50"/>
+                <div class="position-relative d-flex align-items-center justify-content-between gap-4 flex-wrap flex-md-nowrap w-100 h-100 p-4 p-lg-5">
+                    <div>
+                        <h2 t-field="record.name"/>
+                        <p class="lead" t-field="record.subtitle"/>
+                        <span t-if="events_event_status_active and not registrations_open" class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
+                        </span>
+                    </div>
+                    <div class="s_card card o_cc o_cc1 w-100 w-md-auto border-0 shadow" data-snippet="s_card" data-name="Card" data-vxml="001">
+                        <div class="card-body p-4">
+                            <strong>Date</strong>
+                            <p><i class="oi oi-filled me-2" data-icon="calendar_today" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/></p>
+                            <div t-if="events_event_time_active" class="s_events_event_time">
+                                <strong>Time</strong>
+                                <p><i class="oi me-2" data-icon="schedule" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></p>
                             </div>
+                            <div t-if="events_event_location_active">
+                                <strong>Location</strong>
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
+                                    <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                                </div>
+                            </div>
+                            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary w-100">
+                                <t t-if="registrations_open" t-out="cta_btn_text">Register<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t>
+                                <t t-else="">Event Info<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t>
+                            </a>
                         </div>
-                        <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']" class="btn btn-primary w-100"><t t-out="cta_btn_text">Register<i class="oi ms-2" data-icon="east" role="img" aria-hidden="true"/></t></a>
                     </div>
                 </div>
             </div>
@@ -258,24 +322,35 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
-        <div class="text-center">
-            <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
-                <span class="s_cta_badge o_cc o_cc1 d-inline-flex align-items-center justify-content-center flex-wrap gap-3 my-3 border rounded py-2 px-3 text-break" style="border-radius: 32px !important;" data-snippet="s_cta_badge">
-                    <t t-if="events_event_location_active">
-                        <img t-if="record.country_id" t-att-src="record.country_id.image_url" t-att-alt="record.country_id.name"/>
-                        <i t-else="" class="oi oi-filled text-primary" data-icon="calendar_today" role="img" aria-hidden="true"/>
-                    </t>
-                    <strong class="text-nowrap" t-field="record.name"/>
-                    <span class="text-muted text-nowrap">
-                        <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
-                        <span t-if="events_event_time_active" class="s_events_event_time">
-                            - <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
+        <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
+            <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
+            <div class="text-center">
+                <a t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
+                    <span class="s_cta_badge o_cc o_cc1 d-inline-flex align-items-center justify-content-center flex-wrap gap-3 my-3 border rounded py-2 px-3 text-break" style="border-radius: 32px !important;" data-snippet="s_cta_badge">
+                        <t t-if="events_event_location_active">
+                            <img t-if="record.country_id" t-att-src="record.country_id.image_url" t-att-alt="record.country_id.name"/>
+                            <i t-else="" class="oi oi-filled text-primary" data-icon="calendar_today" role="img" aria-hidden="true"/>
+                        </t>
+                        <strong class="text-nowrap" t-field="record.name"/>
+                        <span class="text-muted text-nowrap">
+                            <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/>
+                            <span t-if="events_event_time_active" class="s_events_event_time">
+                                - <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/>
+                            </span>
+                        </span>
+                        <span class="text-primary text-nowrap">
+                            <t t-if="registrations_open">Register Now</t>
+                            <t t-else="">Event Info</t>
+                            <i class="oi" data-icon="east" role="img" aria-hidden="true"/>
                         </span>
                     </span>
-                    <span class="text-primary text-nowrap">Register Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></span>
-                </span>
-            </a>
+                </a>
+            </div>
         </div>
     </t>
 </template>
@@ -285,31 +360,47 @@
     <t t-if="len(records)">
         <t t-set="data" t-value="records[0]"/>
         <t t-set="record" t-value="data['_record']"/>
+        <t t-set="registrations_open" t-value="is_sample or record.event_registrations_open"/>
+        <t t-set="is_finished" t-value="not is_sample and record.is_finished"/>
         <div t-if="is_sample" class="position-absolute bottom-0 end-0 px-4 py-2 text-bg-info rounded-pill">Sample</div>
-        <div class="s_dynamic_snippet_content_position row">
-            <div class="col-12 col-lg-6 d-flex d-lg-block flex-column align-content-center align-items-start order-2 order-lg-1">
-                <h2 t-field="record.name"/>
-                <p class="lead" t-field="record.subtitle"/>
-                <a class="btn btn-primary w-100 w-sm-auto mt-4 mt-lg-0 order-last order-lg-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">Register Now <i class="oi" data-icon="east" role="img" aria-hidden="true"/></a>
-                <div class="d-flex flex-wrap mt-lg-5">
-                    <div class="me-5 mb-3">
-                        <p class="text-muted">Date</p>
-                        <span><i class="oi oi-filled me-2" data-icon="calendar_today" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/></span>
-                        <span t-if="events_event_time_active">at <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></span>
+        <t t-set="is_unpublished" t-value="not is_sample and not record.website_published"/>
+        <div class="position-relative" t-att-data-publish="is_unpublished and 'off' or 'on'" t-att-data-event-finished="is_finished and '1'">
+            <t t-if="is_unpublished" t-call="website.unpublished_badge"/>
+            <t t-if="is_finished" t-call="website_event.s_events_finished_badge"/>
+            <div class="s_dynamic_snippet_content_position row">
+                <div class="col-12 col-lg-6 d-flex d-lg-block flex-column align-content-center align-items-start order-2 order-lg-1">
+                    <h2 t-field="record.name"/>
+                    <p class="lead" t-field="record.subtitle"/>
+                    <div t-if="events_event_status_active and not registrations_open" class="mb-3">
+                        <span class="d-inline-block o_cc o_cc1 border rounded-pill px-3 py-1 small fw-bold">
+                            <t t-call="website_event.s_events_registration_status"/>
+                        </span>
                     </div>
-                    <div t-if="events_event_location_active">
-                        <p class="text-muted">Location</p>
-                        <div class="d-flex align-items-center">
-                            <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
-                            <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                    <a class="btn btn-primary w-100 w-sm-auto mt-4 mt-lg-0 order-last order-lg-auto" t-att-href="data['call_to_action_url']" t-att-title="'Read ' + data['name']">
+                        <t t-if="registrations_open">Register Now</t>
+                        <t t-else="">Event Info</t>
+                        <i class="oi" data-icon="east" role="img" aria-hidden="true"/>
+                    </a>
+                    <div class="d-flex flex-wrap mt-lg-5">
+                        <div class="me-5 mb-3">
+                            <p class="text-muted">Date</p>
+                            <span><i class="oi oi-filled me-2" data-icon="calendar_today" role="img" aria-hidden="true"/><span t-out="record.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'format': 'long', 'tz_name': record.date_tz}"/></span>
+                            <span t-if="events_event_time_active">at <span t-out="record.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'hide_seconds': 'true', 'tz_name': record.date_tz}"/></span>
+                        </div>
+                        <div t-if="events_event_location_active">
+                            <p class="text-muted">Location</p>
+                            <div class="d-flex align-items-center">
+                                <i class="oi me-2" data-icon="location_on" role="img" aria-hidden="true"/>
+                                <span t-field="record.address_id" t-options="{'widget': 'contact', 'fields': ['city'], 'no_marker': 'true', 'null_text': 'Online event'}"/>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-12 col-lg-6 order-1 order-lg-2 h-auto mb-4 mb-lg-0">
-                <t t-call="website.record_cover"
-                    _record="record"
-                    additionnal_classes.f="ratio ratio-16x9 rounded overflow-hidden"/>
+                <div class="col-12 col-lg-6 order-1 order-lg-2 h-auto mb-4 mb-lg-0">
+                    <t t-call="website.record_cover"
+                        _record="record"
+                        additionnal_classes.f="ratio ratio-16x9 rounded overflow-hidden"/>
+                </div>
             </div>
         </div>
     </t>

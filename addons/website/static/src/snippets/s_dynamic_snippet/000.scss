@@ -13,6 +13,10 @@
         &:not(.o_dynamic_snippet_loading):has(.dynamic_snippet_template:empty) {
             display: none !important;
         }
+        // If it is linked to an unpublished record, hide outside edit mode
+        &[data-snippet-res-id]:has([data-publish='off']) {
+            display: none !important;
+        }
     }
     img {
         object-fit: scale-down;

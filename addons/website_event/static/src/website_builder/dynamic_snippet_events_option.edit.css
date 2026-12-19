@@ -1,0 +1,15 @@
+.s_dynamic {
+    /* Show the "Finished" badge when the "When finished" option changes what the visitors see */
+    &[data-when-finished] .o_events_finished_badge.d-none {
+        display: inline-block !important;
+    }
+    /* Show the end message instead of the content, to edit it */
+    &.o_events_show_end_message {
+        .s_dynamic_snippet_content {
+            display: none !important;
+        }
+        .s_events_end_message.d-none {
+            display: block !important;
+        }
+    }
+}

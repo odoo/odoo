@@ -14,6 +14,24 @@
     <xpath expr="//BuilderRow[*[@id=&quot;'template_opt'&quot;]]" position="after">
         <t t-call="website_event.EventsTemplateOption"/>
     </xpath>
+    <xpath expr="//BuilderRow[*[@id=&quot;'number_of_records_opt'&quot;]]" position="after">
+        <BuilderRow label.translate="When finished" t-if="isSingleMode">
+            <BuilderSelect action="'eventsSnippetWhenFinished'" preview="false">
+                <BuilderSelectItem actionValue="'keep'">Keep snippet</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'hide'">Hide snippet</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'message'" id="'when_finished_message_opt'">Show message</BuilderSelectItem>
+            </BuilderSelect>
+            <BuilderButton t-if="this.isActiveItem('when_finished_message_opt')"
+                title.translate="Edit Message"
+                icon="'visibility'"
+                preview="false"
+                classAction="'o_events_show_end_message'"/>
+        </BuilderRow>
+    </xpath>
+    <xpath expr="//BuilderMany2One[@id=&quot;'record_opt'&quot;]" position="attributes">
+        <!-- Clears the restriction to published records -->
+        <attribute name="domain"/>
+    </xpath>
 </t>
 
 <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">

@@ -21,6 +21,7 @@ from . import test_restricted_editor
 from . import test_session
 from . import test_settings
 from . import test_snippet_background_video
+from . import test_snippet_filter_single_record
 from . import test_systray
 from . import test_theme_ir_asset
 from . import test_translation
