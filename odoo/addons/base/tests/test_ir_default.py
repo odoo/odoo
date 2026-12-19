@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase, tagged
 
@@ -186,3 +188,106 @@ class TestIrDefault(TransactionCase):
                 'field_id': field_id.id,
                 'json_value': '{"name":"John", }',
             })
+
+    def test_typed_values(self):
+        """ check that the default value can be set with a field matching its type """
+        IrDefault = self.env['ir.default']
+        belgium = self.env.ref('base.be')
+        invoice_type = self.env['ir.model.fields']._get('res.partner', 'type').selection_ids.filtered(
+            lambda s: s.value == 'invoice')
+        for model_name, field_name, value_field, value, json_value in [
+            ('res.partner', 'active', 'boolean_value', False, 'false'),
+            ('res.partner', 'color', 'integer_value', 7, '7'),
+            ('res.partner', 'partner_latitude', 'float_value', 50.5, '50.5'),
+            ('res.partner', 'ref', 'char_value', 'Référence', '"Référence"'),
+            ('res.country', 'address_format', 'text_value', 'a\nb', '"a\\nb"'),
+            ('res.partner', 'comment', 'html_value', '<p>Hello</p>', '"<p>Hello</p>"'),
+            ('res.currency.rate', 'name', 'date_value', '2026-01-31', '"2026-01-31"'),
+            ('ir.cron', 'nextcall', 'datetime_value', '2026-01-31 10:30:00', '"2026-01-31 10:30:00"'),
+            ('res.partner', 'type', 'selection_value', invoice_type.id, '"invoice"'),
+            ('res.partner', 'country_id', 'many2one_value', f'res.country,{belgium.id}', str(belgium.id)),
+        ]:
+            with self.subTest(field_name=field_name):
+                field = self.env['ir.model.fields']._get(model_name, field_name)
+                # create with the typed value only, as done by the form view
+                default = IrDefault.create({'field_id': field.id, value_field: value})
+                self.assertEqual(default.value_field_to_show, value_field)
+                self.assertEqual(default.json_value, json_value)
+                self.assertEqual(IrDefault._get(model_name, field_name), json.loads(json_value))
+
+                # the typed value is decoded from json_value
+                default.invalidate_recordset()
+                self.assertEqual(default._typed_value_to_json(value_field, default[value_field]), json_value)
+
+        default = IrDefault.search([('field_id.name', '=', 'country_id'), ('field_id.model', '=', 'res.partner')], limit=1)
+        self.assertEqual(default.many2one_value, belgium)
+        self.assertEqual(default.related_model_id.model, 'res.country')
+
+    def test_value_display(self):
+        """ check the human-readable value shown in the list view """
+        IrDefault = self.env['ir.default']
+        belgium = self.env.ref('base.be')
+        invoice_type = self.env['ir.model.fields']._get('res.partner', 'type').selection_ids.filtered(
+            lambda s: s.value == 'invoice')
+        for field_name, value, display in [
+            ('active', False, 'No'),
+            ('color', 7, '7'),
+            ('comment', '<p>Hello</p>', 'Hello'),
+            ('type', 'invoice', invoice_type.name),
+            ('country_id', belgium.id, belgium.display_name),
+            ('country_id', False, ''),
+            ('category_id', [1], '[1]'),  # no typed field: raw JSON
+        ]:
+            with self.subTest(field_name=field_name, value=value):
+                field = self.env['ir.model.fields']._get('res.partner', field_name)
+                default = IrDefault.new({'field_id': field.id, 'json_value': json.dumps(value)})
+                self.assertEqual(default.value_display, display)
+
+    def test_typed_value_write(self):
+        """ check that writing the typed value updates json_value """
+        IrDefault = self.env['ir.default']
+        IrDefault.set('res.partner', 'color', 3)
+        default = IrDefault.search([('field_id.name', '=', 'color'), ('field_id.model', '=', 'res.partner')])
+        self.assertEqual(default.integer_value, 3)
+
+        default.integer_value = 5
+        self.assertEqual(default.json_value, '5')
+        self.assertEqual(IrDefault._get_model_defaults('res.partner')['color'], 5)
+
+    def test_typed_value_fallback(self):
+        """ check that types without a typed field are edited in JSON """
+        IrDefault = self.env['ir.default']
+        for field_name in ('lang', 'category_id'):  # dynamic selection, many2many
+            with self.subTest(field_name=field_name):
+                field = self.env['ir.model.fields']._get('res.partner', field_name)
+                default = IrDefault.new({'field_id': field.id})
+                self.assertEqual(default.value_field_to_show, 'json_value')
+
+    def test_value_display_other_company(self):
+        """ check that a many2one default of another company is displayed """
+        company_b = self.env['res.company'].create({'name': 'CompanyB'})
+        partner_b = self.env['res.partner'].create({'name': 'Partner B', 'company_id': company_b.id})
+        field = self.env['ir.model.fields']._get('res.partner', 'parent_id')
+        default = self.env['ir.default'].create({
+            'field_id': field.id,
+            'json_value': json.dumps(partner_b.id),
+            'company_id': company_b.id,
+        })
+        self.env.invalidate_all()
+        admin = self.env.ref('base.user_admin')
+        default = default.with_user(admin).with_context(allowed_company_ids=admin.company_id.ids)
+        self.assertEqual(default.value_display, 'Partner B')
+
+    def test_value_company(self):
+        """ check that a many2one default belongs to the default's company """
+        company_a = self.env.company
+        company_b = self.env['res.company'].create({'name': 'CompanyB'})
+        partner_a = self.env['res.partner'].create({'name': 'Partner A', 'company_id': company_a.id})
+        field = self.env['ir.model.fields']._get('res.partner', 'parent_id')
+        IrDefault = self.env['ir.default']
+        # same company, or no company on the default: OK
+        IrDefault.create({'field_id': field.id, 'json_value': json.dumps(partner_a.id), 'company_id': company_a.id})
+        IrDefault.create({'field_id': field.id, 'json_value': json.dumps(partner_a.id)})
+        # another company: KO
+        with self.assertRaises(ValidationError):
+            IrDefault.create({'field_id': field.id, 'json_value': json.dumps(partner_a.id), 'company_id': company_b.id})
