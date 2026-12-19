@@ -480,6 +480,50 @@ test(`[Offline] reopen a new record saved offline with all field types`, async (
     ]);
 });
 
+test(`[Offline] new record isn't saved offline when clicking on an action button`, async () => {
+    expect.errors(1);
+    let offline = false;
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step(["web_save", args[1].type_ids]);
+    });
+    onRpc("web_save_offline", () => {
+        expect.step("web_save_offline");
+    });
+    onRpc("partner", "do_something", () => {
+        expect.step("do_something");
+        return false;
+    });
+    Partner._fields.type_ids = fields.Many2many({
+        relation: "partner.type",
+        default: [[4, 12]],
+    });
+    await mountViewInDialog({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="type_ids" widget="many2many_tags"/>
+                <button name="do_something" type="object" string="Do something" class="do_something"/>
+            </form>`,
+    });
+    expect(".o_field_widget[name=type_ids] .o_tag").toHaveCount(1);
+
+    offline = true;
+    await contains(".do_something").click();
+    await animationFrame();
+    expect.verifyErrors([/Connection to .* couldn't be established/]);
+
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await contains(".do_something").click();
+    await expect.waitForSteps([["web_save", [[4, 12]]], "do_something"]);
+});
+
 test(`[Offline] save a form view offline (autosave when leaving)`, async () => {
     expect.errors(1); // 1x ConnectionLostError
     // this test is the same as above, but in this one we don't manually save

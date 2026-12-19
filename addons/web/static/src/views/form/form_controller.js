@@ -744,7 +744,10 @@ export class FormController extends Component {
             if (clickParams.special === "save" && this.props.saveRecord) {
                 saved = await this.props.saveRecord(record, clickParams);
             } else {
-                const params = { reload: !(this.env.inDialog && clickParams.close) };
+                const params = {
+                    reload: !(this.env.inDialog && clickParams.close),
+                    canSaveOffline: false,
+                };
                 saved = await record.save(params);
             }
             if (saved !== false) {
