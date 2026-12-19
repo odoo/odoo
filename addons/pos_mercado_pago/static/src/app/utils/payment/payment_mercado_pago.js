@@ -24,32 +24,29 @@ export class PaymentMercadoPago extends PaymentInterface {
         );
     }
     async getLastStatusPaymentIntent() {
-        const line = this.pos.getOrder().getSelectedPaymentline();
         // mp_payment_intent_get will call the Mercado Pago api
         return await this.env.services.orm.silent.call(
             "pos.payment.method",
             "mp_payment_intent_get",
-            [[line.payment_method_id.id], this.payment_intent.id]
+            [[this.payment_method_id.id], this.payment_intent.id]
         );
     }
 
     async cancelPaymentIntent() {
-        const line = this.pos.getOrder().getSelectedPaymentline();
         // mp_payment_intent_cancel will call the Mercado Pago api
         return await this.env.services.orm.silent.call(
             "pos.payment.method",
             "mp_payment_intent_cancel",
-            [[line.payment_method_id.id], this.payment_intent.id]
+            [[this.payment_method_id.id], this.payment_intent.id]
         );
     }
 
     async getPayment(payment_id) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
         // mp_get_payment_status will call the Mercado Pago api
         return await this.env.services.orm.silent.call(
             "pos.payment.method",
             "mp_get_payment_status",
-            [[line.payment_method_id.id], payment_id]
+            [[this.payment_method_id.id], payment_id]
         );
     }
 
@@ -103,7 +100,10 @@ export class PaymentMercadoPago extends PaymentInterface {
     }
 
     async handleMercadoPagoWebhook() {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+        const line = this.pos.getPendingPaymentLine("mercado_pago");
+        if (!line) {
+            return;
+        }
         const MAX_RETRY = 5; // Maximum number of retries for the "ON_TERMINAL" BUG
         const RETRY_DELAY = 1000; // Delay between retries in milliseconds for the "ON_TERMINAL" BUG
 
