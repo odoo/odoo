@@ -12,6 +12,7 @@ export class LabeledMonetaryField extends MonetaryField {
     props = useProps({
         ...monetaryFieldProps,
         label: t.string(),
+        tooltip: t.string(),
     });
 }
 
@@ -21,6 +22,7 @@ export const labeledMonetaryField = {
     extractProps(fieldInfo, dynamicInfo) {
         const props = monetaryField.extractProps(fieldInfo, dynamicInfo);
         props.label = getShortLabel(fieldInfo.name) ?? fieldInfo.string;
+        props.tooltip = fieldInfo.string;
         return props;
     },
 };

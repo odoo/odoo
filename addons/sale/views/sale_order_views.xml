@@ -773,13 +773,16 @@
                                     }"
                                     optional="hide"
                                     groups="analytic.group_analytic_accounting"/>
-                                <column name="sol_qty">
+                                <column name="sol_qty" width="40px">
                                     <field
                                         name="product_uom_qty"
+                                        string="Qty."
+                                        help="Quantity"
                                         invisible="display_type"
                                         decoration-info="(not display_type and invoice_status == 'to invoice')"
                                         decoration-bf="(not display_type and invoice_status == 'to invoice')"
                                         readonly="is_downpayment"
+                                        options="{'hide_trailing_zeros': True}"
                                     />
                                     <field
                                         name="section_qty"
@@ -806,16 +809,22 @@
                                         class="fw-normal text-muted"
                                     />
                                 </column>
-                                <column column_invisible="parent.state != 'sale'">
+                                <column
+                                    name="sol_qty_delivered"
+                                    width="75px"
+                                    column_invisible="parent.state != 'sale'"
+                                >
                                     <field
                                         name="qty_delivered"
-                                        string="Delivered"
+                                        string="Deliv."
+                                        help="Delivered Quantity"
                                         invisible="display_type"
                                         decoration-info="(not display_type and invoice_status == 'to invoice')"
                                         decoration-bf="(not display_type and invoice_status == 'to invoice')"
                                         decoration-danger="qty_overage and qty_delivered &gt; qty_invoiced"
                                         readonly="qty_delivered_method != 'manual' or is_downpayment"
                                         optional="show"
+                                        options="{'hide_trailing_zeros': True}"
                                     />
                                     <field
                                         name="qty_delivered_percent"
@@ -825,15 +834,21 @@
                                         decoration-bf="(not display_type and invoice_status == 'to invoice')"
                                         readonly="qty_delivered_method != 'manual' or is_downpayment or product_uom_qty == 0"
                                         optional="hide"
+                                        options="{'hide_trailing_zeros': True}"
+
                                     />
                                 </column>
                                 <field
                                     name="qty_invoiced"
-                                    string="Invoiced"
+                                    string="Inv."
+                                    help="Invoiced Quantity"
+                                    width="40px"
                                     decoration-info="(not display_type and invoice_status == 'to invoice')"
                                     decoration-bf="(not display_type and invoice_status == 'to invoice')"
                                     column_invisible="parent.state != 'sale'"
-                                    optional="show"/>
+                                    optional="show"
+                                    options="{'hide_trailing_zeros': True}"
+                                />
                                 <field
                                     name="customer_lead"
                                     optional="hide"
@@ -877,8 +892,11 @@
                                 <field
                                     name="discount"
                                     string="Disc.%"
+                                    help="Discount (%)"
                                     width="50px"
-                                    optional="show"/>
+                                    optional="show"
+                                    options="{'hide_trailing_zeros': True}"
+                                />
                                 <field name="purchase_price" optional="hide"/>
                                 <column
                                     column_invisible="parent.document_tax_mode == 'tax_included'"
