@@ -164,8 +164,12 @@ export class Popover extends Component {
         this.position = usePosition(this.ref, () => this.props.target, this.positioningOptions);
 
         const resizeObserver = new ResizeObserver(() => {
-            if (!this.props.fixedPosition && (!this.props.animation || this.animationDone)) {
-                this.position.unlock();
+            if (!this.props.animation || this.animationDone) {
+                if (this.props.fixedPosition) {
+                    this.keepInViewport();
+                } else {
+                    this.position.unlock();
+                }
             }
         });
 
@@ -245,7 +249,9 @@ export class Popover extends Component {
             this.position.lock();
             this.animate(direction).finished.then(() => {
                 this.animationDone = true;
-                if (!this.props.fixedPosition) {
+                if (this.props.fixedPosition) {
+                    this.keepInViewport();
+                } else {
                     this.position.unlock();
                 }
             });
@@ -254,6 +260,23 @@ export class Popover extends Component {
         if (this.props.fixedPosition) {
             // Prevent further positioning updates if fixed position is wanted
             this.position.lock();
+        }
+    }
+
+    keepInViewport() {
+        const el = this.ref();
+        if (!el?.isConnected) {
+            return;
+        }
+        const { clientWidth, clientHeight } = el.ownerDocument.documentElement;
+        const rect = el.getBoundingClientRect();
+        const shiftY = Math.min(Math.max(0, rect.bottom - clientHeight), Math.max(0, rect.top));
+        if (shiftY > 0) {
+            el.style.top = `${(parseFloat(el.style.top) || 0) - shiftY}px`;
+        }
+        const shiftX = Math.min(Math.max(0, rect.right - clientWidth), Math.max(0, rect.left));
+        if (shiftX > 0) {
+            el.style.left = `${(parseFloat(el.style.left) || 0) - shiftX}px`;
         }
     }
 
