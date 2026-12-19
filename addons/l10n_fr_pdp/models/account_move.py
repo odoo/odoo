@@ -673,17 +673,10 @@ class AccountMove(models.Model):
                     if not partner_country_code or len(partner_country_code) != 2 or not partner_country_code.isalpha():
                         yield self.env._("Partner country code must contain two letters%s.", ref_move)
 
-                    if not move.partner_shipping_id.street:
-                        yield self.env._("Missing address street (line 1)%s.", ref_move)
-                    if not move.partner_shipping_id.city:
-                        yield self.env._("Missing address city%s.", ref_move)
-                    if not move.partner_shipping_id.zip:
-                        yield self.env._("Missing address zip code%s.", ref_move)
-                    elif len(move.partner_shipping_id.zip) > 10:
+                    # The delivery address (TG-19) and its fields are optional: only check the reported values.
+                    if move.partner_shipping_id.zip and len(move.partner_shipping_id.zip) > 10:
                         yield self.env._("Address zip code must not exceed 10 characters%s.", ref_move)
-                    if not move.partner_shipping_id.country_id:
-                        yield self.env._("Missing address country%s.", ref_move)
-                    else:
+                    if move.partner_shipping_id.country_id:
                         country_code = move.partner_shipping_id.country_id.code
                         if not country_code or len(country_code) != 2 or not country_code.isalpha():
                             yield self.env._("Address country code must contain two letters%s.", ref_move)
