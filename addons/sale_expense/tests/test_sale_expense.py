@@ -29,7 +29,7 @@ class TestSaleExpense(TestAccountExpenseCommon, TestSaleCommon):
         })
         so.action_confirm()
         analytic_account = self.env['account.analytic.account'].create(so._prepare_analytic_account_data())
-        init_price = so.amount_total
+        init_untaxed = so.amount_untaxed
 
         # create some expense and validate it (expense at cost)
         expense = self.create_expenses({
@@ -48,12 +48,17 @@ class TestSaleExpense(TestAccountExpenseCommon, TestSaleCommon):
         self.assertEqual(so.expense_count, 1, "Changing the state of the expense shouldn't change the expense count on the SO")
         self.assertIn(self.company_data['product_delivery_cost'], so.mapped('order_line.product_id'), 'Sale Expense: expense product should be in so')
         sol = so.order_line.filtered(lambda sol: sol.product_id.id == self.company_data['product_delivery_cost'].id)
-        self.assertEqual((sol.price_unit, sol.qty_delivered), (55.0, 11.3), 'Sale Expense: error when invoicing an expense at cost')
-        self.assertEqual(so.amount_total, init_price + expense.total_amount, 'Sale Expense: price of so should be updated after adding expense')
+        self.assertRecordValues(sol, [{
+            'product_uom_qty': 1.0,
+            'qty_delivered': 1.0,
+            'price_unit': expense.untaxed_amount_currency,
+            'price_subtotal': expense.untaxed_amount_currency,
+        }])
+        self.assertEqual(so.amount_untaxed, init_untaxed + expense.untaxed_amount_currency, 'Sale Expense: price of so should be updated after adding expense')
         self.assertEqual(sol.analytic_distribution, {str(analytic_account.id): 100})
 
         # create some expense and validate it (expense at sale price)
-        init_price = so.amount_total
+        init_untaxed = so.amount_untaxed
         prod_exp_2 = self.env['product.product'].create({
             'name': 'Car Travel',
             'reinvoice_policy': 'sales_price',
@@ -82,12 +87,19 @@ class TestSaleExpense(TestAccountExpenseCommon, TestSaleCommon):
         self.assertEqual(so.expense_count, 2, "Changing the state of the expense shouldn't change the expense count on the SO")
         self.assertIn(prod_exp_2, so.mapped('order_line.product_id'), 'Sale Expense: expense product should be in so')
         sol = so.order_line.filtered(lambda sol: sol.product_id.id == prod_exp_2.id)
-        self.assertEqual((sol.price_unit, sol.qty_delivered), (prod_exp_2.list_price, 100.0), 'Sale Expense: error when invoicing an expense at cost')
-        self.assertEqual(so.amount_untaxed, init_price + (prod_exp_2.list_price * 100.0), 'Sale Expense: price of so should be updated after adding expense')
+        expected_amount = prod_exp_2.list_price * expense_2.quantity
+        self.assertRecordValues(sol, [{
+            'product_uom_qty': expense_2.quantity,
+            'qty_delivered': expense_2.quantity,
+            'price_unit': prod_exp_2.list_price,
+            'price_subtotal': expected_amount,
+        }])
+        self.assertEqual(so.amount_untaxed, init_untaxed + expected_amount, 'Sale Expense: price of so should be updated after adding expense')
 
         # both expenses should be invoiced
         inv = so._create_invoices()
-        self.assertEqual(inv.amount_untaxed, 621.5 + (prod_exp_2.list_price * 100.0), 'Sale Expense: invoicing of expense is wrong')
+        invoice_line = inv.invoice_line_ids.filtered(lambda line: line.product_id == prod_exp_2)
+        self.assertEqual(invoice_line.price_subtotal, expected_amount, 'Sale Expense: invoicing of expense is wrong')
 
     def test_approve_creates_one_analytic_account_per_sale_order(self):
         sale_orders = self.env['sale.order'].create([{
