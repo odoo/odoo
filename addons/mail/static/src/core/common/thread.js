@@ -2,12 +2,7 @@ import { DateSection } from "@mail/core/common/date_section";
 import { Message } from "@mail/core/common/message";
 import { NotificationMessage } from "./notification_message";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
-import {
-    useChildRefs,
-    useMaybePlugin,
-    useMessageSelection,
-    useVisible,
-} from "@mail/utils/common/hooks";
+import { useChildRefs, useMaybePlugin, useVisible } from "@mail/utils/common/hooks";
 import { useScrollManager } from "@mail/utils/common/scroll";
 import { incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -134,7 +129,8 @@ export class Thread extends Component {
         const loadNewerIfVisible = () =>
             loadIfVisible(this.loadNewerState, LIST_LOADER_EPOCH.NEWER);
         this.loadNewerState = useVisible(this.present, loadNewerIfVisible, { ready: false });
-        this.messageSelection = useMessageSelection();
+        /** @type {import("@odoo/owl").Signal<number|null>} id of the right-clicked message */
+        this.messageSelection = signal(null);
         this.presentThresholdState = useVisible(this.presentThresholdRef, () =>
             this.updateShowJumpPresent()
         );
@@ -522,7 +518,7 @@ export class Thread extends Component {
     }
 
     onWheel(ev) {
-        if (this.messageSelection.size) {
+        if (this.messageSelection()) {
             ev.stopPropagation();
             ev.preventDefault();
         }
