@@ -29,6 +29,25 @@ class ProductCombo(models.Model):
         min_display_digits='Product Price',
         compute='_compute_base_price',
     )
+    included_qty = fields.Integer(
+        string="Included", default=1, help="Number of free items included in the combo."
+    )
+    qty_max = fields.Integer(
+        string="Maximum quantity", default=1, help="Maximum number of items to select in the combo."
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            included_qty = vals.get('included_qty', 1)
+            if included_qty > vals.get('qty_max', 1):
+                vals['qty_max'] = included_qty
+        return super().create(vals_list)
+
+    @api.onchange('qty_max', 'included_qty')
+    def _onchange_included_qty_adjust_qty_max(self):
+        if self.included_qty > self.qty_max:
+            self.qty_max = self.included_qty
 
     @api.depends('combo_item_ids')
     def _compute_combo_item_count(self):
@@ -82,3 +101,20 @@ class ProductCombo(models.Model):
         templates = self.env['product.template'].sudo().search([('combo_ids', 'in', self.ids)])
         templates._check_company(fnames=['combo_ids'])
         self.combo_item_ids._check_company(fnames=['product_id'])
+
+    @api.constrains('included_qty')
+    def _check_included_qty(self):
+        if any(combo.included_qty < 0 for combo in self):
+            raise ValidationError(
+                self.env._("The included quantity of a combo must be greater or equal to 0.")
+            )
+
+    @api.constrains('qty_max')
+    def _check_qty_max(self):
+        if any(combo.qty_max < 1 for combo in self):
+            raise ValidationError(_("The maximum quantity of a combo must be greater or equal to 1."))
+
+    @api.constrains('qty_max', 'included_qty')
+    def _check_qty_max_greater_than_included_qty(self):
+        if any(combo.included_qty > combo.qty_max for combo in self):
+            raise ValidationError(_("The included quantity must be smaller or equal to the maximum quantity."))

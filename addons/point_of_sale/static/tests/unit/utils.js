@@ -214,9 +214,8 @@ export function createCombo(store, config) {
         name,
         combo_item_ids: comboItems,
         base_price: basePrice,
-        included_qty: qtyFree,
+        included_qty: isUpsell ? 0 : qtyFree,
         qty_max: qtyMax,
-        is_upsell: isUpsell,
         sequence,
     });
 

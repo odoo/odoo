@@ -87,7 +87,6 @@ test("test_combo_variant_mix: combo with variant and no_variant attributes", asy
         base_price: 20,
         included_qty: 1,
         qty_max: 1,
-        is_upsell: false,
         sequence: 1,
     });
     comboItemSmall.combo_id = combo;
@@ -235,7 +234,6 @@ test("test_convert_orderlines_to_combo: convert orderlines to combo and break", 
         base_price: 10,
         included_qty: 1,
         qty_max: 1,
-        is_upsell: false,
         sequence: 3,
     });
     sci3.combo_id = sCombo3;
@@ -842,7 +840,6 @@ test("test_convert_orderlines_to_combo_with_same_product: same product with diff
         base_price: 10,
         included_qty: 1,
         qty_max: 2,
-        is_upsell: false,
         sequence: 3,
     });
     comboItem.combo_id = deskAccessoriesCombo;

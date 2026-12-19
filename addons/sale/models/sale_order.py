@@ -847,7 +847,13 @@ class SaleOrder(models.Model):
                     (
                         "order_line",
                         "not any",
-                        [("invoice_lines.move_id.move_type", "in", ("out_invoice", "out_refund", "out_receipt"))],
+                        [
+                            (
+                                "invoice_lines.move_id.move_type",
+                                "in",
+                                ("out_invoice", "out_refund", "out_receipt"),
+                            )
+                        ],
                     )
                 ]
                 if len(value) == 1:
@@ -1437,15 +1443,29 @@ class SaleOrder(models.Model):
                     ]
             elif line.selected_combo_items:
                 selected_combo_items = json.loads(line.selected_combo_items)
-                if selected_combo_items and len(selected_combo_items) != len(
-                    line.product_template_id.sudo().combo_ids
-                ):
-                    raise ValidationError(
-                        line.env._(
-                            "The number of selected combo items must match the number of available"
-                            " combo choices."
+                if selected_combo_items:
+                    for combo in line.product_template_id.sudo().combo_ids:
+                        combo_item_ids = set(combo.combo_item_ids.ids)
+                        selected_qty = sum(
+                            item["selected_combo_item_qty"]
+                            for item in selected_combo_items
+                            if item["combo_item_id"] in combo_item_ids
                         )
-                    )
+                        # `included_qty` is 0 for optional (POS upsell) combos: no selection is
+                        # required, so the lower bound is 0 instead of `included_qty`.
+                        if not combo.included_qty <= selected_qty <= combo.qty_max:
+                            raise ValidationError(
+                                self.env._(
+                                    "The number of selected items for combo '%(combo)s' "
+                                    "(%(selected_qty)s) must be between the included quantity "
+                                    "(%(included_qty)s) and the maximum quantity "
+                                    "(%(qty_max)s).",
+                                    combo=combo.name,
+                                    selected_qty=selected_qty,
+                                    included_qty=combo.included_qty,
+                                    qty_max=combo.qty_max,
+                                )
+                            )
 
                 # Delete any existing combo item lines.
                 delete_commands = [
@@ -1455,8 +1475,10 @@ class SaleOrder(models.Model):
                 create_commands = [
                     Command.create({
                         "product_id": combo_item["product_id"],
-                        "product_uom_qty": line.product_uom_qty,
+                        "product_uom_qty": line.product_uom_qty
+                        * combo_item["selected_combo_item_qty"],
                         "combo_item_id": combo_item["combo_item_id"],
+                        "selected_combo_item_qty": combo_item["selected_combo_item_qty"],
                         "product_no_variant_attribute_value_ids": [
                             Command.set(combo_item["no_variant_attribute_value_ids"])
                         ],
@@ -1494,14 +1516,17 @@ class SaleOrder(models.Model):
             ):
                 lines_to_sync = combo_item_lines.filtered(
                     lambda cil: (
-                        cil.product_uom_qty != line.product_uom_qty or cil.discount != line.discount
+                        cil.product_uom_qty != line.product_uom_qty * cil.selected_combo_item_qty
+                        or cil.discount != line.discount
                     )
                 )
                 if lines_to_sync:
-                    lines_to_sync.update({
-                        "product_uom_qty": line.product_uom_qty,
-                        "discount": line.discount,
-                    })
+                    for combo_item_line in lines_to_sync.sudo():
+                        combo_item_line.update({
+                            "product_uom_qty": line.product_uom_qty
+                            * combo_item_line.selected_combo_item_qty,
+                            "discount": line.discount,
+                        })
 
     # === CRUD METHODS ===#
 
@@ -1787,7 +1812,7 @@ class SaleOrder(models.Model):
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
             if self.pending_email_template_id and mail_template == self.env.ref(
-                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+                "sale.mail_template_sale_payment_executed", raise_if_not_found=False
             ):
                 # Only one email can wait, and the waiting one is what the customer expects.
                 return

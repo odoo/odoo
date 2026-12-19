@@ -50,6 +50,16 @@ class SaleComboConfiguratorController(Controller):
         date = datetime.fromisoformat(date)
         selected_combo_item_dict = {item["id"]: item for item in selected_combo_items or []}
 
+        # The price of one unit of the combo product, used to prorate it among its combo choices.
+        # This must stay independent of `quantity`, like `combo_item.extra_price`: both are added
+        # per selected unit, regardless of the parent combo product's own quantity.
+        unit_price = product_template._get_configurator_display_price(
+            product_template, 1, date, currency, pricelist, **kwargs
+        )[0]
+        combo_prices = self.env["product.template"]._get_combo_choice_prices(
+            product_template, unit_price, currency, request.env.company, date
+        )
+
         return {
             "product_tmpl_id": product_tmpl_id,
             "display_name": product_template.display_name,
@@ -61,6 +71,14 @@ class SaleComboConfiguratorController(Controller):
                 {
                     "id": combo.id,
                     "name": combo.name,
+                    # `included_qty` is 0 for optional (POS upsell) combos: no selection is
+                    # required, every selected item is charged as extra.
+                    "included_qty": combo.included_qty,
+                    "qty_max": combo.qty_max,
+                    # The price of one unit of this combo choice (included or extra), excluding
+                    # each combo item's own `extra_price`. Mirrors the per-unit price computed on
+                    # the confirmed order line (`sale.order.line._compute_price_unit`).
+                    "unit_price": combo_prices[combo] / (combo.included_qty or 1),
                     "combo_items": [
                         self._get_combo_item_data(
                             combo,
@@ -161,6 +179,8 @@ class SaleComboConfiguratorController(Controller):
             "is_preselected": is_preselected,
             "is_selected": bool(selected_combo_item) or is_preselected,
             "is_configurable": is_configurable,
+            # Default quantity for a pre-selected item; fall back to 1 for upsell combos.
+            "quantity": selected_combo_item.get("quantity", combo.included_qty or 1),
             "product": {
                 "id": combo_item.product_id.id,
                 "product_tmpl_id": combo_item.product_id.product_tmpl_id.id,
