@@ -408,7 +408,7 @@ class WebsitePage(models.Model):
 
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
-        api.ormcache(
+        api.shmcache(
             'request.httprequest.path',
             'self.env.context.get("website_id") or None',
             'self.env.context.get("host_id") or None',

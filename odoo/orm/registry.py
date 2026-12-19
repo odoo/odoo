@@ -55,6 +55,7 @@ _REGISTRY_CACHES = {
     'assets': 512,
     'stable': 1024,
     'templates': 1024,
+    'templates.code': 256,  # compiled templates, loaded from the shared cache
     'routing': 1024,  # 2 entries per website
     'routing.rewrites': 8192,  # url_rewrite entries
     'templates.cached_values': 2048, # arbitrary
@@ -67,9 +68,9 @@ _CACHES_BY_KEY = {
     'default': ('default', 'templates.cached_values'),
     'assets': ('assets', 'templates.cached_values'),
     'stable': ('stable', 'default', 'templates.cached_values'),
-    'templates': ('templates', 'templates.cached_values'),
+    'templates': ('templates', 'templates.code', 'templates.cached_values'),
     'routing': ('routing', 'routing.rewrites', 'templates.cached_values'),
-    'groups': ('groups', 'default', 'templates', 'templates.cached_values'),  # The processing of groups is saved in the view
+    'groups': ('groups', 'default', 'templates', 'templates.code', 'templates.cached_values'),  # The processing of groups is saved in the view
 }
 
 _REPLICA_RETRY_TIME = 20 * 60  # 20 minutes
@@ -353,7 +354,6 @@ class Registry(Mapping[str, type["BaseModel"]]):
         self.registry_sequence: int = -1
         self.registry_caches__: dict[str, tuple[int, MutableMapping]] = {}
         self.registry_cache_lock = threading.RLock()
-        self._template_code__ = LRU(_REGISTRY_CACHES['templates'])  # memo for code templates
 
         from odoo.modules import db  # noqa: PLC0415
         with closing(self.cursor()) as cr:
