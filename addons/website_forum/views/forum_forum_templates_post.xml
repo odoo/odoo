@@ -17,7 +17,7 @@
                 data-bs-toggle="tooltip"
                 class="oi oi-filled"
                 data-icon="notifications"/>
-            <a t-attf-href="/forum/#{slug(question.forum_id)}/#{slug(question)}#{ ('/#answer-%s' % answer.id) if answer else '' }"
+            <a t-att-href="answer.website_url if answer else '/forum/%s/%s' % (slug(question.forum_id), slug(question))"
                 t-attf-title="Read: #{question.name}"
                 t-attf-class="stretched-link text-body #{_link_classes}">
                 <span t-out="question.name" t-if="question.name"/>
@@ -80,7 +80,7 @@
         </td>
         <td class="o_wforum_posters order-1 order-lg-2">
             <div class="position-relative z-1 d-flex flex-row-reverse">
-                <div class="d-none d-lg-flex flex-row-reverse" t-foreach="question.child_ids.filtered(lambda a: a.create_uid != question.create_uid)[-4:]" t-as="post_answer">
+                <div class="d-none d-lg-flex flex-row-reverse" t-foreach="question.list_answer_ids" t-as="post_answer">
                     <t t-if="post_answer.is_correct" t-set="_box_classes" t-valuef="z-1 order-1"/>
                     <t t-call="website_forum.author_box"
                         object="post_answer"
@@ -241,13 +241,17 @@
             <div t-attf-class="d-flex align-items-center #{'mb-3' if not is_profile else ''}"><t t-call="website_forum.post_stats"/></div>
             <div class="d-grid">
                 <!-- Question Post -->
+                <t t-set="answer_author_ids" t-value="question._get_answer_author_ids()"/>
                 <t t-call="website_forum.post_display" post_id="question"/>
                 <!-- Answers -->
-                <section t-if="question.child_count">
-                    <t t-foreach="question.child_ids" t-as="answer">
-                        <t t-if="answer.state != 'flagged' or (answer.state == 'flagged' and answer.can_moderate)" t-call="website_forum.post_display"
-                            post_id="answer"/>
+                <section t-if="question.child_count" class="o_wforum_answers"
+                    t-att-data-forum-id="forum.id" t-att-data-question-id="question.id">
+                    <t t-foreach="answers" t-as="answer">
+                        <t t-call="website_forum.post_display" post_id="answer"/>
                     </t>
+                    <div t-if="answer_pager['page_count'] > 1" class="d-flex justify-content-center mt-3">
+                        <t t-call="website.pager" pager="answer_pager"/>
+                    </div>
                 </section>
                 <section t-elif="uid and question.state == 'active' and not forum.has_pending_post and question.can_answer" class="alert alert-info mt-3 mb-0">
                     <h5>There are no answers yet</h5>
@@ -376,7 +380,7 @@
                     </t>
                     <div class="d-flex align-items-center ms-auto">
                         <t t-if="post_id == question">
-                            <t t-set="user_answer" t-value="uid and post_id.child_ids.filtered(lambda a: a.create_uid.id == uid)"/>
+                            <t t-set="user_answer" t-value="uid and question.uid_has_answered and question._get_uid_answer()"/>
                             <div t-if="not user_answer and uid and question.can_answer and question.state == 'active' and question.active != False" class="d-flex ms-auto">
                                 <a t-attf-class="btn opacity-50 opacity-100-hover collapsed #{ 'karma_required text-muted' if not question.can_answer else '' }#{ 'disabled' if forum.has_pending_post else '' } text-decoration-none"
                                     t-att-data-karma="question.forum_id.karma_answer"
@@ -387,7 +391,7 @@
                                 </a>
                             </div>
                             <a t-if="user_answer" class="btn btn-sm btn-primary"
-                                t-attf-href="#answer-#{user_answer.id}"
+                                t-att-href="'#answer-%s' % user_answer.id if user_answer in answers else user_answer.website_url"
                             >
                                 View my answer <i class="oi ms-1" data-icon="east" role="img" aria-hidden="true"/>
                             </a>
@@ -571,7 +575,7 @@
                             icon_class.f="text-muted"
                             classes.f="comment_delete"
                             karma="unlink_comment_required_karma if not can_unlink_comment and unlink_comment_required_karma else 0"/>
-                        <t t-if="comment.create_uid.id not in question.child_ids.create_uid.ids">
+                        <t t-if="comment.create_uid.id not in answer_author_ids">
                             <t t-call="website_forum.link_button"
                                 url.f="#{ comment_url }/convert_to_answer"
                                 label.translate="Convert to answer"
