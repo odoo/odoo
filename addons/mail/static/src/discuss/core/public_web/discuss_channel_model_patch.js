@@ -184,10 +184,10 @@ const discussChannelPatch = {
         if (this.self_member_id?.is_pinned) {
             this.isLocallyPinned = false;
         }
-        if (!this.self_member_id?.is_pinned && !this.isLocallyPinned) {
+        if (!this.isPinnedForSelf) {
             this.sub_channel_ids.forEach((c) => (c.isLocallyPinned = false));
         }
-        if (!this.self_member_id?.is_pinned && !this.isLocallyPinned && this.discussAppAsThread) {
+        if (!this.isPinnedForSelf && this.discussAppAsThread) {
             this.store.discuss.thread = undefined;
             const sidebarState = this.store.discuss.sidebarState;
             if (this.store.discuss.isActive && sidebarState.activeTab) {

@@ -39,6 +39,7 @@ export class ResUsers extends webModels.ResUsers {
         store.add_global_values((res) => {
             res.attr("action_discuss_id", DISCUSS_ACTION_ID);
             res.attr("channel_types_with_seen_infos", DiscussChannel._types_allowing_seen_infos());
+            res.attr("channel_types_with_tab", this._get_channel_types_with_tab(this.env.uid));
             res.attr(
                 "emailActivityTypeId",
                 MailActivityType._filter([["name", "=", "Email"]])[0]?.id ?? false
@@ -83,6 +84,47 @@ export class ResUsers extends webModels.ResUsers {
     }
     _is_internal(id) {
         return !this._is_public(id) && !this.read(id)[0]?.share;
+    }
+    /**
+     * Simulates `_get_channel_types_with_tab_by_role` on `res.users`.
+     *
+     * @param {number} _id
+     * @returns {string[]}
+     */
+    _get_channel_types_with_tab_by_role(_id) {
+        return [];
+    }
+    /**
+     * Simulates `_get_channel_types_with_tab` on `res.users`.
+     *
+     * @param {number} id
+     */
+    _get_channel_types_with_tab(id) {
+        /** @type {import("mock_models").DiscussChannel} */
+        const DiscussChannel = this.env["discuss.channel"];
+        /** @type {import("mock_models").DiscussChannelMember} */
+        const DiscussChannelMember = this.env["discuss.channel.member"];
+        const byRole = this._get_channel_types_with_tab_by_role(id);
+        const toCheck = DiscussChannel._types_showing_tab_when_pinned().filter(
+            (type) => !byRole.includes(type)
+        );
+        if (!toCheck.length || this._is_public(id)) {
+            return [...byRole].sort();
+        }
+        const [user] = this.browse(id);
+        const pinnedChannelIds = DiscussChannelMember.browse(
+            DiscussChannelMember.search([["partner_id", "=", user.partner_id]])
+        )
+            .filter((member) => member.is_pinned)
+            .map((member) => member.channel_id);
+        const channels = DiscussChannel.search_read(
+            [
+                ["channel_type", "in", toCheck],
+                ["id", "in", pinnedChannelIds],
+            ],
+            ["channel_type"]
+        );
+        return [...new Set([...byRole, ...channels.map((c) => c.channel_type)])].sort();
     }
     systray_get_activities() {
         /** @type {import("mock_models").MailActivity} */

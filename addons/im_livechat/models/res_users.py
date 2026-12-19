@@ -197,6 +197,10 @@ class ResUsers(models.Model):
                 subtype_xmlid="mail.mt_comment",
             )
 
+    def _get_channel_types_with_tab_by_role(self):
+        types = super()._get_channel_types_with_tab_by_role()
+        return types + ["livechat"] if self.has_access_livechat else types
+
     def _store_init_global_fields(self, res: Store.FieldList):
         super()._store_init_global_fields(res)
         res.attr("has_access_livechat", self.has_access_livechat)

@@ -29,12 +29,25 @@ const storeServicePatch = {
          * @type {string[]}
          */
         this.channel_types_with_seen_infos = [];
+        /** @type {string[]} */
+        this.channel_types_with_tab = [];
+        /** Types with a tab at init, or of a channel pinned since. */
+        this.channelTypesWithTab = this.computed(
+            () =>
+                new Set([
+                    ...this.channel_types_with_tab,
+                    ...this.pinnedChannels.map((channel) => channel.channel_type),
+                ])
+        );
         /** ⚠️ {@link AwaitChatHubInit} */
         this.displayedChannels = fields.Many("discuss.channel", {
             inverse: "storeAsDisplayedChannels",
         });
         this.favoriteChannels = fields.Many("discuss.channel", {
             inverse: "storeAsFavoriteChannels",
+        });
+        this.pinnedChannels = fields.Many("discuss.channel", {
+            inverse: "storeAsPinnedChannels",
         });
     },
     /**

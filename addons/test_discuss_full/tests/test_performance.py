@@ -21,6 +21,8 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #       - search_count mail_canned_response
     #   [enterprise] search_fetch mail_activity_type (voip_config)
     #   [enterprise] search_count voip_call (_get_number_of_missed_calls)
+    #   [enterprise] search_count whatsapp_account (channel_types_with_tab, notify user)
+    #   [enterprise] read group discuss_channel (channel_types_with_tab, pinned whatsapp)
     #   11: store add odoobot:
     #       - fetch res_partner (_read_format)
     #       - search res_users (_compute_im_status)
@@ -951,6 +953,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             ],
             "Store": {
                 "channel_types_with_seen_infos": sorted(["chat", "group", "livechat"]),
+                "channel_types_with_tab": ["livechat"],
                 "action_discuss_id": xmlid_to_res_id("mail.action_discuss"),
                 "emailActivityTypeId": xmlid_to_res_id("mail.mail_activity_data_email"),
                 "hasCannedResponses": True,

@@ -451,6 +451,9 @@ export class DiscussChannel extends Record {
         () => this.hasDraft || Boolean(this.thread?.messages.at(-1)?.isPending)
     );
     isLocallyPinned = false;
+    isPinnedForSelf = this.computed(() =>
+        Boolean(this.self_member_id?.is_pinned || this.isLocallyPinned)
+    );
     lastMessageSeenByAllId = this.computed(() => {
         if (!this.hasSeenFeature) {
             return;
@@ -581,6 +584,12 @@ export class DiscussChannel extends Record {
             return this.self_member_id?.is_favorite ? this.store : null;
         },
         inverse: "favoriteChannels",
+    });
+    storeAsPinnedChannels = fields.One("Store", {
+        compute() {
+            return this.isPinnedForSelf ? this.store : null;
+        },
+        inverse: "pinnedChannels",
     });
     thread = fields.One("mail.thread", { inverse: "channel" });
     // Start with `not_member` not to trigger a subscription if the user is not a member
