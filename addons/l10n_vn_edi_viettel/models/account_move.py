@@ -878,7 +878,7 @@ class AccountMove(models.Model):
     def _l10n_vn_edi_get_access_token(self):
         """ Return an access token to be used to contact the API. Either take a valid stored one or get a new one. """
         self.ensure_one()
-        credentials_company = self._l10n_vn_edi_get_credentials_company()
+        credentials_company = self._l10n_vn_edi_get_credentials_company().sudo()
         # First, check if we have a token stored and if it is still valid.
         if credentials_company.l10n_vn_edi_token and credentials_company.l10n_vn_edi_token_expiry > datetime.now():
             return credentials_company.l10n_vn_edi_token, ""
