@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="supplier_scenario_list" model="ir.ui.view">
+    <field name="name">portauth.supplier.scenario.list</field>
+    <field name="model">portauth.supplier.scenario</field>
+    <field name="arch" type="xml"><list create="0" delete="0" edit="0"><field name="namespace"/><field name="order_id"/><field name="create_date"/></list></field>
+  </record>
+  <record id="supplier_scenario_form" model="ir.ui.view">
+    <field name="name">portauth.supplier.scenario.form</field>
+    <field name="model">portauth.supplier.scenario</field>
+    <field name="arch" type="xml"><form create="0" delete="0" edit="0"><sheet><group><field name="namespace"/><field name="order_id"/></group><notebook><page string="Supplier offer"><field name="seed_pretty_json" nolabel="1"/></page><page string="Observed customer payment"><field name="payment_pretty_json" nolabel="1"/></page><page string="Authorized remittances"><field name="remittance_ids"/></page></notebook></sheet></form></field>
+  </record>
+  <record id="supplier_scenario_action" model="ir.actions.act_window"><field name="name">Supplier scenarios</field><field name="res_model">portauth.supplier.scenario</field><field name="view_mode">list,form</field></record>
+  <record id="supplier_attempt_action" model="ir.actions.act_window"><field name="name">Supplier authorization attempts</field><field name="res_model">portauth.supplier.attempt</field><field name="view_mode">list,form</field></record>
+  <record id="supplier_remittance_action" model="ir.actions.act_window"><field name="name">Supplier remittances</field><field name="res_model">portauth.supplier.remittance</field><field name="view_mode">list,form</field></record>
+  <record id="supplier_attempt_list" model="ir.ui.view"><field name="name">portauth.supplier.attempt.list</field><field name="model">portauth.supplier.attempt</field><field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="create_date"/><field name="namespace"/><field name="action"/><field name="key"/><field name="engine_audit_id"/></list></field></record>
+  <menuitem id="supplier_menu" name="Supplier operations" sequence="5" groups="base.group_user"/>
+  <menuitem id="supplier_scenario_menu" name="Scenarios" parent="supplier_menu" action="supplier_scenario_action"/>
+  <menuitem id="supplier_attempt_menu" name="Authorization attempts" parent="supplier_menu" action="supplier_attempt_action" groups="portauth_odoo.group_portauth_auditor,base.group_system"/>
+  <menuitem id="supplier_remittance_menu" name="Remittances" parent="supplier_menu" action="supplier_remittance_action"/>
+</odoo>

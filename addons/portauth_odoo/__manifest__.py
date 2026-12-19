@@ -1,0 +1,21 @@
+{
+    "name": "PortAuth Odoo",
+    "summary": "Company-neutral scoped AI-agent authorization for Odoo",
+    "description": "Checks delegated authorization before selected AI-agent business operations.",
+    "version": "1.0",
+    "category": "Technical",
+    "author": "PortAuth contributors",
+    "license": "LGPL-3",
+    "depends": ["purchase", "sale_management", "account", "payment", "rpc"],
+    "external_dependencies": {"python": ["jwt", "cryptography"]},
+    "data": [
+        "security/portauth_security.xml",
+        "security/ir.model.access.csv",
+        "data/procurement_scenario_data.xml",
+        "views/portauth_administration.xml",
+        "views/portauth_controller.xml",
+        "views/supplier.xml",
+    ],
+    "installable": True,
+    "application": False,
+}
