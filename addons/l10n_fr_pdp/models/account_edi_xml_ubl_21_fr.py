@@ -202,7 +202,11 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         partner = vals['party_vals']['partner']
         commercial_partner = partner.commercial_partner_id
 
-        if identifier_vals := commercial_partner._get_preferred_legal_entity_identifier_vals():
+        identifier_vals = commercial_partner._get_preferred_legal_entity_identifier_vals()
+        if identifier_vals.get('key') == 'FR_VAT':
+            # [BR-CL-10/BR-FREXT-CL-10] The VAT scheme (9957) is an EAS code, not an ISO 6523 ICD one: report the SIREN instead
+            identifier_vals = {'value': commercial_partner._l10n_fr_pdp_get_siren(), 'scheme': '0002'}
+        if identifier_vals.get('value'):
             # [UBL-SR-16] Buyer identifier shall occur maximum once
             vals['party_node']['cac:PartyIdentification'] = [{
                 'cbc:ID': {'_text': identifier_vals['value'], 'schemeID': identifier_vals['scheme']},
