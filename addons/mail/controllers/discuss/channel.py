@@ -61,7 +61,7 @@ class ChannelController(http.Controller):
             domain, search_term=search_term, before=before, after=after, around=around, limit=limit
         )
         messages = res.pop("messages")
-        if not request.env.user._is_public() and not around:
+        if not request.env.user._is_public() and not around and not search_term:
             messages.set_message_done()
         return {
             **res,
