@@ -2735,6 +2735,7 @@ class MailThread(models.AbstractModel):
                        model=False, res_id=False,
                        subtype_xmlid=None, subtype_id=False, partner_ids=False,
                        attachments=None, attachment_ids=None,
+                       message_type='user_notification',
                        **kwargs):
         """ Shortcut allowing to notify partners of messages that should not be
         displayed on a document. It pushes notifications on inbox or by email
@@ -2767,6 +2768,11 @@ class MailThread(models.AbstractModel):
         :param list attachment_ids: list of existing attachments to link to this message
             Should not be a list of commands. Attachment records attached to mail
             composer will be attached to the related document.
+        :param str message_type: either ``user_notification`` (default), a
+          recipient-specific message hidden from the document thread, or
+          ``auto_comment``, an automated targeted message whose replies are
+          considered as discussions on the document. In both cases only given
+          partners are notified, followers are not;
 
         Extra keyword arguments will be used either
           * as default column values for the new mail.message record if they match
@@ -2789,6 +2795,10 @@ class MailThread(models.AbstractModel):
                 'message_type', 'outgoing_email_to', 'parent_id',
             }
         )
+        if message_type not in ('user_notification', 'auto_comment'):
+            raise ValueError(
+                _("message_type must be either 'user_notification' or 'auto_comment'.")
+            )
         if attachments:
             # attachments should be a list (or tuples) of 3-elements list (or tuple)
             valid = all(isinstance(attachment, (list, tuple)) and len(attachment) in (3, 2) for attachment in attachments)
@@ -2839,7 +2849,7 @@ class MailThread(models.AbstractModel):
             # content
             'body': escape(body),  # escape if text, keep if markup
             'is_internal': True,
-            'message_type': 'user_notification',
+            'message_type': message_type,
             'subject': subject,
             'subtype_id': subtype_id,
             # recipients
