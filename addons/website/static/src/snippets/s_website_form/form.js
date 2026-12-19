@@ -11,6 +11,7 @@ import { formatList } from "@web/core/l10n/utils";
 import { post } from "@web/core/network/http_service";
 import { user } from "@web/core/user";
 import { delay } from "@web/core/utils/concurrency";
+import { isVisible } from "@web/core/utils/ui";
 import { session } from "@web/session";
 import {
     clampDate,
@@ -734,6 +735,11 @@ export class Form extends Interaction {
                 }
                 if (!firstInvalidInput) {
                     firstInvalidInput = invalidInputs[0] || controlEls[0];
+                    if (!isVisible(firstInvalidInput)) {
+                        firstInvalidInput =
+                            fieldEl.querySelector(".s_website_form_label").control ||
+                            firstInvalidInput;
+                    }
                 }
                 formValid = false;
             }

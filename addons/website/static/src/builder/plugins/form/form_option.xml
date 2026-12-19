@@ -109,10 +109,15 @@
     </BuilderRow>
     <t t-set="valueList" t-value="this.loadedFieldOptionData()?.valueList"/>
     <BuilderRow label.translate="Selection type">
-        <BuilderSelect t-if="this.isExistingFieldSelectType and valueList"
+        <BuilderSelect dropdownClass="'o_hb_select_dropdown o_hb_selectMenu_dropdown'" t-if="this.isExistingFieldSelectType and valueList"
             id="'existing_field_select_type_opt'" preview="false" action="'existingFieldSelectType'"
         >
-            <BuilderSelectItem actionValue="'many2many'" t-if="this.isExistingFieldSelectTypeMultiple">Checkbox</BuilderSelectItem>
+            <t t-if="this.isExistingFieldSelectTypeMultiple">
+                <div class="o_select_menu_group px-1 fw-bolder">Multiple Selection</div>
+                <BuilderSelectItem actionValue="'many2many'">Checkbox</BuilderSelectItem>
+                <BuilderSelectItem actionValue="'many2many_selection'">Dropdown List</BuilderSelectItem>
+                <div class="o_select_menu_group px-1 fw-bolder">Single Selection</div>
+            </t>
             <BuilderSelectItem actionValue="'many2one'">Dropdown List</BuilderSelectItem>
             <BuilderSelectItem actionValue="'selection'">Radio</BuilderSelectItem>
         </BuilderSelect>
