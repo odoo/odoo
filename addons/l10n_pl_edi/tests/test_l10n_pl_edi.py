@@ -967,7 +967,7 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
                 'tax_ids': self.env['account.chart.template'].ref('vz_kraj_23').ids,
             },
             {
-                'name': '[ZERO] Transport',
+                'name': '[ZERO] Transport\nusl.',
                 'price_unit': 0.0,
                 'price_total': 0.0,
                 'tax_ids': self.env['account.chart.template'].ref('vz_kraj_zw').ids,
@@ -1048,15 +1048,92 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         self.assertFalse(bad_invoice.invoice_line_ids, "Bad invoice should have no lines")
         self.assertTrue(any("Simulated error" in body for body in bad_invoice.message_ids.mapped('body')))
 
+    def test_import_invoice_uom_mapping_and_amounts(self):
+        self.env.ref('product.decimal_price').digits = 4
+        uom = self.env.ref
+        self._assert_import_invoice('invoice_with_uom_mapping.xml', [
+            {
+                'name': 'Kable',
+                'product_uom_id': uom('uom.product_uom_kgm').id,
+                'quantity': 2.5,
+                'price_unit': 10.0,
+                'discount': 0.0,
+                'price_subtotal': 25.0,
+            },
+            {
+                'name': 'Kabel',
+                'product_uom_id': uom('uom.product_uom_meter').id,
+                'quantity': 25.0,
+                'price_unit': 0.0125,
+                'discount': 0.0,
+                'price_subtotal': 0.31,
+            },
+            {
+                'name': 'Sztuki',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 3.0,
+                'price_unit': 4.0,
+                'discount': 0.0,
+                'price_subtotal': 12.0,
+            },
+            {
+                'name': 'Opakowania\nop.',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 2.0,
+                'price_unit': 15.0,
+                'discount': 0.0,
+                'price_subtotal': 30.0,
+            },
+            {
+                'name': 'Nieznane\nxyz',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 1.0,
+                'price_unit': 100.0,
+                'discount': 0.0,
+                'price_subtotal': 100.0,
+            },
+            {
+                'name': 'Nierealne\n0.0000001 kg × 12.50 PLN',
+                'product_uom_id': uom('uom.product_uom_unit').id,
+                'quantity': 1.0,
+                'price_unit': 0.0,
+                'discount': 0.0,
+                'price_subtotal': 0.0,
+            },
+            {
+                # P_10 is the discount of the whole line: 600 - 60 = 540
+                'name': 'Serwis',
+                'product_uom_id': uom('uom.product_uom_hour').id,
+                'quantity': 4.0,
+                'price_unit': 150.0,
+                'discount': 10.0,
+                'price_subtotal': 540.0,
+            },
+        ])
+
+    def test_import_invoice_uom_conversion_rejected_when_price_loses_precision(self):
+        # 0.025 km * 12.50 -> 25 m * 0.0125 does not fit a price precision of 2 digits
+        units = self.env.ref('uom.product_uom_unit').id
+        path = 'l10n_pl_edi/tests/import_xmls/invoice_with_uom_mapping.xml'
+        with tools.file_open(path, mode='rb') as fd:
+            data = self.env['account.move'].l10n_pl_edi_get_ksef_bill_vals_from_xml(fd.read())
+        vals = data['invoice_line_ids'][1][2]
+        self.assertEqual(
+            (vals['name'], vals['product_uom_id'], vals['quantity'], vals['price_unit']),
+            ('Kabel\n0.025 km × 12.50 PLN', units, 1.0, 0.31),
+        )
+
     def test_import_invoice_discount_is_correctly_set(self):
         self._assert_import_invoice('invoice_with_discount.xml', [
             {
-                "price_unit": 41.37,
-                "price_subtotal": 103.43
+                "price_unit": 103.42,
+                "discount": 0.0,
+                "price_subtotal": 103.42,
             },
             {
-                "price_unit": 118.3,
-                "price_subtotal": 1064.7
+                "price_unit": 169.0,
+                "discount": 30.0,
+                "price_subtotal": 1064.7,
             }
         ])
 
