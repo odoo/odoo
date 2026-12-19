@@ -10,23 +10,56 @@ from odoo import api, fields, models
 class HrTimeRuleSourceMixin(models.AbstractModel):
     _inherit = 'hr.time.rule.source.mixin'
 
+    def _collect_time_rule_outputs(self, rules, ranges_by_employee):
+        return super(HrTimeRuleSourceMixin, self.with_context(time_rule_evaluated_ids=rules.ids))._collect_time_rule_outputs(rules, ranges_by_employee)
+
     def _on_sources_collected(self, sources):
         """Reverse prior allocation credits before the batch is re-evaluated.
 
-        - child outputs and sources are reversed so the pipeline can recompute from scratch.
-        - in-place outputs (time_rule_id set, no source pointer) keep their credit
-          because the evaluation will not reclassify them.
+        Only the allocation types that the evaluated rules credit again on these records are
+        reversed: those of the allocating rules without output type, or whose output type is
+        a condition of another evaluated rule. The credits of the rules that are not
+        evaluated, e.g. the overtime rules during the undertime cron, are kept.
+
+        - sources are reversed so the pipeline can recompute from scratch.
+        - outputs (time_rule_id set) keep their credit because the evaluation does not
+          redo it, unless their type is a condition of an allocating rule without output
+          type, which credits them again on each evaluation.
 
         :param sources: records of the source model
         """
-        reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        source_field = sources._time_rule_source_field
-        to_reverse = set(sources.filtered(lambda s: not s.time_rule_id or s[source_field]).ids)
-        if reversed_ids is not None:
-            to_reverse -= reversed_ids
-            reversed_ids |= to_reverse
-        if to_reverse:
-            self.env['hr.time.rule']._reverse_allocation_credits(self._name, to_reverse)
+        rules = self.env['hr.time.rule'].sudo().browse(self.env.context.get('time_rule_evaluated_ids', []))
+        reversed_types = rules.filtered(
+            lambda r: r.leave_compensation_rate > 0 and r.allocation_type_id and (
+                not r.work_entry_type_id
+                or r.work_entry_type_id in (rules - r).condition_work_entry_type_ids
+            )
+        ).allocation_type_id
+        if not reversed_types:
+            return
+        kept = sources.filtered('time_rule_id')
+        if kept:
+            recredited_types = self.env['hr.time.rule'].sudo().search([
+                ('work_entry_type_id', '=', False),
+                ('allocation_type_id', '!=', False),
+                ('leave_compensation_rate', '>', 0),
+            ]).condition_work_entry_type_ids
+            kept = kept.filtered(lambda s: s.work_entry_type_id not in recredited_types)
+        to_reverse = {(source_id, type_id) for source_id in (sources - kept).ids for type_id in reversed_types.ids}
+        reversed_keys = self.env.context.get('time_rule_reversed_ids')
+        if reversed_keys is not None:
+            to_reverse -= reversed_keys
+            reversed_keys |= to_reverse
+        if not to_reverse:
+            return
+        logs = self.env['hr.time.rule.allocation.log'].sudo().search([
+            ('res_model', '=', self._name),
+            ('res_id', 'in', list({source_id for source_id, _type_id in to_reverse})),
+            ('allocation_id.work_entry_type_id', 'in', reversed_types.ids),
+        ])
+        self.env['hr.time.rule']._reverse_allocation_logs(
+            logs.filtered(lambda log: (log.res_id, log.allocation_id.work_entry_type_id.id) in to_reverse)
+        )
 
 
 class HrTimeRule(models.Model):
@@ -275,6 +308,14 @@ class HrTimeRule(models.Model):
             ('res_model', '=', source_model),
             ('res_id', 'in', list(source_ids)),
         ])
+        self._reverse_allocation_logs(logs)
+
+    @api.model
+    def _reverse_allocation_logs(self, logs):
+        """Deduct the days of the allocation credit logs from their allocations and delete them.
+
+        :param logs: ``hr.time.rule.allocation.log`` records
+        """
         if not logs:
             return
         by_alloc = defaultdict(float)

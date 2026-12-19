@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from odoo.tests import tagged
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, freeze_time
 
 
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
@@ -366,6 +366,76 @@ class TestTimeRuleAllocationLog(TransactionCase):
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 0.75, places=5,
                                msg="(4h + 2h) excess / 8h = 0.75d, not 0.25d")
+
+    def test_day_undertime_cron_keeps_output_credit(self):
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMCRON',
+            'requires_allocation': False,
+        })
+        self._make_rule()
+        self._make_deficit_rule(undertime_type, leave_compensation_rate=0.0, allocation_type_id=False)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
+    def test_day_undertime_cron_shared_type_without_output_type(self):
+        self._make_rule(work_entry_type_id=False)
+        self._make_deficit_rule(self.env['hr.work.entry.type'], work_entry_type_id=False)
+        alloc = self._make_deficit_allocation(days=2.0)
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2 + 3 / 8, places=5)
+
+        with freeze_time('2022-12-13 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 2 + 3 / 8, places=5)
+
+    def test_week_cron_keeps_daily_credit_without_output_type(self):
+        week_type = self.env['hr.work.entry.type'].create({'name': 'Week OT', 'code': 'WOTNOWET'})
+        self._make_rule(work_entry_type_id=False)
+        self._make_rule(
+            name='Week', working_hours_mode='week', expected_hours=60, calendar_source=False,
+            work_entry_type_id=week_type.id, leave_compensation_rate=0.0, allocation_type_id=False,
+        )
+
+        with freeze_time('2022-12-12 20:00:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        alloc = self._alloc()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
+        with freeze_time('2022-12-19 01:00:00'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 3 / 8, places=5)
+
+    def test_rule_on_output_type_does_not_accumulate_credit(self):
+        tag_type = self.env['hr.work.entry.type'].create({
+            'name': 'Tag Comp', 'code': 'TAGCOMP',
+            'requires_allocation': True, 'time_off_selectable': True,
+            'leave_validation_type': 'no_validation',
+        })
+        self._make_rule()
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self._make_rule(
+            name='Tag', working_hours_mode='day', expected_hours=0, calendar_source=False,
+            work_entry_type_id=False, condition_work_entry_type_ids=[self.overtime_type.id],
+            allocation_type_id=tag_type.id,
+        )
+        self._make_att(datetime(2022, 12, 12, 20), datetime(2022, 12, 12, 20, 30))
+        self._make_att(datetime(2022, 12, 12, 21), datetime(2022, 12, 12, 21, 30))
+        tag_alloc = self.env['hr.leave.allocation'].sudo().search([('work_entry_type_id', '=', tag_type.id)])
+        tag_alloc.invalidate_recordset()
+        self.assertAlmostEqual(tag_alloc.number_of_days, 4 / 8, places=5)
 
     def _make_deficit_rule(self, undertime_type, **kw):
         defaults = {
