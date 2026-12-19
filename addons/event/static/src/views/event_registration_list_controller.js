@@ -12,6 +12,10 @@ export class EventRegistrationListController extends ListController {
         this.orm = useService("orm");
     }
 
+    get canOpenRecords() {
+        return super.canOpenRecords || !!this.props.context.is_registration_desk_view;
+    }
+
     async openRecord(record) {
         if (this.props.context.is_registration_desk_view) {
             const barcode = record.data.barcode;

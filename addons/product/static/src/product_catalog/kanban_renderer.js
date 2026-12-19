@@ -7,4 +7,8 @@ export class ProductCatalogKanbanRenderer extends KanbanRenderer {
         ...KanbanRenderer.components,
         KanbanRecord: ProductCatalogKanbanRecord,
     };
+
+    get canOpenRecords() {
+        return true;
+    }
 }
