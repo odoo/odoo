@@ -300,7 +300,7 @@ class ProductTemplate(models.Model):
             if count == 1:
                 template.product_variant_ids[fname] = template[fname]
             elif count == 0:
-                archived_variants = self.with_context(active_test=False).product_variant_ids
+                archived_variants = template.with_context(active_test=False).product_variant_ids
                 if len(archived_variants) == 1:
                     archived_variants[fname] = template[fname]
 

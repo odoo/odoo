@@ -391,6 +391,23 @@ class TestVariants(ProductVariantsCommon):
         self.assertFalse(variant_2.active, 'Should not re-activate other variant')
         self.assertTrue(template.active, 'Should re-activate template')
 
+    def test_write_variant_field_on_several_archived_templates(self):
+        """Writing a variant-related field on several archived templates at once
+        (e.g. multi-edit in the list view) should update their archived variant."""
+        templates = self.env['product.template'].create([
+            {'name': 'archived template 1'},
+            {'name': 'archived template 2'},
+        ])
+        templates.action_archive()
+        templates.write({'weight': 2.5, 'volume': 1.5, 'default_code': 'ARCH'})
+        variants = templates.with_context(active_test=False).product_variant_ids
+        self.assertEqual(len(variants), 2)
+        self.assertEqual(variants.mapped('weight'), [2.5, 2.5])
+        self.assertEqual(variants.mapped('volume'), [1.5, 1.5])
+        self.assertEqual(variants.mapped('default_code'), ['ARCH', 'ARCH'])
+        templates.invalidate_recordset(['weight', 'volume', 'default_code'])
+        self.assertEqual(templates.mapped('weight'), [2.5, 2.5])
+
     def test_open_product_form_with_default_uom_id_is_false(self):
         """ Test default UoM is False when creating a product. """
         uom_unit = self.env.ref('uom.product_uom_unit')
