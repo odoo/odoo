@@ -17,7 +17,7 @@ import {
     orderUsageUTCtoLocalUtil,
     getTimeUtil,
 } from "@point_of_sale/utils";
-import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+import { getAttributeValues, getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
@@ -423,6 +423,15 @@ export class SelfOrder {
         customValues = {},
         comboValues = {}
     ) {
+<<<<<<< 40815da134dc0bcff19eedd6a4c01bfa48db2218
+||||||| 7e8f5e88b887a2680a614b3c19faa829b1a9b78d
+        const product = productTemplate.product_variant_ids[0];
+=======
+        if (productTemplate.isDeletedCombination(getAttributeValues(selectedValues, this.models))) {
+            return;
+        }
+        const product = productTemplate.product_variant_ids[0];
+>>>>>>> 97edc0f5e09d226490545aab8b02c86125d3ac84
         this.resetTip();
         const values = getOrderLineValues(
             this,
