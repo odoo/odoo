@@ -89,12 +89,25 @@ class TestLinkPreview(MailCommon):
         """
         return self._patched_get_html("text/html", content)
 
+    def _patch_with_utf8_gbk_encoding(self, *args, **kwargs):
+        content = b"""
+        <html>
+        <head>
+        <title>Test title</title>
+        </head>
+        </html>
+        """
+        response = self._patched_get_html('text/html', content)
+        response.encoding = 'utf-8,gbk'
+        return response
+
     def test_get_link_preview_from_url(self):
         test_cases = [
             (self._patch_with_og_properties, self.source_url),
             (self._patch_without_og_properties, self.source_url),
             (self._patch_with_image_mimetype, self.og_image),
-            (self._patch_with_xml_declaration, self.source_url)
+            (self._patch_with_xml_declaration, self.source_url),
+            (self._patch_with_utf8_gbk_encoding, self.source_url),
         ]
         expected_values = [
             {
@@ -128,7 +141,16 @@ class TestLinkPreview(MailCommon):
                 'og_type': None,
                 'og_site_name': None,
                 'source_url': self.source_url,
-            }
+            },
+            {
+                'og_description': None,
+                'og_image': None,
+                'og_mimetype': None,
+                'og_title': self.title,
+                'og_type': None,
+                'og_site_name': None,
+                'source_url': self.source_url,
+            },
         ]
         session = requests.Session()
         for (get_patch, url), expected in zip(test_cases, expected_values):
