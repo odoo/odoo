@@ -86,7 +86,7 @@
                             icon="sync_alt"
                             invisible="not(move_ids or move_id) or state != 'done'"/>
                         <!-- No groups attribute on the next button as "stock.group_stock_user" is needed for Repair, and as this group is granted 'sale.order' read/write accesses in sale_stock module (forcefully loaded as transitive dependency) -->
-                        <button name="action_view_sale_order" type="object" string="Sale Order" icon="attach_money" class="oe_stat_button" invisible="not sale_order_id">
+                        <button name="action_view_sale_order" type="object" string="Sale Order" icon="shopping_cart" class="oe_stat_button" invisible="not sale_order_id">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value">
                                     <field name="sale_order_id" widget="statinfo" nolabel="1" class="mr4"/>
