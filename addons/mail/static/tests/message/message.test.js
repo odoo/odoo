@@ -1987,6 +1987,44 @@ test("not highlighting the message if not mentioning the current user inside the
     await contains(".o-mail-Message-bubble:not(.o-orange)");
 });
 
+test("highlight the message mentioning the current user in the chatter", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Test Partner" });
+    pyEnv["mail.message"].create([
+        {
+            author_id: partnerId,
+            body: "message to @Admin",
+            message_type: "comment",
+            model: "res.partner",
+            partner_ids: [serverState.partnerId],
+            res_id: partnerId,
+            subtype_id: pyEnv["mail.message.subtype"].search([
+                ["subtype_xmlid", "=", "mail.mt_comment"],
+            ])[0],
+        },
+        {
+            author_id: partnerId,
+            body: "note to @Admin",
+            message_type: "comment",
+            model: "res.partner",
+            partner_ids: [serverState.partnerId],
+            res_id: partnerId,
+            subtype_id: pyEnv["mail.message.subtype"].search([
+                ["subtype_xmlid", "=", "mail.mt_note"],
+            ])[0],
+        },
+    ]);
+    await start();
+    await openFormView("res.partner", partnerId);
+    await contains(
+        ".o-mail-Message:has(:text('message to @Admin')) .o-mail-Message-bubble.o-orange"
+    );
+    await contains(".o-mail-Message:has(:text('note to @Admin'))");
+    await contains(".o-mail-Message:has(:text('note to @Admin')) .o-mail-Message-bubble", {
+        count: 0,
+    });
+});
+
 test("allow attachment delete on authored message", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
