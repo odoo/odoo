@@ -19,6 +19,7 @@ patch(PaymentStripe.prototype, {
         return super.captureAfterPayment(...arguments);
     },
 
+<<<<<<< 110bb5990789d08aab1b16f3f6ef5a01051ab71b
     async showOvercaptureNotSupportedError() {
         const mcc = await this.pos.data.silentCall("pos.payment.method", "stripe_account_mcc", [
             [this.payment_method_id.id],
@@ -42,7 +43,21 @@ patch(PaymentStripe.prototype, {
         var line = order.getPaymentlineByUuid(uuid);
         this.capturePaymentStripe(line.transaction_id, line.amount, {
             stripe_currency_rounding: line.currency_id.rounding,
+||||||| 426854c3961f4e528e45741761267a2aa2dc8066
+    async send_payment_adjust(uuid) {
+        const order = this.pos.get_order();
+        const line = order.get_paymentline_by_uuid(uuid);
+        this.capturePaymentStripe(line.transaction_id, line.amount, {
+            stripe_currency_rounding: line.currency_id.rounding,
+=======
+    async send_payment_adjust(uuid) {
+        const order = this.pos.get_order();
+        const line = order.get_paymentline_by_uuid(uuid);
+        const result = await this.capturePaymentStripe(line.transaction_id, line.amount, {
+            stripe_currency_rounding: line.pos_order_id.currency.rounding,
+>>>>>>> 31c95b0b9bc69dcedc4aa1c9c41d23bac7fe4f15
         });
+        return Boolean(result);
     },
 
     canBeAdjusted(uuid) {
