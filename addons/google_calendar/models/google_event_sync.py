@@ -1,9 +1,11 @@
 import datetime
+import json
 import logging
+from collections import defaultdict
 
 from dateutil.parser import parse
 from markupsafe import Markup
-from requests import HTTPError
+from requests import HTTPError, Response
 
 from odoo.addons.google_account.models.google_service import TIMEOUT
 from odoo.addons.google_calendar.models.google_sync import after_commit, google_calendar_token
@@ -169,27 +171,177 @@ class GoogleEventSync(models.AbstractModel):
         cancelled_records = self - records_to_sync
 
         updated_records, new_records = records_to_sync.partitioned('google_id')
+
+        # Google does not guarantee the execution order of calls within a batch request,
+        # so moves are sent first, in their own batches, before the patches of the same events.
+        moves = []
+        operations = []
+        is_recurrence = self.env.context.get('is_recurrence', False)
+        send_updates_ctx = self.env.context.get('send_updates', True)
         for record in cancelled_records:
             if record.google_id and record.need_sync:
-                record.with_user(record._get_event_user())._google_delete(google_service, record._get_google_calendar_path(), record.google_id)
+                operations.append(record._google_operation(
+                    'delete', record._get_event_user(), record._get_google_calendar_path(),
+                    google_id=record.google_id, single_events=is_recurrence,
+                ))
         for record in new_records.filtered(lambda record: not record._is_draft()):
             owner = record._get_event_owner()
             if owner and owner.sudo()._get_google_sync_status() == "sync_active":
-                record.with_user(owner)._google_insert(google_service, record._get_google_calendar_path(), record._google_values())
+                operations.append(record._google_operation(
+                    'insert', owner, record._get_google_calendar_path(),
+                    values=record._google_values(),
+                    send_updates=send_updates_ctx and not record._is_event_over(),
+                    need_video_call=record._need_video_call(),
+                ))
         for record in updated_records:
+            calendar_path = record._get_google_calendar_path()
             # If we moved the event to a different calendar since the last sync, move it in Google
-            if (record._get_event_owner() == self.env.user and record.last_google_calendar_sync_path):
-                record.with_user(record._get_event_owner())._google_move(
-                    google_service,
-                    record.last_google_calendar_sync_path,
-                    record._get_google_calendar_path()
-                )
-            record.with_user(record._get_event_user())._google_patch(
-                google_service,
-                record._get_google_calendar_path(),
-                record.google_id,
-                record._google_values()
-            )
+            source_path = record.last_google_calendar_sync_path
+            if record._get_event_owner() == self.env.user and source_path and source_path != calendar_path:
+                if calendar_path:
+                    moves.append(record._google_operation(
+                        'move', record._get_event_owner(), source_path,
+                        google_id=record.google_id, destination=calendar_path,
+                        # Same value as the one sent by _google_move
+                        send_updates=record._is_event_over(),
+                    ))
+                else:
+                    # No destination in Google: simply remove the event from the source calendar
+                    moves.append(record._google_operation(
+                        'delete', record._get_event_owner(), source_path, google_id=record.google_id,
+                    ))
+            operations.append(record._google_operation(
+                'patch', record._get_event_user(), calendar_path,
+                google_id=record.google_id, values=record._google_values(),
+                send_updates=not record._is_event_over(),
+            ))
+        if moves or operations:
+            self._google_batch_sync(google_service, moves, operations)
+
+    def _google_operation(self, op_type, user, calendar, **kwargs):
+        self.ensure_one()
+        return {'type': op_type, 'res_id': self.id, 'user_id': user.id, 'calendar': calendar, **kwargs}
+
+    @after_commit
+    def _google_batch_sync(self, google_service: GoogleCalendarService, moves, operations):
+        "Send requests stored in moves and operations to Google using a batch request"
+        failed_moves = set()
+        for op, status, data in self._google_batch_execute(google_service, moves):
+            record = self.browse(op['res_id']).with_user(op['user_id']).exists()
+            if not record:
+                continue
+            if op['type'] == 'delete':
+                record._google_batch_handle_delete(status, data)
+            elif status == 404:
+                _logger.info(
+                    "Google Calendar: Could not move event %s to calendar %s. "
+                    "Target calendar does not exist on google. The event will be deleted from google.",
+                    record.id, op['destination'])
+                record.last_google_calendar_sync_path = op['destination']
+                failed_moves.add(record.id)
+                operations.append(record._google_operation(
+                    'delete', record.env.user, op['calendar'], google_id=op['google_id'],
+                ))
+            elif status and 200 <= status < 300:
+                record.last_google_calendar_sync_path = op['destination']
+            elif status in (400, 403):
+                record._google_error_handling(self._google_batch_http_error(status, data))
+            else:
+                _logger.warning("Could not move record %s in Google (status %s): %s", record, status, data)
+
+        # Events whose move failed are deleted from Google, there is nothing left to patch.
+        operations = [op for op in operations if not (op['type'] == 'patch' and op['res_id'] in failed_moves)]
+        for op, status, data in self._google_batch_execute(google_service, operations):
+            record = self.browse(op['res_id']).with_user(op['user_id']).exists()
+            if not record:
+                continue
+            if op['type'] == 'insert':
+                record._google_batch_handle_insert(op['values'], status, data)
+            elif op['type'] == 'patch':
+                record._google_batch_handle_patch(op['values'], status, data)
+            elif op['type'] == 'delete':
+                record._google_batch_handle_delete(status, data)
+
+    def _google_batch_execute(self, google_service: GoogleCalendarService, operations):
+        """Send the given operations, grouped in one batch request per user.
+
+        :return: list of (operation, status, data) for each operation actually sent to Google.
+        """
+        operations_by_user = defaultdict(list)
+        for op in operations:
+            if op['calendar']:
+                operations_by_user[op['user_id']].append(op)
+
+        results = []
+        for user_id, user_operations in operations_by_user.items():
+            user = self.env['res.users'].browse(user_id)
+            if user._get_google_sync_status() != "sync_active":
+                continue
+            with google_calendar_token(user.sudo()) as token:
+                if not token:
+                    continue
+                requests = [self._google_batch_request(google_service, op) for op in user_operations]
+                try:
+                    responses = google_service.batch(requests, token=token)
+                except Exception:
+                    # Records keep need_sync=True and will be synced again at the next synchronization
+                    _logger.exception("Google Calendar batch request failed for user %s", user)
+                    continue
+            results += [(op, status, data) for op, (status, data) in zip(user_operations, responses)]
+        return results
+
+    @api.model
+    def _google_batch_request(self, google_service: GoogleCalendarService, op):
+        match op['type']:
+            case 'insert':
+                return google_service._insert_request(op['values'], op['calendar'], op['send_updates'], op['need_video_call'])
+            case 'patch':
+                return google_service._patch_request(op['google_id'], op['values'], op['calendar'], op['send_updates'])
+            case 'move':
+                return google_service._move_request(op['google_id'], op['calendar'], op['destination'], op['send_updates'])
+            case 'delete':
+                return google_service._delete_request(op['google_id'], op['calendar'], op.get('single_events', False))
+            case _:
+                raise ValueError("Unknown Google operation type: %s" % op['type'])
+
+    @api.model
+    def _google_batch_http_error(self, status, data):
+        """Wrap the result of a batch call in an HTTPError, as expected by _google_error_handling."""
+        if not isinstance(data, dict):
+            data = {'error': {'message': str(data or '')}}
+        response = Response()
+        response.status_code = status
+        response._content = json.dumps(data).encode()
+        return HTTPError(response=response)
+
+    def _google_batch_handle_insert(self, values, status, data):
+        if status and 200 <= status < 300:
+            self.with_context(dont_notify=True).write(self._get_post_sync_values(values, data))
+        elif status in (400, 403):
+            self._google_error_handling(self._google_batch_http_error(status, data))
+            self.with_context(dont_notify=True).need_sync = False
+        else:
+            _logger.warning("Could not insert record %s in Google (status %s): %s", self, status, data)
+
+    def _google_batch_handle_patch(self, values, status, data):
+        if status in (400, 403):
+            self._google_error_handling(self._google_batch_http_error(status, data))
+        elif not status or not (200 <= status < 300 or status == 404):
+            _logger.warning("Could not patch record %s in Google (status %s): %s", self, status, data)
+            return
+        if values:
+            self.with_context(dont_notify=True).need_sync = False
+
+    def _google_batch_handle_delete(self, status, data):
+        # 410/403: already deleted, 404: not raised by google.service._do_request (see delete())
+        if status and (200 <= status < 300 or status in (403, 404, 410)):
+            self.with_context(dont_notify=True).write({
+                'google_id': False,
+                'last_google_calendar_sync_path': False,
+                'need_sync': False,
+            })
+        else:
+            _logger.warning("Could not delete record %s from Google (status %s): %s", self, status, data)
 
     def _cancel(self):
         self.with_context(dont_notify=True).write({'google_id': False})

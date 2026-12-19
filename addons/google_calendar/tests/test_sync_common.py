@@ -100,7 +100,21 @@ class TestSyncGoogle(HttpCase):
                 if token:
                     self._gsync_patched_calendar_values[model.id].append((model._google_values(), kwargs))
 
+        def _mock_batch_sync(model, service, moves, operations):
+            for op in moves + operations:
+                record = model.browse(op['res_id']).with_user(op['user_id'])
+                match op['type']:
+                    case 'insert':
+                        _mock_insert(record, service, op['calendar'], op['values'])
+                    case 'patch':
+                        _mock_patch(record, service, op['calendar'], op['google_id'], op['values'])
+                    case 'move':
+                        _mock_move(record, service, op['calendar'], op['destination'])
+                    case 'delete':
+                        _mock_delete(record, service, op['calendar'], op['google_id'])
+
         with self.env.cr.savepoint(), \
+             patch.object(GoogleEventSync, "_google_batch_sync", autospec=True, wraps=GoogleEventSync, side_effect=_mock_batch_sync), \
              patch.object(GoogleEventSync, '_google_insert', autospec=True, wraps=GoogleEventSync, side_effect=_mock_insert), \
              patch.object(GoogleEventSync, '_google_delete', autospec=True, wraps=GoogleEventSync, side_effect=_mock_delete), \
              patch.object(GoogleEventSync, '_google_patch', autospec=True, wraps=GoogleEventSync, side_effect=_mock_patch), \
@@ -117,7 +131,12 @@ class TestSyncGoogle(HttpCase):
             self._gservice_request_uris.append(uri)
             return (200, {}, datetime.now())
 
-        with patch.object(GoogleService, '_do_request', autospec=True, wraps=GoogleService, side_effect=_mock_do_request):
+        def _mock_do_batch_request(model, batch_uri, calls, *args, **kwargs):
+            self._gservice_request_uris += [call['url'] for call in calls]
+            return [(200, {}) for _ in calls]
+
+        with patch.object(GoogleService, '_do_request', autospec=True, wraps=GoogleService, side_effect=_mock_do_request), \
+             patch.object(GoogleService, '_do_batch_request', autospec=True, wraps=GoogleService, side_effect=_mock_do_batch_request):
             yield
 
     def assertGoogleEventDeleted(self, google_id):
