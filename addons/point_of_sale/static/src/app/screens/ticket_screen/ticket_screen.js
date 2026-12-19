@@ -21,7 +21,7 @@ import {
 } from "@point_of_sale/app/components/numpad/numpad";
 import { PosOrderLineRefund } from "@point_of_sale/app/models/pos_order_line_refund";
 import { fuzzyLookup } from "@web/core/utils/search";
-import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useAsyncLockedMethod, useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
 import { OrderDisplay } from "@point_of_sale/app/components/order_display/order_display";
 import { BarcodeVideoScanner } from "@web/core/barcode/barcode_video_scanner";
 import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
@@ -64,6 +64,7 @@ export class TicketScreen extends Component {
         this.dialog = useService("dialog");
         this.numberBuffer = useService("number_buffer");
         this.doPrint = useTrackedAsync((_selectedSyncedOrder) => this.print(_selectedSyncedOrder));
+        this.onClickRefund = useAsyncLockedMethod(this.onClickRefund);
         this.numberBuffer.use({
             triggerAtInput: (event) => this._onUpdateSelectedOrderline(event),
             useWithBarcode: true,
@@ -394,6 +395,7 @@ export class TicketScreen extends Component {
         this.setPartnerToRefundOrder(partner, destinationOrder);
         destinationOrder.refunded_order_id = order;
         this.pos.setOrder(destinationOrder);
+        await this.pos.ensureRefundedOrderLoaded(destinationOrder, true);
         await this.addAdditionalRefundInfo(order, destinationOrder);
 
         this.postRefund(destinationOrder);
