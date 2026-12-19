@@ -464,15 +464,28 @@ class StockMove(models.Model):
 
     def _get_valued_qty(self, lot=None):
         self.ensure_one()
+        # PERF: when valuing many lots sharing a move, scan its lines once for all lots
+        cache = self.env.context.get('valued_qty_by_move')
+        if cache is not None and self.id in cache:
+            return cache[self.id][lot.id if lot else False]
         if (self.state == 'done' and self.is_in) or (self.state != 'done' and self._is_in()):
-            return sum(self._get_in_move_lines(lot).mapped('quantity_product_uom'))
-        if (self.state == 'done' and self.is_out) or (self.state != 'done' and self._is_out()):
-            return sum(self._get_out_move_lines(lot).mapped('quantity_product_uom'))
-        if self.is_dropship:
+            move_lines = self._get_in_move_lines(None if cache is not None else lot)
+        elif (self.state == 'done' and self.is_out) or (self.state != 'done' and self._is_out()):
+            move_lines = self._get_out_move_lines(None if cache is not None else lot)
+        elif self.is_dropship:
             if lot:
                 return sum(self.move_line_ids.filtered(lambda ml: ml.lot_id == lot).mapped('quantity_product_uom'))
             return self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
-        return 0
+        else:
+            return 0
+        if cache is None:
+            return sum(move_lines.mapped('quantity_product_uom'))
+        cache[self.id] = qty_by_lot = defaultdict(float)
+        for move_line in move_lines:
+            qty_by_lot[False] += move_line.quantity_product_uom
+            if move_line.lot_id:
+                qty_by_lot[move_line.lot_id.id] += move_line.quantity_product_uom
+        return qty_by_lot[lot.id if lot else False]
 
     def _get_valued_qty_batch(self):
         """Return {move.id: {False: total_valued_qty, lot: lot_valued_qty}} for each move in `self`.
