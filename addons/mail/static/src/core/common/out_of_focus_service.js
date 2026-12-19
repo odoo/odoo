@@ -39,7 +39,7 @@ export class OutOfFocusService {
         }
         this.contributingMessageLocalIds.add(message.localId);
         // Message types the server sends via web push, excluding the author.
-        // Keep in sync with mail.thread._notify_get_recipients_for_extra_notifications.
+        // Keep in sync with mail.thread._notify_get_recipients_for_push.
         const messageTypesHandledByPush = [
             "comment",
             "email",
