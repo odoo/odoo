@@ -208,11 +208,17 @@ import wUtils from '@website/js/utils';
                 });
             }
             // Check disabled states
-            this.inputEls = this.el.querySelectorAll('.s_website_form_field.s_website_form_field_hidden_if .s_website_form_input');
+            this.inputEls = this.el.querySelectorAll('.s_website_form_field.s_website_form_field_hidden_if .s_website_form_input, .s_website_form_field_hidden input[type=file]');
             this._disabledStates = new Map();
             for (const inputEl of this.inputEls) {
                 this._disabledStates[inputEl] = inputEl.disabled;
             }
+            // A file input cannot hold a default value: in an always hidden
+            // field, the visitor can never fill it, so it must not block the
+            // submission.
+            this.el.querySelectorAll(".s_website_form_field_hidden input[type=file]").forEach(inputEl => {
+                inputEl.disabled = true;
+            });
 
             // Add the files zones where the file blocks will be displayed.
             this.el.querySelectorAll("input[type=file]").forEach(inputEl => {
@@ -413,7 +419,9 @@ import wUtils from '@website/js/utils';
                     self.update_status('error', result_data.error ? result_data.error : false);
                     if (result_data.error_fields) {
                         // If the server return a list of bad fields, show these fields for users
-                        self.check_error_fields(result_data.error_fields);
+                        self.check_error_fields(
+                            Object.fromEntries(result_data.error_fields.map((name) => [name, true]))
+                        );
                     }
                 } else {
                     // Success, redirect or update status
@@ -527,13 +535,11 @@ import wUtils from '@website/js/utils';
             // Loop on all fields
             this.$el.find('.form-field, .s_website_form_field').each(function (k, field) { // !compatibility
                 var $field = $(field);
-                // FIXME that seems broken, "for" does not contain the field
-                // but this is used to retrieve errors sent from the server...
-                // need more investigation.
-                var field_name = $field.find('.col-form-label').attr('for');
 
                 // Validate inputs for this field
                 var inputs = $field.find('.s_website_form_input, .o_website_form_input').not('#editable_select'); // !compatibility
+                // The server reports errors by field name.
+                var field_name = inputs.attr('name');
                 var invalid_inputs = inputs.toArray().filter(function (input, k, inputs) {
                     // Special check for multiple required checkbox for same
                     // field as it seems checkValidity forces every required
