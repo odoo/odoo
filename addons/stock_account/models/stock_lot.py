@@ -28,17 +28,32 @@ class StockLot(models.Model):
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
+        is_valued_qty_cache_local = 'valued_qty_by_move_cache' not in self.env.cr.cache
+        if is_valued_qty_cache_local:
+            self.env.cr.cache['valued_qty_by_move_cache'] = {}
         for company in self.env.companies:
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
-            avco_lots = lots.filtered(
-            lambda l: l.lot_valuated and l.product_id.cost_method == 'average').with_context(
-                warehouse_id=False)._origin
+            avco_lots_ids, fifo_lots_ids = [], []
+            for lot in lots:
+                if lot.lot_valuated:
+                    if lot.product_id.cost_method == 'average':
+                        avco_lots_ids.append(lot.id)
+                    elif lot.product_id.cost_method not in ('standard', 'average'):
+                        fifo_lots_ids.append(lot.id)
+            avco_lots = lots.env['stock.lot'].browse(avco_lots_ids).with_context(warehouse_id=False)._origin
+            fifo_lots = lots.env['stock.lot'].browse(fifo_lots_ids).with_context(warehouse_id=False)._origin
             _, _, _, value_by_lot_id = avco_lots.product_id._run_average_batch_lot(
                 at_date=at_date,
                 force_recompute=True,
                 lots=avco_lots,
             )
+            fifo_lots._fields['product_qty'].compute_value(fifo_lots)
+            fifo_value_by_lot = fifo_lots.product_id._get_fifo_cost_by_stock_item(
+                fifo_lots,
+                {lot: lot.product_qty for lot in fifo_lots},
+                at_date,
+            ) if fifo_lots else {}
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
@@ -56,7 +71,7 @@ class StockLot(models.Model):
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
                 else:
-                    fifo_value = valuated_product.with_context(warehouse_id=False)._run_fifo(qty_available, at_date=at_date, lot=lot.with_context(warehouse_id=False))
+                    fifo_value = fifo_value_by_lot.get(lot, 0.0)
                     total_value = fifo_value * qty_valued / qty_available
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
@@ -65,6 +80,12 @@ class StockLot(models.Model):
             lot.total_value = total_value_by_lot_id[lot.id]
             quantity = valued_quantity_by_lot_id[lot.id]
             lot.avg_cost = total_value_by_lot_id[lot.id] / quantity if quantity else 0
+
+        # Verify cache ownership: The cursor cache might have been initialized
+        # by an upstream caller (e.g., `_compute_value` on `product.product`).
+        # We must confirm this method actually introduced the cache before proceeding.
+        if is_valued_qty_cache_local:
+            self.env.cr.cache.pop('valued_qty_by_move_cache')
 
     # TODO: remove avg cost column in master and merge the two compute methods
     def _compute_avg_cost(self):
