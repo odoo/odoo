@@ -78,3 +78,13 @@ class TestHrVersionContractOverlap(TestHrCommon):
             versions = self.employee.with_context(active_test=active_test)._get_versions_with_contract_overlap_with_period(
                 date(2026, 4, 1), date(2026, 4, 30))
             self.assertEqual(versions, v2, f"active_test={active_test}")
+
+    def test_version_after_contract_end_ignored(self):
+        # the contract was shortened to end before its last amendment: that amendment is in effect on no day
+        v1 = self.employee.version_id
+        v1.write({'date_version': date(2026, 12, 1), 'contract_date_start': date(2026, 12, 1)})
+        v2 = self.add_version(date(2026, 12, 19), date(2026, 12, 1))
+        (v1 | v2).write({'contract_date_end': date(2026, 12, 14)})
+        self.assert_versions(date(2026, 12, 1), date(2026, 12, 31), v1)
+        self.assert_versions(date(2026, 12, 15), date(2026, 12, 31), self.env['hr.version'])
+        self.assertEqual(v2.date_start, date(2026, 12, 19), "v2 starts after its contract end: the case covered here")
