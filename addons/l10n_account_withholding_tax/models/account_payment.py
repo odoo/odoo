@@ -75,6 +75,11 @@ class AccountPayment(models.Model):
     # Onchange, Constraint methods
     # ----------------------------
 
+    @api.onchange('should_withhold_tax')
+    def _onchange_should_withhold_tax(self):
+        if not self.should_withhold_tax:
+            self.withholding_line_ids = [fields.Command.clear()]
+
     @api.onchange('withholding_line_ids')
     def _onchange_withholding_line_ids(self):
         """

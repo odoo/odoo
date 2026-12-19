@@ -848,6 +848,11 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             {'name': 'WH Base Counterpart: 0005',           'balance': -500.0},
         ])
 
+        with Form(payment) as payment_form:
+            payment_form.state = 'draft'
+            payment_form.should_withhold_tax = False
+        self.assertFalse(payment.withholding_line_ids)
+
     def test_display_withholding(self):
         """ Simple test that checks if display_withholding is set or not depending on the state of the database. """
         available_withholding_taxes = self.percent_tax(-1, is_withholding_tax_on_payment=True, withholding_sequence_id=self.withholding_sequence.id)
