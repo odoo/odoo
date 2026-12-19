@@ -499,7 +499,9 @@ class Base_ImportImport(models.TransientModel):
                     else:
                         values.append(str(cell.value))
                 elif cell.is_date:
-                    d_fmt = styles.is_datetime(cell.number_format)
+                    # number formats ignore case, openpyxl only looks for lower case
+                    # letters: "DD/MM/YYYY" would be a time
+                    d_fmt = styles.is_datetime(cell.number_format.lower())
                     if d_fmt == "datetime":
                         values.append(cell.value)
                     elif d_fmt == "date":
@@ -1277,8 +1279,11 @@ class Base_ImportImport(models.TransientModel):
             rows_to_import = rows_to_import[1:]
 
         data = []
+        # the row of the file (0 = first row after the header) of each data row,
+        # to report errors at the rows of the file
+        row_origins = []
         # Extract the value from the data file into import format for the model.load
-        for row in rows_to_import:
+        for row_index, row in enumerate(rows_to_import):
             row_has_data = False
             row_data = []
             for index_col, value in enumerate(row):
@@ -1303,9 +1308,13 @@ class Base_ImportImport(models.TransientModel):
             if row_has_data:
                 # don't try inserting completely empty rows (e.g. from filtering out o2m fields)
                 data.append(row_data)
+                row_origins.append(row_index)
 
         # slicing needs to happen after filtering out empty rows as the
         # data offsets from load are post-filtering
+        # `_row_origins` follows the data returned: an override that reorders,
+        # skips or drops data rows must do the same to it
+        options['_row_origins'] = row_origins[options.get('skip'):]
         return data[options.get('skip'):], import_fields
 
     @api.model
@@ -1533,6 +1542,13 @@ class Base_ImportImport(models.TransientModel):
             res = data
         return res.strip() if trim else res
 
+    def _after_load(self, model, fields, data, result, options, limit=None):
+        """ Hook called after ``model.load(fields, data, limit=limit)``, before
+        the import's savepoint is closed: the loaded records (``result['ids']``)
+        still exist in a test import, which rolls them back afterwards. Keys
+        added to ``result`` are returned by ``execute_import``.
+        """
+
     def execute_import(self, fields, columns, options, dryrun=False):
         """ Actual execution of the import
 
@@ -1588,6 +1604,7 @@ class Base_ImportImport(models.TransientModel):
             )
             import_result = model.load(import_fields, merged_data, limit=import_limit)
             _logger.info('done importing data into model: %s', model._name)
+            self._after_load(model, import_fields, merged_data, import_result, options, limit=import_limit)
 
             import_savepoint.close(rollback=dryrun)
         finally:
@@ -1621,22 +1638,36 @@ class Base_ImportImport(models.TransientModel):
                             'column_name': column_name,
                             'field_name': field
                         })
+        skip = options.get('skip', 0)
+        # the row of the file of each data row (see `_convert_import_data`); the
+        # data rows themselves when an override did not keep it in step
+        row_origins = options.get('_row_origins')
+        if row_origins is None or len(row_origins) != len(input_file_data):
+            row_origins = range(skip, skip + len(input_file_data))
+
         if 'name' in import_fields:
             index_of_name = import_fields.index('name')
-            skipped = options.get('skip', 0)
-            # pad front as data doesn't contain anythig for skipped lines
-            r = import_result['name'] = [''] * skipped
-            # only add names for the window being imported
-            r.extend(self._stringify_date_like_objects(x[index_of_name], options) for x in input_file_data[:import_limit])
+            # by row of the file, only for the window being imported
+            # an override can reorder the rows (bank statements sorted by date)
+            r = import_result['name'] = [''] * (max(row_origins) + 1 if row_origins else 0)
+            for origin, row in zip(row_origins, input_file_data[:import_limit]):
+                r[origin] = self._stringify_date_like_objects(row[index_of_name], options)
             # pad back (though that's probably not useful)
             r.extend([''] * (len(input_file_data) - (import_limit or 0)))
         else:
             import_result['name'] = []
 
-        skip = options.get('skip', 0)
         # convert load's internal nextrow to the imported file's
         if import_result['nextrow']: # don't update if nextrow = 0 (= no nextrow)
             import_result['nextrow'] += skip
+        # report the messages at the rows of the file
+        for message in import_result['messages']:
+            rows = message.get('rows')
+            if isinstance(rows, dict) and 0 <= rows.get('from', -1) <= rows['to'] < len(row_origins):
+                first, last = row_origins[rows['from']], row_origins[rows['to']]
+                message['rows'] = {'from': min(first, last), 'to': max(first, last)}
+            if skip and isinstance(message.get('record'), int):
+                message['record'] += skip
         if binary_filenames:
             import_result['binary_filenames'] = binary_filenames
 
@@ -1808,7 +1839,8 @@ class Base_ImportImport(models.TransientModel):
             target_field = field_path[-1]
             target_model = self.env[fallback_values[field_string]['field_model']]
 
-            selection_values = [value.lower() for (key, value) in target_model.fields_get([target_field])[target_field]['selection']]
+            selection = target_model.fields_get([target_field])[target_field]['selection']
+            selection_values = {str(value).lower() for option in selection for value in option}
             fallback_values[field_string]['selection_values'] = selection_values
 
         # check fallback values
