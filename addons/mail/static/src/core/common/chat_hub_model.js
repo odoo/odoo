@@ -1,6 +1,6 @@
 import { browser } from "@web/core/browser/browser";
 import { fields, Record } from "@mail/model/export";
-import { subscribeToStorage } from "@mail/utils/common/local_storage";
+import { parseRawValue, subscribeToStorage } from "@mail/utils/common/local_storage";
 
 import { Mutex } from "@web/core/utils/concurrency";
 
@@ -39,10 +39,12 @@ export class ChatHub extends Record {
             () => [],
             () => {
                 const stopStorage = subscribeToStorage(CHAT_HUB_KEY, (ev) => {
-                    if (ev.key === CHAT_HUB_KEY) {
-                        this.load(ev.newValue);
-                    } else {
+                    if (ev.key !== CHAT_HUB_KEY) {
                         this.load();
+                    } else if (ev.newValue !== null) {
+                        // Another tab removed the entry, e.g. an older version dropping data it
+                        // cannot read: keep the current chat windows.
+                        this.load(ev.newValue);
                     }
                 });
                 this.load(browser.localStorage.getItem(CHAT_HUB_KEY) ?? undefined).then(() =>
@@ -99,7 +101,7 @@ export class ChatHub extends Record {
 
     async _load(str) {
         /** @type {{ opened: Object[], folded: Object[] }} */
-        const { opened = [], folded = [] } = JSON.parse(str);
+        const { opened = [], folded = [] } = parseRawValue(str) ?? {};
         const getChannel = (data) =>
             this.store["discuss.channel"].getOrFetch(data.id, { with_last_message: true });
         const openPromises = opened.map(getChannel);
