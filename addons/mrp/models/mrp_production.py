@@ -13,7 +13,8 @@ from odoo import api, fields, models, _
 from odoo.addons.web.controllers.utils import clean_action
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_is_zero, SQL, format_datetime
+from odoo.models import READ_GROUP_TIME_GRANULARITY
+from odoo.tools import date_utils, float_is_zero, SQL, format_datetime, get_lang
 from odoo.tools.misc import OrderedSet, format_date, groupby as tools_groupby, topological_sort
 
 from odoo.addons.stock.models.stock_move import PROCUREMENT_PRIORITIES
@@ -67,12 +68,37 @@ class MrpProduction(models.Model):
         return fields.Datetime.now()
 
     @api.model
-    def _get_default_date_finished(self):
-        if self.env.context.get('default_date_deadline'):
-            return fields.Datetime.to_datetime(self.env.context.get('default_date_deadline'))
-        date_start = fields.Datetime.now()
-        date_finished = date_start + relativedelta(hours=1)
-        return date_finished
+    def _read_group_expand_date_start(self, values, domain):
+        return values  # Needed to allow for _web_read_group_expand override
+
+    @api.model
+    def _web_read_group_expand(self, domain, groups, groupby_spec, aggregates, order):
+        """ Show some extra empty columns in the MO kanban view, to allow for drag and drop.
+        We will make sure to always display a column for the current time period, as well as the 4 next ones.
+        """
+        nb_columns = 5
+        groups = super()._web_read_group_expand(domain, groups, groupby_spec, aggregates, order)
+        field_name, __, granularity = groupby_spec.partition(':')
+        if field_name != 'date_start' or granularity not in ('day', 'week', 'month', 'quarter', 'year'):
+            return groups
+
+        today = fields.Date.context_today(self)
+        if granularity == 'week':
+            first_week_day = int(get_lang(self.env).week_start) - 1  # 0 = Monday
+            period_start = today - relativedelta(days=(today.weekday() - first_week_day) % 7)
+        else:
+            period_start = date_utils.start_of(today, granularity)
+        period_start = datetime.datetime.combine(period_start, datetime.time.min)
+        step = READ_GROUP_TIME_GRANULARITY[granularity]
+        existing = {group[0] for group in groups}
+        empty_aggregates = tuple(self._read_group_empty_value(spec) for spec in aggregates)
+        for i in range(nb_columns):
+            value = period_start + i * step
+            if value not in existing:
+                groups.append((value, *empty_aggregates))
+        reverse = f'{groupby_spec} desc' in order.lower()
+        dated = sorted((g for g in groups if g[0]), key=lambda g: g[0], reverse=reverse)
+        return dated + [g for g in groups if not g[0]]
 
     @api.model
     def _get_default_is_locked(self):
@@ -86,6 +112,7 @@ class MrpProduction(models.Model):
     origin = fields.Char(
         'Source', copy=False,
         help="Reference of the document that generated this production order request.")
+    sequence = fields.Integer('Sequence', default=1, required=True)
 
     product_id = fields.Many2one(
         'product.product', 'Product',
@@ -153,11 +180,11 @@ class MrpProduction(models.Model):
     date_start = fields.Datetime(
         'Start', copy=False, default=_get_default_date_start,
         help="Date you plan to start production or date you actually started production.",
-        index=True, required=True, tracking=True)
+        index=True, required=True, tracking=True, group_expand='_read_group_expand_date_start')
     previous_date_start = fields.Datetime()
     date_finished = fields.Datetime(
-        'End', copy=False, default=_get_default_date_finished,
-        compute='_compute_date_finished', store=True,
+        'End', copy=False,
+        compute='_compute_date_finished', store=True, readonly=False,
         help="Date you expect to finish production or actual date you finished production.")
     duration_expected = fields.Float("Expected Duration", help="Total expected duration (in minutes)", compute='_compute_duration_expected', store=True)
     duration = fields.Float("Real Duration", help="Total real duration (in minutes)", compute='_compute_duration', store=True)
@@ -973,20 +1000,25 @@ class MrpProduction(models.Model):
         for production in self:
             production.product_name = production.product_id.with_context(display_default_code=False).display_name
 
-    @api.depends('workorder_ids.remaining_time')
+    @api.depends('workorder_ids.remaining_time', 'state', 'bom_id.duration', 'product_qty', 'uom_id')
     def _compute_remaining_time(self):
         for production in self:
-            production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            bom = production.bom_id
+            if production.workorder_ids:
+                production.remaining_time = sum(production.workorder_ids.mapped('remaining_time'))
+            elif production.state in ('done', 'cancel') or not bom:
+                production.remaining_time = 0.0
+            else:
+                # Scale the BoM duration to the MO quantity
+                quantity = production.uom_id._compute_quantity(production.product_qty, bom.uom_id)
+                production.remaining_time = bom.duration * quantity / bom.product_qty
 
-    @api.depends('workorder_ids.time_ids')
+    @api.depends('workorder_ids.state', 'workorder_ids.workcenter_id')
     def _compute_active_workcenter_ids(self):
-        active_workcenters_by_mo = self.env["mrp.workcenter.productivity"]._read_group(
-            [("workorder_id", "in", self.workorder_ids.ids), ("date_end", "=", False)],
-            ["production_id"], ["workcenter_id:recordset"],
-        )
-        self.active_workcenter_ids = False
-        for production, workcenters in active_workcenters_by_mo:
-            production.active_workcenter_ids = workcenters
+        for production in self:
+            active_workorders = production.workorder_ids.filtered(lambda wo: wo.state == 'progress') or \
+                                production.workorder_ids.filtered(lambda wo: wo.state == 'ready')
+            production.active_workcenter_ids = active_workorders.workcenter_id
 
     @api.depends('move_finished_ids.move_line_ids.result_package_id')
     def _compute_packages_count(self):
@@ -1081,6 +1113,18 @@ class MrpProduction(models.Model):
             ):
                 raise ValidationError(_("The end date cannot be set in the future."))
 
+    def web_resequence(self, specification, field_name='sequence', offset=0):
+        """ Dragged MOs that are now out of date order with a neighbour take its date_start: the one
+        after them when dragged up, the one before them when dragged down. This also unplans them. """
+        if moved := self.browse(self.env.context.get('resequence_moved_ids')):
+            first, last = self.ids.index(moved[0].id), self.ids.index(moved[-1].id)
+            next_mo, previous_mo = self[last + 1:last + 2], self[first - 1:first]
+            if next_mo and moved[-1].date_start > next_mo.date_start:
+                moved.date_start = next_mo.date_start
+            elif previous_mo and moved[0].date_start < previous_mo.date_start:
+                moved.date_start = previous_mo.date_start
+        return super().web_resequence(specification, field_name, offset)
+
     def write(self, vals):
         if 'product_id' in vals and self.state != 'draft':
             vals.pop('product_id')
@@ -1150,7 +1194,8 @@ class MrpProduction(models.Model):
                 if production.state == 'done' and production.date_start and production.date_finished < production.date_start:
                     production.with_context(force_date=True).date_start = production.date_finished
                 production.move_finished_ids.write({'date': production.date_finished})
-                production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
+                if production.state == 'done':
+                    production.move_raw_ids.write({'date': production.date_finished, 'date_deadline': production.date_finished})
             if any(field in ['move_raw_ids', 'move_finished_ids', 'workorder_ids'] for field in vals) and production.state != 'draft':
                 production.with_context(no_procurement=True)._autoconfirm_production()
                 if production in production_to_replan:

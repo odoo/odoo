@@ -103,6 +103,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
 
         date_start = fields.Datetime.now() - timedelta(days=1)
         test_quantity = 3.0
+        self.bom_1.duration = 60
         man_order_form = Form(self.env['mrp.production'].with_user(self.user_mrp_user))
         man_order_form.product_id = self.product_4
         man_order_form.bom_id = self.bom_1
@@ -116,6 +117,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         self.assertEqual(man_order.state, 'draft', "Production order should be in draft state.")
         man_order.action_confirm()
         self.assertEqual(man_order.state, 'confirmed', "Production order should be in confirmed state.")
+        self.assertEqual(man_order.remaining_time, 60 * test_quantity / self.bom_1.product_qty * self.product_4.uom_id.factor)
 
         # check production move
         production_move = man_order.move_finished_ids
@@ -145,6 +147,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         backorder = Form(self.env['mrp.production.backorder'].with_context(**action['context'])).save()
         Form.from_action(self.env, backorder.action_close_mo()).save().action_confirm()
         self.assertEqual(man_order.state, 'done', "Production order should be done.")
+        self.assertEqual(man_order.remaining_time, 0)
 
         # check that copy handles moves correctly
         mo_copy = man_order.copy()
@@ -5713,6 +5716,33 @@ class TestMrpOrder(TestMrpCommon, MailCase):
             mo_form.date_start = fields.Datetime.now() + timedelta(days=2)
         mo.button_plan()
         self.assertEqual(mo.date_deadline, deadline)
+
+    def test_web_resequence(self):
+        """ Dragged MOs out of date order take the date_start of the MO after them (dragged up) or before them (dragged down). """
+        product = self.env['product.product'].create({'name': 'Product'})
+        mo_a, mo_b, mo_c, mo_d = self.env['mrp.production'].create([
+            {'product_id': product.id, 'date_start': datetime(2027, 1, 4 + i)} for i in range(4)
+        ])
+        mo_b.action_cancel()
+        jan_5, jan_6, jan_7 = mo_b.date_start, mo_c.date_start, mo_d.date_start
+
+        def resequence(mos, moved):
+            mos.with_context(resequence_moved_ids=moved.ids).web_resequence({'sequence': {}})
+
+        # A dragged down between C and D: the whole list is sent, the cancelled B is left untouched
+        resequence(mo_b + mo_c + mo_a + mo_d, mo_a)
+        self.assertEqual(mo_a.date_start, jan_6)
+        self.assertEqual(mo_b.date_start, jan_5)
+        # C dragged one row up, above B: only C and B are sent
+        resequence(mo_c + mo_b, mo_c)
+        self.assertEqual(mo_c.date_start, jan_5)
+        # C and A dragged down together, to the end
+        resequence(mo_b + mo_d + mo_c + mo_a, mo_c + mo_a)
+        self.assertEqual((mo_c + mo_a).mapped('date_start'), [jan_7, jan_7])
+        self.assertEqual(
+            self.env['mrp.production'].search([('id', 'in', (mo_a + mo_b + mo_c + mo_d).ids)], order='date_start, sequence, id'),
+            mo_b + mo_d + mo_c + mo_a,
+        )
 
 
 class TestMrpOrderPostInstall(TestMrpCommon):
