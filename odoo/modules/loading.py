@@ -422,6 +422,9 @@ def load_modules(
             for lang in load_lang.split(','):
                 tools.translate.load_language(cr, lang)
 
+        if new_db_demo and not graph['base'].demo:
+            _logger.warning('Demo data requested but not active; will not be loaded (use module force-demo to install)')
+
         # STEP 2: Mark other modules to be loaded/updated
         if update_module:
             Module = env['ir.module.module']
