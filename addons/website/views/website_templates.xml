@@ -3548,7 +3548,7 @@ Disallow: /*/my/*
 <template id="website.placeholder_header_text_element" name="Placeholder Header Text element"/>
 <template id="website.header_text_element" inherit_id="website.placeholder_header_text_element" name="Header Text element" active="True">
     <xpath expr="." position="inside">
-        <li t-attf-class="#{_item_class}">
+        <li t-attf-class="o_header_text_element #{_item_class}">
             <t t-if="_txt_elt_content == 'sentence'">
                 <div t-attf-class="s_text_block #{_div_class}" data-name="Text">
                     <small>Free Returns and Standard Shipping</small>

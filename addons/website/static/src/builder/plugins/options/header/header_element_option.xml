@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.HeaderElementOption">
+    <BuilderRow label.translate="Text Color">
+        <BuilderColorPicker action="'customizeWebsiteVariable'" actionParam="this.props.variable + '-color'" defaultColor="this.state.color" enabledTabs="['solid', 'custom']"/>
+    </BuilderRow>
+
+    <BuilderRow label.translate="Fill Color">
+        <BuilderColorPicker action="'customizeWebsiteVariable'" actionParam="this.props.variable + '-bg-color'" defaultColor="this.state.bgColor" enabledTabs="['solid', 'custom']"/>
+    </BuilderRow>
+</t>
+
+</templates>
