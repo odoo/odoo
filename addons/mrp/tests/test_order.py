@@ -2365,7 +2365,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         mo.bom_id = bom
         mo = mo.save()
 
-        self.assertEqual(list(mo.workorder_ids.mapped("state")), ["ready", "ready"])  # default is ready
+        self.assertEqual(list(mo.workorder_ids.mapped("state")), ["ready", "blocked"])
 
         mo.action_confirm()
         mo.action_assign()

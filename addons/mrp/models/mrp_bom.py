@@ -656,12 +656,14 @@ class MrpBom(models.Model):
     def action_open_operation_form(self):
         self.ensure_one()
         return {
+            'name': _("Create Operations"),
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
             'res_model': 'mrp.routing.workcenter',
+            'views': [(self.env.ref('mrp.mrp_routing_workcenter_form_view_create').id, 'form')],
+            'target': 'new',
             'context': {
                 'default_bom_id': self.id,
-                'search_default_bom_id': self.id,
                 'bom_id_invisible': True,
             },
         }
