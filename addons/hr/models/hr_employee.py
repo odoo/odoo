@@ -1401,6 +1401,14 @@ class HrEmployee(models.Model):
                 public.mapped(field_name)
         self._copy_cache_from(public, field_names)
 
+    def _compute_field_value(self, field):
+        # Delegated fields normally read hr.version. For users without HR
+        # access, fetch the value through hr.employee.public instead.
+        if field.inherited and all(self._ids) and not self.browse().has_access('read'):
+            self.fetch([field.name])
+            return
+        super()._compute_field_value(field)
+
     def _check_access(self, operation):
         # This method override provides read access to 'hr.employee' in some
         # situations, like setting a many2many field to comodel 'hr.employee'.

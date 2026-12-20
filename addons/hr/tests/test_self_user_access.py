@@ -159,6 +159,12 @@ class TestSelfAccessRights(TestHrCommon):
                 self.hubert_emp.with_user(self.richard).write({f: 'dummy'})
 
     # Read res.users #
+    def test_read_other_user_job_title(self):
+        job = self.env['hr.job'].create({'name': 'Developer'})
+        self.hubert_emp.version_id.job_id = job
+        self.env.invalidate_all()
+        self.assertEqual(self.hubert.with_user(self.richard).job_title, job.name)
+
     def testReadSelfUserEmployee(self):
         for f in self.self_protected_fields_user:
             self.richard.with_user(self.richard).read([f])  # should not raise
