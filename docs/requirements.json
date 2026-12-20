@@ -2399,7 +2399,13 @@
       "business_rule": "هوية ثابتة ووحدات كتلة وسعة موجبة وعزل الشركة والسفن والمرفقات؛ السعة ليست رصيدًا.",
       "acceptance": "تثبيت وترقية أصلية مع اختبارات حدود الصلاحيات ووحدات القياس؛ لا تعني اكتمال دورة الوقود.",
       "test_ids": [
-        "TestBunkerTank"
+        "TestBunkerTank.test_registry_does_not_create_stock_or_accounting",
+        "TestBunkerTank.test_invalid_capacity_and_unit",
+        "TestBunkerTank.test_identity_and_delete_are_protected",
+        "TestBunkerTank.test_assigned_vessel_manager_cannot_read_or_create_other_tank",
+        "TestBunkerTank.test_ordinary_user_cannot_edit_registry",
+        "TestBunkerTank.test_company_boundary_and_archived_vessel_scope",
+        "TestBunkerTank.test_attachment_inherits_parent_scope"
       ],
       "status": "Verified",
       "evidence": [
@@ -2417,7 +2423,12 @@
       "business_rule": "الأصل ثابت، والتصحيح مرتبط بسبب، والصفر صريح، وساعة الاستلام والمسجل من الخادم، وتفويض الخزان يسبق إعادة الإرسال.",
       "acceptance": "اجتياز اختبارات ORM للقراءات والتصحيحات وحماية المصدر وإعادة الإرسال المتسلسلة على تثبيت جديد وترقية؛ لا يشمل التزامن الفعلي أو المخزون أو API HTTP.",
       "test_ids": [
-        "TestBunkerReading"
+        "TestBunkerReading.test_receipt_identity_retry_and_zero",
+        "TestBunkerReading.test_immutable_and_append_correction",
+        "TestBunkerReading.test_provenance_and_context_are_not_caller_controlled",
+        "TestBunkerReading.test_invalid_quantity_and_missing_explicit_zero",
+        "TestBunkerReading.test_authorize_source_before_uuid_retry",
+        "TestBunkerReading.test_capacity_snapshot_and_archived_retry"
       ],
       "status": "Verified",
       "evidence": [
