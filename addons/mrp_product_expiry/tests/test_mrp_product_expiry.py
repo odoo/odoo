@@ -3,7 +3,7 @@
 
 from datetime import datetime, timedelta
 from odoo.addons.stock.tests.common import TestStockCommon
-from odoo.tests import tagged, Form
+from odoo.tests import Form, freeze_time
 from odoo.exceptions import UserError
 
 
@@ -107,3 +107,44 @@ class TestStockLot(TestStockCommon):
         # Producing must return a confirmation wizard.
         self.assertNotEqual(res, None)
         self.assertEqual(res['res_model'], 'expiry.picking.confirmation')
+
+    def test_produced_lot_dates_from_mo_done_date(self):
+        """ A lot produced by an MO gets the MO done date as production date and production date
+        + expiration time as expiration date, unless it already has a production date. """
+        product_jam = self.ProductObj.create({
+            'name': 'Jam',
+            'is_storable': True,
+            'tracking': 'lot',
+            'use_expiration_date': True,
+            'expiration_time': 10,
+        })
+        mo_form = Form(self.env['mrp.production'])
+        mo_form.product_id = product_jam
+        mo_form.product_qty = 2
+        mo = mo_form.save()
+        mo.action_confirm()
+        mo.lot_producing_ids = self.LotObj.create({
+            'name': 'jam-lot',
+            'product_id': product_jam.id,
+            'expiration_date': datetime(2026, 1, 11, 10),
+        })
+        with freeze_time('2026-01-05 10:00:00'):
+            mo_form = Form(mo)
+            mo_form.qty_producing = 1
+            mo = mo_form.save()
+            action = mo.button_mark_done()
+            Form(self.env['mrp.production.backorder'].with_context(**action['context'])).save().action_backorder()
+        self.assertEqual(mo.lot_producing_ids.production_date, datetime(2026, 1, 5, 10))
+        self.assertEqual(mo.lot_producing_ids.expiration_date, datetime(2026, 1, 15, 10))
+
+        backorder = mo.production_group_id.production_ids - mo
+        backorder.lot_producing_ids = self.LotObj.create({
+            'name': 'jam-dated-lot',
+            'product_id': product_jam.id,
+            'production_date': datetime(2025, 12, 1, 10),
+            'expiration_date': datetime(2025, 12, 20, 10),
+        })
+        backorder.button_mark_done()
+        self.assertEqual(backorder.state, 'done')
+        self.assertEqual(backorder.lot_producing_ids.production_date, datetime(2025, 12, 1, 10))
+        self.assertEqual(backorder.lot_producing_ids.expiration_date, datetime(2025, 12, 20, 10))

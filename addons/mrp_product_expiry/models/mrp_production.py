@@ -1,11 +1,28 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import timedelta
 from odoo import models, _
 
 
 class MrpProduction(models.Model):
     _inherit = 'mrp.production'
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'date_finished' in vals:
+            self.filtered(lambda p: p.state == 'done')._update_produced_lots_dates()
+        return res
+
+    def _update_produced_lots_dates(self):
+        for production in self:
+            for lot in production.move_finished_ids.move_line_ids.lot_id.filtered(lambda l: not l.production_date):
+                lot.production_date = production.date_finished
+                if lot.use_expiration_date:
+                    expiration_date = production.date_finished + timedelta(days=lot.product_id.expiration_time)
+                    time_delta = lot.expiration_date and expiration_date - lot.expiration_date
+                    lot.expiration_date = expiration_date
+                    lot._sync_related_dates(time_delta)
 
     def pre_button_mark_done(self):
         confirm_expired_lots = self._check_expired_lots()
