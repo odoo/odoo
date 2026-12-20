@@ -87,10 +87,12 @@ class StockPickingType(models.Model):
     # === INVERSE METHODS === #
 
     def _ensure_l10n_ar_stock_sequence(self):
+        Sequence = self.env['ir.sequence'].sudo()
+        if prefix := self.env.context.get('l10n_ar_stock_sequence_prefix'):
+            Sequence = Sequence.with_context(default_prefix=prefix)
         for picking_type in self:
             if not picking_type.l10n_ar_sequence_id:
-
-                picking_type.l10n_ar_sequence_id = self.env['ir.sequence'].sudo().create({
+                picking_type.l10n_ar_sequence_id = Sequence.create({
                     'name': _('%(company)s Sequence %(name)s', company=picking_type.company_id.name, name=picking_type.display_name),
                     'company_id': picking_type.company_id.id,
                     'padding': 8,
@@ -100,8 +102,11 @@ class StockPickingType(models.Model):
     def _set_l10n_ar_stock_delivery_sequence_prefix(self):
         for picking_type in self:
             if prefix := picking_type.l10n_ar_delivery_sequence_prefix:
-                picking_type._ensure_l10n_ar_stock_sequence()
-                picking_type.l10n_ar_sequence_id.prefix = f'{prefix}-'
+                prefix = f'{prefix}-'
+                if sequence := picking_type.l10n_ar_sequence_id:
+                    sequence.prefix = prefix
+                else:
+                    picking_type.with_context(l10n_ar_stock_sequence_prefix=prefix)._ensure_l10n_ar_stock_sequence()
 
     def _set_l10n_ar_stock_next_delivery_number(self):
         for picking_type in self:
