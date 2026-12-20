@@ -1795,3 +1795,81 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
             {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 310},
             {'account_id': self.account_expense.id, 'debit': 310, 'credit': 0},
         ])
+
+    def test_avco_cogs_valuation_account_change_and_batch_invoicing(self):
+        """Ensure COGS stays accurate when:
+        - a prior invoice on the SO line was posted under a different valuation/interim account,
+        - an invoice has multiple lines linked to the same SO line,
+        - multiple invoices for the same SO line are posted in a single batch,
+        - a credit note reverses an invoice posted under the previous valuation account.
+        """
+        old_valuation_account = self.env['account.account'].create({
+            'name': 'Old Stock Interim Delivered',
+            'code': '110199',
+            'account_type': 'asset_current',
+        })
+        self.product_avco_auto.invoice_policy = 'delivery'
+        self.product_avco_auto.categ_id.property_stock_valuation_account_id = old_valuation_account
+
+        # Deliver 100 @ $10 and invoice 50 on the old valuation/interim account ($500 COGS)
+        self._make_in_move(self.product_avco_auto, 100, 10)
+        sale_order = self._so_deliver(self.product_avco_auto, 1000, 20, picking=False)
+        delivery = sale_order.picking_ids
+        delivery.move_ids.write({'quantity': 100, 'picked': True})
+        Form.from_action(self.env, delivery.button_validate()).save().process()
+
+        invoice_1 = sale_order._create_invoices()
+        invoice_1.invoice_line_ids.quantity = 50
+        invoice_1.action_post()
+
+        # Switch valuation account (e.g. post-upgrade or account change) and deliver 900 @ $1 ($1.90 avg)
+        self.product_avco_auto.categ_id.property_stock_valuation_account_id = self.account_stock_valuation
+        self._make_in_move(self.product_avco_auto, 900, 1)
+        backorder = sale_order.picking_ids - delivery
+        backorder.move_ids.write({'quantity': 900, 'picked': True})
+        backorder.button_validate()
+
+        # Batch-post invoice_2 (2 lines of 25 on the same SO line) and invoice_3 (50 units) together
+        invoice_2 = sale_order._create_invoices()
+        invoice_2.invoice_line_ids.quantity = 25
+        invoice_2.write({
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_avco_auto.id,
+                'quantity': 25,
+                'price_unit': 20,
+                'sale_line_ids': [Command.link(sale_order.order_line.id)],
+            })],
+        })
+        invoice_3 = sale_order._create_invoices()
+        invoice_3.invoice_line_ids.quantity = 50
+        sales_receipt = self.env['account.move'].create({
+            'move_type': 'out_receipt',
+            'partner_id': sale_order.partner_id.id,
+            'invoice_date': fields.Date.today(),
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_avco_auto.id,
+                'quantity': 10,
+                'price_unit': 20,
+                'sale_line_ids': [Command.link(sale_order.order_line.id)],
+            })],
+        })
+        (sales_receipt | invoice_2 | invoice_3).action_post()
+
+        # Reversing invoice_1 must reuse its $10/unit COGS posted on the old account
+        ctx = {'active_model': 'account.move', 'active_ids': invoice_1.ids}
+        refund_wizard = self.env['account.move.reversal'].with_context(ctx).create({'journal_id': invoice_1.journal_id.id})
+        credit_note_1 = self.env['account.move'].browse(refund_wizard.refund_moves()['res_id'])
+        credit_note_1.action_post()
+
+        self.assertRecordValues((invoice_1 | invoice_2 | invoice_3 | credit_note_1).line_ids.filtered(lambda line: line.display_type == 'cogs'), [
+            {'account_id': old_valuation_account.id, 'debit': 0.0, 'credit': 500.0},
+            {'account_id': self.account_expense.id, 'debit': 500.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 357.5, 'credit': 0.0},
+            {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 357.5},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 47.5},
+            {'account_id': self.account_expense.id, 'debit': 47.5, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 95.0},
+            {'account_id': self.account_expense.id, 'debit': 95.0, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 500.0, 'credit': 0.0},
+            {'account_id': self.account_expense.id, 'debit': 0.0, 'credit': 500.0},
+        ])
