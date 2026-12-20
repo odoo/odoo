@@ -40,7 +40,6 @@ SYSCOHADA_LIST = ['BJ', 'BF', 'CM', 'CF', 'KM', 'CG', 'CI', 'GA', 'GN', 'GW', 'G
 # French DROM-COM territories all use the French PCG.
 CHART_TEMPLATE_COUNTRY_FALLBACK = {
     'gp': 'fr',
-    'mq': 'fr',
     're': 'fr',
     'gf': 'fr',
     'yt': 'fr',
