@@ -1,0 +1,1080 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_kr_edi_barobill
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 18:33+0000\n"
+"PO-Revision-Date: 2026-12-18 18:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.module.module,description:base.module_l10n_kr_edi_barobill
+msgid ""
+"\n"
+"Republic of Korea - E-invoicing (Barobill)\n"
+"==========================================\n"
+"This module allows the user to issue electronic tax invoices to the NTS through Barobill.\n"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "%(code)s: %(message)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "%(item)s and %(count)s more"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "%(move)s: %(error)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "%(party)s must have a representative name."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "%(party)s must have an address."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_status
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_status
+msgid ""
+"- Issued: issued on Barobill but not sent to the NTS yet. It can still be cancelled.\n"
+"- Sent to NTS: waiting to be sent or being sent to the NTS. The NTS can still reject it.\n"
+"- NTS Success: accepted by the NTS.\n"
+"- NTS Error: rejected by the NTS. The reason is logged in the chatter. Reset the invoice to draft to fix it and issue it again.\n"
+"- Canceled: cancelled on Barobill before it reached the NTS."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"A cash receipt can only be issued for an invoice paid by a registered "
+"payment or a bank transaction."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"A cash receipt can only be issued for payments made today or yesterday."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "A cash receipt can only be issued once the invoice is fully paid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"A cash receipt can only be issued once the invoice is fully paid. Register "
+"the payment before sending."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"A cash receipt cannot be cancelled directly. Issue a credit note to cancel "
+"it instead."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "A cash receipt cannot exceed 999,999,999 KRW."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"A credit note can only be issued through Barobill when it is linked to its "
+"original invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "A debit note can only be issued for a change in supply value."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"A debit note cannot be issued as a cash receipt. Create a new invoice for "
+"the additional amount instead."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "A tax-exempt invoice can only contain exempt taxes."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_account_debit_note
+msgid "Add Debit Note wizard"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "All lines must use taxes of the same type: either 10%, 0% or exempt."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "An amendment reason is required to issue an amended e-Tax Invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "An e-Tax Invoice can have at most 99 lines."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_document_ids
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_document_ids
+msgid "Barobill Documents"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__l10n_kr_edi_barobill_id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_config_settings__l10n_kr_edi_barobill_id
+msgid "Barobill ID"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid "Barobill Integration"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__mgt_num
+msgid "Barobill Management Number"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__l10n_kr_edi_staging_mode
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_config_settings__l10n_kr_edi_staging_mode
+msgid "Barobill Staging Mode"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Barobill can print at most %(max_documents)s documents at once."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/utils.py:0
+msgid "Barobill error %(code)s. Check the Barobill settings."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/utils.py:0
+msgid "Barobill error %(code)s: %(message)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Barobill returned an unexpected number of statuses."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_status__canceled
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__status__canceled
+msgid "Canceled"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_reversal_move_id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_reversal_move_id
+msgid "Cancelling Credit Note"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.actions.server,name:l10n_kr_edi_barobill.action_l10n_kr_edi_print_cash_receipt
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__document_type__cash_receipt
+msgid "Cash Receipt"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_invoice_filter_l10n_kr_edi
+msgid "Cash Receipts"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__l10n_kr_edi_certificate_key
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_config_settings__l10n_kr_edi_certificate_key
+msgid "Certificate Key"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__2
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__2
+msgid "Change in supply value"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Check Credit Notes"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Check Documents"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Check Partners"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_res_company
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__company_id
+msgid "Company"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid "Connect your company's Barobill account."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__4
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__4
+msgid "Contract cancelled"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/utils.py:0
+msgid "Could not reach Barobill: %(error)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,website_form_label:l10n_kr_edi_barobill.model_res_partner
+msgid "Create a Customer"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_reversal_move_id
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_reversal_move_id
+msgid "Credit note that cancels the original invoice this invoice replaces."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_nts_send_date
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_nts_send_date
+msgid "Date and time Barobill sent this document to the National Tax Service."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_debit_note__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_send__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__document_type
+msgid "Document Type"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Documents of different companies cannot be printed together."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__6
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__6
+msgid "Duplicate issuance"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.module.module,summary:base.module_l10n_kr_edi_barobill
+msgid "E-invoicing using Barobill"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_move_form_l10n_kr_edi
+msgid "E-issuance"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_l10n_kr_edi_document__status
+msgid ""
+"Empty: Odoo tried to issue it but Barobill did not confirm it. Sending the invoice again checks it on Barobill first.\n"
+"Issued: issued on Barobill but not sent to the NTS yet. It can still be cancelled.\n"
+"Sent to NTS: waiting to be sent or being sent to the NTS. The NTS can still reject it.\n"
+"NTS Success: accepted by the NTS.\n"
+"NTS Error: rejected by the NTS. The reason is logged in the chatter. Reset the invoice to draft to fix it and issue it again.\n"
+"Canceled: cancelled on Barobill before it reached the NTS."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__1
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__1
+msgid "Error in details"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Error when sending the document to Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Every line must have a tax."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Exempt taxes must be issued as a tax-exempt invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_debit_note__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_line__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_send__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Issue cash receipt"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Issue tax invoice"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Issue tax-exempt invoice"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_status__issued
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__status__issued
+msgid "Issued"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_account_move_reversal
+msgid "Journal Entry Reversal"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.actions.server,name:l10n_kr_edi_barobill.ir_cron_l10n_kr_edi_refresh_status_ir_actions_server
+msgid "Korea e-Tax Invoice: Refresh Barobill status"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid "Korean e-Issuance"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_l10n_kr_edi_document
+msgid "Korean e-Tax Invoice or Cash Receipt issued through Barobill"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__l10n_kr_edi_is_amendment
+msgid "L10N Kr Edi Is Amendment"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__l10n_kr_edi_is_mixed
+msgid "L10N Kr Edi Is Mixed"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__l10n_kr_edi_is_replacement
+msgid "L10N Kr Edi Is Replacement"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__5
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__5
+msgid "Local L/C opened afterwards"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__move_id
+msgid "Move"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_status__error
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__status__error
+msgid "NTS Error"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_nts_send_date
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_nts_send_date
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__nts_send_date
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_invoice_filter_l10n_kr_edi
+msgid "NTS Submission Date"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_status__success
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__status__success
+msgid "NTS Success"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_origin_move_id
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_origin_move_id
+msgid "Original e-Invoice"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Original invoice date: %(date)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Other error."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_amendment_code
+#: model:ir.model.fields,help:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_amendment_code
+msgid "Reason for issuing an amended e-Tax Invoice against the original one."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.actions.server,name:l10n_kr_edi_barobill.action_l10n_kr_edi_refresh_status
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_move_form_l10n_kr_edi
+msgid "Refresh e-Issuance Status"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_company__l10n_kr_representative_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_partner__l10n_kr_representative_name
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_res_users__l10n_kr_representative_name
+msgid "Representative Name"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.module.module,shortdesc:base.module_l10n_kr_edi_barobill
+msgid "Republic of Korea - E-invoicing (Barobill)"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_amendment_code__3
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move_reversal__l10n_kr_edi_amendment_code__3
+msgid "Returned goods"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__date
+msgid "Reversal date"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_move_reversal_l10n_kr_edi
+msgid "Reverse and Create Invoice"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid ""
+"Send documents to the Barobill test environment instead of the National Tax "
+"Service. Enabled automatically when the database is duplicated."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__account_move__l10n_kr_edi_status__sent
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__status__sent
+msgid "Sent to NTS"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model,name:l10n_kr_edi_barobill.model_account_move_send
+msgid "Shared Send Invoice Wizard Functions"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "Some documents cannot be issued through Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"Some invoices replace issued invoices, so the credit notes that cancel the "
+"original invoices will be issued on Barobill first, then the new invoices."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid "Staging Mode"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_l10n_kr_edi_document__status
+msgid "Status"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_line__l10n_kr_edi_supply_date
+msgid "Supply Date"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_amendment_code
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_amendment_code
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move_reversal__l10n_kr_edi_amendment_code
+msgid "Tax Invoice Amendment Reason"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The %(document_type)s data was sent to Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"The 10th of the month after the invoice date has passed. A late issuance "
+"incurs additional tax for both the supplier and the customer, so check it "
+"before issuing."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The KRW currency must be configured without decimals (rounding factor 1) to "
+"issue documents through Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The NTS approval number format is not valid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The NTS registration number of the issuing and sending systems do not match."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The NTS rejected this document: %(reason)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"The credit note %(move)s that cancels the original invoice must be confirmed"
+" first."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The customer"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"The customer has neither a business registration number nor a phone number, "
+"so the cash receipt will be self-issued with the number 010-000-1234."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"The customer has no email address, so Barobill will not be able to email "
+"them the official document."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The customer must have a business registration number."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The customer's business registration number is not registered with the NTS."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The customer's business registration number is not valid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The customer's phone number must be a South Korean mobile phone number to "
+"issue a cash receipt."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The document was not sent to the NTS on the day it was issued."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The e-Tax Invoice structure is not valid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The early payment discount was granted on a payment covering several "
+"invoices. Register a separate payment for this invoice to issue a cash "
+"receipt."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The electronic signature of the supplier or trustee is not valid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid ""
+"The integration certificate key (CERTKEY) issued by Barobill. It allows Odoo"
+" to issue documents with your Barobill account."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The invoice date is not valid, is after the issue date, or is outside the "
+"tax period."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The invoice has no product lines."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The issue date is not valid or is after the submission date."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.res_config_settings_view_form
+msgid ""
+"The login ID of a user registered under your company on Barobill. Odoo uses "
+"it to issue and print documents with this account."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The new invoice for a local L/C opened afterwards must only contain 0% "
+"taxes."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The original NTS approval number is missing or does not belong to the "
+"supplier, or is set on a non-amended e-Tax Invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid "The original invoice %(move)s must be issued through Barobill first."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "The original invoice has no NTS approval number yet."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"The proof of issuance must be the same as on the original invoice %(move)s."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_move_reversal_l10n_kr_edi
+msgid ""
+"The selected invoices can't be amended together: either some were issued through Barobill and some were not, or they mix tax invoices and cash receipts.\n"
+"                    Reverse them separately to set the amendment reason."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"The selection includes invoices that are not %(document_type)s: %(moves)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"The selection includes invoices that are not reported to Barobill yet. "
+"Report them first: %(moves)s"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The supplier or trustee issued the document after closing their business."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The supplier's business registration number is not registered with the NTS."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The supply date of every line must be in the same month as the invoice date."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The supply value and the tax have different signs, or a returned goods or "
+"cancelled contract amendment has a positive amount."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The tax invoice type, the customer identification type or the amendment "
+"reason is not valid."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"The trustee's business registration number is not registered with the NTS."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"This amendment reason requires the credit note to cancel the full original "
+"invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"This credit note has no amendment reason, so it cannot be issued as an "
+"amended e-Tax Invoice. Cancel it and reverse the original invoice again with"
+" an amendment reason."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid ""
+"This credit note is issued together with its new invoice. Send the new "
+"invoice instead."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "This document was not found on Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"This e-Tax Invoice was already sent to the NTS, so it can no longer be "
+"cancelled. Issue a credit note with an amendment reason and send it instead."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid "This invoice cannot be printed as %(document_type)s."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"This invoice has no proof of issuance, and it cannot be set because the "
+"invoice is in a period locked for taxes. Change the following lock dates to "
+"issue it: %(lock_dates)s."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move.py:0
+msgid "This invoice is not reported to Barobill yet. Report it first."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid ""
+"This invoice replaces an issued invoice, so the credit note %(credit_note)s "
+"that cancels the original invoice will be issued on Barobill first, then "
+"this invoice."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "This invoice was already issued on Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"This invoice was already issued on Barobill. Its status has been updated."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"This invoice was paid with an early payment discount, which is only booked "
+"once the payment is reconciled with its bank transaction. Reconcile it to "
+"issue a cash receipt."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "View Credit Notes"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "View Documents"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/account_move_send.py:0
+msgid "View Partners"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company currency must be KRW to issue documents through Barobill."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"Your company must be located in South Korea and have a business registration"
+" number."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid ""
+"Your company must be located in South Korea and have a valid business "
+"registration number."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company must have a phone number."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company must have a representative name."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company must have an address."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#. odoo-python
+#: code:addons/l10n_kr_edi_barobill/models/l10n_kr_edi_document.py:0
+msgid "Your company must have an email address."
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_bank_statement_line__l10n_kr_edi_status
+#: model:ir.model.fields,field_description:l10n_kr_edi_barobill.field_account_move__l10n_kr_edi_status
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_invoice_filter_l10n_kr_edi
+msgid "e-Issuance Status"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.actions.server,name:l10n_kr_edi_barobill.action_l10n_kr_edi_print_tax_invoice
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__document_type__tax_invoice
+msgid "e-Tax Invoice"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model_terms:ir.ui.view,arch_db:l10n_kr_edi_barobill.view_account_invoice_filter_l10n_kr_edi
+msgid "e-Tax Invoices"
+msgstr ""
+
+#. module: l10n_kr_edi_barobill
+#: model:ir.model.fields.selection,name:l10n_kr_edi_barobill.selection__l10n_kr_edi_document__document_type__tax_exempt_invoice
+msgid "e-Tax-exempt Invoice"
+msgstr ""
