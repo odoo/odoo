@@ -627,8 +627,7 @@ class TestLandedCostsWithPurchaseAndInv(TestStockValuationLCCommon):
 
         # Receive 70 items and create a backorder
         picking.move_ids.quantity = 70
-        picking.button_validate()
-        picking._action_done()
+        Form.from_action(self.env, picking.button_validate()).save().process()
 
         backorder_picking = purchase_order.picking_ids.filtered(lambda p: p.backorder_id == picking)
         self.assertTrue(backorder_picking, "Backorder picking was not created or not found.")
