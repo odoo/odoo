@@ -1,3 +1,5 @@
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
@@ -109,3 +111,18 @@ class TestSaleLandTransport(TransactionCase):
         })
         with self.assertRaises(ValidationError):
             self._wizard(sale.with_context(allowed_company_ids=[sale.company_id.id, other.id]), route).action_create_transport()
+
+    def test_shipping_page_order_and_dispatcher_only_button(self):
+        form_id = self.env.ref('sale.view_order_form').id
+        model = self.env['sale.order']
+        vp = etree.fromstring(model.with_user(self.dispatcher).get_view(form_id, 'form')['arch'].encode())
+        page = vp.xpath("//page[@name='mg_shipping_delivery']")[0]
+        self.assertEqual(page.getprevious().get('name'), 'other_information')
+        self.assertEqual(page.get('string'), 'الشحن والتوصيل')
+        self.assertTrue(page.xpath(".//field[@name='partner_shipping_id']"))
+        self.assertTrue(page.xpath(".//field[@name='commitment_date']"))
+        button = page.xpath(".//button[@name='action_mg_request_land_transport']")[0]
+        self.assertEqual(button.get('invisible'), "state != 'sale'")
+        sale_only = etree.fromstring(model.with_user(self.seller).get_view(form_id, 'form')['arch'].encode())
+        self.assertTrue(sale_only.xpath("//page[@name='mg_shipping_delivery']"))
+        self.assertFalse(sale_only.xpath("//button[@name='action_mg_request_land_transport']"))

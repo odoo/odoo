@@ -21,9 +21,24 @@
     <field name="model">sale.order</field>
     <field name="inherit_id" ref="sale.view_order_form"/>
     <field name="arch" type="xml">
-      <xpath expr="//form/header" position="inside">
-        <button name="action_mg_request_land_transport" type="object" string="إنشاء / فتح أمر نقل بري"
-                invisible="state != 'sale'" groups="mg_land_transport.group_transport_user"/>
+      <xpath expr="//page[@name='other_information']" position="after">
+        <page name="mg_shipping_delivery" string="الشحن والتوصيل">
+          <group>
+            <group string="بيانات التسليم">
+              <field name="partner_shipping_id" string="جهة وعنوان التسليم" readonly="1"
+                     options="{'no_create': True}"/>
+              <field name="commitment_date" string="موعد التسليم المتفق عليه" readonly="1"/>
+            </group>
+            <group string="النقل البري" groups="mg_land_transport.group_transport_user">
+              <div class="text-muted" colspan="2" invisible="state == 'sale'">
+                يظهر زر طلب النقل بعد تأكيد أمر البيع.
+              </div>
+              <button name="action_mg_request_land_transport" type="object"
+                      string="إنشاء / فتح أمر نقل بري" class="btn-primary"
+                      invisible="state != 'sale'" colspan="2"/>
+            </group>
+          </group>
+        </page>
       </xpath>
     </field>
   </record>
