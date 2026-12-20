@@ -5,7 +5,7 @@
         <div
             t-attf-class="o_wsildes_quiz_question_input mt-3 #{!this.props.update ? 'col' : ''}">
             <form class="mb-3" t-ref="this.formRef">
-                <div class="o_wslides_quiz_question row align-items-center me-0 mb-2">
+                <div class="o_wslides_quiz_question align-items-center me-0 mb-2">
                     <div class="input-group">
                         <span class="input-group-text o_wslides_quiz_question_sequence" t-ref="this.sequenceRef"><t t-out="this.question.sequence"/></span>
                         <input type="text" name="question-name" class="form-control col-11" placeholder='e.g. "Which animal cannot fly?"'
