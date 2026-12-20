@@ -64,6 +64,15 @@ def _register_pairing_agent():
 
 
 class GattBtManager(Gatt_DeviceManager):
+    def start_discovery(self, service_uuids=None):
+        try:
+            self._adapter.StartDiscovery()
+        except dbus.exceptions.DBusException as e:
+            if e.get_dbus_name() == "org.bluez.Error.NotReady":
+                raise NotReady() from e
+            if e.get_dbus_name() != "org.bluez.Error.InProgress":
+                raise
+
     def device_discovered(self, device):
         identifier = "bt_%s" % device.mac_address
         if identifier not in bluetooth_devices:
