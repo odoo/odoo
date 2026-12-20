@@ -38,7 +38,7 @@ class TestPoSSaleStock(TestPosStockHttpCommon, TestPoSSale):
         self.env['stock.quant']._update_available_quantity(self.component_a, self.location, 100000)
 
         bom_product_form = Form(self.env['mrp.bom'].sudo())
-        if self.env.user._has_group('product.group_product_variant'):
+        if self.env.user.has_group('product.group_product_variant'):
             bom_product_form.product_id = self.kit
         bom_product_form.product_tmpl_id = self.kit.product_tmpl_id
         bom_product_form.product_qty = 1.0

@@ -66,10 +66,10 @@ class IrUiMenu(models.Model):
             return False
 
     @api.model
-    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'debug')
+    @api.ormcache('frozenset(self.env.groups._ids)', 'debug')
     def _visible_menu_ids(self, debug=False):
         """ Return the ids of the menu items visible to the user. """
-        group_ids = set(self.env.user._get_group_ids())
+        group_ids = set(self.env.groups._ids)
         # "Technical Features" is a developer tool: it is only effective in debug
         # mode, and a light user has no technical menu at all.
         if not debug or not self.env.user._is_regular():
