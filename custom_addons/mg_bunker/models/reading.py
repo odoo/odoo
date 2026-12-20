@@ -5,7 +5,7 @@ from odoo.exceptions import ValidationError, UserError
 
 
 BUSINESS_FIELDS = frozenset({'tank_id', 'client_reference', 'observed_at', 'quantity',
-                             'correction_of_id', 'correction_reason', 'remarks'})
+                             'correction_of_id', 'correction_reason', 'remarks', 'voyage_id'})
 PROTECTED_FIELDS = frozenset({'company_id', 'vessel_id', 'received_at', 'reported_by_id',
                               'capacity_at_capture', 'uom_id', 'create_uid', 'create_date'})
 
@@ -18,6 +18,7 @@ class BunkerReading(models.Model):
     _check_company_auto = True
 
     tank_id = fields.Many2one('mg.bunker.tank', string='الخزان', required=True, ondelete='restrict', check_company=True)
+    voyage_id = fields.Many2one('mg.voyage', string='الرحلة المرتبطة', ondelete='restrict', check_company=True)
     vessel_id = fields.Many2one(related='tank_id.vessel_id', store=True, index=True)
     company_id = fields.Many2one(related='tank_id.company_id', store=True, index=True)
     client_reference = fields.Char(string='معرف الإرسال الفريد', required=True, copy=False, index=True, default=lambda self: str(uuid4()))
@@ -40,7 +41,7 @@ class BunkerReading(models.Model):
         values = dict(values)
         if not {'tank_id', 'client_reference', 'observed_at', 'quantity'} <= values.keys():
             raise ValidationError(_('يجب إدخال الخزان ومعرف الإرسال ووقت القياس والكمية صراحةً، بما فيها القراءة الصفرية.'))
-        for key in ('correction_of_id', 'correction_reason', 'remarks'):
+        for key in ('correction_of_id', 'correction_reason', 'remarks', 'voyage_id'):
             values.setdefault(key, self.env.context.get('default_' + key, False))
         for key in ('correction_reason', 'remarks'):
             values[key] = values[key] or False
@@ -50,6 +51,13 @@ class BunkerReading(models.Model):
         tank.check_access('read')
         if not tank:
             raise ValidationError(_('الخزان غير موجود.'))
+        voyage = self.env['mg.voyage'].browse(values['voyage_id']).exists()
+        if values['voyage_id'] and not voyage:
+            raise ValidationError(_('الرحلة غير موجودة.'))
+        if voyage:
+            voyage.check_access('read')
+            if voyage.vessel_id != tank.vessel_id:
+                raise ValidationError(_('يجب أن تتطابق سفينة الرحلة مع سفينة الخزان.'))
         try:
             values['client_reference'] = str(UUID(values['client_reference']))
             values['observed_at'] = fields.Datetime.to_datetime(values['observed_at'])
@@ -75,6 +83,8 @@ class BunkerReading(models.Model):
             values, tank = self._normalize_capture(vals)
             if not tank.active:
                 raise UserError(_('لا يمكن تسجيل قراءة جديدة لخزان مؤرشف.'))
+            if values['voyage_id']:
+                self.env['mg.voyage'].browse(values['voyage_id'])._mg_bunker_capture_touch()
             values.update(received_at=fields.Datetime.now(), reported_by_id=self.env.uid,
                           capacity_at_capture=tank.capacity, uom_id=tank.uom_id.id)
             normalized.append(values)
@@ -94,7 +104,7 @@ class BunkerReading(models.Model):
         if prior:
             for key in BUSINESS_FIELDS:
                 actual = prior[key]
-                if key in ('tank_id', 'correction_of_id'):
+                if key in ('tank_id', 'correction_of_id', 'voyage_id'):
                     actual = actual.id or False
                 expected = values.get(key, False)
                 if actual != expected:

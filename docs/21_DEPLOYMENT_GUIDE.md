@@ -228,3 +228,8 @@ verification. The resulting `dist/mg-mms19-sp06.zip` contains custom sources and
 review evidence for an existing Odoo19 runtime, not Odoo core or an Enterprise
 licence. Validate the actual Odoo.sh addons layout against platform-supplied
 standard modules before any independently approved target release.
+
+
+## حزمة التثبيت المرحلي الحالية
+
+دليل النشر العربي المعتمد لهذه الحزمة هو [دليل التثبيت](../deployment/INSTALL_AR.md). الحزمة dist/mg-mms19-staging.zip تضم الإضافات البحرية الحالية ووحدة الوقود الجزئية وبيان الملفات والبصمات. تستهدف بيئة تطوير أو اختبار، ولا تمثل إصدار إنتاج معتمد. معلومات المراحل السابقة أعلاه تاريخية؛ راجع [الحالة الشاملة](31_FULL_BRIEF_STATUS_AR.md) قبل التثبيت.
