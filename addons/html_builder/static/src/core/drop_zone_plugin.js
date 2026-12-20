@@ -75,6 +75,10 @@ export class DropZonePlugin extends Plugin {
         this.ignoredSiblingSelectors = this.getResource("ignored_sibling_selectors").join(", ");
     }
 
+    isIgnored(el) {
+        return el.matches(this.ignoredSiblingSelectors) || !isVisible(el);
+    }
+
     /**
      * Returns the root element in which the elements can be dropped.
      * (e.g. if a modal or a dropdown is open, the snippets must be dropped only
@@ -396,18 +400,26 @@ export class DropZonePlugin extends Plugin {
     /**
      * Checks whether the dropzone to insert should be horizontal or vertical.
      *
-     * @param {HTMLElement} hookEl the element before/after which the dropzone
-     *   will be inserted
-     * @param {HTMLElement} parentEl the parent element of `hookEl`
-     * @param {Boolean} toInsertInline true if the dragged element is inline
+     * @param {Object} params
+     * @param {HTMLElement} params.hookEl the element before/after which the
+     *   dropzone will be inserted
+     * @param {HTMLElement} params.parentEl the parent element of `hookEl`
+     * @param {Boolean} params.toInsertInline true if the dragged element is
+     *   inline
+     * @param {CSSStyleDeclaration} [params.parentStyle] the computed style of
+     *   `parentEl`, to avoid computing it again for each of its children
      * @returns {Object} - `vertical[Boolean]`: true if the dropzone is vertical
      *                   - `style[Object]`: the style to add to the dropzone
      */
-    setDropzoneDirection(hookEl, parentEl, toInsertInline) {
+    setDropzoneDirection({
+        hookEl,
+        parentEl,
+        toInsertInline,
+        parentStyle = window.getComputedStyle(parentEl),
+    }) {
         let vertical = false;
         const style = {};
         const hookStyle = window.getComputedStyle(hookEl);
-        const parentStyle = window.getComputedStyle(parentEl);
 
         const float = hookStyle.float || hookStyle.cssFloat;
         const { display, flexDirection } = parentStyle;
@@ -421,6 +433,8 @@ export class DropZonePlugin extends Plugin {
             if (!toInsertInline) {
                 style.float = float;
             }
+            const hookRect = hookEl.getBoundingClientRect();
+
             // Compute the parent content width and the element outer width.
             const parentPaddingX =
                 parseFloat(parentStyle.paddingLeft) + parseFloat(parentStyle.paddingRight);
@@ -431,11 +445,11 @@ export class DropZonePlugin extends Plugin {
 
             const parentContentWidth =
                 parentEl.getBoundingClientRect().width - parentPaddingX - parentBorderX;
-            const hookOuterWidth = hookEl.getBoundingClientRect().width + hookMarginX;
+            const hookOuterWidth = hookRect.width + hookMarginX;
 
             if (parseInt(parentContentWidth) !== parseInt(hookOuterWidth)) {
                 vertical = true;
-                const hookOuterHeight = hookEl.getBoundingClientRect().height;
+                const hookOuterHeight = hookRect.height;
                 // Combined with the 1px top margin added by the CSS, removing
                 // 2px from the height here prevents two vertical dropzones from
                 // touching when one is placed below the other.
@@ -480,44 +494,32 @@ export class DropZonePlugin extends Plugin {
         { selectorSiblings, selectorChildren, selectorSanitized, selectorGrids },
         { toInsertInline, isContentInIframe = true } = {}
     ) {
-        const isIgnored = (el) => el.matches(this.ignoredSiblingSelectors) || !isVisible(el);
-        let hookEls = [];
+        const parentMap = new Map();
+        const systemNodeSelectors = this.getResource("system_node_selectors").join(",");
+
+        const addHookEl = (el) => {
+            const parentEl = el.parentElement;
+            if (!parentEl || (systemNodeSelectors && closestElement(el, systemNodeSelectors))) {
+                return;
+            }
+            if (!parentMap.has(parentEl)) {
+                parentMap.set(parentEl, new Set());
+            }
+            parentMap.get(parentEl).add(el);
+        };
+
         for (const parentEl of selectorChildren) {
-            const validChildrenEls = [...parentEl.children].filter((el) => !isIgnored(el));
-            hookEls.push(...validChildrenEls);
+            // Ignored children are skipped in `processDropzones`.
+            for (const childEl of parentEl.children) {
+                addHookEl(childEl);
+            }
             parentEl.prepend(this.createDropzone(parentEl));
         }
-        hookEls.push(...selectorSiblings);
-        const systemNodeSelectors = this.getResource("system_node_selectors").join(",");
-        if (systemNodeSelectors) {
-            hookEls = hookEls.filter((el) => !closestElement(el, systemNodeSelectors));
+        for (const el of selectorSiblings) {
+            addHookEl(el);
         }
 
-        // Inserting the normal dropzones.
-        for (const hookEl of hookEls) {
-            const parentEl = hookEl.parentElement;
-            const { vertical, style } = this.setDropzoneDirection(hookEl, parentEl, toInsertInline);
-
-            let previousEl = hookEl.previousElementSibling;
-            while (previousEl && isIgnored(previousEl)) {
-                previousEl = previousEl.previousElementSibling;
-            }
-            if (!previousEl || !previousEl.classList.contains("oe_drop_zone")) {
-                hookEl.before(this.createDropzone(parentEl, vertical, style));
-            }
-
-            if (hookEl.classList.contains("oe_drop_clone")) {
-                continue;
-            }
-
-            let nextEl = hookEl.nextElementSibling;
-            while (nextEl && isIgnored(nextEl)) {
-                nextEl = nextEl.nextElementSibling;
-            }
-            if (!nextEl || !nextEl.classList.contains("oe_drop_zone")) {
-                hookEl.after(this.createDropzone(parentEl, vertical, style));
-            }
-        }
+        this.processDropzones(parentMap, toInsertInline);
 
         // Inserting a sanitized dropzone for each sanitized area.
         for (const sanitizedZoneEl of selectorSanitized) {
@@ -549,6 +551,52 @@ export class DropZonePlugin extends Plugin {
         }
 
         return [...this.editable.querySelectorAll(".oe_drop_zone:not(.oe_sanitized_drop_zone)")];
+    }
+
+    /**
+     * Creates the dropzones around the hook elements. Every layout read is
+     * done before the first insertion, so the browser reflows only once.
+     *
+     * @param {Map<HTMLElement, Set<HTMLElement>>} parentMap hook elements
+     *   grouped by parent
+     * @param {Boolean} toInsertInline
+     */
+    processDropzones(parentMap, toInsertInline) {
+        const insertions = [];
+        for (const [parentEl, hookEls] of parentMap) {
+            const parentStyle = window.getComputedStyle(parentEl);
+            const childEls = [...parentEl.children].filter((el) => !this.isIgnored(el));
+            const isDropzone = (el) => el?.classList.contains("oe_drop_zone");
+            const getsDropzoneAfter = (el) =>
+                hookEls.has(el) && !el.classList.contains("oe_drop_clone");
+
+            for (const [i, hookEl] of childEls.entries()) {
+                if (!hookEls.has(hookEl)) {
+                    continue;
+                }
+                const previousEl = childEls[i - 1];
+                const needsBefore = !isDropzone(previousEl) && !getsDropzoneAfter(previousEl);
+                const needsAfter = getsDropzoneAfter(hookEl) && !isDropzone(childEls[i + 1]);
+                if (!needsBefore && !needsAfter) {
+                    continue;
+                }
+                const { vertical, style } = this.setDropzoneDirection({
+                    hookEl,
+                    parentEl,
+                    parentStyle,
+                    toInsertInline,
+                });
+                if (needsBefore) {
+                    insertions.push([hookEl, "before", vertical, style]);
+                }
+                if (needsAfter) {
+                    insertions.push([hookEl, "after", vertical, style]);
+                }
+            }
+        }
+        for (const [hookEl, position, vertical, style] of insertions) {
+            hookEl[position](this.createDropzone(hookEl.parentElement, vertical, style));
+        }
     }
 
     /**
