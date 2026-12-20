@@ -27,6 +27,10 @@
                  are focused in priority when navigating the page with tab. -->
             <!-- Controls -->
             <t t-if='slideIndexGenerator.length > minControlValue'>
+                <button class="o_carousel_pause o_btn_reset z-2" t-attf-aria-controls="#{this.unique_id}_inner" title="Pause slides">
+                    <span class="o_carousel_pause_icon oi oi-filled p-3" data-icon="pause" role="img" aria-hidden="true"/>
+                    <span class="visually-hidden">Pause slides</span>
+                </button>
                 <div class="s_dynamic_snippet_arrows d-flex gap-2 w-100 pe-none z-2">
                     <t t-call="website.s_dynamic_snippet.carousel.arrows" unique_id="this.unique_id"/>
                 </div>
