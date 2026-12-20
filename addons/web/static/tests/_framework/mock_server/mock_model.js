@@ -3089,7 +3089,9 @@ export class Model extends Array {
             "vals_w_readonly",
             "onchange_spec",
             "changed_fields",
-            "fields_to_save"
+            "fields_to_save",
+            "specification",
+            "next_id"
         );
         ({ ids: idOrIds, vals: values } = kwargs);
         const ids = ensureArray(idOrIds);
@@ -3116,7 +3118,13 @@ export class Model extends Array {
                 }
             }
         }
-        return this.web_save(ids, values, {}, undefined, makeKwArgs({ context: kwargs.context }));
+        return this.web_save(
+            ids,
+            values,
+            kwargs.specification || {},
+            kwargs.next_id,
+            makeKwArgs({ context: kwargs.context })
+        );
     }
 
     /**
