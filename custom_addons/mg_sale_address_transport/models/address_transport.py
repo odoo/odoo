@@ -1,0 +1,262 @@
+from psycopg2.errors import UniqueViolation
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+
+_HEADER_FIELDS = {
+    'mg_loading_picking_id', 'mg_loading_sale_id', 'mg_loading_warehouse_id',
+    'mg_loading_address', 'mg_ship_to_id', 'mg_ship_to_address',
+}
+
+
+def _check_input(env, vals_list, forbidden):
+    if (any(forbidden.intersection(vals) for vals in vals_list)
+            or any('default_' + key in env.context for key in forbidden)):
+        raise AccessError(_('تُستخرج هذه الحقول من إذن الإخراج المعتمد فقط.'))
+
+
+def _clean_context(records):
+    return records.with_context({k: v for k, v in records.env.context.items()
+                                 if not k.startswith('default_')})
+
+
+class ResCompany(models.Model):
+    _inherit = 'res.company'
+
+    mg_address_transport_enabled = fields.Boolean(
+        string='استخدام عنوان المخزن والتسليم لطلبات النقل البرّي الجديدة',
+        default=False,
+    )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.user.has_group('base.group_system'):
+            _check_input(self.env, vals_list, {'mg_address_transport_enabled'})
+        return super().create(vals_list)
+
+    def write(self, values):
+        if ('mg_address_transport_enabled' in values
+                and not self.env.user.has_group('base.group_system')):
+            raise AccessError(_('تفعيل سياسة النقل حسب العنوان من صلاحيات مدير النظام.'))
+        return super().write(values)
+
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    def action_mg_request_land_transport(self):
+        self.ensure_one()
+        self._mg_check_dispatch_source()
+        legacy = self.env['mg.transport.order'].search([('mg_sale_order_id', '=', self.id)], limit=1)
+        if legacy:
+            return legacy._mg_open_transport()
+        if not self.company_id.mg_address_transport_enabled:
+            return super().action_mg_request_land_transport()
+        if not self.env.user.has_group('stock.group_stock_user'):
+            raise AccessError(_('يتطلب إنشاء مسودة حسب العناوين صلاحية المخزون.'))
+        return {
+            'type': 'ir.actions.act_window', 'name': _('مسودة نقل بري من إذن إخراج'),
+            'res_model': 'mg.address.transport.wizard', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_sale_order_id': self.id},
+        }
+
+
+class TransportOrder(models.Model):
+    _inherit = 'mg.transport.order'
+
+    route_id = fields.Many2one(required=False)
+    mg_loading_picking_id = fields.Many2one('stock.picking', string='إذن الإخراج المصدر',
+        check_company=True, ondelete='restrict', index=True, readonly=True, copy=False)
+    mg_loading_sale_id = fields.Many2one('sale.order', string='أمر البيع المرجعي',
+        check_company=True, ondelete='restrict', readonly=True, copy=False)
+    mg_loading_warehouse_id = fields.Many2one('stock.warehouse', string='مخزن التحميل الفعلي',
+        check_company=True, ondelete='restrict', readonly=True, copy=False)
+    mg_loading_address = fields.Text(string='عنوان مخزن التحميل عند الإنشاء', readonly=True, copy=False)
+    mg_ship_to_id = fields.Many2one('res.partner', string='جهة التسليم',
+        check_company=True, ondelete='restrict', readonly=True, copy=False)
+    mg_ship_to_address = fields.Text(string='عنوان تسليم العميل عند الإنشاء', readonly=True, copy=False)
+    _loading_unique = models.Constraint('UNIQUE(mg_loading_picking_id)',
+        'يوجد أمر نقل لهذا الإذن؛ افتح المسودة المسجلة بدل تكرارها.')
+
+    @api.constrains('route_id', 'mg_loading_picking_id')
+    def _check_location_basis(self):
+        for order in self:
+            if bool(order.route_id) == bool(order.mg_loading_picking_id):
+                raise ValidationError(_('يلزم مسار للشحن القديم أو إذن إخراج واحد للشحن حسب العناوين.'))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        _check_input(self.env, vals_list, _HEADER_FIELDS)
+        orders = super().create(vals_list)
+        orders._check_location_basis()
+        return orders
+
+    def write(self, vals):
+        if _HEADER_FIELDS.intersection(vals):
+            raise AccessError(_('لا يمكن تعديل مراجع أو عناوين التحميل المحفوظة.'))
+        if {'route_id', 'line_ids', 'partner_id', 'company_id', 'amount', 'currency_id', 'invoice_id'}.intersection(vals):
+            if self.filtered('mg_loading_picking_id'):
+                raise AccessError(_('لقطة الإذن والعناوين والأصناف ثابتة؛ التسعير غير متاح لهذه المسودة.'))
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _preserve_loading_source(self):
+        if self.filtered('mg_loading_picking_id'):
+            raise UserError(_('ألغِ المسودة بدل حذفها؛ يبقى ارتباط إذن الإخراج محفوظًا.'))
+
+    def _check_loading_financial_gate(self):
+        if self.filtered('mg_loading_picking_id'):
+            raise UserError(_('مسودة تشغيلية فقط. الاعتماد والتخصيص محجوبان حتى اعتماد سياسة التسعير والترخيص.'))
+
+    def action_submit(self):
+        self._check_loading_financial_gate()
+        return super().action_submit()
+
+    def action_submit_emergency(self):
+        self._check_loading_financial_gate()
+        return super().action_submit_emergency()
+
+    def action_approve(self):
+        self._check_loading_financial_gate()
+        return super().action_approve()
+
+    def _require_approved(self):
+        self._check_loading_financial_gate()
+        return super()._require_approved()
+
+    @api.model
+    def _mg_create_from_sale(self, sale, route):
+        sale._mg_check_dispatch_source()
+        sale.lock_for_update(allow_referencing=True)
+        sale.invalidate_recordset(['company_id'])
+        if (sale.company_id.mg_address_transport_enabled
+                or self.search_count([('mg_loading_sale_id', '=', sale.id)])):
+            raise UserError(_('استخدم إذن الإخراج لتجنب تكرار أوامر نقل البيع نفسها.'))
+        return super()._mg_create_from_sale(sale, route)
+
+    @api.model
+    def _from_validated_loading(self, sale, picking):
+        sale.ensure_one()
+        picking.ensure_one()
+        sale._mg_check_dispatch_source()
+        if not self.env.user.has_group('stock.group_stock_user'):
+            raise AccessError(_('يتطلب إنشاء مسودة حسب العناوين صلاحية المخزون.'))
+        self.check_access('create')
+        picking.check_access('read')
+        sale.lock_for_update(allow_referencing=True)
+        picking.lock_for_update(allow_referencing=True)
+        sale.invalidate_recordset(['state', 'company_id', 'partner_id', 'partner_shipping_id'])
+        picking.invalidate_recordset(['state', 'company_id', 'sale_id', 'partner_id'])
+        sale._mg_check_dispatch_source()
+        if not sale.company_id.mg_address_transport_enabled:
+            raise UserError(_('سياسة النقل حسب العناوين غير مفعلة لهذه الشركة.'))
+        if (picking.company_id != sale.company_id or picking.sale_id != sale
+                or picking.partner_id != sale.partner_shipping_id
+                or picking.picking_type_code != 'outgoing' or picking.location_dest_id.usage != 'customer'):
+            raise ValidationError(_('اختر إذن إخراج عميل لهذا البيع ونفس الشركة وعنوان التسليم.'))
+        if self.search_count([('mg_sale_order_id', '=', sale.id)]):
+            raise UserError(_('يوجد أمر نقل سابق مرتبط بهذا البيع. راجعه قبل إنشاء مسودة من الإذن.'))
+        prior = self.search([('mg_loading_picking_id', '=', picking.id)], limit=1)
+        if prior:
+            return prior
+        if picking.state != 'done':
+            raise UserError(_('لا تُعد الكمية المحجوزة أو المتوقعة كمية فعلية؛ اختر إذنًا مكتملًا.'))
+        moves = picking.move_ids.filtered(lambda move: move.state == 'done' and move.quantity > 0)
+        moves.check_access('read')
+        if not moves or any(move.sale_line_id.order_id != sale or move.company_id != sale.company_id
+                            for move in moves):
+            raise ValidationError(_('لا توجد حركات فعلية مؤكدة لهذا البيع، أو يحتوي الإذن حركات بيع أخرى.'))
+        details = moves.move_line_ids.filtered(lambda line: line.quantity > 0)
+        details.check_access('read')
+        if any(move.id not in details.move_id.ids for move in moves):
+            raise ValidationError(_('تتطلب الكمية الفعلية تفاصيل تحميل أصلية لكل حركة.'))
+        if any(line.location_dest_id != picking.location_dest_id for line in details):
+            raise ValidationError(_('تتطلب المسودة وجهة عميل واحدة مطابقة لتفاصيل إذن الإخراج.'))
+        source_locations = details.location_id
+        if any(loc.usage != 'internal' or not loc.warehouse_id for loc in source_locations):
+            raise ValidationError(_('تعذر تحديد مخزن فعلي لكل موقع تحميل في الإذن.'))
+        warehouses = source_locations.warehouse_id
+        if len(warehouses) != 1 or warehouses.company_id != sale.company_id:
+            raise ValidationError(_('يجب أن تكون حركة الشحنة من مخزن واحد في شركة أمر البيع.'))
+        warehouse = warehouses
+        loading = warehouse.partner_id
+        destination = sale.partner_shipping_id
+        (loading | destination).check_access('read')
+        if not all(partner and (partner.street or partner.street2) for partner in (loading, destination)):
+            raise ValidationError(_('أكمل عنوان الشارع الفعلي للمخزن وعنوان تسليم العميل أولاً.'))
+        header = dict(
+            route_id=False, partner_id=sale.partner_id.id, company_id=sale.company_id.id,
+            currency_id=sale.currency_id.id, amount=0,
+            mg_loading_picking_id=picking.id, mg_loading_sale_id=sale.id,
+            mg_loading_warehouse_id=warehouse.id, mg_loading_address=loading.contact_address,
+            mg_ship_to_id=destination.id, mg_ship_to_address=destination.contact_address,
+        )
+        try:
+            with self.env.cr.savepoint():
+                order = super(TransportOrder, _clean_context(self)).create(header)
+        except UniqueViolation as exc:
+            if exc.diag.constraint_name != 'mg_transport_order_loading_unique':
+                raise
+            prior = self.search([('mg_loading_picking_id', '=', picking.id)], limit=1)
+            if prior:
+                return prior
+            raise UserError(_('أُنشئت مسودة للإذن في عملية متزامنة؛ أعد فتح الإذن.')) from exc
+        payload = [{
+            'order_id': order.id, 'name': move.product_id.display_name,
+            'product_id': move.product_id.id, 'quantity': move.quantity,
+            'uom_id': move.product_uom.id, 'unit_weight_kg': 0, 'unit_volume_m3': 0,
+            'mg_loading_move_id': move.id,
+        } for move in moves]
+        self.env['mg.transport.order.line']._create_loading_snapshot(order, payload)
+        return order
+
+
+class TransportOrderLine(models.Model):
+    _inherit = 'mg.transport.order.line'
+
+    mg_loading_move_id = fields.Many2one('stock.move', string='الحركة الأصلية المنفذة',
+        check_company=True, ondelete='restrict', readonly=True, copy=False)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        _check_input(self.env, vals_list, {'mg_loading_move_id'})
+        default = self.env.context.get('default_order_id')
+        targets = self.env['mg.transport.order'].browse(
+            list({vals.get('order_id', default) for vals in vals_list} - {None, False}))
+        if targets.filtered('mg_loading_picking_id'):
+            raise AccessError(_('أصناف هذه المسودة تُثبت من إذن الإخراج فقط.'))
+        return super().create(vals_list)
+
+    @api.model
+    def _create_loading_snapshot(self, order, payload):
+        order.ensure_one()
+        if not order.mg_loading_picking_id or order.line_ids:
+            raise ValidationError(_('تُنشأ لقطة الأصناف مرة واحدة فقط من الإذن.'))
+        return super(TransportOrderLine, _clean_context(self)).create(payload)
+
+    def write(self, values):
+        target = self.env['mg.transport.order'].browse(values.get('order_id'))
+        if ('mg_loading_move_id' in values or (self.order_id | target).filtered('mg_loading_picking_id')):
+            raise AccessError(_('لا يمكن تعديل أو نقل أسطر لقطة إذن الإخراج.'))
+        return super().write(values)
+
+    @api.ondelete(at_uninstall=False)
+    def _preserve_loading_line(self):
+        if self.order_id.filtered('mg_loading_picking_id'):
+            raise UserError(_('أسطر إذن الإخراج جزء من الأثر التشغيلي ولا تُحذف.'))
+
+
+class AddressTransportWizard(models.TransientModel):
+    _name = 'mg.address.transport.wizard'
+    _description = 'إعداد مسودة نقل حسب العناوين'
+
+    sale_order_id = fields.Many2one('sale.order', string='أمر البيع', required=True, readonly=True)
+    company_id = fields.Many2one(related='sale_order_id.company_id')
+    picking_id = fields.Many2one('stock.picking', string='إذن الإخراج المكتمل', required=True)
+
+    def action_create_transport(self):
+        self.ensure_one()
+        self.check_access('read')
+        return self.env['mg.transport.order']._from_validated_loading(
+            self.sale_order_id, self.picking_id)._mg_open_transport()
