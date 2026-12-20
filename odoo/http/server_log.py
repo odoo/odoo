@@ -31,6 +31,7 @@ from .requestlib import DEFAULT_MAX_CONTENT_LENGTH, MAX_FORM_SIZE
 __all__ = (
     'http_log',
     'reset_thread_info',
+    'server_timing',
 )
 
 _HTTP_FORMAT = '%(remote_addr)s %(ident)s %(http_auth)s [%(date)s] "%(http_request_line)s" %(http_response_status)s %(http_response_body)s %(query_count)s %(query_time)s %(remaining_time)s %(cursor_mode)s'
@@ -70,6 +71,7 @@ def reset_thread_info():
     current_thread.query_count = 0
     current_thread.query_time = 0
     current_thread.perf_t0 = t0
+    current_thread.server_timing_t0 = None
     current_thread.cursor_mode = None
     current_thread.rpc_model_method = None
     current_thread.req_ident = None
@@ -80,6 +82,7 @@ def run_in_isolated_context(callback, /, *a, **kw):
     query_count = current_thread.query_count
     query_time = current_thread.query_time
     perf_t0 = current_thread.perf_t0
+    server_timing_t0 = current_thread.server_timing_t0
     cursor_mode = current_thread.cursor_mode
     rpc_model_method = current_thread.rpc_model_method
     req_ident = current_thread.req_ident
@@ -92,9 +95,23 @@ def run_in_isolated_context(callback, /, *a, **kw):
         current_thread.query_count += query_count  # +=
         current_thread.query_time += query_time  # +=
         current_thread.perf_t0 = perf_t0
+        current_thread.server_timing_t0 = server_timing_t0
         current_thread.cursor_mode = cursor_mode
         current_thread.rpc_model_method = rpc_model_method
         current_thread.req_ident = req_ident
+
+
+def server_timing() -> bytes | None:
+    """Report timings in milliseconds from request headers to response headers."""
+    current_thread = threading.current_thread()
+    if (start := current_thread.server_timing_t0) is None:
+        return None
+    total = (real_time() - start) * 1000
+    sql = current_thread.query_time * 1000
+    return (
+        f'sql;dur={sql:.3f};desc="SQL queries ({current_thread.query_count})", '
+        f'non-sql;dur={total - sql:.3f}, total;dur={total:.3f}'
+    ).encode('ascii')
 
 
 def http_log(

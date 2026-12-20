@@ -769,6 +769,14 @@ class TestConfigManager(TransactionCase):
                     _, options = self.parse_reset(args)
                 self.assertEqual(options['stop_after_init'], stop_after_init)
 
+    def test_12_dev_server_timing(self):
+        _, options = self.parse_reset([])
+        self.assertNotIn('server-timing', options['dev_mode'])
+        _, options = self.parse_reset(['--dev=all'])
+        self.assertIn('server-timing', options['dev_mode'])
+        _, options = self.parse_reset(['--dev=server-timing'])
+        self.assertEqual(options['dev_mode'], ['server-timing'])
+
     def test_13_empty_db_replica_host(self):
         with self.assertLogs('py.warnings', 'WARNING') as capture:
             _, options = self.parse_reset(['--db_replica_host', ''])
