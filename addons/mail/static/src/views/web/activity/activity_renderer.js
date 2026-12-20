@@ -9,6 +9,7 @@ import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { Record } from "@web/model/relational_model/record";
 
 export class ActivityRenderer extends Component {
@@ -68,6 +69,7 @@ export class ActivityRenderer extends Component {
             resModel: types.string(),
             scheduleActivity: types.function([]),
         });
+        this.user = user;
         this.activeFilter = proxy({
             progressValue: {
                 active: null,
