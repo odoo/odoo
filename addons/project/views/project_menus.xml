@@ -14,11 +14,11 @@
             sequence="1"
         />
         <menuitem
-            name="Projects"
+            name="Projects by Stage"
             id="menu_projects_group_stage"
             action="open_view_project_all_group_stage"
             groups="project.group_project_stages"
-            sequence="1"
+            sequence="0"
         />
         <menuitem
             name="Tasks"
@@ -71,11 +71,11 @@
                 sequence="0"
             />
             <menuitem
-                name="Projects"
+                name="Projects by Stage"
                 id="menu_projects_config_group_stage"
                 action="open_view_project_all_config_group_stage"
                 groups="project.group_project_stages"
-                sequence="5"
+                sequence="4"
             />
             <menuitem
                 name="Projects"
@@ -117,6 +117,7 @@
                     name="Project Stages"
                     id="menu_project_config_project_stage"
                     action="project_project_stage_configure"
+                    groups="project.group_project_stages"
                     sequence="5"
                 />
                 <menuitem

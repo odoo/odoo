@@ -17,15 +17,7 @@
                 name="By Job Positions"
                 id="menu_hr_job_position"
                 parent="menu_crm_case_categ0_act_job"
-                action="action_hr_job"
-                sequence="1"
-                groups="hr_recruitment.group_hr_recruitment_user"/>
-
-            <menuitem
-                name="By Job Positions"
-                id="menu_hr_job_position_interviewer"
-                parent="menu_crm_case_categ0_act_job"
-                action="action_hr_job_interviewer"
+                action="action_hr_job_position"
                 sequence="1"
                 groups="hr_recruitment.group_hr_recruitment_interviewer"/>
 
@@ -216,4 +208,9 @@
         <field name="active" eval="True"/>
     </record>
 
+
+    <!-- the job positions of Employees show recruitment data -->
+    <record id="hr.menu_view_hr_job" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+    </record>
 </odoo>

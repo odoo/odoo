@@ -544,6 +544,14 @@
         ]</field>
     </record>
 
+    <!-- Job Positions of the officers, or of the interviewers -->
+    <record model="ir.actions.server" id="action_hr_job_position">
+        <field name="name">Job Positions</field>
+        <field name="model_id" ref="hr.model_hr_job"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_open_job_positions()</field>
+    </record>
+
     <record id="hr_job_platform_form" model="ir.ui.view">
         <field name="name">hr.job.platform.form</field>
         <field name="model">hr.job.platform</field>
