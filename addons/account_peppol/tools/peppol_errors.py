@@ -59,6 +59,9 @@ ERROR_MESSAGES = MappingProxyType({
 
 
 def _format_wrong_exempted_taxes(move, category, reason):
+    if 'invoice_line_ids' not in move._fields:
+        # In the eventual case the passed record is a document and not a move, we skip the fetching of taxes
+        return Markup()
     reason_codes = {reason, reason.replace('-', '_')}
     taxes = move.invoice_line_ids.tax_ids.filtered(
         lambda tax:

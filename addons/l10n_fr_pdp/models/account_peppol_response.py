@@ -89,7 +89,7 @@ class AccountPeppolResponse(models.Model):
     @api.depends('move_id.peppol_response_ids')
     def _compute_pdp_ppf_state(self):
         for response in self:
-            lifecycles = response.move_id.peppol_response_ids.filtered(
+            lifecycles = response._get_linked_record().peppol_response_ids.filtered(
                 lambda r: r.pdp_flow_number == '6' and r.pdp_ref_uuid == response.peppol_message_uuid
             )
             states = set(lifecycles.mapped('response_code'))

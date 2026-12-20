@@ -157,7 +157,8 @@ class AccountEdiProxyClientUser(models.Model):
         self.ensure_one()
         partner_endpoint = self._context.get('peppol_sender_identifier')
         journal, move_type = self._peppol_get_import_journal_and_move_type(attachment)
-        if not journal:
+        if not self.company_id.peppol_purchase_journal_id or not journal:
+            # If self.company_id.peppol_purchase_journal_id is not set, the import should be handled in another module
             return False
 
         move = self.env['account.move'].create({
@@ -319,13 +320,13 @@ class AccountEdiProxyClientUser(models.Model):
             for uuid, content in all_messages.items():
                 content.setdefault('sender', uuid_to_sender.get(uuid))
 
-            processed_uuids, moves = edi_user._peppol_process_new_messages(all_messages)
+            processed_uuids, records = edi_user._peppol_process_new_messages(all_messages)
 
             if not tools.config['test_enable']:
                 self.env.cr.commit()
             if processed_uuids:
                 edi_user._peppol_ack_messages(processed_uuids)
-                edi_user._peppol_post_process_new_messages(moves)
+                edi_user._peppol_post_process_new_messages(records)
 
         if need_retrigger:
             self.env.ref('account_peppol.ir_cron_peppol_get_new_documents')._trigger()
@@ -357,22 +358,27 @@ class AccountEdiProxyClientUser(models.Model):
             "mimetype": mimetype,
         })
 
+    def _peppol_get_import_invoice_model(self):
+        return self.env['account.move']
+
     def _peppol_process_new_messages(self, messages):
         self.ensure_one()
         processed_uuids = []
-        moves = self.env['account.move']
+        imported_records = self._peppol_get_import_invoice_model()
         for uuid, content in messages.items():
             attachment = self._create_peppol_attachment(content)
-            if move := self.with_context(peppol_sender_identifier=content.get('sender'))._peppol_import_invoice(attachment, None, content['state'], uuid):
+            if imported_record := self.with_context(peppol_sender_identifier=content.get('sender'))._peppol_import_invoice(attachment, None, content['state'], uuid):
                 # Only acknowledge when we saved the document somewhere
                 processed_uuids.append(uuid)
-                if not isinstance(move, bool):
-                    moves += move
-                    error = content.get('error')
-                    if error and error.get('code') != 702:
-                        move._message_log(body=self._peppol_get_message_status_error_body(move, error))
+                if 'peppol_message_uuid' in imported_record._fields:
+                    # With documents_account_peppol, the imported record can be a documents.document,
+                    # and the presence of the peppol_message_uuid is dependent on the installation of documents_account_peppol_response.
+                    imported_records += imported_record
+                error = content.get('error')
+                if error and error.get('code') != 702:
+                    imported_record._message_log(body=self._peppol_get_message_status_error_body(imported_record, error))
 
-        return processed_uuids, moves
+        return processed_uuids, imported_records
 
     def _peppol_post_process_new_messages(self, moves):
         self.ensure_one()
