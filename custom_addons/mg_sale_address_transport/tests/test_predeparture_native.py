@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -37,8 +37,16 @@ class TestNativeLoadBeforeDelivery(TransactionCase):
             response = wizard.create({'sale_order_id': sale.id, 'picking_id': picking.id}).action_create_transport()
             return transport.browse(response['res_id'])
 
-        wh.partner_id.street = 'TEST Hodeidah loading gate'
-        ship_to = e['res.partner'].create({'name': 'Test recipient', 'street': 'TEST Dhamar receiving gate'})
+        country = e.ref('base.ye')
+        origin, destination, alternative = e['res.country.state'].create([
+            {'name': label, 'code': code, 'country_id': country.id}
+            for label, code in (('Test Hodeidah', 'ZHT1'), ('Test Dhamar', 'ZDT1'), ('Test Aden', 'ZAT1'))
+        ])
+        wh.partner_id.write({'street': 'TEST Hodeidah loading gate', 'country_id': country.id, 'state_id': origin.id})
+        ship_to = e['res.partner'].create({
+            'name': 'Test recipient', 'street': 'TEST Dhamar receiving gate',
+            'country_id': country.id, 'state_id': destination.id,
+        })
         cargo = e['product.product'].create({'name': 'Load evidence cargo', 'is_storable': True})
         sale = e['sale.order'].create({
             'partner_id': ship_to.id, 'partner_shipping_id': ship_to.id, 'warehouse_id': wh.id, 'user_id': manager.id,
@@ -82,6 +90,81 @@ class TestNativeLoadBeforeDelivery(TransactionCase):
                 order.action_apply_zone_tariff()
             with self.assertRaises(UserError):
                 order.action_submit()
+        Fare = e['mg.road.trip.fare'].with_user(manager)
+        rate_date = fields.Date.today()
+        def estimate(records):
+            return Fare.create({'name': 'Test single-truck fare', 'rate_date': rate_date,
+                                'order_ids': [Command.set(records.ids)]})
+        quote = estimate(one | two)
+        tariff_vals = {
+            'origin_id': origin.id, 'destination_id': destination.id, 'currency_id': sale.currency_id.id,
+            'company_id': e.company.id, 'amount': 125, 'valid_from': rate_date, 'valid_until': rate_date,
+            'basis': 'per_trip',
+        }
+        tariffs = e['mg.address.zone.tariff'].with_user(manager)
+        with self.assertRaises(ValidationError):
+            quote.action_quote()
+        tariffs.create(dict(tariff_vals, origin_id=destination.id, destination_id=origin.id))
+        tariffs.create(dict(tariff_vals, basis='per_loading'))
+        with self.assertRaises(ValidationError):
+            quote.action_quote()
+        tariff = tariffs.create(tariff_vals)
+        duplicate = tariffs.create(tariff_vals)
+        with self.assertRaises(ValidationError):
+            quote.action_quote()
+        duplicate.active = False
+        movements = e['stock.move'].search_count([])
+        accounting = e['account.move'].search_count([])
+        self.assertTrue(quote.action_quote())
+        self.assertEqual(quote.amount, 125)
+        self.assertEqual(quote.tariff_id, tariff)
+        self.assertEqual((one | two).mg_trip_fare_id, quote)
+        self.assertEqual((one | two).mapped('amount'), [0, 0])
+        tariff.active = False
+        self.assertTrue(quote.action_quote())
+        self.assertEqual(quote.amount, 125)
+        with self.assertRaises(AccessError):
+            quote.write({'amount': 250})
+        with self.assertRaises(AccessError):
+            one.write({'mg_trip_fare_id': False})
+        with self.assertRaises(ValidationError):
+            estimate(one).action_quote()
+        self.assertEqual(e['stock.move'].search_count([]), movements)
+        self.assertEqual(e['account.move'].search_count([]), accounting)
+        self.assertTrue(quote.action_cancel())
+        self.assertFalse((one | two).mg_trip_fare_id)
+        self.assertEqual(quote.order_ids, one | two)
+        self.assertEqual(quote.amount, 125)
+
+        other_company = e['res.company'].create({'name': 'Fixture company without access to this estimate'})
+        manager.write({'company_ids': [Command.link(other_company.id)]})
+        with self.assertRaises(AccessError):
+            quote.with_context(allowed_company_ids=[other_company.id]).read(['amount'])
+
+        def another_prepared(recipient, pricelist=False):
+            other_sale = e['sale.order'].create(dict({
+                'partner_id': recipient.id, 'warehouse_id': wh.id, 'user_id': manager.id,
+                'order_line': [Command.create({'product_id': cargo.id, 'product_uom_qty': 1})],
+            }, **({'pricelist_id': pricelist.id} if pricelist else {})))
+            e['stock.quant']._update_available_quantity(cargo, wh.lot_stock_id, 1)
+            other_sale.action_confirm()
+            self._complete(other_sale.picking_ids.filtered(lambda p: p.picking_type_id == wh.pick_type_id), 1)
+            other_pack = other_sale.picking_ids.filtered(lambda p: p.picking_type_id == wh.pack_type_id)
+            self._complete(other_pack, 1)
+            return request(other_sale, other_pack)
+
+        # Genuine independent packing transfers with incompatible tariff scope.
+        other_recipient = ship_to.copy({'name': 'Different region recipient', 'state_id': alternative.id})
+        mixed = another_prepared(other_recipient)
+        with self.assertRaisesRegex(ValidationError, 'متطابقة'):
+            estimate(one | mixed).action_quote()
+        other_currency = e.ref('base.EUR') if sale.currency_id == e.ref('base.USD') else e.ref('base.USD')
+        pricelist = e['product.pricelist'].create({'name': 'Fixture second currency', 'currency_id': other_currency.id})
+        different_currency = another_prepared(ship_to, pricelist)
+        self.assertNotEqual(one.currency_id, different_currency.currency_id)
+        with self.assertRaisesRegex(ValidationError, 'متطابقة'):
+            estimate(one | different_currency).action_quote()
+        self.assertFalse((mixed | different_currency).mg_trip_fare_id)
         with self.assertRaises(AccessError):
             one.write({'mg_predeparture_source': False})
         with self.assertRaises(AccessError):
@@ -119,7 +202,7 @@ class TestNativeLoadBeforeDelivery(TransactionCase):
                                                                   strict=True, allow_negative=True)
                          + sum(e['stock.quant'].search([
                              ('product_id', '=', cargo.id), ('location_id', '=', wh.wh_output_stock_loc_id)
-                         ]).mapped('reserved_quantity')), 5)
+                         ]).mapped('reserved_quantity')), 7)
         self.assertFalse(sale.invoice_ids)
 
     def test_single_step_warehouse_has_no_pack_to_output_evidence(self):

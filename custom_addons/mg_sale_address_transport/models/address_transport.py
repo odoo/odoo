@@ -10,7 +10,7 @@ _HEADER_FIELDS = {
     'mg_loading_picking_id', 'mg_loading_sale_id', 'mg_loading_warehouse_id',
     'mg_loading_address', 'mg_ship_to_id', 'mg_ship_to_address',
     'mg_origin_zone_id', 'mg_destination_zone_id', 'mg_zone_tariff_id', 'mg_pricing_date',
-    'mg_predeparture_source',
+    'mg_predeparture_source', 'mg_trip_fare_id',
 }
 
 
@@ -93,6 +93,15 @@ class TransportOrder(models.Model):
     mg_predeparture_source = fields.Boolean(
         string='مصدر التجهيز قبل التسليم', readonly=True, copy=False,
     )
+    mg_trip_fare_id = fields.Many2one(
+        'mg.road.trip.fare', string='تقدير أجرة الرحلة', readonly=True, copy=False,
+        index=True, check_company=True, ondelete='restrict',
+        groups='mg_land_transport.group_transport_manager',
+    )
+
+    def _mg_link_trip_fare(self, fare, clear=False):
+        return super(TransportOrder, self).write({'mg_trip_fare_id': False if clear else fare.id})
+
     _loading_unique = models.Constraint('UNIQUE(mg_loading_picking_id)',
         'يوجد أمر نقل لهذا الإذن؛ افتح المسودة المسجلة بدل تكرارها.')
 
@@ -364,7 +373,7 @@ class AddressZoneTariff(models.Model):
     amount = fields.Monetary(required=True, string='المبلغ')
     valid_from = fields.Date(required=True, string='نافذة الصلاحية من')
     valid_until = fields.Date(required=True, string='نافذة الصلاحية إلى')
-    basis = fields.Selection([('per_loading', 'مبلغ ثابت لكل إذن إخراج')], required=True, string='أساس التسعير')
+    basis = fields.Selection([('per_loading', 'مبلغ ثابت لكل إذن إخراج'), ('per_trip', 'أجرة واحدة للرحلة')], required=True, string='أساس التسعير')
 
     @api.constrains('amount', 'currency_id', 'valid_from', 'valid_until')
     def _check_tariff(self):
