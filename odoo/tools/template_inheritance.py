@@ -1,3 +1,4 @@
+import ast
 import copy
 import itertools
 import logging
@@ -104,6 +105,69 @@ def locate_node(arch, spec):
         if all(node.get(attr) == spec.get(attr) for attr in spec.attrib if attr != 'position'):
             return node
     return None
+
+
+def _parse_literal(source):
+    """ Parse ``source``, the code of a list or dict literal, and return its
+    items as a list of ``(key, code)`` pairs, where ``key`` is the constant
+    key of a dict item and ``None`` otherwise. The code is only parsed, never
+    evaluated: it may use names that only exist when the view is rendered,
+    like ``[('id', 'in', allowed_ids)]``. Return the type of the literal
+    with the items, or ``(None, [])`` if ``source`` is not a list or dict
+    literal.
+    """
+    source = source.strip()
+    try:
+        node = ast.parse(source, mode='eval').body
+    except SyntaxError:
+        return None, []
+
+    def code(item):
+        return ast.get_source_segment(source, item)
+
+    if isinstance(node, ast.List):
+        return ast.List, [(None, code(item)) for item in node.elts]
+    if isinstance(node, ast.Dict):
+        return ast.Dict, [
+            (None, f"**{code(value)}") if key is None else (
+                key.value if isinstance(key, ast.Constant) else None,
+                f"{code(key)}: {code(value)}",
+            )
+            for key, value in zip(node.keys, node.values)
+        ]
+    return None, []
+
+
+def merge_literal(attribute, value, merge):
+    """ Merge ``merge``, the code of a list or dict literal, into ``value``,
+    the current code of ``attribute``, which is a literal of the same type.
+
+    The items of ``merge`` are added after the existing ones. For a domain,
+    this combines both with an implicit AND. For a dict, a key of ``merge``
+    replaces the same key in ``value``.
+    """
+    kind, items = _parse_literal(merge)
+    if kind is None:
+        raise ValueError(_lt(
+            "Invalid value %(value)s in 'merge' of attribute %(attribute)s: "
+            "expected a list or a dict",
+            value=repr(merge), attribute=repr(attribute),
+        ))
+    value = value.strip()
+    if not value:
+        return merge
+    current_kind, current_items = _parse_literal(value)
+    if current_kind is not kind:
+        raise ValueError(_lt(
+            "Cannot merge %(merge)s into attribute %(attribute)s: "
+            "its value %(value)s is not a %(kind)s",
+            merge=repr(merge), attribute=repr(attribute), value=repr(value),
+            kind='list' if kind is ast.List else 'dict',
+        ))
+    replaced = {key for key, _code in items if key is not None}
+    items = [item for item in current_items if item[0] is None or item[0] not in replaced] + items
+    codes = ', '.join(item_code for _key, item_code in items)
+    return f"[{codes}]" if kind is ast.List else f"{{{codes}}}"
 
 
 def apply_inheritance_specs(source, specs_tree, inherit_branding=False, pre_locate=None):
@@ -237,11 +301,12 @@ def apply_inheritance_specs(source, specs_tree, inherit_branding=False, pre_loca
                     # The element should only have attributes:
                     # - name (mandatory),
                     # - add, remove, separator
+                    # - or merge
                     # - any attribute that starts with data-oe-*
                     unknown = [
                         key
                         for key in child.attrib
-                        if key not in ('name', 'add', 'remove', 'separator')
+                        if key not in ('name', 'add', 'remove', 'separator', 'merge')
                         and not key.startswith('data-oe-')
                     ]
                     if unknown:
@@ -253,7 +318,24 @@ def apply_inheritance_specs(source, specs_tree, inherit_branding=False, pre_loca
                     attribute = child.get('name')
                     value = None
 
-                    if child.get('add') or child.get('remove'):
+                    if 'merge' in child.attrib:
+                        if child.text:
+                            raise ValueError(_lt(
+                                "Element <attribute> with 'merge' cannot contain text %s",
+                                repr(child.text),
+                            ))
+                        if any(key in child.attrib for key in ('add', 'remove', 'separator')):
+                            raise ValueError(_lt(
+                                "Element <attribute> cannot combine 'merge' with 'add', 'remove' or 'separator'",
+                            ))
+                        if attribute in PYTHON_ATTRIBUTES or attribute.startswith('decoration-'):
+                            raise ValueError(_lt(
+                                "Attribute %s holds a python expression and cannot use 'merge'; "
+                                "use 'add' with a 'separator' instead",
+                                repr(attribute),
+                            ))
+                        value = merge_literal(attribute, node.get(attribute, ''), child.get('merge'))
+                    elif child.get('add') or child.get('remove'):
                         if child.text:
                             raise ValueError(_lt(
                                 "Element <attribute> with 'add' or 'remove' cannot contain text %s",
