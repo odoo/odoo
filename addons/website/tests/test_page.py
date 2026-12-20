@@ -4,7 +4,7 @@ from unittest.mock import PropertyMock, patch
 
 from lxml import html
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.http.session import session_store
 from odoo.tests import HttpCase, common, tagged
@@ -351,6 +351,19 @@ class WithContext(HttpCase):
             'url': '/page_1',
             'is_published': True,
         })
+
+    def test_page_ancestors(self):
+        parent = self.page.copy({
+            'name': 'Parent', 'url': '/parent', 'parent_id': self.page.id, 'is_published': True,
+        })
+        child = self.page.copy({
+            'name': 'Child', 'url': '/child', 'parent_id': parent.id, 'is_published': True,
+        })
+        self.assertEqual(child._get_parent_pages().ids, [self.page.id, parent.id])
+        self.assertIn('href="/parent"', self.url_open(child.url).text)
+
+        with self.assertRaises(UserError):
+            self.page.parent_id = child
 
     def test_unpublished_page(self):
         specific_page = self.page.copy({'website_id': self.env.ref('base.default_website').id})

@@ -53,7 +53,6 @@ class WebsitePage(models.Model):
     is_visible = fields.Boolean(compute='_compute_visible', string='Is Visible')
     is_new_page_template = fields.Boolean(string="New Page Template", help='Add this page to the "+New" page templates. It will be added to the "Custom" category.')
     parent_id = fields.Many2one('website.page', string="Parent Page")
-    parent_ids = fields.Many2many('website.page', compute='_compute_parent_ids')
 
     # don't use mixin website_id but use website_id on ir.ui.view instead
     website_id = fields.Many2one(related='view_id.website_id', store=True, readonly=False, ondelete='cascade')
@@ -69,16 +68,20 @@ class WebsitePage(models.Model):
             page.view_id.name = page.name
 
     @api.constrains('parent_id')
-    def _compute_parent_ids(self):
-        for page in self:
-            parent_ids = []
-            parent = page.parent_id
-            while parent:
-                if parent.id == page.id:
-                    raise UserError(self.env._("This would create a circular page hierarchy."))
-                parent_ids.append(parent.id)
-                parent = parent.parent_id
-            page.parent_ids = self.browse(reversed(parent_ids))
+    def _check_parent_id(self):
+        if self._has_cycle('parent_id'):
+            raise UserError(self.env._("This would create a circular page hierarchy."))
+
+    def _get_parent_pages(self):
+        """ Return the active ancestors of the page, from the root to the
+        direct parent. """
+        self.ensure_one()
+        ancestors = self.browse()
+        parent = self.parent_id
+        while parent:
+            ancestors = parent + ancestors
+            parent = parent.parent_id
+        return ancestors
 
     def _compute_is_homepage(self):
         website = self.env.website or self.env.website.browse(self.env.context.get('host_id'))
