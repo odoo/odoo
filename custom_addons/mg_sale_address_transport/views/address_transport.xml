@@ -33,13 +33,34 @@
                 <field name="mg_loading_address" invisible="not mg_loading_picking_id"/>
                 <field name="mg_ship_to_id" invisible="not mg_loading_picking_id"/>
                 <field name="mg_ship_to_address" invisible="not mg_loading_picking_id"/>
+                <field name="mg_origin_zone_id" invisible="not mg_loading_picking_id"/><field name="mg_destination_zone_id" invisible="not mg_loading_picking_id"/>
+                <field name="mg_pricing_date" invisible="not mg_loading_picking_id"/>
+                <field name="mg_zone_tariff_id" invisible="not mg_loading_picking_id" options="{'no_open': True}"/>
             </xpath>
             <xpath expr="//field[@name='line_ids']" position="attributes"><attribute name="readonly" add="mg_loading_picking_id" separator=" or "/></xpath>
-            <xpath expr="//field[@name='amount']" position="attributes"><attribute name="invisible" add="mg_loading_picking_id" separator=" or "/></xpath>
-            <xpath expr="//field[@name='currency_id']" position="attributes"><attribute name="invisible" add="mg_loading_picking_id" separator=" or "/></xpath>
+            <xpath expr="//field[@name='amount']" position="attributes"><attribute name="invisible" add="(mg_loading_picking_id and not mg_zone_tariff_id)" separator=" or "/></xpath>
+            <xpath expr="//field[@name='currency_id']" position="attributes"><attribute name="invisible" add="(mg_loading_picking_id and not mg_zone_tariff_id)" separator=" or "/></xpath>
             <xpath expr="//field[@name='invoice_id']" position="attributes"><attribute name="invisible" add="mg_loading_picking_id" separator=" or "/></xpath>
-            <xpath expr="//button[@name='action_submit']" position="attributes"><attribute name="invisible" add="mg_loading_picking_id" separator=" or "/></xpath>
-            <xpath expr="//sheet/h1" position="after"><div class="text-muted" invisible="not mg_loading_picking_id">مسودة بالعناوين. لا سعر ولا تخصيص حتى اعتماد السياسة.</div></xpath>
+            <xpath expr="//button[@name='action_submit']" position="attributes"><attribute name="invisible" add="(mg_loading_picking_id and not mg_zone_tariff_id)" separator=" or "/></xpath>
+            <xpath expr="//header" position="inside"><button name="action_apply_zone_tariff" type="object" string="تطبيق تعرفة المناطق" invisible="not mg_loading_picking_id or mg_zone_tariff_id or state != 'draft'" groups="mg_land_transport.group_transport_manager"/></xpath>
+            <xpath expr="//sheet/h1" position="after"><div class="text-muted" invisible="not mg_loading_picking_id">نقل بالعناوين: التعرفة تسبق الاعتماد. تخصيص الرحلة غير متاح حاليًا.</div></xpath>
         </field>
     </record>
+
+    <record id="zone_tariff_company_rule" model="ir.rule">
+      <field name="name">عزل التعرفات حسب الشركة</field><field name="model_id" ref="model_mg_address_zone_tariff"/>
+      <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="address_zone_tariff_action" model="ir.actions.act_window">
+      <field name="name">تعرفة مناطق النقل البري</field><field name="res_model">mg.address.zone.tariff</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="address_zone_tariff_list" model="ir.ui.view">
+      <field name="name">mg.address.zone.tariff.list</field><field name="model">mg.address.zone.tariff</field>
+      <field name="arch" type="xml"><list><field name="company_id"/><field name="origin_id"/><field name="destination_id"/><field name="basis"/><field name="amount"/><field name="currency_id"/><field name="valid_from"/><field name="valid_until"/></list></field>
+    </record>
+    <record id="address_zone_tariff_form" model="ir.ui.view">
+      <field name="name">mg.address.zone.tariff.form</field><field name="model">mg.address.zone.tariff</field>
+      <field name="arch" type="xml"><form><sheet><group><field name="active"/><field name="company_id" readonly="id"/><field name="origin_id" readonly="id"/><field name="destination_id" readonly="id"/><field name="basis" readonly="id"/><field name="amount" readonly="id"/><field name="currency_id" readonly="id"/><field name="valid_from" readonly="id"/><field name="valid_until" readonly="id"/></group></sheet></form></field>
+    </record>
+    <menuitem id="menu_address_tariff" name="تعرفة مناطق النقل البري" parent="mg_land_transport.menu_land" action="address_zone_tariff_action" groups="mg_land_transport.group_transport_manager" sequence="47"/>
 </odoo>

@@ -1,3 +1,5 @@
+from math import isfinite
+
 from psycopg2.errors import UniqueViolation
 
 from odoo import _, api, fields, models
@@ -7,6 +9,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 _HEADER_FIELDS = {
     'mg_loading_picking_id', 'mg_loading_sale_id', 'mg_loading_warehouse_id',
     'mg_loading_address', 'mg_ship_to_id', 'mg_ship_to_address',
+    'mg_origin_zone_id', 'mg_destination_zone_id', 'mg_zone_tariff_id', 'mg_pricing_date',
 }
 
 
@@ -76,6 +79,10 @@ class TransportOrder(models.Model):
     mg_ship_to_id = fields.Many2one('res.partner', string='جهة التسليم',
         check_company=True, ondelete='restrict', readonly=True, copy=False)
     mg_ship_to_address = fields.Text(string='عنوان تسليم العميل عند الإنشاء', readonly=True, copy=False)
+    mg_origin_zone_id = fields.Many2one('res.country.state', string='منطقة التحميل المثبتة', readonly=True, copy=False, ondelete='restrict')
+    mg_destination_zone_id = fields.Many2one('res.country.state', string='منطقة التسليم المثبتة', readonly=True, copy=False, ondelete='restrict')
+    mg_zone_tariff_id = fields.Many2one('mg.address.zone.tariff', string='التعرفة المطبقة', readonly=True, copy=False, check_company=True, ondelete='restrict')
+    mg_pricing_date = fields.Date(string='تاريخ أساس التسعير', readonly=True, copy=False)
     _loading_unique = models.Constraint('UNIQUE(mg_loading_picking_id)',
         'يوجد أمر نقل لهذا الإذن؛ افتح المسودة المسجلة بدل تكرارها.')
 
@@ -106,12 +113,12 @@ class TransportOrder(models.Model):
             raise UserError(_('ألغِ المسودة بدل حذفها؛ يبقى ارتباط إذن الإخراج محفوظًا.'))
 
     def _check_loading_financial_gate(self):
-        if self.filtered('mg_loading_picking_id'):
-            raise UserError(_('مسودة تشغيلية فقط. الاعتماد والتخصيص محجوبان حتى اعتماد سياسة التسعير والترخيص.'))
+        if self.filtered(lambda order: order.mg_loading_picking_id and not order.mg_zone_tariff_id):
+            raise UserError(_('يلزم تطبيق تعرفة صالحة قبل تقديم المسودة للاعتماد.'))
 
-    def action_submit(self):
+    def _submit_approval(self, *args, **kwargs):
         self._check_loading_financial_gate()
-        return super().action_submit()
+        return super()._submit_approval(*args, **kwargs)
 
     def action_submit_emergency(self):
         self._check_loading_financial_gate()
@@ -122,8 +129,32 @@ class TransportOrder(models.Model):
         return super().action_approve()
 
     def _require_approved(self):
-        self._check_loading_financial_gate()
+        if self.filtered('mg_loading_picking_id'):
+            raise UserError(_('تخصيص الرحلة حسب العناوين غير متاح قبل تهيئة التحقق من رخصة السائق.'))
         return super()._require_approved()
+
+    def action_apply_zone_tariff(self):
+        self.ensure_one()
+        self.check_access('write')
+        if not self.env.user.has_group('mg_land_transport.group_transport_manager'):
+            raise AccessError(_('يلزم دور مدير النقل لتطبيق التعرفة.'))
+        self.lock_for_update()
+        self.invalidate_recordset(['state', 'mg_zone_tariff_id'])
+        if self.state != 'draft' or not self.mg_loading_picking_id:
+            raise UserError(_('التسعير متاح لمسودات النقل حسب العناوين فقط.'))
+        if self.mg_zone_tariff_id:
+            return True
+        if not self.mg_origin_zone_id or not self.mg_destination_zone_id or not self.mg_pricing_date:
+            raise ValidationError(_('مناطق العناوين أو تاريخ الإذن غير مثبتة في المسودة.'))
+        tariff = self.env['mg.address.zone.tariff'].search([
+            ('company_id', '=', self.company_id.id), ('currency_id', '=', self.currency_id.id),
+            ('origin_id', '=', self.mg_origin_zone_id.id), ('destination_id', '=', self.mg_destination_zone_id.id),
+            ('valid_from', '<=', self.mg_pricing_date), ('valid_until', '>=', self.mg_pricing_date),
+            ('basis', '=', 'per_loading'),
+        ], limit=2)
+        if len(tariff) != 1:
+            raise ValidationError(_('تعذر تطبيق التعرفة: لا توجد تعرفة صالحة أو توجد أكثر من تعرفة للفترة والاتجاه والعملة.'))
+        return super(TransportOrder, self).write({'amount': tariff.amount, 'mg_zone_tariff_id': tariff.id})
 
     @api.model
     def _mg_create_from_sale(self, sale, route):
@@ -191,6 +222,8 @@ class TransportOrder(models.Model):
             mg_loading_picking_id=picking.id, mg_loading_sale_id=sale.id,
             mg_loading_warehouse_id=warehouse.id, mg_loading_address=loading.contact_address,
             mg_ship_to_id=destination.id, mg_ship_to_address=destination.contact_address,
+            mg_origin_zone_id=loading.state_id.id, mg_destination_zone_id=destination.state_id.id,
+            mg_pricing_date=picking.date_done.date() if picking.date_done else False,
         )
         try:
             with self.env.cr.savepoint():
@@ -260,3 +293,31 @@ class AddressTransportWizard(models.TransientModel):
         self.check_access('read')
         return self.env['mg.transport.order']._from_validated_loading(
             self.sale_order_id, self.picking_id)._mg_open_transport()
+
+class AddressZoneTariff(models.Model):
+    _name = 'mg.address.zone.tariff'
+    _description = 'تعرفة اتجاهية للمناطق'
+    _inherit = 'mg.company.mixin'
+    _rec_name = 'origin_id'
+
+    active = fields.Boolean(default=True)
+    origin_id = fields.Many2one('res.country.state', required=True, string='منطقة التحميل', ondelete='restrict')
+    destination_id = fields.Many2one('res.country.state', required=True, string='منطقة التسليم', ondelete='restrict')
+    currency_id = fields.Many2one('res.currency', required=True, related=False,
+                                 default=lambda self: self.env.company.currency_id, string='العملة')
+    amount = fields.Monetary(required=True, string='المبلغ')
+    valid_from = fields.Date(required=True, string='نافذة الصلاحية من')
+    valid_until = fields.Date(required=True, string='نافذة الصلاحية إلى')
+    basis = fields.Selection([('per_loading', 'مبلغ ثابت لكل إذن إخراج')], required=True, string='أساس التسعير')
+
+    @api.constrains('amount', 'currency_id', 'valid_from', 'valid_until')
+    def _check_tariff(self):
+        for tariff in self:
+            if (tariff.valid_from > tariff.valid_until or not isfinite(tariff.amount)
+                    or tariff.currency_id.compare_amounts(tariff.amount, 0) <= 0):
+                raise ValidationError(_('أدخل سعرًا موجبًا وفترة صلاحية صحيحة.'))
+
+    def write(self, values):
+        if set(values) - {'active'}:
+            raise UserError(_('لا تعدّل تعرفة محفوظة؛ أرشفها وأنشئ سجلًا جديدًا.'))
+        return super().write(values)

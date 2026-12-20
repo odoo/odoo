@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from lxml import etree
 
 from odoo import Command
@@ -156,3 +158,54 @@ class TestAddressTransport(TransactionCase):
         arch = etree.fromstring(ui.get_view(form.id, 'form')['arch'].encode())
         self.assertTrue(arch.xpath("//field[@name='picking_id']"))
         self.assertFalse(arch.xpath("//field[@name='route_id']"))
+
+    def test_zone_pricing_direction_validity_ambiguity_and_snapshot(self):
+        states = self.env['res.country.state'].create([
+            {'name': 'Loading zone fixture', 'code': 'ZA', 'country_id': self.env.ref('base.ye').id},
+            {'name': 'Delivery zone fixture', 'code': 'ZB', 'country_id': self.env.ref('base.ye').id},
+        ])
+        self.warehouse.partner_id.write({'country_id': self.env.ref('base.ye').id, 'state_id': states[0].id})
+        self.delivery.write({'country_id': self.env.ref('base.ye').id, 'state_id': states[1].id})
+        sale = self._sale()
+        self._done(sale.picking_ids, 5)
+        draft = self._record(sale, sale.picking_ids)
+        self.assertEqual(draft.mg_origin_zone_id, states[0])
+        self.assertEqual(draft.mg_destination_zone_id, states[1])
+        with self.assertRaises(AccessError):
+            draft.action_apply_zone_tariff()
+        manager = new_test_user(self.env, login='zone_tariff_manager_test',
+            groups='mg_land_transport.group_transport_manager')
+        approver = new_test_user(self.env, login='zone_tariff_approver_test',
+            groups='mg_land_transport.group_transport_manager')
+        self.env['mg.approval.policy'].create({
+            'name': 'Synthetic tariff approval', 'model_id': self.env['ir.model']._get_id('mg.transport.order'),
+            'minimum_amount': 0, 'approver_ids': [Command.link(approver.id)], 'quorum': 1,
+        })
+        draft = draft.with_user(manager)
+        date = draft.mg_pricing_date
+        Tariff = self.env['mg.address.zone.tariff']
+        vals = {'origin_id': states[0].id, 'destination_id': states[1].id,
+                'currency_id': draft.currency_id.id, 'basis': 'per_loading', 'amount': 77,
+                'valid_from': date, 'valid_until': date}
+        Tariff.create(dict(vals, origin_id=states[1].id, destination_id=states[0].id))
+        Tariff.create(dict(vals, valid_from=date-timedelta(days=2), valid_until=date-timedelta(days=1)))
+        with self.assertRaises(ValidationError):
+            draft.action_apply_zone_tariff()
+        correct = Tariff.create(vals)
+        ambiguous = Tariff.create(dict(vals, amount=23))
+        with self.assertRaises(ValidationError):
+            draft.action_apply_zone_tariff()
+        ambiguous.active = False
+        before = self.env['account.move'].search_count([])
+        draft.action_apply_zone_tariff()
+        self.assertEqual(draft.mg_zone_tariff_id, correct)
+        self.assertEqual(draft.amount, 77)
+        correct.active = False
+        draft.action_apply_zone_tariff()
+        self.assertEqual(draft.amount, 77)
+        draft.action_submit()
+        draft.with_user(approver).action_approve()
+        self.assertEqual(draft.state, 'approved')
+        with self.assertRaises(UserError):
+            draft._require_approved()
+        self.assertEqual(self.env['account.move'].search_count([]), before)
