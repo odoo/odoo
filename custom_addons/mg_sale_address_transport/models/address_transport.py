@@ -10,6 +10,7 @@ _HEADER_FIELDS = {
     'mg_loading_picking_id', 'mg_loading_sale_id', 'mg_loading_warehouse_id',
     'mg_loading_address', 'mg_ship_to_id', 'mg_ship_to_address',
     'mg_origin_zone_id', 'mg_destination_zone_id', 'mg_zone_tariff_id', 'mg_pricing_date',
+    'mg_predeparture_source',
 }
 
 
@@ -32,14 +33,20 @@ class ResCompany(models.Model):
         default=False,
     )
 
+    mg_predeparture_loading = fields.Boolean(
+        string='استخدام إذن التجهيز الداخلي قبل التسليم',
+        default=False,
+        help='خيار لشركات النقل حسب العناوين؛ لا يغير إعداد أي مستودع أو حالة تسليم العميل.',
+    )
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.user.has_group('base.group_system'):
-            _check_input(self.env, vals_list, {'mg_address_transport_enabled'})
+            _check_input(self.env, vals_list, {'mg_address_transport_enabled', 'mg_predeparture_loading'})
         return super().create(vals_list)
 
     def write(self, values):
-        if ('mg_address_transport_enabled' in values
+        if ({'mg_address_transport_enabled', 'mg_predeparture_loading'}.intersection(values)
                 and not self.env.user.has_group('base.group_system')):
             raise AccessError(_('تفعيل سياسة النقل حسب العنوان من صلاحيات مدير النظام.'))
         return super().write(values)
@@ -59,7 +66,7 @@ class SaleOrder(models.Model):
         if not self.env.user.has_group('stock.group_stock_user'):
             raise AccessError(_('يتطلب إنشاء مسودة حسب العناوين صلاحية المخزون.'))
         return {
-            'type': 'ir.actions.act_window', 'name': _('مسودة نقل بري من إذن إخراج'),
+            'type': 'ir.actions.act_window', 'name': _('مسودة نقل بري من مستند مخزني'),
             'res_model': 'mg.address.transport.wizard', 'view_mode': 'form', 'target': 'new',
             'context': {'default_sale_order_id': self.id},
         }
@@ -69,7 +76,7 @@ class TransportOrder(models.Model):
     _inherit = 'mg.transport.order'
 
     route_id = fields.Many2one(required=False)
-    mg_loading_picking_id = fields.Many2one('stock.picking', string='إذن الإخراج المصدر',
+    mg_loading_picking_id = fields.Many2one('stock.picking', string='المستند المخزني المصدر',
         check_company=True, ondelete='restrict', index=True, readonly=True, copy=False)
     mg_loading_sale_id = fields.Many2one('sale.order', string='أمر البيع المرجعي',
         check_company=True, ondelete='restrict', readonly=True, copy=False)
@@ -83,6 +90,9 @@ class TransportOrder(models.Model):
     mg_destination_zone_id = fields.Many2one('res.country.state', string='منطقة التسليم المثبتة', readonly=True, copy=False, ondelete='restrict')
     mg_zone_tariff_id = fields.Many2one('mg.address.zone.tariff', string='التعرفة المطبقة', readonly=True, copy=False, check_company=True, ondelete='restrict')
     mg_pricing_date = fields.Date(string='تاريخ أساس التسعير', readonly=True, copy=False)
+    mg_predeparture_source = fields.Boolean(
+        string='مصدر التجهيز قبل التسليم', readonly=True, copy=False,
+    )
     _loading_unique = models.Constraint('UNIQUE(mg_loading_picking_id)',
         'يوجد أمر نقل لهذا الإذن؛ افتح المسودة المسجلة بدل تكرارها.')
 
@@ -142,6 +152,8 @@ class TransportOrder(models.Model):
         self.invalidate_recordset(['state', 'mg_zone_tariff_id'])
         if self.state != 'draft' or not self.mg_loading_picking_id:
             raise UserError(_('التسعير متاح لمسودات النقل حسب العناوين فقط.'))
+        if self.mg_predeparture_source:
+            raise UserError(_('تسعير إذن التجهيز غير متاح قبل اعتماد قاعدة أجرة الرحلة.'))
         if self.mg_zone_tariff_id:
             return True
         if not self.mg_origin_zone_id or not self.mg_destination_zone_id or not self.mg_pricing_date:
@@ -167,6 +179,26 @@ class TransportOrder(models.Model):
         return super()._mg_create_from_sale(sale, route)
 
     @api.model
+    def _mg_validate_pack_chain(self, move, sale, warehouse):
+        frontier = move.move_dest_ids
+        visited = move
+        customer_moves = self.env['stock.move']
+        while frontier:
+            frontier.check_access('read')
+            visited |= frontier
+            live = frontier.filtered(lambda m: m.state != 'cancel')
+            if any(m.company_id != sale.company_id or m.product_id != move.product_id for m in live):
+                raise ValidationError(_('تحتوي سلسلة التجهيز منتجات أو شركات لا تطابق المستند.'))
+            customer_moves |= live.filtered(lambda m: m.location_dest_id.usage == 'customer')
+            frontier = live.move_dest_ids - visited
+        customer_moves.picking_id.check_access('read')
+        if (not customer_moves or any(
+                m.state == 'done' or m.sale_line_id.order_id != sale or not m.picking_id
+                or m.picking_id.picking_type_id != warehouse.out_type_id
+                or m.picking_id.partner_id != sale.partner_shipping_id for m in customer_moves)):
+            raise ValidationError(_('يلزم ربط التجهيز بتسليم عميل غير مكتمل لنفس البيع وعنوانه.'))
+
+    @api.model
     def _from_validated_loading(self, sale, picking):
         sale.ensure_one()
         picking.ensure_one()
@@ -182,15 +214,27 @@ class TransportOrder(models.Model):
         sale._mg_check_dispatch_source()
         if not sale.company_id.mg_address_transport_enabled:
             raise UserError(_('سياسة النقل حسب العناوين غير مفعلة لهذه الشركة.'))
-        if (picking.company_id != sale.company_id or picking.sale_id != sale
-                or picking.partner_id != sale.partner_shipping_id
-                or picking.picking_type_code != 'outgoing' or picking.location_dest_id.usage != 'customer'):
-            raise ValidationError(_('اختر إذن إخراج عميل لهذا البيع ونفس الشركة وعنوان التسليم.'))
+        if picking.company_id != sale.company_id or picking.sale_id != sale:
+            raise ValidationError(_('اختر مستندًا مخزنيًا مرتبطًا بأمر البيع والشركة نفسيهما.'))
         if self.search_count([('mg_sale_order_id', '=', sale.id)]):
             raise UserError(_('يوجد أمر نقل سابق مرتبط بهذا البيع. راجعه قبل إنشاء مسودة من الإذن.'))
         prior = self.search([('mg_loading_picking_id', '=', picking.id)], limit=1)
         if prior:
             return prior
+        predeparture = sale.company_id.mg_predeparture_loading
+        if self.search_count([('mg_loading_sale_id', '=', sale.id),
+                              ('mg_predeparture_source', '=', not predeparture)]):
+            raise UserError(_('لا تجمع إذن التجهيز وإذن التسليم كمصدرين للنقل لنفس البيع.'))
+        if predeparture:
+            expected = sale.warehouse_id
+            if (not expected or expected.delivery_steps != 'pick_pack_ship'
+                    or picking.picking_type_id != expected.pack_type_id
+                    or picking.location_id != expected.wh_pack_stock_loc_id
+                    or picking.location_dest_id != expected.wh_output_stock_loc_id):
+                raise ValidationError(_('اختر إذن تجهيز من منطقة التعبئة إلى موقع الإخراج لمخزن البيع.'))
+        elif (picking.partner_id != sale.partner_shipping_id
+                or picking.picking_type_code != 'outgoing' or picking.location_dest_id.usage != 'customer'):
+            raise ValidationError(_('اختر إذن إخراج عميل لهذا البيع ونفس عنوان التسليم.'))
         if picking.state != 'done':
             raise UserError(_('لا تُعد الكمية المحجوزة أو المتوقعة كمية فعلية؛ اختر إذنًا مكتملًا.'))
         moves = picking.move_ids.filtered(lambda move: move.state == 'done' and move.quantity > 0)
@@ -203,7 +247,12 @@ class TransportOrder(models.Model):
         if any(move.id not in details.move_id.ids for move in moves):
             raise ValidationError(_('تتطلب الكمية الفعلية تفاصيل تحميل أصلية لكل حركة.'))
         if any(line.location_dest_id != picking.location_dest_id for line in details):
-            raise ValidationError(_('تتطلب المسودة وجهة عميل واحدة مطابقة لتفاصيل إذن الإخراج.'))
+            raise ValidationError(_('تتطلب المسودة تطابق وجهة تفاصيل الحركة مع المستند المصدر.'))
+        if predeparture:
+            if any(line.location_id != picking.location_id for line in details):
+                raise ValidationError(_('مصدر التجهيز الفعلي يجب أن يكون منطقة التعبئة المحددة.'))
+            for move in moves:
+                self._mg_validate_pack_chain(move, sale, expected)
         source_locations = details.location_id
         if any(loc.usage != 'internal' or not loc.warehouse_id for loc in source_locations):
             raise ValidationError(_('تعذر تحديد مخزن فعلي لكل موقع تحميل في الإذن.'))
@@ -223,7 +272,8 @@ class TransportOrder(models.Model):
             mg_loading_warehouse_id=warehouse.id, mg_loading_address=loading.contact_address,
             mg_ship_to_id=destination.id, mg_ship_to_address=destination.contact_address,
             mg_origin_zone_id=loading.state_id.id, mg_destination_zone_id=destination.state_id.id,
-            mg_pricing_date=picking.date_done.date() if picking.date_done else False,
+            mg_predeparture_source=predeparture,
+            mg_pricing_date=picking.date_done.date() if picking.date_done and not predeparture else False,
         )
         try:
             with self.env.cr.savepoint():
@@ -286,7 +336,13 @@ class AddressTransportWizard(models.TransientModel):
 
     sale_order_id = fields.Many2one('sale.order', string='أمر البيع', required=True, readonly=True)
     company_id = fields.Many2one(related='sale_order_id.company_id')
-    picking_id = fields.Many2one('stock.picking', string='إذن الإخراج المكتمل', required=True)
+    picking_id = fields.Many2one('stock.picking', string='المستند المخزني المكتمل', required=True)
+    matching_type = fields.Char(compute='_compute_matching_type')
+
+    @api.depends('sale_order_id.company_id.mg_predeparture_loading')
+    def _compute_matching_type(self):
+        for wizard in self:
+            wizard.matching_type = 'internal' if wizard.company_id.mg_predeparture_loading else 'outgoing'
 
     def action_create_transport(self):
         self.ensure_one()
