@@ -5,6 +5,17 @@ import { patch } from "@web/core/utils/patch";
 const { DateTime } = luxon;
 
 patch(ProductCard.prototype, {
+    get imageUrl() {
+        const imageUrl = super.imageUrl;
+        const event = this.props.product.event_id;
+        // Combo popup keeps the product image
+        if (!imageUrl || !event || this.props.isComboPopup) {
+            return imageUrl;
+        }
+        return event.image_1024
+            ? `/web/image?model=event.event&id=${event.id}&field=image_1024&unique=${event.write_date}`
+            : false;
+    },
     get displayRemainingSeats() {
         return (
             Boolean(this.props.product.event_id) &&
