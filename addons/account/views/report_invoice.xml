@@ -275,6 +275,18 @@
                                                 </tr>
                                             </t>
                                         </t>
+                                        <t t-if="len(o.invoice_line_ids.sale_line_ids.order_id) > 1">
+                                            <t t-set="line_order" t-value="line.sale_line_ids.order_id[:1]"/>
+                                            <tr t-if="line_order and line_order not in lines_to_report[line_index + 1:].sale_line_ids.order_id" class="o_line_section fw-bolder border-bottom">
+                                                <td t-att-colspan="3 + (1 if display_discount else 0) + (1 if display_taxes else 0)">
+                                                    <span t-out="line_order.name">S00012</span>
+                                                    <span t-if="line_order.date_order" class="text-muted" t-out="line_order.date_order" t-options="{'widget': 'date'}">2025-11-30</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <span class="text-nowrap" t-out="sum(l.price_subtotal for l in o.invoice_line_ids if line_order in l.sale_line_ids.order_id)" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}">1000</span>
+                                                </td>
+                                            </tr>
+                                        </t>
                                     </t>
                                 </tbody>
                             </table>
