@@ -119,6 +119,7 @@ export class EditorOverlay extends Component {
             onPositioned: (el, solution) => {
                 this.props.positionOptions?.onPositioned?.(el, solution);
                 this.updateVisibility(el, solution, scrollContainer);
+                this.props.shared.onOverlayPositioned(el, solution.direction);
             },
         };
         position = usePosition(

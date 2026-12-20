@@ -20,6 +20,8 @@ import { closestScrollableY } from "@web/core/utils/scrolling";
 import { Wysiwyg } from "@html_editor/wysiwyg";
 import { insertText } from "./_helpers/user_actions";
 import { getScrollContainer } from "@html_editor/core/overlay";
+import { OVERLAY_COLLISION_GAP } from "@html_editor/core/overlay_plugin";
+import { isOverlapping } from "@html_editor/utils/dom_info";
 
 class Test extends models.Model {
     name = fields.Char();
@@ -455,6 +457,104 @@ test("overlay don't close when click on child overlay", async () => {
     expect(document.activeElement).toBe(queryOne(".my-suboverlay"));
     expect(".my-overlay").toHaveCount(1);
 });
+
+async function setupOverlappingOverlays(position) {
+    class BottomOverlay extends Component {
+        static template = xml`<div class="bottom-overlay" style="width: 200px; height: 20px;"/>`;
+    }
+    class MidOverlay extends Component {
+        static template = xml`<div class="mid-overlay" style="width: 200px; height: 20px;"/>`;
+    }
+    class TopOverlay extends Component {
+        static template = xml`<div class="top-overlay" style="width: 200px; height: 20px;"/>`;
+    }
+
+    class OverlappingOverlaysPlugin extends Plugin {
+        static id = "overlappingOverlays";
+        static dependencies = ["overlay"];
+        static shared = ["getOverlays"];
+
+        setup() {
+            const { createOverlay } = this.dependencies.overlay;
+            const props = { positionOptions: { position } };
+            this.overlays = {
+                bottom: createOverlay(BottomOverlay, props, { stackOrder: 100 }),
+                mid: createOverlay(MidOverlay, props, { stackOrder: 50 }),
+                top: createOverlay(TopOverlay, props),
+            };
+        }
+
+        getOverlays() {
+            return this.overlays;
+        }
+    }
+
+    const { el, editor } = await setupEditor(
+        `<div class="o-paragraph" style="margin-top: 100px">target</div>`,
+        { config: { includePlugins: [OverlappingOverlaysPlugin] } }
+    );
+    return {
+        target: el.querySelector(".o-paragraph"),
+        overlays: editor.shared.overlappingOverlays.getOverlays(),
+    };
+}
+
+const overlayRect = (selector) => queryOne(selector).getBoundingClientRect();
+const overlayTop = (selector) => overlayRect(selector).top;
+
+async function openOverlays(overlays, target, ...names) {
+    for (const name of names) {
+        overlays[name].open({ target });
+    }
+    for (const name of names) {
+        await waitFor(`.${name}-overlay`);
+    }
+    await animationFrame();
+}
+
+function expectStacked(position, names) {
+    const isAbove = position.startsWith("top");
+    for (let i = 1; i < names.length; i++) {
+        const previous = overlayRect(`.${names[i - 1]}-overlay`);
+        const current = overlayRect(`.${names[i]}-overlay`);
+        expect(isOverlapping(current, previous)).toBe(false);
+        if (isAbove) {
+            expect(current.bottom).toBeCloseTo(previous.top - OVERLAY_COLLISION_GAP);
+        } else {
+            expect(current.top).toBeCloseTo(previous.bottom + OVERLAY_COLLISION_GAP);
+        }
+    }
+}
+
+const STACKS = {
+    "top-start": ["bottom", "mid", "top"],
+    "bottom-start": ["top", "mid", "bottom"],
+    "right-start": ["top", "mid", "bottom"],
+};
+
+for (const [position, [closest, middle, farthest]] of Object.entries(STACKS)) {
+    test(`overlays ${position} are stacked away from the target`, async () => {
+        const { target, overlays } = await setupOverlappingOverlays(position);
+
+        await openOverlays(overlays, target, farthest);
+        const idealTop = overlayTop(`.${farthest}-overlay`);
+
+        await openOverlays(overlays, target, middle, closest);
+        expect(overlayTop(`.${closest}-overlay`)).toBeCloseTo(idealTop);
+        expectStacked(position, [closest, middle, farthest]);
+
+        overlays[middle].close();
+        await waitForNone(`.${middle}-overlay`);
+        await animationFrame();
+        expect(overlayTop(`.${closest}-overlay`)).toBeCloseTo(idealTop);
+        expectStacked(position, [closest, farthest]);
+
+        overlays[closest].close();
+        await waitForNone(`.${closest}-overlay`);
+        await animationFrame();
+        expect(overlayTop(`.${farthest}-overlay`)).toBeCloseTo(idealTop);
+    });
+}
 
 describe("getScrollContainer", () => {
     // Visual hints for easier debugging
