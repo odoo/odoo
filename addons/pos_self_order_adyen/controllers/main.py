@@ -42,7 +42,7 @@ class PosSelfAdyenController(PosAdyenController):
                 'ticket': '',
                 'pos_order_id': order.id
             })
-            order.action_pos_order_paid()
+            order._process_saved_order(False)
             order._send_order()
 
         if order.config_id.self_ordering_mode == 'kiosk':
