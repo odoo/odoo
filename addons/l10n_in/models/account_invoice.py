@@ -21,6 +21,9 @@ EDI_CANCEL_REASON = {
     '3': "Order Cancelled",
     '4': "Others",
 }
+# GSTR sections of the supplies for which the recipient raises a self invoice under RCM,
+# and of the credit and debit notes on them
+SELF_INVOICE_GSTR_SECTIONS = ('purchase_b2c_rcm', 'purchase_cdnur_rcm', 'purchase_imp_services')
 _logger = logging.getLogger(__name__)
 
 
@@ -234,7 +237,9 @@ class AccountMove(models.Model):
         'company_id.l10n_in_hsn_code_digit',
         'invoice_line_ids.tax_ids',
         'commercial_partner_id.l10n_in_pan_entity_id',
-        'invoice_line_ids.price_total'
+        'invoice_line_ids.price_total',
+        'journal_id.is_self_billing',
+        'invoice_line_ids.l10n_in_gstr_section',
     )
     def _compute_l10n_in_warning(self):
         indian_invoice = self.filtered(lambda m: m.country_code == 'IN' and m.move_type != 'entry')
@@ -245,6 +250,21 @@ class AccountMove(models.Model):
             company = move.company_id
             action_name = _("Journal Item(s)")
             action_text = _("View Journal Item(s)")
+            if (
+                move._l10n_in_is_self_invoice()
+                and any(
+                    line.l10n_in_gstr_section not in SELF_INVOICE_GSTR_SECTIONS
+                    for line in move.invoice_line_ids
+                    if line.display_type == 'product' and line._origin
+                )
+            ):
+                warnings['invalid_self_invoice'] = {
+                    'message': _(
+                        "This bill does not meet the Self Invoice conditions: it should be from an unregistered "
+                        "or overseas vendor, with reverse charge (RCM) GST taxes on all its lines.",
+                    ),
+                }
+
             if company.l10n_in_tcs_feature or company.l10n_in_tds_feature:
                 invalid_tax_lines = move._get_l10n_in_invalid_tax_lines()
                 if company.l10n_in_tcs_feature and invalid_tax_lines:
@@ -546,6 +566,56 @@ class AccountMove(models.Model):
                     name=gst_treatment_name_mapping.get(move.l10n_in_gst_treatment)
                 ))
         return posted
+
+    def _get_last_sequence_domain(self, relaxed=False):
+        if not self.date or not self._l10n_in_is_self_invoice():
+            return super()._get_last_sequence_domain(relaxed)
+        # Unlike the self billing ones, self invoices share one sequence per financial year
+        # on the journal instead of one sequence per vendor (see _get_starting_sequence)
+        where_string = "WHERE journal_id = %(journal_id)s AND name != '/'"
+        param = {'journal_id': self.journal_id.id}
+        if not relaxed:
+            date_start, date_end, *_ = self._get_sequence_date_range('year_range')
+            where_string += " AND date BETWEEN %(date_start)s AND %(date_end)s"
+            param.update(date_start=date_start, date_end=date_end)
+        if self.journal_id.refund_sequence:
+            if self.move_type == 'in_refund':
+                where_string += " AND move_type IN ('out_refund', 'in_refund')"
+            else:
+                where_string += " AND move_type NOT IN ('out_refund', 'in_refund')"
+        if self.journal_id.debit_sequence:
+            if self.debit_origin_id:
+                where_string += " AND debit_origin_id IS NOT NULL"
+            else:
+                where_string += " AND debit_origin_id IS NULL"
+        return where_string, param
+
+    def _get_starting_sequence(self):
+        self.ensure_one()
+        if self.date and self._l10n_in_is_self_invoice():
+            # Financial year sequence (e.g. SELF/26-27/0001, RSELF/26-27/0001 for credit notes and
+            # DSELF/26-27/0001 for debit notes) to keep self invoice numbers within the 16 characters
+            # accepted by the IRP and the GSTR-1 document summary
+            date_start, date_end, *_ = self._get_sequence_date_range('year_range')
+            starting_sequence = "%s/%02d-%02d/0000" % (self.journal_id.code, date_start.year % 100, date_end.year % 100)
+            if self.journal_id.refund_sequence and self.move_type == 'in_refund':
+                starting_sequence = "R" + starting_sequence
+            if self.journal_id.debit_sequence and self.debit_origin_id:
+                starting_sequence = "D" + starting_sequence
+            return starting_sequence
+        return super()._get_starting_sequence()
+
+    def _l10n_in_is_self_invoice(self):
+        """ Self invoices, with their credit and debit notes, raised by the recipient under RCM
+        for supplies from unregistered persons or import of services. They are posted on a
+        Self Invoice journal (the self billing option of a purchase journal).
+        """
+        self.ensure_one()
+        return (
+            self.country_code == 'IN'
+            and self.journal_id.is_self_billing
+            and self.is_purchase_document(include_receipts=True)
+        )
 
     def _l10n_in_get_warehouse_address(self):
         """Return address where goods are delivered/received for Invoice/Bill"""
