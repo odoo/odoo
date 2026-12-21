@@ -2,6 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="mail.NotificationItem">
+<<<<<<< cd549c0407cbf7b3228453fcf529f30ae1188b59
     <ActionSwiper onLeftSwipe="this.props.onSwipeLeft ? this.props.onSwipeLeft : undefined" onRightSwipe="this.props.onSwipeRight ? this.props.onSwipeRight : undefined">
         <button class="o-mail-NotificationItem list-group-item d-flex cursor-pointer align-items-center w-100 position-relative" t-on-click="this.onClick" t-custom-ref="root" t-att-class="{
             'o-important': this.props.important,
@@ -12,6 +13,29 @@
             'border-top-0': this.props.first,
             'o-px-2_5 o-py-1_5 gap-2': !this.ui.isSmall,
             'o-active': this.props.isActive,
+||||||| fe58930efe93657ad71ce07476e99c8eb2c05731
+    <ActionSwiper onLeftSwipe="props.onSwipeLeft ? props.onSwipeLeft : undefined" onRightSwipe="props.onSwipeRight ? props.onSwipeRight : undefined">
+        <button class="o-mail-NotificationItem list-group-item d-flex cursor-pointer align-items-center w-100 position-relative" t-on-click="onClick" t-ref="root" t-att-class="{
+            'o-important': props.important,
+            'o-interest': props.muted === 0,
+            'border-secondary': props.muted === 1,
+            'opacity-50 border-secondary': props.muted === 2,
+            'px-3 py-2 gap-1 o-small': ui.isSmall,
+            'border-top-0': props.first,
+            'o-px-2_5 o-py-1_5 gap-2': !ui.isSmall,
+            'o-active': props.isActive,
+=======
+    <ActionSwiper onLeftSwipe="props.onSwipeLeft ? props.onSwipeLeft : undefined" onRightSwipe="props.onSwipeRight ? props.onSwipeRight : undefined">
+        <button class="o-mail-NotificationItem list-group-item d-flex cursor-pointer align-items-center w-100 position-relative" t-on-click="onClick" t-ref="root" t-att-class="{
+            'o-important': props.important,
+            'o-interest': props.muted === 0,
+            'border-secondary': props.muted === 1,
+            'o-muted border-secondary': props.muted === 2,
+            'px-3 py-2 gap-1 o-small': ui.isSmall,
+            'border-top-0': props.first,
+            'o-px-2_5 o-py-1_5 gap-2': !ui.isSmall,
+            'o-active': props.isActive,
+>>>>>>> 877c6f3b6541908bbbb7551edfab5fbc2c1ed20c
         }" data-available-offline="">
             <div class="o-mail-NotificationItem-avatarContainer position-relative flex-shrink-0 align-self-start" t-att-class="{ 'o-small': this.ui.isSmall }">
                 <DiscussAvatar t-if="this.props.thread or this.props.persona" thread="this.props.thread" persona="this.props.persona" size="this.ui.isSmall ? 52 : undefined" iconExtraTransform="this.ui.isSmall ? 'scale(.75) translate(3, 3)' : undefined"/>
