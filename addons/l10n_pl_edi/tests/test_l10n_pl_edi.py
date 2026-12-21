@@ -170,8 +170,9 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
         Standard VAT Invoice.
         This test verifies that a regular Odoo invoice (not a down payment or correction)
         generates a KSeF XML with the invoice type <RodzajFaktury>VAT</RodzajFaktury>.
-        It simulates a simple sale of a product.
+        It simulates a simple sale of a product, with a customer reference and an incoterm.
         """
+        self.standard_invoice.invoice_incoterm_id = self.env.ref('account.incoterm_DAP')
         self.standard_invoice.action_post()
         self._assert_export_invoice(self.standard_invoice, "standert_fa3_format.xml")
 
