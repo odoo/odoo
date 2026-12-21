@@ -111,7 +111,8 @@ class ProjectTaskType(models.Model):
         if self.env.su or self.env.user.has_group('project.group_project_manager'):
             return self
         return self.filtered(lambda stage: stage.user_id == self.env.user or (
-            len(projects := stage.project_ids) == 1 and projects.user_id == self.env.user
+            # sudo: projects the user cannot read must still count when deciding if the stage is shared
+            len(projects := stage.sudo().project_ids) == 1 and projects.user_id == self.env.user
         ))
 
     @api.depends_context('uid')
@@ -123,7 +124,7 @@ class ProjectTaskType(models.Model):
     def write(self, vals):
         # This initial check will allow additional edition options to the User designated as Project Manager,
         # as well as the stage owner.
-        if not self.env.user.has_group('project.group_project_manager'):
+        if not self.env.su and not self.env.user.has_group('project.group_project_manager'):
             if 'project_ids' in vals:
                 raise AccessError(_("You cannot modify which projects this stage is assigned to."))
             if self - self._filter_editable_by_user():

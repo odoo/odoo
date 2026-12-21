@@ -551,6 +551,7 @@ class TestProjectManagerStageAccess(TestProjectCommon):
 
     def test_manager_can_edit_exclusive_stage(self):
         stage = self._create_stage(self.my_project)
+        self.assertTrue(stage.with_user(self.project_manager).user_can_edit)
         stage.with_user(self.project_manager).write({'name': 'Renamed', 'fold': True, 'sequence': 42})
         self.assertEqual(stage.name, 'Renamed')
         self.assertTrue(stage.fold)
@@ -571,11 +572,13 @@ class TestProjectManagerStageAccess(TestProjectCommon):
     @mute_logger('odoo.addons.base.models.ir_rule')
     def test_manager_cannot_edit_stage_shared_with_foreign_project(self):
         stage = self._create_stage(self.my_project | self.foreign_project)
+        self.assertFalse(stage.with_user(self.project_manager).user_can_edit)
         with self.assertRaises(AccessError):
             stage.with_user(self.project_manager).write({'name': 'Renamed'})
 
     def test_manager_cannot_edit_stage_shared_between_own_projects(self):
         stage = self._create_stage(self.my_project | self.my_other_project)
+        self.assertFalse(stage.with_user(self.project_manager).user_can_edit)
         with self.assertRaises(AccessError):
             stage.with_user(self.project_manager).write({'name': 'Renamed'})
 

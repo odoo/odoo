@@ -29,11 +29,7 @@ export class ProjectTaskGroupConfigMenu extends GroupConfigMenu {
     }
 
     canEditGroup() {
-        /* Make the "Edit" button visible even when no task is visible due to filters or because the project is brand new.*/
-        if (this.props.list.isGroupedByStage && this.isUserProjectManager) {
-            return Boolean(this.props.group.groupByField.relation);
-        }
-        return super.canEditGroup();
+        return super.canEditGroup() && (!this.props.list.isGroupedByStage || this.canEditStage);
     }
 
     canDeleteGroup() {
