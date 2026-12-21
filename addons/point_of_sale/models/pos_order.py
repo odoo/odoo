@@ -1049,7 +1049,7 @@ class PosOrder(models.Model):
             'amount_paid': 0,
             'is_total_cost_computed': False,
             'is_refund': True,
-            'to_invoice': bool(self.account_move),
+            'to_invoice': self.is_singly_invoiced,
         }
 
     def _prepare_mail_values(self, email, ticket, basic_ticket):
