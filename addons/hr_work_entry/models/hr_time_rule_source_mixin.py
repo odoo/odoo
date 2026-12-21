@@ -107,9 +107,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         """Return the sources among ``self`` whose result the evaluation computes again.
 
         These are the records no rule has reclassified, the deficit outputs of the evaluated rules,
-        and the excess outputs of the evaluated rules that their rule or an earlier one takes
-        again, even if a later rule takes them over. The other excess outputs keep their result,
-        to which the later rules add theirs.
+        computed again from the deficit of their sources, and the excess outputs of the evaluated
+        rules that their rule or an earlier one takes again, even if a later rule takes them over.
+        The other excess outputs keep their result, to which the later rules add theirs.
 
         :param rules: the evaluated ``hr.time.rule`` records
         :param dict excess: ``{employee: {source: [_Iv]}}``
@@ -201,10 +201,9 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         raise NotImplementedError
 
     def _get_time_rule_deficit_already_covered(self, rule, start_utc, end_utc):
-        """Return the hours already covered by outputs of the rule's type in ``[start_utc, end_utc]``.
+        """Return the hours covered by outputs of the rule's type in ``[start_utc, end_utc]``.
 
-        Makes deficit outputs idempotent: the hours placed by a previous run are deducted, so
-        no duplicate records are created.
+        No longer used by the time rules, see :meth:`_get_time_rule_deficit_outputs`.
 
         :param rule: the ``hr.time.rule``
         :param datetime start_utc: naive UTC
@@ -231,6 +230,23 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             for r in existing
         ])
         return sum_intervals(existing_iv & window)
+
+    def _get_time_rule_deficit_outputs(self, rule, start_utc, end_utc):
+        """Return the outputs of ``rule`` overlapping ``[start_utc, end_utc]``, sorted by start.
+
+        :param rule: the ``hr.time.rule``
+        :param datetime start_utc: naive UTC
+        :param datetime end_utc: naive UTC
+        :return: records of this model
+        """
+        domain = [
+            ('employee_id', '=', self.employee_id.id),
+            ('time_rule_id', '=', rule.id),
+            (self._time_rule_span_start_field, '<', end_utc),
+            (self._time_rule_span_end_field, '>', start_utc),
+        ]
+        domain.extend(self._get_source_extra_fields_domain())
+        return self.env[self._name].sudo().search(domain, order=self._time_rule_span_start_field)
 
     def _get_time_rule_output_vals(self, rule, df, dt, pp):
         """Return the creation values of an output record of ``rule``; must be implemented.
