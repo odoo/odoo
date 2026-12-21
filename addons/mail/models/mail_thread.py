@@ -2377,18 +2377,33 @@ class MailThread(models.AbstractModel):
         # If parent get up one level to try to flatten threads without completely
         # removing hierarchy.
         MailMessage_sudo = self.env['mail.message'].sudo()
+        if parent_id and not MailMessage_sudo.search_count(
+            [("id", "=", parent_id), ("model", "=", self._name), ("res_id", "=", self.id)],
+        ):
+            parent_id = False
         if self._mail_flat_thread and not parent_id:
             parent_message = MailMessage_sudo.search([('res_id', '=', self.id), ('model', '=', self._name), ('message_type', '!=', 'user_notification')], order="id ASC", limit=1)
             # parent_message searched in sudo for performance, only used for id.
             # Note that with sudo we will match message with internal subtypes.
             parent_id = parent_message.id if parent_message else False
         elif parent_id:
-            current_ancestor = MailMessage_sudo.search([('id', '=', parent_id), ('parent_id', '!=', False)])
+            current_ancestor = MailMessage_sudo.search(
+                [
+                    ("id", "=", parent_id),
+                    ("parent_id.model", "=", self._name),
+                    ("parent_id.res_id", "=", self.id),
+                ],
+            )
             if self._mail_flat_thread:
                 if current_ancestor:
                     # avoid loops when finding ancestors
                     processed_list = []
-                    while (current_ancestor.parent_id and current_ancestor.parent_id not in processed_list):
+                    while (
+                        current_ancestor.parent_id
+                        and current_ancestor.parent_id not in processed_list
+                        and (current_ancestor.parent_id.model, current_ancestor.parent_id.res_id)
+                        == (self._name, self.id)
+                    ):
                         processed_list.append(current_ancestor)
                         current_ancestor = current_ancestor.parent_id
                     parent_id = current_ancestor.id
