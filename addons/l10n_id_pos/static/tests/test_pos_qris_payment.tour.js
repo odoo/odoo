@@ -59,9 +59,10 @@ registry.category("web_tour.tours").add("PayementScreenQRISFetchQR", {
             addProductandPay(),
             isQRDisplayedinDialog(),
             Dialog.discard(),
+            // The unsettled QRIS line is selected again instead of adding another one
             PaymentScreen.clickPaymentMethod("QRIS", true),
-            isQRDisplayedinDialog(),
-            Dialog.discard(),
+            PaymentScreen.countPaymentlinesIs(1),
+            PaymentScreen.selectedPaymentlineHas("QRIS", "1,000.00"),
             PaymentScreen.clickRetryButton(),
             isQRDisplayedinDialog(),
         ].flat(),

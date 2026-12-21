@@ -207,6 +207,75 @@ test("deletePaymentLine", async () => {
     expect(cancelledLines).toEqual([waitingLine.uuid, waitingLine.uuid]);
 });
 
+test("addNewPaymentLine selects the unsettled line of the same method", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const [terminal] = addTestTerminals(store, 1);
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+
+    await comp.addNewPaymentLine(terminal);
+    expect(order.payment_ids).toHaveLength(1);
+    const line = order.payment_ids[0];
+
+    for (const status of ["pending", "failed", "waiting_card", "unknown"]) {
+        line.payment_status = status;
+        order.uiState.selected_paymentline_uuid = null;
+        await comp.addNewPaymentLine(terminal);
+        expect(order.payment_ids).toHaveLength(1);
+        expect(line.isSelected()).toBe(true, { message: `${status} line is selected` });
+    }
+
+    // A done line is settled: the method can be used again
+    line.payment_status = "done";
+    await comp.addNewPaymentLine(terminal);
+    expect(order.payment_ids).toHaveLength(2);
+});
+
+test("addNewPaymentLine does not select the line of another method", async () => {
+    const store = await setupPosEnv();
+    const order = await getFilledOrder(store);
+    const [terminal1, terminal2] = addTestTerminals(store);
+    const line = createPaymentLine(store, order, terminal1, { payment_status: "waiting_card" });
+    const comp = await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const dialogs = [];
+    patchWithCleanup(comp.dialog, {
+        add: (_component, props) => dialogs.push(props),
+    });
+
+    await comp.addNewPaymentLine(terminal2);
+    expect(order.payment_ids).toHaveLength(1);
+    expect(line.isSelected()).toBe(false);
+    expect(dialogs.map((dialog) => dialog.body)).toEqual([
+        "There is already an electronic payment in progress.",
+    ]);
+});
+
+test("payment method button is dimmed only when it cannot be used", async () => {
+    const store = await setupPosEnv();
+    const otherOrder = await getFilledOrder(store);
+    const order = await getFilledOrder(store);
+    const [terminal] = addTestTerminals(store, 1);
+    await mountWithCleanup(PaymentScreen, {
+        props: { orderUuid: order.uuid },
+    });
+    const button = `.paymentmethod:contains("${terminal.name}")`;
+    expect(button).not.toHaveClass("opacity-50");
+
+    // In use by another order: tapping it shows an error
+    createPaymentLine(store, otherOrder, terminal, { payment_status: "waiting_card" });
+    await animationFrame();
+    expect(button).toHaveClass("opacity-50");
+
+    // This order has a line of the method too: tapping it selects that line
+    createPaymentLine(store, order, terminal, { payment_status: "waiting_card" });
+    await animationFrame();
+    expect(button).not.toHaveClass("opacity-50");
+});
+
 test("onNewTip", async () => {
     const store = await setupPosEnv();
     const order = await getFilledOrder(store);
