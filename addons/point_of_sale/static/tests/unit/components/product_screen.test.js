@@ -290,3 +290,18 @@ test("discarding the product configurator does not open the optional products po
     expect(order.lines.length).toBe(0);
     expect(document.querySelectorAll(".modal").length).toBe(0);
 });
+
+test("search response received after leaving the product screen", async () => {
+    const { store, productScreen } = await mountProductScreen();
+    const { promise, resolve } = Promise.withResolvers();
+    patchWithCleanup(store, { loadNewProducts: () => promise });
+    store.searchProductWord = "TEST";
+    await animationFrame();
+    await contains(".search-more-button button").click();
+    expect(store.searchProductDBState.query).toBe("TEST");
+    productScreen.__owl__.app.destroy();
+    await animationFrame();
+    resolve({ "product.product": [] });
+    await animationFrame();
+    expect(store.searchProductDBState).toBe(null);
+});
