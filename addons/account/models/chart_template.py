@@ -43,7 +43,6 @@ CHART_TEMPLATE_COUNTRY_FALLBACK = {
     'mq': 'fr',
     're': 'fr',
     'gf': 'fr',
-    'yt': 'fr',
     'bl': 'fr',
     'mf': 'fr',
     'pm': 'fr',

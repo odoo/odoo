@@ -16,3 +16,12 @@ class AccountChartTemplate(models.AbstractModel):
         if template_code == 'yt':
             template_code = 'fr_comp'
         return super()._deref_account_tags(template_code, tax_data)
+
+    def _get_chart_template_data(self, template_code, demo=False, module=None):
+        data = super()._get_chart_template_data(template_code, demo=demo, module=module)
+        if template_code == 'yt' and self.env.company.id in data.get('res.company', {}):
+            data['res.company'][self.env.company.id].update({
+                'account_sale_tax_id': 'tva_sale_na',
+                'account_purchase_tax_id': 'tva_purchase_na',
+            })
+        return data
