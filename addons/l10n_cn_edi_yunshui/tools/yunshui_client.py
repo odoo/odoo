@@ -289,7 +289,7 @@ class YunshuiClient:
         if self.company.l10n_cn_edi_yunshui_region_code and 'dqbm' not in payload:
             payload['dqbm'] = self.company.l10n_cn_edi_yunshui_region_code
         if step_name == 'login':
-            if self.company.sudo().l10n_cn_edi_yunshui_relogin:
+            if any(self._users().mapped('l10n_cn_edi_yunshui_relogin')):
                 payload['reloginflag'] = 'true'
         result = self._call(LOGIN, payload)
         if str(result.get('step_code') or '') == '6':
@@ -312,9 +312,15 @@ class YunshuiClient:
         self._check_session(code, message)
         return code, message
 
+    def _users(self):
+        """The users of the company who act as this client's Yunshui user."""
+        if not self.username:
+            return self.company.env['res.users']
+        return self.company.env['res.users'].sudo().with_company(self.company).search([('l10n_cn_edi_yunshui_username', '=', self.username)])
+
     def _check_session(self, code, message):
         if code == RELOGIN:
-            self.company.sudo().l10n_cn_edi_yunshui_relogin = True
+            self._users().l10n_cn_edi_yunshui_relogin = True
         if code in SESSION_CODES:
             raise UserError(self._login_error(code, message))
 
@@ -341,7 +347,7 @@ class YunshuiClient:
             return self._issued_result(response, serial_no=document.serial_no, invoice_kind=invoice_kind)
         if code == RELOGIN:
             # Recorded rather than raised: the poll cron's savepoint would roll the flag back with the error.
-            self.company.sudo().l10n_cn_edi_yunshui_relogin = True
+            self._users().l10n_cn_edi_yunshui_relogin = True
             _logger.warning("Yunshui asks company %s to log in again (3203)", self.company.vat)
             return {'state': 'sent'}
         self._check_session(code, response.get('message') or '')

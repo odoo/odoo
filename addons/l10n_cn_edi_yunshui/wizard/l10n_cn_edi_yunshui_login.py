@@ -97,7 +97,7 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
             'qrcode_status': str(result['qrcode_status']) if 'qrcode_status' in result else self.qrcode_status,
         })
         if self.step_code == '0':
-            self.company_id.sudo().l10n_cn_edi_yunshui_relogin = False
+            self.env.user.sudo().with_company(self.company_id).l10n_cn_edi_yunshui_relogin = False
             if self.invoice_ids:
                 return self.invoice_ids.action_send_and_print()
             return {

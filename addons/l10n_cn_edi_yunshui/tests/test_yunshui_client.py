@@ -297,24 +297,24 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         invoice = self._post_invoice()
         client = self.company._l10n_cn_edi_get_client()
         for response in ({'code': '3203', 'message': '需强制重新登录'}, {'_outer_code': '3203', '_outer_msg': '需强制重新登录'}):
-            self.company.sudo().l10n_cn_edi_yunshui_relogin = False
+            self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin = False
             self.gateway.handlers[INVOICE_ISSUE] = response
             self.assertIn('asks you to log in again', invoice._l10n_cn_edi_submit_invoice(client))
             self.assertNotEqual(invoice.l10n_cn_edi_state, 'failed')
-            self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)
+            self.assertTrue(self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin)
 
         logins = []
         self.gateway.handlers[LOGIN] = lambda payload: logins.append(payload) or {'step_code': '2', 'data': ['09']}
         action = self.company._l10n_cn_edi_action_login()
         self.assertEqual(logins[-1]['reloginflag'], 'true')
-        self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)
+        self.assertTrue(self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin)
 
         wizard = self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id'])
         self.gateway.handlers[LOGIN] = lambda payload: logins.append(payload) or {'step_code': '0'}
         wizard.zrrlx = '09'
         wizard.action_select_role()
         self.assertNotIn('reloginflag', logins[-1])
-        self.assertFalse(self.company.sudo().l10n_cn_edi_yunshui_relogin)
+        self.assertFalse(self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin)
 
         self.company._l10n_cn_edi_action_login()
         self.assertNotIn('reloginflag', logins[-1])
@@ -327,7 +327,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
             self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
 
         self.assertEqual(invoice.l10n_cn_edi_state, 'sent')
-        self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)
+        self.assertTrue(self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin)
 
     def test_unreadable_responses_are_user_errors(self):
         client = self.company._l10n_cn_edi_get_client()

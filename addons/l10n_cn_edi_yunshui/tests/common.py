@@ -139,6 +139,7 @@ class L10nCnEdiYunshuiTestCommon(TestAccountMoveSendCommon):
             'state': 'sent',
             'serial_no': serial_no,
             'sent_date': fields.Datetime.subtract(fields.Datetime.now(), hours=1),
+            'yunshui_username': 'demo_user',
         })
 
     def _post_invoice(self):

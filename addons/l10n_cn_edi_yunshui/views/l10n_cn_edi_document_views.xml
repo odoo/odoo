@@ -28,7 +28,7 @@
         <field name="arch" type="xml">
             <form string="E-Fapiao Document" create="0" edit="0">
                 <header>
-                    <field name="state" widget="statusbar"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,issued,red_form_pending,red_form_confirmed"/>
                 </header>
                 <sheet>
                     <group>

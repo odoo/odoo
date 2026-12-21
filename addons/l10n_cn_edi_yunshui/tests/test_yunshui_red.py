@@ -159,7 +159,7 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         credit_note.action_l10n_cn_edi_request_red_form()
 
         self.assertEqual(self._red_form(credit_note).state, 'failed')
-        self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)
+        self.assertTrue(self.env.user.sudo().with_company(self.company).l10n_cn_edi_yunshui_relogin)
 
     def test_red_form_whose_answer_was_lost_is_adopted(self):
         credit_note = self._credit_note(reason='02')

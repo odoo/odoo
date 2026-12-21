@@ -33,17 +33,11 @@ class ResCompany(models.Model):
         groups='base.group_system',
         help="Optional tax-bureau region code (dqbm), e.g. 4403.",
     )
-    l10n_cn_edi_yunshui_relogin = fields.Boolean(
-        string="Yunshui Forced Relogin",
-        copy=False,
-        groups='base.group_system',
-        help="Set when issuing returned 3203: the next tax-bureau login must be forced (reloginflag).",
-    )
 
     def _l10n_cn_edi_get_client(self, username=None):
         """A client acting as ``username`` in Yunshui, by default the current user's."""
         self.ensure_one()
-        return YunshuiClient(self, self.env.user.l10n_cn_edi_yunshui_username if username is None else username)
+        return YunshuiClient(self, self.env.user.with_company(self).l10n_cn_edi_yunshui_username if username is None else username)
 
     def _l10n_cn_edi_is_ready(self):
         self.ensure_one()
