@@ -49,8 +49,9 @@ def _keep_to_compute(env, changed_fields):
         if (comp := env.records_to_compute(dep))
     }
     yield
+    # Restore the fields to compute without notifying their dependents, which are already among them.
     for dep, comp in to_compute.items():
-        comp.mark_to_compute([dep.name])
+        env.add_to_compute(dep, comp)
 
 
 DATE_RANGE = {
