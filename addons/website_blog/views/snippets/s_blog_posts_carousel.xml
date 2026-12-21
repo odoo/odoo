@@ -13,4 +13,16 @@
     </t>
 </template>
 
+<template id="s_blog_posts_carousel_card" name="Blog Posts Carousel Card">
+    <t t-call="website.s_dynamic_snippet_template"
+        snippet_name.f="s_blog_posts_carousel"
+        main_page_url.f="/blog"
+        snippet_classes.f="s_blog_posts s_blog_post_card s_blog_posts_post_picture_size_default o_dynamic_carousel_snippet o_arrows_bottom o_arrows_bottom_right"
+        custom_template_data.f='{"blog_posts_post_author_active":true, "blog_posts_post_teaser_active":true, "blog_posts_post_date_active":true, "blog_posts_post_category_active":true, "blog_posts_post_tags_active":true}'
+        snippet_title.f="Latest Stories"
+        snippet_description.f="Explore fresh ideas and updates from our editorial team.">
+        <t t-call="website_blog.s_dynamic_snippet_blog_posts_carousel_card_preview_data"/>
+    </t>
+</template>
+
 </odoo>

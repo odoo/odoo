@@ -32,6 +32,107 @@
     </t>
 </template>
 
+<template id="s_dynamic_snippet_blog_posts_carousel_card_preview_data" name="Blogs Carousel Card Preview Data">
+    <t t-call="website.s_dynamic_snippet_carousel_preview_data">
+        <div class="carousel-item active">
+            <div class="row g-3">
+                <div class="col-12 col-lg-3">
+                    <div class="card h-100">
+                        <div class="card-img-top ratio ratio-16x9 overflow-hidden">
+                            <img class="img img-fluid object-fit-cover" src="/website_blog/static/src/img/cover_3.webp"/>
+                        </div>
+                        <div class="card-body">
+                            <a class="d-block small fw-bold" href="#">Lifestyle</a>
+                            <h3 class="h5 mt-1">How to stay productive working from home</h3>
+                            <p class="o_line_clamp small">Working from home has become the new normal for many professionals around the world. While it offers flexibility and...</p>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a class="badge o_tag o_color_3" href="#">Productivity</a>
+                                <a class="badge o_tag o_color_6" href="#">Remote work</a>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mt-auto p-3 pt-0">
+                            <i class="oi me-2" data-icon="account_circle" role="img" aria-hidden="true"/>
+                            <div class="small lh-sm d-flex flex-wrap gap-1">
+                                <div>Marc Demo</div>
+                                <div><span class="text-muted" aria-hidden="true">&#8226;</span> <span class="text-muted">August 5, 2026</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-3 d-none d-lg-block">
+                    <div class="card h-100">
+                        <div class="card-img-top ratio ratio-16x9 overflow-hidden">
+                            <img class="img img-fluid object-fit-cover" src="/website_blog/static/src/img/cover_2.webp"/>
+                        </div>
+                        <div class="card-body">
+                            <a class="d-block small fw-bold" href="#">Technology</a>
+                            <h3 class="h5 mt-1">The rise of smart homes: What's next?</h3>
+                            <p class="o_line_clamp small">From controlling lights with a tap on your phone to automating your morning coffee, smart home technology has become...</p>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a class="badge o_tag o_color_4" href="#">Smart homes</a>
+                                <a class="badge o_tag o_color_6" href="#">IoT</a>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mt-auto p-3 pt-0">
+                            <i class="oi me-2" data-icon="account_circle" role="img" aria-hidden="true"/>
+                            <div class="small lh-sm d-flex flex-wrap gap-1">
+                                <div>Marc Demo</div>
+                                <div><span class="text-muted" aria-hidden="true">&#8226;</span> <span class="text-muted">July 26, 2026</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-3 d-none d-lg-block">
+                    <div class="card h-100">
+                        <div class="card-img-top ratio ratio-16x9 overflow-hidden">
+                            <img class="img img-fluid object-fit-cover" src="/website_blog/static/src/img/cover_6.webp"/>
+                        </div>
+                        <div class="card-body">
+                            <a class="d-block small fw-bold" href="#">Travel</a>
+                            <h3 class="h5 mt-1">Top 10 underrated travel destinations in Asia</h3>
+                            <p class="o_line_clamp small">Asia is home to some of the world's most iconic travel spots, from the bustling streets of Tokyo to the white...</p>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a class="badge o_tag o_color_7" href="#">Asia</a>
+                                <a class="badge o_tag o_color_10" href="#">Off the beaten path</a>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mt-auto p-3 pt-0">
+                            <i class="oi me-2" data-icon="account_circle" role="img" aria-hidden="true"/>
+                            <div class="small lh-sm d-flex flex-wrap gap-1">
+                                <div>Marc Demo</div>
+                                <div><span class="text-muted" aria-hidden="true">&#8226;</span> <span class="text-muted">July 11, 2026</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-3 d-none d-lg-block">
+                    <div class="card h-100">
+                        <div class="card-img-top ratio ratio-16x9 overflow-hidden">
+                            <img class="img img-fluid object-fit-cover" src="/website_blog/static/src/img/cover_5.webp"/>
+                        </div>
+                        <div class="card-body">
+                            <a class="d-block small fw-bold" href="#">Lifestyle</a>
+                            <h3 class="h5 mt-1">The benefits of a minimalist lifestyle</h3>
+                            <p class="o_line_clamp small">In a world filled with noise, distractions, and never-ending to-do lists, many people are turning to minimalism as...</p>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a class="badge o_tag o_color_7" href="#">Minimalism</a>
+                                <a class="badge o_tag o_color_5" href="#">Tips</a>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mt-auto p-3 pt-0">
+                            <i class="oi me-2" data-icon="account_circle" role="img" aria-hidden="true"/>
+                            <div class="small lh-sm d-flex flex-wrap gap-1">
+                                <div>Marc Demo</div>
+                                <div><span class="text-muted" aria-hidden="true">&#8226;</span> <span class="text-muted">July 1, 2026</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
 <template id="s_blog_posts_carousel_preview_card" name="Blog Posts Carousel Preview Card">
     <div class="s_blog_posts_post position-relative w-100">
         <a class="s_blog_posts_post_cover position-relative d-block h-100 rounded shadow-sm overflow-hidden text-decoration-none text-reset ratio ratio-1x1" href="#">
