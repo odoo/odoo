@@ -616,6 +616,33 @@ class TestTimeRuleAllocationLog(TransactionCase):
         self.assertAlmostEqual(alloc.number_of_days, 2.0, places=5, msg="No deficit anymore")
         self.assertFalse(self._time_rule_outputs(undertime_type), "No deficit anymore")
 
+    def test_reevaluation_by_other_rules_keeps_deficit_credit(self):
+        """Running other rules on a day keeps the deficit credit of a rule that does not run."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMWEEK',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        # a weekly rule with nothing to give on that week
+        self.env['hr.time.rule'].create({
+            'name': 'Weekly Overtime',
+            'working_hours_mode': 'week',
+            'expected_hours': 60,
+            'work_entry_type_id': self.overtime_type.id,
+            'condition_work_entry_type_ids': [self.att_type.id],
+        })
+        alloc = self._make_deficit_allocation(days=2.0)
+        # Monday: 4h worked for 8h expected
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="2 days - 4h / 8h")
+
+        # the weekly rules of the week starting on Monday 12 run on the next Monday, not the daily ones
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.5, places=5, msg="The day still lacks 4h")
+
     def test_reevaluation_deducts_shrunk_deficit(self):
         """Running the rules again on a day that still has a deficit deducts the current deficit.
 
@@ -814,6 +841,34 @@ class TestTimeRuleAllocationLog(TransactionCase):
             "The outputs are placed again as they were",
         )
 
+    def test_reevaluation_keeps_credit_of_daily_overtime(self):
+        """Running a weekly rule again keeps the credit of the overtime of a daily rule.
+
+        The weekly rule counts the overtime as worked time.
+        """
+        self._make_rule()
+        self._make_rule(
+            name='Weekly Undertime',
+            threshold_operator='less_than',
+            work_entry_type_id=False,
+            quantity_period='week',
+            working_hours_mode='schedule_week',
+        )
+        alloc = self._make_deficit_allocation(days=10.0)
+        # Monday: 11h worked, 3h of overtime
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 6.75, places=5, msg="10 days + 3h / 8h - 29h / 8h")
+
+        # Tuesday: 4h worked, logged later
+        self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 12))
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 7.25, places=5, msg="10 days + 3h / 8h - 25h / 8h")
+
     def test_reevaluation_of_weekly_rules_keeps_other_weeks(self):
         """Running weekly rules with different week starts only evaluates the weeks of each start.
 
@@ -853,6 +908,76 @@ class TestTimeRuleAllocationLog(TransactionCase):
         self.assertAlmostEqual(alloc.number_of_days, 7.5, places=5, msg="The week of Monday 5 is unchanged")
         self.assertEqual(self._time_rule_outputs(monday_type), outputs, "The week of Monday 5 is unchanged")
 
+    def test_undertime_cron_keeps_overtime_credit(self):
+        """Running the undertime rules of a day keeps the overtime credit of its attendances."""
+        self._make_rule()
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMCRON',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type)
+        # Monday: 11h worked, while the day runs only the overtime is known
+        with freeze_time('2022-12-12 20:00'):
+            self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19))
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.375, places=5, msg="3h / 8h")
+
+        with freeze_time('2022-12-13 01:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.375, places=5, msg="Monday has no undertime")
+
+    def test_weekly_rules_keep_daily_credit_of_other_days(self):
+        """Running the weekly rules on a week keeps the daily credits of its other days."""
+        self._make_rule()
+        # a weekly rule with nothing to give on that week
+        self.env['hr.time.rule'].create({
+            'name': 'Weekly Overtime',
+            'working_hours_mode': 'week',
+            'expected_hours': 60,
+            'work_entry_type_id': self.overtime_type.id,
+            'condition_work_entry_type_ids': [self.att_type.id],
+        })
+        # Monday: 10h worked
+        self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 18))
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.25, places=5, msg="2h / 8h")
+
+        # Tuesday: 10h worked
+        self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 18))
+        alloc = self._alloc()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5, msg="(2h + 2h) / 8h")
+
+    def test_attendance_over_midnight_keeps_credit_of_its_first_day(self):
+        """Running the rules on a day keeps the credit an attendance over midnight has on the day before."""
+        # every hour worked after the first 4h of a day is overtime
+        self._make_rule(calendar_source=False, working_hours_mode='day', expected_hours=4)
+        # Monday 18:00 to Tuesday 02:00: 6h on Monday, 2h on Tuesday
+        self._make_att(datetime(2022, 12, 12, 18), datetime(2022, 12, 13, 2))
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.25, places=5, msg="(6h - 4h) / 8h")
+
+        # Tuesday: 2h worked later in the day
+        self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 10))
+        alloc = self._alloc()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 0.25, places=5, msg="Tuesday has 4h worked")
+
+    def test_calendar_based_attendance_over_midnight_keeps_credit(self):
+        """Running the rules on a day keeps the credit an attendance over midnight has on the day before, for an
+        employee who is not attendance based: the credit is given back without any time off."""
+        self.emp.work_entry_source = False
+        # every hour worked after the first 4h of a day is overtime
+        self._make_rule(calendar_source=False, working_hours_mode='day', expected_hours=4)
+        # Monday 18:00 to Tuesday 02:00: 6h on Monday, 2h on Tuesday
+        att = self._make_att(datetime(2022, 12, 12, 18), datetime(2022, 12, 13, 2))
+        self.assertAlmostEqual(self._alloc().number_of_days, 0.25, places=5, msg="(6h - 4h) / 8h")
+
+        # Tuesday: 2h worked later in the day
+        self._make_att(datetime(2022, 12, 13, 8), datetime(2022, 12, 13, 10))
+        alloc = self._alloc()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 0.25, places=5, msg="Tuesday has 4h worked")
+        att.invalidate_recordset()
+        self.assertFalse(att.related_leave_ids)
+
     def test_attendance_ending_at_midnight_keeps_credit(self):
         """Running the rules on a day keeps the credit of an attendance ending at its start."""
         self._make_rule()
@@ -865,3 +990,54 @@ class TestTimeRuleAllocationLog(TransactionCase):
         alloc = self._alloc()
         alloc.invalidate_recordset()
         self.assertAlmostEqual(alloc.number_of_days, 0.25, places=5, msg="Monday is not evaluated again")
+
+    def test_ended_week_change_deducts_weekly_deficit_again(self):
+        """Changing an attendance of an ended week runs its weekly deficit rules again."""
+        undertime_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMWEEKEDIT',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(undertime_type, quantity_period='week', working_hours_mode='schedule_week')
+        alloc = self._make_deficit_allocation(days=10.0)
+        # Monday: 8h worked for 40h expected on the week
+        att = self._make_att(datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 16))
+        with freeze_time('2022-12-19'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 6.0, places=5, msg="10 days - 32h / 8h")
+
+        # the attendance ends one hour later
+        att.check_out = datetime(2022, 12, 12, 17)
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 6.125, places=5, msg="10 days - 31h / 8h")
+        self.assertAlmostEqual(
+            sum((o.date_to - o.date_from).total_seconds() for o in self._time_rule_outputs(undertime_type)) / 3600, 31,
+            msg="The outputs cover the 31h deficit",
+        )
+
+    def test_last_day_of_week_keeps_daily_and_weekly_deficit(self):
+        """The last day of a week gets the deficit of its daily rules and the one of the weekly rules of its week."""
+        daily_type = self.env['hr.work.entry.type'].create({
+            'name': 'Daily Undertime', 'code': 'ULMLASTDAY',
+            'requires_allocation': False,
+        })
+        weekly_type = self.env['hr.work.entry.type'].create({
+            'name': 'Weekly Undertime', 'code': 'ULMLASTWEEK',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(daily_type, sequence=10)
+        # weeks from Thursday to Wednesday
+        self._make_deficit_rule(
+            weekly_type, sequence=20, quantity_period='week', working_hours_mode='schedule_week', week_start='3',
+        )
+        alloc = self._make_deficit_allocation(days=10.0)
+        # Wednesday 14, last day of the week from Thursday 8: 4h worked for 8h expected that day and 40h that week
+        self._make_att(datetime(2022, 12, 14, 8), datetime(2022, 12, 14, 12))
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 5.0, places=5, msg="10 days - 4h / 8h - 36h / 8h")
+
+        def hours(work_entry_type):
+            return sum((o.date_to - o.date_from).total_seconds() for o in self._time_rule_outputs(work_entry_type)) / 3600
+
+        self.assertEqual(hours(daily_type), 4)
+        self.assertEqual(hours(weekly_type), 36)
