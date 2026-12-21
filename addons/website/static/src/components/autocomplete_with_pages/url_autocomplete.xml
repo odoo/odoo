@@ -4,10 +4,10 @@
         <AutoCompleteWithPages
             input="this.inputRef"
             onInput.bind="this.onInput"
-            menuCssClass="this.dropdownClass"
-            menuPositionOptions="this.dropdownOptions"
+            menuClass="this.dropdownClass"
+            menuPosition="this.props.options?.position"
             sources="this.sources"
-            targetDropdown="this.props.targetDropdown"
+            dropdownTarget="this.props.dropdownTarget"
         >
             <t t-set-slot="option" t-slot-scope="optionScope">
                 <div t-att-class="{

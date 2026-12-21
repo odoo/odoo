@@ -1,4 +1,5 @@
-import { Component, onMounted, onPatched, signal, t, useProps } from "@odoo/owl";
+import { Component, computed, onMounted, onPatched, signal, t, useProps } from "@odoo/owl";
+import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { omit } from "@web/core/utils/objects";
@@ -12,9 +13,20 @@ import {
     textFieldProps,
 } from "@web/views/fields/text/text_field";
 
+/** The menu only opens with products to pick, not while loading or without results. */
+class AccountLabelAutoComplete extends AutoComplete {
+    hasOptions = computed(() =>
+        this.sources().some((source) => source.options.some((option) => !option.unselectable))
+    );
+}
+
+class AccountLabelMany2XAutocomplete extends Many2XAutocomplete {
+    static components = { AutoComplete: AccountLabelAutoComplete };
+}
+
 export class AccountLabelTextField extends ListTextField {
     static template = "account.AccountLabelTextField";
-    static components = { Many2XAutocomplete };
+    static components = { Many2XAutocomplete: AccountLabelMany2XAutocomplete };
     props = useProps({
         ...textFieldProps,
         rowCount: t.number().optional(1),
@@ -80,14 +92,7 @@ export class AccountLabelTextField extends ListTextField {
     }
 
     get isDropdownVisible() {
-        const menu = this.rootRef()?.querySelector(".o_m2o_overlay .o-autocomplete--dropdown-menu");
-        if (!menu) {
-            return false;
-        }
-        if (menu.querySelector(".o_loading") || menu.querySelector("li.o_m2o_no_result")) {
-            return false;
-        }
-        return true;
+        return this.m2xInput?.getAttribute("aria-expanded") === "true";
     }
 
     get canEditProduct() {

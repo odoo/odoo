@@ -89,7 +89,7 @@ function autocompleteWithPages(app, input, options = {}) {
     return mountAutocompleteComponent(app, UrlAutoComplete, {
         options,
         loadAnchors,
-        targetDropdown: input,
+        dropdownTarget: input,
     });
 }
 

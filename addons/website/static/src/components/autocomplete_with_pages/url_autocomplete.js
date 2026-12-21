@@ -8,7 +8,7 @@ export class UrlAutoComplete extends Component {
     props = useProps({
         options: t.object(),
         loadAnchors: t.function(),
-        targetDropdown: t.instanceOf(HTMLElement),
+        dropdownTarget: t.instanceOf(HTMLElement),
     });
     static template = "website.UrlAutoComplete";
     static components = { AutoCompleteWithPages };
@@ -23,14 +23,6 @@ export class UrlAutoComplete extends Component {
             classList.push(key, this.props.options.classes[key]);
         }
         return classList.join(" ");
-    }
-
-    get dropdownOptions() {
-        const options = {};
-        if (this.props.options?.position) {
-            options.position = this.props.options?.position;
-        }
-        return options;
     }
 
     get sources() {
@@ -85,11 +77,11 @@ export class UrlAutoComplete extends Component {
 
     onSelect(value) {
         this.inputRef().value = value;
-        this.props.targetDropdown.value = value;
+        this.props.dropdownTarget.value = value;
         this.props.options.urlChosen?.();
     }
 
     onInput({ inputValue }) {
-        this.props.targetDropdown.value = inputValue;
+        this.props.dropdownTarget.value = inputValue;
     }
 }
