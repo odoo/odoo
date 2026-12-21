@@ -83,8 +83,8 @@ describe("getPaymentActionState", () => {
         const stateForceDone = comp.getPaymentActionState(paymentline);
         expect(normalizeActionState(stateForceDone)).toEqual({
             id: "unknown",
-            icon: "autorenew",
-            iconClass: "oi-spin",
+            icon: "error",
+            iconClass: "text-warning",
             title: "Connection error",
             actions: [
                 {
@@ -291,7 +291,7 @@ test("getLineControls", async () => {
     const qrCode = (disabled) => ({
         id: "qr_code",
         icon: "qr_code",
-        classes: "paymentline_show_qr_code ms-2 ps-3",
+        classes: "paymentline_show_qr_code",
         title: "Show QR Code",
         action: "function",
         disabled,
@@ -300,13 +300,25 @@ test("getLineControls", async () => {
         id: "spinner",
         icon: "autorenew",
         iconClass: "oi-spin",
-        classes: "payment-spinner mx-2 px-3",
     };
+    const error = {
+        id: "error",
+        icon: "error",
+        iconClass: "text-warning",
+        title: "Connection error",
+    };
+    const done = (colorClass, title) => ({
+        id: "done",
+        icon: "check_circle",
+        classes: colorClass,
+        title,
+    });
+    const paymentDone = done("text-success", "Payment Successful");
     const deleteButton = {
         id: "delete",
-        icon: "close_small",
+        icon: "close",
         iconClass: "text-danger",
-        classes: "delete-button mx-2 px-3",
+        classes: "delete-button",
         title: "Delete",
         action: "function",
     };
@@ -323,15 +335,15 @@ test("getLineControls", async () => {
         waiting_scan: [spinner],
         waiting_capture: [spinner],
         waiting_cancel: [spinner],
-        unknown: [spinner],
-        done: [],
+        unknown: [error],
+        done: [paymentDone],
     };
     for (const [status, end] of Object.entries(notSelected)) {
         paymentline.payment_status = status;
         expect(controls(paymentline)).toEqual({ start: [], end });
     }
 
-    // Selected: the delete button shows when the line is deletable
+    // Selected: the delete button shows when the line is deletable, else the spinner
     order.uiState.selected_paymentline_uuid = paymentline.uuid;
     const selected = {
         pending: [deleteButton],
@@ -340,15 +352,31 @@ test("getLineControls", async () => {
         waiting_card: [deleteButton],
         waiting_scan: [deleteButton],
         waiting_capture: [deleteButton],
-        waiting_cancel: [],
+        waiting_cancel: [spinner],
         unknown: [deleteButton],
-        done: [],
+        done: [paymentDone],
     };
     for (const [status, end] of Object.entries(selected)) {
         paymentline.payment_status = status;
         expect(controls(paymentline)).toEqual({ start: [], end });
     }
     order.uiState.selected_paymentline_uuid = null;
+
+    // Done: the check mark tells forced payments and refunds apart
+    paymentline.payment_status = "done";
+    paymentline.is_forced = true;
+    expect(controls(paymentline)).toEqual({
+        start: [],
+        end: [done("text-warning", "Payment forced")],
+    });
+    paymentline.is_forced = false;
+    const amount = paymentline.amount;
+    paymentline.amount = -10;
+    expect(controls(paymentline)).toEqual({
+        start: [],
+        end: [done("text-success", "Refund Successful")],
+    });
+    paymentline.amount = amount;
 
     // QR code: enabled only while processing with a QR code
     card.payment_method_type = "external_qr";
@@ -357,7 +385,7 @@ test("getLineControls", async () => {
     expect(controls(paymentline)).toEqual({ start: [qrCode(false)], end: [spinner] });
 
     paymentline.payment_status = "done";
-    expect(controls(paymentline)).toEqual({ start: [qrCode(true)], end: [] });
+    expect(controls(paymentline)).toEqual({ start: [qrCode(true)], end: [paymentDone] });
 
     paymentline.qr_code = null;
     paymentline.payment_status = "pending";

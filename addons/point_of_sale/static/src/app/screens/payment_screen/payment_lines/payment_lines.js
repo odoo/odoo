@@ -75,26 +75,45 @@ export class PaymentScreenPaymentLines extends Component {
             controls.start.push({
                 id: "qr_code",
                 icon: "qr_code",
-                classes: "paymentline_show_qr_code ms-2 ps-3",
+                classes: "paymentline_show_qr_code",
                 title: _t("Show QR Code"),
                 action: () => this.pos.displayQrCode(line),
                 disabled: !line.qr_code || !line.isProcessing,
             });
         }
 
-        if (!line.isSelected() && line.isProcessing) {
+        if (line.payment_status === "done") {
             controls.end.push({
+                id: "done",
+                icon: "check_circle",
+                classes: line.is_forced ? "text-warning" : "text-success",
+                title: line.is_forced
+                    ? _t("Payment forced")
+                    : line.isRefund
+                    ? _t("Refund Successful")
+                    : _t("Payment Successful"),
+            });
+        } else if (line.isProcessing && !(line.isSelected() && line.isDeletable)) {
+            const control = {
                 id: "spinner",
                 icon: "autorenew",
                 iconClass: "oi-spin",
-                classes: "payment-spinner mx-2 px-3",
-            });
+            };
+
+            if (line.payment_status === "unknown") {
+                control.id = "error";
+                control.icon = "error";
+                control.iconClass = "text-warning";
+                control.title = _t("Connection error");
+            }
+
+            controls.end.push(control);
         } else if (line.isDeletable) {
             controls.end.push({
                 id: "delete",
-                icon: "close_small",
+                icon: "close",
                 iconClass: "text-danger",
-                classes: "delete-button mx-2 px-3",
+                classes: "delete-button",
                 title: _t("Delete"),
                 action: () => this.props.deleteLine(line.uuid),
             });
@@ -210,8 +229,13 @@ export class PaymentScreenPaymentLines extends Component {
             );
         }
         if (line.isProcessing) {
-            state.icon = "autorenew";
-            state.iconClass = "oi-spin";
+            if (line.payment_status === "unknown") {
+                state.icon = "error";
+                state.iconClass = "text-warning";
+            } else {
+                state.icon = "autorenew";
+                state.iconClass = "oi-spin";
+            }
         }
         return state;
     }
