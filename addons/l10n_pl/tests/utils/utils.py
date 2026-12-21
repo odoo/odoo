@@ -25,7 +25,9 @@ class FakeResponse:
 
     def raise_for_status(self):
         if self.status_code != 200:
-            raise requests.exceptions.RequestException()
+            # Mirror requests: HTTPError carries the Response so the error body
+            # (IAP code/message) stays reachable through ``err.response``.
+            raise requests.exceptions.HTTPError(response=self)
 
     def json(self):
         return json.loads(self.content.decode())
