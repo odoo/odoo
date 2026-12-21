@@ -110,40 +110,65 @@ class SaleOrderLine(models.Model):
             line.virtual_available_at_date = False
             treated |= line
 
-        qty_processed_per_product = defaultdict(lambda: 0)
-        grouped_lines = defaultdict(lambda: self.env['sale.order.line'])
         # We first loop over the SO lines to group them by warehouse and schedule
         # date in order to batch the read of the quantities computed field.
-        for line in self.filtered(lambda l: l.state in ('draft', 'sent')):
-            if not (line.product_id and line.display_qty_widget):
+        grouped_lines = defaultdict(lambda: self.env['sale.order.line'])
+        warehouse_ids_by_line = defaultdict()
+        for line in self:
+            if line.state not in ('draft', 'sent') and not (line.product_id and line.display_qty_widget):
                 continue
-            grouped_lines[(line.warehouse_id.id, line.order_id.commitment_date or line._expected_date())] |= line
+            scheduled_date = line.order_id.commitment_date or line._expected_date()
+            warehouse_ids_by_line[line] = line._get_line_warehouse_ids()
+            line.scheduled_date = scheduled_date
+            for wh in warehouse_ids_by_line[line]:
+                grouped_lines[wh, scheduled_date] |= line
 
-        for (warehouse, scheduled_date), lines in grouped_lines.items():
-            product_qties = lines.mapped('product_id').with_context(to_date=scheduled_date, warehouse_id=warehouse).read([
+        product_qty_by_warehouse_date = defaultdict(dict)
+        for (warehouse_id, scheduled_date), lines in grouped_lines.items():
+            product_qty = lines.mapped('product_id').with_context(to_date=scheduled_date, warehouse_id=warehouse_id).read([
                 'qty_available',
                 'free_qty',
                 'virtual_available',
             ])
-            qties_per_product = {
+            product_qty_by_warehouse_date[warehouse_id, scheduled_date] |= {
                 product['id']: (product['qty_available'], product['free_qty'], product['virtual_available'])
-                for product in product_qties
+                for product in product_qty
             }
-            for line in lines:
-                line.scheduled_date = scheduled_date
-                qty_available_today, free_qty_today, virtual_available_at_date = qties_per_product[line.product_id.id]
-                line.qty_available_today = qty_available_today - qty_processed_per_product[line.product_id.id]
-                line.free_qty_today = free_qty_today - qty_processed_per_product[line.product_id.id]
-                line.virtual_available_at_date = virtual_available_at_date - qty_processed_per_product[line.product_id.id]
-                line.forecast_expected_date = False
-                product_qty = line.product_uom_qty
+
+        qty_processed_per_warehouse_and_product = defaultdict(lambda: 0)
+        for line in self:
+            if line.state not in ('draft', 'sent'):
+                continue
+            line.forecast_expected_date = False
+
+            line.qty_available_today, line.free_qty_today, line.virtual_available_at_date = 0, 0, 0
+            product_qty = line.product_uom_qty
+            for warehouse_id in warehouse_ids_by_line[line]:
+                qty_available_today, free_qty_today, virtual_available_at_date = product_qty_by_warehouse_date.get((warehouse_id, line.scheduled_date), {}).get(line.product_id.id, (0, 0, 0))
+                already_processed = qty_processed_per_warehouse_and_product[warehouse_id, line.product_id]
+
+                qty_available_today -= already_processed
+                free_qty_today -= already_processed
+                virtual_available_at_date -= already_processed
+                if not (qty_available_today and free_qty_today and virtual_available_at_date):
+                    continue
+
                 if line.product_uom and line.product_id.uom_id and line.product_uom != line.product_id.uom_id:
-                    line.qty_available_today = line.product_id.uom_id._compute_quantity(line.qty_available_today, line.product_uom)
-                    line.free_qty_today = line.product_id.uom_id._compute_quantity(line.free_qty_today, line.product_uom)
-                    line.virtual_available_at_date = line.product_id.uom_id._compute_quantity(line.virtual_available_at_date, line.product_uom)
+                    line.qty_available_today = line.product_id.uom_id._compute_quantity(qty_available_today, line.product_uom)
+                    line.free_qty_today = line.product_id.uom_id._compute_quantity(free_qty_today, line.product_uom)
+                    line.virtual_available_at_date = line.product_id.uom_id._compute_quantity(virtual_available_at_date, line.product_uom)
                     product_qty = line.product_uom._compute_quantity(product_qty, line.product_id.uom_id)
-                qty_processed_per_product[line.product_id.id] += product_qty
-            treated |= lines
+                else:
+                    line.qty_available_today += qty_available_today
+                    line.free_qty_today += free_qty_today
+                    line.virtual_available_at_date += virtual_available_at_date
+
+                if product_qty:
+                    processed = min([product_qty, line.virtual_available_at_date])
+                    qty_processed_per_warehouse_and_product[warehouse_id, line.product_id] += processed
+                    product_qty -= processed
+
+            treated |= line
         remaining = (self - treated)
         remaining.virtual_available_at_date = False
         remaining.scheduled_date = False
@@ -310,6 +335,15 @@ class SaleOrderLine(models.Model):
         # Can be overriden for inter-company transactions.
         self.ensure_one()
         return self.order_id.partner_shipping_id.property_stock_customer
+
+    def _get_line_warehouse_ids(self):
+        self.ensure_one()
+        warehouse_ids = [self.warehouse_id.id]
+        rule = self.route_id and self.env['stock.rule'].search(domain=[('route_id', '=', self.route_id.id)], order='route_sequence, sequence', limit=1)
+        rule_warehouse = rule and rule.location_src_id.warehouse_id.id
+        if rule_warehouse and rule_warehouse not in warehouse_ids:
+            return [rule.location_src_id.warehouse_id.id, *warehouse_ids]
+        return warehouse_ids
 
     def _get_qty_procurement(self, previous_product_uom_qty=False):
         self.ensure_one()
