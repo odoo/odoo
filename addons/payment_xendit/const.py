@@ -108,6 +108,12 @@ PAYMENT_METHODS_MAPPING = {
     "KFH": "KFH_FPX",
 }
 
+# Mapping of payment code to the channel code to use instead when the payment method is saved, for
+# payment methods whose default channel doesn't support it.
+TOKENIZATION_CHANNELS_MAPPING = {
+    "gcash": "GCASH_LINK_AND_PAY",
+}
+
 # Mapping of transaction states to Xendit payment statuses.
 PAYMENT_STATUS_MAPPING = {
     "draft": (),

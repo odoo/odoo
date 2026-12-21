@@ -169,7 +169,7 @@
         <field name="code">gcash</field>
         <field name="provider_id" ref="payment.payment_provider_xendit"/>
         <field name="image" type="bytes" file="payment/static/img/gcash.png"/>
-        <field name="support_tokenization">False</field>
+        <field name="support_tokenization">True</field>
         <field name="supported_country_ids" eval="[Command.set([ref('base.ph')])]"/>
         <field name="supported_currency_ids" eval="[Command.set([ref('base.PHP')])]"/>
     </record>
@@ -265,7 +265,7 @@
         <field name="code">maya</field>
         <field name="provider_id" ref="payment.payment_provider_xendit"/>
         <field name="image" type="bytes" file="payment/static/img/maya.png"/>
-        <field name="support_tokenization">False</field>
+        <field name="support_tokenization">True</field>
         <field name="supported_country_ids" eval="[Command.set([ref('base.ph')])]"/>
         <field name="supported_currency_ids" eval="[Command.set([ref('base.PHP')])]"/>
     </record>
