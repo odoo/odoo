@@ -696,8 +696,10 @@ class IrActionsServer(models.Model):
     sequence_id = fields.Many2one('ir.sequence', string='Sequence to use')
     resource_ref = fields.Reference(
         string='Record', selection='_selection_target_model', inverse='_set_resource_ref')
-    selection_value = fields.Many2one('ir.model.fields.selection', string="Custom Value", ondelete='cascade',
-                                      ui_domain='[("field_id", "=", update_field_id)]', inverse='_set_selection_value')
+    selection_value = fields.Selection(
+        selection='_get_selection_value_selection', string="Custom Value",
+        compute='_compute_selection_value', inverse='_set_selection_value')
+    selection_value_options = fields.Json(compute='_compute_selection_value_options')
     property_selection = fields.Char()
 
     value_field_to_show = fields.Selection([
@@ -1354,11 +1356,31 @@ class IrActionsServer(models.Model):
             if action.resource_ref:
                 action.value = str(action.resource_ref.id)
 
+    @api.model
+    def _get_selection_value_selection(self):
+        return []
+
+    @api.depends('update_field_id')
+    def _compute_selection_value_options(self):
+        for action in self:
+            field = action.update_field_id
+            options = []
+            if field.ttype == 'selection' and field.model in self.env:
+                model_field = self.env[field.model]._fields.get(field.name)
+                if model_field:
+                    options = list(model_field._description_selection(self.env))
+            action.selection_value_options = options
+
+    @api.depends('value', 'value_field_to_show')
+    def _compute_selection_value(self):
+        for action in self:
+            action.selection_value = action.value if action.value_field_to_show == 'selection_value' else False
+
     @api.onchange('selection_value')
     def _set_selection_value(self):
         for action in self.filtered(lambda action: action.value_field_to_show == 'selection_value'):
             if action.selection_value:
-                action.value = action.selection_value.value
+                action.value = action.selection_value
 
     @api.onchange('property_selection')
     def _set_property_selection(self):
