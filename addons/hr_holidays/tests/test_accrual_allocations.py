@@ -4217,6 +4217,42 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         ])
         self.assertEqual(len(created_allocation), 2, "Another accrual allocation should be created for the employee based on their working schedule.")
 
+    @freeze_time('2026-09-01')
+    def test_accrual_allocation_from_part_time_working_schedule(self):
+        """ A part-time schedule (4 days of 8 hours, 84% of a 38 hours reference) gets the allocation
+        of its accrual plan, whatever its work rate, with the days of the plan only. """
+        reference_calendar = self.env['resource.calendar'].create({
+            'name': '38 Hours',
+            'attendance_ids': [(0, 0, {
+                'hour_from': 8,
+                'hour_to': 15.6,
+                'dayofweek': str(day),
+            }) for day in range(5)],
+        })
+        calendar = self.env['resource.calendar'].create({
+            'name': '4/5 of 40 Hours',
+            'reference_calendar_id': reference_calendar.id,
+            'attendance_ids': [(0, 0, {
+                'hour_from': 8,
+                'hour_to': 16,
+                'dayofweek': str(day),
+            }) for day in range(4)],
+            'leave_accrual_plan_id': self.accrual_plan_monthly_end.id,
+        })
+        self.assertAlmostEqual(calendar.work_time_rate, 32 / 38)
+
+        employee = self.env['hr.employee'].create({
+            'name': 'John Doe',
+            'date_version': '2026-01-01',
+            'contract_date_start': '2026-01-01',
+            'resource_calendar_id': calendar.id,
+        })
+        allocation = self.env['hr.leave.allocation'].search([('employee_id', '=', employee.id)])
+        self.assertEqual(len(allocation), 1)
+        self.assertEqual(allocation.accrual_plan_id, self.accrual_plan_monthly_end)
+        self.assertEqual(allocation.date_from, date(2026, 1, 1))
+        self.assertEqual(allocation.number_of_days, 17, "The days come from the plan only, without proration.")
+
     def test_accrual_allocation_on_yearly_anniversary_date(self):
         accrual_plan = self.dummy_accrual_plan
         accrual_plan.update({'level_ids': [(0, 0, {
