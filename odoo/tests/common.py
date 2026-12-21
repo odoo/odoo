@@ -48,6 +48,7 @@ import psutil
 import requests
 from lxml import etree, html
 from passlib.context import CryptContext
+from psycopg2.errors import ReadOnlySqlTransaction
 from requests import PreparedRequest, Session
 from urllib3.util import parse_url
 from werkzeug.exceptions import BadRequest
@@ -1337,6 +1338,12 @@ class TransactionCase(BaseCase):
         cls.registry = Registry(get_db_name())
 
         def signal_changes(cr, names):
+            if not names:
+                return
+            if cr.readonly:
+                _logger.error("Signaling on readonly transaction during tests")
+                msg = "cannot execute INSERT in a read-only transaction"
+                raise ReadOnlySqlTransaction(msg)
             if 'registry' in names:
                 if not cls.registry.ready:
                     _logger.info('Skipping signal changes during tests')
@@ -1345,7 +1352,7 @@ class TransactionCase(BaseCase):
                 cls.registry.registry_sequence += 1
                 for key, (seq, data) in cls.registry.registry_caches__.items():
                     cls.registry.registry_caches__[key] = (seq + 1, {})
-            elif names:
+            else:
                 _logger.debug('Simulating signal changes during tests')
                 for name in names:
                     cls.registry.registry_caches__[name] = (cls.registry.registry_caches__[name][0] + 1, {})
