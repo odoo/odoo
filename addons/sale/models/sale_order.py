@@ -3,6 +3,7 @@
 
 import json
 import math
+from collections import defaultdict
 from datetime import timedelta
 from itertools import groupby
 
@@ -1467,11 +1468,47 @@ class SaleOrder(models.Model):
                                 )
                             )
 
+                # Split each combo item's selected quantity into its "included" (priced as part of
+                # the combo) and "extra" (priced as a standalone product) portions, consumed in
+                # selection order: a combo item whose desired quantity exceeds its combo's included
+                # allowance is expanded into 2 entries, one line each, instead of a single line
+                # covering the whole quantity. See `_split_included_extra_qty`.
+                combo_item_by_id = {
+                    combo_item.id: combo_item
+                    for combo_item in line.product_template_id.sudo().combo_ids.combo_item_ids
+                }
+                items_by_combo = defaultdict(list)
+                for index, combo_item in enumerate(selected_combo_items):
+                    combo = combo_item_by_id[combo_item["combo_item_id"]].combo_id
+                    items_by_combo[combo].append((index, combo_item))
+                split_by_index = {}
+                for combo, items in items_by_combo.items():
+                    split_by_index.update({
+                        index: (free_qty, extra_qty)
+                        for index, free_qty, extra_qty in combo._split_included_extra_qty([
+                            (index, combo_item["selected_combo_item_qty"])
+                            for index, combo_item in items
+                        ])
+                    })
+                expanded_items = []
+                for index, combo_item in enumerate(selected_combo_items):
+                    free_qty, extra_qty = split_by_index[index]
+                    if free_qty:
+                        expanded_items.append({
+                            **combo_item,
+                            "selected_combo_item_qty": int(free_qty),
+                        })
+                    if extra_qty:
+                        expanded_items.append({
+                            **combo_item,
+                            "selected_combo_item_qty": int(extra_qty),
+                        })
+
                 # Delete any existing combo item lines.
                 delete_commands = [
                     Command.delete(linked_line.id) for linked_line in combo_item_lines
                 ]
-                # Create a new combo item line for each selected combo item.
+                # Create a new combo item line for each (expanded) selected combo item.
                 create_commands = [
                     Command.create({
                         "product_id": combo_item["product_id"],
@@ -1494,13 +1531,13 @@ class SaleOrder(models.Model):
                         "linked_line_id": line.id if line._origin else False,
                         "linked_virtual_id": line.virtual_id if not line._origin else False,
                     })
-                    for item_index, combo_item in enumerate(selected_combo_items)
+                    for item_index, combo_item in enumerate(expanded_items)
                 ]
                 # Shift any lines coming after the combo product line so that the combo item lines
                 # come first.
                 update_commands = [
                     Command.update(
-                        order_line.id, {"sequence": order_line.sequence + len(selected_combo_items)}
+                        order_line.id, {"sequence": order_line.sequence + len(expanded_items)}
                     )
                     for order_line in self.order_line
                     if order_line.sequence > line.sequence

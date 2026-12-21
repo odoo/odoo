@@ -988,9 +988,14 @@ describe("setOrderPrices", () => {
         expect(parentLine.price_subtotal).toBe(0);
         expect(parentLine.price_subtotal_incl).toBe(0);
 
-        expect(comboLine1.price_subtotal).toBe(200);
-        expect(comboLine1.price_subtotal_incl).toBe(250);
+        // comboLine1 (comboItem1, combo 1 "Chairs Combo") has `included_qty=0`: it's a pure
+        // upsell, so none of its quantity is covered by the combo product's own price. It's
+        // priced in full at its own standalone price: 300 (Wood chair) * qty 2 = 600.
+        expect(comboLine1.price_subtotal).toBe(600);
+        expect(comboLine1.price_subtotal_incl).toBe(750);
 
+        // comboLine2 (comboItem3, combo 2 "Desks Combo") has `included_qty=1`: fully covered by
+        // the combo product's own price (100), prorated: 100 * qty 2 = 200.
         expect(comboLine2.price_subtotal).toBe(200);
         expect(comboLine2.price_subtotal_incl).toBe(250);
     });

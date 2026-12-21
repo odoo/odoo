@@ -7,7 +7,15 @@ from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools import float_compare, float_is_zero, float_round, format_date, formatLang, frozendict, groupby
+from odoo.tools import (
+    float_compare,
+    float_is_zero,
+    float_round,
+    format_date,
+    formatLang,
+    frozendict,
+    groupby,
+)
 
 MARGIN_PERCENT_PRECISION = 4
 
@@ -983,28 +991,33 @@ class SaleOrderLine(models.Model):
     def _get_combo_item_display_price(self):
         """Compute the display price of this SOL's combo item.
 
-        A combo item's price is a fraction of its combo product's price (i.e. the product of type
-        `combo` which is referenced in this SOL's linked line). It is independent of the combo
-        item's product (i.e. the product referenced in this SOL). The combo's `base_price` will be
-        used to prorate the price of this combo with respect to the other combos in the combo
-        product.
+        This SOL's quantity is split into an "included" portion (within the combo choice's
+        `included_qty`) and an "extra" portion (beyond it, or the entirety of it for an optional
+        combo choice whose `included_qty` is 0):
+        - The included portion's price is a fraction of its combo product's price (i.e. the
+          product of type `combo` which is referenced in this SOL's linked line). It is
+          independent of the combo item's product (i.e. the product referenced in this SOL). The
+          combo's `base_price` is used to prorate the price of this combo with respect to the
+          other combos in the combo product.
+        - The extra portion is priced at this product's normal sale price, like a standalone
+          product, since nothing beyond `included_qty` is included in the combo product's price.
+
+        When a combo choice allows selecting more than one product (i.e. several SOLs share the
+        same combo choice), the included quota is consumed by the sibling SOLs in `sequence`
+        order, this one included: whichever SOL comes first gets priority on the included quota.
 
         Note: this method will throw if this SOL has no combo item or no linked combo product.
         """
         self.ensure_one()
 
-        # Compute the combo product's price.
-        combo_line = self._get_linked_line()
-        combo_product_price = combo_line._get_display_price_ignore_combo()
-        combo_prices = self.env["product.template"]._get_combo_choice_prices(
-            combo_line.product_template_id,
-            combo_product_price,
-            self.currency_id,
-            self.company_id,
-            self.order_id.date_order,
-        )
+        if not self.product_uom_qty:
+            return 0.0
+
+        combo = self.combo_item_id.combo_id
+        free_qty, extra_qty = self._split_combo_item_qty(combo)
+
         # Add the extra price of this combo item, as well as the extra prices of any `no_variant`
-        # attributes to the combo price.
+        # attributes, to the included portion's price.
         extra_price = self.combo_item_id.currency_id._convert(
             from_amount=self.combo_item_id.extra_price
             + self.product_id._get_no_variant_attributes_price_extra(
@@ -1014,10 +1027,56 @@ class SaleOrderLine(models.Model):
             company=self.company_id,
             date=self.order_id.date_order,
         )
-        return (
-            combo_prices[self.combo_item_id.combo_id]
-            / (self.combo_item_id.combo_id.included_qty or 1)
-        ) + extra_price
+        included_price = 0.0
+        if free_qty:
+            combo_line = self._get_linked_line()
+            combo_product_price = combo_line._get_display_price_ignore_combo()
+            combo_prices = self.env["product.template"]._get_combo_choice_prices(
+                combo_line.product_template_id,
+                combo_product_price,
+                self.currency_id,
+                self.company_id,
+                self.order_id.date_order,
+            )
+            included_price = (
+                combo_prices[combo] / (combo.included_qty or 1) + extra_price
+            ) * free_qty
+
+        extra_price_total = 0.0
+        if extra_qty:
+            # Priced like a standalone product: no combo-specific `extra_price` applies here.
+            extra_price_total = self._get_display_price_ignore_combo() * extra_qty
+
+        return (included_price + extra_price_total) / self.product_uom_qty
+
+    def _split_combo_item_qty(self, combo):
+        """Split this combo item line's quantity into its "included" (free) and "extra" (priced
+        at the product's normal sale price) portions.
+
+        Sibling lines selecting items from the same combo choice are processed in `sequence`
+        order: each one consumes as much of the combo choice's `included_qty` allowance as it
+        can, in turn, before any later sibling.
+
+        :param product.combo combo: The combo choice this SOL's combo item belongs to.
+        :rtype: tuple(float, float)
+        :return: The (included, extra) quantities.
+        """
+        self.ensure_one()
+        # `self` is always one of its own siblings, regardless of whether `_get_linked_lines()`
+        # manages to find it back (e.g. it may not, while this line is being recomputed as part of
+        # an onchange, if `self` isn't yet reachable from `self.order_id.order_line`).
+        siblings = (
+            (self | self._get_linked_line()._get_linked_lines())
+            .filtered(lambda line: line.combo_item_id.combo_id == combo)
+            .sorted("sequence")
+        )
+        for line, free_qty, extra_qty in combo._split_included_extra_qty([
+            (line, line.product_uom_qty) for line in siblings
+        ]):
+            if line == self:
+                return free_qty, extra_qty
+        # `self` should always be among its own siblings; this is a defensive fallback.
+        return 0.0, self.product_uom_qty
 
     @api.depends("product_id", "product_uom_id", "product_uom_qty")
     def _compute_discount(self):
@@ -2037,9 +2096,9 @@ class SaleOrderLine(models.Model):
             combo_line_vals = vals_by_line.get(line.linked_line_id)
             if combo_line_vals:
                 # Keep an existing virtual id, other item lines may use it.
-                if not combo_line_vals.get('virtual_id'):
-                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
-                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+                if not combo_line_vals.get("virtual_id"):
+                    combo_line_vals["virtual_id"] = str(uuid.uuid4())
+                vals["linked_virtual_id"] = combo_line_vals["virtual_id"]
         return vals_list
 
     def write(self, vals):
@@ -2146,12 +2205,12 @@ class SaleOrderLine(models.Model):
                 ) + Markup("<br/>")
                 if line.product_id.type == "consu":
                     msg += self.env._(
-                        "Delivered Quantity: %s", formatLang(self.env, line.qty_delivered, dp="Product Unit")
-                    ) + Markup(
-                        "<br/>"
-                    )
+                        "Delivered Quantity: %s",
+                        formatLang(self.env, line.qty_delivered, dp="Product Unit"),
+                    ) + Markup("<br/>")
                 msg += self.env._(
-                    "Invoiced Quantity: %s", formatLang(self.env, line.qty_invoiced, dp="Product Unit")
+                    "Invoiced Quantity: %s",
+                    formatLang(self.env, line.qty_invoiced, dp="Product Unit"),
                 ) + Markup("<br/>")
             msg += Markup("</ul>")
             order.message_post(body=msg)

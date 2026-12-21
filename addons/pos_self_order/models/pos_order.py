@@ -566,7 +566,8 @@ class PosOrder(models.Model):
 
     def _compute_combo_price(self, parent_line):
         """
-        This method is a python version of odoo/addons/point_of_sale/static/src/app/models/utils/compute_combo_items.js
+        This method is a python version of
+        odoo/addons/point_of_sale/static/src/app/models/accounting/product_template_accounting.js:getComboPrice
         It is used to compute the price of combo items on the server side when an order is received from
         the POS frontend. In an accounting perspective, isn't correct but we still waiting the combo
         computation from accounting side.
@@ -626,30 +627,30 @@ class PosOrder(models.Model):
             total_price = price_unit + price_extra + child.combo_item_id.extra_price
             child.price_unit = total_price
 
-        extra_original_total = 0
-        if remaining_total and child_line_extra:
-            extra_original_total = sum(
-                line.combo_item_id.combo_id.base_price * line.qty
-                for line in child_line_extra
-            ) or 1
-
+        # Quantity beyond a combo choice's `included_qty` is priced like a standalone product, at
+        # its own normal sale price — no combo-specific `extra_price`, proration, or
+        # `combo.base_price` placeholder applies, since nothing beyond `included_qty` is covered
+        # by the combo product's own price.
         for index, child in enumerate(child_line_extra):
-            combo_item = child.combo_item_id
-            price_unit = currency.round(combo_item.combo_id.base_price)
+            qty_per_line = (
+                child.qty / child.combo_parent_id.qty if child.combo_parent_id.qty else child.qty
+            )
+            price_unit = currency.round(
+                self.pricelist_id._get_product_price(child.product_id, qty_per_line)
+            )
 
-            if extra_original_total:
-                remaining_proportion = currency.round(
-                    combo_item.combo_id.base_price * parent_lst_price / extra_original_total
-                )
-                price_unit += remaining_proportion
-                remaining_total -= remaining_proportion * child.qty
-
-                if index == len(child_line_extra) - 1:
-                    price_unit += remaining_total / child.qty
+            if index == len(child_line_extra) - 1 and remaining_total:
+                # No mandatory combo choice claimed the combo product's own price (e.g. every
+                # combo choice on this product is optional/upsell, so `child_line_free` was
+                # empty): fold what's left onto the last extra line instead of silently dropping
+                # it. The combo product's own line always carries a price of 0, so its price must
+                # always be recovered somewhere among its children.
+                price_unit += remaining_total / child.qty
+                remaining_total = 0
 
             selected_attributes = child.attribute_value_ids
             price_extra = sum(attr.price_extra for attr in selected_attributes)
-            total_price = price_unit + price_extra + child.combo_item_id.extra_price
+            total_price = price_unit + price_extra
             child.price_unit = total_price
 
         # The whole combo price is carried by the child lines, the parent line is always free.

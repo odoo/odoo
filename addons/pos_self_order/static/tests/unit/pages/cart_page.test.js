@@ -192,8 +192,13 @@ test("getPrice", async () => {
     expect(comp.getPrice(line2)).toBe(250);
 
     // For combo parent line
+    // comboItem1 (combo 1, `included_qty=0`, pure upsell): priced standalone at 300 (Wood
+    // chair) * qty 2 = 600 excl. tax -> 750 incl. tax (25%).
+    // comboItem3 (combo 2, `included_qty=1`): fully covered by the combo product's own price
+    // (100), prorated -> 200 excl. tax -> 250 incl. tax.
+    // Total displayed (tax included): 750 + 250 = 1000.
     const parentLine = await addComboProduct(store);
-    expect(comp.getPrice(parentLine)).toBe(500);
+    expect(comp.getPrice(parentLine)).toBe(1000);
 });
 
 test("add note button is not shown in kiosk mode", async () => {

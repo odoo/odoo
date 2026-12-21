@@ -121,15 +121,30 @@ export async function clearSelectedComboItems(comboLineRecord) {
 
 /**
  * Build the selected-combo-items payload for the provided combo line, from its linked lines.
+ *
+ * A combo item whose selected quantity exceeded its combo's included allowance is split across 2
+ * linked lines (one priced as part of the combo, one as a standalone product, see
+ * `sale_order.py:_onchange_order_line`): they're merged back here into a single selected quantity,
+ * since the configurator only has one quantity selector per combo item.
  */
 export async function getSelectedComboItems(orm, comboLineRecord, edit) {
     const comboItemLineRecords = getLinkedSaleOrderLines(comboLineRecord)
         .filter(record => !!record.data.combo_item_id);
-    return Promise.all(comboItemLineRecords.map(async record => ({
-        id: record.data.combo_item_id?.id,
-        no_variant_ptav_ids: edit ? getNoVariantPtavIds(record.data) : [],
-        custom_ptavs: edit ? await getCustomPtavs(orm, record.data) : [],
-        quantity: record.data.selected_combo_item_qty,
+
+    const recordsByComboItemId = new Map();
+    for (const record of comboItemLineRecords) {
+        const id = record.data.combo_item_id?.id;
+        if (!recordsByComboItemId.has(id)) {
+            recordsByComboItemId.set(id, []);
+        }
+        recordsByComboItemId.get(id).push(record);
+    }
+
+    return Promise.all([...recordsByComboItemId.entries()].map(async ([id, records]) => ({
+        id,
+        no_variant_ptav_ids: edit ? getNoVariantPtavIds(records[0].data) : [],
+        custom_ptavs: edit ? await getCustomPtavs(orm, records[0].data) : [],
+        quantity: records.reduce((total, record) => total + record.data.selected_combo_item_qty, 0),
     })));
 }
 

@@ -775,14 +775,19 @@ test("test_combo_no_free_item: combo with all upsell items (no free qty)", async
     await Utils.selectComboItem("Combo Product 1");
     await Utils.selectComboItem("Combo Product 2");
     await Utils.selectComboItem("Combo Product 3");
-    await waitFor('.modal div.h3:contains("72.00")');
+    // Every item here is "extra" (all 3 combos are upsell, `qtyFree: 0`): priced at each
+    // product's own real price (10 + 11 + 16 = 37), not the combo's `base_price` placeholder
+    // (which would have given a flat 3 * 10 = 30). 40 (Office Combo) + 37 = 77.
+    await waitFor('.modal div.h3:contains("77.00")');
     await Utils.selectComboItem("Combo Product 4");
     await Utils.selectComboItem("Combo Product 5");
-    await waitFor('.modal div.h3:contains("114.00")');
+    // + Combo Product 4 (20) + Combo Product 5 (25) = 77 + 45 = 122.
+    await waitFor('.modal div.h3:contains("122.00")');
     await Utils.selectComboItem("Combo Product 6");
     await Utils.selectComboItem("Combo Product 7");
     await Utils.selectComboItem("Combo Product 8");
-    await waitFor('.modal div.h3:contains("209.00")');
+    // + Combo Product 6 (30) + Combo Product 7 (32) + Combo Product 8 (40) = 122 + 102 = 224.
+    await waitFor('.modal div.h3:contains("224.00")');
     await Utils.confirmCombo();
     expect(Utils.hasOrderline({ productName: "Office Combo" })).toBe(true);
     await Utils.clickPayButton();
