@@ -337,6 +337,28 @@ class TestPeppolMessage(TestPeppolMessageCommon):
         self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
         self.assertEqual(move.peppol_move_state, 'done')
 
+    def test_sent_invoice_not_sent_again(self):
+        """Test that resetting to draft and reposting does not resend the invoice via Peppol"""
+
+        move = self.create_move(self.valid_partner)
+        move.action_post()
+        self.create_send_and_print(move).action_send_and_print()
+        self.env['account_edi_proxy_client.user']._cron_peppol_get_message_status()
+        self.assertEqual(move.peppol_move_state, 'done')
+        first_uuid = move.peppol_message_uuid
+
+        # the reset to draft detaches the XML
+        move.button_draft()
+        move.action_post()
+        self.env.invalidate_all()
+
+        # a second send would get another uuid
+        with patch.object(self.env.registry['account_edi_proxy_client.user'], '_call_peppol_proxy') as proxy:
+            proxy.return_value = {'messages': [{'message_uuid': FAKE_UUID[1]}]}
+            self.env['account.move.send']._generate_and_send_invoices(move, sending_methods=['peppol'])
+        self.assertEqual(move.peppol_message_uuid, first_uuid)
+        self.assertEqual(move.peppol_move_state, 'done')
+
     def test_send_success_message(self):
         # should be able to send valid invoices correctly
         # attachment should be generated

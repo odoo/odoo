@@ -269,7 +269,7 @@ class AccountMoveSend(models.AbstractModel):
         to_lock_peppol_invoices = self.env['account.move']
         for invoice, invoice_data in invoices_data.items():
             partner = invoice.partner_id.commercial_partner_id.with_company(invoice.company_id)
-            if 'peppol' in invoice_data['sending_methods']:
+            if 'peppol' in invoice_data['sending_methods'] and not invoice.peppol_is_sent:
                 network_name = invoice.company_id._get_einvoicing_network_name()
                 if not partner.peppol_eas or not partner.peppol_endpoint:
                     invoice.peppol_move_state = 'error'
