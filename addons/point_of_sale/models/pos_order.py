@@ -1740,6 +1740,14 @@ class PosOrder(models.Model):
         data = self._prepare_account_move_line_data_for_rounding(invoice)
         with self.env['account.move']._check_balanced({'records': invoice}):
             invoice.with_context(linked_to_pos=True, skip_invoice_sync=True).line_ids = data
+            balance_diff = invoice.company_currency_id.round(sum(invoice.line_ids.mapped('balance')))
+            if (
+                balance_diff
+                and invoice.currency_id != invoice.company_currency_id
+                and invoice.currency_id.is_zero(sum(invoice.line_ids.mapped('amount_currency')))
+            ):
+                term_line = invoice.line_ids.filtered(lambda line: line.display_type == 'payment_term')[:1]
+                term_line.with_context(skip_invoice_sync=True).balance -= balance_diff
 
         # Set account_move before _post() so that invoice.pos_order_ids is
         # populated when stock_account computes COGS via _get_cogs_value()
