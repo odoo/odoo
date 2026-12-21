@@ -662,6 +662,40 @@ class TestMrpByProduct(common.TransactionCase):
             {'quantity': 10.0, 'state': 'done'},
         ])
 
+    def test_add_byproduct_and_kit_component_to_confirmed_mo(self):
+        """ Add a kit component and a by-product already produced by the MO with another cost share
+        to a confirmed MO: each by-product move keeps its own cost share. """
+        self.env.user.group_ids = [Command.link(self.ref('mrp.group_mrp_byproducts'))]
+        finished_product, kit, component = self.env['product.product'].create([{
+            'name': name,
+        } for name in ('Finished Product', 'Kit', 'Component')])
+        self.MrpBom.create([{
+            'product_tmpl_id': finished_product.product_tmpl_id.id,
+            'bom_line_ids': [Command.create({'product_id': self.product_c_id})],
+            'byproduct_ids': [Command.create({'product_id': self.product_b.id, 'cost_share': 10})],
+        }, {
+            'product_tmpl_id': kit.product_tmpl_id.id,
+            'type': 'phantom',
+            'bom_line_ids': [Command.create({'product_id': component.id})],
+        }])
+        mo = self.env['mrp.production'].create({'product_id': finished_product.id})
+        mo.action_confirm()
+        mo.action_toggle_is_locked()
+
+        with Form(mo) as mo_form:
+            with mo_form.move_raw_ids.new() as raw_move:
+                raw_move.product_id = kit
+                raw_move.product_uom_qty = 1
+            with mo_form.move_byproduct_ids.new() as byproduct_move:
+                byproduct_move.product_id = self.product_b
+                byproduct_move.product_uom_qty = 1
+                byproduct_move.cost_share = 20
+        self.assertEqual(mo.move_raw_ids.product_id.ids, [self.product_c_id, component.id])
+        self.assertRecordValues(mo.move_byproduct_ids.sorted('id'), [
+            {'product_id': self.product_b.id, 'product_uom_qty': 1.0, 'cost_share': 10.0},
+            {'product_id': self.product_b.id, 'product_uom_qty': 1.0, 'cost_share': 20.0},
+        ])
+
     def test_bom_count_with_active_and_archived_byproduct_boms(self):
         """ Check that `bom_count` includes the BoMs producing the product as a by-product,
         and that archived BoMs are only counted when `active_test` is disabled. """

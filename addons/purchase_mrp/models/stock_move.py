@@ -16,9 +16,38 @@ class StockMove(models.Model):
             if move.bom_line_id and move.bom_line_id.bom_id.type == 'phantom':
                 move.packaging_uom_id = move.product_uom
 
+    def _get_kit_cost_share_and_qty(self, kit, kit_qty, kit_uom):
+        """ Return the cost share and the quantity, in the product unit, of this move's bom line in
+        ``kit_qty`` ``kit``, or zeros if the bom line is not found in the kit BoM """
+        self.ensure_one()
+        bom = self.bom_line_id.bom_id
+        if bom.product_id == kit or (not bom.product_id and bom.product_tmpl_id == kit.product_tmpl_id):
+            # The bom line is directly in the kit bom, so it gives the only row of this move
+            factor = kit_uom._compute_quantity(kit_qty, bom.product_uom_id, round=False) / bom.product_qty
+            qty = self.bom_line_id.product_uom_id.round(self.bom_line_id.product_qty * factor, rounding_method='UP')
+            kit_lines = [{'qty': qty, 'line_cost_share': self.cost_share}]
+        else:
+            kit_bom = self.env['mrp.bom']._bom_find(kit, company_id=self.company_id.id, bom_type='phantom')[kit]
+            if not kit_bom:
+                return 0.0, 0.0
+            factor = kit_uom._compute_quantity(kit_qty, kit_bom.product_uom_id, round=False) / kit_bom.product_qty
+            _dummy, exploded_lines = kit_bom.explode(kit, factor)
+            # A bom line exploded several times (e.g. a sub-kit used twice) is received in one move
+            kit_lines = [line_data for bom_line, line_data in exploded_lines if bom_line == self.bom_line_id]
+            if not kit_lines:
+                return 0.0, 0.0
+        cost_share = sum(line_data['line_cost_share'] for line_data in kit_lines)
+        component_qty = sum(line_data['qty'] for line_data in kit_lines)
+        return cost_share, self.bom_line_id.product_uom_id._compute_quantity(component_qty, self.product_id.uom_id, round=False)
+
     def _get_cost_ratio(self, quantity):
         self.ensure_one()
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
+            line = self.purchase_line_id
+            cost_share, component_qty = self._get_kit_cost_share_and_qty(line.product_id, line.product_qty, line.product_uom_id)
+            if component_qty:
+                purchase_qty = line.product_uom_id._compute_quantity(line.product_qty, line.product_id.uom_id, round=False)
+                return (cost_share / 100) * purchase_qty * quantity / component_qty
             uom_quantity = self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
             if not self.product_id.uom_id.is_zero(uom_quantity):
                 unit_kit_purchase = 1
@@ -48,12 +77,21 @@ class StockMove(models.Model):
     def _get_value_from_bill(self, aml):
         value = super()._get_value_from_bill(aml)
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
-            value *= (self.cost_share / 100)
+            cost_share, component_qty = self._get_kit_cost_share_and_qty(aml.product_id, aml.quantity, aml.product_uom_id)
+            if component_qty:
+                value *= (cost_share / 100)
+            else:
+                value *= (self.cost_share / 100)
         return value
 
     def _get_quantity_from_bill(self, aml, quantity):
         self.ensure_one()
         if self.bom_line_id.bom_id.type == "phantom" and self.purchase_line_id.product_id != self.product_id:
+            if aml.product_uom_id.is_zero(aml.quantity):
+                return 0.0
+            _cost_share, component_qty = self._get_kit_cost_share_and_qty(aml.product_id, aml.quantity, aml.product_uom_id)
+            if component_qty:
+                return component_qty
             return aml.product_uom_id._compute_quantity(quantity, self.product_id.uom_id)
         return super()._get_quantity_from_bill(aml, quantity)
 
@@ -67,6 +105,12 @@ class StockMove(models.Model):
         res = super()._merge_moves_fields()
         if not self.env.context.get('merge_extra'):
             res['cost_share'] = sum(self.mapped('cost_share'))
+            kit = self.purchase_line_id.product_id
+            if self.bom_line_id.bom_id.type == 'phantom' and kit and kit != self.product_id:
+                # A cost share is a percentage of one kit and does not add up over more kits
+                cost_share, component_qty = self[0]._get_kit_cost_share_and_qty(kit, 1, kit.uom_id)
+                if component_qty:
+                    res['cost_share'] = cost_share
         return res
 
     def _get_valuation_price_and_qty(self, related_aml, to_curr):
