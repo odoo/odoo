@@ -585,6 +585,25 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(self.po.picking_ids.move_ids[1].product_uom_qty, 2, "The amount of the kit components must be updated when changing the quantity of the kit.")
         self.assertEqual(self.po.picking_ids.move_ids[2].product_uom_qty, 6, "The amount of the kit components must be updated when changing the quantity of the kit.")
 
+    def test_purchase_mrp_kit_qty_change_in_dozens(self):
+        """ Buy a dozen kits, then raise the line to two dozens: the receipt holds the components of two
+        dozens, and two dozens are received once it is validated. """
+        purchase_order = self.env['purchase.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({'product_id': self.kit_1.id, 'product_qty': 1, 'product_uom_id': self.uom_dozen.id})],
+        })
+        purchase_order.button_confirm()
+
+        purchase_order.order_line.product_qty = 2
+        self.assertRecordValues(purchase_order.picking_ids.move_ids.sorted('id'), [
+            {'product_id': self.component_a.id, 'product_uom_qty': 48.0, 'state': 'assigned'},
+            {'product_id': self.component_b.id, 'product_uom_qty': 24.0, 'state': 'assigned'},
+            {'product_id': self.component_c.id, 'product_uom_qty': 72.0, 'state': 'assigned'},
+        ])
+
+        purchase_order.picking_ids.button_validate()
+        self.assertEqual(purchase_order.order_line.qty_received, 2.0)
+
     def test_procurement_with_preferred_route(self):
         """
         3-steps receipts. Suppose a product that has both buy and manufacture
