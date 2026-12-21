@@ -290,6 +290,7 @@ class EventRegistration(models.Model):
 
         registrations = super().create(vals_list)
         registrations._update_mail_schedulers()
+        registrations._subscribe_event_responsible()
         return registrations
 
     def write(self, vals):
@@ -445,6 +446,20 @@ class EventRegistration(models.Model):
             "lang": "{{ object.event_id.lang or object.partner_id.lang }}",
             "use_default_to": True,
         }
+
+    def _subscribe_event_responsible(self):
+        """ Add the event responsible as follower of registrations, subscribed to
+        Discussions only, so that they are notified of attendee replies and nothing else. """
+        discussion_subtype_ids = self.env.ref('mail.mt_comment').ids
+        Followers = self.env['mail.followers'].sudo()
+        for responsible, registrations in self.sudo().grouped(lambda r: r.event_id.user_id.partner_id).items():
+            if not responsible:
+                continue
+            Followers._insert_followers(
+                self._name, registrations.ids, responsible.ids,
+                subtypes={responsible.id: discussion_subtype_ids},
+                check_existing=True, existing_policy='skip',
+            )
 
     def _message_compute_subject(self):
         if self.name:
