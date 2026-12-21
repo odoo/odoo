@@ -80,7 +80,7 @@ class YunshuiClient:
     def ensure_ready(self):
         if not self.company._l10n_cn_edi_is_ready():
             raise UserError(self.company.env._(
-                "Yunshui is not set up for %(company)s: Tax ID, Identity Code and Platform Code are required.",
+                "The Aisino Yunshui settings of %(company)s are incomplete. Fill in the company's Tax ID, and the Identity Code and Platform Code in Settings → Accounting → E-Fapiao.",
                 company=self.company.name,
             ))
 
@@ -108,7 +108,7 @@ class YunshuiClient:
         if result.get('nsrsbh'):
             return 'ok'
         raise UserError(self.company.env._(
-            "Yunshui could not confirm tax-bureau session status. Please complete 'Tax Bureau Login' and retry.",
+            "Log in to the tax bureau first (Settings → Accounting → E-Fapiao → Tax Bureau Login), then send the invoice again.",
         ))
 
     def test_connection(self):
@@ -130,7 +130,7 @@ class YunshuiClient:
         return {
             'state': 'failed',
             'error': self.company.env._(
-                "Yunshui refused the fapiao (%(code)s): %(message)s",
+                "The fapiao was refused (%(code)s): %(message)s. Reset the invoice to draft, correct it as the message says, then send again.",
                 code=code,
                 message=message,
             ),
@@ -144,7 +144,7 @@ class YunshuiClient:
         return {
             'state': 'failed',
             'error': self.company.env._(
-                "Yunshui failed to issue the fapiao (%(code)s): %(message)s",
+                "The fapiao failed to be issued (%(code)s): %(message)s. Reset the invoice to draft, correct it as the message says, then send again.",
                 code=code,
                 message=response.get('message') or '',
             ),
@@ -182,7 +182,7 @@ class YunshuiClient:
             ), None):
                 return self._red_form_result(self._h5(RED_FORM_DETAIL, {'uuid': form['uuid'], 'xhf_nsrsbh': self.tax_no}))
             raise UserError(self.company.env._(
-                "The tax bureau doesn't offer fapiao %(fapiao)s for a red form: it may already be reversed.",
+                "The tax bureau doesn't allow a red form for fapiao %(fapiao)s; it may already be reversed. Check it in the e-tax portal.",
                 fapiao=fapiao_no,
             ))
         form = self._h5(RED_FORM_INIT, {
@@ -293,7 +293,10 @@ class YunshuiClient:
                 payload['reloginflag'] = 'true'
         result = self._call(LOGIN, payload)
         if str(result.get('step_code') or '') == '6':
-            raise UserError(result.get('message') or self.company.env._("Yunshui login failed."))
+            raise UserError(result.get('message') or self.company.env._(
+                "Login to the tax bureau failed. Check your Yunshui username in your preferences, "
+                "and its e-tax account in Aisino Yunshui, then try again.",
+            ))
         return result
 
     def _submit(self, payload):
@@ -447,7 +450,7 @@ class YunshuiClient:
             self._check_session(e.code, e.msg)
             raise
         if answer.get('code') == 'N':
-            raise UserError(answer.get('message') or self.company.env._("The tax bureau refused the request."))
+            raise UserError(answer.get('message') or self.company.env._("The tax bureau refused the request without giving a reason. Try again later, or check in the e-tax portal."))
         return answer
 
     def _https_url(self, url):
@@ -480,11 +483,11 @@ class YunshuiClient:
                 body = _read_capped(response, MAX_RESPONSE_BYTES)
         except requests.ConnectTimeout as e:
             _logger.warning("Yunshui %s failed for company %s: %s", interface_code, self.company.vat, e)
-            raise UserError(self.company.env._("Could not reach Yunshui. Please try again later.")) from e
+            raise UserError(self.company.env._("Aisino Yunshui can't be reached right now. Try again in a few minutes.")) from e
         except requests.RequestException as e:
             # The request may have gone through: only a query can tell.
             _logger.warning("Yunshui %s failed for company %s: %s", interface_code, self.company.vat, e)
-            raise L10nCnEdiProviderUnreachable(self.company.env._("Yunshui did not answer. Please try again later.")) from e
+            raise L10nCnEdiProviderUnreachable(self.company.env._("Aisino Yunshui didn't answer in time. Try again in a few minutes.")) from e
         try:
             return sm4_envelope.verify_and_decrypt(
                 _load_response(body),
@@ -494,11 +497,11 @@ class YunshuiClient:
         except (ValueError, sm4_envelope.MalformedEnvelope) as e:
             _logger.warning("Yunshui %s sent an unreadable response for company %s: %s", interface_code, self.company.vat, e)
             raise L10nCnEdiProviderUnreachable(self.company.env._(
-                "Yunshui sent a response Odoo could not read. Please try again later.",
+                "Aisino Yunshui sent an unreadable answer. Try again in a few minutes; if it keeps happening, contact Aisino.",
             )) from e
         except sm4_envelope.YunshuiProtocolError as e:
             raise YunshuiProviderError(e.code, e.msg, self.company.env._(
-                "Yunshui protocol error %(code)s: %(message)s",
+                "Aisino Yunshui returned an error (%(code)s): %(message)s. Check the E-Fapiao settings; if it keeps happening, contact Aisino.",
                 code=e.code,
                 message=e.msg,
             )) from e
@@ -510,7 +513,7 @@ class YunshuiClient:
             return {
                 'state': 'failed',
                 'error': self.company.env._(
-                    "Yunshui could not reconcile duplicate order %(serial)s (%(code)s).",
+                    "Fapiao request %(serial)s was already sent once, but its result isn't available (%(code)s). Send the invoice again in a few minutes.",
                     serial=serial_no,
                     code=e.code,
                 ),
@@ -531,16 +534,14 @@ class YunshuiClient:
 
     def _verify_error(self):
         return self.company.env._(
-            "The tax bureau asks the drawer of %(company)s for real-person authentication (实人认证), "
-            "which Odoo can't do yet: complete it in the Aisino Yunshui portal, then send the invoices again.",
-            company=self.company.name,
+            "The tax bureau asks you for a face check (实人认证). Complete it in the Aisino Yunshui portal, then send again.",
         )
 
     def _login_error(self, code, message):
         if code == '1102':
             return self._verify_error()
         return self.company.env._(
-            "Yunshui requires tax-bureau login: %(message)s",
+            "The tax bureau asks you to log in again: %(message)s. Log in, then send again.",
             message=message,
         )
 

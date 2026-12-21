@@ -57,11 +57,11 @@ class ResCompany(models.Model):
     def _l10n_cn_edi_action_login(self, invoices=None):
         self.ensure_one()
         if self not in self.env.user.company_ids:
-            raise UserError(self.env._("You cannot operate Yunshui login for this company."))
+            raise UserError(self.env._("You don't have access to this company, so you can't log it in to the tax bureau."))
         client = self._l10n_cn_edi_get_client()
         client.ensure_ready()
         if invoices and invoices.filtered(lambda move: move.company_id != self):
-            raise UserError(self.env._("Invoices must belong to the selected company."))
+            raise UserError(self.env._("These invoices belong to another company. Switch to that company to log in."))
         try:
             session_state = client.get_session_state()
         except UserError:

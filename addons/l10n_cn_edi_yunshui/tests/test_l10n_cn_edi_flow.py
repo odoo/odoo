@@ -158,7 +158,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual(
             self._issue(invoice),
-            "Too long for the tax bureau: Customer name (at most 100 characters), Customer address (at most 140 characters)",
+            "Some texts are too long for the fapiao: Customer name (at most 100 characters), Customer address (at most 140 characters).",
         )
         self.assertNotIn('issue', [method for method, _args in self.client.calls])
 
@@ -203,7 +203,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         errors = self.env['account.move.send']._l10n_cn_edi_issue_invoices(broken + invoice)
 
-        self.assertEqual(errors, {broken: f"Missing Tax Category Code on line: {broken.invoice_line_ids.product_id.name}"})
+        self.assertEqual(errors, {broken: f"Line {broken.invoice_line_ids.product_id.name} has no Tax Category Code. Set it on the product (General Information tab) or on the invoice line, then send again."})
         self.assertEqual((broken + invoice).mapped('l10n_cn_edi_state'), ['not_sent', 'issued'])
 
     def test_invoice_errors_come_before_the_login(self):
@@ -211,7 +211,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         invoice.invoice_line_ids.l10n_cn_tax_category_id = False
         self.responses['get_session_state'] = 'login'
 
-        self.assertEqual(self._issue(invoice), f"Missing Tax Category Code on line: {invoice.invoice_line_ids.product_id.name}")
+        self.assertEqual(self._issue(invoice), f"Line {invoice.invoice_line_ids.product_id.name} has no Tax Category Code. Set it on the product (General Information tab) or on the invoice line, then send again.")
         self.assertFalse(self.client.calls)
 
     def test_special_fapiao_needs_the_customer_tax_id(self):
@@ -219,7 +219,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         invoice.l10n_cn_edi_invoice_type_code = '01'
         self.assertEqual(
             invoice._l10n_cn_edi_check_invoice(),
-            [f"A special fapiao (专票) needs the customer's Tax ID: {self.partner_a.name} has none."],
+            [f"A special fapiao (专票) needs the customer's Tax ID. Add it on the contact {self.partner_a.name}, then send again."],
         )
 
         self.partner_a.vat = '91310115MA1K39423D'
@@ -233,7 +233,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual(
             wizard.alerts['l10n_cn_edi_invalid_invoices']['message'],
-            f"Missing Tax Category Code on line: {invoice.invoice_line_ids.product_id.name}",
+            f"Line {invoice.invoice_line_ids.product_id.name} has no Tax Category Code. Set it on the product (General Information tab) or on the invoice line, then send again.",
         )
 
     def test_send_dialog_lists_the_invoices_that_cannot_be_issued(self):
@@ -244,7 +244,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         wizard = self.create_send_and_print(invoices)
 
         alert = wizard.alerts['l10n_cn_edi_invalid_invoices']
-        self.assertEqual(alert['message'], f"The e-Fapiao of these invoices can't be issued as they are: {broken.name}")
+        self.assertEqual(alert['message'], f"These invoices can't be issued as they are: {broken.name}. Open them to see what to fix.")
         self.assertEqual(alert['action']['res_id'], broken.id)
 
     def test_issue_failure_is_recorded(self):
@@ -307,7 +307,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         doc = self._fapiao(invoice)
         self.assertEqual(invoice.l10n_cn_edi_state, 'sent')
         self.assertTrue(doc.sent_date)
-        with self.assertRaisesRegex(UserError, 'cannot reset this document to draft'):
+        with self.assertRaisesRegex(UserError, "can't be reset to draft"):
             invoice.button_draft()
 
         self.responses['query_invoice'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
@@ -448,7 +448,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual(invoices_data[invoice]['error'], {
             'error_title': "Error when issuing the e-Fapiao:",
-            'errors': ["The e-Fapiao is still being issued by the tax bureau. Try again once it is issued."],
+            'errors': ['The fapiao is still being issued by the tax bureau. Wait a few minutes, then try again.'],
             'retry': True,
         })
 
@@ -540,7 +540,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             {'price_unit': 100.0, 'tax_ids': self._sale_tax(3).ids},
         ])
 
-        self.assertEqual(invoice._l10n_cn_edi_check_invoice(), ["All the lines of a fapiao must have the same Reduced Tax Code, or none."])
+        self.assertEqual(invoice._l10n_cn_edi_check_invoice(), ["All lines must have the same reduced rate (减按), or none. Put the lines with a different reduced rate, or with a normal rate, on a separate invoice."])
 
     def test_line_discount_is_sent_as_a_discount_row(self):
         tax = self._sale_tax(13, price_include_override='tax_included')
@@ -587,7 +587,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.company_data['company'].tax_calculation_rounding_method = 'round_globally'
 
         self.assertEqual(invoice._l10n_cn_edi_check_invoice(), [
-            "A fapiao computes the tax of each line: set the Rounding Method to Round per Line in the Accounting settings.",
+            "E-Fapiao needs taxes rounded per line. Set Rounding Method to Round per Line in Settings → Accounting → Taxes, then send again.",
         ])
 
     def test_each_line_carries_its_rate_and_zero_rate_flag(self):
@@ -649,7 +649,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             ],
         })
 
-        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'Global negative lines spanning multiple tax groups are not supported')
+        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'can only be sent when all lines have the same tax')
 
     def test_prepare_lines_rejects_multiple_taxes(self):
         extra_tax = self.env['account.tax'].create({
@@ -661,7 +661,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         })
         invoice = self.init_invoice('out_invoice', partner=self.partner_a, products=self.product_a, taxes=self.tax_sale_a + extra_tax)
 
-        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'Only one percentage tax is supported')
+        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'has more than one tax')
 
     def test_prepare_lines_rejects_non_percent_tax(self):
         fixed_tax = self.env['account.tax'].create({
@@ -673,7 +673,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         })
         invoice = self.init_invoice('out_invoice', partner=self.partner_a, products=self.product_a, taxes=fixed_tax)
 
-        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'Only one percentage tax is supported')
+        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'has more than one tax')
 
     def test_prepare_lines_rejects_cross_tax_group_global_discount(self):
         extra_tax = self.env['account.tax'].create({
@@ -693,7 +693,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             ],
         })
 
-        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'Global negative lines spanning multiple tax groups are not supported')
+        self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'can only be sent when all lines have the same tax')
 
     def test_free_gift_is_a_full_discount_row(self):
         tax = self._sale_tax(13, price_include_override='tax_included')
@@ -727,9 +727,9 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         errors = '\n'.join(invoice._l10n_cn_edi_check_invoice())
 
         for error in [
-            'Line Gift: a fapiao line needs a unit price',
+            "Line Gift: the unit price can't be 0",
             'reversed by RINV',
-            "can't show a cash rounding",
+            "Cash rounding can't be shown on a fapiao",
             "a cash discount doesn't reduce VAT",
         ]:
             self.assertIn(error, errors)
@@ -744,7 +744,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         with freeze_time('2026-10-02'):
             invoice.invalidate_recordset(['l10n_cn_edi_date_warning'])
-            self.assertIn("Invoice Date is not today", invoice.l10n_cn_edi_date_warning)
+            self.assertIn("The Invoice Date isn't today", invoice.l10n_cn_edi_date_warning)
 
             self.responses['issue'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
             self._issue(invoice)
@@ -815,7 +815,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
         credit_note.action_l10n_cn_edi_request_red_form()
 
-        with self.assertRaisesRegex(UserError, f"{credit_note.name} already reverses fapiao 24442000000071309399"):
+        with self.assertRaisesRegex(UserError, f"Fapiao 24442000000071309399 is already reversed by {credit_note.name}"):
             self._reverse(invoice).action_l10n_cn_edi_request_red_form()
 
     def test_red_form_credits_part_of_a_fapiao(self):
@@ -860,7 +860,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), [blue_lines[1]])
         self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines[1:]), [blue_lines[1]])
         # Line 2 credited in full is no longer on the bureau's form: not a price cut on line 1.
-        with self.assertRaisesRegex(UserError, "Fapiao 24442000000071309399 has nothing left to credit for line"):
+        with self.assertRaisesRegex(UserError, 'nothing is left to credit on fapiao 24442000000071309399'):
             credit_note._l10n_cn_edi_prepare_red_lines(blue_lines[:1])
         # A price cut goes to the first alike line that still has something left.
         credit_note.invoice_line_ids.price_unit = 100.0
@@ -911,7 +911,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         with patch.object(self.env.registry['res.company'], '_l10n_cn_edi_get_client', side_effect=UserError("No provider")):
             self.assertTrue(credit_note.hide_post_button)
-            with self.assertRaisesRegex(UserError, 'waits for its red fapiao'):
+            with self.assertRaisesRegex(UserError, 'can only be confirmed once its red fapiao is issued'):
                 credit_note.action_post()
 
     def test_red_form_status_cron_handles_empty_queue(self):
@@ -919,13 +919,13 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
     def test_refused_red_form_fails_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
-        self.responses['request_red_form'] = UserError("The tax bureau doesn't offer fapiao 24442000000071309399")
+        self.responses['request_red_form'] = UserError("The tax bureau doesn't allow a red form for fapiao 24442000000071309399")
 
         credit_note.action_l10n_cn_edi_request_red_form()
 
         self.assertRecordValues(credit_note.l10n_cn_edi_document_ids, [{'kind': 'red_form', 'state': 'failed'}])
         self.assertEqual(credit_note.l10n_cn_edi_state, 'failed')
-        self.assertIn("doesn't offer fapiao", credit_note.message_ids[0].body)
+        self.assertIn("doesn't allow a red form for fapiao", credit_note.message_ids[0].body)
 
     def test_red_fapiao_posts_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
@@ -937,7 +937,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note.action_l10n_cn_edi_request_red_form()
 
         self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
-        self.assertIn("Invoice Date is different from Fapiao Date", credit_note.l10n_cn_edi_date_warning)
+        self.assertIn("The Invoice Date is different from the Fapiao Date", credit_note.l10n_cn_edi_date_warning)
 
     def test_red_fapiao_confirmed_later_posts_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
@@ -956,7 +956,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             credit_note.l10n_cn_edi_document_ids._l10n_cn_edi_apply_red_form_result(RED_FORM_ISSUED_AT_ONCE)
 
         self.assertRecordValues(credit_note, [{'state': 'draft', 'l10n_cn_edi_state': 'issued', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
-        self.assertIn("couldn't be posted", credit_note.message_ids[0].body)
+        self.assertIn("couldn't be confirmed", credit_note.message_ids[0].body)
 
     def _request_pending_red_form(self, credit_note):
         self.responses['request_red_form'] = {**RED_FORM_ISSUED_AT_ONCE, 'bureau_state': '02', 'red_fapiao_no': False}
@@ -966,21 +966,21 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
         self._request_pending_red_form(credit_note)
 
-        with self.assertRaisesRegex(UserError, 'its red fapiao is requested or issued'):
+        with self.assertRaisesRegex(UserError, "its red fapiao is being issued or already issued"):
             credit_note.unlink()
 
     def test_pending_red_form_credit_note_cannot_edit_invoice_lines(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
         self._request_pending_red_form(credit_note)
 
-        with self.assertRaisesRegex(UserError, 'its red fapiao is requested or issued'):
+        with self.assertRaisesRegex(UserError, "its red fapiao is being issued or already issued"):
             credit_note.write({'invoice_line_ids': [(1, credit_note.invoice_line_ids[0].id, {'name': 'Edited'})]})
 
     def test_pending_red_form_credit_note_cannot_edit_lines_via_line_model(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
         self._request_pending_red_form(credit_note)
 
-        with self.assertRaisesRegex(UserError, 'its red fapiao is requested or issued'):
+        with self.assertRaisesRegex(UserError, "its red fapiao is being issued or already issued"):
             credit_note.invoice_line_ids[0].write({'name': 'Edited'})
 
     def test_pending_red_form_credit_note_cannot_reassign_lines(self):
@@ -988,20 +988,20 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note = self._reverse(invoice)
         self._request_pending_red_form(credit_note)
 
-        with self.assertRaisesRegex(UserError, 'its red fapiao is requested or issued'):
+        with self.assertRaisesRegex(UserError, "its red fapiao is being issued or already issued"):
             credit_note.invoice_line_ids[0].write({'move_id': invoice.id})
 
     def test_pending_red_form_credit_note_cannot_delete_lines(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
         self._request_pending_red_form(credit_note)
 
-        with self.assertRaisesRegex(UserError, 'its red fapiao is requested or issued'):
+        with self.assertRaisesRegex(UserError, "its red fapiao is being issued or already issued"):
             credit_note.invoice_line_ids.unlink()
 
     def test_post_credit_note_requires_red_prerequisite_server_side(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
 
-        with self.assertRaisesRegex(UserError, 'waits for its red fapiao'):
+        with self.assertRaisesRegex(UserError, 'can only be confirmed once its red fapiao is issued'):
             credit_note.action_post()
 
     # ------------------------------------------------------------------
@@ -1150,7 +1150,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             'red_form_uuid': 'in-12',
         })
 
-        with self.assertRaisesRegex(UserError, 'Only pending Red Forms can be processed'):
+        with self.assertRaisesRegex(UserError, 'no longer pending'):
             doc._l10n_cn_edi_check_action_role('confirm')
 
     def test_credit_note_of_a_customer_raised_red_form_needs_no_red_form(self):
@@ -1244,7 +1244,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertEqual(first.l10n_cn_edi_fapiao_no, '24442000000071309400')
         self.assertRecordValues(second, [{'l10n_cn_edi_fapiao_no': False, 'l10n_cn_edi_red_form_required': True}])
-        with self.assertRaisesRegex(UserError, 'customer raised Red Form rf-9'):
+        with self.assertRaisesRegex(UserError, 'customer already raised red form rf-9'):
             second.action_l10n_cn_edi_request_red_form()
         self.assertNotIn('issue', [method for method, _args in self.client.calls])
 
@@ -1260,7 +1260,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         })
         credit_note = self._reverse(invoice)
 
-        with self.assertRaisesRegex(UserError, 'customer raised Red Form rf-9'):
+        with self.assertRaisesRegex(UserError, 'customer already raised red form rf-9'):
             credit_note.action_l10n_cn_edi_request_red_form()
 
     def test_issued_credit_note_must_keep_the_red_amount(self):
@@ -1279,7 +1279,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note.l10n_cn_edi_document_ids._l10n_cn_edi_apply_red_form_result(RED_FORM_ISSUED_AT_ONCE)
 
         self.assertEqual(credit_note.state, 'draft')
-        self.assertIn('no longer credits the amount of its red fapiao red-fapiao-789', credit_note.message_ids[0].body)
+        self.assertIn('no longer matches its red fapiao red-fapiao-789', credit_note.message_ids[0].body)
 
     def test_inbound_poll_window_uses_progress_watermark(self):
         company = self.company_data['company']
@@ -1311,7 +1311,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self._issue(invoice)
         xml = self._fapiao(invoice).xml_id
 
-        with self.assertRaisesRegex(UserError, "You can't delete the XML of a fapiao"):
+        with self.assertRaisesRegex(UserError, "so it can't be deleted"):
             xml.with_user(self._create_user('account.group_account_invoice')).unlink()
 
     def test_cron_fetches_a_missing_ofd(self):

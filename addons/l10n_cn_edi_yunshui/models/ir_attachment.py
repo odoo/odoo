@@ -9,4 +9,4 @@ class IrAttachment(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_except_l10n_cn_edi_fapiao_xml(self):
         if self.env['l10n_cn_edi.document'].sudo().search_count([('xml_id', 'in', self.ids)], limit=1):
-            raise UserError(self.env._("You can't delete the XML of a fapiao: it's the record the tax bureau issued."))
+            raise UserError(self.env._("This XML is the fapiao issued by the tax bureau (the legal record), so it can't be deleted."))

@@ -39,9 +39,9 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
     def _check_company_access(self):
         self.ensure_one()
         if self.company_id not in self.env.user.company_ids:
-            raise UserError(self.env._("You cannot operate Yunshui login for this company."))
+            raise UserError(self.env._("You don't have access to this company, so you can't log it in to the tax bureau."))
         if self.invoice_ids.filtered(lambda move: move.company_id != self.company_id):
-            raise UserError(self.env._("This login wizard has invoices from another company."))
+            raise UserError(self.env._("These invoices belong to another company. Switch to that company to log in."))
 
     def action_send_sms(self):
         self.ensure_one()
@@ -54,23 +54,23 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
     def action_verify_qr(self):
         self.ensure_one()
         if not self.qrcode_id:
-            raise UserError(self.env._("Missing QR code id. Click 'Get QR Code' first."))
+            raise UserError(self.env._("Click Get QR Code first."))
         return self._run_step('verify_qrcode', qrcode_id=self.qrcode_id) or self._action_reopen()
 
     def action_select_role(self):
         self.ensure_one()
         if not self.zrrlx:
-            raise UserError(self.env._("Please select a responsibility role."))
+            raise UserError(self.env._("Select a role."))
         allowed_roles = {value for value in (self.role_options or '').split(',') if value}
         if allowed_roles and self.zrrlx not in allowed_roles:
-            raise UserError(self.env._("The selected role is not offered by the tax bureau in this step."))
+            raise UserError(self.env._("The tax bureau doesn't offer this role. Select one from the list."))
         return self._run_step('select_zrrlx', zrrlx=self.zrrlx) or self._action_reopen()
 
     def action_submit_sms(self):
         self.ensure_one()
         sms_code = (self.sms_code or '').strip()
         if not sms_code.isdigit():
-            raise UserError(self.env._("Please enter the numeric SMS code from the tax bureau."))
+            raise UserError(self.env._("Enter the SMS code sent by the tax bureau (numbers only)."))
         return self._run_step('sms_login', smsCode=sms_code) or self._action_reopen()
 
     def action_restart(self):

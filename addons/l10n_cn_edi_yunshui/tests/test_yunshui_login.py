@@ -44,7 +44,7 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         wizard = self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id'])
 
         wizard.sms_code = 'abc'
-        with self.assertRaisesRegex(UserError, 'numeric SMS code'):
+        with self.assertRaisesRegex(UserError, 'numbers only'):
             wizard.action_submit_sms()
 
     def test_qr_status_needs_qrcode_id(self):
@@ -52,7 +52,7 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         action = self.company._l10n_cn_edi_action_login()
         wizard = self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id'])
 
-        with self.assertRaisesRegex(UserError, 'Missing QR code id'):
+        with self.assertRaisesRegex(UserError, 'Click Get QR Code first'):
             wizard.action_verify_qr()
 
     def test_role_must_be_offered_by_bureau(self):
@@ -61,7 +61,7 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         wizard = self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id'])
         wizard.zrrlx = '09'
 
-        with self.assertRaisesRegex(UserError, 'role is not offered'):
+        with self.assertRaisesRegex(UserError, "doesn't offer this role"):
             wizard.action_select_role()
 
     def test_qr_payload_is_rendered_as_image(self):
@@ -145,7 +145,7 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         unauthorized.write({'company_ids': [(6, 0, self.company.ids)]})
         self.assertFalse(self.gateway.requests)
 
-        with self.assertRaisesRegex(UserError, 'cannot operate Yunshui login for this company'):
+        with self.assertRaisesRegex(UserError, "don't have access to this company"):
             wizard.with_user(unauthorized).action_restart()
         self.assertFalse(self.gateway.requests)
 

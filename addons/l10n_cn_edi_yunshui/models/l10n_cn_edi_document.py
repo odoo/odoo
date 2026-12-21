@@ -158,7 +158,7 @@ class L10nCnEdiDocument(models.Model):
     def _l10n_cn_edi_set_unreachable(self, client, error):
         self._l10n_cn_edi_set_sent(client)
         self.move_id.message_post(body=self.env._(
-            "The e-Fapiao provider didn't answer (%(error)s). The fapiao may have been issued: Odoo checks with the provider.",
+            "No response from Aisino Yunshui yet. Odoo checks automatically whether the fapiao was issued and updates this invoice. Don't send it again. (Details: %(error)s)",
             error=error,
         ))
 
@@ -191,7 +191,7 @@ class L10nCnEdiDocument(models.Model):
             if self.state != 'sent':
                 self._l10n_cn_edi_set_sent(client)
             return None
-        error = result.get('error') or self.env._("Unexpected response from the e-Fapiao provider.")
+        error = result.get('error') or self.env._("Aisino Yunshui gave an unexpected answer, so the fapiao wasn't issued. Reset the invoice to draft and send it again; if it keeps happening, contact Aisino.")
         # A dead order lets the next request use a new document, with a new serial number.
         self.write({'state': 'closed' if result.get('new_serial') else 'failed', 'error_message': error})
         move.l10n_cn_edi_state = 'failed'
@@ -213,12 +213,12 @@ class L10nCnEdiDocument(models.Model):
         self.ensure_one()
         move = self.move_id
         if self.state != 'red_form_pending':
-            raise UserError(self.env._("Only pending Red Forms can be processed."))
+            raise UserError(self.env._("This red form is no longer pending, so it can't be confirmed or rejected."))
         self.check_access('write')
         if move.move_type not in ('in_invoice', 'out_invoice') or move.state != 'posted':
-            raise UserError(self.env._("Only posted bills/invoices can confirm or reject inbound Red Forms."))
+            raise UserError(self.env._("Confirm the invoice before answering its red form."))
         if self.bureau_state not in BUREAU_STATES_PENDING:
-            raise UserError(self.env._("This Red Form is no longer waiting for confirmation."))
+            raise UserError(self.env._("This red form is no longer waiting for an answer: it may have expired or been withdrawn by the customer."))
 
     @api.model
     def _l10n_cn_edi_state_from_bureau(self, bureau_state, red_fapiao_no):
@@ -273,7 +273,7 @@ class L10nCnEdiDocument(models.Model):
                 self.write({'state': 'failed', 'error_message': result['error']})
                 if self.move_id.move_type == 'out_refund':
                     self.move_id.l10n_cn_edi_state = 'failed'
-                self.move_id.message_post(body=self.env._("Red Form rejected: %(error)s", error=result['error']))
+                self.move_id.message_post(body=self.env._("The tax bureau rejected the red form. Fix the following, then click Issue Red Fapiao again: %(error)s", error=result['error']))
             # Otherwise the bureau hasn't registered the form yet: still pending.
             return
         move = self.move_id
@@ -306,7 +306,7 @@ class L10nCnEdiDocument(models.Model):
                         move.action_post()
                 except UserError as e:
                     body = self.env._(
-                        "Red fapiao %(fapiao)s issued, but the Credit Note couldn't be posted: %(error)s",
+                        "Red fapiao %(fapiao)s was issued, but the credit note couldn't be confirmed. Fix the following, then click Confirm: %(error)s",
                         fapiao=red_fapiao_no,
                         error=e,
                     )
@@ -314,7 +314,7 @@ class L10nCnEdiDocument(models.Model):
         elif state == 'red_form_confirmed':
             move.activity_schedule(
                 'mail.mail_activity_data_todo',
-                summary=self.env._("Inbound Red Form %(number)s approved and issued. Please ensure a matching Credit Note is posted.", number=self.red_form_number),
+                summary=self.env._("Customer red form %(number)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", number=self.red_form_number),
                 user_id=(move.invoice_user_id or move.create_uid).id,
             )
         elif state == 'cancelled':
@@ -322,7 +322,7 @@ class L10nCnEdiDocument(models.Model):
                 # The form is void at the bureau: a new request gets a new document.
                 move.l10n_cn_edi_state = 'failed'
             move.message_post(body=self.env._(
-                "Red Form rejected/cancelled. Tax bureau state: %(state)s",
+                "The red form is no longer valid (tax bureau status: %(state)s). If you still need to reverse the fapiao, click Issue Red Fapiao again.",
                 state=dict(BUREAU_STATES).get(bureau_state, bureau_state),
             ))
 
@@ -392,13 +392,13 @@ class L10nCnEdiDocument(models.Model):
         for doc in self.create(vals_list):
             if doc.state == 'red_form_pending':
                 summary = self.env._(
-                    "Inbound Red Form %(number)s requires approval (Price: %(price)s, Tax: %(tax)s)",
+                    "Customer red form %(number)s: confirm or reject it on the invoice within 72 hours (amount %(price)s, tax %(tax)s).",
                     number=doc.red_form_number,
                     price=doc.amount_untaxed,
                     tax=doc.amount_tax,
                 )
             else:
-                summary = self.env._("Inbound Red Form %(number)s is approved/issued. Please draft Credit Note.", number=doc.red_form_number)
+                summary = self.env._("Customer red form %(number)s is confirmed and its red fapiao issued. Create and confirm the matching credit note.", number=doc.red_form_number)
             # The salesperson rather than the creator, who is OdooBot for an invoice made by a cron.
             doc.move_id.activity_schedule(
                 'mail.mail_activity_data_todo',

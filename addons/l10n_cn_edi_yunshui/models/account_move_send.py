@@ -44,7 +44,7 @@ class AccountMoveSend(models.AbstractModel):
         elif errors:
             invalid_moves = cn_moves.filtered(lambda move: move in errors)
             alerts['l10n_cn_edi_invalid_invoices'] = {
-                'message': self.env._("The e-Fapiao of these invoices can't be issued as they are: %(invoices)s",
+                'message': self.env._("These invoices can't be issued as they are: %(invoices)s. Open them to see what to fix.",
                                       invoices=", ".join(invalid_moves.mapped('name'))),
                 'action_text': self.env._("View Invoice(s)"),
                 'action': invalid_moves._get_records_action(name=self.env._("Check Invoice(s)")),
@@ -75,7 +75,7 @@ class AccountMoveSend(models.AbstractModel):
                 # Don't send the invoice without its fapiao: try again once it is issued.
                 invoice_data['error'] = {
                     'error_title': self.env._("Error when issuing the e-Fapiao:"),
-                    'errors': [self.env._("The e-Fapiao is still being issued by the tax bureau. Try again once it is issued.")],
+                    'errors': [self.env._("The fapiao is still being issued by the tax bureau. Wait a few minutes, then try again.")],
                     'retry': True,
                 }
 
@@ -93,7 +93,7 @@ class AccountMoveSend(models.AbstractModel):
         for company, company_invoices in invoices.filtered(lambda invoice: invoice not in errors).grouped('company_id').items():
             if not company._l10n_cn_edi_is_ready():
                 errors.update(dict.fromkeys(company_invoices, self.env._(
-                    "E-Fapiao is not set up for %(company)s. Please go to Settings.", company=company.name,
+                    "E-Fapiao isn't set up for %(company)s. Fill in the Aisino Yunshui settings in Settings → Accounting → E-Fapiao.", company=company.name,
                 )))
                 continue
             client = company._l10n_cn_edi_get_client()
@@ -129,11 +129,6 @@ class AccountMoveSend(models.AbstractModel):
     def _l10n_cn_edi_session_error(self, company, session_state):
         if session_state == 'verify':
             return self.env._(
-                "The tax bureau asks the drawer of %(company)s to confirm their identity (实名认证). "
-                "Use 'Log In' on the invoice, then send it again.",
-                company=company.name,
+                "The tax bureau asks you to confirm your identity (实名认证). Click Log In on the invoice and follow the steps, then send again.",
             )
-        return self.env._(
-            "%(company)s is logged out of the tax bureau. Use 'Log In' on the invoice, then send it again.",
-            company=company.name,
-        )
+        return self.env._("You are logged out of the tax bureau. Click Log In on the invoice, then send again.")

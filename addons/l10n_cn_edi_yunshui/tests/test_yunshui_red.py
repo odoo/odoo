@@ -106,7 +106,7 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
 
         self.assertEqual(credit_note.l10n_cn_edi_red_form_status, 'red_form_pending')
         self.assertNotEqual(credit_note.l10n_cn_edi_state, 'issued')
-        with self.assertRaisesRegex(UserError, 'waits for its red fapiao'):
+        with self.assertRaisesRegex(UserError, 'can only be confirmed once its red fapiao is issued'):
             credit_note.action_post()
 
         self.gateway.handlers[RED_FORM_DETAIL] = self._form('04', RED_NO)

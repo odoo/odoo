@@ -163,13 +163,13 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '1102', '_outer_msg': '需扫二维码'}
         self.assertEqual(client.get_session_state(), 'verify')
         self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '9999', '_outer_msg': '未查到纳税人信息'}
-        with self.assertRaisesRegex(UserError, 'protocol error 9999'):
+        with self.assertRaisesRegex(UserError, 'returned an error \\(9999\\)'):
             client.get_session_state()
         self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '2104', '_outer_msg': 'DC-查询用户信息异常'}
         with self.assertRaisesRegex(UserError, "doesn't know the user demo_user"):
             client.get_session_state()
         self.gateway.handlers[TAXPAYER_INFO] = {'code': '1000', 'message': '查询成功'}
-        with self.assertRaisesRegex(UserError, 'could not confirm tax-bureau session status'):
+        with self.assertRaisesRegex(UserError, 'Log in to the tax bureau first'):
             client.get_session_state()
         self.assertTrue(all(request['headers']['X-KPY-YHM'] == 'demo_user' for request in self.gateway.requests))
 
@@ -205,7 +205,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
                 if accepted:
                     self.assertEqual(invoice._l10n_cn_edi_prepare_lines()[0]['taxRate'], f'{rate / 100:g}')
                 else:
-                    self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), 'does not accept a .* tax rate')
+                    self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), "tax can't be used on a fapiao")
 
     def test_duplicate_order_is_reconciled_via_query(self):
         invoice = self._post_invoice()
@@ -281,8 +281,8 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         invoice = self._sent_invoice()
         client = self.company._l10n_cn_edi_get_client()
         for response, error in (
-            ({'code': '1101', 'message': '需重新登陆'}, 'requires tax-bureau login'),
-            ({'_outer_code': '1101', '_outer_msg': '需重新登陆'}, 'requires tax-bureau login'),
+            ({'code': '1101', 'message': '需重新登陆'}, 'asks you to log in again'),
+            ({'_outer_code': '1101', '_outer_msg': '需重新登陆'}, 'asks you to log in again'),
             ({'code': '1102', 'message': '需扫二维码'}, '实人认证'),
             ({'_outer_code': '1102', '_outer_msg': '需扫二维码'}, '实人认证'),
         ):
@@ -290,7 +290,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
             with self.assertRaisesRegex(UserError, error):
                 client.query_invoice(self._fapiao(invoice))
         self.gateway.handlers[QUERY_RESULT] = {'_outer_code': '1001', '_outer_msg': '解密异常'}
-        with self.assertRaisesRegex(UserError, 'protocol error 1001'):
+        with self.assertRaisesRegex(UserError, 'returned an error \\(1001\\)'):
             client.query_invoice(self._fapiao(invoice))
 
     def test_relogin_code_on_issue_forces_next_login(self):
@@ -299,7 +299,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         for response in ({'code': '3203', 'message': '需强制重新登录'}, {'_outer_code': '3203', '_outer_msg': '需强制重新登录'}):
             self.company.sudo().l10n_cn_edi_yunshui_relogin = False
             self.gateway.handlers[INVOICE_ISSUE] = response
-            self.assertIn('requires tax-bureau login', invoice._l10n_cn_edi_submit_invoice(client))
+            self.assertIn('asks you to log in again', invoice._l10n_cn_edi_submit_invoice(client))
             self.assertNotEqual(invoice.l10n_cn_edi_state, 'failed')
             self.assertTrue(self.company.sudo().l10n_cn_edi_yunshui_relogin)
 
@@ -338,12 +338,12 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
             MockResponse(body={'code': '1000', 'datagram': 'x', 'access_token': 'abc'}),
         ):
             self.gateway.raw_response = raw
-            with self.assertRaisesRegex(UserError, 'could not read'), self.assertLogs(CLIENT, 'WARNING'):
+            with self.assertRaisesRegex(UserError, 'unreadable answer'), self.assertLogs(CLIENT, 'WARNING'):
                 client.get_session_state()
 
     def test_response_body_is_capped(self):
         self.gateway.raw_response = MockResponse(content=b'{"code": "1000", "datagram": "' + b'A' * 2048 + b'"}')
-        with patch(f'{CLIENT}.MAX_RESPONSE_BYTES', 1024), self.assertRaisesRegex(UserError, 'could not read'), self.assertLogs(CLIENT, 'WARNING'):
+        with patch(f'{CLIENT}.MAX_RESPONSE_BYTES', 1024), self.assertRaisesRegex(UserError, 'unreadable answer'), self.assertLogs(CLIENT, 'WARNING'):
             self.company._l10n_cn_edi_get_client().get_session_state()
 
     def test_response_signature_is_ignored(self):
@@ -353,5 +353,5 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_network_failure_is_user_error(self):
         self.gateway.unreachable = True
-        with self.assertRaisesRegex(UserError, 'Yunshui did not answer'), self.assertLogs(CLIENT, 'WARNING'):
+        with self.assertRaisesRegex(UserError, "didn't answer in time"), self.assertLogs(CLIENT, 'WARNING'):
             self.company._l10n_cn_edi_get_client().test_connection()

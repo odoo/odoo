@@ -208,8 +208,8 @@ class AccountMove(models.Model):
             alerts['l10n_cn_edi_credit_note_without_fapiao'] = {
                 'level': 'warning',
                 'message': self.env._(
-                    "No red fapiao will be issued: this credit note isn't linked to an invoice with an issued fapiao. "
-                    "If the sale has a fapiao, create the credit note from that invoice.",
+                    "No red fapiao will be issued for this credit note: it isn't linked to an invoice with an issued fapiao. "
+                    "If the sale has a fapiao, create the credit note from that invoice (Credit Note button) instead.",
                 ),
             }
         return alerts
@@ -236,7 +236,7 @@ class AccountMove(models.Model):
             ):
                 # The fapiao is dated the day it is issued.
                 move.l10n_cn_edi_date_warning = self.env._(
-                    "Invoice Date is not today. Please be aware of the consistency between E-fapiao Date and Odoo Invoice Date.",
+                    "The Invoice Date isn't today, but the fapiao will be dated the day it's issued. If they should match, reset to draft and change the Invoice Date.",
                 )
             elif (
                 move.move_type == 'out_refund'
@@ -246,8 +246,8 @@ class AccountMove(models.Model):
                 and move.invoice_date != move.l10n_cn_edi_fapiao_date.date()
             ):
                 move.l10n_cn_edi_date_warning = self.env._(
-                    "Invoice Date is different from Fapiao Date. Please be aware of the consistency "
-                    "between E-fapiao Date and Odoo Invoice Date.",
+                    "The Invoice Date is different from the Fapiao Date (the day the fapiao was issued). "
+                    "Check that this is what you want.",
                 )
 
     @api.depends('fiscal_position_id')
@@ -315,19 +315,19 @@ class AccountMove(models.Model):
             and (move.l10n_cn_edi_state in ('sent', 'issued') or move._l10n_cn_edi_has_active_red_form())
             for move in self
         ):
-            raise UserError(self.env._("You cannot modify this Credit Note: its red fapiao is requested or issued."))
+            raise UserError(self.env._("This credit note can't be changed: its red fapiao is being issued or already issued."))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_active_red_forms(self):
         for move in self:
             if move._l10n_cn_edi_has_active_red_form():
-                raise UserError(self.env._("Cannot delete a record with a pending or confirmed Red Form."))
+                raise UserError(self.env._("This document can't be deleted: it has a red form that is pending or confirmed."))
             if (
                 move.move_type == 'out_refund'
                 and move.state == 'draft'
                 and move.l10n_cn_edi_state in ('sent', 'issued')
             ):
-                raise UserError(self.env._("Cannot delete a Credit Note whose e-Fapiao is pending or issued."))
+                raise UserError(self.env._("This credit note can't be deleted: its red fapiao is being issued or already issued."))
 
     def write(self, vals):
         protected_fields = {
@@ -345,10 +345,10 @@ class AccountMove(models.Model):
                 move._l10n_cn_edi_carry_red_form(doc)
         for move in self.filtered(lambda move: move.move_type == 'out_refund'):
             if move.l10n_cn_edi_red_form_required:
-                raise UserError(self.env._("This Credit Note waits for its red fapiao: click Issue Red Fapiao, and it is posted once the red fapiao is issued."))
+                raise UserError(self.env._("This credit note can only be confirmed once its red fapiao is issued. Click Issue Red Fapiao: the credit note is confirmed automatically when the red fapiao is issued."))
             if move._l10n_cn_edi_red_amount_mismatch():
                 raise UserError(self.env._(
-                    "This Credit Note no longer credits the amount of its red fapiao %(fapiao)s.",
+                    "This credit note no longer matches its red fapiao %(fapiao)s. Set its amounts back to those of the red fapiao.",
                     fapiao=move.l10n_cn_edi_fapiao_no or move.l10n_cn_edi_red_form_number,
                 ))
         return super()._post(soft=soft)
@@ -356,15 +356,15 @@ class AccountMove(models.Model):
     def button_cancel(self):
         # EXTENDS 'account'
         if any(move.l10n_cn_edi_state in ('sent', 'issued') or move._l10n_cn_edi_has_active_red_form() for move in self):
-            raise UserError(self.env._("You cannot cancel a document whose e-Fapiao or Red Form is pending or already issued."))
+            raise UserError(self.env._("This document can't be cancelled: its fapiao or red form is being issued or already issued. To reverse an invoice, create a credit note and issue its red fapiao."))
         return super().button_cancel()
 
     def button_draft(self):
         # EXTENDS 'account'
         if any(move.l10n_cn_edi_state in ('sent', 'issued') or move._l10n_cn_edi_has_active_red_form() for move in self):
             raise UserError(self.env._(
-                "You cannot reset this document to draft because its e-Fapiao or Red Form is pending or already issued. "
-                "You must issue a Red Form (Credit Note) to reverse it.",
+                "This document can't be reset to draft: its fapiao or red form is being issued or already issued. "
+                "To correct an invoice, create a credit note, issue its red fapiao, then create a new invoice.",
             ))
         return super().button_draft()
 
@@ -379,8 +379,9 @@ class AccountMove(models.Model):
                 reversal._l10n_cn_edi_carry_red_form(doc)
             else:
                 reversal.message_post(body=self.env._(
-                    "Red Form %(number)s credits %(untaxed)s (tax %(tax)s), not the amounts of this Credit Note: "
-                    "a Credit Note of exactly that amount carries its red fapiao %(red_fapiao)s.",
+                    "This credit note doesn't match the customer's red form %(number)s (%(untaxed)s + tax %(tax)s), "
+                    "so it isn't linked to red fapiao %(red_fapiao)s. Change the credit note to exactly these amounts "
+                    "and confirm it: the red fapiao is then linked automatically.",
                     number=doc.red_form_number,
                     untaxed=abs(doc.amount_untaxed),
                     tax=abs(doc.amount_tax),
@@ -455,21 +456,21 @@ class AccountMove(models.Model):
         self.ensure_one()
         self.check_access('write')
         if self.move_type != 'out_refund':
-            raise UserError(self.env._("Red Form can only be requested for Credit Notes."))
+            raise UserError(self.env._("A red fapiao can only be issued from a credit note."))
         if self.state != 'draft':
-            raise UserError(self.env._("Credit Note must be in draft before requesting a Red Form."))
+            raise UserError(self.env._("Issue Red Fapiao only works on a draft credit note. Reset the credit note to draft first."))
         # Read before touching the documents: they drive the reason's compute.
         reason = self.l10n_cn_edi_red_form_reason
         if not reason:
-            raise UserError(self.env._("Please select a Red Form Reason before requesting."))
+            raise UserError(self.env._("Select a Red Form Reason (E-Fapiao tab), then click Issue Red Fapiao again."))
         if self.l10n_cn_edi_state in ('sent', 'issued'):
-            raise UserError(self.env._("Cannot request a Red Form for an invoice in 'sent' or 'issued' state."))
+            raise UserError(self.env._("The red fapiao for this credit note is already issued or still being issued. Don't request it again."))
         original_move = self.reversed_entry_id
         if not original_move.l10n_cn_edi_fapiao_no:
-            raise UserError(self.env._("Cannot find the original fapiao number. Ensure this credit note was created from an issued e-Fapiao."))
+            raise UserError(self.env._("The original invoice has no issued fapiao, so there's nothing to reverse. Create the credit note from an invoice that has an issued fapiao."))
         if inbound := original_move.l10n_cn_edi_document_ids.filtered(lambda doc: doc.state in RED_FORM_ACTIVE_STATES)[:1]:
             raise UserError(self.env._(
-                "The customer raised Red Form %(number)s against fapiao %(fapiao)s: credit the invoice through that Red Form.",
+                "The customer already raised red form %(number)s for fapiao %(fapiao)s. Confirm or reject it on the invoice instead of issuing another red fapiao.",
                 number=inbound.red_form_number,
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
@@ -479,14 +480,14 @@ class AccountMove(models.Model):
             or any(doc.state == 'red_form_pending' for doc in move.l10n_cn_edi_document_ids),
         ):
             raise UserError(self.env._(
-                "%(credit_notes)s is still waiting for its red fapiao against fapiao %(fapiao)s.",
+                "%(credit_notes)s is already waiting for its red fapiao on fapiao %(fapiao)s. Wait until it's issued, or revoke it, before requesting another one.",
                 credit_notes=", ".join(waiting.mapped('name')),
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
         credited = other_credit_notes.filtered(lambda move: move.l10n_cn_edi_state == 'issued')
         if credited and original_move.currency_id.compare_amounts(sum(credited.mapped('amount_total')), original_move.amount_total) >= 0:
             raise UserError(self.env._(
-                "%(credit_notes)s already reverses fapiao %(fapiao)s.",
+                "Fapiao %(fapiao)s is already reversed by %(credit_notes)s. No other red fapiao can be issued for it.",
                 credit_notes=", ".join(credited.mapped('name')),
                 fapiao=original_move.l10n_cn_edi_fapiao_no,
             ))
@@ -496,7 +497,7 @@ class AccountMove(models.Model):
             return self.company_id._l10n_cn_edi_action_login()
         doc = self._l10n_cn_edi_get_document('red_form')
         if doc.state in RED_FORM_ACTIVE_STATES:
-            raise UserError(self.env._("This Credit Note already has a Red Form."))
+            raise UserError(self.env._("A red form is already requested for this credit note."))
         # The reason first: the move reads it back from its red form.
         doc.write({'state': 'draft', 'error_message': False, 'red_form_reason': reason, 'yunshui_username': client.username})
         try:
@@ -505,7 +506,7 @@ class AccountMove(models.Model):
             # Not raised: that would also roll back what the provider recorded, like a forced relogin.
             doc.write({'state': 'failed', 'error_message': str(e)})
             self.l10n_cn_edi_state = 'failed'
-            self.message_post(body=self.env._("Red Form request failed: %(error)s", error=e))
+            self.message_post(body=self.env._("The red fapiao request failed. Fix the following, then click Issue Red Fapiao again: %(error)s", error=e))
             return None
         doc.write({
             'red_form_uuid': result['uuid'],
@@ -526,9 +527,9 @@ class AccountMove(models.Model):
         try:
             self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'revoke')
         except UserError as e:
-            raise UserError(self.env._("Failed to revoke the Red Form: %(error)s", error=e))
-        doc.write({'state': 'cancelled', 'bureau_state': '08', 'error_message': self.env._("Revoked by user.")})
-        self.message_post(body=self.env._("Red Form %(number)s revoked. You may request a new one.", number=doc.red_form_number))
+            raise UserError(self.env._("The red form couldn't be revoked: %(error)s", error=e))
+        doc.write({'state': 'cancelled', 'bureau_state': '08', 'error_message': self.env._("Revoked in Odoo.")})
+        self.message_post(body=self.env._("Red form %(number)s revoked. You can now request a new one.", number=doc.red_form_number))
 
     def action_l10n_cn_edi_login(self):
         """Log the drawer back in to the tax bureau, then send this invoice again."""
@@ -547,10 +548,10 @@ class AccountMove(models.Model):
         try:
             self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'confirm')
         except UserError as e:
-            raise UserError(self.env._("Failed to approve the Red Form: %(error)s", error=e))
+            raise UserError(self.env._("The red form couldn't be confirmed: %(error)s", error=e))
         # The bureau issues the red fapiao now; the cron picks up its number.
         doc._l10n_cn_edi_apply_red_form_result({'bureau_state': '04'})
-        self.message_post(body=self.env._("Inbound Red Form approved. The tax bureau now issues the red fapiao."))
+        self.message_post(body=self.env._("Red form confirmed: the tax bureau is issuing the red fapiao."))
 
     def action_l10n_cn_edi_reject_inbound_red_form(self):
         """Refuse a red form the other party raised against this vendor bill or invoice."""
@@ -563,11 +564,11 @@ class AccountMove(models.Model):
         try:
             self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'reject')
         except UserError as e:
-            raise UserError(self.env._("Failed to reject the Red Form: %(error)s", error=e))
+            raise UserError(self.env._("The red form couldn't be rejected: %(error)s", error=e))
         # 05: the buyer refused the seller's form; 06: the seller refused the buyer's.
         bureau_state = '06' if self.move_type == 'out_invoice' else '05'
-        doc.write({'state': 'cancelled', 'bureau_state': bureau_state, 'error_message': self.env._("Rejected by user.")})
-        self.message_post(body=self.env._("Inbound Red Form %(number)s rejected.", number=doc.red_form_number))
+        doc.write({'state': 'cancelled', 'bureau_state': bureau_state, 'error_message': self.env._("Rejected in Odoo.")})
+        self.message_post(body=self.env._("Customer red form %(number)s rejected.", number=doc.red_form_number))
 
     # ------------------------------------------------------------------
     # Blue fapiao issuance
@@ -701,25 +702,25 @@ class AccountMove(models.Model):
         errors = []
         if self.company_id.tax_calculation_rounding_method != 'round_per_line':
             errors.append(self.env._(
-                "A fapiao computes the tax of each line: set the Rounding Method to Round per Line in the Accounting settings.",
+                "E-Fapiao needs taxes rounded per line. Set Rounding Method to Round per Line in Settings → Accounting → Taxes, then send again.",
             ))
         if reversals := self.reversal_move_ids.filtered(lambda move: move.state == 'posted'):
             errors.append(self.env._(
-                "This invoice is reversed by %(credit_notes)s. Reset the credit note to draft first.",
+                "This invoice is already reversed by %(credit_notes)s, so its fapiao can't be issued. If the reversal was a mistake, reset %(credit_notes)s to draft and cancel it first.",
                 credit_notes=", ".join(reversals.mapped('name')),
             ))
         if any(line.display_type == 'rounding' for line in self.line_ids):
             errors.append(self.env._(
-                "A fapiao can't show a cash rounding. Give the 抹零 as a discount on a line, or write it off when registering the payment.",
+                "Cash rounding can't be shown on a fapiao. Remove it from the invoice: give the 抹零 as a line discount, or write it off when registering the payment.",
             ))
         payment_term = self.invoice_payment_term_id
         if payment_term.early_discount and payment_term.early_pay_discount_computation != 'excluded':
             errors.append(self.env._(
-                "In China, a cash discount doesn't reduce VAT: set the payment term's Cash Discount Tax Reduction to Never.",
+                "In China a cash discount doesn't reduce VAT. On the payment term, set Reduced tax to Never, then send again.",
             ))
         if self.l10n_cn_edi_invoice_type_code == '01' and not self.commercial_partner_id.vat:
             errors.append(self.env._(
-                "A special fapiao (专票) needs the customer's Tax ID: %(customer)s has none.",
+                "A special fapiao (专票) needs the customer's Tax ID. Add it on the contact %(customer)s, then send again.",
                 customer=self.commercial_partner_id.name,
             ))
         product_lines = self._l10n_cn_edi_product_lines()
@@ -727,26 +728,34 @@ class AccountMove(models.Model):
         for line in product_lines:
             name = line.name or line.product_id.name
             if line.tax_ids and not line.tax_ids._l10n_cn_edi_is_one_rate():
-                errors.append(self.env._("Only one percentage tax is supported per line for e-Fapiao: %(line)s", line=name))
+                errors.append(self.env._(
+                    "Line %(line)s has more than one tax. A fapiao line can have one tax, or a reduced-rate (减按) group: keep one on the line.",
+                    line=name,
+                ))
                 continue
             if line in negative_lines:
                 continue
             if not line.l10n_cn_tax_category_id:
-                errors.append(self.env._("Missing Tax Category Code on line: %(line)s", line=name))
+                errors.append(self.env._("Line %(line)s has no Tax Category Code. Set it on the product (General Information tab) or on the invoice line, then send again.", line=name))
             if (rate := line.tax_ids._l10n_cn_edi_rate()) not in TAX_RATES:
-                errors.append(self.env._("Yunshui does not accept a %(rate)s%% tax rate (line %(line)s).", rate=float(rate) * 100, line=name))
+                errors.append(self.env._(
+                    "Line %(line)s: a %(rate)s%% tax can't be used on a fapiao. Use one of: %(rates)s.",
+                    line=name,
+                    rate=f"{float(rate) * 100:g}",
+                    rates=", ".join(f"{float(tax_rate) * 100:g}%" for tax_rate in sorted(TAX_RATES, key=float)),
+                ))
             if not line.price_unit:
                 errors.append(self.env._(
-                    "Line %(line)s: a fapiao line needs a unit price. For a free gift (赠品), enter its price and a 100%% discount.",
+                    "Line %(line)s: the unit price can't be 0. For a free gift (赠品), enter its normal price and a 100%% discount.",
                     line=name,
                 ))
         if negative_lines and len({(line.tax_ids.amount, line.tax_ids.price_include) for line in product_lines}) > 1:
             errors.append(self.env._(
-                "Global negative lines spanning multiple tax groups are not supported for e-Fapiao. "
-                "Please split by tax group before issuing.",
+                "A global discount (negative line) can only be sent when all lines have the same tax. "
+                "Put the lines with a different tax on a separate invoice.",
             ))
         if len(set(product_lines.tax_ids.mapped('l10n_cn_reduced_tax_code'))) > 1:
-            errors.append(self.env._("All the lines of a fapiao must have the same Reduced Tax Code, or none."))
+            errors.append(self.env._("All lines must have the same reduced rate (减按), or none. Put the lines with a different reduced rate, or with a normal rate, on a separate invoice."))
         buyer_values = self._l10n_cn_edi_prepare_buyer_values()
         limits = {
             'payerName': (100, self.env._("Customer name")),
@@ -758,7 +767,7 @@ class AccountMove(models.Model):
             for key, (limit, label) in limits.items()
             if len(buyer_values.get(key, '')) > limit
         ]:
-            errors.append(self.env._("Too long for the tax bureau: %(fields)s", fields=", ".join(too_long)))
+            errors.append(self.env._("Some texts are too long for the fapiao: %(fields)s.", fields=", ".join(too_long)))
         return errors
 
     def _l10n_cn_edi_prepare_issue_payload(self, document):
@@ -896,14 +905,14 @@ class AccountMove(models.Model):
             blue_line = blue_lines.pop(invoice_line, None)
             if not blue_line:
                 raise UserError(self.env._(
-                    "Fapiao %(fapiao)s has nothing left to credit for line %(line)s.",
+                    "Line %(line)s: nothing is left to credit on fapiao %(fapiao)s. Remove the line from the credit note.",
                     line=line.name or line.product_id.name,
                     fapiao=original.l10n_cn_edi_fapiao_no,
                 ))
             left_net, left_tax = -float(blue_line['je']), -float(blue_line['se'])
             if currency.compare_amounts(net, left_net) > 0:
                 raise UserError(self.env._(
-                    "Line %(line)s credits %(amount)s, but only %(left)s is left to credit on fapiao %(fapiao)s.",
+                    "Line %(line)s credits %(amount)s, but only %(left)s is left to credit on fapiao %(fapiao)s. Lower the line amount to %(left)s or less.",
                     line=line.name or line.product_id.name,
                     amount=_amount(net),
                     left=_amount(left_net),
