@@ -175,6 +175,13 @@
                     invisible="not id or state != 'posted' or not l10n_fr_pdp_sent_in_flow_ids"
                 />
             </button>
+            <xpath expr="//group[@name='accounting_info_group']" position="after">
+                <group name="accounting_info_group_chorus_pro" string="Chorus Pro" invisible="not show_chorus_pro_fields or move_type not in ('out_invoice', 'out_refund')">
+                    <field name="buyer_reference"/>
+                    <field name="contract_reference"/>
+                    <field name="purchase_order_reference"/>
+                </group>
+            </xpath>
         </field>
     </record>
 

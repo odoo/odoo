@@ -18,19 +18,10 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
     _description = "France UBL 2.1 E-Invoicing Format"
 
     @api.model
-    def _pdp_can_invoice_b2g(self, customer):
-        # We use fields added in this module for B2G
-        return self.env['ir.module.module']._get('l10n_fr_facturx_chorus_pro').state == 'installed'
-
-    @api.model
     def _pdp_is_b2g(self, customer):
         # We put the identifier for chorus pro invoices in `peppol_supported_documents`
         # to mark the partner as B2G / "behind Chorus Pro"
         return CPRO_INVOICE_IDENTIFIER in (customer.commercial_partner_id.peppol_supported_documents or [])
-
-    @api.model
-    def _pdp_needs_b2g_fields(self, customer):
-        return self._pdp_can_invoice_b2g(customer) and self._pdp_is_b2g(customer)
 
     # -------------------------------------------------------------------------
     # EXPORT
@@ -60,9 +51,6 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             constraints[f"ubl_21_fr_{partner_type}_refund_invoice_reference"] = self.env._("You cannot create a Credit Note without an original invoice: %s", vals['invoice'].name)
 
         customer = vals['customer'].commercial_partner_id
-        if self._pdp_is_b2g(customer) and not self._pdp_can_invoice_b2g(customer):
-            cpro_module_name = self.env['ir.module.module'].sudo()._get('l10n_fr_facturx_chorus_pro').display_name
-            constraints["ubl_21_fr_cpro_module_missing"] = self.env._("This partner is behind Chorus PRO. Please install the module '%s'", cpro_module_name)
         # [BR-FR-CPRO-02]
         document_id = vals['document_node'].get('cbc:ID', {}).get('_text') or ''
         if self._pdp_is_b2g(customer) and len(document_id) > 20:
@@ -78,7 +66,7 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
     def _add_invoice_header_nodes(self, document_node, vals):
         # EXTENDS account.edi.xml.ubl_bis3
         customer = vals['customer'].commercial_partner_id
-        b2g = self._pdp_needs_b2g_fields(customer)
+        b2g = self._pdp_is_b2g(customer)
 
         invoice = vals['invoice']
         super()._add_invoice_header_nodes(document_node, vals)

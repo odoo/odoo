@@ -131,6 +131,11 @@ class AccountMove(models.Model):
         help="Late payment penalties rate that applied when the invoice was posted.",
     )
 
+    show_chorus_pro_fields = fields.Boolean(compute='_compute_show_chorus_pro_fields')
+    buyer_reference = fields.Char(help="'Code de Service' in Chorus PRO.")
+    contract_reference = fields.Char(help="'Numéro de Marché' in Chorus PRO.")
+    purchase_order_reference = fields.Char(help="'Engagement Juridique' in Chorus PRO.")
+
     @api.depends('pdp_is_sent')
     def _compute_show_reset_to_draft_button(self):
         # EXTEND 'account' to hide the reset to draft button for sent PDP invoices
@@ -619,6 +624,22 @@ class AccountMove(models.Model):
                 continue
             errors = move._get_l10n_fr_pdp_errors()
             move.l10n_fr_pdp_error_message = '- ' + '\n- '.join(errors) if errors else None
+
+    @api.depends(
+        'commercial_partner_id',
+        'commercial_partner_id.routing_endpoint',
+        'commercial_partner_id.routing_scheme',
+        'commercial_partner_id.peppol_supported_documents',
+    )
+    def _compute_show_chorus_pro_fields(self):
+        for move in self:
+            if move.commercial_partner_id:
+                move.show_chorus_pro_fields = (
+                    self.env['account.edi.xml.ubl_bis3']._is_customer_behind_chorus_pro(move.commercial_partner_id)
+                    or self.env['account.edi.xml.ubl_21_fr']._pdp_is_b2g(move.commercial_partner_id)
+                )
+            else:
+                move.show_chorus_pro_fields = False
 
     # -------------------------------------------------------------------------
     # Business Methods

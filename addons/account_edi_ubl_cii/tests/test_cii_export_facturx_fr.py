@@ -646,7 +646,7 @@ class CiiExportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
         self._assert_invoice_ubl_file(invoice, 'test_invoice_without_chorus_pro_fields')
 
     def test_invoice_with_chorus_pro_fields(self):
-        self.ensure_installed("l10n_fr_facturx_chorus_pro")
+        self.ensure_installed("l10n_fr_pdp")
         self.partner_fr.ref = 'CLI-2026-0042'
 
         invoice = self._create_invoice_one_line(
