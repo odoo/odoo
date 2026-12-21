@@ -421,6 +421,7 @@ export class DiscussChannel extends models.ServerModel {
                             extra_fields: [
                                 "last_interest_dt",
                                 "message_unread_counter",
+                                "mute_until_dt",
                                 mailDataHelpers.Store.one("rtc_inviting_session_id"),
                                 "unpin_dt",
                             ],
