@@ -1,9 +1,11 @@
+import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { redirect } from "@web/core/utils/urls";
 import { SlidesCourseJoinPopup } from "@website_slides/js/public/components/course_join_popup/course_join_popup";
 import { session } from "@web/session";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesCourseJoinLink extends Interaction {
     static selector = ".o_wslides_js_course_join_link";
@@ -14,7 +16,7 @@ export class WebsiteSlidesCourseJoinLink extends Interaction {
     };
 
     setup() {
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.popover = this.services.popover;
         const data = this.el.dataset;
         this.slidesService.setChannel({

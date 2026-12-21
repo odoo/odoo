@@ -3,7 +3,8 @@ import { SlideQuizFinishDialog } from "@website_slides/js/public/components/slid
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
-import { markup } from "@odoo/owl";
+import { markup, usePlugin } from "@odoo/owl";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 import { session } from "@web/session";
 import { user } from "@web/core/user";
 
@@ -32,7 +33,7 @@ export class WebsiteSlidesQuiz extends Interaction {
         this.orm = this.services.orm;
         this.dialog = this.services.dialog;
 
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.slide = this.slidesService.data.slide;
         this.channel = this.slidesService.data.channel;
         this.quiz = this.slidesService.data.quiz;

@@ -4,7 +4,8 @@ import { registry } from "@web/core/registry";
 import { insertHtmlContent } from "@website_slides/js/utils";
 import { WebsiteSlidesCourseQuizQuestionForm } from "@website_slides/js/public/components/slides_course_quiz_question_form/slides_course_quiz_question_form";
 import { _t } from "@web/core/l10n/translation";
-import { markup } from "@odoo/owl";
+import { markup, usePlugin } from "@odoo/owl";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesQuizEdit extends Interaction {
     static selector = ".o_wslides_js_lesson_quiz";
@@ -33,7 +34,7 @@ export class WebsiteSlidesQuizEdit extends Interaction {
         this.orm = this.services.orm;
         this.sortable = this.services.sortable;
 
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.bus = this.slidesService.bus;
         this.quiz = this.slidesService.data.quiz;
         this.initServiceData();

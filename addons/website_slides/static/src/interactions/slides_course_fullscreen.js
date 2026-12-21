@@ -8,8 +8,9 @@ import { registry } from "@web/core/registry";
 import { session } from "@web/session";
 import { Interaction } from "@web/public/interaction";
 import { findSlide, insertHtmlContent } from "@website_slides/js/utils";
-import { markup } from "@odoo/owl";
+import { markup, usePlugin } from "@odoo/owl";
 import { unhideConditionalElements } from "@website/js/content/visibility";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 import { TextHighlight } from "@website/interactions/text_highlights";
 import { exprToBoolean } from "@web/core/utils/strings";
 
@@ -26,7 +27,7 @@ export class WebsiteSlidesFullscreenYoutubePlayer extends Interaction {
     static selector = ".o_wslides_fs_youtube_player";
     setup() {
         this.youtubeUrl = "https://www.youtube.com/iframe_api";
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.slide = this.slidesService.data.slide;
         this.channel = this.slidesService.data.channel;
         this.player = null;
@@ -142,7 +143,7 @@ export class WebsiteSlidesFullscreenVimeoPlayer extends Interaction {
     static selector = ".o_wslides_fs_vimeo_player";
     setup() {
         this.vimeoUrl = "https://player.vimeo.com/api/player.js";
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.slide = this.slidesService.data.slide;
         this.channel = this.slidesService.data.channel;
         this.player = null;

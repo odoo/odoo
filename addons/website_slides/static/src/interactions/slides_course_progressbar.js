@@ -1,5 +1,7 @@
+import { usePlugin } from "@odoo/owl";
 import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
+import { WebsiteSlidesPlugin } from "@website_slides/js/slides_course_plugin";
 
 export class WebsiteSlidesProgressBar extends Interaction {
     static selector = ".o_wslides_slides_list";
@@ -38,7 +40,7 @@ export class WebsiteSlidesProgressBar extends Interaction {
     };
 
     setup() {
-        this.slidesService = this.services.website_slides;
+        this.slidesService = usePlugin(WebsiteSlidesPlugin);
         this.slide = this.slidesService.data.slide;
         this.channel = this.slidesService.data.channel;
         this.slidesService.registerAfterTogglingCompletion((slide) => {
@@ -88,7 +90,7 @@ export class WebsiteSlidesProgressBar extends Interaction {
 
     /**
      * We clicked on the "done" button.
-     * It will toggle the slide completion in the slides service.
+     * It will toggle the slide completion in the slides plugin.
      */
     onCompleteClick(ev) {
         const data = ev.currentTarget.closest(".o_wslides_sidebar_done_button").dataset;
@@ -107,7 +109,7 @@ export class WebsiteSlidesProgressBar extends Interaction {
     }
 
     /**
-     * Updates the UI after toggleCompletion call in services
+     * Updates the UI after toggleCompletion call in the slides plugin
      *
      * @param {Object} slide: slide to set as completed
      */
