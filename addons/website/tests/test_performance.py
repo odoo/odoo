@@ -315,3 +315,25 @@ class TestWebsitePerformancePost(UtilPerf):
         }
         self._check_url_hot_query(assets_url, 2, select_tables_perf)
         self.assertEqual(self._get_url_hot_query(assets_url), 2)
+
+    def test_perf_find_record_theme_xmlid(self):
+        website = self.env.ref('base.default_website')
+        website.theme_id = self.env.ref('base.module_website')
+        attachment = self.env['ir.attachment'].create({
+            'name': 'test_theme_image.png',
+            'key': 'website.test_theme_image',
+            'website_id': website.id,
+            'public': True,
+            'raw': PNG_RAW,
+        })
+        IrBinary = self.env['ir.binary'].with_user(self.user_demo).with_context(website_id=website.id)
+        # warm up the caches
+        IrBinary._find_record('website.test_theme_image')
+
+        # the search on key and website_id must be done in SQL, instead of
+        # reading all the attachments and filtering them in Python
+        with self.assertQueries(['''
+            SELECT ... FROM "ir_attachment" WHERE ... "ir_attachment"."key" ... LIMIT ...
+        ''']):
+            record = IrBinary._find_record('website.test_theme_image')
+        self.assertEqual(record, attachment)
