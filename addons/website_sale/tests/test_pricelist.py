@@ -13,6 +13,7 @@ from odoo.tools import SQL
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal, TransactionCaseWithUserDemo
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
+from odoo.addons.website_sale.models.website import PRICELIST_SESSION_CACHE_KEY
 
 r""" /!\/!\
 Calling `get_pricelist_available` after setting `property_product_pricelist` on
@@ -584,6 +585,28 @@ class TestWebsitePriceList(WebsiteSaleCommon):
         ):
             order_sudo._update_address({"partner_id": partner.id})
         self.assertEqual(order_sudo.pricelist_id, list_benelux_2)
+
+    def test_update_address_without_website_in_context(self):
+        """Non-website routes (e.g. the AI chat) can resurrect a cart while the context has no
+        website: the new pricelist of the cart must be stored on the cart's website instead of
+        crashing on an empty website recordset."""
+        partner = self.env["res.partner"].create({
+            "name": "VIP Customer",
+            "property_product_pricelist": self.list_benelux.id,
+        })
+        order_sudo = self.env["sale.order"].sudo().create({
+            "partner_id": self.public_partner.id,
+            "website_id": self.website.id,
+            "pricelist_id": self.pricelist.id,
+            "order_line": [
+                Command.create({"name": self.product.name, "product_id": self.product.id})
+            ],
+        })
+        with self.mock_request() as request:
+            order_sudo.with_context(website_id=False)._update_address(partner.id, ["partner_id"])
+
+            self.assertEqual(order_sudo.pricelist_id, self.list_benelux)
+            self.assertEqual(request.session[PRICELIST_SESSION_CACHE_KEY], self.list_benelux.id)
 
 
 @tagged("post_install", "-at_install")
