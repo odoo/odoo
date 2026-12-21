@@ -267,7 +267,7 @@ class AccountMove(models.Model):
         if not self.peppol_message_uuid or not self.pdp_is_sent:
             return False
         tax_extract_responses = self.peppol_response_ids.filtered(lambda l: l.pdp_flow_number == '1' and l.peppol_state == 'done')
-        if not tax_extract_responses and self.partner_id.commercial_partner_id.routing_scheme == '0225':
+        if not tax_extract_responses and self.partner_id.commercial_partner_id._get_routing_scheme() == '0225':
             return 'in_progress'
         states = set(tax_extract_responses.mapped('response_code'))
         if {'refused', 'RE'} & states:

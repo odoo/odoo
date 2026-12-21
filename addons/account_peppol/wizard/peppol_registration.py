@@ -108,12 +108,11 @@ class PeppolRegistration(models.TransientModel):
     # -------------------------------------------------------------------------
     # COMPUTE / INVERSE
     # -------------------------------------------------------------------------
-    @api.depends('selected_company_id.partner_id.routing_identifier')
+    @api.depends('selected_company_id.routing_identifier')
     def _compute_peppol_eas_endpoint(self):
         for wizard in self:
-            if wizard.selected_company_id.partner_id.routing_identifier:
-                wizard.peppol_eas = wizard.selected_company_id.partner_id.routing_scheme
-                wizard.peppol_endpoint = wizard.selected_company_id.partner_id.routing_endpoint
+            if wizard.selected_company_id.routing_identifier:
+                wizard.peppol_eas, wizard.peppol_endpoint = wizard.selected_company_id._get_routing_scheme_endpoint()
             else:
                 preferred_identifier = wizard.selected_company_id.partner_id._get_preferred_routing_identifier_vals()
                 wizard.peppol_eas = preferred_identifier.get('scheme')
@@ -247,7 +246,7 @@ class PeppolRegistration(models.TransientModel):
                     'level': 'info',
                     'message': _(
                         "You are about to register with the main company. Use another %s to register with your company.",
-                        dict(self.env['res.company']._fields['routing_scheme']._description_selection(self.env))[wizard.peppol_eas],
+                        self.env['res.partner']._get_routing_schemes().get(wizard.peppol_eas, ''),
                     )
                 }
             if wizard.peppol_eas == '9925':
@@ -301,10 +300,11 @@ class PeppolRegistration(models.TransientModel):
     # -------------------------------------------------------------------------
 
     def _get_peppol_eas_selection(self):
+        company_scheme = self.env.company._get_routing_scheme()
         return [
             (eas, label)
-            for eas, label in self.env['res.company']._fields['routing_scheme']._description_selection(self.env)
-            if eas not in DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST or eas == self.env.company.routing_scheme
+            for eas, label in self.env['res.partner']._get_routing_schemes().items()
+            if eas not in DEPRECATED_ELECTRONIC_ADDRESS_SCHEMES_CODELIST or eas == company_scheme
         ]
 
     def _branch_with_same_address(self):
@@ -551,7 +551,7 @@ class PeppolRegistration(models.TransientModel):
             raise UserError(self.env._("A connection to '%s' already exists.", blocking_proxy_type))
 
         if self.use_parent_connection:
-            self.company_id.write({**self._get_peppol_registration_data()})
+            self.company_id.write(self._get_peppol_registration_data())
         self._ensure_can_connect(self.peppol_can_connect_data, selected_auth=selected_auth)
         if self.peppol_can_connect_data.get('auth_required'):
             return {

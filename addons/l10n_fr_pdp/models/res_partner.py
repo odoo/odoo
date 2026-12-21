@@ -54,13 +54,13 @@ class ResPartner(models.Model):
     # COMPUTE METHODS
     # -------------------------------------------------------------------------
 
-    @api.depends('routing_scheme')
+    @api.depends('routing_identifier')
     @api.depends_context('company')
     def _compute_l10n_fr_is_pdp(self):
         for partner in self:
-            partner.l10n_fr_is_pdp = self.env.company._get_peppol_proxy_type() == 'pdp' and partner.routing_scheme == '0225'
+            partner.l10n_fr_is_pdp = self.env.company._get_peppol_proxy_type() == 'pdp' and partner._get_routing_scheme() == '0225'
 
-    @api.depends('peppol_verification_state', 'routing_scheme', 'routing_endpoint')
+    @api.depends('peppol_verification_state', 'routing_identifier')
     @api.depends_context('company')
     def _compute_pdp_verification_display_state(self):
         for partner in self:
@@ -103,7 +103,7 @@ class ResPartner(models.Model):
         # If FR_CTC is not already there, we suggest the SIREN (even if the SIRET is filled in).
         # "Everyone" will probably have registered the SIREN on annuaire. (Even if they have a SIRET.)
         self.ensure_one()
-        if (not force_recompute and self.routing_scheme and self.routing_endpoint) or self.country_code != 'FR':
+        if (not force_recompute and self.routing_identifier) or self.country_code != 'FR':
             return super()._get_preferred_routing_identifier_vals(force_recompute=force_recompute)
         if self.env.company._get_peppol_proxy_type() == 'pdp':
             if ctc_value := self._get_additional_identifier('FR_CTC') or self._l10n_fr_pdp_get_siren():
@@ -269,13 +269,14 @@ class ResPartner(models.Model):
 
     def action_pdp_annuaire_lookup(self):
         self.ensure_one()
-        if not self.routing_endpoint:
+        _scheme, endpoint = self._get_routing_scheme_endpoint()
+        if not endpoint:
             raise UserError(self.env._("Set up your routing endpoint to enable the lookup"))
 
-        if not siren_siret_re.fullmatch(self.routing_endpoint):
+        if not siren_siret_re.fullmatch(endpoint):
             raise UserError(self.env._("endpoint must begin with a 9 or 14 digits number to enable the lookup (ie: siren, siret), followed by an optional suffix starting with an underscore (ie: 123456789_ABC)"))
 
-        result = self._fetch_active_annuaire_lines(self.routing_endpoint[:9], active_only=False, raise_on_error=True)
+        result = self._fetch_active_annuaire_lines(endpoint[:9], active_only=False, raise_on_error=True)
         lines = result.get("lines", [])
 
         if not lines:

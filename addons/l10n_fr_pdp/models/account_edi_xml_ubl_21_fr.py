@@ -50,7 +50,8 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
         for partner_type in ('supplier', 'customer'):
             partner = vals[partner_type]
             commercial_partner = partner.commercial_partner_id
-            if commercial_partner.routing_scheme != '0225' or not commercial_partner.routing_endpoint:
+            scheme, endpoint = commercial_partner._get_routing_scheme_endpoint()
+            if scheme != '0225' or not endpoint:
                 constraints[f"ubl_21_fr_{partner_type}_pdp_identifier_required"] = self.env._("The following partner's French e-invoicing identifier is missing: %s", commercial_partner.display_name)
             identifier_vals = commercial_partner._get_preferred_routing_identifier_vals()
             if not identifier_vals.get('scheme') or not identifier_vals.get('value'):
@@ -288,22 +289,19 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
 
         # The sender identifier of the envelope is the one to use to send responses back, unlike the endpoint
         # in the document (which may be a SIREN/SIRET). It is used to check the endpoint of the retrieved partner.
-        if sender_identifier := collected_values['file_data'].get('peppol_sender_identifier'):
-            peppol_eas, _sep, peppol_endpoint = sender_identifier.partition(':')
-            if peppol_eas and peppol_endpoint and invoice.peppol_message_uuid:
-                collected_values['customer_values'].update({
-                    'sender_eas': peppol_eas,
-                    'sender_endpoint': peppol_endpoint,
-                })
+        if (
+            (sender_identifier := collected_values['file_data'].get('peppol_sender_identifier'))
+            and invoice.peppol_message_uuid
+            and all(sender_identifier.partition(':'))
+        ):
+            collected_values['customer_values']['sender_identifier'] = sender_identifier
 
     def _import_prepare_missing_customer_create_values(self, collected_values):
         # EXTENDS account_edi_ubl_cii
         # Create the partner with the sender identifier of the envelope, so that responses can be sent back.
         partner_create_values = super()._import_prepare_missing_customer_create_values(collected_values)
-        customer_values = collected_values['customer_values']
-        if (sender_eas := customer_values.get('sender_eas')) and (sender_endpoint := customer_values.get('sender_endpoint')):
-            partner_create_values['routing_scheme'] = sender_eas
-            partner_create_values['routing_endpoint'] = sender_endpoint
+        if sender_identifier := collected_values['customer_values'].get('sender_identifier'):
+            partner_create_values['routing_identifier'] = sender_identifier
         return partner_create_values
 
     def _import_ubl_retrieve_customer_search_plan(self, collected_values):

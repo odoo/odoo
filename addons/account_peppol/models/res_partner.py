@@ -2,8 +2,6 @@
 
 import logging
 import requests
-from lxml import etree
-from hashlib import md5
 from urllib import parse
 
 from odoo import api, fields, models
@@ -23,7 +21,6 @@ class ResPartner(models.Model):
     invoice_sending_method = fields.Selection(
         selection_add=[('peppol', 'by Peppol')],
     )
-    routing_scheme = fields.Selection(selection_add=[('odemo', "Odoo Demo ID")])  # Not a real EAS; used for demonstration.
     available_peppol_sending_methods = fields.Json(compute='_compute_available_peppol_sending_methods')
     available_peppol_edi_formats = fields.Json(compute='_compute_available_peppol_edi_formats')
     peppol_verification_state = fields.Selection(
@@ -67,14 +64,22 @@ class ResPartner(models.Model):
             else:
                 partner.available_peppol_edi_formats = list(dict(self._fields['invoice_edi_format'].selection))
 
-    @api.depends('routing_scheme')
-    def _compute_available_routing_schemes(self):
+    @api.model
+    def _get_routing_schemes(self):
         # EXTENDS 'account_edi_ubl_cii'
-        super()._compute_available_routing_schemes()
-        is_demo = self.env.company._get_peppol_edi_mode() == 'demo'
-        for partner in self:
-            if not is_demo and partner.available_routing_schemes and 'odemo' in partner.available_routing_schemes:
-                partner.available_routing_schemes = [eas for eas in partner.available_routing_schemes if eas != 'odemo']
+        return {
+            **super()._get_routing_schemes(),
+            'odemo': self.env._("Odoo Demo ID"),  # Not a real EAS; used for demonstration.
+        }
+
+    @api.model
+    def _get_allowed_routing_schemes(self):
+        # EXTENDS 'account_edi_ubl_cii'
+        schemes = super()._get_allowed_routing_schemes()
+        companies = self.env.company | self.sudo().ref_company_ids
+        if not any(company._get_peppol_edi_mode() == 'demo' for company in companies):
+            schemes.pop('odemo', None)
+        return schemes
 
     @api.depends('peppol_supported_documents', 'peppol_verification_state')
     def _compute_response_support(self):
@@ -85,48 +90,24 @@ class ResPartner(models.Model):
                 and INVOICE_RESPONSE_CUSTOMISATION_ID in partner.peppol_supported_documents
             )
 
-    def _compute_routing_scheme_endpoint(self):
+    def _compute_routing_identifier(self):
         # Don't recompute on partners corresponding to registered companies
         partners_not_to_recompute = self.filtered_domain(self._domain_peppol_do_not_modify_routing_identifier())
         partners_to_recompute = self.browse([partner.id for partner in self if partner._origin.id not in partners_not_to_recompute.ids])
-        super(ResPartner, partners_to_recompute)._compute_routing_scheme_endpoint()
+        super(ResPartner, partners_to_recompute)._compute_routing_identifier()
 
     # -------------------------------------------------------------------------
     # HELPERS
     # -------------------------------------------------------------------------
 
     @api.model
-    def _get_participant_info(self, edi_identification):
-        # DEPRECATED: Peppol moved from CNAME to NAPTR DNS records
-        hash_participant = md5(edi_identification.lower().encode()).hexdigest()
-        endpoint_participant = parse.quote_plus(f"iso6523-actorid-upis::{edi_identification}")
-        edi_mode = self.env.company._get_peppol_edi_mode()
-        sml_zone = 'acc.edelivery' if edi_mode == 'test' else 'edelivery'
-        smp_url = f"http://B-{hash_participant}.iso6523-actorid-upis.{sml_zone}.tech.ec.europa.eu/{endpoint_participant}"
-
-        try:
-            response = requests.get(smp_url, timeout=TIMEOUT)
-            response.raise_for_status()
-        except requests.exceptions.RequestException as e:
-            _logger.debug(e)
-            return None
-        return etree.fromstring(response.content)
-
-    @api.model
     @handle_demo
     def _check_peppol_participant_exists(self, participant_info, edi_identification):
-        service_href = ''
-        if isinstance(participant_info, dict):
-            participant_identifier = participant_info.get('identifier', '')
-            if services := participant_info.get('services', []):
-                service_href = services[0].get('href', '')
-        else:
-            # DEPRECATED: we now use Odoo peppol API to fetch participant info and get a json response
-            # keeping this branch for compatibility
-            participant_identifier = participant_info.findtext('{*}ParticipantIdentifier') or ''
-            service_metadata = participant_info.find('.//{*}ServiceMetadataReference')
-            if service_metadata is not None:
-                service_href = service_metadata.attrib.get('href', '')
+        if not participant_info:
+            return False
+        participant_identifier = participant_info.get('identifier', '')
+        services = participant_info.get('services', [])
+        service_href = services[0].get('href', '') if services else ''
 
         # all Belgian companies are pre-registered on hermes-belgium, so they will
         # technically have an existing SMP url but they are not real Peppol participants
@@ -134,12 +115,7 @@ class ResPartner(models.Model):
         return edi_identification.lower() == participant_identifier.lower() and 'hermes-belgium' not in service_href
 
     @api.model
-    def _peppol_lookup_participant(self, edi_identification):
-        # TODO: Remove in master
-        return self._peppol_lookup_participant_formats_accepted(edi_identification, None)
-
-    @api.model
-    def _peppol_lookup_participant_formats_accepted(self, edi_identification, formats):
+    def _peppol_lookup_participant_formats_accepted(self, edi_identification, formats=None):
         """NAPTR DNS peppol participant lookup through Odoo's Peppol proxy"""
         company = self.env.company
         if (edi_mode := company._get_peppol_edi_mode()) == 'demo':
@@ -174,32 +150,8 @@ class ResPartner(models.Model):
 
         return decoded_response.get('result')
 
-    @api.model
-    def _check_document_type_support(self, participant_info, ubl_cii_format, process_type='billing', partner=None):
-        # DEPRECATED: TODO Remove in master
-        edi_builder = self._get_edi_builder(ubl_cii_format)
-        expected_customization_id = edi_builder._get_customization_id(process_type=process_type)
-        if isinstance(participant_info, dict):
-            service_document_ids = [service['document_id'] for service in participant_info.get('services', []) if service.get('document_id')]
-            if partner:
-                partner.peppol_supported_documents = service_document_ids
-            return any(expected_customization_id in document for document in service_document_ids)
-
-        # DEPRECATED: participant_info as XML fetched directly from SMP
-        service_references = participant_info.findall(
-            '{*}ServiceMetadataReferenceCollection/{*}ServiceMetadataReference'
-        )
-        for service in service_references:
-            if expected_customization_id in parse.unquote_plus(service.attrib.get('href', '')):
-                return True
-        return False
-
-    def _update_peppol_state_per_company(self, vals=None):
-        partners = self.env['res.partner']
-        if vals is None:
-            partners = self.filtered(lambda p: all([p.routing_scheme, p.routing_endpoint, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
-        elif {'routing_scheme', 'routing_endpoint', 'invoice_edi_format'}.intersection(vals.keys()):
-            partners = self.filtered(lambda p: p.country_code in PEPPOL_LIST)
+    def _update_peppol_state_per_company(self):
+        partners = self.filtered(lambda p: all([p.routing_identifier, p.is_ubl_format, p.country_code in PEPPOL_LIST]))
 
         all_companies = None
         for partner in partners.sudo():
@@ -234,7 +186,7 @@ class ResPartner(models.Model):
 
     def button_account_peppol_check_partner_endpoint(self, company=None):
         """ A basic check for whether a participant is reachable at the explicit routing identifier
-        (``routing_scheme:routing_endpoint``). The SML (Service Metadata Locator) assigns a DNS name
+        (``scheme:endpoint``). The SML (Service Metadata Locator) assigns a DNS name
         to each Peppol participant, which resolves into the participant's SMP (Service Metadata Publisher).
         """
         self.ensure_one()
@@ -302,19 +254,12 @@ class ResPartner(models.Model):
 
         return 'valid'
 
-    def _get_frontend_writable_fields(self):
-        frontend_writable_fields = super()._get_frontend_writable_fields()
-        frontend_writable_fields.update({'routing_scheme', 'routing_endpoint'})
-
-        return frontend_writable_fields
-
     @api.model
     def _domain_peppol_do_not_modify_routing_identifier(self):
         registered_company_partners = self.env['res.company'].sudo().with_context(active_test=False).search([
             ('account_peppol_proxy_state', 'in', self.env['account_edi_proxy_client.user']._get_can_send_domain()),
         ]).partner_id
         return Domain([
-            ('routing_scheme', '!=', False),
-            ('routing_endpoint', '!=', False),
+            ('routing_identifier', '!=', False),
             ('id', 'in', registered_company_partners.ids),
         ])

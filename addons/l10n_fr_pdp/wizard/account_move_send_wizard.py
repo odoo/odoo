@@ -50,7 +50,7 @@ class AccountMoveSendWizard(models.TransientModel):
 
             if (
                 not move or move.company_id._get_peppol_proxy_type() != 'pdp'
-                or (partner.routing_scheme == '0225' and partner.routing_endpoint)
+                or partner._get_routing_scheme() == '0225'
                 or not (siren := partner._l10n_fr_pdp_get_siren())
             ):
                 continue
@@ -73,8 +73,7 @@ class AccountMoveSendWizard(models.TransientModel):
                         updated_identifier = min(identifiers, key=len)
 
                 partner.write({
-                    'routing_scheme': '0225',
-                    'routing_endpoint': updated_identifier,
+                    'routing_identifier': f'0225:{updated_identifier}',
                     'invoice_edi_format': 'ubl_21_fr',
                 })
 

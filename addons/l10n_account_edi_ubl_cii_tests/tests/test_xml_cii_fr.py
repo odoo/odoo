@@ -22,8 +22,7 @@ class TestCIIFR(TestUBLCommon):
             'zip': "75000",
             'city': "Paris",
             'vat': 'FR05677404089',
-            'routing_scheme': '9957',
-            'routing_endpoint': 'FR05677404089',
+            'routing_identifier': '9957:FR05677404089',
             'country_id': cls.env.ref('base.fr').id,
             'bank_ids': [(0, 0, {'account_number': 'FR15001559627230', 'allow_out_payment': True})],
             'phone': '+1 (650) 555-0111',
@@ -38,8 +37,7 @@ class TestCIIFR(TestUBLCommon):
             'zip': "52330",
             'city': "Colombey-les-Deux-Églises",
             'vat': 'FR35562153452',
-            'routing_scheme': '9957',
-            'routing_endpoint': 'FR35562153452',
+            'routing_identifier': '9957:FR35562153452',
             'country_id': cls.env.ref('base.fr').id,
             'bank_ids': [(0, 0, {'account_number': 'FR90735788866632', 'allow_out_payment': True})],
             'ref': 'ref_partner_2',
@@ -139,8 +137,7 @@ class TestCIIFR(TestUBLCommon):
         })
 
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0225',
-            'routing_endpoint': '334175221',
+            'routing_identifier': '0225:334175221',
         }])
 
     def test_export_pdf(self):
@@ -414,8 +411,7 @@ class TestCIIFR(TestUBLCommon):
             'vat': parent_company.vat,
             'country_id': self.env.ref('base.fr').id,
             'supplier_rank': 1,
-            'routing_scheme': '9957',
-            'routing_endpoint': parent_company.vat,
+            'routing_identifier': f'9957:{parent_company.vat}',
             'invoice_edi_format': 'facturx',
             'ref': 'ref_branch_company',
             'bank_ids': [Command.create({'account_number': 'FR15001559627299', 'allow_out_payment': True})],

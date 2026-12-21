@@ -3,8 +3,7 @@
     <record id="base.partner_demo_company_ae" model="res.partner">
         <field name="is_company" eval="True"/>
         <field name="vat">100099099000003</field>
-        <field name="routing_endpoint">9900000097</field>
-        <field name="routing_scheme">0235</field>
+        <field name="routing_identifier">0235:9900000097</field>
         <field name="l10n_ae_registration_identifier">78419851234567N</field>
         <field name="l10n_ae_registration_identifier_type">EID</field>
     </record>
@@ -249,8 +248,7 @@
         <field name="country_id" ref="base.au"/>
         <field name="email">export.traders@pint-ae-example.com</field>
         <field name="invoice_edi_format">pint_ae</field>
-        <field name="routing_scheme">0151</field>
-        <field name="routing_endpoint">51824753556</field>
+        <field name="routing_identifier">0151:51824753556</field>
     </record>
 
     <record id="l10n_ae_ubl_pint_demo_product_exports" model="product.product" context="{'allowed_company_ids': [ref('base.demo_company_ae')]}">

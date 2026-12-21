@@ -207,12 +207,13 @@ class AccountEdiUBLPint(models.AbstractModel):
         partner = vals['party_vals']['partner']
         commercial_partner = partner.commercial_partner_id
         nodes = vals['party_node']['cac:PartyTaxScheme']
-        if not nodes and commercial_partner.routing_scheme and commercial_partner.routing_endpoint:
+        scheme, endpoint = commercial_partner._get_routing_scheme_endpoint()
+        if not nodes and scheme and endpoint:
             # TaxScheme based on partner's Scheme/Endpoint. (removed with multi-id)
             nodes.append({
-                'cbc:CompanyID': {'_text': commercial_partner.routing_endpoint},
+                'cbc:CompanyID': {'_text': endpoint},
                 'cac:TaxScheme': {
-                    'cbc:ID': {'_text': commercial_partner.routing_scheme},
+                    'cbc:ID': {'_text': scheme},
                 },
             })
 
@@ -648,20 +649,3 @@ class AccountEdiUBLPint(models.AbstractModel):
                         )
 
         return constraints
-
-    # -------------------------------------------------------------------------
-    # IMPORT
-    # -------------------------------------------------------------------------
-
-    def _import_prepare_missing_customer_create_values(self, collected_values):
-        partner_create_values = super()._import_prepare_missing_customer_create_values(collected_values)
-
-        customer_values = collected_values['customer_values']
-        if (
-                (routing_scheme := customer_values.get('routing_scheme'))
-                and (routing_endpoint := customer_values.get('routing_endpoint'))
-        ):
-            partner_create_values['routing_scheme'] = routing_scheme
-            partner_create_values['routing_endpoint'] = routing_endpoint
-
-        return partner_create_values

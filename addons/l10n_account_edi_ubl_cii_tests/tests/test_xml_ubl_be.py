@@ -121,8 +121,7 @@ class TestUBLBE(TestUBLCommon, TestAccountMoveSendCommon):
         })
 
         self.assertRecordValues(partner, [{
-            'routing_scheme': '0208',
-            'routing_endpoint': '0477472701',
+            'routing_identifier': '0208:0477472701',
         }])
 
     def test_export_import_invoice(self):

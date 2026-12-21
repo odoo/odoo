@@ -239,6 +239,6 @@ class AccountEdiXmlUbl_Ro(models.AbstractModel):
         partner_vals = super()._import_retrieve_partner_vals(tree, role)
         # ANAF allows for endpoints to be an email address; we don't want to create
         # a partner whose routing endpoint is an email, so drop it in that case.
-        if (endpoint := partner_vals.get('routing_identifier')) and '@' in endpoint:
-            partner_vals['routing_identifier'] = False
+        if (endpoint := partner_vals.get('routing_endpoint')) and '@' in endpoint:
+            partner_vals['routing_scheme'] = partner_vals['routing_endpoint'] = False
         return partner_vals

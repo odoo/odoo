@@ -83,8 +83,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         delivery_address = self.env['res.partner'].create({'name': "Lumiere Warehouse"})
 
         (self.customer_company.partner_id | self.customer_company.partner_id.child_ids).write({
-            'routing_scheme': False,
-            'routing_endpoint': False,
+            'routing_identifier': False,
         })
 
         # same name and VAT -> same partner
@@ -130,8 +129,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
     def test_po_fallback_partner(self):
         """ Test partner assignation on a sale order when importing a PO xml. """
         (self.supplier_company.partner_id | self.supplier_company.partner_id.child_ids).write({
-            'routing_scheme': False,
-            'routing_endpoint': False,
+            'routing_identifier': False,
         })
 
         # same name and VAT -> same partner

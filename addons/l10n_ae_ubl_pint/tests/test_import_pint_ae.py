@@ -33,8 +33,7 @@ class TestImportPintAe(AccountTestInvoicingCommon):
 
         # The identities the XMLs were exported with, for the partner retrieval to match.
         cls.company_data['company'].partner_id.write({
-            'routing_endpoint': '9900000097',
-            'routing_scheme': '0235',
+            'routing_identifier': '0235:9900000097',
             'street': 'Al Maktoum Road',
             'city': 'Dubai',
             'zip': '00000',
