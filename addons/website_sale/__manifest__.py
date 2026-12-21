@@ -185,11 +185,17 @@
         "web.assets_unit_tests": [
             "website_sale/static/tests/interactions/**/*",
             "website_sale/static/tests/builder/**/*",
+            "website_sale/static/tests/product_configurator/**/*",
         ],
         "web.assets_unit_tests_setup": [
             "website_sale/static/src/interactions/**/*",
             "website_sale/static/src/js/product_row/*",
             "website_sale/static/src/js/product_comparison_bottom_bar/*",
+            "website_sale/static/src/js/product/*",
+            "website_sale/static/src/js/product_configurator_dialog/*",
+            "website_sale/static/src/js/product_list/*",
+            "website_sale/static/src/js/product_template_attribute_line/*",
+            "website_sale/static/src/js/quantity_buttons/*",
             "website_sale/static/src/snippets/s_dynamic_snippet_products/dynamic_snippet_products.js",
             "website_sale/static/src/snippets/s_dynamic_snippet_products/000.xml",
             "website_sale/static/src/js/comparison_utils.js",
