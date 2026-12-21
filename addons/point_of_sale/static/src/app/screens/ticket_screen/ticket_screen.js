@@ -2,6 +2,7 @@ import { useLayoutEffect } from "@web/owl2/utils";
 import { registry } from "@web/core/registry";
 import { parseDate, parseDateTime, serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { parseFloat } from "@web/views/fields/parsers";
+import { Domain } from "@web/core/domain";
 import { _t } from "@web/core/l10n/translation";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { ActionpadWidget } from "@point_of_sale/app/screens/product_screen/action_pad/action_pad";
@@ -33,10 +34,9 @@ import {
 import { PosOrderLineRefund } from "@point_of_sale/app/models/pos_order_line_refund";
 import { fuzzyLookup } from "@web/core/utils/search";
 import { useTrackedAsync } from "@point_of_sale/app/hooks/hooks";
+import { useInfiniteScroll } from "@point_of_sale/app/hooks/infinite_scroll_hook";
 import { OrderDisplay } from "@point_of_sale/app/components/order_display/order_display";
 import { BarcodeVideoScanner } from "@web/core/barcode/barcode_video_scanner";
-import { makeAwaitable } from "@point_of_sale/app/utils/make_awaitable_dialog";
-import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { ConnectionLostError } from "@web/core/network/rpc";
 import { TipCell } from "@point_of_sale/app/screens/ticket_screen/tip_cell/tip_cell";
 import { ProgressBar } from "@point_of_sale/app/screens/ticket_screen/progress_bar/progress_bar";
@@ -48,7 +48,8 @@ import { PrintPopup } from "@point_of_sale/app/components/popups/print_popup/pri
 import { OrderDetailsDialog } from "./order_details_dialog/order_details_dialog";
 
 const { DateTime } = luxon;
-const NBR_BY_PAGE = 30;
+const SYNCED_ORDERS_BATCH_SIZE = 30;
+const SYNCED_FILTERS = ["SYNCED", "CANCELLED"];
 
 export const ticketScreenProps = {
     // When passed as true, it will use the saved _state.ui as default
@@ -97,9 +98,6 @@ export class TicketScreen extends Component {
         });
 
         this.state = proxy({
-            nbrByPage: NBR_BY_PAGE,
-            page: 1,
-            nbrPage: 1,
             filter: null,
             search: this.pos.getDefaultSearchDetails(),
             selectedOrderUuid: this.pos.getOrder()?.uuid || null,
@@ -112,14 +110,30 @@ export class TicketScreen extends Component {
 
         useLayoutEffect(
             () => this.updateOrderTimers(),
-            () => [
-                this.state.filter,
-                this.state.page,
-                this.state.search,
-                this.state.selectedPreset,
-                this.state.nbrByPage,
-            ]
+            () => [this.state.filter, this.state.search, this.state.selectedPreset]
         );
+
+        this.syncedOrdersScroll = useInfiniteScroll({
+            batchSize: SYNCED_ORDERS_BATCH_SIZE,
+            getKey: () => JSON.stringify([this.state.filter, this._computeSyncedOrdersDomain()]),
+            isEnabled: () => SYNCED_FILTERS.includes(this.state.filter),
+            fetch: async ({ offset, limit }) => {
+                const { ordersInfo, totalCount } = await this.pos.data.call(
+                    "pos.order",
+                    "search_order_ids",
+                    [],
+                    {
+                        config_id: this.pos.config.id,
+                        domain: this._computeSyncedOrdersDomain(),
+                        limit,
+                        offset,
+                        state_filter: this.state.filter === "CANCELLED" ? "cancelled" : "paid",
+                    }
+                );
+                return { records: ordersInfo, total: totalCount };
+            },
+            onBatch: (ordersInfo) => this._loadSyncedOrders(ordersInfo),
+        });
 
         onMounted(() => {
             this._timersInterval = setInterval(this.updateOrderTimers.bind(this), 60_000);
@@ -179,19 +193,7 @@ export class TicketScreen extends Component {
             }
         }
     }
-    async onClickPageNbr() {
-        const nbr = await makeAwaitable(this.dialog, NumberPopup, {
-            title: _t("Number by page"),
-            isValid: (value) => value > 0 && value <= 100,
-        });
-
-        if (nbr && !isNaN(nbr)) {
-            this.state.nbrByPage = parseInt(nbr);
-            this.state.page = 1;
-            await this._updateSyncedOrders();
-        }
-    }
-    onPresetSelected(preset) {
+    async onPresetSelected(preset) {
         if (this.state.selectedPreset === preset) {
             this.state.selectedPreset = null;
         } else {
@@ -202,6 +204,12 @@ export class TicketScreen extends Component {
                 this.onClickOrder(firstFilteredOrder);
             }
         }
+        await this.reloadSyncedOrders();
+    }
+
+    async reloadSyncedOrders(clearOffsets = false) {
+        this.syncedOrdersScroll.reset({ clearOffsets });
+        await this.syncedOrdersScroll.load();
     }
     async print(order) {
         this.dialog.add(PrintPopup, { order });
@@ -215,10 +223,7 @@ export class TicketScreen extends Component {
     }
     async onFilterSelected(selectedFilter) {
         this.state.filter = selectedFilter;
-        this.pos.screenState.ticketScreen.totalCount = 0;
-        this.pos.screenState.ticketScreen.offsetByDomain = {};
-
-        await this._updateSyncedOrders();
+        await this.reloadSyncedOrders(true);
         this.updateOrderTimers();
     }
     getNumpadButtons() {
@@ -258,7 +263,6 @@ export class TicketScreen extends Component {
         // Reset what could hide the scanned order from the list
         this.state.selectedPreset = null;
         this.state.search = { fieldName: this.state.search.fieldName, searchTerm: "" };
-        this.state.page = 1;
 
         const filter = this.isOrderCancelled(order)
             ? "CANCELLED"
@@ -266,8 +270,6 @@ export class TicketScreen extends Component {
             ? "SYNCED"
             : "ACTIVE_ORDERS";
         await this.onFilterSelected(filter);
-        const index = this.getSortedOrderList().findIndex((o) => o.uuid === order.uuid);
-        this.state.page = Math.floor(Math.max(index, 0) / this.state.nbrByPage) + 1;
         this.setSelectedOrder(order);
     }
     async onSearch(search) {
@@ -275,8 +277,7 @@ export class TicketScreen extends Component {
             return this.onClickScanOrder(search.searchTerm);
         }
         this.state.search = search;
-        this.state.page = 1;
-        await this._updateSyncedOrders();
+        await this.reloadSyncedOrders();
     }
     onClickOrder(clickedOrder) {
         // Pending keystrokes belong to the line they were typed for.
@@ -310,18 +311,6 @@ export class TicketScreen extends Component {
     }
     async onClickReprintAll(order) {
         await this.pos.ticketPrinter.reprintOrderChanges({ order });
-    }
-    async onNextPage() {
-        if (this.state.page < this.getNbrPages()) {
-            this.state.page += 1;
-            await this._updateSyncedOrders();
-        }
-    }
-    async onPrevPage() {
-        if (this.state.page > 1) {
-            this.state.page -= 1;
-            await this._updateSyncedOrders();
-        }
     }
     async onInvoiceOrder(orderId) {
         const order = this.pos.models["pos.order"].get(orderId);
@@ -574,12 +563,6 @@ export class TicketScreen extends Component {
     }
 
     getFilteredOrderList() {
-        return this.getSortedOrderList().slice(
-            (this.state.page - 1) * this.state.nbrByPage,
-            this.state.page * this.state.nbrByPage
-        );
-    }
-    getSortedOrderList() {
         const orderModel = this.pos.models["pos.order"];
         let orders =
             this.state.filter === "SYNCED"
@@ -628,9 +611,8 @@ export class TicketScreen extends Component {
                 }
             });
 
-        let sortedOrders;
         if (this.state.selectedPreset?.use_timing) {
-            sortedOrders = orders.sort((a, b) => {
+            return orders.sort((a, b) => {
                 const timerA = this.orderTimers[a.uuid] ?? 0;
                 const timerB = this.orderTimers[b.uuid] ?? 0;
                 const finishedA = timerA <= 0;
@@ -640,14 +622,8 @@ export class TicketScreen extends Component {
                 }
                 return timerA - timerB;
             });
-            this.pos.screenState.ticketScreen.totalCount = sortedOrders.length;
-        } else if (["SYNCED", "CANCELLED"].includes(this.state.filter)) {
-            sortedOrders = sortOrders(orders);
-        } else {
-            this.pos.screenState.ticketScreen.totalCount = orders.length;
-            sortedOrders = sortOrders(orders, true);
         }
-        return sortedOrders;
+        return sortOrders(orders, !SYNCED_FILTERS.includes(this.state.filter));
     }
     get buttonClasses() {
         return this.getHasItemsToRefund() ? "btn-primary" : "btn-secondary disabled";
@@ -736,19 +712,6 @@ export class TicketScreen extends Component {
             defaultSearchDetails: this.state.search,
             defaultFilter: this.state.filter,
         };
-    }
-    getNbrPages() {
-        return Math.ceil(this.pos.screenState.ticketScreen.totalCount / this.state.nbrByPage);
-    }
-    getPageNumber() {
-        if (!this.pos.screenState.ticketScreen.totalCount) {
-            return `0/0`;
-        } else {
-            return `${(this.state.page - 1) * this.state.nbrByPage + 1}-${Math.min(
-                this.state.page * this.state.nbrByPage,
-                this.pos.screenState.ticketScreen.totalCount
-            )} / ${this.pos.screenState.ticketScreen.totalCount}`;
-        }
     }
     getHasItemsToRefund() {
         const order = this.getSelectedOrder();
@@ -974,6 +937,14 @@ export class TicketScreen extends Component {
     }
     //#region SEARCH SYNCED ORDERS
     _computeSyncedOrdersDomain() {
+        const domains = [this._computeSyncedOrdersSearchDomain()];
+        if (this.state.selectedPreset) {
+            domains.push([["preset_id", "=", this.state.selectedPreset.id]]);
+        }
+        return Domain.and(domains).toList();
+    }
+
+    _computeSyncedOrdersSearchDomain() {
         let { fieldName, searchTerm } = this.state.search;
         if (!searchTerm) {
             return [];
@@ -999,38 +970,9 @@ export class TicketScreen extends Component {
         }
     }
     /**
-     * Fetches the done orders from the backend that needs to be shown.
-     * If the order is already in cache, the full information about that
-     * order is not fetched anymore, instead, we use info from cache.
+     * @param {Array<[number, string]>} ordersInfo `[id, last change date]`
      */
-    async _updateSyncedOrders() {
-        if (this.state.filter !== "CANCELLED" && this.state.filter !== "SYNCED") {
-            return;
-        }
-        const screenState = this.pos.screenState.ticketScreen;
-        const domain = this._computeSyncedOrdersDomain();
-        const offset = screenState.offsetByDomain[JSON.stringify(domain)] || 0;
-        const config_id = this.pos.config.id;
-        const state_filter = this.state.filter === "CANCELLED" ? "cancelled" : "paid";
-        const { ordersInfo, totalCount } = await this.pos.data.call(
-            "pos.order",
-            "search_order_ids",
-            [],
-            {
-                config_id,
-                domain,
-                limit: this.state.nbrByPage,
-                offset,
-                state_filter,
-            }
-        );
-
-        if (!screenState.offsetByDomain[JSON.stringify(domain)]) {
-            screenState.offsetByDomain[JSON.stringify(domain)] = 0;
-        }
-        screenState.offsetByDomain[JSON.stringify(domain)] += ordersInfo.length;
-        screenState.totalCount = totalCount;
-
+    async _loadSyncedOrders(ordersInfo) {
         const idsNotInCacheOrOutdated = ordersInfo
             .filter((orderInfo) => {
                 const order = this.pos.models["pos.order"].get(orderInfo[0]);

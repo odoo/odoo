@@ -87,7 +87,7 @@ test("PartnerList renders initial partners progressively on scroll, then fetches
 
     let fetchCalls = 0;
     patchWithCleanup(PartnerList.prototype, {
-        async getNewPartners() {
+        async fetchPartners() {
             fetchCalls++;
             return [];
         },
@@ -101,35 +101,35 @@ test("PartnerList renders initial partners progressively on scroll, then fetches
     });
     const totalLocal = comp.initialPartners.length;
     expect(totalLocal).toBeGreaterThan(200);
+    expect(totalLocal).toBeLessThan(300);
     expect(".partner-list .partner-info").toHaveCount(100);
 
-    comp.modalContent = () => ({ offsetHeight: 500, scrollTop: 900, scrollHeight: 1000 });
-
-    PartnerList.prototype.onScroll.call(comp);
+    await comp.partnerScroll.load();
     await animationFrame();
     expect(fetchCalls).toBe(0);
     expect(comp.state.displayLimit).toBe(200);
     expect(".partner-list .partner-info").toHaveCount(200);
 
-    PartnerList.prototype.onScroll.call(comp);
+    await comp.partnerScroll.load();
     await animationFrame();
     expect(fetchCalls).toBe(0);
-    expect(comp.state.displayLimit).toBe(totalLocal);
     expect(".partner-list .partner-info").toHaveCount(totalLocal);
+    expect(comp.hasHiddenLocalPartners).toBe(false);
 
-    PartnerList.prototype.onScroll.call(comp);
+    await comp.partnerScroll.load();
     expect(fetchCalls).toBe(1);
 
+    comp.partnerScroll.reset({ clearOffsets: true });
     for (let i = totalLocal; i < 1000; i++) {
         comp.state.loadedPartners.push(
             store.models["res.partner"].create({ id: 4000 + i, name: `Fetched Partner ${i}` })
         );
     }
-    PartnerList.prototype.onScroll.call(comp);
+    expect(comp.partnerScroll.canLoadMore()).toBe(false);
+    await comp.partnerScroll.load();
     expect(fetchCalls).toBe(1);
 
-    comp.state.displayLimit = 100;
     comp.state.query = "Scroll";
-    PartnerList.prototype.onScroll.call(comp);
+    await comp.searchPartner();
     expect(fetchCalls).toBe(2);
 });
