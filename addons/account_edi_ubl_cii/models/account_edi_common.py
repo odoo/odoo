@@ -1417,7 +1417,11 @@ class AccountEdiCommon(models.AbstractModel):
         ]
 
     def _check_customer_endpoint_match(self, customer, peppol_eas, peppol_endpoint):
-        return customer.commercial_partner_id.peppol_eas == peppol_eas and customer.commercial_partner_id.peppol_endpoint == peppol_endpoint
+        commercial_partner = customer.commercial_partner_id
+        return (
+            commercial_partner.peppol_eas == peppol_eas
+            and (commercial_partner.peppol_endpoint or '').lower() == (peppol_endpoint or '').lower()
+        )
 
     def _check_customer_vat_match(self, customer, vat, collected_values):
         """
