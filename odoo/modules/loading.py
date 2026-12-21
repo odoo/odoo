@@ -437,6 +437,11 @@ def load_modules(
                 modules = Module.search([('state', 'in', ('installed', 'to upgrade')), ('name', 'in', tuple(upgrade_modules))])
                 if modules:
                     modules.button_upgrade()
+                    if graph._imported_modules:
+                        Module.search([
+                            ('name', 'in', tuple(graph._imported_modules)),
+                            ('state', '=', 'to upgrade'),
+                        ]).state = 'installed'
 
             if reinit_modules:
                 modules = Module.search([('state', 'in', ('installed', 'to upgrade')), ('name', 'in', tuple(reinit_modules))])

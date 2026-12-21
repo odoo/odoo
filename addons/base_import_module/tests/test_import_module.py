@@ -3,6 +3,7 @@ import base64
 import json
 import os
 
+from contextlib import nullcontext
 from io import BytesIO
 from zipfile import ZipFile
 
@@ -14,7 +15,9 @@ from unittest.mock import patch
 
 from odoo import release
 from odoo.addons import __path__ as __addons_path__
+from odoo.addons.base.models.ir_module import IrModuleModule as BaseIrModuleModule
 from odoo.exceptions import UserError
+from odoo.modules.loading import load_modules
 from odoo.tools import file_open, file_open_temporary_directory, mute_logger
 from odoo.tools.translate import TranslationModuleReader
 
@@ -464,6 +467,44 @@ class TestImportModule(odoo.tests.TransactionCase):
         self.assertFalse(self.env.transaction._Transaction__file_open_tmp_paths)
         with self.assertRaises(FileNotFoundError):
             file_open(tmp_folder + '/foo/__manifest__.py', 'r', env=self.env)
+
+    def test_cli_upgrade_base_keeps_imported_module_installed(self):
+        """Assert CLI `-u base` via load_modules does not leave imported modules in 'to upgrade'."""
+        files = [
+            ('foo_cli_upgrade/__manifest__.py', self.manifest_content(data=['data.xml'])),
+            ('foo_cli_upgrade/data.xml', b'<odoo/>'),
+        ]
+        self.import_zipfile(files)
+        foo_mod = self.env['ir.module.module'].search([('name', '=', 'foo_cli_upgrade')])
+        self.assertEqual(foo_mod.state, 'installed')
+        self.assertTrue(foo_mod.imported)
+
+        registry = self.env.registry
+        orig_loaded = registry.loaded
+        orig_updated = list(registry.updated_modules)
+        self.addCleanup(setattr, registry, 'loaded', orig_loaded)
+        self.addCleanup(registry.updated_modules.__setitem__, slice(None), orig_updated)
+
+        def fake_load_module_graph(env, graph, **kwargs):
+            env['ir.module.module'].search([
+                ('name', 'in', [pkg.name for pkg in graph]),
+                ('state', 'in', ('to upgrade', 'to install')),
+            ]).write({'state': 'installed'})
+
+        with (
+            patch.object(registry, 'cursor', return_value=nullcontext(self.env.cr)),
+            patch.object(registry, '_setup_models__'),
+            patch.object(registry, 'finalize_constraints'),
+            patch.object(registry, 'check_null_constraints'),
+            patch('odoo.addons.base_import_module.models.ir_module.IrModuleModule.button_upgrade', BaseIrModuleModule.button_upgrade),
+            patch('odoo.modules.loading.load_module_graph', side_effect=fake_load_module_graph),
+            patch('odoo.modules.loading.MigrationManager'),
+            self.assertNoLogs('odoo.modules.loading', 'ERROR'),
+        ):
+            load_modules(registry, update_module=True, upgrade_modules=['base'])
+
+        foo_mod.invalidate_recordset(['state'])
+        self.assertEqual(foo_mod.state, 'installed')
 
 
 class TestImportModuleHttp(TestImportModule, odoo.tests.HttpCase):
