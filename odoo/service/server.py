@@ -666,6 +666,8 @@ class GeventServer(CommonServer):
         super().__init__(app)
         self.port = config['gevent_port']
         self.httpd = None
+        fd = os.environ.pop('ODOO_GEVENT_WATCHDOG_FD', None)
+        self.watchdog_pipe = (None, int(fd)) if fd else None
 
     def sigint_handler(self, sig, frame):
         if self.httpd:
@@ -690,6 +692,9 @@ class GeventServer(CommonServer):
         self.ppid = os.getppid()
         while True:
             self.process_limits()
+            if self.watchdog_pipe:
+                with contextlib.suppress(OSError):
+                    pipe_ping(self.watchdog_pipe)
             gevent.sleep(beat)
 
     def http_client_greenlet(self, client, address, prelude=b''):
@@ -839,13 +844,22 @@ class PreforkServer(CommonServer):
     def gevent_spawn(self):
         nargs = stripped_sys_argv()
         cmd = [sys.executable, sys.argv[0], 'gevent'] + nargs[1:]
-        popen = subprocess.Popen(cmd)
+        read_fd, write_fd = pipe_new()
+        popen = subprocess.Popen(
+            cmd,
+            pass_fds=[write_fd],
+            env={**os.environ, 'ODOO_GEVENT_WATCHDOG_FD': str(write_fd)},
+        )
+        os.close(write_fd)
+        popen.watchdog_fd = read_fd
+        popen.watchdog_time = None
         self.servers_gevent[popen.pid] = popen
 
     def worker_pop(self, pid):
         if pid in self.servers_gevent:
             self.logger.debug("gevent worker (%s) unregistered", pid)
-            self.servers_gevent.pop(pid)
+            popen = self.servers_gevent.pop(pid)
+            os.close(popen.watchdog_fd)
         if pid in self.workers:
             self.logger.debug("worker (%s) unregistered", pid)
             try:
@@ -915,6 +929,12 @@ class PreforkServer(CommonServer):
                 self.worker_kill(pid, signal.SIGQUIT)  # dump stack
                 time.sleep(0.1)
                 self.worker_kill(pid, signal.SIGKILL)
+        for pid, popen in list(self.servers_gevent.items()):
+            if popen.watchdog_time is not None and (now - popen.watchdog_time) >= self.timeout:
+                self.logger.error("gevent worker (%s) timeout after %ss", pid, self.timeout)
+                self.worker_kill(pid, signal.SIGQUIT)  # dump stack
+                time.sleep(0.1)
+                self.worker_kill(pid, signal.SIGKILL)
 
     def process_spawn(self):
         # Before spawning any process, check the registry signaling
@@ -950,6 +970,7 @@ class PreforkServer(CommonServer):
         try:
             # map of fd -> worker
             fds = {w.watchdog_pipe[0]: w for w in self.workers.values()}
+            fds.update({p.watchdog_fd: p for p in self.servers_gevent.values()})
             fd_in = list(fds) + [self.pipe[0]]
             # check for ping or internal wakeups
             ready = select.select(fd_in, [], [], self.beat)
