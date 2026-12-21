@@ -686,6 +686,25 @@ class TestHrAttendanceOvertime(TransactionCase):
         # Other company with setting disabled
         self.assertAlmostEqual(self.europe_employee.total_overtime, 0, 2)
 
+    @freeze_time("2024-02-01 14:00:00")
+    def test_absence_management_overnight_attendance(self):
+        """ An attendance going over the start of yesterday must not make the
+        absence detection fail when creating the absence at midnight. """
+        self.company.absence_management = True
+        self.env['hr.attendance'].create({
+            'employee_id': self.other_employee.id,
+            'check_in': datetime(2024, 1, 30, 22, 0),
+            'check_out': datetime(2024, 1, 31, 6, 0),
+        })
+
+        self.env['hr.attendance']._cron_absence_detection()
+
+        # The night shift covers yesterday: no absence for that employee
+        self.assertEqual(self.env['hr.attendance'].search_count([('employee_id', '=', self.other_employee.id)]), 1)
+        # The absences of the other employees are still detected
+        overtime_assertion = -8 if not self.is_module_hr_contract_installed else 0
+        self.assertAlmostEqual(self.jpn_employee.total_overtime, overtime_assertion, 2)
+
     def test_overtime_hours_flexible_resource(self):
         """ Test the computation of overtime hours for a single flexible resource with 8 hours_per_day.
         =========  
