@@ -15,7 +15,6 @@ class ListActivityButton extends ActivityButton {
             record: types.instanceOf(Record),
             slots: types.object().optional(),
         });
-        this.defaultActivityStateClass = "";
         this.defaultActivityDecorationClass = "schedule";
     }
 }

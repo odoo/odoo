@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.ActivityButton">
-        <button class="o-mail-ActivityButton btn btn-link btn-link-inline d-flex" t-on-click.stop="this.onClick" t-ref="this.buttonRef" t-att-aria-label="this.title" t-att-title="this.title">
-            <i class="oi oi-lg" t-att-class="this.buttonClass" t-att-data-icon="this.buttonIcon" aria-hidden="true"/>
+        <t t-set="otherActivityCount" t-value="this.getOtherActivityCount()"/>
+        <button
+            class="o-mail-ActivityButton btn"
+            t-attf-class="
+                {{this.props.buttonClasses or 'btn-light d-flex align-items-center p-1 lh-1 text-nowrap'}}
+                {{this.isOpen() ? 'active' : ''}}"
+            t-on-click.stop="this.onClick"
+            t-ref="this.buttonRef"
+            t-att-aria-label="this.title"
+            t-att-data-tooltip="this.title"
+        >
+            <i class="oi" t-att-class="{ 'oi-filled': this.props.record.data.activity_ids.count }" t-attf-class="{{this.btnContextualClass}}" data-icon="schedule" aria-hidden="true"/>
+            <span t-if="this.props.record.data.activity_ids.count" class="o-mail-ActivityButton-counter d-inline-block ms-1" t-attf-class="{{this.btnContextualClass}}" t-out="this.getMostUrgentActivityCount()"/>
+            <span t-if="otherActivityCount > 0" class="ms-1"> (+<t t-out="otherActivityCount"/>)</span>
         </button>
     </t>
 </templates>

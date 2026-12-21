@@ -87,13 +87,13 @@ test("list activity widget with activities", async () => {
     });
     await mailContains(":nth-child(1 of .o_data_row)", {
         contains: [
-            [".o-mail-ActivityButton i.text-warning[data-icon='phone']"],
+            [".o-mail-ActivityButton i.o_status_warning[data-icon='phone']"],
             [".o-mail-ListActivity-summary:text('Call with Al')"],
         ],
     });
     await mailContains(":nth-child(2 of .o_data_row)", {
         contains: [
-            [".o-mail-ActivityButton i.text-success[data-icon='checklist']"],
+            [".o-mail-ActivityButton i.o_status_success[data-icon='checklist']"],
             [".o-mail-ListActivity-summary:text('Type 2')"],
         ],
     });
@@ -120,7 +120,7 @@ test("list activity widget with exception", async () => {
     await openListView("res.users", {
         arch: "<list><field name='activity_ids' widget='list_activity'/></list>",
     });
-    await waitFor(".o-mail-ActivityButton i.text-warning[data-icon='warning']:count(1)");
+    await waitFor(".o-mail-ActivityButton i.o_status_warning[data-icon='warning']:count(1)");
     await waitFor(".o-mail-ListActivity-summary:text('Warning'):count(1)");
 });
 
