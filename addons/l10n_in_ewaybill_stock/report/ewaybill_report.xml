@@ -38,6 +38,7 @@
                             <br/>
 
                             <t t-set="generate_json" t-value="doc._ewaybill_generate_direct_json()"/>
+                            <t t-set="transportation" t-value="doc._get_transportation_details()"/>
                             <t t-if="doc.state not in challan_states">
                                 <h5>E-WAY BILL Details</h5>
                                 <table class="text-nowrap">
@@ -209,8 +210,8 @@
                                     <td>Transporter ID and Name: <t t-out="doc.transporter_id.vat"/> &amp;
                                         <t t-out="doc.transporter_id.name"/>
                                     </td>
-                                    <td>Transporter Doc and Date: <t t-out="doc.transportation_doc_no"/> &amp;
-                                        <t t-out="doc.transportation_doc_date"/>
+                                    <td>Transporter Doc and Date: <t t-out="transportation['transDocNo']"/> &amp;
+                                        <t t-out="transportation['transDocDate']"/>
                                     </td>
                                 </tr>
                             </table>
@@ -238,9 +239,9 @@
                                                 (doc.env)).get(doc.mode, '')"/>
                                             </td>
                                             <td>
-                                                <t t-if="doc.vehicle_no" t-out="doc.vehicle_no"/>
-                                                <t t-else="" t-out="doc.transportation_doc_no"/>
-                                                &amp; <t t-out="doc.transportation_doc_date"/>
+                                                <t t-if="transportation['vehicleNo']" t-out="transportation['vehicleNo']"/>
+                                                <t t-else="" t-out="transportation['transDocNo']"/>
+                                                &amp; <t t-out="transportation['transDocDate']"/>
                                             </td>
                                             <td>
                                                 <t t-out="generate_json['fromPlace']"/>
