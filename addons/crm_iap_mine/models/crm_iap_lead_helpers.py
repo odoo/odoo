@@ -25,7 +25,7 @@ class CrmIapLeadHelpers(models.Model):
         email_values = {
             'email_to': ','.join(emails)
         }
-        mail_template.send_mail(iap_account.id, force_send=True, email_values=email_values)
+        mail_template.send_mail(iap_account.id, force_send=True, custom_mail_values=email_values)
         self.env['ir.config_parameter'].sudo().set_bool(notification_parameter, True)
 
     @api.model

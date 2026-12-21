@@ -553,7 +553,7 @@ class ProductProduct(models.Model):
             ).send_mail(
                 product.id,
                 force_send=True,
-                email_values={"email_to": partner.email_formatted, "email_from": sender_email},
+                custom_mail_values={"email_to": partner.email_formatted, "email_from": sender_email},
             )
 
             notification.sudo().unlink()

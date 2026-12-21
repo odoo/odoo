@@ -35,5 +35,5 @@ class GiftCard(Controller):
         if not email_template.email_from:
             author = gift_card._get_mail_author()
             email_values.update(author_id=author.id, email_from=author.email_formatted)
-        email_template.send_mail(gift_card.id, email_values=email_values)
+        email_template.send_mail(gift_card.id, custom_mail_values=email_values)
         return True

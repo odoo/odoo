@@ -52,4 +52,4 @@ class CalendarEventMultiArchiveOrUnlinkWizard(models.TransientModel):
     def _send_mails_from_template(self, events_to_notify):
         """This method is meant to be overridden."""
         if template := self.env.ref('calendar.calendar_template_delete_event', raise_if_not_found=False):
-            template.send_mail_batch(events_to_notify.ids, email_values={'res_id': False})
+            template.send_mail_batch(events_to_notify.ids, custom_mail_values={'res_id': False})
