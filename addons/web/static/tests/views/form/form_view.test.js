@@ -635,7 +635,7 @@ test(`[Offline] new record: onchange skipped offline is rerun when the connectio
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     expect.verifySteps(["offline: /web/dataset/call_kw/partner/onchange"]);
 
     await setOffline(false);
@@ -679,7 +679,7 @@ test(`[Offline] onchange skipped offline is not rerun when the record is discard
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await contains(".o_form_button_cancel").click();
     await setOffline(false);
     await animationFrame();
@@ -723,7 +723,7 @@ test(`[Offline] the values set by the user are kept when the skipped onchange is
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await contains(".o_field_widget[name=foo] input").edit("mine");
     await setOffline(false);
     await animationFrame();
@@ -766,7 +766,7 @@ test(`[Offline] new record saved offline: skipped onchange is made before replay
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await clickSave();
     expect.verifySteps([
         "offline: /web/dataset/call_kw/partner/onchange",
@@ -814,7 +814,7 @@ test(`[Offline] new record saved offline: the values set by the user are kept wh
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await contains(".o_field_widget[name=foo] input").edit("mine");
     await clickSave();
 
@@ -863,7 +863,7 @@ test(`[Offline] new record saved offline: the readonly fields are not set by the
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await clickSave();
 
     await setOffline(false);
@@ -981,10 +981,10 @@ test(`[Offline] record saved offline twice: the skipped onchange is made once wh
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await clickSave();
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(first record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(first record)`).click();
     await clickSave();
     expect.verifySteps([
         "offline: /web/dataset/call_kw/partner/onchange",
@@ -1024,12 +1024,12 @@ test(`[Offline] the skipped onchange replaces the values of an onchange made bef
         views: [[false, "form"]],
     });
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(first record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(first record)`).click();
     expect(".o_field_widget[name=int_field] input").toHaveValue("10");
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     await clickSave();
 
     await setOffline(false);
@@ -1075,7 +1075,7 @@ test(`[Offline] the error of a skipped onchange that fails is shown when the con
 
     await setOffline(true);
     await contains(".o_field_many2one input").click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     failOnchange = true;
     expect.errors(1);
     await setOffline(false);
@@ -3524,7 +3524,7 @@ test(`readonly attrs on lines are re-evaluated on field change 2`, async () => {
         resId: 1,
     });
     await contains(`.o_field_many2one[name="parent_id"] input`).click();
-    await contains(`.dropdown .dropdown-item:contains(first record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(first record)`).click();
     expect(`.o_field_one2many[name="product_ids"]`).not.toHaveClass("o_readonly_modifier");
 
     await clear();
@@ -3533,7 +3533,7 @@ test(`readonly attrs on lines are re-evaluated on field change 2`, async () => {
     expect(`.o_field_one2many[name="product_ids"]`).toHaveClass("o_readonly_modifier");
 
     await contains(`.o_field_many2one[name="parent_id"] input`).click();
-    await contains(`.dropdown .dropdown-item:contains(second record)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(second record)`).click();
     expect(`.o_field_one2many[name="product_ids"]`).not.toHaveClass("o_readonly_modifier");
 
     await clear();
@@ -10550,7 +10550,7 @@ test(`context is correctly passed after save & new in FormViewDialog`, async () 
     await contains(`.o_field_many2one[name="partner_type_id"] input`).click();
     expect.verifySteps(["web_name_search"]);
 
-    await contains(`.dropdown .dropdown-item:contains(gold)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(gold)`).click();
     await contains(`.modal-footer .o_form_button_save_new`).click();
 
     // set a value on the m2o
@@ -10559,7 +10559,7 @@ test(`context is correctly passed after save & new in FormViewDialog`, async () 
         message: "No additional name search since the request is identical",
     });
 
-    await contains(`.dropdown .dropdown-item:contains(silver)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(silver)`).click();
     await contains(`.modal-footer .o_form_button_save`).click();
 });
 
@@ -11318,7 +11318,7 @@ test(`keep editing after call_button fail`, async () => {
 
     await contains(`.o_form_view .o_field_one2many .o_data_row .o_data_cell:eq(1)`).click();
     await contains(`.o_field_many2one[name="product_id"] input`).click();
-    await contains(`.dropdown .dropdown-item:contains(xphone)`).click();
+    await contains(`.o-autocomplete--dropdown-menu .dropdown-item:contains(xphone)`).click();
     expect(`.o_field_many2one input`).toHaveValue("xphone");
 
     values = {

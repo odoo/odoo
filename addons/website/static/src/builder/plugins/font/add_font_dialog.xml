@@ -53,13 +53,12 @@
                     </div>
                     <div class="col-form-label col-md-8 o_field_widget">
                         <div class="o_input_dropdown">
-                            <GoogleFontAutoComplete id="'google_font'" value="this.state.googleFontFamily" placeholder.translate="Search for a Google font..." sources="this.getGoogleFontList" onInput="(event) => this.onGoogleFontInput(event)">
+                            <GoogleFontAutoComplete id="'google_font'" menuPosition="'bottom-fit'" menuClass="'o_website_google_font_menu'" value="this.state.googleFontFamily" placeholder.translate="Search for a Google font..." sources="this.getGoogleFontList" onInput="(event) => this.onGoogleFontInput(event)">
                                 <t t-set-slot="font" t-slot-scope="fontOption">
                                     <t t-if="fontOption.data.isLoading">
                                         <i class="oi oi-spin" data-icon="autorenew"/> <t t-out="fontOption.label"/>
                                     </t>
-                                    <span t-else="" t-att-class="{ o_website_selected_font: fontOption.label === this.state.googleFontFamily }"
-                                        t-att-style="fontOption.data.style" t-out="fontOption.label"/>
+                                    <span t-else="" t-att-style="fontOption.data.style" t-out="fontOption.label"/>
                                 </t>
                             </GoogleFontAutoComplete>
                             <span class="o_dropdown_button" />

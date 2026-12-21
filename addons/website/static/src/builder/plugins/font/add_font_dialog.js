@@ -10,69 +10,86 @@ import { Switch } from "@html_editor/components/switch/switch";
 const FONT_PREVIEW_BATCH_SIZE = 8;
 
 class GoogleFontAutoComplete extends AutoComplete {
-    get dropdownOptions() {
-        const options = super.dropdownOptions;
-        return {
-            ...options,
-            position: "bottom-fit",
-            onPositioned: (listEl, solution) => {
-                options.onPositioned?.(listEl, solution);
-                // Restore scrolling once the reopened menu has its final size.
-                if (this.restoreScrollTop !== undefined) {
-                    listEl.scrollTop = this.restoreScrollTop;
-                    this.restoreScrollTop = undefined;
+    setup() {
+        super.setup();
+        const { onUpdated } = this.navigationOptions;
+        Object.assign(this.navigationOptions, {
+            // Loading more fonts must not move back to the first one.
+            shouldFocusFirstItem: false,
+            onUpdated: (navigator) => {
+                onUpdated(navigator);
+                const firstItemEl = navigator.items[0]?.el;
+                if (navigator.activeItem && firstItemEl === this.firstItemEl) {
+                    return;
                 }
-                // Start loading three menu heights before reaching the bottom,
-                // so that fast scrolling rarely has to wait for fonts.
-                listEl.onscroll = () => {
-                    if (listEl.scrollTop + 4 * listEl.clientHeight >= listEl.scrollHeight) {
-                        this.loadMoreFonts();
-                    }
-                };
-                // Also fill menus with too few options to scroll.
-                listEl.onscroll();
+                this.firstItemEl = firstItemEl;
+                // Move from the selected font, which the list highlights.
+                const selectedOption =
+                    !this.fontTerm &&
+                    this.sources()[0]?.options.find(({ label }) => label === this.props.value);
+                const selectedItem =
+                    selectedOption &&
+                    navigator.items.find(
+                        (item) => Number(item.el.dataset.optionId) === selectedOption.id
+                    );
+                (selectedItem || navigator.items[0])?.setActive();
             },
+        });
+    }
+
+    onMenuPositioned(menuEl) {
+        // Restore scrolling once the reopened menu has its final size.
+        if (this.restoreScrollTop !== undefined) {
+            menuEl.scrollTop = this.restoreScrollTop;
+            this.restoreScrollTop = undefined;
+        }
+        // Start loading three menu heights before reaching the bottom, so that
+        // fast scrolling rarely has to wait for fonts.
+        menuEl.onscroll = () => {
+            if (menuEl.scrollTop + 4 * menuEl.clientHeight >= menuEl.scrollHeight) {
+                this.loadMoreFonts();
+            }
         };
+        // Also fill menus with too few options to scroll.
+        menuEl.onscroll();
     }
 
     loadSources(useInput) {
         // Keep the position in the full list, but discard an old search when
         // reopening: the input now displays the selected font name.
-        if (!useInput && this.props.value && !this.fontTerm && this.sources.length) {
+        if (!useInput && this.props.value && !this.fontTerm && this.sources().length) {
             this.restoreScrollTop = this.lastScrollTop;
             return;
         }
-        this.restoreScrollTop = 0;
+        if (this.menuRef()) {
+            this.menuRef().scrollTop = 0;
+        }
         this.fontTerm = useInput ? this.inputRef().value.trim() : "";
         return super.loadSources(useInput).catch((error) => {
             this.close();
-            this.sources.splice(0);
+            this.sources.set([]);
             throw error;
         });
     }
 
-    navigate(direction) {
-        // Move from the selected font, which the list highlights.
-        const optionIndex =
-            this.state.activeSourceOption || this.fontTerm
-                ? -1
-                : this.sources[0]?.options.findIndex(({ label }) => label === this.props.value);
-        if (optionIndex >= 0) {
-            this.state.activeSourceOption = [0, optionIndex];
-            if (!direction) {
-                return;
-            }
-        }
-        super.navigate(direction);
-    }
-
     close() {
-        this.lastScrollTop = this.listRef()?.scrollTop;
+        this.lastScrollTop = this.menuRef()?.scrollTop;
         super.close();
     }
 
+    makeOption(option) {
+        const props = this.props;
+        return {
+            ...super.makeOption(option),
+            // Options are kept when reopening, while the selected font changes.
+            get cssClass() {
+                return option.label === props.value ? "o_website_selected_font" : "";
+            },
+        };
+    }
+
     async loadMoreFonts() {
-        const source = this.sources[0];
+        const source = this.sources()[0];
         if (!source || source.isLoading || source.isLoadingMore || source.isComplete) {
             return;
         }

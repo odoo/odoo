@@ -1,10 +1,8 @@
-.o_website_add_font_dialog {
-    /* The slot marks the span, but the background must cover the whole
-       option. */
-    a.dropdown-item:has(> .o_website_selected_font) {
-        background-color: var(--o-gray-200) !important;
-    }
+.o_website_google_font_menu .o_website_selected_font > .dropdown-item {
+    background-color: var(--o-gray-200) !important;
+}
 
+.o_website_add_font_dialog {
     .o_website_font_preview_text {
         padding-block: 0.25em;
         /* Keep horizontal clipping without cutting tall glyphs vertically. */
