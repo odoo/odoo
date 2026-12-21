@@ -1520,6 +1520,32 @@ class TestCompute(common.TransactionCase):
             'remaining_hours': 32,
         }])
 
+    def test_computation_mutual_dependencies(self):
+        """ Keeping the fields to compute around an automation must not notify
+        their dependents: with fields depending on each other, the dependents
+        include the fields that were just written or computed, which would be
+        recomputed again (and again: "Too many iterations for recomputing").
+        """
+        slot = self.env['test_base_automation.slot'].create({'duration': 8})
+        self.assertRecordValues(slot, [{'allocated_hours': 8, 'allocated_percentage': 100}])
+
+        create_automation(
+            self,
+            model_id=self.env.ref('test_base_automation.model_test_base_automation_slot').id,
+            trigger='on_create_or_write',
+            _actions={'state': 'code'},  # no-op action
+        )
+
+        with self.assertNoLogs('odoo.api', 'WARNING'):
+            slot.duration = 4
+            self.env.flush_all()
+        self.assertRecordValues(slot, [{'allocated_hours': 4, 'allocated_percentage': 100}])
+
+        with self.assertNoLogs('odoo.api', 'WARNING'):
+            slot.allocated_hours = 2
+            self.env.flush_all()
+        self.assertRecordValues(slot, [{'allocated_hours': 2, 'allocated_percentage': 50}])
+
     def test_recursion(self):
         project = self.env['test_base_automation.project'].create({})
 

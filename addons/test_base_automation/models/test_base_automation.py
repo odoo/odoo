@@ -145,6 +145,31 @@ class Test_Base_AutomationTask(models.Model):
                 task.remaining_hours = task.allocated_hours - task.effective_hours
 
 
+class Test_Base_AutomationSlot(models.Model):
+    """ The allocated hours and the allocated percentage depend on each other, like on planning shifts. """
+    _name = 'test_base_automation.slot'
+    _description = 'test_base_automation.slot'
+
+    duration = fields.Float()
+    allocated_hours = fields.Float(compute='_compute_allocated_hours', store=True, readonly=False)
+    allocated_percentage = fields.Float(default=100, compute='_compute_allocated_percentage', store=True, readonly=False)
+
+    @api.depends('duration', 'allocated_percentage')
+    def _compute_allocated_hours(self):
+        # the percentage keeps its value when the hours follow the duration
+        self.env.remove_to_compute(self._fields['allocated_percentage'], self)
+        for slot in self:
+            slot.allocated_hours = slot.duration * slot.allocated_percentage / 100
+
+    @api.depends('allocated_hours')
+    def _compute_allocated_percentage(self):
+        # the percentage follows the hours only once these are computed
+        hours_field = self._fields['allocated_hours']
+        for slot in self:
+            if slot.duration and not self.env.is_to_compute(hours_field, slot):
+                slot.allocated_percentage = 100 * slot.allocated_hours / slot.duration
+
+
 class Test_Base_AutomationStage(models.Model):
     _name = 'test_base_automation.stage'
     _description = 'test_base_automation.stage'
