@@ -224,8 +224,8 @@ class StockWarehouse(models.Model):
             # 'depends'.
             global_rules = warehouse._get_global_route_rules_values()
             depends = [depend for depends in [value.get('depends', []) for value in global_rules.values()] for depend in depends]
-            if any(rule in vals for rule in global_rules) or\
-                    any(depend in vals for depend in depends):
+            if not self.env.context.get('bypass_global_route_sync') and (
+                    any(rule in vals for rule in global_rules) or any(depend in vals for depend in depends)):
                 warehouse._create_or_update_global_routes_rules()
 
             if 'active' in vals:
@@ -373,15 +373,18 @@ class StockWarehouse(models.Model):
             PickingType.browse(warehouse_data['in_type_id']).write({'return_picking_type_id': warehouse_data.get('out_type_id', False)})
         return warehouse_data
 
-    def _create_or_update_global_routes_rules(self):
+    def _create_or_update_global_routes_rules(self, route=None):
         """ Some rules are not specific to a warehouse(e.g MTO, Buy, ...)
         however they contain rule(s) for a specific warehouse. This method will
         update the rules contained in global routes in order to make them match
         with the wanted reception, delivery,... steps.
+        If `route` is given, only its rules are handled.
         """
         for rule_field, rule_details in self._get_global_route_rules_values().items():
+            if route and rule_details['create_values'].get('route_id') != route.id:
+                continue
             values = rule_details.get('update_values', {})
-            if self[rule_field]:
+            if self[rule_field] and (not route or self[rule_field].route_id == route):
                 self[rule_field].write(values)
             else:
                 values.update(rule_details['create_values'])
@@ -450,8 +453,8 @@ class StockWarehouse(models.Model):
             }
         }
 
-    def _create_or_update_route(self):
-        """ Create or update the warehouse's routes.
+    def _create_or_update_route(self, target_route=None):
+        """ Create or update the warehouse's routes, or only `target_route` if given.
         _get_routes_values method return a dict with:
             - route field name (e.g: delivery_route_id).
             - field that trigger an update on the route (key 'depends').
@@ -474,6 +477,8 @@ class StockWarehouse(models.Model):
         routes = []
         rules_dict = self.get_rules_dict()
         for route_field, route_data in self._get_routes_values().items():
+            if target_route and self[route_field] != target_route:
+                continue
             # If the route exists update it
             if self[route_field]:
                 route = self[route_field]
@@ -611,6 +616,29 @@ class StockWarehouse(models.Model):
             else:
                 existing_rule.write({'active': True})
 
+    def _recreate_default_route_rules(self, route):
+        """ Recreates the rules as they would be created by default when a warehouse generates a route.
+        """
+        # inter-warehouse resupply route
+        if route.supplied_wh_id:
+            route.supplied_wh_id.create_resupply_routes(route.supplier_wh_id, target_route=route)
+            return
+        for warehouse in self:
+            warehouse._create_or_update_route(route)
+            warehouse.with_context(bypass_global_route_sync=True)._create_or_update_global_routes_rules(route)
+            # we reset the rule for resupply inside MTO route as it's not covered in `_create_or_update_global_routes_rules`
+            if warehouse._find_or_create_global_route('stock.route_warehouse0_mto', _('Replenish on Order (MTO)'), create=False) != route:
+                continue
+            out_picking_type = warehouse.out_type_id if warehouse.delivery_steps == 'ship_only' else warehouse.pick_type_id
+            mto_values = warehouse._get_global_route_rules_values()['mto_pull_id']['create_values']
+            for supplied_wh in self.env['stock.warehouse'].sudo().search([('resupply_wh_ids', 'in', warehouse.ids)]):
+                internal_transit_location, external_transit_location = supplied_wh._get_transit_locations()
+                transit_location = internal_transit_location if warehouse.company_id == supplied_wh.company_id else external_transit_location
+                if transit_location:
+                    routing = [warehouse.Routing(warehouse.lot_stock_id, transit_location, out_picking_type, 'pull')]
+                    mto_rule_vals = warehouse._get_rule_values(routing, mto_values, name_suffix='MTO')[0]
+                    self.env['stock.rule']._create_mto_rule_if_not_exist(mto_rule_vals)
+
     def _get_locations_values(self, vals, code=False):
         """ Update the warehouse locations. """
         def_values = self.default_get(['reception_steps', 'delivery_steps'])
@@ -679,7 +707,7 @@ class StockWarehouse(models.Model):
             if missing_location:
                 warehouse.write(missing_location)
 
-    def create_resupply_routes(self, supplier_warehouses):
+    def create_resupply_routes(self, supplier_warehouses, target_route=None):
         Route = self.env['stock.route']
         Rule = self.env['stock.rule']
         internal_transit_location, external_transit_location = self._get_transit_locations()
@@ -699,7 +727,7 @@ class StockWarehouse(models.Model):
             mto_rule_val = supplier_wh._get_rule_values(routing, values, name_suffix='MTO')
             Rule._create_mto_rule_if_not_exist(mto_rule_val[0])
 
-            inter_wh_route = Route.create(self._get_inter_warehouse_route_values(supplier_wh))
+            inter_wh_route = target_route or Route.create(self._get_inter_warehouse_route_values(supplier_wh))
             rules_to_create += supplier_wh._get_supply_pull_rules_values(
                 [self.Routing(supplier_wh.lot_stock_id, transit_location, out_picking_type, 'pull')],
                 values={
