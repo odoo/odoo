@@ -19,6 +19,20 @@ class AccountMove(models.Model):
             return 'l10n_th.report_invoice_document'
         return super()._get_name_invoice_report()
 
+    @api.onchange('partner_id', 'currency_id')
+    def _l10n_th_onchange_partner_currency_reversed_entry(self):
+        for move in self:
+            if (
+                move.country_code == 'TH'
+                and move.move_type == 'out_refund'
+                and move.reversed_entry_id
+                and (
+                    move.reversed_entry_id.commercial_partner_id != move.commercial_partner_id
+                    or move.reversed_entry_id.currency_id != move.currency_id
+                )
+            ):
+                move.reversed_entry_id = False
+
     def _l10n_th_get_credit_debit_note_amounts(self):
         self.ensure_one()
 
