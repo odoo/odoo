@@ -1,17 +1,29 @@
 .o-mail-NotificationItem {
     --list-group-bg: transparent;
+    --mail-NotificationItem-opacity: 1;
     outline: 1px solid transparent;
     outline-offset: -1px;
 
     &:not(.o-interest) {
-        --border-opacity: .35;
-        opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+        --mail-NotificationItem-opacity: var(--mail-NotificationItem-notInterestOpacity, .875);
+        --border-opacity: calc(.35 * var(--mail-NotificationItem-opacity));
+
+        /* Fade the children, since Chrome can paint other rows' names over a row with opacity. */
+        > * {
+            opacity: var(--mail-NotificationItem-opacity);
+        }
+    }
+    &.o-muted {
+        --mail-NotificationItem-opacity: .5;
     }
     &.o-active {
-        outline-color: rgba($o-action, var(--mail-NotificationItem-activeOutlineOpacity, 0.5));
+        outline-color: rgba(
+            $o-action,
+            calc(var(--mail-NotificationItem-activeOutlineOpacity, 0.5) * var(--mail-NotificationItem-opacity))
+        );
     }
     &:hover, &.o-active {
-        backdrop-filter: contrast(.9);
+        background-color: rgba($o-gray-600, calc(.1 * var(--mail-NotificationItem-opacity)));
     }
 }
 

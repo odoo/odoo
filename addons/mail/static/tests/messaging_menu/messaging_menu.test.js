@@ -1441,3 +1441,44 @@ test("preserve message link formatting in messaging menu", async () => {
     await click(".o_menu_systray i[aria-label='Messages']");
     await contains(`.o-mail-NotificationItem-text a[href="https://odoo.com/"]`);
 });
+
+test("read and muted conversations fade their content, not the row", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Demo" });
+    const [unreadChannelId] = pyEnv["discuss.channel"].create([
+        { name: "Unread" },
+        { name: "Read" },
+        {
+            name: "Muted",
+            channel_member_ids: [
+                Command.create({
+                    mute_until_dt: "9999-12-31 23:59:59",
+                    partner_id: serverState.partnerId,
+                }),
+            ],
+        },
+    ]);
+    pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "not empty",
+        model: "discuss.channel",
+        res_id: unreadChannelId,
+    });
+    await start();
+    await click(".o_menu_systray i[aria-label='Messages']");
+    await contains(".o-mail-NotificationItem.o-interest:has(:text('Unread'))");
+    await contains(".o-mail-NotificationItem:not(.o-interest):has(:text('Read'))");
+    await contains(".o-mail-NotificationItem:not(.o-interest):has(:text('Muted'))");
+    // Chrome can paint other rows' names over a row with opacity, so only the content is faded.
+    expect(".o-mail-NotificationItem:has(:text('Read'))").toHaveStyle({ opacity: 1 });
+    expect(".o-mail-NotificationItem:has(:text('Muted'))").toHaveStyle({ opacity: 1 });
+    expect(
+        ".o-mail-NotificationItem:has(:text('Unread')) .o-mail-NotificationItem-avatarContainer"
+    ).toHaveStyle({ opacity: 1 });
+    expect(
+        ".o-mail-NotificationItem:has(:text('Read')) .o-mail-NotificationItem-avatarContainer"
+    ).toHaveStyle({ opacity: 0.875 });
+    expect(
+        ".o-mail-NotificationItem:has(:text('Muted')) .o-mail-NotificationItem-avatarContainer"
+    ).toHaveStyle({ opacity: 0.5 });
+});
