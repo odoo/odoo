@@ -35,8 +35,8 @@ class HrTimeRule(models.Model):
 
         - Excess: each output interval of a rule with a type becomes a time off of that type.
         - Deficit: per period, only the lowest sequence rule is kept; the missing hours are
-          placed as time off of the rule's type in the free slots after the deficit start (not
-          covered by other attendances), as in :meth:`_apply_output`.
+          placed as time off of the rule's type in the free slots from their start (not covered
+          by other attendances), each slot once, as in :meth:`_apply_output`.
 
         Allocations are logged on the attendances. The employees who are not attendance based
         only get the allocations, no time off.
@@ -67,22 +67,27 @@ class HrTimeRule(models.Model):
                 for period_key, period_ivs in by_period.items():
                     winning_rule = min(period_ivs, key=lambda t: t[2].sequence)[2]
                     period_end = _to_utc(datetime.combine(period_key + timedelta(1), time.min), tz)
-                    for iv_start, iv_end, rule in period_ivs:
-                        if rule != winning_rule:
-                            continue
+                    rule_ivs = sorted((iv_start, iv_end) for iv_start, iv_end, rule in period_ivs if rule == winning_rule)
+                    for iv_start, iv_end in rule_ivs:
                         hours = (iv_end - iv_start).total_seconds() / 3600
-                        deficit_alloc.append([employee, rule, hours, attendance, attendance])
-                        if not rule.work_entry_type_id:
-                            continue
-                        df = _to_utc(iv_start, tz)
-                        occupied = attendance._get_time_rule_deficit_occupied(employee.id, df, period_end)
-                        remaining = timedelta(hours=hours)
-                        for slot_s, slot_e, _dummy in Intervals([(df, period_end, dummy)]) - occupied:
+                        deficit_alloc.append([employee, winning_rule, hours, attendance, attendance])
+                    if not winning_rule.work_entry_type_id:
+                        continue
+                    # each free slot is used once: the missing hours occupied by other attendances
+                    # are placed after them, before the next missing hours
+                    first_start = _to_utc(rule_ivs[0][0], tz)
+                    free = Intervals([(first_start, period_end, dummy)]) - attendance._get_time_rule_deficit_occupied(
+                        employee.id, first_start, period_end)
+                    for iv_start, iv_end in rule_ivs:
+                        remaining = iv_end - iv_start
+                        for slot_s, slot_e, _dummy in free & Intervals([(_to_utc(iv_start, tz), period_end, dummy)]):
                             if not remaining:
                                 break
                             slot_e = min(slot_e, slot_s + remaining)
                             remaining -= slot_e - slot_s
-                            create_vals.append(attendance._get_time_rule_output_vals(rule, slot_s, slot_e, rule._get_pp_frozenset()))
+                            free -= Intervals([(slot_s, slot_e, dummy)])
+                            create_vals.append(attendance._get_time_rule_output_vals(
+                                winning_rule, slot_s, slot_e, winning_rule._get_pp_frozenset()))
 
         for employee, by_source in excess.items():
             tz = ZoneInfo(employee._get_tz())
