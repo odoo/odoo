@@ -26,4 +26,17 @@
             </field>
         </field>
     </record>
+
+    <record id="view_pos_category_search_inherit_pos_self_order" model="ir.ui.view">
+        <field name="name">pos.category.search.inherit.pos.self.order</field>
+        <field name="model">pos.category</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_category_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter name="filter_self_order_available" string="Available in Self" domain="[('self_order_available', '=', True)]"/>
+                <filter name="filter_self_order_not_available" string="Not available in Self" domain="[('self_order_available', '=', False)]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
 </odoo>
