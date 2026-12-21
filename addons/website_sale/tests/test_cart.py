@@ -813,17 +813,17 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
     def test_order_history_hides_public_partner_orders(self):
         self.product.is_published = True
         self._create_so(partner_id=self.public_partner.id).action_confirm()
-        with self.mock_request():
-            order_history = self.WebsiteSaleCartController._prepare_order_history()
-        self.assertEqual(order_history, {"order_history": []})
+        with self.mock_request() as request:
+            order_history = request.env["sale.order"]._get_order_history_data()
+        self.assertEqual(order_history, {"is_public_user": True, "order_history": []})
 
     def test_order_history_lists_own_confirmed_orders(self):
         self.product.is_published = True
         order = self._create_so(partner_id=self.user_portal.partner_id.id)
         order.action_confirm()
-        with self.mock_request(user=self.user_portal):
-            order_history = self.WebsiteSaleCartController._prepare_order_history()
-        history_lines = self.env["sale.order.line"].concat(
-            *(group["lines"] for group in order_history["order_history"]),
-        )
-        self.assertEqual(history_lines, order.order_line)
+        with self.mock_request(user=self.user_portal) as request:
+            order_history = request.env["sale.order"]._get_order_history_data()
+        history_line_ids = [
+            line["id"] for group in order_history["order_history"] for line in group["lines"]
+        ]
+        self.assertEqual(history_line_ids, order.order_line.ids)

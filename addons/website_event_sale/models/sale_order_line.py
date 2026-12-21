@@ -22,3 +22,17 @@ class SaleOrderLine(models.Model):
     def _is_custom_cart_line(self):
         # Event ticket lines should not be modified during the ecommerce checkout.
         return super()._is_custom_cart_line() or bool(self.event_id) or bool(self.event_ticket_id)
+
+    def _get_cart_line_data(self):
+        line_data = super()._get_cart_line_data()
+
+        # If the sale order line concerns an event, we want the "product" link to point to
+        # the event itself and not to the product on the ecommerce
+        if self.event_id:
+            event_slug = self.env["ir.http"]._slug(self.event_id)
+            line_data["website_url"] = f"/event/{event_slug}/register"
+
+        if self.event_slot_id:
+            line_data["short_summary"].append(self.event_slot_id.display_name)
+
+        return line_data
