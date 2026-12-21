@@ -114,10 +114,13 @@ export class ProductPage extends Component {
         const pricelist = order.pricelist_id;
         const price = this.props.productTemplate.getPrice(
             pricelist,
-            1,
+            this.state.qty,
             priceExtra,
             false,
-            productVariant
+            productVariant,
+            false,
+            [],
+            this.getSelectedUom(productVariant)
         );
         const product = productVariant || this.props.productTemplate;
         const fiscalPosition = order.fiscal_position_id;
@@ -141,6 +144,13 @@ export class ProductPage extends Component {
         );
     }
 
+    getSelectedUom(variant) {
+        return this.state.selectedValues[this.productTemplate.id]?.getSelectedUom(
+            this.productTemplate,
+            variant
+        );
+    }
+
     addToCart() {
         if (!this.isAddToCartEnabled()) {
             return;
@@ -150,7 +160,9 @@ export class ProductPage extends Component {
             this.state.qty,
             "",
             this.getSelectedAttributesValues(),
-            this.state.selectedValues[this.productTemplate.id]?.getAllCustomValues()
+            this.state.selectedValues[this.productTemplate.id]?.getAllCustomValues(),
+            {},
+            this.getSelectedUom()
         );
 
         const historyState = history.state || {};

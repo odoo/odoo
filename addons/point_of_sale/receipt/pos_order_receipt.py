@@ -198,7 +198,7 @@ class PosOrderReceipt(models.AbstractModel):
                 if line.extra_tax_data and line.extra_tax_data.get('discount_value')
                 else line.product_id.name
             )
-            data['product_uom_name'] = line.product_id.uom_id.name
+            data['product_uom_name'] = line.product_uom_id.name
             data['tax_group_labels'] = ' '.join(dict.fromkeys(
                 label for label in line.tax_ids_after_fiscal_position.tax_group_id.mapped('pos_receipt_label') if label
             ))
@@ -677,7 +677,8 @@ class PosOrderReceipt(models.AbstractModel):
             "group": group,
             "combo_line_ids": line.combo_line_ids.ids,
             "combo_parent_uuid": line.combo_parent_id.uuid,
-            "uom_is_base_unit": line.product_id.uom_id.id == self.env.ref('uom.product_uom_unit').id
+            "uom_is_base_unit": line.product_id.uom_id.id == self.env.ref('uom.product_uom_unit').id,
+            "packaging_name": line.product_uom_id != product.uom_id and line.product_uom_id.name,
         }
 
     def _get_line_category_group(self, line):

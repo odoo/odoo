@@ -1,6 +1,9 @@
+import { getBestMatchingVariant } from "@pos_self_order/app/services/card_utils";
+
 export class AttributeSelectionHelper {
     constructor(selfOrder, availableAttributes) {
         this.selectedValues = {};
+        this.selectedUoMValue = null;
         this.customValues = {};
         this.selfOrder = selfOrder;
         this.availableAttributes = new Set(availableAttributes.map((a) => a.id));
@@ -51,6 +54,26 @@ export class AttributeSelectionHelper {
             values.add(value.id);
             onSelection(!isMultiSelection, attribute, value);
         }
+    }
+
+    selectUom(uom) {
+        this.selectedUoMValue = uom;
+    }
+
+    getSelectedVariant(productTemplate) {
+        return getBestMatchingVariant(
+            this.selfOrder.models,
+            productTemplate,
+            this.getAllSelectedAttributeValuesIds()
+        );
+    }
+
+    getSelectedUom(productTemplate, variant = this.getSelectedVariant(productTemplate)) {
+        const uom = this.selectedUoMValue;
+        const isAvailable = productTemplate
+            .getPackagingUoms(variant)
+            .some(({ id }) => id === uom?.id);
+        return isAvailable ? uom : productTemplate.uom_id;
     }
 
     getMissingAttributeValue(attributes) {
