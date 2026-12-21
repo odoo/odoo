@@ -29,11 +29,11 @@ class StockPackageType(models.Model):
     length_uom_name = fields.Char(string='Length unit of measure label', compute='_compute_length_uom_name', default=_get_default_length_uom)
     company_id = fields.Many2one('res.company', 'Company', index=True)
     package_use = fields.Selection([
-        ('disposable', 'Disposable Box'),
-        ('reusable', 'Reusable Box (totes)'),
+        ('disposable', 'Disposable'),
+        ('reusable', 'Reusable (totes)'),
         ], string='Package Use', default='disposable', required=True,
-        help="""Reusable boxes are used for batch picking and emptied afterwards to be reused. In the barcode application, scanning a reusable box will add the products in this box.
-        Disposable boxes aren't reused, when scanning a disposable box in the barcode application, the contained products are added to the transfer.""")
+        help="""Reusable packages are used for batch picking and emptied afterwards to be reused. In the barcode application, scanning a reusable package will add the products in this package.
+        Disposable packages aren't reused, when scanning a disposable package in the barcode application, the contained products are added to the transfer.""")
     has_quants = fields.Boolean('Has Contents', compute='_compute_has_quants')
     storage_category_capacity_ids = fields.One2many('stock.storage.category.capacity', 'package_type_id', 'Storage Category Capacity', copy=True)
     route_ids = fields.Many2many('stock.route', string='Routes', domain=[('package_type_selectable', '=', True)])
