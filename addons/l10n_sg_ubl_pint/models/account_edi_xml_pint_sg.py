@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import models, _
+from odoo.tools.misc import str2bool
 
 
 SG_TAX_CATEGORIES = {'SR', 'SRCA-S', 'SRCA-C', 'SROVR-RS', 'SRRC', 'SROVR-LVG', 'SRLVG', 'ZR', 'ES33', 'ESN33', 'DS', 'OS', 'NG', 'NA'}
@@ -34,6 +35,14 @@ class AccountEdiXmlUBLPINTSG(models.AbstractModel):
     def _export_invoice_filename(self, invoice):
         # OVERRIDE account_edi_ubl_cii
         return f"{invoice.name.replace('/', '_')}_pint_sg.xml"
+
+    def _export_invoice(self, invoice, convert_fixed_taxes=True):
+        # EXTENDS account.edi.xml.ubl_bis3
+        # Use the export built on the PINT layer (account.edi.ubl_pint_sg) by default,
+        # unless the 'l10n_sg_ubl_pint.use_pint' param is set to False (BIS 3 based export).
+        if str2bool(self.env['ir.config_parameter'].sudo().get_param('l10n_sg_ubl_pint.use_pint', True), default=True):
+            return self.env['account.edi.ubl_pint_sg']._export_invoice(invoice, convert_fixed_taxes=convert_fixed_taxes)
+        return super()._export_invoice(invoice, convert_fixed_taxes=convert_fixed_taxes)
 
     # -------------------------------------------------------------------------
     # EXPORT: Old helpers
