@@ -20,7 +20,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Mp3Encoder } from "./mp3_encoder";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
-/** @typedef {import("@mail/discuss/call/common/rtc_service").ContextOptions} ContextOptions */
+/** @typedef {import("@mail/discuss/call/common/rtc_model").ContextOptions} ContextOptions */
 
 export class VoiceRecorder extends Component {
     static template = "mail.VoiceRecorder";

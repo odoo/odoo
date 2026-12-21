@@ -31,7 +31,7 @@ export class MessagingMenuCallParticipants extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
-        this.rtc = useService("discuss.rtc");
+        this.rtc = this.store.rtc;
         this.props = usePropsPlus({
             channel: propStatic(t.instanceOf(this.store["discuss.channel"])),
         });
