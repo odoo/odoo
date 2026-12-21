@@ -231,7 +231,6 @@ class AccountMove(models.Model):
                 )
             elif (
                 move.move_type == 'out_refund'
-                and move.state == 'draft'
                 and move.l10n_cn_edi_fapiao_no
                 and move.invoice_date
                 and move.l10n_cn_edi_fapiao_date

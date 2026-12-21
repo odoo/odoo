@@ -930,11 +930,13 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
         credit_note._compute_hide_post_button()
         self.assertTrue(credit_note.hide_post_button)
-        self.responses['request_red_form'] = RED_FORM_ISSUED_AT_ONCE
+        credit_note.invoice_date = '2026-10-01'
+        self.responses['request_red_form'] = {**RED_FORM_ISSUED_AT_ONCE, 'red_fapiao_date': '2026-10-02 10:00:00'}
 
         credit_note.action_l10n_cn_edi_request_red_form()
 
         self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
+        self.assertIn("Invoice Date is different from Fapiao Date", credit_note.l10n_cn_edi_date_warning)
 
     def test_red_fapiao_confirmed_later_posts_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
