@@ -5,6 +5,7 @@ from . import account_journal
 from . import account_move_line
 from . import account_payment
 from . import account_tax
+from . import account_withholding_line
 from . import company
 from . import iap_account
 from . import product_template
