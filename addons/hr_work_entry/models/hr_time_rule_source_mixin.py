@@ -298,6 +298,27 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             domain.append(('employee_id', 'in', employees.ids))
         return self.sudo().search(domain)
 
+    def _get_time_rule_sources_of_days(self, employees, date_from, date_to):
+        """Return the source records (as superuser) of the employees overlapping the days.
+
+        :param employees: ``hr.employee``
+        :param date date_from: first day, in the employees' timezone
+        :param date date_to: last day, in the employees' timezone
+        :rtype: recordset of this model
+        """
+        # naive local bounds of the days, the end excluded
+        start_dt = datetime.combine(date_from, time.min)
+        end_dt = datetime.combine(date_to + timedelta(days=1), time.min)
+        sources = self.sudo().browse()
+        for tz, tz_employees in employees.grouped(lambda e: e.sudo()._get_tz()).items():
+            tzinfo = ZoneInfo(tz)
+            sources |= self._get_source_records_for_time_rules(
+                start_dt.replace(tzinfo=tzinfo).astimezone(UTC),
+                end_dt.replace(tzinfo=tzinfo).astimezone(UTC),
+                tz_employees,
+            )
+        return sources
+
     def _merge_rule_outputs(self, a, b):
         merged = defaultdict(lambda: defaultdict(list))
         for outputs in (a, b):
@@ -339,22 +360,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             by_range[date_from, date_to].append(employee)
 
         for (date_from, date_to), employees in by_range.items():
-            # naive local bounds of the evaluated days, the end excluded
-            start_dt = datetime.combine(date_from, time.min)
-            end_dt = datetime.combine(date_to + timedelta(days=1), time.min)
-            employee_rs = self.env['hr.employee'].browse([e.id for e in employees])
-            sources = self.sudo().browse()
-            for tz, tz_employees in employee_rs.grouped(lambda e: e.sudo()._get_tz()).items():
-                tzinfo = ZoneInfo(tz)
-                sources |= self._get_source_records_for_time_rules(
-                    start_dt.replace(tzinfo=tzinfo).astimezone(UTC),
-                    end_dt.replace(tzinfo=tzinfo).astimezone(UTC),
-                    tz_employees,
-                )
+            sources = self._get_time_rule_sources_of_days(self.env['hr.employee'].browse([e.id for e in employees]), date_from, date_to)
             if not sources:
                 continue
 
-            excess, deficit, active_iv = rules._evaluate_rules(sources, start_dt, datetime.combine(date_to, time.min))
+            excess, deficit, active_iv = rules._evaluate_rules(
+                sources, datetime.combine(date_from, time.min), datetime.combine(date_to, time.min))
             for output in sources._get_time_rule_outputs_kept(excess, active_iv):
                 del excess[output.employee_id][output]
             self._on_sources_collected(sources._get_time_rule_sources_computed_again(rules, excess))
@@ -410,7 +421,19 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         affected = [(s.employee_id, s[s._time_rule_span_start_field], s[s._time_rule_span_end_field]) for s in sources]
         self._process_time_rules_for(affected, rule_period='week', rule_week_start=week_start_key)
 
-    def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
+    @api.model
+    def _get_active_time_rules(self, employees):
+        """Return the active time rules of the companies of the employees, or without company.
+
+        :param employees: ``hr.employee``
+        :rtype: hr.time.rule
+        """
+        return self.env['hr.time.rule'].sudo().search([
+            ('active', '=', True),
+            '|', ('company_id', '=', False), ('company_id', 'in', employees.sudo().company_id.ids),
+        ])
+
+    def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None, rules=None):
         """Evaluate and apply the active rules for the given employees and periods.
 
         Rules are those of the companies of the employees (or without company), filtered by
@@ -425,17 +448,13 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             both if ``None``
         :param str rule_operator: ``'exceed'`` or ``'less_than'`` to only process that operator
         :param str rule_week_start: only process the weekly rules with this ``week_start``
+        :param rules: only process these ``hr.time.rule``, all the active rules by default
         """
         if not affected:
             return
 
-        companies = self.env['hr.employee'].sudo().browse([employee.id for employee, _df, _dt in affected]).company_id
-        rules = self.env['hr.time.rule'].sudo().search([
-            ('active', '=', True),
-            '|',
-                ('company_id', '=', False),
-                ('company_id', 'in', companies.ids),
-        ])
+        if rules is None:
+            rules = self._get_active_time_rules(self.env['hr.employee'].browse([employee.id for employee, _df, _dt in affected]))
         if not rules:
             return
 
@@ -527,12 +546,8 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
 
         # find the earliest active week-rule week-start to use as the current-week boundary;
         # using min across all rules ensures a record inside ANY rule's current week is deferred
-        companies = self.env['hr.employee'].sudo().browse([employee.id for employee, _df, _dt in affected]).company_id
-        week_rules = self.env['hr.time.rule'].sudo().search([
-            ('active', '=', True),
-            ('quantity_period', '=', 'week'),
-            '|', ('company_id', '=', False), ('company_id', 'in', companies.ids),
-        ])
+        employees = self.env['hr.employee'].browse([employee.id for employee, _df, _dt in affected])
+        week_rules = self._get_active_time_rules(employees).filtered(lambda r: r.quantity_period == 'week')
         if week_rules:
             week_starts = {int(r.week_start or '0') for r in week_rules}
             latest_week_start = min(
