@@ -307,6 +307,15 @@ class MailActivityMixin(models.AbstractModel):
 
         return SQL.identifier(alias, 'activity_state')
 
+    def _order_field_to_sql(self, alias, field_name, direction, nulls, query):
+        if field_name == 'my_activity_date_deadline':
+            sql_field = SQL(
+                "(SELECT MIN(date_deadline) FROM mail_activity WHERE res_model = %s AND res_id = %s AND user_id = %s AND active)",
+                self._name, SQL.identifier(alias, 'id'), self.env.uid,
+            )
+            return SQL("%s %s %s", sql_field, direction, nulls or SQL("NULLS LAST"))
+        return super()._order_field_to_sql(alias, field_name, direction, nulls, query)
+
     # Reschedules next my activity to Today
     def action_reschedule_my_next_today(self):
         self.ensure_one()
