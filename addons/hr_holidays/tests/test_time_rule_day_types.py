@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import datetime
+from collections import defaultdict
+from contextlib import closing
+from datetime import date, datetime
 
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -70,9 +72,10 @@ class TestTimeRuleDayTypes(TransactionCase):
             'expected_hours': 0.0,
         })
 
-    def _make_day_leave(self, date_from, date_to, wet=None):
+    def _make_day_leave(self, date_from, date_to, wet=None, employee=None):
         """Create a validated day-unit leave with exact timestamps."""
         wet = wet or self.day_wet
+        employee = employee or self.employee
         return self.env['hr.leave'].with_context(
             tracking_disable=True,
             mail_activity_automation_skip=True,
@@ -81,7 +84,7 @@ class TestTimeRuleDayTypes(TransactionCase):
             leave_skip_state_check=True,
             leave_skip_date_from_to_computation=True,
         ).sudo().create({
-            'employee_id': self.employee.id,
+            'employee_id': employee.id,
             'work_entry_type_id': wet.id,
             'date_from': date_from,
             'date_to': date_to,
@@ -271,3 +274,158 @@ class TestTimeRuleDayTypes(TransactionCase):
         ))
         self.assertAlmostEqual(output.number_of_hours, 8.0)
         self.assertAlmostEqual(output.number_of_days, 1.0)
+
+    def test_leave_dates_change_computes_credits_again(self):
+        """Changing the dates of a validated leave credits it for its new dates.
+
+        This holds even when the rule that made the leave gives it back as it is.
+        """
+        # the output is a leave of the condition type, so the rule takes it again on each run
+        self.time_rule.write({
+            'work_entry_type_id': self.day_wet.id,
+            'leave_compensation_rate': 1.0,
+            'allocation_type_id': self.comp_wet.id,
+        })
+        # Monday morning: 4 scheduled hours
+        leave = self._make_day_leave(datetime(2022, 1, 3, 8, 0), datetime(2022, 1, 3, 12, 0))
+        alloc = self.env['hr.leave.allocation'].search([
+            ('employee_id', '=', self.employee.id),
+            ('work_entry_type_id', '=', self.comp_wet.id),
+        ])
+        self.assertAlmostEqual(alloc.number_of_days, 0.5, places=5, msg="4h / 8h")
+
+        leave.with_context(leave_skip_state_check=True, leave_skip_date_check=True).write({
+            'date_to': datetime(2022, 1, 3, 17, 0),
+        })
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 1.0, places=5, msg="8h / 8h")
+
+    def _credits(self, employee):
+        """Return the days allocated to ``employee``, by code of time type."""
+        self.env.invalidate_all()
+        days = defaultdict(float)
+        for allocation in self.env['hr.leave.allocation'].sudo().search([('employee_id', '=', employee.id)]):
+            days[allocation.work_entry_type_id.code] += allocation.number_of_days
+        return {code: round(total, 5) for code, total in days.items() if round(total, 5)}
+
+    def test_reevaluation_matches_first_evaluation(self):
+        """Running the rules again on a day, or with another leave of the day, gives the credits of a first
+        evaluation.
+
+        The credits only depend on the leaves of the day, not on how many times the rules ran.
+        """
+        self.time_rule.active = False
+        Rule = self.env['hr.time.rule']
+        WorkEntryType = self.env['hr.work.entry.type']
+        over_wet = WorkEntryType.create({
+            'name': 'Over Time', 'code': 'OVERDAY',
+            'request_unit': 'day', 'requires_allocation': False, 'count_as': 'absence',
+        })
+        second_wet = WorkEntryType.create({
+            'name': 'Second Time', 'code': 'SECDAY',
+            'request_unit': 'day', 'requires_allocation': False, 'count_as': 'absence',
+        })
+        second_comp_wet = WorkEntryType.create({
+            'name': 'Second Rest', 'code': 'SCOMPDAY',
+            'request_unit': 'day', 'requires_allocation': True, 'count_as': 'absence',
+        })
+
+        def make_over_time_rule(**vals):
+            # the leave hours beyond 4h a day become over time
+            Rule.create({
+                'name': 'Over Time Rule',
+                'sequence': 10,
+                'working_hours_mode': 'day',
+                'expected_hours': 4,
+                'condition_work_entry_type_ids': [self.day_wet.id],
+                'work_entry_type_id': over_wet.id,
+                'leave_compensation_rate': 1.0,
+                'allocation_type_id': self.comp_wet.id,
+                **vals,
+            })
+
+        def make_credited_over_time_rule(sequence, allocation_type):
+            # its condition is its output type: it takes the over time of the earlier rules again
+            Rule.create({
+                'name': 'Credited Over Time Rule',
+                'sequence': sequence,
+                'working_hours_mode': 'day',
+                'expected_hours': 0,
+                'condition_work_entry_type_ids': [over_wet.id],
+                'work_entry_type_id': over_wet.id,
+                'leave_compensation_rate': 1.0,
+                'allocation_type_id': allocation_type.id,
+            })
+
+        def make_second_time_rule(sequence, expected_hours, allocation_type=None):
+            credit_vals = {'leave_compensation_rate': 1.0, 'allocation_type_id': allocation_type.id} if allocation_type else {}
+            Rule.create({
+                'name': 'Second Time Rule',
+                'sequence': sequence,
+                'working_hours_mode': 'day',
+                'expected_hours': expected_hours,
+                'condition_work_entry_type_ids': [over_wet.id],
+                'work_entry_type_id': second_wet.id,
+                **credit_vals,
+            })
+
+        def chained_rules():
+            make_over_time_rule()
+            # the over time beyond 1h a day becomes second time, with a credit of its own
+            make_second_time_rule(20, 1, second_comp_wet)
+
+        def rule_matching_its_output():
+            # only the first hour of over time a day is credited
+            make_over_time_rule(allocation_type_id=False)
+            make_second_time_rule(20, 1)
+            make_credited_over_time_rule(30, self.comp_wet)
+
+        def rule_without_type_before_rule_matching_its_output():
+            make_over_time_rule()
+            Rule.create({
+                'name': 'Rule Without Type',
+                'sequence': 15,
+                'working_hours_mode': 'day',
+                'expected_hours': 0,
+                'condition_work_entry_type_ids': [over_wet.id],
+                'leave_compensation_rate': 1.0,
+                'allocation_type_id': second_comp_wet.id,
+            })
+            make_credited_over_time_rule(20, second_comp_wet)
+
+        def later_rule_taking_over_rule_matching_its_output():
+            make_over_time_rule(allocation_type_id=False)
+            make_credited_over_time_rule(20, self.comp_wet)
+            # the over time beyond 2h a day becomes second time
+            make_second_time_rule(30, 2)
+
+        rule_cases = {
+            'chained rules': chained_rules,
+            'rule matching its output': rule_matching_its_output,
+            'rule without type before a rule matching its output': rule_without_type_before_rule_matching_its_output,
+            'later rule taking over a rule matching its output': later_rule_taking_over_rule_matching_its_output,
+        }
+        # Monday: 8 scheduled hours of leave
+        day_start, day_end = datetime(2022, 1, 3, 8, 0), datetime(2022, 1, 3, 17, 0)
+        for rule_case, make_rules in rule_cases.items():
+            for change in ('run again', 'second leave'):
+                with self.subTest(rules=rule_case, change=change), closing(self.env.cr.savepoint()):
+                    make_rules()
+                    if change == 'run again':
+                        self._make_day_leave(day_start, day_end)
+                        # as when another record of the day changes
+                        self.env['hr.leave']._process_time_rules_for(
+                            [(self.employee, date(2022, 1, 3), date(2022, 1, 3))], rule_period='day',
+                        )
+                    else:
+                        self._make_day_leave(day_start, datetime(2022, 1, 3, 12, 0))
+                        self._make_day_leave(datetime(2022, 1, 3, 13, 0), day_end)
+
+                    first_employee = self.env['hr.employee'].create({
+                        'name': 'First Evaluation Employee',
+                        'tz': 'UTC',
+                        'date_version': '2020-01-01',
+                        'contract_date_start': '2020-01-01',
+                    })
+                    self._make_day_leave(day_start, day_end, employee=first_employee)
+                    self.assertEqual(self._credits(self.employee), self._credits(first_employee))

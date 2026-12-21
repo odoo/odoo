@@ -295,6 +295,20 @@ class HrAttendance(models.Model):
         synchronized, see :meth:`_trigger_time_rules_on_days`."""
         return
 
+    def _get_time_rule_outputs_kept(self, excess, active_iv):
+        """None: the outputs of the attendances are time off, never attendances.
+
+        :rtype: hr.attendance
+        """
+        return self.browse()
+
+    def _get_time_rule_sources_computed_again(self, rules, excess):
+        """All of them: an attendance is never an output, see :meth:`_get_time_rule_outputs_kept`.
+
+        :rtype: hr.attendance
+        """
+        return self
+
     def _process_time_rules_for(self, affected, rule_period=None, rule_operator=None, rule_week_start=None):
         """Keep the evaluated attendances and days in the context, see :meth:`_apply_record_output`."""
         return super(HrAttendance, self.with_context(time_rule_collected_ids=set(), time_rule_windows=[]))._process_time_rules_for(
@@ -313,12 +327,7 @@ class HrAttendance(models.Model):
 
         :param sources: ``hr.attendance`` records
         """
-        reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        to_reverse = set(sources.ids)
-        if reversed_ids is not None:
-            to_reverse -= reversed_ids
-            reversed_ids |= to_reverse
-        self.env['hr.time.rule']._reverse_allocation_credits('hr.attendance', to_reverse)
+        super()._on_sources_collected(sources)
         self.env.context['time_rule_collected_ids'].update(sources.ids)
 
     def _apply_record_output(self, rules, excess, deficit, active_iv=None):

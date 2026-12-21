@@ -11,22 +11,30 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
     _inherit = 'hr.time.rule.source.mixin'
 
     def _on_sources_collected(self, sources):
-        """Reverse prior allocation credits before the batch is re-evaluated.
-
-        - child outputs and sources are reversed so the pipeline can recompute from scratch.
-        - in-place outputs (time_rule_id set, no source pointer) keep their credit
-          because the evaluation will not reclassify them.
+        """Reverse the allocation credits logged on ``sources``, as the evaluation result gives them again.
 
         :param sources: records of the source model
         """
         reversed_ids = self.env.context.get('time_rule_reversed_ids')
-        source_field = sources._time_rule_source_field
-        to_reverse = set(sources.filtered(lambda s: not s.time_rule_id or s[source_field]).ids)
+        to_reverse = set(sources.ids)
         if reversed_ids is not None:
             to_reverse -= reversed_ids
             reversed_ids |= to_reverse
         if to_reverse:
             self.env['hr.time.rule']._reverse_allocation_credits(self._name, to_reverse)
+
+    def _get_time_rule_outputs_kept(self, excess, active_iv):
+        """Keep only the outputs still holding their allocation credits.
+
+        A write may reverse them before the evaluation, e.g. a change of the dates or of the state,
+        so the result must give them again.
+        """
+        outputs = super()._get_time_rule_outputs_kept(excess, active_iv)
+        credited_ids = set(self.env['hr.time.rule.allocation.log'].sudo().search([
+            ('res_model', '=', self._name),
+            ('res_id', 'in', outputs.ids),
+        ]).mapped('res_id'))
+        return outputs.filtered(lambda output: output.id in credited_ids)
 
 
 class HrTimeRule(models.Model):
