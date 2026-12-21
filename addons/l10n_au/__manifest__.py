@@ -21,6 +21,7 @@ Also:
         'account',
         'account_edi_ubl_cii',
         'account_tax_python',
+        'l10n_anz_ubl_pint',
     ],
     'auto_install': ['account'],
     'data': [
