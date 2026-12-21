@@ -205,6 +205,26 @@ class TestItEdiExport(TestItEdi):
         self.assertTrue(natura_node, "The exported simplified invoice should contain a Natura node.")
         self.assertEqual(natura_node[0].text, "N3.1")
 
+    def test_export_tax_system_rf20_rf21(self):
+        invoice = self.env['account.move'].with_company(self.company).create({
+            'move_type': 'out_invoice',
+            'invoice_date': '2022-03-24',
+            'invoice_date_due': '2022-03-24',
+            'partner_id': self.italian_partner_a.id,
+            'invoice_line_ids': [Command.create({
+                'name': 'line',
+                'price_unit': 100.0,
+                'tax_ids': [Command.set(self.default_tax.ids)],
+            })],
+        })
+        invoice.action_post()
+
+        for tax_system in ('RF20', 'RF21'):
+            with self.subTest(tax_system=tax_system):
+                self.company.l10n_it_tax_system = tax_system
+                xml_root = etree.fromstring(invoice._l10n_it_edi_render_xml())
+                self.assertEqual(xml_root.findtext('.//RegimeFiscale'), tax_system)
+
     def test_invoice_below_400_codice_simplified(self):
         invoice = self.env['account.move'].with_company(self.company).create({
             'move_type': 'out_invoice',
