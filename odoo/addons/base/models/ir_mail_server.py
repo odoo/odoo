@@ -833,7 +833,20 @@ class IrMail_Server(models.Model):
         try:
             message_id = message['Message-Id']
 
-            smtp.send_message(message, smtp_from, smtp_to_list)
+            refused = smtp.send_message(message, smtp_from, smtp_to_list)
+            if refused:
+                try:
+                    server_name = smtp.mail_server_name
+                except AttributeError:
+                    server_name = smtp_server
+                _logger.warning(
+                    "SMTP server '%s' refused recipients when sending message %s: %s",
+                    server_name,
+                    message_id,
+                    self._format_refused_recipients(refused),
+                )
+                if (refused_ctx := self.env.context.get('send_smtp_refused_to')) is not None:
+                    refused_ctx.update(refused)
 
             # do not quit() a pre-established smtp_session
             if not smtp_session:
@@ -850,6 +863,17 @@ class IrMail_Server(models.Model):
             _logger.info(msg)
             raise MailDeliveryException(_("Mail Delivery Failed"), msg)
         return message_id
+
+    @staticmethod
+    def _format_refused_recipients(refused, entry_format="{addr} ({code}: {resp})", separator=", "):
+        return separator.join(
+            entry_format.format(
+                addr=addr,
+                code=code,
+                resp=resp.decode(errors='replace') if isinstance(resp, bytes) else resp,
+            )
+            for addr, (code, resp) in refused.items()
+        )
 
     def _find_mail_server_allowed_domain(self):
         """Overridable domain getter for all mail servers that may be used as default."""

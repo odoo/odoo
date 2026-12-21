@@ -320,6 +320,36 @@ class TestIrMailServer(TransactionCase, MockSmtplibCase):
             ),
         ])
 
+    def test_mail_server_send_email_partial_refused_recipients(self):
+        message = self._build_email(
+            mail_from='specific_user@test.mycompany.com',
+            email_to='good@example.com, bad@example.com',
+        )
+        refused_recipients = {}
+
+        with (
+            self.mock_smtplib_connection(),
+            patch.object(
+                self.testing_smtp_session,
+                'send_message',
+                return_value={'bad@example.com': (550, b'5.1.1 User unknown')},
+            ),
+            self.assertLogs('odoo.addons.base.models.ir_mail_server', 'WARNING') as capture,
+        ):
+            res = self.env['ir.mail_server'].with_context(
+                send_smtp_refused_to=refused_recipients,
+            ).send_email(message, mail_server_id=self.mail_server_user.id)
+
+        self.assertEqual(res, message['Message-Id'])
+        self.assertEqual(refused_recipients, {'bad@example.com': (550, b'5.1.1 User unknown')})
+        self.assertEqual(capture.output, [
+            Like(
+                "WARNING:odoo.addons.base.models.ir_mail_server:"
+                "SMTP server 'User specific server' refused recipients when sending message ...: "
+                "bad@example.com (550: 5.1.1 User unknown)"
+            ),
+        ])
+
     @mute_logger('odoo.models.unlink', 'odoo.addons.base.models.ir_mail_server')
     def test_mail_server_send_email_context_force(self):
         """ Allow to force notifications_email / bounce_address from context

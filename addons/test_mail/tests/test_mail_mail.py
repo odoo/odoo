@@ -797,6 +797,99 @@ class TestMailMail(MailCommon):
                 self.assertEqual(notification2.notification_status, 'exception')
 
     @mute_logger('odoo.addons.mail.models.mail_mail')
+    def test_mail_mail_send_partial_smtp_refused(self):
+        """Assert partially refused SMTP recipients are logged and marked in exception."""
+        for email_to, auto_delete in [
+            ('good@example.com, bad@example.com', False),
+            ('"Good User" <good@example.com>, "Bad User" <bad@example.com>', True),
+        ]:
+            with self.subTest(email_to=email_to, auto_delete=auto_delete):
+                mail = self.env['mail.mail'].create({
+                    'auto_delete': auto_delete,
+                    'body': Markup('<p>Body</p>'),
+                    'email_from': 'test.user@test.example.com',
+                    'email_to': email_to,
+                    'is_notification': True,
+                    'mail_message_id': self.test_message.id,
+                    'subject': 'Subject',
+                })
+                notif_good, notif_bad = self.env['mail.notification'].create([
+                    {
+                        'is_read': False,
+                        'mail_email_address': 'good@example.com',
+                        'mail_mail_id': mail.id,
+                        'mail_message_id': self.test_message.id,
+                        'notification_type': 'email',
+                    },
+                    {
+                        'is_read': False,
+                        'mail_email_address': 'bad@example.com',
+                        'mail_mail_id': mail.id,
+                        'mail_message_id': self.test_message.id,
+                        'notification_type': 'email',
+                    },
+                ])
+
+                with (
+                    self.mock_smtplib_connection(),
+                    patch.object(
+                        self.testing_smtp_session,
+                        'send_message',
+                        return_value={'bad@example.com': (550, b'5.1.1 User unknown')},
+                    ),
+                    self.assertLogs('odoo.addons.base.models.ir_mail_server', 'WARNING'),
+                ):
+                    mail.send(raise_exception=False)
+
+                if auto_delete:
+                    self.assertFalse(mail.exists())
+                else:
+                    self.assertEqual(mail.state, 'sent')
+                    self.assertFalse(mail.failure_type)
+                    self.assertFalse(mail.failure_reason)
+                self.assertEqual(notif_good.notification_status, 'sent')
+                self.assertFalse(notif_good.failure_type)
+                self.assertEqual(notif_bad.notification_status, 'exception')
+                self.assertEqual(notif_bad.failure_type, 'mail_email_invalid')
+                self.assertIn('bad@example.com: 550 5.1.1 User unknown', notif_bad.failure_reason)
+
+        multi_email_partner = self.env['res.partner'].create({
+            'name': 'Multi Email Partner',
+            'email': 'good.partner@example.com, bad.partner@example.com',
+        })
+        partner_mail = self.env['mail.mail'].create({
+            'auto_delete': False,
+            'body': Markup('<p>Body</p>'),
+            'email_from': 'test.user@test.example.com',
+            'is_notification': True,
+            'mail_message_id': self.test_message.id,
+            'recipient_ids': [Command.link(multi_email_partner.id)],
+            'subject': 'Subject',
+        })
+        partner_notif = self.env['mail.notification'].create({
+            'is_read': False,
+            'mail_mail_id': partner_mail.id,
+            'mail_message_id': self.test_message.id,
+            'notification_type': 'email',
+            'res_partner_id': multi_email_partner.id,
+        })
+
+        with (
+            self.mock_smtplib_connection(),
+            patch.object(
+                self.testing_smtp_session,
+                'send_message',
+                return_value={'bad.partner@example.com': (550, b'5.1.1 User unknown')},
+            ),
+            self.assertLogs('odoo.addons.base.models.ir_mail_server', 'WARNING'),
+        ):
+            partner_mail.send(raise_exception=False)
+
+        self.assertEqual(partner_mail.state, 'sent')
+        self.assertEqual(partner_notif.notification_status, 'sent')
+        self.assertFalse(partner_notif.failure_type)
+
+    @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_mail_mail_send_exceptions_raise_management(self):
         """ Test various use case with exceptions and errors and see how they are
         managed and stored at mail and notification level. """

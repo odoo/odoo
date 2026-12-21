@@ -845,16 +845,18 @@ class MailMail(models.Model):
                     # give indication to 'send_mail' about emails already considered
                     # as being valid
                     email_to_normalized = email.pop('email_to_normalized', [])
-                    # if given, contextualize sending using alias domains
+                    refused_recipients = {}
+                    ir_mail_ctx = {
+                        'send_smtp_refused_to': refused_recipients,
+                        'send_validated_to': email_to_normalized,
+                    }
                     if alias_domain_id:
                         alias_domain = self.env['mail.alias.domain'].sudo().browse(alias_domain_id)
-                        SendIrMailServer = IrMailServer.with_context(
-                            domain_notifications_email=alias_domain.default_from_email,
-                            domain_bounce_address=email['headers'].get('Return-Path') or alias_domain.bounce_email,
-                            send_validated_to=email_to_normalized,
-                        )
-                    else:
-                        SendIrMailServer = IrMailServer.with_context(send_validated_to=email_to_normalized)
+                        ir_mail_ctx.update({
+                            'domain_notifications_email': alias_domain.default_from_email,
+                            'domain_bounce_address': email['headers'].get('Return-Path') or alias_domain.bounce_email,
+                        })
+                    SendIrMailServer = IrMailServer.with_context(**ir_mail_ctx)
                     msg = SendIrMailServer._build_email__(
                         email_from=email_from,
                         email_to=email['email_to'],
@@ -875,7 +877,34 @@ class MailMail(models.Model):
                     try:
                         res = SendIrMailServer.send_email(
                             msg, mail_server_id=mail.mail_server_id.id, smtp_session=smtp_session)
-                        if processing_pid:
+                        if refused_recipients:
+                            refused_normalized = {
+                                tools.mail.email_normalize(addr, strict=False) or addr
+                                for addr in refused_recipients
+                            }
+                            email_to = email['email_to'] or []
+                            if processing_pid:
+                                if any(
+                                    (tools.mail.email_normalize(addr, strict=False) or addr) not in refused_normalized
+                                    for addr in email_to
+                                ):
+                                    success_pids.append(processing_pid)
+                            else:
+                                for addr in email_to:
+                                    normalized_addr = tools.mail.email_normalize(addr, strict=False) or addr
+                                    if normalized_addr not in refused_normalized:
+                                        success_emails.append(addr)
+                                        if normalized_addr != addr:
+                                            success_emails.append(normalized_addr)
+                            if not processing_pid or processing_pid not in success_pids:
+                                failure_type = failure_type or 'mail_email_invalid'
+                                refused_reason = IrMailServer._format_refused_recipients(
+                                    refused_recipients,
+                                    entry_format="{addr}: {code} {resp}",
+                                    separator="\n",
+                                )
+                                failure_reason = f"{failure_reason}\n{refused_reason}" if failure_reason else refused_reason
+                        elif processing_pid:
                             success_pids.append(processing_pid)
                         else:
                             success_emails.extend(email['email_to'] or [])
