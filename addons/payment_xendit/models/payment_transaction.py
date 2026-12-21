@@ -430,12 +430,9 @@ class PaymentTransaction(models.Model):
 
         # Update payment method.
         channel_code = payment_data.get("channel_code", "")
-        # FPX banks are mapped back to FPX, unless they have a dedicated payment method (e.g. KFH).
-        if (
-            channel_code in const.FPX_METHODS
-            and channel_code not in const.PAYMENT_METHODS_MAPPING.values()
-        ):
-            channel_code = "fpx"
+        if channel_code not in const.PAYMENT_METHODS_MAPPING.values():
+            # Unmapped channel codes are FPX banks or the uppercased payment method codes.
+            channel_code = "fpx" if channel_code in const.FPX_METHODS else channel_code.lower()
         payment_method_code = channel_code or payment_data.get("payment_method", "")
 
         payment_method = self.provider_id._get_pm_from_code(
