@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
+from contextlib import closing
 from datetime import datetime
 
 from odoo.tests import tagged
@@ -39,8 +41,13 @@ class TestTimeRuleAllocationLog(TransactionCase):
             'leave_validation_type': 'no_validation',
         })
 
-        cls.emp = cls.env['hr.employee'].create({
-            'name': 'Log Employee',
+        cls.emp = cls._make_employee('Log Employee')
+
+    # helpers
+    @classmethod
+    def _make_employee(cls, name):
+        return cls.env['hr.employee'].create({
+            'name': name,
             'tz': 'UTC',
             'work_entry_source': 'attendance',
             'date_version': '2020-01-01',
@@ -49,7 +56,6 @@ class TestTimeRuleAllocationLog(TransactionCase):
             'resource_calendar_id': cls.calendar.id,
         })
 
-    # helpers
     def _make_rule(self, **kw):
         defaults = {
             'name': 'Test Rule',
@@ -343,18 +349,123 @@ class TestTimeRuleAllocationLog(TransactionCase):
         )
         on_call_rule.unlink()
 
-    def test_second_attendance_same_day_keeps_previous_credit(self):
-        """a second attendance on the same day must add to the existing credit, not replace it."""
-        self._make_rule()
-        # saturday: no schedule, all time worked is excess
-        self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
-        self.assertAlmostEqual(self._alloc().number_of_days, 0.5, places=5,
-                               msg="4h excess / 8h = 0.5d")
-        self._make_att(datetime(2022, 12, 10, 13), datetime(2022, 12, 10, 15))
-        alloc = self._alloc()
-        alloc.invalidate_recordset()
-        self.assertAlmostEqual(alloc.number_of_days, 0.75, places=5,
-                               msg="(4h + 2h) excess / 8h = 0.75d, not 0.25d")
+    def _credits(self, employee):
+        """Return the days allocated to ``employee``, by code of time type."""
+        self.env.invalidate_all()
+        days = defaultdict(float)
+        for allocation in self.env['hr.leave.allocation'].sudo().search([('employee_id', '=', employee.id)]):
+            days[allocation.work_entry_type_id.code] += allocation.number_of_days
+        return {code: round(total, 5) for code, total in days.items() if round(total, 5)}
+
+    def test_reevaluation_matches_first_evaluation(self):
+        """Running the rules again, as is or on a changed day, gives the credits of a first evaluation.
+
+        The credits only depend on the attendances of the day, not on how many times the rules ran.
+        """
+        Rule = self.env['hr.time.rule']
+        WorkEntryType = self.env['hr.work.entry.type']
+        second_type = WorkEntryType.create({'name': 'Second Time', 'code': 'SECLOG'})
+        second_comp_type = WorkEntryType.create({
+            'name': 'Second Rest',
+            'code': 'SCOMPLOG',
+            'requires_allocation': True,
+            'time_off_selectable': True,
+            'leave_validation_type': 'no_validation',
+        })
+
+        def make_credited_overtime_rule(sequence, allocation_type):
+            # its condition is its output type: it takes the overtime of the earlier rules again
+            Rule.create({
+                'name': 'Credited Overtime Rule',
+                'sequence': sequence,
+                'working_hours_mode': 'day',
+                'expected_hours': 0,
+                'condition_work_entry_type_ids': [self.overtime_type.id],
+                'work_entry_type_id': self.overtime_type.id,
+                'leave_compensation_rate': 1.0,
+                'allocation_type_id': allocation_type.id,
+            })
+
+        def make_second_time_rule(sequence, expected_hours, allocation_type=None):
+            credit_vals = {'leave_compensation_rate': 1.0, 'allocation_type_id': allocation_type.id} if allocation_type else {}
+            Rule.create({
+                'name': 'Second Time Rule',
+                'sequence': sequence,
+                'working_hours_mode': 'day',
+                'expected_hours': expected_hours,
+                'condition_work_entry_type_ids': [self.overtime_type.id],
+                'work_entry_type_id': second_type.id,
+                **credit_vals,
+            })
+
+        def chained_rules():
+            self._make_rule(sequence=10)
+            # the overtime beyond 1h a day becomes second time, with a credit of its own
+            make_second_time_rule(20, 1, second_comp_type)
+
+        def rule_matching_its_output():
+            # only the first hour of overtime a day is credited
+            self._make_rule(sequence=10, allocation_type_id=False)
+            make_second_time_rule(20, 1)
+            make_credited_overtime_rule(30, self.comp_type)
+
+        def rule_without_type_before_rule_matching_its_output():
+            self._make_rule(sequence=10)
+            Rule.create({
+                'name': 'Rule Without Type',
+                'sequence': 15,
+                'working_hours_mode': 'day',
+                'expected_hours': 0,
+                'condition_work_entry_type_ids': [self.overtime_type.id],
+                'leave_compensation_rate': 1.0,
+                'allocation_type_id': second_comp_type.id,
+            })
+            make_credited_overtime_rule(20, second_comp_type)
+
+        def later_rule_taking_over_rule_matching_its_output():
+            self._make_rule(sequence=10, allocation_type_id=False)
+            make_credited_overtime_rule(20, self.comp_type)
+            # the overtime beyond 2h a day becomes second time
+            make_second_time_rule(30, 2)
+
+        rule_cases = {
+            'chained rules': chained_rules,
+            'rule matching its output': rule_matching_its_output,
+            'rule without type before a rule matching its output': rule_without_type_before_rule_matching_its_output,
+            'later rule taking over a rule matching its output': later_rule_taking_over_rule_matching_its_output,
+        }
+        # Monday: 11h worked for 8h expected, 3h of overtime.
+        # Saturday: no schedule, all the time worked is overtime.
+        spans = [
+            (datetime(2022, 12, 12, 8), datetime(2022, 12, 12, 19)),
+            (datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12)),
+        ]
+        earlier_spans = [
+            (datetime(2022, 12, 12, 5), datetime(2022, 12, 12, 7)),
+            (datetime(2022, 12, 10, 5), datetime(2022, 12, 10, 7)),
+        ]
+
+        def create_attendances(employee, attendance_spans):
+            return self.env['hr.attendance'].create([
+                {'employee_id': employee.id, 'check_in': check_in, 'check_out': check_out}
+                for check_in, check_out in attendance_spans
+            ])
+
+        for rule_case, make_rules in rule_cases.items():
+            for change in ('validation', 'earlier attendances'):
+                with self.subTest(rules=rule_case, change=change), closing(self.env.cr.savepoint()):
+                    make_rules()
+                    attendances = create_attendances(self.emp, spans)
+                    if change == 'validation':
+                        attendances.action_validate()
+                        final_spans = spans
+                    else:
+                        create_attendances(self.emp, earlier_spans)
+                        final_spans = spans + earlier_spans
+
+                    first_employee = self._make_employee('First Evaluation Employee')
+                    create_attendances(first_employee, final_spans)
+                    self.assertEqual(self._credits(self.emp), self._credits(first_employee))
 
     def _make_deficit_rule(self, undertime_type, **kw):
         defaults = {
