@@ -229,6 +229,20 @@ class AccountEdiXmlPint_Anz(models.AbstractModel):
             },
         }]
 
+    def _ubl_get_payment_means_payee_financial_account_node_from_partner_bank(self, vals, partner_bank):
+        # EXTENDS account.edi.ubl
+        node = super()._ubl_get_payment_means_payee_financial_account_node_from_partner_bank(vals, partner_bank)
+
+        # The account name lets the buyer's bank check who it pays (Confirmation of Payee). See GN02.
+        node['cbc:Name'] = {'_text': partner_bank.holder_name}
+
+        # An Australian account number alone isn't enough: the BSB tells the bank and branch. See GN02.
+        if bsb := partner_bank._get_clearing_number('AU'):
+            node['cac:FinancialInstitutionBranch'] = {
+                'cbc:ID': {'_text': re.sub(r'\D', '', bsb)},
+            }
+        return node
+
     def _ubl_add_customization_id_node(self, vals):
         # EXTENDS account.edi.xml.ubl_bis3
         super()._ubl_add_customization_id_node(vals)

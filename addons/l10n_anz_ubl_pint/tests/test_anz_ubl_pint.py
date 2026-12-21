@@ -59,6 +59,13 @@ class TestAnzUBLPint(TestAnzUBLPintCommon):
             'state_id': cls.env.ref('base.state_au_8').id,
             'phone': '+61 412 345 678',
         })
+        cls.env['res.partner.bank'].create({
+            'partner_id': cls.company_data['company'].partner_id.id,
+            'account_number': '324875423',
+            'clearing_number': '205-536',  # BSB
+            'holder_name': 'ABC Ltd.',
+            'allow_out_payment': True,
+        })
         cls.partner_a.write({
             'vat': '49098576',
             'additional_identifiers': {'NZ_EN': '9429047488083'},
@@ -279,6 +286,11 @@ class TestAnzUBLPintNZ(TestAnzUBLPintCommon):
             'city': 'Hamilton',
             'country_id': cls.env.ref('base.nz').id,
         })
+        cls.env['res.partner.bank'].create({
+            'partner_id': cls.company_data['company'].partner_id.id,
+            'account_number': '0205000632487000',
+            'allow_out_payment': True,
+        })
         cls.partner_a.write({
             'vat': '83914571673',
             'street': 'George Street',
@@ -301,6 +313,12 @@ class TestAnzUBLPintNZ(TestAnzUBLPintCommon):
         self.assertEqual((company_id.text, company_id.get('schemeID')), ('9429047488083', '0088'))
         self.assertEqual([node.text for node in tree.findall('.//{*}TaxSubtotal/{*}TaxCategory/{*}ID')], ['S'])
         self.assertEqual(tree.findtext('{*}TaxTotal/{*}TaxSubtotal/{*}TaxAmount'), '150.00')
+
+        # The NZ account number already holds the bank and branch: no branch is sent.
+        bank_account = tree.find('{*}PaymentMeans/{*}PayeeFinancialAccount')
+        self.assertEqual(bank_account.findtext('{*}ID'), '0205000632487000')
+        self.assertEqual(bank_account.findtext('{*}Name'), self.company_data['company'].name)
+        self.assertIsNone(bank_account.find('{*}FinancialInstitutionBranch'))
 
         # Without GST number: category O, no tax number, the NZBN stays.
         self.company_data['company'].vat = False
