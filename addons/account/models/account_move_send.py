@@ -704,6 +704,8 @@ class AccountMoveSend(models.AbstractModel):
                 email_from=email_from,
                 **mail_params,
             )
+            if move.invoice_pdf_report_id:
+                move.is_move_sent = True
 
     @api.model
     def _can_commit(self):
