@@ -28,7 +28,7 @@ TIMEOUT = 30
 INVOICE_ISSUE = 'ele.encrypt.invoiceIssue'
 QUERY_RESULT = 'ele.encrypt.queryResult'
 LOGIN = 'ele.eleLogin'
-GET_CREDIT_LINE = 'ele.creditLine'
+TAXPAYER_INFO = 'h5.js.nsrxx.query'
 DOWNLOAD_INVOICE = 'ele.invoice.download'
 H5_PASS_THROUGH = 'ele.h5.pass.through'
 BLUE_LIST = 'h5.js.blueInkInvoiceList.query'
@@ -46,6 +46,7 @@ INVOICE_KIND = {'01': '81', '02': '82'}
 PENDING = '1002'
 ISSUED = '1000'
 NEEDS_LOGIN = {'1101': 'login', '1102': 'verify'}
+UNKNOWN_USER = '2104'
 RELOGIN = '3203'
 SESSION_CODES = {*NEEDS_LOGIN, RELOGIN}
 SHANGHAI_TZ = ZoneInfo('Asia/Shanghai')
@@ -63,15 +64,15 @@ class YunshuiClient:
     # Seconds to wait before each follow-up query of freshly submitted fapiao.
     result_delays = (3, 5)
 
-    def __init__(self, company):
+    def __init__(self, company, username):
         self.company = company
+        # The Yunshui user to act as: it's bound in Yunshui to the e-tax account that logs in and issues.
+        self.username = username or ''
         company_sudo = company.sudo()
         self.tax_no = company_sudo.vat or ''
         self.identity_code = company_sudo.l10n_cn_edi_yunshui_identity_code or ''
         self.platform_code = company_sudo.l10n_cn_edi_yunshui_platform_code or ''
         self.gateway = company_sudo.l10n_cn_edi_yunshui_gateway or 'test'
-        self.username = company_sudo.l10n_cn_edi_yunshui_username or ''
-        self.password = company_sudo.l10n_cn_edi_yunshui_password or ''
 
     def wait(self, seconds):
         time.sleep(seconds)
@@ -83,14 +84,28 @@ class YunshuiClient:
                 company=self.company.name,
             ))
 
+    def ensure_user(self):
+        if not self.username:
+            raise UserError(self.company.env._(
+                "Add your Yunshui username in your preferences (My Preferences) to issue e-Fapiao.",
+            ))
+
     def get_session_state(self):
+        """Whether this client's user is logged in to the tax bureau: the credit line only tells it for the tax ID."""
+        self.ensure_user()
         try:
-            result = self._call(GET_CREDIT_LINE, {'nsrsbh': self.tax_no, 'cxbz': '1'})
+            result = self._call(TAXPAYER_INFO, {'nsrsbh': self.tax_no, 'cxbz': '1'}, h5=True)
         except YunshuiProviderError as e:
             if e.code in NEEDS_LOGIN:
                 return NEEDS_LOGIN[e.code]
+            if e.code == UNKNOWN_USER:
+                raise UserError(self.company.env._(
+                    "Yunshui doesn't know the user %(username)s: check your Yunshui username in your preferences, "
+                    "and that it is bound to your e-tax account in Yunshui.",
+                    username=self.username,
+                )) from e
             raise
-        if all(key in result for key in ('sysxed', 'ysysxed', 'zsxed')):
+        if result.get('nsrsbh'):
             return 'ok'
         raise UserError(self.company.env._(
             "Yunshui could not confirm tax-bureau session status. Please complete 'Tax Bureau Login' and retry.",
@@ -264,10 +279,7 @@ class YunshuiClient:
 
     def login_step(self, step_name, **extra_payload):
         self.ensure_ready()
-        if not self.username:
-            raise UserError(self.company.env._(
-                "Yunshui login needs an E-Tax Username in the company settings.",
-            ))
+        self.ensure_user()
         payload = {
             'step_name': step_name,
             'nsrsbh': self.tax_no,
@@ -277,8 +289,6 @@ class YunshuiClient:
         if self.company.l10n_cn_edi_yunshui_region_code and 'dqbm' not in payload:
             payload['dqbm'] = self.company.l10n_cn_edi_yunshui_region_code
         if step_name == 'login':
-            if self.password:
-                payload['password'] = self.password
             if self.company.sudo().l10n_cn_edi_yunshui_relogin:
                 payload['reloginflag'] = 'true'
         result = self._call(LOGIN, payload)
@@ -462,7 +472,7 @@ class YunshuiClient:
             with requests.post(
                 f"{HOSTS[self.gateway]}/{H5_PASS_THROUGH if h5 else interface_code}",
                 data=json.dumps(request_body, ensure_ascii=False).encode('utf-8'),
-                headers={'Content-Type': 'application/json', **({'X-KPY-YHM': self.username} if h5 else {})},
+                headers={'Content-Type': 'application/json', **({'X-KPY-YHM': self.username} if h5 and self.username else {})},
                 timeout=TIMEOUT,
                 stream=True,
             ) as response:

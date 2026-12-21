@@ -353,7 +353,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self._set_sent(invoice + other_invoice)
         self.responses['query_invoice'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
 
-        def get_client(company):
+        def get_client(company, username=None):
             if company == invoice.company_id:
                 error = "Credentials expired"
                 raise UserError(error)

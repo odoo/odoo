@@ -11,13 +11,13 @@ from odoo.tests import tagged
 from .common import HOST, L10nCnEdiYunshuiTestCommon, MockYunshuiGateway
 from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     BLUE_LIST,
-    GET_CREDIT_LINE,
     H5_DOWNLOAD,
     RED_FORM_DETAIL,
     RED_FORM_INIT,
     RED_FORM_ISSUE,
     RED_FORM_LIST,
     RED_FORM_UPDATE,
+    TAXPAYER_INFO,
     _amount_in_words,
 )
 
@@ -78,11 +78,11 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
 
         self.assertEqual(
             [request['interface_code'] for request in self.gateway.requests][:4],
-            [GET_CREDIT_LINE, BLUE_LIST, RED_FORM_INIT, RED_FORM_ISSUE],
+            [TAXPAYER_INFO, BLUE_LIST, RED_FORM_INIT, RED_FORM_ISSUE],
         )
         issue = next(request for request in self.gateway.requests if request['interface_code'] == RED_FORM_ISSUE)
         self.assertTrue(issue['url'].endswith('/ele.h5.pass.through'))
-        self.assertEqual(issue['headers']['X-KPY-YHM'], self.company.l10n_cn_edi_yunshui_username)
+        self.assertEqual(issue['headers']['X-KPY-YHM'], 'demo_user')
         self.assertEqual(issue['inner']['jshjdx'], _amount_in_words(credit_note.amount_total))
         self.assertEqual(issue['inner']['xhf_nsrsbh'], self.company.vat)
         self.assertEqual(issue['inner']['chyydm'], '01')
@@ -110,8 +110,13 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
             credit_note.action_post()
 
         self.gateway.handlers[RED_FORM_DETAIL] = self._form('04', RED_NO)
+        self.env.user.l10n_cn_edi_yunshui_username = 'someone_else'
         self.env['l10n_cn_edi.document']._cron_check_red_form_status()
 
+        # Followed up as the user who requested it; the other party's forms are listed as Yunshui's last logged-in user.
+        headers = {request['interface_code']: request['headers'].get('X-KPY-YHM') for request in self.gateway.requests[4:]}
+        self.assertEqual(headers[RED_FORM_DETAIL], 'demo_user')
+        self.assertIsNone(headers[RED_FORM_LIST])
         self.assertEqual(credit_note.l10n_cn_edi_state, 'issued')
         self.assertEqual(credit_note.l10n_cn_edi_fapiao_no, RED_NO)
         self.assertEqual(self.gateway.requests[-4]['inner'], {'uuid': 'a' * 32, 'xhf_nsrsbh': self.company.vat})
@@ -139,13 +144,13 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
 
     def test_red_form_request_asks_the_drawer_to_log_in_first(self):
         credit_note = self._credit_note(reason='02')
-        self.gateway.handlers[GET_CREDIT_LINE] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
+        self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
 
         with patch.object(self.env.registry['res.company'], '_l10n_cn_edi_action_login', return_value={'type': 'login'}):
             self.assertEqual(credit_note.action_l10n_cn_edi_request_red_form(), {'type': 'login'})
 
         self.assertFalse(self._red_form(credit_note))
-        self.assertEqual([request['interface_code'] for request in self.gateway.requests], [GET_CREDIT_LINE])
+        self.assertEqual([request['interface_code'] for request in self.gateway.requests], [TAXPAYER_INFO])
 
     def test_red_relogin_code_forces_next_login(self):
         credit_note = self._credit_note(reason='02')

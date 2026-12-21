@@ -90,6 +90,7 @@ class L10nCnEdiDocument(models.Model):
     )
     fapiao_date = fields.Datetime(string="Fapiao Date", copy=False)
     qr_code = fields.Char(string="Fapiao QR Code", readonly=True, copy=False)
+    yunshui_username = fields.Char(string="Yunshui User", readonly=True, copy=False, help="The Yunshui user the request was sent as.")
     pdf_url = fields.Char(string="Fapiao PDF", readonly=True, copy=False)
     ofd_url = fields.Char(string="Fapiao OFD", readonly=True, copy=False)
     xml_id = fields.Many2one(
@@ -245,11 +246,12 @@ class L10nCnEdiDocument(models.Model):
             '|', '|', ('pdf_url', '=', False), ('ofd_url', '=', False), ('xml_id', '=', False),
         ])
         self.env['ir.cron']._commit_progress(remaining=len(polled_docs))
-        for company, docs in polled_docs.grouped(lambda doc: doc.move_id.company_id).items():
+        # As the user who requested them; a form the other party raised, as Yunshui's last logged-in user.
+        for (company, username), docs in polled_docs.grouped(lambda doc: (doc.move_id.company_id, doc.yunshui_username or '')).items():
             try:
                 if not company._l10n_cn_edi_is_ready():
                     continue
-                client = company._l10n_cn_edi_get_client()
+                client = company._l10n_cn_edi_get_client(username)
             except UserError as e:
                 _logger.warning("E-Fapiao: could not poll the red forms of company %s: %s", company.name, e)
                 continue
@@ -350,7 +352,7 @@ class L10nCnEdiDocument(models.Model):
 
         A supplier's form lands on the vendor bill it reverses, a customer's on the invoice.
         """
-        forms = company._l10n_cn_edi_get_client().list_inbound_red_forms(start_date, end_date)
+        forms = company._l10n_cn_edi_get_client('').list_inbound_red_forms(start_date, end_date)
         forms = [
             form for form in forms
             if form.get('uuid') and form.get('bureau_state') in BUREAU_STATES_CONFIRMED | BUREAU_STATES_PENDING

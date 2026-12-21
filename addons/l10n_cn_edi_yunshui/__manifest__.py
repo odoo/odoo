@@ -23,6 +23,7 @@ Each company uses its own organization code (组织编码) and identity code (�
         'views/l10n_cn_edi_document_views.xml',
         'views/product_template_views.xml',
         'views/res_config_settings_views.xml',
+        'views/res_users_views.xml',
         'wizard/l10n_cn_edi_yunshui_login_views.xml',
     ],
     'author': 'Odoo S.A.',

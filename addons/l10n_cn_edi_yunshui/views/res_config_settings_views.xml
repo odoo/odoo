@@ -16,7 +16,7 @@
                         </div>
                     </setting>
                     <setting id="l10n_cn_edi_yunshui" string="Aisino Yunshui 爱信诺云税" company_dependent="1"
-                        help="Company-specific Yunshui credentials (section 7.3 demo style): identity code, platform code and tax-bureau login user.">
+                        help="The codes Aisino gives the company. Each user logs in to the tax bureau with their own Yunshui username, set in their preferences.">
                         <div class="content-group">
                             <div class="row" groups="base.group_system">
                                 <label for="l10n_cn_edi_yunshui_identity_code" class="col-lg-4"/>
@@ -34,14 +34,6 @@
                                 <label for="l10n_cn_edi_yunshui_gateway" class="col-lg-4"/>
                                 <field name="l10n_cn_edi_yunshui_gateway"/>
                             </div>
-                            <div class="row" groups="base.group_system">
-                                <label for="l10n_cn_edi_yunshui_username" class="col-lg-4"/>
-                                <field name="l10n_cn_edi_yunshui_username"/>
-                            </div>
-                            <div class="row" groups="base.group_system">
-                                <label for="l10n_cn_edi_yunshui_password" class="col-lg-4"/>
-                                <field name="l10n_cn_edi_yunshui_password" password="True"/>
-                            </div>
                             <div class="mt16">
                                 <button name="action_l10n_cn_edi_yunshui_test_connection"
                                     type="object"
@@ -55,10 +47,6 @@
                                     icon="qr_code"/>
                             </div>
                         </div>
-                    </setting>
-                    <setting id="l10n_cn_edi_drawer" string="Drawer (开票人)" company_dependent="1"
-                        help="Printed as the drawer on issued e-Fapiao. Defaults to the current user.">
-                        <field name="l10n_cn_edi_drawer"/>
                     </setting>
                 </block>
             </xpath>

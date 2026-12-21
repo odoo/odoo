@@ -12,10 +12,10 @@ from odoo.tests import tagged
 from .common import HOST, L10nCnEdiYunshuiTestCommon, MockResponse, MockYunshuiGateway
 from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     DOWNLOAD_INVOICE,
-    GET_CREDIT_LINE,
     INVOICE_ISSUE,
     LOGIN,
     QUERY_RESULT,
+    TAXPAYER_INFO,
 )
 
 CLIENT = 'odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client'
@@ -77,13 +77,16 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         self.assertEqual(payload['sfzsgmfyhzh'], 'Y')
         self.assertEqual(payload['sfzsgmfdzdh'], 'Y')
 
-    def test_default_drawer_is_not_sent_as_provider_account(self):
+    def test_fapiao_is_issued_as_the_user_who_sends_it(self):
         invoice = self._post_invoice()
-        doc = invoice._l10n_cn_edi_get_document('fapiao')
-        self.company.l10n_cn_edi_drawer = False
-        self.assertNotIn('invoicer', invoice._l10n_cn_edi_prepare_issue_payload(doc))
-        self.company.l10n_cn_edi_drawer = 'Configured Drawer'
-        self.assertEqual(invoice._l10n_cn_edi_prepare_issue_payload(doc)['invoicer'], 'Configured Drawer')
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[QUERY_RESULT] = {'code': '1002', 'message': '开票中'}
+
+        self._issue(invoice)
+
+        issue = next(request for request in self.gateway.requests if request['interface_code'] == INVOICE_ISSUE)
+        self.assertEqual(issue['inner']['invoicer'], 'demo_user')
+        self.assertEqual(self._fapiao(invoice).yunshui_username, 'demo_user')
 
     def test_query_pending_then_issued(self):
         invoice = self._post_invoice()
@@ -155,16 +158,27 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         client = self.company._l10n_cn_edi_get_client()
         self.assertEqual(client.get_session_state(), 'ok')
         self.assertEqual(self.gateway.requests[-1]['inner']['cxbz'], '1')
-        self.gateway.handlers[GET_CREDIT_LINE] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
+        self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
         self.assertEqual(client.get_session_state(), 'login')
-        self.gateway.handlers[GET_CREDIT_LINE] = {'_outer_code': '1102', '_outer_msg': '需扫二维码'}
+        self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '1102', '_outer_msg': '需扫二维码'}
         self.assertEqual(client.get_session_state(), 'verify')
-        self.gateway.handlers[GET_CREDIT_LINE] = {'_outer_code': '9999', '_outer_msg': '未查到纳税人信息'}
+        self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '9999', '_outer_msg': '未查到纳税人信息'}
         with self.assertRaisesRegex(UserError, 'protocol error 9999'):
             client.get_session_state()
-        self.gateway.handlers[GET_CREDIT_LINE] = {'code': '1000', 'message': '查询成功'}
+        self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '2104', '_outer_msg': 'DC-查询用户信息异常'}
+        with self.assertRaisesRegex(UserError, "doesn't know the user demo_user"):
+            client.get_session_state()
+        self.gateway.handlers[TAXPAYER_INFO] = {'code': '1000', 'message': '查询成功'}
         with self.assertRaisesRegex(UserError, 'could not confirm tax-bureau session status'):
             client.get_session_state()
+        self.assertTrue(all(request['headers']['X-KPY-YHM'] == 'demo_user' for request in self.gateway.requests))
+
+    def test_user_without_yunshui_username_sends_nothing(self):
+        invoice = self._post_invoice()
+        self.env.user.l10n_cn_edi_yunshui_username = False
+
+        self.assertIn("Add your Yunshui username", self._issue(invoice))
+        self.assertFalse(self.gateway.requests)
 
     def test_special_vat_treatment_is_sent(self):
         invoice = self._post_invoice()

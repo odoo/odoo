@@ -5,7 +5,6 @@ from odoo import api, fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
-    l10n_cn_edi_drawer = fields.Char(related='company_id.l10n_cn_edi_drawer', readonly=False)
     l10n_cn_edi_is_ready = fields.Boolean(compute='_compute_l10n_cn_edi_is_ready')
 
     l10n_cn_edi_yunshui_identity_code = fields.Char(
@@ -21,16 +20,6 @@ class ResConfigSettings(models.TransientModel):
     l10n_cn_edi_yunshui_gateway = fields.Selection(
         related='company_id.l10n_cn_edi_yunshui_gateway',
         readonly=False,
-    )
-    l10n_cn_edi_yunshui_username = fields.Char(
-        related='company_id.l10n_cn_edi_yunshui_username',
-        readonly=False,
-        groups='base.group_system',
-    )
-    l10n_cn_edi_yunshui_password = fields.Char(
-        related='company_id.l10n_cn_edi_yunshui_password',
-        readonly=False,
-        groups='base.group_system',
     )
     l10n_cn_edi_yunshui_region_code = fields.Char(
         related='company_id.l10n_cn_edi_yunshui_region_code',

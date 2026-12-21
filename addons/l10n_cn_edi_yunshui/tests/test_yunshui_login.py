@@ -90,14 +90,14 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
         self.assertEqual(wizard.qrcode_status, '1')
 
     def test_verify_state_asks_for_portal_authentication(self):
-        self.gateway.handlers['ele.creditLine'] = {'_outer_code': '1102', '_outer_msg': '需扫二维码'}
+        self.gateway.handlers['h5.js.nsrxx.query'] = {'_outer_code': '1102', '_outer_msg': '需扫二维码'}
 
         with self.assertRaisesRegex(UserError, '实人认证.*Aisino Yunshui portal'):
             self.company._l10n_cn_edi_action_login()
         self.assertNotIn('ele.eleLogin', [request['interface_code'] for request in self.gateway.requests])
 
     def test_logged_out_session_opens_login(self):
-        self.gateway.handlers['ele.creditLine'] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
+        self.gateway.handlers['h5.js.nsrxx.query'] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
         self.gateway.handlers['ele.eleLogin'] = {'step_code': '0', 'message': '登录成功'}
 
         action = self.company._l10n_cn_edi_action_login()

@@ -8,11 +8,6 @@ from odoo.addons.l10n_cn_edi_yunshui.tools import YunshuiClient
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
-    l10n_cn_edi_drawer = fields.Char(
-        string="Drawer (开票人)",
-        help="Name printed as the drawer (开票人) on issued e-Fapiao. "
-             "Defaults to the current user when left empty.",
-    )
     l10n_cn_edi_inbound_red_form_last_date = fields.Date(
         string="Last Inbound Red Form Poll Date",
         copy=False,
@@ -33,14 +28,6 @@ class ResCompany(models.Model):
         default='test',
         required=True,
     )
-    l10n_cn_edi_yunshui_username = fields.Char(
-        string="E-Tax Username (电子税务局账号)",
-        groups='base.group_system',
-    )
-    l10n_cn_edi_yunshui_password = fields.Char(
-        string="E-Tax Password (电子税务局密码)",
-        groups='base.group_system',
-    )
     l10n_cn_edi_yunshui_region_code = fields.Char(
         string="Yunshui Region Code (地区编码)",
         groups='base.group_system',
@@ -53,9 +40,10 @@ class ResCompany(models.Model):
         help="Set when issuing returned 3203: the next tax-bureau login must be forced (reloginflag).",
     )
 
-    def _l10n_cn_edi_get_client(self):
+    def _l10n_cn_edi_get_client(self, username=None):
+        """A client acting as ``username`` in Yunshui, by default the current user's."""
         self.ensure_one()
-        return YunshuiClient(self)
+        return YunshuiClient(self, self.env.user.l10n_cn_edi_yunshui_username if username is None else username)
 
     def _l10n_cn_edi_is_ready(self):
         self.ensure_one()

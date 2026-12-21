@@ -47,7 +47,7 @@ class MockYunshuiGateway:
     def __init__(self, identity_code, platform_code):
         self.identity_code = identity_code
         self.platform_code = platform_code
-        self.handlers = {'ele.creditLine': {'sysxed': '99.00', 'ysysxed': '1.00', 'zsxed': '100.00'}}
+        self.handlers = {'h5.js.nsrxx.query': {'nsrsbh': '91310115MA1K39423D', 'kpr': '李丽好'}}
         self.requests = []
         self.unreachable = False
         self.bad_signature = False
@@ -110,9 +110,8 @@ class L10nCnEdiYunshuiTestCommon(TestAccountMoveSendCommon):
             'l10n_cn_edi_yunshui_identity_code': 'b1492023dcd5368e',
             'l10n_cn_edi_yunshui_platform_code': '101000',
             'l10n_cn_edi_yunshui_gateway': 'test',
-            'l10n_cn_edi_yunshui_username': 'demo_user',
-            'l10n_cn_edi_yunshui_password': 'demo_pass',
         })
+        cls.env.user.l10n_cn_edi_yunshui_username = 'demo_user'
         cls.partner_a.write({'country_id': cls.env.ref('base.cn').id, 'vat': '91330106MA2B2ABCDN'})
         tax_category = cls.env['l10n_cn_edi.tax.category'].sudo().create({'name': 'Test', 'code': '1010101010000000000'})
         (cls.product_a + cls.product_b).product_tmpl_id.l10n_cn_tax_category_id = tax_category
@@ -168,6 +167,7 @@ class FakeClient:
         self.company = company
         self.responses = responses
         self.calls = []
+        self.username = 'demo_user'
 
     def _answer(self, method, *args):
         self.calls.append((method, args))
@@ -222,7 +222,7 @@ class L10nCnEdiTestCommon(TestAccountMoveSendCommon):
         self.client = FakeClient(self.company_data['company'], self.responses)
         Company = self.env.registry['res.company']
         patch.object(Company, '_l10n_cn_edi_is_ready', lambda company: True).start()
-        patch.object(Company, '_l10n_cn_edi_get_client', lambda company: self.client).start()
+        patch.object(Company, '_l10n_cn_edi_get_client', lambda company, username=None: self.client).start()
         # Outside a cron run, the crons' progress commits would commit the test transaction.
         self.commit_progress = patch.object(self.env.registry['ir.cron'], '_commit_progress', return_value=float('inf')).start()
         self.addCleanup(patch.stopall)

@@ -498,7 +498,7 @@ class AccountMove(models.Model):
         if doc.state in RED_FORM_ACTIVE_STATES:
             raise UserError(self.env._("This Credit Note already has a Red Form."))
         # The reason first: the move reads it back from its red form.
-        doc.write({'state': 'draft', 'error_message': False, 'red_form_reason': reason})
+        doc.write({'state': 'draft', 'error_message': False, 'red_form_reason': reason, 'yunshui_username': client.username})
         try:
             result = client.request_red_form(doc)
         except UserError as e:
@@ -579,6 +579,7 @@ class AccountMove(models.Model):
         if self.l10n_cn_edi_state in ('sent', 'issued'):
             return None
         doc = self._l10n_cn_edi_get_document('fapiao')
+        doc.yunshui_username = client.username
         try:
             payload = self._l10n_cn_edi_prepare_issue_payload(doc)
             doc._l10n_cn_edi_attach_sent_data(payload)
@@ -635,11 +636,11 @@ class AccountMove(models.Model):
         ])
         self.env['ir.cron']._commit_progress(remaining=len(docs))
         grace_start = fields.Datetime.now() - SUBMISSION_GRACE
-        for company, company_docs in docs.grouped(lambda doc: doc.move_id.company_id).items():
+        for (company, username), company_docs in docs.grouped(lambda doc: (doc.move_id.company_id, doc.yunshui_username or '')).items():
             try:
                 if not company._l10n_cn_edi_is_ready():
                     continue
-                client = company._l10n_cn_edi_get_client()
+                client = company._l10n_cn_edi_get_client(username)
             except UserError as e:
                 _logger.warning("E-Fapiao: could not poll the fapiao of company %s: %s", company.name, e)
                 continue
@@ -778,8 +779,9 @@ class AccountMove(models.Model):
             **self._l10n_cn_edi_prepare_buyer_values(),
             'invoiceItems': self._l10n_cn_edi_prepare_lines(),
         }
-        if self.company_id.l10n_cn_edi_drawer:
-            payload['invoicer'] = self.company_id.l10n_cn_edi_drawer
+        if document.yunshui_username:
+            # Issued by the e-tax account bound to that Yunshui user, which has to be logged in.
+            payload['invoicer'] = document.yunshui_username
         if reduced_tax_code := self._l10n_cn_edi_product_lines().tax_ids[:1].l10n_cn_reduced_tax_code:
             payload['jazslxdm'] = reduced_tax_code
         return payload
