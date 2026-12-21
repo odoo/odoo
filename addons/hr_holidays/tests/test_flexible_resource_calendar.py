@@ -193,3 +193,24 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertEqual(intervals[0][:2],
             (datetime(2026, 8, 15, 17, 0, tzinfo=UTC), datetime(2026, 8, 15, 23, 59, 59, 999999, tzinfo=UTC))
         )
+
+    def test_flexible_leave_with_public_holiday_late_in_week(self):
+        """ The public holiday is the 6th day of the 7-day block starting on the
+        request's first day: it must still be deducted from the duration. """
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'date_from': datetime(2027, 11, 1, 0, 0),  # Monday
+            'date_to': datetime(2027, 11, 1, 23, 59, 59),
+        })
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Test Hourly Time Off',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        leave = self.env['hr.leave'].new({
+            'employee_id': self.flex_employee.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': date(2027, 10, 27),  # Wednesday
+            'request_date_to': date(2027, 11, 2),
+        })
+        self.assertEqual(leave.number_of_hours, 32)
