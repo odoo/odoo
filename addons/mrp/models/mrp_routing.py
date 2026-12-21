@@ -70,7 +70,7 @@ class MrpRoutingWorkcenter(models.Model):
             operation.time_computed_on = _('%i work orders', operation.time_mode_batch) if operation.time_mode != 'manual' else False
 
     @api.depends('time_cycle_manual', 'time_mode', 'workorder_ids',
-        'bom_id.product_id', 'bom_id.product_qty',
+        'bom_id.product_id', 'bom_id.product_qty', 'bom_id.product_uom_id',
         'workcenter_id.time_start', 'workcenter_id.time_stop', 'workcenter_id.capacity_ids'
     )
     @api.depends_context('product', 'quantity', 'unit', 'workcenter')
@@ -94,7 +94,8 @@ class MrpRoutingWorkcenter(models.Model):
             cycle_number = 0  # Never 0 unless infinite item['workcenter_id'].capacity
             for item in data:
                 total_duration += item['duration']
-                (capacity, _setup, _cleanup) = item['workcenter_id']._get_capacity(item.product_id, item.product_uom_id, operation.bom_id.product_qty or 1)
+                default_capacity = operation.bom_id.product_uom_id._compute_quantity(operation.bom_id.product_qty or 1, item.product_uom_id, round=False)
+                (capacity, _setup, _cleanup) = item['workcenter_id']._get_capacity(item.product_id, item.product_uom_id, default_capacity)
                 cycle_number += float_round((item['qty_produced'] / capacity), precision_digits=0, rounding_method='UP')
             if cycle_number:
                 operation.time_cycle = total_duration / cycle_number
@@ -116,7 +117,8 @@ class MrpRoutingWorkcenter(models.Model):
                 product = product[0]
             quantity = self.env.context.get('quantity', operation.bom_id.product_qty or 1)
             unit = self.env.context.get('unit', operation.bom_id.product_uom_id)
-            (capacity, setup, cleanup) = workcenter._get_capacity(product, unit, operation.bom_id.product_qty or 1)
+            default_capacity = operation.bom_id.product_uom_id._compute_quantity(operation.bom_id.product_qty or 1, unit, round=False)
+            (capacity, setup, cleanup) = workcenter._get_capacity(product, unit, default_capacity)
             operation.cycle_number = float_round(quantity / capacity, precision_digits=0, rounding_method="UP")
             operation.time_total = setup + cleanup + operation.cycle_number * operation.time_cycle * 100.0 / (workcenter.time_efficiency or 100.0)
             operation.show_time_total = operation.cycle_number > 1 or not float_is_zero(setup + cleanup, precision_digits=0)
