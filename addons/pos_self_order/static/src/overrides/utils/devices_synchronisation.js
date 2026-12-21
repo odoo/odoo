@@ -38,6 +38,7 @@ patch(DevicesSynchronisation.prototype, {
             this.displayNotification(order, {
                 message: order.getSelfOrderNotificationMessage(),
                 name: _t("Review Orders"),
+                channel: "self_order",
                 onClick: () => {
                     const isPaid = ["paid", "done"].includes(order.state);
                     const stateOverride = {
