@@ -23,6 +23,7 @@ export class AttendeeCalendarController extends CalendarController {
         super.setup();
         this.actionService = useService("action");
         this.archiveOrUnlinkCalendarEvent = useArchiveOrUnlinkCalendarEvent();
+        this.dialogService = useService("dialog");
         this.orm = useService("orm");
         useSetupAction({
             getGlobalState: () =>
@@ -41,23 +42,6 @@ export class AttendeeCalendarController extends CalendarController {
                 ? focusDate.set({ hour: now.hour + 1, minute: 0, second: 0 })
                 : focusDate.set({ hour: now.hour, minute: 30, second: 0 });
         this.createRecord({ start });
-    }
-
-    goToFullEvent(resId, additionalContext) {
-        this.actionService.doAction(
-            {
-                type: "ir.actions.act_window",
-                res_model: "calendar.event",
-                views: [[false, "form"]],
-                res_id: resId || false,
-            },
-            {
-                additionalContext: {
-                    ...this.props.context,
-                    ...additionalContext,
-                },
-            }
-        );
     }
 
     getQuickCreateFormViewProps(record) {
@@ -86,7 +70,16 @@ export class AttendeeCalendarController extends CalendarController {
 
     async editRecord(record, context = {}) {
         if (record.id) {
-            return this.goToFullEvent(record.id, context);
+            this.dialogService.add(CalendarEventQuickCreateFormViewDialog, {
+                title: _t("Edit Booking"),
+                resModel: "calendar.event",
+                resId: record.id || false,
+                viewId: this.props.archInfo.quickCreateViewId,
+                context: {
+                    ...this.props.context,
+                    ...context,
+                },
+            });
         }
     }
 
