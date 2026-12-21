@@ -129,11 +129,11 @@ class L10nCnEdiDocument(models.Model):
         })
 
     def _l10n_cn_edi_record_fapiao_files(self, result):
-        """Keep the XML of a provider result on the move, and the links to its PDF and OFD. Return the new XML."""
+        """Keep the XML of a provider result on the move, and the links to its PDF and OFD."""
         self.ensure_one()
         self.write({key: result[key] for key in ('pdf_url', 'ofd_url') if result.get(key) and not self[key]})
         if self.xml_id or not result.get('xml'):
-            return self.env['ir.attachment']
+            return
         self.xml_id = self.env['ir.attachment'].create({
             'name': f"{self.fapiao_no}.xml",
             'raw': result['xml'],
@@ -141,7 +141,6 @@ class L10nCnEdiDocument(models.Model):
             'res_model': 'account.move',
             'res_id': self.move_id.id,
         })
-        return self.xml_id
 
     # ------------------------------------------------------------------
     # Fapiao
@@ -184,10 +183,8 @@ class L10nCnEdiDocument(models.Model):
                 'l10n_cn_edi_fapiao_no': result.get('fapiao_no'),
                 'l10n_cn_edi_fapiao_date': result.get('fapiao_date'),
             })
-            move.message_post(
-                body=self.env._("Fapiao %(fapiao)s issued.", fapiao=result.get('fapiao_no')),
-                attachment_ids=self._l10n_cn_edi_record_fapiao_files(result).ids,
-            )
+            self._l10n_cn_edi_record_fapiao_files(result)
+            move.message_post(body=self.env._("Fapiao %(fapiao)s issued successfully.", fapiao=result.get('fapiao_no')))
             return None
         if result.get('state') == 'sent':
             if self.state != 'sent':
@@ -289,7 +286,8 @@ class L10nCnEdiDocument(models.Model):
             'fapiao_date': result.get('red_fapiao_date') or self.fapiao_date,
             'error_message': result.get('error') if state == 'cancelled' else False,
         })
-        attachments = self._l10n_cn_edi_record_fapiao_files(result) if state == 'red_form_confirmed' else self.env['ir.attachment']
+        if state == 'red_form_confirmed':
+            self._l10n_cn_edi_record_fapiao_files(result)
         if state == was_state:
             return
         if state == 'red_form_confirmed' and move.move_type == 'out_refund':
@@ -298,7 +296,7 @@ class L10nCnEdiDocument(models.Model):
                 'l10n_cn_edi_fapiao_no': red_fapiao_no,
                 'l10n_cn_edi_fapiao_date': self.fapiao_date,
             })
-            body = self.env._("Red fapiao %(fapiao)s issued.", fapiao=red_fapiao_no)
+            body = self.env._("Red fapiao %(fapiao)s issued successfully.", fapiao=red_fapiao_no)
             if move.state == 'draft':
                 # The red fapiao is what lets the credit note lower the VAT: post it now, as the bureau did.
                 try:
@@ -310,7 +308,7 @@ class L10nCnEdiDocument(models.Model):
                         fapiao=red_fapiao_no,
                         error=e,
                     )
-            move.message_post(body=body, attachment_ids=attachments.ids)
+            move.message_post(body=body)
         elif state == 'red_form_confirmed':
             move.activity_schedule(
                 'mail.mail_activity_data_todo',

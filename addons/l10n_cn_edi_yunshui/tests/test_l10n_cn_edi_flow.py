@@ -323,6 +323,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual(self._issue(invoice), "Invalid credentials")
         self.assertEqual(invoice.l10n_cn_edi_state, 'not_sent')
         self.assertFalse(self._fapiao(invoice).sent_date)
+        self.assertIn("Invalid credentials", invoice.message_ids[0].body)
 
     def test_cron_gives_a_fresh_submission_time_to_show_up(self):
         invoice = self._create_posted_invoice()
@@ -1341,5 +1342,9 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         doc = self._fapiao(invoice)
         self.assertEqual([method for method, _args in self.client.calls].count('query_invoice'), 1)
         self.assertEqual((doc.pdf_url, doc.ofd_url), ('https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'))
+        self.assertEqual((invoice.l10n_cn_edi_pdf_url, invoice.l10n_cn_edi_ofd_url), ('https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'))
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
         self.assertEqual(invoice.message_ids.mapped('body').count(invoice.message_ids[0].body), 1)
+        issued = invoice.message_ids.filtered(lambda message: 'issued successfully' in message.body)
+        self.assertEqual(len(issued), 1)
+        self.assertFalse(issued.attachment_ids)

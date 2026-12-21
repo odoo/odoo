@@ -85,6 +85,8 @@ class AccountMove(models.Model):
     )
     l10n_cn_edi_fapiao_no = fields.Char(string="Fapiao No.", copy=False, index='btree_not_null')
     l10n_cn_edi_fapiao_date = fields.Datetime(string="Fapiao Date", copy=False)
+    l10n_cn_edi_pdf_url = fields.Char(string="Fapiao PDF", compute='_compute_l10n_cn_edi_file_urls')
+    l10n_cn_edi_ofd_url = fields.Char(string="Fapiao OFD", compute='_compute_l10n_cn_edi_file_urls')
     l10n_cn_edi_red_form_reason = fields.Selection(
         selection=RED_FORM_REASONS,
         string="Red Form Reason",
@@ -211,6 +213,13 @@ class AccountMove(models.Model):
                 ),
             }
         return alerts
+
+    @api.depends('l10n_cn_edi_fapiao_no', 'l10n_cn_edi_document_ids.fapiao_no', 'l10n_cn_edi_document_ids.pdf_url', 'l10n_cn_edi_document_ids.ofd_url')
+    def _compute_l10n_cn_edi_file_urls(self):
+        for move in self:
+            document = move.l10n_cn_edi_document_ids.filtered(lambda doc: doc.fapiao_no and doc.fapiao_no == move.l10n_cn_edi_fapiao_no)[:1]
+            move.l10n_cn_edi_pdf_url = document.pdf_url
+            move.l10n_cn_edi_ofd_url = document.ofd_url
 
     @api.depends('invoice_date', 'l10n_cn_edi_fapiao_date', 'l10n_cn_edi_fapiao_no', 'l10n_cn_edi_state', 'state', 'move_type', 'country_code')
     def _compute_l10n_cn_edi_date_warning(self):
@@ -579,6 +588,7 @@ class AccountMove(models.Model):
             return None
         except UserError as e:
             # Nothing was submitted: leave the invoice retryable.
+            self.message_post(body=str(e))
             return str(e)
         return doc._l10n_cn_edi_apply_fapiao_result(result, client)
 
