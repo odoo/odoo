@@ -76,6 +76,10 @@
         ],
         'website.website_builder_assets': [
             'website_event/static/src/website_builder/**/*',
+            ('remove', 'website_event/static/src/website_builder/**/*.edit.*'),
+        ],
+        'website.assets_inside_builder_iframe': [
+            'website_event/static/src/website_builder/**/*.edit.*',
         ],
     },
     'author': 'Odoo S.A.',

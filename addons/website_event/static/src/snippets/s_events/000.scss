@@ -65,3 +65,18 @@
         }
     }
 }
+
+// If it is linked to a finished event, apply the "When finished" option outside edit mode
+body:not(.editor_enable) #wrap .s_dynamic[data-snippet-res-id] {
+    &[data-when-finished='hide']:has([data-event-finished]) {
+        display: none !important;
+    }
+    &[data-when-finished='message']:has([data-event-finished]) {
+        .s_dynamic_snippet_content {
+            display: none !important;
+        }
+        .s_events_end_message {
+            display: block !important;
+        }
+    }
+}

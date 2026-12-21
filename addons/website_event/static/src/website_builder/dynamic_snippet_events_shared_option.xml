@@ -19,6 +19,9 @@
     <BuilderRow label.translate="Show location" preview="false">
         <BuilderCheckbox id="'location_opt'" action="'customizeTemplate'" actionParam="'events_event_location_active'"/>
     </BuilderRow>
+    <BuilderRow label.translate="Show status" preview="false" t-if="templateKey !== 'website_event.dynamic_filter_template_event_event_single_badge'">
+        <BuilderCheckbox id="'status_opt'" action="'customizeTemplate'" actionParam="'events_event_status_active'"/>
+    </BuilderRow>
 </t>
 
 </templates>

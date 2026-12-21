@@ -1,4 +1,5 @@
 import { isDarkColorPalette } from "@website/components/dialog/dark_palette_utils";
+import { BuilderAction } from "@html_builder/core/builder_action";
 import { Plugin, shared } from "@html_editor/plugin";
 import { registry } from "@web/core/registry";
 
@@ -8,8 +9,14 @@ export class DynamicSnippetEventsOptionPlugin extends Plugin {
     static shared = shared(["getModelNameFilter"]);
     modelNameFilter = "event.event";
     resources = {
+        builder_actions: {
+            EventsSnippetWhenFinishedAction,
+        },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
         on_dynamic_snippet_template_updated_handlers: this.onTemplateUpdated.bind(this),
+        clean_for_save_processors: this.removeEndMessagePreviews.bind(this),
+        is_unremovable_selectors: ".s_events_end_message",
+        is_movable_selectors: { exclude: ".s_events_end_message", direction: "vertical" },
     };
     getModelNameFilter() {
         return this.modelNameFilter;
@@ -42,6 +49,39 @@ export class DynamicSnippetEventsOptionPlugin extends Plugin {
             contentEl.classList.replace("o_cc5", "o_cc1");
         } else {
             contentEl.classList.replace("o_cc1", "o_cc5");
+        }
+    }
+    removeEndMessagePreviews(rootEl) {
+        for (const el of rootEl.querySelectorAll(".o_events_show_end_message")) {
+            el.classList.remove("o_events_show_end_message");
+        }
+        return rootEl;
+    }
+}
+
+export class EventsSnippetWhenFinishedAction extends BuilderAction {
+    static id = "eventsSnippetWhenFinished";
+    static dependencies = ["websiteBridge"];
+    isApplied({ editingElement: el, value }) {
+        return (el.dataset.whenFinished || "keep") === value;
+    }
+    apply({ editingElement: el, value }) {
+        if (value === "keep") {
+            delete el.dataset.whenFinished;
+        } else {
+            el.dataset.whenFinished = value;
+        }
+        let messageEl = el.querySelector(".s_events_end_message");
+        if (value === "message") {
+            if (!messageEl) {
+                messageEl = this.dependencies.websiteBridge.renderToElement(
+                    "website_event.s_events_end_message"
+                );
+                el.querySelector(".s_dynamic_snippet_content").after(messageEl);
+            }
+        } else {
+            messageEl?.remove();
+            el.classList.remove("o_events_show_end_message");
         }
     }
 }
