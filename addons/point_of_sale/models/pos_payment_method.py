@@ -553,14 +553,14 @@ class PosPaymentMethod(models.Model):
                 'amount': abs(amount_currency),
             })
 
-        account_payment = self.env['account.payment'].sudo().create(payment_vals)
-
         if float_compare(amount, 0, precision_rounding=rounding) < 0:
             # For refunds, only flip the payment direction don't swap accounts.
             # outstanding_account_id is computed from force_outstanding_account_id
             # and cannot be overridden by a direct write, so swapping via
             # outstanding_account_id silently fails and leaves both sides on the same account.
-            account_payment.write({'payment_type': 'outbound'})
+            payment_vals['payment_type'] = 'outbound'
+
+        account_payment = self.env['account.payment'].sudo().create(payment_vals)
 
         # Without an outstanding account the payment gets no journal entry to reconcile
         if not account_payment.outstanding_account_id:
