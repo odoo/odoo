@@ -105,4 +105,7 @@ export async function mailChatterMessageActionsInvisibleWhenNotHovered() {
     await contains(".o-mail-Message-actions button", { count: 2 });
     expect(isNodeVisible(".o-mail-Message-actions button:eq(0)")).toBe(true);
     expect(isNodeVisible(".o-mail-Message-actions button:eq(1)")).toBe(true);
+    const reaction = queryFirst(".o-mail-Message-actions button:eq(0)");
+    const { right, top, height } = reaction.getBoundingClientRect();
+    expect(document.elementFromPoint(right - 1, top + height / 2).closest("button")).toBe(reaction);
 }
