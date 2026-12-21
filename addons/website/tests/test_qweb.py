@@ -561,6 +561,12 @@ class TestQwebProcessAtt(TransactionCase):
             )
             self._test_att(
                 request.env,
+                '/a',
+                {'imagesrcset': 'http://test.cdn/a'},
+                tag='link', attribute='imagesrcset',
+            )
+            self._test_att(
+                request.env,
                 '/a 1x, , /b 2x',
                 {'srcset': 'http://test.cdn/a 1x, http://test.cdn/b 2x', 'loading': 'lazy'},
                 tag='img', attribute='srcset',
