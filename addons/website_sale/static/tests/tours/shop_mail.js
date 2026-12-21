@@ -8,7 +8,7 @@ registry.category("web_tour.tours").add('website_sale.so_mail', {
         tourUtils.goToCart(),
         {
             content: "check product is in cart, get cart id, go to backend",
-            trigger: 'div:has(a>h6:contains("Acoustic Bloc Screens"))',
+            trigger: 'div:has(a>h2:contains("Acoustic Bloc Screens"))',
             run: function () {
                 const orderId = document.querySelector(".my_cart_quantity").dataset["orderId"];
                 redirect("/odoo/action-sale.action_orders/" + orderId);

@@ -85,6 +85,7 @@ list of filtered posts (by date or tag).
                 </t>
             </t>
             <t t-else="">
+                <h1 t-if="blog" class="visually-hidden" t-out="blog.name"/>
                 <!-- Droppable-area for filtered results (tags or date) -->
                 <div class="oe_structure"
                     id="oe_structure_blog_filtered_header"

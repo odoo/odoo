@@ -28,12 +28,12 @@ class HrJob(models.Model):
     def _get_default_job_details(self):
         return _("""
             <span class="text-muted small">Time to Answer</span>
-            <h6>2 open days</h6>
+            <p class="h6">2 open days</p>
             <span class="text-muted small">Process</span>
-            <h6>1 Phone Call</h6>
-            <h6>1 Onsite Interview</h6>
+            <p class="h6">1 Phone Call</p>
+            <p class="h6">1 Onsite Interview</p>
             <span class="text-muted small">Days to get an Offer</span>
-            <h6>4 Days after Interview</h6>
+            <p class="h6">4 Days after Interview</p>
         """)
 
     description = fields.Html(

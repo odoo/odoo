@@ -15,7 +15,7 @@
             oe_structure="oe_structure">
             <section>
                 <div t-attf-class="container o_l10n_tw_edi_invoicing_info">
-                    <h3>Invoicing Info</h3>
+                    <h1 class="h3">Invoicing Info</h1>
                     <form
                         t-attf-action="{{post_url}}"
                         method="post"
@@ -25,7 +25,7 @@
                     >
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <t t-if="errors" t-foreach="errors.values()" t-as="err">
-                            <h5 class="text-danger" t-out="err" />
+                            <p class="h5 text-danger" t-out="err"/>
                         </t>
                         <div id="ecpay_invoice_method" class="mt-3">
                             <div class="row">

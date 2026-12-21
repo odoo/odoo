@@ -27,7 +27,7 @@
                 <!-- Off canvas filters on mobile-->
                 <div id="o_wc_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible">
                     <div class="offcanvas-header">
-                        <h5 class="offcanvas-title">Filters</h5>
+                        <h2 class="h5 offcanvas-title">Filters</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
                     </div>
                     <div class="offcanvas-body p-0">
@@ -123,7 +123,7 @@
                 </div>
                 <div class="row">
                     <div class="my-5 py-5 text-center" t-if="not partners">
-                        <h5>No results found for "<span t-out="post.get('search', '')"/>"</h5>
+                        <p class="h5">No results found for "<span t-out="post.get('search', '')"/>"</p>
                         <a href="/customers">See all customers</a>
                     </div>
                     <div t-elif="fallback_all_countries" class="alert alert-primary alert-dismissible fade show" role="alert">
@@ -140,7 +140,7 @@
                                         t-options='{"widget": "image", "qweb_img_responsive": False, "class": "img img-fluid h-100 w-100 mw-100 object-fit-cover", "style": "max-height: 208px; object-fit: cover"}'
                                     />
                                     <div class="card-body">
-                                        <h5 class="card-title" t-field="partner.display_name"/>
+                                        <h2 class="h5 card-title" t-field="partner.display_name"/>
                                         <small class="o_wcrm_short_description o_line_clamp text-muted" style="--lines-clamp: 4;" t-field="partner.website_short_description"/>
                                         <small t-if="not partner.website_short_description" class="css_editable_mode_hidden text-muted fst-italic" groups="website.group_website_restricted_editor">
                                             Enter a short description
@@ -315,7 +315,7 @@
 
 <template id="references_block" name="Partner References Block">
         <t t-if="any(p.website_published for p in partner.implemented_partner_ids)">
-            <h3 id="references">References</h3>
+            <h2 id="references" class="h3">References</h2>
             <div t-foreach="partner.implemented_partner_ids" t-as="reference" class="card mt-3 border-0">
                 <t t-if="reference.website_published">
                     <div class="row">

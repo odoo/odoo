@@ -379,7 +379,7 @@
         <div class="p-3 d-flex flex-column align-items-center">
             <img t-if="queue_type" src="/website_forum/static/src/img/tasks.svg" class="img img-fluid mb-3" width="200" alt="Animation of a pen checking a checkbox"/>
             <img t-else="" src="/website_forum/static/src/img/empty.svg" class="img img-fluid mb-3" width="150" alt="Empty box"/>
-            <h5 t-out="_no_results_title"/>
+            <h2 class="h5" t-out="_no_results_title"/>
             <span t-if="result_msg" t-out="result_msg"/>
             <span t-else="">
                 <t t-if="filters == 'unanswered'">

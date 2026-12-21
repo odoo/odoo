@@ -11,9 +11,9 @@
 
 <template id="course_purchased_confirmation_message">
     <div class="my-3">
-        <h4 t-if="not order.state == 'sale'">
+        <p t-if="not order.state == 'sale'" class="h4">
             Once your order is paid &amp; confirmed, you will gain access to:
-        </h4>
+        </p>
         <t t-foreach="order.order_line" t-as="line">
             <div t-foreach="line.product_id.channel_ids" t-as="course" class="row mx-0 my-2 border rounded">
                 <div class="col-4 p-0">
@@ -24,13 +24,13 @@
                 </div>
                 <t t-set="invitation_link" t-value="course_memberships[course].invitation_link if course in course_memberships else ''"/>
                 <div class="col-8 d-flex flex-column align-items-start my-3">
-                    <a class="text-decoration-none" t-att-href="invitation_link"><h4 t-out="course.name" class="text-primary m-2"/></a>
-                    <h6 t-if="course.total_time or course.total_slides" class="mx-2 mb-0">
+                    <a class="text-decoration-none" t-att-href="invitation_link"><h3 t-out="course.name" class="h4 text-primary m-2"/></a>
+                    <p t-if="course.total_time or course.total_slides" class="h6 mx-2 mb-0">
                         <t t-out="course.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute'}"/>
                         <span t-if="course.total_slides" class="fw-light">
                             <t t-if="course.total_time"> - </t><t t-out="course.total_slides"/> step(s)
                         </span>
-                    </h6>
+                    </p>
                     <a role="button" t-attf-class="btn btn-primary m-2 #{'disabled' if not invitation_link else ''}" t-att-href="invitation_link">
                         Start Learning
                     </a>

@@ -281,10 +281,10 @@
         <t t-if="(invite_preview and channel.enroll in ['public', 'invite']) or (not channel.is_member and (channel.enroll == 'public' or (channel.is_member_invited and channel.enroll == 'invite')))">
            <div t-if="not invite_preview and channel.prerequisite_channel_ids and not channel.prerequisite_user_has_completed" class="text-center">
                 <div class="alert my-0 bg-100">
-                    <h6>
+                    <div class="h6">
                         <i class="oi" data-icon="lock" role="img" aria-hidden="true"/>
                         <span>Course Locked</span>
-                    </h6>
+                    </div>
                     <div>
                         <small>
                             Finish
@@ -336,10 +336,10 @@
         <div t-elif="not invite_preview and channel.enroll == 'invite' and not channel.is_member and not channel.is_member_invited" class="text-center">
             <div t-if="channel.prerequisite_channel_ids and not channel.prerequisite_user_has_completed" class="text-center">
                 <div class="alert my-0 bg-100">
-                    <h6>
+                    <div class="h6">
                         <i class="oi" data-icon="lock" role="img" aria-hidden="true"/>
                         <span>Course Locked</span>
-                    </h6>
+                    </div>
                     <div>
                         <small>
                             Finish
@@ -393,7 +393,7 @@
                 <t t-call="website_slides.slides_misc_user_image"
                     img_class.f="rounded-circle me-1"
                     img_style.f="width: 1.4em; height: 1.4em;"/>
-                <h6 class="d-flex flex-grow-1 my-0">You're enrolled</h6>
+                <span class="h6 d-flex flex-grow-1 my-0">You're enrolled</span>
                 <i class="oi" data-icon="check" role="img" aria-hidden="true"/>
                 <i class="oi" data-icon="close" role="img" aria-hidden="true"/>
             </button>
@@ -645,11 +645,11 @@
                     <a t-if="not invite_preview and (slide_promoted.is_preview or channel.is_member or is_slides_publisher)"
                     t-attf-href="/slides/slide/#{slug(slide_promoted)}#{query_string}"
                     class="h4 d-block pb-2 border-bottom" t-att-title="slide_promoted.name" t-field="slide_promoted.name"/>
-                    <h4 t-else="" class="text-muted pb-2 border-bottom" t-field="slide_promoted.name"/>
+                    <div t-else="" class="h4 text-muted pb-2 border-bottom" t-field="slide_promoted.name"/>
                     <div class="o_line_clamp o_line_clamp_10 mt-3" t-field="slide_promoted.description"/>
                     <div t-if="slide_promoted.tag_ids" class="mt-2 pt-1">
                         <t t-foreach="slide_promoted.tag_ids" t-as="tag">
-                            <h4 t-if="invite_preview" class="badge text-bg-info" t-out="tag.name"/>
+                            <span t-if="invite_preview" class="badge text-bg-info" t-out="tag.name"/>
                             <a t-else="" t-attf-href="/slides/#{slug(slide_promoted.channel_id)}/tag/#{slug(tag)}" class="badge text-bg-primary" t-out="tag.name"/>
                         </t>
                     </div>
@@ -717,7 +717,7 @@
                                         </span>
                                     </a>
                                     <div class="dropdown-menu" aria-labelledby="slidesChannelDropdownSort" role="menu">
-                                        <h6 class="dropdown-header">Sort by</h6>
+                                        <div class="dropdown-header">Sort by</div>
                                         <a role="menuitem" t-att-href="'/slides/%s?%s' % (slug(channel), keep_query('slide_category', sorting='latest'))"
                                            t-att-class="'dropdown-item %s' % ('active' if sorting and sorting == 'latest' else '')">Newest</a>
                                         <a role="menuitem" t-att-href="'/slides/%s?%s' % (slug(channel), keep_query('slide_category', sorting='most_voted'))"
@@ -806,11 +806,11 @@
             <div class="mb-2" t-if="(category['slides'] or channel.can_publish) and (search_category and search_category.id == category['id'] or not search_category)">
                 <t t-set="is_empty_editable" t-value="not category['slides'] and channel.can_publish"/>
                 <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3" t-if="category['id'] and query_string != '?search_uncategorized=1'">
-                    <h5 t-attf-class="m-0 #{'text-muted' if is_empty_editable else ''}"><t t-out="category['name']"/></h5>
+                    <h2 t-attf-class="h5 m-0 #{'text-muted' if is_empty_editable else ''}"><t t-out="category['name']"/></h2>
                     <a t-if="category['id'] and not is_empty_editable" t-attf-href="/slides/#{channel.id}/category/#{category['id']}?#{keep_query('invite_hash', 'invite_partner_id') if invite_preview else ''}">View all</a>
                 </div>
                 <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3" t-if="not category['id'] and len(category['slides']) > 0">
-                    <h5 t-if="len(category_data) > 1" t-attf-class="m-0 #{'text-muted' if is_empty_editable else ''}"><t t-out="category['name']"/></h5>
+                    <h2 t-if="len(category_data) > 1" t-attf-class="h5 m-0 #{'text-muted' if is_empty_editable else ''}"><t t-out="category['name']"/></h2>
                     <a t-attf-href="/slides/#{channel.id}?uncategorized=1&amp;#{keep_query('invite_hash', 'invite_partner_id') if invite_preview else ''}">View all</a>
                 </div>
                 <div class="row mx-n2">
@@ -856,7 +856,7 @@
             </div>
             <div class="text-muted o_line_clamp my-2">
                 <t t-foreach="slide.tag_ids" t-as="tag">
-                    <h4 t-if="invite_preview" class="badge text-bg-info" t-out="tag.name"/>
+                    <span t-if="invite_preview" class="badge text-bg-info" t-out="tag.name"/>
                     <a t-else="" t-attf-href="/slides/#{slug(slide.channel_id)}/tag/#{slug(tag)}" class="badge text-bg-primary" t-out="tag.name"/>
                 </t>
             </div>

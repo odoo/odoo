@@ -41,7 +41,7 @@ registry.category("web_tour.tours").add('website_sale.optional_products_modal', 
         },
         {
             content: "Check the product is in the cart",
-            trigger: 'div>a>h6:contains(Short (TEST))',
+            trigger: 'div>a>h2:contains(Short (TEST))',
         },
         {
             content: "Check always variant",

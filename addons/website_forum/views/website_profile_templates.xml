@@ -40,8 +40,8 @@
                 <t t-set="is_profile" t-value="true"/>
                 <div role="tabpanel" t-attf-class="o_wforum_profile_tab tab-pane o_wprofile_forum_activity #{ 'show active' if active_tab == 'activities' else '' }" id="activities"
                      t-att-data-active-tab="activities_active_tab">
-                    <h5 class="border-bottom pb-1 d-flex align-items-start align-items-md-center justify-content-between">
-                        <div>Activity</div>
+                    <div class="h5 border-bottom pb-1 d-flex align-items-start align-items-md-center justify-content-between">
+                        <h2 class="h5 mb-0">Activity</h2>
                         <div class="d-flex flex-wrap gap-1">
                             <div class="m-auto"/>
                             <div class="dropdown" id="o_wprofile_forum_activity_filter" role="tablist">
@@ -92,7 +92,7 @@
                             </form>
                         </div>
 
-                    </h5>
+                    </div>
                     <t t-call="website_forum.forum_filter_tag"/>
 
                     <div class="tab-content mt-2" id="profile_extra_info_tabcontent_activities">
@@ -124,7 +124,7 @@
                             </div>
                             <t t-if="favourite">
                                 <div class="mb-4">
-                                    <h5 class="border-bottom pb-1">Favourite Questions</h5>
+                                    <h2 class="h5 border-bottom pb-1">Favourite Questions</h2>
                                     <div class="mb-1" t-foreach="favourite" t-as="question">
                                         <t t-call="website_forum.display_post" hide_fav_icon="True"/>
                                     </div>
@@ -132,7 +132,7 @@
                             </t>
                             <t t-if="followed">
                                 <div class="mb-4">
-                                    <h5 class="border-bottom pb-1">Followed Questions</h5>
+                                    <h2 class="h5 border-bottom pb-1">Followed Questions</h2>
                                     <div class="mb-1" t-foreach="followed" t-as="question">
                                         <t t-call="website_forum.display_post"/>
                                     </div>
@@ -174,7 +174,7 @@
                 <div role="tabpanel" class="o_wforum_profile_tab tab-pane" id="votes" t-if="uid == user.id">
                     <div class="mb-4">
                         <div class="d-flex justify-content-between mb-2 border-bottom">
-                            <h5> Votes </h5>
+                            <h2 class="h5">Votes</h2>
                             <t t-if="my_profile" t-call="website.website_search_box_input"
                                 search_type.f="forums"
                                 action="'/forum/%s%s' % (forum_id or 'all', '/tag/%s/questions' % slug(tag) if tag else '')"

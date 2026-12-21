@@ -38,7 +38,7 @@ registry
             },
             {
                 content: "Verify the combo product's price (tax included)",
-                trigger: 'h6[name=website_sale_cart_line_price]:contains(106.95)',
+                trigger: '[name=website_sale_cart_line_price]:contains(106.95)',
             },
             // Assert that the combo quantity can be updated in the cart.
             {
@@ -50,7 +50,7 @@ registry
             ...wsTourUtils.assertCartContains({ productName: "2 x Product B2" }),
             {
                 content: "Verify the combo product's price",
-                trigger: 'h6[name=website_sale_cart_line_price]:contains(71.30)',
+                trigger: '[name=website_sale_cart_line_price]:contains(71.30)',
             },
         ],
     });

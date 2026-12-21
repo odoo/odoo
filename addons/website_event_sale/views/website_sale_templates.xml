@@ -38,17 +38,17 @@
                     <div class="col-8 d-flex flex-column align-items-start my-3">
                         <div class="d-flex align-items-center gap-1 w-100">
                             <a class="text-decoration-none" t-att-href="event.event_url or event.website_url">
-                                <h4 class="m-2 text-primary">
+                                <h3 class="h4 m-2 text-primary">
                                     <i t-if="not event.address_id" class="oi oi-filled me-1" data-icon="videocam" role="img" aria-label="Online event"/>
                                     <span t-field="event.name" placeholder="Event Title"/>
-                                </h4>
+                                </h3>
                             </a>
                         </div>
-                        <h6 t-if="not event.is_multi_slots" class="mx-2 mb-0">
+                        <p t-if="not event.is_multi_slots" class="h6 mx-2 mb-0">
                             <span t-out="event.date_begin" t-options="{'widget': 'datetime', 'date_only': 'true', 'tz_name': event.date_tz, 'format': 'medium'}"/>,
                             <span t-out="event.date_begin" t-options="{'widget': 'datetime', 'time_only': 'true', 'tz_name': event.date_tz, 'hide_seconds': 'true'}"/>
                             <span t-if="website_visitor_timezone != event.date_tz" class="d-block mt-1 smaller opacity-75">(<t t-out="event.date_tz"/>)</span>
-                        </h6>
+                        </p>
                         <div t-if="attendees and not event.is_multi_slots" class="ms-2 my-3">
                             <t t-call="website_event.registration_ticket_access" attendees="attendees"/>
                         </div>

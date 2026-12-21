@@ -17,16 +17,16 @@
                             <div class="mt-5 mb-3">
                                 <t t-call="website_sale.empty_wishlist_svg"/>
                             </div>
-                            <h5 class="mb-3" style="text-align: center;">
+                            <h2 class="h5 mb-3" style="text-align: center;">
                                 Your wishlist is empty!
-                            </h5>
+                            </h2>
                             <p style="text-align: center;">
                                 <a href="/shop" class="btn btn-primary">
                                     Shop
                                 </a>
                             </p>
                         </div>
-
+                        <h2 t-if="wishes" class="visually-hidden">Products</h2>
                         <div
                             id="o_comparelist_table"
                             t-att-data-wishlist-grid-columns="website.wishlist_grid_columns"

@@ -10,9 +10,10 @@
                 t-set="new_address_url"
                 t-valuef="{{address_url}}?address_type={{address_type}}&amp;use_delivery_as_billing={{use_delivery_as_billing}}"
             />
+            <h1 class="visually-hidden">Addresses</h1>
             <section class="o_portal_addresses">
                 <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-                    <h5 class="mb-0">Delivery addresses</h5>
+                    <h2 class="mb-0 h5">Delivery addresses</h2>
                     <a
                         role="button"
                         t-att-href="new_address_url"
@@ -28,7 +29,7 @@
                 <t t-set="address_type" t-valuef="billing"/>
                 <t t-set="new_address_url" t-valuef="{{address_url}}?address_type={{address_type}}"/>
                 <div class="d-flex justify-content-between align-items-start gap-3 mt-4 pt-2">
-                    <h5 class="mb-0">Billing addresses</h5>
+                    <h2 class="mb-0 h5">Billing addresses</h2>
                     <a
                         role="button"
                         t-att-href="new_address_url"
@@ -535,7 +536,7 @@
                 <div class="row">
                     <div name="address_div" class="oe_clear_stucture col-12">
                         <div>
-                            <h3 class="mb-3">Account Details</h3>
+                            <h1 class="h3 mb-3">Account Details</h1>
                             <div id="errors"/> <!-- for js -->
                             <form
                                 action="/my/address/submit"
@@ -575,10 +576,10 @@
                     <div name="address_div" class="oe_clear_stucture col-12 col-lg-8">
                         <div>
                             <t t-if="address_type == 'billing'">
-                                <h3 class="mb-3">Billing address</h3>
+                                <h1 class="h3 mb-3">Billing address</h1>
                             </t>
                             <t t-elif="address_type == 'delivery'">
-                                <h3 class="mb-3">Delivery address</h3>
+                                <h1 class="h3 mb-3">Delivery address</h1>
                             </t>
                             <div id="errors"/> <!-- for js -->
                             <form

@@ -283,7 +283,7 @@
                     <t t-out="count"/>
                         <span t-if="entry.placeholder_count and not force_show and not show_counter_as_badge" t-att-class="'fw-bold' if show_count else 'd-none'"
                             t-att-data-placeholder_count="entry.placeholder_count" t-att-data-category="entry.category"/>
-                        <h5 class="mb-0" t-field="entry.name"/>
+                        <h2 class="h5 mb-0" t-field="entry.name"/>
                     </div>
                     <div class="opacity-75">
                         <p class="mt-1 mb-0" t-field="entry.description"/>
@@ -350,12 +350,14 @@
         :param classes : navbar classes
     -->
     <template id="portal_searchbar" name="Portal Search Bar">
+        <!-- The breadcrumbs replace the visible title, which stays the h1 of the page -->
+        <h1 t-if="breadcrumbs_searchbar and title" class="visually-hidden" t-out="title"/>
         <nav t-attf-class="navbar navbar-expand-lg flex-wrap mb-4 p-0 o_portal_navbar {{classes if classes else ''}}">
             <!--  Navbar breadcrumb or title  -->
             <t t-if="breadcrumbs_searchbar">
                 <t t-call="portal.portal_breadcrumbs"/>
             </t>
-            <span t-else="" class="navbar-brand mb-0 h1 me-auto" t-out="title or 'No title'"/>
+            <h1 t-else="" class="navbar-brand mb-0 h1 me-auto" t-out="title or 'No title'"/>
 
             <!--  Collapse button -->
             <button t-if="searchbar_sortings or searchbar_filters or searchbar_groupby or searchbar_inputs" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#o_portal_navbar_content" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle filters">
@@ -440,9 +442,9 @@
 
     <template id="portal_contact" name="Contact">
         <div class="o_portal_contact_details mb-5">
-            <h5>Your contact</h5>
+            <h2 class="h5">Your contact</h2>
             <hr class="mt-1"/>
-            <h6 t-out="sales_user.name"/>
+            <h3 class="h6" t-out="sales_user.name"/>
             <div t-if="sales_user.email_normalized" class="d-flex align-items-baseline mb-1">
                 <i class="oi oi-fw oi-filled me-1 text-600" data-icon="mail"/>
                 <a class="text-break w-100" t-att-href="'mailto:'+sales_user.email" t-out="sales_user.email"/>
@@ -494,10 +496,10 @@
             </div>
             <div class="d-flex gap-2 my-3">
                 <a href="/my/" title="Go Back" class="btn btn-light px-2"><i class="oi" data-icon="chevron_backward"/></a>
-                <h3 class="my-0">Connection &amp; Security</h3>
+                <h1 class="h3 my-0">Connection &amp; Security</h1>
             </div>
             <section name="portal_change_password">
-                <h4>Change Password</h4>
+                <h2 class="h4">Change Password</h2>
                 <div class="alert alert-success" role="alert" t-if="success and success.get('password')">
                     Password Updated!
                 </div>
@@ -554,18 +556,18 @@
                 </form>
             </section>
             <section name="portal_revoke_all_devices_popup">
-            <h4>Revoke All Sessions</h4>
+            <h2 class="h4">Revoke All Sessions</h2>
                     <button type="button" class="btn btn-light" id="portal_revoke_all_sessions_popup">
                         Log out from all devices
                     </button>
             </section>
             <section t-if="debug and allow_api_keys">
-                <h4>
+                <h2 class="h4">
                 Developer API Keys
                     <a aria-label="Documentation" href="/web/documentation/developer/reference/external_api.html#api-key" target="_blank">
                         <i title="Documentation" class="oi oi-fw o_button_icon" data-icon="info"></i>
                     </a>
-                </h4>
+                </h2>
                 <div>
                     <table class="table o_main_table">
                         <thead>
@@ -597,7 +599,7 @@
                 </div>
             </section>
             <section name="portal_deactivate_account" groups="base.group_portal">
-                <h4>Delete Account</h4>
+                <h2 class="h4">Delete Account</h2>
                 <t t-set="deactivate_error" t-value="get_error(errors, 'deactivate')"/>
                 <button class="btn btn-light" data-bs-toggle="modal"
                     data-bs-target="#portal_deactivate_account_modal">
@@ -718,7 +720,7 @@
         NOTE: for standard portal flows, _get_page_view_values should be used to properly setup the template parameters
     -->
     <template id="message_thread">
-        <h3 t-if="not hide_header">Communication History</h3>
+        <h2 class="h3" t-if="not hide_header">Communication History</h2>
         <div id="discussion" data-anchor="true"
             t-attf-class="d-print-none o_portal_chatter o_not_editable p-0 #{'' if display_rating else 'mx-n3'}"
             t-att-data-token="token"
@@ -780,7 +782,7 @@
             <div class="d-flex justify-content-start align-items-start gap-3 mb-4">
                 <img class="rounded object-fit-cover" t-att-src="image_data_uri(user_id.partner_id.avatar_128)" alt="Contact" width="50" height="50"/>
                 <div class="d-flex flex-column justify-content-center">
-                    <h5 class="mb-0" t-out="user_id.name"/>
+                    <h2 class="h5 mb-0" t-out="user_id.name"/>
                     <p class="mb-0 text-muted" t-out="user_id.parent_name"/>
                 </div>
             </div>

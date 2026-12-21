@@ -41,26 +41,26 @@ registry.category("web_tour.tours").add("website_sale.update_cart", {
             expectUnloadPage: true,
         },
         {
-            trigger: '#cart_products a[name="o_cart_line_product_link"]>h6:contains("Storage Box")',
+            trigger: '#cart_products a[name="o_cart_line_product_link"]>h2:contains("Storage Box")',
         },
         {
             content: "remove Storage Box",
-            trigger: '#cart_products div:has(a[name="o_cart_line_product_link"]>h6:contains("Storage Box")) button:has(i[data-icon="remove"])',
+            trigger: '#cart_products div:has(a[name="o_cart_line_product_link"]>h2:contains("Storage Box")) button:has(i[data-icon="remove"])',
             run: "click",
         },
         {
             trigger:
-                '#wrap:not(:has(#cart_products a[name="o_cart_line_product_link"]>h6:contains("Storage Box")))',
+                '#wrap:not(:has(#cart_products a[name="o_cart_line_product_link"]>h2:contains("Storage Box")))',
         },
         {
             content: "add one more",
             trigger:
-                '#cart_products div:has(a[name="o_cart_line_product_link"]>h6:contains("Conference Chair")) button:has(i[data-icon="add"])',
+                '#cart_products div:has(a[name="o_cart_line_product_link"]>h2:contains("Conference Chair")) button:has(i[data-icon="add"])',
             run: "click",
         },
         {
             trigger:
-                '#cart_products div:has(div>a>h6:contains("Conference Chair")) input.js_quantity:value(2)',
+                '#cart_products div:has(div>a>h2:contains("Conference Chair")) input.js_quantity:value(2)',
         },
         {
             content: "set one",

@@ -47,3 +47,24 @@
 .o_mg_message {
     min-width: 250px;
 }
+
+@media (min-width: 992px) {
+    .o_mg_layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        grid-template-rows: auto 1fr;
+
+        > * {
+            width: auto;
+        }
+        .o_mg_layout_title {
+            grid-area: 1 / 2;
+        }
+        .o_mg_layout_sidebar {
+            grid-area: 1 / 1 / span 2;
+        }
+        .o_mg_layout_content {
+            grid-area: 2 / 2;
+        }
+    }
+}

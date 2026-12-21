@@ -40,9 +40,9 @@
             class="js_cart_lines w-100"
         >
             <div class="mt-5 mb-3"><t t-call="website_sale.empty_cart_svg"/></div>
-            <h5 class="mb-3" style="text-align: center;">
+            <p class="h5 mb-3" style="text-align: center;">
                 Your cart is empty!
-            </h5>
+            </p>
             <p style="text-align: center;">
                 <a href="/shop" class="btn btn-primary">
                     Shop
@@ -93,9 +93,9 @@
                                 <div class="d-flex justify-content-between">
                                     <div class="d-md-flex flex-md-wrap column-gap-md-1 align-items-md-center">
                                         <t t-call="website_sale.cart_line_product_link">
-                                            <h6
+                                            <h2
                                                 t-out="line._get_line_header()"
-                                                class="text-wrap mb-1"
+                                                class="h6 text-wrap mb-1"
                                             />
                                         </t>
                                         <t t-set="combination_name" t-value="line._get_combination_name()"/>
@@ -248,8 +248,8 @@
     </template>
 
     <template id="website_sale.cart_lines_price" name="Shopping Cart Line Price">
-        <h6
-            class="d-flex flex-column flex-md-row align-items-end align-items-md-start justify-content-md-end mb-1"
+        <div
+            class="h6 d-flex flex-column flex-md-row align-items-end align-items-md-start justify-content-md-end mb-1"
             name="website_sale_cart_line_price"
         >
             <del
@@ -260,7 +260,7 @@
             />
             <t t-set="product_price" t-value="line._get_cart_display_price()"/>
             <t t-call="website_sale.cart_product_price"/>
-        </h6>
+        </div>
         <div
             t-if="website.show_product_reference_price and line.product_id.base_unit_price"
             class="cart_product_base_unit_price d-block text-muted text-end"
@@ -276,11 +276,11 @@
             t-att-href="combo_item_line.product_id.website_url if combo_item_line._is_sellable() and combo_item_line.product_id.website_published else '#'"
             t-attf-class="list-group-item #{'list-group-item-action' if combo_item_line._is_sellable() and combo_item_line.product_id.website_published else 'cursor-default text-decoration-none'}"
         >
-            <h6 class="d-inline small">
+            <p class="h6 d-inline small">
                 <span t-out="combo_item_line._get_displayed_quantity()"/>
                 x
                 <span t-out="combo_item_line.name_short"/>
-            </h6>
+            </p>
             <t
                 t-set="description_lines"
                 t-value="combo_item_line.get_description_following_lines()"
@@ -321,7 +321,7 @@
             oe_structure="oe_structure">
             <div id="shop_cart" class="col">
                 <div class="d-flex align-items-center mb-3">
-                    <h4 class="mb-0">Order summary</h4>
+                    <h1 class="h4 mb-0">Order summary</h1>
                     <div class="ms-3 border-start ps-2"><t t-call="website_sale.quick_reorder_button"/></div>
                 </div>
                 <div t-if="abandoned_proceed" class="alert alert-info mt8 mb8" role="alert"> <!-- cart already completed or canceled -->
@@ -369,7 +369,7 @@
             aria-labelledby="quick_reorder_sidebar"
         >
             <div class="offcanvas-header">
-                <h5 class="offcanvas-title">Quick reorder</h5>
+                <h2 class="offcanvas-title h5">Quick reorder</h2>
                 <button
                     type="button"
                     class="btn-close text-reset"
@@ -398,7 +398,7 @@
                     class="o_dot d-none d-sm-block position-absolute translate-middle-x text-o-color-1"
                 />
                 <div class="w-100 ps-sm-4">
-                    <h6 t-out="order_line_group['label']" class="mt-1 mb-3 text-muted"/>
+                    <h3 t-out="order_line_group['label']" class="h6 mt-1 mb-3 text-muted"/>
                     <div
                         t-foreach="order_line_group['lines']"
                         t-as="order_line"
@@ -422,9 +422,9 @@
                                 class="d-flex flex-column align-items-start justify-content-center flex-grow-1 h-100"
                             >
                                 <div>
-                                    <h6
+                                    <h4
                                         t-out="order_line.name_short"
-                                        t-att-class="'small ' + ('mb-2' if order_line.product_type == 'combo' else 'mb-0')"
+                                        t-att-class="'h6 small ' + ('mb-2' if order_line.product_type == 'combo' else 'mb-0')"
                                     />
                                     <ul
                                         t-if="order_line.product_type == 'combo'" class="list-group"
@@ -485,7 +485,7 @@
     </template>
 
     <template id="website_sale.suggested_products_list" name="Accessory Products in my cart">
-        <h5 t-attf-class="mt-3 mb-0" t-if="suggested_products">Suggested accessories</h5>
+        <h2 class="h5 mt-3 mb-0" t-if="suggested_products">Suggested accessories</h2>
         <div t-if="suggested_products"
              id="suggested_products"
              class="d-flex flex-column align-items-stretch">
@@ -504,8 +504,8 @@
                     <div class="d-flex justify-content-between">
                         <div>
                             <a class="text-reset d-block" t-att-href="product.website_url">
-                                <h6
-                                    class="align-top text-wrap"
+                                <h3
+                                    class="h6 align-top text-wrap"
                                     t-out="product.with_context(display_default_code=False).display_name"
                                 />
                             </a>
@@ -515,8 +515,8 @@
                             />
                         </div>
                         <div class="d-flex flex-column gap-2 align-items-end">
-                            <h6
-                                class="d-flex mb-0 text-end"
+                            <div
+                                class="h6 d-flex mb-0 text-end"
                                 name="suggested_product_price_container"
                             >
                                 <t
@@ -535,7 +535,7 @@
                                     t-out="combination_info['price']"
                                     t-options="{'widget': 'monetary','display_currency': website.currency_id}"
                                 />
-                            </h6>
+                            </div>
                             <t
                                 t-if="combination_info.get('base_unit_price')"
                                 t-call="website_sale.base_unit_price"
