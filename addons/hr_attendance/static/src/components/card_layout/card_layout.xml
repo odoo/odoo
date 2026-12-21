@@ -8,7 +8,7 @@
                 <button
                     t-on-click="this.props.kioskReturn"
                     class="o_hr_attendance_back_button btn btn-secondary rounded-pill"
-                    t-if="this.props.fromTrialMode">
+                    t-if="this.props.fromTrialMode or this.props.activeDisplay === 'confirmation'">
                     <i class="oi oi-chevron-left" role="img" aria-label="Go back" title="Go back"/>
                 </button>
                 <t t-call="hr_attendance.companyHeader" t-if="this.props.activeDisplay != 'settings'"
@@ -31,7 +31,7 @@
                     <button
                         t-on-click="this.props.kioskReturn"
                         class="o_hr_attendance_back_button btn btn-secondary rounded-pill"
-                        t-if="this.props.fromTrialMode">
+                        t-if="this.props.fromTrialMode or this.props.activeDisplay === 'confirmation'">
                         <i class="oi oi-chevron-left" role="img" aria-label="Go back" title="Go back"/>
                     </button>
                 </div>
