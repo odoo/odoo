@@ -17,6 +17,10 @@ export function convertRecordToEvent(record, forceAllDay = false) {
 const CSS_COLOR_REGEX =
     /^((#[A-F0-9]{3})|(#[A-F0-9]{6})|((hsl|rgb)a?\(\s*(?:(\s*\d{1,3}%?\s*),?){3}(\s*,[0-9.]{1,4})?\))|)$/i;
 const colorMap = new Map();
+// Number of color classes (o_calendar_color_1 ... o_calendar_color_N) that exist
+// in every theme. The dark theme palette only defines 30 colors (indexes 0-29),
+// so cycling beyond that would leave events without any color in dark mode.
+const AVAILABLE_COLORS_COUNT = 29;
 export function getColor(key) {
     if (!key) {
         return false;
@@ -29,7 +33,7 @@ export function getColor(key) {
     if (typeof key === "string" && key.match(CSS_COLOR_REGEX)) {
         colorMap.set(key, key);
     } else if (typeof key === "number") {
-        colorMap.set(key, ((key - 1) % 55) + 1);
+        colorMap.set(key, ((key - 1) % AVAILABLE_COLORS_COUNT) + 1);
     } else {
         colorMap.set(key, (((colorMap.size + 1) * 5) % 24) + 1);
     }
