@@ -61,14 +61,6 @@ class AccountChartTemplate(models.AbstractModel):
             },
         }
 
-    def _post_load_data(self, template_code, company, template_data):
-        super()._post_load_data(template_code, company, template_data)
-        # The parent sets the product category income/expense defaults
-        # directly from the company accounts, bypassing _set_category_defaults;
-        # reapply the LU overrides.
-        if template_code == 'lu':
-            company._set_category_defaults()
-
     def _get_bank_fees_reco_account(self, company):
         # Luxembourgish account for the bank fees reco model. We need to be as precise
         # as possible in case it's modified so it's missing and not replaced.
