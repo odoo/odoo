@@ -92,6 +92,27 @@ class AccountMove(models.Model):
             ))
         return super().button_cancel_posted_moves()
 
+    def _l10n_in_edi_is_self_invoice_journal(self):
+        """ E-Invoice (IN) enabled on a purchase journal flags it as a self invoice journal """
+        self.ensure_one()
+        return (
+            self.country_code == 'IN'
+            and self.journal_id.type == 'purchase'
+            and 'in_einvoice_1_03' in self.journal_id.edi_format_ids.mapped('code')
+        )
+
+    def _get_starting_sequence(self):
+        self.ensure_one()
+        if self.is_purchase_document(include_receipts=True) and self._l10n_in_edi_is_self_invoice_journal():
+            # Fiscal year sequence (e.g. SELF/25-26/0001, RSELF/25-26/0001 for credit notes) to keep
+            # self invoice numbers within the 16 characters accepted by the IRP
+            date_start, date_end, *_ = self._get_sequence_date_range('year_range')
+            starting_sequence = "%s/%02d-%02d/0000" % (self.journal_id.code, date_start.year % 100, date_end.year % 100)
+            if self.journal_id.refund_sequence and self.move_type == 'in_refund':
+                starting_sequence = "R" + starting_sequence
+            return starting_sequence
+        return super()._get_starting_sequence()
+
     def _get_l10n_in_edi_response_json(self):
         self.ensure_one()
         l10n_in_edi = self.edi_document_ids.filtered(lambda i: i.edi_format_id.code == "in_einvoice_1_03"

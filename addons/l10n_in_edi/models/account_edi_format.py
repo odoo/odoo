@@ -33,7 +33,9 @@ class AccountEdiFormat(models.Model):
         self.ensure_one()
         if self.code != 'in_einvoice_1_03':
             return super()._is_compatible_with_journal(journal)
-        return journal.country_code == 'IN' and journal.type == 'sale'
+        # On a purchase journal, E-Invoice (IN) flags it as a self invoice journal:
+        # the RCM self invoices raised on it are registered on the IRP by the recipient.
+        return journal.country_code == 'IN' and journal.type in ('sale', 'purchase')
 
     def _get_l10n_in_gst_tags(self):
         return (
@@ -51,19 +53,52 @@ class AccountEdiFormat(models.Model):
            + self.env.ref("l10n_in.tax_tag_non_gst_supplies")
         ).ids
 
+    def _get_l10n_in_reverse_charge_gst_tags(self):
+        return (
+           self.env.ref('l10n_in.tax_tag_base_sgst_rc')
+           + self.env.ref('l10n_in.tax_tag_base_cgst_rc')
+           + self.env.ref('l10n_in.tax_tag_base_igst_rc')
+           + self.env.ref('l10n_in.tax_tag_base_cess_rc')
+        ).ids
+
+    @api.model
+    def _l10n_in_edi_is_self_invoice(self, move):
+        """ Self invoices, with their credit notes, raised by the recipient under RCM for supplies
+        from unregistered persons (RCMDOM) or import of services (RCMIMP). They are posted on a
+        purchase journal on which E-Invoice (IN) is enabled.
+        """
+        return move.is_purchase_document(include_receipts=True)
+
+    @api.model
+    def _l10n_in_edi_get_document_type(self, move):
+        if move.move_type in ('out_refund', 'in_refund'):
+            return "CRN"
+        return move.debit_origin_id and "DBN" or "INV"
+
+    def _l10n_in_edi_is_einvoice_applicable(self, move):
+        if move.country_code != 'IN':
+            return False
+        if move.is_sale_document(include_receipts=True):
+            is_under_gst = any(move_line_tag.id in self._get_l10n_in_gst_tags() for move_line_tag in move.line_ids.tax_tag_ids)
+            return is_under_gst and move.l10n_in_gst_treatment in (
+                "regular",
+                "composition",
+                "overseas",
+                "special_economic_zone",
+                "deemed_export",
+            )
+        if self._l10n_in_edi_is_self_invoice(move):
+            rc_gst_tags = self._get_l10n_in_reverse_charge_gst_tags()
+            is_under_rcm = any(move_line_tag.id in rc_gst_tags for move_line_tag in move.line_ids.tax_tag_ids)
+            return is_under_rcm and move.l10n_in_gst_treatment in ("unregistered", "consumer", "overseas")
+        return False
+
     def _get_move_applicability(self, move):
         # EXTENDS account_edi
         self.ensure_one()
         if self.code != 'in_einvoice_1_03':
             return super()._get_move_applicability(move)
-        is_under_gst = any(move_line_tag.id in self._get_l10n_in_gst_tags() for move_line_tag in move.line_ids.tax_tag_ids)
-        if move.is_sale_document(include_receipts=True) and move.country_code == 'IN' and is_under_gst and move.l10n_in_gst_treatment in (
-            "regular",
-            "composition",
-            "overseas",
-            "special_economic_zone",
-            "deemed_export",
-        ):
+        if self._l10n_in_edi_is_einvoice_applicable(move):
             return {
                 'post': self._l10n_in_edi_post_invoice,
                 'cancel': self._l10n_in_edi_cancel_invoice,
@@ -95,7 +130,12 @@ class AccountEdiFormat(models.Model):
         error_message += self._l10n_in_validate_partner(move.company_id.partner_id, is_company=True)
         if not re.match("^.{1,16}$", move.name):
             error_message.append(_("Invoice number should not be more than 16 characters"))
-        all_base_tags = self._get_l10n_in_gst_tags() + self._get_l10n_in_non_taxable_tags()
+        is_self_invoice = self._l10n_in_edi_is_self_invoice(move)
+        is_rcm_import = is_self_invoice and move.l10n_in_gst_treatment == "overseas"
+        if is_self_invoice:
+            all_base_tags = self._get_l10n_in_reverse_charge_gst_tags() + self._get_l10n_in_non_taxable_tags()
+        else:
+            all_base_tags = self._get_l10n_in_gst_tags() + self._get_l10n_in_non_taxable_tags()
         for line in move.invoice_line_ids.filtered(lambda line: line.display_type not in ('line_note', 'line_section', 'rounding') and not self._l10n_in_is_global_discount(line)):
             if line.display_type == 'product':
                 if line.discount < 0:
@@ -109,9 +149,18 @@ class AccountEdiFormat(models.Model):
                         'hsn_code': hsn_code,
                         'product_line': line.product_id.name or line.name
                     })
+                elif is_rcm_import and not hsn_code.startswith("99"):
+                    error_message.append(_(
+                        "Only service HSN codes (starting with 99) are allowed for import of services (RCMIMP), "
+                        "set one in product line %s", line.product_id.name or line.name
+                    ))
             if not line.tax_tag_ids or not any(move_line_tag.id in all_base_tags for move_line_tag in line.tax_tag_ids):
-                error_message.append(_(
-                    """Set an appropriate GST tax on line "%s" (if it's zero rated or nil rated then select it also)""", line.product_id.name))
+                if is_self_invoice:
+                    error_message.append(_(
+                        """Set an appropriate reverse charge GST tax on line "%s" of the self invoice""", line.product_id.name))
+                else:
+                    error_message.append(_(
+                        """Set an appropriate GST tax on line "%s" (if it's zero rated or nil rated then select it also)""", line.product_id.name))
         return error_message
 
     def _l10n_in_edi_get_iap_buy_credits_message(self, company):
@@ -143,7 +192,7 @@ class AccountEdiFormat(models.Model):
                 # Get IRN by details in case of IRN is already generated
                 # this happens when timeout from the Government portal but IRN is generated
                 response = self._l10n_in_edi_get_irn_by_details(invoice.company_id, {
-                    "doc_type": invoice.move_type == "out_refund" and "CRN" or "INV",
+                    "doc_type": self._l10n_in_edi_get_document_type(invoice),
                     "doc_num": invoice.name,
                     "doc_date": invoice.invoice_date and invoice.invoice_date.strftime("%d/%m/%Y") or False,
                 })
@@ -271,6 +320,14 @@ class AccountEdiFormat(models.Model):
         return message
 
     def _get_l10n_in_edi_saler_buyer_party(self, move):
+        if self.code == "in_einvoice_1_03" and self._l10n_in_edi_is_self_invoice(move):
+            # The recipient registers the self invoice: the vendor is the seller
+            return {
+                "seller_details": move.partner_id,
+                "dispatch_details": move.partner_id,
+                "buyer_details": move.company_id.partner_id,
+                "ship_to_details": move._l10n_in_get_warehouse_address() or move.company_id.partner_id,
+            }
         return {
             "seller_details": move.company_id.partner_id,
             "dispatch_details": move._l10n_in_get_warehouse_address() or move.company_id.partner_id,
@@ -485,11 +542,17 @@ class AccountEdiFormat(models.Model):
         return json_payload
 
     def _l10n_in_edi_generate_invoice_json(self, invoice):
+        is_self_invoice = self._l10n_in_edi_is_self_invoice(invoice)
         tax_details = self._l10n_in_prepare_edi_tax_details(invoice)
         saler_buyer = self._get_l10n_in_edi_saler_buyer_party(invoice)
         tax_details_by_code = self._get_l10n_in_tax_details_by_line_code(tax_details.get("tax_details", {}))
-        is_intra_state = invoice.l10n_in_state_id == invoice.company_id.state_id
-        is_overseas = invoice.l10n_in_gst_treatment == "overseas"
+        # For RCM self invoices, the supplier state and the place of supply decide the nature of supply
+        is_intra_state = invoice.l10n_in_state_id == (
+            saler_buyer["seller_details"].state_id if is_self_invoice else invoice.company_id.state_id
+        )
+        # For RCM self invoices, it's the supplier who is overseas (import of services)
+        is_overseas = invoice.l10n_in_gst_treatment == "overseas" and not is_self_invoice
+        is_rcm_import = invoice.l10n_in_gst_treatment == "overseas" and is_self_invoice
         lines = invoice.invoice_line_ids.filtered(lambda line: line.display_type not in ('line_note', 'line_section', 'rounding'))
         global_discount_line = lines.filtered(self._l10n_in_is_global_discount)
         lines -= global_discount_line
@@ -513,10 +576,10 @@ class AccountEdiFormat(models.Model):
                 ),
             },
             "DocDtls": {
-                "Typ": (invoice.move_type == "out_refund" and "CRN") or (invoice.debit_origin_id and "DBN") or "INV",
+                "Typ": self._l10n_in_edi_get_document_type(invoice),
                 "No": invoice.name,
                 "Dt": invoice.invoice_date.strftime("%d/%m/%Y")},
-            "SellerDtls": self._get_l10n_in_edi_partner_details(saler_buyer.get("seller_details")),
+            "SellerDtls": self._get_l10n_in_edi_partner_details(saler_buyer.get("seller_details"), is_overseas=is_rcm_import),
             "BuyerDtls": self._get_l10n_in_edi_partner_details(
                 saler_buyer.get("buyer_details"), pos_state_id=invoice.l10n_in_state_id, is_overseas=is_overseas),
             "ItemList": [
@@ -547,6 +610,12 @@ class AccountEdiFormat(models.Model):
                 ),
             },
         }
+        if is_rcm_import:
+            # The overseas seller details carry POS 96, but POS only belongs in BuyerDtls
+            json_payload["SellerDtls"].pop("POS", None)
+            origin_country_code = saler_buyer.get("seller_details").country_id.code or ""
+            for line_details in json_payload["ItemList"]:
+                line_details["OrgCntry"] = origin_country_code
         if invoice.company_currency_id != invoice.currency_id:
             json_payload["ValDtls"].update({
                 "TotInvValFc": self._l10n_in_round_value(
@@ -614,6 +683,15 @@ class AccountEdiFormat(models.Model):
 
     @api.model
     def _l10n_in_prepare_edi_tax_details(self, move, in_foreign=False, filter_invl_to_apply=None):
+        is_self_invoice = self.code == "in_einvoice_1_03" and self._l10n_in_edi_is_self_invoice(move)
+
+        def l10n_in_gst_tags(code):
+            gst_tags = self.env.ref("l10n_in.tax_tag_%s" % code)
+            if is_self_invoice:
+                # The reverse charge taxes of a self invoice carry the (RC) tags
+                gst_tags |= self.env.ref("l10n_in.tax_tag_%s_rc" % code)
+            return gst_tags
+
         def l10n_in_grouping_key_generator(base_line, tax_data):
             invl = base_line['record']
             tax = tax_data['tax']
@@ -624,7 +702,7 @@ class AccountEdiFormat(models.Model):
             tags = tax.invoice_repartition_line_ids.tag_ids
             line_code = "other"
             if not invl.currency_id.is_zero(tax_data['tax_amount_currency']):
-                if any(tag in tags for tag in self.env.ref("l10n_in.tax_tag_cess")):
+                if any(tag in tags for tag in l10n_in_gst_tags("cess")):
                     if tax.amount_type != "percent":
                         line_code = "cess_non_advol"
                     else:
@@ -636,7 +714,7 @@ class AccountEdiFormat(models.Model):
                         line_code = "state_cess"
                 else:
                     for gst in ["cgst", "sgst", "igst"]:
-                        if any(tag in tags for tag in self.env.ref("l10n_in.tax_tag_%s" % (gst))):
+                        if any(tag in tags for tag in l10n_in_gst_tags(gst)):
                             # need to separate rc tax value so it's not pass to other values
                             line_code = f'{gst}_rc' if tax_data['is_reverse_charge'] else gst
             return {
@@ -673,6 +751,8 @@ class AccountEdiFormat(models.Model):
         return l10n_in_tax_details
 
     def _l10n_in_get_supply_type(self, move, tax_details_by_code):
+        if self._l10n_in_edi_is_self_invoice(move):
+            return move.l10n_in_gst_treatment == "overseas" and "RCMIMP" or "RCMDOM"
         supply_type = "B2B"
         if move.l10n_in_gst_treatment in ("overseas", "special_economic_zone") and tax_details_by_code.get("igst_amount"):
             supply_type = move.l10n_in_gst_treatment == "overseas" and "EXPWP" or "SEZWP"
