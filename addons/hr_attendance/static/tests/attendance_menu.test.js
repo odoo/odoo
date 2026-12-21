@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
+import { mockDate } from "@odoo/hoot-mock";
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import {
     allowTranslations,
@@ -108,7 +109,7 @@ test("the attendance review keeps its dropdown open when using a datetime field"
     expect(".o_att_today_wrap").toHaveCount(1);
 });
 
-function mockCheckedOutEmployee(todayAttendances) {
+function mockCheckedOutEmployee(todayAttendances, monthSummary = undefined) {
     patchWithCleanup(LazySessionPlugin.prototype, {
         getValue(key, callback) {
             if (key === "attendance_check_in_ability" || key === "attendance_break_management") {
@@ -126,6 +127,7 @@ function mockCheckedOutEmployee(todayAttendances) {
         attendance_state: "checked_out",
         last_attendance_worked_hours: 0,
         today_attendance_ids: todayAttendances,
+        month_summary: monthSummary,
     }));
 }
 
@@ -201,6 +203,74 @@ test("the totals display the break of the day once there is one", async () => {
     await contains("button:has(i[aria-label='Attendance'])").click();
     await waitFor(".o_wrap_btn_sign_out [name='attendance_totals']");
     expect(".o_wrap_btn_sign_out [name='attendance_totals']").toHaveText("Worked\n7:00\nBreak: 0:30");
+});
+
+test("the month summary compares the worked hours to the expected ones", async () => {
+    // already July for the browser, still June for the employee timezone
+    mockDate("2026-07-01 01:00:00");
+    mockCheckedOutEmployee([], {
+        month: 6,
+        worked: 91.5,
+        expected: 88,
+        overtime: 3.5,
+        overtime_validated: 2,
+        overtime_draft: 1.5,
+        is_fully_flexible: false,
+    });
+    await mountWithCleanup(ActivityMenu);
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor("[name='attendance_month_summary']");
+
+    expect("[name='month_label']").toHaveText("June");
+    expect("[name='month_expected']").toHaveText("Expected\n88:00");
+    expect("[name='month_worked']").toHaveText("Worked\n91:30");
+    expect("[name='month_overtime']").toHaveText("Overtime\n+3:30");
+    expect("[name='month_overtime'] strong").toHaveClass("text-success");
+    expect("[name='month_progress']").toHaveText("104 % of expected hours · closed attendances");
+    expect("[name='month_overtime_validated']").toHaveText("Overtime reviewed\n2:00");
+    expect("[name='month_overtime_draft']").toHaveText("Overtime to review\n1:30");
+});
+
+test("the month summary shows the undertime and the progress halfway through the month", async () => {
+    mockCheckedOutEmployee([], {
+        month: 6,
+        worked: 44,
+        expected: 88,
+        overtime: -1.5,
+        overtime_validated: 0,
+        overtime_draft: -1.5,
+        is_fully_flexible: false,
+    });
+    await mountWithCleanup(ActivityMenu);
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor("[name='attendance_month_summary']");
+
+    expect("[name='month_expected']").toHaveText("Expected\n88:00");
+    expect("[name='month_worked']").toHaveText("Worked\n44:00");
+    expect("[name='month_overtime']").toHaveText("Overtime\n-1:30");
+    expect("[name='month_overtime'] strong").toHaveClass("text-danger");
+    expect("[name='month_progress']").toHaveText("50 % of expected hours · closed attendances");
+    expect("[name='month_progress'] .progress").toHaveAttribute("aria-valuenow", "50");
+    expect("[name='month_overtime_draft']").toHaveText("Overtime to review\n-1:30");
+});
+
+test("with a fully flexible schedule, the month summary only shows the worked hours", async () => {
+    mockCheckedOutEmployee([], {
+        month: 6,
+        worked: 91.5,
+        expected: 0,
+        overtime: 0,
+        overtime_validated: 0,
+        overtime_draft: 0,
+        is_fully_flexible: true,
+    });
+    await mountWithCleanup(ActivityMenu);
+    await contains("button:has(i[aria-label='Attendance'])").click();
+    await waitFor("[name='attendance_month_summary']");
+
+    expect("[name='month_worked']").toHaveText("Worked\n91:30");
+    expect("[name='month_expected'], [name='month_overtime'], [name='month_progress']").toHaveCount(0);
+    expect("[name='month_overtime_validated'], [name='month_overtime_draft']").toHaveCount(0);
 });
 
 test("the totals are hidden when a single attendance is reviewed", async () => {
