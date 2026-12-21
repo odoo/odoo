@@ -434,9 +434,19 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
                 "product_tmpl_id": main_product.id,
             })
         ]
-        self.start_tour(
-            main_product.website_url, "website_sale.product_configurator_strikethrough_price"
+        self.authenticate(None, None)
+
+        configurator_values = self.make_jsonrpc_request(
+            "/website_sale/product_configurator/get_values",
+            {"product_template_id": main_product.id, "quantity": 1, "ptav_ids": []},
         )
+
+        main_values = configurator_values["products"][0]
+        optional_values = configurator_values["optional_products"][0]
+        self.assertEqual(main_values["price"], 55)
+        self.assertEqual(main_values.get("strikethrough_price"), 110)
+        self.assertEqual(optional_values["price"], 5.5)
+        self.assertEqual(optional_values.get("strikethrough_price"), 10)
 
     def test_product_configurator_strikethrough_price_uom_change(self):
         """Test that the strikethrough price is updated when changing the packaging."""
@@ -444,17 +454,42 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
             "group_product_price_comparison": True,
             "group_uom": True,
         }).execute()
-        self.env["product.template"].create({
+        pack_of_6 = self.env.ref("uom.product_uom_pack_6")
+        product = self.env["product.template"].create({
             "name": "Packaged product",
             "website_published": True,
             "list_price": 100,
             "compare_list_price": 200,
-            "uom_ids": [Command.set(self.env.ref("uom.product_uom_pack_6").ids)],
+            "uom_ids": [Command.set(pack_of_6.ids)],
         })
-        self.start_tour(
-            "/shop?search=Packaged product",
-            "website_sale.product_configurator_strikethrough_price_uom_change",
+        self.authenticate(None, None)
+
+        # Adding from a /shop tile opens the configurator to choose the packaging.
+        configurator_values = self.make_jsonrpc_request(
+            "/website_sale/product_configurator/get_values",
+            {
+                "product_template_id": product.id,
+                "quantity": 1,
+                "ptav_ids": [],
+                "is_product_configured": False,
+            },
         )
+        self.assertIn("products", configurator_values)
+        product_values = configurator_values["products"][0]
+        self.assertEqual(product_values["price"], 100)
+        self.assertEqual(product_values.get("strikethrough_price"), 200)
+
+        combination_values = self.make_jsonrpc_request(
+            "/website_sale/product_configurator/update_combination",
+            {
+                "product_template_id": product.id,
+                "ptav_ids": [],
+                "quantity": 1,
+                "product_uom_id": pack_of_6.id,
+            },
+        )
+        self.assertEqual(combination_values["price"], 600)
+        self.assertEqual(combination_values.get("strikethrough_price"), 1200)
 
     def test_get_product_combination_multi_attribute_with_archived_variant_and_inactive_ptav(self):
         """
@@ -580,4 +615,4 @@ class TestWebsiteSaleProductConfigurator(HttpCase, WebsiteSaleCommon):
         )
         main_product.qty_available = 10
         optional_product.product_variant_ids[1].qty_available = 10
-        self.start_tour(main_product.website_url, "website_sale.product_configurator")
+        self.start_tour("/shop?search=Main product", "website_sale.product_configurator")

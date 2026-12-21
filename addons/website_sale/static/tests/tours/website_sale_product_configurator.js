@@ -1,13 +1,16 @@
 import { registry } from '@web/core/registry';
 import configuratorTourUtils from '@sale/js/tours/product_configurator_tour_utils';
-import * as wsTourUtils from '@website_sale/js/tours/tour_utils';
 import WebsiteSaleConfiguratorTourUtils from '@website_sale/js/tours/product_configurator_tour_utils';
 
 registry
     .category('web_tour.tours')
     .add('website_sale.product_configurator', {
         steps: () => [
-            ...wsTourUtils.addToCartFromProductPage(),
+            {
+                content: "Add Main product to the cart from its /shop tile",
+                trigger: '.oe_product_cart:contains("Main product")',
+                run: 'hover && click .oe_product_cart:contains("Main product") button[name="add_to_cart"]',
+            },
             configuratorTourUtils.assertProductQuantity("Main product", 1),
             // Assert that it's impossible to add less than 1 product (only for the main product).
             configuratorTourUtils.setProductQuantity("Main product", 0),
