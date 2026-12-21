@@ -36,7 +36,9 @@ const messagingMenuItemPatch = {
                 channel: propStatic(types.instanceOf(this.store["discuss.channel"]).optional()),
             })
         );
-        this.threadActions = useThreadActions({ thread: () => this.props.channel?.thread });
+        if (this.props.channel) {
+            this.threadActions = useThreadActions({ thread: () => this.props.channel.thread });
+        }
         onClickIntent(this.root, () => this.props.channel?.thread.prefetchInitialMessages(), {
             ignoreSelector: ".o-mail-MessagingMenu-actions",
         });

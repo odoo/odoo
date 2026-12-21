@@ -47,11 +47,13 @@ export class MessagingMenuItem extends Component {
         });
         this.hasTouch = hasTouch;
         this.isActive = computed(() => this._isActive);
-        this.messageActions = useMessageActions({
-            message: () => this.props.message,
-            messageActive: this.isActive,
-            thread: () => this.props.message?.thread,
-        });
+        if (this.props.message) {
+            this.messageActions = useMessageActions({
+                message: () => this.props.message,
+                messageActive: this.isActive,
+                thread: () => this.props.message.thread,
+            });
+        }
         this.messageDropdownState = useDropdownState();
         if (isMobileOS()) {
             useLongPress(this.root, {
@@ -102,7 +104,7 @@ export class MessagingMenuItem extends Component {
     getPanelContainer() {}
 
     hasActions() {
-        return this.messageActions.actionsComputed().length;
+        return this.messageActions?.actionsComputed().length;
     }
 
     _computeActionsPartition() {
