@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="service_tag" model="account.account.tag">
-        <field name="name">Service</field>
+        <field name="name">TPAR GST</field>
         <field name="applicability">taxes</field>
         <field name="country_id" ref="base.au"/>
     </record>
@@ -10,4 +10,9 @@
         <field name="applicability">taxes</field>
         <field name="country_id" ref="base.au"/>
     </record>
-    </odoo>
+    <record id="tpar_base_tag" model="account.account.tag">
+        <field name="name">TPAR Base</field>
+        <field name="applicability">taxes</field>
+        <field name="country_id" ref="base.au"/>
+    </record>
+</odoo>
