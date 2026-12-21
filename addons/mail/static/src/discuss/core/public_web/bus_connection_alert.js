@@ -1,23 +1,23 @@
 import { BusMonitoringPlugin } from "@bus/services/bus_monitoring_plugin";
-import { Component, usePlugin } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, Plugin, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { services } from "@web/core/services";
 
 export class BusConnectionAlert extends Component {
     static template = "mail.BusConnectionAlert";
 
     setup() {
         this.busMonitoring = usePlugin(BusMonitoringPlugin);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
     }
 }
 
-export const connectionAlertService = {
-    dependencies: ["mail.store"],
-    start() {
+export class BusConnectionAlertPlugin extends Plugin {
+    setup() {
         registry
             .category("main_components")
             .add("bus.ConnectionAlert", { Component: BusConnectionAlert });
-    },
-};
-registry.category("services").add("bus.connection_alert", connectionAlertService);
+    }
+}
+services.add(BusConnectionAlertPlugin);

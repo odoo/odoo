@@ -37,6 +37,43 @@ const MENTION_CLASSNAMES = new Set([
     "o-discuss-mention",
 ]);
 export const PARTNER_MENTION_SELECTOR = "a.o_mail_redirect, .o-discuss-readonly-mention";
+
+/**
+ * Edits the mention in place, so that what is in its text (e.g. a search highlight) is kept: the
+ * avatar replaces the "@", which is only hidden. Can be called again on a rendered mention to
+ * update its avatar.
+ *
+ * @param {HTMLElement} mentionEl
+ * @param {string} [avatarUrl]
+ */
+export function renderPartnerMention(mentionEl, avatarUrl) {
+    mentionEl.classList.add("o-mail-partnerMention");
+    let avatarEl = mentionEl.querySelector(":scope > .o-mail-partnerMention-avatar");
+    const atEl = mentionEl.querySelector(".o-mail-partnerMention-at");
+    if (!avatarUrl) {
+        avatarEl?.remove();
+        atEl?.replaceWith(...atEl.childNodes);
+        return;
+    }
+    if (!avatarEl) {
+        avatarEl = document.createElement("img");
+        avatarEl.className = "o-mail-partnerMention-avatar rounded-circle object-fit-cover me-1";
+        avatarEl.alt = "";
+        avatarEl.draggable = false;
+        mentionEl.prepend(avatarEl);
+    }
+    if (avatarEl.getAttribute("src") !== avatarUrl) {
+        avatarEl.setAttribute("src", avatarUrl);
+    }
+    const textNode = document.createTreeWalker(mentionEl, NodeFilter.SHOW_TEXT).nextNode();
+    if (!atEl && textNode?.data.startsWith("@")) {
+        textNode.splitText(1);
+        const newAtEl = document.createElement("span");
+        newAtEl.className = "o-mail-partnerMention-at";
+        textNode.replaceWith(newAtEl);
+        newAtEl.append(textNode);
+    }
+}
 const JS_HANDLED_LINK_ATTRIBUTES = new Set(["oeId", "oeModel", "oeType"]);
 const INLINE_FORMAT_TAGS = new Set(["B", "CODE", "EM", "I", "S", "STRONG", "U"]);
 

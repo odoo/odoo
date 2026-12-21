@@ -1,4 +1,5 @@
 import { DateSection } from "@mail/core/common/date_section";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { DiscussSearch } from "@mail/core/public_web/discuss_search";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 import { MessageInCard } from "@mail/core/public_web/messaging_menu/message_in_card";
@@ -17,6 +18,7 @@ import {
 import { SearchStatePlugin } from "@mail/utils/common/search_state_plugin";
 import { computedShallowEqual, incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { NotificationPermissionPlugin } from "@mail/core/common/notification_permission_plugin";
 
 import {
     Component,
@@ -35,7 +37,6 @@ import { hasTouch, isDisplayStandalone, isIOS } from "@web/core/browser/feature_
 import { _t } from "@web/core/l10n/translation";
 import { normalize } from "@web/core/l10n/utils";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 /** How long a re-ordered row stays in place before it slides, so it does not leave at the first key. */
@@ -141,8 +142,8 @@ export class MessagingMenu extends Component {
         super.setup();
         this.ancestors = useAncestors();
         this.dialog = usePlugin(DialogPlugin);
-        this.notification = useService("mail.notification.permission");
-        this.store = useService("mail.store");
+        this.notificationPermission = usePlugin(NotificationPermissionPlugin);
+        this.store = usePlugin(StorePlugin);
         this.ui = usePlugin(UIPlugin);
         this.props = usePropsPlus({
             cards: propStatic(types.boolean().optional(false)),

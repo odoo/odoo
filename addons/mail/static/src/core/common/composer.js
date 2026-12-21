@@ -1,5 +1,6 @@
 import { AttachmentList } from "@mail/core/common/attachment_list";
 import { useAttachmentUploader } from "@mail/core/common/attachment_uploader_hook";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { MailAttachmentDropzone } from "@mail/core/common/mail_attachment_dropzone";
 import {
@@ -56,7 +57,6 @@ import {
 
 import { _t } from "@web/core/l10n/translation";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import {
     htmlFormatList,
     htmlJoin,
@@ -113,7 +113,7 @@ class FullComposerRecoveryPopover extends Component {
 
     setup() {
         super.setup(...arguments);
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             close: t.function([]).optional(),
             composer: t.instanceOf(this.store["Composer"]),
@@ -184,7 +184,7 @@ export class Composer extends Component {
             updateSoftKeyboardOpen();
             useViewportChange(updateSoftKeyboardOpen);
         }
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             allowUpload: t.boolean().optional(true),
             autofocus: t.or([t.number(), t.boolean()]).optional(0),

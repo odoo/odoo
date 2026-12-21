@@ -1,12 +1,21 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { onExternalClick } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { markEventHandled, isEventHandled } from "@web/core/utils/misc";
 
-import { Component, proxy, signal, t, useListener, useOnChange, useProps } from "@odoo/owl";
+import {
+    Component,
+    proxy,
+    signal,
+    t,
+    useListener,
+    useOnChange,
+    usePlugin,
+    useProps,
+} from "@odoo/owl";
 
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
-import { useService } from "@web/core/utils/hooks";
 
 /** @param {import("models").Store} store */
 const optionType = (store) =>
@@ -56,7 +65,7 @@ export class NavigableList extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         const option = optionType(this.store);
         this.props = useProps({
             class: t.string().optional(),

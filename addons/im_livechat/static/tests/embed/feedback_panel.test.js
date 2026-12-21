@@ -14,6 +14,7 @@ import {
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { expect, test } from "@odoo/hoot";
 import { waitFor, waitForNone } from "@odoo/hoot-dom";
 import { Command, getService, serverState, withUser } from "@web/../tests/web_test_helpers";
@@ -66,7 +67,7 @@ test("Last operator leaving ends the livechat", async () => {
     // simulate operator leaving
     await withUser(operatorUserId, () =>
         getService("orm").call("discuss.channel", "action_unfollow", [
-            [[...getService("mail.store")["mail.thread"].records.values()].at(-1).id],
+            [[...getService(StorePlugin).store["mail.thread"].records.values()].at(-1).id],
         ])
     );
     await contains("span", { text: "This live chat conversation has ended." });

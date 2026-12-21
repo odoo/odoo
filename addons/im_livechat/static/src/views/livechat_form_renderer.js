@@ -1,8 +1,8 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { Discuss } from "@mail/core/public_web/discuss_app/discuss_app";
 
-import { asyncComputed, computed, proxy, useOnChange } from "@odoo/owl";
+import { asyncComputed, computed, proxy, useOnChange, usePlugin } from "@odoo/owl";
 
-import { useService } from "@web/core/utils/hooks";
 import { FormRenderer } from "@web/views/form/form_renderer";
 
 export class LivechatSessionFormRenderer extends FormRenderer {
@@ -14,7 +14,7 @@ export class LivechatSessionFormRenderer extends FormRenderer {
 
     setup() {
         super.setup();
-        this.store = proxy(useService("mail.store"));
+        this.store = proxy(usePlugin(StorePlugin));
         this.channelAsync = asyncComputed(() =>
             this.store["discuss.channel"].getOrFetch(this.props.record.resId)
         );

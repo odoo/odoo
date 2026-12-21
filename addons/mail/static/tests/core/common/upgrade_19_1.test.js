@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { describe, expect, test, waitFor } from "@odoo/hoot";
 import {
     defineMailModels,
@@ -90,7 +91,7 @@ test("show only video 'on'", async () => {
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
-    expect(getService("mail.store").settings.showOnlyVideo).toBe(true);
+    expect(getService(StorePlugin).store.settings.showOnlyVideo).toBe(true);
     const showOnlyVideoKey = makeRecordFieldLocalId(Settings.localId(), "showOnlyVideo");
     expect(localStorage.getItem(showOnlyVideoKey)).toBe(toRawValue(true));
     expect(localStorage.getItem("mail_user_setting_show_only_video")).toBe(null);
@@ -232,7 +233,7 @@ test("device input/output id", async () => {
     localStorage.setItem("mail_user_setting_audio_output_device_id", "audio_output_2_id");
     localStorage.setItem("mail_user_setting_camera_input_device_id", "video_input_2_id");
     await start();
-    const rtc = getService("discuss.rtc");
+    const rtc = getService(StorePlugin).store.rtc;
     rtc.microphonePermission = "granted";
     rtc.cameraPermission = "granted";
     await openDiscuss(channelId);

@@ -1,6 +1,6 @@
-import { Component, t, useProps } from "@odoo/owl";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { Component, t, usePlugin, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
 
 class LivechatChannelCommand extends Component {
     static template = "im_livechat.LivechatChannelCommand";
@@ -16,7 +16,7 @@ class LivechatChannelCommand extends Component {
 
 registry.category("command_provider").add("im_livechat.channel_join_leave", {
     async provide() {
-        const store = useService("mail.store");
+        const store = usePlugin(StorePlugin);
         if (!store?.has_access_livechat) {
             return [];
         }

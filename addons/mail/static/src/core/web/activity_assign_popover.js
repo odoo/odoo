@@ -1,10 +1,10 @@
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 
 import { imageUrl } from "@web/core/utils/urls";
 import { Component, signal, t, usePlugin } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { ORM } from "@web/core/orm_plugin";
 import { Many2XAutocomplete } from "@web/views/fields/relational_utils";
 
@@ -14,7 +14,7 @@ export class ActivityAssignPopover extends Component {
 
     setup() {
         super.setup();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.orm = usePlugin(ORM);
         this.responsibleLabel = _t("Responsible");
         this.props = usePropsPlus({

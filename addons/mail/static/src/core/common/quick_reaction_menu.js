@@ -1,3 +1,4 @@
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { FrequentEmojiPlugin } from "@web/core/emoji_picker/frequent_emoji_plugin";
 import { Action } from "@mail/core/common/action";
 import { BaseAction } from "@mail/core/common/action_list";
@@ -7,7 +8,6 @@ import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { emojiLoader, useLoadEmoji } from "@web/core/emoji_picker/emoji_loader";
 import { useEmojiPicker } from "@web/core/emoji_picker/emoji_picker";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
-import { useService } from "@web/core/utils/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
 /** @typedef {import("@web/core/emoji_picker/emoji_picker").EmojiPicker} EmojiPicker */
@@ -22,7 +22,7 @@ export class QuickReactionMenu extends Component {
     setup() {
         super.setup(...arguments);
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             action: t.instanceOf(Action),
             classNames: t.record(t.boolean()).optional(),
@@ -52,7 +52,7 @@ export class QuickReactionMenu extends Component {
                 }
             },
         });
-        this.frequentEmojiService = usePlugin(FrequentEmojiPlugin);
+        this.frequentEmoji = usePlugin(FrequentEmojiPlugin);
         useListener(window, "keydown", async (ev) => {
             if (
                 !this.dropdown.isOpen ||
@@ -104,7 +104,7 @@ export class QuickReactionMenu extends Component {
             reaction.remove();
         } else {
             this.props.message.react(emoji);
-            this.frequentEmojiService.incrementEmojiUsage(emoji);
+            this.frequentEmoji.incrementEmojiUsage(emoji);
         }
         if (resetOnSelect) {
             this.dropdown.close();
@@ -134,7 +134,7 @@ export class QuickReactionMenu extends Component {
 
     get mostFrequentEmojis() {
         const numberOfEmojis = 6;
-        const mostFrequent = this.frequentEmojiService.mostFrequent().slice(0, numberOfEmojis);
+        const mostFrequent = this.frequentEmoji.mostFrequent().slice(0, numberOfEmojis);
         return mostFrequent.concat(
             QuickReactionMenu.DEFAULT_EMOJIS.filter((emoji) => !mostFrequent.includes(emoji)).slice(
                 0,

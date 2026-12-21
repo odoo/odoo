@@ -1,9 +1,9 @@
 import { DiscussAvatar } from "@mail/core/common/discuss_avatar";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useThreadPreview } from "@mail/core/common/thread_preview";
 
-import { Component, computed, signal, types, useEffect, useProps } from "@odoo/owl";
+import { Component, computed, signal, types, useEffect, usePlugin, useProps } from "@odoo/owl";
 
-import { useService } from "@web/core/utils/hooks";
 import { CountryFlag } from "@mail/core/common/country_flag";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { isMobileOS } from "@web/core/browser/feature_detection";
@@ -20,7 +20,7 @@ export class ChatBubble extends Component {
     setup() {
         super.setup();
         this.ancestors = useAncestors({ inChatBubble: true });
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = useProps({
             chatWindow: types.instanceOf(this.store.ChatWindow),
         });

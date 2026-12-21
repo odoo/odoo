@@ -1,5 +1,7 @@
 import { Plugin } from "@html_editor/plugin";
+import { usePlugin } from "@odoo/owl";
 
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { PARTNER_MENTION_SELECTOR } from "@mail/utils/common/format";
 
 import { renderToElement } from "@web/core/utils/render";
@@ -10,43 +12,6 @@ const RENDER_CLASSES = [
     "o-mail-partnerMention-pending",
     "o-mail-partnerMention-sent",
 ];
-
-/**
- * Edits the mention in place, so that what is in its text (e.g. a search highlight) is kept: the
- * avatar replaces the "@", which is only hidden. Can be called again on a rendered mention to
- * update its avatar.
- *
- * @param {HTMLElement} mentionEl
- * @param {string} [avatarUrl]
- */
-export function renderPartnerMention(mentionEl, avatarUrl) {
-    mentionEl.classList.add("o-mail-partnerMention");
-    let avatarEl = mentionEl.querySelector(":scope > .o-mail-partnerMention-avatar");
-    const atEl = mentionEl.querySelector(".o-mail-partnerMention-at");
-    if (!avatarUrl) {
-        avatarEl?.remove();
-        atEl?.replaceWith(...atEl.childNodes);
-        return;
-    }
-    if (!avatarEl) {
-        avatarEl = document.createElement("img");
-        avatarEl.className = "o-mail-partnerMention-avatar rounded-circle object-fit-cover me-1";
-        avatarEl.alt = "";
-        avatarEl.draggable = false;
-        mentionEl.prepend(avatarEl);
-    }
-    if (avatarEl.getAttribute("src") !== avatarUrl) {
-        avatarEl.setAttribute("src", avatarUrl);
-    }
-    const textNode = document.createTreeWalker(mentionEl, NodeFilter.SHOW_TEXT).nextNode();
-    if (!atEl && textNode?.data.startsWith("@")) {
-        textNode.splitText(1);
-        const newAtEl = document.createElement("span");
-        newAtEl.className = "o-mail-partnerMention-at";
-        textNode.replaceWith(newAtEl);
-        newAtEl.append(textNode);
-    }
-}
 
 /**
  * @param {HTMLElement} mentionEl
@@ -91,6 +56,7 @@ export function unrenderPartnerMentions(root) {
 export class PartnerMentionPlugin extends Plugin {
     static id = "partnerMention";
     static dependencies = ["domObserver"];
+    store = usePlugin(StorePlugin);
     /** @type {import("plugins").EditorResources} */
     resources = {
         clean_for_save_processors: (root) => unrenderPartnerMentions(root),
@@ -108,8 +74,6 @@ export class PartnerMentionPlugin extends Plugin {
 
     /** Not recorded in the history, so that undo never comes back to an unrendered mention. */
     renderEditablePartnerMentions() {
-        this.dependencies.domObserver.ignore(() =>
-            this.services["mail.store"].renderPartnerMentions(this.editable)
-        );
+        this.dependencies.domObserver.ignore(() => this.store.renderPartnerMentions(this.editable));
     }
 }

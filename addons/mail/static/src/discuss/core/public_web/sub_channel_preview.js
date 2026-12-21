@@ -1,13 +1,13 @@
 import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { AvatarStack } from "@mail/discuss/core/common/avatar_stack";
 import { htmlToTextContentInline } from "@mail/utils/common/format";
 import { propComputed, propStatic, usePropsPlus } from "@mail/utils/common/hooks";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
 
-import { Component, computed, t } from "@odoo/owl";
+import { Component, computed, t, usePlugin } from "@odoo/owl";
 
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
 import { highlightText } from "@web/core/utils/html";
 
 /** @param {import("models").Store} store */
@@ -24,7 +24,7 @@ export class SubChannelPreview extends Component {
     setup() {
         super.setup(...arguments);
         this.ancestors = useAncestors();
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.props = usePropsPlus({
             channel: propComputed(t.instanceOf(this.store["discuss.channel"])),
             class: propComputed(t.string().optional()),

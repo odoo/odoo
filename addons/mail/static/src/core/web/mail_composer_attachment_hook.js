@@ -1,4 +1,7 @@
-import { useBus, useService } from "@web/core/utils/hooks";
+import { AttachmentUploadPlugin } from "@mail/core/common/attachment_upload_plugin";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import { usePlugin } from "@odoo/owl";
+import { useBus } from "@web/core/utils/hooks";
 import { useX2ManyCrud } from "@web/views/fields/relational_utils";
 
 /**
@@ -9,8 +12,8 @@ import { useX2ManyCrud } from "@web/views/fields/relational_utils";
 export function useMailComposerAttachmentsUploader(getRecord) {
     const uploadingFiles = [];
     const model = getRecord().model;
-    const attachmentUploadService = useService("mail.attachment_upload");
-    const mailStore = useService("mail.store");
+    const attachmentUpload = usePlugin(AttachmentUploadPlugin);
+    const mailStore = usePlugin(StorePlugin);
     const operations = useX2ManyCrud(() => getRecord().data["attachment_ids"], true);
     useBus(model.bus, "NEED_LOCAL_CHANGES", ({ detail }) => {
         detail.proms.push(Promise.all(uploadingFiles));
@@ -41,7 +44,7 @@ export function useMailComposerAttachmentsUploader(getRecord) {
                 ? thread.composer
                 : { attachments: [] };
         for (const file of files) {
-            const attachment = await attachmentUploadService.upload(thread, composer, file);
+            const attachment = await attachmentUpload.upload(thread, composer, file);
             if (attachment) {
                 await operations.saveRecord([attachment.id]);
             }

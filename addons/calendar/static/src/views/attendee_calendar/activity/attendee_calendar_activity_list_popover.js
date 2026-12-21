@@ -1,7 +1,8 @@
 import { AttendeeCalendarActivityListPopoverItem } from "@calendar/views/attendee_calendar/activity/attendee_calendar_activity_list_popover_item";
+import { StorePlugin } from "@mail/core/common/store_plugin";
 import { useService } from "@web/core/utils/hooks";
 
-import { Component, onWillStart, t, useProps } from "@odoo/owl";
+import { Component, onWillStart, t, usePlugin, useProps } from "@odoo/owl";
 
 /**
  * @typedef {Object} Props
@@ -30,7 +31,7 @@ export class AttendeeCalendarActivityListPopover extends Component {
     setup() {
         super.setup();
         this.action = useService("action");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
         this.uiService = useService("ui");
         this.limit = this.uiService.isSmall ? false : 5;
 

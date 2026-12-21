@@ -1,5 +1,14 @@
-import { Component, signal, t, useEffect, useListener, useProps, useScope } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { StorePlugin } from "@mail/core/common/store_plugin";
+import {
+    Component,
+    signal,
+    t,
+    useEffect,
+    useListener,
+    usePlugin,
+    useProps,
+    useScope,
+} from "@odoo/owl";
 
 export class CallParticipantVideo extends Component {
     static template = "discuss.CallParticipantVideo";
@@ -10,8 +19,8 @@ export class CallParticipantVideo extends Component {
 
     setup() {
         super.setup();
-        this.rtc = useService("discuss.rtc");
-        this.store = useService("mail.store");
+        this.store = usePlugin(StorePlugin);
+        this.rtc = this.store.rtc;
         this.props = useProps({
             inset: t.boolean().optional(),
             isCropped: t.boolean().optional(),
@@ -30,7 +39,7 @@ export class CallParticipantVideo extends Component {
                 el.load();
             };
         });
-        useListener(this.env.bus, "RTC-SERVICE:PLAY_MEDIA", async () => {
+        useListener(this.env.bus, "RTC:PLAY_MEDIA", async () => {
             await this.play();
         });
     }
