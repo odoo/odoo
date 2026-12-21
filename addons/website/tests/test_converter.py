@@ -71,6 +71,17 @@ class TestTitleToSlug(BaseCase):
             self._slugify("hétérogénéité")
         )
 
+    def test_letters_with_stroke(self):
+        # a letter with a stroke has no decomposition: it is transliterated instead
+        self.assertEqual(
+            "hoi-dap-ve-dao-tao",
+            self._slugify("Hỏi đáp về Đào tạo"),
+        )
+        self.assertEqual(
+            "lodz-oeresund-hlt",
+            self._slugify("Łódź Øresund ĦŁŦ"),
+        )
+
     def test_underscore(self):
         self.assertEqual(
             "one-two",

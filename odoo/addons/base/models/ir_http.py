@@ -135,6 +135,17 @@ class FasterRule(werkzeug.routing.Rule):
         return LazyCompiledBuilder(self, super()._compile_builder, append_unknown)
 
 
+# Letters with a stroke have no decomposition: stripping the combining marks leaves
+# them as they are. They get the usual transliteration of their language instead.
+LETTERS_WITH_STROKE = str.maketrans({
+    'Đ': 'D', 'đ': 'd',    # Vietnamese
+    'Ħ': 'H', 'ħ': 'h',    # Maltese
+    'Ł': 'L', 'ł': 'l',    # Polish
+    'Ø': 'Oe', 'ø': 'oe',  # Danish, Norwegian
+    'Ŧ': 'T', 'ŧ': 't',    # Northern Sámi
+})
+
+
 class IrHttp(models.AbstractModel):
     _name = 'ir.http'
     _description = "HTTP Routing"
@@ -156,7 +167,7 @@ class IrHttp(models.AbstractModel):
         uni = unicodedata.normalize('NFKD', value)
 
         # Strip combining marks (so accents like 'é' become 'e' instead of 'e-')
-        cleaned = ''.join(c for c in uni if unicodedata.category(c) != 'Mn')
+        cleaned = ''.join(c for c in uni if unicodedata.category(c) != 'Mn').translate(LETTERS_WITH_STROKE)
         # Replace all non-word chars AND underscores with a single dash
         slug = re.sub(r'[\W_]+', '-', cleaned).strip('-').lower()
         slugified_str = unicodedata.normalize('NFC', slug)
