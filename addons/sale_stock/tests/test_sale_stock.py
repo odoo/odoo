@@ -2992,3 +2992,25 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         Picking = self.env['stock.picking'].with_context(restricted_picking_type_code='outgoing')
         self.assertNotIn('sale.action_orders', Picking.with_user(stock_user).get_empty_list_help(''))
         self.assertIn('sale.action_orders', Picking.with_user(salesman).get_empty_list_help(''))
+
+    def test_is_unfulfilled_excludes_orders_without_open_delivery(self):
+        """An order whose transfers are all done or cancelled is no longer "to deliver",
+        even if part of the ordered quantity was never shipped."""
+        SaleOrder = self.env['sale.order']
+        so = self._get_new_sale_order(amount=3, product=self.test_product_delivery)
+        so.action_confirm()
+        self.assertIn(so, SaleOrder.search([('is_unfulfilled', '=', True)]))
+
+        delivery = so.picking_ids
+        delivery.move_ids.quantity = 2
+        Form.from_action(self.env, delivery.button_validate()).save().process_cancel_backorder()
+        self.assertEqual(so.order_line.qty_delivered, 2)
+        self.assertEqual(so.delivery_status, 'full')
+        self.assertNotIn(so, SaleOrder.search([('is_unfulfilled', '=', True)]))
+        self.assertIn(so, SaleOrder.search([('is_unfulfilled', '=', False)]))
+        self.assertIn(so, SaleOrder.search([('is_unfulfilled', '!=', True)]))
+
+        # Ordering more opens a new delivery: the order is to deliver again.
+        so.order_line.product_uom_qty = 4
+        self.assertIn(so, SaleOrder.search([('is_unfulfilled', '=', True)]))
+        self.assertNotIn(so, SaleOrder.search([('is_unfulfilled', '=', False)]))

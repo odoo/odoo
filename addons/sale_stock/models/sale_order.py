@@ -6,7 +6,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models, _
-from odoo.fields import Command
+from odoo.fields import Command, Domain
 from odoo.exceptions import UserError
 
 
@@ -113,6 +113,19 @@ class SaleOrder(models.Model):
         super()._compute_delivery_date()
         for order in self:
             order.delivery_date = order.effective_date or order.delivery_date
+
+    def _search_is_unfulfilled(self, operator, value):
+        domain = super()._search_is_unfulfilled(operator, value)
+        if domain is NotImplemented:
+            return domain
+        # Orders whose transfers are all done or cancelled have nothing left to deliver,
+        # even if some quantities were not shipped.
+        no_open_delivery = Domain("picking_ids", "!=", False) & Domain(
+            "picking_ids", "not any", [("state", "not in", ("done", "cancel"))]
+        )
+        if (operator == "=") == bool(value):
+            return Domain(domain) & ~no_open_delivery
+        return Domain(domain) | (Domain("state", "=", "sale") & no_open_delivery)
 
     def _search_late_availability(self, operator, value):
         if operator not in ('=', '!=') or not isinstance(value, bool):
