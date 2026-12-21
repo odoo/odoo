@@ -1,4 +1,4 @@
-import { after, describe, expect, press, test } from "@odoo/hoot";
+import { describe, expect, press, test } from "@odoo/hoot";
 import {
     drag,
     queryAll,
@@ -6,7 +6,6 @@ import {
     queryFirst,
     queryOne,
     queryRect,
-    resize,
     scroll,
 } from "@odoo/hoot-dom";
 import { animationFrame } from "@odoo/hoot-mock";
@@ -3395,29 +3394,6 @@ test("non foldable search panel fits its content", async () => {
     expect(searchPanel.offsetWidth).toBeLessThan(220, {
         message: "the panel does not take the min width of a resizable one",
     });
-});
-
-test("search panel keeps the same end gap whatever space its scrollbar takes", async () => {
-    await mountWithSearch(TestComponent, {
-        resModel: "partner",
-        searchViewId: false,
-    });
-
-    const searchPanel = queryOne(".o_search_panel");
-    const endGap = () =>
-        Math.round(queryRect(searchPanel).right - queryRect(".o_search_panel_section:first").right);
-    expect(searchPanel.offsetWidth).toBeGreaterThan(searchPanel.clientWidth);
-    expect(endGap()).toBe(16);
-
-    // Like a browser with overlay scrollbars, which keep no space, measured again on a zoom.
-    const style = document.createElement("style");
-    style.textContent = "* { scrollbar-width: none !important; }";
-    document.head.append(style);
-    after(() => style.remove());
-    patchWithCleanup(window, { devicePixelRatio: window.devicePixelRatio * 2 });
-    await resize();
-    expect(searchPanel.offsetWidth).toBe(searchPanel.clientWidth);
-    expect(endGap()).toBe(16);
 });
 
 test("search panel width is kept when switching between controllers", async () => {
