@@ -1,42 +1,30 @@
 import { addBuilderOption } from "@html_builder/../tests/helpers";
-import { advanceTime, animationFrame, expect, test } from "@odoo/hoot";
+import { advanceTime, animationFrame, expect, queryFirst, test } from "@odoo/hoot";
 import { xml } from "@odoo/owl";
-import { contains, defineModels, models, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, onRpc } from "@web/../tests/web_test_helpers";
 import {
     defineWebsiteModels,
+    mockThemeRpcs,
     setupWebsiteBuilder,
     waitForThemeReveal,
 } from "@website/../tests/builder/website_helpers";
 
 defineWebsiteModels();
 test("bootstrap shadow controls in the theme tab of website builder", async () => {
-    class WebsiteAssets extends models.Model {
-        _name = "website.assets";
-        make_scss_customization(location, changes) {
-            expect.step(`${location} ${JSON.stringify(changes)}`);
-        }
-    }
-    defineModels([WebsiteAssets]);
-    onRpc("/website/theme_customize_bundle_reload", async (request) => {
-        expect.step("asset reload");
-        return "";
-    });
+    mockThemeRpcs();
     await setupWebsiteBuilder("");
+    const rootStyle = queryFirst(":iframe html").style;
 
     await contains("#theme-tab").click();
-    await contains("[data-action-param='box-shadow-offset-x'] input").fill("100");
-    expect.waitForSteps([
-        '/website/static/src/scss/options/user_values.scss {"box-shadow-offset-x":"6.25rem"}',
-        "asset reload",
-    ]);
+    await contains("[data-action-param='box-shadow-offset-x'] input").edit("100");
+    expect(rootStyle.getPropertyValue("--box-shadow-offset-x")).toBe("6.25rem");
 
     await contains("div.o_hb_row_label:contains('Normal')").click();
     await contains("div[data-label='Color'] button.o_we_color_preview").click();
     await contains("div.o_popover button.o_color_button[data-color='#FF0000']").click();
-    expect.waitForSteps([
-        '/website/static/src/scss/options/user_values.scss {"box-shadow-color":"#FF0000"}',
-        "asset reload",
-    ]);
+    expect(rootStyle.getPropertyValue("--box-shadow-color")).toBe("#FF0000");
+    // Previewed live, without a compile.
+    expect.verifySteps([]);
 });
 
 test("expands and highlights the shadow size that was edited", async () => {

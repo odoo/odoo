@@ -42,11 +42,11 @@ export class ThemeFontFamilyOption extends BaseOptionComponent {
 export class CustomizeWebsiteFontFamilyAction extends CustomizeWebsiteVariableAction {
     static id = "customizeWebsiteFontFamily";
 
-    async apply({ params: { mainParam: variable, nullValue = "null" }, value }) {
+    getVariables({ params: { mainParam: variable, nullValue = "null" }, value }) {
         const variables = { [variable]: value };
         for (const resetVariable of FONT_VARIABLES_TO_RESET[variable] || []) {
             variables[resetVariable] = nullValue;
         }
-        await this.dependencies.customizeWebsite.customizeWebsiteVariables(variables, nullValue);
+        return variables;
     }
 }

@@ -78,7 +78,7 @@
             </BuilderSelect>
             <BuilderButton icon="'my_location'" title.translate="Background Position" preview="false" action="'bodyBgPositionOverlay'"/>
         </BuilderRow>
-        <BuilderContext t-if="this.isActiveItem('body_bg_repeat_opt')" action="'customizeWebsiteVariable'">
+        <BuilderContext t-if="this.isActiveItem('body_bg_repeat_opt')" action="'customizeWebsiteVariable'" preview="true">
             <BuilderRow label.translate="Width" level="2">
                 <BuilderNumberInput actionParam="'body-image-pattern-width'" placeholder.translate="auto" unit="'px'" min="1" default="null"/>
             </BuilderRow>
@@ -92,7 +92,7 @@
 <t t-name="website.ThemeParagraphOption">
     <BuilderContext preview="false">
         <BuilderRow label.translate="Font Size">
-            <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'font-size-base'" default="null" unit="'px'" saveUnit="'rem'" max="144"/>
+            <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'font-size-base'" default="null" unit="'px'" saveUnit="'rem'" max="144" preview="true"/>
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Small" level="1">
                     <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'small-font-size'" default="null" unit="'px'" saveUnit="'rem'" max="144"/>
@@ -112,9 +112,9 @@
             fontVariable="'font'"/>
         <BuilderRow label.translate="Line Height">
             <!-- "×": \u00D7\u2000 -->
-            <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'body-line-height'" default="null" unit="'✕'" saveUnit="''"/>
+            <BuilderNumberInput action="'customizeWebsiteVariable'" actionParam="'body-line-height'" default="null" unit="'✕'" saveUnit="''" preview="true"/>
         </BuilderRow>
-        <BuilderRow label.translate="Margins" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Margins" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput title.translate="Top" actionParam="'paragraph-margin-top'" unit="'px'" saveUnit="'px'"/>
             <BuilderNumberInput title.translate="Bottom" actionParam="'paragraph-margin-bottom'" unit="'px'" saveUnit="'px'"/>
         </BuilderRow>
@@ -135,7 +135,7 @@
 
 <t t-name="website.ThemeInputOption">
     <BuilderContext preview="false">
-        <BuilderRow label.translate="Padding" tooltip.translate="Vertical and Horizontal padding" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Padding" tooltip.translate="Vertical and Horizontal padding" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput actionParam="'input-padding-y'" unit="'px'" saveUnit="'rem'" tooltip.translate="Vertical padding" prefixIcon="'height'"/>
             <BuilderNumberInput actionParam="'input-padding-x'" unit="'px'" saveUnit="'rem'" tooltip.translate="Horizontal padding" prefixIcon="'arrow_range'"/>
             <t t-set-slot="collapse">
@@ -149,7 +149,7 @@
                 </BuilderRow>
             </t>
         </BuilderRow>
-        <BuilderRow label.translate="Font Size" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Font Size" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput actionParam="'input-font-size'" unit="'px'" saveUnit="'rem'"/>
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Small" level="1">
@@ -161,7 +161,7 @@
             </t>
         </BuilderRow>
         <t t-set="subVariablesConfig" t-value="{'input-border-width': ['input-border-top-width', 'input-border-right-width', 'input-border-bottom-width', 'input-border-left-width']}"/>
-        <BuilderRow label.translate="Border Width" action="'customizeWebsiteSubVariables'">
+        <BuilderRow label.translate="Border Width" action="'customizeWebsiteSubVariables'" preview="true">
             <BuilderNumberInput actionParam="{mainParam: 'input-border-width', subVariablesConfig}" unit="'px'" saveUnit="'rem'" default="null"/>
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Top" level="1">
@@ -178,7 +178,7 @@
                 </BuilderRow>
             </t>
         </BuilderRow>
-        <BuilderRow label.translate="Border Radius" action="'customizeWebsiteVariable'">
+        <BuilderRow label.translate="Border Radius" action="'customizeWebsiteVariable'" preview="true">
             <BuilderNumberInput actionParam="'input-border-radius'" unit="'px'" saveUnit="'rem'"/>
             <t t-set-slot="collapse">
                 <BuilderRow label.translate="Small" level="1">
