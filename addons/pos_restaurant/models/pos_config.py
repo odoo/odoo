@@ -14,10 +14,12 @@ class PosConfig(models.Model):
     floor_plan_settings = fields.Json(string='Floor Plan Settings')
     floor_plan = fields.Json(string='Floor Plan', compute="_compute_floor_plan")
 
-    def _get_forbidden_change_fields(self):
-        forbidden_keys = super()._get_forbidden_change_fields()
-        forbidden_keys.append('floor_ids')
-        return forbidden_keys
+    def _check_removed_records(self, vals):
+        super()._check_removed_records(vals)
+        if 'floor_ids' in vals:
+            for config in self.filtered('current_session_id'):
+                new_ids = config._fields['floor_ids'].convert_to_cache(vals['floor_ids'], config)
+                config.floor_ids.filtered(lambda floor: floor.id not in new_ids)._check_no_draft_order(config)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -226,7 +228,7 @@ class PosConfig(models.Model):
         # Deactivate removed floors and tables
         for floor_id, floor in existing_floors.items():
             if floor_id not in seen_floor_ids:
-                floor.deactivate_floor(session_id)
+                floor.deactivate_floor()
 
         for table_id, table in existing_tables.items():
             if table_id not in seen_table_ids:
