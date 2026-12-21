@@ -912,14 +912,15 @@ export class SelfOrder {
             return;
         }
 
-        const pendingDeltas = this._computePendingDeltas();
-
         try {
             const data = await rpc(`/pos-self-order/get-user-data/`, {
                 access_token: this.access_token,
                 order_access_tokens: accessTokens,
                 table_identifier: tableIdentifier,
             });
+            // After the request, to keep the quantities changed while it ran,
+            // and before connectNewData, which replaces them with the server ones.
+            const pendingDeltas = this._computePendingDeltas();
             const result = this.models.connectNewData(data);
 
             let openOrder = null;
