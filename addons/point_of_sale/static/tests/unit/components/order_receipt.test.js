@@ -120,7 +120,9 @@ test("ticket data shows the unit price on combos, not on their items", async () 
     const unitPrices = [...ticket.querySelectorAll("[name='standard-unit-price']")];
     expect(data.lines).toHaveLength(1 + comboLine.combo_line_ids.length);
     expect(unitPrices).toHaveLength(1);
-    expect(unitPrices[0].textContent).toInclude("375.00"); // Combo items 100 + 200, taxed 25%
+    // Combo items 100 (free bucket) + 600 (extra bucket, product 10's real price of 600,
+    // taxed 25%: (100 + 600) * 1.25 = 875.00.
+    expect(unitPrices[0].textContent).toInclude("875.00");
 });
 
 test("ticket data does not render internal notes", async () => {

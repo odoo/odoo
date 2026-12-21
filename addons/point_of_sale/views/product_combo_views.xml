@@ -8,16 +8,6 @@
             <field name="product_id" position="attributes">
                 <attribute name="context">{'default_available_in_pos': True}</attribute>
             </field>
-
-            <xpath expr="//group[@name='combo_left_col']" position="after">
-                <group>
-                    <field
-                        name="base_price"
-                        widget="monetary"
-                        options="{'field_digits': True}"
-                    />
-                </group>
-            </xpath>
         </field>
     </record>
 </odoo>

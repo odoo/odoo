@@ -988,8 +988,8 @@ describe("setOrderPrices", () => {
         expect(parentLine.price_subtotal).toBe(0);
         expect(parentLine.price_subtotal_incl).toBe(0);
 
-        expect(comboLine1.price_subtotal).toBe(200);
-        expect(comboLine1.price_subtotal_incl).toBe(250);
+        expect(comboLine1.price_subtotal).toBe(600);
+        expect(comboLine1.price_subtotal_incl).toBe(750);
 
         expect(comboLine2.price_subtotal).toBe(200);
         expect(comboLine2.price_subtotal_incl).toBe(250);

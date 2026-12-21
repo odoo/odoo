@@ -49,6 +49,24 @@ class ProductCombo(models.Model):
         if self.included_qty > self.qty_max:
             self.qty_max = self.included_qty
 
+    def _split_included_extra_qty(self, ordered_qty_pairs):
+        """Split a list of (key, qty) pairs, given in priority order, into their "included"
+        (free) and "extra" portions of this combo's `included_qty` allowance, consumed greedily
+        in order: whichever pair comes first gets priority on the included quota.
+
+        :param list(tuple) ordered_qty_pairs: A list of (key, qty) pairs, in priority order.
+        :rtype: list(tuple)
+        :return: A list of (key, free_qty, extra_qty) tuples, in the same order.
+        """
+        self.ensure_one()
+        remaining = self.included_qty
+        result = []
+        for key, qty in ordered_qty_pairs:
+            free_qty = max(0.0, min(qty, remaining))
+            remaining -= free_qty
+            result.append((key, free_qty, qty - free_qty))
+        return result
+
     @api.depends('combo_item_ids')
     def _compute_combo_item_count(self):
         # Initialize combo_item_count to 0 as _read_group won't return any results for new combos.

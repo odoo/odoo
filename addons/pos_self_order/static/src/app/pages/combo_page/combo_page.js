@@ -268,6 +268,16 @@ export class ComboPage extends Component {
         return extraPriceQty;
     }
 
+    getItemPriceBadge(item) {
+        if (this.selectedChoice.included_qty === 0) {
+            return this.selfOrder.getProductPriceInfo(
+                item.product_id.product_tmpl_id,
+                item.product_id
+            ).pricelist_price;
+        }
+        return item.extra_price;
+    }
+
     getBasePriceForItem(item) {
         const comboSelection = this.getComboSelection().find(
             (comboChoice) => comboChoice.combo_item_id.id === item.id
@@ -286,8 +296,12 @@ export class ComboPage extends Component {
                 ).price_extra;
             attributeExtraPrice += attributeValuePriceExtra || 0;
         }
+        const pricePerExtra = this.selfOrder.getProductPriceInfo(
+            item.product_id.product_tmpl_id,
+            item.product_id
+        ).pricelist_price;
         return {
-            pricePerExtra: comboSelection.combo_item_id.combo_id.base_price,
+            pricePerExtra,
             pricePerUnit: attributeExtraPrice,
         };
     }
@@ -300,8 +314,9 @@ export class ComboPage extends Component {
                 ? choiceState.selectedItems?.[item.id]?.qty || 0
                 : 0;
         const extraQty = this.getExtraQtyForItem(item, comboIndex, showZero);
+        const includedQty = itemQty - extraQty;
         const basePrice = this.getBasePriceForItem(item);
-        return extraQty * basePrice.pricePerExtra + itemQty * basePrice.pricePerUnit;
+        return extraQty * basePrice.pricePerExtra + includedQty * basePrice.pricePerUnit;
     }
 
     changeItemQuantity(evt, item, value) {

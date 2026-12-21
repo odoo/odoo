@@ -193,7 +193,7 @@ test("getPrice", async () => {
 
     // For combo parent line
     const parentLine = await addComboProduct(store);
-    expect(comp.getPrice(parentLine)).toBe(500);
+    expect(comp.getPrice(parentLine)).toBe(1000);
 });
 
 test("add note button is not shown in kiosk mode", async () => {

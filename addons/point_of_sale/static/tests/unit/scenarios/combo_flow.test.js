@@ -775,14 +775,14 @@ test("test_combo_no_free_item: combo with all upsell items (no free qty)", async
     await Utils.selectComboItem("Combo Product 1");
     await Utils.selectComboItem("Combo Product 2");
     await Utils.selectComboItem("Combo Product 3");
-    await waitFor('.modal div.h3:contains("72.00")');
+    await waitFor('.modal div.h3:contains("77.00")');
     await Utils.selectComboItem("Combo Product 4");
     await Utils.selectComboItem("Combo Product 5");
-    await waitFor('.modal div.h3:contains("114.00")');
+    await waitFor('.modal div.h3:contains("122.00")');
     await Utils.selectComboItem("Combo Product 6");
     await Utils.selectComboItem("Combo Product 7");
     await Utils.selectComboItem("Combo Product 8");
-    await waitFor('.modal div.h3:contains("209.00")');
+    await waitFor('.modal div.h3:contains("224.00")');
     await Utils.confirmCombo();
     expect(Utils.hasOrderline({ productName: "Office Combo" })).toBe(true);
     await Utils.clickPayButton();

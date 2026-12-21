@@ -45,16 +45,20 @@ test("combo price remains consistent when recomputing prices", async () => {
     expect(item1Line.price_unit).toBe(100);
 
     expect(item3Line.getQuantity()).toBe(2);
-    expect(item3Line.price_unit).toBe(200);
+    expect(item3Line.price_unit).toBe(600);
 
-    // Total = (0*2) + (100*2) + (200*2) = 0 + 200 + 400 = 600.
-    // Tax 25% -> 600 * 1.25 = 750.
-    expect(order.priceIncl).toBe(750);
+    // Total = (0*2) + (100*2) + (600*2) = 0 + 200 + 1200 = 1400.
+    // Tax 25% -> 1400 * 1.25 = 1750.
+    expect(order.priceIncl).toBe(1750);
 
     order.setPricelist(pricelist90);
 
     expect(comboParentLine.price_unit).toBe(0);
-    expect(item1Line.price_unit).toBe(100);
+    // On reprice, lines are reclassified by their combo's real `included_qty`: item1's combo
+    // (included_qty=0) now falls in the "extra" bucket, priced at product 8's real price (300)
+    // under the 90%-discount pricelist (300 * 0.1 = 30), instead of the fixed, pricelist-blind
+    // combo.base_price(100) the old formula used.
+    expect(item1Line.price_unit).toBe(30);
 
     expect(item3Line.price_unit).toBeGreaterThan(0);
 

@@ -1,5 +1,5 @@
 import { useSubEnv } from "@web/owl2/utils";
-import { Component, proxy, t, useProps } from '@odoo/owl';
+import { Component, onWillStart, proxy, t, useProps } from '@odoo/owl';
 import { formatCurrency } from '@web/core/currency';
 import { Dialog } from '@web/core/dialog/dialog';
 import { _t } from '@web/core/l10n/translation';
@@ -53,6 +53,12 @@ export class ComboConfiguratorDialog extends Component {
         this.getPriceUrl = '/sale/combo_configurator/get_price';
         this.getValuesUrl = '/sale/product_configurator/get_values';
         useSubEnv({ currencyId: this.props.currency_id });
+        // `props.price` doesn't account for preselected combo items (e.g. their own extra price,
+        // or a previous configuration's extra quantities when editing): refresh it upfront so the
+        // preview is aligned as soon as the dialog opens.
+        if (this.state.selectedItems.size) {
+            onWillStart(() => this._refreshPrice());
+        }
     }
 
     /**
@@ -104,15 +110,37 @@ export class ComboConfiguratorDialog extends Component {
         quantity = Math.round(quantity);
         if (quantity <= 0) quantity = 1;
         this.state.quantity = quantity;
+        await this._refreshPrice();
+    }
+
+    /**
+     * Refresh `state.basePrice` from the server, using the currently selected combo items so that
+     * the preview stays aligned with the price that will be applied once the order line is
+     * confirmed.
+     */
+    async _refreshPrice() {
         this.state.basePrice = await rpc(this.getPriceUrl, {
             product_tmpl_id: this.props.product_tmpl_id,
             currency_id: this.props.currency_id,
-            quantity: quantity,
+            quantity: this.state.quantity,
             date: this.props.date,
             company_id: this.props.company_id,
             pricelist_id: this.props.pricelist_id,
+            selected_combo_items: this._selectedComboItemsRpcPayload,
             ...this._getAdditionalRpcParams(),
         });
+    }
+
+    /**
+     * Return the currently selected combo items, formatted for `getPriceUrl`, in selection order.
+     *
+     * @return {Array} The selected combo items, as `{id, quantity}` pairs.
+     */
+    get _selectedComboItemsRpcPayload() {
+        return [...this.state.selectedItems].map(([itemId, { selected_qty }]) => ({
+            id: itemId,
+            quantity: selected_qty,
+        }));
     }
 
     /**
@@ -146,6 +174,7 @@ export class ComboConfiguratorDialog extends Component {
 
         if (newQuantity === 0) {
             this.state.selectedItems.delete(comboItem.id);
+            await this._refreshPrice();
             return;
         }
 
@@ -164,6 +193,7 @@ export class ComboConfiguratorDialog extends Component {
         // that increasing the quantity doesn't lose the configuration.
         const item = configuredItem ?? this.state.selectedItems.get(comboItem.id)?.item ?? comboItem;
         this.state.selectedItems.set(comboItem.id, { comboId, selected_qty: newQuantity, item });
+        await this._refreshPrice();
     }
 
     /**
@@ -318,28 +348,14 @@ export class ComboConfiguratorDialog extends Component {
     /**
      * Return the total price per unit.
      *
-     * The total price is the sum of:
-     * - The combo product's price,
-     * - The selected combo items' extra price,
-     * - The selected `no_variant` attributes' extra price,
-     * - For any combo whose selection exceeds its included quantity, the prorated price of each
-     *   extra unit (`combo.unit_price`), mirroring the price applied once the order line is
-     *   confirmed.
+     * This is computed server-side (see `getPriceUrl`) and kept in `state.basePrice`, refreshed
+     * on every change to the combo product's quantity or its selected combo items, so that this
+     * preview always matches the price that will be applied once the order line is confirmed.
      *
      * @return {Number} The total price.
      */
     get _comboPrice() {
-        let extraPrice = 0;
-        for (const { selected_qty, item } of this.state.selectedItems.values()) {
-            extraPrice += item.totalExtraPrice * selected_qty;
-        }
-        for (const combo of this.props.combos) {
-            const extraQty = this.totalQuantityForCombo(combo.id) - combo.included_qty;
-            if (extraQty > 0) {
-                extraPrice += extraQty * combo.unit_price;
-            }
-        }
-        return this.state.basePrice + extraPrice;
+        return this.state.basePrice;
     }
 
     /**

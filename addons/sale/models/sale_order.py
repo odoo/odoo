@@ -3,6 +3,7 @@
 
 import json
 import math
+from collections import defaultdict
 from datetime import timedelta
 from itertools import groupby
 
@@ -1467,11 +1468,47 @@ class SaleOrder(models.Model):
                                 )
                             )
 
+                # Split each combo item's selected quantity into its "included" (priced as part of
+                # the combo) and "extra" (priced as a standalone product) portions, consumed in
+                # selection order: a combo item whose desired quantity exceeds its combo's included
+                # allowance is expanded into 2 entries, one line each, instead of a single line
+                # covering the whole quantity. See `_split_included_extra_qty`.
+                combo_item_by_id = {
+                    combo_item.id: combo_item
+                    for combo_item in line.product_template_id.sudo().combo_ids.combo_item_ids
+                }
+                items_by_combo = defaultdict(list)
+                for index, combo_item in enumerate(selected_combo_items):
+                    combo = combo_item_by_id[combo_item["combo_item_id"]].combo_id
+                    items_by_combo[combo].append((index, combo_item))
+                split_by_index = {}
+                for combo, items in items_by_combo.items():
+                    split_by_index.update({
+                        index: (included_qty, extra_qty)
+                        for index, included_qty, extra_qty in combo._split_included_extra_qty([
+                            (index, combo_item["selected_combo_item_qty"])
+                            for index, combo_item in items
+                        ])
+                    })
+                expanded_items = []
+                for index, combo_item in enumerate(selected_combo_items):
+                    included_qty, extra_qty = split_by_index[index]
+                    if included_qty:
+                        expanded_items.append({
+                            **combo_item,
+                            "selected_combo_item_qty": int(included_qty),
+                        })
+                    if extra_qty:
+                        expanded_items.append({
+                            **combo_item,
+                            "selected_combo_item_qty": int(extra_qty),
+                        })
+
                 # Delete any existing combo item lines.
                 delete_commands = [
                     Command.delete(linked_line.id) for linked_line in combo_item_lines
                 ]
-                # Create a new combo item line for each selected combo item.
+                # Create a new combo item line for each (expanded) selected combo item.
                 create_commands = [
                     Command.create({
                         "product_id": combo_item["product_id"],
@@ -1494,13 +1531,13 @@ class SaleOrder(models.Model):
                         "linked_line_id": line.id if line._origin else False,
                         "linked_virtual_id": line.virtual_id if not line._origin else False,
                     })
-                    for item_index, combo_item in enumerate(selected_combo_items)
+                    for item_index, combo_item in enumerate(expanded_items)
                 ]
                 # Shift any lines coming after the combo product line so that the combo item lines
                 # come first.
                 update_commands = [
                     Command.update(
-                        order_line.id, {"sequence": order_line.sequence + len(selected_combo_items)}
+                        order_line.id, {"sequence": order_line.sequence + len(expanded_items)}
                     )
                     for order_line in self.order_line
                     if order_line.sequence > line.sequence
@@ -1730,14 +1767,14 @@ class SaleOrder(models.Model):
         return True
 
     def _action_confirm_demo(self):
-        """ Reset already-confirmed demo SOs (and remove their demo invoices) before
-        confirming so reinstallation of downstream modules cleanly regenerates demo data. """
-        orders_to_reset = self.filtered(lambda so: so.state not in ('draft', 'sent'))
+        """Reset already-confirmed demo SOs (and remove their demo invoices) before
+        confirming so reinstallation of downstream modules cleanly regenerates demo data."""
+        orders_to_reset = self.filtered(lambda so: so.state not in ("draft", "sent"))
         if orders_to_reset:
             if invoices := orders_to_reset.invoice_ids:
-                invoices.filtered(lambda m: m.state == 'posted').button_draft()
+                invoices.filtered(lambda m: m.state == "posted").button_draft()
                 invoices.with_context(force_delete=True).unlink()
-            orders_to_reset.with_context(tracking_disable=True).write({'state': 'draft'})
+            orders_to_reset.with_context(tracking_disable=True).write({"state": "draft"})
         return self.action_confirm()
 
     def _should_be_locked(self):
@@ -2920,10 +2957,22 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Deliver"), "title": self.env._("Orders to Deliver")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
-                "to_upsell": {"label": self.env._("To Upsell"), "title": self.env._("Orders to Upsell")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Deliver"),
+                    "title": self.env._("Orders to Deliver"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
+                "to_upsell": {
+                    "label": self.env._("To Upsell"),
+                    "title": self.env._("Orders to Upsell"),
+                },
                 "orders": {"label": self.env._("Sales Orders")},
                 "sales_amount": {"label": self.env._("Sales Revenue")},
             },
@@ -2936,7 +2985,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_totals, previous_totals)
         dashboard_data["sales_amount"]["total"] = format_amount(
-            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales_amount"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({
