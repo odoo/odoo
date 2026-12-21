@@ -1276,7 +1276,9 @@ class ProductTemplate(models.Model):
             tax_display = "total_excluded" if show_tax == "tax_excluded" else "total_included"
         if fiscal_position is None:
             fiscal_position = (
-                request.fiscal_position if request else self.env["account.fiscal.position"]
+                request.fiscal_position  # nosemgrep: requests-in-models
+                if request and hasattr(request, "fiscal_position")
+                else self.env["account.fiscal.position"]
             )
 
         if self.type == "combo" and tax_display == "total_included":
