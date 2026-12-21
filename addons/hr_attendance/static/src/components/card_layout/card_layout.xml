@@ -6,7 +6,7 @@
         <div class="grid gap-2">
             <div class="g-col-4">
                 <button
-                    t-if="this.props.fromTrialMode"
+                    t-if="this.props.fromTrialMode or this.props.activeDisplay === 'confirmation'"
                     t-on-click="this.props.kioskReturn"
                     class="o_hr_attendance_back_button btn btn-secondary d-flex rounded-pill p-2"
                     >
