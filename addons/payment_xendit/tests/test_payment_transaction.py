@@ -536,6 +536,15 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
         tx.with_context(payment_safe_write=True)._apply_updates(self.webhook_notification_data)
         self.assertEqual(tx.state, "done")
 
+    def test_apply_updates_resolves_payment_method_from_unmapped_channel_code(self):
+        """Test that an unmapped channel code, i.e. the uppercased payment method code, is resolved
+        back to its payment method."""
+        tx = self._create_transaction("redirect")
+        tx.with_context(payment_safe_write=True)._apply_updates(
+            dict(self.webhook_notification_data, channel_code="DANA")
+        )
+        self.assertEqual(tx.payment_method_id, self.env.ref("payment_xendit.payment_method_dana"))
+
     def test_apply_updates_pending_online_requires_action(self):
         """Test that an online token charge requiring 3DS authentication is set to pending, so
         the customer can be redirected to complete the authentication."""
