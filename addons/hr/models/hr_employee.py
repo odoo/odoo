@@ -191,10 +191,11 @@ class HrEmployee(models.Model):
     place_of_birth = fields.Char('Place of Birth', groups="hr.group_hr_user", tracking=True)
     country_of_birth = fields.Many2one('res.country', string="Country of Birth", groups="hr.group_hr_user", tracking=True)
     birthday = fields.Date('Birthday', groups="hr.group_hr_user", tracking=True)
-    sex = fields.Selection([
-        ('male', 'Male'),
-        ('female', 'Female'),
-    ], groups="hr.group_hr_user", tracking=True, help="This is the legal sex as recognized by the state, used for official and statutory purposes.")
+    sex = fields.Selection(
+        selection=lambda self: self._get_sex_selection(), groups="hr.group_hr_user", tracking=True,
+        help="This is the legal sex as recognized by the state, used for official and statutory purposes.")
+    children_ids = fields.One2many('hr.employee.child', 'employee_id', string="Children Details", groups="hr.group_hr_user")
+    allowed_sex_values = fields.Json(compute='_compute_allowed_sex_values', groups="hr.group_hr_user", export_string_translation=False)
     birthday_public_display = fields.Boolean('Show Birthday To Employees', groups="hr.group_hr_user", default=False)
     birthday_public_display_string = fields.Char("Public Date of Birth", compute="_compute_birthday_public_display_string", default="hidden")
     age = fields.Integer('Age', groups='hr.group_hr_user', compute='_compute_age')
@@ -766,6 +767,42 @@ class HrEmployee(models.Model):
     def _compute_age(self):
         for employee in self:
             employee.age = employee._get_age()
+
+    @api.model
+    def _get_sex_selection_by_country(self):
+        """Hook: the legal sexes of the countries that do not use the generic ones (see :meth:`_get_sex_selection`).
+
+        :return: ``{country code: [(key, label)]}``
+        """
+        return {}
+
+    @api.model
+    def _get_sex_selection(self, country_code=None):
+        """Return the legal sexes of a country: its own ones, else the generic ones.
+
+        Without country, return all the known legal sexes, as selection of the field: the labels are those of the
+        current company's country.
+
+        :param str country_code: country code, ``False`` for the generic legal sexes
+        :return: list of ``(key, label)``
+        """
+        generic_sexes = [('male', self.env._('Male')), ('female', self.env._('Female'))]
+        sexes_by_country = self._get_sex_selection_by_country()
+        if country_code is not None:
+            return sexes_by_country.get(country_code, generic_sexes)
+        label_by_sex = dict(generic_sexes)
+        for sexes in sexes_by_country.values():
+            for sex, label in sexes:
+                label_by_sex.setdefault(sex, label)
+        label_by_sex.update(sexes_by_country.get(self.env.company.country_code, []))
+        return list(label_by_sex.items())
+
+    @api.depends('company_id.country_id')
+    def _compute_allowed_sex_values(self):
+        for employee in self:
+            employee.allowed_sex_values = [
+                sex for sex, _label in self._get_sex_selection(employee.company_id.country_code or False)
+            ]
 
     @api.model
     def _get_certificate_selection(self):
