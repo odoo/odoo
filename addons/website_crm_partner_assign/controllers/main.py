@@ -230,8 +230,6 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
         options = super()._get_partner_search_options(grade=grade, **post)
         options.update({
             'country': str(country.id) if country else None,
-            # Without a country, do not let the search fall back on the geoip one.
-            'country_all': not country,
             'industry': str(industry.id) if industry else None,
         })
         return options
@@ -265,6 +263,9 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
                 search, options, limit=max(page, 1) * references_per_page)
             return options, partners, count, fuzzy_term
 
+        # The fallback below only lasts for this search: the next one starts
+        # again from the selected country.
+        selected_country = country
         options, partners, partner_count, fuzzy_search = search_partners(country)
         # Fallback on all countries if no partners found for the country, even
         # for a corrected term, like the search bar suggests them.
@@ -338,6 +339,8 @@ class WebsiteCrmPartnerAssign(WebsitePartnership, GoogleMap):
             'google_maps_api_key': google_maps_api_key,
             'fallback_all_countries': fallback_all_countries,
             'keep_partners_url': keep,
+            # Like the request URL, without the page.
+            'partners_url': keep(search=0, country=selected_country),
             'structured_data': partners._render_jsonld(),
         }
         return values

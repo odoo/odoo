@@ -120,6 +120,8 @@ class WebsitePartnership(WebsitePartnerPage):
             'search_count': partner_count,
             'fuzzy_search': fuzzy_search,
             'keep_partners_url': keep,
+            # Like the request URL, without the page.
+            'partners_url': keep(search=0),
         }
         return values
 

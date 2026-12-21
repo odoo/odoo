@@ -2,7 +2,6 @@
 
 from odoo import api, fields, models
 from odoo.fields import Domain
-from odoo.http import request
 
 
 class ResPartner(models.Model):
@@ -89,11 +88,8 @@ class ResPartner(models.Model):
     def _search_get_partners_domain(self, website, options):
         domain = super()._search_get_partners_domain(website, options)
         if website.is_view_active('website_crm_partner_assign.countries_setting'):
-            country_id = self._search_get_option_id(options, 'country')
-            if not country_id and not options.get('country_all') and request and request.geoip.country_code:
-                country_id = self.env['res.country'].search(
-                    [('code', '=', request.geoip.country_code)], limit=1).id
-            if country_id:
+            # The search bar gets the country the page shows from its form action.
+            if country_id := self._search_get_option_id(options, 'country'):
                 domain &= Domain('country_id', '=', country_id)
         if website.is_view_active('website_crm_partner_assign.industries_setting'):
             industry = self.env['res.partner.industry'].sudo().browse(

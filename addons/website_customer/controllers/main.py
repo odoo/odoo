@@ -4,6 +4,7 @@
 import werkzeug.urls
 
 from odoo import http
+from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_google_map.controllers.main import GoogleMap
 from odoo.tools.translate import _, LazyTranslate
@@ -86,6 +87,9 @@ class WebsiteCustomer(GoogleMap):
                 'customers', search_value, offset=0, limit=max(page, 1) * self._references_per_page,
                 order=None, options=options)
 
+        # The fallback below only lasts for this search: the next one starts
+        # again from the selected country.
+        selected_country = country
         partner_count, details, fuzzy_search = search_customers(country)
         # Fallback on all countries if no customer found for the country, even
         # for a corrected term, like the search bar suggests them.
@@ -127,14 +131,9 @@ class WebsiteCustomer(GoogleMap):
             })
 
         # pager
-        slug = request.env['ir.http']._slug
-        url = '/customers'
-        if industry:
-            url += '/industry/%s' % slug(industry)
-        if country:
-            url += '/country/%s' % slug(country)
+        keep = QueryURL('/customers', ['industry', 'country'], industry=industry)
         pager = self.env.website.pager(
-            url=url, total=partner_count, page=page, step=self._references_per_page,
+            url=keep(country=country), total=partner_count, page=page, step=self._references_per_page,
             scope=7, url_args=post
         )
 
@@ -154,6 +153,8 @@ class WebsiteCustomer(GoogleMap):
             'current_industry': industry or False,
             'partners': partners,
             'pager': pager,
+            # Like the request URL, without the page.
+            'customers_url': keep(country=selected_country),
             'post': post,
             'search_path': "?%s" % werkzeug.urls.url_encode(post),
             'search': search_value,

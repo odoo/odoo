@@ -154,6 +154,7 @@
         <div class="o_wcrm_search d-flex w-100 w-lg-25">
             <t t-call="website.website_search_box_input"
                 _form_classes.f="flex-grow-1"
+                action="partners_url"
                 search_type.f="partners"
                 search="searches.get('search', '')"/>
             <button class="btn btn-light position-relative ms-2 d-lg-none"
