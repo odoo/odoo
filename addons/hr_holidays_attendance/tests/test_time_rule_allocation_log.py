@@ -814,6 +814,45 @@ class TestTimeRuleAllocationLog(TransactionCase):
             "The outputs are placed again as they were",
         )
 
+    def test_reevaluation_of_weekly_rules_keeps_other_weeks(self):
+        """Running weekly rules with different week starts only evaluates the weeks of each start.
+
+        The deficit outputs of a week outside the evaluated range keep their credit and are left as they are.
+        """
+        monday_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMWEEKMON',
+            'requires_allocation': False,
+        })
+        wednesday_type = self.env['hr.work.entry.type'].create({
+            'name': 'Undertime', 'code': 'ULMWEEKWED',
+            'requires_allocation': False,
+        })
+        self._make_deficit_rule(monday_type, quantity_period='week', working_hours_mode='schedule_week')
+        self._make_deficit_rule(
+            wednesday_type, quantity_period='week', working_hours_mode='schedule_week', week_start='2',
+            allocation_type_id=False,
+        )
+        alloc = self._make_deficit_allocation(days=10.0)
+        # Monday 5 to Friday 9: 20h worked for 40h expected on the week
+        for day in range(5, 10):
+            self._make_att(datetime(2022, 12, day, 8), datetime(2022, 12, day, 12))
+        with freeze_time('2022-12-12'):
+            self.env['hr.attendance']._cron_process_week_time_rules()
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 7.5, places=5, msg="10 days - 20h / 8h")
+        outputs = self._time_rule_outputs(monday_type)
+
+        # a public holiday on Thursday 15 runs the rules on the weeks holding it
+        self.env['resource.calendar.leaves'].create({
+            'name': 'Public Holiday',
+            'company_id': self.env.company.id,
+            'date_from': datetime(2022, 12, 15),
+            'date_to': datetime(2022, 12, 15, 23, 59),
+        })
+        alloc.invalidate_recordset()
+        self.assertAlmostEqual(alloc.number_of_days, 7.5, places=5, msg="The week of Monday 5 is unchanged")
+        self.assertEqual(self._time_rule_outputs(monday_type), outputs, "The week of Monday 5 is unchanged")
+
     def test_attendance_ending_at_midnight_keeps_credit(self):
         """Running the rules on a day keeps the credit of an attendance ending at its start."""
         self._make_rule()
