@@ -266,17 +266,19 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         :param bool check_end: select the records ending in the period instead of overlapping it
         :rtype: recordset of this model
         """
-        domain = [
-            (self._time_rule_span_end_field, '>=', start_dt.replace(tzinfo=None)),
-            (self._time_rule_span_end_field, '!=', False),
-        ]
+        domain = [(self._time_rule_span_end_field, '!=', False)]
         domain.extend(self._get_source_extra_fields_domain())
         if check_end:
-            domain.append(
-                (self._time_rule_span_end_field, '<=', end_dt.replace(tzinfo=None)))
+            domain += [
+                (self._time_rule_span_end_field, '>=', start_dt.replace(tzinfo=None)),
+                (self._time_rule_span_end_field, '<=', end_dt.replace(tzinfo=None)),
+            ]
         else:
-            domain.append(
-                (self._time_rule_span_start_field, '<', end_dt.replace(tzinfo=None)))
+            # a record ending at the start of the period does not overlap it
+            domain += [
+                (self._time_rule_span_end_field, '>', start_dt.replace(tzinfo=None)),
+                (self._time_rule_span_start_field, '<', end_dt.replace(tzinfo=None)),
+            ]
         if employees:
             assert 'employee_id' in self._fields
             domain.append(('employee_id', 'in', employees.ids))
