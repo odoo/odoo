@@ -192,6 +192,12 @@ export class PaymentScreen extends Component {
         setTimeout(() => (this.pos.addAnimation = false), 1000);
     }
     async addNewPaymentLine(paymentMethod, args = {}) {
+        const unsettledPayment = paymentMethod.getUnsettledPayment(this.currentOrder);
+        if (unsettledPayment) {
+            this.selectPaymentLine(unsettledPayment.uuid);
+            return;
+        }
+
         const { status: canSend, message } = paymentMethod.getPaymentInterfaceStates({
             order: this.currentOrder,
         });

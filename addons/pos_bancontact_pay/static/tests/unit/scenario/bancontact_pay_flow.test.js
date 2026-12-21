@@ -57,28 +57,24 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
     await Utils.clickPaymentMethod(Utils.STICKER_1, true);
     await Utils.clickSendButton();
     expect(Utils.actionState()).toBe("waiting_scan");
+    const lineC = order1.getSelectedPaymentline();
 
-    // The sticker is busy, so no payment line is created at all.
+    // Tapping the busy sticker selects [C] instead of adding a line.
+    await Utils.clickPaymentline({ name: Utils.DISPLAY, nth: 1 });
     await Utils.clickPaymentMethod(Utils.STICKER_1);
-    expect(await Utils.dialogBody()).toInclude(STICKER_BUSY);
-    await Utils.confirmDialog();
+    expect(order1.getSelectedPaymentline()).toBe(lineC);
     expect(Utils.countPaymentlines()).toBe(3);
 
-    // Cancelling [C] frees the sticker for [D].
-    await Utils.clickPaymentline({ name: Utils.STICKER_1, nth: 3 });
+    // Once [C] is cancelled, tapping the sticker selects it again to retry it.
     await Utils.clickCancelButton();
     expect(Utils.actionState()).toBe("failed");
 
+    await Utils.clickPaymentline({ name: Utils.DISPLAY, nth: 1 });
     await Utils.clickPaymentMethod(Utils.STICKER_1);
-    await Utils.clickSendButton();
-    expect(Utils.actionState()).toBe("waiting_scan");
-
-    // Retrying [C] now conflicts with [D].
-    await Utils.clickPaymentline({ name: Utils.STICKER_1, nth: 3 });
+    expect(order1.getSelectedPaymentline()).toBe(lineC);
     await Utils.clickRetryButton();
-    expect(await Utils.dialogBody()).toInclude(STICKER_BUSY);
-    await Utils.confirmDialog();
-    expect(Utils.actionState()).toBe("failed");
+    expect(Utils.actionState()).toBe("waiting_scan");
+    expect(Utils.countPaymentlines()).toBe(3);
 
     // [E] takes the second sticker.
     await Utils.clickPaymentMethod(Utils.STICKER_2, true);
@@ -102,7 +98,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
 
     // Cancelling [E] on the first order frees the sticker for the second one.
     await Utils.clickFloatingOrder(order1.getName());
-    await Utils.clickPaymentline({ name: Utils.STICKER_2, nth: 5 });
+    await Utils.clickPaymentline({ name: Utils.STICKER_2, nth: 4 });
     await Utils.clickCancelButton();
     expect(Utils.actionState()).toBe("failed");
 
@@ -113,7 +109,7 @@ test("bancontact_pay_can_send_request: a sticker handles a single payment at a t
 
     // Retrying [E] is now refused because of the second order.
     await Utils.clickFloatingOrder(order1.getName());
-    await Utils.clickPaymentline({ name: Utils.STICKER_2, nth: 5 });
+    await Utils.clickPaymentline({ name: Utils.STICKER_2, nth: 4 });
     await Utils.clickRetryButton();
     expect(await Utils.dialogBody()).toInclude(STICKER_BUSY);
     await Utils.confirmDialog();
