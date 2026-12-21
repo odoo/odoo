@@ -1846,10 +1846,11 @@ class HrLeave(models.Model):
         """Write on time off requests, keeping their resource leave in sync.
 
         Changing the state checks :meth:`_check_approval_update`. Leaving the ``'validate'``
-        state removes the resource leave and reverses the time rule allocation credits; changing
-        the dates or the type of a validated request amends its resource leave
-        (:meth:`_amend_resource_leave_dates`). Users who are not officers cannot modify started
-        or cancelled requests.
+        state removes the resource leave and reverses the time rule allocation credits. Changing
+        the dates or the employee of a validated request also reverses them, unless the context
+        has ``skip_time_rules``, as the time rules give them again. Changing the dates or the type
+        of a validated request amends its resource leave (:meth:`_amend_resource_leave_dates`).
+        Users who are not officers cannot modify started or cancelled requests.
         """
         values = vals
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user') or self.env.su
@@ -1866,6 +1867,14 @@ class HrLeave(models.Model):
         if validated_leaves and state_invalidated:
             validated_leaves._remove_resource_leave()
             # Preserve allocation reversal logic from existing codebase
+            self.env['hr.time.rule']._reverse_allocation_credits('hr.leave', validated_leaves.ids)
+        elif (
+            validated_leaves
+            and not self.env.context.get('skip_time_rules')
+            and {'date_from', 'date_to', 'employee_id'} & values.keys()
+        ):
+            # The time rules run again on the new dates or employee. Reverse the credits first,
+            # so that only the credits of the new values remain.
             self.env['hr.time.rule']._reverse_allocation_credits('hr.leave', validated_leaves.ids)
 
         employee_id = values.get('employee_id', False)

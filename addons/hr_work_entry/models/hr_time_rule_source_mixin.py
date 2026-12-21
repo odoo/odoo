@@ -72,15 +72,65 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         raise NotImplementedError
 
     def _on_sources_collected(self, sources):
-        """Hook called with the sources of a batch before the rules are evaluated on them.
+        """Hook called after the rules are evaluated, with the sources whose result is computed again.
 
-        ``hr_holidays`` reverses the allocation credits previously logged on these sources, so the
-        evaluation starts from a clean state.
+        See :meth:`_get_time_rule_sources_computed_again`. ``hr_holidays`` reverses the allocation
+        credits of these sources, which the result gives again.
 
         :param sources: records of this model
         """
         # overriden in hr_holidays
         pass
+
+    def _get_time_rule_outputs_kept(self, excess, active_iv):
+        """Return the excess outputs of ``excess`` that their rule gives back as they are.
+
+        The rule that made them takes them again whole and gives them their type, so they are left
+        as they are. ``hr_holidays`` only keeps those still holding their allocation credits.
+
+        :param dict excess: ``{employee: {source: [_Iv]}}``
+        :param dict active_iv: ``{employee: {source: Intervals}}``
+        :rtype: recordset of this model
+        """
+        kept = self.browse()
+        for employee, by_source in excess.items():
+            for source, intervals in by_source.items():
+                hours = sum((iv.end - iv.start).total_seconds() for iv in intervals) / 3600
+                if (
+                    all(iv.rule == source.time_rule_id and iv.wet == source.work_entry_type_id for iv in intervals)
+                    and abs(hours - sum_intervals(active_iv[employee][source])) < 1e-6
+                ):
+                    kept |= source
+        return kept
+
+    def _get_time_rule_sources_computed_again(self, rules, excess):
+        """Return the sources among ``self`` whose result the evaluation computes again.
+
+        These are the records no rule has reclassified, the deficit outputs of the evaluated rules,
+        and the excess outputs of the evaluated rules that their rule or an earlier one takes
+        again, even if a later rule takes them over. The other excess outputs keep their result,
+        to which the later rules add theirs.
+
+        :param rules: the evaluated ``hr.time.rule`` records
+        :param dict excess: ``{employee: {source: [_Iv]}}``
+        :rtype: recordset of this model
+        """
+        taken_by = defaultdict(set)
+        for by_source in excess.values():
+            for source, intervals in by_source.items():
+                taken_by[source].update(rule for iv in intervals for rule in iv.acc | {iv.rule})
+
+        def computed_again(source):
+            rule = source.time_rule_id
+            if not rule:
+                return True
+            if rule not in rules:
+                return False
+            if rule.threshold_operator == 'less_than':
+                return True
+            return any((taker.sequence, taker.id) <= (rule.sequence, rule.id) for taker in taken_by[source])
+
+        return self.filtered(computed_again)
 
     def _get_pipeline_intervals_local(self, schedule):
         """Return the segments of the record that enter the pipeline.
@@ -249,10 +299,12 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
         return merged
 
     def _collect_time_rule_outputs(self, rules, ranges_by_employee):
-        """Evaluate ``rules`` on the sources of each employee's date range; nothing is written.
+        """Evaluate ``rules`` on the sources of each employee's date range and return the result to apply.
 
-        Employees sharing the same range are evaluated in one ``_evaluate_rules`` call, after
-        :meth:`_on_sources_collected`.
+        Employees sharing the same range are evaluated in one ``_evaluate_rules`` call. The outputs
+        their rule gives back as they are (:meth:`_get_time_rule_outputs_kept`) are left out of the
+        result, then :meth:`_on_sources_collected` is called on the sources whose result is
+        computed again.
 
         :param rules: ``hr.time.rule`` records
         :param dict ranges_by_employee: ``{employee: (date_from, date_to)}``, dates in the
@@ -286,8 +338,10 @@ class HrTimeRuleSourceMixin(models.AbstractModel):
             if not sources:
                 continue
 
-            self._on_sources_collected(sources)
             excess, deficit, active_iv = rules._evaluate_rules(sources, start_dt, datetime.combine(date_to, time.min))
+            for output in sources._get_time_rule_outputs_kept(excess, active_iv):
+                del excess[output.employee_id][output]
+            self._on_sources_collected(sources._get_time_rule_sources_computed_again(rules, excess))
 
             for emp, by_src in excess.items():
                 for src, items in by_src.items():
