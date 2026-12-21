@@ -31,6 +31,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'l10n_cn_output_vat_offset_journal_id': 'general',
                 'l10n_cn_output_vat_offset_account_id': 'l10n_cn_common_account_22210103',
                 'tax_calculation_rounding_method': 'round_per_line',
+                'account_price_include': 'tax_included',
             },
         }
 
