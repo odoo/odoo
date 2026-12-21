@@ -57,4 +57,4 @@ class AbaPaywayController(http.Controller):
             )
             payment_utils.verify_signature(received_signature, expected_signature)
             tx_sudo._record(data)
-        return request.make_json_response({})
+        return request.make_json_response("")

@@ -26,6 +26,7 @@ class TestPaymentTransaction(AbaPaywayCommon):
         reference = self.env["payment.transaction"]._compute_reference(self.provider.code)
         self.assertLessEqual(len(reference), 20)
 
+    @freeze_time("2011-11-02 12:00:21")
     def test_no_item_missing_from_rendering_values(self):
         """Test that the rendered values are conform to the transaction fields."""
         tx = self._create_transaction("redirect")
@@ -45,7 +46,7 @@ class TestPaymentTransaction(AbaPaywayCommon):
                     "/api/payment-gateway/v1/payments/purchase",
                 ),
                 "url_params": {
-                    "req_time": tx.create_date.strftime("%Y%m%d%H%M%S"),
+                    "req_time": "20111102120021",
                     "merchant_id": self.provider.aba_payway_merchant_id,
                     "tran_id": tx.reference,
                     "payment_option": const.PAYMENT_METHODS_MAPPING["card"],
@@ -135,8 +136,7 @@ class TestPaymentTransaction(AbaPaywayCommon):
         tx = self._create_transaction("redirect")
         amount_data = tx._extract_amount_data(self.webhook_payment_data)
         self.assertDictEqual(
-            amount_data,
-            {"amount": tx.amount, "currency_code": tx.currency_id.name, "precision_digits": 0},
+            amount_data, {"amount": tx.amount, "currency_code": tx.currency_id.name}
         )
 
     def test_apply_updates_sets_provider_reference(self):

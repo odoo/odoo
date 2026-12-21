@@ -53,7 +53,7 @@ class PaymentProvider(models.Model):
                 lambda c: c.name not in const.SUPPORTED_CURRENCIES
             ):
                 raise ValidationError(
-                    self.env._(
+                    provider.env._(
                         "ABA PayWay only supports the following currencies: %s",
                         ", ".join(const.SUPPORTED_CURRENCIES),
                     )
@@ -69,6 +69,13 @@ class PaymentProvider(models.Model):
         return const.DEFAULT_PAYMENT_METHOD_CODES
 
     # === BUSINESS METHODS === #
+
+    def _get_currency_decimals(self, currency):
+        """Override of `payment` to apply ABA PayWay's exceptions to the ISO 4217 decimals."""
+        if self.code != "aba_payway":
+            return super()._get_currency_decimals(currency)
+
+        return const.CURRENCY_DECIMALS.get(currency.name, super()._get_currency_decimals(currency))
 
     def _aba_payway_get_api_url(self):
         """Return the URL of the API corresponding to the provider's state.

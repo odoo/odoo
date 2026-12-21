@@ -15,6 +15,10 @@ class TestPaymentProvider(AbaPaywayCommon):
         )
         self.assertNotIn(self.provider, available_providers)
 
+    def test_khr_amounts_have_no_decimals(self):
+        """Test that KHR amounts have no decimals, unlike what ISO 4217 specifies."""
+        self.assertEqual(self.provider._get_currency_decimals(self.currency), 0)
+
     def test_signature_calculation_for_outgoing_data(self):
         """Test that the calculated signature matches the expected signature for outgoing data."""
         calculated_signature = self.provider._aba_payway_calculate_signature({

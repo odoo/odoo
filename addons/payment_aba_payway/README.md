@@ -2,7 +2,7 @@
 
 ## Technical details
 
-API: [eCommerce Checkout API](https://developer.payway.com.kh/ecommerce-checkout-3158159f0)
+API: [eCommerce Checkout API](https://developer.payway.com.kh/ecommerce-checkout/overview)
 version `1`
 
 This module integrates ABA PayWay using the redirect payment flow. When the customer proceeds with
@@ -20,8 +20,8 @@ without any additional API request.
 As webhook notifications are only sent to whitelisted domains and their delivery is not
 guaranteed, the customer is redirected to a return route (the `continue_success_url` of the purchase
 request) after a successful payment, where the status of the transaction is fetched with the
-[Check transaction API](https://developer.payway.com.kh/check-transaction-14530826e0), unless the
-webhook notification was already received.
+[Check transaction API](https://developer.payway.com.kh/ecommerce-checkout/check-transaction),
+unless the webhook notification was already received.
 
 ABA PayWay never reports unpaid transactions as failed: no webhook notification is sent for declined
 payments, and declined or expired transactions keep the pending status (`2`). The hosted checkout
@@ -48,13 +48,13 @@ expired payment, so abandoned transactions remain in draft.
 
 ## Testing instructions
 
-https://developer.payway.com.kh/ecommerce-checkout-3158159f0
+https://developer.payway.com.kh/ecommerce-checkout/overview
 
 Sandbox credentials are sent by email after registering on
 https://sandbox.payway.com.kh/register-sandbox/. The domain of the Odoo instance must be
 whitelisted in the merchant profile for the webhook notifications to be sent.
 
-Test cards: https://developer.payway.com.kh/resources-3305682f0
+Test cards: https://developer.payway.com.kh/resources/overview
 
 - Successful payment: `5156 8399 3770 6777`, expiry `01/30`, CVV `993`
 - Declined payment: `4156 8399 3770 6777`, expiry `01/30`, CVV `993`

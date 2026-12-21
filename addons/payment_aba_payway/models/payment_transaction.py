@@ -8,7 +8,6 @@ from odoo.tools import float_round
 from odoo.tools.urls import urljoin
 
 from odoo.addons.payment import utils as payment_utils
-from odoo.addons.payment.const import CURRENCY_MINOR_UNITS
 from odoo.addons.payment.logging import get_payment_logger
 from odoo.addons.payment_aba_payway import const
 
@@ -58,13 +57,9 @@ class PaymentTransaction(models.Model):
             return super()._get_specific_rendering_values(processing_values)
 
         base_url = self.provider_id.get_base_url()
-        decimal_places = const.CURRENCY_DECIMALS.get(
-            self.currency_id.name, CURRENCY_MINOR_UNITS.get(self.currency_id.name)
-        )
+        decimal_places = self.provider_id._get_currency_decimals(self.currency_id)
         url_params = {
-            "req_time": self.create_date.strftime("%Y%m%d%H%M%S"),
-            "merchant_id": self.provider_id.aba_payway_merchant_id,
-            "tran_id": self.reference,
+            **self._aba_payway_prepare_base_payload(),
             "payment_option": const.PAYMENT_METHODS_MAPPING.get(
                 self.payment_method_code, self.payment_method_code
             ),
@@ -83,11 +78,24 @@ class PaymentTransaction(models.Model):
         }
         url_params["hash"] = self.provider_id._aba_payway_calculate_signature(url_params)
         return {
-            "api_url": urljoin(
-                self.provider_id._aba_payway_get_api_url(),
-                "/api/payment-gateway/v1/payments/purchase",
+            "api_url": self.provider_id._build_request_url(
+                "/api/payment-gateway/v1/payments/purchase"
             ),
             "url_params": url_params,
+        }
+
+    def _aba_payway_prepare_base_payload(self):
+        """Prepare the fields common to the payloads of all requests to ABA PayWay.
+
+        Note: self.ensure_one()
+
+        :return: The base payload.
+        :rtype: dict
+        """
+        return {
+            "req_time": fields.Datetime.now().strftime("%Y%m%d%H%M%S"),
+            "merchant_id": self.provider_id.aba_payway_merchant_id,
+            "tran_id": self.reference,
         }
 
     def _aba_payway_sync_from_provider(self):
@@ -133,11 +141,7 @@ class PaymentTransaction(models.Model):
         :return: The request payload.
         :rtype: dict
         """
-        payload = {
-            "req_time": fields.Datetime.now().strftime("%Y%m%d%H%M%S"),
-            "merchant_id": self.provider_id.aba_payway_merchant_id,
-            "tran_id": self.reference,
-        }
+        payload = self._aba_payway_prepare_base_payload()
         payload["hash"] = self.provider_id._aba_payway_calculate_signature(
             payload, keys=const.TRANSACTION_REQUEST_SIGNATURE_KEYS
         )
@@ -158,11 +162,9 @@ class PaymentTransaction(models.Model):
 
         # The original amount and currency are those of the payment request, before any discount
         # or currency conversion applied by ABA PayWay
-        currency_code = payment_data.get("original_currency")
         return {
             "amount": float(payment_data.get("original_amount", 0)),
-            "currency_code": currency_code,
-            "precision_digits": const.CURRENCY_DECIMALS.get(currency_code),
+            "currency_code": payment_data.get("original_currency"),
         }
 
     def _apply_updates(self, payment_data):

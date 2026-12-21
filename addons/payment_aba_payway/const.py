@@ -8,7 +8,8 @@ PAYMENT_RETURN_ROUTE = "/payment/aba_payway/return"
 # Route for ABA PayWay webhook notifications
 WEBHOOK_ROUTE = "/payment/aba_payway/webhook"
 
-# The currencies supported by ABA PayWay, in ISO 4217 format
+# The currencies supported by ABA PayWay, in ISO 4217 format.
+# See https://developer.payway.com.kh/ecommerce-checkout/purchase.
 SUPPORTED_CURRENCIES = ("KHR", "USD")
 
 # ABA PayWay-specific mapping of currency codes in ISO 4217 format to the number of decimals.
@@ -40,7 +41,7 @@ PAYMENT_TYPES_MAPPING = frozendict({
 })
 
 # Mapping of transaction states to ABA PayWay payment status codes.
-# See https://developer.payway.com.kh/check-transaction-14530826e0.
+# See https://developer.payway.com.kh/ecommerce-checkout/check-transaction.
 PAYMENT_STATUS_MAPPING = frozendict({"done": ("0",), "cancel": ("7",), "error": ("3",)})
 
 # The payment status code returned by the check transaction API for transactions not paid yet,
