@@ -38,11 +38,17 @@
             <BuilderButton label.translate="Normal" title.translate="Normal picture" classAction="'s_blog_posts_post_picture_size_default'"/>
         </BuilderButtonGroup>
     </BuilderRow>
+    <BuilderRow label.translate="Border" preview="false" t-if="!!this.showBorderOption()">
+        <BuilderCheckbox id="'border_opt'" action="'customizeTemplate'" actionParam="'blog_posts_post_borderless_active'" inverseAction="true"/>
+    </BuilderRow>
     <BuilderRow label.translate="Author" preview="false">
         <BuilderCheckbox id="'author_opt'" action="'customizeTemplate'" actionParam="'blog_posts_post_author_active'"/>
     </BuilderRow>
     <BuilderRow label.translate="Teaser" preview="false" t-if="!!this.showTeaserOption()">
         <BuilderCheckbox id="'teaser_opt'" action="'customizeTemplate'" actionParam="'blog_posts_post_teaser_active'"/>
+    </BuilderRow>
+    <BuilderRow label.translate="Show Tags" preview="false" t-if="!!this.showTagsOption()">
+        <BuilderCheckbox id="'tags_opt'" action="'customizeTemplate'" actionParam="'blog_posts_post_tags_active'"/>
     </BuilderRow>
     <BuilderRow label.translate="Date" preview="false" t-if="!!this.showDateOption()">
         <BuilderCheckbox id="'date_opt'" action="'customizeTemplate'" actionParam="'blog_posts_post_date_active'"/>

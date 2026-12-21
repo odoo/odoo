@@ -27,8 +27,21 @@ export class DynamicSnippetBlogPostsOption extends BaseOptionComponent {
     showTeaserOption() {
         return [
             "website_blog.dynamic_filter_template_blog_post_list",
+            "website_blog.dynamic_filter_template_blog_post_horizontal",
             "website_blog.dynamic_filter_template_blog_post_card",
         ].includes(this.templateKeyState.templateKey);
+    }
+    showTagsOption() {
+        return [
+            "website_blog.dynamic_filter_template_blog_post_horizontal",
+            "website_blog.dynamic_filter_template_blog_post_card",
+        ].includes(this.templateKeyState.templateKey);
+    }
+    showBorderOption() {
+        return (
+            this.templateKeyState.templateKey ===
+            "website_blog.dynamic_filter_template_blog_post_card"
+        );
     }
     showDateOption() {
         return [
