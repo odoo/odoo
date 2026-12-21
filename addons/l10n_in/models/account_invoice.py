@@ -21,6 +21,9 @@ EDI_CANCEL_REASON = {
     '3': "Order Cancelled",
     '4': "Others",
 }
+# GSTR sections of the supplies for which the recipient raises a self invoice under RCM,
+# and of the credit and debit notes on them
+SELF_INVOICE_GSTR_SECTIONS = ('purchase_b2c_rcm', 'purchase_cdnur_rcm', 'purchase_imp_services')
 _logger = logging.getLogger(__name__)
 
 
@@ -235,7 +238,9 @@ class AccountMove(models.Model):
         'company_id.l10n_in_hsn_code_digit',
         'invoice_line_ids.tax_ids',
         'commercial_partner_id.l10n_in_pan_entity_id',
-        'invoice_line_ids.price_total'
+        'invoice_line_ids.price_total',
+        'journal_id.is_self_billing',
+        'invoice_line_ids.l10n_in_gstr_section',
     )
     def _compute_l10n_in_warning(self):
         indian_invoice = self.filtered(lambda m: m.country_code == 'IN' and m.move_type != 'entry')
@@ -246,6 +251,22 @@ class AccountMove(models.Model):
             company = move.company_id
             action_name = _("Journal Item(s)")
             action_text = _("View Journal Item(s)")
+            if (
+                move.journal_id.is_self_billing
+                and move.is_purchase_document(include_receipts=True)
+                and any(
+                    line.l10n_in_gstr_section not in SELF_INVOICE_GSTR_SECTIONS
+                    for line in move.invoice_line_ids
+                    if line.display_type == 'product' and line._origin
+                )
+            ):
+                warnings['invalid_self_invoice'] = {
+                    'message': _(
+                        "This bill does not meet the Self Invoice conditions: it should be from an unregistered "
+                        "or overseas vendor, with reverse charge (RCM) GST taxes on all its lines.",
+                    ),
+                }
+
             if company.l10n_in_tcs_feature or company.l10n_in_tds_feature:
                 invalid_tax_lines = move._get_l10n_in_invalid_tax_lines()
                 if company.l10n_in_tcs_feature and invalid_tax_lines:
