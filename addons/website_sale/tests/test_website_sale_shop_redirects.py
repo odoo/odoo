@@ -97,6 +97,64 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
                 response = self.url_open(url, allow_redirects=False)
                 self.assertURLEqual(response.headers.get('Location'), location)
 
+    def test_website_sale_shop_redirects_invalid_params(self):
+        self.env.ref('website_sale.filter_products_tags').active = True
+        category = self.env['product.public.category'].create({'name': "Category"})
+        attribute = self.env['product.attribute'].create({
+            'name': "Color",
+            'value_ids': [Command.create({'name': "Red"}), Command.create({'name': "Blue"})],
+        })
+        red, blue = attribute.value_ids
+        tag = self.env['product.tag'].create({'name': "Tag"})
+        product = self.env['product.template'].create({
+            'name': "Test product",
+            'public_categ_ids': [Command.link(category.id)],
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set(attribute.value_ids.ids)],
+            })],
+            'product_tag_ids': [Command.link(tag.id)],
+            'website_published': True,
+        })
+
+        slug = self.env['ir.http']._slug
+        product_url = f'/shop/{slug(product)}'
+        attribute_values = f'{attribute.id}-{red.id}'
+        # %C2%B2 is '²', which `str.isdigit` accepts but `int` doesn't.
+        for url, location, code in (
+            ('/shop?category=abc&search=desk', '/shop?search=desk', 301),
+            ('/shop?category=%C2%B2&order=list_price+desc', '/shop?order=list_price+desc', 301),
+            (f'{product_url}?category=abc', product_url, 301),
+            (f'/shop/product/{slug(product)}?category=%C2%B2', product_url, 301),
+            (
+                f'{product_url}?pricelist=0&category={category.id}',
+                f'/shop/category/{slug(category)}',
+                303,
+            ),
+            # The order could become valid, e.g. for another user or with a new field.
+            ('/shop?order=abc&search=desk', '/shop?search=desk', 302),
+            ('/shop?order=name%3Bdrop', '/shop', 302),
+            (
+                f'/shop?attribute_values={attribute_values},abc,%C2%B2&attribute_values=%C2%B2-1',
+                f'/shop?attribute_values={attribute_values}',
+                301,
+            ),
+            (
+                f'{product_url}?attribute_values={red.id},{blue.id},abc,%C2%B2',
+                f'{product_url}?attribute_values={red.id},{blue.id}',
+                301,
+            ),
+            (f'{product_url}?attribute_values=abc', product_url, 301),
+            (f'/shop?tags={tag.id},abc,%C2%B2', f'/shop?tags={tag.id}', 301),
+            ('/shop?category=abc&order=abc&attribute_values=abc&tags=abc', '/shop', 302),
+        ):
+            with self.subTest(url=url):
+                response = self.url_open(url, allow_redirects=False)
+                self.assertEqual(response.status_code, code)
+                self.assertURLEqual(response.headers.get('Location'), location)
+                response = self.url_open(location, allow_redirects=False)
+                self.assertEqual(response.status_code, 200, "The valid values should be kept.")
+
     def test_ecommerce_product_page_url_unpublished_product(self):
         # Unpublished products should be hidden and return a 404.
         accessory_product = self.env['product.template'].create({
