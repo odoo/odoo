@@ -12,16 +12,16 @@ the Odoo payment form.
 
 The purchase request is signed with HMAC-SHA512 using the merchant's API key. Once the payment is
 completed, ABA PayWay sends a webhook notification to the `return_url` of the purchase request. The
-notification includes the payment details (original amount and currency, payment type, approval
-code...), and its signature (HMAC-SHA512 over all the values sorted by key) is included in the
-`X-PayWay-HMAC-SHA512` header. The payment data are processed directly from the notification,
-without any additional API request.
+notification only includes the reference, the status and the approval code of the transaction, and
+its signature (HMAC-SHA512 over all the values sorted by key) is included in the
+`X-PayWay-HMAC-SHA512` header. Once the signature is verified, the payment data (status and
+original amount) are fetched with the
+[Check transaction API](https://developer.payway.com.kh/ecommerce-checkout/check-transaction).
 
 As webhook notifications are only sent to whitelisted domains and their delivery is not
 guaranteed, the customer is redirected to a return route (the `continue_success_url` of the purchase
-request) after a successful payment, where the status of the transaction is fetched with the
-[Check transaction API](https://developer.payway.com.kh/ecommerce-checkout/check-transaction),
-unless the webhook notification was already received.
+request) after a successful payment, where the payment data are fetched the same way, unless the
+webhook notification was already received.
 
 ABA PayWay never reports unpaid transactions as failed: no webhook notification is sent for declined
 payments, and declined or expired transactions keep the pending status (`2`). The hosted checkout
@@ -33,10 +33,10 @@ expired payment, so abandoned transactions remain in draft.
 - Redirect payment flow
 - Webhook notifications
 - Multiple payment methods:
-  - ABA KHQR (ABA Pay and other KHQR member banks)
-  - Credit/debit card (Visa, Mastercard, JCB, UnionPay)
-  - Alipay
-  - WeChat Pay
+    - ABA KHQR (ABA Pay and other KHQR member banks)
+    - Credit/debit card (Visa, Mastercard, JCB, UnionPay)
+    - Alipay
+    - WeChat Pay
 - Multi-currency support for `KHR` and `USD`
 
 ## Not implemented features
@@ -45,6 +45,11 @@ expired payment, so abandoned transactions remain in draft.
 - Manual capture
 - Refunds
 - Tokenization
+
+## Module history
+
+- `20.2`
+    - The first version of the module is merged. odoo/odoo#237290
 
 ## Testing instructions
 

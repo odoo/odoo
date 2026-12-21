@@ -21,12 +21,14 @@ class AbaPaywayController(http.Controller):
 
         :param dict data: The transaction reference (`tran_id`) embedded in the return URL.
         :return: A redirection to the payment status page.
-        :rtype: Response
+        :rtype: odoo.http.Response
         """
         _logger.info("Handling redirection from ABA PayWay with data:\n%s", pprint.pformat(data))
         tx_sudo = self.env["payment.transaction"].sudo()._search_by_reference("aba_payway", data)
         if tx_sudo and tx_sudo.state == "draft" and not tx_sudo.payment_data_ids:
-            tx_sudo._aba_payway_sync_from_provider()
+            payment_data = tx_sudo._aba_payway_query_transaction_data()
+            if payment_data:
+                tx_sudo._record(payment_data)
         return request.redirect("/payment/status")
 
     @http.route(
@@ -38,13 +40,16 @@ class AbaPaywayController(http.Controller):
         save_session=False,
     )
     def aba_payway_webhook(self):
-        """Process the payment data sent by ABA PayWay to the webhook.
+        """Fetch the payment data from ABA PayWay after a webhook notification.
+
+        The notification only carries the reference, the status and the approval code of the
+        transaction, so the payment data are fetched with the check transaction API.
 
         The route is flagged with `save_session=False` to prevent Odoo from assigning a new session
         to the user.
 
         :return: An empty JSON response to acknowledge the notification.
-        :rtype: Response
+        :rtype: odoo.http.Response
         """
         data = request.get_json_data()
         _logger.info("Notification received from ABA PayWay with data:\n%s", pprint.pformat(data))
@@ -56,5 +61,7 @@ class AbaPaywayController(http.Controller):
                 data, keys=sorted(data)
             )
             payment_utils.verify_signature(received_signature, expected_signature)
-            tx_sudo._record(data)
+            payment_data = tx_sudo._aba_payway_query_transaction_data()
+            if payment_data:
+                tx_sudo._record(payment_data)
         return request.make_json_response("")

@@ -2,10 +2,8 @@
 
 from odoo.tools import frozendict
 
-# Route to which the customer is redirected after a successful payment
+# Routes for ABA PayWay redirection and webhook
 PAYMENT_RETURN_ROUTE = "/payment/aba_payway/return"
-
-# Route for ABA PayWay webhook notifications
 WEBHOOK_ROUTE = "/payment/aba_payway/webhook"
 
 # The currencies supported by ABA PayWay, in ISO 4217 format.
@@ -17,11 +15,12 @@ SUPPORTED_CURRENCIES = ("KHR", "USD")
 CURRENCY_DECIMALS = frozendict({"KHR": 0})
 
 # The codes of the default primary payment methods to activate
-DEFAULT_PAYMENT_METHOD_CODES = {"aba_khqr", "alipay", "card", "wechat_pay"}
+DEFAULT_PAYMENT_METHOD_CODES = frozenset({"aba_khqr", "card"})
 
 # Mapping of payment method codes to ABA PayWay payment options
 PAYMENT_METHODS_MAPPING = frozendict({
     "aba_khqr": "abapay_khqr",
+    "alipay": "alipay",
     "card": "cards",
     "wechat_pay": "wechat",
 })
@@ -48,21 +47,20 @@ PAYMENT_STATUS_MAPPING = frozendict({"done": ("0",), "cancel": ("7",), "error": 
 # e.g., when the return route is reached before the payment is completed
 UNPAID_PAYMENT_STATUS = "2"
 
-# The keys of the purchase request to include in the signature, in the order in which they must be
-# concatenated
-PURCHASE_SIGNATURE_KEYS = (
-    "req_time",
-    "merchant_id",
-    "tran_id",
-    "amount",
-    "payment_option",
-    "return_url",
-    "continue_success_url",
-    "currency",
-    "lifetime",
-    "skip_success_page",
-)
-
-# The keys of the check transaction request to include in the signature, in the order in which they
-# must be concatenated
-TRANSACTION_REQUEST_SIGNATURE_KEYS = ("req_time", "merchant_id", "tran_id")
+# The keys of the outgoing requests to include in the signature, in the order in which they must be
+# concatenated. Incoming notifications are signed over all their keys, sorted.
+SIGNATURE_KEYS = frozendict({
+    "purchase": (
+        "req_time",
+        "merchant_id",
+        "tran_id",
+        "amount",
+        "payment_option",
+        "return_url",
+        "continue_success_url",
+        "currency",
+        "lifetime",
+        "skip_success_page",
+    ),
+    "check_transaction": ("req_time", "merchant_id", "tran_id"),
+})

@@ -35,27 +35,29 @@ class PaymentProvider(models.Model):
 
     def _get_supported_currencies(self):
         """Override of `payment` to return the supported currencies."""
-        if self.code != "aba_payway":
-            return super()._get_supported_currencies()
-
-        return (
-            super()
-            ._get_supported_currencies()
-            .filtered(lambda c: c.name in const.SUPPORTED_CURRENCIES)
-        )
+        supported_currencies = super()._get_supported_currencies()
+        if self.code == "aba_payway":
+            supported_currencies = supported_currencies.filtered(
+                lambda c: c.name in const.SUPPORTED_CURRENCIES
+            )
+        return supported_currencies
 
     # === CONSTRAINT METHODS === #
 
-    @api.constrains("available_currency_ids")
-    def _check_currency_is_supported(self):
+    @api.constrains("code", "available_currency_ids")
+    def _check_aba_payway_currency_is_supported(self):
         for provider in self.filtered(lambda p: p.code == "aba_payway"):
+            if not provider.available_currency_ids:
+                raise ValidationError(
+                    provider.env._("At least one currency must be selected for ABA PayWay.")
+                )
             if provider.available_currency_ids.filtered(
                 lambda c: c.name not in const.SUPPORTED_CURRENCIES
             ):
                 raise ValidationError(
                     provider.env._(
                         "ABA PayWay only supports the following currencies: %s",
-                        ", ".join(const.SUPPORTED_CURRENCIES),
+                        const.SUPPORTED_CURRENCIES,
                     )
                 )
 
@@ -63,6 +65,7 @@ class PaymentProvider(models.Model):
 
     def _get_default_payment_method_codes(self):
         """Override of `payment` to return the default payment method codes."""
+        self.ensure_one()
         if self.code != "aba_payway":
             return super()._get_default_payment_method_codes()
 
@@ -77,17 +80,7 @@ class PaymentProvider(models.Model):
 
         return const.CURRENCY_DECIMALS.get(currency.name, super()._get_currency_decimals(currency))
 
-    def _aba_payway_get_api_url(self):
-        """Return the URL of the API corresponding to the provider's state.
-
-        :return: The API URL.
-        :rtype: str
-        """
-        if self.is_live:
-            return "https://checkout.payway.com.kh"
-        return "https://checkout-sandbox.payway.com.kh"
-
-    def _aba_payway_calculate_signature(self, data, keys=const.PURCHASE_SIGNATURE_KEYS):
+    def _aba_payway_calculate_signature(self, data, keys):
         """Compute the signature of the provided data according to ABA PayWay's documentation.
 
         The signature is computed by concatenating the values of the data for the given keys, in
@@ -120,7 +113,19 @@ class PaymentProvider(models.Model):
         if self.code != "aba_payway":
             return super()._build_request_url(endpoint, **kwargs)
 
-        return urljoin(self._aba_payway_get_api_url(), endpoint)
+        if self.is_live:
+            api_url = "https://checkout.payway.com.kh"
+        else:
+            api_url = "https://checkout-sandbox.payway.com.kh"
+        return urljoin(api_url, endpoint)
+
+    def _parse_response_error(self, response):
+        """Override of `payment` to parse the error message."""
+        if self.code != "aba_payway":
+            return super()._parse_response_error(response)
+
+        status = response.json().get("status", {})
+        return f"{status.get('message')} ({status.get('code')})"
 
     def _parse_response_content(self, response, **kwargs):
         """Override of `payment` to parse the response content."""
@@ -136,11 +141,3 @@ class PaymentProvider(models.Model):
                 )
             )
         return response_content
-
-    def _parse_response_error(self, response):
-        """Override of `payment` to parse the error message."""
-        if self.code != "aba_payway":
-            return super()._parse_response_error(response)
-
-        status = response.json().get("status", {})
-        return f"{status.get('message')} ({status.get('code')})"

@@ -60,9 +60,7 @@ class PaymentTransaction(models.Model):
         decimal_places = self.provider_id._get_currency_decimals(self.currency_id)
         url_params = {
             **self._aba_payway_prepare_base_payload(),
-            "payment_option": const.PAYMENT_METHODS_MAPPING.get(
-                self.payment_method_code, self.payment_method_code
-            ),
+            "payment_option": const.PAYMENT_METHODS_MAPPING[self.payment_method_code],
             "amount": str(float_round(self.amount, decimal_places, rounding_method="DOWN")),
             "currency": self.currency_id.name,
             "return_url": urljoin(base_url, const.WEBHOOK_ROUTE),
@@ -70,13 +68,15 @@ class PaymentTransaction(models.Model):
             "continue_success_url": urljoin(
                 base_url, f"{const.PAYMENT_RETURN_ROUTE}?{url_encode({'tran_id': self.reference})}"
             ),
-            # Use the checkout service rather than the QR payment API.
+            # Use the checkout service rather than the QR payment API
             "payment_gate": "0",
-            # Prevent the payment of abandoned transactions, which remain payable for 30 days
+            # Limit the payment of abandoned transactions, which remain payable for 30 days
             # otherwise. The value is in minutes.
-            "lifetime": 3,
+            "lifetime": 30,
         }
-        url_params["hash"] = self.provider_id._aba_payway_calculate_signature(url_params)
+        url_params["hash"] = self.provider_id._aba_payway_calculate_signature(
+            url_params, keys=const.SIGNATURE_KEYS["purchase"]
+        )
         return {
             "api_url": self.provider_id._build_request_url(
                 "/api/payment-gateway/v1/payments/purchase"
@@ -98,8 +98,8 @@ class PaymentTransaction(models.Model):
             "tran_id": self.reference,
         }
 
-    def _aba_payway_sync_from_provider(self):
-        """Fetch the current status of the transaction from ABA PayWay and record it for processing.
+    def _aba_payway_query_transaction_data(self):
+        """Query ABA PayWay for the latest status of the transaction.
 
         Used as a fallback to the webhook when the customer returns from the checkout, as ABA PayWay
         sends webhook notifications only to whitelisted domains and their delivery is not
@@ -107,7 +107,8 @@ class PaymentTransaction(models.Model):
 
         Note: self.ensure_one()
 
-        :return: None
+        :return: The payment data, in the format of webhook notifications, if the query succeeded.
+        :rtype: dict | None
         """
         self.ensure_one()
 
@@ -119,19 +120,19 @@ class PaymentTransaction(models.Model):
             )
         except ValidationError as error:
             _logger.warning(
-                "Unable to fetch the status of transaction %s: %s", self.reference, error
+                "Failed to query ABA PayWay transaction data for %s: %s", self.reference, error
             )
-            return
+            return None
 
-        payment_data = response_content.get("data", {})
-        self._record({
+        payment_data = response_content["data"]
+        return {
             "tran_id": self.reference,
-            "status": payment_data.get("payment_status_code"),
+            "status": payment_data["payment_status_code"],
             "apv": payment_data.get("apv"),
-            "original_amount": payment_data.get("original_amount"),
+            "original_amount": payment_data["original_amount"],
             # The original currency is not returned, but it is part of the signed purchase request
             "original_currency": self.currency_id.name,
-        })
+        }
 
     def _aba_payway_prepare_check_transaction_request_payload(self):
         """Prepare the payload of the check transaction request.
@@ -143,7 +144,7 @@ class PaymentTransaction(models.Model):
         """
         payload = self._aba_payway_prepare_base_payload()
         payload["hash"] = self.provider_id._aba_payway_calculate_signature(
-            payload, keys=const.TRANSACTION_REQUEST_SIGNATURE_KEYS
+            payload, keys=const.SIGNATURE_KEYS["check_transaction"]
         )
         return payload
 
@@ -163,15 +164,14 @@ class PaymentTransaction(models.Model):
         # The original amount and currency are those of the payment request, before any discount
         # or currency conversion applied by ABA PayWay
         return {
-            "amount": float(payment_data.get("original_amount", 0)),
-            "currency_code": payment_data.get("original_currency"),
+            "amount": float(payment_data["original_amount"]),
+            "currency_code": payment_data["original_currency"],
         }
 
     def _apply_updates(self, payment_data):
         """Override of `payment` to update the transaction based on the payment data."""
         if self.provider_code != "aba_payway":
-            super()._apply_updates(payment_data)
-            return
+            return super()._apply_updates(payment_data)
 
         # Update the provider reference
         if provider_reference := payment_data.get("apv"):
@@ -185,16 +185,11 @@ class PaymentTransaction(models.Model):
         self.payment_method_id = payment_method or self.payment_method_id
 
         # Update the payment state
-        payment_status = payment_data.get("status")
-        if payment_status is None:  # Don't use a falsy check; the success status can be 0
-            self._set_error(self.env._("Received data with missing status."))
-            return
-
-        payment_status = str(payment_status)
+        payment_status = str(payment_data["status"])  # The status is sent as a string or an integer
         if payment_status == const.UNPAID_PAYMENT_STATUS:
             # The payment was not completed yet; the transaction is left in draft until the customer
             # completes the payment
-            _logger.info("Received data for unpaid transaction %s.", self.reference)
+            _logger.info("Received data for unpaid transaction %s", self.reference)
         elif payment_status in const.PAYMENT_STATUS_MAPPING["done"]:
             self._set_done()
         elif payment_status in const.PAYMENT_STATUS_MAPPING["cancel"]:
@@ -203,10 +198,8 @@ class PaymentTransaction(models.Model):
             self._set_error(self.env._("The payment was declined."))
         else:
             _logger.warning(
-                "Received data for transaction %s with invalid payment status: %s.",
-                self.reference,
+                "Received data with invalid payment status (%s) for transaction %s",
                 payment_status,
+                self.reference,
             )
-            self._set_error(
-                self.env._("Received data with invalid payment status: %s.", payment_status)
-            )
+            self._set_error(self.env._("Unknown status code: %s", payment_status))

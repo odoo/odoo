@@ -7,7 +7,6 @@ class AbaPaywayCommon(PaymentCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-
         cls.aba_payway = cls._prepare_provider(
             "aba_payway",
             update_values={
@@ -15,16 +14,17 @@ class AbaPaywayCommon(PaymentCommon):
                 "aba_payway_api_key": "aba_payway_api_key",
             },
         )
-        cls.payment_method_card = cls.aba_payway._get_pm_from_code("card")
         cls.provider = cls.aba_payway
-        cls.payment_method_id = cls.payment_method_card.id
+        cls.payment_method = cls.env.ref("payment_aba_payway.payment_method_card")
+        cls.payment_method_id = cls.payment_method.id
+        cls.payment_method_code = cls.payment_method.code
         cls.amount = 2213
         cls.currency = cls._enable_currency("KHR")
-        cls.webhook_payment_data_signature = (
+        cls.webhook_signature = (
             "UP8bu1hTc26Lmbvypcsc1victE12EIG1H29w2bRF9b4Qibl4/"
             "DWOJaasgvyRUJ+/PWqrvBSBOXpcyBnT0Irl6w=="
         )
-        cls.webhook_payment_data = {
+        cls.webhook_data = {
             "tran_id": cls.reference,
             "apv": "544415",
             "status": "0",
@@ -45,18 +45,14 @@ class AbaPaywayCommon(PaymentCommon):
             "bank_name": "ABA Bank",
             "card_source": "",
         }
+        cls.payment_data = {
+            "tran_id": cls.reference,
+            "status": 0,
+            "apv": "544415",
+            "original_amount": cls.amount,
+            "original_currency": cls.currency.name,
+        }
         cls.check_transaction_response = {
-            "data": {
-                "payment_status_code": 0,
-                "total_amount": cls.amount,
-                "original_amount": cls.amount,
-                "refund_amount": 0,
-                "discount_amount": 0,
-                "payment_amount": cls.amount,
-                "payment_currency": cls.currency.name,
-                "apv": "544415",
-                "payment_status": "APPROVED",
-                "transaction_date": "2026-08-03 13:57:20",
-            },
-            "status": {"code": "00", "message": "Success!", "tran_id": cls.reference},
+            "data": {"payment_status_code": 0, "original_amount": cls.amount, "apv": "544415"},
+            "status": {"code": "00"},
         }
