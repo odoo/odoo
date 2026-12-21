@@ -280,7 +280,7 @@ class AccountAccruedOrdersWizard(models.TransientModel):
         move = moves[0]
         order_lines_with_entries.accrual_move_ids = [Command.link(move.id)]
         reverse_moves = moves._reverse_moves(default_values_list=[{
-            'ref': _('Reversal of: %s', entry.ref),
+            'ref': entry._get_reversal_ref(entry.ref),
             'name': '/',
             'date': self.reversal_date,
             # Posted on its own date by the daily auto-post cron, not right away: it must stay

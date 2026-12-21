@@ -6076,6 +6076,14 @@ class AccountMove(models.Model):
 
         return rows
 
+    @api.model
+    def _get_reversal_ref(self, move_name, reason=None, lang=None):
+        """Reference of the reversal of `move_name`, e.g. "Reversal of: INV/2025/00001, <reason>"."""
+        env = self.with_context(lang=lang or self.env.lang).env
+        if reason:
+            return env._("Reversal of: %(move_name)s, %(reason)s", move_name=move_name, reason=reason)
+        return env._("Reversal of: %s", move_name)
+
     def _reverse_moves(self, default_values_list=None, cancel=False):
         ''' Reverse a recordset of account.move.
         If cancel parameter is true, the reconcilable or liquidity lines
