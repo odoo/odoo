@@ -1,6 +1,14 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { expect, test } from "@odoo/hoot";
-import { contains, defineModels, fields, models, mountView } from "@web/../tests/web_test_helpers";
+import { waitFor } from "@odoo/hoot-dom";
+import {
+    contains,
+    defineModels,
+    fields,
+    models,
+    mountView,
+    onRpc,
+} from "@web/../tests/web_test_helpers";
 
 class Employee extends models.Model {
     _name = "hr.employee";
@@ -109,6 +117,24 @@ test("display the avatar of the parent when there is more than one node in the s
     expect(".o_hierarchy_separator").toHaveCount(2);
     expect(".o_hierarchy_parent_node_container .o_avatar").toHaveCount(1);
     expect(".o_avatar").toHaveText("Josephine");
+});
+
+test.tags("desktop");
+test("open the avatar card of the parent node", async () => {
+    onRpc("hr.employee", "get_avatar_card_data", ({ args }) => {
+        expect.step(`get_avatar_card_data ${args[0]}`);
+        return [{ name: "Josephine" }];
+    });
+    await mountView({
+        type: "hierarchy",
+        resModel: "hr.employee",
+    });
+
+    await contains(".o_hierarchy_node_button.btn-primary").click();
+    await contains(".o_hierarchy_parent_node_container .o_avatar img").click();
+    await waitFor(".o_avatar_card");
+    expect(".o_card_user_infos > span").toHaveText("Josephine");
+    expect.verifySteps(["get_avatar_card_data 3"]);
 });
 
 test("hierarchy with a self manager employee", async () => {
