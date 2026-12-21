@@ -52,7 +52,7 @@ whenReady(() => {
             return confirmationMessage;
         }
         const pos = app.env.services.pos;
-        if (pos?.session?.state === "opening_control") {
+        if (pos?.shouldDeleteSessionOnLeave()) {
             browser.sessionStorage.setItem("pos_reload_recovery", String(pos.session.id));
             const data = JSON.stringify({
                 jsonrpc: "2.0",

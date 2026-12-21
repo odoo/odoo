@@ -105,6 +105,7 @@ export class PosStore extends Reactive {
         this.notification = notification;
         this.unwatched = markRaw({});
         this.pushOrderMutex = new Mutex();
+        this.sessionTakenOver = false;
 
         // Business data; loaded from the server at launch
         this.company_logo = null;
@@ -2054,7 +2055,7 @@ export class PosStore extends Reactive {
             this.redirectToBackend();
         }
 
-        if (this.session.state === "opening_control") {
+        if (this.shouldDeleteSessionOnLeave()) {
             const data = await this.data.call("pos.session", "delete_opening_control_session", [
                 this.session.id,
             ]);
@@ -2227,6 +2228,9 @@ export class PosStore extends Reactive {
     shouldShowOpeningControl() {
         return this.session.state == "opening_control";
     }
+    shouldDeleteSessionOnLeave() {
+        return this.session?.state === "opening_control" && !this.sessionTakenOver;
+    }
 
     /**
      * Close other tabs that contain the same pos session.
@@ -2246,6 +2250,7 @@ export class PosStore extends Reactive {
                     const msg = JSON.parse(event.newValue);
                     if (msg.message === "close_tabs" && msg.session == this.session.id) {
                         console.info("POS / Session opened in another window. EXITING POS");
+                        this.sessionTakenOver = true;
                         this.closePos();
                     }
                 }
