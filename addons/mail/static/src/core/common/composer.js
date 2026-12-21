@@ -13,6 +13,7 @@ import { RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
 import {
     onExternalClick,
     propComputed,
+    propStatic,
     useMaybePlugin,
     usePropsPlus,
     useVisible,
@@ -192,14 +193,18 @@ export class Composer extends Component {
             composer: propComputed(t.instanceOf(this.store["Composer"])),
             disabled: t.boolean().optional(),
             dropzoneRef: t.signal(t.instanceOf(HTMLElement)).optional(),
-            mode: t.selection(["compact", "normal", "extended"]).optional("normal"),
+            mode: propStatic(t.selection(["compact", "normal", "extended"]).optional("normal")),
             onCloseFullComposerCallback: t.function([t.boolean()]).optional(),
             onDiscardCallback: t.function([t.instanceOf(Event)]).optional(),
             onPostCallback: t.function([]).optional(),
             placeholder: t.string().optional(),
             sidebar: t.boolean().optional(true),
             showFullComposer: t.boolean().optional(true),
-            type: t.or([t.selection(["message", "note"]), t.literal(false)]).optional(),
+            type: propStatic(
+                t
+                    .signal(t.or([t.selection(["message", "note"]), t.literal(false)]))
+                    .optional(() => signal(undefined))
+            ),
         });
         this.composerActions = useComposerActions(this.composerActionsParams);
         this.EDIT_CLICK_TYPE = EDIT_CLICK_TYPE;
@@ -363,7 +368,7 @@ export class Composer extends Component {
             { initialRun: false }
         );
         useOnChange(
-            () => [this.readyEditor(), this.props.type],
+            () => [this.readyEditor(), this.props.type()],
             (readyEditor) => {
                 if (readyEditor) {
                     this.syncMentionsWithComposerType();
@@ -478,7 +483,7 @@ export class Composer extends Component {
             if (!partner) {
                 return undefined;
             }
-            const readonly = partner.partner_share && this.props.type === COMPOSER_TYPES.NOTE;
+            const readonly = partner.partner_share && this.props.type() === COMPOSER_TYPES.NOTE;
             return { partner, readonly };
         });
     }
@@ -505,7 +510,7 @@ export class Composer extends Component {
             allowUpload: () => this.allowUpload,
             areAllActionsDisabled: () => this.areAllActionsDisabled,
             composer: this.props.composer,
-            composerType: () => this.props.type,
+            composerType: () => this.props.type(),
             fileUploaderRef: this.fileUploaderRef,
             insertCannedResponse: (ev) => this.onClickInsertCannedResponse(ev),
             isExtended: () => this.extended,
@@ -590,7 +595,7 @@ export class Composer extends Component {
                 getSuggestionTarget: () => this.inputContainerRef(),
                 getThread: () => this.props.composer().targetThread,
                 isEditable: () => !this.isEditorReadonly && !this.isEditorDisabled,
-                isNote: () => this.props.type === COMPOSER_TYPES.NOTE,
+                isNote: () => this.props.type() === COMPOSER_TYPES.NOTE,
                 onBeforePaste: (selection, ev) => this.onPaste(ev),
                 onFocusin: this.onFocusin.bind(this),
                 onFocusout: this.onFocusout.bind(this),
@@ -717,7 +722,7 @@ export class Composer extends Component {
         if (this.props.composer().message) {
             return _t("Save editing");
         }
-        return this.props.type === "note" ? _t("Log") : _t("Send");
+        return this.props.type() === "note" ? _t("Log") : _t("Send");
     }
 
     get sendKeybinds() {
@@ -886,7 +891,7 @@ export class Composer extends Component {
         const allRecipients = isEditing
             ? message.partner_ids
             : [...this.thread.suggestedRecipients];
-        if (!isEditing && this.props.type !== "note") {
+        if (!isEditing && this.props.type() !== "note") {
             allRecipients.push(...this.thread.additionalRecipients);
             // auto-create partners:
             const newPartners = allRecipients.filter((recipient) => !recipient.partner_id);
@@ -931,21 +936,21 @@ export class Composer extends Component {
             default_model: isEditing ? message.thread.model : this.thread.model,
             default_partner_ids: isEditing
                 ? message.partner_ids.map((p) => p.id)
-                : this.props.type === "note"
+                : this.props.type() === "note"
                 ? []
                 : allRecipients
                       .filter((r) => r.recipient_type !== "cc" && r.partner_id)
                       .map((r) => r.partner_id),
             default_partner_cc_ids: isEditing
                 ? message.partner_cc_ids?.map((p) => p.id) || []
-                : this.props.type === "note"
+                : this.props.type() === "note"
                 ? []
                 : allRecipients
                       .filter((r) => r.recipient_type === "cc" && r.partner_id)
                       .map((r) => r.partner_id),
             default_res_ids: isEditing ? [message.thread.id] : [this.thread.id],
             default_subtype_xmlid:
-                this.props.type === "note" || (isEditing && message.isNote)
+                this.props.type() === "note" || (isEditing && message.isNote)
                     ? "mail.mt_note"
                     : "mail.mt_comment",
             body_contains_signature_only:
@@ -962,7 +967,7 @@ export class Composer extends Component {
                 ? message.isNote
                     ? _t("Editing note")
                     : _t("Editing message")
-                : this.props.type === "note"
+                : this.props.type() === "note"
                 ? _t("Log note")
                 : _t("Compose Email"),
             type: "ir.actions.act_window",
@@ -1080,7 +1085,7 @@ export class Composer extends Component {
         }
         // the mass mention confirmation needs the pasted mentions
         await this.editor?.shared.mention.whenMentionsChecked();
-        if (this.props.type !== "note") {
+        if (this.props.type() !== "note") {
             const allRecipients = [
                 ...this.props.composer().thread.suggestedRecipients,
                 ...this.props.composer().thread.additionalRecipients,
@@ -1145,7 +1150,7 @@ export class Composer extends Component {
         return {
             attachments: [...(this.props.composer().attachments || [])],
             emailAddSignature: this.props.composer().emailAddSignature,
-            isNote: this.props.type === "note",
+            isNote: this.props.type() === "note",
             mentionedPartners: [...(this.props.composer().mentionedPartners || [])],
             mentionedRoles: [...(this.props.composer().mentionedRoles || [])],
             cannedResponseIds: this.props.composer().cannedResponses.map((c) => c.id),

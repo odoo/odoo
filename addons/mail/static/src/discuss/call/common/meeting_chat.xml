@@ -8,7 +8,7 @@
                     <span class="o-mail-MeetingChat-pinCounter badge rounded-circle position-absolute" t-out="this.channel.pinnedMessages.length"/>
                 </button>
             </t>
-            <Thread thread="this.channel.thread" jumpPresent="this.state.jumpPresent"/>
+            <Thread thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent.signal="this.state.jumpPresent"/>
             <t t-call="mail.ChatWindow.memberTyping"/>
             <Composer
                 composer="this.channel.composer"

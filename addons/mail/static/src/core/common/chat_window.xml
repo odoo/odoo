@@ -60,7 +60,7 @@
                     <t t-component="activePanel.component" t-props="activePanel.props"/>
                 </div>
                 <t t-else="">
-                    <Thread autofocus="this.autofocusThread" thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent="this.state.jumpThreadPresent" jumpToNewMessage="this.props.chatWindow.jumpToNewMessage"/>
+                    <Thread autofocus.signal="this.autofocusThread" thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent.signal="this.state.jumpThreadPresent" jumpToNewMessage.signal="this.props.chatWindow.jumpToNewMessage"/>
                     <t t-call="mail.ChatWindow.memberTyping"/>
                     <Composer t-if="!this.channel.composerHidden" composer="this.channel.composer" autofocus="this.autofocusComposer" mode="'compact'" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="this.chatWindowContentRef" disabled="this.channel.composerDisabled"/>
                     <div t-elif="this.channel.composerHiddenText" class="bg-200 py-1 text-center d-flex fst-italic fw-bold text-muted border-top" t-ref="this.composerHiddenContainerRef">
