@@ -84,6 +84,10 @@
                                                         <t t-out="this.message.richTranslationValue"/>
                                                     </div>
                                                     <div t-elif="this.message.hasTextContent and this.message.richBody and !this.message.linkPreviewSquash" class="o-mail-Message-richBody overflow-x-auto" t-att-class="this.richBodyAttClass" t-ref="this.richBodyRef" t-out="this.maybeHighlight(this.message.richBody)"/>
+                                                    <button t-if="this.state.isBodyOverflowing and !this.messageSearch?.searchTerm()" class="o-mail-Message-readMore btn btn-link p-0" t-on-click="() => this.state.isBodyExpanded = !this.state.isBodyExpanded">
+                                                        <t t-if="this.state.isBodyExpanded">Read Less</t>
+                                                        <t t-else="">Read More</t>
+                                                    </button>
                                                     <p class="o-mail-Message-translatedFrom fst-italic text-muted small" t-if="this.message.showTranslation">
                                                         <t t-if="this.message.translationSource" t-out="this.translatedFromText"/>
                                                     </p>
