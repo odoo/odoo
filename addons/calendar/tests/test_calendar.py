@@ -492,6 +492,28 @@ class TestCalendar(SavepointCaseWithUserDemo):
         })
         self.assertTrue(set(new_partners) == set(self.event_tech_presentation.videocall_channel_id.channel_partner_ids.ids), 'new partners must be invited to the channel')
 
+    def test_discuss_videocall_recurrence_edited_by_other_user(self):
+        event = self.CalendarEvent.create({
+            "name": "Weekly Meeting",
+            "start": "2011-04-30 10:00:00",
+            "stop": "2011-04-30 11:00:00",
+            "recurrency": True,
+            "rrule_type": "weekly",
+            "sat": True,
+            "count": 2,
+        })
+        event._create_videocall_channel()
+        channel = event.videocall_channel_id
+        self.assertNotIn(self.partner_demo, channel.channel_partner_ids)
+        event.with_user(self.user_demo).write({
+            "start": "2011-04-30 09:00:00",
+            "stop": "2011-04-30 10:00:00",
+            "recurrence_update": "all_events",
+        })
+        recurrent_events = event.recurrence_id.calendar_event_ids
+        self.assertEqual(len(recurrent_events), 2)
+        self.assertEqual(recurrent_events.videocall_channel_id, channel)
+
     def test_unauthorized_user_cannot_add_attendee(self):
         """ Check that a user that doesn't have access to a private event cannot add attendees to it """
         attendee_model = self.env['calendar.attendee'].with_user(self.user_demo.id)
