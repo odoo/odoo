@@ -73,6 +73,12 @@
                 Proforma <span t-out="o._get_l10n_in_invoice_label()"/>
             </t>
         </t>
+        <t name="self_billing_credit_note_title" position="replace">
+            <t name="self_billing_credit_note_title">Vendor Credit Note</t>
+        </t>
+        <t name="self_billing_invoice_title" position="replace">
+            <t name="self_billing_invoice_title">Tax Invoice</t>
+        </t>
 
         <xpath expr="//div[@id='payment_term']" position="after">
             <t t-if="o.company_id.account_fiscal_country_id.code == 'IN' and o.company_id.l10n_in_is_gst_registered">

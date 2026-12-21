@@ -122,3 +122,28 @@ class TestGstrSection(L10nInTestInvoicingCommon):
             'with_gst_tag': 'sale_cdnur_b2cl',
             'no_tag': 'sale_out_of_scope',
         })
+
+    def test_self_invoice_warning(self):
+        self_invoice_journal = self.env['account.journal'].create({
+            'name': "Self Invoice",
+            'code': "SELF",
+            'type': 'purchase',
+            'is_self_billing': True,
+            'company_id': self.default_company.id,
+        })
+        ChartTemplate = self.env['account.chart.template']
+        for taxes, has_warning in (
+            (ChartTemplate.ref('sgst_purchase_5_rc'), False),
+            (ChartTemplate.ref('sgst_purchase_5'), True),
+        ):
+            with self.subTest(taxes=taxes.name):
+                bill = self._create_invoice(
+                    move_type='in_invoice',
+                    journal_id=self_invoice_journal,
+                    partner_id=self.large_unregistered_partner,
+                    invoice_date=TEST_DATE,
+                    invoice_line_ids=[
+                        self._prepare_invoice_line(product_id=self.product_a, price_unit=1000.0, tax_ids=taxes),
+                    ],
+                )
+                self.assertEqual('invalid_self_invoice' in (bill.l10n_in_warning or {}), has_warning)
