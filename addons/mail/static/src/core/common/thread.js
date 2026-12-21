@@ -58,7 +58,10 @@ export class Thread extends Component {
         super.setup();
         this.ancestors = useAncestors({
             inThread: assignGetter(
-                { onImageLoaded: () => this.scroll.apply() },
+                {
+                    keepScrollPosition: () => this.scroll.keepPosition(),
+                    onImageLoaded: () => this.scroll.apply(),
+                },
                 { thread: () => this.props.thread }
             ),
         });

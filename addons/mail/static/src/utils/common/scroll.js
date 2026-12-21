@@ -421,7 +421,9 @@ export class ScrollManager {
                 }
                 value = this.getEndScrollTop();
             } else {
-                value = this.isReversed() ? el.scrollHeight - position - el.clientHeight : position;
+                value =
+                    this.keptScrollTop ??
+                    (this.isReversed() ? el.scrollHeight - position - el.clientHeight : position);
             }
             if (
                 (this.lastSetValue === undefined || Math.abs(this.lastSetValue - value) > 1) &&
@@ -465,6 +467,9 @@ export class ScrollManager {
 
     onScroll() {
         this.params.onScroll?.();
+        if (Math.abs(this.ref().scrollTop - this.keptScrollTop) > 1) {
+            this.keptScrollTop = undefined;
+        }
         if (
             !this.revealPromise &&
             !this.smoothScrollingPromise &&
@@ -489,6 +494,7 @@ export class ScrollManager {
         this.smoothScrollingPromise = undefined;
         this.pendingItemKey.set(null);
         this.lastSetValue = undefined;
+        this.keptScrollTop = undefined;
         this.snapshot = undefined;
         this.bounds = undefined;
         this.initialized = false;
@@ -599,12 +605,17 @@ export class ScrollManager {
     keepPosition() {
         this.params.setPosition(this.getPixelPosition());
         this.lastSetValue = undefined;
+        // kept from the top, even when reversed. An item growing doesn't move the others
+        this.keptScrollTop = this.ref().scrollTop;
     }
 
     set(value, { smooth = false } = {}) {
         if (smooth) {
             this.smoothScroll(value);
             return;
+        }
+        if (value !== this.keptScrollTop) {
+            this.keptScrollTop = undefined;
         }
         this.ref().scrollTo({ top: value });
         this.lastSetValue = value;

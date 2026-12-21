@@ -138,6 +138,8 @@ export class Message extends Component {
             isClicked: false,
             expandOptions: false,
             emailHeaderOpen: false,
+            isBodyExpanded: false,
+            isBodyOverflowing: false,
         });
         this.rootRef = signal.ref(HTMLDivElement);
         this.rightClickMenu = useRightClickMenu(this.rootRef, {
@@ -269,6 +271,53 @@ export class Message extends Component {
                 }
             }
         );
+        useOnChange(
+            () => [this.richBodyRef(), this.message.richBody],
+            (richBodyEl) => {
+                this.state.isBodyOverflowing = false;
+                if (!richBodyEl || !this.isBodyCollapsible) {
+                    return;
+                }
+                // the browser hides the extra lines, only measure to know if "Read More" is needed
+                const observer = new ResizeObserver(() => {
+                    // the label takes room in the last line, measure without it
+                    delete richBodyEl.dataset.edited;
+                    if (this.state.isBodyExpanded) {
+                        const classes = ["o_line_clamp", `o_line_clamp_${this.bodyClampLines}`];
+                        richBodyEl.classList.add(...classes);
+                        const { clientHeight, scrollHeight } = richBodyEl;
+                        this.state.isBodyOverflowing = scrollHeight > clientHeight;
+                        richBodyEl.classList.remove(...classes);
+                    }
+                    if (this.isBodyClamped) {
+                        const { clientHeight, scrollHeight } = richBodyEl;
+                        this.state.isBodyOverflowing = scrollHeight > clientHeight;
+                        if (this.state.isBodyOverflowing && this.message.edited) {
+                            const { bottom } = richBodyEl.getBoundingClientRect();
+                            const blockEl = richBodyEl.querySelector(
+                                "table, pre, img, h1, h2, h3, h4, h5, h6"
+                            );
+                            const isBlockVisible =
+                                blockEl?.getBoundingClientRect().top < bottom - 1;
+                            richBodyEl.style.setProperty("--clamped-height", `${clientHeight}px`);
+                            // no regular text line to share, the label goes next to "Read More"
+                            richBodyEl.dataset.edited = isBlockVisible ? "" : _t("(edited)");
+                            this.measureEditedGap(richBodyEl);
+                        }
+                    }
+                    // only this message re-renders, not the thread, re-apply the kept scroll position
+                    if (this.state.isBodyOverflowing) {
+                        this.ancestors.inThread?.onImageLoaded();
+                    }
+                    if (this.isCollapsing) {
+                        this.isCollapsing = false;
+                        richBodyEl.scrollIntoView({ block: "nearest" });
+                    }
+                });
+                observer.observe(richBodyEl);
+                return () => observer.disconnect();
+            }
+        );
         // prepared on the patched body: it renders the content these dependencies describe
         let preparedFor;
         let bodyRoots = [];
@@ -388,6 +437,52 @@ export class Message extends Component {
 
     isSelected = computed(() => this.props.messageSelection?.() === this.props.message.id);
 
+    /** Meant to be patched: whether a long body is collapsed behind "Read More". */
+    get isBodyCollapsible() {
+        return this.message.isBodyCollapsible;
+    }
+
+    /** Meant to be patched: the number of lines a collapsed body shows. */
+    get bodyClampLines() {
+        return 10;
+    }
+
+    /** Measures the empty room before "(edited)", so that the CSS moves it next to the text. */
+    measureEditedGap(richBodyEl) {
+        const editedEl = richBodyEl.querySelector(".o-mail-Message-edited");
+        if (!editedEl) {
+            return;
+        }
+        richBodyEl.style.setProperty("--edited-gap", "0px");
+        const label = editedEl.getBoundingClientRect();
+        const isRtl = getComputedStyle(richBodyEl).direction === "rtl";
+        const walker = document.createTreeWalker(richBodyEl, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        const gaps = [];
+        while (walker.nextNode()) {
+            if (editedEl.contains(walker.currentNode)) {
+                continue;
+            }
+            range.selectNode(walker.currentNode);
+            for (const line of range.getClientRects()) {
+                if (line.top < label.bottom && line.bottom > label.top) {
+                    gaps.push(isRtl ? line.left - label.right : label.left - line.right);
+                }
+            }
+        }
+        if (gaps.length) {
+            richBodyEl.style.setProperty("--edited-gap", `${Math.min(...gaps)}px`);
+        }
+    }
+
+    get isBodyClamped() {
+        return (
+            this.isBodyCollapsible &&
+            !this.state.isBodyExpanded &&
+            !this.messageSearch?.searchTerm()
+        );
+    }
+
     get attClass() {
         return {
             "user-select-none o-disable-safari-native-long-press o-isMobileOS": isMobileOS(),
@@ -456,7 +551,7 @@ export class Message extends Component {
     }
 
     get richBodyAttClass() {
-        return {};
+        return { [`o_line_clamp o_line_clamp_${this.bodyClampLines}`]: this.isBodyClamped };
     }
 
     get headerAttClass() {
@@ -598,6 +693,19 @@ export class Message extends Component {
     /** @param {import("models").Attachment[]} attachments */
     onClickAttachmentUnlink(attachments) {
         return this.store.removeAttachments(attachments);
+    }
+
+    onClickReadMore() {
+        // the lines being read stay in place, even at the end of the thread
+        this.ancestors.inThread?.keepScrollPosition();
+        this.isCollapsing = this.state.isBodyExpanded;
+        this.state.isBodyExpanded = !this.state.isBodyExpanded;
+    }
+
+    onScrollRichBody(ev) {
+        if (this.isBodyClamped && ev.target.scrollTop > 0) {
+            this.onClickReadMore();
+        }
     }
 
     /**

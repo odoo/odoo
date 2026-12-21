@@ -30,6 +30,62 @@
     overflow-x: clip;
 }
 
+:is(.o-mail-Message-richBody, .o-mail-Message-translation).o_line_clamp:has(table, pre) {
+    max-height: calc(var(--lines-clamp) * 1lh);
+}
+
+/* "(edited)" moves to the end of the last visible line */
+.o_line_clamp[data-edited] {
+    position: relative;
+    min-width: 11rem;
+
+    &::before {
+        content: attr(data-edited);
+        float: inline-end;
+        margin-top: calc(var(--clamped-height) - 1lh);
+        padding-inline-start: 1.2em;
+        shape-outside: border-box;
+        font-size: var(--o-mail-FontSize-xs);
+        visibility: hidden;
+    }
+
+    .o-mail-Message-edited {
+        position: absolute;
+        inset-inline-end: max(0px, calc(var(--edited-gap) - 1.2em));
+        bottom: 0;
+    }
+
+    &[data-edited=""] {
+        position: static;
+
+        &::before {
+            content: none;
+        }
+
+        .o-mail-Message-edited {
+            inset-inline-end: .75rem;
+            bottom: .5rem;
+        }
+    }
+}
+
+/* collapsed messages are printed in full */
+@media print {
+    .o-mail-Message .o-mail-Message-body .o_line_clamp {
+        display: block;
+        max-height: none;
+        -webkit-line-clamp: none;
+
+        &::before {
+            content: none;
+        }
+
+        .o-mail-Message-edited {
+            position: static;
+        }
+    }
+}
+
 .o-mail-Message-swipeIcon {
     inset-inline-end: calc(100% + var(--o-mail-Message-sidebarWidth) + .5rem);
     width: 2rem;
