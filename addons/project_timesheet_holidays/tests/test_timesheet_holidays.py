@@ -34,6 +34,8 @@ class TestTimesheetHolidays(TestCommonTimesheet):
     def setUpClass(cls):
         super().setUpClass()
         cls.env.company.country_id = cls.env.ref('base.us')
+        # the time off of the tests is in the past: the employees are working then
+        (cls.empl_employee + cls.empl_employee2 + cls.empl_manager).version_id.date_version = '2010-01-01'
         cls.calendar_flexible_40_8 = cls.env['resource.calendar'].create({
             'name': 'Flexible Calendar 40h/week',
             'calendar_type': 'undefined',
@@ -501,6 +503,22 @@ class TestTimesheetHolidays(TestCommonTimesheet):
 
         self.assertEqual(time_off.state, 'validate', "The time off for a fully flexible employee should be validated")
 
+    def test_no_timesheet_for_time_off_outside_versions(self):
+        # the employee does not work after the end of their contract: nothing to timesheet
+        # (a type with a meeting is written after the timesheets: they would be removed as empty)
+        no_meeting_type = self.hr_work_entry_type_with_ts.copy({'code': 'TOWITHTSNM', 'create_calendar_meeting': False})
+        self.empl_employee.version_id.write({'contract_date_start': '2010-01-01', 'contract_date_end': '2018-02-04'})
+        holiday = self.env['hr.leave'].with_context(import_file=True).create({
+            'name': 'Time Off 1',
+            'employee_id': self.empl_employee.id,
+            'work_entry_type_id': no_meeting_type.id,
+            'request_date_from': self.leave_start_datetime,  # Monday 2018-02-05
+            'request_date_to': self.leave_end_datetime,  # Wednesday
+        })
+        self.assertEqual(holiday.state, 'validate')
+        self.assertFalse(holiday.number_of_days)
+        self.assertFalse(self.env['account.analytic.line'].sudo().search([('holiday_id', '=', holiday.id)]))
+
     def test_timesheet_generation_with_past_contract_timeoff(self):
         """
         Test that timesheets are correctly generated for time off requests that with past contracts.
@@ -685,6 +703,7 @@ class TestTimesheetHolidays(TestCommonTimesheet):
             'hours_per_day': 7,
         })
         flexible_employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Flexible',
             'company_id': company.id,
             'resource_calendar_id': calendar_flexible.id,

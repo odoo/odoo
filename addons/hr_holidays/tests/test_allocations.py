@@ -35,6 +35,7 @@ class TestAllocations(TestHrHolidaysCommon):
             'name': 'Test category'
         })
         cls.employee = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'My Employee',
             'company_id': cls.company.id,
             'department_id': cls.department.id,
@@ -90,9 +91,11 @@ class TestAllocations(TestHrHolidaysCommon):
     def test_create_group_allocation_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'leave_manager_id': self.user_responsible_id,
             },
@@ -163,7 +166,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
     def test_allocation_request_default_work_entry_type(self):
         company = self.add_company('base.test_company_template2', {'name': 'Antarctic Company', 'country_id': self.env.ref('base.aq').id})
-        employee = self.env['hr.employee'].create({'name': 'Penguin', 'company_id': company.id})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'Penguin', 'company_id': company.id})
         legal, requestable = self.env['hr.work.entry.type'].create([{
             'name': name,
             'code': name,
@@ -491,6 +494,7 @@ class TestAllocations(TestHrHolidaysCommon):
         for an employee who works some other schedule than the default 8 hours per day.
         """
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'My Employee',
             'company_id': self.company.id,
             'resource_calendar_id': self.calendar_35h.id,
@@ -681,6 +685,7 @@ class TestAllocations(TestHrHolidaysCommon):
         admin_user = self.env.ref('base.user_admin')
 
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'test_employee',
         })
 
@@ -722,6 +727,7 @@ class TestAllocations(TestHrHolidaysCommon):
         start_of_week = today - timedelta(days=today.weekday())
 
         leave_employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Employee',
             'user_id': self.env.uid,
         })
@@ -971,6 +977,7 @@ class TestAllocations(TestHrHolidaysCommon):
             the warning shows the balance and the save check refuses the request. """
         self._create_validated_allocation(self.work_entry_type, self.employee, date(2026, 1, 1), days=5)
         other_employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Employee Without Allocation',
             'company_id': self.company.id,
         })
@@ -1130,6 +1137,7 @@ class TestAllocations(TestHrHolidaysCommon):
             ],
         })
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': name,
             'company_id': self.company.id,
             'resource_calendar_id': calendar.id,

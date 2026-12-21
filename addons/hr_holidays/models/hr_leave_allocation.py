@@ -855,7 +855,10 @@ class HrLeaveAllocation(models.Model):
             return None
         interval_start = max(leave.request_date_from, self.date_from)
         interval_end = min(leave.request_date_to, self.date_to) if self.date_to else leave.request_date_to
-        if leave.request_date_from == interval_start and leave.request_date_to == interval_end:
+        if (leave.request_date_from == interval_start and leave.request_date_to == interval_end) \
+                or not (leave.number_of_days or leave.number_of_hours):
+            # a time off without duration (outside the versions of the employee, see
+            # hr.leave._get_leaves_outside_versions) consumes nothing, whatever its dates
             return {'day': leave.number_of_days, 'hour': leave.number_of_hours}
 
         start = datetime.combine(interval_start, time.min, tzinfo=UTC)

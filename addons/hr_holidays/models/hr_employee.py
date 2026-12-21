@@ -230,6 +230,8 @@ class HrEmployee(models.Model):
             ('date_to', '>=', now),
             ('state', '=', 'validate'),
         ], order='date_to desc')
+        # days outside the versions of the employee count for nothing: not an absence
+        holidays -= holidays._get_leaves_outside_versions()
 
         holidays_by_employee_id = holidays.grouped(lambda leave: leave.employee_id.id)
         leave_end_by_employee_id = {

@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import UTC
+from datetime import UTC, timedelta
 from odoo import api, fields, models
 from odoo.fields import Domain
 from odoo.exceptions import ValidationError
@@ -98,6 +98,9 @@ class HrVersion(models.Model):
                            "them. Please review these leaves and/or allocations before changing the contract.\n\n"
                            "This error has been triggered by:\n") + str(e))
 
+        self._cut_leaves_on_versions(
+            created_versions._get_leaves_windows(), self.env['hr.leave'].browse(leave.id for leave in all_new_leave_origin))
+
         for employee in created_versions.grouped('employee_id'):
             for version in employee.version_ids.filtered(lambda v: v.allocation_from_working_schedule_id):
                 if version.allocation_from_working_schedule_id.date_to != version.date_end:
@@ -114,11 +117,18 @@ class HrVersion(models.Model):
         """
         # we do not want to run this logic if these fields were not affected or if we are in a simulated contract
         if not any(field in vals for field in ['contract_date_start', 'contract_date_end', 'date_version', 'resource_calendar_id']) or self.env.context.get('salary_simulation'):
-            return super().write(vals)
+            if 'active' not in vals or self.env.context.get('salary_simulation'):
+                return super().write(vals)
+            # archiving or restoring a version changes the days it covers
+            windows = self._get_leaves_windows()
+            result = super().write(vals)
+            self._cut_leaves_on_versions(self._merge_leaves_windows(windows, self._get_leaves_windows()))
+            return result
 
         all_new_leave_origin = []
         all_new_leave_vals = []
         leaves_state = {}
+        windows = self._get_leaves_windows()
 
         # Pre-fetch leaves per contract BEFORE write, using post-write effective dates
         # so we don't pull leaves outside the version's effective period.
@@ -159,6 +169,11 @@ class HrVersion(models.Model):
                            "them. Please review these leaves and/or allocations before changing the contract.\n\n"
                            "This error has been triggered by:\n") + str(e))
 
+        if {'contract_date_start', 'contract_date_end', 'date_version', 'active'} & vals.keys():
+            self._cut_leaves_on_versions(
+                self._merge_leaves_windows(windows, self._get_leaves_windows()),
+                self.env['hr.leave'].browse(leave.id for leave in all_new_leave_origin))
+
         if 'resource_calendar_id' in vals:
             # Hour-based allocations store their duration in number_of_days, from
             # which the accrued hours (number_of_hours) are derived using
@@ -186,6 +201,106 @@ class HrVersion(models.Model):
             self._action_trigger_accrual_plan_working_schedule()
 
         return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_cut_leaves_on_versions(self):
+        """Cut the time off over the days of the deleted versions, on the versions left.
+
+        The days are collected before the deletion; the time off is cut by the callable run once
+        the versions are deleted.
+        """
+        windows = self._get_leaves_windows()
+        return lambda: self.env['hr.version']._cut_leaves_on_versions(windows)
+
+    def _get_leaves_windows(self):
+        """Return the days the versions are in effect, per employee.
+
+        :return: ``{employee id: (first day, last day or False)}``, over all the versions of the
+            employee in ``self``
+        :rtype: dict
+        """
+        windows = {}
+        # sudo: ordinary users cannot read the dates of the versions, only dates leave it
+        for version in self.sudo():
+            if version.employee_id:
+                windows = self._merge_leaves_windows(
+                    windows, {version.employee_id.id: (version.date_start, version.date_end)})
+        return windows
+
+    @api.model
+    def _merge_leaves_windows(self, windows, other_windows):
+        """Return the windows of both arguments, the union of the ones of a same employee.
+
+        :param dict windows: see :meth:`_get_leaves_windows`
+        :param dict other_windows: see :meth:`_get_leaves_windows`
+        :rtype: dict
+        """
+        merged = dict(windows)
+        for employee_id, (date_start, date_end) in other_windows.items():
+            if employee_id in merged:
+                old_start, old_end = merged[employee_id]
+                date_start = min(date_start, old_start)
+                date_end = max(date_end, old_end) if date_end and old_end else False
+            merged[employee_id] = (date_start, date_end)
+        return merged
+
+    @api.model
+    def _cut_leaves_on_versions(self, windows, done_leaves=None):
+        """Cut the time off that the dates of the versions leave partly outside.
+
+        When a contract or a version starts or ends, a time off over its limit has days in the
+        version and days outside it: it is cut so that each part is in a version or outside of
+        them, and the days outside count for nothing (see ``hr.leave._get_leaves_outside_versions``).
+        The time off keeps its first part, and the states are kept (:meth:`hr.leave._split_leaves`).
+        A time off that is entirely inside or outside the versions only gets its duration computed
+        again. A validated one that gets a duration may be to approve again
+        (:meth:`hr.leave._reset_covered_by_versions`). The time off already taken (ended before
+        today) is left alone, and only the time off around the days that changed (``windows``, one
+        day more on each side) is searched.
+
+        :param dict windows: the days that changed, per employee, see :meth:`_get_leaves_windows`
+        :param done_leaves: ``hr.leave`` already cut by the caller
+        """
+        if not windows:
+            return
+        # sudo: the cut follows the versions whoever changes them (an HR officer may not see or write the
+        # time off of the employees): the records stay in this method, which returns nothing
+        Leave = self.env['hr.leave'].sudo()
+        today = fields.Date.context_today(self)
+        one_day = timedelta(days=1)
+        domain = Domain.OR(
+            Domain([
+                ('employee_id', '=', employee_id),
+                ('request_date_to', '>=', max(today, date_start - one_day)),
+            ]) & (Domain('request_date_from', '<=', date_end + one_day) if date_end else Domain.TRUE)
+            for employee_id, (date_start, date_end) in windows.items()
+        )
+        leaves = Leave.search(domain & Domain('state', 'not in', ['refuse', 'cancel']))
+        if done_leaves:
+            leaves -= done_leaves.sudo()
+        without_duration = leaves._get_leaves_without_duration()
+        # the durations follow the versions
+        self.env.add_to_compute(Leave._fields['number_of_days'], leaves)
+        for leave in leaves.filtered(lambda record: not (record.time_rule_id or record.source_leave_id)):
+            request, versions = Leave._get_request_across_versions({
+                'employee_id': leave.employee_id.id,
+                'request_date_from': leave.request_date_from,
+                'request_date_to': leave.request_date_to,
+            })
+            if not (request and versions):
+                continue
+            parts = leave._get_version_split_vals(versions)
+            if leave in without_duration:
+                # a missing allocation is an issue for the approval, it does not block the contract
+                leave = leave.with_context(leave_skip_date_check=True, skip_check_validity=True)
+            # the last cut first: the time off keeps the first part
+            for _version, part_vals in reversed(parts[1:]):
+                new_leaves = leave._split_leaves(part_vals['request_date_from'])
+                if leave in without_duration:
+                    without_duration |= new_leaves
+        for leave in without_duration:
+            self._update_leave_calendar(leave, leave._get_overlapping_versions())
+        without_duration._reset_covered_by_versions()
 
     def _get_leaves(self, extra_domain=None, min_date=None):
         """Return the time off of the versions' employees ending after ``min_date``.
@@ -223,7 +338,8 @@ class HrVersion(models.Model):
         """Return the time off a version created with ``vals`` impacts.
 
         The employee's requests not refused or cancelled, on another schedule, ending on or after
-        the first day of the version (and starting before the end of its contract, if any).
+        the first day of the version (and starting before the end of its contract, if any). The
+        ones outside the versions are left to :meth:`_cut_leaves_on_versions`.
 
         :param dict vals: creation values of a version
         :rtype: hr.leave
@@ -236,7 +352,8 @@ class HrVersion(models.Model):
         ]
         if vals.get('contract_date_end'):
             domain = Domain.AND([domain, [('date_from', '<=', fields.Date.from_string(vals['contract_date_end']))]])
-        return self.env['hr.leave'].search(domain)
+        leaves = self.env['hr.leave'].search(domain)
+        return leaves - leaves._get_leaves_without_duration()._get_leaves_outside_versions()
 
     def _check_overlapping_contract(self, leave):
         """Return the versions overlapping ``leave``, sorted by start date.
@@ -267,16 +384,20 @@ class HrVersion(models.Model):
                 leave._validate_leave_request()
 
     def _update_leave_state(self, leave, leaves_state, refuse_leave=False):
-        """Remember the state of ``leave``, then refuse it or reset it to ``'confirm'``.
+        """Remember the state and approvers of ``leave``, then refuse it or reset it to ``'confirm'``.
 
         :param leave: ``hr.leave``
-        :param dict leaves_state: ``{leave_id: state}``, updated
+        :param dict leaves_state: ``{leave_id: {'state', 'first_approver_id', 'second_approver_id'}}``, updated
         :param bool refuse_leave: refuse instead of resetting
         :return: ``leaves_state``
         :rtype: dict
         """
         if leave.id not in leaves_state:
-            leaves_state[leave.id] = leave.state
+            leaves_state[leave.id] = {
+                'state': leave.state,
+                'first_approver_id': leave.first_approver_id.id,
+                'second_approver_id': leave.second_approver_id.id,
+            }
         if leave.state not in ['refuse', 'confirm']:
             if refuse_leave:
                 leave.action_refuse()
@@ -287,16 +408,18 @@ class HrVersion(models.Model):
     def _populate_all_new_leave_vals_from_split_leave(self, all_new_leave_origin, all_new_leave_vals, overlapping_versions, leave, leaves_state):
         """Prepare one request per overlapping version to replace ``leave``.
 
-        The parts keep the original state, except the last one which is to approve again.
+        The parts keep the original state and approvers, except the last one which is to approve
+        again. The days outside the versions are parts of their own, in the original state.
 
         :return: ``(all_new_leave_origin, all_new_leave_vals)``, extended
         :rtype: tuple
         """
         last_version = overlapping_versions[-1]
         for version, period_vals in leave._get_version_split_vals(overlapping_versions):
+            to_approve = version and version.id == last_version.id
             new_leave_vals = self.env['hr.leave']._prepare_split_leave_vals(leave.copy_data({
                 **period_vals,
-                'state': leaves_state[leave.id] if version.id != last_version.id else 'confirm',
+                **({'state': 'confirm'} if to_approve else leaves_state[leave.id]),
             })[0])
             # Could happen for part-time contract, that time off is not necessary
             # anymore.

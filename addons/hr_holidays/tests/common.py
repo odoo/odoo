@@ -71,6 +71,8 @@ class TestHrHolidaysCommon(common.TransactionCase):
         })
 
         cls.admin_employee = get_admin_employee(cls.env)
+        # the admin employee is created on installation: let the tests take time off in the past
+        cls.admin_employee.version_id.date_version = '2010-01-01'
 
         # Test users to use through the various tests
         cls.user_hruser = mail_new_test_user(cls.env, login='armande', groups='base.group_user,hr_holidays.group_hr_holidays_user')
@@ -98,12 +100,14 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.employee_responsible = cls.env['hr.employee'].create({
             'name': 'David Employee',
+            'date_version': '2010-01-01',
             'user_id': cls.user_responsible_id,
             'department_id': cls.rd_dept.id,
         })
 
         cls.employee_emp = cls.env['hr.employee'].create({
             'name': 'David Employee',
+            'date_version': '2010-01-01',
             'user_id': cls.user_employee_id,
             'leave_manager_id': cls.user_responsible_id,
             'department_id': cls.rd_dept.id,
@@ -113,6 +117,7 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.employee_external = cls.env['hr.employee'].create({
             'name': 'external Employee',
+            'date_version': '2010-01-01',
             'user_id': cls.external_user_employee_id,
             'company_id': cls.external_company.id,
         })
@@ -120,6 +125,7 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.employee_hruser = cls.env['hr.employee'].create({
             'name': 'Armande HrUser',
+            'date_version': '2010-01-01',
             'user_id': cls.user_hruser_id,
             'department_id': cls.rd_dept.id,
         })
@@ -127,6 +133,7 @@ class TestHrHolidaysCommon(common.TransactionCase):
 
         cls.employee_hrmanager = cls.env['hr.employee'].create({
             'name': 'Bastien HrManager',
+            'date_version': '2010-01-01',
             'user_id': cls.user_hrmanager_id,
             'department_id': cls.hr_dept.id,
             'parent_id': cls.employee_hruser_id,
@@ -321,7 +328,7 @@ class TestFutureLeavesCommon(TransactionCase):
         super().setUpClass()
         cls.company = cls.env['res.company'].create({'name': 'Accrual Company'})
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True, allowed_company_ids=cls.company.ids))
-        cls.employee = cls.env['hr.employee'].create({'name': 'Accrual Employee'})
+        cls.employee = cls.env['hr.employee'].create({'name': 'Accrual Employee', 'date_version': '2010-01-01'})
         cls.work_entry_type = cls._create_work_entry_type('Accrued Time Off', 'ACCR', allows_negative=False)
         cls.accrual_plan = cls._create_accrual_plan(cls.work_entry_type)
         # accrual with negative balance

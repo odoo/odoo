@@ -130,6 +130,8 @@ class HrLeave(models.Model):
             lambda leave: leave.company_id.country_id.code == "IN"
             and leave.work_entry_type_id.l10n_in_is_sandwich_leave
         )
+        # the days outside the versions of the employee count for nothing: they are no sandwich
+        indian_leaves -= indian_leaves._get_leaves_outside_versions()
         if not indian_leaves:
             return (indian_leaves, {}, {})
 
@@ -145,7 +147,8 @@ class HrLeave(models.Model):
             aggregates=['id:recordset'],
         )
         for emp_id, recs in grouped_leaves:
-            valid_recs = recs.filtered(lambda leave: leave._l10n_in_is_full_day_request())
+            valid_recs = (recs - recs._get_leaves_outside_versions()).filtered(
+                lambda leave: leave._l10n_in_is_full_day_request())
             if not valid_recs:
                 continue
             leaves_dates_by_employee[emp_id] = {
@@ -293,7 +296,7 @@ class HrLeave(models.Model):
             return
 
         if any(state in ['validate', 'validate1'] for state in self.mapped('state')):
-            neighbors |= self
+            neighbors |= self - self._get_leaves_outside_versions()
         # Recompute neighbor durations with the baseline (non-sandwich) logic.
         base_map = super(HrLeave, neighbors)._get_durations(
             check_work_entry_type=True,

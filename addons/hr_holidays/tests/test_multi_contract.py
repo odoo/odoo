@@ -14,17 +14,33 @@ class TestHolidaysMultiContract(TestHolidayContract):
     def setUpClass(cls):
         super().setUpClass()
 
+    @freeze_time('2015-10-01')
     def test_move_contract_in_leave(self):
-        # test move contract dates such that a leave is across two contracts
+        # test move contract dates such that a leave is over the days outside the versions
+        # (the time off already taken is left alone: the time off is in the future)
         start = datetime.strptime('2015-11-05 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2015-12-15 18:00:00', '%Y-%m-%d %H:%M:%S')
         self.contract_cdi.write({'contract_date_start': datetime.strptime('2015-12-30', '%Y-%m-%d').date()})
-        # begins during contract, ends after contract
+        # begins during contract, ends after contract: the days after the contract count for nothing
         leave = self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
         leave.action_approve()
-        # move contract in the middle of the leave
-        with self.assertRaises(ValidationError):
-            self.contract_cdi.contract_date_start = datetime.strptime('2015-11-17', '%Y-%m-%d').date()
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, bool(leave.number_of_days)) for leave in self._get_employee_leaves().sorted('request_date_from')],
+            [(date(2015, 11, 5), date(2015, 11, 15), True), (date(2015, 11, 16), date(2015, 12, 15), False)],
+        )
+        # the next contract starts in the middle of them: they are cut, the days it covers have no approver
+        # (the superuser has no employee): they are to approve
+        self.contract_cdi.contract_date_start = datetime.strptime('2015-11-17', '%Y-%m-%d').date()
+        leaves = self._get_employee_leaves().sorted('request_date_from')
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, bool(leave.number_of_days)) for leave in leaves],
+            [
+                (date(2015, 11, 5), date(2015, 11, 15), True),
+                (date(2015, 11, 16), date(2015, 11, 16), False),
+                (date(2015, 11, 17), date(2015, 12, 15), True),
+            ],
+        )
+        self.assertEqual(leaves.mapped('state'), ['validate', 'validate', 'confirm'])
 
     def test_create_contract_in_leave(self):
         # test create contract such that a leave is across two contracts
@@ -46,15 +62,30 @@ class TestHolidaysMultiContract(TestHolidayContract):
             })
 
     def test_leave_outside_contract(self):
-        # Leave outside contract => should not raise
+        # Leave outside any version => refused, but accepted by an import, and counted for nothing
         start = datetime.strptime('2014-10-18 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2014-10-20 09:00:00', '%Y-%m-%d %H:%M:%S')
-        self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
+        with self.assertRaisesRegex(ValidationError, r'has no employee record covering'):
+            self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
+        imported = self.env['hr.leave'].with_context(import_file=True).create({
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'request_date_from': start,
+            'request_date_to': end,
+        })
+        self.assertEqual((imported.number_of_days, imported.number_of_hours), (0, 0))
+        imported.action_approve()
+        self.assertEqual(imported.state, 'validate', "nothing to count: it is only shown")
 
-        # begins before contract, ends during contract => should not raise
+        # begins before contract, ends during contract => the days before the contract count for nothing
         start = datetime.strptime('2014-10-25 07:00:00', '%Y-%m-%d %H:%M:%S')
         end = datetime.strptime('2015-01-15 18:00:00', '%Y-%m-%d %H:%M:%S')
         self.create_leave(start, end, name="Doctor Appointment", employee_id=self.jules_emp.id)
+        outside, inside = self._get_employee_leaves().filtered(lambda leave: leave.request_date_to > date(2014, 10, 30)).sorted('request_date_from')[:2]
+        self.assertEqual((outside.request_date_from, outside.request_date_to, outside.number_of_days),
+                         (date(2014, 10, 25), date(2014, 12, 31), 0))
+        self.assertEqual((inside.request_date_from, inside.request_date_to), (date(2015, 1, 1), date(2015, 1, 15)))
+        self.assertTrue(inside.number_of_days)
 
         # begins during contract, ends after contract => should not raise
         self.contract_cdi.date_end = datetime.strptime('2015-11-30', '%Y-%m-%d').date()
@@ -369,18 +400,37 @@ class TestHolidaysMultiContract(TestHolidayContract):
         # each one with the schedule and the duration of its version
         four_days_calendar = self._create_four_days_calendar()
         self._create_three_versions(four_days_calendar)
+        vals = {
+            'employee_id': self.jules_emp.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'request_date_from': date(2022, 6, 1),
+            'request_date_to': date(2022, 6, 30),
+        }
 
-        self.create_leave(date(2022, 6, 1), date(2022, 6, 30), employee_id=self.jules_emp.id)
+        # what the form shows before saving is what the parts hold together:
+        # 7 days of 7h (35h calendar), 6 days of 8h (40h calendar), 8 days of 8h (4 days calendar)
+        unsaved_leave = self.env['hr.leave'].new(vals)
+        self.assertEqual((unsaved_leave.number_of_days, unsaved_leave.number_of_hours), (21, 7 * 7 + 6 * 8 + 8 * 8))
 
+        self.env['hr.leave'].create(vals)
+
+        parts = self._get_employee_leaves()
         self.assertEqual(
-            [(leave.request_date_from, leave.request_date_to, leave.resource_calendar_id, leave.number_of_days) for leave in self._get_employee_leaves()],
+            [(leave.request_date_from, leave.request_date_to, leave.resource_calendar_id, leave.number_of_days, leave.number_of_hours) for leave in parts],
             [
-                (date(2022, 6, 1), date(2022, 6, 9), self.calendar_35h, 7),
-                (date(2022, 6, 10), date(2022, 6, 19), self.calendar_40h, 6),
+                (date(2022, 6, 1), date(2022, 6, 9), self.calendar_35h, 7, 49),
+                (date(2022, 6, 10), date(2022, 6, 19), self.calendar_40h, 6, 48),
                 # 4 days a week: the Fridays are not counted
-                (date(2022, 6, 20), date(2022, 6, 30), four_days_calendar, 8),
+                (date(2022, 6, 20), date(2022, 6, 30), four_days_calendar, 8, 64),
             ],
         )
+        # each part has a note linking the other ones
+        for part in parts:
+            note = part.message_ids.filtered(lambda m: 'working schedules' in (m.body or ''))
+            self.assertEqual(len(note), 1)
+            for other in parts - part:
+                # a real link, not its escaped text
+                self.assertIn(f"<a href=\"/mail/view?model=hr.leave&amp;res_id={other.id}\"", note.body)
 
     def test_create_leave_three_versions_hours(self):
         four_days_calendar = self._create_four_days_calendar()
@@ -434,27 +484,19 @@ class TestHolidaysMultiContract(TestHolidayContract):
         }
 
         # each part (7, 6 and 8 days) fits in the 10 days, the 21 days together do not
+        self.assertTrue(self.env['hr.leave'].new(request_vals).allocation_display_warning)
         with self.assertRaises(ValidationError):
             self.env['hr.leave'].create(request_vals)
         self.assertFalse(self._get_employee_leaves())
 
+        # one day less than the parts together
+        allocation.number_of_days = 20
+        self.assertTrue(self.env['hr.leave'].new(request_vals).allocation_display_warning)
+        # enough: with the schedule of the first version for the whole period it would be 22 days
         allocation.number_of_days = 21
+        self.assertFalse(self.env['hr.leave'].new(request_vals).allocation_display_warning)
         self.env['hr.leave'].create(request_vals)
         self.assertEqual(len(self._get_employee_leaves()), 3)
-
-    def test_create_leave_split_chatter_note(self):
-        self._create_three_versions(self.calendar_35h)
-
-        self.create_leave(date(2022, 6, 1), date(2022, 6, 30), employee_id=self.jules_emp.id)
-
-        parts = self._get_employee_leaves()
-        self.assertEqual(len(parts), 3)
-        for part in parts:
-            note = part.message_ids.filtered(lambda m: 'working schedules' in (m.body or ''))
-            self.assertEqual(len(note), 1)
-            for other in parts - part:
-                # a real link, not its escaped text
-                self.assertIn(f"<a href=\"/mail/view?model=hr.leave&amp;res_id={other.id}\"", note.body)
 
     def test_write_leave_three_versions(self):
         # Extending a time off over versions with other schedules keeps it as the first part
@@ -557,7 +599,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
     def test_write_several_leaves(self):
         # Only the time off moved over versions with different schedules are cut
         self._create_three_versions(self.calendar_35h)
-        other_employee = self.env['hr.employee'].create({'name': 'Other employee'})
+        other_employee = self.env['hr.employee'].create({'name': 'Other employee', 'date_version': '2010-01-01'})
         leave = self.create_leave(date(2022, 6, 6), date(2022, 6, 7), employee_id=self.jules_emp.id)
         other_leave = self.create_leave(date(2022, 6, 6), date(2022, 6, 7), employee_id=other_employee.id)
         (leave | other_leave).action_back_to_approval()
@@ -573,7 +615,7 @@ class TestHolidaysMultiContract(TestHolidayContract):
     def test_write_employee_over_versions(self):
         # Giving the time off to an employee with other schedules cuts it too
         self._create_three_versions(self.calendar_35h)
-        other_employee = self.env['hr.employee'].create({'name': 'Other employee'})
+        other_employee = self.env['hr.employee'].create({'name': 'Other employee', 'date_version': '2010-01-01'})
         leave = self.create_leave(date(2022, 6, 6), date(2022, 6, 14), employee_id=other_employee.id)
         leave.action_back_to_approval()
 
@@ -603,52 +645,10 @@ class TestHolidaysMultiContract(TestHolidayContract):
         for leave in leaves:
             self.assertTrue(self.env['resource.calendar.leaves'].search([('holiday_id', '=', leave.id)]))
 
-    def test_unsaved_leave_duration_over_versions(self):
-        # What the form shows before saving is what the parts will hold together
-        four_days_calendar = self._create_four_days_calendar()
-        self._create_three_versions(four_days_calendar)
-
-        leave = self.env['hr.leave'].new({
-            'employee_id': self.jules_emp.id,
-            'work_entry_type_id': self.work_entry_type.id,
-            'request_date_from': date(2022, 6, 1),
-            'request_date_to': date(2022, 6, 30),
-        })
-
-        # 7 days of 7h (35h calendar), 6 days of 8h (40h calendar), 8 days of 8h (4 days calendar)
-        shown_days, shown_hours = leave.number_of_days, leave.number_of_hours
-        self.assertEqual(shown_days, 21)
-        self.assertEqual(shown_hours, 7 * 7 + 6 * 8 + 8 * 8)
-
-        self.create_leave(date(2022, 6, 1), date(2022, 6, 30), employee_id=self.jules_emp.id)
-        parts = self._get_employee_leaves()
-        self.assertEqual(sum(parts.mapped('number_of_days')), shown_days)
-        self.assertEqual(sum(parts.mapped('number_of_hours')), shown_hours)
-
-    def test_unsaved_leave_allocation_warning_over_versions(self):
-        four_days_calendar = self._create_four_days_calendar()
-        self._create_three_versions(four_days_calendar)
-        allocation_type = self._create_leave_type(
-            'ALLOC', requires_allocation=True, leave_validation_type='no_validation')
-        allocation = self._create_allocation(allocation_type, 20)
-        vals = {
-            'employee_id': self.jules_emp.id,
-            'work_entry_type_id': allocation_type.id,
-            'request_date_from': date(2022, 6, 1),
-            'request_date_to': date(2022, 6, 30),
-        }
-
-        # 21 days over the versions: with the calendar of the first version it would be 22 days
-        # of the period, and 20 days of the allocation would not be enough in both cases
-        self.assertTrue(self.env['hr.leave'].new(vals).allocation_display_warning)
-
-        allocation.number_of_days = 21
-        self.assertFalse(self.env['hr.leave'].new(vals).allocation_display_warning)
-
     def test_create_returns_one_record_per_values(self):
         # The other parts of a request are created too, create keeps returning one record per values
         self._create_three_versions(self.calendar_35h)
-        other_employee = self.env['hr.employee'].create({'name': 'Other employee'})
+        other_employee = self.env['hr.employee'].create({'name': 'Other employee', 'date_version': '2010-01-01'})
         common_vals = {'work_entry_type_id': self.work_entry_type.id}
 
         leaves = self.env['hr.leave'].create([
@@ -745,22 +745,6 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(leave.request_date_to, date(2022, 6, 9))
         self.assertEqual(len(self._get_employee_leaves()), 3)
 
-    def test_create_leave_over_versions_without_contract(self):
-        # Without contract the versions are the ones of their effective dates
-        four_days_calendar = self._create_four_days_calendar()
-        employee = self._create_employee_without_contract(four_days_calendar)
-
-        self.create_leave(date(2022, 6, 1), date(2022, 6, 30), employee_id=employee.id)
-
-        self.assertEqual(
-            [(leave.request_date_from, leave.request_date_to, leave.resource_calendar_id, leave.number_of_days) for leave in self._get_employee_leaves(employee)],
-            [
-                (date(2022, 6, 1), date(2022, 6, 9), self.calendar_35h, 7),
-                (date(2022, 6, 10), date(2022, 6, 19), self.calendar_40h, 6),
-                (date(2022, 6, 20), date(2022, 6, 30), four_days_calendar, 8),
-            ],
-        )
-
     def test_write_leave_over_versions_without_contract(self):
         employee = self._create_employee_without_contract()
         leave = self.create_leave(date(2022, 6, 1), date(2022, 6, 3), employee_id=employee.id)
@@ -776,21 +760,6 @@ class TestHolidaysMultiContract(TestHolidayContract):
             ],
         )
         self.assertIn(leave, self._get_employee_leaves(employee))
-
-    def test_unsaved_leave_duration_over_versions_without_contract(self):
-        four_days_calendar = self._create_four_days_calendar()
-        employee = self._create_employee_without_contract(four_days_calendar)
-
-        leave = self.env['hr.leave'].new({
-            'employee_id': employee.id,
-            'work_entry_type_id': self.work_entry_type.id,
-            'request_date_from': date(2022, 6, 1),
-            'request_date_to': date(2022, 6, 30),
-        })
-
-        # 7 days of 7h (35h calendar), 6 days of 8h (40h calendar), 8 days of 8h (4 days calendar)
-        self.assertEqual(leave.number_of_days, 21)
-        self.assertEqual(leave.number_of_hours, 7 * 7 + 6 * 8 + 8 * 8)
 
     def test_create_leave_over_versions_without_contract_same_schedule(self):
         # The versions are cut even when they share their schedule: each part has its own version
@@ -902,7 +871,8 @@ class TestHolidaysMultiContract(TestHolidayContract):
         )
 
     def test_create_leave_over_versions_without_contract_as_employee(self):
-        # An ordinary employee does not read the versions: the preview and the creation work for them
+        # Without contract the versions are the ones of their effective dates. An ordinary employee does not
+        # read them: the preview and the creation work for them
         four_days_calendar = self._create_four_days_calendar()
         employee = self._create_employee_without_contract(four_days_calendar)
         employee_user = new_test_user(
@@ -915,13 +885,19 @@ class TestHolidaysMultiContract(TestHolidayContract):
             'request_date_to': date(2022, 6, 30),
         }
 
-        self.assertEqual(self.env['hr.leave'].with_user(employee_user).new(vals).number_of_days, 21)
+        # 7 days of 7h (35h calendar), 6 days of 8h (40h calendar), 8 days of 8h (4 days calendar)
+        unsaved_leave = self.env['hr.leave'].with_user(employee_user).new(vals)
+        self.assertEqual((unsaved_leave.number_of_days, unsaved_leave.number_of_hours), (21, 7 * 7 + 6 * 8 + 8 * 8))
 
         self.env['hr.leave'].with_user(employee_user).create(vals)
 
         self.assertEqual(
-            [(leave.request_date_from, leave.request_date_to, leave.number_of_days) for leave in self._get_employee_leaves(employee)],
-            [(date(2022, 6, 1), date(2022, 6, 9), 7), (date(2022, 6, 10), date(2022, 6, 19), 6), (date(2022, 6, 20), date(2022, 6, 30), 8)],
+            [(leave.request_date_from, leave.request_date_to, leave.resource_calendar_id, leave.number_of_days) for leave in self._get_employee_leaves(employee)],
+            [
+                (date(2022, 6, 1), date(2022, 6, 9), self.calendar_35h, 7),
+                (date(2022, 6, 10), date(2022, 6, 19), self.calendar_40h, 6),
+                (date(2022, 6, 20), date(2022, 6, 30), four_days_calendar, 8),
+            ],
         )
 
     def test_check_contracts_without_contract(self):
@@ -1369,20 +1345,361 @@ class TestHolidaysMultiContract(TestHolidayContract):
         self.assertEqual(employee.leave_manager_id, manager_2.user_id)
         self.assertTrue(manager_2.user_id.has_group(approver_group))
 
-    def test_create_leave_over_versions_keeps_the_request_dates(self):
-        # The first part starts and the last part ends with the request, even before the first
-        # version (the days outside the versions stay in the part next to them)
+    def test_create_leave_partly_outside_versions(self):
+        # The days before the first version are a part of their own, that counts for nothing. An
+        # ordinary employee cannot read the dates of the versions, the time off is cut all the same
+        user = new_test_user(self.env, login='employee_outside_versions', groups='hr_holidays.group_hr_holidays_employee')
         employee = self._create_employee_without_contract()
-        self.env['hr.leave'].create({
+        employee.user_id = user
+        leave = self.env['hr.leave'].with_user(user).create({
             'employee_id': employee.id,
-            'work_entry_type_id': self.work_entry_type.id,
+            'work_entry_type_id': self._create_leave_type('OUTSIDE', time_off_selectable=True, leave_validation_type='both').id,
             'request_date_from': date(2021, 12, 25),
             'request_date_to': date(2022, 6, 12),
         })
+        leaves = self._get_employee_leaves(employee)
+        # a type validated twice: the employee cannot give the second approval, the part outside
+        # the versions has nothing to approve all the same, the other ones still wait for it
         self.assertEqual(
-            [(leave.request_date_from, leave.request_date_to) for leave in self._get_employee_leaves(employee)],
-            [(date(2021, 12, 25), date(2022, 6, 9)), (date(2022, 6, 10), date(2022, 6, 12))],
+            [(leave.request_date_from, leave.request_date_to, leave.number_of_days > 0, leave.state) for leave in leaves],
+            [
+                (date(2021, 12, 25), date(2021, 12, 31), False, 'validate'),
+                (date(2022, 1, 1), date(2022, 6, 9), True, 'confirm'),
+                (date(2022, 6, 10), date(2022, 6, 12), True, 'confirm'),
+            ],
         )
+        self.assertEqual(leave, leaves[1], "create returns the first part in a version")
+
+    @freeze_time('2021-11-01')
+    def test_leaves_follow_the_versions(self):
+        # The time off not yet taken is cut and counted again when a version starts, ends or is archived
+        employee = self._create_employee_without_contract()
+        leave_type = self.work_entry_type
+        imported = self.env['hr.leave'].with_context(import_file=True).create({
+            'employee_id': employee.id,
+            'work_entry_type_id': leave_type.id,
+            'request_date_from': date(2021, 12, 10),
+            'request_date_to': date(2021, 12, 20),
+        })
+        self.assertEqual(imported.number_of_days, 0)
+        # a version starting inside it: the days from then count
+        employee.create_version({'date_version': date(2021, 12, 15)})
+        leaves = self._get_employee_leaves(employee)
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, bool(leave.number_of_days)) for leave in leaves],
+            [(date(2021, 12, 10), date(2021, 12, 14), False), (date(2021, 12, 15), date(2021, 12, 20), True)],
+        )
+        self.assertEqual(leaves[0], imported, "the time off keeps its first part")
+
+        # archiving the version of the first part: the days count for nothing again
+        other_employee = self._create_employee_without_contract()
+        first_version = other_employee.version_ids.filtered(lambda v: v.date_version == date(2022, 1, 1))
+        leave = self.create_leave(date(2022, 1, 10), date(2022, 1, 14), employee_id=other_employee.id)
+        self.assertTrue(leave.number_of_days)
+        first_version.action_archive()
+        self.assertFalse(leave.number_of_days)
+        first_version.action_unarchive()
+        self.assertTrue(leave.number_of_days)
+        first_version.unlink()
+        self.assertFalse(leave.number_of_days)
+
+        # a contract ending inside a time off: the days after it count for nothing
+        self.contract_cdi.contract_date_end = date(2021, 12, 31)
+        jules_leave = self.create_leave(date(2021, 12, 20), date(2021, 12, 24), employee_id=self.jules_emp.id)
+        # whoever changes the contract (here an HR officer who cannot see the time off of the employees)
+        hr_officer = new_test_user(self.env, login='hr_officer_without_time_off', groups='hr.group_hr_user')
+        self.contract_cdi.with_user(hr_officer).contract_date_end = date(2021, 12, 22)
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, bool(leave.number_of_days)) for leave in self._get_employee_leaves()],
+            [(date(2021, 12, 20), date(2021, 12, 22), True), (date(2021, 12, 23), date(2021, 12, 24), False)],
+        )
+        self.assertEqual(self._get_employee_leaves()[0], jules_leave)
+
+    def test_generate_time_off_partly_outside_versions(self):
+        # An employee starting during the period gets the part in the versions (the part before counts for
+        # nothing), one that is not working then is left out, with no error
+        employee = self._create_employee_without_contract()
+        new_employee = self.env['hr.employee'].create({'name': 'New employee'})  # first version: today
+        self.env['hr.leave.generate.multi.wizard'].create({
+            'work_entry_type_id': self.work_entry_type.id,
+            'date_from': date(2021, 12, 27),
+            'date_to': date(2022, 1, 5),
+            'employee_ids': (employee + new_employee).ids,
+        }).action_generate_time_off()
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, bool(leave.number_of_days)) for leave in self._get_employee_leaves(employee)],
+            [(date(2021, 12, 27), date(2021, 12, 31), False), (date(2022, 1, 1), date(2022, 1, 5), True)],
+        )
+        self.assertFalse(self._get_employee_leaves(new_employee))
+
+    def test_time_off_outside_versions_consumes_no_allocation(self):
+        # The allocation starts before the first version: the part outside the versions needs none
+        # and, as it overlaps the start of the allocation, it consumes nothing of it. It has no day in
+        # the time off per employee report either
+        employee = self._create_employee_without_contract()
+        leave_type = self._create_leave_type('ALLOC', requires_allocation=True, allocation_validation_type='no_validation')
+        allocation = self.env['hr.leave.allocation'].create({
+            'employee_id': employee.id,
+            'work_entry_type_id': leave_type.id,
+            'date_from': date(2021, 12, 28),
+            'number_of_days': 10,
+            'state': 'confirm',
+        })
+        allocation.action_approve()
+        leave = self.env['hr.leave'].create({
+            'employee_id': employee.id,
+            'work_entry_type_id': leave_type.id,
+            'request_date_from': date(2021, 12, 25),
+            'request_date_to': date(2022, 1, 5),
+        })
+        outside, inside = self._get_employee_leaves(employee)
+        self.assertEqual(leave, inside)
+        self.assertEqual(allocation._get_overlapping_work_duration(outside), {'day': 0, 'hour': 0})
+        self.env.flush_all()
+        report = self.env['hr.leave.employee.report']
+        self.assertFalse(report.search([('leave_id', '=', outside.id)]))
+        self.assertEqual(sum(report.search([('leave_id', '=', inside.id)]).mapped('number_of_days')), inside.number_of_days)
+
+    def test_time_off_outside_versions_is_no_absence(self):
+        # The employee is not working then: no absence status
+        employee = self._create_employee_without_contract()
+        with freeze_time('2021-12-29 10:00'):
+            self.env['hr.leave'].with_context(import_file=True).create({
+                'employee_id': employee.id,
+                'work_entry_type_id': self.work_entry_type.id,
+                'request_date_from': date(2021, 12, 27),
+                'request_date_to': date(2021, 12, 31),
+            })
+            self.assertEqual(self._get_employee_leaves(employee).state, 'validate')
+            employee.invalidate_recordset()
+            self.assertFalse(employee.is_absent)
+            self.assertFalse(employee.current_leave_state)
+
+    def test_split_of_a_time_off_outside_versions(self):
+        # The localizations cut a long absence in several types: the pieces of an existing time off
+        # are not refused for being outside the versions of the employee
+        employee = self._create_employee_without_contract()
+        first_type = self._create_leave_type('SPLIT1')
+        second_type = self._create_leave_type('SPLIT2')
+        leave = self.env['hr.leave'].with_context(import_file=True).create({
+            'employee_id': employee.id,
+            'work_entry_type_id': first_type.id,
+            'request_date_from': date(2021, 12, 20),
+            'request_date_to': date(2021, 12, 24),
+        })
+        # validated later on (the split is made while it is validated), without the context of the import
+        leave.with_context(leave_skip_state_check=True).write({'state': 'confirm'})
+        leave = self.env['hr.leave'].browse(leave.id)
+        # the ones splitting on number_of_days have nothing to split: they validate what the split
+        # returns, so the time off itself must be returned
+        self.assertEqual(leave._create_leaves_from_split([], use_worked_days=True), leave)
+        self.assertEqual(self._get_employee_leaves(employee), leave)
+        leave._create_leaves_from_split([(first_type, 2), (second_type, 3)])
+        self.assertEqual(
+            [(leave.request_date_from, leave.request_date_to, leave.work_entry_type_id) for leave in self._get_employee_leaves(employee)],
+            [(date(2021, 12, 20), date(2021, 12, 21), first_type), (date(2021, 12, 22), date(2021, 12, 24), second_type)],
+        )
+
+    def _create_employee_with_ending_contract(self, login, allocated_days=0, **leave_type_vals):
+        """Return a user, their employee whose contract ends on 2022-01-31, and a type for their time off.
+
+        The type requires an allocation when ``allocated_days`` are given.
+        """
+        user = new_test_user(self.env, login=login, groups='hr_holidays.group_hr_holidays_employee')
+        employee = self.env['hr.employee'].create({
+            'name': login,
+            'user_id': user.id,
+            'date_version': date(2021, 1, 1),
+            'contract_date_start': date(2021, 1, 1),
+            'contract_date_end': date(2022, 1, 31),
+            'resource_calendar_id': self.calendar_40h.id,
+        })
+        leave_type = self._create_leave_type(login, **{
+            'requires_allocation': bool(allocated_days),
+            'time_off_selectable': True,
+            'leave_validation_type': 'hr',
+            'allocation_validation_type': 'no_validation',
+            **leave_type_vals,
+        })
+        if allocated_days:
+            self.env['hr.leave.allocation'].create({
+                'employee_id': employee.id,
+                'work_entry_type_id': leave_type.id,
+                'date_from': date(2021, 1, 1),
+                'number_of_days': allocated_days,
+            })
+        return user, employee, leave_type
+
+    def _create_officer(self):
+        """Return a time off officer, with an employee: the approver of the time off they approve."""
+        officer = new_test_user(self.env, login='time_off_officer', groups='hr_holidays.group_hr_holidays_user')
+        self.env['hr.employee'].create({'name': 'Officer', 'user_id': officer.id, 'date_version': date(2021, 1, 1)})
+        return officer
+
+    def _request(self, user, employee, leave_type, date_from, date_to):
+        return self.env['hr.leave'].with_user(user).create({
+            'employee_id': employee.id,
+            'work_entry_type_id': leave_type.id,
+            'request_date_from': date_from,
+            'request_date_to': date_to,
+        }).with_env(self.env)
+
+    def _renew_contract(self, employee, date_end, new_contract_calendar=None):
+        """Extend the last contract of the employee, or sign a new one when a schedule is given.
+
+        By an HR manager, who has no right on the time off.
+        """
+        hr_manager = self.env['res.users'].search([('login', '=', 'hr_manager_renewal')]) \
+            or new_test_user(self.env, login='hr_manager_renewal', groups='hr.group_hr_manager')
+        if new_contract_calendar:
+            employee.with_user(hr_manager).create_version({
+                'date_version': date(2022, 2, 1), 'contract_date_start': date(2022, 2, 1), 'contract_date_end': date_end,
+                'resource_calendar_id': new_contract_calendar.id,
+            })
+        else:
+            employee.version_ids.sorted('date_start')[-1].with_user(hr_manager).contract_date_end = date_end
+
+    def _get_leaves_summary(self, employee):
+        return [
+            (leave.request_date_from, leave.request_date_to, leave.number_of_days, leave.state)
+            for leave in self._get_employee_leaves(employee)
+        ]
+
+    @freeze_time('2021-12-01')
+    def test_requested_time_off_covered_by_a_renewed_contract_is_to_approve(self):
+        # The days after the contract are validated as they count for nothing: once the contract is
+        # renewed they count, nobody approved them
+        for index, calendar in enumerate((None, self.calendar_35h)):
+            with self.subTest(new_contract=bool(calendar)):
+                user, employee, leave_type = self._create_employee_with_ending_contract(f'requested_{index}', allocated_days=7)
+                self._request(user, employee, leave_type, date(2022, 1, 24), date(2022, 2, 11))
+                first_part = (date(2022, 1, 24), date(2022, 1, 31), 6, 'confirm')
+                self.assertEqual(self._get_leaves_summary(employee), [first_part, (date(2022, 2, 1), date(2022, 2, 11), 0, 'validate')])
+
+                # renewed until Friday 4 February: only the days covered are to approve. The allocation
+                # does not cover them all: this does not block the renewal
+                self._renew_contract(employee, date(2022, 2, 4), calendar)
+                self.assertEqual(self._get_leaves_summary(employee), [
+                    first_part,
+                    (date(2022, 2, 1), date(2022, 2, 4), 4, 'confirm'),
+                    (date(2022, 2, 5), date(2022, 2, 11), 0, 'validate'),
+                ])
+                renewed, outside = self._get_employee_leaves(employee)[1:]
+                self.assertFalse(self.env['resource.calendar.leaves'].search([('holiday_id', '=', renewed.id)]))
+                # the part created by the first renewal is to approve too once it is covered
+                self._renew_contract(employee, date(2022, 12, 31))
+                self.assertEqual((outside.number_of_days, outside.state), (5, 'confirm'))
+
+    @freeze_time('2021-12-01')
+    def test_approved_time_off_covered_by_a_renewed_contract_needs_the_allocation(self):
+        # The days after the contract are approved without checking the allocation, as they count for
+        # nothing: once the contract covers them, they stay approved only if the allocation does too
+        officer = self._create_officer()
+        cases = [
+            # new contract, validation, allocated days, state once covered
+            (False, 'hr', 7, 'confirm'),
+            (False, 'both', 15, 'validate'),
+            (False, 'no_validation', 15, 'validate'),
+            (True, 'hr', 15, 'validate'),
+            (True, 'both', 7, 'confirm'),
+            (True, 'no_validation', 7, 'confirm'),
+        ]
+        for index, (new_contract, validation_type, allocated_days, expected_state) in enumerate(cases):
+            with self.subTest(new_contract=new_contract, validation_type=validation_type, allocated_days=allocated_days):
+                user, employee, leave_type = self._create_employee_with_ending_contract(
+                    f'approved_{index}', allocated_days, leave_validation_type=validation_type)
+                self._request(user if validation_type == 'no_validation' else officer, employee, leave_type, date(2022, 1, 24), date(2022, 2, 11))
+                approved_part = (date(2022, 1, 24), date(2022, 1, 31), 6, 'validate')
+                self.assertEqual(self._get_leaves_summary(employee), [approved_part, (date(2022, 2, 1), date(2022, 2, 11), 0, 'validate')])
+                self._renew_contract(employee, date(2022, 12, 31), self.calendar_35h if new_contract else None)
+                self.assertEqual(self._get_leaves_summary(employee), [approved_part, (date(2022, 2, 1), date(2022, 2, 11), 9, expected_state)])
+                # only the time off that stays approved is an absence of the employee
+                last_leave = self._get_employee_leaves(employee)[-1]
+                resource_leaves = self.env['resource.calendar.leaves'].search([('holiday_id', '=', last_leave.id)])
+                self.assertEqual(len(resource_leaves), expected_state == 'validate')
+
+    @freeze_time('2021-12-01')
+    def test_time_off_covered_by_a_contract_takes_its_schedule(self):
+        # The contract is extended and changes of schedule in one edit, or a new one is signed
+        officer = self._create_officer()
+        for new_contract in (False, True):
+            with self.subTest(new_contract=new_contract):
+                _user, employee, leave_type = self._create_employee_with_ending_contract(f'schedule_{new_contract}')
+                self._request(officer, employee, leave_type, date(2022, 1, 24), date(2022, 2, 11))
+                if new_contract:
+                    self._renew_contract(employee, date(2022, 12, 31), self.calendar_35h)
+                else:
+                    employee.version_id.write({'contract_date_end': date(2022, 12, 31), 'resource_calendar_id': self.calendar_35h.id})
+                covered_part = self._get_employee_leaves(employee)[-1]
+                self.assertEqual(
+                    (covered_part.request_date_from, covered_part.resource_calendar_id, covered_part.number_of_days, covered_part.number_of_hours),
+                    (date(2022, 2, 1), self.calendar_35h, 9, 63))
+
+    @freeze_time('2021-12-01')
+    def test_pending_time_off_does_not_block_the_contract(self):
+        # The days after a shortened contract count for nothing, their allocation is used by another
+        # time off: this is an issue for the approval, the contract can be renewed all the same
+        officer = self._create_officer()
+        for index, calendar in enumerate((None, self.calendar_40h, self.calendar_35h)):
+            with self.subTest(new_contract=calendar and calendar.name):
+                user, employee, leave_type = self._create_employee_with_ending_contract(f'pending_{index}', allocated_days=15)
+                employee.version_id.contract_date_end = date(2022, 12, 31)
+                self._request(user, employee, leave_type, date(2022, 1, 24), date(2022, 2, 11))
+                employee.version_id.contract_date_end = date(2022, 1, 31)
+                self._request(user, employee, leave_type, date(2022, 1, 10), date(2022, 1, 18))
+                first_parts = [
+                    (date(2022, 1, 10), date(2022, 1, 18), 7, 'confirm'),
+                    (date(2022, 1, 24), date(2022, 1, 31), 6, 'confirm'),
+                ]
+                self.assertEqual(self._get_leaves_summary(employee), [*first_parts, (date(2022, 2, 1), date(2022, 2, 11), 0, 'confirm')])
+                # the end of the contract cuts the time off, then covers it all
+                self._renew_contract(employee, date(2022, 2, 4), calendar)
+                covered_part = (date(2022, 2, 1), date(2022, 2, 4), 4, 'confirm')
+                self.assertEqual(self._get_leaves_summary(employee), [
+                    *first_parts, covered_part, (date(2022, 2, 5), date(2022, 2, 11), 0, 'confirm')])
+                self._renew_contract(employee, date(2022, 12, 31))
+                self.assertEqual(self._get_leaves_summary(employee), [
+                    *first_parts, covered_part, (date(2022, 2, 5), date(2022, 2, 11), 5, 'confirm')])
+                # the allocation is still checked by the approval
+                with self.assertRaisesRegex(ValidationError, r'does not have a valid allocation'):
+                    self._get_employee_leaves(employee)[2].with_user(officer).action_approve()
+
+    @freeze_time('2021-12-01')
+    def test_approved_time_off_cut_by_a_contract_stays_approved(self):
+        # The parts of an approved time off are approved too: a contract shortened, then restored, does not
+        # ask the approval again, whether the time off was approved, created by an officer or generated
+        user, employee, leave_type = self._create_employee_with_ending_contract('cut_approved')
+        officer = self._create_officer()
+        self._request(user, employee, leave_type, date(2022, 1, 10), date(2022, 1, 14)).with_user(officer).action_approve()
+        twice_validated_type = self._create_leave_type('TWICE', leave_validation_type='both')
+        self._request(officer, employee, twice_validated_type, date(2022, 1, 17), date(2022, 1, 21))
+        self.env['hr.leave.generate.multi.wizard'].with_user(officer).create({
+            'name': 'Closing',
+            'work_entry_type_id': twice_validated_type.id,
+            'employee_ids': employee.ids,
+            'date_from': date(2022, 1, 24),
+            'date_to': date(2022, 1, 28),
+        }).action_generate_time_off()
+        self.assertEqual(self._get_employee_leaves(employee).mapped('state'), ['validate'] * 3)
+        for date_end, days in ((date(2022, 1, 26), 13), (date(2022, 1, 19), 8), (date(2022, 1, 12), 3), (date(2022, 1, 31), 15)):
+            employee.version_id.contract_date_end = date_end
+            leaves = self._get_employee_leaves(employee)
+            self.assertEqual(set(leaves.mapped('state')), {'validate'})
+            self.assertEqual(sum(leaves.mapped('number_of_days')), days)
+
+    def test_import_outside_versions_as_officer_only(self):
+        user, employee, leave_type = self._create_employee_with_ending_contract('importer')
+        officer = self._create_officer()
+        vals = {
+            'employee_id': employee.id,
+            'work_entry_type_id': leave_type.id,
+            'request_date_from': date(2022, 2, 7),
+            'request_date_to': date(2022, 2, 11),
+        }
+        with self.assertRaisesRegex(ValidationError, r'has no employee record covering'):
+            self.env['hr.leave'].with_user(user).with_context(import_file=True).create(vals)
+        leave = self.env['hr.leave'].with_user(officer).with_context(import_file=True).create(vals)
+        self.assertEqual((leave.number_of_days, leave.state), (0, 'validate'))
 
     def test_half_day_over_versions(self):
         # A half day is a time off of its own: the request over versions is cut in whole days,

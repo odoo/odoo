@@ -33,17 +33,20 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         cls.hr_user = new_test_user(cls.env, login='HR_user', groups='hr_holidays.group_hr_holidays_manager', company_ids=[(6, 0, cls.company.ids)], company_id=cls.company.id)
 
         cls.leave_manager = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'timeoff_officer',
             'company_id': cls.company.id,
             'user_id': cls.user_emp_leave_manager.id,
             'resource_calendar_id': cls.default_calendar.id,
         })
         cls.manager_emp = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Toto Mananger',
             'company_id': cls.company.id,
             'user_id': cls.manager_user.id,
         })
         cls.employee_emp = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Toto Employee',
             'company_id': cls.company.id,
             'user_id': cls.employee_user.id,
@@ -351,6 +354,7 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         }])
 
         employee_emp_2 = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Tototo Employee',
             'company_id': self.company.id,
             'resource_calendar_id': self.default_calendar.id,
@@ -366,6 +370,7 @@ class TestHrLeaveMandatoryDays(TransactionCase):
         # Employee of another company, with a mandatory day only in that company
         company_b = self.env['res.company'].create({'name': 'Company B'})
         employee_b = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Company B Employee',
             'company_id': company_b.id,
         })

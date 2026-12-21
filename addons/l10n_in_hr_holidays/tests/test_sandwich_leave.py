@@ -42,6 +42,7 @@ class TestSandwichLeave(TransactionCase):
 
         cls.demo_employee = cls.env['hr.employee'].with_company(cls.indian_company).create({
             'name': 'Piyush',
+            'date_version': '2010-01-01',
             'user_id': cls.demo_user.id,
         })
 
@@ -78,6 +79,7 @@ class TestSandwichLeave(TransactionCase):
         }])
         cls.rahul_emp = cls.env['hr.employee'].create({
             'name': 'Rahul',
+            'date_version': '2010-01-01',
             'country_id': cls.env.ref('base.in').id,
             'company_id': cls.indian_company.id,
             'resource_calendar_id': cls.test_calendar.id,
@@ -855,3 +857,33 @@ class TestSandwichLeave(TransactionCase):
         })
         self.assertFalse(holiday_leave_without_ph.l10n_in_contains_sandwich_leaves)
         self.assertEqual(holiday_leave_without_ph.number_of_days, 1)
+
+    @freeze_time('2026-06-01')
+    def test_sandwich_leave_outside_versions(self):
+        # The days before the first version count for nothing: they have no duration, and make no
+        # sandwich of the weekend with the time off that follows, even once it is approved
+        periods_by_case = {
+            'in one request': [('2026-06-11', '2026-06-16')],
+            'in two requests': [('2026-06-11', '2026-06-14'), ('2026-06-15', '2026-06-16')],
+        }
+        for name, periods in periods_by_case.items():
+            with self.subTest(name):
+                employee = self.env['hr.employee'].create({
+                    'name': name,
+                    'company_id': self.indian_company.id,
+                    'date_version': '2026-06-15',  # a Monday
+                    'resource_calendar_id': self.test_calendar.id,
+                })
+                for date_from, date_to in periods:
+                    self.env['hr.leave'].with_context(import_file=True).create({
+                        'employee_id': employee.id,
+                        'work_entry_type_id': self.work_entry_type_day.id,
+                        'request_date_from': date_from,
+                        'request_date_to': date_to,
+                    })
+                outside, inside = self.env['hr.leave'].search([('employee_id', '=', employee.id)], order='request_date_from')
+                inside.filtered(lambda leave: leave.state == 'confirm').action_approve()
+                self.assertEqual((outside.number_of_days, inside.number_of_days), (0, 2))
+                # the neighbours are recounted for the approval of several time off too
+                (outside | inside)._l10n_in_update_neighbors_duration_after_change()
+                self.assertEqual((outside.number_of_days, inside.number_of_days), (0, 2))

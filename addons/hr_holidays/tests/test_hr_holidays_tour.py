@@ -19,6 +19,8 @@ class TestHrHolidaysTour(HttpCase):
             'email': 'mitchell.admin@example.com',
         })
         admin_employee = get_admin_employee(self.env)
+        # the date is frozen in the past: the employee is working then
+        admin_employee.version_id.date_version = '2010-01-01'
         HRLeave = self.env['hr.leave']
         date_from = date(2022, 1, 17)
         date_to = date(2022, 1, 18)

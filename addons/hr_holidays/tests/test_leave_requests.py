@@ -218,6 +218,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         vals.setdefault('request_date_from', self.monday)
         vals.setdefault('request_date_to', vals['request_date_from'])
         employee = employee or self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Employee',
             'company_id': self.company.id,
             'tz': tz or self.env.user.tz,
@@ -254,6 +255,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def _employee_on(self, calendar, name='Scheduled'):
         return self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': name, 'company_id': self.company.id,
             'tz': self.env.user.tz, 'resource_calendar_id': calendar.id,
         })
@@ -390,9 +392,11 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_create_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'leave_manager_id': self.user_responsible_id,
             },
@@ -409,9 +413,11 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_create_conflicting_group_leave_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'leave_manager_id': self.user_responsible_id,
             },
@@ -434,9 +440,11 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_group_time_off_wizard(self):
         self.employee_1, self.employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Rambo1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Rambo2',
                 'leave_manager_id': self.user_responsible_id,
             },
@@ -504,7 +512,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         """The time types of the group time off are the ones of the selected employees, not of the user: the ones
         without allocation, and the ones allocated to all of them over the whole period. The time types not selectable
         in time off are left to the allowed ones."""
-        employee = self.env['hr.employee'].create({'name': 'Rambo'})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'Rambo'})
         not_selectable_type = self.holidays_type_1.copy({'name': 'Not Selectable', 'time_off_selectable': False})
         # the user has an allocation of the type, the selected employee too, until the 10th
         self.env['hr.leave.allocation'].create([{
@@ -589,12 +597,15 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_create_group_leave_form_allocation_mode_without_hr_right(self):
         employee_1, employee_2, employee_3 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp3',
             },
         ])
@@ -615,9 +626,11 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         calendar_flexible = self.calendar_flexible_21_3
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
                 'leave_manager_id': self.user_responsible_id,
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'leave_manager_id': self.user_responsible_id,
                 'resource_calendar_id': calendar_flexible.id,
@@ -738,7 +751,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             'company_id': company.id,
             'name': 'Standard 40h/week',
         })
-        employee = self.env['hr.employee'].create({'name': "Remi", 'company_id': company.id})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': "Remi", 'company_id': company.id})
         leave_wizard_form = Form(self.env['hr.leave.generate.multi.wizard'])
         leave_wizard_form.work_entry_type_id = self.holidays_type_1
         leave_wizard_form.date_from = date(2019, 5, 6)
@@ -2243,8 +2256,10 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_multi_timeoff_wizard_days(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'resource_calendar_id': self.irregular_calendar.id,
             },
@@ -2272,7 +2287,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_multi_timeoff_wizard_days_with_allocation(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {'name': 'Emp1'}, {'name': 'Emp2'},
+            {'date_version': '2010-01-01', 'name': 'Emp1'}, {'date_version': '2010-01-01', 'name': 'Emp2'},
         ])
         self.env['hr.leave.allocation'].create([{
             'name': 'Emp1 Allocation',
@@ -2315,7 +2330,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_multi_timeoff_wizard_days_conflicting(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {'name': 'Emp1'}, {'name': 'Emp2'},
+            {'date_version': '2010-01-01', 'name': 'Emp1'}, {'date_version': '2010-01-01', 'name': 'Emp2'},
         ])
         leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
             'work_entry_type_id': self.holidays_type_1.id,
@@ -2347,8 +2362,10 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_multi_timeoff_wizard_half_day(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'resource_calendar_id': self.irregular_calendar.id,
             },
@@ -2378,7 +2395,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_multi_timeoff_wizard_half_day_with_allocation(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {'name': 'Emp1'}, {'name': 'Emp2'},
+            {'date_version': '2010-01-01', 'name': 'Emp1'}, {'date_version': '2010-01-01', 'name': 'Emp2'},
         ])
         self.env['hr.leave.allocation'].create([{
             'name': 'Emp1 Allocation',
@@ -2430,8 +2447,10 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         })
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'resource_calendar_id': evening_calendar.id,
                 'tz': 'Europe/Brussels',
@@ -2460,8 +2479,10 @@ class TestLeaveRequests(TestHrHolidaysCommon):
     def test_multi_timeoff_wizard_hours(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
+                'date_version': '2010-01-01',
                 'name': 'Emp1',
             }, {
+                'date_version': '2010-01-01',
                 'name': 'Emp2',
                 'resource_calendar_id': self.irregular_calendar.id,
             },
@@ -2491,7 +2512,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_multi_timeoff_wizard_hours_with_allocation(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {'name': 'Emp1'}, {'name': 'Emp2'},
+            {'date_version': '2010-01-01', 'name': 'Emp1'}, {'date_version': '2010-01-01', 'name': 'Emp2'},
         ])
         self.env['hr.leave.allocation'].create([{
             'name': 'Emp1 Allocation',
@@ -2537,7 +2558,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_multi_timeoff_wizard_hours_conflicting(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
-            {'name': 'Emp1'}, {'name': 'Emp2'},
+            {'date_version': '2010-01-01', 'name': 'Emp1'}, {'date_version': '2010-01-01', 'name': 'Emp2'},
         ])
         leave_wizard = self.env['hr.leave.generate.multi.wizard'].create({
             'work_entry_type_id': self.holidays_type_hours.id,
@@ -3417,6 +3438,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
     def test_the_form_keeps_its_start_when_the_employee_changes(self):
         other = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Other Employee', 'company_id': self.company.id, 'tz': self.env.user.tz,
         })
         leave = self._leave(self.holidays_type_hours, request_hour_from=9, request_hour_to=13)

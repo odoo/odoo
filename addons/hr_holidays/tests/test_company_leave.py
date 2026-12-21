@@ -54,6 +54,7 @@ class TestCompanyLeave(TransactionCase):
         })
 
         cls.employee = cls.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'My Employee',
             'company_id': cls.company.id,
             'tz': "Europe/Brussels",
@@ -268,6 +269,7 @@ class TestCompanyLeave(TransactionCase):
         # 100 employees - 15 already on holidays that day
 
         employees = self.env['hr.employee'].create([{
+            'date_version': '2010-01-01',
             'name': 'Employee %s' % i,
             'company_id': self.company.id
         } for i in range(100)])
@@ -303,7 +305,7 @@ class TestCompanyLeave(TransactionCase):
         """A group time off or allocation request is for the employees of its company only, with the time types of
         its country: the company is in the view and the employees are checked against it."""
         company_fr = self.env['res.company'].create({'name': 'French Company', 'country_id': self.env.ref('base.fr').id})
-        employee_fr = self.env['hr.employee'].create({'name': 'French Employee', 'company_id': company_fr.id})
+        employee_fr = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'French Employee', 'company_id': company_fr.id})
         self.assertEqual(self.bank_holiday.country_id, self.env.ref('base.us'))
 
         for model in ('hr.leave.generate.multi.wizard', 'hr.leave.allocation.generate.multi.wizard'):
