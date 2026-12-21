@@ -41,17 +41,27 @@ class SaleOrderLine(models.Model):
                 if not relevant_bom:
                     relevant_bom = boms._bom_find(order_line.product_id, company_id=order_line.company_id.id, bom_type='phantom')[order_line.product_id]
                 if relevant_bom:
-                    moves = order_line.move_ids.filtered(lambda m: m.state == 'done' and m.location_dest_usage != 'inventory')
+                    # Only the moves of the company that procures the line, not those of a company resupplying it
+                    company = order_line.sudo().warehouse_id.company_id or order_line.company_id
+                    moves = order_line.move_ids.filtered(lambda m: m.state == 'done' and m.location_dest_usage != 'inventory' and m.company_id == company)
                     if self.env.context.get('accrual_entry_date'):
                         accrual_date = fields.Date.from_string(self.env.context['accrual_entry_date'])
                         moves = moves.filtered(lambda r: fields.Date.context_today(r, r.date) <= accrual_date)
+                    delivery_locations = moves.filtered(lambda m: m._is_outgoing()).location_dest_id
                     filters = {
                         # in/out perspective w/ respect to moves is flipped for sale order document
                         'incoming_moves': lambda m:
                             m._is_outgoing() and
                             (not m.origin_returned_move_id or (m.origin_returned_move_id and m.to_refund)),
+                        # A move coming back from a customer or from where the line delivers is a return even when it
+                        # is not linked to its delivery, skip the other ones (inter-company resupplies).
                         'outgoing_moves': lambda m:
-                            m._is_incoming() and m.to_refund,
+                            m._is_incoming() and m.to_refund and (
+                                m.origin_returned_move_id
+                                or m.location_id.usage == 'customer'
+                                or m.location_id in delivery_locations
+                                or m.picking_id.return_id
+                            ),
                     }
                     order_qty = order_line.product_uom_id._compute_quantity(order_line.product_uom_qty, relevant_bom.uom_id)
                     qty_delivered = moves._compute_kit_quantities(order_line.product_id, order_qty, relevant_bom, filters)
