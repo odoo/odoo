@@ -13,6 +13,7 @@ class TestPosStorageFiles(HttpCase):
             ('lib/index.mjs', 'text/javascript'),
             ('lib/sqlite3.wasm', 'application/wasm'),
             ('worker/db_worker.js', 'text/javascript'),
+            ('protocol/endpoint.js', 'text/javascript'),
         ):
             with self.subTest(path=path):
                 response = self.url_open(f'/pos/storage/{path}', allow_redirects=False)
@@ -47,13 +48,14 @@ class TestPosStorageFiles(HttpCase):
 
 
 WORKER_TEST_JS = """
+// Speaks the protocol of storage_next/protocol/ by hand: /web/login does not load the PoS
 const DB = "pos_storage_test";
 const check = (condition, message) => {
     if (!condition) {
         throw new Error(message);
     }
 };
-// Starts a storage worker and resolves with its first message
+// Starts a storage worker and resolves with its first event
 const start = (query) =>
     new Promise((resolve) => {
         const worker = new Worker(`/pos/storage/worker/db_worker.js?${query}`, { type: "module" });
@@ -61,28 +63,53 @@ const start = (query) =>
         worker.onerror = (event) =>
             resolve({ worker, message: { type: "worker_error", message: event.message } });
     });
+// Sends a request and resolves with its reply
+let nextId = 1;
+const request = (worker, op) =>
+    new Promise((resolve) => {
+        const id = nextId++;
+        worker.addEventListener("message", (event) => {
+            if (event.data.type === "res" && event.data.id === id) {
+                resolve(event.data);
+            }
+        });
+        worker.postMessage({ type: "req", id, op, data: {} });
+    });
 const workers = [];
-const expectMessage = async (query, type, code) => {
+const expectEvent = async (query, op, code) => {
     const { worker, message } = await start(query);
     workers.push(worker);
-    check(message.type === type && (!code || message.code === code),
-        `${query}: expected ${type} ${code || ""}, got ${JSON.stringify(message)}`);
+    check(
+        message.type === "evt" && message.op === op && (!code || message.data.error.code === code),
+        `${query}: expected ${op} ${code || ""}, got ${JSON.stringify(message)}`
+    );
     return { worker, message };
 };
 
 (async () => {
-    const first = await expectMessage(`db=${DB}&config=1`, "ready");
-    check(/^3\\.\\d+\\.\\d+$/.test(first.message.sqliteVersion), `version: ${first.message.sqliteVersion}`);
+    const first = await expectEvent(`db=${DB}&config=1`, "ready");
+    const version = first.message.data.sqliteVersion;
+    check(/^3\\.\\d+\\.\\d+$/.test(version), `version: ${version}`);
+
+    // Requests: the database answers
+    const status = await request(first.worker, "status");
+    check(status.ok, `status: ${JSON.stringify(status)}`);
+    check(status.data.sqliteVersion === version, `status version: ${status.data.sqliteVersion}`);
+    check(status.data.directory === `.pos-storage/${DB}/1`, `directory: ${status.data.directory}`);
+    check(status.data.files.includes("/pos.sqlite3"), `files: ${status.data.files}`);
+    const unknown = await request(first.worker, "missing");
+    check(!unknown.ok && unknown.error.code === "unknown_op", `unknown: ${JSON.stringify(unknown)}`);
 
     // Same register in a second tab: refused, and the first one keeps its database
-    await expectMessage(`db=${DB}&config=1`, "error", "already_open");
+    await expectEvent(`db=${DB}&config=1`, "failed", "already_open");
+    check((await request(first.worker, "status")).ok, "the first tab lost its database");
     // Another register, or the same register in another Odoo database: its own database
-    await expectMessage(`db=${DB}&config=2`, "ready");
-    await expectMessage(`db=${DB}_other&config=1`, "ready");
+    await expectEvent(`db=${DB}&config=2`, "ready");
+    await expectEvent(`db=${DB}_other&config=1`, "ready");
 
-    await expectMessage(`db=..&config=1`, "error", "bad_request");
-    await expectMessage(`db=${DB}&config=a/b`, "error", "bad_request");
-    await expectMessage(`config=1`, "error", "bad_request");
+    await expectEvent(`db=..&config=1`, "failed", "bad_request");
+    await expectEvent(`db=${DB}&config=a/b`, "failed", "bad_request");
+    await expectEvent(`config=1`, "failed", "bad_request");
 
     // The pool of the register is on OPFS
     const root = await navigator.storage.getDirectory();
@@ -100,12 +127,12 @@ const expectMessage = async (query, type, code) => {
     for (let attempt = 0; attempt < 20; attempt++) {
         reopened = await start(`db=${DB}&config=1`);
         workers.push(reopened.worker);
-        if (reopened.message.code !== "already_open") {
+        if (reopened.message.data?.error?.code !== "already_open") {
             break;
         }
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    check(reopened.message.type === "ready", `reopen: ${JSON.stringify(reopened.message)}`);
+    check(reopened.message.op === "ready", `reopen: ${JSON.stringify(reopened.message)}`);
 
     workers.forEach((worker) => worker.terminate());
     console.log("test successful");

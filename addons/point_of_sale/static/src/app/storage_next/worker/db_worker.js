@@ -1,18 +1,25 @@
 // @odoo-module ignore
 /**
- * Entry point of the storage worker of the PoS, started by the page as a module worker:
+ * Entry point of the storage worker of the PoS, started by the page as a module worker (see
+ * client/storage_client.js):
  *
  *     new Worker("/pos/storage/worker/db_worker.js?db=<database>&config=<pos.config id>",
  *                { type: "module" })
  *
- * It opens the local database of that register and tells the page with one message:
- *     { type: "ready", sqliteVersion }
- *     { type: "error", code, message }
- * Error codes: "opfs_unsupported" (the browser is too old), "bad_request" (missing or
- * invalid parameters), "already_open" (the register is open in another tab), "open_failed".
- * These messages become the first events of the protocol (storage_next/protocol/).
+ * It opens the local database of that register, then talks to the page through
+ * protocol/endpoint.js. Its first event is one of:
+ *     "ready"   { sqliteVersion }
+ *     "failed"  { error }  error codes: "opfs_unsupported" (the browser is too old),
+ *               "bad_request" (missing or invalid parameters), "already_open" (the register
+ *               is open in another tab), "storage_denied" (the browser denies OPFS to the
+ *               site, e.g. private browsing), "open_failed" (unexpected)
+ * Requests: "status".
  */
-import { openDatabase, StorageError } from "./sqlite.js";
+import { Endpoint } from "../protocol/endpoint.js";
+import { serializeError, StorageError } from "../protocol/errors.js";
+import { openDatabase } from "./sqlite.js";
+
+const endpoint = new Endpoint(globalThis);
 
 /**
  * Synchronous access to OPFS files, only available in workers: Chrome 108+, Safari 16.4+,
@@ -37,8 +44,16 @@ function getDirectory() {
     return `.pos-storage/${db}/${config}`;
 }
 
-/** The open database, used by the requests of the page (from step 1-5) */
-let database = null;
+/** The requests of the page, answered once the database is open */
+function handleRequests({ db, pool }, directory) {
+    // Diagnostic: what runs, and where its files are
+    endpoint.handle("status", () => ({
+        sqliteVersion: db.selectValue("SELECT sqlite_version()"),
+        directory,
+        files: pool.getFileNames(),
+        capacity: pool.getCapacity(),
+    }));
+}
 
 /** Opens the database of the register, then answers the page, or tells it why it cannot */
 async function start() {
@@ -49,16 +64,17 @@ async function start() {
                 "Origin Private File System is required (Chrome 108+, Safari 16.4+, Firefox 111+)"
         );
     }
-    database = await openDatabase({ directory: getDirectory() });
+    const directory = getDirectory();
+    const database = await openDatabase({ directory });
+    handleRequests(database, directory);
     // Asked to the database itself: the answer proves that it runs queries
-    const sqliteVersion = database.db.selectValue("SELECT sqlite_version()");
-    globalThis.postMessage({ type: "ready", sqliteVersion });
+    endpoint.notify("ready", { sqliteVersion: database.db.selectValue("SELECT sqlite_version()") });
 }
 
 start().catch((error) => {
-    globalThis.postMessage({
-        type: "error",
-        code: error instanceof StorageError ? error.code : "open_failed",
-        message: error.message || String(error),
-    });
+    if (!(error instanceof StorageError)) {
+        // Unexpected: the whole error (stack, cause) in the console of the worker
+        console.error(error);
+    }
+    endpoint.notify("failed", { error: serializeError(error, "open_failed") });
 });

@@ -31,10 +31,13 @@ point_of_sale/
     ├── not_migrated.js    reports, in the console, a flow that the new architecture does
     │                      not handle yet
     │
-    ├── protocol/          shared by the page and the worker: request / response / event
-    │                      messages, serialized errors. No import at all: the page loads it
-    │                      as an Odoo module, the worker as a native ES module
-    ├── client/            page side: starts the worker, sends requests, receives events
+    ├── protocol/          shared by the page and the worker. Imports nothing out of this
+    │   │                  folder: the page loads it as an Odoo module, the worker as a
+    │   │                  native ES module
+    │   ├── endpoint.js        one side of the dialogue: requests, replies, events
+    │   └── errors.js          StorageError, and its form across postMessage
+    ├── client/            page side:
+    │   └── storage_client.js  starts the worker, waits until it is ready, sends requests
     ├── flows/             page side, one file per flow:
     │   ├── boot.js            first start and next starts (hot set, then delta)
     │   ├── orders.js          granular and atomic writes of the orders
@@ -45,7 +48,7 @@ point_of_sale/
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
-        │                      access, and fails with a clear error otherwise
+        │                      access, opens the database, answers the requests
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
         └── schema.js          tables, indexes, full-text search, schema version
 ```
@@ -61,8 +64,9 @@ through `import.meta.url`, which a bundle would break. They are served as plain 
 
 ```
 page /pos/ui/<config>
-  └─ new Worker("/pos/storage/worker/db_worker.js?v=<version>", { type: "module" })
-       ├─ import "../protocol/messages.js"   → /pos/storage/protocol/messages.js
+  └─ new Worker("/pos/storage/worker/db_worker.js?db=<db>&config=<id>",
+               { type: "module" })
+       ├─ import "../protocol/endpoint.js"   → /pos/storage/protocol/endpoint.js
        └─ import "../lib/index.mjs"          → /pos/storage/lib/index.mjs
             └─ fetch "sqlite3.wasm"          → /pos/storage/lib/sqlite3.wasm (application/wasm)
 ```

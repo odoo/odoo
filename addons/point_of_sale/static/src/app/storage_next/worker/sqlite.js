@@ -7,22 +7,12 @@
  * browser lets only one of them hold such a file: the database of a register is open in
  * one tab at a time.
  */
-// Path as served under /pos/storage/ (see controllers/storage.py), not as in the module
+// Paths as served under /pos/storage/ (see controllers/storage.py), not as in the module
 import sqlite3InitModule from "../lib/index.mjs";
+import { StorageError } from "../protocol/errors.js";
 
 // Path of the database inside the pool of the VFS (the pool maps it to its own files)
 const DB_FILE = "/pos.sqlite3";
-
-export class StorageError extends Error {
-    /**
-     * @param {string} code stable, for the page to react to (e.g. "already_open")
-     * @param {string} message
-     */
-    constructor(code, message) {
-        super(message);
-        this.code = code;
-    }
-}
 
 /**
  * @param {Object} params
