@@ -10,7 +10,7 @@ from werkzeug.exceptions import Forbidden, NotFound
 from werkzeug.urls import url_decode, url_encode, url_parse
 
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
 from odoo.http import request, route
 from odoo.tools import SQL, clean_context, float_round, groupby, lazy, str2bool
@@ -297,14 +297,6 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
         is_category_in_query = category and isinstance(category, str)
         category = self._validate_and_get_category(category)
-        # If the category is provided as a query parameter (which is deprecated), we redirect to the
-        # "correct" shop URL, where the category has been removed from the query parameters and
-        # added to the path.
-        if is_category_in_query:
-            query = self._get_filtered_query_string(
-                request.httprequest.query_string.decode(), keys_to_remove=['category']
-            )
-            return request.redirect(f'{self._get_shop_path(category, page)}?{query}', code=301)
 
         try:
             min_price = float(min_price)
@@ -341,6 +333,42 @@ class WebsiteSale(payment_portal.PaymentPortal):
             else:
                 post['tags'] = None
                 tags = {}
+
+        # If the category is provided as a query parameter (which is deprecated), we redirect to the
+        # "correct" shop URL, where the category has been removed from the query parameters and
+        # added to the path. Invalid values are removed as well.
+        query = request_args.copy()
+        if is_category_in_query:
+            query.pop('category')
+        is_order_dropped = False
+        if post.get('order'):
+            ProductTemplate = request.env['product.template']
+            try:
+                ProductTemplate._order_to_sql(
+                    self._get_search_order(post), ProductTemplate._as_query()
+                )
+            except (UserError, ValueError):
+                query.pop('order', None)
+                # The order could become valid, e.g. for another user or with a new field.
+                is_order_dropped = True
+        if attribute_values:
+            if valid_attribute_values := [
+                f'{attribute_id}-{",".join(map(str, value_ids))}'
+                for attribute_id, value_ids in attribute_value_dict.items()
+            ]:
+                query.setlist('attribute_values', valid_attribute_values)
+            else:
+                query.pop('attribute_values')
+        if post.get('tags'):
+            if valid_tags := ','.join(tag for tag in post['tags'].split(',') if tag.isdecimal()):
+                query['tags'] = valid_tags
+            else:
+                query.pop('tags')
+        if query != request_args:
+            return request.redirect(
+                f'{self._get_shop_path(category, page)}?{urls.url_encode(query)}',
+                code=302 if is_order_dropped else 301,
+            )
 
         url = self._get_shop_path(category)
         keep = QueryURL(
@@ -569,6 +597,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if not request.website.has_ecommerce_access():
             return request.redirect(f'/web/login?redirect={request.httprequest.path}')
 
+        is_category_in_query = category and isinstance(category, str)
+        category = self._validate_and_get_category(category)
+
         if pricelist is not None:
             try:
                 pricelist_id = int(pricelist)
@@ -579,24 +610,30 @@ class WebsiteSale(payment_portal.PaymentPortal):
             if not self._apply_selectable_pricelist(pricelist_id):
                 return request.redirect(self._get_shop_path(category))
 
-        is_category_in_query = category and isinstance(category, str)
-        category = self._validate_and_get_category(category)
-        query = self._get_filtered_query_string(
-            request.httprequest.query_string.decode(), keys_to_remove=['category']
-        )
+        query = request.httprequest.args.copy()
+        query.pop('category', None)
+        # Invalid attribute value ids are removed from the query parameters.
+        if attribute_values := query.get('attribute_values'):
+            if valid_attribute_values := ','.join(
+                value_id for value_id in attribute_values.split(',') if value_id.isdecimal()
+            ):
+                query['attribute_values'] = valid_attribute_values
+            else:
+                query.pop('attribute_values')
+        query_string = urls.url_encode(query)
         # If the product doesn't belong to the category, we redirect to the canonical product URL,
         # which doesn't include the category.
         if (
             category
             and not product.filtered_domain([('public_categ_ids', 'child_of', category.id)])
         ):
-            return request.redirect(f'{product._get_product_url()}?{query}', code=301)
+            return request.redirect(f'{product._get_product_url()}?{query_string}', code=301)
         # If the category is provided as a query parameter (which is deprecated), we redirect to the
         # "correct" shop URL, where the category has been removed from the query parameters and
-        # added to the path.
-        if is_category_in_query:
+        # added to the path. Same if invalid attribute value ids were removed.
+        if is_category_in_query or query.get('attribute_values') != attribute_values:
             return request.redirect(
-                f'{product._get_product_url(category)}?{query}', code=301
+                f'{product._get_product_url(category)}?{query_string}', code=301
             )
         return request.render(
             'website_sale.product',
@@ -643,7 +680,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         # Compatibility pre-v14
         # Redirect to the "correct" product URL, which doesn't include `/product`, and where the
         # category has been removed from the query parameters and added to the path.
-        category = int(category) if str(category).isdigit() else False
+        category = int(category) if str(category).isdecimal() else False
         category = self._validate_and_get_category(category)
         query = self._get_filtered_query_string(
             request.httprequest.query_string.decode(), keys_to_remove=['category']
@@ -1984,7 +2021,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         category, which can be a record, a record id, or a slug.
 
         - If no category is provided, return an empty recordset.
-        - If a category is provided, but it doesn't exist or can't be accessed, raise a 404.
+        - If a category is provided, but it is invalid, doesn't exist or can't be accessed, return
+          an empty recordset.
         - If a valid category is provided, return the corresponding record.
 
         :param str|product.public.category category: The category to validate and return.
@@ -1992,8 +2030,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         :rtype: product.public.category
         """
         ProductCategory = request.env['product.public.category']
-        if not isinstance(category, ProductCategory.__class__) and category and not str(category).isdigit():
-            raise ValidationError(_("Invalid category."))
+        if not isinstance(category, ProductCategory.__class__) and category and not str(category).isdecimal():
+            return ProductCategory
         if (
             (category := ProductCategory.browse(category and int(category)).exists())
             and category.can_access_from_current_website()
@@ -2041,9 +2079,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         attribute_value_dict = {}
         for value in attribute_values:
             pair = value.split('-')
-            if len(pair) < 2 or not pair[0].isdigit():
+            if len(pair) < 2 or not pair[0].isdecimal():
                 continue
-            value_ids = [value_id for value_id in pair[1].split(',') if value_id.isdigit()]
+            value_ids = [value_id for value_id in pair[1].split(',') if value_id.isdecimal()]
             if value_ids:
                 attribute_value_dict[int(pair[0])] = [int(value_id) for value_id in value_ids]
         return attribute_value_dict
