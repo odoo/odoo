@@ -561,6 +561,25 @@ class TestCRMPLS(TransactionCase):
         self.assertEqual(Date.to_string(res_config_new.predictive_lead_scoring_start_date),
             str_date_8_days_ago, "If config param is not a valid date, date in settings should be set to 8 days before today")
 
+    def test_pls_invalid_start_date(self):
+        """An invalid scoring date should not block leads or clear existing frequencies."""
+        self.env['ir.config_parameter'].sudo().set_param('crm.pls_start_date', 'not-a-date')
+        Lead = self.env['crm.lead']
+        Frequency = self.env['crm.lead.scoring.frequency']
+        lead = Lead.create({'name': 'Test Lead', 'active': True})
+        lead.action_set_lost()
+        self.assertFalse(lead.active)
+        self.assertFalse(Frequency.search_count([]))
+
+        frequency = Frequency.create({
+            'variable': 'stage_id',
+            'value': str(lead.stage_id.id),
+            'won_count': 1,
+            'lost_count': 1,
+        })
+        Lead._cron_update_automated_probabilities()
+        self.assertTrue(frequency.exists())
+
     def test_pls_no_share_stage(self):
         """ We test here the situation where all stages are team specific, as there is
             a current limitation (can be seen in _pls_get_won_lost_total_count) regarding
