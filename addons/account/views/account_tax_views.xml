@@ -11,6 +11,7 @@
                     <field name="name"/>
                     <field name="description" optional="show"/>
                     <field name="type_tax_use"/>
+                    <field name="tax_category_id" optional="show"/>
                     <field name="original_tax_ids" widget="many2many_tax_tags" optional="hide"/>
                     <field name="tax_scope"/>
                     <field name="invoice_label"/>
@@ -170,6 +171,10 @@
                         <filter string="Tax Scope" name="tax_scope" domain="[]" context="{'group_by':'tax_scope'}"/>
                         <filter string="Fiscal Position" name="groupfp" domain="[]" context="{'group_by': 'fiscal_position_ids'}"/>
                     </group>
+                    <!-- Only shows the tax categories of the tax countries of the current companies, see `search_panel_select_range` -->
+                    <searchpanel>
+                        <field name="tax_category_id" icon="filter_alt" icon_class="oi-filled" enable_counters="1"/>
+                    </searchpanel>
                 </search>
             </field>
         </record>
@@ -204,6 +209,14 @@
                         </group>
                         <group>
                             <field name="type_tax_use"/>
+                            <div class="o_td_label" name="tax_category_label" invisible="not tax_category_label">
+                                <field name="tax_category_label" nolabel="1" class="o_form_label"/>
+                            </div>
+                            <field name="tax_category_id"
+                                   nolabel="1"
+                                   invisible="not tax_category_label"
+                                   options="{'no_quick_create': True}"
+                                   context="{'default_country_id': country_id}"/>
                             <field name="fiscal_position_ids" widget="many2many_tags" placeholder="all"/>
                             <field name="original_tax_ids"
                                    widget="many2many_tags"

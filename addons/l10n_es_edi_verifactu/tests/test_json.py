@@ -247,7 +247,7 @@ class TestL10nEsEdiVerifactuJson(TestL10nEsEdiVerifactuCommon):
 
     def test_invoice_3(self):
         """
-        Test withholding / retention taxes (taxes with `l10n_es_type` 'retencion').
+        Test withholding / retention taxes (taxes with the tax category 'retencion').
           * We need to ignore them in the generation of the XML
           * We need ignore them for the total in the QR code
         """
@@ -280,7 +280,7 @@ class TestL10nEsEdiVerifactuJson(TestL10nEsEdiVerifactuCommon):
 
     def test_invoice_4(self):
         """
-        Test 0% and exempt taxes (i.e. taxes with `l10n_es_type` 'no_sujeto', 'no_sujeto_loc', 'exento').
+        Test 0% and exempt taxes (i.e. taxes with the tax categories 'no_sujeto', 'no_sujeto_loc', 'exento').
         """
         invoice = self.env['account.move'].create({
             'move_type': 'out_invoice',

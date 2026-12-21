@@ -56,26 +56,26 @@ class AccountTax(models.Model):
             company.l10n_es_special_vat_regime, '01')
 
         def base_line_filter(base_line):
-            return any(t != 'ignore' for t in base_line['tax_ids'].flatten_taxes_hierarchy().mapped('l10n_es_type'))
+            return any(t != 'ignore' for t in base_line['tax_ids'].flatten_taxes_hierarchy().mapped('tax_category_id.code'))
 
         def total_grouping_function(base_line, tax_data):
             return (tax_data
                     and not tax_data['is_reverse_charge']
                     and tax_data['tax'].amount != -100.0
-                    and tax_data['tax'].l10n_es_type not in ('ignore', 'retencion'))
+                    and tax_data['tax'].tax_category_id.code not in ('ignore', 'retencion'))
 
         def tax_details_grouping_function(base_line, tax_data):
             if not total_grouping_function(base_line, tax_data):
                 return None
 
             tax = tax_data['tax']
-            l10n_es_exempt_reason = tax.l10n_es_exempt_reason if tax.l10n_es_type == 'exento' else False
+            l10n_es_exempt_reason = tax.l10n_es_exempt_reason if tax.tax_category_id.code == 'exento' else False
 
             # Sujeto taxes with different recargo taxes are kept separate for the output
             # Note: In `_check_record_values` we assert that there is only a single (main tax, recargo tax) pair
             recargo_taxes = self.env['account.tax']
-            if tax.l10n_es_type in self.env['account.tax']._l10n_es_get_sujeto_tax_types():
-                recargo_taxes = base_line['tax_ids'].filtered(lambda t: t.l10n_es_type == 'recargo')
+            if tax.tax_category_id.code in self.env['account.tax']._l10n_es_get_sujeto_tax_types():
+                recargo_taxes = base_line['tax_ids'].filtered(lambda t: t.tax_category_id.code == 'recargo')
 
             regime_source_code = tax.l10n_es_regime_code or fallback_regime_code
 
@@ -84,7 +84,7 @@ class AccountTax(models.Model):
                 'recargo_taxes': recargo_taxes,
                 'l10n_es_bien_inversion': tax.l10n_es_bien_inversion,
                 'l10n_es_exempt_reason': l10n_es_exempt_reason,
-                'l10n_es_type': tax.l10n_es_type,
+                'tax_category_code': tax.tax_category_id.code,
                 'l10n_es_applicability': tax._l10n_es_get_applicability(),
                 'clave_regimen': self._l10n_es_regime_code_aeat(regime_source_code),
             }

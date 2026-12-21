@@ -243,14 +243,14 @@ class ResCompany(models.Model):
                         ('l10n_in_reverse_charge', '=', True),
                     ],
                     [('id', 'in', no_itc_tax_ids)],
-                    [('l10n_in_tax_type', 'in', ['nil_rated', 'exempt', 'non_gst'])],
+                    [('tax_category_id.code', 'in', ['nil_rated', 'exempt', 'non_gst'])],
                 ])
             else:  # unregistered
                 activate_domain = Domain.OR([
                     [('id', 'in', no_itc_tax_ids)],
                     [
                         ('type_tax_use', '=', 'purchase'),
-                        ('l10n_in_tax_type', 'in', ['nil_rated', 'exempt', 'non_gst']),
+                        ('tax_category_id.code', 'in', ['nil_rated', 'exempt', 'non_gst']),
                     ],
                 ])
             taxes_to_activate = taxes.filtered_domain(activate_domain)

@@ -192,6 +192,17 @@ class AccountTax(models.Model):
         related='company_id.account_fiscal_country_id.code',
         string="Fiscal Country Code of the Company",
     )
+    # Localizations define the categories of their country as `account.tax.category` records, and give the
+    # field its label by overriding `_get_tax_category_label`. Only the categories of the tax's country are
+    # available on a tax.
+    tax_category_id = fields.Many2one(
+        comodel_name='account.tax.category',
+        string="Tax Category",
+        compute='_compute_tax_category_id', store=True, readonly=False, copy=True,
+        ui_domain="[('country_id', '=', country_id)]",
+        help="Type of the tax, as defined by the localization of its country.",
+    )
+    tax_category_label = fields.Char(compute='_compute_tax_category_label')
     is_used = fields.Boolean(string="Tax used", compute='_compute_is_used')
     repartition_lines_str = fields.Char(string="Distribution Lines", tracking=True, compute='_compute_repartition_lines_str')
     invoice_legal_notes = fields.Html(string="Legal Notes", translate=True, help="Legal mentions that have to be printed on the invoices.")
@@ -280,10 +291,105 @@ class AccountTax(models.Model):
             )
         return super().name_search(name, domain, operator, limit)
 
+    @api.model
+    def fields_get(self, allfields=None, attributes=None):
+        # Label 'tax_category_id' like its localization when the current companies only use the tax categories of one country.
+        res = super().fields_get(allfields, attributes)
+        if 'tax_category_id' in res and (attributes is None or 'string' in attributes):
+            labels = {self._get_tax_category_label(country.code) for country in self._get_tax_category_countries()}
+            if len(labels) == 1:
+                res['tax_category_id']['string'] = labels.pop()
+        return res
+
+    @api.model
+    def _get_view_cache_key(self, view_id=None, view_type='form', **options):
+        # The list views depend on the tax categories of the current companies (see `_get_view`).
+        key = super()._get_view_cache_key(view_id, view_type, **options)
+        if view_type == 'list':
+            key += (bool(self._get_tax_category_countries()),)
+        return key
+
+    @api.model
+    def _get_view(self, view_id=None, view_type='form', **options):
+        arch, view = super()._get_view(view_id, view_type, **options)
+        if view_type == 'list' and not self._get_tax_category_countries():
+            # The column would always be empty.
+            for node in arch.xpath("//field[@name='tax_category_id']"):
+                node.set('column_invisible', 'True')
+        return arch, view
+
+    @api.model
+    def search_panel_select_range(self, field_name, **kwargs):
+        if field_name != 'tax_category_id':
+            return super().search_panel_select_range(field_name, **kwargs)
+        # Only show the tax categories of the tax countries of the current companies, country by country.
+        countries = self._get_tax_category_countries()
+        comodel_domain = Domain(kwargs.pop('comodel_domain', Domain.TRUE)) & Domain('country_id', 'in', countries.ids)
+        result = super().search_panel_select_range(field_name, comodel_domain=comodel_domain, **kwargs)
+        if 'values' not in result:
+            return result
+        category_countries = {
+            category.id: category.country_id
+            for category in self.env['account.tax.category'].browse(value['id'] for value in result['values'])
+        }
+        country_sequence = {country: sequence for sequence, country in enumerate(countries)}
+        values = sorted(result['values'], key=lambda value: country_sequence[category_countries[value['id']]])
+        if len(countries) > 1:
+            values = [
+                {**value, 'display_name': f"{value['display_name']} ({category_countries[value['id']].code})"}
+                for value in values
+            ]
+        return {**result, 'values': values}
+
     @api.depends('company_id')
     def _compute_country_id(self):
         for tax in self:
             tax.country_id = tax.tax_group_id.country_id or tax.company_id.account_fiscal_country_id or tax.company_id.country_id or tax.country_id
+
+    @api.model
+    def _get_tax_category_label(self, country_code):
+        """ Hook giving the label of 'tax_category_id' for the taxes of a country.
+
+        :param country_code: The code of the country of the tax.
+        :return: The label, or False if the country doesn't define any tax category.
+        """
+        return False
+
+    def _get_tax_category_code(self, country_code):
+        """ Return the code of the tax category of the tax, if this category belongs to the given country.
+
+        :param country_code: The code of the country the tax category must belong to.
+        :return: The code of the tax category, or False.
+        """
+        self.ensure_one()
+        if self.tax_category_id.country_id.code == country_code:
+            return self.tax_category_id.code
+        return False
+
+    @api.model
+    def _get_tax_category_countries(self):
+        """ Return the countries having tax categories among the tax countries of the current companies, i.e. their
+        fiscal country and the countries of their foreign VAT. Their categories are the ones shown in the list of taxes.
+        """
+        countries = self.env['res.country']
+        for company in self.env.companies:
+            countries |= company.account_fiscal_country_id | company.account_enabled_tax_country_ids
+        countries_with_categories = self.env['account.tax.category'].search([('country_id', 'in', countries.ids)]).country_id
+        return countries & countries_with_categories
+
+    @api.depends('country_id')
+    def _compute_tax_category_id(self):
+        """ Reset the tax category when it doesn't belong to the country of the tax.
+        Localizations extend this method to set their default tax category.
+        """
+        for tax in self:
+            if tax.tax_category_id.country_id != tax.country_id:
+                tax.tax_category_id = False
+
+    @api.depends('country_id')
+    def _compute_tax_category_label(self):
+        for tax in self:
+            tax.tax_category_label = self._get_tax_category_label(tax.country_code)
 
     @api.depends('company_id', 'country_id')
     def _compute_tax_group_id(self):
@@ -594,6 +700,17 @@ class AccountTax(models.Model):
                 '!', ('company_id', 'child_of', company.id)
             ], limit=1):
                 raise UserError(_("You can't change the company of your tax since there are some journal items linked to it."))
+
+    @api.constrains('tax_category_id', 'country_id')
+    def _check_tax_category_id(self):
+        for tax in self:
+            if tax.tax_category_id and tax.tax_category_id.country_id != tax.country_id:
+                raise ValidationError(_(
+                    "The type %(tax_type)s of the tax %(tax)s is not available for %(country)s.",
+                    tax_type=tax.tax_category_id.name,
+                    tax=tax.display_name,
+                    country=tax.country_id.name,
+                ))
 
     def _sanitize_vals(self, vals):
         """Normalize the create/write values."""

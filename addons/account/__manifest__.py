@@ -40,6 +40,7 @@ You could use this simplified accounting in case you work with an (external) acc
         'views/account_bank_statement_views.xml',
         'views/account_reconcile_model_views.xml',
         'views/account_tax_views.xml',
+        'views/account_tax_category_views.xml',
         'views/account_full_reconcile_views.xml',
         'views/account_payment_term_views.xml',
         'views/account_payment_method.xml',

@@ -31,6 +31,7 @@ With this module you will have:
     ],
     'auto_install': ['account'],
     'data': [
+        'data/account_tax_category_data.xml',
         'data/account.account.tag.csv',
         'data/account_report_diot.xml',
         'views/account_views.xml',

@@ -114,7 +114,7 @@ class AccountMove(models.Model):
         moves_per_proxy_users = self.grouped(lambda m: m._l10n_my_edi_get_proxy_user())
         for proxy_user, moves in moves_per_proxy_users.items():
             for move in moves:
-                should_display = proxy_user and any(tax.l10n_my_tax_type == 'E' for tax in move.invoice_line_ids.tax_ids)
+                should_display = proxy_user and any(tax.tax_category_id.code == 'E' for tax in move.invoice_line_ids.tax_ids)
                 move.l10n_my_edi_display_tax_exemption_reason = should_display
 
     @api.depends('move_type', 'state', 'country_code', 'company_id')

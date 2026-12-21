@@ -250,8 +250,9 @@ class ResCompany(models.Model):
         is_coa_module_installed = coa_module_name in self.env['ir.module.module']._installed()
         if not is_coa_module_installed:
             return {}
+        tax_fields = self.env['account.tax']._fields
         return {
-            field: value
+            field: self.env.ref(value).id if tax_fields[field].type == 'many2one' else value
             for field, value in EU_FIELD_MAP.get(chart_template, {}).items()
-            if field in self.env['account.tax']._fields
+            if field in tax_fields
         }

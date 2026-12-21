@@ -214,8 +214,8 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
                 return None
 
             return {
-                'tax_category_code': tax.l10n_my_tax_type if tax else '06',
-                'tax_exemption_reason': tax.l10n_my_tax_exemption_reason if tax and tax.l10n_my_tax_type == 'E' else None,
+                'tax_category_code': tax._get_tax_category_code('MY') if tax else '06',
+                'tax_exemption_reason': tax.l10n_my_tax_exemption_reason if tax and tax.tax_category_id.code == 'E' else None,
                 'amount': tax.amount if tax else 0.0,
                 'amount_type': tax.amount_type if tax else 'percent',
             }

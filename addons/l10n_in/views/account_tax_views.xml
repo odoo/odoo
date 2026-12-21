@@ -5,12 +5,15 @@
         <field name="model">account.tax</field>
         <field name="inherit_id" ref="account.view_tax_form"/>
         <field name="arch" type="xml">
-            <field name="type_tax_use" position="after">
-                <field name="l10n_in_tax_type" invisible="amount_type == 'group' or country_code != 'IN'"/>
+            <xpath expr="//div[@name='tax_category_label']" position="attributes">
+                <attribute name="invisible" add="amount_type == 'group'" separator="or"/>
+            </xpath>
+            <field name="tax_category_id" position="attributes">
+                <attribute name="invisible" add="amount_type == 'group'" separator="or"/>
             </field>
             <field name="is_base_affected" position="after">
-                <field name="l10n_in_reverse_charge" invisible="amount_type == 'group' or country_code != 'IN' or l10n_in_tax_type != 'gst'"/>
-                <field name="l10n_in_is_lut" invisible="amount_type == 'group' or country_code != 'IN' or l10n_in_tax_type != 'gst'"/>
+                <field name="l10n_in_reverse_charge" invisible="amount_type == 'group' or country_code != 'IN' or tax_category_id != %(l10n_in.tax_category_gst)d"/>
+                <field name="l10n_in_is_lut" invisible="amount_type == 'group' or country_code != 'IN' or tax_category_id != %(l10n_in.tax_category_gst)d"/>
             </field>
         </field>
     </record>

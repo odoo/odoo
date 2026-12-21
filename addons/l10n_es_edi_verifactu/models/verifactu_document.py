@@ -400,17 +400,20 @@ class L10nEsEdiVerifactuDocument(models.Model):
         sujeto_tax_types = self.env['account.tax']._l10n_es_get_sujeto_tax_types()
         ignored_tax_types = ['ignore', 'retencion']
         supported_tax_types = sujeto_tax_types + ignored_tax_types + ['no_sujeto', 'no_sujeto_loc', 'recargo', 'exento']
-        tax_type_description = self.env['account.tax']._fields['l10n_es_type'].get_description(self.env)
+        tax_type_names = {
+            category.code: category.name
+            for category in self.env['account.tax.category'].search([('country_id.code', '=', 'ES')])
+        }
         if not vals['tax_details']['tax_details']:
             errors.append(_("There are no taxes set on the invoice"))
         for key, tax_detail in vals['tax_details']['tax_details'].items():
-            tax_type = key['l10n_es_type']
+            tax_type = key['tax_category_code']
             if tax_type not in supported_tax_types:
                 # tax_type in ('no_deducible', 'dua')
                 # The remaining tax types are purchase taxes (for vendor bills).
                 errors.append(_("A tax with value '%(tax_type)s' as %(field)s is not supported.",
-                                field=tax_type_description['string'],
-                                tax_type=dict(tax_type_description['selection'])[tax_type]))
+                                field=self.env['account.tax']._get_tax_category_label('ES'),
+                                tax_type=tax_type_names.get(tax_type, '')))
             elif tax_type == 'no_sujeto':
                 tax_percentage = key['amount']
                 tax_amount = tax_detail['tax_amount']
@@ -429,7 +432,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
         tax_applicabilities = {
             grouping_key['l10n_es_applicability']
             for grouping_key in vals['tax_details']['tax_details']
-            if grouping_key['l10n_es_type'] in main_tax_types
+            if grouping_key['tax_category_code'] in main_tax_types
         }
         if len(tax_applicabilities) > 1:
             name_map = self.env['account.tax']._l10n_es_edi_verifactu_get_applicability_name_map()
@@ -439,7 +442,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
         for record_detail in vals['tax_details']['tax_details_per_record'].values():
             main_tax_details = [
                 tax_detail for key, tax_detail in record_detail.items()
-                if key['l10n_es_type'] in main_tax_types
+                if key['tax_category_code'] in main_tax_types
             ]
             if len(main_tax_details) > 1:
                 errors.append(_("We only allow a single \"main\" tax per line."))
@@ -769,7 +772,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
             for key in record_tax_details:
                 if key['recargo_taxes']:
                     main_key = key
-                if key['l10n_es_type'] == 'recargo':
+                if key['tax_category_code'] == 'recargo':
                     recargo_key = key
                 if main_key and recargo_key:
                     break
@@ -777,7 +780,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
 
         detalles = []
         for key, tax_detail in vals['tax_details']['tax_details'].items():
-            tax_type = key['l10n_es_type']
+            tax_type = key['tax_category_code']
             # Tax types 'ignore' and 'retencion' are ignored when generating the `tax_details`
             # See `filter_to_apply` in function `_l10n_es_edi_verifactu_get_tax_details_functions` on 'account.tax'
             if tax_type == 'recargo':
@@ -854,7 +857,7 @@ class L10nEsEdiVerifactuDocument(models.Model):
         tax_amount = sign * (vals['tax_details']['tax_amount'])
         no_sujeto_tax_amount = sign * sum(
             detail['tax_amount'] for detail in vals['tax_details']['tax_details'].values()
-            if detail['grouping_key']['l10n_es_type'] in no_sujeto_types
+            if detail['grouping_key']['tax_category_code'] in no_sujeto_types
         )
         total_amount -= no_sujeto_tax_amount
         tax_amount -= no_sujeto_tax_amount

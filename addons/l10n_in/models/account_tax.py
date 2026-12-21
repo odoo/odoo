@@ -16,21 +16,17 @@ class AccountTax(models.Model):
         string="LUT",
         help="Tick this if this tax is used in LUT (Letter of Undertaking) transactions. Only for Indian accounting.",
     )
-    l10n_in_tax_type = fields.Selection(
-        selection=[
-            ('gst', 'GST'),
-            ('tcs', 'TCS'),
-            ('tds', 'TDS'),
-            ('nil_rated', 'Nil Rated'),
-            ('exempt', 'Exempt'),
-            ('non_gst', 'Non-GST'),
-        ],
-        string="Indian Tax Type",
-    )
 
     # withholding related fields
     l10n_in_tds_feature_enabled = fields.Boolean(related='company_id.l10n_in_tds_feature')
     l10n_in_tcs_feature_enabled = fields.Boolean(related='company_id.l10n_in_tcs_feature')
+
+    @api.model
+    def _get_tax_category_label(self, country_code):
+        # EXTENDS 'account'
+        if country_code == 'IN':
+            return self.env._("Indian Tax Type")
+        return super()._get_tax_category_label(country_code)
 
     @api.depends('country_code', 'invoice_repartition_line_ids.tag_ids')
     def _compute_l10n_in_gst_tax_type(self):

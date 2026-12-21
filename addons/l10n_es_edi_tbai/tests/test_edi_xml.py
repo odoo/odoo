@@ -409,7 +409,7 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             'amount': amount,
             'price_include_override': 'tax_included',
             'tax_scope': 'consu',
-            'l10n_es_type': 'no_sujeto_loc',
+            'tax_category_id': self.env.ref('l10n_es.tax_category_no_sujeto_loc').id,
         } for amount in (6.0, 23.0)])
         self.out_invoice.invoice_line_ids = [
             Command.clear(),

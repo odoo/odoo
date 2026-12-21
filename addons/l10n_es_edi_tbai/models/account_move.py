@@ -340,14 +340,14 @@ class AccountMove(models.Model):
         results = defaultdict(lambda: {'base_amount': 0.0, 'tax_amount': 0.0})
         amount_total = 0.0
         for line in self.line_ids.filtered(lambda l: l.display_type in ('product', 'tax')):
-            if any(t.l10n_es_type == 'ignore' for t in line.tax_ids) or line.tax_line_id.l10n_es_type == 'ignore':
+            if any(t.tax_category_id.code == 'ignore' for t in line.tax_ids) or line.tax_line_id.tax_category_id.code == 'ignore':
                 continue
-            if line.tax_line_id.l10n_es_type != 'retencion':
+            if line.tax_line_id.tax_category_id.code != 'retencion':
                 amount_total += line.balance
-            for tax in line.tax_ids.filtered(lambda t: t.l10n_es_type not in ('recargo', 'retencion')):
+            for tax in line.tax_ids.filtered(lambda t: t.tax_category_id.code not in ('recargo', 'retencion')):
                 results[tax]['base_amount'] += line.balance
 
-            if ((tax := line.tax_line_id) and tax.l10n_es_type not in ('recargo', 'retencion') and
+            if ((tax := line.tax_line_id) and tax.tax_category_id.code not in ('recargo', 'retencion') and
                 line.tax_repartition_line_id.factor_percent != -100.0):
                 results[tax]['tax_amount'] += line.balance
         iva_values = []

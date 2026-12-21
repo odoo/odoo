@@ -378,7 +378,7 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
             'type_tax_use': 'sale',
             'amount_type': 'percent',
             'amount': 0,
-            'l10n_my_tax_type': 'E',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_E').id,
         })
         invoice = self.init_invoice(
             'out_invoice', partner=self.partner_b, products=self.product_a, taxes=exempt_tax, post=True,
@@ -565,7 +565,7 @@ class L10nMyEDITestFileGeneration(L10nMyEDITestFileGenerationCommon):
             'type_tax_use': 'sale',
             'amount_type': 'percent',
             'amount': 0,
-            'l10n_my_tax_type': 'E',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_E').id,
         })
         bill = self.init_invoice(
             'in_invoice', products=self.product_a, taxes=exempt_tax, post=True,

@@ -229,7 +229,7 @@ class AccountMove(models.Model):
             action_text = _("View Journal Item(s)")
             invalid_tax_lines = move.invoice_line_ids.filtered(
                 lambda line: line.display_type == 'product'
-                and any(tax.l10n_in_tax_type == 'tcs' for tax in line.tax_ids)
+                and any(tax.tax_category_id.code == 'tcs' for tax in line.tax_ids)
             )
             if company.l10n_in_tcs_feature and not move.commercial_partner_id.l10n_in_pan_entity_id and invalid_tax_lines:
                 warnings['lower_tcs_tax'] = {
@@ -647,7 +647,7 @@ class AccountMove(models.Model):
         exempt_types = {'exempt', 'nil_rated', 'non_gst'}
         gst_treatment = self.l10n_in_gst_treatment
         company = self.company_id
-        tax_types = set(self.invoice_line_ids.tax_ids.mapped('l10n_in_tax_type'))
+        tax_types = set(self.invoice_line_ids.tax_ids.mapped('tax_category_id.code'))
         if company.l10n_in_gst_registration_type == "regular" and tax_types:
             if gst_treatment in ["overseas", "special_economic_zone"]:
                 return self.env._("Tax Invoice")

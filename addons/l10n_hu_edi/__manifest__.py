@@ -13,6 +13,7 @@
     'website': 'https://www.odootech.hu',
     'depends': ['account_debit_note', 'l10n_hu'],
     'data': [
+        'data/account_tax_category_data.xml',
         'data/uom.uom.csv',
         'data/template_requests.xml',
         'data/template_invoice.xml',

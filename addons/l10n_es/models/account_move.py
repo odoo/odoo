@@ -62,7 +62,7 @@ class AccountMove(models.Model):
     # Depends on 'invoice_line_ids.price_total' (not 'amount_total_signed') so the limit
     # re-evaluates right after adding a line.
     @api.depends('move_type', 'partner_id', 'invoice_line_ids.price_total',
-                 'invoice_line_ids.tax_ids.l10n_es_type', 'amount_total_signed')
+                 'invoice_line_ids.tax_ids.tax_category_id.code', 'amount_total_signed')
     def _compute_l10n_es_invoice_type(self):
         simplified_partner = self.env.ref('l10n_es.partner_simplified', raise_if_not_found=False)
         europe = self.env.ref('base.europe')
@@ -107,7 +107,7 @@ class AccountMove(models.Model):
                 # respectively. Same guard as above: only auto-adjust while still at the generic
                 # default, never override an explicit user choice.
                 if move.move_type == 'in_invoice' and move.l10n_es_invoice_type in (False, 'F1'):
-                    reagyp = move.invoice_line_ids.tax_ids.filtered(lambda t: t.l10n_es_type == 'sujeto_agricultura')
+                    reagyp = move.invoice_line_ids.tax_ids.filtered(lambda t: t.tax_category_id.code == 'sujeto_agricultura')
                     if reagyp:
                         move.l10n_es_invoice_type = 'F6'
                     elif move._l10n_es_is_dua():
@@ -191,7 +191,7 @@ class AccountMove(models.Model):
 
     def _l10n_es_is_dua(self):
         self.ensure_one()
-        return any(t.l10n_es_type == 'dua' for t in self.invoice_line_ids.tax_ids.flatten_taxes_hierarchy())
+        return any(t.tax_category_id.code == 'dua' for t in self.invoice_line_ids.tax_ids.flatten_taxes_hierarchy())
 
     def _l10n_es_is_substitute(self):
         self.ensure_one()

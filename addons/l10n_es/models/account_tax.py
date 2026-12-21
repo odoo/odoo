@@ -35,22 +35,6 @@ class AccountTax(models.Model):
         ],
         string="Exempt Reason (Spain)",
     )
-    l10n_es_type = fields.Selection(
-        selection=[
-            ('exento', 'Exento'),
-            ('sujeto', 'Sujeto o ISP intracomunitario'),
-            ('sujeto_agricultura', 'Sujeto Agricultura'),
-            ('sujeto_isp', 'Sujeto ISP'),
-            ('no_sujeto', 'No Sujeto'),
-            ('no_sujeto_loc', 'No Sujeto por reglas de Localization'),
-            ('no_deducible', 'No Deducible'),
-            ('retencion', 'Retencion'),
-            ('recargo', 'Recargo de Equivalencia'),
-            ('dua', 'DUA'),
-            ('ignore', 'Ignore even the base amount'),
-        ],
-        string="Tax Type (Spain)", default='sujeto'
-    )
     l10n_es_bien_inversion = fields.Boolean('Bien de Inversion', default=False)
     l10n_es_applicability = fields.Selection(
         selection=[
@@ -74,6 +58,24 @@ class AccountTax(models.Model):
     )
 
     # -------------------------------------------------------------------------
+    # TAX CATEGORY
+    # -------------------------------------------------------------------------
+
+    @api.model
+    def _get_tax_category_label(self, country_code):
+        # EXTENDS 'account'
+        if country_code == 'ES':
+            return self.env._("Tax Type (Spain)")
+        return super()._get_tax_category_label(country_code)
+
+    def _compute_tax_category_id(self):
+        # EXTENDS 'account'
+        super()._compute_tax_category_id()
+        for tax in self:
+            if tax.country_code == 'ES' and not tax.tax_category_id:
+                tax.tax_category_id = self.env.ref('l10n_es.tax_category_sujeto')
+
+    # -------------------------------------------------------------------------
     # EDI HELPERS
     # -------------------------------------------------------------------------
 
@@ -89,7 +91,7 @@ class AccountTax(models.Model):
         """Return the l10n_es_applicability of the "first" main tax in self, or False if there is
         no main tax or it isn't set on the "first" one.
         """
-        main_taxes = self.filtered(lambda tax: tax.l10n_es_type in self._l10n_es_get_main_tax_types())
+        main_taxes = self.filtered(lambda tax: tax.tax_category_id.code in self._l10n_es_get_main_tax_types())
         return main_taxes[0].l10n_es_applicability if main_taxes else False
 
     # -------------------------------------------------------------------------
