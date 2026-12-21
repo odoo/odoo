@@ -178,6 +178,12 @@ class TestPosEdi(TestEsEdiTbaiCommonGipuzkoa, CommonPosEsEdiTest):
         self.assertTrue(pos_refund.account_move)
         self.assertFalse(pos_refund.l10n_es_tbai_state)
 
+    def test_tbai_refund_reasons_loaded_in_pos(self):
+        """ The refund reason popup must receive R1-R4 (R5 is reserved for simplified invoices). """
+        config_data = self.env['pos.config']._load_pos_data_read(self.pos_config_usd, self.pos_config_usd)
+        refund_reasons = config_data[0]['_tbai_refund_reasons']
+        self.assertEqual([reason['value'] for reason in refund_reasons], ['R1', 'R2', 'R3', 'R4'])
+
     def test_tbai_pos_order_with_failed_chain_head(self):
         self.ten_dollars_with_10_incl.product_variant_id.lst_price = 100
         order, _ = self.create_backend_pos_order({
