@@ -598,7 +598,12 @@ class HrVersion(models.Model):
                 }
                 self._track_on_employees(tracked_fnames)
 
-        if self.env.context.get('sync_contract_dates') or ("contract_date_start" not in vals and "contract_date_end" not in vals):
+        if (
+            self.env.context.get('sync_contract_dates')
+            or ("contract_date_start" not in vals and "contract_date_end" not in vals)
+            # the first version of a new employee: no other version of the contract to sync
+            or (vals.get('employee_id') and not self.employee_id)
+        ):
             return super().write(vals)
 
         for versions_by_employee in self.grouped('employee_id').values():
