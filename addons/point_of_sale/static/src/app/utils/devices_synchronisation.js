@@ -195,20 +195,23 @@ export default class DevicesSynchronisation {
                 ...cancelledOrderIds,
                 ...this.pos.pendingOrder["delete"],
             ]);
-            // A paid order not yet received by the server must not be reopened by its draft version
+            // The draft version of the server must not overwrite an order paid offline
             const serverPaymentUuids = new Set(
                 (response.dynamic_records["pos.payment"] || []).map((p) => p.uuid)
             );
-            for (const vals of response.dynamic_records["pos.order"] || []) {
+            const serverOrders = response.dynamic_records["pos.order"] || [];
+            const ordersPaidOffline = serverOrders.filter((vals) => {
                 const order = this.models["pos.order"].get(vals.id);
-                if (
+                return (
                     order?.isUnsyncedPaid &&
                     vals.state === "draft" &&
                     order.payment_ids.some((p) => !p.isSynced && !serverPaymentUuids.has(p.uuid))
-                ) {
-                    vals.state = order.state;
-                }
-            }
+                );
+            });
+            this.dropOrders(
+                response.dynamic_records,
+                ordersPaidOffline.map((vals) => vals.id)
+            );
             const missing = await this.pos.data.missingRecursive(response.dynamic_records);
             const { dynamicR, staticR } = Object.entries(missing).reduce(
                 (acc, [model, records]) => {
