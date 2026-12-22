@@ -9,6 +9,11 @@
             <span>Some texts are hard to read. Click a flagged text to see which colors to change. Contrast goes from 1:1 (same color) to 21:1 (black on white).</span>
             <a class="alert-link text-decoration-underline text-nowrap ms-auto" href="https://dequeuniversity.com/rules/axe/4.11/color-contrast" target="_blank" rel="noreferrer noopener">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
         </div>
+        <div t-if="this.areLinksNeverUnderlined()" class="alert alert-warning d-flex align-items-center gap-2 rounded-0 mb-0" role="alert">
+            <i class="oi" data-icon="warning" aria-hidden="true"/>
+            <span>Links are never underlined: only their color sets them apart. Set the Link Style to underline them at least on hover.</span>
+            <a class="alert-link text-decoration-underline text-nowrap ms-auto" href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color" target="_blank" rel="noreferrer noopener">Learn more <i class="oi oi-sm" data-icon="open_in_new" role="img" aria-hidden="true"/></a>
+        </div>
         <iframe class="d-block flex-grow-1 w-100" src="/website/theme_colors_preview" t-on-load="this.onIframeLoad"/>
     </Dialog>
 </t>

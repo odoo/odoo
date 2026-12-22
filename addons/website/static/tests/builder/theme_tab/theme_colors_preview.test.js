@@ -131,3 +131,33 @@ test("theme colors preview tells which colors lack contrast", async () => {
         "Badge text blends into the badge.",
     ]);
 });
+
+test("theme colors preview checks the links against the text around them", async () => {
+    onRpc("/website/theme_customize_bundle_reload", () => ({}));
+    const builder = await setupWebsiteBuilder("");
+    const previewDocument = await openThemeColorsPreview(builder);
+    expect(".o_theme_colors_preview_dialog .alert:contains('never underlined')").toHaveCount(0);
+
+    previewDocument.documentElement.style.setProperty("--link-underline", "'never'");
+    previewDocument.body.append(
+        parseHTML(
+            previewDocument,
+            `<div class="o_test_links" style="background-color: #ffffff;"><span class="o_website_theme_colors_preview_label">Test</span>
+                <p style="color: #000000;">Text and <a style="color: #333333; text-decoration: none;">link</a></p>
+            </div>`
+        )
+    );
+    await builder.getEditor().shared.customizeWebsite.reloadBundles();
+    await animationFrame();
+    expect(".o_theme_colors_preview_dialog .alert:contains('never underlined')").toHaveCount(1);
+
+    const [warningEl] = queryAll(".o_test_links .o_website_theme_colors_preview_contrast_warning", {
+        root: previewDocument,
+    });
+    await contains(warningEl).click();
+    expect(queryAllTexts(".o_popover .o_website_contrast_issue > *")).toEqual([
+        "Link blends into the nearby text.",
+        "Contrast: 1.66:1 (minimum 3:1)",
+        "Change the link or text color, or underline links.",
+    ]);
+});

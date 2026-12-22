@@ -81,3 +81,19 @@ test("skips hidden elements and elements without their own text", async () => {
     `);
     expect(findLowContrastElements(rootEl)).toEqual([]);
 });
+
+test("checks the links that are not underlined against the text around them", async () => {
+    const rootEl = await setupRoot(`
+        <p style="color: #000000;">Text and <a style="color: #333333; text-decoration: none;">blends in</a></p>
+        <p style="color: #000000;">Text and <a style="color: #333333; text-decoration: underline;">underlined</a></p>
+        <p style="color: #000000;">Text and <a style="color: #767676; text-decoration: none;">distinct</a></p>
+        <p style="color: #000000;"><a style="color: #333333; text-decoration: none;">alone</a></p>
+    `);
+    // Against the black text, #333333 is 1.66:1 and #767676 is 4.62:1.
+    expect(
+        findLowContrastElements(rootEl).map(({ el, isAgainstText }) => [
+            el.textContent.trim(),
+            isAgainstText,
+        ])
+    ).toEqual([["blends in", true]]);
+});

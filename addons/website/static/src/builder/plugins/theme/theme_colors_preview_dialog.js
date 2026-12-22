@@ -1,3 +1,4 @@
+import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { Dialog } from "@web/core/dialog/dialog";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
@@ -26,6 +27,7 @@ export class ThemeColorsPreviewDialog extends Component {
         onIframeLoad: t.function(),
     });
     hasLowContrast = signal(false);
+    areLinksNeverUnderlined = signal(false);
 
     setup() {
         this.hotkey = usePlugin(HotkeyPlugin);
@@ -54,15 +56,30 @@ export class ThemeColorsPreviewDialog extends Component {
         rootEl
             .querySelectorAll(`.${LOW_CONTRAST_CLASS}`)
             .forEach((el) => el.classList.remove(LOW_CONTRAST_CLASS));
+        const linkUnderline = getCSSVariableValue(
+            "link-underline",
+            getHtmlStyle(rootEl.ownerDocument)
+        );
+        this.areLinksNeverUnderlined.set(linkUnderline === "'never'");
         for (const labelEl of rootEl.querySelectorAll(`.${LABEL_CLASS}`)) {
-            for (const lowContrast of findLowContrastElements(labelEl.parentElement)) {
-                this.addWarning(lowContrast, labelEl.textContent.trim());
+            // A link can lack contrast with both its background and its text.
+            const lowContrastsByEl = Map.groupBy(
+                findLowContrastElements(labelEl.parentElement),
+                ({ el }) => el
+            );
+            for (const [el, lowContrasts] of lowContrastsByEl) {
+                this.addWarning(el, lowContrasts, labelEl.textContent.trim());
             }
         }
         this.hasLowContrast.set(Boolean(rootEl.querySelector(`.${WARNING_CLASS}`)));
     }
 
-    addWarning({ el, ratio, threshold }, group) {
+    /**
+     * @param {HTMLElement} el
+     * @param {{ ratio: number, threshold: number, isAgainstText: boolean }[]} lowContrasts
+     * @param {string} group
+     */
+    addWarning(el, lowContrasts, group) {
         const doc = el.ownerDocument;
         // Tell which colors lack contrast and which ones to change, without
         // suggesting a value: the user knows best which color to keep. The
@@ -99,12 +116,19 @@ export class ThemeColorsPreviewDialog extends Component {
                 fix: _t("Change the text, background or theme color."),
             },
         ].find(({ selector }) => el.closest(selector));
-        const value = _t("Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)", {
-            // Rounding up could display a failing ratio as the minimum.
-            actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
-            thresholdRatio: `${threshold}:1`,
-        });
-        const issues = [{ description: issue.description, value, fix: issue.fix }];
+        const issues = lowContrasts.map(({ ratio, threshold, isAgainstText }) => ({
+            description: isAgainstText
+                ? _t("Link blends into the nearby text.")
+                : issue.description,
+            value: _t("Contrast: %(actualRatio)s (minimum %(thresholdRatio)s)", {
+                // Rounding up could display a failing ratio as the minimum.
+                actualRatio: `${Math.floor(ratio * 100) / 100}:1`,
+                thresholdRatio: `${threshold}:1`,
+            }),
+            fix: isAgainstText
+                ? _t("Change the link or text color, or underline links.")
+                : issue.fix,
+        }));
         const warningEl = doc.createElement("button");
         warningEl.type = "button";
         warningEl.className = WARNING_CLASS;
