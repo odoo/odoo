@@ -256,3 +256,20 @@ class TestHrLeaveReport(TestHrHolidaysCommon):
         self.assertEqual(sum(left_2025.mapped('number_of_days')), 19)
         # Allocation B (2026, no end date): untouched at 20
         self.assertEqual(sum(left_2026.mapped('number_of_days')), 20)
+
+    def test_calendar_report_form_description_visibility(self):
+        """ The description row (icon + field) of the time off calendar popover
+        must only be displayed to users allowed to read the description field."""
+        view = self.env.ref('hr_holidays.hr_leave_report_calendar_view_form')
+        Report = self.env['hr.leave.report.calendar']
+
+        def get_arch(user):
+            return Report.with_user(user).get_views([(view.id, 'form')])['views']['form']['arch']
+
+        employee_arch = get_arch(self.user_employee)
+        self.assertNotIn('data-icon="edit"', employee_arch)
+        self.assertNotIn('<field name="description"', employee_arch)
+
+        hruser_arch = get_arch(self.user_hruser)
+        self.assertIn('data-icon="edit"', hruser_arch)
+        self.assertIn('<field name="description"', hruser_arch)
