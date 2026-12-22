@@ -459,6 +459,27 @@ class WebsiteEventController(http.Controller):
             for registration in registrations.values():
                 registration.setdefault('registration_answer_ids', list()).extend(general_answer_ids)
 
+        # Only keep the answers to the questions asked for the ticket of each attendee, and the
+        # suggested answers that belong to their question
+        questions = request.env['event.question'].sudo().browse({
+            command[2]['question_id']
+            for registration in registrations.values()
+            for command in registration.get('registration_answer_ids', [])
+        }).exists()
+        answer_ids_per_question_id = {question.id: set(question.answer_ids.ids) for question in questions}
+        for registration in registrations.values():
+            if not registration.get('registration_answer_ids'):
+                continue
+            ticket = request.env['event.event.ticket'].sudo().browse(registration.get('event_ticket_id'))
+            asked_question_ids = set(questions._filter_for_tickets(ticket).ids)
+            registration['registration_answer_ids'] = [
+                command for command in registration['registration_answer_ids']
+                if command[2]['question_id'] in asked_question_ids and (
+                    'value_answer_id' not in command[2]
+                    or command[2]['value_answer_id'] in answer_ids_per_question_id[command[2]['question_id']]
+                )
+            ]
+
         if general_identification_answers:
             for registration in registrations.values():
                 registration.update(general_identification_answers)
