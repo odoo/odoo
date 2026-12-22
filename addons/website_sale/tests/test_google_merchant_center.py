@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
-from lxml import etree
+from lxml import etree, html
 
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
@@ -21,6 +21,17 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
     )
 
     _test_user_name = "Test Product Manager"
+
+    def _assert_advertised_price(self, item, price, currency_symbol):
+        """Check that the product page behind an item's link shows the item's price."""
+        response = self.url_open(item["link"])
+        self.assertEqual(200, response.status_code)
+        page_price = html.fromstring(response.content).xpath(
+            "//div[@name='product_price']"
+            "//span[contains(concat(' ', normalize-space(@class), ' '), ' oe_price ')]"
+        )[0]
+        self.assertEqual(price, page_price.find_class("oe_currency_value")[0].text)
+        self.assertIn(currency_symbol, page_price.text_content())
 
     def test_gmc_xml_accessible_if_gmc_setting_enabled(self):
         response = self.url_open(self.gmc_feed.url)
@@ -140,13 +151,8 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
 
         self.assertEqual("1000.0 USD", self.red_sofa_item["price"])
         self.assertEqual("1200.0 USD", self.blue_sofa_item["price"])
-        self.start_tour(
-            self.red_sofa_item["link"], "website_sale.gmc_check_advertised_prices_red_sofa_default"
-        )
-        self.start_tour(
-            self.blue_sofa_item["link"],
-            "website_sale.gmc_check_advertised_prices_blue_sofa_default",
-        )
+        self._assert_advertised_price(self.red_sofa_item, "1,000.00", "$")
+        self._assert_advertised_price(self.blue_sofa_item, "1,200.00", "$")
 
     def test_gmc_items_prices_match_website_prices_christmas(self):
         self.gmc_feed.pricelist_id = self._create_pricelist(
@@ -175,14 +181,8 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
         self.assertEqual("110.0 EUR", self.items[self.blanket]["price"])
         self.assertNotIn("sale_price", self.items[self.blanket])  # no discount
         self.assertNotEqual(self.red_sofa_item["link"], self.blue_sofa_item["link"])
-        self.start_tour(
-            self.red_sofa_item["link"],
-            "website_sale.gmc_check_advertised_prices_red_sofa_christmas",
-        )
-        self.start_tour(
-            self.blue_sofa_item["link"],
-            "website_sale.gmc_check_advertised_prices_blue_sofa_christmas",
-        )
+        self._assert_advertised_price(self.red_sofa_item, "990.00", "€")
+        self._assert_advertised_price(self.blue_sofa_item, "1,188.00", "€")
 
     def test_gmc_items_prices_match_website_prices_tax_included(self):
         # 15% taxes
@@ -192,14 +192,8 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
 
         self.assertEqual("1150.0 USD", self.red_sofa_item["price"])
         self.assertEqual("1380.0 USD", self.blue_sofa_item["price"])
-        self.start_tour(
-            self.red_sofa_item["link"],
-            "website_sale.gmc_check_advertised_prices_red_sofa_tax_included",
-        )
-        self.start_tour(
-            self.blue_sofa_item["link"],
-            "website_sale.gmc_check_advertised_prices_blue_sofa_tax_included",
-        )
+        self._assert_advertised_price(self.red_sofa_item, "1,150.00", "$")
+        self._assert_advertised_price(self.blue_sofa_item, "1,380.00", "$")
 
     def test_gmc_items_additional_images_limit_to_10(self):
         image = self._create_image("blue")
