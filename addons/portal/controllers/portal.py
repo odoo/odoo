@@ -558,6 +558,8 @@ class CustomerPortal(Controller):
         partner_context = clean_context(request.env.context)
         partner_context.update({
             "no_vat_validation": True,  # Already verified in _validate_address_values
+            # The customer creates their own address: don't notify the assigned salesperson.
+            "mail_auto_subscribe_no_notify": True,
         })
 
         if not partner_sudo:  # Creation of a new address.
