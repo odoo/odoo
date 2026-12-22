@@ -49,7 +49,7 @@ class TestSubcontractingDropshippingValuation(ValuationReconciliationTestCommon)
         product keeps a zero on-hand value.
         """
         warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
-        warehouse.subcontracting_to_resupply = True
+        warehouse.subcontracting_to_resupply = 'on_order'
         (self.product_a | self.product_b).categ_id = self.categ_fifo_auto
         self.product_b.standard_price = 10
         self.env['product.supplierinfo'].create({
