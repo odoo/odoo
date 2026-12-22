@@ -5,6 +5,9 @@ import { patch } from "@web/core/utils/patch";
 
 /** @type {import("models").ChatWindow} */
 const chatWindowModelPatch = {
+    get hasBackButton() {
+        return false;
+    },
     async _onBeforeClose() {
         const canClose = await super._onBeforeClose(...arguments);
         if (

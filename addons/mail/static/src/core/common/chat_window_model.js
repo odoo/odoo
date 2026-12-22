@@ -8,11 +8,11 @@ export class ChatWindow extends Record {
     actionsDisabled = false;
     bypassCompact = false;
     channel = fields.One("discuss.channel", { inverse: "chatWindow" });
+    /** Chat window that was on screen when this one opened on top of it, on small screens. */
+    coveredChatWindow = fields.One("ChatWindow");
     autofocus = 0;
     jumpToNewMessage = 0;
     hidden = false;
-    /** Whether the chat window was created from the messaging menu */
-    fromMessagingMenu = false;
     highlighted = false;
     hubAsOpened = fields.One("ChatHub", { inverse: "opened" });
     hubAsFolded = fields.One("ChatHub", { inverse: "folded" });
@@ -39,6 +39,11 @@ export class ChatWindow extends Record {
         return Boolean(this.hubAsOpened);
     }
 
+    /** Whether a back button replaces the fold and close buttons. */
+    get hasBackButton() {
+        return this.store.ui.isSmall();
+    }
+
     canShow = this.computed(() => this.computeCanShow());
 
     computeCanShow() {
@@ -52,8 +57,10 @@ export class ChatWindow extends Record {
      * Determine whether this chat window can be closed. May involve
      * user interaction, such as showing a confirmation dialog. This
      * method is only called as a part of {@link requestClose}.
+     *
+     * @param {Parameters<ChatWindow["requestClose"]>[0]} [_options]
      */
-    async _canClose() {
+    async _canClose(_options) {
         return true;
     }
 
@@ -61,8 +68,10 @@ export class ChatWindow extends Record {
      * Optional tasks to run right before the chat window is closed,
      * and confirm the windw can be closed after those tasks.
      * This method is only called as a part of {@link requestClose}.
+     *
+     * @param {Parameters<ChatWindow["requestClose"]>[0]} [_options]
      */
-    async _onBeforeClose() {
+    async _onBeforeClose(_options) {
         return true;
     }
 
@@ -72,12 +81,14 @@ export class ChatWindow extends Record {
      * - Then runs any pre-close tasks ({@link _onBeforeClose}).
      * - Finally, performs the technical close.
      *
-     * @param {object} [options={}] Forwarded to {@link ChatWindow.close}
+     * @param {Parameters<ChatWindow["close"]>[0] & { back?: boolean }} [options]
+     * Forwarded to the hooks and to {@link ChatWindow.close}. `back` tells that the
+     * user goes back to the screen covered by this chat window on small screens.
      */
     async requestClose(options) {
         await this.store.chatHub.initPromise;
         this.actionsDisabled = true;
-        let canClose = await this._canClose();
+        let canClose = await this._canClose(options);
         if (!this.exists()) {
             return;
         }
@@ -86,9 +97,13 @@ export class ChatWindow extends Record {
             this.actionsDisabled = false;
             return;
         }
-        canClose = await this._onBeforeClose();
+        canClose = await this._onBeforeClose(options);
         if (this.exists() && canClose) {
+            const coveredChatWindow = this.coveredChatWindow;
             this.close(options);
+            if (options?.back && coveredChatWindow?.hubAsFolded) {
+                await coveredChatWindow.open({ back: true, focus: true });
+            }
         }
     }
 
@@ -145,7 +160,13 @@ export class ChatWindow extends Record {
         }
     }
 
+    /**
+     * @param {object} [options={}]
+     * @param {boolean} [options.back=false] Whether the user goes back to this chat window, which
+     * then still covers the same chat window as before.
+     */
     async open({
+        back = false,
         focus = false,
         notifyState = true,
         jumpToNewMessage = false,
@@ -154,6 +175,12 @@ export class ChatWindow extends Record {
     } = {}) {
         await this.store.chatHub.initPromise;
         this.store.env.bus.trigger("ChatWindow:will-open");
+        const { compact, opened } = this.store.chatHub;
+        if (!back && !this.isOpen) {
+            this.coveredChatWindow = this.hasBackButton
+                ? opened.find((chatWindow) => !compact || chatWindow.bypassCompact)
+                : undefined;
+        }
         this.store.chatHub.folded.delete(this);
         if (swapOpened || !this.store.chatHub.opened.includes(this)) {
             this.store.chatHub.opened.delete(this);

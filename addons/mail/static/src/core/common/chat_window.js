@@ -229,7 +229,8 @@ export class ChatWindow extends Component {
     }
 
     close(options) {
-        this.props.chatWindow.requestClose(options);
+        const { chatWindow } = this.props;
+        chatWindow.requestClose({ ...options, back: chatWindow.hasBackButton });
     }
 
     get actionsMenuTitleText() {
