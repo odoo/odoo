@@ -44,6 +44,32 @@ class TestLiveChatResUsersSessionLogin(TestImLivechatCommon):
         )
         self.assertEqual(visitor_member.partner_id, portal_user.partner_id)
 
+    def test_join_livechat_sessions_from_guest_company_not_allowed_for_public_user(self):
+        """Login from a website whose company the public user cannot access:
+        the request context holds that company in allowed_company_ids, which must
+        not make the guest session lookup raise an AccessError."""
+        company = self.env["res.company"].create({"name": "Website Company"})
+        self.assertNotIn(company, self.env.ref("base.public_user").company_ids)
+        user = new_test_user(
+            self.env, login="multi_company_user", groups="base.group_user",
+            company_id=company.id, company_ids=[Command.set([self.env.company.id, company.id])],
+        )
+        guest = self.env["mail.guest"].create({"name": "Visitor"})
+        channel_id = self.make_jsonrpc_request(
+            "/im_livechat/get_session",
+            {"channel_id": self.livechat_channel.id},
+            cookies={guest._cookie_name: guest._format_auth_cookie()},
+        )["channel_id"]
+        channel = self.env["discuss.channel"].browse(channel_id)
+        user.with_context(
+            guest=guest, allowed_company_ids=company.ids,
+        )._join_livechat_sessions_from_guest(guest)
+        self.assertNotIn(guest, channel.channel_member_ids.guest_id)
+        visitor_member = channel.channel_member_ids.filtered(
+            lambda m: m.livechat_member_type == "visitor",
+        )
+        self.assertEqual(visitor_member.partner_id, user.partner_id)
+
 
 class TestLiveChatResUsers(TransactionCase):
 
