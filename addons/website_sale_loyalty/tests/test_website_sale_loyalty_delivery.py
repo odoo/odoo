@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo.exceptions import ValidationError
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
@@ -220,6 +222,45 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
         with self.mock_request(sale_order_id=self.cart.id):
             result = self.Controller.shop_set_delivery_method(self.normal_delivery2.id)
         self.assertEqual(result["delivery_discount_minor_amount"], -600)
+
+    def test_express_checkout_shipping_discount_uses_provider_decimals(self):
+        """Test that the shipping discount of the express checkout form is converted with the
+        decimals of the provider.
+        """
+        self.env["payment.provider"].sudo().create({
+            "name": "Express Provider",
+            "code": "none",
+            "is_published": True,
+            "allow_express_checkout": True,
+        })
+        program = (
+            self
+            .env["loyalty.program"]
+            .sudo()
+            .create({
+                "name": "Free Shipping",
+                "program_type": "promo_code",
+                "rule_ids": [Command.create({"code": "FREE", "minimum_amount": 0})],
+                "reward_ids": [
+                    Command.create({"reward_type": "shipping", "discount_max_amount": 6.0})
+                ],
+            })
+        )
+        self.cart._try_apply_code("FREE")
+        self.cart._apply_program_reward(program.reward_ids, program.coupon_ids)
+
+        with (
+            patch(
+                "odoo.addons.payment.models.payment_provider.PaymentProvider"
+                "._get_currency_decimals",
+                autospec=True,
+                side_effect=lambda provider, _currency: 3 if provider else 2,
+            ),
+            self.mock_request(sale_order_id=self.cart.id),
+        ):
+            result = self.Controller.shop_set_delivery_method(self.normal_delivery2.id)
+
+        self.assertEqual(result["delivery_discount_minor_amount"], -6000)
 
     def test_express_checkout_does_not_count_delivery_discount_in_payment_values(self):
         """Test that the amount to pay does not include the free delivery amount in express
