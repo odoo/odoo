@@ -4,6 +4,7 @@
 from odoo import http, _
 from odoo.http import request
 from odoo.addons.payment import utils as payment_utils
+from odoo.addons.sale.controllers import portal
 from odoo.addons.website_sale.controllers.main import WebsiteSale, PaymentPortal
 from odoo.exceptions import UserError, ValidationError
 
@@ -337,3 +338,17 @@ class PaymentPortalDelivery(PaymentPortal):
         if not order.only_services and not order.carrier_id:
             raise ValidationError(_("No shipping method is selected."))
         return super().shop_payment_transaction(*args, **kwargs)
+
+
+class SalePaymentPortal(portal.PaymentPortal):
+
+    def _validate_order_for_portal_payment(self, order_sudo):
+        """ Override of `sale` to only allow paying a cart through the checkout. """
+        super()._validate_order_for_portal_payment(order_sudo)
+        if (
+            order_sudo.website_id
+            and order_sudo.state == 'draft'
+            and not order_sudo.only_services
+            and not order_sudo.delivery_set
+        ):
+            raise ValidationError(_("eCommerce orders require a delivery method."))

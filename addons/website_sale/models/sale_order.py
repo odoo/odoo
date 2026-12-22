@@ -85,6 +85,12 @@ class SaleOrder(models.Model):
             else:
                 order.is_abandoned_cart = False
 
+    def _compute_require_payment(self):
+        # eCommerce orders are paid through the checkout, not from the customer portal
+        website_orders = self.filtered('website_id')
+        website_orders.require_payment = False
+        super(SaleOrder, self - website_orders)._compute_require_payment()
+
     @api.depends('partner_id')
     def _compute_payment_term_id(self):
         super()._compute_payment_term_id()
