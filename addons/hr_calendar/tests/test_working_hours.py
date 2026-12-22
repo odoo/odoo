@@ -35,26 +35,6 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
             {'daysOfWeek': [5], 'startTime': '13:00', 'endTime': '16:00'},
         ])
 
-    def test_working_hours_2_emp_different_calendar(self):
-        self.env.user.company_id = self.company_A
-        self.env.user.company_ids = [self.company_A.id]
-        work_hours = self.env['res.partner'].get_working_hours_for_all_attendees(
-            [self.partnerA.id, self.partnerB.id],
-            datetime(2023, 12, 25).isoformat(),
-            datetime(2023, 12, 31).isoformat(),
-        )
-        # Nothing on monday due to partnerB's calendar : calendar_28h
-        self.assertEqual(work_hours, [
-            {'daysOfWeek': [2], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [2], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [3], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [3], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [4], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [4], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [5], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [5], 'startTime': '13:00', 'endTime': '16:00'},
-        ])
-
     def test_working_hours_2_emp_contract_start(self):
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]

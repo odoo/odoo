@@ -115,6 +115,9 @@ A synchronization with an internal agenda (Meetings of the CRM module) is also p
     'demo': [
         'data/hr_holidays_demo.xml',
     ],
+    'test_data': [
+        'tests/data/hr_holidays_test_data.xml',
+    ],
     'application': True,
     'assets': {
         'web.assets_backend': [

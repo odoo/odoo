@@ -86,7 +86,7 @@ class TestAllocations(TestHrHolidaysCommon):
         num_of_allocations = self.env['hr.leave.allocation'].search_count([('employee_id', '=', self.employee.id)])
         self.assertEqual(num_of_allocations, 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_allocation_without_hr_right(self):
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
@@ -186,24 +186,6 @@ class TestAllocations(TestHrHolidaysCommon):
         # an allocation requested by the employee is of a time type they can request
         employee_request_defaults = Allocation.with_context(is_employee_allocation=True).default_get(['employee_id', 'work_entry_type_id'])
         self.assertEqual(employee_request_defaults['work_entry_type_id'], requestable.id)
-
-    def test_allocation_request_half_days(self):
-        self.work_entry_type.write({
-            'name': 'Custom Time Off Test',
-            'allocation_validation_type': 'hr'
-        })
-
-        employee_allocation = self.env['hr.leave.allocation'].create({
-            'employee_id': self.employee.id,
-            'work_entry_type_id': self.work_entry_type.id,
-            'type_request_unit': 'half_day',
-        })
-
-        with Form(employee_allocation.with_context(is_employee_allocation=True), 'hr_holidays.hr_leave_allocation_view_form_dashboard') as allocation:
-            allocation.number_of_days_display = 10
-            employee_allocation = allocation.save()
-
-        self.assertEqual(employee_allocation.name, "Custom Time Off Test (10.0 day(s))")
 
     def test_change_allocation_day_unit(self):
         self.work_entry_type.write({

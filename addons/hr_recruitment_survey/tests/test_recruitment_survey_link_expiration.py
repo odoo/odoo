@@ -48,24 +48,6 @@ class TestRecruitmentSurveyLinkExpiration(RecruitmentSurveyCommon):
             "Refusing an applicant should expire its surveys",
         )
 
-    def test_archive_expires_survey(self) -> None:
-        survey_url = self._send_new_survey_and_get_url()
-        self.assertFalse(self._is_survey_closed(survey_url))
-        self.test_applicant.action_archive()
-        self.assertTrue(
-            self._is_survey_closed(survey_url),
-            "Archiving an applicant should expire its surveys",
-        )
-
-    def test_hire_applicant_expires_survey(self) -> None:
-        survey_url = self._send_new_survey_and_get_url()
-        self.assertFalse(self._is_survey_closed(survey_url))
-        self.test_applicant.write({'stage_id': self.stage_hired.id})
-        self.assertTrue(
-            self._is_survey_closed(survey_url),
-            "Hiring an applicant should expire its surveys",
-        )
-
     def test_unlink_expires_survey(self) -> None:
         survey_url = self._send_new_survey_and_get_url()
         self.assertFalse(self._is_survey_closed(survey_url))

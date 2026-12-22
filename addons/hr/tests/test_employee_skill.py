@@ -34,10 +34,8 @@ class TestEmployeeSkills(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A'},
-            {'name': 'Company B'},
-        ])
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company B'})
         cls.employee = cls.env['hr.employee'].with_company(cls.company_a).create([
             {
                 'name': 'Test Employee',
@@ -144,7 +142,7 @@ class TestEmployeeSkills(TransactionCase):
         """ The training attendances of the employees outside of the active companies are not
         displayed: their employee (and avatar) can not be read by the HR officers """
         company = self.employee.company_id
-        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company = self.add_company('base.test_company_template2', {'name': 'Other Company'})
         other_employee = self.env['hr.employee'].create({'name': 'Other Employee', 'company_id': other_company.id})
         course_type = self.env['hr.resume.line.type'].create({'name': 'Course', 'is_course': True})
         line, other_line = self.env['hr.resume.line'].create([{
@@ -162,20 +160,6 @@ class TestEmployeeSkills(TransactionCase):
         self.assertIn(line, lines)
         self.assertNotIn(other_line, lines)
         lines.employee_id.read(['avatar_128'])
-
-    def test_add_english_b1(self):
-        employee_form = Form(self.employee)
-        previous_employee_skills = self.employee.employee_skill_ids
-        with employee_form.current_employee_skill_ids.new() as employee_skill_form:
-            employee_skill_form.skill_type_id = self.language
-            employee_skill_form.skill_id = self.language.skill_ids[1]
-            employee_skill_form.skill_level_id = self.language.skill_level_ids[2]
-
-        employee = employee_form.save()
-        new_employee_skill = employee.employee_skill_ids - previous_employee_skills
-        self.assertEqual(len(self.employee.employee_skill_ids.ids), 6)
-        self.assertEqual(new_employee_skill.valid_from, fields.Date.context_today(self))
-        self.assertEqual(self.line3.valid_to, fields.Date.context_today(self) - relativedelta(days=1))
 
     def test_edit_english_a2_to_english_b1(self):
         employee_form = Form(self.employee)

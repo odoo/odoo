@@ -11,7 +11,7 @@ from odoo.fields import Domain
 from odoo.tests import Form, users, new_test_user, HttpCase, tagged, TransactionCase
 from odoo.addons.hr.tests.common import TestHrCommon
 from odoo.tools import mute_logger
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 from psycopg2.errors import NotNullViolation
 
 # 1x1 px pictures, to tell an employee's own photo from its user's avatar.
@@ -56,8 +56,8 @@ class TestHrEmployee(TestHrCommon):
 
     def test_employee_smart_button_multi_company(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
+        company_A = self.add_company('base.test_company_template', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template2', {'name': 'company_B'})
         self.env['hr.employee'].create({
             'name': 'employee_A',
             'work_contact_id': partner.id,
@@ -427,9 +427,7 @@ class TestHrEmployee(TestHrCommon):
             self.assertEqual(employee[field], user[field])
 
     def test_set_user_on_new_employee(self):
-        test_company = self.env['res.company'].create({
-            'name': 'Test User Company',
-        })
+        test_company = self.add_company('base.test_company_template', {'name': 'Test User Company'})
         self.env['hr.employee'].create({
             'name': 'Hr Officer - employee',
             'user_id': self.res_users_hr_officer.id,
@@ -466,9 +464,7 @@ class TestHrEmployee(TestHrCommon):
             'login': 'test_other_user',
         })
         test_other_user.partner_id.company_id = self.env.company
-        test_company = self.env['res.company'].create({
-            'name' : 'Test User Company',
-        })
+        test_company = self.add_company('base.test_company_template', {'name': 'Test User Company'})
         self.env.user.write({'company_ids': test_company.ids, 'company_id': test_company.id})
         test_user = self.env['res.users'].create({
             'name': 'Test User',
@@ -547,8 +543,8 @@ class TestHrEmployee(TestHrCommon):
             constraint of one employee per user in one company is triggered, the work_contact_id for the
             existing employee is nor removed, and employees in other companies are not affected.
         """
-        company_A = self.env['res.company'].create({'name': 'company_A'})
-        company_B = self.env['res.company'].create({'name': 'company_B'})
+        company_A = self.add_company('base.test_company_template', {'name': 'company_A'})
+        company_B = self.add_company('base.test_company_template2', {'name': 'company_B'})
         user = self.env['res.users'].create({
             'name': 'Test User',
             'login': 'test_user',
@@ -842,7 +838,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_user_contact_phone_sync(self):
         partner = self.env['res.partner'].create({'name': 'Partner Test'})
-        first_company = self.env['res.company'].create({'name': 'First Company'})
+        first_company = self.add_company('base.test_company_template', {'name': 'First Company'})
         first_employee = self.env['hr.employee'].create({
             'name': 'First Employee',
             'work_contact_id': partner.id,
@@ -855,7 +851,7 @@ class TestHrEmployee(TestHrCommon):
         self.assertEqual(partner.phone, first_employee.work_phone)
         self.assertEqual(partner.email, first_employee.work_email)
 
-        second_company = self.env['res.company'].create({'name': 'Second Company'})
+        second_company = self.add_company('base.test_company_template2', {'name': 'Second Company'})
         second_employee = self.env['hr.employee'].create({
             'name': 'Second Employee',
             'work_contact_id': partner.id,
@@ -874,7 +870,7 @@ class TestHrEmployee(TestHrCommon):
 
     def test_work_phone_companion_fields_are_invalidated(self):
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -913,7 +909,7 @@ class TestHrEmployee(TestHrCommon):
         """emergency_phone / private_phone expose sanitized + formatted
         companions and keep their raw value (formatting is display-only)."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -950,7 +946,7 @@ class TestHrEmployee(TestHrCommon):
         """Editing emergency/private phone in a form must keep the raw value:
         the INTERNATIONAL-formatting onchange has been removed."""
         country = self.env.ref('base.be')
-        company = self.env['res.company'].create({
+        company = self.add_company('base.test_company_template', {
             'name': 'Belgian Company',
             'country_id': country.id,
         })
@@ -1094,13 +1090,12 @@ class TestHrEmployee(TestHrCommon):
 
 
 @tagged('-at_install', 'post_install')
-class TestHrEmployeeLinks(HttpCase):
+class TestHrEmployeeLinks(TransactionCase):
     def test_shared_private_link_permissions(self):
         """
         Employees not part of group_hr_user are not supposed to be able to see
-        private employees pages (e.g.: from a shared link).
-        The tour will check if the correct redirection warning appears when such
-        case happens.
+        private employees pages (e.g.: from a shared link): opening one redirects
+        them to the public employee list.
         """
         user_amy = new_test_user(
             self.env,
@@ -1111,12 +1106,16 @@ class TestHrEmployeeLinks(HttpCase):
         employee_sonic = self.env['hr.employee'].create({
             'name': 'Sonic the Hedgehog',
         })
-        with mute_logger('odoo.http'):  # ignore raised RedirectWarning
-            self.start_tour(
-                f"/odoo/employees/{employee_sonic.id}",
-                "check_public_employee_link_redirect",
-                login=user_amy.login,
-            )
+        with self.assertRaises(RedirectWarning) as redirect:
+            self.env['hr.employee'].with_user(user_amy).get_views([(False, 'form')])
+        message, action_id, button_text = redirect.exception.args[:3]
+        self.assertEqual(
+            ' '.join(message.split()),
+            'You are not allowed to access "Employee" (hr.employee) records. We can redirect you to the public employee list.',
+        )
+        self.assertEqual(action_id, self.env.ref('hr.hr_employee_public_action').id)
+        self.assertEqual(button_text, "Employees profile")
+        self.assertEqual(self.env['hr.employee.public'].with_user(user_amy).browse(employee_sonic.id).name, 'Sonic the Hedgehog')
 
 
 @tagged('-at_install', 'post_install')
