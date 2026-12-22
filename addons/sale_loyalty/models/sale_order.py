@@ -1334,12 +1334,16 @@ class SaleOrder(models.Model):
             program_domain,
             [
                 ("id", "not in", points_programs.ids),
+                # `program.trigger` and `rule.mode` operate at two different granularities, not
+                # a naive duplication: `trigger` is a coarse, program-level pre-filter cached at
+                # creation time (cheap to query here before ever touching rule_ids), while `mode`
+                # is the real per-rule state, derived from whether that individual rule has a
+                # `code`. They're set together by _program_type_default_values() and can't
+                # diverge through the UI: a rule's `code` field (which drives `mode`) is only
+                # ever exposed when program_type == "promo_code", the one type whose `trigger` is
+                # also "with_code".
                 ("trigger", "=", "auto"),
-                (
-                    "rule_ids.mode",
-                    "=",
-                    "auto",
-                ),  # TODO(loti): why can both programs and rules have auto/code triggers?
+                ("rule_ids.mode", "=", "auto"),
             ],
         ])
         automatic_programs = (
