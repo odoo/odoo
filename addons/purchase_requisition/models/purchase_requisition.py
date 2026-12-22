@@ -167,6 +167,17 @@ class PurchaseRequisition(models.Model):
         if any(requisition.state not in ('draft', 'cancel') for requisition in self):
             raise UserError(_('You can only delete draft or cancelled requisitions.'))
 
+    def _get_vendor_price(self, product, uom, **kwargs):
+        """ Return the vendor's price for the product, in the agreement's currency
+        and in the given unit, or 0 if the vendor has none. """
+        seller_info = self.vendor_id and product.with_company(self.company_id)._select_seller(
+            partner_id=self.vendor_id, date=self.date_start, uom_id=uom, **kwargs)
+        if not seller_info:
+            return 0.0
+        price = seller_info['currency_id']._convert(
+            seller_info['price_discounted'], self.currency_id, self.company_id, self.date_start, round=False)
+        return product.uom_id._compute_price(price, uom)
+
     def action_add_from_catalog(self):
         res = super().action_add_from_catalog()
         kanban_view_id = self.env.ref('purchase.product_view_kanban_catalog_purchase_only').id
@@ -183,8 +194,40 @@ class PurchaseRequisition(models.Model):
             'partner_id': self.vendor_id.id,
         }
 
+    def _get_catalog_currency(self):
+        return self.currency_id or super()._get_catalog_currency()
+
     def _is_readonly(self) -> bool:
         return super()._is_readonly() or self.state in ('done', 'cancel')
+
+    def _show_prices(self) -> bool:
+        return bool(self.vendor_id)
+
+    def _get_product_catalog_default_prices(self, products, *, uom=None, **kwargs):
+        return {
+            product.id: self._get_vendor_price(product, uom or product.uom_id, quantity=None, ordered_by='min_qty')
+            for product in products if self.vendor_id
+        }
+
+    def _get_product_catalog_product_data(self, product, **kwargs):
+        res = super()._get_product_catalog_product_data(product, **kwargs)
+        seller_info = self.vendor_id and product.with_company(self.company_id)._select_seller(
+            partner_id=self.vendor_id, quantity=None, date=self.date_start, ordered_by='min_qty')
+        if seller_info:
+            res['min_qty'] = seller_info['uom_id']._compute_quantity(seller_info['min_qty'], product.uom_id)
+        return res
+
+    def _get_product_catalog_uom_data(self, product, uom, **kwargs):
+        res = super()._get_product_catalog_uom_data(product, uom, **kwargs)
+        if 'availableUoms' in res:
+            res['availableUoms'] = (product._get_available_uoms() | product.seller_ids.uom_id | uom).read(['name', 'factor'])
+        return res
+
+    def _catalog_prepare_new_line_vals(self, child_field, product, quantity, uom, **kwargs):
+        return {
+            **super()._catalog_prepare_new_line_vals(child_field, product, quantity, uom, **kwargs),
+            'price_unit': self._get_vendor_price(product, uom, quantity=quantity),
+        }
 
 
 class PurchaseRequisitionLine(models.Model):
@@ -341,18 +384,14 @@ class PurchaseRequisitionLine(models.Model):
         for line in self:
             line.uom_id = line.product_id.uom_id
 
-    @api.depends('product_id', 'company_id', 'requisition_id.date_start', 'product_qty', 'uom_id', 'requisition_id.vendor_id', 'requisition_id.requisition_type')
+    @api.depends('product_id', 'company_id', 'requisition_id.date_start', 'product_qty', 'uom_id', 'requisition_id.vendor_id', 'requisition_id.currency_id')
     def _compute_price_unit(self):
         for line in self:
-            if line.requisition_id.state != 'draft' or line.requisition_id.requisition_type != 'purchase_template' or not line.requisition_id.vendor_id or not line.product_id:
+            # Once the agreement is confirmed, only its new lines get the vendor's price
+            if not line.product_id or (line.requisition_id.state != 'draft' and line._origin):
                 continue
-            seller_info = line.product_id._select_seller(
-                partner_id=line.requisition_id.vendor_id, quantity=line.product_qty,
-                date=line.requisition_id.date_start, uom_id=line.uom_id)
-            if seller_info:
-                line.price_unit = seller_info['uom_id']._compute_price(seller_info['price'], line.uom_id)
-            else:
-                line.price_unit = line.product_id.standard_price
+            if price := line.requisition_id._get_vendor_price(line.product_id, line.uom_id, quantity=line.product_qty):
+                line.price_unit = price
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -364,14 +403,11 @@ class PurchaseRequisitionLine(models.Model):
             if line.display_type:
                 continue
             if line.requisition_id.requisition_type == 'blanket_order' and line.requisition_id.state not in ['draft', 'cancel', 'done']:
-                if line.price_unit <= 0.0:
-                    raise UserError(_("You cannot have a negative or unit price of 0 for an already confirmed blanket order."))
-                supplier_infos = self.env['product.supplierinfo'].search([
-                    ('product_id', '=', line.product_id.id),
-                    ('partner_id', '=', line.requisition_id.vendor_id.id),
-                ])
-                if not any(s.purchase_requisition_id for s in supplier_infos):
-                    line._create_supplier_info()
+                if line.price_unit < 0.0:
+                    raise UserError(_("You cannot have a negative unit price for an already confirmed blanket order."))
+                # Without a price, wait for the buyer to fill it in
+                if line.price_unit:
+                    line._create_missing_supplier_info()
         return lines
 
     def write(self, vals):
@@ -390,12 +426,16 @@ class PurchaseRequisitionLine(models.Model):
                 })
         if 'price_unit' not in vals:
             return res
-        if vals['price_unit'] <= 0.0 and any(
-                requisition.requisition_type == 'blanket_order' and
-                requisition.state not in ['draft', 'cancel', 'done'] for requisition in self.mapped('requisition_id')):
+        confirmed_lines = self.filtered(lambda line:
+            line.requisition_id.requisition_type == 'blanket_order' and
+            line.requisition_id.state not in ['draft', 'cancel', 'done'])
+        if (vals['price_unit'] < 0.0 and confirmed_lines) or (not vals['price_unit'] and confirmed_lines.supplier_info_ids):
             raise UserError(_("You cannot have a negative or unit price of 0 for an already confirmed blanket order."))
         # If the price is updated, we have to update the related SupplierInfo
         self.supplier_info_ids.write({'price': vals['price_unit']})
+        if vals['price_unit']:
+            for line in confirmed_lines:
+                line._create_missing_supplier_info()
         return res
 
     @api.model
@@ -411,6 +451,15 @@ class PurchaseRequisitionLine(models.Model):
         yield from super()._delete_extra()
         to_unlink = self.filtered(lambda r: r.requisition_id.state not in ['draft', 'cancel', 'done'])
         yield to_unlink.supplier_info_ids
+
+    def _create_missing_supplier_info(self):
+        self.ensure_one()
+        if not self.env['product.supplierinfo'].search_count([
+            ('product_id', '=', self.product_id.id),
+            ('partner_id', '=', self.requisition_id.vendor_id.id),
+            ('purchase_requisition_line_id', '!=', False),
+        ], limit=1):
+            self._create_supplier_info()
 
     def _create_supplier_info(self):
         self.ensure_one()
@@ -491,3 +540,16 @@ class PurchaseRequisitionLine(models.Model):
 
     def _get_product_uom_field(self) -> str:
         return 'uom_id'
+
+    def _get_catalog_unit_price(self, *args, **kwargs) -> float:
+        return self[0].price_unit
+
+    def _update_catalog_quantity(self, quantity, uom, **kwargs):
+        old_uom, old_price = self.uom_id, self.price_unit
+        super()._update_catalog_quantity(quantity, uom, **kwargs)
+        if self.uom_id != old_uom and (
+            self.requisition_id.state != 'draft'
+            or not self.requisition_id._get_vendor_price(self.product_id, uom, quantity=quantity)
+        ):
+            # No vendor's price applied for the new unit, convert the current one
+            self.price_unit = old_uom._compute_price(old_price, self.uom_id)

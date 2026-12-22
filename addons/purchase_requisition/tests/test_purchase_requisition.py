@@ -183,7 +183,7 @@ class TestPurchaseRequisition(TestPurchaseRequisitionCommon):
         purchase_template.line_ids[0].product_qty = 2.0
         purchase_template.line_ids[1].product_qty = 1.0
         self.assertEqual(purchase_template.line_ids[0].price_unit, self.supplierinfo10.price, 'Unit Price should match supplierinfo price')
-        self.assertEqual(purchase_template.line_ids[1].price_unit, self.product_13.standard_price, 'Unit Price should equal standard_price when no supplierinfo')
+        self.assertEqual(purchase_template.line_ids[1].price_unit, 0.0, 'Unit Price should stay empty when no supplierinfo')
 
         purchase_template.action_confirm()
 
