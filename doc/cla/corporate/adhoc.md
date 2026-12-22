@@ -51,3 +51,4 @@ Franco Leyes lef@adhoc.inc https://github.com/lef-adhoc
 Julia Elizondo jue@adhoc.inc https://github.com/jue-adhoc
 Victoria Halac hav@adhoc.inc https://github.com/hav-adhoc
 Matias Peralta mnp@adhoc.inc https://github.com/matiasperalta1
+Diego Bollini dib@adhoc.inc https://github.com/dib-adhoc
