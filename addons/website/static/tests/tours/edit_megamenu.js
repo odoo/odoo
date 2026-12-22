@@ -381,6 +381,14 @@ const openMenu = () => ({
     run: "click",
 });
 
+// The options of a mega menu stay displayed until the sidebar is re-rendered.
+// As all mega menus have the same options, wait for the header ones to replace
+// them. Otherwise, the next option could be applied on the previous mega menu.
+const waitForHeaderOptions = () => ({
+    content: "Wait for the header options to replace the previous mega menu ones",
+    trigger: ".o_customize_tab .options-container[data-container-title='Header']",
+});
+
 registerWebsitePreviewTour(
     "edit_megamenu_visibility",
     {
@@ -448,6 +456,7 @@ registerWebsitePreviewTour(
             trigger: ":iframe header#top span:contains('MM mob')",
             run: "click",
         },
+        waitForHeaderOptions(),
         {
             content: "Click on the second mega menu content",
             trigger: ":iframe header#top div.o_mega_menu.show section",
@@ -473,6 +482,7 @@ registerWebsitePreviewTour(
             trigger: ":iframe header#top span:contains('MM cond')",
             run: "click",
         },
+        waitForHeaderOptions(),
         {
             content: "Click on the third mega menu content",
             trigger: ":iframe header#top div.o_mega_menu.show section",
