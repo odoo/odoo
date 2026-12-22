@@ -460,15 +460,13 @@
                                                 </div>
                                                 <span class="text-muted">Amount</span>
                                             </div>
-                                            <div class="col-2 o_hr_holidays_card" invisible="1">
-                                                <div class="fw-bold d-flex gap-1 me-1">
-                                                    <field name="virtual_remaining_leaves" widget="float" digits="[3,2]"/>
-                                                    /
-                                                    <field name="max_leaves" widget="float" digits="[3,2]"/>
+                                            <div class="col-2 o_hr_holidays_card">
+                                                <div t-if="record.total_balance_display.raw_value"> <!-- To keep the same space-->
+                                                    <div class="fw-bold">
+                                                        <field name="total_balance_display"/>
+                                                    </div>
+                                                    <span class="text-muted">Total balance</span>
                                                 </div>
-                                                <span class="text-muted">
-                                                    Current balance
-                                                </span>
                                             </div>
                                             <div class="o_hr_holidays_button col-3 d-flex justify-content-start gap-2 ps-5">
                                                 <button
