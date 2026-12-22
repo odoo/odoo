@@ -778,19 +778,13 @@ export class Thread extends Record {
         return false;
     }
 
-    async openChatWindow({
-        focus = false,
-        fromMessagingMenu,
-        bypassCompact,
-        swapOpened,
-        highlight,
-    } = {}) {
+    async openChatWindow({ focus = false, bypassCompact, swapOpened, highlight } = {}) {
         const thread = await this.store["mail.thread"].getOrFetch(this);
         if (!thread) {
             return;
         }
         await this.store.chatHub.initPromise;
-        this.channel.chatWindow = { fromMessagingMenu, bypassCompact };
+        this.channel.chatWindow = { bypassCompact };
         this.channel.chatWindow.open({ focus, swapOpened, highlight });
         return this.channel.chatWindow;
     }

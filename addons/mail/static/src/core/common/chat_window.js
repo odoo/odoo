@@ -229,7 +229,7 @@ export class ChatWindow extends Component {
     }
 
     close(options) {
-        this.props.chatWindow.requestClose(options);
+        this.props.chatWindow.requestClose({ ...options, back: this.ui.isSmall() });
     }
 
     get actionsMenuTitleText() {

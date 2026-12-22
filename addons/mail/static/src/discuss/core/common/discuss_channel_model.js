@@ -896,7 +896,6 @@ export class DiscussChannel extends Record {
         if (this.chatWindow) {
             const chatWindowOptions = {
                 bypassCompact: this.chatWindow.bypassCompact,
-                fromMessagingMenu: this.chatWindow.fromMessagingMenu,
             };
             undos.push(() => this.openChatWindow(chatWindowOptions));
         }

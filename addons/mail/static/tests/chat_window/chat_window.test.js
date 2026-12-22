@@ -461,9 +461,9 @@ test("Close active thread action in chatwindow on ESCAPE", async () => {
     await waitFor(".o-mail-ChatWindow:count(1)");
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await contains(".o-dropdown-item:text('Invite People'):count(1)").click();
-    await waitFor(`${actionPanel('Invite people')}:count(1)`);
+    await waitFor(`${actionPanel("Invite people")}:count(1)`);
     triggerHotkey("Escape");
-    await waitForNone(actionPanel('Invite people'));
+    await waitForNone(actionPanel("Invite people"));
     await waitFor(".o-mail-ChatWindow:count(1)");
 });
 
@@ -858,19 +858,18 @@ test("folded chat window should hide member-list and settings buttons", async ()
     await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
 });
 
-test("chat window: fold (mobile)", async () => {
+test("chat window: go back to the conversations of Discuss (mobile)", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({});
     patchUiSize({ size: SIZES.SM });
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-ChatWindow:count(1)");
-    await contains(".o-mail-ChatWindow-header [title='Fold']:count(1)").click();
+    assertChatHub({ opened: [channelId] });
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
     await waitForNone(".o-mail-ChatWindow");
-    await waitForNone(".o-mail-ChatBubble");
-    await openListView("discuss.channel", { res_id: channelId });
-    await waitFor(".o-mail-ChatBubble:count(1)");
-    assertChatHub({ folded: [channelId] });
+    await waitFor(".o-mail-Discuss .o-mail-MessagingMenu:count(1)");
+    assertChatHub({});
 });
 
 test("Synced chat windows should open at page load on mobile", async () => {

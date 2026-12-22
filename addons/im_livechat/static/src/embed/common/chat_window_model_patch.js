@@ -5,6 +5,26 @@ import { patch } from "@web/core/utils/patch";
 
 /** @type {import("models").ChatWindow} */
 const chatWindowModelPatch = {
+    /**
+     * Going back keeps the live chat ongoing: only the "Close Conversation" action ends it.
+     *
+     * @type {ChatWindow["_canClose"]}
+     */
+    async _canClose({ back } = {}) {
+        if (
+            !back ||
+            !this.channel?.livechatShouldAskLeaveConfirmation ||
+            this.feedbackDoneResolver
+        ) {
+            return super._canClose(...arguments);
+        }
+        if (this.confirmCloseResolver) {
+            this.confirmCloseResolver.resolve(false);
+        } else {
+            await this.fold();
+        }
+        return false;
+    },
     async _onBeforeClose() {
         const canClose = await super._onBeforeClose(...arguments);
         if (
