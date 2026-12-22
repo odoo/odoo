@@ -7,7 +7,11 @@ patch(ProjectProjectFormController.prototype, {
     async onWillSaveRecord(record, changes) {
         let linkedProject = false;
 
-        if ("allow_billable" in record._changes && record._changes.allow_billable === false) {
+        if (
+            record.resId &&
+            "allow_billable" in record._changes &&
+            record._changes.allow_billable === false
+        ) {
             linkedProject = await record.model.orm.call(
                 record.resModel,
                 "check_allow_billable_projects",
