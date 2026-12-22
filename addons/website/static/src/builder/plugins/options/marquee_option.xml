@@ -24,7 +24,8 @@
                 min="1"
                 max="10"
                 step="1"
-                unit="'s'"/>
+                unit="'s'"
+                isDiscrete="true"/>
         </BuilderRow>
         <BuilderRow t-if="this.state.hasPauseButton" label.translate="Pause Button" tooltip.translate="Allow your visitors to pause the animation" level="1">
             <BuilderCheckbox classAction="'o_marquee_pause_btn_hidden'" inverseAction="true"/>

@@ -19,7 +19,7 @@
     <BuilderRow
         t-if="!this.state.isSlideShow"
         label.translate="Images Spacing">
-        <BuilderRange action="'setClassRange'" actionParam="['o_spc-none','o_spc-small','o_spc-medium','o_spc-big']" max="3"/>
+        <BuilderRange action="'setClassRange'" actionParam="['o_spc-none','o_spc-small','o_spc-medium','o_spc-big']" max="3" isDiscrete="true"/>
     </BuilderRow>
 
     <BuilderRow label.translate="Columns" t-if="this.isActiveItem('grid_mode_opt') || this.isActiveItem('masonry_mode_opt')">
