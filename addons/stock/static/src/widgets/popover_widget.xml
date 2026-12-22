@@ -3,6 +3,7 @@
 
     <t t-name="stock.popoverButton">
         <button aria-label="More information"
+            t-att-data-tooltip="this.jsonValue().tooltip"
             t-on-click.stop="this.showPopup"
             class="btn border-0 oi p-1" t-att-class="this.color()"
             t-att-data-icon="this.icon()"
