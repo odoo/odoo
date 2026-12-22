@@ -533,3 +533,21 @@ class TestUBLDE(TestUBLCommon):
         xml_content = base64.b64decode(attachment.with_context(bin_size=False).datas)
         xml_etree = self.get_xml_tree_from_string(xml_content)
         self.assertEqual(xml_etree.find('{*}BuyerReference').text, '13075957-K000-52')
+
+    def test_xrechnung_pdf_without_embedded_xml(self):
+        """ An XRechnung PDF should not embed a Factur-X/ZUGFeRD xml. """
+        self.partner_2.invoice_edi_format = 'xrechnung'
+
+        invoice = self._generate_move(
+            self.partner_1,
+            self.partner_2,
+            move_type='out_invoice',
+            invoice_line_ids=[{'product_id': self.product_a.id}],
+        )
+
+        facturx_attachment = self.env['ir.attachment'].search([
+            ('res_model', '=', 'account.move'),
+            ('res_id', '=', invoice.id),
+            ('name', '=', 'factur-x.xml'),
+        ])
+        self.assertFalse(facturx_attachment)
