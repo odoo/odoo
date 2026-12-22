@@ -1264,9 +1264,9 @@ Please change the quantity done or the rounding precision in your settings.""",
             # Since the value might have been incremented by the "New" button of the "Generate Serial Numbers" wizard
             # we need to consider both the decremented and the current value of the sequence
             if first_lot == product.lot_sequence_id.get_next_char(first_number):
-                final_number = first_number + len(lot_qties)
+                final_number = first_number + len(lot_qties) * increment
             elif first_lot == product.lot_sequence_id.get_next_char(first_number + increment):
-                final_number = first_number + increment + len(lot_qties)
+                final_number = first_number + increment + len(lot_qties) * increment
             if first_number != final_number:
                 current_sequence.sudo().write({'number_next_actual': final_number})
         return vals_list
