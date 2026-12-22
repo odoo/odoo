@@ -17,11 +17,11 @@
  *               "bad_request" (missing or invalid parameters), "already_open" (the register
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
- * Requests: "status"; "selftest" in check mode.
+ * Requests: "status", "sync_models"; "selftest" in check mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
-import { prepareSchema } from "./schema.js";
+import { prepareSchema, syncModelTable } from "./schema.js";
 import { openDatabase } from "./sqlite.js";
 
 const endpoint = new Endpoint(globalThis);
@@ -60,7 +60,26 @@ function handleRequests({ db, pool }, directory) {
         directory,
         files: pool.getFileNames(),
         capacity: pool.getCapacity(),
+        // The tables and their columns, e.g. { pos_order: ["uuid", "amount_total", ...] }
+        tables: Object.fromEntries(
+            db
+                .selectValues(
+                    "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+                )
+                .map((table) => [
+                    table,
+                    db.selectValues(`SELECT name FROM pragma_table_info('${table}')`),
+                ])
+        ),
     }));
+    // Creates the tables of Odoo models, or adds the columns of their new fields (see
+    // syncModelTable): all of them or none
+    endpoint.handle("sync_models", ({ models }) => {
+        if (!Array.isArray(models)) {
+            throw new StorageError("bad_request", "sync_models expects a list of models");
+        }
+        return db.transaction(() => models.map((model) => syncModelTable(db, model)));
+    });
 }
 
 /** Check mode: writes rows, reads them back, then drops them (ms of each step) */

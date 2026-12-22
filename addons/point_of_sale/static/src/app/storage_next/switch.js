@@ -15,6 +15,7 @@ import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
 import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
 import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
+import { prepareOrderTables } from "@point_of_sale/app/storage_next/flows/orders";
 
 /**
  * An object with the shape of the legacy IndexedDB store, which stores nothing.
@@ -74,7 +75,21 @@ patch(PosDataPlugin.prototype, {
                 notification: this.notification,
             });
         }
-        return super.initializeDataRelation(...arguments);
+        const result = await super.initializeDataRelation(...arguments);
+        if (getStorageEngine() === "new") {
+            // The fields of the models are known once the data is loaded. In the background:
+            // a promise of the tables, or of null.
+            this.storageTables = this.storage
+                .then((storage) => storage && prepareOrderTables(storage, this.relations))
+                .catch((error) => {
+                    console.warn(
+                        "[PoS storage: new] The tables of the orders could not be prepared:",
+                        error
+                    );
+                    return null;
+                });
+        }
+        return result;
     },
     async initIndexedDB() {
         if (getStorageEngine() !== "new") {

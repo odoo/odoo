@@ -18,7 +18,7 @@
 import { StorageError } from "../protocol/errors.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -124,7 +124,8 @@ export function syncModelTable(db, { name, key, fields }) {
         return { table, created: true, added: [] };
     }
     const missing = columns.filter(([field]) => !existing.includes(field));
-    db.transaction(() => {
+    // A savepoint, not a transaction: it nests in the transaction of the caller (sync_models)
+    db.savepoint(() => {
         for (const column of missing) {
             db.exec(`ALTER TABLE "${table}" ADD COLUMN ${definition(column)}`);
         }
