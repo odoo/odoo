@@ -130,6 +130,24 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
         self.assertNotEqual(new_partner, self.website.user_id.partner_id)
         self.assert_partner_shipping_values(new_partner, self.express_checkout_billing_values)
 
+    def test_express_checkout_public_user_does_not_notify_salesperson(self):
+        """The website salesperson is set on the new partner without being notified."""
+        self.website.salesperson_id = self.user_demo
+        self.authenticate(None, None, session_extra={"sale_order_id": self.sale_order.id})
+
+        self.make_jsonrpc_request(
+            urls.urljoin(self.base_url(), WebsiteSale._express_checkout_route),
+            params={"billing_address": dict(self.express_checkout_billing_values)},
+        )
+
+        new_partner = self.sale_order.partner_id
+        self.assertEqual(new_partner.user_id, self.user_demo)
+        self.assertFalse(self.env["mail.message"].search([
+            ("model", "=", "res.partner"),
+            ("res_id", "=", new_partner.id),
+            ("message_type", "=", "user_notification"),
+        ]))
+
     def test_express_checkout_registered_user(self):
         """Test that when you use express checkout as a registered user and the address sent by the
         express checkout form exactly matches the one registered in odoo, we do not create a new
