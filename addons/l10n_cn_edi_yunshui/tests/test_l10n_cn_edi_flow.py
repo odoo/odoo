@@ -534,6 +534,16 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual([(item['sumPrice'], item['tax']) for item in payload['invoiceItems']], [('100.98', '2.02'), ('-10.10', '-0.20')])
         self.assertEqual((payload['sumPrice'], payload['sumTax']), (f"{invoice.amount_untaxed:.2f}", f"{invoice.amount_tax:.2f}"))
 
+    def test_global_discount_over_different_reduced_rates_is_refused(self):
+        reduced = self._reduced_tax_group(1)
+        exempt = self._sale_tax(0)
+        invoice = self._invoice_of([
+            {'price_unit': 100.0, 'tax_ids': reduced.ids},
+            {'price_unit': -10.0, 'tax_ids': exempt.ids},
+        ])
+
+        self.assertIn('can only be sent when all lines have the same tax', "\n".join(invoice._l10n_cn_edi_check_invoice()))
+
     def test_lines_with_different_reduced_tax_codes_are_refused(self):
         invoice = self._invoice_of([
             {'price_unit': 100.0, 'tax_ids': self._sale_tax(5, l10n_cn_reduced_tax_code='05').ids},

@@ -749,7 +749,7 @@ class AccountMove(models.Model):
                     "Line %(line)s: the unit price can't be 0. For a free gift (赠品), enter its normal price and a 100%% discount.",
                     line=name,
                 ))
-        if negative_lines and len({(line.tax_ids.amount, line.tax_ids.price_include) for line in product_lines}) > 1:
+        if negative_lines and len({(line.tax_ids._l10n_cn_edi_rate(), line.tax_ids.price_include) for line in product_lines}) > 1:
             errors.append(self.env._(
                 "A global discount (negative line) can only be sent when all lines have the same tax. "
                 "Put the lines with a different tax on a separate invoice.",
