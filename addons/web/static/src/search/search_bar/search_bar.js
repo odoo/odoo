@@ -65,6 +65,7 @@ export class SearchBar extends Component {
     });
     root = signal.ref();
     facetContainerRef = signal.ref();
+    searchViewRef = signal.ref();
     // The input element is either owned by the parent (`inputRef` prop, e.g. so it can
     // focus it itself once mounted) or local, like `Dropdown.menuRef`.
     inputRef = useProps.static(
@@ -124,10 +125,7 @@ export class SearchBar extends Component {
             });
         }
 
-        this.popoverWillCloseOnClickAway = (target) => {
-            const inputEl = this.inputRef();
-            return !(inputEl && (inputEl === target || inputEl.contains(target)));
-        };
+        this.popoverWillCloseOnClickAway = (target) => !this.isInputArea(target);
 
         useBus(this.env.searchModel, "focus-search", () => {
             this.inputRef().focus();
@@ -648,6 +646,17 @@ export class SearchBar extends Component {
     }
 
     /**
+     * The input can be too narrow to be tapped on small screens, so the blank
+     * area around it acts as the input.
+     *
+     * @param {EventTarget} target
+     * @returns {boolean}
+     */
+    isInputArea(target) {
+        return [this.inputRef(), this.facetContainerRef(), this.searchViewRef()].includes(target);
+    }
+
+    /**
      * Name of a facet's label, which shows the facet type as an icon.
      */
     getFacetLabel(facet) {
@@ -713,6 +722,16 @@ export class SearchBar extends Component {
             this.searchBarDropdownState.open();
         } else {
             this.inputDropdownState.open();
+        }
+    }
+
+    /**
+     * @param {PointerEvent} ev
+     */
+    onSearchViewClick(ev) {
+        if (this.isInputArea(ev.target)) {
+            this.inputRef().focus();
+            this.onSearchClick();
         }
     }
 

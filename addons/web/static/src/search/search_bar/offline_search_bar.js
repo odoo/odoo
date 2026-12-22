@@ -118,6 +118,18 @@ export class OfflineSearchBar extends Component {
         this.selectSearch(this.emptySearch || this.allSearches[0]);
     }
 
+    /**
+     * The input can be too narrow to be tapped on small screens, so the blank
+     * area around it acts as the input.
+     *
+     * @param {PointerEvent} ev
+     */
+    onSearchBoxClick(ev) {
+        if (!ev.target.closest(".o_searchview_facet")) {
+            this.inputRef().focus();
+        }
+    }
+
     onSearchInput(ev) {
         const query = ev.target.value;
         if (!query) {
