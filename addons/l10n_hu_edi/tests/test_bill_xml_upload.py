@@ -73,6 +73,30 @@ class TestBillXmlUpload(L10nHuEdiTestCommon):
             'l10n_hu_group_vat': '99999394-2-44',
         }])
 
+    def test_missing_line_amounts_upload(self):
+        bill = self.upload_xml('missing_line_amounts.xml')
+        self.assertRecordValues(bill.invoice_line_ids, [
+            {
+                'name': 'Unpriced item',
+                'quantity': 1.0,
+                'price_unit': 0.0,
+                'tax_ids': [],
+            },
+            {
+                'name': 'Priced item',
+                'quantity': 2.0,
+                'price_unit': 100.0,
+                'tax_ids': [],
+            },
+            {
+                'name': 'Taxable service',
+                'quantity': 1.0,
+                'price_unit': 1000.0,
+                'tax_ids': self.tax_purchase_27.ids,
+            },
+        ])
+        self.assertEqual(bill.amount_total, 1470.0)
+
     def test_simplified_invoice_upload(self):
         bill = self.upload_xml('simplified_invoice.xml')
         self.assertRecordValues(bill, [{
