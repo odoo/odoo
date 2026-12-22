@@ -2,6 +2,7 @@ import base64
 import hashlib
 import logging
 import os
+import re
 import time
 
 import requests
@@ -412,3 +413,52 @@ class KsefApiService:
             return {'xml_content': response.content}
         except KSeFRateLimitError as e:
             return {'error': {'retry_after': e.retry_after, 'message': str(e)}}
+
+    def generate_collective_identifier(self, invoices):
+        """ Generate a collective identifier (IZ) to pay several invoices of the same seller with one transfer.
+        Corresponds to: POST /v2/collective-identifiers
+
+        :param invoices: a list of at least 2 dicts, each with the 'ksefNumber' of an invoice and
+            optionally the 'payment' of that invoice: {'amount': float, 'currency': 'PLN'}.
+        :return: the collective identifier, a string of 35 characters.
+        """
+        response = self._make_request('POST', f'{self.api_url}/collective-identifiers', json={'invoices': invoices})
+        return response.json()['collectiveIdentifierNumber']
+
+    @staticmethod
+    def _get_crc8(data):
+        """ CRC-8 of the KSeF documentation: polynomial 0x07, initial value 0x00. """
+        crc = 0
+        for byte in data.encode():
+            crc ^= byte
+            for _bit in range(8):
+                crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else crc << 1
+        return f'{crc:02X}'
+
+    @staticmethod
+    def find_collective_identifier(text):
+        """ Return the first collective identifier (IZ) found in a text. """
+        collective_identifier_re = re.compile(r'(?<![0-9A-Z])\d{10}-IZ\d{6}-[0-9A-F]{12}-[0-9A-F]{2}(?![0-9A-Z])', re.IGNORECASE)
+        for match in collective_identifier_re.finditer(text or ''):
+            collective_identifier = match.group().upper()
+            if collective_identifier[33:] == KsefApiService._get_crc8(collective_identifier[:32]):
+                return collective_identifier
+        return None
+
+    def get_collective_identifier_ksef_numbers(self, collective_identifier, timeout=TIMEOUT):
+        """ Return the KSeF numbers of the invoices of a collective identifier (IZ)."""
+        ksef_numbers = []
+        headers = {}
+        while True:
+            response = self._make_request(
+                'POST',
+                f'{self.api_url}/collective-identifiers/invoices',
+                json={'collectiveIdentifierNumbers': [collective_identifier]},
+                params={'pageSize': 500},
+                headers=headers,
+                timeout=timeout,
+            ).json()
+            ksef_numbers += [invoice['ksefNumber'] for invoice in response['invoices']]
+            if not (continuation_token := response.get('continuationToken')):
+                return ksef_numbers
+            headers = {'x-continuation-token': continuation_token}

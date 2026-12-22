@@ -120,6 +120,8 @@ class TestL10nPlEdiCommon(AccountTestInvoicingCommon, CronMixinCase):
             'ref': '12345',
         })
 
+        cls.collective_identifier = '7492091229-IZ202701-65ED02180000-E7'
+
     def _get_xml_value(self, xml_content, xpath):
         """Helper to parse XML and return text of a specific node."""
         nodes = self._get_xml_nodes(xml_content, xpath)
@@ -1468,3 +1470,101 @@ class TestL10nPlEdi(TestL10nPlEdiCommon):
 
         self.assertEqual(invoices_data[invoice]['error']['errors'], ['KSeF API Error: timeout'])
         self.assertFalse(invoice.l10n_pl_edi_status)
+
+    def _create_ksef_bills(self, count):
+        seller_NIP = '7492091229'
+        bills = self.env['account.move'].create([
+            {
+                'move_type': 'in_invoice',
+                'partner_id': self.partner_a.id,
+                'invoice_date': '2026-12-01',
+                'l10n_pl_edi_number': f'{seller_NIP}-20261201-0700A043714{index}-00',
+                'invoice_line_ids': [Command.create({'name': 'line', 'price_unit': 100.0 * (index + 1), 'tax_ids': []})],
+            }
+            for index in range(count)
+        ])
+        bills.action_post()
+        return bills
+
+    def _register_payment(self, bills, **wizard_vals):
+        return self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=bills.ids,
+        ).create(wizard_vals)
+
+    def _patch_generate_collective_identifier(self, **kwargs):
+        kwargs.setdefault('return_value', self.collective_identifier)
+        return patch.object(KsefApiService, 'generate_collective_identifier', autospec=True, **kwargs)
+
+    def test_payment_of_several_bills_and_a_bill_without_ksef_number(self):
+        bills = self._create_ksef_bills(2)
+        bill_without_ksef_number = bills[0].copy({'invoice_date': '2026-12-01'})
+        bill_without_ksef_number.action_post()
+        with (
+            self._patch_generate_collective_identifier() as generate,
+            self.assertRaisesRegex(UserError, f"must all have a KSeF number.*{bill_without_ksef_number.display_name}"),
+        ):
+            self._register_payment(bills | bill_without_ksef_number, group_payment=True)._create_payments()
+        generate.assert_not_called()
+
+    def test_memo_changed_by_the_user(self):
+        bills = self._create_ksef_bills(2)
+        wizard = self._register_payment(bills, group_payment=True)
+        wizard.communication = 'Advance for April'
+        with self._patch_generate_collective_identifier() as generate:
+            payment = wizard._create_payments()
+        self.assertEqual(payment.memo, self.collective_identifier)
+        self.assertEqual(generate.call_args.args[1], [
+            {'ksefNumber': bills[0].l10n_pl_edi_number},
+            {'ksefNumber': bills[1].l10n_pl_edi_number},
+        ])
+
+    def test_payment_of_bills_of_two_partners(self):
+        """ One payment is created per partner, each with the collective identifier of its bills. """
+        other_seller_NIP = '5260250995'
+        bills_partner_a = self._create_ksef_bills(2)
+        bills_partner_b = self.env['account.move'].concat(*(
+            bill.copy({
+                'partner_id': self.partner_b.id,
+                'invoice_date': '2026-12-01',
+                'l10n_pl_edi_number': f'{other_seller_NIP}-20261201-0700A043714{index}-00',
+            })
+            for index, bill in enumerate(bills_partner_a)
+        ))
+        bills_partner_b.action_post()
+        with self._patch_generate_collective_identifier() as generate:
+            payments = self._register_payment(bills_partner_a | bills_partner_b, group_payment=True)._create_payments()
+        self.assertEqual(payments.mapped('memo'), [self.collective_identifier] * 2)
+        self.assertCountEqual([call.args[1] for call in generate.call_args_list], [
+            [{'ksefNumber': ksef_number} for ksef_number in bills_partner_a.mapped('l10n_pl_edi_number')],
+            [{'ksefNumber': ksef_number} for ksef_number in bills_partner_b.mapped('l10n_pl_edi_number')],
+        ])
+
+    def test_ksef_unavailable(self):
+        bills = self._create_ksef_bills(7)
+        with self._patch_generate_collective_identifier(side_effect=KSeFUnavailableError("KSeF is down")):
+            payment = self._register_payment(bills[:3], group_payment=True)._create_payments()
+        self.assertEqual(payment.memo, ', '.join(bills[:3].mapped('l10n_pl_edi_number')))
+
+        # Four KSeF numbers do not fit in a transfer title.
+        with (
+            self._patch_generate_collective_identifier(side_effect=KSeFUnavailableError("KSeF is down")),
+            self.assertRaisesRegex(UserError, "KSeF is down"),
+        ):
+            self._register_payment(bills[3:], group_payment=True)._create_payments()
+
+    def test_company_not_connected_to_ksef(self):
+        bills = self._create_ksef_bills(2)
+        self.company.sudo().l10n_pl_edi_access_token = False
+        with self._patch_generate_collective_identifier() as generate:
+            payment = self._register_payment(bills, group_payment=True)._create_payments()
+        self.assertEqual(payment.memo, ', '.join(bills.mapped('l10n_pl_edi_number')))
+        generate.assert_not_called()
+
+    def test_ksef_refuses_the_collective_identifier(self):
+        bills = self._create_ksef_bills(2)
+        with (
+            self._patch_generate_collective_identifier(side_effect=UserError("Faktury maja roznych sprzedawcow.")),
+            self.assertRaisesRegex(UserError, "roznych sprzedawcow"),
+        ):
+            self._register_payment(bills, group_payment=True)._create_payments()
