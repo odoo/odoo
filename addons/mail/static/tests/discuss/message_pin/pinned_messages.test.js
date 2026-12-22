@@ -83,8 +83,8 @@ test("Open pinned panel from notification", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await hover(":nth-child(1 of .o-mail-Message)");
-    await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
+    await hover(".o-mail-Message:eq(0)");
+    await click(".o-mail-Message:eq(0) [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
     await waitForNone(actionPanel("Pinned Messages"));
@@ -184,13 +184,13 @@ test("Jump to message from notification", async () => {
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(21)");
-    await hover(":nth-child(1 of .o-mail-Message)");
-    await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
+    await waitFor(".o-mail-Message:first:has(:text('Hello world!'))");
+    await hover(".o-mail-Message:eq(0)");
+    await click(".o-mail-Message:eq(0) [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await waitFor(".o-mail-NotificationMessage:count(1)");
     await scroll(".o-mail-Thread", "bottom");
+    await waitFor(".o-mail-NotificationMessage:count(1)");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await click(".o-mail-NotificationMessage a[data-oe-type='highlight']:text('a message')");
     await mailContains(".o-mail-Thread", { count: 0, scroll: "bottom" });

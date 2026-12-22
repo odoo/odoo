@@ -7,7 +7,7 @@
                     <i class="oi" data-icon="push_pin"/>
                 </button>
             </t>
-            <Thread thread="this.channel.thread" jumpPresent="this.state.jumpPresent"/>
+            <Thread thread="this.channel.thread" t-key="this.channel.thread.localId" jumpPresent="this.state.jumpPresent"/>
             <t t-call="mail.ChatWindow.memberTyping"/>
             <Composer
                 composer="this.channel.composer"

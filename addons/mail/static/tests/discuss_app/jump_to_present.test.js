@@ -1,6 +1,12 @@
 import { advanceTime, after, describe, disableAnimations, expect, test } from "@odoo/hoot";
 import { animationFrame, press, queryFirst, tick, waitFor, waitForNone } from "@odoo/hoot-dom";
-import { Command, contains, serverState, withUser } from "@web/../tests/web_test_helpers";
+import {
+    Command,
+    contains,
+    getService,
+    serverState,
+    withUser,
+} from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 import {
@@ -34,7 +40,7 @@ test("Basic jump to present when scrolling to outdated messages", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "discuss.channel",
             res_id: channelId,
@@ -42,7 +48,7 @@ test("Basic jump to present when scrolling to outdated messages", async () => {
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
     await waitFor(".o-mail-Thread:count(1)");
     expect(document.querySelector(".o-mail-Thread").scrollHeight).toBeGreaterThan(
         PRESENT_VIEWPORT_THRESHOLD * document.querySelector(".o-mail-Thread").clientHeight,
@@ -81,7 +87,7 @@ test("Jump to present reaches the bottom in a browser without scrollend", async 
     });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "discuss.channel",
             res_id: channelId,
@@ -89,7 +95,7 @@ test("Jump to present reaches the bottom in a browser without scrollend", async 
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
     const smoothScrollStarted = Promise.withResolvers();
     patch(Element.prototype, {
         scrollTo(...args) {
@@ -112,7 +118,7 @@ test("Jump to present reaches the bottom in a browser without scrollend", async 
         })
     );
     await mailContains(".o-mail-Thread", {
-        contains: [".o-mail-Message", { count: 21 }],
+        contains: [".o-mail-Message:contains(New message)"],
         scroll: "bottom",
     });
 });
@@ -143,7 +149,7 @@ test("Jump to a pinned message during jump to present in a browser without scrol
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: i === 14 ? "pinned-message" : "Non Empty Body ".repeat(100),
+            body: i === 14 ? "pinned-message" : `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "discuss.channel",
             pinned_at: i === 14 ? "2020-02-12 08:30:00" : undefined,
@@ -152,7 +158,7 @@ test("Jump to a pinned message during jump to present in a browser without scrol
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
     await click("[title='Pinned Messages']");
     await waitFor(`${actionPanel("Pinned Messages")} a[role='button']:text(Jump):count(1)`);
     await click("[title='Jump to Present']");
@@ -192,7 +198,7 @@ test("Jump to present keeps the position of a user who scrolls up in a browser w
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "discuss.channel",
             res_id: channelId,
@@ -200,7 +206,7 @@ test("Jump to present keeps the position of a user who scrolls up in a browser w
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
     await click("[title='Jump to Present']");
     await smoothScrollStarted.promise;
     await animationFrame();
@@ -225,7 +231,7 @@ test("Jump to present reaches the bottom when a message arrives during the smoot
     });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "discuss.channel",
             res_id: channelId,
@@ -233,7 +239,7 @@ test("Jump to present reaches the bottom when a message arrives during the smoot
     }
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 0)");
     const smoothScrollStarted = Promise.withResolvers();
     patch(Element.prototype, {
         scrollTo(...args) {
@@ -255,7 +261,7 @@ test("Jump to present reaches the bottom when a message arrives during the smoot
         })
     );
     await mailContains(".o-mail-Thread", {
-        contains: [".o-mail-Message", { count: 21 }],
+        contains: [".o-mail-Message:contains(New message)"],
         scroll: "bottom",
     });
 });
@@ -266,7 +272,7 @@ test("Basic jump to present when scrolling to outdated messages (DESC, chatter a
     const partnerId = pyEnv["res.partner"].create({ name: "Demo User" });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "res.partner",
             res_id: partnerId,
@@ -274,7 +280,7 @@ test("Basic jump to present when scrolling to outdated messages (DESC, chatter a
     }
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:first:contains(message 19)");
     await waitFor(".o-mail-Thread:count(1)");
     expect(document.querySelector(".o-mail-Chatter").scrollHeight).toBeGreaterThan(
         PRESENT_VIEWPORT_THRESHOLD * document.querySelector(".o-mail-Chatter").clientHeight,
@@ -282,6 +288,7 @@ test("Basic jump to present when scrolling to outdated messages (DESC, chatter a
     );
     await mailContains(".o-mail-Chatter", { scroll: 0 });
     await scroll(".o-mail-Chatter", "bottom");
+    await waitFor(".o-mail-Message:last:contains(message 0)");
     await isInViewportOf("[title='Jump to Present']", ".o-mail-Thread");
     await contains("[title='Jump to Present']:count(1)").click();
     await waitForNone("[title='Jump to Present']");
@@ -356,13 +363,19 @@ test("Jump to old reply should prompt jump to present", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:has(:text('Most Recent!')):count(1)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     await contains(".o-mail-MessageInReply .cursor-pointer:count(1)").click();
     await waitFor(".o-mail-Message:eq(0):has(:text('Hello world!')):count(1)");
-    await waitFor(".o-mail-Message:count(31)");
+    await waitFor(
+        ".o-mail-Message:eq(1) .o-mail-MessageInReply:has(:text('Hello world!')):count(1)"
+    );
+    expect(channel.messages).toHaveLength(31);
     await contains("[title='Jump to Present']:count(1)").click();
     await waitForNone("[title='Jump to Present']");
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:has(:text('Most Recent!')):count(1)");
+    expect(channel.messages).toHaveLength(30);
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
 });
 
@@ -418,10 +431,15 @@ test("Jump to old reply should prompt jump to present (RPC small delay)", async 
             { channel_id: channelId, fetch_params: { limit: 60, around: 103 } },
         ],
     ]);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:has(:text('Most Recent!')):count(1)");
+    const channel = getService("mail.store")["discuss.channel"].get(channelId);
+    expect(channel.messages).toHaveLength(30);
     await contains(".o-mail-MessageInReply .cursor-pointer:count(1)").click();
     await waitFor(".o-mail-Message:eq(0):has(:text('Hello world!')):count(1)");
-    await waitFor(".o-mail-Message:count(31)");
+    await waitFor(
+        ".o-mail-Message:eq(1) .o-mail-MessageInReply:has(:text('Hello world!')):count(1)"
+    );
+    expect(channel.messages).toHaveLength(31);
     await contains("[title='Jump to Present']:count(1)").click();
     await waitForNone("[title='Jump to Present']");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
@@ -465,7 +483,7 @@ test("Post message when seeing old message should jump to present", async () => 
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:eq(0):has(:text('Hello world!')):count(1)");
     await contains(".o-mail-MessageInReply .cursor-pointer:count(1)").click();
     await waitFor("[title='Jump to Present']:count(1)");
     await insertTextInComposer(".o-mail-Composer", "Newly posted");
@@ -538,7 +556,7 @@ test("focus composer after jump to present", async () => {
     );
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:contains(Non Empty Message 0)");
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     await contains(".o_navbar").click(); // click away
     await waitForNone(".o-mail-Composer.o-focused");
@@ -552,7 +570,7 @@ test("Jump to present when pressing hotkey Ctrl+ArrowUp", async () => {
     const partnerId = pyEnv["res.partner"].create({ name: "Demo User" });
     for (let i = 0; i < 20; i++) {
         pyEnv["mail.message"].create({
-            body: "Non Empty Body ".repeat(100),
+            body: `message ${i} ` + "Non Empty Body ".repeat(100),
             message_type: "comment",
             model: "res.partner",
             res_id: partnerId,
@@ -560,7 +578,7 @@ test("Jump to present when pressing hotkey Ctrl+ArrowUp", async () => {
     }
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:first:contains(message 19)");
     await waitFor(".o-mail-Thread");
     expect(document.querySelector(".o-mail-Chatter").scrollHeight).toBeGreaterThan(
         PRESENT_VIEWPORT_THRESHOLD * document.querySelector(".o-mail-Chatter").clientHeight,
@@ -568,6 +586,7 @@ test("Jump to present when pressing hotkey Ctrl+ArrowUp", async () => {
     );
     await mailContains(".o-mail-Chatter", { scroll: 0 });
     await scroll(".o-mail-Chatter", "bottom");
+    await waitFor(".o-mail-Message:last:contains(message 0)");
     await isInViewportOf("[title='Jump to Present']", ".o-mail-Thread");
     await contains(".o-mail-Thread").focus();
     await press(["control", "ArrowUp"]);

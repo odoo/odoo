@@ -56,7 +56,7 @@
     margin-bottom: 0;
 }
 
-.o-mail-Message:not(:has(.o-mail-MessageReaction)) + .o-mail-NotificationMessage {
+[data-item-id]:has(> .o-mail-Message):not(:has(.o-mail-MessageReaction)) + [data-item-id] > .o-mail-NotificationMessage:first-child {
     margin-top: var(--o-bs-spacer-1);
 }
 

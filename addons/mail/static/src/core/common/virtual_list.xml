@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="mail.VirtualList">
+    <t t-set="range" t-value="this.rangeToRender()"/>
+    <div class="flex-shrink-0" t-ref="this.startSpacerRef" style="overflow-anchor: none;"/>
+    <!-- One element per item, empty out of the range: a row added between others restyles all of them. -->
+    <div t-foreach="this.props.items" t-as="item" t-key="item.id" t-ref="this.handle.itemEls" t-att-data-item-id="item.id">
+        <VirtualListItem t-if="item_index gte range.start and item_index lt range.start + range.items.length" item="item" previous="this.props.items[item_index - 1]" isLast="item_last" slots="this.props.slots"/>
+    </div>
+    <div class="flex-shrink-0" t-ref="this.endSpacerRef" style="overflow-anchor: none;"/>
+</t>
+
+<t t-name="mail.VirtualListItem">
+    <t t-call-slot="default" item="this.props.item" previous="this.props.previous" isLast="this.props.isLast"/>
+</t>
+
+</templates>

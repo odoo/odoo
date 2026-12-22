@@ -126,7 +126,7 @@ test("scroll to attachment box when toggling on", async () => {
     const partnerId = pyEnv["res.partner"].create({});
     for (let i = 0; i < 30; i++) {
         pyEnv["mail.message"].create({
-            body: "not empty".repeat(50),
+            body: `message_${i} ${"not empty".repeat(50)}`,
             model: "res.partner",
             res_id: partnerId,
         });
@@ -139,8 +139,9 @@ test("scroll to attachment box when toggling on", async () => {
     });
     await start();
     await openFormView("res.partner", partnerId);
-    await waitFor(".o-mail-Message:count(30)");
+    await waitFor(".o-mail-Message:first:contains(message_29)");
     await scroll(".o-mail-Chatter", "bottom");
+    await waitFor(".o-mail-Message:last:contains(message_0)");
     await contains("button[aria-label='Attach files']:enabled:count(1)").click();
     await waitFor(".o-mail-AttachmentBox:count(1)");
     await mailContains(".o-mail-Chatter", { scroll: 0 });

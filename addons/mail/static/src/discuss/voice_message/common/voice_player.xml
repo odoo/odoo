@@ -21,7 +21,7 @@
                     t-on-click.stop="this.onClickPlayPause"/>
             </div>
             <div t-if="this.props.attachment.name" class="text-truncate fw-bold" t-out="this.props.attachment.name"/>
-            <audio t-ref="this.audioRef" preload="auto" t-on-play="this.onAudioPlay" t-on-pause="() => this.state.playing = false" t-on-ended="this.onAudioEnded"/>
+            <audio t-ref="this.audioRef" preload="auto" t-on-play="this.onAudioPlay" t-on-pause="this.onAudioPause" t-on-ended="this.onAudioEnded"/>
         </div>
     </t>
 

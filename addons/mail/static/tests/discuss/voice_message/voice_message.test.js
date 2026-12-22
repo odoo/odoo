@@ -1,9 +1,11 @@
 import {
     defineMailModels,
+    isInViewportOf,
     mockGetMedia,
     openDiscuss,
     patchVoiceMessageAudio,
     patchVoicePlayerFile,
+    scroll,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
@@ -165,5 +167,50 @@ test("can change voice message playback speed and replay it once it ends", async
     audio.dispatchEvent(new Event("ended"));
     await contains(".o-mail-VoicePlayer button[title='Replay']:count(1)").click();
     await waitFor(".o-mail-VoicePlayer-time:text('00 : 00 / 00 : 03'):count(1)");
+    await waitFor(".o-mail-VoicePlayer button[title='Pause']:count(1)");
+});
+
+test("voice message keeps playing when scrolled far away", async () => {
+    patchVoiceMessageAudio();
+    patchVoicePlayerFile("/mail/static/src/audio/call-invitation.mp3");
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ channel_type: "channel", name: "General" });
+    pyEnv["mail.message"].create({
+        attachment_ids: [
+            Command.create({
+                mimetype: "audio/mpeg",
+                res_id: channelId,
+                res_model: "discuss.channel",
+                voice_ids: [Command.create({})],
+            }),
+        ],
+        message_type: "comment",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    let lastMessageId;
+    for (let i = 0; i < 29; i++) {
+        lastMessageId = pyEnv["mail.message"].create({
+            body: `message ${i}${"<br/>".repeat(10)}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    const [selfMemberId] = pyEnv["discuss.channel.member"].search([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMemberId], {
+        new_message_separator: lastMessageId + 1,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:contains(message 28)");
+    await waitForNone(".o-mail-Message:contains(message 0)");
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-VoicePlayer-time:text('00 : 00 / 00 : 03'):count(1)");
+    await contains(".o-mail-VoicePlayer button[title='Play']:count(1)").click();
+    await scroll(".o-mail-Thread", "bottom");
+    await isInViewportOf(".o-mail-Message:contains(message 28)", ".o-mail-Thread");
     await waitFor(".o-mail-VoicePlayer button[title='Pause']:count(1)");
 });
