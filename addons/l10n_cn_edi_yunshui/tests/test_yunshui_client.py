@@ -368,5 +368,13 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
 
     def test_network_failure_is_user_error(self):
         self.gateway.unreachable = True
-        with self.assertRaisesRegex(UserError, "didn't answer in time"), self.assertLogs(CLIENT, 'WARNING'):
+        with self.assertRaisesRegex(UserError, "didn't answer in time") as error, self.assertLogs(CLIENT, 'WARNING'):
             self.company._l10n_cn_edi_get_client().test_connection()
+        # The web client shows a subclass as a traceback.
+        self.assertIs(type(error.exception), UserError)
+
+    def test_yunshui_username_may_be_chinese(self):
+        client = self.company._l10n_cn_edi_get_client('开票员')
+
+        self.assertEqual(client.get_session_state(), 'ok')
+        self.assertEqual(self.gateway.requests[-1]['headers']['X-KPY-YHM'], '开票员')

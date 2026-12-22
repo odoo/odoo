@@ -8,6 +8,7 @@ import zipfile
 from base64 import b64decode
 from binascii import Error as BinasciiError
 from datetime import datetime, timedelta
+from functools import wraps
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
@@ -59,6 +60,17 @@ class L10nCnEdiProviderUnreachable(UserError):
     """The request may have reached Yunshui, whose answer was lost: the outcome is unknown."""
 
 
+def _plain_user_error(method):
+    """Raise the client's own errors as plain ones: the web client shows a traceback for a UserError subclass."""
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        try:
+            return method(self, *args, **kwargs)
+        except (YunshuiProviderError, L10nCnEdiProviderUnreachable) as e:
+            raise UserError(str(e)) from e
+    return wrapper
+
+
 class YunshuiClient:
 
     # Seconds to wait before each follow-up query of freshly submitted fapiao.
@@ -90,6 +102,7 @@ class YunshuiClient:
                 "Add your Yunshui username in your preferences (My Preferences) to issue e-Fapiao.",
             ))
 
+    @_plain_user_error
     def get_session_state(self):
         """Whether this client's user is logged in to the tax bureau: the credit line only tells it for the tax ID."""
         self.ensure_user()
@@ -111,6 +124,7 @@ class YunshuiClient:
             "Log in to the tax bureau first (Settings → Accounting → E-Fapiao → Tax Bureau Login), then send the invoice again.",
         ))
 
+    @_plain_user_error
     def test_connection(self):
         self.ensure_ready()
         payload = {
@@ -277,6 +291,7 @@ class YunshuiClient:
         move = document.move_id
         return move.commercial_partner_id.vat if move.is_purchase_document() else self.tax_no
 
+    @_plain_user_error
     def login_step(self, step_name, **extra_payload):
         self.ensure_ready()
         self.ensure_user()
@@ -481,7 +496,7 @@ class YunshuiClient:
             with requests.post(
                 f"{HOSTS[self.gateway]}/{H5_PASS_THROUGH if h5 else interface_code}",
                 data=json.dumps(request_body, ensure_ascii=False).encode('utf-8'),
-                headers={'Content-Type': 'application/json', **({'X-KPY-YHM': self.username} if h5 and self.username else {})},
+                headers={'Content-Type': 'application/json', **({'X-KPY-YHM': self.username.encode()} if h5 and self.username else {})},
                 timeout=TIMEOUT,
                 stream=True,
             ) as response:
@@ -531,7 +546,7 @@ class YunshuiClient:
         return {
             'state': 'failed',
             'error': self.company.env._(
-                "Yunshui could not reconcile duplicate order %(serial)s (%(code)s).",
+                "Fapiao request %(serial)s was already sent once, but its result isn't available (%(code)s). Send the invoice again in a few minutes.",
                 serial=serial_no,
                 code=code,
             ),

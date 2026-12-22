@@ -66,7 +66,7 @@ class MockYunshuiGateway:
         )
         self.requests.append({
             'url': url,
-            'headers': headers,
+            'headers': {key: value.decode() if isinstance(value, bytes) else value for key, value in headers.items()},
             'interface_code': interface_code,
             'outer': request_outer,
             'inner': request_inner,

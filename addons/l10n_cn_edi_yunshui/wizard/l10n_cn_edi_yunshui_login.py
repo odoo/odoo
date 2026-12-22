@@ -80,7 +80,8 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
     def _run_step(self, step_name, **extra_payload):
         self.check_access('write')
         self._check_company_access()
-        result = self.company_id._l10n_cn_edi_get_client().login_step(step_name, **extra_payload)
+        client = self.company_id._l10n_cn_edi_get_client()
+        result = client.login_step(step_name, **extra_payload)
         role_data = result.get('data') or []
         if isinstance(role_data, str):
             role_data = [value for value in role_data.split(',') if value]
@@ -97,7 +98,7 @@ class L10nCnEdiYunshuiLogin(models.TransientModel):
             'qrcode_status': str(result['qrcode_status']) if 'qrcode_status' in result else self.qrcode_status,
         })
         if self.step_code == '0':
-            self.env.user.sudo().with_company(self.company_id).l10n_cn_edi_yunshui_relogin = False
+            client._users().l10n_cn_edi_yunshui_relogin = False
             if self.invoice_ids:
                 return self.invoice_ids.action_send_and_print()
             return {
