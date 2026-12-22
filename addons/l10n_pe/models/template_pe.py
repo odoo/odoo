@@ -34,5 +34,6 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_journal_early_pay_discount_gain_account_id': 'chart775',
                 'account_sale_tax_id': 'sale_tax_igv_18',
                 'account_purchase_tax_id': 'purchase_tax_igv_18',
+                'deferred_expense_account_id': 'chart11111',
             },
         }
