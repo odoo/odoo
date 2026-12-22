@@ -77,3 +77,18 @@ class PosMakeInvoice(models.TransientModel):
 
         if invoices:
             return selected_orders.action_view_invoice()
+<<<<<<< 8f1166a80a32c0e4b5c2dfaef66744f560ea3bc0
+||||||| 36cee5b835abdcf37d885e9850ebc0d432e8bb9c
+
+    def _create_orders_picking(self, orders):
+        for order in orders.filtered(lambda o: o.session_id.state != 'closed'):
+            is_picking_created = order._should_create_picking_real_time()
+            order.to_invoice = True
+            if not is_picking_created and order._should_create_picking_real_time():
+                order._create_order_picking()
+=======
+
+    def _create_orders_picking(self, orders):
+        """Hook to create the pickings of the orders before invoicing them, see pos_stock."""
+        return
+>>>>>>> 82bbd20e6ae76a9063df6c9f472765adb185792b
