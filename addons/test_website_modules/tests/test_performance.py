@@ -328,6 +328,8 @@ class TestWebsiteAllPerformance(TestWebsitePerformanceCommon, TestWebsitePriceLi
             queries['ir_attachment'] += 1
             queries['product_ribbon'] += 1
             queries['res_company'] += 1
+            # Demo data has the automatically assigned out of stock ribbon, so the stock is fetched
+            queries['product_template'] += 1
         else:
             queries['product_template_attribute_value'] += 3
 
