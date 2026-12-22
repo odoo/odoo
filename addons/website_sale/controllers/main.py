@@ -208,9 +208,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         Returns the attribute-only reset (used by the attribute filter form) and the
         full reset extending it with the tag, price and ribbon filters.
         """
-        reset_attribute_value_params = {
-            attr: 0 for attr in request.session.get("attribute_value_params", {})
-        }
+        reset_attribute_value_params = dict.fromkeys(
+            request.session.get("attribute_value_params", {}), 0
+        )
         reset_filters = {
             **reset_attribute_value_params,
             "tags": 0,
@@ -980,7 +980,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 args = []
                 converted = []
                 for k, v in query:
-                    if k not in ('min_price', 'max_price'):
+                    if k not in ("min_price", "max_price"):
                         args.append((k, v))
                         continue
                     if not v or k in converted:
@@ -990,11 +990,15 @@ class WebsiteSale(payment_portal.PaymentPortal):
                         price = float(v)
                     except (ValueError, TypeError):
                         continue
-                    args.append((k, price and str(
-                        prev_currency._convert(
-                            price, website.currency_id, website.company_id, round=False
-                        )
-                    )))
+                    args.append((
+                        k,
+                        price
+                        and str(
+                            prev_currency._convert(
+                                price, website.currency_id, website.company_id, round=False
+                            )
+                        ),
+                    ))
                 return args
 
             redirect_url = query_update(redirect_url, update=convert_prices)
@@ -1035,7 +1039,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             "amount": order_sudo.amount_total,
             "minor_amount": (
                 order_sudo.amount_total
-                and self.env["payment.provider"]._to_minor_currency_units(
+                and order_sudo._get_express_checkout_provider()._to_minor_currency_units(
                     order_sudo.amount_total, order_sudo.currency_id
                 )
             ),
@@ -1837,7 +1841,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
             sale_order = self.env["sale.order"].sudo().browse(sale_order_id)
-            filename = "%s.pdf" % (f"Order - {sale_order.name}" or "Order")
+            filename = f"Order - {sale_order.name}.pdf"
             pdf, _ = (
                 self
                 .env["ir.actions.report"]
@@ -1891,7 +1895,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     @route(["/shop/config/products/resequence"], type="jsonrpc", auth="user")
     def resequence_products(self, product_ids):
-        """Reorder the products of a shop page by permuting their `website_sequence` to follow the `product_ids` order."""
+        """Reorder the products of a shop page by permuting their `website_sequence` to follow the
+        `product_ids` order.
+        """
         if not self.env.user.has_group("website.group_website_restricted_editor"):
             raise NotFound
 

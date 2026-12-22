@@ -175,12 +175,13 @@ class Delivery(WebsiteSale):
         except UserError:
             return {"external_tax_error": True}
 
+        provider_sudo = order_sudo._get_express_checkout_provider()
         sorted_delivery_methods = sorted(
             [
                 {
                     "id": dm.id,
                     "name": dm.name,
-                    "minorAmount": self.env["payment.provider"]._to_minor_currency_units(
+                    "minorAmount": provider_sudo._to_minor_currency_units(
                         price, order_sudo.currency_id
                     ),
                 }
@@ -211,7 +212,7 @@ class Delivery(WebsiteSale):
         # Return the list of delivery methods available for the sales order.
         return {
             "delivery_methods": sorted_delivery_methods,
-            "adjusted_minor_amount": self.env["payment.provider"]._to_minor_currency_units(
+            "adjusted_minor_amount": provider_sudo._to_minor_currency_units(
                 amount_without_delivery, order_sudo.currency_id
             ),
         }
