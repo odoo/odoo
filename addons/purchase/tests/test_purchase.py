@@ -1569,9 +1569,11 @@ class TestPurchaseWithoutStock(AccountTestInvoicingCommon):
     def test_qty_received_with_different_purchase_and_product_uom(self):
         """Ensure that when a purchase order line uses a UoM different from the
         product's default UoM (e.g. dozens instead of units), the received
-        quantity reflect the purchase UoM and ahquantity, not the product UoM quantity.
+        quantity reflects the purchase UoM quantity, not the product UoM quantity,
+        and the product's incoming quantity is computed correctly.
         """
         self.assertEqual(self.product.uom_id, self.env.ref('uom.product_uom_unit'))
+        self.product.is_storable = True
         po = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [Command.create({
@@ -1581,5 +1583,7 @@ class TestPurchaseWithoutStock(AccountTestInvoicingCommon):
             })],
         })
         po.button_confirm()
+        self.assertEqual(self.product._compute_forecasted_without_stock()[self.product.id]['incoming_qty'], 12)
         po.action_receive()
         self.assertEqual(po.order_line.qty_received, 1)
+        self.assertEqual(self.product._compute_forecasted_without_stock()[self.product.id]['incoming_qty'], 0)

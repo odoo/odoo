@@ -95,10 +95,20 @@ class ProductProduct(models.Model):
                 domain,
                 Domain('order_id.date_planned', '<=', self.env.context.get("to_date").date())
             ])
+<<<<<<< 7d89156454c17ed54d17a5ddebb3ea3bf51ec932
         order_lines = self.env['purchase.order.line'].sudo()._read_group(domain, ['product_id', 'uom_id'], ['product_uom_qty:sum', 'qty_received:sum'])
         for product, line_uom, qty_ordered, qty_received_line_uom in order_lines:
             qty_received = qty_received_line_uom * line_uom.factor / product.uom_id.factor
             to_receive = qty_ordered - qty_received
+||||||| 20e8938e5635755713d1413215267b231a0ff0a3
+        order_lines = self.env['purchase.order.line'].sudo()._read_group(domain, ['product_id', 'uom_id'], ['product_uom_qty:sum', 'qty_received:sum'])
+        for product, line_uom, qty_ordered, qty_received in order_lines:
+            to_receive = (qty_ordered - qty_received) * line_uom.factor / product.uom_id.factor
+=======
+        order_lines = self.env['purchase.order.line'].sudo()._read_group(domain, ['product_id', 'uom_id'], ['product_qty:sum', 'qty_received:sum'])
+        for product, line_uom, qty_ordered, qty_received in order_lines:
+            to_receive = (qty_ordered - qty_received) * line_uom.factor / product.uom_id.factor
+>>>>>>> 4af892c1532a694c80a3fbd09aa26d4f4a05dff8
             res[product.id]['incoming_qty'] += to_receive
             res[product.id]['virtual_available'] += to_receive
         return res
