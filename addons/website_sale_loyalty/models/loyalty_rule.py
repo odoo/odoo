@@ -1,7 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from collections import defaultdict
-
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -31,9 +29,13 @@ class LoyaltyRule(models.Model):
         # "global" sentinel - which happened to give the right answer for a single rule being
         # unarchived, but incorrectly flagged a conflict when *batch*-unarchiving same-code rules
         # on two different websites (which should be allowed to coexist).
-        website_ids_per_code = defaultdict(list)
-        for rule in other_rules | with_code:
-            website_ids_per_code[rule.code].append(rule.website_id.id)
+        # Note: `.mapped("website_id.id")` would be wrong here - it collapses through the
+        # `website_id` relation first (deduplicating and dropping `False`), losing the
+        # one-entry-per-rule correspondence this check relies on. The lambda form doesn't.
+        website_ids_per_code = {
+            code: rules.mapped(lambda r: r.website_id.id)
+            for code, rules in (other_rules | with_code).grouped("code").items()
+        }
         for website_ids in website_ids_per_code.values():
             # A code is only a conflict if two rules would both be reachable from the same
             # website: either they share the exact same website, or at least one of them has no
