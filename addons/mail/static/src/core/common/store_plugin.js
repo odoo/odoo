@@ -468,7 +468,7 @@ export class Store extends BaseStore {
         await this.env.services["discuss.rtc"].startMeetingCall(channel, { fullscreen: true });
     }
 
-    handleClickOnLink(ev, thread, message) {
+    handleClickOnLink(ev, thread) {
         const link = ev.composedPath()[0].closest("a");
         if (!link) {
             return;
@@ -489,7 +489,7 @@ export class Store extends BaseStore {
             return true;
         } else if (link.classList.contains("o_mail_redirect") && id) {
             ev.preventDefault();
-            this.onClickPartnerMention(link, message);
+            this.onClickPartnerMention(link);
             return true;
         } else if (link.classList.contains("o_message_redirect")) {
             const message = this["mail.message"].get(id);
