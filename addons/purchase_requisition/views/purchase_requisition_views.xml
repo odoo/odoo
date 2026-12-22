@@ -83,9 +83,9 @@
                         <field name="line_ids" widget="product_label_section_and_note_field_o2m" readonly="state == 'done'" aggregated_fields="price_subtotal" options="{'subsections': True}">
                             <list string="Products" editable="bottom">
                                 <control>
-                                    <create name="add_product_control" string="Add a product"/>
-                                    <create name="add_section_control" string="Add a section" context="{'default_display_type': 'line_section'}"/>
-                                    <create name="add_note_control" string="Add a note" context="{'default_display_type': 'line_note'}"/>
+                                    <create name="add_product_control" string="Add a product" data-hotkey="shift+p"/>
+                                    <create name="add_section_control" string="Add a section" data-hotkey="shift+h" context="{'default_display_type': 'line_section'}"/>
+                                    <create name="add_note_control" string="Add a note" data-hotkey="shift+n" context="{'default_display_type': 'line_note'}"/>
                                 </control>
                                 <field name="display_type" column_invisible="True"/> <!-- drives invisible of the group, the Section Name label and 2 more and required of product_id, product_qty and 1 more -->
                                 <field name="currency_id" column_invisible="True"/> <!-- passed as default_currency_id in the context of the New Quotation button -->
