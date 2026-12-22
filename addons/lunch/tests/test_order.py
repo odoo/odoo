@@ -107,3 +107,29 @@ class TestOrder(TestsCommon):
 
         with self.assertRaises(ValidationError):
             order_ordered.action_reorder()
+
+    @common.users('cle-lunch-manager')
+    def test_receive_order_not_merged_into_received_order(self):
+        """
+        Receiving an order must not archive it into an already received order
+        of the same product: received orders can't be updated anymore, so the
+        quantity would be lost.
+        """
+        self.env.user.last_lunch_location_id = self.location_office_1
+        order_values = {
+            'product_id': self.product_pizza.id,
+            'user_id': self.env.user.id,
+            'lunch_location_id': self.location_office_1.id,
+        }
+        order_1 = self.env['lunch.order'].create(order_values)
+        order_1.action_order()
+        order_1.action_confirm()
+
+        order_2 = self.env['lunch.order'].create(order_values)
+        order_2.action_order()
+        order_2.action_confirm()
+
+        self.assertTrue(order_2.active)
+        self.assertEqual(order_2.state, 'confirmed')
+        self.assertEqual(order_1.quantity, 1)
+        self.assertEqual(order_2.quantity, 1)
