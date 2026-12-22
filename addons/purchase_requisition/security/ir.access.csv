@@ -3,3 +3,7 @@ access_purchase_requisition,purchase.requisition,purchase.requisition,purchase.g
 purchase_requisition_comp_rule,Purchase Requisition multi-company,purchase.requisition,,crud,"[('company_id', 'in', company_ids)]"
 access_purchase_requisition_line_purchase_user,purchase.requisition.line,purchase.requisition.line,purchase.group_purchase_user,crud,
 purchase_requisition_line_comp_rule,Purchase requisition Line multi-company,purchase.requisition.line,,crud,"[('company_id', 'in', company_ids)]"
+access_purchase_section_template,purchase.section.template,purchase.section.template,purchase.group_purchase_user,crud,
+purchase_section_template_comp_rule,Purchase Section Template multi-company,purchase.section.template,,crud,"[('company_id', 'in', company_ids + [False])]"
+access_purchase_section_template_line,purchase.section.template.line,purchase.section.template.line,purchase.group_purchase_user,crud,
+purchase_section_template_line_comp_rule,Purchase Section Template Line multi-company,purchase.section.template.line,,crud,"[('company_id', 'in', company_ids + [False])]"
