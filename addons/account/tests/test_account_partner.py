@@ -188,3 +188,32 @@ class TestAccountPartner(AccountTestInvoicingCommon):
         # Without a record, as the account number widget calls it, the company's country is used
         self.env.company.country_id = self.env.ref('base.ar')
         self.assertEqual(self.env['res.partner.bank'].retrieve_account_type(account_number), 'bank')
+
+    def test_res_partner_converted_total_invoiced(self):
+        """Test that the 'total_invoiced' field of 'res.partner', which is displayed in a stat button,
+        is equal to the sum of the partner's invoices, where each invoice amount is converted in the currency
+        of the current company using the active exchange rate at its accounting date."""
+        self.setup_other_currency('USD', rates=[('2025-01-01', 0.5), ('2026-01-01', 2)])
+        company_eur = self.setup_other_company(
+            currency_id=self.setup_other_currency('EUR', rates=[('2025-01-01', 0.1), ('2026-01-01', 10)]).id
+        )['company']
+
+        self.env['account.move'].create([{
+            'invoice_date': '2025-01-05',
+            'invoice_line_ids': [Command.create({'price_unit': 100})],
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+        }, {
+            'invoice_date': '2026-01-05',
+            'invoice_line_ids': [Command.create({'price_unit': 100})],
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+        }]).action_post()
+
+        for company, expected_total in [(self.env.ref('base.main_company'), 250), (company_eur, 1010)]:
+            with self.subTest(company=company, expected_total=expected_total):
+                self.assertEqual(
+                    self.partner_a.sudo().with_company(company).total_invoiced,
+                    expected_total,
+                )
+                self.env.invalidate_all()  # Remove the cache to allow again the computation of the "total_invoiced" field.
