@@ -10,19 +10,29 @@ from odoo.addons.website_sale.controllers.delivery import Delivery as WebsiteSal
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
+PROVIDER_DECIMALS_PATH = (
+    "odoo.addons.payment.models.payment_provider.PaymentProvider._get_currency_decimals"
+)
+
+
+def provider_decimals(provider, _currency):
+    """Mock the decimals of a provider record only, as providers do for specific currencies."""
+    return 3 if provider else 2
+
 
 @tagged("post_install", "-at_install")
 class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
     """The goal of this method class is to test the address management on
     express checkout.
     """
+
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
+        "base.group_user",
+        "product.group_product_manager",
+        "sales_team.group_sale_manager",  # FIXME: use sales_team.group_sale_salesman
     )
 
-    _test_user_name = 'Test Sales & Product Manager'
+    _test_user_name = "Test Sales & Product Manager"
 
     @classmethod
     def setUpClass(cls):
@@ -96,6 +106,12 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
             "state": cls.user_demo.partner_id.state_id.code,
         }
         cls.rate_shipment_result = {"success": True, "price": 5.0, "warning_message": ""}
+        cls.express_provider = cls.env["payment.provider"].create({
+            "name": "Express Provider",
+            "code": "none",
+            "is_published": True,
+            "allow_express_checkout": True,
+        })
 
     def assert_partner_shipping_values(self, partner, shipping_values):
         for key, expected in shipping_values.items():
@@ -525,3 +541,66 @@ class TestWebsiteSaleExpressCheckoutFlows(WebsiteSaleCommon, HttpCase):
                 partial_delivery_address=self.express_checkout_anonymized_shipping_values
             )
             self.assertEqual(result["adjusted_minor_amount"], expected_amount * 100)
+
+    def test_express_checkout_amount_uses_provider_decimals(self):
+        """Test that the amount of the express checkout form is converted with the decimals of the
+        provider.
+        """
+        with (
+            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
+            self.mock_request(sale_order_id=self.cart.id),
+        ):
+            payment_values = Cart()._get_express_shop_payment_values(self.cart)
+
+        self.assertEqual(payment_values["minor_amount"], round(self.cart.amount_total * 1000))
+
+    def test_express_checkout_cart_amount_uses_provider_decimals(self):
+        """Test that the amount returned after a cart update is converted with the decimals of the
+        provider.
+        """
+        with (
+            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
+            self.mock_request(sale_order_id=self.cart.id),
+        ):
+            amounts = WebsiteSale()._get_express_checkout_amounts(self.cart)
+
+        self.assertEqual(amounts["minor_amount"], round(self.cart.amount_total * 1000))
+
+    def test_express_checkout_delivery_method_amount_uses_provider_decimals(self):
+        """Test that the price of the delivery methods is converted with the decimals of the
+        provider.
+        """
+        with (
+            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
+            patch.object(
+                WebsiteSaleDeliveryController,
+                "_get_delivery_methods_express_checkout",
+                return_value={self.carrier: 5.0},
+            ),
+            self.mock_request(user=self.env.user, sale_order_id=self.sale_order.id),
+        ):
+            result = WebsiteSaleDeliveryController().express_checkout_process_delivery_address(
+                partial_delivery_address=dict(self.express_checkout_anonymized_shipping_values)
+            )
+
+        self.assertEqual(result["delivery_methods"][0]["minorAmount"], 5000)
+
+    def test_express_checkout_adjusted_amount_uses_provider_decimals(self):
+        """Test that the amount without delivery costs returned after a shipping address change is
+        converted with the decimals of the provider.
+        """
+        expected_amount = self.sale_order._compute_amount_total_without_delivery()
+
+        with (
+            patch(PROVIDER_DECIMALS_PATH, autospec=True, side_effect=provider_decimals),
+            patch(
+                "odoo.addons.delivery.models.delivery_carrier.DeliveryCarrier.rate_shipment",
+                return_value=self.rate_shipment_result,
+            ),
+            self.mock_request(user=self.env.user, sale_order_id=self.sale_order.id),
+        ):
+            result = WebsiteSaleDeliveryController().express_checkout_process_delivery_address(
+                partial_delivery_address=dict(self.express_checkout_anonymized_shipping_values)
+            )
+
+        self.assertEqual(result["adjusted_minor_amount"], round(expected_amount * 1000))

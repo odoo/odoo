@@ -13,10 +13,10 @@ class WebsiteSaleLoyaltyDelivery(Delivery):
         res = super().express_checkout_process_delivery_address(partial_delivery_address)
         order_sudo = request.cart
         if free_shipping_lines := order_sudo._get_free_shipping_lines():
-            res["delivery_discount_minor_amount"] = self.env[
-                "payment.provider"
-            ]._to_minor_currency_units(
-                sum(free_shipping_lines.mapped("price_total")), order_sudo.currency_id
+            res["delivery_discount_minor_amount"] = (
+                order_sudo._get_express_checkout_provider()._to_minor_currency_units(
+                    sum(free_shipping_lines.mapped("price_total")), order_sudo.currency_id
+                )
             )
         return res
 
@@ -25,7 +25,9 @@ class WebsiteSaleLoyaltyDelivery(Delivery):
         free_shipping_lines = order._get_free_shipping_lines()
         if free_shipping_lines:
             shipping_discount = sum(free_shipping_lines.mapped("price_total"))
-            res["delivery_discount_minor_amount"] = self.env[
-                "payment.provider"
-            ]._to_minor_currency_units(shipping_discount, order.currency_id)
+            res["delivery_discount_minor_amount"] = (
+                order._get_express_checkout_provider()._to_minor_currency_units(
+                    shipping_discount, order.currency_id
+                )
+            )
         return res

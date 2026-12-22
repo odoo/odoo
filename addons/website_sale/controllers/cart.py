@@ -56,10 +56,7 @@ class Cart(PaymentPortal):
                 abandoned_order.action_cancel()
                 cart_revived = True
 
-        values.update({
-            "website_sale_order": order_sudo,
-            "date": fields.Date.context_today(self),
-        })
+        values.update({"website_sale_order": order_sudo, "date": fields.Date.context_today(self)})
         if order_sudo:
             order_sudo._cleanup_cart(force_update_checks=cart_revived)
             values.update(self._get_express_shop_payment_values(order_sudo))
@@ -346,7 +343,7 @@ class Cart(PaymentPortal):
         payment_form_values.update({
             "payment_access_token": payment_form_values.pop("access_token"),  # Rename the key.
             # Do not include delivery related lines
-            "minor_amount": self.env["payment.provider"]._to_minor_currency_units(
+            "minor_amount": order._get_express_checkout_provider()._to_minor_currency_units(
                 order._get_amount_total_excluding_delivery(), order.currency_id
             ),
             "merchant_name": self.env.website.name,
@@ -431,7 +428,7 @@ class Cart(PaymentPortal):
             "amount": order_sudo.amount_to_pay,
             "minor_amount": (
                 order_sudo.amount_to_pay
-                and self.env["payment.provider"]._to_minor_currency_units(
+                and order_sudo._get_express_checkout_provider()._to_minor_currency_units(
                     order_sudo.amount_to_pay, order_sudo.currency_id
                 )
             ),
