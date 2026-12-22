@@ -161,8 +161,11 @@ class HrAttendance(models.Model):
         leaves = self.env['hr.leave'].sudo().with_context(**_WORKING_TIME_LEAVE_CTX).search([('attendance_id', 'in', self.ids)])
         (leaves | leaves.output_leave_ids).unlink()
         if not self.env.context.get('skip_time_rules'):
-            days = self._get_time_rule_days()
-            return lambda: self.browse()._trigger_time_rules_on_days(days)
+            # skip checking time rules for employees that are being deleted
+            deleted_employee_ids = set(self.env.context.get('hr_unlink_employee_ids', ()))
+            days = {day for day in self._get_time_rule_days() if day[0].id not in deleted_employee_ids}
+            if days:
+                return lambda: self.browse()._trigger_time_rules_on_days(days)
 
     def _get_working_time_leave_vals(self, date_from, date_to, work_entry_type):
         """Return the values of a validated time off of the attendance.
