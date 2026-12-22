@@ -227,6 +227,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
 
     @freeze_time("2026-04-27")  # Monday
     def test_change_request_unit(self):
+        """Changing the request unit of a type does not recompute the duration of validated or confirmed leaves."""
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Request Unit Change Test',
             'code': 'Request Unit Change Test',
@@ -261,6 +262,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         self.assertEqual(leave2.number_of_hours, 2, 'Confirmed leaves should not be recomputed')
 
     def test_10_leave_summary_reports(self):
+        """The employee time off summary report renders through its wizard."""
         # Print the HR Holidays(Summary Employee) Report through the wizard
         ctx = {
             'model': 'hr.employee',
@@ -275,6 +277,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         test_reports.try_report_action(self.env.cr, self.env.uid, 'action_hr_holidays_summary_employee', wiz_data=data_dict, context=ctx, our_module='hr_holidays')
 
     def test_sql_constraint_dates(self):
+        """Creating or writing a leave with an end date before its start date violates the SQL constraint."""
         # The goal is mainly to verify that a human friendly
         # error message is triggered if the date_from is after
         # date_to. Coming from a bug due to the new ORM 13.0

@@ -18,6 +18,7 @@ class TestTimesheetAttendance(TestCommonTimesheet):
         })
 
     def test_timesheet_attendance_report(self):
+        """The timesheet/attendance report sums the day's timesheets (6h) and attendance (8h) of the employee."""
         self.env['account.analytic.line'].with_user(self.user_employee).create({
             'name': 'Test timesheet 1',
             'project_id': self.project_customer.id,

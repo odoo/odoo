@@ -70,6 +70,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         cls.resources = cls.flex_resource | cls.fully_flex_resource
 
     def test_flexible_resource_hours_per_week(self):
+        """A flexible resource works its own calendar's weekly hours (38h), not the company's 40h."""
         # create a standard 40h/week calendar and make it the company's default
         cal_40 = self.env['resource.calendar'].create({
             'name': 'Company 40h',
@@ -101,6 +102,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertAlmostEqual(hours_per_week[resource.id][2025, 31], 38.0, 2)
 
     def test_flexible_resource_work_intervals(self):
+        """Flexible resources get whole-day intervals on available days, with hour limits cut by leaves."""
         start_dt = datetime(2025, 7, 28).astimezone(UTC)
         end_dt = datetime(2025, 8, 3, 17, 0).astimezone(UTC)
 
@@ -162,6 +164,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertAlmostEqual(hours, 40.0, 2)
 
     def test_hours_per_week_for_different_years(self):
+        """Weekly hours of a flexible resource are keyed by ISO year and week across a year change."""
         start_dt = datetime(2025, 12, 26).astimezone(UTC)
         end_dt = datetime(2026, 1, 1, 17).astimezone(UTC)
 

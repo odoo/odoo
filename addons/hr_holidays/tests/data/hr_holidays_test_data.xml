@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Created once at the install of a test database, shared by the tests based on TestHrHolidaysCommon.
+     A dedicated company keeps these employees out of the tests of the other modules. -->
+<odoo noupdate="1">
+    <record id="test_company" model="res.company">
+        <field name="name">Test company</field>
+    </record>
+    <record id="test_calendar_40h" model="resource.calendar">
+        <field name="name">Standard 40h/week</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="attendance_ids" eval="[(5, 0, 0)] + [
+            (0, 0, {'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+            for weekday in ['0', '1', '2', '3', '4']
+            for hour in [8, 13]
+        ]"/>
+    </record>
+    <record id="test_company" model="res.company">
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+    </record>
+
+    <!-- logins, names and emails specific to this module: these users stay in the database for the tests of
+         every module, a name like armande or an email like e.e@example.com (the default email of new_test_user)
+         would match the users other tests create and search by name or email; the names keep the alphabetical
+         order of the users (officer, manager, employee, responsible) some tests rely on -->
+    <record id="test_user_hruser" model="res.users">
+        <field name="name">Aldegonde Holidays Officer</field>
+        <field name="login">armande.holidays</field>
+        <field name="password">armande.holidays</field>
+        <field name="email">armande.holidays@example.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('hr_holidays.group_hr_holidays_user')])]"/>
+    </record>
+    <record id="test_user_hrmanager" model="res.users">
+        <field name="name">Barnabe Holidays Manager</field>
+        <field name="login">bastien.holidays</field>
+        <field name="password">bastien.holidays</field>
+        <field name="email">bastien.holidays@example.com</field>
+        <field name="tz">Europe/Brussels</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('hr_holidays.group_hr_holidays_manager')])]"/>
+    </record>
+    <record id="test_user_responsible" model="res.users">
+        <field name="name">Theodule Holidays Responsible</field>
+        <field name="login">titus.holidays</field>
+        <field name="password">titus.holidays</field>
+        <field name="email">titus.holidays@example.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_user'), ref('hr_holidays.group_hr_holidays_responsible')])]"/>
+    </record>
+    <record id="test_user_employee" model="res.users">
+        <field name="name">Eudoxie Holidays Employee</field>
+        <field name="login">enguerran.holidays</field>
+        <field name="password">enguerran.holidays</field>
+        <field name="email">enguerran.holidays@example.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_holidays.group_hr_holidays_employee')])]"/>
+    </record>
+
+    <record id="test_department_hr" model="hr.department">
+        <field name="name">Human Resources</field>
+        <field name="company_id" ref="test_company"/>
+    </record>
+    <record id="test_department_rd" model="hr.department">
+        <field name="name">Research and devlopment</field>
+        <field name="company_id" ref="test_company"/>
+    </record>
+
+    <record id="test_employee_responsible" model="hr.employee">
+        <field name="name">David Employee</field>
+        <field name="user_id" ref="test_user_responsible"/>
+        <field name="department_id" ref="test_department_rd"/>
+        <field name="company_id" ref="test_company"/>
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+        <field name="tz">Europe/Brussels</field>
+    </record>
+    <record id="test_employee_emp" model="hr.employee">
+        <field name="name">David Employee</field>
+        <field name="user_id" ref="test_user_employee"/>
+        <field name="leave_manager_id" ref="test_user_responsible"/>
+        <field name="department_id" ref="test_department_rd"/>
+        <field name="company_id" ref="test_company"/>
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+        <field name="tz">Europe/Brussels</field>
+    </record>
+    <record id="test_employee_hruser" model="hr.employee">
+        <field name="name">Armande HrUser</field>
+        <field name="user_id" ref="test_user_hruser"/>
+        <field name="department_id" ref="test_department_rd"/>
+        <field name="company_id" ref="test_company"/>
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+        <field name="tz">Europe/Brussels</field>
+    </record>
+    <record id="test_employee_hrmanager" model="hr.employee">
+        <field name="name">Bastien HrManager</field>
+        <field name="user_id" ref="test_user_hrmanager"/>
+        <field name="department_id" ref="test_department_hr"/>
+        <field name="parent_id" ref="test_employee_hruser"/>
+        <field name="company_id" ref="test_company"/>
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+        <field name="tz">Europe/Brussels</field>
+    </record>
+    <record id="test_department_rd" model="hr.department">
+        <field name="manager_id" ref="test_employee_hruser"/>
+    </record>
+</odoo>

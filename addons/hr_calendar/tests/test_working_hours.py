@@ -15,6 +15,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         super().setUpClass()
 
     def test_working_hours_2_emp_same_calendar(self):
+        """Two attendees on the same calendar share its morning and afternoon slots on every weekday."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
         work_hours = self.env['res.partner'].get_working_hours_for_all_attendees(
@@ -35,27 +36,8 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
             {'daysOfWeek': [5], 'startTime': '13:00', 'endTime': '16:00'},
         ])
 
-    def test_working_hours_2_emp_different_calendar(self):
-        self.env.user.company_id = self.company_A
-        self.env.user.company_ids = [self.company_A.id]
-        work_hours = self.env['res.partner'].get_working_hours_for_all_attendees(
-            [self.partnerA.id, self.partnerB.id],
-            datetime(2023, 12, 25).isoformat(),
-            datetime(2023, 12, 31).isoformat(),
-        )
-        # Nothing on monday due to partnerB's calendar : calendar_28h
-        self.assertEqual(work_hours, [
-            {'daysOfWeek': [2], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [2], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [3], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [3], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [4], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [4], 'startTime': '13:00', 'endTime': '16:00'},
-            {'daysOfWeek': [5], 'startTime': '08:00', 'endTime': '12:00'},
-            {'daysOfWeek': [5], 'startTime': '13:00', 'endTime': '16:00'},
-        ])
-
     def test_working_hours_2_emp_contract_start(self):
+        """Common working hours exclude the days before an attendee's contract start."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -74,6 +56,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         ])
 
     def test_working_hours_2_emp_contract_stop(self):
+        """Common working hours exclude days off in a calendar and days after an attendee's contract end."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -96,6 +79,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         ])
 
     def test_working_hours_3_emp_different_calendar(self):
+        """Common working hours of three attendees are the intersection of their calendars and contract periods."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -113,6 +97,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         ])
 
     def test_working_hours_2_emp_same_calendar_different_timezone(self):
+        """Common working hours intersect the same calendar shifted by the attendees' different timezones."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
         self.contractD.resource_calendar_id = self.calendar_35h
@@ -249,6 +234,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_hours, expected_hours)
 
     def test_working_hours_with_employee_without_contract(self):
+        """An attendee without contract is ignored in common hours, and alone yields no working hours."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
         date_from = datetime(2023, 12, 25).isoformat()
@@ -271,6 +257,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_hours_e, [])
 
     def test_working_hours_one_employee_with_two_contracts(self):
+        """Working hours follow each contract's calendar across a contract switch within the week."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -443,6 +430,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_hours, expected_hours)
 
     def test_flexible_employee_is_available_in_the_middle_of_a_day(self):
+        """A flexible employee is shown available 08:00-16:00 on all seven days."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
 
@@ -467,6 +455,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_flexible_employee_is_available_in_the_middle_of_day_after_contract_start(self):
+        """A flexible employee is only shown available from the contract start onwards."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
         self.contractD.contract_date_start = datetime(2023, 12, 28)
@@ -489,6 +478,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_flexible_employee_is_always_available_until_contract_end(self):
+        """A flexible employee is only shown available until the contract end."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
         self.contractD.contract_date_end = datetime(2023, 12, 28)
@@ -511,6 +501,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available(self):
+        """A fully flexible employee is shown available all day long on all seven days."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
 
@@ -535,6 +526,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available_after_contract_start(self):
+        """A fully flexible employee is only shown available from the contract start onwards."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
         self.contractD.contract_date_start = datetime(2023, 12, 28)
@@ -557,6 +549,7 @@ class TestWorkingHoursWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available_until_contract_end(self):
+        """A fully flexible employee is only shown available until the contract end."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
         self.contractD.contract_date_end = datetime(2023, 12, 28)

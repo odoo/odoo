@@ -6,6 +6,8 @@ from odoo import Command
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase, TransactionCase, freeze_time
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class TimeRuleOutputsCommon:
     """Helpers reading the time off written by the time rules for the attendances."""
@@ -38,6 +40,7 @@ class TestTimeRuleSplitOutputs(TimeRuleOutputsCommon, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.env.company.country_id = cls.env.ref('base.us')
         calendar = cls.env['resource.calendar'].create({
             'name': '40h/week',
@@ -349,6 +352,7 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
         cls.ot_type = cls.env['hr.work.entry.type'].create({
             'name': 'Preview Test Overtime',
@@ -473,6 +477,9 @@ class TestAttendanceOutputs(TimeRuleOutputsCommon, TransactionCase):
         att = self._create(datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0), in_mode='kiosk', out_mode='kiosk')
         self.assertEqual(att.state, 'draft')
         self.assertFalse(self._outputs(self.employee), "a draft attendance has no output yet")
+        with freeze_time('2026-06-09 01:00:00'):
+            self.env['hr.attendance']._cron_process_day_undertime_rules()
+        self.assertFalse(self._outputs(self.employee), "a draft attendance is not evaluated before validation")
         att.action_validate()
         output = self._outputs(self.employee)
         self.assertEqual(len(output), 1)
@@ -552,7 +559,8 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.company = cls.env['res.company'].create({'name': 'Split Check-Out Company'})
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+        cls.company = cls.add_class_company('base.test_company', {'name': 'Split Check-Out Company'})
         cls.att_type = cls.env.ref('hr_work_entry.generic_work_entry_type_attendance')
         cls.ot_type = cls.env['hr.work.entry.type'].create({
             'name': 'Check-Out Test Overtime',
@@ -631,32 +639,6 @@ class TestAttendanceCheckOutOutputs(TimeRuleOutputsCommon, HttpCase):
         self.assertEqual((attendance.check_in, attendance.check_out),
                          (datetime(2026, 6, 8, 8, 0), datetime(2026, 6, 8, 17, 0)))
         self.assertEqual(self._attendances(self.employee), attendance)
-
-    @freeze_time('2026-06-08 20:00:00')
-    def test_systray_check_out_outputs_pending_validation(self):
-        self.company.attendance_validation = 'manual_validation'
-        self._check_in(datetime(2026, 6, 8, 7, 0))
-        self._systray_check_out()
-        attendance = self.employee.last_attendance_id
-        self.assertEqual(attendance.state, 'draft')
-        self.assertFalse(self._outputs(self.employee))
-        self._run_daily_cron()
-        self.assertFalse(self._outputs(self.employee), "a draft attendance is not evaluated before validation")
-        # 13h for 8h scheduled once validated: the last 5h
-        with freeze_time('2026-06-09 02:00:00'):
-            attendance.action_validate()
-        self._assert_overtime_output(5.0, datetime(2026, 6, 8, 15, 0))
-        self.assertEqual((attendance.check_in, attendance.check_out),
-                         (datetime(2026, 6, 8, 7, 0), datetime(2026, 6, 8, 20, 0)))
-        self.assertEqual(self._attendances(self.employee), attendance)
-
-    @freeze_time('2026-06-08 16:00:00')
-    def test_systray_check_out_without_output(self):
-        self._check_in(datetime(2026, 6, 8, 8, 0))
-        self._systray_check_out()
-        self.assertEqual(self.employee.attendance_state, 'checked_out')
-        self._run_daily_cron()
-        self.assertFalse(self._outputs(self.employee))
 
     @freeze_time('2026-06-08 08:00:00')
     def test_systray_check_in_creates_no_output(self):

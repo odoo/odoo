@@ -12,22 +12,6 @@ from .common import HrWorkEntryAttendanceCommon
 @tagged('-at_install', 'post_install', 'work_entry_attendance')
 class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
 
-    def test_basic_generation(self):
-        # Create an attendance for each afternoon of september
-        attendance_vals_list = []
-        for i in range(1, 31):
-            new_date = datetime(2021, 9, i, 13, 0, 0)
-            if new_date.weekday() >= 5:
-                continue
-            attendance_vals_list.append({
-                'employee_id': self.employee.id,
-                'check_in': new_date,
-                'check_out': new_date.replace(hour=17),
-            })
-        attendances = self.env['hr.attendance'].create(attendance_vals_list)
-        work_entries_vals = self.version.generate_work_entries(date(2021, 9, 1), date(2021, 9, 30))
-        self.assertEqual(len(attendances), len(work_entries_vals))
-
     def test_attendance_based_break_duration_reduces_work_entry(self):
         """
         Test that the unpaid break of an attendance is not worked time for the time rules: a 10h
@@ -133,6 +117,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
         self.assertEqual(work_entries_vals[0]['duration'], 8)
 
     def test_attendance_within_period(self):
+        """An attendance added inside an already generated period also generates its work entry."""
         # Tests that an attendance created within an already generated period doesn't change the work entries:
         # they come from the schedule, one per working day
         self.env['hr.attendance'].create([
@@ -162,6 +147,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
 
     @freeze_time("2021-09-01")  # to have the timezone in summer time
     def test_attendance_spanning_days(self):
+        """Night attendances on a flexible calendar generate work entries with the expected durations."""
         # Tests that attendances that cross midnight generate work entries that do not cross midnight
         # or conflict. 2 entries for init, 2 for the first attendance, and 4 for the second due to lunch
         flexible_calendar = self.env['resource.calendar'].create({

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Created once at the install of a test database, shared by the tests based on TestCommonTimesheet.
+     A dedicated company keeps these employees out of the tests of the other modules. -->
+<odoo noupdate="1">
+    <record id="test_company" model="res.company">
+        <field name="name">Timesheet Test Company</field>
+    </record>
+    <record id="test_calendar_40h" model="resource.calendar">
+        <field name="name">Standard 40h/week</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="attendance_ids" eval="[(5, 0, 0)] + [
+            (0, 0, {'dayofweek': weekday, 'hour_from': hour, 'hour_to': hour + 4})
+            for weekday in ['0', '1', '2', '3', '4']
+            for hour in [8, 13]
+        ]"/>
+    </record>
+    <record id="test_company" model="res.company">
+        <field name="resource_calendar_id" ref="test_calendar_40h"/>
+    </record>
+
+    <!-- logins specific to this module, the tours log in with the login as password -->
+    <record id="test_user_employee" model="res.users">
+        <field name="name">User Employee</field>
+        <field name="login">user_employee.timesheet</field>
+        <field name="password">user_employee.timesheet</field>
+        <field name="email">useremployee@test.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_timesheet.group_hr_timesheet_user')])]"/>
+    </record>
+    <record id="test_user_employee2" model="res.users">
+        <field name="name">User Employee 2</field>
+        <field name="login">user_employee2.timesheet</field>
+        <field name="password">user_employee2.timesheet</field>
+        <field name="email">useremployee2@test.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_timesheet.group_hr_timesheet_user')])]"/>
+    </record>
+    <record id="test_user_approver" model="res.users">
+        <field name="name">User Approver</field>
+        <field name="login">user_approver.timesheet</field>
+        <field name="password">user_approver.timesheet</field>
+        <field name="email">userapprover@test.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_timesheet.group_hr_timesheet_approver')])]"/>
+    </record>
+    <record id="test_user_manager" model="res.users">
+        <field name="name">User Officer</field>
+        <field name="login">user_manager.timesheet</field>
+        <field name="password">user_manager.timesheet</field>
+        <field name="email">usermanager@test.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_timesheet.group_timesheet_manager')])]"/>
+    </record>
+    <record id="test_user_no_project" model="res.users">
+        <field name="name">no_project_user</field>
+        <field name="login">no_project_user.timesheet</field>
+        <field name="password">no_project_user.timesheet</field>
+        <field name="email">no_project_user.timesheet@example.com</field>
+        <field name="company_id" ref="test_company"/>
+        <field name="company_ids" eval="[(6, 0, [ref('test_company')])]"/>
+        <field name="group_ids" eval="[(6, 0, [ref('hr_timesheet.group_timesheet_manager')])]"/>
+    </record>
+
+    <record id="test_employee_employee" model="hr.employee">
+        <field name="name">User Empl Employee</field>
+        <field name="user_id" ref="test_user_employee"/>
+        <field name="company_id" ref="test_company"/>
+    </record>
+    <record id="test_employee_employee2" model="hr.employee">
+        <field name="name">User Empl Employee 2</field>
+        <field name="user_id" ref="test_user_employee2"/>
+        <field name="company_id" ref="test_company"/>
+    </record>
+    <record id="test_employee_manager" model="hr.employee">
+        <field name="name">User Empl Officer</field>
+        <field name="user_id" ref="test_user_manager"/>
+        <field name="company_id" ref="test_company"/>
+    </record>
+</odoo>

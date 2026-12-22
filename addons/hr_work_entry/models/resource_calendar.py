@@ -27,6 +27,9 @@ class ResourceCalendar(models.Model):
         of such a day is therefore the whole span the calendar defines for it.
         """
         hours_per_day = super()._get_reference_hours_per_day(day)
+        # most calendars have no attendance counted as an absence: no need to look at the day
+        if 'absence' not in self.sudo().attendance_ids.work_entry_type_id.mapped('count_as'):
+            return hours_per_day
         attendances = self.sudo().attendance_ids._filter_by_date(day)
         has_absence = any(attendance.work_entry_type_id.count_as == 'absence' for attendance in attendances)
         # Only a day holding an absence needs another reference than the average day.

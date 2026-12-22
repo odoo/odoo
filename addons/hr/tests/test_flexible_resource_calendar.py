@@ -33,6 +33,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         }])
 
     def test_flexible_resource_work_intervals_with_contracts(self):
+        """Flexible work intervals and hour limits are restricted to the contract periods of the employee."""
         flex_employee, fully_flex_employee = self.env['hr.employee'].create([{
             'name': "flex employee",
             'date_version': date(2025, 1, 1),
@@ -93,6 +94,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
         self.assertTrue(self.fully_flex_resource.id not in hours_per_day, "no date hours limit for fully flexible employees")
 
     def test_flexible_resource_work_intervals_without_contracts(self):
+        """Flexible resources without employee contract get work intervals over the full requested period."""
         start_dt = datetime(2025, 7, 28).astimezone(UTC)
         end_dt = datetime(2025, 8, 3, 17).astimezone(UTC)
 

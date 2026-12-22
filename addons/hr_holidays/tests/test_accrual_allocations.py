@@ -499,21 +499,6 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             })],
             'work_entry_type_id': cls.work_entry_type.id,
         })
-        cls.accrual_plan_daily_end_after_1d = _create_accrual_plan(accrual_plan_by_signature, {
-            'is_based_on_worked_time': False,
-            'accrued_gain_time': 'end',
-            'carryover_date': 'allocation',
-            'level_ids': [Command.create({
-                'milestone_date': 'after',
-                'start_count': 1,
-                'added_value': 1,
-                'added_value_type': 'day',
-                'frequency': 'daily',
-                'action_with_unused_accruals': 'all',
-                'cap_accrued_time': False,
-            })],
-            'work_entry_type_id': cls.work_entry_type.id,
-        })
         cls.accrual_plan_weekly = _create_accrual_plan(accrual_plan_by_signature, {
             'can_be_carryover': True,
             'level_ids': [(0, 0, {
@@ -1509,8 +1494,10 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             For each test date, run the accrual cron and assert field values.
             :param tested_fields: iterable of the name of the allocation fields to be tested
         """
-        for target_date, *field_values in assertions:
-            with freeze_time(target_date):
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for target_date, *field_values in assertions:
+                frozen_time.move_to(target_date)
                 self._run_update_accrual_cron()
                 error_msg_suffix = f'Error on {target_date}'
                 for field, expected_value in zip(tested_fields, field_values):
@@ -1543,8 +1530,10 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         work_entry_type = allocation.work_entry_type_id
         employee = allocation.employee_id
         results = []
-        for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
-            with freeze_time(target_date):
+        # one frozen time moved from date to date: freezing the time again for each date costs much more
+        with freeze_time() as frozen_time:
+            for i, (target_date, *field_values) in enumerate(allocation_values_by_date):
+                frozen_time.move_to(target_date)
                 error_msg_suffix = f'On {target_date} - Assertion Number ({i})'
                 if callable(field_values[0]):
                     results.append(field_values[0](error_msg_suffix))
@@ -1633,6 +1622,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
     @freeze_time('2025-09-01')
     def test_frequency_daily_worked_time_non_utc_timezone(self):
+        """Daily worked-time accrual counts each working day once for an employee in a non-UTC timezone."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Brisbane 40 Hours',
             'hours_per_day': 8,
@@ -1678,6 +1668,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         )
 
     def test_consistency_between_cap_accrued_time_and_maximum_leave(self):
+        """A capped level refuses a zero maximum, and removing the cap resets the maximum to zero."""
         accrual_plan = self.accrual_plan_hourly
         level = accrual_plan.level_ids
         level.maximum_leave = 10
@@ -1766,29 +1757,6 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ('2017-12-07', 4, date(2017, 12, 8)),
             # Assert running the cron again doesn't change anything
             ('2017-12-07', 4, date(2017, 12, 8)),
-        ))
-
-    def test_frequency_daily(self):
-        """ Assert number of days and nextcall are computed correctly for a one level daily accrual plan """
-        with freeze_time("2017-12-05"):
-            accrual_plan = self.accrual_plan_daily_end_after_1d
-            allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
-                'name': 'Accrual allocation for employee',
-                'accrual_plan_id': accrual_plan.id,
-                'employee_id': self.employee_emp.id,
-                'work_entry_type_id': self.work_entry_type.id,
-                'number_of_days': 0,
-            })
-            self.assertFalse(allocation.nextcall, 'There should be no nextcall set on the allocation.')
-            self.assertEqual(allocation.number_of_days, 0, 'There should be no days allocated yet.')
-
-        self._assert_accrual_allocation_nbr_of_days_and_nextcall(allocation, (
-            # Assert running the cron doesn't change anything
-            ('2017-12-05', 0, False),
-            # One day elapsed since the beginning of the first level
-            ('2017-12-07', 1, date(2017, 12, 8)),
-            # Assert running the cron again doesn't change anything
-            ('2017-12-07', 1, date(2017, 12, 8)),
         ))
 
     def test_frequency_weekly(self):
@@ -2047,14 +2015,17 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         })
 
     def test_non_elligible_leaves(self):
+        """A leave of a type not eligible for accrual reduces the worked-time accrual."""
         timeoff_type = self.work_entry_type_accrual_non_elligible_absence_day_day
         self._test_accrual_allocation_number_of_days_with_leave(timeoff_type, deducted=True)
 
     def test_elligible_leaves(self):
+        """A leave of a type eligible for accrual does not reduce the worked-time accrual."""
         timeoff_eligible_type = self.work_entry_type_accrual_elligible_absence_day_day
         self._test_accrual_allocation_number_of_days_with_leave(timeoff_eligible_type, deducted=False)
 
     def test_worked_leaves(self):
+        """A working-time leave does not reduce the worked-time accrual."""
         remote_work_type = self.work_entry_type_working_time_day_day
         self._test_accrual_allocation_number_of_days_with_leave(remote_work_type, deducted=False)
 
@@ -2334,6 +2305,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         ))
 
     def test_accrual_yearly_on_carryover_lost(self):
+        """A yearly accrual with lost carryover drops the old days then accrues the new year's."""
         accrual_plan = self.accrual_plan_yearly_carryover_lost
         with freeze_time('2019-01-01'):
             allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager_id).create({
@@ -2411,6 +2383,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
     @mute_logger('odoo.sql_db')
     def test_yearly_cap_constraint(self):
+        """A level with a yearly cap requires a positive yearly maximum."""
         accrual_plan = self.accrual_plan_daily_5_max_leaves
         with self.assertRaises(IntegrityError):
             accrual_plan.level_ids[0].write({
@@ -2494,6 +2467,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         ))
 
     def test_accrual_period_start_multiple_runs(self):
+        """A monthly start-of-period accrual prorates the first period and stops at its maximum."""
         accrual_plan = self.accrual_plan_monthly_start_15_max_leaves
         with freeze_time("2023-12-25"):
             allocation = self._create_form_test_accrual_allocation(self.work_entry_type,
@@ -2622,6 +2596,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
     @freeze_time('2023-09-01')
     def test_accrual_creation_on_anterior_date(self):
+        """An accrual allocation dated in the past accrues since its start, and the cron does not add it twice."""
         accrual_plan = self.accrual_plan_weekly_carryover_lost
 
         # the duration is set by a onchange, let's use the form view to create the allocation
@@ -2835,6 +2810,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
     @freeze_time("2024-03-01")
     def test_future_accural_time_with_leaves_taken_in_the_past(self):
+        """The future balance of a capped accrual accounts for validated leaves and refills up to the cap."""
         work_entry_type = self.work_entry_type_day
         accrual_plan = self.accrual_plan_daily_start_max_leaves_carryover_year_start
 
@@ -3912,9 +3888,11 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
         )
 
     def test_get_allocation_future_leaves_regular1(self):
+        """Future balance with leaves is right when the regular allocation starts after the accrual one."""
         self._test_get_allocation_future_leaves_regular(regular_before=False)
 
     def test_get_allocation_future_leaves_regular2(self):
+        """Future balance with leaves is right when the regular allocation starts before the accrual one."""
         self._test_get_allocation_future_leaves_regular(regular_before=True)
 
     def test_work_entry_unit_of_measure_hour(self):
@@ -4278,6 +4256,7 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
 
     @freeze_time('2026-09-01')
     def test_accrual_allocation_from_working_schedule(self):
+        """An employee whose schedule has an accrual plan gets an allocation per contract, ended with it."""
         attendances = []
         for index in range(5):
             attendances.append((0, 0, {

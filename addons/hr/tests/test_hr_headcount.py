@@ -287,9 +287,7 @@ class TestHeadcount(TransactionCase):
 
     def test_headcount_population_without_employee(self):
         """Test that versions without an employee are not included in the headcount."""
-        company = self.env['res.company'].create({
-            'name': 'TestHeadcount Company',
-        })
+        company = self.add_company('base.test_company_template2', {'name': 'TestHeadcount Company'})
 
         self.env['hr.version'].create({
             'name': False,

@@ -37,6 +37,7 @@ class TestHrHolidaysCancelLeave(TestHrHolidaysCommon):
 
     @freeze_time('2018-02-05')  # useful to be able to cancel the validated time off
     def test_action_cancel_leave(self):
+        """An employee can cancel their own validated leave through the cancel wizard."""
         self.assertTrue(self.holiday.with_user(self.user_employee).can_cancel)
         self.env['hr.holidays.cancel.leave'].with_user(self.user_employee).with_context(default_leave_id=self.holiday.id) \
             .new({'reason': 'Test remove holiday'}) \

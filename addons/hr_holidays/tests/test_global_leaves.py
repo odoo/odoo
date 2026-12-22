@@ -63,6 +63,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
         })
 
     def test_leave_on_global_leave(self):
+        """A public holiday overlapping a global one is rejected, with or without calendar."""
         with self.assertRaises(ValidationError):
             self.env['resource.calendar.leaves'].create({
                 'name': 'Wrong Time Off',
@@ -79,6 +80,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             })
 
     def test_leave_on_calendar_leave(self):
+        """A public holiday may overlap one of another calendar but not one of the same calendar or a global one."""
         self.env['resource.calendar.leaves'].create({
                 'name': 'Correct Time Off',
                 'date_from': date(2022, 3, 8),
@@ -185,11 +187,15 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
 
     @freeze_time('2026-03-19')
     def test_load_public_holidays_opens_preview_wizard(self):
+        """Loading public holidays opens a per-company preview wizard and creates nothing yet."""
         self.company.country_id = self.env.ref('base.be')
         self.company.tz = 'Europe/Brussels'
-        self.external_company.country_id = self.env.ref('base.in')
-        self.external_company.tz = 'Asia/Kolkata'
-        companies = self.company + self.external_company
+        external_company = self.add_company('base.test_company_template', {
+            'name': 'External Test company',
+            'country_id': self.env.ref('base.in').id,
+            'tz': 'Asia/Kolkata',
+        })
+        companies = self.company + external_company
         public_holidays_domain = [
             ('company_id', 'in', companies.ids),
             ('resource_id', '=', False),
@@ -213,7 +219,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             and line.name == "New Year's Day"
         ))
         self.assertTrue(wizard.line_ids.filtered(
-            lambda line: line.company_id == self.external_company
+            lambda line: line.company_id == external_company
             and line.start_date == date(2026, 1, 26)
             and line.name == "Republic Day"
         ))
@@ -237,6 +243,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
                 self.assertTrue(all(line.split(',')[0] == line.split(',')[1][:4] for line in lines[1:] if line))
 
     def test_public_holiday_wizard_add_creates_records_only_on_confirmation(self):
+        """The public holiday wizard creates its lines on confirmation; a second wizard then has nothing to add."""
         self.company.country_id = self.env.ref('base.be')
         self.company.tz = 'Europe/Brussels'
 
@@ -309,6 +316,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
 
     @freeze_time('2026-03-19')
     def test_company_creation_generates_its_public_holidays_only(self):
+        """Creating a company generates public holidays for that company only."""
         self.company.country_id = self.env.ref('base.be')
         public_holidays_domain = [('resource_id', '=', False), ('company_id', 'in', self.company.ids)]
         existing_public_holidays = self.env['resource.calendar.leaves'].search(public_holidays_domain)
@@ -536,6 +544,7 @@ class TestGlobalLeaves(TestHrHolidaysCommon):
             self.assertEqual(flex_days.get(day), value, f"Day {day} should be {'unusual' if value else 'normal'}")
 
     def test_public_holidays_for_consecutive_allocations(self):
+        """A public holiday added inside a leave spanning two yearly allocations gives one day back."""
         employee = self.employee_emp
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Paid Time Off',

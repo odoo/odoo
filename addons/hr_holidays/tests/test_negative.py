@@ -42,6 +42,7 @@ class TestNegative(TestHrHolidaysCommon):
         })
 
     def test_negative_time_off(self):
+        """Leaves may push the balance below zero only down to the allowed negative cap, on creation and on edit."""
         with freeze_time('2022-10-02'):
             # At the start of 2022, the user receives 1 days, his balance is at 1
             # The first 2022 leave brings the user balance at -4

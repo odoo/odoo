@@ -10,6 +10,7 @@ from odoo.addons.hr_holidays.tests.common import TestFutureLeavesCommon, TestHrH
 
 class TestDashboard(TestHrHolidaysCommon):
     def test_dashboard_special_days(self):
+        """Dashboard special days list only mandatory days and public holidays of the employee or no schedule."""
         self.uid = self.user_hrmanager.id
         employee = self.env.user.employee_id
         other_calendar = self.env['resource.calendar'].sudo().create({
@@ -67,7 +68,7 @@ class TestDashboard(TestHrHolidaysCommon):
         self.assertEqual({d["title"] for d in dashboard_data["bankHolidays"]}, {'Public holiday (employee schedule)', 'Public holiday (no schedule)'})
 
 
-@tagged('post_install', '-at_install', 'time_off_dashboard', 'future_leaves')
+@tagged('post_install', '-at_install', 'time_off_dashboard', 'future_leaves', 'time_off_display')
 class TestDashboardFutureLeaves(TestFutureLeavesCommon):
     """ The dashboard subtracts the future leaves linked to an accrual plan from the balance it displays.
     The validation of the requests, the crons and every other caller must keep their behavior.
@@ -322,10 +323,7 @@ class TestDashboardFutureLeaves(TestFutureLeavesCommon):
         work_entry_types = work_entry_types.with_context(leave_date_from=date(2026, 12, 21))
         self.assertTrue(work_entry_types.search(displayed_domain))
 
-
-@tagged('post_install', '-at_install', 'future_leaves', 'time_off_display')
-class TestHrEmployeeAllocationDisplay(TestFutureLeavesCommon):
-    """ The time off smart button has to subtracts the future leaves linked to an accrual plan. """
+    # the time off smart button has to subtract the future leaves linked to an accrual plan
 
     def _get_smart_button_values(self):
         self.employee.invalidate_recordset(['allocation_remaining_display', 'allocation_display'])

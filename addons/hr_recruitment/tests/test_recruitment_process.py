@@ -28,7 +28,7 @@ class TestRecruitmentProcess(TestHrCommon):
         employee_niv = employee_niv.with_user(self.res_users_hr_officer.id)
 
         # Create a new HR Recruitment Officer
-        res_users_hr_recruitment_officer = self.env['res.users'].create({
+        res_users_hr_recruitment_officer = self.env['res.users'].with_context(no_reset_password=True).create({
             'company_id': self.env.ref('base.main_company').id,
             'name': 'HR Recruitment Officer',
             'login': "hrro",
@@ -74,6 +74,9 @@ class TestRecruitmentProcess(TestHrCommon):
             'Applicant name does not match.')
 
     def test_01_hr_application_notification(self):
+        """Job followers of the new applicant subtype are notified when an application is created."""
+        # the followers of the job are notified by the creation message of the applicant
+        self.env = self.env(context=dict(self.env.context, mail_create_nolog=False))
         new_job_application_mt = self.env.ref(
             "hr_recruitment.mt_job_applicant_new"
         )
@@ -112,6 +115,7 @@ class TestRecruitmentProcess(TestHrCommon):
         )
 
     def test_job_platforms(self):
+        """Mails from a job platform take the applicant name from the platform regex on subject or body."""
         self.env['hr.job.platform'].create({
             'name': 'YourJobPlatform',
             'email': 'yourjobplatform@platform.com',
