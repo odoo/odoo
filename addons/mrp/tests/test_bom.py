@@ -3075,6 +3075,9 @@ class TestBoM(TestMrpCommon):
         ])
         self.assertEqual(bom_product_1.subassembly_count, 1)
 
+        with self.assertRaises(exceptions.ValidationError):
+            bom_sofa.bom_line_ids[0].write({'bom_product_template_attribute_value_ids': [Command.clear()]})
+
     def test_archive_product_without_bom_access(self):
         """ A user who may edit products but not read the BoMs can archive them: the BoMs
         of an archived product follow it, and archiving a component still warns that it is

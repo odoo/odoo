@@ -854,7 +854,7 @@ class MrpBomLine(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if 'product_id' in vals:
+        if 'product_id' in vals or 'bom_product_template_attribute_value_ids' in vals:
             self.bom_id._check_bom_cycle()
         self.bom_id._set_outdated_bom_in_productions()
         return res
