@@ -903,6 +903,9 @@ class Picking(models.Model):
 
         return res
 
+    def copy(self, default=None):
+        return super(Picking, self.with_context(copied_done_cancel_picking=self.state in ['done', 'cancel'])).copy(default=default)
+
     def unlink(self):
         self.move_ids._action_cancel()
         self.with_context(prefetch_fields=False).move_ids.unlink()  # Checks if moves are not done
@@ -1269,7 +1272,7 @@ class Picking(models.Model):
         call to `action_confirm`. Note that `action_confirm` will only work on draft moves.
         """
         for picking in self:
-            if picking.state in ('done', 'cancel'):
+            if picking.state in ('done', 'cancel') or self.env.context.get('copied_done_cancel_picking'):
                 continue
             if not picking.move_ids and not picking.package_level_ids:
                 continue
