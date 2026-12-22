@@ -16,7 +16,11 @@ class HrEmployee(models.Model):
     attendance_based = fields.Boolean(readonly=False, related="version_id.attendance_based", inherited=True, groups="hr.group_hr_user")
 
     def _get_attendance_manager_domain(self):
-        return "[('share', '=', False), ('company_ids', 'in', company_id), ('role', 'in', ['regular_user', 'group_system']), ('all_group_ids', 'in', %s)]" % self.env.ref('hr_attendance.group_hr_attendance_own').id
+        group_ids = [
+            self.env.ref('hr_attendance.group_hr_attendance_own').id,
+            self.env.ref('hr_attendance.group_hr_attendance_officer').id,
+        ]
+        return "[('share', '=', False), ('company_ids', 'in', company_id), ('role', 'in', ['regular_user', 'group_system']), ('all_group_ids', 'in', %s)]" % group_ids
 
     attendance_manager_id = fields.Many2one(
         'res.users', store=True, readonly=False,
