@@ -1,9 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import datetime
+from unittest.mock import patch
+
 import odoo
 from odoo.addons.mail.tests.common import mail_new_test_user
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
+from odoo.tools import mute_logger
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPoSController(TestPointOfSaleHttpCommon):
@@ -18,6 +21,62 @@ class TestPoSController(TestPointOfSaleHttpCommon):
         })
         payment.with_context(active_id=order.id).check()
         self.assertEqual(order.state, 'paid')
+
+    def test_extra_required_field_not_bypassed(self):
+        """Missing required localisation fields must prevent invoice creation."""
+        self.authenticate(None, None)
+        product = self.env['product.product'].create({
+            'name': 'Test Product 1',
+            'is_storable': True,
+            'list_price': 10.0,
+            'taxes_id': False,
+        })
+        self.main_pos_config.open_ui()
+        order = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': self.main_pos_config.current_session_id.id,
+            'access_token': '1234567890',
+            'lines': [(0, 0, {
+                'name': 'OL/0001',
+                'product_id': product.id,
+                'price_unit': 10,
+                'qty': 1.0,
+                'tax_ids': False,
+                'price_subtotal': 10,
+                'price_subtotal_incl': 10,
+            })],
+            'amount_tax': 0,
+            'amount_total': 10,
+            'amount_paid': 10.0,
+            'amount_return': 0.0,
+        })
+        self._pay_order(order)
+        self.main_pos_config.current_session_id.close_session_from_ui()
+
+        required_field = self.env['ir.model.fields']._get('account.move', 'ref')
+        with (
+            patch.object(
+                self.env.registry['account.move'],
+                'get_invoice_localisation_fields_required_to_invoice',
+                return_value=[required_field],
+            ),
+            mute_logger('odoo.http'),
+        ):
+            # Submit valid partner fields, omitting the required 'invoice_ref' field
+            res = self.url_open(f'/pos/ticket/validate?access_token={order.access_token}', data={
+                'access_token': order.access_token,
+                'name': 'Customer',
+                'email': 'customer@example.com',
+                'street': 'Test street',
+                'city': 'Test City',
+                'zipcode': '12345',
+                'country_id': self.env.ref('base.us').id,
+                'state_id': self.env.ref('base.state_us_1').id,
+                'phone': '123456789',
+                'csrf_token': self.csrf_token(),
+            })
+        self.assertEqual(res.status_code, 422)
+        self.assertFalse(order.is_singly_invoiced, "Order should not be invoiced when a required invoice field is missing")
 
     def test_qr_code_receipt(self):
         """This test make sure that no user is created when a partner is set on the PoS order.
