@@ -198,8 +198,20 @@ class MrpUnbuild(models.Model):
                 finished_move_line_vals = self._prepare_finished_move_line_vals(finished_move)
                 self.env['stock.move.line'].create(finished_move_line_vals)
 
-        # TODO: Will fail if user do more than one unbuild with lot on the same MO. Need to check what other unbuild has aready took
         qty_already_used = defaultdict(float)
+        # Quantities of the MO's components already restored by its previous unbuilds
+        qty_already_unbuilt = defaultdict(float)
+        previous_unbuild_lines = (self.mo_id.unbuild_ids - self).produce_line_ids.filtered(
+            lambda m: m.state == 'done' and m.origin_returned_move_id in self.mo_id.move_raw_ids,
+        ).move_line_ids
+        for unbuild_line in previous_unbuild_lines:
+            quantity = unbuild_line.quantity
+            for move_line in self.mo_id.move_raw_ids.move_line_ids.filtered(
+                lambda ml: ml.product_id == unbuild_line.product_id and ml.lot_id == unbuild_line.lot_id,
+            ):
+                unbuilt_quantity = min(quantity, move_line.quantity - qty_already_unbuilt[move_line])
+                qty_already_unbuilt[move_line] += unbuilt_quantity
+                quantity -= unbuilt_quantity
         for move in produce_moves | consume_moves:
             if float_compare(move.product_uom_qty, move.quantity, precision_rounding=move.product_uom.rounding) < 1:
                 continue
@@ -212,18 +224,23 @@ class MrpUnbuild(models.Model):
             moves_lines = original_move.mapped('move_line_ids')
             if move in produce_moves and self.lot_id:
                 moves_lines = moves_lines.filtered(lambda ml: self.lot_id in ml.produce_line_ids.lot_id)  # FIXME sle: double check with arm
-            for move_line in moves_lines:
-                # Iterate over all move_lines until we unbuilded the correct quantity.
-                taken_quantity = min(needed_quantity, move_line.quantity - qty_already_used[move_line])
-                taken_quantity = float_round(taken_quantity, precision_rounding=move.product_uom.rounding)
-                if taken_quantity:
-                    move_line_vals = self._prepare_move_line_vals(move, move_line, taken_quantity)
-                    if move_line.owner_id:
-                        move_line_vals['owner_id'] = move_line.owner_id.id
-                    unbuild_move_line = self.env["stock.move.line"].create(move_line_vals)
-                    needed_quantity -= taken_quantity
-                    qty_already_used[move_line] += taken_quantity
-                    unbuild_move_line._apply_putaway_strategy()
+            # Restore first what the previous unbuilds of the MO did not restore yet
+            for skip_unbuilt in (True, False):
+                for move_line in moves_lines:
+                    # Iterate over all move_lines until we unbuilded the correct quantity.
+                    available_quantity = move_line.quantity - qty_already_used[move_line]
+                    if skip_unbuilt:
+                        available_quantity -= qty_already_unbuilt[move_line]
+                    taken_quantity = min(needed_quantity, available_quantity)
+                    taken_quantity = float_round(taken_quantity, precision_rounding=move.product_uom.rounding)
+                    if float_compare(taken_quantity, 0, precision_rounding=move.product_uom.rounding) > 0:
+                        move_line_vals = self._prepare_move_line_vals(move, move_line, taken_quantity)
+                        if move_line.owner_id:
+                            move_line_vals['owner_id'] = move_line.owner_id.id
+                        unbuild_move_line = self.env["stock.move.line"].create(move_line_vals)
+                        needed_quantity -= taken_quantity
+                        qty_already_used[move_line] += taken_quantity
+                        unbuild_move_line._apply_putaway_strategy()
             if move in produce_moves and float_compare(needed_quantity, 0, precision_rounding=move.product_uom.rounding) > 0:
                 move.quantity += needed_quantity
 
