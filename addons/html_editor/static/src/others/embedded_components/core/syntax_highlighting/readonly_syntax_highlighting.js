@@ -1,7 +1,10 @@
 import { Component, onMounted, onWillStart, t, useProps, xml } from "@odoo/owl";
-import { loadBundle } from "@web/core/assets";
-import { cookie } from "@web/core/browser/cookie";
-import { DEFAULT_LANGUAGE_ID, getPreValue, highlightPre } from "./syntax_highlighting_utils";
+import {
+    DEFAULT_LANGUAGE_ID,
+    getPreValue,
+    highlightPre,
+    loadPrism,
+} from "./syntax_highlighting_utils";
 
 export class ReadonlySyntaxHighlightingComponent extends Component {
     props = useProps({
@@ -13,12 +16,7 @@ export class ReadonlySyntaxHighlightingComponent extends Component {
     static template = xml`<span/>`;
 
     setup() {
-        onWillStart(() =>
-            loadBundle(
-                `html_editor.assets_prism${cookie.get("color_scheme") === "dark" ? "_dark" : ""}`,
-                { targetDoc: this.props.host.ownerDocument }
-            )
-        );
+        onWillStart(() => loadPrism(this.props.host.ownerDocument));
         onMounted(() => {
             const owlRoot = [...(this.props.host.children || [])].find(
                 (child) => child.nodeName === "OWL-ROOT"
