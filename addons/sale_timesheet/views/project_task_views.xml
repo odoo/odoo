@@ -120,18 +120,6 @@
         </field>
     </record>
 
-    <record id="project_project_view_card_inherit_sale_timesheet" model="ir.ui.view">
-        <field name="name">project.project.card.inherit.sale.timesheet</field>
-        <field name="model">project.project</field>
-        <field name="inherit_id" ref="hr_timesheet.view_project_card_inherited"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='allow_timesheets']" position="after">
-                <field name="allow_billable"/>
-                <field name="warning_employee_rate" invisible="1"/>
-            </xpath>
-        </field>
-    </record>
-
         <record id="view_task_tree2_inherited" model="ir.ui.view">
             <field name="name">project.task.list.inherited</field>
             <field name="model">project.task</field>
