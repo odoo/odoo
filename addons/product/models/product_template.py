@@ -89,6 +89,11 @@ class ProductTemplate(models.Model):
         comodel_name='product.combo',
         check_company=True,
     )
+    use_real_combo_item_price = fields.Boolean(
+        help="Use the real price of the combo items instead of the prorated price of the combo"
+             " product. When this option is enabled, the combo product's price will be ignored."
+             " This option is only available when the product type is set to 'Combo'.",
+    )
     service_tracking = fields.Selection(selection=[
             ('no', 'Nothing'),
         ],

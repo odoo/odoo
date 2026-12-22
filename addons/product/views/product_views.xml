@@ -96,6 +96,10 @@
                                             'on_tag_click': 'open_form',
                                         }"
                                     />
+                                    <field
+                                        name="use_real_combo_item_price"
+                                        invisible="type != 'combo'"
+                                    />
                                     <field name="service_tracking" invisible="1 or type != 'service'"/>
                                     <field name="product_tooltip"
                                         class="fst-italic text-muted"
