@@ -98,3 +98,14 @@ class AccountMove(models.Model):
         if sender_identifier := self.env.context.get('peppol_sender_identifier'):
             file_data['peppol_sender_identifier'] = sender_identifier
         return super()._get_edi_decoder(file_data, new=new)
+
+    def _is_peppol_tax_reported(self):
+        """ Return whether the tax authority must receive the data of the invoice, even if it cannot be delivered. """
+        self.ensure_one()
+        return False
+
+    def _is_peppol_report_only(self):
+        """ Return whether the invoice cannot be delivered to the customer and is only reported to the tax authority. """
+        self.ensure_one()
+        partner = self.commercial_partner_id.with_company(self.company_id)
+        return partner.peppol_verification_state == 'not_valid' and self._is_peppol_tax_reported()

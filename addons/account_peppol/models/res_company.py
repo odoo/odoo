@@ -162,6 +162,11 @@ class ResCompany(models.Model):
         self.ensure_one()
         return self.env._("Peppol")
 
+    def _get_einvoicing_tax_authority_name(self):
+        """Return the user-facing name of the tax authority receiving the invoice data."""
+        self.ensure_one()
+        return self.env._("the tax authority")
+
     def _get_einvoicing_identifier_name(self):
         """Return the user-facing name of an identifier on the network."""
         self.ensure_one()
