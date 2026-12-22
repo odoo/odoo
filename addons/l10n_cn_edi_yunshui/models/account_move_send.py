@@ -60,11 +60,13 @@ class AccountMoveSend(models.AbstractModel):
             for invoice, invoice_data in invoices_data.items()
             if 'cn_edi' in invoice_data.get('extra_edis', set())
         ))
-        for invoice, error in self._l10n_cn_edi_issue_invoices(invoices).items():
-            invoices_data[invoice]['error'] = {
-                'error_title': self.env._("Error when issuing the e-Fapiao:"),
-                'errors': [error],
-            }
+        # A batch is sent by a cron: issue as the user who asked for it.
+        for user_id, user_invoices in invoices.grouped(lambda invoice: invoices_data[invoice].get('author_user_id')).items():
+            for invoice, error in self._l10n_cn_edi_issue_invoices(user_invoices, self.env['res.users'].browse(user_id)).items():
+                invoices_data[invoice]['error'] = {
+                    'error_title': self.env._("Error when issuing the e-Fapiao:"),
+                    'errors': [error],
+                }
         for invoice, invoice_data in invoices_data.items():
             if (
                 not invoice_data.get('error')
@@ -80,9 +82,9 @@ class AccountMoveSend(models.AbstractModel):
                 }
 
     @api.model
-    def _l10n_cn_edi_issue_invoices(self, invoices):
+    def _l10n_cn_edi_issue_invoices(self, invoices, user=None):
         """
-        Issue the e-Fapiao of ``invoices``: submit them all, then follow up on them together.
+        Issue the e-Fapiao of ``invoices`` as ``user``: submit them all, then follow up on them together.
 
         Return ``{invoice: error message}`` for those that couldn't be issued.
         """
@@ -96,7 +98,7 @@ class AccountMoveSend(models.AbstractModel):
                     "E-Fapiao isn't set up for %(company)s. Fill in the Aisino Yunshui settings in Settings → Accounting → E-Fapiao.", company=company.name,
                 )))
                 continue
-            client = company._l10n_cn_edi_get_client()
+            client = company._l10n_cn_edi_get_client((user or self.env.user).sudo().with_company(company).l10n_cn_edi_yunshui_username or '')
             try:
                 client.ensure_ready()
                 session_state = client.get_session_state()

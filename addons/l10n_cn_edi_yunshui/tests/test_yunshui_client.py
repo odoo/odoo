@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import HOST, L10nCnEdiYunshuiTestCommon, MockResponse, MockYunshuiGateway
 from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
@@ -172,6 +172,21 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         with self.assertRaisesRegex(UserError, 'Log in to the tax bureau first'):
             client.get_session_state()
         self.assertTrue(all(request['headers']['X-KPY-YHM'] == 'demo_user' for request in self.gateway.requests))
+
+    def test_batch_is_issued_as_the_user_who_asked_for_it(self):
+        invoice = self._post_invoice()
+        author = new_test_user(self.env, 'batch_author', 'account.group_account_invoice', company_id=self.company.id)
+        author.with_company(self.company).l10n_cn_edi_yunshui_username = 'batch_author'
+        self.env.user.l10n_cn_edi_yunshui_username = False
+        self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
+        self.gateway.handlers[QUERY_RESULT] = {'code': '1002', 'message': '开票中'}
+
+        self.env['account.move.send']._call_web_service_before_invoice_pdf_render(
+            {invoice: {'extra_edis': {'cn_edi'}, 'author_user_id': author.id}},
+        )
+
+        issue = next(request for request in self.gateway.requests if request['interface_code'] == INVOICE_ISSUE)
+        self.assertEqual(issue['inner']['invoicer'], 'batch_author')
 
     def test_user_without_yunshui_username_sends_nothing(self):
         invoice = self._post_invoice()
