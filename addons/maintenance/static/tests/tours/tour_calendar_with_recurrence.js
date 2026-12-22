@@ -1,7 +1,21 @@
 import { registry } from "@web/core/registry";
 
-registry.category("web_tour.tours").add("test_dblclick_event_from_calendar", {
+registry.category("web_tour.tours").add("test_click_and_dblclick_event_from_calendar", {
     steps: () => [
+        {
+            content: "Open the popover of the request",
+            trigger: 'a[data-event-id="1"]',
+            run: "click",
+        },
+        {
+            content: "Check that the popover shows the correct request",
+            trigger: ".o_popover_header:contains('clean the room')",
+        },
+        {
+            content: "Close the popover",
+            trigger: ".o_card_popover_close",
+            run: "click",
+        },
         {
             content: "Enter event form",
             trigger: 'a[data-event-id="1"]',
@@ -25,6 +39,24 @@ registry.category("web_tour.tours").add("test_dblclick_event_from_calendar", {
         {
             content: "Move to next week",
             trigger: ".o_calendar_button_next",
+            run: "click",
+        },
+        {
+            content: "Wait for the next week to be displayed",
+            trigger: `.fc-day[data-date="${luxon.DateTime.now().plus({ weeks: 1 }).toISODate()}"]`,
+        },
+        {
+            content: "Open the popover of the occurrence",
+            trigger: 'a[data-event-id="2"]',
+            run: "click",
+        },
+        {
+            content: "Check that the popover shows the original request",
+            trigger: ".o_popover_header:contains('make your bed')",
+        },
+        {
+            content: "Close the popover",
+            trigger: ".o_card_popover_close",
             run: "click",
         },
         {
