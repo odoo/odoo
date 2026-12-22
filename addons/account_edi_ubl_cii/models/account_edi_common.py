@@ -2144,14 +2144,7 @@ class AccountEdiCommon(models.AbstractModel):
         embedded_attachments = self._import_attachments(invoice, collected_values['tree'])
         attachments = source_attachment + self._generate_pdf_attachment(invoice, additional_docs=embedded_attachments)
 
-        # Chatter.
-        body = Markup("<strong>%s</strong>") % self.env._(
-            "Format used to import the invoice: %s",
-            self.env['ir.model']._get(self._name).name,
-        )
-        if logs := dict.fromkeys(collected_values['logs']):
-            body += Markup("<ul>%s</ul>") % Markup().join(Markup("<li>%s</li>") % l for l in logs)
-        invoice.with_context(no_new_invoice=True).message_post(body=body, attachment_ids=attachments.ids)
+        self._log_import_invoice_ubl_cii(invoice, invoice_logs=list(dict.fromkeys(collected_values['logs'])), attachments=attachments)
 
     def _generate_pdf_attachment(self, invoice, tree=None, additional_docs=None):
         """ ATTEMPTS to create a PDF attachment when the XML file doesn't provide one."""

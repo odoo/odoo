@@ -300,6 +300,8 @@ class TestPeppolMessage(TestAccountMoveSendCommon, MailCommon):
                 'peppol_move_state': 'done',
                 'move_type': 'in_invoice',
             }])
+        import_message = move.message_ids.filtered(lambda m: 'Peppol invoice received' in (m.body or ''))
+        self.assertIn(f'Peppol document UUID: {self.MESSAGE_UUID}', import_message.body)
 
     def test_received_bill_notification(self):
         peppol_purchase_journal = self.env.company.peppol_purchase_journal_id
