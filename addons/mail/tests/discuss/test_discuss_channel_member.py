@@ -313,3 +313,18 @@ class TestDiscussChannelMember(MailCommon):
         members = channel.channel_member_ids.filtered(lambda m: m.partner_id == admin.partner_id)
         self.assertEqual(len(members), 1)
         self.assertEqual(self.env.ref("mail.channel_member_general_channel_for_admin"), members)
+
+    def test_channel_fetched_does_not_load_message_ids(self):
+        """Marking a chat fetched should not browse the whole message thread."""
+        chat = self.env['discuss.channel'].with_user(self.user_1).channel_get(
+            partners_to=self.user_2.partner_id.ids
+        )
+        chat.with_user(self.user_1).message_post(body='first', message_type='comment', subtype_xmlid='mail.mt_comment')
+        last = chat.with_user(self.user_1).message_post(body='last', message_type='comment', subtype_xmlid='mail.mt_comment')
+        chat = chat.with_user(self.user_1)
+        chat.invalidate_recordset()
+        chat.channel_fetched()
+        member = chat.channel_member_ids.filtered(lambda m: m.partner_id == self.user_1.partner_id)
+        member.invalidate_recordset(['fetched_message_id'])
+        self.assertEqual(member.fetched_message_id, last)
+        self.assertFalse(chat.env.cache.contains(chat, chat._fields['message_ids']))
