@@ -213,6 +213,9 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_no_vat_invoice")
 
     def test_import_downpayments_partner_fr(self):
+        downpayment_canceled = self._import_invoice_as_attachment_on('ubl_21_fr_in_downpayment_invoice')
+        downpayment_canceled.line_ids[0].price_unit = 1200
+        downpayment_canceled.button_cancel()
         downpayment_invoice = self._import_invoice_as_attachment_on('ubl_21_fr_in_downpayment_invoice')
         self.assertEqual(downpayment_invoice.move_type, 'in_invoice')
         self.assertEqual(downpayment_invoice.amount_untaxed, 280.0)
@@ -266,6 +269,12 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
             {'price_subtotal': 40.0, 'price_total': 48.0},
             {'price_subtotal': -200.0, 'price_total': -240.0},
             {'price_subtotal': -80.0, 'price_total': -96.0},
+        ])
+        self.assertRecordValues(downpayment_canceled.line_ids, [
+            {'balance': 1200},
+            {'balance': 80},
+            {'balance': 256},
+            {'balance': -1536},
         ])
         self.assertRecordValues(downpayment_invoice.line_ids, [
             {'balance': 200},

@@ -330,6 +330,11 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             prepaid_amount = float(tree.findtext('./{*}LegalMonetaryTotal/{*}PrepaidAmount') or 0)
             collected_values['prepaid_amount'] = prepaid_amount
             if not invoice.currency_id.is_zero(prepaid_amount):
+                state_sorting_value = {
+                    'posted': 10,
+                    'draft': 5,
+                    'cancel': 0,
+                }
                 downpayments_names = tree.findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
                 # groups downpayments by ref to avoid a downpayment being duplicated in the db being substracted multiple times
                 grouped_downpayments = self.env['account.move'].search([
@@ -339,7 +344,10 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 ]).grouped('ref')
                 downpayment_lines = self.env['account.move.line']
                 for downpayments in grouped_downpayments.values():
-                    downpayment_lines |= downpayments[0].invoice_line_ids
+                    downpayment_lines |= downpayments.sorted(
+                        lambda m: state_sorting_value.get(m.state, 0),
+                        reverse=True,
+                    )[0].invoice_line_ids
                 collected_values['downpayment_lines'] = downpayment_lines
 
                 # logging
