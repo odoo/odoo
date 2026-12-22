@@ -11,6 +11,7 @@ from freezegun import freeze_time
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
+from odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service import SInvoiceService
 from odoo.tests import new_test_user, tagged
 from odoo.tools import file_open
 
@@ -504,6 +505,32 @@ class TestVNEDI(AccountTestInvoicingCommon):
                 invoice.company_id._l10n_vn_edi_get_access_token()
                 self.assertEqual(invoice.company_id.l10n_vn_edi_token, '123')
                 self.assertEqual(invoice.company_id.l10n_vn_edi_token_expiry, datetime.strptime('2024-01-01 02:25:00', '%Y-%m-%d %H:%M:%S'))
+
+    def test_access_token_login_failure(self):
+        """ Ensure that the reason given by SInvoice is reported when the login fails. """
+        # On wrong credentials, the reason is a JSON string nested in the `detail` key.
+        response = mock.Mock(ok=False, status_code=401)
+        response.json.return_value = {
+            'title': 'Unauthorized',
+            'detail': '{"error_description": "Invalid User Name and Password"}',
+        }
+
+        with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.requests.Session.post', return_value=response):
+            access_token, error = self.env.company._l10n_vn_edi_get_access_token()
+
+        self.assertFalse(access_token)
+        self.assertEqual(error, 'Error when contacting SInvoice: Invalid User Name and Password.')
+
+    def test_request_gateway_error(self):
+        """ Ensure that an error answer of the gateway, without `code` nor `error`, is reported. """
+        response = mock.Mock(ok=False, status_code=401)
+        response.json.return_value = {'title': 'Unauthorized', 'detail': 'Access token expired'}
+
+        with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.requests.Session.request', return_value=response), \
+             SInvoiceService('token', self.env.company.vat, self.env) as service:
+            _result, error = service.lookup_invoice('uuid')
+
+        self.assertEqual(error, 'Error when contacting SInvoice: Access token expired.')
 
     def _send_invoice(self, invoice):
         pdf_response = {
