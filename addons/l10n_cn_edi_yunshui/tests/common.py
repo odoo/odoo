@@ -107,7 +107,7 @@ class L10nCnEdiYunshuiTestCommon(TestAccountMoveSendCommon):
         cls.company = cls.company_data['company']
         cls.company.write({
             'vat': '91310115MA1K39423D',
-            'l10n_cn_edi_yunshui_identity_code': 'b1492023dcd5368e',
+            'l10n_cn_edi_yunshui_identity_code': '0123456789abcdef',
             'l10n_cn_edi_yunshui_platform_code': '101000',
             'l10n_cn_edi_yunshui_gateway': 'test',
         })

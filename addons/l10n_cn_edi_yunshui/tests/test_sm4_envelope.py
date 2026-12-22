@@ -9,7 +9,7 @@ from odoo.tests import BaseCase, tagged
 from odoo.addons.l10n_cn_edi_yunshui.crypto import sm4_envelope as env
 from odoo.addons.l10n_cn_edi_yunshui.tests.common import build_response
 
-IDENTITY = 'b1492023dcd5368e'  # 授权码 (16-char)
+IDENTITY = '0123456789abcdef'  # 授权码 (16-char)
 PLATFORM = '101000'  # 组织编码 (6-digit)
 TAX_NO = '91440606MA41111111'  # 税号
 TS = '20231014180655'
