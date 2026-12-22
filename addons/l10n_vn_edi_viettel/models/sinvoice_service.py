@@ -98,6 +98,17 @@ class SInvoiceService:
             return {}, error
         return resp.get('result', {}), None
 
+    def create_invoice_draft_preview(self, json_data):
+        """
+        Generate the PDF of a draft invoice (Hóa đơn nháp). Nothing is stored on SInvoice.
+        :return: (result_dict with `fileName` and `fileToBytes` (base64), error_message).
+        """
+        return self._send_request(
+            method='POST',
+            endpoint=f'InvoiceAPI/InvoiceUtilsWS/createInvoiceDraftPreview/{self.vat}',
+            json_data=json_data,
+        )
+
     def lookup_invoice(self, transaction_uuid):
         """
         Look up a document by its transaction UUID.

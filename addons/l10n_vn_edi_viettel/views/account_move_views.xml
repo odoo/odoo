@@ -6,6 +6,11 @@
         <field name="inherit_id" ref="l10n_vn.view_invoice_form_inherit_l10n_vn"/>
         <field name="arch" type="xml">
             <header position="inside">
+                <button string="Preview Draft on SInvoice"
+                        name="action_l10n_vn_edi_preview_draft"
+                        type="object"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'posted' or l10n_vn_edi_invoice_state != 'ready_to_send' or not l10n_vn_edi_draft_preview"/>
                 <button string="Send Payment Status"
                         name="action_l10n_vn_edi_update_payment_status"
                         type="object"
@@ -96,7 +101,7 @@
         <field name="binding_view_types">form</field>
         <field name="state">code</field>
         <field name="code">
-            for record in records:    
+            for record in records:
                 record.l10n_vn_edi_fetch_files_with_tax_code()
         </field>
     </record>

@@ -27,6 +27,10 @@ class ResCompany(models.Model):
         groups='base.group_system',
         readonly=True,
     )
+    l10n_vn_edi_draft_preview = fields.Boolean(
+        string='Preview Draft E-Invoice',
+        help='Preview a draft invoice from SInvoice before issuing it',
+    )
 
     def _l10n_vn_edi_get_credentials_company(self):
         """ The company holding the credentials could be one of the parent companies.
