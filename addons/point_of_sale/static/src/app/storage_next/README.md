@@ -50,7 +50,8 @@ point_of_sale/
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
         │                      access, opens the database, answers the requests
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
-        └── schema.js          tables, indexes, full-text search, schema version
+        └── schema.js          schema version, our own tables, and the tables of the Odoo
+                               models, built from their fields
 ```
 
 Folders are created with their first real file: a flow absent from `flows/` is a flow not
@@ -77,6 +78,20 @@ module's `/static/` would be out of that scope.
 
 `/pos/storage/check` runs the same worker on a test database, without any PoS session: it
 tells whether a browser can run the new architecture, e.g. before installing a register.
+
+## Schema
+
+The local database is a copy of the server, except what waits to be sent to it.
+
+- The table of an Odoo model has one column per field, built from the fields the server
+  announces, as the ORM does: a new field adds its column, a field gone leaves its column
+  unused. A change of the Odoo models never needs a migration.
+- Our own tables (`meta`, then the outbox, the full-text search...) are described at the
+  current `SCHEMA_VERSION` of `worker/schema.js`. Any change of them bumps it.
+- There are no migration scripts: a database of another version (older or newer) is dropped
+  and created again, and the PoS reloads its data from the server. What waits to be sent
+  (the outbox) is kept in the format of the server and never changes shape, so that any
+  version can send it first.
 
 ## Rules
 

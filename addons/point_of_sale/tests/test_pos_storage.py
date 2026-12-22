@@ -97,6 +97,7 @@ const expectEvent = async (query, op, code) => {
     check(status.data.sqliteVersion === version, `status version: ${status.data.sqliteVersion}`);
     check(status.data.directory === `.pos-storage/${DB}/1`, `directory: ${status.data.directory}`);
     check(status.data.files.includes("/pos.sqlite3"), `files: ${status.data.files}`);
+    check(status.data.schemaVersion >= 1, `schema version: ${status.data.schemaVersion}`);
     const unknown = await request(first.worker, "missing");
     check(!unknown.ok && unknown.error.code === "unknown_op", `unknown: ${JSON.stringify(unknown)}`);
 
@@ -146,3 +147,117 @@ class TestPosStorageWorker(HttpCase):
     def test_worker_opens_the_register_database(self):
         """ The real worker, SQLite Wasm and OPFS in the browser, without any PoS session """
         self.browser_js('/web/login', WORKER_TEST_JS)
+
+
+SCHEMA_TEST_JS = """
+// worker/schema.js on a real SQLite, in memory: no worker, no OPFS
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const expectError = (fn, code) => {
+    try {
+        fn();
+    } catch (error) {
+        check(error.code === code, `expected ${code}, got ${error.code}: ${error.message}`);
+        return;
+    }
+    throw new Error(`expected ${code}, nothing thrown`);
+};
+
+(async () => {
+    const { default: sqlite3InitModule } = await import("/pos/storage/lib/index.mjs");
+    const { prepareSchema, syncModelTable, SCHEMA_VERSION } = await import(
+        "/pos/storage/worker/schema.js"
+    );
+    const sqlite3 = await sqlite3InitModule();
+    const db = new sqlite3.oo1.DB(":memory:");
+    const tables = () =>
+        db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name");
+    const columns = (table) => db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
+
+    // A new database gets the current shape
+    let result = prepareSchema(db);
+    check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
+    check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
+    check(tables().join() === "meta", `tables: ${tables()}`);
+    // Opened again: nothing changes
+    db.exec("INSERT INTO meta VALUES ('cursor', '42')");
+    check(!prepareSchema(db).reset, "reset at the same version");
+    check(db.selectValue("SELECT value FROM meta") === "42", "data lost at the same version");
+
+    // The table of a model follows its fields
+    result = syncModelTable(db, {
+        name: "product.product",
+        key: "id",
+        fields: {
+            id: { type: "integer" },
+            name: { type: "char" },
+            list_price: { type: "float" },
+            taxes_id: { type: "many2many" },
+        },
+    });
+    check(result.created && result.table === "product_product", `create: ${JSON.stringify(result)}`);
+    check(columns("product_product").join() === "id,name,list_price,taxes_id",
+        `columns: ${columns("product_product")}`);
+    db.exec("INSERT INTO product_product VALUES (12, 'Apple', 1.5, '[3,7]')");
+    // A field added by a module: its column is added, the rows are kept
+    result = syncModelTable(db, {
+        name: "product.product",
+        key: "id",
+        fields: { id: { type: "integer" }, name: { type: "char" }, x_color: { type: "char" } },
+    });
+    check(!result.created && result.added.join() === "x_color", `add: ${JSON.stringify(result)}`);
+    check(columns("product_product").join() === "id,name,list_price,taxes_id,x_color",
+        `columns kept: ${columns("product_product")}`);
+    check(JSON.parse(db.selectValue("SELECT taxes_id FROM product_product")).join() === "3,7",
+        "list of ids not kept");
+    // The records created by the register are keyed by uuid
+    syncModelTable(db, { name: "pos.order", key: "uuid", fields: { uuid: { type: "char" } } });
+    check(columns("pos_order").join() === "uuid", `pos_order: ${columns("pos_order")}`);
+
+    // Names are written into the SQL: only plain names
+    const field = (name) => ({ name: "res.partner", key: "id", fields: { [name]: { type: "char" } } });
+    expectError(() => syncModelTable(db, field('name" TEXT); DROP TABLE meta; --')), "bad_request");
+    expectError(() => syncModelTable(db, { name: "res partner", key: "id", fields: {} }), "bad_request");
+    expectError(() => syncModelTable(db, { name: "res.partner", key: "name", fields: {} }), "bad_request");
+    check(tables().includes("meta"), "meta dropped");
+
+    // Another version (older or newer): everything is dropped and created again
+    result = prepareSchema(db, { version: SCHEMA_VERSION + 1, tables: ["CREATE TABLE meta2 (key TEXT)"] });
+    check(result.reset && result.previousVersion === SCHEMA_VERSION, `bump: ${JSON.stringify(result)}`);
+    check(tables().join() === "meta2", `tables after bump: ${tables()}`);
+    result = prepareSchema(db);
+    check(result.reset && tables().join() === "meta", `back: ${tables()}`);
+
+    // A failed reset leaves the database as it was, version included
+    let failed = false;
+    try {
+        prepareSchema(db, { version: 99, tables: ["CREATE TABLE ok (a)", "CREATE TABLE broken ("] });
+    } catch {
+        failed = true;
+    }
+    check(failed, "a broken table did not fail");
+    check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
+    check(tables().join() === "meta", `tables after a failure: ${tables()}`);
+
+    // Data still to send: no reset
+    expectError(
+        () => prepareSchema(db, { version: 99, hasPendingData: () => true }),
+        "pending_data"
+    );
+    check(tables().join() === "meta", "reset with pending data");
+
+    db.close();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestPosStorageSchema(HttpCase):
+
+    def test_schema(self):
+        """ worker/schema.js with a real SQLite: versions, and tables that follow the fields """
+        self.browser_js('/web/login', SCHEMA_TEST_JS)

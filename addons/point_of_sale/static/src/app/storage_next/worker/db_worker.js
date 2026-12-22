@@ -17,6 +17,7 @@
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
+import { prepareSchema } from "./schema.js";
 import { openDatabase } from "./sqlite.js";
 
 const endpoint = new Endpoint(globalThis);
@@ -49,6 +50,7 @@ function handleRequests({ db, pool }, directory) {
     // Diagnostic: what runs, and where its files are
     endpoint.handle("status", () => ({
         sqliteVersion: db.selectValue("SELECT sqlite_version()"),
+        schemaVersion: db.selectValue("PRAGMA user_version"),
         directory,
         files: pool.getFileNames(),
         capacity: pool.getCapacity(),
@@ -66,6 +68,7 @@ async function start() {
     }
     const directory = getDirectory();
     const database = await openDatabase({ directory });
+    prepareSchema(database.db);
     handleRequests(database, directory);
     // Asked to the database itself: the answer proves that it runs queries
     endpoint.notify("ready", { sqliteVersion: database.db.selectValue("SELECT sqlite_version()") });
