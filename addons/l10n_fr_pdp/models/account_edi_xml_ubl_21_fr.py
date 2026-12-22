@@ -331,11 +331,15 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
             collected_values['prepaid_amount'] = prepaid_amount
             if not invoice.currency_id.is_zero(prepaid_amount):
                 downpayments_names = tree.findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
-                downpayments = self.env['account.move'].search([('payment_reference', 'in', [downpayment.text for downpayment in downpayments_names])])
-
+                # groups downpayments by ref to avoid a downpayment being duplicated in the db being substracted multiple times
+                grouped_downpayments = self.env['account.move'].search([
+                    ('ref', 'in', [downpayment.text for downpayment in downpayments_names]),
+                    ('company_id', '=', collected_values['company'].id),
+                    ('commercial_partner_id', '=', collected_values['customer_values']['customer'].id),
+                ]).grouped('ref')
                 downpayment_lines = self.env['account.move.line']
-                for downpayment in downpayments:
-                    downpayment_lines |= downpayment.invoice_line_ids.copy({'quantity': -1 if downpayment.move_type == 'in_invoice' else 1})
+                for downpayments in grouped_downpayments.values():
+                    downpayment_lines |= downpayments[0].invoice_line_ids
                 collected_values['downpayment_lines'] = downpayment_lines
 
                 # logging
@@ -361,7 +365,8 @@ class AccountEdiXmlUbl21Fr(models.AbstractModel):
                 invoice._disable_discount_precision(),
                 invoice._sync_dynamic_lines(container),
             ):
-                downpayment_lines.move_id = invoice.id
+                for line in downpayment_lines:
+                    line.copy({'quantity': -line.quantity if line.move_id.move_type == 'in_invoice' else line.quantity, 'move_id': invoice.id})
 
     def _fix_price_unit_quantity_discount(self, quantity, discount, price_unit, line_extension_amount, currency):
         # EXTENDS account.edi.ubl
