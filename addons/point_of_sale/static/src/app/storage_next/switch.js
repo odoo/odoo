@@ -10,12 +10,17 @@
  * Removed, with engine.js, once the new architecture replaces the legacy one.
  */
 
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
 import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
 import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
-import { OrderStorage, prepareOrderTables } from "@point_of_sale/app/storage_next/flows/orders";
+import {
+    OrderStorage,
+    prepareOrderTables,
+    readOrderData,
+} from "@point_of_sale/app/storage_next/flows/orders";
 
 /**
  * An object with the shape of the legacy IndexedDB store, which stores nothing.
@@ -28,20 +33,25 @@ import { OrderStorage, prepareOrderTables } from "@point_of_sale/app/storage_nex
  *     the register (pos.order, its lines, payments...), as opposed to the server data
  */
 export function createNotMigratedStore(isOrderModel) {
-    const flowOf = (model) => (isOrderModel(model) ? "orders" : "boot");
+    // The records of the orders go through flows/orders.js, the server data is not kept yet
+    const report = (model, detail) => {
+        if (!isOrderModel(model)) {
+            notMigrated("boot", `${model} records are ${detail}`);
+        }
+    };
     return {
         dbStores: [],
         // Read by the refresh() helper of the tours, which waits for no transaction to run
         activeTransactions: new Set(),
         async create(model, records) {
             if (records?.length) {
-                notMigrated(flowOf(model), `${model} records are not stored locally`);
+                report(model, "not stored locally");
             }
             return true;
         },
         async delete(model, keys) {
             if (keys?.length) {
-                notMigrated(flowOf(model), `${model} records are not deleted locally`);
+                report(model, "not deleted locally");
             }
             return true;
         },
@@ -58,6 +68,32 @@ export function createNotMigratedStore(isOrderModel) {
     };
 }
 
+/** ms the PoS waits for its local storage when it starts, before it starts without it */
+export const BOOT_STORAGE_TIMEOUT = 10_000;
+
+/**
+ * The storage, as the start of the PoS waits for it: at most `timeout` ms. The worker starts
+ * in well under a second; a worker that hangs (30 s before startStorage gives up) must not
+ * hold the PoS that long. Later, the storage may still come, for the writes.
+ *
+ * @param {Promise<?Object>} storage the storage client, or null
+ * @param {number} [timeout=BOOT_STORAGE_TIMEOUT] ms
+ * @returns {Promise<?Object>} the client, or null if it did not come in time
+ */
+export function waitStorageAtStart(storage, timeout = BOOT_STORAGE_TIMEOUT) {
+    let timer;
+    const late = new Promise((resolve) => {
+        timer = setTimeout(() => {
+            console.warn(
+                `[PoS storage: new] The local storage did not start in ${timeout} ms: ` +
+                    "the PoS starts without its local data"
+            );
+            resolve(null);
+        }, timeout);
+    });
+    return Promise.race([storage.finally(() => clearTimeout(timer)), late]);
+}
+
 patch(PosDataPlugin.prototype, {
     /**
      * In "new" mode, starts the storage of the register while the data loads.
@@ -65,39 +101,95 @@ patch(PosDataPlugin.prototype, {
      * @returns {Promise<any>} what the data plugin returns
      */
     async initializeDataRelation() {
-        if (getStorageEngine() === "new") {
-            // Once per page (initIndexedDB may run twice), alongside the loading of the data:
-            // the flows wait for it when they need it. A promise of the client, or of null.
-            this.storage = startRegisterStorage({
-                db: odoo.info.db,
-                config: odoo.pos_config_id,
-                files: odoo.storage_files || [],
-                notification: this.notification,
-            });
+        if (getStorageEngine() !== "new") {
+            return super.initializeDataRelation(...arguments);
         }
+        // Here rather than in initIndexedDB, which may run twice; alongside the loading of the
+        // data: the flows wait for it when they need it. A promise of the client, or of null.
+        this.storage = startRegisterStorage({
+            db: odoo.info.db,
+            config: odoo.pos_config_id,
+            files: odoo.storage_files,
+            notification: this.notification,
+        });
+        // What the start reads (orders, server data, offline queue) waits for it 10 s at most
+        this.bootStorage = waitStorageAtStart(this.storage);
+        // The order storage starts while the data loads (getLocalDataFromIndexedDB), and
+        // writes once the tables of the orders are ready
+        let tablesPrepared;
+        this.orderTablesReady = new Promise((resolve) => (tablesPrepared = resolve));
         const result = await super.initializeDataRelation(...arguments);
-        if (getStorageEngine() === "new") {
-            // The fields of the models are known once the data is loaded. In the background:
-            // a promise of the tables, or of null.
-            this.storageTables = this.storage
-                .then((storage) => storage && prepareOrderTables(storage, this.relations))
-                .catch((error) => {
-                    console.warn(
-                        "[PoS storage: new] The tables of the orders could not be prepared:",
-                        error
-                    );
-                    return null;
-                });
-            // The records of the orders, written once their tables are ready
+        // The fields of the models are known once the data is loaded. In the background: a
+        // promise of the tables, or of null.
+        this.storageTables = this.storage
+            .then((storage) => storage && prepareOrderTables(storage, this.relations))
+            .catch((error) => {
+                console.warn(
+                    "[PoS storage: new] The tables of the orders could not be prepared:",
+                    error
+                );
+                this.notifyOrdersNotKept();
+                return null;
+            });
+        tablesPrepared(
+            Promise.all([this.storage, this.storageTables]).then(([storage, tables]) =>
+                tables ? storage : null
+            )
+        );
+        return result;
+    },
+    /** Tells the cashier, once, that a reload of the page could lose orders */
+    notifyOrdersNotKept() {
+        if (this.ordersNotKept) {
+            return;
+        }
+        this.ordersNotKept = true;
+        this.notification.add(
+            _t(
+                "Some orders could not be saved on this device. Do not reload the page until they are synchronized with the server."
+            ),
+            { title: _t("Local storage unavailable"), type: "warning", sticky: true }
+        );
+    },
+    /**
+     * The orders kept locally, reloaded once when the PoS starts: read from the local
+     * database, then loaded by the usual mechanism of the PoS (records missing from memory,
+     * orders the server lost, extensions of the modules).
+     *
+     * @param {Object<string, Object[]>|false} [data] records given by the caller (e.g. an
+     *     import of the debug widget): loaded instead of the local database
+     * @returns {Promise<Object<string, Object[]>>} the records loaded, by model
+     */
+    async getLocalDataFromIndexedDB(data = false) {
+        if (getStorageEngine() !== "new") {
+            return super.getLocalDataFromIndexedDB(...arguments);
+        }
+        if (!this.orderStorage) {
             this.orderStorage = new OrderStorage({
                 models: this.models,
-                ready: Promise.all([this.storage, this.storageTables]).then(([storage, tables]) =>
-                    tables ? storage : null
-                ),
+                ready: this.orderTablesReady,
+                getRelations: () => this.relations,
+                onNotKept: () => this.notifyOrdersNotKept(),
             });
             this.orderStorage.start();
         }
-        return result;
+        if (data) {
+            // Given by the caller (e.g. an import of the debug widget): no reload
+            return super.getLocalDataFromIndexedDB(data);
+        }
+        let localData = {};
+        const storage = await this.bootStorage;
+        if (storage) {
+            try {
+                localData = await readOrderData(storage, this.relations);
+            } catch (error) {
+                console.warn(
+                    "[PoS storage: new] The orders kept locally could not be read:",
+                    error
+                );
+            }
+        }
+        return this.orderStorage.load(localData, () => super.getLocalDataFromIndexedDB(localData));
     },
     /**
      * Writes now every record of the orders (asked at key moments).

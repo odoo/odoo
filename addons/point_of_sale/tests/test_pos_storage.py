@@ -407,6 +407,11 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
     def test_legacy_engine_starts_no_storage(self):
         self._open_pos('legacy')
 
+    def test_new_engine_order_survives_reload(self):
+        """ An order in progress, with its selected line, comes back after a reload """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextOrderSurvivesReloadTour', login='pos_user')
+
     def test_new_engine_writes_the_orders(self):
         """ The changes of an order reach the local database, only what changed """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
@@ -635,6 +640,12 @@ const expectError = (fn, code) => {
     check(row("a").amount_total === 7 && row("a").lines === "[1]" && row("a").__ui_state === '{"s":1}',
         `updated: ${JSON.stringify(row("a"))}`);
     check(db.selectValue("SELECT count(*) FROM pos_order") === 2, "duplicated");
+
+    // Read back as the tables keep them; a model without table yet has none
+    const { readRecords } = await import("/pos/storage/worker/records.js");
+    const read = readRecords(db, ["pos.order", "pos.payment"]);
+    check(read["pos.order"].length === 2 && read["pos.payment"].length === 0, `read: ${JSON.stringify(read)}`);
+    check(read["pos.order"].find((r) => r.uuid === "a").lines === "[1]", "read values");
 
     result = writeRecords(db, { deletes: { "pos.order": ["b", "unknown"] } });
     check(result.deleted === 1 && !row("b"), `deleted: ${JSON.stringify(result)}`);

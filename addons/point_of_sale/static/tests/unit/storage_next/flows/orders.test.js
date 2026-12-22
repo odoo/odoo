@@ -2,10 +2,13 @@ import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime, tick } from "@odoo/hoot-mock";
 import { patch } from "@web/core/utils/patch";
 import {
+    deserializeRecord,
+    encodeJsonTexts,
     getOrderModels,
     ORDER_MODELS,
     OrderStorage,
     prepareOrderTables,
+    readOrderData,
     serializeRecord,
     UI_STATE_COLUMN,
     RETRY_DELAY,
@@ -145,7 +148,11 @@ function setup() {
             return { written: 0, deleted: 0 };
         },
     };
-    const orderStorage = new OrderStorage({ models, ready: Promise.resolve(storage) });
+    const orderStorage = new OrderStorage({
+        models,
+        ready: Promise.resolve(storage),
+        getRelations: () => ({}),
+    });
     orderStorage.start();
     return { models, orderStorage };
 }
@@ -313,7 +320,11 @@ test("a failed write is reported, and the next ones still go", async () => {
         },
     };
     patch(console, { warn: (message) => expect.step(message) });
-    const orderStorage = new OrderStorage({ models, ready: Promise.resolve(storage) });
+    const orderStorage = new OrderStorage({
+        models,
+        ready: Promise.resolve(storage),
+        getRelations: () => ({}),
+    });
     orderStorage.start();
     models["pos.order"].create(draft(1));
     await orderStorage.flush();
@@ -350,4 +361,122 @@ test("the records of a failed write are tried again one by one, a refused one ho
     await advanceTime(RETRY_DELAY);
     await orderStorage.flush();
     expect.verifySteps(["writes uuid-2 deletes "]);
+});
+
+test("a row is converted back to the raw values of the record, from the type of each field", () => {
+    const fields = {
+        uuid: { type: "char" },
+        is_tipped: { type: "boolean" },
+        is_invoiced: { type: "boolean" },
+        partner_id: { type: "many2one" },
+        note: { type: "char" },
+        lines: { type: "one2many" },
+        tax_ids: { type: "many2many" },
+        amount_total: { type: "monetary" },
+    };
+    const row = {
+        uuid: "a",
+        is_tipped: 1,
+        is_invoiced: null,
+        partner_id: null,
+        note: null,
+        lines: "[3,7]",
+        tax_ids: null,
+        amount_total: 5.5,
+        gone_field: "x",
+        [UI_STATE_COLUMN]: '{"selected":true}',
+    };
+    expect(deserializeRecord(row, fields)).toEqual({
+        uuid: "a",
+        is_tipped: true,
+        is_invoiced: false,
+        partner_id: false,
+        note: false,
+        lines: [3, 7],
+        tax_ids: [],
+        amount_total: 5.5,
+        // As the PoS restores it (Base.restoreState)
+        JSONuiState: '{"selected":true}',
+    });
+    expect(deserializeRecord({ uuid: "b", [UI_STATE_COLUMN]: null }, fields)).toEqual({
+        uuid: "b",
+    });
+});
+
+test("read once at start, for the order models the server sent", async () => {
+    const storage = {
+        request: async (op, { models }) => {
+            expect.step(`${op}: ${models.join(", ")}`);
+            return { "pos.order": [{ uuid: "a", amount_total: 1 }], "pos.order.line": [] };
+        },
+    };
+    const relations = {
+        "pos.order": { uuid: { type: "char" }, amount_total: { type: "monetary" } },
+        "pos.order.line": { uuid: { type: "char" } },
+    };
+    expect(await readOrderData(storage, relations)).toEqual({
+        "pos.order": [{ uuid: "a", amount_total: 1 }],
+        "pos.order.line": [],
+    });
+    expect.verifySteps(["read_records: pos.order, pos.order.line"]);
+});
+
+test("reloaded records are not written again, but can be deleted", async () => {
+    const { models, orderStorage } = setup();
+    const data = {
+        "pos.order": [{ id: 1, uuid: "uuid-1" }],
+        "pos.order.line": [{ id: 10, uuid: "uuid-10" }],
+    };
+    await orderStorage.load(data, async () => {
+        // As the PoS does when it loads them: create events
+        const order = models["pos.order"].create(draft(1));
+        models["pos.order.line"].create(makeRecord(10, { order_id: order }));
+    });
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([]);
+
+    // Their uuid is known: deleted from the local database once removed
+    models["pos.order.line"].delete(models["pos.order.line"].get(10));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes  | deletes pos.order.line: uuid-10"]);
+});
+
+test("a json field that holds text comes back as it was", () => {
+    const fields = { uuid: { type: "char" }, receipt: { type: "json" } };
+    for (const receipt of ["APPROVED 12.50", '{"order":1}', "12"]) {
+        const writes = { "pos.payment": [{ uuid: "a", receipt }] };
+        const [row] = encodeJsonTexts(writes, { "pos.payment": fields })["pos.payment"];
+        expect(deserializeRecord(row, fields)).toEqual({ uuid: "a", receipt });
+    }
+    // Written as it was, before: not JSON, and the other records still load
+    expect(deserializeRecord({ receipt: "APPROVED" }, fields)).toEqual({ receipt: "APPROVED" });
+});
+
+test("the cashier is told when a write failed again, or the worker stopped", async () => {
+    patch(console, { warn: () => {} });
+    const models = Object.fromEntries(ORDER_MODELS.map(({ name }) => [name, new FakeModel()]));
+    let error = new Error("disk full");
+    const orderStorage = new OrderStorage({
+        models,
+        ready: Promise.resolve({
+            request: async () => {
+                throw error;
+            },
+        }),
+        getRelations: () => ({}),
+        onNotKept: () => expect.step("not kept"),
+    });
+    orderStorage.start();
+    models["pos.order"].create(draft(1));
+    await orderStorage.flush();
+    expect.verifySteps([]);
+    await advanceTime(RETRY_DELAY);
+    await orderStorage.flush();
+    expect.verifySteps(["not kept"]);
+    error = Object.assign(new Error("stopped"), { code: "worker_failed" });
+    models["pos.order"].create(draft(2));
+    await orderStorage.flush();
+    expect.verifySteps(["not kept"]);
 });
