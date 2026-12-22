@@ -118,7 +118,7 @@ class TestUi(TestPointOfSaleHttpCommon):
             'use_pricelist': False,
         })
         cls.main_pos_config.with_user(cls.pos_user).open_ui()
-        cls.product_b.uom_id = cls.env.ref('uom.product_uom_unit').id
+        cls.product_b.uom_id = cls.uom_unit.id
 
     def create_programs(self, details):
         """

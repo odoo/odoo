@@ -250,17 +250,15 @@ class TestPurchase(AccountTestInvoicingCommon):
         """ This test ensures that the unit price is correctly computed"""
         # Required for `uom_id` to be visible in the view
         self._enable_uom()
-        uom_units = self.uom_unit
-        uom_dozens = self.uom_dozen
         uom_pairs = self.env['uom.uom'].create({
             'name': 'Pairs',
             'relative_factor': 2,
-            'relative_uom_id': uom_units.id,
+            'relative_uom_id': self.uom_unit.id,
         })
         product_data = {
             'name': 'SuperProduct',
             'type': 'consu',
-            'uom_id': uom_units.id,
+            'uom_id': self.uom_unit.id,
             'seller_ids': [Command.create({
                 'partner_id': self.partner_a.id,
                 'uom_id': uom_pairs.id,
@@ -276,7 +274,7 @@ class TestPurchase(AccountTestInvoicingCommon):
             po_line.product_id = product_01
         with po_form.order_line.new() as po_line:
             po_line.product_id = product_02
-            po_line.uom_id = uom_dozens
+            po_line.uom_id = self.uom_dozen
         po = po_form.save()
 
         self.assertEqual(po.order_line[0].price_unit, 200)
@@ -284,7 +282,6 @@ class TestPurchase(AccountTestInvoicingCommon):
 
     def test_amount_to_invoice_at_date_with_uom(self):
         self._enable_uom()
-        uom_dozens = self.env.ref('uom.product_uom_dozen')
 
         product_data = {
             'name': 'SuperProduct',
@@ -300,7 +297,7 @@ class TestPurchase(AccountTestInvoicingCommon):
         po_form.partner_id = self.partner_a
         with po_form.order_line.new() as po_line:
             po_line.product_id = product
-            po_line.uom_id = uom_dozens
+            po_line.uom_id = self.uom_dozen
             po_line.product_qty = 2
         po = po_form.save()
 
@@ -336,7 +333,7 @@ class TestPurchase(AccountTestInvoicingCommon):
         """
         product = self.env['product.product'].create({
             'name': 'product_test',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'lst_price': 10.0,
             'standard_price': 0.12345,
         })
@@ -388,7 +385,7 @@ class TestPurchase(AccountTestInvoicingCommon):
 
         product_b = self.env['product.product'].with_company(company_a).create({
             'name': 'product_2',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'standard_price': 0.0,
         })
 
@@ -409,7 +406,7 @@ class TestPurchase(AccountTestInvoicingCommon):
             'order_line': [(0, 0, {
                 'product_id': product_b.id,
                 'product_qty': 1,
-                'uom_id': self.env.ref('uom.product_uom_unit').id,
+                'uom_id': self.uom_unit.id,
             })],
         })
 
@@ -1158,15 +1155,15 @@ class TestPurchase(AccountTestInvoicingCommon):
     def test_purchase_order_uom(self):
         fuzzy_drink = self.env['product.product'].create({
             'name': 'Fuzzy Drink',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'seller_ids': [Command.create({
                 'partner_id': self.partner_a.id,
-                'uom_id': self.env.ref('uom.product_uom_unit').id,
+                'uom_id': self.uom_unit.id,
                 'price': 1,
             }),
             Command.create({
                 'partner_id': self.partner_a.id,
-                'uom_id': self.env.ref('uom.product_uom_pack_6').id,
+                'uom_id': self.uom_pack_6.id,
                 'min_qty': 2,
                 'price': 5,
             })],
@@ -1177,12 +1174,12 @@ class TestPurchase(AccountTestInvoicingCommon):
             'order_line': [Command.create({
                 'product_id': fuzzy_drink.id,
                 'product_qty': 15,
-                'uom_id': self.env.ref('uom.product_uom_unit').id,
+                'uom_id': self.uom_unit.id,
             })],
         })
         self.assertEqual(po.order_line.price_unit, 1)
         po.order_line.product_qty = 1
-        po.order_line.uom_id = self.env.ref('uom.product_uom_pack_6')
+        po.order_line.uom_id = self.uom_pack_6
         self.assertEqual(po.order_line.price_unit, 6)
         po.order_line.product_qty = 2
         self.assertEqual(po.order_line.price_unit, 5)
@@ -1652,13 +1649,13 @@ class TestPurchaseWithoutStock(AccountTestInvoicingCommon):
         product's default UoM (e.g. dozens instead of units), the received
         quantity reflect the purchase UoM and ahquantity, not the product UoM quantity.
         """
-        self.assertEqual(self.product.uom_id, self.env.ref('uom.product_uom_unit'))
+        self.assertEqual(self.product.uom_id, self.uom_unit)
         po = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [Command.create({
                 'product_id': self.product.id,
                 'product_qty': 1,
-                'uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'uom_id': self.uom_dozen.id,
             })],
         })
         po.button_confirm()

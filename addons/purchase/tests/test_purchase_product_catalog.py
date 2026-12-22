@@ -110,8 +110,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
         self.assertEqual(resp.json()['result']['price'], company_product_price)
 
         self._enable_uom()
-        pack_6_uom = self.env.ref('uom.product_uom_pack_6')
-        purchase_order.order_line[0].uom_id = pack_6_uom
+        purchase_order.order_line[0].uom_id = self.uom_pack_6
         resp = self.make_jsonrpc_request(
             route='/product/catalog/update_order_line_info',
             params={
@@ -120,7 +119,7 @@ class TestPurchaseProductCatalog(AccountTestInvoicingCommon, HttpCase):
                 'product_id': other_product.id,
                 'quantity': 2,
                 'res_model': 'purchase.order',
-                'uom_id': pack_6_uom.id,
+                'uom_id': self.uom_pack_6.id,
             },
             headers={'Content-Type': 'application/json'},
         )['price']

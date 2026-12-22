@@ -428,18 +428,16 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         quantities.
         """
         self.env.ref('uom.decimal_product_uom').digits = 0
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         item1 = self.company_data['product_order_no']
 
-        self.assertEqual(item1.uom_id.id, uom_unit.id)
+        self.assertEqual(item1.uom_id.id, self.uom_unit.id)
 
         # sell a dozen
         so1 = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
                 Command.create({'name': "UoM Test", 'display_type': 'line_note'}),
-                Command.create({'product_id': item1.id, 'product_uom_id': uom_dozen.id}),
+                Command.create({'product_id': item1.id, 'product_uom_id': self.uom_dozen.id}),
                 Command.create({'name': "Downpayment", 'is_downpayment': True}),
             ],
         })
@@ -450,7 +448,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         #       move.product_uom_qty = stored field representing the initial demand in move.uom_id
         move1 = so1.picking_ids.move_ids[0]
         self.assertEqual(move1.product_uom_qty, 12)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 12)
 
         # edit the so line, sell 2 dozen, the move should now be 24 units
@@ -476,7 +474,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         # ```
         move1 = so1.picking_ids.move_ids[0]
         self.assertEqual(move1.product_uom_qty, 24)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 24)
 
         # force the propagation of the uom, sell 3 dozen
@@ -486,9 +484,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
                 Command.update(product_line.id, {'product_uom_qty': 3}),
             ]
         })
-        move2 = so1.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == uom_dozen.id)
+        move2 = so1.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == self.uom_dozen.id)
         self.assertEqual(move2.product_uom_qty, 1)
-        self.assertEqual(move2.uom_id.id, uom_dozen.id)
+        self.assertEqual(move2.uom_id.id, self.uom_dozen.id)
         self.assertEqual(move2.product_qty, 12)
 
         # deliver everything
@@ -504,11 +502,9 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         the picking, create new move lines (through the detailed operations view). See that the move
         lines are correctly dispatched through the moves.
         """
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         item1 = self.company_data['product_order_no']
 
-        self.assertEqual(item1.uom_id.id, uom_unit.id)
+        self.assertEqual(item1.uom_id.id, self.uom_unit.id)
 
         # sell a dozen
         so1 = self.env['sale.order'].create({
@@ -518,21 +514,21 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
                     'name': item1.name,
                     'product_id': item1.id,
                     'product_uom_qty': 1,
-                    'product_uom_id': uom_dozen.id,
+                    'product_uom_id': self.uom_dozen.id,
                     'price_unit': item1.list_price,
                 }),
                 (0, 0, {
                     'name': item1.name,
                     'product_id': item1.id,
                     'product_uom_qty': 1,
-                    'product_uom_id': uom_dozen.id,
+                    'product_uom_id': self.uom_dozen.id,
                     'price_unit': item1.list_price,
                 }),
                 (0, 0, {
                     'name': item1.name,
                     'product_id': item1.id,
                     'product_uom_qty': 1,
-                    'product_uom_id': uom_dozen.id,
+                    'product_uom_id': self.uom_dozen.id,
                     'price_unit': item1.list_price,
                 }),
             ],
@@ -558,7 +554,6 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
 
         # Sell and deliver 10 units
         item1 = self.company_data['product_order_no']
-        uom_unit = self.env.ref('uom.product_uom_unit')
         so1 = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
@@ -566,7 +561,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
                     'name': item1.name,
                     'product_id': item1.id,
                     'product_uom_qty': 10,
-                    'product_uom_id': uom_unit.id,
+                    'product_uom_id': self.uom_unit.id,
                     'price_unit': item1.list_price,
                 }),
             ],
@@ -1820,7 +1815,7 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
         """
         product = self.env['product.product'].create({
             'name': 'Super product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'lst_price': 100.0,
             'is_storable': True,
             'invoice_policy': 'delivery',

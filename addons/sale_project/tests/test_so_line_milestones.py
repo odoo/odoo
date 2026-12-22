@@ -20,7 +20,6 @@ class TestSoLineMilestones(TestSaleCommon):
         cls.env.user.group_ids += cls.quick_ref('project.group_project_manager')
 
         cls.env.user.group_ids += cls.env.ref('project.group_project_milestone')
-        uom_hour = cls.env.ref('uom.product_uom_hour')
 
         cls.product_delivery_milestones1 = cls.env['product.product'].create({
             'name': "Milestones 1, create project only",
@@ -28,7 +27,7 @@ class TestSoLineMilestones(TestSaleCommon):
             'list_price': 30,
             'type': 'service',
             'invoice_policy': 'delivery',
-            'uom_id': uom_hour.id,
+            'uom_id': cls.uom_hour.id,
             'default_code': 'MILE-DELI4',
             'service_type': 'milestones',
             'service_tracking': 'project_only',
@@ -39,7 +38,7 @@ class TestSoLineMilestones(TestSaleCommon):
             'list_price': 35,
             'type': 'service',
             'invoice_policy': 'delivery',
-            'uom_id': uom_hour.id,
+            'uom_id': cls.uom_hour.id,
             'default_code': 'MILE-DELI4',
             'service_type': 'milestones',
             'service_tracking': 'project_only',
@@ -50,7 +49,7 @@ class TestSoLineMilestones(TestSaleCommon):
             'list_price': 35,
             'type': 'service',
             'invoice_policy': 'delivery',
-            'uom_id': uom_hour.id,
+            'uom_id': cls.uom_hour.id,
             'default_code': 'MILE-DELI4',
             'service_type': 'milestones',
             'service_tracking': 'task_in_project',

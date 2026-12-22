@@ -218,10 +218,8 @@ class TestCreatePicking(ProductVariantsCommon):
         updated on the moves. Edit the ir.config_parameter to propagate the uom of the purchase order
         lines to the moves and edit a last time the ordered quantities. Receive, check the quantities.
         """
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
 
-        self.assertEqual(self.product_id_1.uom_id.id, uom_unit.id)
+        self.assertEqual(self.product_id_1.uom_id.id, self.uom_unit.id)
 
         self._enable_uom()
 
@@ -231,7 +229,7 @@ class TestCreatePicking(ProductVariantsCommon):
         with po_form.order_line.new() as po_line:
             po_line.product_id = self.product_id_1
             po_line.product_qty = 1
-            po_line.uom_id = uom_dozen
+            po_line.uom_id = self.uom_dozen
         po = po_form.save()
         po.button_confirm()
 
@@ -240,14 +238,14 @@ class TestCreatePicking(ProductVariantsCommon):
         #       move.product_uom_qty = stored field representing the initial demand in move.uom_id
         move1 = po.picking_ids.move_ids.sorted()[0]
         self.assertEqual(move1.product_uom_qty, 12)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 12)
 
         # edit the po line, buy 2 dozen, the move should now be 24 units
         po.order_line.product_qty = 2
         move1 = po.picking_ids.move_ids.sorted()[0]
         self.assertEqual(move1.product_uom_qty, 24)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 24)
 
         # force the propagation of the uom, sell 3 dozen
@@ -255,9 +253,9 @@ class TestCreatePicking(ProductVariantsCommon):
         with po_form.order_line.edit(0) as po_line:
             po_line.product_qty = 3
         po_form.save()
-        move2 = po.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == uom_dozen.id)
+        move2 = po.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == self.uom_dozen.id)
         self.assertEqual(move2.product_uom_qty, 1)
-        self.assertEqual(move2.uom_id.id, uom_dozen.id)
+        self.assertEqual(move2.uom_id.id, self.uom_dozen.id)
         self.assertEqual(move2.product_qty, 12)
 
         # deliver everything
@@ -434,7 +432,6 @@ class TestCreatePicking(ProductVariantsCommon):
             at reception.
         """
         self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 0
-        uom_unit = self.env.ref('uom.product_uom_unit')
         self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 0
 
         # buy a dozen
@@ -446,13 +443,13 @@ class TestCreatePicking(ProductVariantsCommon):
         # the move should be 1.0 units
         move1 = po.picking_ids.move_ids[0]
         self.assertEqual(move1.product_uom_qty, 1.0)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 1.0)
 
         # edit the po line, buy 2.4 units, the move should now be 2.0 units
         po.order_line.product_qty = 2.4
         self.assertEqual(move1.product_uom_qty, 2.0)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 2.0)
 
         # deliver everything
@@ -469,42 +466,39 @@ class TestCreatePicking(ProductVariantsCommon):
         """
         self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 0
 
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         self.env['decimal.precision'].search([('name', '=', 'Product Unit')]).digits = 0
 
         # buy 1.3 dozen
         po = self.env['purchase.order'].create(self.po_vals)
 
-        po.order_line.uom_id = uom_dozen.id
+        po.order_line.uom_id = self.uom_dozen.id
         po.order_line.product_qty = 1.3
         po.button_confirm()
 
         # the move should be 12.0 units
         move1 = po.picking_ids.move_ids[0]
         self.assertEqual(move1.product_uom_qty, 12.0)
-        self.assertEqual(move1.uom_id.id, uom_unit.id)
+        self.assertEqual(move1.uom_id.id, self.uom_unit.id)
         self.assertEqual(move1.product_qty, 12.0)
 
         # force the propagation of the uom, buy 2.6 dozen, the move 2 should have 2 dozen
         self.env['ir.config_parameter'].sudo().set_bool('stock.propagate_uom', True)
         po.order_line.product_qty = 2.6
-        move2 = po.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == uom_dozen.id)
+        move2 = po.picking_ids.move_ids.filtered(lambda m: m.uom_id.id == self.uom_dozen.id)
         self.assertEqual(move2.product_uom_qty, 2)
-        self.assertEqual(move2.uom_id.id, uom_dozen.id)
+        self.assertEqual(move2.uom_id.id, self.uom_dozen.id)
         self.assertEqual(move2.product_qty, 24)
 
     def create_delivery_order(self):
         stock_location = self.env.ref('stock.stock_location_stock')
         customer_location = self.env.ref('stock.stock_location_customers')
-        unit = self.ref("uom.product_uom_unit")
         picking_type_out = self.env.ref('stock.picking_type_out')
         partner = self.env['res.partner'].create({'name': 'AAA', 'email': 'from.test@example.com'})
 
         product = self.env['product.product'].create({
             'name': 'Usb Keyboard',
             'is_storable': True,
-            'uom_id': unit,
+            'uom_id': self.uom_unit.id,
         })
         self.env['product.supplierinfo'].create({
             'product_id': product.id,

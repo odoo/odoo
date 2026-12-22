@@ -426,7 +426,7 @@ class TestLandedCostsWithPurchaseAndInv(TestStockValuationLCCommon):
         })
         self.landed_cost.categ_id = self.product1.categ_id.id
         product = self.product1
-        product.uom_id = self.env.ref("uom.product_uom_kgm")
+        product.uom_id = self.uom_kgm
 
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,

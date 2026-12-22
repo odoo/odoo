@@ -2803,7 +2803,6 @@ class TestStockValuation(TestStockValuationCommon):
         and the picking is already validated, an svl is created in the uom set in the product.
         """
         product = self.product_standard
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         receipt = self.env['stock.picking'].create({
             'location_id': self.supplier_location.id,
             'location_dest_id': self.stock_location.id,
@@ -2817,7 +2816,7 @@ class TestStockValuation(TestStockValuationCommon):
             'location_id': self.supplier_location.id,
             'location_dest_id': self.stock_location.id,
             'product_id': product.id,
-            'uom_id': uom_dozen.id,
+            'uom_id': self.uom_dozen.id,
             'product_uom_qty': 1.0,
             'price_unit': 10,
         })
@@ -2959,7 +2958,6 @@ class TestStockValuation(TestStockValuationCommon):
         the quantity update after done (unlocked) use the correct UoM"""
         product = self.product_standard
         unit_uom = self.uom
-        dozen_uom = self.env.ref('uom.product_uom_dozen')
         move = self.env['stock.move'].create({
             'product_id': product.id,
             'location_id': self.env.ref('stock.stock_location_suppliers').id,
@@ -2974,7 +2972,7 @@ class TestStockValuation(TestStockValuationCommon):
         move.move_line_ids = [
             Command.update(
                 move.move_line_ids[0].id,
-                {'quantity': 1, 'uom_id': dozen_uom.id}
+                {'quantity': 1, 'uom_id': self.uom_dozen.id}
             )
         ]
         move.picked = True
@@ -3226,10 +3224,8 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual((product_1 | product_2).with_context(to_date=valuation_date).mapped('total_value'), [400, 300])
 
     def test_valuation_rounding_method(self):
-        uom_g = self.env.ref('uom.product_uom_gram')
-        uom_kg = self.env.ref('uom.product_uom_kgm')
         product = self.product_standard
-        product.uom_id = uom_kg
+        product.uom_id = self.uom_kgm
 
         receipt = self.env['stock.picking'].create({
             'picking_type_id': self.picking_type_in.id,
@@ -3237,7 +3233,7 @@ class TestStockValuation(TestStockValuationCommon):
             'location_dest_id': self.stock_location.id,
             'move_ids': [Command.create({
                 'product_id': product.id,
-                'uom_id': uom_g.id,
+                'uom_id': self.uom_gram.id,
                 'product_uom_qty': 11,
                 'quantity': 11,
                 'location_id': self.supplier_location.id,
@@ -3250,7 +3246,7 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(receipt.move_ids.product_qty, 0.01)
         self.assertEqual(product.qty_available, 0.01)
 
-        move_out = self._make_out_move(product, 11, uom_id=uom_g.id)
+        move_out = self._make_out_move(product, 11, uom_id=self.uom_gram.id)
 
         self.assertEqual(move_out.quantity, 11)
         self.assertEqual(move_out.product_qty, 0.01)
@@ -3422,17 +3418,16 @@ class TestStockValuation(TestStockValuationCommon):
         """ Ensure that the stock move value is correctly computed
         when the move's UoM differs from the product's UoM.
         """
-        move = self._make_in_move(self.product_standard, 1, uom_id=self.env.ref('uom.product_uom_dozen').id)
+        move = self._make_in_move(self.product_standard, 1, uom_id=self.uom_dozen.id)
         self.assertEqual(move.value, 120, "The move value should match the price in the correct UoM (12 * 10$).")
 
     def test_product_valuation_scrap_different_uom(self):
         product = self.product_avco
         product.standard_price = 8
-        uom_pack_6 = self.env.ref('uom.product_uom_pack_6')
-        product.uom_ids = uom_pack_6
+        product.uom_ids = self.uom_pack_6
         self._make_in_move(product, 10)
         self.assertEqual(product.total_value, 80)
-        self._make_out_move(product, 1, uom_id=uom_pack_6.id)
+        self._make_out_move(product, 1, uom_id=self.uom_pack_6.id)
         self.assertEqual(product.total_value, 32)
 
     def test_journal_entry_created_with_given_accounting_date(self):
@@ -3468,7 +3463,7 @@ class TestStockValuation(TestStockValuationCommon):
         when selling a product using a different UoM (e.g., pack of 6).
         The COGS amount should reflect the total quantity converted to the product's base UoM.
         """
-        invoice = self._create_invoice(self.product_avco_auto, quantity=10, price_unit=100, product_uom=self.env.ref('uom.product_uom_pack_6'))
+        invoice = self._create_invoice(self.product_avco_auto, quantity=10, price_unit=100, product_uom=self.uom_pack_6)
         self.assertEqual(self.product_avco_auto.standard_price, 10)
         self.assertRecordValues(
             invoice.line_ids,

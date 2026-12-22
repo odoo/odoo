@@ -256,7 +256,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
 
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'lst_price': 110.0,
             'taxes_id': [(6, 0, tax_price_include.ids)],
         })
@@ -315,15 +315,14 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             'amount_total': 230.0,
         })
 
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         with Form(invoice) as move_form:
             with move_form.invoice_line_ids.edit(0) as line_form:
-                line_form.product_uom_id = uom_dozen
+                line_form.product_uom_id = self.uom_dozen
 
         self.assertInvoiceValues(invoice, [
             {
                 'product_id': product.id,
-                'product_uom_id': uom_dozen.id,
+                'product_uom_id': self.uom_dozen.id,
                 'price_unit': 2400.0,
                 'price_subtotal': 2400.0,
                 'price_total': 2760.0,
@@ -419,7 +418,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
 
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'lst_price': 110.0,
             'taxes_id': [(6, 0, tax_price_include_1.ids)],
         })
@@ -478,15 +477,14 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             'amount_total': 240.0,
         })
 
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         with Form(invoice) as move_form:
             with move_form.invoice_line_ids.edit(0) as line_form:
-                line_form.product_uom_id = uom_dozen
+                line_form.product_uom_id = self.uom_dozen
 
         self.assertInvoiceValues(invoice, [
             {
                 'product_id': product.id,
-                'product_uom_id': uom_dozen.id,
+                'product_uom_id': self.uom_dozen.id,
                 'price_unit': 2880.0,
                 'price_subtotal': 2400.0,
                 'price_total': 2880.0,
@@ -3287,7 +3285,7 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
 
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'lst_price': 1000.0,
             'standard_price': 800.0,
             'company_id': False,
@@ -5645,12 +5643,11 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
 
     def test_catalog_with_same_product_on_multiple_lines(self):
         self._enable_uom()
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
         move = self.env["account.move"].create({
             'move_type': 'out_invoice',
             'partner_id': self.partner_a.id,
             'invoice_line_ids': [
-                Command.create({'product_id': self.product_a.id, 'quantity': 1, 'product_uom_id': pack_of_6.id}),
+                Command.create({'product_id': self.product_a.id, 'quantity': 1, 'product_uom_id': self.uom_pack_6.id}),
                 Command.create({'product_id': self.product_a.id, 'quantity': 6}),
             ],
         })

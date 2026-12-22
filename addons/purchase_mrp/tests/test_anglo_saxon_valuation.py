@@ -81,7 +81,6 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         type_out = self.env['stock.picking.type'].search([
             ('company_id', '=', self.env.company.id),
             ('name', '=', 'Delivery Orders')])
-        uom_unit = self.env.ref('uom.product_uom_unit')
         uom_litre = self.env.ref('uom.product_uom_litre')
 
         component01, component02 = self.env['product.product'].create([{
@@ -94,7 +93,7 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         kit = self.env['product.product'].create({
             'name': 'Super Kit',
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': self.uom_unit.id,
         })
 
         bom_kit = self.env['mrp.bom'].create({
@@ -229,14 +228,13 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
         """
         eur = self.env.ref('base.EUR')
 
-        uom_unit = self.env.ref('uom.product_uom_unit')
         uom_meter = self.env.ref('uom.product_uom_meter')
 
         kit, component = self.env['product.product'].create([
             {
                 'name': 'Kit multi UoM',
                 'is_storable': True,
-                'uom_id': uom_unit.id,
+                'uom_id': self.uom_unit.id,
                 'categ_id': self.category_avco_auto.id,
             },
             {
@@ -249,7 +247,7 @@ class TestAngloSaxonValuationPurchaseMRP(TestStockValuationCommon):
 
         self.env['mrp.bom'].create({
             'product_tmpl_id': kit.product_tmpl_id.id,
-            'uom_id': uom_unit.id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'phantom',
             'bom_line_ids': [Command.create({

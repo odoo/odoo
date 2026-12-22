@@ -1123,7 +1123,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         unit_12 = self.env['uom.uom'].create({
             'name': 'Pack of 12 units',
             'relative_factor': 12,
-            'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'relative_uom_id': self.uom_unit.id,
         })
 
         # Create, confirm and deliver a sale order for 12@1.5 without reception with std_price = 2.0 (SO1)
@@ -1650,7 +1650,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
                 'name': self.product_standard_auto.name,
                 'product_id': self.product_standard_auto.id,
                 'product_uom_qty': 2,
-                'product_uom_id': self.ref('uom.product_uom_pack_6'),
+                'product_uom_id': self.uom_pack_6.id,
                 'price_unit': 20,
                 'tax_ids': False,
             })],
@@ -1737,7 +1737,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
                 'name': self.product_standard_auto.name,
                 'product_id': self.product_standard_auto.id,
                 'product_uom_qty': 2,
-                'product_uom_id': self.ref('uom.product_uom_pack_6'),
+                'product_uom_id': self.uom_pack_6.id,
                 'price_unit': 20,
                 'tax_ids': False,
             })],
@@ -1776,7 +1776,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
         unit_6 = self.env['uom.uom'].create({
             'name': 'Pack of 6',
             'relative_factor': 6,
-            'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'relative_uom_id': self.uom_unit.id,
         })
         self.product_fifo_auto.write({"uom_ids": [Command.link(unit_6.id)]})
 

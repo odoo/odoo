@@ -16,8 +16,7 @@ class TestStockLandedCostsRounding(TestStockLandedCostsCommon):
         # In order to test the rounding in landed costs feature of stock, I create 2 landed cost
 
         # Define undivisible units
-        product_uom_unit_round_1 = self.env.ref('uom.product_uom_unit')
-        product_uom_unit_round_1.write({
+        self.uom_unit.write({
             'name': 'Undivisible Units',
         })
 
@@ -26,14 +25,14 @@ class TestStockLandedCostsRounding(TestStockLandedCostsCommon):
         product_landed_cost_3 = self.env['product.product'].create({
             'name': "LC product 3",
             'is_storable': True,
-            'uom_id': product_uom_unit_round_1.id,
+            'uom_id': self.uom_unit.id,
             'categ_id': self.stock_account_product_categ.id,
         })
 
         product_landed_cost_4 = self.env['product.product'].create({
             'name': "LC product 4",
             'is_storable': True,
-            'uom_id': product_uom_unit_round_1.id,
+            'uom_id': self.uom_unit.id,
             'categ_id': self.stock_account_product_categ.id,
         })
 
@@ -46,7 +45,7 @@ class TestStockLandedCostsRounding(TestStockLandedCostsCommon):
             'move_ids': [(0, 0, {
                 'product_id': product_landed_cost_3.id,
                 'product_uom_qty': 13,
-                'uom_id': product_uom_unit_round_1.id,
+                'uom_id': self.uom_unit.id,
                 'location_id': self.ref('stock.stock_location_suppliers'),
                 'location_dest_id': self.warehouse.lot_stock_id.id,
             })],
@@ -62,7 +61,7 @@ class TestStockLandedCostsRounding(TestStockLandedCostsCommon):
             'move_ids': [(0, 0, {
                 'product_id': product_landed_cost_4.id,
                 'product_uom_qty': 1,
-                'uom_id': self.ref('uom.product_uom_dozen'),
+                'uom_id': self.uom_dozen.id,
                 'location_id': self.ref('stock.stock_location_suppliers'),
                 'location_dest_id': self.warehouse.lot_stock_id.id,
                 'price_unit': 17.00 / 12.00,

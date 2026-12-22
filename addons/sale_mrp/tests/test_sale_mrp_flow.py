@@ -493,18 +493,18 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         })
         self.env['mrp.bom'].create({
             'product_tmpl_id': product.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'sequence': 2,
             'type': 'phantom',
             'bom_line_ids': [
                 (0, 0, {
                     'product_id': product_wood_panel.id,
                     'product_qty': 1,
-                    'uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'uom_id': self.uom_unit.id,
                 }), (0, 0, {
                     'product_id': product_desk_bolt.id,
                     'product_qty': 4,
-                    'uom_id': self.env.ref('uom.product_uom_unit').id,
+                    'uom_id': self.uom_unit.id,
                 })
             ]
         })
@@ -1443,8 +1443,6 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         self.assertEqual(move_component_kg.product_uom_qty, 0.59)
 
     def test_product_type_service_1(self):
-        self.uom_unit = self.env.ref('uom.product_uom_unit')
-
         # Create finished product
         finished_product = self.env['product.product'].create({
             'name': 'Geyser',
@@ -1462,7 +1460,7 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         bom = self.env['mrp.bom'].create({
             'product_id': finished_product.id,
             'product_tmpl_id': finished_product.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [(5, 0), (0, 0, {'product_id': product_raw.id})]
@@ -1490,7 +1488,6 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         Cancel the delivery and the production order. Then duplicate
         the delivery. Another production order should be created."""
         self.route_mto.rule_ids.procure_method = "make_to_order"
-        self.uom_unit = self.env.ref('uom.product_uom_unit')
 
         # Create finished product
         finished_product = self.env['product.product'].create({
@@ -1508,7 +1505,7 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         bom = self.env['mrp.bom'].create({
             'product_id': finished_product.id,
             'product_tmpl_id': finished_product.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [(5, 0), (0, 0, {'product_id': product_raw.id})]
@@ -1542,7 +1539,6 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         Cancel the production order and the delivery. Then duplicate
         the delivery. Another production order should be created."""
         self.route_mto.rule_ids.procure_method = "make_to_order"
-        self.uom_unit = self.env.ref('uom.product_uom_unit')
 
         # Create finished product
         finished_product = self.env['product.product'].create({
@@ -1560,7 +1556,7 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         bom = self.env['mrp.bom'].create({
             'product_id': finished_product.id,
             'product_tmpl_id': finished_product.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 1.0,
             'type': 'normal',
             'bom_line_ids': [(5, 0), (0, 0, {'product_id': product_raw.id})]
@@ -2593,7 +2589,7 @@ class TestSaleMrpFlow(TestSaleMrpFlowCommon):
         product = self._cls_create_product('Split Product', self.uom_unit, routes=[self.route_mto])
         self.env['mrp.bom'].create({
             'product_tmpl_id': product.product_tmpl_id.id,
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'enable_batch_size': True,
             'batch_size': 2.0,
         })

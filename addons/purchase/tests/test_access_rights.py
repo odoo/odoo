@@ -132,12 +132,11 @@ class TestPurchaseInvoice(AccountTestInvoicingCommon):
         self.assertEqual(order.state, 'purchase')
 
     def test_create_product_purchase_user(self):
-        uom = self.env.ref('uom.product_uom_gram')
         self.purchase_user.group_ids += self.env.ref('product.group_product_manager')
         product = self.env['product.template'].with_user(self.purchase_user).create({
             'name': 'Test Product UOM Default',
             'type': 'consu',
-            'uom_id': uom.id,
+            'uom_id': self.uom_gram.id,
         })
         self.assertTrue(product, "The default purchase UOM should be in the same category as the sale UOM.")
 
@@ -154,16 +153,15 @@ class TestPurchaseInvoice(AccountTestInvoicingCommon):
         })
         product = self.env['product.template'].create({
             'name': 'Test Product UOM Change',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
         })
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.vendor.id,
             'order_line': [Command.create({'product_id': product.product_variant_id.id})],
         })
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
 
-        product.with_user(product_manager).uom_id = uom_dozen
-        self.assertEqual(purchase_order.order_line.uom_id, uom_dozen)
+        product.with_user(product_manager).uom_id = self.uom_dozen
+        self.assertEqual(purchase_order.order_line.uom_id, self.uom_dozen)
 
     def test_prepare_purchase_order_line_from_branch_company(self):
         """Check that a purchase order line can be created from a nested branch company."""

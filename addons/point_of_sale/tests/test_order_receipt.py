@@ -295,7 +295,7 @@ class TestPosReceipt(PosReceiptCommon):
             pos_categ_ids=self.category.ids,
             tax_ids=self.tax.ids,
             is_storable=False,
-            uom_id=self.env.ref('uom.product_uom_kgm').id,
+            uom_id=self.uom_kgm.id,
             company_id=self.env.company.id,
         )
         order = self.create_pos_order(

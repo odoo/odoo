@@ -47,15 +47,12 @@ class TestL10nPkEdiPayload(AccountTestInvoicingCommon):
         cls.tax_sales_0 = cls.env['account.chart.template'].ref('pk_sales_tax_0')
         cls.tax_gst_5_rr = cls.env['account.chart.template'].ref('pk_sales_tax_gst_5_rr')
 
-        # 'Numbers, pieces, units' is the FBR UoM code carried by uom.product_uom_unit.
-        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
-        cls.uom_dozen = cls.env.ref('uom.product_uom_dozen')
-
     @classmethod
     def _create_pk_product(cls, name, list_price, sale_type='75'):
         return cls._create_product(
             name=name,
             list_price=list_price,
+            # 'Numbers, pieces, units' is the FBR UoM code carried by uom.product_uom_unit.
             uom_id=cls.uom_unit,
             hs_code='01012100',
             l10n_pk_edi_sale_type=sale_type,

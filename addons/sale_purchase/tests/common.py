@@ -12,9 +12,6 @@ class TestCommonSalePurchaseNoChart(TestSaleCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        uom_unit = cls.env.ref('uom.product_uom_unit')
-        uom_dozen = cls.env.ref('uom.product_uom_dozen')
-
         # Create category
         cls.product_category_purchase = cls.env['product.category'].create({
             'name': 'Product Category with Income account',
@@ -33,7 +30,7 @@ class TestCommonSalePurchaseNoChart(TestSaleCommon):
             'standard_price': 200.0,
             'list_price': 180.0,
             'type': 'service',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'invoice_policy': 'delivery',
             'default_code': 'SERV_DEL',
             'service_type': 'manual',
@@ -41,7 +38,7 @@ class TestCommonSalePurchaseNoChart(TestSaleCommon):
             'categ_id': cls.product_category_purchase.id,
             'service_tracking': 'subcontract',
             'seller_ids': [Command.create({
-                'uom_id': uom_unit.id,
+                'uom_id': cls.uom_unit.id,
                 'partner_id': cls.partner_vendor_service.id,
                 'price': 100,
                 'delay': 1,
@@ -53,7 +50,7 @@ class TestCommonSalePurchaseNoChart(TestSaleCommon):
             'standard_price': 20.0,
             'list_price': 15.0,
             'type': 'service',
-            'uom_id': uom_dozen.id,  # different UoM
+            'uom_id': cls.uom_dozen.id,  # different UoM
             'invoice_policy': 'order',
             'default_code': 'SERV_ORD',
             'service_type': 'manual',
@@ -61,7 +58,7 @@ class TestCommonSalePurchaseNoChart(TestSaleCommon):
             'categ_id': cls.product_category_purchase.id,
             'service_tracking': 'subcontract',
             'seller_ids': [Command.create({
-                'uom_id': uom_dozen.id,
+                'uom_id': cls.uom_dozen.id,
                 'partner_id': cls.partner_vendor_service.id,
                 'price': 10,
                 'delay': 5,

@@ -77,13 +77,13 @@ class TestPosMrp(CommonPosMrpTest):
         # Edit kit product and component product
         self.product_product_kit_one.categ_id = self.category_fifo_realtime
         self.product_product_comp_one.standard_price = 12000
-        self.product_product_comp_one.uom_id = self.env.ref('uom.product_uom_dozen').id
+        self.product_product_comp_one.uom_id = self.uom_dozen.id
         self.product_product_comp_one.categ_id = self.category_fifo_realtime
         self.product_product_comp_one.is_storable = True
 
         # Edit kit product quantity
         self.bom_one_line.bom_line_ids[0].product_qty = 6.0
-        self.bom_one_line.bom_line_ids[0].uom_id = self.env.ref('uom.product_uom_unit').id
+        self.bom_one_line.bom_line_ids[0].uom_id = self.uom_unit.id
         self.bom_one_line.product_qty = 2.0
 
         order, _ = self.create_backend_pos_order({
@@ -385,12 +385,12 @@ class TestPosMrp(CommonPosMrpTest):
         # Edit kit product and component product
         self.product_product_kit_one.categ_id = self.category_fifo_realtime
         self.product_product_comp_one.standard_price = 1000
-        self.product_product_comp_one.uom_id = self.env.ref('uom.product_uom_unit').id
+        self.product_product_comp_one.uom_id = self.uom_unit.id
 
         # Edit kit product quantity
         self.bom_one_line.bom_line_ids[0].product_id.categ_id = self.category_fifo_realtime
         self.bom_one_line.bom_line_ids[0].product_qty = 1
-        self.bom_one_line.bom_line_ids[0].uom_id = self.env.ref('uom.product_uom_dozen').id
+        self.bom_one_line.bom_line_ids[0].uom_id = self.uom_dozen.id
         self.bom_one_line.product_qty = 1
 
         order, _ = self.create_backend_pos_order({
@@ -416,12 +416,12 @@ class TestPosMrp(CommonPosMrpTest):
         # Edit kit product and component product
         self.product_product_kit_one.categ_id = self.category_fifo_realtime
         self.product_product_comp_one.standard_price = 12000
-        self.product_product_comp_one.uom_id = self.env.ref('uom.product_uom_dozen').id
+        self.product_product_comp_one.uom_id = self.uom_dozen.id
         self.product_product_comp_one.categ_id = self.category_fifo_realtime
         self.product_product_comp_one.is_storable = True
 
         # Edit kit product UoM
-        self.bom_one_line.bom_line_ids[0].uom_id = self.env.ref('uom.product_uom_unit').id
+        self.bom_one_line.bom_line_ids[0].uom_id = self.uom_unit.id
 
         self.create_backend_pos_order({
             'order_data': {

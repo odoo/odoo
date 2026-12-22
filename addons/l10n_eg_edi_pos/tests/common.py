@@ -135,7 +135,7 @@ class TestL10nEgEdiPosCommon(CommonPosTest):
     @classmethod
     def _l10n_eg_setup_eta_uom_code(cls):
         """Bind the existing C62 ETA UoM code to the default unit UoM."""
-        cls.env.ref('uom.product_uom_unit').write({
+        cls.uom_unit.write({
             'l10n_eg_unit_code_id': cls.env.ref('l10n_eg_edi_eta.l10n_eg_edi_uom_code_C62').id,
         })
 

@@ -20,14 +20,12 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
         super(TestPurchaseToInvoiceCommon, cls).setUpClass()
         cls.other_currency = cls.setup_other_currency('EUR')
         cls._enable_uom()
-        uom_unit = cls.env.ref('uom.product_uom_unit')
-        uom_hour = cls.env.ref('uom.product_uom_hour')
         cls.product_order = cls.env['product.product'].create({
             'name': "Zed+ Antivirus",
             'standard_price': 235.0,
             'list_price': 280.0,
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'purchase_method': 'purchase',
             'default_code': 'PROD_ORDER',
             'taxes_id': False,
@@ -37,7 +35,7 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
             'standard_price': 240.0,
             'list_price': 290.0,
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'purchase_method': 'purchase',
             'default_code': 'PROD_ORDER',
             'taxes_id': False,
@@ -47,7 +45,7 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
             'standard_price': 235.0,
             'list_price': 280.0,
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'purchase_method': 'purchase',
             'default_code': 'PROD_ORDER_VAR_NAME',
             'taxes_id': False,
@@ -57,7 +55,7 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
             'standard_price': 200.0,
             'list_price': 180.0,
             'type': 'service',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'purchase_method': 'receive',
             'default_code': 'SERV_DEL',
             'taxes_id': False,
@@ -67,7 +65,7 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
             'standard_price': 40.0,
             'list_price': 90.0,
             'type': 'service',
-            'uom_id': uom_hour.id,
+            'uom_id': cls.uom_hour.id,
             'purchase_method': 'purchase',
             'default_code': 'PRE-PAID',
             'taxes_id': False,
@@ -77,7 +75,7 @@ class TestPurchaseToInvoiceCommon(AccountTestInvoicingCommon, HttpCase):
             'standard_price': 55.0,
             'list_price': 70.0,
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': cls.uom_unit.id,
             'purchase_method': 'receive',
             'default_code': 'PROD_DEL',
             'taxes_id': False,
@@ -312,13 +310,12 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
 
     def test_qty_invoiced_not_rounded_up(self):
         """Test that the billed quantity converted from another unit of measure is not rounded up."""
-        uom_unit = self.env.ref('uom.product_uom_unit')
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [Command.create({
                 'product_id': self.product_order.id,
                 'product_qty': 1.0,
-                'uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'uom_id': self.uom_dozen.id,
                 'tax_ids': False,
             })],
         })
@@ -331,7 +328,7 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
             'invoice_line_ids': [Command.create({
                 'product_id': self.product_order.id,
                 'quantity': 7.0,
-                'product_uom_id': uom_unit.id,
+                'product_uom_id': self.uom_unit.id,
                 'purchase_line_id': po_line.id,
                 'tax_ids': False,
             })],
@@ -755,7 +752,6 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
     def test_supplier_discounted_price(self):
         """ Check the lower price (discount included) is used.
         """
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         supplierinfo_common_vals = {
             'partner_id': self.partner_a.id,
             'product_id': self.product_order.id,
@@ -798,7 +794,7 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
         # Increase the PO line quantity: it should take another price if min. qty. is reached.
         po_form = Form(po)
         with po_form.order_line.edit(0) as po_line_form:
-            po_line_form.uom_id = uom_dozen
+            po_line_form.uom_id = self.uom_dozen
             po_line_form.product_qty = 3
         po = po_form.save()
         po_line = po.order_line[0]
@@ -1144,13 +1140,12 @@ class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
         """Test that a purchase line with a line of 0 as unit price won't match
         with a non-invoice-lines (not an invoice_line_ids)
         """
-        uom_unit = self.env.ref('uom.product_uom_unit')
         product_order_zero_price = self.env['product.product'].create({
             'name': "A zero price product",
             'standard_price': 0.0,
             'list_price': 0.0,
             'type': 'consu',
-            'uom_id': uom_unit.id,
+            'uom_id': self.uom_unit.id,
             'purchase_method': 'purchase',
             'default_code': 'PROD_ORDER',
             'taxes_id': False,
@@ -1346,7 +1341,7 @@ class TestInvoicePurchaseMatch(TestPurchaseToInvoiceCommon):
         bill_2 = self.init_invoice('in_invoice', partner=self.partner_a, products=[self.product_order_other_price], post=False)
         bill_2.invoice_line_ids.write({
             'discount': 2.0,
-            'product_uom_id': self.env.ref('uom.product_uom_dozen').id,
+            'product_uom_id': self.uom_dozen.id,
         })
         bill_2.action_post()
         self.env['account.move.line'].flush_model()

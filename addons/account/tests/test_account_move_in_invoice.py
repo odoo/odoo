@@ -240,7 +240,7 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
 
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'standard_price': 110.0,
             'supplier_taxes_id': [(6, 0, tax_price_include.ids)],
         })
@@ -299,15 +299,14 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             'amount_total': 230.0,
         })
 
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         with Form(invoice) as move_form:
             with move_form.invoice_line_ids.edit(0) as line_form:
-                line_form.product_uom_id = uom_dozen
+                line_form.product_uom_id = self.uom_dozen
 
         self.assertInvoiceValues(invoice, [
             {
                 'product_id': product.id,
-                'product_uom_id': uom_dozen.id,
+                'product_uom_id': self.uom_dozen.id,
                 'price_unit': 2400.0,
                 'price_subtotal': 2400.0,
                 'price_total': 2760.0,
@@ -380,7 +379,7 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
 
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': self.env.ref('uom.product_uom_unit').id,
+            'uom_id': self.uom_unit.id,
             'standard_price': 110.0,
             'supplier_taxes_id': [(6, 0, tax_price_include_1.ids)],
         })
@@ -439,15 +438,14 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
             'amount_total': 240.0,
         })
 
-        uom_dozen = self.env.ref('uom.product_uom_dozen')
         with Form(invoice) as move_form:
             with move_form.invoice_line_ids.edit(0) as line_form:
-                line_form.product_uom_id = uom_dozen
+                line_form.product_uom_id = self.uom_dozen
 
         self.assertInvoiceValues(invoice, [
             {
                 'product_id': product.id,
-                'product_uom_id': uom_dozen.id,
+                'product_uom_id': self.uom_dozen.id,
                 'price_unit': 2880.0,
                 'price_subtotal': 2400.0,
                 'price_total': 2880.0,
@@ -2600,54 +2598,48 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         ])
 
     def test_purchase_uom_on_vendor_bills(self):
-        uom_gram = self.env.ref('uom.product_uom_gram')
-        uom_kgm = self.env.ref('uom.product_uom_kgm')
-
         # product with different sale and purchase UOM
         product = self.env['product.product'].create({
             'name': 'product',
-            'uom_id': uom_gram.id,
+            'uom_id': self.uom_gram.id,
             'standard_price': 110.0,
             'seller_ids': [Command.create({
                 'partner_id': self.partner_a.id,
-                'uom_id': uom_kgm.id,
+                'uom_id': self.uom_kgm.id,
             })]
         })
         # customer invoice should have sale uom
         invoice = self.init_invoice(move_type='out_invoice', products=[product])
         invoice_uom = invoice.invoice_line_ids[0].product_uom_id
-        self.assertEqual(invoice_uom, uom_gram)
+        self.assertEqual(invoice_uom, self.uom_gram)
         # vendor bill should have seller uom
         bill = self.init_invoice(move_type='in_invoice', products=[product])
         bill_uom = bill.invoice_line_ids[0].product_uom_id
-        self.assertEqual(bill_uom, uom_kgm)
+        self.assertEqual(bill_uom, self.uom_kgm)
 
     def test_vendor_uom_per_company(self):
         """Vendor bill should use correct seller UoM per company."""
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_gram = self.env.ref('uom.product_uom_gram')
-        uom_kgm = self.env.ref('uom.product_uom_kgm')
         other_company = self.setup_other_company()['company']
 
         product = self.env['product.product'].create({
             'name': "Shared Product",
-            'uom_id': uom_kgm.id,
+            'uom_id': self.uom_kgm.id,
             'standard_price': 100.0,
             'seller_ids': [
                 Command.create({
                     'partner_id': self.partner_a.id,
                     'company_id': self.env.company.id,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                 }),
                 Command.create({
                     'partner_id': self.partner_a.id,
                     'company_id': self.env.company.id,
-                    'uom_id': uom_gram.id,
+                    'uom_id': self.uom_gram.id,
                 }),
                 Command.create({
                     'partner_id': self.partner_a.id,
                     'company_id': other_company.id,
-                    'uom_id': uom_kgm.id,
+                    'uom_id': self.uom_kgm.id,
                 }),
             ]
         })
@@ -2655,7 +2647,7 @@ class TestAccountMoveInInvoiceOnchanges(AccountTestInvoicingCommon):
         bill_1 = self.init_invoice(move_type='in_invoice', products=[product])
         self.assertIn(
             bill_1.invoice_line_ids[0].product_uom_id,
-            [uom_unit, uom_gram],
+            [self.uom_unit, self.uom_gram],
             "The selected UoM should be either Unit or Gram for the seller in the bill's company."
         )
 

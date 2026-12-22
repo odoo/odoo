@@ -1521,7 +1521,7 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.limited_product_count', '2')
         uom = self.env['uom.uom'].create({
             'name': 'Random UOM',
-            'relative_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'relative_uom_id': self.uom_unit.id,
         })
         product_one, product_two, product_three = self.env['product.product'].create([{
             'name': "product_one",

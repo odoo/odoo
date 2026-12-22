@@ -463,11 +463,10 @@ class TestSaleStockMargin(TestStockValuationCommon):
         self.assertEqual(sale_order.order_line.filtered(lambda sol: sol.product_id == product2).purchase_price, 10)
 
     def test_avco_different_uom(self):
-        pack_of_6 = self.ref('uom.product_uom_pack_6')
         self.product_avco.write({
                 'standard_price': 1,
                 'list_price': 3,
-                'uom_ids': [pack_of_6],
+                'uom_ids': [self.uom_pack_6.id],
             })
         sale_order = self._create_sale_order()
         sale_order_line = self.env['sale.order.line'].create({
@@ -475,7 +474,7 @@ class TestSaleStockMargin(TestStockValuationCommon):
             'order_id': sale_order.id,
             'product_id': self.product_avco.id,
             'product_uom_qty': 1,
-            'product_uom_id': pack_of_6,
+            'product_uom_id': self.uom_pack_6.id,
         })
         sale_order.action_confirm()
         self.assertEqual(sale_order_line.margin, 12.0)
@@ -491,7 +490,7 @@ class TestSaleStockMargin(TestStockValuationCommon):
         - Validations of deliveries and return pickings proceed without errors.
         - The purchase price on the original sale line remains accurate (unchanged).
         """
-        self.product_avco_auto.uom_id = self.env.ref('uom.product_uom_dozen').id
+        self.product_avco_auto.uom_id = self.uom_dozen.id
         sale_order = self._create_sale_order()
         sale_order_line = self._create_sale_order_line(sale_order, self.product_avco, 1)
         sale_order.action_confirm()

@@ -536,7 +536,7 @@ class TestProgramRules(TestSaleCouponCommon, PaymentCommon):
             order_line=[
                 Command.create({
                     "product_id": self.product_A.id,
-                    "product_uom_id": self.ref("uom.product_uom_dozen"),
+                    "product_uom_id": self.uom_dozen.id,
                     "product_uom_qty": 1,
                 })
             ]

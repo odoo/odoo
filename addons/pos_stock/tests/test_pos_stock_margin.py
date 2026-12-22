@@ -29,7 +29,6 @@ class TestPosStockMargin(CommonPosStockTest):
         }).lot_stock_id
         cls.customer_location = cls.env.ref('stock.stock_location_customers')
         cls.supplier_location = cls.env.ref('stock.stock_location_suppliers')
-        cls.uom_unit = cls.env.ref('uom.product_uom_unit')
 
     def test_fifo_margin_real_time(self):
         """

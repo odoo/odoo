@@ -106,8 +106,6 @@ class CiiImportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
 
     def test_import_invoice_product_uom_and_negative_qty(self):
         tax_20 = self.percent_tax(20.0)
-        uom_unit = self.ref("uom.product_uom_unit")
-        uom_dozen = self.ref("uom.product_uom_dozen")
 
         invoice = self._import_invoice_as_attachment_on(
             test_name='test_import_invoice_product_uom_and_negative_qty',
@@ -122,7 +120,7 @@ class CiiImportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                     'price_unit': 990.0,
                     'tax_ids': tax_20.ids,
                     'discount': 10.0,
-                    'product_uom_id': uom_dozen,
+                    'product_uom_id': self.uom_dozen.id,
                     'price_subtotal': 1782.0,
                 },
                 {
@@ -130,7 +128,7 @@ class CiiImportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                     'price_unit': 100.0,
                     'tax_ids': tax_20.ids,
                     'discount': 0.0,
-                    'product_uom_id': uom_unit,
+                    'product_uom_id': self.uom_unit.id,
                     'price_subtotal': 1000.0,
                 },
                 {
@@ -138,7 +136,7 @@ class CiiImportFacturXFR(TestCiiFacturXCommon, TestUblCiiFRCommon):
                     'price_unit': 100.0,
                     'tax_ids': tax_20.ids,
                     'discount': 0.0,
-                    'product_uom_id': uom_unit,
+                    'product_uom_id': self.uom_unit.id,
                     'price_subtotal': -100.0,
                 },
             ],

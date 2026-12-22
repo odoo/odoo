@@ -166,7 +166,6 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
 
         # Sell and deliver 10 units
         item1 = self.product_id_1
-        uom_unit = self.env.ref('uom.product_uom_unit')
         po1 = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
@@ -174,7 +173,7 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
                     'name': item1.name,
                     'product_id': item1.id,
                     'product_qty': 10,
-                    'uom_id': uom_unit.id,
+                    'uom_id': self.uom_unit.id,
                     'price_unit': 123.0,
                     'date_planned': datetime.today().strftime(DEFAULT_SERVER_DATETIME_FORMAT),
                 }),

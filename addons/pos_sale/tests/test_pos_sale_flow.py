@@ -1176,7 +1176,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
                     'product_id': product_a.id,
                     'name': product_a.name,
                     'product_uom_qty': 1,
-                    'product_uom_id':  self.env.ref('uom.product_uom_dozen').id,
+                    'product_uom_id':  self.uom_dozen.id,
                     'price_unit': product_a.lst_price,
                 })]
         })

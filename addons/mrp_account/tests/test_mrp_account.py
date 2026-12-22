@@ -333,8 +333,8 @@ class TestMrpAccount(TestBomPriceCommon, TestMrpCommon):
     def test_mo_overview_comp_different_uom(self):
         """ Test that the overview takes into account the uom of the component in the price computation
         """
-        self.screw.sudo().uom_id = self.env.ref('uom.product_uom_pack_6')  # setup master-data
-        self.bom_1.sudo().bom_line_ids.filtered(lambda l: l.product_id == self.screw).uom_id = self.env.ref('uom.product_uom_unit')  # setup master-data
+        self.screw.sudo().uom_id = self.uom_pack_6  # setup master-data
+        self.bom_1.sudo().bom_line_ids.filtered(lambda l: l.product_id == self.screw).uom_id = self.uom_unit  # setup master-data
         mo = self._create_mo(self.bom_1, 1)
         overview_values = self.env['report.mrp.report_mo_overview'].get_report_values(mo.id)
         self.assertEqual(round(overview_values['data']['summary']['mo_cost'], 2), 677.08, "718.75 - 50 + 50/6")

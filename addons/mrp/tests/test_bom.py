@@ -591,29 +591,28 @@ class TestBoM(TestMrpCommon):
         """ Simulate a crumble receipt with mrp and open the bom structure
         report and check that data insde are correct.
         """
-        uom_kg = self.env.ref('uom.product_uom_kgm')
         uom_litre = self.env.ref('uom.product_uom_litre')
         crumble = self.env['product.product'].create({
             'name': 'Crumble',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
         })
         butter = self.env['product.product'].create({
             'name': 'Butter',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
             'standard_price': 7.01
         })
         biscuit = self.env['product.product'].create({
             'name': 'Biscuit',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
             'standard_price': 1.5
         })
         bom_form_crumble = Form(self.env['mrp.bom'])
         bom_form_crumble.product_tmpl_id = crumble.product_tmpl_id
         bom_form_crumble.product_qty = 11
-        bom_form_crumble.uom_id = uom_kg
+        bom_form_crumble.uom_id = self.uom_kgm
         bom_crumble = bom_form_crumble.save()
 
         workcenter = self.env['mrp.workcenter'].create({
@@ -625,12 +624,12 @@ class TestBoM(TestMrpCommon):
             'bom_line_ids': [
                 Command.create({
                     'product_id': butter.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 5,
                 }),
                 Command.create({
                     'product_id': biscuit.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 6,
             })],
             'operation_ids': [
@@ -738,7 +737,7 @@ class TestBoM(TestMrpCommon):
                 }),
                 Command.create({
                     'product_id': crumble.id,
-                    'uom_id': uom_kg.id,
+                    'uom_id': self.uom_kgm.id,
                     'product_qty': 5.4,
             })],
             'operation_ids': [

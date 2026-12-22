@@ -52,7 +52,7 @@ class TestUblImportBis3InvoiceBERetrieveProduct(TestUblImportBis3InvoiceBE):
     def test_import_ignored_uom_category_mismatch(self):
         # If the XML UoM category does not match the matched product's UoM
         # category, the product is still matched but the UoM is left empty.
-        product = self._create_product(name='XYZ', uom_id=self.env.ref('uom.product_uom_unit').id)
+        product = self._create_product(name='XYZ', uom_id=self.uom_unit.id)
         invoice = self._import_invoice_as_attachment_on(test_name='test_partial_import_product_uom_category_mismatch')
         self.assertRecordValues(invoice.invoice_line_ids, [{
             'label': 'XYZ',

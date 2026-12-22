@@ -999,9 +999,6 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         self.assertEqual(5, sale_order_line_template_2.project_id.allocated_hours)
 
     def test_onchange_uom_service_product(self):
-        uom_unit = self.env.ref('uom.product_uom_unit')
-        uom_kg = self.env.ref('uom.product_uom_kgm')
-
         # Create product (consumable that will be switch to service)
         product_1 = self.env['product.template'].create([
             {
@@ -1015,7 +1012,7 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
         })
 
         # Initial uom should be unit
-        self.assertEqual([product_1.uom_id.id, product_2.uom_id.id], [uom_unit.id]*2)
+        self.assertEqual([product_1.uom_id.id, product_2.uom_id.id], [self.uom_unit.id] * 2)
         products = [product_1, product_2] #perform the tests for both product and variants
         for product in products:
             # 1. product.template form: [uom: unit] --> change to service --> [uom: hour]
@@ -1027,14 +1024,14 @@ class TestSaleTimesheet(TestCommonSaleTimesheet):
             # 2. product.template form: [uom: kgm] --> change to service --> [uom: hour] --> change to consumable --> [uom: kgm]
             product.write({
                 'type': 'consu',
-                'uom_id': uom_kg.id,
+                'uom_id': self.uom_kgm.id,
             })
             with Form(product, view="sale_timesheet.view_product_timesheet_form") as product_form:
                 product_form.type = 'service'
                 product_form.service_policy = 'delivered_timesheet'
                 self.assertEqual(product_form.uom_id.id, self.uom_hour.id)
                 product_form.type = 'consu'
-                self.assertEqual(product_form.uom_id.id, uom_kg.id)
+                self.assertEqual(product_form.uom_id.id, self.uom_kgm.id)
 
     def test_allocated_hours_copy(self):
         """ This test ensures that the generated project's allocated_hours field is copied from the project template when it is set."""

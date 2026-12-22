@@ -42,7 +42,6 @@ class TestDeliveryCost(DeliveryCommon):
             "child_ids": [Command.create({"name": "Another Customer's Address"})],
         })
         cls.partner_address_13 = cls.partner_4.child_ids
-        cls.product_uom_hour = cls.env.ref("uom.product_uom_hour")
 
     def test_00_delivery_cost(self):
         # In order to test Carrier Cost
@@ -67,7 +66,7 @@ class TestDeliveryCost(DeliveryCommon):
             "sale_ok": True,
             "list_price": 75.0,
             "standard_price": 30.0,
-            "uom_id": self.product_uom_hour.id,
+            "uom_id": self.uom_hour.id,
             "name": "Service",
             "type": "service",
         })

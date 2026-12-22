@@ -37,7 +37,7 @@ class L10nHuEdiTestCommon(AccountTestInvoicingCommon):
         cls.product_service = cls.env['product.product'].create({
             'name': 'Consultancy Service',
             'type': 'service',
-            'uom_id': cls.env.ref('uom.product_uom_hour').id,
+            'uom_id': cls.uom_hour.id,
             'property_account_income_id': cls.company_data['default_account_revenue'].id,
             'property_account_expense_id': cls.company_data['default_account_expense'].id,
         })

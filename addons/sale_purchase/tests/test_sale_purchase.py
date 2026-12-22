@@ -117,7 +117,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
 
     def test_uom_conversion(self):
         """ Test generated PO use the right UoM according to product configuration """
-        self.service_purchase_2.seller_ids.uom_id = self.env.ref('uom.product_uom_unit')
+        self.service_purchase_2.seller_ids.uom_id = self.uom_unit
         self.sale_order_2.action_confirm()
         purchase_line = self.env['purchase.order.line'].search([('sale_line_id', '=', self.sol2_service_purchase_2.id)])  # only one line
 
@@ -509,7 +509,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
         - SO created with 1 dozen → PO = 12 units
         - SO increased to 2 dozen → new PO should be 12 units
         """
-        self.service_purchase_2.seller_ids.uom_id = self.env.ref('uom.product_uom_unit')
+        self.service_purchase_2.seller_ids.uom_id = self.uom_unit
         so = self.env['sale.order'].create({
             'partner_id': self.partner_a.id,
             'order_line': [
@@ -517,7 +517,7 @@ class TestSalePurchase(TestCommonSalePurchaseNoChart):
                     'name': self.service_purchase_2.name,
                     'product_id': self.service_purchase_2.id,
                     'product_uom_qty': 1,
-                    'product_uom_id': self.env.ref('uom.product_uom_dozen').id,
+                    'product_uom_id': self.uom_dozen.id,
                 })
             ],
         })

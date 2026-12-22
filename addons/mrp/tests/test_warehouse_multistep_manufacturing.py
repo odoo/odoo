@@ -376,11 +376,10 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
         """
         self.warehouse_1.manufacture_steps = 'pbm_sam'
 
-        one_unit_uom = self.env.ref('uom.product_uom_unit')
         [two_units_uom, four_units_uom] = self.env['uom.uom'].create([{
             'name': 'x%s' % i,
             'relative_factor': i,
-            'relative_uom_id': one_unit_uom.id,
+            'relative_uom_id': self.uom_unit.id,
         } for i in [2, 4]])
 
         finished_product = self.env['product.product'].create({
@@ -403,7 +402,7 @@ class TestMultistepManufacturingWarehouse(TestMrpCommon):
             'bom_line_ids': [(0, 0, {
                 'product_id': component.id,
                 'product_qty': 1,
-                'uom_id': one_unit_uom.id,
+                'uom_id': self.uom_unit.id,
             })],
             'byproduct_ids': [(0, 0, {
                 'product_id': secondary_product.id,

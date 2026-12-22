@@ -89,10 +89,9 @@ class TestPoSSaleReport(TestPointOfSaleHttpCommon):
         prod_attr = self.env['product.attribute'].create({'name': 'Color', 'create_variant': 'dynamic'})
         prod_attr_values = self.env['product.attribute.value'].create([{'name': color, 'attribute_id': prod_attr.id, 'sequence': 1} for color in colors])
 
-        uom_unit = self.env.ref('uom.product_uom_unit')
         product_template = self.env['product.template'].create({
             'name': 'Sofa',
-            'uom_id': uom_unit.id,
+            'uom_id': self.uom_unit.id,
             'attribute_line_ids': [(0, 0, {
                 'attribute_id': prod_attr.id,
                 'value_ids': [(6, 0, prod_attr_values.ids)]

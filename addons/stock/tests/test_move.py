@@ -6125,11 +6125,10 @@ class TestStockMove(TestStockCommon):
         })
         self.assertEqual(move.uom_id, self.productA.uom_id)
         self.assertEqual(move.move_line_ids.uom_id, self.productA.uom_id)
-        uom_kg = self.env.ref('uom.product_uom_kgm')
         product1 = self.env['product.product'].create({
             'name': 'product1',
             'is_storable': True,
-            'uom_id': uom_kg.id,
+            'uom_id': self.uom_kgm.id,
         })
         move.product_id = product1
         self.assertEqual(move.uom_id, product1.uom_id)
@@ -6472,7 +6471,7 @@ class TestStockMove(TestStockCommon):
             - Move lines are manually removed and added back.
             - The quantity is manually divided into different move lines.
         """
-        self.productA.uom_id = self.env.ref('uom.product_uom_gram')
+        self.productA.uom_id = self.uom_gram
         quant = self.env['stock.quant'].create({
             'product_id': self.productA.id,
             'location_id': self.stock_location.id,
@@ -6481,7 +6480,7 @@ class TestStockMove(TestStockCommon):
         move = self.env['stock.move'].create({
             'product_id': self.productA.id,
             'product_uom_qty': 2,
-            'uom_id': self.env.ref('uom.product_uom_kgm').id,
+            'uom_id': self.uom_kgm.id,
             'location_id': self.stock_location.id,
             'location_dest_id': self.customer_location.id,
         })
@@ -6652,7 +6651,6 @@ class TestStockMove(TestStockCommon):
         Odoo tried to create a new stock.move.line with the difference and then reserved the 0 quantity.
         This test ensure that a move line with a product uom quantity of 0 does not impact the Quants reserved quantity.
         """
-        gram_uom = self.env.ref('uom.product_uom_gram')
         oz_uom = self.env.ref('uom.product_uom_oz')
 
         self.productA.write({'uom_id': oz_uom.id})
@@ -6666,7 +6664,7 @@ class TestStockMove(TestStockCommon):
                 'location_id': self.stock_location.id,
                 'location_dest_id': self.customer_location.id,
                 'product_id': self.productA.id,
-                'uom_id': gram_uom.id,
+                'uom_id': self.uom_gram.id,
                 'product_uom_qty': 150.0,
             })],
         })
@@ -6806,7 +6804,6 @@ class TestStockMove(TestStockCommon):
         - the canceled move still contributes packaging information (ordered quantity)
         The report must not crash and must return consistent aggregated values.
         """
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
         # upodate the quantity of product A
         self.env['stock.quant']._update_available_quantity(self.productA, self.stock_location, 6)
         picking = self.env['stock.picking'].create({
@@ -6817,14 +6814,14 @@ class TestStockMove(TestStockCommon):
                 Command.create({
                     'product_id': self.productA.id,
                     'product_uom_qty': 1,
-                    'uom_id': pack_of_6.id,
+                    'uom_id': self.uom_pack_6.id,
                     'location_id': self.stock_location.id,
                     'location_dest_id': self.customer_location.id,
                 }),
                 Command.create({
                     'product_id': self.productB.id,
                     'product_uom_qty': 1,
-                    'uom_id': pack_of_6.id,
+                    'uom_id': self.uom_pack_6.id,
                     'location_id': self.stock_location.id,
                     'location_dest_id': self.customer_location.id,
                 }),
@@ -6840,8 +6837,8 @@ class TestStockMove(TestStockCommon):
         self.assertEqual(picking.state, 'done')
         aggregate_values = picking.move_line_ids._get_aggregated_product_quantities()
         self.assertEqual(len(aggregate_values), 2)
-        aggregate_val_1 = aggregate_values[f'{self.productA.id}_{self.productA.name}__{pack_of_6.id}_{pack_of_6.id}']
-        aggregate_val_2 = aggregate_values[f'{self.productB.id}_{self.productB.name}__{pack_of_6.id}_{pack_of_6.id}']
+        aggregate_val_1 = aggregate_values[f'{self.productA.id}_{self.productA.name}__{self.uom_pack_6.id}_{self.uom_pack_6.id}']
+        aggregate_val_2 = aggregate_values[f'{self.productB.id}_{self.productB.name}__{self.uom_pack_6.id}_{self.uom_pack_6.id}']
         self.assertEqual(aggregate_val_1['qty_ordered'], 1.0)
         self.assertEqual(aggregate_val_1['quantity'], 1.0)
         self.assertEqual(aggregate_val_1['packaging_qty_ordered'], 1.0)
@@ -6896,7 +6893,6 @@ class TestStockMove(TestStockCommon):
         """
         Test aggregated delivery slip quantities with respect to mixed uoms and packages.
         """
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
         package1, package2 = self.env['stock.package'].create([{'name': 'Pack 1'}, {'name': 'Pack 2'}])
         receipt = self.env['stock.picking'].create({
             'location_id': self.supplier_location.id,
@@ -6905,10 +6901,10 @@ class TestStockMove(TestStockCommon):
             'move_ids': [Command.create({
                 'product_id': self.product.id,
                 'product_uom_qty': 10,
-                'uom_id': pack_of_6.id,
+                'uom_id': self.uom_pack_6.id,
             })],
         })
-        self.assertEqual(receipt.move_ids.packaging_uom_id, pack_of_6)
+        self.assertEqual(receipt.move_ids.packaging_uom_id, self.uom_pack_6)
         receipt.action_confirm()
         receipt.write({
             'move_line_ids': [
@@ -6955,7 +6951,6 @@ class TestStockMove(TestStockCommon):
         report the expected and received quantities on a single line, both in the product's unit
         and in the vendor's packaging unit.
         """
-        pack_of_6 = self.env.ref('uom.product_uom_pack_6')
         receipt = self.env['stock.picking'].create({
             'location_id': self.supplier_location.id,
             'location_dest_id': self.stock_location.id,
@@ -6966,7 +6961,7 @@ class TestStockMove(TestStockCommon):
                 'product_uom_qty': 11.1,
             })],
         })
-        receipt.move_ids.packaging_uom_id = pack_of_6
+        receipt.move_ids.packaging_uom_id = self.uom_pack_6
         receipt.action_confirm()
         # Receiving more than expected adds a second move line for the excess.
         receipt.move_ids.quantity = 13.9

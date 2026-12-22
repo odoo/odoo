@@ -178,14 +178,14 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
             {
                 'product_id': self.place_prdct.id,
                 'price_unit': 30.0,
-                'uom_id': self.uom_units.id,
+                'uom_id': self.uom_unit.id,
                 'product_qty': 10.0,
                 'tax_ids': self.purchase_tax.ids,
                 'discount': 10.0,
             }, {
                 'product_id': self.displace_prdct.id,
                 'price_unit': 30.0,
-                'uom_id': self.uom_units.id,
+                'uom_id': self.uom_unit.id,
                 'product_qty': 50.0,
                 'tax_ids': self.purchase_tax.ids,
                 'discount': 0.0,
@@ -220,13 +220,13 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         so_line_vals = [
             {
                 'product_id': self.place_prdct.id,
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'product_uom_qty': 10.0,
                 'tax_ids': self.sale_tax.ids,
                 'discount': 10.0,
             }, {
                 'product_id': self.displace_prdct.id,
-                'product_uom_id': self.uom_units.id,
+                'product_uom_id': self.uom_unit.id,
                 'product_uom_qty': 50.0,
                 'tax_ids': self.sale_tax.ids,
                 'discount': 0.0,
@@ -263,7 +263,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         po_line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 1100.0,
-            'uom_id': self.uom_dozens.id,
+            'uom_id': self.uom_dozen.id,
             'product_qty': 5.0,
         }]
         xml_attachment = self.get_purchase_xml(po_line_vals)
@@ -282,7 +282,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         so_line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 1100.0,
-            'product_uom_id': self.uom_dozens.id,
+            'product_uom_id': self.uom_dozen.id,
             'product_uom_qty': 5.0,
         }]
         xml_attachment = self.get_sale_xml(so_line_vals)
@@ -298,7 +298,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 80.0,
-            'uom_id': self.uom_dozens.id,
+            'uom_id': self.uom_dozen.id,
         }]
         xml_attachment = self.get_purchase_xml(line_vals)
         self.displace_prdct.active = False
@@ -314,7 +314,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         line_vals = [{
             'product_id': self.displace_prdct.id,
             'price_unit': 80.0,
-            'product_uom_id': self.uom_dozens.id,
+            'product_uom_id': self.uom_dozen.id,
         }]
         xml_attachment = self.get_sale_xml(line_vals)
         self.displace_prdct.active = False
@@ -367,7 +367,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         po_line_vals = [{
             'product_id': self.place_prdct.id,
             'price_unit': 30.0,
-            'uom_id': self.uom_units.id,
+            'uom_id': self.uom_unit.id,
             'product_qty': 10.0,
             'tax_ids': self.purchase_tax.ids,
             'discount': -10.0,
@@ -378,14 +378,14 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertRecordValues(so.order_line, [{
             'price_unit': 50.0,
             'product_uom_qty': 10.0,
-            'product_uom_id': self.uom_units.id,
+            'product_uom_id': self.uom_unit.id,
             'discount': 0.0,
         }])
 
     def test_po_import_line_allowance_charges(self):
         so_line_vals = [{
             'product_id': self.place_prdct.id,
-            'product_uom_id': self.uom_units.id,
+            'product_uom_id': self.uom_unit.id,
             'product_uom_qty': 10.0,
             'tax_ids': self.sale_tax.ids,
             'discount': -10.0,
@@ -396,7 +396,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
         self.assertRecordValues(po.order_line, [{
             'price_unit': 55.0,
             'product_uom_qty': 10.0,
-            'uom_id': self.uom_units.id,
+            'uom_id': self.uom_unit.id,
             'discount': 0.0,
         }])
 

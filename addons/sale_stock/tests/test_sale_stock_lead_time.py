@@ -247,7 +247,7 @@ class TestSaleStockLeadTime(TestSaleStockCommon, ValuationReconciliationTestComm
         order_line = self.env['sale.order.line'].create({
             'product_id': self.test_product_order.id,
             'product_uom_qty': 10,
-            'product_uom_id': self.env.ref('uom.product_uom_unit').id,
+            'product_uom_id': self.uom_unit.id,
             'order_id': order.id,
         })
 

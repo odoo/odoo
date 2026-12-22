@@ -66,10 +66,10 @@ class TestMyDATAPicking(AccountTestInvoicingCommon):
         picking = self._create_mydata_delivery_note(done=False)
         move = picking.move_ids[0]
 
-        move.uom_id = self.env.ref('uom.product_uom_unit')
+        move.uom_id = self.uom_unit
         self.assertEqual(move.l10n_gr_edi_measurement_unit, '1')
 
-        move.uom_id = self.env.ref('uom.product_uom_kgm')
+        move.uom_id = self.uom_kgm
         self.assertEqual(move.l10n_gr_edi_measurement_unit, '2')
 
         move.uom_id = self.env.ref('uom.product_uom_litre')
@@ -85,7 +85,7 @@ class TestMyDATAPicking(AccountTestInvoicingCommon):
         self.assertEqual(move.l10n_gr_edi_measurement_unit, '6')
 
         # uom ton is not valid for myDATA => should be False
-        move.uom_id = self.env.ref('uom.product_uom_ton')
+        move.uom_id = self.uom_ton
         self.assertFalse(move.l10n_gr_edi_measurement_unit)
 
         picking.button_validate()

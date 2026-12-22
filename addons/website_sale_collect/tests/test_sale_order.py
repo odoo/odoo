@@ -156,14 +156,13 @@ class TestSaleOrder(ClickAndCollectCommon):
     def test_insufficient_stock_with_mixed_uom_order_lines(self):
         """Test that the insufficient stock is correctly computed when the order lines
         use different UoMs."""
-        pack_of_6_id = self.ref("uom.product_uom_pack_6")
         # 1 pack of 6 + 5 units = 11 units in the cart
         cart = self._create_in_store_delivery_order(
             order_line=[
                 Command.create({
                     "product_id": self.storable_product.id,
                     "product_uom_qty": 1.0,
-                    "product_uom_id": pack_of_6_id,
+                    "product_uom_id": self.uom_pack_6.id,
                 }),
                 Command.create({
                     "product_id": self.storable_product.id,
@@ -183,7 +182,6 @@ class TestSaleOrder(ClickAndCollectCommon):
     def test_product_in_stock_with_mixed_uom_order_lines_is_available(self):
         """Test that if there is enough stock for all order lines the insufficient stock is
         empty."""
-        pack_of_6_id = self.ref("uom.product_uom_pack_6")
         # 1 pack of 6 + 4 units = 10 units in the cart
         cart = self._create_in_store_delivery_order(
             order_line=[
@@ -195,7 +193,7 @@ class TestSaleOrder(ClickAndCollectCommon):
                 Command.create({
                     "product_id": self.storable_product.id,
                     "product_uom_qty": 1.0,
-                    "product_uom_id": pack_of_6_id,
+                    "product_uom_id": self.uom_pack_6.id,
                 }),
             ]
         )

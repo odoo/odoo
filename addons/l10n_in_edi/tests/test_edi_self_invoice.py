@@ -35,7 +35,7 @@ class TestEdiSelfInvoice(L10nInTestInvoicingCommon):
         cls.product_service = cls.env['product.product'].create({
             'name': "Consulting Service",
             'type': 'service',
-            'uom_id': cls.env.ref('uom.product_uom_unit').id,
+            'uom_id': cls.uom_unit.id,
             'l10n_in_hsn_code': "998311",
         })
 
