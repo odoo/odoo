@@ -1,3 +1,4 @@
+from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
 
@@ -24,6 +25,11 @@ class TestProjectProjectTemplate(TransactionCase):
         self.assertTrue(normal_project.account_id, "A normal project should have a analytic account")
 
     def test_project_created_from_template_to_have_analytic_account(self):
+        # The analytic accounting option creates an analytic account even without timesheets.
+        analytic_accounting_group_id = self.env.ref('analytic.group_analytic_accounting').id
+        self.env.user.group_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.env.ref('base.group_user').implied_ids = [Command.unlink(analytic_accounting_group_id)]
+        self.assertFalse(self.env.user.has_group('analytic.group_analytic_accounting'), "The Analytic Accounting option must be disabled.")
         template_project_timesheet, template_project_no_timesheet = self.env['project.project'].create([
             {
                 "name": "Template Project Timesheet",
