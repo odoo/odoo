@@ -974,6 +974,10 @@ class TransactionCase(BaseCase):
         def metamodel_setattr(model, key, value):
             caller = inspect.currentframe().f_back
             filename = inspect.getsourcefile(caller)
+            if key == '_onchange_methods' and caller.f_code.co_name not in ('_init_constraints_onchanges', '_onchange_methods'):
+                _logger.runbot("%s:%s:%s setting %s.%s to %s", filename, caller.f_lineno, caller.f_code.co_name, model.__name__, key, value, stack_info=True, stacklevel=2)
+                actual_setattr(model, key, value)
+                return
 
             # Normalize path separators for cross-platform compatibility (Windows uses \)
             filename_normalized = filename.replace(os.sep, '/') if filename else ''
@@ -1124,6 +1128,10 @@ class TransactionCase(BaseCase):
         self._savepoint_id = next(savepoint_seq)
         self.cr.execute('SAVEPOINT test_%d' % self._savepoint_id)
         self.addCleanup(self.cr.execute, 'ROLLBACK TO SAVEPOINT test_%d' % self._savepoint_id)
+
+        if ba := self.registry.get('base.automation'):
+            mock_register = self.startPatcher(patch.object(ba, '_register_hook', wraps=ba._register_hook, autospec=True))
+            self.addCleanup(lambda: mock_register.called and ba(self.env, (), ())._unregister_hook())
 
     def check_attrs(self):
         # has to be an instance level method in order to collaboratively
