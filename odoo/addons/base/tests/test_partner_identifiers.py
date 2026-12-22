@@ -255,3 +255,33 @@ class TestPartnerIdentifiers(TransactionCase):
         label = self.partner._get_preferred_legal_entity_identifier_vals()['label']
         self.assertIsInstance(label, str)
         self.assertEqual(label, 'SIRET')
+
+    def _assert_identifier(self, partner, code, value, valid):
+        if valid:
+            partner._set_additional_identifier(code, value)
+        else:
+            with self.assertRaises(ValidationError):
+                partner._set_additional_identifier(code, value)
+
+    def test_pl_identifiers(self):
+        partner = self.env['res.partner'].create({
+            'name': 'PL Partner',
+            'is_company': True,
+            'country_id': self.env.ref('base.pl').id,
+        })
+        for code, value, valid in (
+            ('PL_REGON', '634608854', True),
+            ('PL_REGON', '634-608-854', True),
+            ('PL_REGON', '12345678512347', True),
+            ('PL_REGON', '634608855', False),
+            ('PL_REGON', '12345', False),
+            ('PL_REGON', 'ABCDEFGHI', False),
+            ('PL_KRS', '0000216571', True),
+            ('PL_KRS', '216571', True),
+            ('PL_KRS', '12345678901', False),
+            ('PL_BDO', '000520356', True),
+            ('PL_BDO', '520 356', True),
+            ('PL_BDO', '1234567890', False),
+        ):
+            with self.subTest(code=code, value=value):
+                self._assert_identifier(partner, code, value, valid)

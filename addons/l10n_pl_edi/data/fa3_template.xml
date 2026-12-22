@@ -347,6 +347,22 @@
         </WarunkiTransakcji>
         </t>
       </Fa>
+
+      <!--
+        ======================================================================
+        Stopka (Footer)
+        - Rejestry: the seller's numbers in other Polish registries (KRS, REGON, BDO).
+          Values are stored normalized by the partner identifier validators.
+        ======================================================================
+      -->
+      <Stopka t-if="any(seller_registries.values())">
+        <Rejestry>
+          <PelnaNazwa t-out="seller.name[:256]"/>
+          <KRS t-if="seller_registries['KRS']" t-out="seller_registries['KRS']"/>
+          <REGON t-if="seller_registries['REGON']" t-out="seller_registries['REGON']"/>
+          <BDO t-if="seller_registries['BDO']" t-out="seller_registries['BDO']"/>
+        </Rejestry>
+      </Stopka>
     </Faktura>
   </template>
 </odoo>

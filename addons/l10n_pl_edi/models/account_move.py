@@ -301,6 +301,10 @@ class AccountMove(models.Model):
             'triangular_transaction': '1' if 'Triangular Sale' in invoice_tag_names else '2',
             'prefiks_podatnika': bool({'K_21', 'K_12', 'Triangular Sale'} & invoice_tag_names),
             'reverse_charge': any(invoice_line_vals['P_12'] in ('np II', 'oo') for invoice_line_vals in invoice_lines_vals),
+            'seller_registries': {
+                key: self.company_id.partner_id._get_additional_identifier(f'PL_{key}')
+                for key in ('KRS', 'REGON', 'BDO')
+            },
         }
 
     def _l10n_pl_edi_render_xml(self):

@@ -27,6 +27,10 @@ PK_CN_RE = re.compile(r'\d{13}')
 SG_PEPPOL_PREFIX_RE = re.compile(r'(?P<uen_prefix>SGUEN|SGUXN)|(?P<other_prefix>SGTST|SGGST|[A-Z]{2}UID)')
 # AT TIN: 9-digit
 AT_TIN_RE = re.compile(r'\d{9}')
+# PL BDO: up to 9 digits
+PL_BDO_RE = re.compile(r'\d{1,9}')
+# PL KRS: up to 10 digits (left-padded to 10)
+PL_KRS_RE = re.compile(r'\d{1,10}')
 
 
 # ===========================================================
@@ -136,3 +140,26 @@ def hr_en_validate(number):
         return hr_oib.validate(number)
     except ValidationError:
         return ean.validate(number)
+
+
+def _pl_compact(value):
+    """Strip the spaces and dashes users often type (e.g. '634-608-854')."""
+    return re.sub(r'[\s-]', '', value)
+
+
+def pl_krs_validate(value):
+    """Normalize and validate a Polish KRS number (no checksum). Shorter numbers are
+    left-padded with zeros so the result is always exactly 10 digits."""
+    value = _pl_compact(value)
+    if not PL_KRS_RE.fullmatch(value):
+        raise InvalidFormat()
+    return value.zfill(10)
+
+
+def pl_bdo_validate(value):
+    """Normalize and validate a Polish BDO number (at most 9 digits, no checksum),
+    left-padded with zeros to 9 digits."""
+    value = _pl_compact(value)
+    if not PL_BDO_RE.fullmatch(value):
+        raise InvalidFormat()
+    return value.zfill(9)
