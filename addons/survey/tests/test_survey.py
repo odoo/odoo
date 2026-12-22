@@ -56,6 +56,14 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
             self.assertEqual(survey_1_new_question.allowed_triggering_question_ids.ids, survey_1.question_ids.ids)
             self.assertEqual(survey_2_new_question.allowed_triggering_question_ids.ids, survey_2.question_ids.ids)
 
+        with self.subTest('Question placed before one of its triggers'):
+            survey_1_q_3 = survey_1.question_ids[2]
+            survey_1_q_3.triggering_answer_ids = (survey_1_q_1 | survey_1_q_2).suggested_answer_ids[::2]
+            self.assertFalse(survey_1_q_3.is_placed_before_trigger)
+            survey_1_q_1.sequence = 20
+            survey_1_q_3.invalidate_recordset(['is_placed_before_trigger'])
+            self.assertTrue(survey_1_q_3.is_placed_before_trigger)
+
     def test_answer_attempts_count(self):
         """ As 'attempts_number' and 'attempts_count' are computed using raw SQL queries, let us
         test the results. """
@@ -88,6 +96,11 @@ class TestSurveyInternals(common.TestSurveyCommon, MailCase):
 
         self.assertEqual(fourth_attempt['attempts_number'], 4)
         self.assertEqual(fourth_attempt['attempts_count'], 4)
+
+        retake_values = {'survey': test_survey, 'answer': all_attempts[-1]}
+        self.assertNotIn('Retry', self.env['ir.qweb']._render('survey.survey_button_retake', retake_values))
+        test_survey.attempts_limit = 5
+        self.assertIn('Retry', self.env['ir.qweb']._render('survey.survey_button_retake', retake_values))
 
     @freeze_time("2020-02-15 18:00")
     @users('survey_manager')

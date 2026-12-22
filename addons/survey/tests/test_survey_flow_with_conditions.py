@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from lxml import html
+
 from odoo.addons.survey.tests import common
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
@@ -145,3 +147,45 @@ class TestSurveyFlowWithConditions(common.TestSurveyCommon, HttpCase):
         user_inputs.invalidate_recordset()
         self.assertEqual(round(user_inputs.scoring_percentage), 67, "Four right answers out of six questions asked.")
         self.assertFalse(user_inputs.scoring_success)
+
+    def test_conditional_question_on_next_page(self):
+        survey = self.env['survey.survey'].create({
+            'title': 'Survey',
+            'access_mode': 'public',
+            'questions_layout': 'page_per_section',
+            'users_can_go_back': True,
+        })
+        page_0, page_1 = self.env['survey.question'].create([{
+            'title': title,
+            'survey_id': survey.id,
+            'sequence': sequence,
+            'is_page': True,
+            'question_type': False,
+        } for title, sequence in (('First page', 1), ('Second page', 10))])
+        q01 = self._add_question(
+            page_0, 'Question 1', 'simple_choice', sequence=2, constr_mandatory=False, survey_id=survey.id,
+            labels=[{'value': 'Answer 1'}, {'value': 'Answer 2'}])
+        q02 = self._add_question(
+            page_1, 'Question 2', 'simple_choice', sequence=11, constr_mandatory=False, survey_id=survey.id,
+            labels=[{'value': 'Answer 1'}, {'value': 'Answer 2'}])
+        q03 = self._add_question(
+            page_1, 'Question 3', 'numerical_box', sequence=12, constr_mandatory=False, survey_id=survey.id,
+            triggering_answer_ids=q01.suggested_answer_ids[0] | q02.suggested_answer_ids[0])
+
+        self._access_start(survey)
+        answer_token = self.env['survey.user_input'].search([('survey_id', '=', survey.id)]).access_token
+        csrf_token = self._find_csrf_token(self._access_page(survey, answer_token).text)
+        self._access_begin(survey, answer_token)
+
+        def q03_classes():
+            page = html.fromstring(self._access_page(survey, answer_token).text)
+            return page.get_element_by_id(str(q03.id)).classes
+
+        self._answer_page(page_0, {q01: q01.suggested_answer_ids[0]}, answer_token, csrf_token)
+        self.assertNotIn('d-none', q03_classes())
+
+        self._access_submit(survey, answer_token, {
+            'page_id': page_1.id, 'csrf_token': csrf_token, 'token': answer_token, 'previous_page_id': page_0.id,
+        })
+        self._answer_page(page_0, {q01: q01.suggested_answer_ids[1]}, answer_token, csrf_token)
+        self.assertIn('d-none', q03_classes())

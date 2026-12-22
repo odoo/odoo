@@ -104,8 +104,12 @@ sent mails with personal token for the invitation of the survey.
             'survey/static/tests/tours/*.js',
         ],
         'web.assets_unit_tests': [
+            'survey/static/src/utils.js',
+            'survey/static/src/js/survey_preload_image_mixin.js',
+            'survey/static/src/interactions/survey_form.js',
             'survey/static/tests/components/*.test.js',
             'survey/static/tests/fields/*.test.js',
+            'survey/static/tests/interactions/*.test.js',
         ],
         'web.assets_frontend': [
             'survey/static/src/js/tours/survey_tour.js',
