@@ -126,7 +126,9 @@ export class AccountLabelTextField extends ListTextField {
     }
 
     async updateMany2XProduct(record) {
-        await this.props.record.update({ product_id: { id: record.id } });
+        await this.props.record.update({
+            product_id: { id: record.id, display_name: record.display_name },
+        });
     }
 
     async onLabelInput() {

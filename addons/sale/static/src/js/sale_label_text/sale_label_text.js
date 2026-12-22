@@ -37,7 +37,9 @@ export class SaleLabelTextField extends AccountLabelTextField {
 
     async updateMany2XProduct(record) {
         const wasCombo = this.isCombo;
-        const updateValues = { product_template_id: { id: record.id } };
+        const updateValues = {
+            product_template_id: { id: record.id, display_name: record.display_name },
+        };
         if (wasCombo) {
             updateValues.selected_combo_items = "[]";
         }

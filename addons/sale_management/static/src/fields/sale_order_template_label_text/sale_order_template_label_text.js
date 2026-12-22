@@ -36,7 +36,9 @@ export class SaleOrderTemplateLabelTextField extends AccountLabelTextField {
     }
 
     async updateMany2XProduct(record) {
-        await this.props.record.update({ product_template_id: { id: record.id } });
+        await this.props.record.update({
+            product_template_id: { id: record.id, display_name: record.display_name },
+        });
         if (!this.props.record.data.product_template_id) {
             return;
         }
