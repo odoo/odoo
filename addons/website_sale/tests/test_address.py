@@ -179,6 +179,22 @@ class TestCheckoutAddress(WebsiteSaleCommon):
                 "Public user edited billing (the partner itself) shouldn't modify its company.",
             )
 
+    def test_public_user_new_address_does_not_notify_salesperson(self):
+        """The website salesperson is set on the new partner without being notified."""
+        self.website.salesperson_id = self.user_internal
+        so = self._create_so(partner_id=self.public_partner.id)
+
+        with self.mock_request(sale_order_id=so.id) as req:
+            req.httprequest.method = "POST"
+            self.WebsiteSaleController.shop_address_submit(**self.default_address_values)
+
+        self.assertEqual(so.partner_id.user_id, self.user_internal)
+        self.assertFalse(self.env["mail.message"].search([
+            ("model", "=", "res.partner"),
+            ("res_id", "=", so.partner_id.id),
+            ("message_type", "=", "user_notification"),
+        ]))
+
     def test_03_carrier_rate_on_shipping_address_change(self):
         """Test that when a shipping address is changed the price of delivery is recalculated
         and updated on the order.
