@@ -142,25 +142,6 @@ registry.category("web_tour.tours").add("EWalletProgramTour2", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("PosLoyaltyPointsEwallet", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            PosLoyalty.eWalletButtonState({ highlighted: false }),
-            ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.eWalletButtonState({
-                highlighted: true,
-                text: getEWalletText("Pay"),
-                click: true,
-            }),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "90.00"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("EWalletLoyaltyHistory", {
     steps: () =>
         [

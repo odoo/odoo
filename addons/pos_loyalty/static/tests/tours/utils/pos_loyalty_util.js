@@ -41,9 +41,6 @@ export function claimReward(rewardName) {
         },
     ];
 }
-export function unselectPartner() {
-    return [{ trigger: ".unselect-tag", run: "click" }];
-}
 export function clickDiscountButton() {
     return [
         ...ProductScreen.clickControlButtonMore(),
@@ -60,12 +57,6 @@ export function hasRewardLine(rewardName, amount, qty) {
         productName: rewardName,
         price: amount,
         quantity: qty,
-    });
-}
-export function doesNotHaveRewardLine(rewardName) {
-    return Order.doesNotHaveLine({
-        withClass: ".fst-italic",
-        productName: rewardName,
     });
 }
 export function orderTotalIs(total_str) {
@@ -106,35 +97,11 @@ export function eWalletButtonState({ highlighted, text = "eWallet", click = fals
     }
     return steps;
 }
-export function customerIs(name) {
-    return [
-        {
-            trigger: `.product-screen .set-partner:contains("${name}")`,
-        },
-    ];
-}
-export function isPointsDisplayed(isDisplayed) {
-    return [
-        {
-            trigger: isDisplayed
-                ? ".loyalty-points-title"
-                : "body:not(:has(.loyalty-points-title))",
-        },
-    ];
-}
 export function pointsAwardedAre(points_str) {
     return [
         {
             content: "loyalty points awarded " + points_str,
             trigger: '.loyalty-points-won:contains("' + points_str + '")',
-        },
-    ];
-}
-export function pointsTotalIs(points_str) {
-    return [
-        {
-            content: "loyalty points total " + points_str,
-            trigger: '.loyalty-points-total:contains("' + points_str + '")',
         },
     ];
 }
@@ -238,23 +205,4 @@ export function clickPhysicalGiftCard(code = "Sell physical gift card?") {
             run: "click",
         },
     ];
-}
-
-export function checkPartnerPoints(name, points) {
-    return [
-        ...ProductScreen.clickPartnerButton(),
-        {
-            content: `Check '${name}' has ${points} Reward Points`,
-            trigger: `.partner-list .partner-line:contains(${name}) .partner-line-balance:contains(${points} Reward Point(s))`,
-        },
-    ];
-}
-
-export function isMoreControlButtonActive(active) {
-    return {
-        content: "More control button is " + (active ? "active" : "not active"),
-        trigger: active
-            ? ".control-buttons .more-btn.active"
-            : ".control-buttons:not(:has(.more-btn.active))",
-    };
 }

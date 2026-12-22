@@ -394,3 +394,28 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         self.assertEqual(sum(refund_history.mapped('used')), 35.0)
         self.assertEqual(sum(refund_history.mapped('issued')), 75.0)
         self.assertEqual(card.points, 160.0)
+
+    def test_receipt_loyalty_points_summary(self):
+        program = self._create_loyalty_program(
+            rule_vals={'product_ids': self.whiteboard_pen_product.ids, 'reward_point_mode': 'unit'},
+            reward_vals={
+                'reward_type': 'product',
+                'reward_product_id': self.whiteboard_pen_product.id,
+                'required_points': 4,
+            },
+        )
+        order = self._create_order([
+            self._line(self.whiteboard_pen_product, 4, 5),
+            self._line(
+                self.whiteboard_pen_product, 1, 0,
+                is_reward_line=True, reward_id=program.reward_ids.id,
+            ),
+        ])
+
+        extra_data = order.order_receipt_generate_data()['extra_data']
+        self.assertEqual(extra_data['loyalties'], [
+            {'name': program.portal_point_name, 'type': 'Won:', 'points': 4},
+            {'name': program.portal_point_name, 'type': 'Spent:', 'points': 4},
+            {'name': program.portal_point_name, 'type': 'Balance:', 'points': 0},
+        ])
+        self.assertEqual(extra_data['total_item_count'], 4)

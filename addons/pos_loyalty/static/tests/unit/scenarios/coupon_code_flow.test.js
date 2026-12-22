@@ -616,3 +616,216 @@ test("[Old Tour] test_order_reward_product_tax_included_included", async () => {
 test("[Old Tour] test_order_reward_product_tax_included_excluded", async () => {
     await setupTaxModeRewardFlow({ priceInclude: false, applicability: "order" });
 });
+
+async function setupBasicTourPrograms(couponPoints) {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const tax10 = MockServer.env["account.tax"].create({
+        name: "10%",
+        amount: 10,
+        amount_type: "percent",
+        price_include: false,
+        include_base_amount: false,
+        is_base_affected: true,
+        has_negative_factor: false,
+        children_tax_ids: [],
+        company_id: 250,
+        sequence: 1,
+        tax_group_id: 1,
+        fiscal_position_ids: [],
+    });
+    const product = (name, list_price, taxes_id = []) =>
+        Utils.createPosProduct({ name, list_price, taxes_id }).productId;
+    const pen = product("Whiteboard Pen", 3.2);
+    const magneticBoard = product("Magnetic Board", 1.98);
+    const deskOrganizer = product("Desk Organizer", 5.1);
+    product("Letter Tray", 4.8, [tax10]);
+    product("Monitor Stand", 3.19);
+
+    Utils.createLoyaltyProgram({
+        programValues: { name: "Promo Code Program", trigger: "with_code" },
+        ruleValues: [{ code: "promocode" }],
+        rewardValues: [
+            {
+                description: "50% on specific products",
+                discount: 50,
+                discount_mode: "percent",
+                discount_applicability: "specific",
+                discount_product_ids: [pen, magneticBoard, deskOrganizer],
+                is_global_discount: false,
+            },
+        ],
+    });
+    Utils.createLoyaltyProgram({
+        programValues: { name: "Auto Promo Program - Cheapest Product" },
+        rewardValues: [
+            {
+                description: "90% on the cheapest product",
+                discount: 90,
+                discount_mode: "percent",
+                discount_applicability: "cheapest",
+                is_global_discount: false,
+            },
+        ],
+    });
+    const { programId: nextOrderProgram } = Utils.createLoyaltyProgram({
+        programValues: { name: "Auto Promo Program - Global Discount", applies_on: "future" },
+        rewardValues: [
+            {
+                description: "10% on your order",
+                discount: 10,
+                discount_mode: "percent",
+                discount_applicability: "order",
+            },
+        ],
+    });
+    const { programId: couponProgram } = Utils.createLoyaltyProgram({
+        programValues: {
+            name: "Coupon Program - Buy 3 Take 2 Free Product",
+            program_type: "coupons",
+            trigger: "with_code",
+        },
+        ruleValues: [
+            {
+                product_ids: [deskOrganizer],
+                reward_point_mode: "unit",
+                minimum_qty: 3,
+                mode: "auto",
+            },
+        ],
+        rewardValues: [
+            {
+                description: "Free Product - Desk Organizer",
+                reward_type: "product",
+                reward_product_id: deskOrganizer,
+                required_points: 1.5,
+                is_global_discount: false,
+            },
+        ],
+    });
+    for (const [code, points] of Object.entries(couponPoints)) {
+        Utils.createLoyaltyCard({ code, points, program_id: couponProgram });
+    }
+    for (const code of ["123456", "345678", "567890", "098765"]) {
+        Utils.createLoyaltyCard({ code, points: 1, program_id: nextOrderProgram });
+    }
+    return setupAndMountPosApp({ use_pricelist: false });
+}
+
+async function selectDeskOrganizerLine(store) {
+    const line = store.getOrder().getSelectedOrderline();
+    if (!line || line.is_reward_line) {
+        await Utils.clickOrderline("Desk Organizer");
+    }
+    expect(store.getOrder().getSelectedOrderline().is_reward_line).not.toBe(true);
+}
+
+async function removeRewardLine(name) {
+    await Utils.selectRewardOrderline(name);
+    await Utils.sendBufferKeys("Backspace");
+}
+
+test.tags("desktop");
+test("[Old Tour] PosLoyaltyTour1: cheapest, coupon and specific discounts", async () => {
+    const store = await setupBasicTourPrograms({ 1234: 4.5, 5678: 4.5 });
+
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 5 });
+    await Utils.waitForOrderTotal(store, 13.12, "5 pens, 90% off one");
+    Utils.expectRewardLine("90% on the cheapest product", "-2.88");
+    await Utils.finalizeOrder("Cash", "20");
+
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 6 });
+    await Utils.waitForOrderTotal(store, 16.32, "6 pens, 90% off one");
+    await removeRewardLine("90% on the cheapest product");
+    await Utils.waitForOrderTotal(store, 19.2, "the removed reward stays out");
+    await Utils.finalizeOrder("Cash", "20");
+
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 9 });
+    Utils.expectRewardLine("90% on the cheapest product", "-4.59");
+    await removeRewardLine("90% on the cheapest product");
+    await Utils.waitForOrderTotal(store, 45.9, "9 desk organizers");
+    await Utils.enterCode("invalid_code");
+    await waitFor('.o_notification:contains("invalid_code")');
+    await Utils.enterCode("1234");
+    Utils.expectRewardLine("Free Product - Desk Organizer", "0.00", "3");
+    await Utils.finalizeOrder("Cash", "50");
+
+    await Utils.addOrderlineFromProductScreen("Letter Tray", { quantity: 4 });
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 9 });
+    await Utils.waitForOrderTotal(store, 62.43, "trays and organizers, 90% off one");
+    Utils.expectRewardLine("90% on the cheapest product", "-4.59");
+    await Utils.enterCode("5678");
+    Utils.expectRewardLine("Free Product - Desk Organizer", "0.00", "3");
+    Utils.expectOrderTotal("62.43");
+    await removeRewardLine("Free Product");
+    Utils.expectNoRewardLine("Free Product");
+    await Utils.waitForOrderTotal(store, 62.43, "the free products cost nothing");
+    await Utils.finalizeOrder("Cash", "90");
+
+    await Utils.addOrderlineFromProductScreen("Magnetic Board", { quantity: 10 });
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 3 });
+    await Utils.addOrderlineFromProductScreen("Letter Tray", { quantity: 4 });
+    await Utils.waitForOrderTotal(store, 54.44, "mixed order, 90% off one");
+    Utils.expectRewardLine("90% on the cheapest product", "-1.78");
+    await Utils.enterCode("promocode");
+    await Utils.waitForOrderTotal(store, 37.78, "50% on specific products");
+    Utils.expectRewardLine("50% on specific products", "-16.66");
+});
+
+test.tags("desktop");
+test("[Old Tour] PosLoyaltyTour2: next order coupons with the other programs", async () => {
+    const store = await setupBasicTourPrograms({ 5678: 6, 1357: 3 });
+
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 10 });
+    Utils.expectRewardLine("on the cheapest product", "-4.59");
+    await Utils.addOrderlineFromProductScreen("Letter Tray", { quantity: 4 });
+    Utils.expectRewardLine("on the cheapest product", "-4.59");
+    await Utils.enterCode("123456");
+    await Utils.waitForOrderTotal(store, 60.78, "global discount on top of the cheapest one");
+    Utils.expectRewardLine("10% on your order", "-4.64");
+    Utils.expectRewardLine("10% on your order", "-2.11");
+    await Utils.finalizeOrder("Cash", "70");
+
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 11 });
+    await Utils.waitForOrderTotal(store, 51.51, "11 organizers, 90% off one");
+    await Utils.enterCode("345678");
+    Utils.expectRewardLine("10% on your order", "-5.15");
+    await Utils.enterCode("5678");
+    Utils.expectRewardLine("Free Product - Desk Organizer", "0.00", "4");
+    Utils.expectRewardLine("90% on the cheapest product", "-4.59");
+    await selectDeskOrganizerLine(store);
+    await Utils.sendBufferKeys("Backspace", "Backspace", "1", "8");
+    await Utils.waitForOrderTotal(store, 78.49, "18 organizers, still 4 free");
+    Utils.expectRewardLine("10% on your order", "-8.72");
+    Utils.expectRewardLine("Free Product - Desk Organizer", "0.00", "4");
+    await Utils.enterCode("5678");
+    Utils.expectOrderTotal("78.49");
+    await Utils.finalizeOrder("Cash", "80");
+
+    await Utils.addOrderlineFromProductScreen("Desk Organizer", { quantity: 6 });
+    await removeRewardLine("90% on the cheapest product");
+    await Utils.enterCode("promocode");
+    Utils.expectRewardLine("50% on specific products", "-15.30");
+    await Utils.enterCode("1357");
+    Utils.expectRewardLine("Free Product - Desk Organizer", "0.00");
+    await selectDeskOrganizerLine(store);
+    await Utils.sendBufferKeys("4");
+    await Utils.waitForOrderTotal(store, 10.2, "4 organizers, 2 free, half off");
+    Utils.expectRewardLine("50% on specific products", "-10.20");
+    await Utils.finalizeOrder("Cash", "20");
+
+    await Utils.addOrderlineFromProductScreen("Monitor Stand", { quantity: 6 });
+    await Utils.enterCode("098765");
+    await Utils.waitForOrderTotal(store, 14.64, "cheapest and global discounts");
+    Utils.expectRewardLine("90% on the cheapest product", "-2.87");
+    Utils.expectRewardLine("10% on your order", "-1.63");
+    await removeRewardLine("90% on the cheapest product");
+    await Utils.waitForOrderTotal(store, 17.23, "global discount alone");
+    Utils.expectRewardLine("10% on your order", "-1.91");
+    await Utils.claimReward("90% on the cheapest product");
+    await Utils.waitForOrderTotal(store, 14.64, "cheapest discount claimed back");
+    Utils.expectRewardLine("90% on the cheapest product", "-2.87");
+    await removeRewardLine("10% on your order");
+    await Utils.waitForOrderTotal(store, 16.27, "cheapest discount alone");
+});

@@ -1,9 +1,12 @@
 import { test, describe, expect } from "@odoo/hoot";
 import { tick } from "@odoo/hoot-mock";
+import { makeMockServer } from "@web/../tests/web_test_helpers";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import {
     addProductLineToOrder,
+    createLoyaltyCard,
+    createLoyaltyProgram,
     deactivateAllProgramsExcept,
 } from "@pos_loyalty/../tests/unit/utils";
 
@@ -383,6 +386,153 @@ describe("pos.order - loyalty", () => {
 
         order.setPricelist(models["product.pricelist"].get(1));
         expect(hasRewardLine()).toBe(true);
+    });
+
+    test("money points count other programs' discounts in the rule domain", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(3);
+        // Program 8 is an auto 100% cheapest discount, restricted to pricelist 1.
+        order.setPricelist(models["product.pricelist"].get(1));
+
+        await addProductLineToOrder(store, order, {
+            productId: 60,
+            templateId: 60,
+            price_unit: 100,
+        });
+        await addProductLineToOrder(store, order, {
+            productId: 61,
+            templateId: 60,
+            price_unit: 10,
+        });
+        await store.updateRewards();
+        await tick();
+        const rewardLines = order.getOrderlines().filter((line) => line.is_reward_line);
+        expect(rewardLines.map((line) => [line.reward_id.id, line.prices.total_included])).toEqual([
+            [4, -10],
+        ]);
+        expect(program.getEarnedPoints(order)).toBe(100);
+
+        rule.any_product = false;
+        rule.valid_product_ids = [
+            models["product.product"].get(60),
+            models["product.product"].get(61),
+        ];
+        expect(program.getEarnedPoints(order)).toBe(110);
+    });
+
+    test("money points don't count gift card payments", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(3);
+        order.disabled_program_ids = [8];
+
+        await addProductLineToOrder(store, order, {
+            productId: 60,
+            templateId: 60,
+            price_unit: 100,
+        });
+        // Card 3 is a gift card of program 3, whose reward 5 is the payment.
+        await store.applyCode("CARD003");
+        await store.updateRewards();
+        await tick();
+        const rewardLines = order.getOrderlines().filter((line) => line.is_reward_line);
+        expect(
+            rewardLines.map((line) => [
+                line.reward_id.id,
+                line.card_id.id,
+                line.prices.total_included,
+            ])
+        ).toEqual([[5, 3, -100]]);
+        expect(program.getEarnedPoints(order)).toBe(100);
+    });
+
+    test("money points don't count eWallet payments", async () => {
+        await makeMockServer();
+        const { programId: eWalletProgramId, rewardIds } = createLoyaltyProgram({
+            programValues: {
+                program_type: "ewallet",
+                applies_on: "future",
+                is_payment_program: true,
+                is_nominative: true,
+            },
+            rewardValues: [{ discount: 1, discount_mode: "per_point", is_global_discount: false }],
+        });
+        const eWalletCardId = createLoyaltyCard({
+            code: "EW-3",
+            partner_id: 3,
+            program_id: eWalletProgramId,
+            points: 50,
+        });
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(3);
+        order.disabled_program_ids = [8];
+
+        await addProductLineToOrder(store, order, {
+            productId: 60,
+            templateId: 60,
+            price_unit: 100,
+        });
+        await store.applyCode("EW-3");
+        await store.updateRewards();
+        await tick();
+        const rewardLines = order.getOrderlines().filter((line) => line.is_reward_line);
+        expect(
+            rewardLines.map((line) => [
+                line.reward_id.id,
+                line.card_id.id,
+                line.prices.total_included,
+            ])
+        ).toEqual([[rewardIds[0], eWalletCardId, -50]]);
+        expect(program.getEarnedPoints(order)).toBe(100);
+    });
+
+    test("reward lines don't count toward a rule's minimum quantity", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        const rule = models["loyalty.rule"].get(1);
+        rule.reward_point_mode = "money";
+        rule.minimum_qty = 5;
+        const program = models["loyalty.program"].get(1);
+        order.partner_id = models["res.partner"].get(1);
+        order.disabled_program_ids = [8];
+
+        const productLine = await addProductLineToOrder(store, order, {
+            productId: 60,
+            templateId: 60,
+            qty: 2,
+        });
+        // Reward 3 is a free pen at 1 point each; partner 1's card holds 3 points for it.
+        order.active_rewards.push({ reward_id: 3 });
+        await store.updateRewards();
+        await tick();
+        const rewardLines = () =>
+            order
+                .getOrderlines()
+                .filter((line) => line.is_reward_line)
+                .map((line) => [line.reward_id.id, line.qty, line.prices.total_included]);
+        expect(rewardLines()).toEqual([[3, 3, 0]]);
+        expect(program.getEarnedPoints(order)).toBe(0);
+
+        productLine.setQuantity(5);
+        await store.updateRewards();
+        await tick();
+        expect(rewardLines()).toEqual([[3, 3, 0]]);
+        expect(program.getEarnedPoints(order)).toBe(50);
     });
 
     test("a usage-limited program is neither applied nor offered once its usage is reached", async () => {

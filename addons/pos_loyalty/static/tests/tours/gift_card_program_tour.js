@@ -45,25 +45,6 @@ registry.category("web_tour.tours").add("GiftCardProgramTwoCardsTour", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("PosLoyaltyPointsGiftcard", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Gift Card", "1", "50", "50"),
-            PosLoyalty.createManualGiftCard("044123456", 50),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("AAAA"),
-            ProductScreen.addOrderline("product_a", "1"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.pointsAwardedAre("100"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("PhysicalGiftCardProgramSaleTour", {
     steps: () =>
         [
