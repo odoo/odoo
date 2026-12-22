@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.addons.survey.tests import common
 from odoo.tests import tagged
 from odoo.tests.common import HttpCase
@@ -24,6 +25,7 @@ class TestSurveyFlow(common.TestSurveyCommon, HttpCase):
             survey = self.env['survey.survey'].create({
                 'title': 'Public Survey for Tarte Al Djotte',
                 'access_mode': 'public',
+                'lang_ids': [Command.set(self.env.ref('base.lang_en').ids)],
                 'users_login_required': False,
                 'questions_layout': 'page_per_section',
             })
@@ -84,6 +86,7 @@ class TestSurveyFlow(common.TestSurveyCommon, HttpCase):
         r = self._access_page(survey, answer_token)
         self.assertResponse(r, 200)
         self.assertAnswer(answers, 'new', self.env['survey.question'])
+        self.assertIn('o_survey_lang_selector d-none', r.text)
         csrf_token = self._find_csrf_token(r.text)
 
         r = self._access_begin(survey, answer_token)

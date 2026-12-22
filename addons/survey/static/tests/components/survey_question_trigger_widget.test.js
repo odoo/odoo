@@ -1,7 +1,14 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
 import { expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
-import { contains, defineModels, fields, models, mountView } from "@web/../tests/web_test_helpers";
+import {
+    contains,
+    defineModels,
+    fields,
+    models,
+    mountView,
+    onRpc,
+} from "@web/../tests/web_test_helpers";
 
 class Survey extends models.Model {
     question_and_page_ids = fields.One2many({ relation: "survey_question" });
@@ -80,7 +87,7 @@ test("dynamic rendering of surveyQuestionTriggerError rows", async () => {
         resId: 1,
         arch: `
             <form>
-                <field name="question_and_page_ids">
+                <field name="question_and_page_ids" widget="question_page_one2many">
                     <list>
                         <field name="sequence" widget="handle"/>
                         <field name="title"/>
@@ -138,4 +145,8 @@ test("dynamic rendering of surveyQuestionTriggerError rows", async () => {
         'Displayed if "Question 1: Answer 1".',
         { message: "Trigger tooltip should be back to 'Displayed if \"Question 1: Answer 1\".'." }
     );
+
+    onRpc("web_save", () => expect.step("web_save"));
+    await contains(`${firstDataRow} .o_list_record_remove`).click();
+    await expect.waitForSteps(["web_save"]);
 });
