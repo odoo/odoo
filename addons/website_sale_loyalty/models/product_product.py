@@ -35,19 +35,15 @@ class ProductProduct(models.Model):
 
     def _get_product_placeholder_filename(self):
         """Override of `product` to set a default image for reward products."""
-        if self._is_reward_discount_product():
-            if (
-                self
-                .env["loyalty.reward"]
-                .sudo()
-                .search_count(
-                    [
-                        ("program_type", "=", "gift_card"),
-                        ("discount_line_product_id", "=", self.id),
-                    ],
-                    limit=1,
-                )
-            ):
-                return "loyalty/static/img/gift_card.png"
-            return "loyalty/static/img/discount_placeholder_thumbnail.png"
-        return super()._get_product_placeholder_filename()
+        # In sudo mode to allow eCommerce customers/public users to see the reward product
+        reward = (
+            self
+            .env["loyalty.reward"]
+            .sudo()
+            .search([("discount_line_product_id", "=", self.id)], limit=1)
+        )
+        if not reward:
+            return super()._get_product_placeholder_filename()
+        if reward.program_type == "gift_card":
+            return "loyalty/static/img/gift_card.png"
+        return "loyalty/static/img/discount_placeholder_thumbnail.png"
