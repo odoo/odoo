@@ -76,20 +76,32 @@ class AccountEDIProxyUser(models.Model):
             move = moves_by_uuid.get(source_uuid)
             if not move:
                 continue
-            attachment = self._create_peppol_attachment(content)
-            attachment.write({
-                'name': f"{content['document_type']}_{attachment.name}",
-                'res_model': 'account.move',
-                'res_id': move.id,
-            })
-            move.with_context(no_new_invoice=True).message_post(
-                body="Tax Data Document (TDD) fetched.",
-                attachment_ids=attachment.ids,
-                message_type='comment',
-                subtype_xmlid='mail.mt_note',
-            )
-            move.l10n_sk_tdd_attachment_id = attachment.id
+            self._l10n_sk_attach_tax_data_document(move, content)
             if move.peppol_move_state != 'error':
                 error = content.get('error')
                 if error and error.get('code') != 702:
                     move._message_log(body=self._peppol_get_message_status_error_body(move, error))
+
+    def _l10n_sk_attach_tax_data_document(self, move, content):
+        attachment = self._create_peppol_attachment(content)
+        attachment.write({
+            'name': f"{content['document_type']}_{attachment.name}",
+            'res_model': 'account.move',
+            'res_id': move.id,
+        })
+        move.with_context(no_new_invoice=True).message_post(
+            body="Tax Data Document (TDD) fetched.",
+            attachment_ids=attachment.ids,
+            message_type='comment',
+            subtype_xmlid='mail.mt_note',
+        )
+        move.l10n_sk_tdd_attachment_id = attachment.id
+
+    def _peppol_process_messages_status(self, messages, uuid_to_record):
+        # EXTENDS 'account_peppol'
+        # The message of an invoice that is only reported is the TDD itself, so its status comes with the document.
+        for uuid, content in messages.items():
+            move = uuid_to_record[uuid]
+            if content.get('document_type') == 'TaxData' and content.get('document') and not move.l10n_sk_tdd_attachment_id:
+                self._l10n_sk_attach_tax_data_document(move, content)
+        return super()._peppol_process_messages_status(messages, uuid_to_record)
