@@ -63,16 +63,6 @@ def resolve_mro(model: BaseModel, name: str, predicate) -> list[typing.Any]:
     return result
 
 
-def _method_caller(name: str) -> Callable[..., typing.Any]:
-    """ Return a function that calls the method ``name`` on the recordset given
-    as first argument, with the remaining arguments.
-    """
-    def call_method(records, /, *args, **kw):
-        return getattr(records, name)(*args, **kw)
-    call_method.__name__ = call_method.__qualname__ = name
-    return call_method
-
-
 def _resolve_field_method(attr: str, *, values_allowed: bool = False) -> functools.cached_property:
     """ Return a cached property ``determine__{attr}`` for a field class.  Its
     value is a callable taking records as first argument for the attribute
@@ -95,21 +85,20 @@ def _resolve_field_method(attr: str, *, values_allowed: bool = False) -> functoo
             return None
         if isinstance(value, str):
             name = value
-            if field._shareable:
-                method = _method_caller(name)
-            else:
-                def method(self, /, *args, **kw):
-                    assert isinstance(self, _models.BaseModel)
-                    func = getattr(type(self), name)
-                    setattr(field, determinant, func)
-                    return func(self, *args, **kw)
+
+            def method(records, /, *args, **kw):
+                assert isinstance(records, _models.BaseModel)
+                return getattr(records, name)(*args, **kw)
+
+            method.__name__ = method.__qualname__ = name
         elif callable(value):
-            method, name = value, getattr(value, '__name__', '')
+            name = getattr(value, '__name__', '')
+            method = value
         elif values_allowed:
             return None
         else:
             raise TypeError(f"{field}: {attr}={value!r} must be a callable or a method name")
-        if name.startswith('__'):
+        if '__' in name:
             raise TypeError(f"{field}: {attr}={value!r} cannot be a private method")
         return method
 
