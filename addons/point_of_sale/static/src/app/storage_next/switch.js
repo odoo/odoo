@@ -15,7 +15,7 @@ import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
 import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
 import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
-import { prepareOrderTables } from "@point_of_sale/app/storage_next/flows/orders";
+import { OrderStorage, prepareOrderTables } from "@point_of_sale/app/storage_next/flows/orders";
 
 /**
  * An object with the shape of the legacy IndexedDB store, which stores nothing.
@@ -88,8 +88,29 @@ patch(PosDataPlugin.prototype, {
                     );
                     return null;
                 });
+            // The records of the orders, written once their tables are ready
+            this.orderStorage = new OrderStorage({
+                models: this.models,
+                ready: Promise.all([this.storage, this.storageTables]).then(([storage, tables]) =>
+                    tables ? storage : null
+                ),
+            });
+            this.orderStorage.start();
         }
         return result;
+    },
+    /**
+     * Writes now every record of the orders (asked at key moments).
+     *
+     * @returns {Promise<Object<string, Object[]>>} the records written, by model
+     */
+    async synchronizeLocalDataInIndexedDB() {
+        if (getStorageEngine() !== "new") {
+            return super.synchronizeLocalDataInIndexedDB(...arguments);
+        }
+        // Asked at key moments (an order paid offline, the export of the local data...): every
+        // record of the orders is written now, and the caller waits for it
+        return this.orderStorage?.flushAll() ?? {};
     },
     async initIndexedDB() {
         if (getStorageEngine() !== "new") {

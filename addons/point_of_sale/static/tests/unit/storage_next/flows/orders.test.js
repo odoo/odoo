@@ -1,8 +1,15 @@
 import { describe, expect, test } from "@odoo/hoot";
+import { advanceTime, tick } from "@odoo/hoot-mock";
+import { patch } from "@web/core/utils/patch";
 import {
     getOrderModels,
+    ORDER_MODELS,
+    OrderStorage,
     prepareOrderTables,
+    serializeRecord,
     UI_STATE_COLUMN,
+    RETRY_DELAY,
+    WRITE_DELAY,
 } from "@point_of_sale/app/storage_next/flows/orders";
 
 describe.current.tags("headless");
@@ -74,4 +81,273 @@ test("sent to the worker as one sync_models request", async () => {
     };
     await prepareOrderTables(storage, RELATIONS);
     expect.verifySteps(["sync_models: pos.order, pos.order.line, product.attribute.custom.value"]);
+});
+
+/** A model of the PoS, as OrderStorage uses it: records by id, and their events */
+class FakeModel {
+    constructor() {
+        this.records = new Map();
+        this.listeners = { create: [], update: [], delete: [] };
+    }
+    addEventListener(event, callback) {
+        this.listeners[event].push(callback);
+    }
+    get(id) {
+        return this.records.get(id);
+    }
+    getAll() {
+        return [...this.records.values()];
+    }
+    create(record) {
+        this.records.set(record.id, record);
+        this.listeners.create.forEach((callback) => callback({ ids: [record.id] }));
+        return record;
+    }
+    update(record) {
+        this.listeners.update.forEach((callback) => callback({ id: record.id }));
+    }
+    delete(record) {
+        this.records.delete(record.id);
+        this.listeners.delete.forEach((callback) => callback({ id: record.id, key: record.uuid }));
+    }
+    /** As related_models once the record is synced: its id becomes the one of the server */
+    sync(record, serverId) {
+        this.records.delete(record.id);
+        record.id = serverId;
+        this.records.set(serverId, record);
+        this.update(record);
+    }
+}
+
+/** A record of the PoS, as far as the orders flow uses it: its values, raw ones, state of UI */
+function makeRecord(id, values, uiState = null) {
+    const record = { id, uuid: `uuid-${id}`, ...values };
+    record.raw = { id, uuid: record.uuid, ...values.raw };
+    record.serializeState = () => uiState;
+    return record;
+}
+
+/** The order models, and a storage that records what it is asked to write */
+function setup() {
+    const models = Object.fromEntries(ORDER_MODELS.map(({ name }) => [name, new FakeModel()]));
+    const storage = {
+        request: async (op, { writes, deletes }) => {
+            const summary = (changes, mapper) =>
+                Object.entries(changes)
+                    .map(([model, items]) => `${model}: ${items.map(mapper).join(" ")}`)
+                    .join(", ");
+            expect.step(
+                `${op} | writes ${summary(writes, (record) => record.uuid)} | deletes ${summary(
+                    deletes,
+                    (uuid) => uuid
+                )}`
+            );
+            return { written: 0, deleted: 0 };
+        },
+    };
+    const orderStorage = new OrderStorage({ models, ready: Promise.resolve(storage) });
+    orderStorage.start();
+    return { models, orderStorage };
+}
+
+const draft = (id) => makeRecord(id, { finalized: false, isUnsyncedPaid: false, state: "draft" });
+
+test("a burst of changes is one write, WRITE_DELAY ms after the last one", async () => {
+    const { models } = setup();
+    const order = models["pos.order"].create(draft(1));
+    const line = models["pos.order.line"].create(makeRecord(10, { order_id: order }));
+    await advanceTime(WRITE_DELAY - 1);
+    models["pos.order.line"].update(line);
+    await advanceTime(WRITE_DELAY - 1);
+    expect.verifySteps([]);
+    await advanceTime(1);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes pos.order: uuid-1, pos.order.line: uuid-10 | deletes ",
+    ]);
+});
+
+test("a deleted record is deleted, a record created and deleted before a write is not sent", async () => {
+    const { models } = setup();
+    const order = models["pos.order"].create(draft(1));
+    const kept = models["pos.order.line"].create(makeRecord(10, { order_id: order }));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes pos.order: uuid-1, pos.order.line: uuid-10 | deletes ",
+    ]);
+
+    models["pos.order.line"].delete(kept);
+    const brief = models["pos.order.line"].create(makeRecord(11, { order_id: order }));
+    models["pos.order.line"].delete(brief);
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes  | deletes pos.order.line: uuid-10"]);
+});
+
+test("an order leaves the local database once finalized and synced, or cancelled; its records follow it", async () => {
+    const { models } = setup();
+    const unsyncedPaid = models["pos.order"].create(
+        makeRecord(1, { finalized: true, isUnsyncedPaid: true, state: "paid" })
+    );
+    const synced = models["pos.order"].create(draft(2));
+    const line = models["pos.order.line"].create(makeRecord(20, { order_id: synced }));
+    const payment = models["pos.payment"].create(makeRecord(30, { pos_order_id: synced }));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes pos.order: uuid-1 uuid-2, pos.order.line: uuid-20, pos.payment: uuid-30 | deletes ",
+    ]);
+
+    // Paid and synced: the order, its line and its payment leave
+    Object.assign(synced, { finalized: true, isUnsyncedPaid: false, state: "paid" });
+    models["pos.order"].update(synced);
+    models["pos.order.line"].update(line);
+    models["pos.payment"].update(payment);
+    // Paid but not sent yet: kept, as a draft would be
+    models["pos.order"].update(unsyncedPaid);
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes pos.order: uuid-1 | deletes pos.order: uuid-2, pos.order.line: uuid-20, pos.payment: uuid-30",
+    ]);
+
+    // Cancelled from the start: never written, so nothing to delete either
+    models["pos.order"].create(makeRecord(3, { state: "cancel" }));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([]);
+
+    // Written, then cancelled: deleted
+    const later = models["pos.order"].create(draft(4));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes pos.order: uuid-4 | deletes "]);
+    later.state = "cancel";
+    models["pos.order"].update(later);
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes  | deletes pos.order: uuid-4"]);
+});
+
+test("a synced order leaves the local database, though its id is now the one of the server", async () => {
+    const { models } = setup();
+    // Created by the register: its id in memory is its uuid
+    const order = models["pos.order"].create(
+        Object.assign(draft("x"), { id: "uuid-x", uuid: "uuid-x" })
+    );
+    const line = models["pos.order.line"].create(
+        Object.assign(makeRecord("y", { order_id: order }), { id: "uuid-y", uuid: "uuid-y" })
+    );
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes pos.order: uuid-x, pos.order.line: uuid-y | deletes ",
+    ]);
+
+    // Paid and synced: the server gives them its ids
+    Object.assign(order, { finalized: true, isUnsyncedPaid: false, state: "paid" });
+    models["pos.order"].sync(order, 501);
+    models["pos.order.line"].sync(line, 601);
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps([
+        "write_records | writes  | deletes pos.order: uuid-x, pos.order.line: uuid-y",
+    ]);
+
+    // Synced, then deleted from memory before the next write: deleted too
+    const other = models["pos.order"].create(
+        Object.assign(draft("z"), { id: "uuid-z", uuid: "uuid-z" })
+    );
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes pos.order: uuid-z | deletes "]);
+    models["pos.order"].sync(other, 502);
+    models["pos.order"].delete(other);
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes  | deletes pos.order: uuid-z"]);
+});
+
+test("a record is written with its raw values and the state of its interface", () => {
+    const record = makeRecord(
+        5,
+        { raw: { qty: 2, order_id: 1, tax_ids: new Set([3, 7]), note: { a: 1 } } },
+        { selected: true }
+    );
+    expect(serializeRecord(record)).toEqual({
+        id: 5,
+        uuid: "uuid-5",
+        qty: 2,
+        order_id: 1,
+        tax_ids: [3, 7],
+        note: { a: 1 },
+        [UI_STATE_COLUMN]: '{"selected":true}',
+    });
+    expect(serializeRecord(makeRecord(6, { raw: {} }))[UI_STATE_COLUMN]).toBe(null);
+});
+
+test("forced write: every record of the orders, now, and the caller waits for it", async () => {
+    const { models, orderStorage } = setup();
+    models["pos.order"].create(draft(1));
+    await advanceTime(WRITE_DELAY);
+    await tick();
+    expect.verifySteps(["write_records | writes pos.order: uuid-1 | deletes "]);
+
+    // No event (e.g. only its state of interface changed): written anyway
+    const written = await orderStorage.flushAll();
+    expect(Object.keys(written)).toEqual(["pos.order"]);
+    expect.verifySteps(["write_records | writes pos.order: uuid-1 | deletes "]);
+});
+
+test("a failed write is reported, and the next ones still go", async () => {
+    const models = Object.fromEntries(ORDER_MODELS.map(({ name }) => [name, new FakeModel()]));
+    let fail = true;
+    const storage = {
+        request: async () => {
+            if (fail) {
+                fail = false;
+                throw new Error("worker gone");
+            }
+            expect.step("written");
+        },
+    };
+    patch(console, { warn: (message) => expect.step(message) });
+    const orderStorage = new OrderStorage({ models, ready: Promise.resolve(storage) });
+    orderStorage.start();
+    models["pos.order"].create(draft(1));
+    await orderStorage.flush();
+    models["pos.order"].create(draft(2));
+    await orderStorage.flush();
+    expect.verifySteps([
+        "[PoS storage: new] The changes of the orders could not be written:",
+        "written",
+    ]);
+});
+
+test("the records of a failed write are tried again one by one, a refused one holds no other", async () => {
+    patch(console, { warn: () => {} });
+    const models = Object.fromEntries(ORDER_MODELS.map(({ name }) => [name, new FakeModel()]));
+    const storage = {
+        request: async (op, { writes, deletes }) => {
+            const uuids = (writes["pos.order"] || []).map((order) => order.uuid);
+            if (uuids.includes("uuid-1")) {
+                throw new Error("refused");
+            }
+            expect.step(`writes ${uuids} deletes ${deletes["pos.order"] || ""}`);
+        },
+    };
+    const orderStorage = new OrderStorage({
+        models,
+        ready: Promise.resolve(storage),
+        getRelations: () => ({}),
+    });
+    orderStorage.start();
+    models["pos.order"].create(draft(1));
+    models["pos.order"].create(draft(2));
+    await orderStorage.flush();
+    expect.verifySteps([]);
+    await advanceTime(RETRY_DELAY);
+    await orderStorage.flush();
+    expect.verifySteps(["writes uuid-2 deletes "]);
 });

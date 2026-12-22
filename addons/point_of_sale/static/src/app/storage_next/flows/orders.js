@@ -2,7 +2,9 @@
  * Flow of the orders: the records created by the register (orders, their lines and
  * payments...) are kept in the local database until the server has them.
  *
- * 3-1: their tables, built from the fields the server announces.
+ * - their tables, built from the fields the server announces (prepareOrderTables);
+ * - their writes (OrderStorage): only what changed, sent in one transaction, without reading
+ *   anything back.
  */
 
 /**
@@ -57,4 +59,277 @@ export function getOrderModels(relations) {
  */
 export function prepareOrderTables(storage, relations) {
     return storage.request("sync_models", { models: getOrderModels(relations) });
+}
+
+/** ms after the last change before writing, so that a burst of scans is one write */
+export const WRITE_DELAY = 300;
+/** ms before the records of a failed write are tried again */
+export const RETRY_DELAY = 10_000;
+/** The worker does not run any more: no write can succeed until the page is reloaded */
+const STOPPED = new Set(["worker_failed", "closed"]);
+
+/**
+ * Whether the local database keeps an order. As the legacy storage does: an order leaves it
+ * once it is finalized and synced, or cancelled. (The legacy rule also tests the session of
+ * the order, through a field pos.order does not have: that test never applies.)
+ */
+function keepsOrder(order) {
+    if (!order) {
+        return true;
+    }
+    return !((order.finalized && !order.isUnsyncedPaid) || order.state === "cancel");
+}
+
+/** Whether the local database keeps a record: the records of an order follow it */
+const KEEPS = {
+    "pos.order": (order) => keepsOrder(order),
+    "pos.order.line": (line) => keepsOrder(line.order_id),
+    "pos.payment": (payment) => keepsOrder(payment.pos_order_id),
+    "product.attribute.custom.value": (value) => keepsOrder(value.pos_order_line_id?.order_id),
+    "pos.prep.order": (prepOrder) => Boolean(prepOrder.pos_order_id),
+    "pos.prep.line": (prepLine) => Boolean(prepLine.prep_order_id),
+};
+
+/** A copy of a value of a record that can cross postMessage (records hold proxies, Sets) */
+function plain(value) {
+    if (value instanceof Set) {
+        return Array.from(value);
+    }
+    if (value && typeof value === "object") {
+        return JSON.parse(JSON.stringify(Array.isArray(value) ? Array.from(value) : value));
+    }
+    return value;
+}
+
+/**
+ * A record as its table keeps it: its raw values (a many2one is an id, a x2many the list of
+ * its ids) and the state of its interface.
+ *
+ * @param {Object} record a record of the models of the PoS
+ * @returns {Object} the values by column
+ */
+export function serializeRecord(record) {
+    const serialized = {};
+    for (const [field, value] of Object.entries(record.raw)) {
+        serialized[field] = plain(value);
+    }
+    const state = record.serializeState();
+    serialized[UI_STATE_COLUMN] = state ? JSON.stringify(state) : null;
+    return serialized;
+}
+
+/**
+ * Keeps the records of the orders in the local database: the changes of the models are
+ * noted, and written WRITE_DELAY ms after the last one, one write at a time.
+ */
+export class OrderStorage {
+    /**
+     * @param {Object} params
+     * @param {Object} params.models the models of the PoS (PosDataPlugin.models)
+     * @param {Promise<?import("../client/storage_client").StorageClient>} params.ready the
+     *     storage, once the tables of the orders are prepared; null: nothing is written
+     */
+    constructor({ models, ready }) {
+        this.models = models;
+        this.ready = ready;
+        this._changed = new Map(); // model -> ids (in memory) of the records changed
+        this._deleted = new Map(); // model -> uuids of the records deleted
+        // model -> uuids of the records written, to delete them. By uuid: the id of a record
+        // in memory changes once synced (its uuid, then the id given by the server)
+        this._written = new Map();
+        this._uuidById = new Map(); // model -> Map(id in memory -> uuid), kept up to date
+        this._failed = { changed: new Map(), deleted: new Map() }; // of the failed writes
+        this._timer = null;
+        this._retryTimer = null;
+        this._writing = Promise.resolve();
+    }
+
+    /** Follows the changes of the order models */
+    start() {
+        for (const { name } of ORDER_MODELS) {
+            const model = this.models[name];
+            if (!model) {
+                continue;
+            }
+            this._written.set(name, new Set());
+            this._uuidById.set(name, new Map());
+            model.addEventListener("create", ({ ids }) =>
+                ids.forEach((id) => this.markChanged(name, id))
+            );
+            model.addEventListener("update", ({ id }) => this.markChanged(name, id));
+            model.addEventListener("delete", ({ id, key }) => this.markDeleted(name, id, key));
+        }
+        // Closing the page: what is noted is sent, without waiting (the worker may stop first)
+        window.addEventListener("pagehide", () => {
+            this.flush();
+            this._retry();
+        });
+    }
+
+    /**
+     * Notes a record to write.
+     *
+     * @param {string} model
+     * @param {number|string} id the id of the record in memory
+     */
+    markChanged(model, id) {
+        // Its uuid now: once deleted from memory, the record cannot tell it any more
+        const uuid = this.models[model].get(id)?.uuid;
+        if (uuid) {
+            this._uuidById.get(model)?.set(id, uuid);
+            this._deleted.get(model)?.delete(uuid);
+            this._failed.deleted.get(model)?.delete(uuid);
+        }
+        this._note(this._changed, model, id);
+        this._schedule();
+    }
+
+    /**
+     * Notes a record to delete.
+     *
+     * @param {string} model
+     * @param {number|string} id the id of the record in memory
+     * @param {number|string} [key] its key, as the delete event gives it: its uuid for most
+     *     of the order models
+     */
+    markDeleted(model, id, key) {
+        this._changed.get(model)?.delete(id);
+        const uuid = this._uuidById.get(model)?.get(id) ?? key;
+        if (uuid !== undefined) {
+            this._note(this._deleted, model, uuid);
+        }
+        this._schedule();
+    }
+
+    /**
+     * Writes what is noted now. One write at a time: what changes meanwhile goes to the next.
+     *
+     * @returns {Promise<Object<string, Object[]>>} the records written, by model
+     */
+    flush() {
+        clearTimeout(this._timer);
+        this._timer = null;
+        const { _changed: changed, _deleted: deleted } = this;
+        this._changed = new Map();
+        this._deleted = new Map();
+        return this._send(changed, deleted);
+    }
+
+    /** Sends these notes in one write; if it fails, their records are tried again later */
+    _send(changed, deleted) {
+        const changes = this._takeChanges(changed, deleted);
+        // Never rejects (nobody waits for the delayed writes): a failed write is reported,
+        // and does not stop the next ones
+        this._writing = this._writing.then(() =>
+            this._write(changes).catch((error) => {
+                console.warn(
+                    "[PoS storage: new] The changes of the orders could not be written:",
+                    error
+                );
+                this._keepFailed(changed, changes.deletes);
+                if (!STOPPED.has(error.code)) {
+                    this._retryTimer ??= setTimeout(() => this._retry(), RETRY_DELAY);
+                }
+                return {};
+            })
+        );
+        return this._writing;
+    }
+
+    /** Notes what a failed write held, but what was written again since */
+    _keepFailed(changed, deletes) {
+        for (const [model, ids] of changed) {
+            ids.forEach((id) => this._note(this._failed.changed, model, id));
+        }
+        for (const [model, uuids] of Object.entries(deletes)) {
+            const written = this._written.get(model);
+            for (const uuid of uuids.filter((uuid) => !written.has(uuid))) {
+                written.add(uuid);
+                this._note(this._failed.deleted, model, uuid);
+            }
+        }
+    }
+
+    /** Tries the failed writes again, one record at a time: one refused holds no other back */
+    _retry() {
+        clearTimeout(this._retryTimer);
+        this._retryTimer = null;
+        const { changed, deleted } = this._failed;
+        this._failed = { changed: new Map(), deleted: new Map() };
+        for (const [model, ids] of changed) {
+            ids.forEach((id) => this._send(new Map([[model, new Set([id])]]), new Map()));
+        }
+        for (const [model, uuids] of deleted) {
+            uuids.forEach((uuid) => this._send(new Map(), new Map([[model, new Set([uuid])]])));
+        }
+    }
+
+    /**
+     * Writes every record of the orders now (the PoS asks for it at key moments, e.g. once
+     * an order is paid): also the ones whose state of interface changed without any event.
+     *
+     * @returns {Promise<Object<string, Object[]>>} the records written, by model
+     */
+    flushAll() {
+        for (const name of this._written.keys()) {
+            for (const record of this.models[name].getAll()) {
+                this.markChanged(name, record.id);
+            }
+        }
+        return this.flush();
+    }
+
+    /** Adds an id or a uuid to the notes of a model */
+    _note(map, model, id) {
+        if (!map.has(model)) {
+            map.set(model, new Set());
+        }
+        map.get(model).add(id);
+    }
+
+    /** Writes WRITE_DELAY ms after the last change */
+    _schedule() {
+        clearTimeout(this._timer);
+        this._timer = setTimeout(() => this.flush(), WRITE_DELAY);
+    }
+
+    /** What to send for these notes: written if still kept, deleted otherwise */
+    _takeChanges(changed, deleted) {
+        const writes = {};
+        const deletes = {};
+        // Only a record written before: nothing to delete otherwise
+        const addDelete = (model, uuid) => {
+            if (this._written.get(model)?.delete(uuid)) {
+                (deletes[model] ||= []).push(uuid);
+            }
+        };
+        for (const [model, ids] of changed) {
+            for (const id of ids) {
+                const record = this.models[model].get(id);
+                if (record && KEEPS[model](record)) {
+                    (writes[model] ||= []).push(serializeRecord(record));
+                    this._written.get(model).add(record.uuid);
+                } else if (record) {
+                    // e.g. an order synced: its id is now the one of the server
+                    addDelete(model, record.uuid);
+                }
+            }
+        }
+        for (const [model, uuids] of deleted) {
+            uuids.forEach((uuid) => addDelete(model, uuid));
+        }
+        return { writes, deletes };
+    }
+
+    /** Sends one write to the worker, if there is anything to write */
+    async _write({ writes, deletes }) {
+        if (!Object.keys(writes).length && !Object.keys(deletes).length) {
+            return {};
+        }
+        const storage = await this.ready;
+        if (storage) {
+            await storage.request("write_records", { writes, deletes });
+        }
+        return writes;
+    }
 }

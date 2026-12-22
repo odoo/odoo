@@ -37,6 +37,7 @@ STORAGE_FILES = [
     'lib/index.mjs',
     'lib/sqlite3.wasm',
     'worker/db_worker.js',
+    'worker/records.js',
     'worker/schema.js',
     'worker/sqlite.js',
     'protocol/endpoint.js',
