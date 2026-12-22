@@ -2,7 +2,11 @@
  * Starts the storage worker of the register, in "new" mode, when the PoS loads.
  */
 import { _t } from "@web/core/l10n/translation";
-import { startStorage } from "@point_of_sale/app/storage_next/client/storage_client";
+import {
+    getWorkerUrl,
+    startStorage,
+    WORKER_URL,
+} from "@point_of_sale/app/storage_next/client/storage_client";
 
 const CONSOLE_STYLE = "color: #b26b00; font-weight: bold";
 /**
@@ -18,10 +22,12 @@ export const RETRY_DURATION = 2000;
  * @param {Object} params
  * @param {string} params.db name of the Odoo database
  * @param {number} params.config id of the pos.config
+ * @param {string[]} [params.files] the URLs of the storage files (odoo.storage_files)
  * @param {Object} params.notification the notification service
  * @returns {Promise<?import("./storage_client").StorageClient>} null when it could not start
  */
-export async function startRegisterStorage({ db, config, notification }) {
+export async function startRegisterStorage({ db, config, files = [], notification }) {
+    precacheStorageFiles({ db, config, files });
     const start = performance.now();
     let error;
     for (let waited = 0; ; waited += RETRY_DELAY) {
@@ -57,6 +63,27 @@ export async function startRegisterStorage({ db, config, notification }) {
         sticky: true,
     });
     return null;
+}
+
+/**
+ * Asks the PoS service worker to keep the files of the worker, as the PoS does for its
+ * bundle: the page that installs the service worker is not controlled by it, so without
+ * this, the worker would only start offline from the second load of the register on.
+ *
+ * @param {Object} params
+ * @param {string} params.db name of the Odoo database
+ * @param {number} params.config id of the pos.config
+ * @param {string[]} params.files URLs of the storage files (odoo.storage_files)
+ * @param {ServiceWorkerContainer} [serviceWorker]
+ */
+export function precacheStorageFiles(
+    { db, config, files },
+    serviceWorker = navigator.serviceWorker
+) {
+    const urlsToCache = files.map((url) =>
+        url === WORKER_URL ? getWorkerUrl({ db, config }) : url
+    );
+    serviceWorker?.ready.then((registration) => registration.active?.postMessage({ urlsToCache }));
 }
 
 /** The message of the notification, for the cashier, of this error of the storage */

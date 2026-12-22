@@ -75,7 +75,11 @@ page /pos/ui/<config>
 ```
 
 Everything is under `/pos/`, the scope of the PoS service worker: it keeps a copy of each
-file, so the worker also starts offline. A worker served from `/web/assets/` or from a
+file, so the worker also starts offline. As the page that installs the service worker is not
+controlled by it, the page also gives it the list of these files to keep (`odoo.storage_files`,
+from `STORAGE_FILES` in `controllers/storage.py`, which a test checks against the files the
+route serves), as the PoS does for its bundle: the worker starts offline from the first load
+of a register on. A worker served from `/web/assets/` or from a
 module's `/static/` would be out of that scope.
 
 `/pos/storage/check` runs the same worker on a test database, without any PoS session: it

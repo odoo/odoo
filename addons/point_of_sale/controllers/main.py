@@ -9,6 +9,7 @@ from odoo.http import request
 from odoo.http.session import touch
 from odoo.tools import format_amount, file_open
 from odoo.addons.account.controllers.portal import PortalAccount
+from odoo.addons.point_of_sale.controllers.storage import get_storage_files
 from odoo.exceptions import UserError
 from datetime import timedelta, datetime
 
@@ -109,6 +110,8 @@ class PosController(PortalAccount):
             'urls_to_cache': json.dumps(pos_config._get_url_to_cache(request.session.debug)),
             'is_restaurant': pos_config.module_pos_restaurant,
             'storage_engine': storage_engine if storage_engine in ('legacy', 'new') else 'legacy',
+            # Kept by the service worker in "new" mode (?pos_storage= can choose it in the page)
+            'storage_files': get_storage_files(),
         }
         response = request.render('point_of_sale.index', context)
         response.headers['Cache-Control'] = 'no-store'

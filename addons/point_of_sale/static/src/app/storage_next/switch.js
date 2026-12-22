@@ -70,6 +70,7 @@ patch(PosDataPlugin.prototype, {
             this.storage = startRegisterStorage({
                 db: odoo.info.db,
                 config: odoo.pos_config_id,
+                files: odoo.storage_files || [],
                 notification: this.notification,
             });
         }

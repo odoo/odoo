@@ -1,8 +1,17 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from pathlib import Path
+
 import odoo
 from odoo.tests import HttpCase
+from odoo.tools import file_path
 
+from odoo.addons.point_of_sale.controllers.storage import (
+    STORAGE_FILE_NAME,
+    STORAGE_FILES,
+    STORAGE_FOLDERS,
+    get_storage_files,
+)
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
@@ -24,6 +33,32 @@ class TestPosStorageFiles(HttpCase):
                 self.assertEqual(response.headers['X-Content-Type-Options'], 'nosniff')
                 self.assertIn("'wasm-unsafe-eval'", response.headers['Content-Security-Policy'])
                 self.assertTrue(response.content)
+
+    def test_storage_files_written_out(self):
+        """ STORAGE_FILES is every file the route serves: a file added to a folder of the
+        storage must be added to it too, or it would be missing offline """
+        served = set()
+        for folder, (addon_path, names) in STORAGE_FOLDERS.items():
+            for path in Path(file_path(addon_path)).iterdir():
+                if (names is not None and path.name in names) or (names is None and STORAGE_FILE_NAME.fullmatch(path.name)):
+                    served.add(f'{folder}/{path.name}')
+        self.assertEqual(set(STORAGE_FILES), served)
+
+    def test_storage_files(self):
+        """ What the service worker keeps: what the route serves, and nothing else """
+        files = get_storage_files()
+        for url in (
+            '/pos/storage/lib/index.mjs',
+            '/pos/storage/lib/sqlite3.wasm',
+            '/pos/storage/worker/db_worker.js',
+            '/pos/storage/worker/schema.js',
+            '/pos/storage/protocol/endpoint.js',
+        ):
+            self.assertIn(url, files)
+        self.assertNotIn('/pos/storage/lib/LICENSE.md', files)
+        for url in files:
+            with self.subTest(url=url):
+                self.assertEqual(self.url_open(url, allow_redirects=False).status_code, 200)
 
     def test_revalidates_with_etag(self):
         response = self.url_open('/pos/storage/lib/index.mjs')
@@ -290,6 +325,27 @@ POS_STORAGE_JS = """
     const directory = `.pos-storage/${odoo.info.db}/${odoo.pos_config_id}`;
     if (status.directory !== directory || status.schemaVersion !== storage.info.schema.version) {
         throw new Error(`status: ${JSON.stringify(status)}, info: ${JSON.stringify(storage.info)}`);
+    }
+
+    // First load of the register: the page is not controlled by the service worker yet, the
+    // files of the worker are kept all the same, for it to start offline from now on
+    const worker = `/pos/storage/worker/db_worker.js?db=${odoo.info.db}&config=${odoo.pos_config_id}`;
+    const expected = odoo.storage_files.map((url) => (url.endsWith("/db_worker.js") ? worker : url));
+    let missing;
+    for (let wait = 0; wait <= 20000; wait += 200) {
+        const cache = await caches.open("odoo-pos-cache");
+        const kept = (await cache.keys()).map((request) => {
+            const url = new URL(request.url);
+            return url.pathname + url.search;
+        });
+        missing = expected.filter((url) => !kept.includes(url));
+        if (!missing.length) {
+            break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    if (navigator.serviceWorker.controller || missing.length || expected.length < 7) {
+        throw new Error(`controlled: ${!!navigator.serviceWorker.controller}, not kept: ${missing}`);
     }
     console.log("test successful");
 })().catch((error) => console.error(error.message));

@@ -3,6 +3,7 @@ import { advanceTime, tick } from "@odoo/hoot-mock";
 import { patch } from "@web/core/utils/patch";
 import { allowTranslations } from "@web/../tests/web_test_helpers";
 import {
+    precacheStorageFiles,
     RETRY_DELAY,
     RETRY_DURATION,
     startRegisterStorage,
@@ -122,4 +123,29 @@ test("any other error: no retry, its code in the notification", async () => {
         "warn: [PoS storage: new] The local storage could not start (open_failed):",
         "notification: Local storage unavailable: The local storage of the PoS could not start (open_failed).",
     ]);
+});
+
+test("the files of the worker are given to the service worker to keep", async () => {
+    const serviceWorker = {
+        ready: Promise.resolve({ active: { postMessage: (message) => expect.step(message) } }),
+    };
+    const files = [
+        "/pos/storage/lib/index.mjs",
+        "/pos/storage/worker/db_worker.js",
+        "/pos/storage/worker/sqlite.js",
+    ];
+    precacheStorageFiles({ db: "pos_20k", config: 3, files }, serviceWorker);
+    await tick();
+    expect.verifySteps([
+        {
+            urlsToCache: [
+                "/pos/storage/lib/index.mjs",
+                // The worker is kept with the URL the PoS starts it with
+                "/pos/storage/worker/db_worker.js?db=pos_20k&config=3",
+                "/pos/storage/worker/sqlite.js",
+            ],
+        },
+    ]);
+    // No service worker (unsupported, or not registered yet): nothing to do
+    precacheStorageFiles({ db: "pos_20k", config: 3, files }, undefined);
 });

@@ -6,6 +6,18 @@ import { Endpoint } from "@point_of_sale/app/storage_next/protocol/endpoint";
 import { deserializeError, StorageError } from "@point_of_sale/app/storage_next/protocol/errors";
 
 export const WORKER_URL = "/pos/storage/worker/db_worker.js";
+
+/**
+ * The URL of the worker of a register: the service worker keeps it as such.
+ *
+ * @param {Object} params
+ * @param {string} params.db name of the Odoo database
+ * @param {number} params.config id of the pos.config
+ * @returns {string}
+ */
+export function getWorkerUrl({ db, config }) {
+    return `${WORKER_URL}?${new URLSearchParams({ db, config })}`;
+}
 /** ms to wait for the first event of the worker */
 export const START_TIMEOUT = 30_000;
 
@@ -53,7 +65,7 @@ export class StorageClient {
  *     worker could not run), "start_timeout"
  */
 export function startStorage({ db, config }) {
-    const url = `${WORKER_URL}?${new URLSearchParams({ db, config })}`;
+    const url = getWorkerUrl({ db, config });
     // The name tells its messages apart in the console of the browser
     const worker = new Worker(url, { type: "module", name: "pos-storage" });
     const endpoint = new Endpoint(worker);
