@@ -183,12 +183,6 @@ class HrWorkEntryType(models.Model):
     @api.constrains('include_public_holidays_in_duration')
     def _check_overlapping_public_holidays(self):
         """Forbid changing whether public holidays count when this year's requests overlap one."""
-        # checking for the current user's company too
-        public_holidays = self.env['resource.calendar.leaves'].search([
-            ('resource_id', '=', False),
-            ('company_id', '=', self.env.company.id),
-        ])
-
         # Define the date range for the current year
         min_datetime = fields.Datetime.to_string(datetime.now().replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0))
         max_datetime = fields.Datetime.to_string(datetime.now().replace(month=12, day=31, hour=23, minute=59, second=59))
@@ -199,17 +193,26 @@ class HrWorkEntryType(models.Model):
             ('date_from', '<=', max_datetime),
             ('state', 'in', ('validate', 'validate1', 'confirm')),
         ])
+        if not leaves:
+            return
 
-        for leave in leaves:
-            leave_from_date = leave.date_from.date()
-            leave_to_date = leave.date_to.date()
-
-            for public_holiday in public_holidays:
-                public_holiday_from_date = public_holiday.date_from.date()
-                public_holiday_to_date = public_holiday.date_to.date()
-
-                if leave_from_date <= public_holiday_to_date and leave_to_date >= public_holiday_from_date:
-                    raise ValidationError(self.env._("You cannot modify the 'Public Holiday Included' setting since one or more leaves for that \
+        # check each company's leaves against that company's public holidays only
+        for company, company_leaves in leaves.grouped('company_id').items():
+            public_holidays = self.env['resource.calendar.leaves'].search([
+                ('resource_id', '=', False),
+                ('company_id', '=', company.id),
+                ('date_from', '<', max(company_leaves.mapped('date_to'))),
+                ('date_to', '>', min(company_leaves.mapped('date_from'))),
+            ])
+            # compare the UTC datetimes themselves: comparing their dates makes a leave
+            # on the eve of a public holiday overlap it east of UTC (e.g. 11 Nov 00:00
+            # in Brussels is 10 Nov 23:00 UTC)
+            if any(
+                leave.date_from < ph.date_to and leave.date_to > ph.date_from
+                for leave in company_leaves
+                for ph in public_holidays
+            ):
+                raise ValidationError(self.env._("You cannot modify the 'Public Holiday Included' setting since one or more leaves for that \
 time type are overlapping with public holidays, meaning that the balance of those employees would be affected by this change."))
 
     @api.constrains('count_days_as')
@@ -293,8 +296,11 @@ been taken for this time type. Changing it now would affect existing employee ba
         valid_types.has_valid_allocation = True
 
     def _load_records_write(self, values):
-        if 'requires_allocation' in values and self.requires_allocation == values['requires_allocation']:
-            values.pop('requires_allocation')
+        # module updates rewrite every field of the data records: drop the unchanged
+        # values whose constraints refuse a change once leaves of the type exist
+        for fname in ('requires_allocation', 'include_public_holidays_in_duration'):
+            if fname in values and self[fname] == values[fname]:
+                values.pop(fname)
         return super()._load_records_write(values)
 
     @api.constrains('requires_allocation')
