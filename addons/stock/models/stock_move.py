@@ -179,7 +179,7 @@ class StockMove(models.Model):
     picking_code = fields.Selection(related='picking_type_id.code', readonly=True)
     show_details_visible = fields.Boolean('Details Visible', compute='_compute_show_details_visible')
     is_storable = fields.Boolean(related='product_id.is_storable')
-    additional = fields.Boolean("Whether the move was added after the picking's confirmation", default=False)
+    additional = fields.Boolean("Whether the move was added after the picking's confirmation", default=False, copy=False)
     is_locked = fields.Boolean(compute='_compute_is_locked', readonly=True)
     is_initial_demand_editable = fields.Boolean('Is initial demand editable', compute='_compute_is_initial_demand_editable')
     is_date_editable = fields.Boolean("Is Date Editable", compute="_compute_is_date_editable")
