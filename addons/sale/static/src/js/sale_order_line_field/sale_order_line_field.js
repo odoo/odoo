@@ -228,6 +228,10 @@ export class SaleOrderLineListRenderer extends ProductLabelSectionAndNoteListRen
     }
 
     getPreviousRecords(record) {
+        if (this.props.list.searchQuery) {
+            // the displayed lines aren't contiguous, so they can't be swapped
+            return false;
+        }
         const { records } = this.props.list;
         const previousRecord = records[records.indexOf(record) - 1];
 
@@ -238,6 +242,9 @@ export class SaleOrderLineListRenderer extends ProductLabelSectionAndNoteListRen
     }
 
     getNextRecords(record) {
+        if (this.props.list.searchQuery) {
+            return false;
+        }
         const { records } = this.props.list;
         const comboRecords = getComboRecords(records, record);
 

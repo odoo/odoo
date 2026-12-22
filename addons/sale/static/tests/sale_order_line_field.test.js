@@ -1,5 +1,6 @@
 import { expect, test } from '@odoo/hoot';
-import { queryAllTexts } from '@odoo/hoot-dom';
+import { press, queryAllTexts } from '@odoo/hoot-dom';
+import { animationFrame } from '@odoo/hoot-mock';
 import {
     clickCancel,
     contains,
@@ -406,4 +407,65 @@ test("configuration button is hidden on combo item lines", async () => {
         "Test Combo2",
         "Non Combo Line3",
     ]);
+});
+
+test.tags("desktop");
+test("section and combo actions are disabled while searching the lines", async () => {
+    SaleOrderLine._records.unshift({
+        id: 10,
+        name: "Section",
+        sequence: 0,
+        display_type: "line_section",
+    });
+    await mountView({
+        type: "form",
+        resModel: "sale.order",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="order_line" widget="sol_o2m">
+                    <list editable="bottom" searchable="1">
+                        <field name="sequence" widget="handle" invisible="combo_item_id"/>
+                        <column name="product_and_description">
+                            <field name="name"/>
+                            <field name="label" invisible="display_type"/>
+                        </column>
+                        <column name="sol_qty">
+                            <field name="product_uom_qty" invisible="display_type"/>
+                        </column>
+                        <field name="display_type" column_invisible="1"/>
+                        <field name="linked_line_id" column_invisible="1"/>
+                        <field name="product_type" column_invisible="1"/>
+                        <field name="combo_item_id" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+
+    await contains(".o_x2m_search input").edit("Combo2", { confirm: false });
+    await press("Enter");
+    await animationFrame();
+    expect(queryAllTexts(".o_data_row [name=product_and_description]")).toEqual([
+        "Test Combo2",
+        "Combo2 Item 1",
+        "Combo2 Item 2",
+    ]);
+
+    // the displayed lines aren't contiguous: combos can't be moved
+    await contains(".o_data_row:contains(Test Combo2) .o_list_section_options button").click();
+    expect(".o-dropdown-item:contains(Move Up)").toHaveCount(0);
+    expect(".o-dropdown-item:contains(Move Down)").toHaveCount(0);
+
+    // sections are incomplete: their only action displays all the lines
+    await contains(".o_x2m_search input").edit("Section", { confirm: false });
+    await press("Enter");
+    await animationFrame();
+    expect(queryAllTexts(".o_data_row [name=product_and_description]")).toEqual(["Section"]);
+    await contains(".o_data_row:contains(Section) .o_list_section_options button").click();
+    expect(queryAllTexts(".o-dropdown-item")).toEqual(["Show all lines"]);
+
+    await contains(".o-dropdown-item:contains(Show all lines)").click();
+    expect(".o_x2m_search input").toHaveValue("");
+    expect(".o_data_row").toHaveCount(10);
 });

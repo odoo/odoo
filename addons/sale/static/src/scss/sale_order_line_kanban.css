@@ -2,8 +2,10 @@
 /* record list by the framework (see X2ManyField.xml's `o_x2m_control_panel`), */
 /* regardless of arch order. Reorder visually so the "Line"/"Add Section"/ */
 /* "Note"/"Catalog" controls appear after the order lines instead of before. */
+/* Only in kanban: in list, the panel holds the search bar and the pager, */
+/* which belong above the lines like in any other x2many list. */
 .o_sale_order_line_o2m {
-    > div {
+    > .o_field_x2many_kanban {
         display: flex;
         flex-direction: column;
 

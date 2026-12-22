@@ -577,6 +577,10 @@ export class ListRenderer extends Component {
         if (!this.props.list.canResequence() || this.props.readonly) {
             return false;
         }
+        if (this.props.list.searchQuery) {
+            // the displayed records aren't contiguous, so they can't be moved among each other
+            return false;
+        }
         const { activeFields, groupBy, groupByField, handleField } = this.props.list;
         if (["True", "1"].includes(activeFields[handleField]?.readonly)) {
             return false;

@@ -254,6 +254,10 @@ export class SectionAndNoteListRenderer extends ListRenderer {
     }
 
     async editNextRecord(record, group) {
+        if (this.props.list.searchQuery) {
+            // sections are incomplete while searching: don't insert lines in them
+            return super.editNextRecord(record, group);
+        }
         const canProceed = await this.props.list.leaveEditMode({ validate: true });
         if (!canProceed) {
             return;
@@ -267,7 +271,10 @@ export class SectionAndNoteListRenderer extends ListRenderer {
         }
     }
 
-    expandPager() {
+    async expandPager() {
+        if (this.props.list.searchQuery) {
+            await this.props.list.search("");
+        }
         return this.props.list.load({ limit: this.props.list.count });
     }
 
@@ -316,6 +323,10 @@ export class SectionAndNoteListRenderer extends ListRenderer {
     }
 
     isSectionInPage(record) {
+        if (this.props.list.searchQuery) {
+            // the lines of the section that don't match the search aren't displayed
+            return false;
+        }
         if (this.props.list.count <= this.props.list.offset + this.props.list.limit) {
             // if last page
             return true;

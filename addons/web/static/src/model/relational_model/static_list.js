@@ -1,4 +1,5 @@
 import { markRaw } from "@odoo/owl";
+import { Domain } from "@web/core/domain";
 import { x2ManyCommands } from "@web/core/orm_plugin";
 import { intersection } from "@web/core/utils/arrays";
 import { omit, pick } from "@web/core/utils/objects";
@@ -92,6 +93,7 @@ export class StaticList extends DataPoint {
         this._initialCurrentIds = [...this.currentIds];
         this._needsReordering = false;
         this._tmpIncreaseLimit = 0;
+        this._search = null; // { query, hiddenIds } while a search is active (see @search)
         // In kanban and non editable list views, x2many records can be opened in a form view in
         // dialog, which may contain other fields than the kanban or list view. The next map keeps
         // tracks of records we already opened in dialog and thus for which we already modified the
@@ -144,8 +146,20 @@ export class StaticList extends DataPoint {
         return this.config.resIds;
     }
 
+    get searchQuery() {
+        return this._search?.query || "";
+    }
+
     get selection() {
         return [];
+    }
+
+    /**
+     * Number of records matching the active search, i.e. the number of records
+     * to paginate over (equals the count when there is no search).
+     */
+    get visibleCount() {
+        return this._search ? this._getVisibleIds().length : this.count;
     }
 
     // -------------------------------------------------------------------------
@@ -231,7 +245,7 @@ export class StaticList extends DataPoint {
             }
             await this._applyCommands([[x2ManyCommands.DELETE, recordId]]);
             // All records of last page are deleted => reload the new last page
-            if (this.count === this.offset) {
+            if (this.visibleCount === this.offset && this.offset > 0) {
                 await this._load({ offset: Math.max(this.offset - this.limit, 0) });
             }
             await this._onUpdate();
@@ -464,6 +478,39 @@ export class StaticList extends DataPoint {
         return this.model.mutex.exec(() => this._resequence(movedId, targetId));
     }
 
+    /**
+     * Restricts the displayed records to the ones for which at least one of the
+     * given fields matches the query, with the semantic of the "ilike" operator.
+     *
+     * This only affects the display: the content of the relation and its pending
+     * commands are left untouched, and records added while the search is active
+     * are displayed. Records with unsaved changes are evaluated locally, the
+     * other ones are evaluated by the server, so that they don't need to be
+     * loaded.
+     *
+     * @param {string} query the query to search, an empty query clears the search
+     * @param {string[]} fieldNames names of char, text or many2one fields
+     * @returns {Promise<void>}
+     */
+    search(query, fieldNames) {
+        return this.model.mutex.exec(async () => {
+            if (query === this.searchQuery) {
+                return;
+            }
+            if (query) {
+                const matchingIds = await this._getMatchingIds(query, fieldNames);
+                const hiddenIds = new Set(this._currentIds.filter((id) => !matchingIds.has(id)));
+                this._search = markRaw({ query, hiddenIds });
+                await this._load({ offset: 0 });
+            } else {
+                const limit = this.limit - this._tmpIncreaseLimit;
+                this._search = null;
+                this._tmpIncreaseLimit = 0;
+                await this._load({ offset: 0, limit });
+            }
+        });
+    }
+
     set(resIds) {
         return this.model.mutex.exec(async () => {
             await this._applyCommands([[x2ManyCommands.SET, false, resIds]]);
@@ -529,11 +576,12 @@ export class StaticList extends DataPoint {
             if (this.records.length > this.limit) {
                 this.records.pop();
             }
-            this._currentIds.splice(this.offset, 0, record._virtualId);
+            this._currentIds.splice(this._toCurrentIdsIndex(this.offset), 0, record._virtualId);
             this._commands.unshift(command);
         } else if (position === "bottom") {
             this.records.push(record);
-            this._currentIds.splice(this.offset + this.limit, 0, record._virtualId);
+            const index = this._toCurrentIdsIndex(this.offset + this.limit);
+            this._currentIds.splice(index, 0, record._virtualId);
             if (this.records.length > this.limit) {
                 this._tmpIncreaseLimit++;
                 const nextLimit = this.limit + 1;
@@ -567,8 +615,9 @@ export class StaticList extends DataPoint {
             const nextLimit = this.limit + 1;
             this.model._updateConfig(this.config, { limit: nextLimit }, { reload: false });
         }
+        const targetId = this.records[index]?.id ?? null;
         await this._addRecord(newRecord);
-        await this._resequence(newRecord.id, this.records[index].id);
+        await this._resequence(newRecord.id, targetId);
         newRecord.dirty = false;
         return newRecord;
     }
@@ -619,6 +668,7 @@ export class StaticList extends DataPoint {
         let nextCurrentIds = [...this.currentIds];
         const initialTmpIncreaseLimit = this._tmpIncreaseLimit;
         let nextTmpIncreaseLimit = initialTmpIncreaseLimit;
+        let resetOffset = false;
         for (const command of commands) {
             switch (command[0]) {
                 case CREATE: {
@@ -626,7 +676,10 @@ export class StaticList extends DataPoint {
                     const record = this._createRecordDatapoint(command[2], { virtualId });
                     nextRecords.push(record);
                     addOwnCommand([CREATE, virtualId]);
-                    const index = this.offset + this.limit + nextTmpIncreaseLimit;
+                    const index = this._toCurrentIdsIndex(
+                        this.offset + this.limit + nextTmpIncreaseLimit,
+                        nextCurrentIds
+                    );
                     nextCurrentIds.splice(index, 0, virtualId);
                     nextTmpIncreaseLimit = Math.max(nextRecords.length - this.limit, 0);
                     break;
@@ -744,6 +797,8 @@ export class StaticList extends DataPoint {
                     nextCurrentIds = [];
                     recordsToLoad = [];
                     removedIds = {};
+                    resetOffset = Boolean(this._search);
+                    this._search = null;
                     nextTmpIncreaseLimit = this._tmpIncreaseLimit;
                     addOwnCommand([CLEAR]);
                     break;
@@ -763,6 +818,8 @@ export class StaticList extends DataPoint {
                         (id) => this._cache[id] || this._createRecordDatapoint({ id })
                     );
                     recordsToLoad = [...nextRecords];
+                    resetOffset = Boolean(this._search);
+                    this._search = null;
                     nextTmpIncreaseLimit = Math.max(nextCurrentIds.length - this.limit, 0);
                     removedIds = {};
                     addOwnCommand([SET, false, [...nextCurrentIds]]);
@@ -798,7 +855,10 @@ export class StaticList extends DataPoint {
         if (nbMissingRecords > 0) {
             const lastRecordIndex = this.limit + this.offset;
             const firstRecordIndex = lastRecordIndex - nbMissingRecords;
-            const nextRecordIds = nextCurrentIds.slice(firstRecordIndex, lastRecordIndex);
+            const nextRecordIds = this._getVisibleIds(nextCurrentIds).slice(
+                firstRecordIndex,
+                lastRecordIndex
+            );
             for (const id of this._getResIdsToLoad(nextRecordIds)) {
                 const record = this._createRecordDatapoint({ id }, { dontApplyCommands: true });
                 recordsToLoad.push(record);
@@ -850,7 +910,10 @@ export class StaticList extends DataPoint {
         this._tmpIncreaseLimit = nextTmpIncreaseLimit;
         this.model._updateConfig(
             this.config,
-            { limit: this.limit + this._tmpIncreaseLimit - initialTmpIncreaseLimit },
+            {
+                limit: this.limit + this._tmpIncreaseLimit - initialTmpIncreaseLimit,
+                ...(resetOffset ? { offset: 0 } : {}),
+            },
             { reload: false }
         );
     }
@@ -896,7 +959,7 @@ export class StaticList extends DataPoint {
                 }
             } else if (position === "bottom") {
                 value = this.records[this.records.length - 1].data[this.handleField];
-                const isOnLastPage = this.limit + this.offset >= this.count;
+                const isOnLastPage = this.limit + this.offset >= this.visibleCount;
                 if (isOnLastPage) {
                     if (asc) {
                         value = value + 1;
@@ -998,11 +1061,14 @@ export class StaticList extends DataPoint {
             this.count = this.resIds.length;
         }
         this._unknownRecordCommands = {};
+        const wasSearched = Boolean(this._search);
+        this._search = null;
         const limit = this.limit - this._tmpIncreaseLimit;
+        const offset = wasSearched ? 0 : this.offset;
         this._tmpIncreaseLimit = 0;
-        this.model._updateConfig(this.config, { limit }, { reload: false });
+        this.model._updateConfig(this.config, { limit, offset }, { reload: false });
         this.records = this._currentIds
-            .slice(this.offset, this.limit)
+            .slice(offset, offset + limit)
             .map((resId) => this._cache[resId]);
         if (!this._savePoint) {
             this._applyCommands(this._initialCommands);
@@ -1136,6 +1202,57 @@ export class StaticList extends DataPoint {
         return commands;
     }
 
+    /**
+     * @param {string} query
+     * @param {string[]} fieldNames
+     * @returns {Promise<Set<number|string>>} ids of the records matching the query
+     */
+    async _getMatchingIds(query, fieldNames) {
+        if (!fieldNames.length) {
+            return new Set();
+        }
+        const domain = Domain.or(fieldNames.map((fieldName) => [[fieldName, "ilike", query]]));
+        const updatedIds = new Set(
+            this._commands.filter((c) => c[0] === x2ManyCommands.UPDATE).map((c) => c[1])
+        );
+        const localIds = [];
+        const serverIds = [];
+        for (const id of this._currentIds) {
+            if (typeof id === "string" || updatedIds.has(id)) {
+                localIds.push(id);
+            } else {
+                serverIds.push(id);
+            }
+        }
+
+        const matchingIds = new Set();
+        if (serverIds.length) {
+            const ids = await this.model.orm.search(
+                this.resModel,
+                Domain.and([[["id", "in", serverIds]], domain]).toList(),
+                { context: { ...this.context, active_test: false } }
+            );
+            for (const id of ids) {
+                matchingIds.add(id);
+            }
+        }
+        await this._loadMissingRecords(localIds);
+        for (const id of localIds) {
+            const record = this._cache[id];
+            const values = {};
+            for (const fieldName of fieldNames) {
+                const value = record.data[fieldName];
+                values[fieldName] =
+                    (this.fields[fieldName].type === "many2one" ? value?.display_name : value) ||
+                    false;
+            }
+            if (domain.contains(values)) {
+                matchingIds.add(id);
+            }
+        }
+        return matchingIds;
+    }
+
     _getResIdsToLoad(resIds, fieldNames = this.fieldNames) {
         return resIds.filter((resId) => {
             if (typeof resId === "string") {
@@ -1153,14 +1270,48 @@ export class StaticList extends DataPoint {
         });
     }
 
+    /**
+     * @param {(number|string)[]} [ids=this._currentIds]
+     * @returns {(number|string)[]} the given ids, without those hidden by the search
+     */
+    _getVisibleIds(ids = this._currentIds) {
+        if (!this._search) {
+            return ids;
+        }
+        const { hiddenIds } = this._search;
+        return ids.filter((id) => !hiddenIds.has(id));
+    }
+
     async _load({
         limit = this.limit,
         offset = this.offset,
         orderBy = this.orderBy,
         nextCurrentIds = this._currentIds,
     } = {}) {
-        const currentIds = nextCurrentIds.slice(offset, offset + limit);
-        const resIds = this._getResIdsToLoad(currentIds);
+        const currentIds = this._getVisibleIds(nextCurrentIds).slice(offset, offset + limit);
+        await this._loadMissingRecords(currentIds);
+        this.records = currentIds.map((id) => this._cache[id]);
+        this._currentIds = nextCurrentIds;
+        await this.model._updateConfig(this.config, { limit, offset, orderBy }, { reload: false });
+    }
+
+    async _loadFieldValues(resIds, fieldNames) {
+        const idsToLoad = this._getResIdsToLoad(resIds, fieldNames);
+        if (idsToLoad.length) {
+            const activeFields = pick(this.activeFields, ...fieldNames);
+            const config = { ...this.config, resIds: idsToLoad, activeFields };
+            const records = await this.model._loadRecords(config);
+            for (const record of records) {
+                this._createRecordDatapoint(record, { activeFields });
+            }
+        }
+    }
+
+    /**
+     * @param {(number|string)[]} ids
+     */
+    async _loadMissingRecords(ids) {
+        const resIds = this._getResIdsToLoad(ids);
         if (resIds.length) {
             const records = await this.model._loadRecords(
                 { ...this.config, resIds },
@@ -1170,13 +1321,16 @@ export class StaticList extends DataPoint {
                 this._createRecordDatapoint(record);
             }
         }
-        this.records = currentIds.map((id) => this._cache[id]);
-        this._currentIds = nextCurrentIds;
-        await this.model._updateConfig(this.config, { limit, offset, orderBy }, { reload: false });
     }
 
     async _resequence(movedId, targetId) {
-        const records = [...this.records];
+        let records;
+        if (this._search) {
+            await this._loadFieldValues(this._currentIds, [this.handleField]);
+            records = this._currentIds.map((id) => this._cache[id]);
+        } else {
+            records = [...this.records];
+        }
         const order = this.orderBy.find((o) => o.name === this.handleField);
         const asc = !order || order.asc;
 
@@ -1242,15 +1396,7 @@ export class StaticList extends DataPoint {
 
     async _sort(currentIds = this.currentIds, orderBy = this.orderBy) {
         const fieldNames = orderBy.map((o) => o.name);
-        const resIds = this._getResIdsToLoad(currentIds, fieldNames);
-        if (resIds.length) {
-            const activeFields = pick(this.activeFields, ...fieldNames);
-            const config = { ...this.config, resIds, activeFields };
-            const records = await this.model._loadRecords(config);
-            for (const record of records) {
-                this._createRecordDatapoint(record, { activeFields });
-            }
-        }
+        await this._loadFieldValues(currentIds, fieldNames);
         const allRecords = currentIds.map((id) => this._cache[id]);
         const sortedRecords = allRecords.sort((r1, r2) =>
             compareRecords(r1, r2, orderBy, this.fields)
@@ -1282,6 +1428,28 @@ export class StaticList extends DataPoint {
             }
         }
         return this._sort(this._currentIds, orderBy);
+    }
+
+    /**
+     * Converts an index among the visible ids (see @_getVisibleIds) into the
+     * index of the same position in the given ids, such that records can be
+     * inserted at a given position of the displayed list while a search is
+     * active. An index past the visible ids is converted into the index just
+     * after the last visible id.
+     *
+     * @param {number} index
+     * @param {(number|string)[]} [ids=this._currentIds]
+     * @returns {number}
+     */
+    _toCurrentIdsIndex(index, ids = this._currentIds) {
+        if (!this._search) {
+            return index;
+        }
+        const visibleIds = this._getVisibleIds(ids);
+        if (index < visibleIds.length) {
+            return ids.indexOf(visibleIds[index]);
+        }
+        return visibleIds.length ? ids.indexOf(visibleIds.at(-1)) + 1 : ids.length;
     }
 
     _updateContext(context) {

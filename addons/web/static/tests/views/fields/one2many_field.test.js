@@ -14410,3 +14410,201 @@ test("add a line in a one2many displayed twice with different contexts", async (
         ".o_field_widget[name=turtles]:eq(1) .o_selected_row [name=turtle_int] input"
     ).toHaveValue("2");
 });
+
+test.tags("desktop");
+test("x2many list: search bar is only displayed with the searchable attribute", async () => {
+    Partner._records[0].turtles = [1, 2, 3];
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list><field name="name"/></list>
+                </field>
+                <field name="p">
+                    <list searchable="1"><field name="name"/></list>
+                </field>
+                <field name="timmy">
+                    <list searchable="1"><field name="color"/></list>
+                </field>
+            </form>`,
+    });
+    expect(".o_field_widget[name=turtles] .o_x2m_search").toHaveCount(0);
+    expect(".o_field_widget[name=p] .o_x2m_search").toHaveCount(1);
+    expect(".o_field_widget[name=timmy] .o_x2m_search").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("x2many list: search filters the lines on the server and paginates the matches", async () => {
+    Turtle._records.push(
+        { id: 4, name: "michelangelo", turtle_foo: "cheese" },
+        { id: 5, name: "splinter", turtle_foo: "pizza box" },
+        { id: 6, name: "april", turtle_foo: "pizza slice" },
+        { id: 7, name: "pizza guy", turtle_foo: "delivery" }
+    );
+    Partner._records[0].turtles = [1, 2, 3, 4, 5, 6, 7];
+    onRpc("turtle", "search", ({ args }) => {
+        expect.step(["search", args[0]]);
+    });
+    onRpc("turtle", "web_read", ({ args }) => {
+        expect.step(["web_read", args[0]]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list searchable="1" limit="2">
+                        <field name="name"/>
+                        <field name="turtle_foo"/>
+                        <field name="turtle_int"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["leonardo", "donatello"]);
+    expect(".o_x2m_control_panel .o_pager_counter").toHaveText("1-2 / 7");
+
+    // only the ids of the matching lines are fetched, then the displayed ones are read
+    await contains(".o_x2m_search input").edit("pizza", { confirm: false });
+    await advanceTime(300);
+    await animationFrame();
+    expect.verifySteps([
+        [
+            "search",
+            [
+                "&",
+                ["id", "in", [1, 2, 3, 4, 5, 6, 7]],
+                "|",
+                ["name", "ilike", "pizza"],
+                ["turtle_foo", "ilike", "pizza"],
+            ],
+        ],
+        ["web_read", [5, 6]],
+    ]);
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["splinter", "april"]);
+    expect(".o_x2m_control_panel .o_pager_counter").toHaveText("1-2 / 3");
+
+    await contains(".o_x2m_control_panel .o_pager_next").click();
+    expect.verifySteps([["web_read", [7]]]);
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["pizza guy"]);
+
+    // the search is cleared with Escape, without any request
+    await contains(".o_x2m_search input").press("Escape");
+    await animationFrame();
+    expect.verifySteps([]);
+    expect(".o_x2m_search input").toHaveValue("");
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["leonardo", "donatello"]);
+    expect(".o_x2m_control_panel .o_pager_counter").toHaveText("1-2 / 7");
+
+    // no match
+    await contains(".o_x2m_search input").edit("nothing", { confirm: false });
+    await press("Enter");
+    await animationFrame();
+    expect.verifySteps([
+        [
+            "search",
+            [
+                "&",
+                ["id", "in", [1, 2, 3, 4, 5, 6, 7]],
+                "|",
+                ["name", "ilike", "nothing"],
+                ["turtle_foo", "ilike", "nothing"],
+            ],
+        ],
+    ]);
+    expect(".o_data_row").toHaveCount(0);
+    expect(".o_x2m_control_panel .o_pager").toHaveCount(0);
+
+    await contains(".o_x2m_search_clear").click();
+    expect.verifySteps([]);
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["leonardo", "donatello"]);
+});
+
+test.tags("desktop");
+test("x2many list: search evaluates the unsaved lines locally", async () => {
+    Partner._records[0].turtles = [1, 2, 3];
+    onRpc("turtle", "search", ({ args }) => {
+        expect.step(["search", args[0][1]]);
+    });
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list searchable="1" editable="bottom">
+                        <field name="name"/>
+                        <field name="turtle_foo"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+
+    // modify an existing line and add a new one, without saving
+    await contains(".o_data_row:eq(0) [name=turtle_foo]").click();
+    await contains(".o_data_row:eq(0) [name=turtle_foo] input").edit("kawa edited");
+    await contains(".o_field_x2many_list_row_add button").click();
+    await contains(".o_data_row:eq(3) [name=name] input").edit("new kawa", { confirm: false });
+    await contains(".o_data_row:eq(3) [name=turtle_foo] input").edit("blop", { confirm: "blur" });
+
+    await contains(".o_x2m_search input").edit("kawa", { confirm: false });
+    await press("Enter");
+    await animationFrame();
+    // the modified and new lines aren't sent to the server
+    expect.verifySteps([["search", ["id", "in", [2, 3]]]]);
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["leonardo", "raphael", "new kawa"]);
+
+    // the changes are kept and saved
+    onRpc("partner", "web_save", ({ args }) => {
+        expect.step(["web_save", args[1].turtles.length]);
+    });
+    await clickSave();
+    expect.verifySteps([["web_save", 2]]);
+});
+
+test.tags("desktop");
+test("x2many list: lines can be added while searching, but not resequenced", async () => {
+    Partner._records[0].turtles = [1, 2, 3];
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `
+            <form>
+                <field name="turtles">
+                    <list searchable="1" editable="bottom">
+                        <field name="turtle_int" widget="handle"/>
+                        <field name="name"/>
+                        <field name="turtle_foo"/>
+                    </list>
+                </field>
+            </form>`,
+    });
+    expect(".o_row_handle:not(.o_disabled)").toHaveCount(3);
+
+    await contains(".o_x2m_search input").edit("blip", { confirm: false });
+    await press("Enter");
+    await animationFrame();
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["donatello"]);
+    expect(".o_row_handle.o_disabled").toHaveCount(1);
+
+    await contains(".o_field_x2many_list_row_add button").click();
+    await contains(".o_data_row:eq(1) [name=name] input").edit("new", { confirm: "blur" });
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual(["donatello", "new"]);
+
+    // the new line has been inserted after the last displayed line
+    await contains(".o_x2m_search_clear").click();
+    expect(queryAllTexts(".o_data_row [name=name]")).toEqual([
+        "leonardo",
+        "donatello",
+        "new",
+        "raphael",
+    ]);
+    expect(".o_row_handle:not(.o_disabled)").toHaveCount(4);
+});
