@@ -57,3 +57,4 @@ Joaquin Arroyo joa@adhoc.inc https://github.com/joa-adhoc
 Juan Ignacio Rivero jr@adhoc.inc https://github.com/Jradhoc
 Luciano Esperlazza les@adhoc.inc https://github.com/les-adhoc
 Andrés Zacchino az@adhoc.inc https://github.com/az-adhoc
+Diego Bollini dib@adhoc.inc https://github.com/dib-adhoc
