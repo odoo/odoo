@@ -121,14 +121,6 @@ class LoyaltyHistory(models.Model):
 
     # === BUSINESS METHODS === #
 
-    def _get_order_portal_url(self):
-        self.ensure_one()
-        return False
-
-    def _get_order_description(self):
-        self.ensure_one()
-        return self.env[self.order_model].browse(self.order_id).display_name
-
     @api.model
     def _get_points_by_card(self, loyalty_cards):
         """Return points computed directly from history rows.
