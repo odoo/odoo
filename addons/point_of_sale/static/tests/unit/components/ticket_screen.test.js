@@ -611,7 +611,7 @@ test("reprint all prints the whole order again", async () => {
     expect(printed[1].changes.data).toHaveLength(order.lines.length);
 });
 
-test("onClickScanOrder selects the filter matching the finalized order state and resets the list", async () => {
+test("onClickScanOrder selects the filter matching the finalized order state and searches its receipt number", async () => {
     const store = await setupPosEnv();
     const screen = await mountWithCleanup(TicketScreen);
     const preset = store.models["pos.preset"].get(2);
@@ -633,7 +633,7 @@ test("onClickScanOrder selects the filter matching the finalized order state and
 
         screen.state.filter = null;
         screen.state.selectedPreset = preset;
-        screen.state.search = { fieldName: "RECEIPT_NUMBER", searchTerm: "foo" };
+        screen.state.search = { fieldName: "PARTNER", searchTerm: "foo" };
         screen.state.page = 2;
         await animationFrame();
         expect(".pos-search-bar input").toHaveValue("foo");
@@ -650,41 +650,14 @@ test("onClickScanOrder selects the filter matching the finalized order state and
         expect(screen.state.filter).toBe(filter);
         expect(screen.getSelectedOrder()).toBe(order);
         expect(screen.state.selectedPreset).toBe(null);
-        expect(screen.state.search).toEqual({ fieldName: "RECEIPT_NUMBER", searchTerm: "" });
+        expect(screen.state.search).toEqual({
+            fieldName: "RECEIPT_NUMBER",
+            searchTerm: order.pos_reference,
+        });
         expect(screen.state.page).toBe(1);
-        expect(".pos-search-bar input").toHaveValue("");
+        expect(".pos-search-bar input").toHaveValue(order.pos_reference);
         expect(screen.getFilteredOrderList()).toInclude(order);
     }
-});
-
-test("onClickScanOrder displays the page holding the scanned order", async () => {
-    const store = await setupPosEnv();
-    const screen = await mountWithCleanup(TicketScreen);
-    screen.state.nbrByPage = 2;
-
-    onRpc("pos.order", "search_order_ids", () => ({ ordersInfo: [], totalCount: 0 }));
-
-    const now = DateTime.now();
-    const orders = [1, 2, 3].map((i) =>
-        makeOrder(store, {
-            state: "paid",
-            pos_reference: `O-0${i}`,
-            date_order: now.minus({ hours: 4 - i }),
-            getScreenData: () => ({ name: "" }),
-        })
-    );
-    const scannedOrder = orders[0];
-    patch(store.data, { loadServerOrders: async () => [scannedOrder] });
-
-    store.ui.startCameraScan();
-    await screen.onClickScanOrder(
-        `http://localhost/pos/ticket?order_uuid=${scannedOrder.uuid}&oscan_order=true`
-    );
-
-    expect(screen.state.filter).toBe("SYNCED");
-    expect(screen.state.page).toBe(2);
-    expect(screen.getFilteredOrderList()).toInclude(scannedOrder);
-    expect(screen.getSelectedOrder()).toBe(scannedOrder);
 });
 
 test("onClickScanOrder loads a draft order directly", async () => {
@@ -692,13 +665,15 @@ test("onClickScanOrder loads a draft order directly", async () => {
     const screen = await mountWithCleanup(TicketScreen);
     const order = makeOrder(store);
     store.addNewOrder();
-    patch(store.data, { loadServerOrders: async () => [order] });
+    let loadCount = 0;
+    patch(store.data, { loadServerOrders: async () => ++loadCount && [order] });
 
     store.ui.startCameraScan();
     await screen.onClickScanOrder(`http://localhost/?order_uuid=${order.uuid}&oscan_order=true`);
 
     expect(store.ui.isCameraScanActive()).toBe(false);
     expect(store.getOrder()).toBe(order);
+    expect(loadCount).toBe(0);
 });
 
 test("onClickScanOrder warns without loading when the qr code holds no order", async () => {
