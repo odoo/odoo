@@ -283,7 +283,7 @@ class ResPartner(models.Model):
             # Counts the role members: no write_date reflects it.
             store.add(
                 roles,
-                lambda res: (res.attr("name"), res.attr("user_ids_count", version=False)),
+                lambda res: (res.attr("active"), res.attr("name"), res.attr("user_ids_count", version=False)),
             )
         except AccessError:
             pass

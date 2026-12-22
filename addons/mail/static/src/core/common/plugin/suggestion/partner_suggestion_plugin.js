@@ -134,8 +134,8 @@ export class PartnerSuggestionPlugin extends Plugin {
 
     /** @param {string} cleanedTerm */
     searchRoles(cleanedTerm) {
-        const roles = [...this.store["res.role"].records.values()].filter((role) =>
-            normalize(role.name).includes(cleanedTerm)
+        const roles = [...this.store["res.role"].records.values()].filter(
+            (role) => role.active !== false && normalize(role.name).includes(cleanedTerm)
         );
         return roles.sort(
             (r1, r2) =>
