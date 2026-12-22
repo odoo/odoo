@@ -1450,6 +1450,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         )
         creation_context = clean_context(self.env.context)
         creation_context.update({
+            # The customer creates their own address: don't notify the assigned salesperson.
+            "mail_auto_subscribe_no_notify": True,
             # 'no_vat_validation': True,  # TODO VCR VAT validation or not ?
         })
         return self.env["res.partner"].sudo().with_context(creation_context).create(address_values)
