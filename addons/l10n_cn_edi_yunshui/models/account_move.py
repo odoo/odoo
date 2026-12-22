@@ -243,7 +243,7 @@ class AccountMove(models.Model):
                 and move.l10n_cn_edi_fapiao_no
                 and move.invoice_date
                 and move.l10n_cn_edi_fapiao_date
-                and move.invoice_date != move.l10n_cn_edi_fapiao_date.date()
+                and move.invoice_date != fields.Datetime.context_timestamp(move, move.l10n_cn_edi_fapiao_date).date()
             ):
                 move.l10n_cn_edi_date_warning = self.env._(
                     "The Invoice Date is different from the Fapiao Date (the day the fapiao was issued). "

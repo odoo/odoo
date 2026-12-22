@@ -938,6 +938,9 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
 
         self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_fapiao_no': 'red-fapiao-789'}])
         self.assertIn("The Invoice Date is different from the Fapiao Date", credit_note.l10n_cn_edi_date_warning)
+        # 00:30 on 1 October in China.
+        credit_note.l10n_cn_edi_fapiao_date = '2026-09-30 16:30:00'
+        self.assertFalse(credit_note.with_context(tz='Asia/Shanghai').l10n_cn_edi_date_warning)
 
     def test_red_fapiao_confirmed_later_posts_the_credit_note(self):
         credit_note = self._reverse(self._create_posted_invoice(fapiao_no='24442000000071309399'))
