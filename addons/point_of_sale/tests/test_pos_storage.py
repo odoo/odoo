@@ -317,6 +317,10 @@ class TestPosStorageSchema(HttpCase):
         """ worker/schema.js with a real SQLite: versions, and tables that follow the fields """
         self.browser_js('/web/login', SCHEMA_TEST_JS)
 
+    def test_records(self):
+        """ worker/records.js with a real SQLite: what changed, in one transaction """
+        self.browser_js('/web/login', RECORDS_TEST_JS)
+
 
 POS_STORAGE_JS = """
 (async () => {
@@ -402,6 +406,12 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
 
     def test_legacy_engine_starts_no_storage(self):
         self._open_pos('legacy')
+
+    def test_new_engine_writes_the_orders(self):
+        """ The changes of an order reach the local database, only what changed """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.browser_js(f'/pos/ui/{self.main_pos_config.id}', ORDERS_IN_POS_JS, login='pos_user')
 
 
 CHECK_WORKER_JS = """
@@ -575,6 +585,108 @@ const order = (fields) => ({ name: "pos.order", key: "uuid", fields });
     check(!reply.ok && reply.error.code === "bad_request", `no models: ${JSON.stringify(reply)}`);
 
     worker.terminate();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+RECORDS_TEST_JS = """
+// worker/records.js on a real SQLite, in memory: UPSERT, conversions, deletes, all or nothing
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const expectError = (fn, code) => {
+    try {
+        fn();
+    } catch (error) {
+        check(error.code === code, `expected ${code}, got ${error.code}: ${error.message}`);
+        return;
+    }
+    throw new Error(`expected ${code}, nothing thrown`);
+};
+
+(async () => {
+    const { default: sqlite3InitModule } = await import("/pos/storage/lib/index.mjs");
+    const { syncModelTable } = await import("/pos/storage/worker/schema.js");
+    const { writeRecords } = await import("/pos/storage/worker/records.js");
+    const sqlite3 = await sqlite3InitModule();
+    const db = new sqlite3.oo1.DB(":memory:");
+    syncModelTable(db, { name: "pos.order", key: "uuid", fields: {
+        uuid: { type: "char" }, amount_total: { type: "monetary" }, is_tipped: { type: "boolean" },
+        lines: { type: "one2many" }, note: { type: "char" }, __ui_state: { type: "text" },
+    } });
+    const row = (uuid) => db.selectObject("SELECT * FROM pos_order WHERE uuid = ?", [uuid]);
+
+    let result = writeRecords(db, { writes: { "pos.order": [
+        { uuid: "a", amount_total: 5.5, is_tipped: true, lines: [1, 2], note: undefined, __ui_state: '{"s":1}', unknown: "x" },
+        { uuid: "b", amount_total: 1, is_tipped: false, lines: [] },
+    ] } });
+    check(result.written === 2, `written: ${JSON.stringify(result)}`);
+    const a = row("a");
+    check(a.amount_total === 5.5 && a.is_tipped === 1 && a.lines === "[1,2]" && a.note === null && a.__ui_state === '{"s":1}',
+        `a: ${JSON.stringify(a)}`);
+    // False is NULL: also the value of an empty field in Odoo, which must not come back as 0
+    check(row("b").is_tipped === null && row("b").lines === "[]", `b: ${JSON.stringify(row("b"))}`);
+
+    // The same uuid again: updated, not duplicated
+    writeRecords(db, { writes: { "pos.order": [{ uuid: "a", amount_total: 7, lines: [1] }] } });
+    check(row("a").amount_total === 7 && row("a").lines === "[1]" && row("a").__ui_state === '{"s":1}',
+        `updated: ${JSON.stringify(row("a"))}`);
+    check(db.selectValue("SELECT count(*) FROM pos_order") === 2, "duplicated");
+
+    result = writeRecords(db, { deletes: { "pos.order": ["b", "unknown"] } });
+    check(result.deleted === 1 && !row("b"), `deleted: ${JSON.stringify(result)}`);
+
+    // All or nothing: a record without its key, and the valid write before it is undone
+    expectError(() => writeRecords(db, { writes: { "pos.order": [{ uuid: "c" }, { amount_total: 1 }] } }), "bad_request");
+    check(!row("c"), "a failed write left a record");
+    expectError(() => writeRecords(db, { writes: { "pos.payment": [{ uuid: "p" }] } }), "bad_request");
+    db.close();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+ORDERS_IN_POS_JS = """
+// The real PoS in "new" mode: the changes of an order reach the local database
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+(async () => {
+    for (let wait = 0; !window.posmodel; wait += 100) {
+        check(wait < 30000, "the PoS did not load");
+        await sleep(100);
+    }
+    const storage = await posmodel.data.storage;
+    check(storage && (await posmodel.data.storageTables), "no storage, or no tables");
+    const rows = async () => (await storage.request("status")).rows;
+    const before = await rows();
+
+    // A new order with two lines: written WRITE_DELAY ms later
+    const order = posmodel.addNewOrder();
+    const products = posmodel.models["product.template"].getAll().filter((p) => p.available_in_pos);
+    await posmodel.addLineToCurrentOrder({ product_tmpl_id: products[0] }, {}, false);
+    await posmodel.addLineToCurrentOrder({ product_tmpl_id: products[1] }, {}, false);
+    await sleep(800);
+    let after = await rows();
+    check(after.pos_order === before.pos_order + 1, `orders: ${before.pos_order} -> ${after.pos_order}`);
+    check(after.pos_order_line === before.pos_order_line + 2, `lines: ${before.pos_order_line} -> ${after.pos_order_line}`);
+
+    // A line removed: deleted
+    order.removeOrderline(order.lines[0]);
+    await sleep(800);
+    after = await rows();
+    check(after.pos_order_line === before.pos_order_line + 1, `after removal: ${after.pos_order_line}`);
+
+    // A forced write: everything now, and the caller gets what was written
+    const written = await posmodel.data.synchronizeLocalDataInIndexedDB();
+    check(written["pos.order"]?.some((record) => record.uuid === order.uuid), `forced: ${Object.keys(written)}`);
     console.log("test successful");
 })().catch((error) => console.error(error.message));
 """

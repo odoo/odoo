@@ -56,8 +56,10 @@ point_of_sale/
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
         │                      access, opens the database, answers the requests
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
-        └── schema.js          schema version, our own tables, and the tables of the Odoo
-                               models, built from their fields
+        ├── schema.js          schema version, our own tables, and the tables of the Odoo
+        │                      models, built from their fields
+        └── records.js         writes records into those tables: what changed, in one
+                               transaction
 ```
 
 Folders are created with their first real file: a flow absent from `flows/` is a flow not

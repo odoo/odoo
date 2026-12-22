@@ -1,0 +1,104 @@
+// @odoo-module ignore
+/**
+ * Writes records of Odoo models into their tables (see schema.js): what changed, in one
+ * transaction, all or nothing.
+ */
+import { StorageError } from "../protocol/errors.js";
+
+// Table and column names are written into the SQL, they cannot be bound: only plain names
+const NAME = /^[a-z_][a-z0-9_]*$/;
+// SQLite accepts at most 32766 bound values per statement
+const DELETE_CHUNK = 500;
+
+/**
+ * A value of a record, as a SQLite column keeps it (see COLUMN_TYPES of schema.js). False is
+ * NULL: in Odoo, it is also the value of an empty field (no partner, no note), which must not
+ * come back as 0.
+ *
+ * @param {any} value
+ * @returns {?(number|string)}
+ */
+export function toSqlValue(value) {
+    if (value === undefined || value === null || value === false) {
+        return null;
+    }
+    if (value === true) {
+        return 1;
+    }
+    if (typeof value === "object") {
+        // The ids of a many2many / one2many ("[3,7]"), a json field...
+        return JSON.stringify(value);
+    }
+    return value;
+}
+
+/** The table of a model, with its columns and its key, or an error if it has none */
+function describeTable(db, model) {
+    const table = model.replaceAll(".", "_");
+    if (!NAME.test(table)) {
+        throw new StorageError("bad_request", `Invalid model name "${model}"`);
+    }
+    const columns = db.selectObjects(`SELECT name, pk FROM pragma_table_info('${table}')`);
+    if (!columns.length) {
+        throw new StorageError("bad_request", `No table for the model "${model}"`);
+    }
+    return {
+        table,
+        columns: new Set(columns.map((column) => column.name)),
+        key: columns.find((column) => column.pk).name,
+    };
+}
+
+/**
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} changes
+ * @param {Object<string, Object[]>} [changes.writes] records to insert or update, by model;
+ *     values without a column are left out
+ * @param {Object<string, (string|number)[]>} [changes.deletes] keys to delete, by model
+ * @returns {{ written: number, deleted: number }}
+ */
+export function writeRecords(db, { writes = {}, deletes = {} }) {
+    return db.transaction(() => {
+        let written = 0;
+        let deleted = 0;
+        for (const [model, records] of Object.entries(writes)) {
+            const { table, columns, key } = describeTable(db, model);
+            for (const record of records) {
+                const names = Object.keys(record).filter((name) => columns.has(name));
+                if (!names.includes(key)) {
+                    throw new StorageError(
+                        "bad_request",
+                        `A record of "${model}" without its ${key}`
+                    );
+                }
+                const others = names.filter((name) => name !== key);
+                const upsert = others.length
+                    ? `DO UPDATE SET ${others
+                          .map((name) => `"${name}" = excluded."${name}"`)
+                          .join(", ")}`
+                    : "DO NOTHING";
+                db.exec({
+                    sql: `INSERT INTO "${table}" (${names.map((name) => `"${name}"`).join(", ")})
+                          VALUES (${names.map(() => "?").join(", ")})
+                          ON CONFLICT ("${key}") ${upsert}`,
+                    bind: names.map((name) => toSqlValue(record[name])),
+                });
+                written++;
+            }
+        }
+        for (const [model, keys] of Object.entries(deletes)) {
+            const { table, key } = describeTable(db, model);
+            for (let start = 0; start < keys.length; start += DELETE_CHUNK) {
+                const chunk = keys.slice(start, start + DELETE_CHUNK);
+                db.exec({
+                    sql: `DELETE FROM "${table}" WHERE "${key}" IN (${chunk
+                        .map(() => "?")
+                        .join(", ")})`,
+                    bind: chunk,
+                });
+                deleted += db.changes();
+            }
+        }
+        return { written, deleted };
+    });
+}

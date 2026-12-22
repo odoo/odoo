@@ -17,10 +17,11 @@
  *               "bad_request" (missing or invalid parameters), "already_open" (the register
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
- * Requests: "status", "sync_models"; "selftest" in check mode.
+ * Requests: "status", "sync_models", "write_records"; "selftest" in check mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
+import { writeRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
 import { openDatabase } from "./sqlite.js";
 
@@ -71,7 +72,17 @@ function handleRequests({ db, pool }, directory) {
                     db.selectValues(`SELECT name FROM pragma_table_info('${table}')`),
                 ])
         ),
+        // The number of rows of each table
+        rows: Object.fromEntries(
+            db
+                .selectValues(
+                    "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+                )
+                .map((table) => [table, db.selectValue(`SELECT count(*) FROM "${table}"`)])
+        ),
     }));
+    // Records changed by the page (see flows/orders.js), in one transaction
+    endpoint.handle("write_records", (changes) => writeRecords(db, changes));
     // Creates the tables of Odoo models, or adds the columns of their new fields (see
     // syncModelTable): all of them or none
     endpoint.handle("sync_models", ({ models }) => {
