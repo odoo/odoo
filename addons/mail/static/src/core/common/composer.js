@@ -157,7 +157,8 @@ export class Composer extends Component {
             closeOnClickAway: false,
             closeOnEscape: false,
             position: "top-end",
-            popoverClass: "dropdown-menu o-dropdown--menu bg-view overflow-visible o-rounded-bubble mx-1",
+            popoverClass:
+                "dropdown-menu o-dropdown--menu bg-view overflow-visible o-rounded-bubble mx-1",
         });
         this.fullComposerBus = new EventBus();
         this.selection = useSelection({
@@ -350,6 +351,14 @@ export class Composer extends Component {
         this.moreActions = this.composerActions.more(this.composerActionsParams, {
             actions: partitionedActions.other,
             disabledCondition: ({ owner }) => owner.areAllActionsDisabled,
+            dropdownNavigationOptions: {
+                hotkeys: {
+                    escape: () => {
+                        this.moreActions.dropdownState.close();
+                        this.props.composer.autofocus++;
+                    },
+                },
+            },
             dropdownPosition: "top-start",
             icon: "fa fa-plus-circle",
             name: _t("More Actions"),
