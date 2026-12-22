@@ -135,7 +135,9 @@ test("visitor translates the messages into the language picked in the header", a
 test("language messages are translated into is pinned under View Original", async () => {
     onTranslate();
     await startVisitorTranslation();
-    await click(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate']");
+    await click(
+        ".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate'][aria-expanded='false']"
+    );
     await waitFor(
         ".o-livechat-LivechatTranslationMenu .o-dropdown-item:eq(1)[aria-checked='true']:text('English')"
     );
@@ -170,7 +172,9 @@ test("agent languages are not shown when the agent did not set them", async () =
 test("visitor goes back to the original messages from the notice", async () => {
     onTranslate();
     await startVisitorTranslation();
-    await click(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate']");
+    await click(
+        ".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate'][aria-expanded='false']"
+    );
     await click(".o-livechat-LivechatTranslationMenu [data-lang='fr']");
     await expect.waitForSteps(["translate 1 message into fr"]);
     await waitFor(".o-mail-Message-content:has(:text('Comment ça va ?'))");
