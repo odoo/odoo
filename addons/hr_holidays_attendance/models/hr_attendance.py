@@ -254,6 +254,8 @@ class HrAttendance(models.Model):
         by_flexible = {True: [], False: []}
         for employee, first_day, last_day in days:
             version = employee.sudo()._get_version(first_day)
+            if not version:
+                continue
             if version.work_entry_source == 'attendance' or not version._is_flexible():
                 by_flexible[version._is_flexible()].append((employee, first_day, last_day))
         self.sudo()._trigger_time_rules_for_affected(by_flexible[False])
