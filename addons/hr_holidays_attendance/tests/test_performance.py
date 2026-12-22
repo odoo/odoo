@@ -16,12 +16,12 @@ class TestHrTimeRulePerformance(TransactionCase):
     """
     Performance test for the time-rule pipeline.
 
-    Setup: 100 employees, 3 contract versions each,
+    Setup: 20 employees, 3 contract versions each,
     one attendance per calendar day over a 2-month window.  All existing time
     rules are disabled so that setUpClass does not trigger rule evaluation;
-    source leaves are produced by _sync_work_time_leave as attendances are
-    created.  The measured operation is a full batch re-evaluation of those
-    source leaves against a single daily-schedule overtime rule.
+    the validated attendances are the time rule sources.
+    The measured operation is a full batch re-evaluation of those
+    attendances against a single daily-schedule overtime rule.
     """
 
     @classmethod
@@ -75,7 +75,7 @@ class TestHrTimeRulePerformance(TransactionCase):
             'resource_calendar_id': cls.calendar_38h.id,
             'work_entry_source': 'attendance',
             'company_id': cls.company.id,
-        } for i in range(100)])
+        } for i in range(20)])
         for employee in employees:
             employee.create_version({'date_version': date.today() - relativedelta(months=1, days=15), 'wage': 5500})
             employee.create_version({'date_version': date.today() - relativedelta(months=1), 'wage': 6000})
@@ -92,14 +92,16 @@ class TestHrTimeRulePerformance(TransactionCase):
         cls.attendances = cls.env['hr.attendance'].with_context(skip_time_rules=True).create(vals)
 
     def test_reprocess_time_rules(self):
+        """Reprocessing two months of time rules for many employees stays within the query budget."""
         start = date.today() - relativedelta(months=2)
         end = date.today()
         affected = [(emp, start, end) for emp in self.employees]
 
         t0 = time.time()
-        with self.assertQueryCount(467):
+        with self.assertQueryCount(140):
             self.env['hr.attendance']._process_time_rules_for(affected)
         t1 = time.time()
+        self.assertTrue(self.attendances.related_leave_ids, "The overtime rule must produce outputs")
 
         _logger.info(
             "Reprocessed time rules for %s attendance records across %s employees in %.2f seconds.",

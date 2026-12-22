@@ -31,9 +31,11 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         })
 
     def test_departure_without_leave_and_allocation_employee(self):
+        """Registering a departure for an employee without leaves or allocations leaves nothing after the date."""
         self._check_action_departure()
 
     def test_departure_leave_before_departure_date(self):
+        """A validated leave ending on the departure date is kept unchanged by the departure."""
         leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee.id,
             'work_entry_type_id': self.work_entry_type.id,
@@ -45,6 +47,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         self._check_action_departure()
 
     def test_departure_leave_after_departure_date(self):
+        """A validated leave starting after the departure date is cancelled by the departure."""
         leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee.id,
             'work_entry_type_id': self.work_entry_type.id,
@@ -56,6 +59,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         self._check_action_departure()
 
     def test_departure_leave_with_departure_date(self):
+        """A leave spanning the departure date is cut at it and its remainder cancelled, both with a message."""
         leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'employee_id': self.employee.id,
             'work_entry_type_id': self.work_entry_type.id,
@@ -79,6 +83,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         ]).message_ids.mapped('body'))
 
     def test_departure_allocation_before_departure_date(self):
+        """An allocation ending on the departure date is kept unchanged by the departure."""
         self.env['hr.leave.allocation'].create([{
             'name': 'allocation',
             'work_entry_type_id': self.work_entry_type.id,
@@ -91,6 +96,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         self._check_action_departure()
 
     def test_departure_allocation_after_departure_date(self):
+        """An allocation starting after the departure date is removed by the departure."""
         self.env['hr.leave.allocation'].create([{
             'name': 'allocation',
             'work_entry_type_id': self.work_entry_type.id,
@@ -103,6 +109,7 @@ class TestHolidaysFlow(TestHrHolidaysCommon):
         self._check_action_departure()
 
     def test_departure_allocation_with_departure_date(self):
+        """An allocation spanning the departure date gets its end date set to it, with a message."""
         allocation = self.env['hr.leave.allocation'].create([{
             'name': 'allocation',
             'work_entry_type_id': self.work_entry_type.id,

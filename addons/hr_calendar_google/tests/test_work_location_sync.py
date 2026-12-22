@@ -38,6 +38,7 @@ class TestSyncWorkLocationsGoogle(TestSyncGoogle):
 
     @patch_api
     def test_work_locations_google_allday_to_odoo_hr(self):
+        """All-day Google working locations set the weekday locations, reusing work locations with the same name."""
         with self.mock_datetime_and_now("2025-04-28"):
             office_location_values = {
                 **self.work_location_simple_values,

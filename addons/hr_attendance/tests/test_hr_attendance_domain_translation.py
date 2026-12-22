@@ -20,6 +20,7 @@ class TestHrAttendanceDomainTranslation(TransactionCase):
         })
 
     def test_searchbar_with_user_domain(self):
+        """A nested and/or domain on check-out and employee name excludes the other employee's open attendance."""
         # Checks that this domain returns no attendance
         self.assertEqual(
             self.hr_attendance.search([

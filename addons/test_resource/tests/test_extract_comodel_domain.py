@@ -136,6 +136,7 @@ class TestExtractComodelDomain(TransactionCase):
         )
 
     def test_extract_comodel_domain_multiple_conditions(self):
+        """extract_comodel_domain keeps only the conditions convertible to the comodel and rewrites them."""
         model = self.env['related.resource.test.2']
         field_expr = 'related_resource_test_id'
 

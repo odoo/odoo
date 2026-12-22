@@ -15,6 +15,7 @@ class TestEventInterval(TestHrContractCalendarCommon):
         cls.company_A.resource_calendar_id = cls.calendar_35h
 
     def test_empty_event(self):
+        """A zero-length event yields no interval, while a zero-length all-day event covers the whole working day."""
         event, allday_event = self.env['calendar.event'].with_context(company_id=self.company_A.id).create([
             {
                 'start': datetime(2024, 7, 12),
@@ -44,6 +45,7 @@ class TestEventInterval(TestHrContractCalendarCommon):
         ])
 
     def test_allday_event_during_working_day(self):
+        """An all-day event is mapped to the company working-day intervals around the lunch break."""
         event = self.env['calendar.event'].with_context(company_id=self.company_A.id).create([
             {
                 'start': datetime(2024, 7, 12),
@@ -107,6 +109,7 @@ class TestEventInterval(TestHrContractCalendarCommon):
             self.assertEqual(interval._items, [])
 
     def test_event_during_working_day(self):
+        """A timed event inside working hours yields exactly its own start/stop interval in UTC."""
         event = self.env['calendar.event'].with_context(company_id=self.company_A.id).create([
             {
                 'start': datetime(2024, 7, 12, 8, 30, 0),

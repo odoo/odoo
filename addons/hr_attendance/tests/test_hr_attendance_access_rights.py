@@ -14,6 +14,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
             cls.env,
             login='attendance_officer',
             groups='hr_attendance.group_hr_attendance_officer',
+            context={'no_reset_password': True},
         )
         cls.attendance_officer = cls.env['hr.employee'].create({
             'name': 'Attendance Officer Employee',
@@ -21,6 +22,7 @@ class TestHrAttendanceAccessRights(common.TransactionCase):
         })
 
     def test_attendance_officer_cannot_self_edit(self):
+        """An attendance officer cannot create an attendance for their own employee."""
         with self.assertRaises(AccessError):
             self.env['hr.attendance'].with_user(self.attendance_officer_user).create({
                 'employee_id': self.attendance_officer.id,

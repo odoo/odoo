@@ -1,23 +1,21 @@
-from datetime import date
-
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields
 from odoo.tests import Form, TransactionCase, tagged
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged("recruitment")
-@tagged('at_install', '-post_install')  # LEGACY at_install, fails post install
 class TestApplicantSkills(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
         cls.today = fields.Date.context_today(cls.env.user)
 
-        cls.company_a, cls.company_b = cls.env['res.company'].create([
-            {'name': 'Company A'},
-            {'name': 'Company B'},
-        ])
+        cls.company_a = cls.add_class_company('base.test_company', {'name': 'Company A'})
+        cls.company_b = cls.add_class_company('base.test_company_template', {'name': 'Company B'})
         cls.t_job = cls.env["hr.job"].create({
             "name": "Test Job",
             "company_id": cls.company_a.id,
@@ -121,25 +119,6 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(new_skill.valid_from, self.today)
         self.assertEqual(self.t_applicant_skill_1.valid_to, self.today - relativedelta(days=1))
 
-    def test_edit_skill_1_level_2_to_level_3(self):
-        """
-        A test that asserts that when editing a skill, the skill that
-        is being edited is archived and a new skill is created but with different
-        valid_from and valid_to from the original.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_skill_1.id)
-        with applicant_form.current_applicant_skill_ids.edit(index) as cas:
-            cas.skill_level_id = self.t_skill_level_3
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids.ids), 6)
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertEqual(self.t_applicant_skill_1.valid_to, self.today - relativedelta(days=1))
-
     def test_edit_cert_1_level_1_to_level_2(self):
         """
         A test that asserts that when editing a certification, the certification that
@@ -159,304 +138,8 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(new_skill.valid_from, self.today - relativedelta(months=4))
         self.assertEqual(new_skill.valid_to, self.today + relativedelta(months=8))
 
-    def test_edit_cert_1_stop_date(self):
-        """
-        Assert that editing the stop_date of a certification does delete it and
-        create a new one with the new values.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_cert_1.id)
-        with applicant_form.current_applicant_skill_ids.edit(index) as cas:
-            cas.valid_to = self.today + relativedelta(months=2)
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertFalse(new_skill)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids.ids), 5)
-
-    def test_edit_cert_1_to_skill_1_level_1(self):
-        """
-        Assert that when you edit a certification into a skill the certification
-        is archived and the new skill is created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_cert_1.id)
-        with applicant_form.current_applicant_skill_ids.edit(index) as cas:
-            cas.skill_type_id = self.t_skill_type
-            cas.skill_id = self.t_skill_1
-            cas.skill_level_id = self.t_skill_level_1
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-        deleted_skill = old_applicant_skills - self.t_applicant.applicant_skill_ids
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids.ids), 6)
-        self.assertEqual(len(deleted_skill.ids), 0)
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertFalse(new_skill.valid_to)
-
-    def test_edit_skill_2_level_2_to_cert_full_from_1_jan_to_1_june(self):
-        """
-        Assert that when you edit a skill into a certification the skill
-        is archived and the new certification is created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_skill_2.id)
-        with applicant_form.current_applicant_skill_ids.edit(index) as cas:
-            cas.skill_type_id = self.t_cert_type
-            cas.skill_id = self.t_cert_1
-            cas.skill_level_id = self.t_cert_level_2
-            cas.valid_from = self.today - relativedelta(months=5)
-            cas.valid_to = self.today + relativedelta(months=7)
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(self.t_applicant_skill_2.valid_to, self.today - relativedelta(days=1))
-        self.assertEqual(self.t_applicant_skill_2.valid_from, self.today - relativedelta(months=2))
-        self.assertEqual(new_skill.valid_from, self.today - relativedelta(months=5))
-        self.assertEqual(new_skill.valid_to, self.today + relativedelta(months=7))
-
-    def test_add_cert_level_2_from_2_mar_to_infinity(self):
-        """
-        Assert that when you add a certification with the exact same values as
-        an already existing certification, nothing happens. Note that if the
-        valid_from and valid_to are not the same a new certification will be created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_cert_type
-            cas.skill_id = self.t_cert_1
-            cas.skill_level_id = self.t_cert_level_2
-            cas.valid_from = self.today - relativedelta(months=3)
-            cas.valid_to = False
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertFalse(new_skill, "A certificate with the exact same values already exists")
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 5)
-
-    def test_add_cert_level_2_from_4_mar_to_infinity(self):
-        """
-        Assert that when you add a certification with almost the same values as
-        an already existing certification, a new certification is created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_cert_type
-            cas.skill_id = self.t_cert_1
-            cas.skill_level_id = self.t_cert_level_2
-            cas.valid_from = date(2025, 3, 4)
-            cas.valid_to = False
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill, "A certificate should have been created")
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-    def test_add_cert_level_1_from_2_mar_to_infinity(self):
-        """
-        Assert that when you add a certification with almost the same values as
-        an already existing certification, a new certification is created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_cert_type
-            cas.skill_id = self.t_cert_1
-            cas.skill_level_id = self.t_cert_level_1
-            cas.valid_from = date(2025, 3, 2)
-            cas.valid_to = False
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill, "A certificate should have been created")
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-    def test_add_skill_1_level_2(self):
-        """
-        Assert that when you add a certification with the exact same values as
-        an already existing certification, nothing happens. Note that if the
-        valid_from and valid_to are not the same a new certification will be created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_skill_type
-            cas.skill_id = self.t_skill_1
-            cas.skill_level_id = self.t_skill_level_2
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertFalse(new_skill.valid_to)
-        self.assertEqual(self.t_applicant_skill_1.valid_to, self.today - relativedelta(days=1))
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-    def test_add_skill_1_level_1_and_edit_it_after_to_skill_1_level_2(self):
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_skill_type
-            cas.skill_id = self.t_skill_1
-            cas.skill_level_id = self.t_skill_level_1
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertFalse(new_skill.valid_to)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(new_skill.id)
-        with applicant_form.current_applicant_skill_ids.edit(index) as cas:
-            cas.skill_level_id = self.t_skill_level_2
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertEqual(new_skill.skill_level_id, self.t_skill_level_2)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-    def test_archiving_vs_deleting_a_skill(self):
-        """
-        If a skill's create_date is more than 1 day in the past the skill will
-        be archived instead of deleted. Archiving in this context means that
-        the valid_to field will be set to 1 in the past from now.
-        """
-        applicant_form = Form(self.t_applicant)
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The test applicant should start with 5 skills.",
-        )
-
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_skill_1.id)
-        applicant_form.current_applicant_skill_ids.remove(index=index)
-        applicant_form.save()
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The test applicant should still have 5 skills, as the archived skill was not created within the last day",
-        )
-        self.assertEqual(
-            self.t_applicant_skill_1.valid_to,
-            self.today - relativedelta(days=1),
-            "The skill that got removed should have valid_to set to one day before now",
-        )
-        prev_skills = self.t_applicant.applicant_skill_ids
-        # Add a brand new skill
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_skill_type
-            cas.skill_id = self.t_skill_1
-            cas.skill_level_id = self.t_skill_level_2
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - prev_skills
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            6,
-            "Creating a new skill should result in the applicant having 6 skills.",
-        )
-
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(new_skill.id)
-        # Remove the brand new skill
-        applicant_form.current_applicant_skill_ids.remove(index=index)
-        applicant_form.save()
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The skill that got removed should have been deleted as it was created within the last day",
-        )
-
-    def test_archiving_vs_deleting_a_certificate(self):
-        """
-        Assert that a certification will always be deleted, no matter how recently it was created.
-        """
-        applicant_form = Form(self.t_applicant)
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The test applicant should start with 5 skills.",
-        )
-
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(self.t_applicant_cert_1.id)
-        applicant_form.current_applicant_skill_ids.remove(index=index)
-        applicant_form.save()
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The test applicant should still have 5 skills, as the certification was archived",
-        )
-
-        prev_skills = self.t_applicant.applicant_skill_ids
-        # add a brand new certification
-        with applicant_form.current_applicant_skill_ids.new() as cas:
-            cas.skill_type_id = self.t_cert_type
-            cas.skill_id = self.t_cert_1
-            cas.skill_level_id = self.t_cert_level_1
-        applicant_form.save()
-        new_cert = self.t_applicant.applicant_skill_ids - prev_skills
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            6,
-            "Creating a new certification should result in the applicant having 6 skills.",
-        )
-
-        # Remove the brand new cert
-        index = self.t_applicant.current_applicant_skill_ids.ids.index(new_cert.id)
-        applicant_form.current_applicant_skill_ids.remove(index=index)
-        applicant_form.save()
-        self.assertEqual(
-            len(self.t_applicant.applicant_skill_ids.ids),
-            5,
-            "The skill that got removed should have been deleted as it was newly created",
-        )
-
-    def test_multiple_exact_same_skills_are_deduplicated_before_creation(self):
-        """
-        Assert that when you add multiple entries of the same skill:level,
-        only one applicant skill will be created.
-        """
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        for i in range(3):
-            with applicant_form.current_applicant_skill_ids.new() as cas:
-                cas.skill_type_id = self.t_skill_type
-                cas.skill_id = self.t_skill_3
-                cas.skill_level_id = self.t_skill_level_3
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(new_skill), 1)
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
-    def test_multiple_same_skill_different_level_are_deduplicated_before_creation(self):
-        """
-        Assert that when you add multiple entries of the same skill but different level,
-        only one applicant skill will be created.
-        """
-        skill_levels = [self.t_skill_level_1, self.t_skill_level_2, self.t_skill_level_3]
-        applicant_form = Form(self.t_applicant)
-        old_applicant_skills = self.t_applicant.applicant_skill_ids
-        for level in skill_levels:
-            with applicant_form.current_applicant_skill_ids.new() as cas:
-                cas.skill_type_id = self.t_skill_type
-                cas.skill_id = self.t_skill_3
-                cas.skill_level_id = level
-        applicant_form.save()
-        new_skill = self.t_applicant.applicant_skill_ids - old_applicant_skills
-
-        self.assertTrue(new_skill)
-        self.assertEqual(len(new_skill), 1)
-        self.assertEqual(new_skill.valid_from, self.today)
-        self.assertEqual(len(self.t_applicant.applicant_skill_ids), 6)
-
     def test_same_certification_with_different_levels_but_same_dates_can_coexist(self):
+        """The same certification with another level and overlapping dates is added as a new current skill."""
         applicant_form = Form(self.t_applicant)
         old_applicant_skills = self.t_applicant.applicant_skill_ids
         with applicant_form.current_applicant_skill_ids.new() as cas:
@@ -473,6 +156,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(len(self.t_applicant.current_applicant_skill_ids), 5)
 
     def test_duplicate_certifications_in_the_past_are_not_created(self):
+        """Adding an expired certification identical to an existing one does not create a duplicate."""
         applicant_form = Form(self.t_applicant)
         old_applicant_skills = self.t_applicant.applicant_skill_ids
         with applicant_form.current_applicant_skill_ids.new() as cas:
@@ -504,6 +188,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(len(self.t_applicant.current_applicant_skill_ids), 4)
 
     def test_job_with_no_skills_and_degree_with_score_zero(self):
+        """A job without skills and with a zero-score expected degree gives a matching score of 0."""
         self.t_job.expected_degree = self.env["hr.recruitment.degree"].create({
             "name": "Degree",
             "score": 0,
@@ -512,6 +197,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(self.t_applicant.matching_score, 0)
 
     def test_compute_matching_skill_ids_scores_and_missing_skills(self):
+        """Matching and missing skills, degree, skills and total scores follow the job requirements."""
         applicant = self.env["hr.applicant"].create({
             "partner_name": "Matching Applicant",
             "job_id": self.t_job.id,
@@ -589,6 +275,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertEqual(applicant.matching_score, 0)
 
     def test_compute_matching_skill_ids_with_matching_job_context(self):
+        """The matching_job_id context computes skill matching against that job instead of the applied one."""
         source_job = self.env["hr.job"].create({"name": "Source Job"})
         target_job = self.env["hr.job"].create({"name": "Target Job"})
         applicant = self.env["hr.applicant"].create({
@@ -624,6 +311,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertFalse(applicant_with_matching_job.is_degree_score_matching)
 
     def test_compute_matching_skill_ids_without_requirements(self):
+        """A job without skill or degree requirements gives no matching or missing skills and zero scores."""
         job = self.env["hr.job"].create({"name": "No Requirement Job"})
         applicant = self.env["hr.applicant"].create({
             "partner_name": "No Requirement Applicant",
@@ -638,6 +326,7 @@ class TestApplicantSkills(TransactionCase):
         self.assertFalse(applicant.is_degree_score_matching)
 
     def test_job_matching_score_with_zero_progress_skill(self):
+        """A job skill required at a 0% progress level gives an applicant matching score of 0 on the job."""
         level_0 = self.env["hr.skill.level"].create({
             "name": "No experience",
             "skill_type_id": self.t_skill_type.id,

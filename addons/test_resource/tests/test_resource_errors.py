@@ -11,6 +11,7 @@ class TestErrors(TestResourceCommon):
         super().setUp()
 
     def test_create_negative_leave(self):
+        """A leave ending before it starts, including through timezones, is refused."""
         # from > to
         with self.assertRaises(ValidationError):
             self.env['resource.calendar.leaves'].create({

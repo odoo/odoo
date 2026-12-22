@@ -12,6 +12,7 @@ class TestCalendar(TestResourceCommon):
         super().setUp()
 
     def test_get_work_hours_count(self):
+        """Work hours count deducts global and resource leaves of any size, unless leaves are not computed."""
         self.env['resource.calendar.leaves'].create({
             'name': 'Global Time Off',
             'resource_id': False,
@@ -129,6 +130,7 @@ class TestCalendar(TestResourceCommon):
         self.assertEqual(hours, 32)
 
     def test_calendar_working_hours_count(self):
+        """Work hours count over a partial span only counts the attendance hours inside it."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Standard 35 hours/week',
             'company_id': self.env.company.id,
@@ -152,6 +154,7 @@ class TestCalendar(TestResourceCommon):
         self.assertEqual(res, 5.0)
 
     def test_calendar_working_hours_24(self):
+        """A 0-24 attendance counts a full 24h day in the work hours count."""
         self.calendar_jean.attendance_ids.filtered(lambda a: a.dayofweek == '2').unlink()
         self.att_4 = self.env['resource.calendar.attendance'].create({
             'calendar_id': self.calendar_jean.id,
@@ -166,6 +169,7 @@ class TestCalendar(TestResourceCommon):
         self.assertAlmostEqual(res, 24.0)
 
     def test_plan_hours(self):
+        """plan_hours finds the end time for positive, negative, zero, tiny and huge hours, skipping leaves."""
         self.env['resource.calendar.leaves'].create({
             'name': 'global',
             'calendar_id': self.calendar_jean.id,
@@ -202,6 +206,7 @@ class TestCalendar(TestResourceCommon):
         self.assertEqual(time, self.datetime_tz(2019, 9, 16, 16, 0, 0, tzinfo=self.jean.tz))
 
     def test_plan_days(self):
+        """plan_days finds the end time for various day counts, returning False for tiny or huge ones."""
         self.env['resource.calendar.leaves'].create({
             'name': 'global',
             'calendar_id': self.calendar_jean.id,
@@ -239,6 +244,7 @@ class TestCalendar(TestResourceCommon):
         self.assertEqual(time, False)
 
     def test_closest_time(self):
+        """The closest work time is the nearest attendance start or end, or nothing outside working days."""
         # Calendar:
         # Tuesdays 8-16
         # Fridays 8-13 and 16-23
@@ -283,6 +289,7 @@ class TestCalendar(TestResourceCommon):
         self.assertEqual(calendar_dt, end, "It should return the end of the closest attendance")
 
     def test_attendance_interval_edge_tz(self):
+        """The last attendance interval of a period is not truncated for a resource in a western timezone."""
         # When genereting the attendance intervals in an edge timezone, the last interval shouldn't
         # be truncated if the timezone is correctly set
         self.env.user.tz = "America/Los_Angeles"

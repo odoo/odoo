@@ -58,6 +58,7 @@ class TestFrenchLeaves(TransactionCase):
         })
 
     def test_no_differences(self):
+        """With the company calendar, a Monday to Friday leave counts 5 days as usual."""
         # Base case that should not have a different behaviour
         self.company.resource_calendar_id = self.base_calendar
         self.employee.resource_calendar_id = self.base_calendar
@@ -72,6 +73,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 5, 'The number of days should be equal to 5.')
 
     def test_end_of_week(self):
+        """A Monday to Wednesday leave of a Monday to Wednesday part-timer counts 5 days."""
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
             'attendance_ids': [
@@ -96,6 +98,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 5, 'The number of days should be equal to 5.')
 
     def test_start_of_week(self):
+        """A Wednesday to Friday leave of a Wednesday to Friday part-timer counts 5 days."""
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
             'attendance_ids': [
@@ -120,6 +123,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 5, 'The number of days should be equal to 5.')
 
     def test_last_day_half(self):
+        """A Friday morning leave counts 0.5 day; a Friday afternoon leave is extended to 2.5 days."""
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
             'attendance_ids': [
@@ -149,6 +153,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 2.5, 'The number of days should be equal to 2.5.')
 
     def test_calendar_with_holes(self):
+        """A Monday to Friday leave of a Monday/Wednesday/Friday part-timer counts 5 days."""
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
             'attendance_ids': [
@@ -173,6 +178,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 5, 'The number of days should be equal to 5.')
 
     def test_calendar_end_week_hole(self):
+        """A Monday to Wednesday leave of a Monday/Wednesday part-timer is extended to 5 days."""
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
             'attendance_ids': [
@@ -195,6 +201,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.number_of_days, 5, 'The number of days should be equal to 5.')
 
     def test_2_weeks_calendar(self):
+        """French leave days follow a two-week company calendar: 5, 3 or 8 days depending on the week types."""
         company_calendar = self.env['resource.calendar'].create({
             'name': 'Company Calendar',
             'calendar_type': 'variable',
@@ -425,6 +432,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertNotEqual(leave.number_of_hours, 8.0, 'Company and employee hours per day should not match in this case')
 
     def test_leave_employee_different_schedule_from_company(self):
+        """Work time of a leave day uses the employee's own schedule (7.5h), not the company one."""
         self.company.resource_calendar_id = self.env['resource.calendar'].create({
             'name': 'Company Calendar',
             'attendance_ids': [attendance for i in range(5) for attendance in [
@@ -532,6 +540,7 @@ class TestFrenchLeaves(TransactionCase):
         self.assertEqual(leave.date_to.date(), date(2021, 9, 11))
 
     def test_leave_flexible_employee(self):
+        """A one-day leave of a flexible-hours employee counts 1 day."""
         self.company.resource_calendar_id = self.base_calendar
         flexible_calendar = self.env['resource.calendar'].create({
             'name': 'Flexible',

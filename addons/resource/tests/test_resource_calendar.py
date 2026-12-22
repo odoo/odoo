@@ -93,6 +93,7 @@ class TestResourceCalendar(TransactionCase):
         self.assertTrue(end_dt >= result_per_resource_id[flex_resource.id]._items[4][1], "Last attendance interval should not end after end_dt")
 
     def test_public_holiday_calendar_no_company(self):
+        """A company public holiday is an unusual day for a calendar without company."""
         self.env['resource.calendar.leaves'].create([{
             'name': "Public Holiday for company",
             'company_id': self.env.company.id,
@@ -216,6 +217,7 @@ class TestResourceCalendar(TransactionCase):
         self.assertFalse(leave_intervals[resource.id], "the time off of another calendar should not apply")
 
     def test_resource_calendar_form_view(self):
+        """Editing an attendance start in the calendar form recomputes hours per day and per week."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Test calendar',
             'attendance_ids': [(5, 0, 0),
@@ -242,6 +244,7 @@ class TestResourceCalendar(TransactionCase):
         self.assertEqual(calendar.hours_per_week, 21)
 
     def test_resource_calendar_form_view_duration_based(self):
+        """Editing a duration-based attendance in the calendar form recomputes hours per day and per week."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Test calendar',
             'attendance_ids': [(5, 0, 0),
@@ -268,6 +271,7 @@ class TestResourceCalendar(TransactionCase):
         self.assertEqual(calendar.hours_per_week, 21)
 
     def test_attendance_intervals_duration_based_domain_filter(self):
+        """Duration-based attendances filtered out by domain do not shift the remaining ones."""
         calendar = self.env['resource.calendar'].create({
             'name': 'Test calendar',
             'attendance_ids': [(5, 0, 0),

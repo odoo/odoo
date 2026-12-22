@@ -12,6 +12,7 @@ class TestHrTimesheetImportTemplate(TransactionCase):
         return self.AccountLine.with_context(is_timesheet=is_timesheet).get_import_templates()
 
     def test_import_template(self):
+        """The timesheet import template is offered only in the is_timesheet context."""
         template = self.fetch_template_for_timesheet(True)
         self.assertEqual(len(template), 1)
         self.assertEqual(

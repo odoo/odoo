@@ -264,6 +264,7 @@ class TestActivitySchedule(ActivityScheduleHRCase):
     @freeze_time('2023-08-31')
     @users('admin')
     def test_default_due_date(self):
+        """The plan date defaults to the earliest employee start, at least 30 days ahead; today elsewhere."""
         for employees, plan_date in (
                 (self.employee_1, '2023-09-30'),
                 (self.employee_2, '2023-09-30'),

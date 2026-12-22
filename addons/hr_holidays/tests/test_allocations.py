@@ -71,6 +71,7 @@ class TestAllocations(TestHrHolidaysCommon):
         })
 
     def test_allocation_multi_employee(self):
+        """The multi-employee allocation wizard creates one allocation per selected employee."""
         employee_allocation = self.env['hr.leave.allocation.generate.multi.wizard'].create({
             'name': 'Bank Holiday',
             'employee_ids': [(4, self.employee.id), (4, self.employee_emp.id)],
@@ -83,8 +84,9 @@ class TestAllocations(TestHrHolidaysCommon):
         num_of_allocations = self.env['hr.leave.allocation'].search_count([('employee_id', '=', self.employee.id)])
         self.assertEqual(num_of_allocations, 1)
 
-    @users('Titus')
+    @users('titus.holidays')
     def test_create_group_allocation_without_hr_right(self):
+        """A leave manager without HR rights can generate group allocations for the employees they manage."""
         employee_1, employee_2 = self.env['hr.employee'].sudo().create([
             {
                 'name': 'Emp1',
@@ -142,6 +144,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertTrue(approval_notifications(requested_allocation), "The approval of a requested allocation is notified")
 
     def test_allocation_request_day(self):
+        """An employee allocation request in days is named after its type and requested days."""
         self.work_entry_type.write({
             'name': 'Custom Time Off Test',
             'allocation_validation_type': 'hr'
@@ -159,6 +162,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.name, "Custom Time Off Test (10.0 day(s))")
 
     def test_allocation_request_default_work_entry_type(self):
+        """Employee allocation requests default to a requestable type, other allocations to the allocated one."""
         company = self.add_company('base.test_company_template2', {'name': 'Antarctic Company', 'country_id': self.env.ref('base.aq').id})
         employee = self.env['hr.employee'].create({'name': 'Penguin', 'company_id': company.id})
         legal, requestable = self.env['hr.work.entry.type'].create([{
@@ -185,6 +189,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_request_defaults['work_entry_type_id'], requestable.id)
 
     def test_allocation_request_half_days(self):
+        """An employee allocation request in half days is named after its type and requested days."""
         self.work_entry_type.write({
             'name': 'Custom Time Off Test',
             'allocation_validation_type': 'hr'
@@ -203,6 +208,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.name, "Custom Time Off Test (10.0 day(s))")
 
     def test_change_allocation_day_unit(self):
+        """A new allocation in days defaults to one day."""
         self.work_entry_type.write({
             'name': 'Custom Time Off Test',
             'allocation_validation_type': 'hr',
@@ -216,6 +222,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.number_of_days, 1.0)
 
     def test_allocation_hours_with_resource_calendar(self):
+        """An hourly group allocation gives every employee the same hours whatever their daily schedule."""
         self.work_entry_type.request_unit = 'hour'
         self.work_entry_type.unit_of_measure = 'hour'
         self.employee.resource_calendar_id = self.calendar_35h
@@ -244,6 +251,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_emp_allocation.number_of_hours, 10)
 
     def test_allocation_hours_0_hour_calendar(self):
+        """Hourly allocations on a zero-hour schedule give zero days without dividing by zero."""
         self.work_entry_type.request_unit = 'hour'
         self.work_entry_type.unit_of_measure = 'hour'
         calendar_8h = self.employee_emp.resource_calendar_id
@@ -280,6 +288,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.number_of_days, 2)
 
     def test_allocation_hours_recompute_on_schedule_change(self):
+        """A schedule change keeps the allocated hours and only revalues the days of later accruals."""
         self.work_entry_type.request_unit = 'hour'
         self.work_entry_type.unit_of_measure = 'hour'
         self.employee.resource_calendar_id = self.employee_emp.resource_calendar_id  # 8 hours/day
@@ -304,6 +313,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(allocation.number_of_hours, 112)  # 56 + 56
 
     def test_change_allocation_hours_unit(self):
+        """A new allocation in hours defaults to one day."""
         self.work_entry_type.write({
             'name': 'Custom Time Off Test',
             'allocation_validation_type': 'hr',
@@ -318,6 +328,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(employee_allocation.number_of_days, 1.0)
 
     def test_allowed_change_allocation(self):
+        """An allocation cannot be reduced below the days taken or pending on it."""
         self.work_entry_type_paid.leave_validation_type = 'hr'
         allocation = self.env['hr.leave.allocation'].create({
             'name': 'Initial Allocation',
@@ -357,6 +368,7 @@ class TestAllocations(TestHrHolidaysCommon):
             allocation_with_pending_leave.write({'number_of_days_display': 4, 'number_of_days': 4})
 
     def test_disallowed_change_allocation_with_overlapping_allocations(self):
+        """An allocation cannot be reduced below its part of a leave spanning two overlapping allocations."""
         # Creating the first allocation
         allocation_one = self.env['hr.leave.allocation'].create({
             'name': 'First Allocation',
@@ -576,6 +588,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(leave.virtual_remaining_leaves, 14)
 
     def test_allocation_request_with_date_from(self):
+        """An allocation requires a start date, and its validity name shows it with No Limit as end."""
         allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager)
         allocation_view = 'hr_holidays.hr_leave_allocation_view_form'
         with self.assertRaises(AssertionError):
@@ -599,6 +612,7 @@ class TestAllocations(TestHrHolidaysCommon):
             )
 
     def test_different_granularity(self):
+        """A day-based leave can consume an hour-based allocation of the same type."""
         allocation = self.env['hr.leave.allocation'].create({
             'name': '1 day regular allocation in hours',
             'employee_id': self.employee.id,
@@ -618,6 +632,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(leave.work_entry_type_request_unit, 'day')
 
     def test_different_granularity_insufficient_hours(self):
+        """A one-day leave is refused when the hour-based allocation holds less than a day."""
         allocation_insufficient_hours = self.env['hr.leave.allocation'].create({
             'name': 'Allocation less than a day',
             'employee_id': self.employee.id,
@@ -673,6 +688,7 @@ class TestAllocations(TestHrHolidaysCommon):
             allocation_form.save()
 
     def test_employee_holidays_archived_display(self):
+        """Archiving a time off type removes its allocations from the employee allocation display."""
         admin_user = self.env.ref('base.user_admin')
 
         employee = self.env['hr.employee'].create({
@@ -817,6 +833,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
     @users('admin')
     def test_action_generate_group_allocations(self):
+        """A company-wide group allocation covers every company employee and is validated for an HR admin."""
         self.env.user.write({
             'company_ids': [(4, self.company.id)]
         })
@@ -865,6 +882,7 @@ class TestAllocations(TestHrHolidaysCommon):
         return allocation
 
     def test_change_regular_allocation_date_to(self):
+        """An allocation end date cannot be moved before a leave it covers unless another allocation takes over."""
         allocation = self._create_validated_allocation(
             self.work_entry_type_paid, self.employee, date(2024, 1, 1), date(2024, 1, 30),
         )
@@ -885,6 +903,7 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(allocation.date_to, date(2024, 1, 4))
 
     def test_change_accrual_allocation_date_to(self):
+        """An accrual allocation end date cannot be moved before a validated or pending leave it covers."""
         with freeze_time('2024-01-05'):
             work_entry_type = self.env['hr.work.entry.type'].create({
                 'name': 'Accrual Leave Type',
