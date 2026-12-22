@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 import logging
+from collections import defaultdict
 from datetime import timedelta, UTC
 from random import randint
 from textwrap import shorten
@@ -12,7 +13,8 @@ from markupsafe import Markup
 from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 from odoo.fields import Domain
-from odoo.tools.mail import html_to_inner_content, is_html_empty
+from odoo.tools import SQL
+from odoo.tools.mail import email_normalize, html_to_inner_content, is_html_empty
 from odoo.tools.translate import _, html_translate
 
 _logger = logging.getLogger(__name__)
@@ -90,6 +92,15 @@ class EventTrack(models.Model):
     date = fields.Datetime('Track Date', compute='_compute_date', inverse="_inverse_date", store=True)
     date_end = fields.Datetime('Track End Date', compute='_compute_end_date', inverse="_inverse_end_date", store=True)
     duration = fields.Float('Duration', default=0.5)
+    # conflicts
+    conflicting_track_ids = fields.Many2many(
+        'event.track', string='Conflicting Tracks', compute='_compute_conflicts')
+    conflict_count = fields.Integer('# Conflicts', compute='_compute_conflicts')
+    has_conflict = fields.Boolean(
+        'Has Conflict', compute='_compute_conflicts', search='_search_has_conflict')
+    has_location_conflict = fields.Boolean('Location Double-Booked', compute='_compute_conflicts')
+    has_speaker_conflict = fields.Boolean('Speaker Double-Booked', compute='_compute_conflicts')
+    conflict_speaker_names = fields.Char('Double-Booked Speakers', compute='_compute_conflicts')
     is_track_live = fields.Boolean(
         'Is Track Live', compute='_compute_track_time_data')
     is_track_soon = fields.Boolean(
@@ -211,6 +222,148 @@ class EventTrack(models.Model):
         for track in self:
             if track.date and track.date_end:
                 track.duration = (track.date_end - track.date).total_seconds() / 3600
+
+    # CONFLICTS
+
+    @api.depends('date', 'date_end', 'active', 'stage_id.is_cancel', 'event_id', 'location_id',
+                 'speaker_ids.partner_id', 'speaker_ids.email', 'speaker_ids.name')
+    def _compute_conflicts(self):
+        conflicts = self._get_conflict_data()
+        for track in self:
+            data = conflicts.get(track)
+            others = self.env['event.track'].browse(sorted(data['track_ids'])) if data else self.env['event.track']
+            track.conflicting_track_ids = others
+            track.conflict_count = len(others)
+            track.has_conflict = bool(others)
+            track.has_location_conflict = bool(data and data['location'])
+            track.has_speaker_conflict = bool(data and data['speaker'])
+            track.conflict_speaker_names = ', '.join(sorted(data['speaker_names'])) if data and data['speaker_names'] else False
+
+    def _search_has_conflict(self, operator, value):
+        """ Same rules as '_compute_conflicts', in SQL: tracks are booked by
+        their location (per event) and by their speakers (contact or email,
+        across events), and conflict when two bookings of the same resource
+        overlap. Formatted emails are matched on their address. """
+        if operator != 'in' or list(value) != [True]:
+            return NotImplemented
+        self.env['event.track'].flush_model(['active', 'date', 'date_end', 'event_id', 'location_id', 'stage_id'])
+        self.env['event.track.stage'].flush_model(['is_cancel'])
+        self.env['event.track.speaker'].flush_model(['track_id', 'partner_id', 'email'])
+        rows = self.env.execute_query(SQL(r"""
+            WITH candidate AS (
+                SELECT track.id, track.event_id, track.location_id, track.date, track.date_end
+                  FROM event_track track
+             LEFT JOIN event_track_stage stage ON stage.id = track.stage_id
+                 WHERE track.active
+                   AND track.date_end > track.date
+                   AND track.date_end > %(now)s
+                   AND stage.is_cancel IS NOT TRUE
+            ), booking AS (
+                SELECT candidate.id AS track_id, 'location-' || candidate.event_id || '-' || candidate.location_id AS resource
+                  FROM candidate
+                 WHERE candidate.location_id IS NOT NULL
+                 UNION
+                SELECT speaker.track_id, 'partner-' || speaker.partner_id
+                  FROM event_track_speaker speaker
+                  JOIN candidate ON candidate.id = speaker.track_id
+                 WHERE speaker.partner_id IS NOT NULL
+                 UNION
+                SELECT speaker.track_id, 'email-' || COALESCE(
+                           SUBSTRING(LOWER(speaker.email) FROM '<\s*([^<>\s]+@[^<>\s]+)\s*>'),
+                           LOWER(TRIM(speaker.email)))
+                  FROM event_track_speaker speaker
+                  JOIN candidate ON candidate.id = speaker.track_id
+                 WHERE speaker.email LIKE '%%@%%'
+            )
+            SELECT DISTINCT booking.track_id
+              FROM booking
+              JOIN booking other ON other.resource = booking.resource AND other.track_id != booking.track_id
+              JOIN candidate track ON track.id = booking.track_id
+              JOIN candidate other_track ON other_track.id = other.track_id
+             WHERE track.date < other_track.date_end
+               AND other_track.date < track.date_end
+        """, now=fields.Datetime.now()))
+        return Domain('id', 'in', [track_id for (track_id,) in rows])
+
+    def _is_conflict_candidate(self):
+        self.ensure_one()
+        return bool(
+            self.active
+            and self.date and self.date_end and self.date_end > self.date
+            and self.date_end > fields.Datetime.now()
+            and not self.stage_id.is_cancel,
+        )
+
+    @api.model
+    def _get_speaker_booking_keys(self, speaker):
+        """ A speaker is identified by their contact and by their email, so
+        that a speaker only typed with an email (e.g. coming from a website
+        proposal) is matched with the same person linked to a contact. """
+        keys = set()
+        if speaker.partner_id:
+            keys.add(('partner', speaker.partner_id.id))
+        if email := email_normalize(speaker.email):
+            keys.add(('email', email))
+        return keys
+
+    @api.model
+    def _conflict_sweep(self, tracks):
+        """ Return {track: {'track_ids': set, 'location': bool, 'speaker': bool, 'speaker_names': set}}
+        for the given tracks, compared with each other. A location is booked
+        per event, a speaker across all events. """
+        bookings = defaultdict(list)  # resource -> [(track, speaker or None)]
+        for track in tracks:
+            if track.location_id:
+                bookings['location', track.event_id.id, track.location_id.id].append((track, None))
+            for speaker in track.speaker_ids:
+                for key in self._get_speaker_booking_keys(speaker):
+                    bookings['speaker', *key].append((track, speaker))
+
+        result = defaultdict(lambda: {'track_ids': set(), 'location': False, 'speaker': False, 'speaker_names': set()})
+        for (kind, *_res_ids), booked in bookings.items():
+            booked.sort(key=lambda booking: booking[0].date)
+            running = []  # bookings still going on while sweeping in start order
+            for track, speaker in booked:
+                running = [booking for booking in running if booking[0].date_end > track.date]
+                for other, other_speaker in running:
+                    if other == track:  # same person listed twice on the same track
+                        continue
+                    for first, first_speaker, second in ((track, speaker, other), (other, other_speaker, track)):
+                        data = result[first]
+                        # for an unsaved record, report the stored id of the other one
+                        data['track_ids'].add(second._origin.id or second.id)
+                        if kind == 'location':
+                            data['location'] = True
+                        else:
+                            data['speaker'] = True
+                            if speaker_name := first_speaker.name or first_speaker.partner_id.display_name:
+                                data['speaker_names'].add(speaker_name)
+                running.append((track, speaker))
+        return result
+
+    def _get_conflict_data(self):
+        candidates = self.filtered(lambda track: track._is_conflict_candidate())
+        if not candidates or not (candidates.location_id or candidates.speaker_ids):
+            return {}
+        same_location = (
+            Domain('location_id', 'in', candidates.location_id.ids)
+            & Domain('event_id', 'in', candidates.event_id.ids)
+        )
+        # broad email match (stored emails may be formatted), refined by the sweep
+        emails = {email for email in map(email_normalize, candidates.speaker_ids.mapped('email')) if email}
+        same_speaker = Domain.OR([
+            Domain('speaker_ids.partner_id', 'in', candidates.speaker_ids.partner_id.ids),
+            *(Domain('speaker_ids.email', 'ilike', email) for email in emails),
+        ])
+        others = self.env['event.track'].search(
+            Domain('date', '<', max(candidates.mapped('date_end')))
+            & Domain('date_end', '>', max(min(candidates.mapped('date')), fields.Datetime.now()))
+            & Domain('stage_id.is_cancel', '=', False)
+            & Domain('id', 'not in', candidates._origin.ids)
+            & (same_location | same_speaker),
+        )
+        pool = candidates | others.filtered(lambda track: track._is_conflict_candidate())
+        return self._conflict_sweep(pool)
 
     # FRONTEND DESCRIPTION
 
@@ -524,6 +677,20 @@ class EventTrack(models.Model):
             'res_model': 'res.partner',
             'view_id': False,
             'type': 'ir.actions.act_window',
+        }
+
+    def action_view_conflicting_tracks(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': self.env._('Conflicts for %s', self.name),
+            'res_model': 'event.track',
+            'view_mode': 'list,calendar,form',
+            'domain': [('id', 'in', (self._origin | self.conflicting_track_ids).ids)],
+            'context': {
+                'initial_date': fields.Datetime.to_string(self.date) if self.date else False,
+                'create': False,
+            },
         }
 
     def get_backend_menu_id(self):

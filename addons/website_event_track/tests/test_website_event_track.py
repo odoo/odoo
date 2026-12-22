@@ -99,15 +99,17 @@ class TestWebsiteEventTrack(TestEventOnlineCommon, HttpCase):
         ]:
             lang.sudo().time_format = time_format
             with self.subTest(formatted_time=formatted_time, start_date=start_date, end_date=end_date), MockRequest(self.env):
-                time_slots = EventTrackController()._prepare_calendar_values(self.event_0)['time_slots']
+                values = EventTrackController()._prepare_calendar_values(self.event_0)
+                time_slots = values['time_slots']
 
                 # Check that the track is displayed at its time converted using the event's time zone and the format of
                 # its times is the one of the user language.
-                tomorrow_utc_slots = time_slots[date(2020, 7, 6)]
-                track_time_slot = tomorrow_utc_slots[datetime(2020, 7, 6, 2, tzinfo=ZoneInfo('Asia/Riyadh'))]
-                self.assertEqual(track_time_slot['formatted_time'], formatted_time)
-                self.assertEqual(track_time_slot[location][track]['start_date'], start_date)
-                self.assertEqual(track_time_slot[location][track]['end_date'], end_date)
+                track_time_slot = datetime(2020, 7, 6, 2, tzinfo=ZoneInfo('Asia/Riyadh'))
+                self.assertEqual(time_slots[date(2020, 7, 6)][track_time_slot], formatted_time)
+                [track_cell] = values['agenda_grid_by_day'][date(2020, 7, 6)]['cells'][track_time_slot]
+                self.assertEqual(track_cell['track'], track)
+                self.assertEqual(track_cell['values']['start_date'], start_date)
+                self.assertEqual(track_cell['values']['end_date'], end_date)
 
                 # Check that the track is not displayed at its time converted using the user's time zone.
                 self.assertNotIn(

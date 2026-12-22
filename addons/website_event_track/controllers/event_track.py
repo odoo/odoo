@@ -201,12 +201,9 @@ class EventTrackController(http.Controller):
         return request.render("website_event_track.agenda_online", vals)
 
     def _prepare_calendar_values(self, event):
-        """ This methods slit the day (max end time - min start time) into
-        15 minutes time slots. For each time slot, we assign the tracks that
-        start at this specific time slot, and we add the number of time slot
-        that the track covers (track duration / 15 min). The calendar will be
-        divided into rows of 15 min, and the talks will cover the corresponding
-        number of rows (15 min slots). """
+        """ Split the days of the event into 15 minutes time slots, from the
+        first track start to the last track end of each day, and lay the
+        tracks out on those time slots (see '_prepare_agenda_grid'). """
         event = event.with_context(tz=event.date_tz or 'UTC')
         local_tz = ZoneInfo(event.date_tz or 'UTC')
         lang = get_lang(request.env)
@@ -217,72 +214,138 @@ class EventTrackController(http.Controller):
         ])
         tracks_sudo = request.env['event.track'].sudo().search(base_track_domain)
 
-        locations = list(set(track.location_id for track in tracks_sudo))
-        locations.sort(key=operator.itemgetter('sequence', 'id'))
-
-        # First split day by day (based on start time)
-        time_slots_by_tracks = {track: self._split_track_by_days(track, local_tz) for track in tracks_sudo}
-
-        # extract all the tracks time slots
-        track_time_slots = set().union(*(time_slot.keys() for time_slot in [time_slots for time_slots in time_slots_by_tracks.values()]))
-
-        # extract unique days
-        days = list(set(time_slot.date() for time_slot in track_time_slots))
-        days.sort()
-
-        # Create the dict that contains the tracks at the correct time_slots / locations coordinates
-        tracks_by_days = dict.fromkeys(days, 0)
-        time_slots_by_day = dict((day, dict(start=set(), end=set())) for day in days)
-        tracks_by_rounded_times = dict((time_slot, dict((location, {}) for location in locations)) for time_slot in track_time_slots)
-        for track, time_slots in time_slots_by_tracks.items():
+        # split the tracks by day (a track may continue after midnight)
+        placements_by_day = defaultdict(list)  # {day: [(time_slot, track, track_values)]}
+        track_count_by_day = defaultdict(int)
+        for track in tracks_sudo:
             start_date = fields.Datetime.from_string(track.date).replace(tzinfo=UTC).astimezone(local_tz)
             end_date = start_date + timedelta(hours=(track.duration or 0.25))
+            track_count_by_day[start_date.date()] += 1
+            track_values = {
+                'start_date': format_time(self.env, start_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
+                'end_date': format_time(self.env, end_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
+            }
+            for time_slot, rowspan in self._split_track_by_days(track, local_tz).items():
+                placements_by_day[time_slot.date()].append((time_slot, track, {**track_values, 'rowspan': rowspan}))
+        days = sorted(placements_by_day)
 
-            for time_slot, duration in time_slots.items():
-                tracks_by_rounded_times[time_slot][track.location_id][track] = {
-                    'rowspan': duration,  # rowspan
-                    'start_date': format_time(self.env, start_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
-                    'end_date': format_time(self.env, end_date.time(), tz=local_tz, time_format='short', lang_code=lang.code),
-                    'occupied_cells': self._get_occupied_cells(track, duration, locations, local_tz)
-                }
-
-                # get all the time slots by day to determine the max duration of a day.
-                day = time_slot.date()
-                time_slots_by_day[day]['start'].add(time_slot)
-                time_slots_by_day[day]['end'].add(time_slot+timedelta(minutes=15*duration))
-                tracks_by_days[day] += 1
-
-        # split days into 15 minutes time slots
-        global_time_slots_by_day = dict((day, {}) for day in days)
-        for day, time_slots in time_slots_by_day.items():
-            start_time_slot = min(time_slots['start'])
-            end_time_slot = max(time_slots['end'])
-
-            time_slots_count = int(((end_time_slot - start_time_slot).total_seconds() / 3600) * 4)
-            current_time_slot = start_time_slot
-            for _i in range(0, time_slots_count + 1):
-                global_time_slots_by_day[day][current_time_slot] = tracks_by_rounded_times.get(current_time_slot, {})
-                global_time_slots_by_day[day][current_time_slot]['formatted_time'] = format_time(self.env, current_time_slot.time(), time_format='short', lang_code=lang.code)
-                current_time_slot = current_time_slot + timedelta(minutes=15)
-
-        # count the number of tracks by days
-        tracks_by_days = dict.fromkeys(days, 0)
-        locations_by_days = defaultdict(list)
-        for track in tracks_sudo:
-            track_day = fields.Datetime.from_string(track.date).replace(tzinfo=UTC).astimezone(local_tz).date()
-            tracks_by_days[track_day] += 1
-            if track.location_id not in locations_by_days[track_day]:
-                locations_by_days[track_day].append(track.location_id)
-
-        for used_locations in locations_by_days.values():
-            used_locations.sort(key=operator.itemgetter('sequence', 'id'))
+        # split each day into 15 minutes time slots, from its first start to its last end
+        time_slots = {}  # {day: {time_slot: formatted time}}
+        for day in days:
+            placements = placements_by_day[day]
+            time_slot = min(placement[0] for placement in placements)
+            last_time_slot = max(
+                placement[0] + timedelta(minutes=15 * placement[2]['rowspan']) for placement in placements
+            )
+            time_slots[day] = {}
+            while time_slot <= last_time_slot:
+                time_slots[day][time_slot] = format_time(self.env, time_slot.time(), time_format='short', lang_code=lang.code)
+                time_slot += timedelta(minutes=15)
 
         return {
             'days': days,
-            'tracks_by_days': tracks_by_days,
-            'locations_by_days': locations_by_days,
-            'time_slots': global_time_slots_by_day,
-            'locations': locations  # TODO: clean me in master, kept for retro-compatibility
+            'tracks_by_days': {day: track_count_by_day[day] for day in days},
+            'time_slots': time_slots,
+            'agenda_grid_by_day': {
+                day: self._prepare_agenda_grid(list(time_slots[day]), placements_by_day[day])
+                for day in days
+            },
+        }
+
+    def _prepare_agenda_grid(self, time_slots, placements):
+        """ Lay the tracks of a day out in a grid: one row per 15 minutes, one
+        column per location. Overlapping tracks of a location are put side by
+        side, so the table is never shifted. Tracks without location span all
+        columns, or get an extra column when they overlap another track.
+
+        :param list time_slots: rows of the day
+        :param list placements: (time_slot, track, track_values) starting that day
+        :return: dict with 'columns' [(location, colspan)], 'column_count' and
+          'cells' {time_slot: [cell]} (covered cells are not listed)
+        """
+        row_by_time_slot = {time_slot: row for row, time_slot in enumerate(time_slots)}
+
+        def get_rows(time_slot, values):
+            start = row_by_time_slot[time_slot]
+            return range(start, min(start + max(values['rowspan'], 1), len(time_slots)))
+
+        def assign_lane(lanes, rows):
+            # first lane free on those rows, or a new one
+            lane = next((index for index, used_rows in enumerate(lanes) if used_rows.isdisjoint(rows)), None)
+            if lane is None:
+                lanes.append(set())
+                lane = len(lanes) - 1
+            lanes[lane].update(rows)
+            return lane
+
+        def sort_key(placement):
+            time_slot, track, values = placement
+            return (row_by_time_slot[time_slot], -values['rowspan'], track.id)
+
+        located, unlocated = [], []
+        for placement in sorted(placements, key=sort_key):
+            (located if placement[1].location_id else unlocated).append(placement)
+
+        locations = sorted({placement[1].location_id for placement in located}, key=operator.itemgetter('sequence', 'id'))
+
+        # 1. tracks with a location, in the lanes (columns) of their location
+        lanes_by_location = {location: [set()] for location in locations}
+        located_cells = []  # (rows, track, values, lane)
+        for time_slot, track, values in located:
+            rows = get_rows(time_slot, values)
+            located_cells.append((rows, track, values, assign_lane(lanes_by_location[track.location_id], rows)))
+        first_column_by_location, column_count = {}, 0
+        for location in locations:
+            first_column_by_location[location] = column_count
+            column_count += len(lanes_by_location[location])
+        # grid[row][column]: None = free, False = covered by a cell, dict = cell
+        grid = [[None] * column_count for _row in time_slots]
+
+        def place(rows, first_column, colspan, track, values):
+            for row in rows:
+                for column in range(first_column, first_column + colspan):
+                    grid[row][column] = False
+            grid[rows[0]][first_column] = {
+                'track': track, 'rowspan': len(rows), 'colspan': colspan, 'values': values,
+            }
+
+        for rows, track, values, lane in located_cells:
+            place(rows, first_column_by_location[track.location_id] + lane, 1, track, values)
+
+        # 2. tracks without location: across all columns when free, otherwise
+        # in extra columns added after the locations
+        extra_lanes, extra_cells, spanning_rows = [], [], []
+        for time_slot, track, values in unlocated:
+            rows = get_rows(time_slot, values)
+            if column_count and all(cell is None for row in rows for cell in grid[row]):
+                place(rows, 0, column_count, track, values)
+                spanning_rows.append(rows)
+            else:
+                extra_cells.append((assign_lane(extra_lanes, rows), rows, track, values))
+        if extra_lanes:
+            for row in grid:
+                row.extend([None] * len(extra_lanes))
+            for lane, rows, track, values in extra_cells:
+                place(rows, column_count + lane, 1, track, values)
+            # spanning tracks also cover the extra columns when those are free
+            for rows in spanning_rows:
+                if all(cell is None for row in rows for cell in grid[row][column_count:]):
+                    cell = grid[rows[0]][0]
+                    place(rows, 0, column_count + len(extra_lanes), cell['track'], cell['values'])
+
+        header = [(location, len(lanes_by_location[location])) for location in locations]
+        if extra_lanes:
+            header.append((False, len(extra_lanes)))
+        return {
+            'columns': header,
+            'column_count': column_count + len(extra_lanes),
+            'cells': {
+                time_slot: [
+                    cell if cell is not None else {'track': False, 'rowspan': 1, 'colspan': 1, 'values': {}}
+                    for cell in grid[row] if cell is not False
+                ]
+                for row, time_slot in enumerate(time_slots)
+            },
         }
 
     def time_slot_rounder(self, time, rounded_minutes):
@@ -321,26 +384,6 @@ class EventTrackController(http.Controller):
                 time_slots_by_day_start_time[start_datetime] = 0
 
         return time_slots_by_day_start_time
-
-    def _get_occupied_cells(self, track, rowspan, locations, local_tz):
-        """
-        In order to use only once the cells that the tracks will occupy, we need to reserve those cells
-        (time_slot, location) coordinate. Those coordinated will be given to the template to avoid adding
-        blank cells where already occupied by a track.
-        """
-        occupied_cells = []
-
-        start_date = fields.Datetime.from_string(track.date).replace(tzinfo=UTC).astimezone(local_tz)
-        start_date = self.time_slot_rounder(start_date, 15)
-        for i in range(0, rowspan):
-            time_slot = start_date + timedelta(minutes=15*i)
-            if track.location_id:
-                occupied_cells.append((time_slot, track.location_id))
-            # when no location, reserve all locations
-            else:
-                occupied_cells += [(time_slot, location) for location in locations if location]
-
-        return occupied_cells
 
     # ------------------------------------------------------------
     # TRACK PAGE VIEW
