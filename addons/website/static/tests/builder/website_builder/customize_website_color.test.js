@@ -166,7 +166,7 @@ test("BuilderColorPicker with action “customizeWebsiteColor” is correctly di
 
 test("Undo and redo restore the previous theme color and the color set over it", async () => {
     const iframeRootStyle = () =>
-        document.querySelector("iframe").contentDocument.documentElement.style;
+        document.querySelector(".o_iframe_container iframe").contentDocument.documentElement.style;
     const getVariable = (name) => iframeRootStyle().getPropertyValue(`--${name}`);
 
     class WebsiteAssets extends models.Model {
