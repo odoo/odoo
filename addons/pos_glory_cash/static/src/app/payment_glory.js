@@ -206,7 +206,7 @@ export class PaymentGlory extends PaymentInterface {
                 this.showError(
                     _t(
                         "There is insufficient cash in the machine to give change. You will need to refund %s via another method.",
-                        this.env.utils.formatCurrency(amountToRefund)
+                        this.pos.formatCurrency(amountToRefund)
                     )
                 );
                 if (paymentResult.cashGiven === 0 && paymentResult.cashReturned === 0) {
@@ -223,7 +223,7 @@ export class PaymentGlory extends PaymentInterface {
                 this.showError(
                     _t(
                         "The cash machine is unable to return the inserted cash, please refund the client %s via another method.",
-                        this.env.utils.formatCurrency(amountToRefund)
+                        this.pos.formatCurrency(amountToRefund)
                     )
                 );
                 return false;
@@ -245,7 +245,7 @@ export class PaymentGlory extends PaymentInterface {
                 this.showError(
                     _t(
                         "There is insufficient cash in the machine to give change. You will need to refund %s via another method.",
-                        this.env.utils.formatCurrency(amountToRefund)
+                        this.pos.formatCurrency(amountToRefund)
                     )
                 );
 
