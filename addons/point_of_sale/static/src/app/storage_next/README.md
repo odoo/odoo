@@ -37,7 +37,9 @@ point_of_sale/
     │   ├── endpoint.js        one side of the dialogue: requests, replies, events
     │   └── errors.js          StorageError, and its form across postMessage
     ├── client/            page side:
-    │   └── storage_client.js  starts the worker, waits until it is ready, sends requests
+    │   ├── storage_client.js  starts the worker, waits until it is ready, sends requests
+    │   └── register_storage.js  starts the storage of the register when the PoS loads
+    │                          ("new" mode), says in a notification when it cannot
     ├── flows/             page side, one file per flow:
     │   ├── boot.js            first start and next starts (hot set, then delta)
     │   ├── orders.js          granular and atomic writes of the orders

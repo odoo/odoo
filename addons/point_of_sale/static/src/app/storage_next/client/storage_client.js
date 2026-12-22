@@ -17,10 +17,13 @@ export class StorageClient {
     /**
      * @param {Worker} worker
      * @param {Endpoint} endpoint
+     * @param {{ sqliteVersion: string, schema: { version: number, reset: boolean } }} info
+     *     what the worker said once ready (see worker/db_worker.js)
      */
-    constructor(worker, endpoint) {
+    constructor(worker, endpoint, info) {
         this._worker = worker;
         this._endpoint = endpoint;
+        this.info = info;
     }
 
     /**
@@ -82,7 +85,7 @@ export function startStorage({ db, config }) {
             reject(error);
         };
         worker.addEventListener("error", onError);
-        endpoint.handle("ready", () => {
+        endpoint.handle("ready", (info) => {
             settle();
             // From now on, an error that reaches the page means the worker stopped: the
             // requests waiting for a reply fail, and the next ones too, rather than waiting
@@ -95,7 +98,7 @@ export function startStorage({ db, config }) {
                 console.warn("[PoS storage: new] The storage worker stopped:", error);
                 endpoint.close(error);
             });
-            resolve(new StorageClient(worker, endpoint));
+            resolve(new StorageClient(worker, endpoint, info));
         });
         endpoint.handle("failed", ({ error }) => fail(deserializeError(error)));
     });

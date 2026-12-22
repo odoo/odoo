@@ -8,7 +8,8 @@
  *
  * It opens the local database of that register, then talks to the page through
  * protocol/endpoint.js. Its first event is one of:
- *     "ready"   { sqliteVersion }
+ *     "ready"   { sqliteVersion, schema: { version, reset } }  reset: the database was
+ *               created again, the PoS has to reload its data from the server
  *     "failed"  { error }  error codes: "opfs_unsupported" (the browser is too old),
  *               "bad_request" (missing or invalid parameters), "already_open" (the register
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
@@ -68,10 +69,13 @@ async function start() {
     }
     const directory = getDirectory();
     const database = await openDatabase({ directory });
-    prepareSchema(database.db);
+    const { version, reset } = prepareSchema(database.db);
     handleRequests(database, directory);
     // Asked to the database itself: the answer proves that it runs queries
-    endpoint.notify("ready", { sqliteVersion: database.db.selectValue("SELECT sqlite_version()") });
+    endpoint.notify("ready", {
+        sqliteVersion: database.db.selectValue("SELECT sqlite_version()"),
+        schema: { version, reset },
+    });
 }
 
 start().catch((error) => {

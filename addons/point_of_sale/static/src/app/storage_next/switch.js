@@ -14,6 +14,7 @@ import { patch } from "@web/core/utils/patch";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
 import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
+import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
 
 /**
  * An object with the shape of the legacy IndexedDB store, which stores nothing.
@@ -57,6 +58,23 @@ export function createNotMigratedStore(isOrderModel) {
 }
 
 patch(PosDataPlugin.prototype, {
+    /**
+     * In "new" mode, starts the storage of the register while the data loads.
+     *
+     * @returns {Promise<any>} what the data plugin returns
+     */
+    async initializeDataRelation() {
+        if (getStorageEngine() === "new") {
+            // Once per page (initIndexedDB may run twice), alongside the loading of the data:
+            // the flows wait for it when they need it. A promise of the client, or of null.
+            this.storage = startRegisterStorage({
+                db: odoo.info.db,
+                config: odoo.pos_config_id,
+                notification: this.notification,
+            });
+        }
+        return super.initializeDataRelation(...arguments);
+    },
     async initIndexedDB() {
         if (getStorageEngine() !== "new") {
             return super.initIndexedDB(...arguments);

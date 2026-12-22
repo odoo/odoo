@@ -3,6 +3,8 @@
 import odoo
 from odoo.tests import HttpCase
 
+from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
+
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPosStorageFiles(HttpCase):
@@ -261,3 +263,54 @@ class TestPosStorageSchema(HttpCase):
     def test_schema(self):
         """ worker/schema.js with a real SQLite: versions, and tables that follow the fields """
         self.browser_js('/web/login', SCHEMA_TEST_JS)
+
+
+POS_STORAGE_JS = """
+(async () => {
+    // The PoS sets window.posmodel once loaded
+    for (let wait = 0; !window.posmodel; wait += 100) {
+        if (wait > 30000) {
+            throw new Error("the PoS did not load");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    const storage = await posmodel.data.storage;
+    if (%(engine)r === "legacy") {
+        if (storage !== undefined) {
+            throw new Error("a storage worker was started in legacy mode");
+        }
+        console.log("test successful");
+        return;
+    }
+    if (!storage) {
+        throw new Error("the storage of the register did not start");
+    }
+    // The page side and the real worker, in the PoS
+    const status = await storage.request("status");
+    const directory = `.pos-storage/${odoo.info.db}/${odoo.pos_config_id}`;
+    if (status.directory !== directory || status.schemaVersion !== storage.info.schema.version) {
+        throw new Error(`status: ${JSON.stringify(status)}, info: ${JSON.stringify(storage.info)}`);
+    }
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestPosStorageInPos(TestPointOfSaleHttpCommon):
+
+    def _open_pos(self, engine):
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', engine)
+        self.main_pos_config.with_user(self.pos_user).open_ui()
+        self.browser_js(
+            f'/pos/ui/{self.main_pos_config.id}',
+            POS_STORAGE_JS % {'engine': engine},
+            login='pos_user',
+        )
+
+    def test_new_engine_starts_the_storage(self):
+        """ In "new" mode, the PoS starts the storage worker of its register """
+        self._open_pos('new')
+
+    def test_legacy_engine_starts_no_storage(self):
+        self._open_pos('legacy')
