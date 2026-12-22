@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import date, timedelta
+from unittest.mock import patch
 from uuid import uuid4
 from freezegun import freeze_time
 
@@ -1261,3 +1262,246 @@ class TestUi(TestPointOfSaleHttpCommon):
 
         self.assertEqual(session.close_session_from_ui(), {'status': True})
         self.assertEqual(session.state, 'closed')
+
+    def test_loyalty_mirror(self):
+        """Golden comparison of the mirrored loyalty computations, on orders of one session:
+        - the rule computations (loyalty_rule.js / loyalty_rule.py) on a plain sale order.
+          Refund and topup orders are out of scope on purpose: the two sides diverge by
+          design there (the frontend never scores them);
+        - the points_cost of a claimed reward (loyalty_reward.js getRewardLines /
+          loyalty_reward.py _get_pos_points_cost);
+        - the points a refund reverses for each program (loyalty_program.js
+          _getRefundReversalPoints / pos_order.py _get_refund_reversal_points)."""
+        self.env['loyalty.program'].search([]).write({'active': False})
+
+        mirror_tax = self.env['account.tax'].create({
+            'name': 'Mirror Tax 15%',
+            'amount': 15,
+            'amount_type': 'percent',
+            'type_tax_use': 'sale',
+        })
+        mirror_product_a, mirror_product_b, cost_product, overspend_product, _refund_product = self.env['product.template'].create([
+            {'name': 'Mirror Product A', 'available_in_pos': True, 'list_price': 100.0},
+            {'name': 'Mirror Product B', 'available_in_pos': True, 'list_price': 50.0, 'taxes_id': [Command.set(mirror_tax.ids)]},
+            {'name': 'Mirror Cost Product', 'available_in_pos': True, 'list_price': 50.0},
+            {'name': 'Mirror Overspend Product', 'available_in_pos': True, 'list_price': 10.0, 'taxes_id': [Command.set([])]},
+            {'name': 'Mirror Refund Product', 'available_in_pos': True, 'list_price': 100.0},
+        ])
+
+        self.env['loyalty.program'].create([{
+            # Auto loyalty: money rule over any product (counts other programs'
+            # reward lines) + unit rule restricted to a product domain.
+            'name': 'Mirror Auto Program',
+            'program_type': 'loyalty',
+            'trigger': 'auto',
+            'applies_on': 'both',
+            'rule_ids': [
+                Command.create({
+                    'reward_point_mode': 'money',
+                    'reward_point_amount': 1,
+                    'minimum_amount': 200,
+                }),
+                Command.create({
+                    'product_ids': mirror_product_a.product_variant_id.ids,
+                    'reward_point_mode': 'unit',
+                    'reward_point_amount': 5,
+                    'minimum_qty': 2,
+                }),
+            ],
+            'reward_ids': [Command.create({
+                'reward_type': 'product',
+                'reward_product_id': mirror_product_a.product_variant_id.id,
+                'reward_product_qty': 1,
+                'required_points': 1000,  # never claimed in the tour
+            })],
+        }, {
+            # Code-activated promotion: order-mode points, min amount tax included.
+            'name': 'Mirror Code Program',
+            'program_type': 'promotion',
+            'trigger': 'with_code',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({
+                'mode': 'with_code',
+                'code': 'MIRROR10',
+                'reward_point_mode': 'order',
+                'reward_point_amount': 7,
+                'minimum_amount': 60,
+                'minimum_amount_tax_mode': 'incl',
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 10,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+                'required_points': 1000,  # never claimed in the tour
+            })],
+        }, {
+            # Code-activated promotion whose code is never entered: never fulfilled.
+            'name': 'Mirror Unused Code Program',
+            'program_type': 'promotion',
+            'trigger': 'with_code',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({
+                'mode': 'with_code',
+                'code': 'NEVERUSED',
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 10,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+            })],
+        }, {
+            # Auto promotion whose reward is actually applied: its discount line must
+            # be counted in the money rule of the auto loyalty program. Its rule is kept
+            # to the products of that order, so it stays out of the other orders.
+            'name': 'Mirror Discount Program',
+            'program_type': 'promotion',
+            'trigger': 'auto',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({
+                'reward_point_mode': 'money',
+                'reward_point_amount': 1,
+                'product_ids': (mirror_product_a | mirror_product_b).product_variant_id.ids,
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 10,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+                'required_points': 1,
+            })],
+        }, {
+            # A promotion (applies_on 'current') is non-nominative, so its single discount
+            # reward auto-applies without a customer (nominative programs are excluded from
+            # the auto-applied set, see pos_order.js appliedPrograms). unit-mode earning keeps
+            # the point total independent of the discount, so the per-point cost is
+            # deterministic (no earn/discount feedback loop).
+            'name': 'Mirror Cost Program',
+            'program_type': 'promotion',
+            'trigger': 'auto',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({
+                'reward_point_mode': 'unit',
+                'reward_point_amount': 10,
+                'minimum_qty': 1,
+                'product_ids': cost_product.product_variant_id.ids,
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 1,
+                'discount_mode': 'per_point',
+                'discount_applicability': 'order',
+                'required_points': 10,
+            })],
+        }, {
+            'name': 'Mirror Overspend Program',
+            'program_type': 'promotion',
+            'trigger': 'auto',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({
+                'reward_point_mode': 'unit',
+                'reward_point_amount': 100,
+                'minimum_qty': 1,
+                'product_ids': overspend_product.product_variant_id.ids,
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 1,
+                'discount_mode': 'per_point',
+                'discount_applicability': 'order',
+                'required_points': 10,
+            })],
+        }, {
+            # Earns points on the sale; its reward is never claimed (required_points too high),
+            # so the sale is a plain earning order and the refund reverses the earned points.
+            'name': 'Mirror Refund Program',
+            'program_type': 'loyalty',
+            'trigger': 'auto',
+            'applies_on': 'both',
+            'rule_ids': [Command.create({
+                'reward_point_mode': 'money',
+                'reward_point_amount': 1,
+            })],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': 10,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+                'required_points': 1000,  # never claimed in the tour
+            })],
+        }]).write({'pos_config_ids': [Command.link(self.main_pos_config.id)]})
+
+        rules, costs, refunds = {}, [], {}
+
+        def get_frontend_loyalty_mirror_data(order, frontend_data):
+            for rule_id, frontend in frontend_data.items():
+                rule = order.env['loyalty.rule'].browse(int(rule_id))
+                rules[rule.id] = (frontend, {
+                    'qualifying': sorted(rule._qualifying_lines(order).mapped('uuid')),
+                    'fulfilled': rule._is_fulfilled(order),
+                    'points': rule._get_pos_order_points(order),
+                    'lines': {
+                        line.uuid: [rule._in_domain(line), rule._counts_for_points(line)]
+                        for line in order.lines
+                    },
+                })
+
+        def get_frontend_loyalty_cost_mirror_data(order, frontend_costs):
+            # `order` is the synced order; _process_loyalty has recomputed points_cost.
+            costs.append((frontend_costs, {
+                line.uuid: line.points_cost
+                for line in order.lines if line.is_reward_line
+            }))
+
+        def get_frontend_loyalty_refund_mirror_data(refund, frontend_data):
+            # _get_refund_reversal_points reads the origin order's loyalty.history, so it
+            # is independent of the refund's own processing and safe to call again here.
+            for program_id, frontend in frontend_data.items():
+                program = refund.env['loyalty.program'].browse(int(program_id))
+                refunds[program.id] = (frontend, refund._get_refund_reversal_points(program))
+
+        PosOrder = self.env.registry['pos.order']
+        with (
+            patch.object(PosOrder, 'get_frontend_loyalty_mirror_data', get_frontend_loyalty_mirror_data, create=True),
+            patch.object(PosOrder, 'get_frontend_loyalty_cost_mirror_data', get_frontend_loyalty_cost_mirror_data, create=True),
+            patch.object(PosOrder, 'get_frontend_loyalty_refund_mirror_data', get_frontend_loyalty_refund_mirror_data, create=True),
+        ):
+            self.start_pos_tour("test_loyalty_mirror")
+
+        self.assertTrue(rules, "The tour did not send the frontend loyalty data")
+        for rule_id, (frontend, backend) in rules.items():
+            rule_name = self.env['loyalty.rule'].browse(rule_id).program_id.name
+            self.assertEqual(frontend['qualifying'], backend['qualifying'],
+                             f"Qualifying lines mismatch for rule of '{rule_name}'")
+            self.assertEqual(frontend['fulfilled'], backend['fulfilled'],
+                             f"Fulfilled mismatch for rule of '{rule_name}'")
+            self.assertEqual(frontend['points'], backend['points'],
+                             f"Points mismatch for rule of '{rule_name}'")
+            self.assertEqual(frontend['lines'], backend['lines'],
+                             f"Per-line domain/counts mismatch for rule of '{rule_name}'")
+
+        self.assertEqual(len(costs), 2, "The tour did not send the claimed reward costs of both orders")
+        for frontend, backend in costs:
+            self.assertTrue(frontend, "The tour did not send any claimed reward cost")
+            self.assertEqual(
+                {uuid: round(cost, 2) for uuid, cost in frontend.items()},
+                {uuid: round(cost, 2) for uuid, cost in backend.items()},
+                "Reward points_cost mismatch between frontend and backend",
+            )
+        # 100 points are earned but only a 10-point ($10) discount fits the order, so the
+        # reward must cost the applied reduction, not every affordable point.
+        self.assertEqual(
+            [round(cost, 2) for cost in costs[1][1].values()],
+            [10.0],
+            "Capped per-point reward should cost the applied reduction, not the available points",
+        )
+
+        self.assertTrue(refunds, "The tour did not send the refund reversal data")
+        for program_id, (frontend, backend) in refunds.items():
+            program_name = self.env['loyalty.program'].browse(program_id).name
+            for key in ('issued', 'used'):
+                self.assertAlmostEqual(
+                    frontend[key], backend[key], places=2,
+                    msg=f"Refund reversal '{key}' mismatch for program '{program_name}'",
+                )
