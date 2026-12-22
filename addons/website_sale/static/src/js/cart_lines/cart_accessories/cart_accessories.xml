@@ -55,6 +55,12 @@
                                         class="text-nowrap"
                                         t-out="this.cart.formatPrice(accessoryProduct.price_info.price)"
                                     />
+                                    <span
+                                        t-if="accessoryProduct.price_info.price_suffix"
+                                        name="suggested_product_price_suffix"
+                                        class="ms-1 text-muted small"
+                                        t-out="accessoryProduct.price_info.price_suffix"
+                                    />
                                 </h6>
                                 <small
                                     t-if="accessoryProduct.price_info.base_unit_price"

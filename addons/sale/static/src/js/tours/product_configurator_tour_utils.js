@@ -190,24 +190,24 @@ function assertOptionalProductPrice(productName, price) {
     };
 }
 
-function assertProductPriceInfo(productName, priceInfo) {
+function assertProductPriceSuffix(productName, priceSuffix) {
     return {
-        content: `Assert that the price info of ${productName} is ${priceInfo}`,
+        content: `Assert that the price suffix of ${productName} is ${priceSuffix}`,
         trigger: `
             ${productSelector(productName)}
             td.o_sale_product_configurator_qty
-            div:contains("${priceInfo}")
+            div:contains("${priceSuffix}")
         `,
     };
 }
 
-function assertOptionalProductPriceInfo(productName, priceInfo) {
+function assertOptionalProductPriceSuffix(productName, priceSuffix) {
     return {
-        content: `Assert that the price info of ${productName} is ${priceInfo}`,
+        content: `Assert that the price suffix of ${productName} is ${priceSuffix}`,
         trigger: `
             ${optionalProductSelector(productName)}
             td.o_sale_product_configurator_price
-            div:contains("${priceInfo}")
+            div:contains("${priceSuffix}")
         `,
     };
 }
@@ -255,8 +255,8 @@ export default {
     assertPriceTotal,
     assertProductPrice,
     assertOptionalProductPrice,
-    assertProductPriceInfo,
-    assertOptionalProductPriceInfo,
+    assertProductPriceSuffix,
+    assertOptionalProductPriceSuffix,
     assertProductNameContains,
     assertFooterButtonsDisabled,
     saveConfigurator,

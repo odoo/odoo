@@ -1812,7 +1812,14 @@ class SaleOrder(models.Model):
     def _get_cart_accessories_data(self) -> list[dict]:
         def get_price_data(product):
             price_info = product._get_default_price_info()
-            displayed_keys = ("hide_price", "price", "list_price", "base_unit_price", "base_unit_name")
+            displayed_keys = (
+                "hide_price",
+                "price",
+                "list_price",
+                "price_suffix",
+                "base_unit_price",
+                "base_unit_name",
+            )
             return {key: price_info[key] for key in displayed_keys if key in price_info}
 
         return [

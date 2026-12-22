@@ -42,4 +42,6 @@ class ProductComparison(Controller):
         }
         if list_price := price_info.get("list_price"):
             price_data["list_price"] = list_price
+        if price_suffix := price_info.get("price_suffix"):
+            price_data["price_suffix"] = price_suffix
         return price_data

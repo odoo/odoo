@@ -23,6 +23,11 @@
                             t-out="this.formattedStrikethroughPrice"
                             class="text-nowrap text-muted ms-1"
                         />
+                        <span
+                            t-if="this.props.price_suffix"
+                            t-out="this.props.price_suffix"
+                            class="text-muted ms-1"
+                        />
                     </small>
                 </h6>
             </a>

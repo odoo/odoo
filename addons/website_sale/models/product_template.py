@@ -1135,6 +1135,7 @@ class ProductTemplate(models.Model):
               ``compare_list_price``, without taxes, if price comparison is enabled.
             - ``base_unit_name``, ``base_unit_price`` (optional): the reference unit price, if
               enabled on the website
+            - ``price_suffix`` (optional): the text to display after the price, e.g. "/ Month"
         :rtype: dict
         """
         currency = pricelist.currency_id or website.currency_id

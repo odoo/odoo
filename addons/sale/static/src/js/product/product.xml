@@ -103,7 +103,7 @@
             class="h5 text-nowrap fw-bold text-end h6 mb-0 mb-md-2 d-block"
             t-out="this.getFormattedPrice(this.props.price)"
         />
-        <div t-if="this.props.price_info" t-out="this.props.price_info" class="text-muted"/>
+        <div t-if="this.props.price_suffix" t-out="this.props.price_suffix" class="text-muted"/>
     </t>
 
     <t t-name="sale.uom_selector">

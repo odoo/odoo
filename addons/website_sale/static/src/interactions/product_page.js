@@ -757,6 +757,10 @@ export class ProductPage extends Interaction {
 
         this._updatePrice(parent, '.oe_price', combination.price, precision);
         this._updatePrice(parent, '.oe_list_price', combination.list_price, precision);
+        for (const priceSuffixEl of parent.querySelectorAll('span[name="price_suffix"]')) {
+            priceSuffixEl.classList.toggle('d-none', !combination.price_suffix);
+            priceSuffixEl.textContent = combination.price_suffix || '';
+        }
 
         Object.entries(attributeValueImages || {}).forEach(([valueId, imageUrl]) => {
             const input = parent.querySelector(`input[data-value-id="${valueId}"]`);

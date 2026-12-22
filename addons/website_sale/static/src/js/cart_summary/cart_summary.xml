@@ -63,8 +63,8 @@
                                 <!-- Optional pricing details set by other modules, e.g. the
                                      rental price per period. -->
                                 <div
-                                    t-if="line.price_info"
-                                    t-out="line.price_info"
+                                    t-if="line.pricing_description"
+                                    t-out="line.pricing_description"
                                     class="text-muted d-md-block small"
                                 />
                                 <p class="text-muted small mb-0" t-out="line.combination_name"/>

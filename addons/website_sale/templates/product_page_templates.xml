@@ -1019,7 +1019,11 @@
                 name="product_price_container"
                 t-attf-class="d-flex flex-wrap align-items-baseline gap-2 h5 mb-0 text-wrap {{is_view_active('website_sale.cta_wrapper_boxed') and 'justify-content-end'}}"
             >
-                <t t-call="website_sale.price" _list_price_classes.f="h6 mb-0"/>
+                <t
+                    t-call="website_sale.price"
+                    _list_price_classes.f="h6 mb-0"
+                    _price_suffix_classes.f="h6 mb-0"
+                />
             </div>
             <div
                 name="tax_indicator"
@@ -1071,6 +1075,11 @@
                 t-field="product.compare_list_price"
                 t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
             /> <!-- Allow direct edition -->
+            <span
+                name="price_suffix"
+                t-attf-class="text-muted {{_price_suffix_classes or 'small'}} {{not price_info.get('price_suffix') and 'd-none'}}"
+                t-out="price_info.get('price_suffix', '')"
+            />
         </t>
     </template>
 

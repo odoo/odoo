@@ -9,6 +9,7 @@ export const productRowProps = {
     image_url: t.string(),
     price: t.number(),
     list_price: t.number().optional(),
+    price_suffix: t.string().optional(),
     hide_price: t.boolean(),
     currency_id: t.number(),
 };
