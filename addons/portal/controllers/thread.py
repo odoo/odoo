@@ -14,7 +14,7 @@ class PortalThreadController(ThreadController):
 
     def _prepare_message_data(self, post_data, *, thread, from_create=True, **kwargs):
         post_data = super()._prepare_message_data(post_data, thread=thread, from_create=from_create, **kwargs)
-        if from_create and request.env.user._is_public():
+        if from_create:
             if partner := get_portal_partner(
                 thread, kwargs.get("hash"), kwargs.get("pid"), kwargs.get("token")
             ):
@@ -23,7 +23,7 @@ class PortalThreadController(ThreadController):
 
     @classmethod
     def _can_edit_message(cls, message, hash=None, pid=None, token=None, **kwargs):
-        if message.model and message.res_id and message.env.user._is_public():
+        if message.model and message.res_id:
             thread = request.env[message.model].browse(message.res_id)
             partner = get_portal_partner(thread, _hash=hash, pid=pid, token=token)
             if partner and message.author_id == partner:
@@ -56,13 +56,11 @@ class PortalWebClientController(WebclientController):
         )
         if not thread:
             return
-        if request.env.user._is_public() and (
-            portal_partner := get_portal_partner(
-                thread,
-                _hash=None,
-                pid=None,
-                token=access_params.get("token"),
-            )
+        if portal_partner := get_portal_partner(
+            thread,
+            _hash=None,
+            pid=None,
+            token=access_params.get("token"),
         ):
             request.update_context(
                 portal_data={"portal_partner": portal_partner, "portal_thread": thread},
@@ -111,18 +109,16 @@ class PortalWebClientController(WebclientController):
 
     @classmethod
     def _store_portal_thread_fields(cls, res: Store.FieldList, access_params):
-        portal_partner_by_thread = {}
-        if request.env.user._is_public():
-            portal_partner_by_thread = {
-                thread: get_portal_partner(
-                    # need to use sudo because public users might not have the right to read the portal partner
-                    thread.sudo(),
-                    access_params.get("hash"),
-                    access_params.get("pid"),
-                    access_params.get("token"),
-                )
-                for thread in res.records
-            }
+        portal_partner_by_thread = {
+            thread: get_portal_partner(
+                # need to use sudo because public users might not have the right to read the portal partner
+                thread.sudo(),
+                access_params.get("hash"),
+                access_params.get("pid"),
+                access_params.get("token"),
+            )
+            for thread in res.records
+        }
 
         def can_react(thread):
             thread_mode = False
@@ -157,7 +153,6 @@ class PortalWebClientController(WebclientController):
                 res.attr("name"),
                 res.from_method("_store_avatar_fields"),
             ),
-            predicate=lambda t: t in portal_partner_by_thread,
             value=portal_partner_by_thread.get,
             version=False,
         )

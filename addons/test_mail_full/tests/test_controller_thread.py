@@ -174,14 +174,19 @@ class TestPortalThreadController(MailControllerThreadCommon):
         )
 
     def test_mail_thread_data_portal(self):
-        """Test getting thread data through a portal record with no access."""
-        record = self.env["mail.test.portal.no.access"].create({"name": "Test"})
-        partner = self.env["res.partner"].create({"name": "Sign Partner"})
-        token = {"token": record._portal_ensure_token()}
-        sign = {"hash": record._sign_token(partner.id), "pid": partner.id}
-        for user, route_kw in product(
+        """Test getting thread data through portal access params."""
+        customer = self.env["res.partner"].create({"name": "Customer"})
+        record_without_customer = self.env["mail.test.portal.no.access"].create({"name": "Test"})
+        record_with_customer = self.env["mail.test.portal"].create({"name": "Test", "partner_id": customer.id})
+        token, _, sign, _, partner = self._get_sign_token_params(record_without_customer)
+        customer_token = {"token": record_with_customer._portal_ensure_token()}
+        for user, (record, route_kw, exp_portal_partner) in product(
             (self.user_public, self.user_portal, self.user_employee),
-            (token, sign),
+            (
+                (record_without_customer, token, self.env["res.partner"]),
+                (record_with_customer, customer_token, customer),
+                (record_without_customer, sign, partner),
+            ),
         ):
             with self.subTest(user=user.name, kw=route_kw):
                 self._authenticate_pseudo_user(user)
@@ -201,16 +206,20 @@ class TestPortalThreadController(MailControllerThreadCommon):
                     },
                 )
                 pop_store_version(result)
-                expected = {
-                    "can_react": user != self.user_public or route_kw is sign,
-                    "display_name": "Test",
-                    "hasReadAccess": False,
-                    "id": record.id,
-                    "model": record._name,
-                }
-                if user == self.user_public:
-                    expected["portal_partner"] = partner.id if route_kw is sign else False
-                self.assertEqual(result["mail.thread"], [expected])
+                self.assertEqual(
+                    result["mail.thread"],
+                    [
+                        {
+                            "can_react": user != self.user_public or bool(exp_portal_partner),
+                            "display_name": "Test",
+                            # employees can read mail.test.portal
+                            "hasReadAccess": user == self.user_employee and record is record_with_customer,
+                            "id": record.id,
+                            "model": record._name,
+                            "portal_partner": exp_portal_partner.id if user == self.user_public else False,
+                        },
+                    ],
+                )
 
     def test_message_post_sanitizes_post_data(self):
         """Only internal users with direct posting ACL can pass custom
