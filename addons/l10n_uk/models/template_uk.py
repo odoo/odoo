@@ -1,5 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from odoo import models
+from odoo import Command, models
 from odoo.addons.account.models.chart_template import template
 
 
@@ -52,7 +52,55 @@ class AccountChartTemplate(models.AbstractModel):
             for xmlid in ['PT8', 'ST4', 'PT7', 'account_fiscal_position_ni_to_eu_b2b']:
                 self.ref(xmlid).active = True
 
+        if template_code in ('uk', 'xi'):
+            self._l10n_uk_apply_micro_balance_sheet_tags(company)
+
         return result
+
+    def _l10n_uk_apply_micro_balance_sheet_tags(self, company):
+        """ Give each balance sheet account of the company the tag of its line in the micro-entity balance sheet
+        filed with Companies House, unless it already has one: the user's choice is kept.
+
+        The accounts of the chart template get the tag of the template. The others (bank, cash and transfer accounts,
+        accounts created by the user before the tags existed) get the line matching their type.
+        """
+        micro_tags = self.env['account.account.tag'].browse([
+            self.env.ref(f'l10n_uk.account_tag_uk_micro_{letter}').id for letter in 'abcdehijk'
+        ])
+        accounts = self.env['account.account'].with_context(active_test=False).search(
+            self.env['account.account']._check_company_domain(company),
+        ).filtered(lambda account: not account.tag_ids & micro_tags)
+        if not accounts:
+            return
+
+        template_tags = {
+            xmlid: values['tag_ids']
+            for xmlid, values in self._parse_csv('uk', 'account.account').items()
+            if values.get('tag_ids')
+        }
+        type_tags = {
+            'asset_receivable': 'c',
+            'asset_cash': 'c',
+            'asset_current': 'c',
+            'asset_prepayments': 'd',
+            'asset_fixed': 'b',
+            'asset_non_current': 'b',
+            'liability_payable': 'e',
+            'liability_current': 'e',
+            'liability_credit_card': 'e',
+            'liability_non_current': 'h',
+            'equity': 'k',
+        }
+        account_xmlids = accounts.get_external_id()
+        for account in accounts:
+            template_xmlid = account_xmlids[account.id].removeprefix(f'account.{company.id}_')
+            if template_xmlid in template_tags:
+                tag = self.env.ref(template_tags[template_xmlid])
+            elif account.account_type in type_tags:
+                tag = self.env.ref(f'l10n_uk.account_tag_uk_micro_{type_tags[account.account_type]}')
+            else:
+                continue  # Profit and loss accounts: their result is part of the capital and reserves.
+            account.tag_ids = [Command.link(tag.id)]
 
     @template('uk', 'account.account')
     def _get_uk_account_account(self):
