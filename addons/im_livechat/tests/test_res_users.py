@@ -10,8 +10,14 @@ from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
 
 class TestLiveChatResUsersSessionLogin(TestImLivechatCommon):
     def test_join_livechat_sessions_from_guest_keeps_chat_window_open(self):
+        company = self.env["res.company"].create({"name": "Website Company"})
+        self.assertNotIn(company, self.env.ref("base.public_user").company_ids)
         portal_user = new_test_user(
-            self.env, login="portal_user", groups="base.group_portal",
+            self.env,
+            login="portal_user",
+            groups="base.group_portal",
+            company_id=company.id,
+            company_ids=[Command.set([self.env.company.id, company.id])],
         )
         guest = self.env["mail.guest"].create({"name": "Visitor"})
         channel_id = self.make_jsonrpc_request(
@@ -38,7 +44,12 @@ class TestLiveChatResUsersSessionLogin(TestImLivechatCommon):
                 BusResult(channel, "discuss.channel/new_message"),
             ],
         ):
-            portal_user.with_context(guest=guest)._join_livechat_sessions_from_guest(guest)
+            # Ensure allowed_company_ids containing a company disallowed for the
+            # public user does not raise an AccessError during guest session lookup.
+            portal_user.with_context(
+                guest=guest, allowed_company_ids=company.ids,
+            )._join_livechat_sessions_from_guest(guest)
+        self.assertNotIn(guest, channel.channel_member_ids.guest_id)
         visitor_member = channel.channel_member_ids.filtered(
             lambda m: m.livechat_member_type == "visitor",
         )
