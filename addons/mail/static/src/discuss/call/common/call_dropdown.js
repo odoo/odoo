@@ -17,6 +17,7 @@ export class CallDropdown extends Component {
         slots: { optional: true },
         openByDefault: { type: Boolean, optional: true },
         state: { type: Object, optional: true },
+        navigationOptions: { type: Object, optional: true },
     };
     static defaultProps = {
         position: "bottom",
