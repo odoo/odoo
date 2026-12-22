@@ -1,5 +1,6 @@
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { BuilderAction } from "@html_builder/core/builder_action";
+import { getClosestSavableArea } from "@html_builder/utils/utils_css";
 import { Plugin, shared } from "@html_editor/plugin";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
@@ -76,7 +77,7 @@ export class FloatingSnippetsPlugin extends Plugin {
                 ? `:is(${provider.containerSelector}):not(${previousSelectors})`
                 : provider.containerSelector;
             const containerEl = this.editable.querySelector(containerSelector);
-            if (containerEl && containerEl.closest(".o_savable")) {
+            if (containerEl && getClosestSavableArea(containerEl)) {
                 availableShowOnScopes.push({ ...provider, containerSelector });
                 previousSelectors = previousSelectors
                     ? `${previousSelectors}, ${provider.containerSelector}`
@@ -105,7 +106,7 @@ export class FloatingSnippetsPlugin extends Plugin {
         // container.
         for (const scope of this.availableShowOnScopes) {
             const containerEl = snippetEl.closest(scope.containerSelector);
-            if (containerEl && containerEl.closest(".o_savable")) {
+            if (containerEl && getClosestSavableArea(containerEl)) {
                 // We want to place those snippets at the end of the container
                 // they were dropped in.
                 containerEl.insertAdjacentElement("beforeend", snippetEl);
@@ -113,7 +114,7 @@ export class FloatingSnippetsPlugin extends Plugin {
             }
         }
         // Place the snippets at the end of the current o_savable.
-        const containerEl = snippetEl.closest(".o_savable");
+        const containerEl = getClosestSavableArea(snippetEl);
         containerEl.insertAdjacentElement("beforeend", snippetEl);
     }
 }

@@ -1,7 +1,10 @@
 import { Plugin, shared } from "@html_editor/plugin";
 import { MEDIA_SELECTOR, isProtected } from "@html_editor/utils/dom_info";
 import { closestElement } from "@html_editor/utils/dom_traversal";
-import { shouldEditableMediaBeEditable } from "@html_builder/utils/utils_css";
+import {
+    getClosestSavableArea,
+    shouldEditableMediaBeEditable,
+} from "@html_builder/utils/utils_css";
 import { _t } from "@web/core/l10n/translation";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 
@@ -92,7 +95,7 @@ export class MediaWebsitePlugin extends Plugin {
     async replaceMedia(mediaEl) {
         const sel = this.dependencies.selection.getEditableSelection();
         const editableEl =
-            closestElement(mediaEl || sel.startContainer, ".o_savable") || this.editable;
+            getClosestSavableArea(closestElement(mediaEl || sel.startContainer)) || this.editable;
         const closestSnippetEl = closestElement(mediaEl, "[data-snippet]");
         const params = this.processThrough(
             "replace_media_dialog_params_processors",
