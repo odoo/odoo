@@ -240,7 +240,9 @@ class ResPartner(models.Model):
         if invoice_edi_format != 'ubl_21_fr':
             return 'not_valid_format'
         participant_info = self._pdp_annuaire_lookup_participant(edi_identification)
-        if (participant_info or {}).get('in_annuaire'):
+        if participant_info is None:  # the lookup failed
+            return 'not_verified'
+        if participant_info.get('in_annuaire'):
             return 'valid'
         return 'not_valid'
 
