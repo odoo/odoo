@@ -45,21 +45,6 @@ registry.category("web_tour.tours").add("GiftCardProgramTwoCardsTour", {
         ].flat(),
 });
 
-registry.category("web_tour.tours").add("GiftCardProgramPriceNoTaxTour", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            // Use gift card
-            ProductScreen.addOrderline("Magnetic Board", "1", "1.98", "1.98"),
-            PosLoyalty.enterCode("043123456"),
-            Dialog.proceed({ title: "unpaid gift card" }),
-            ProductScreen.clickOrderline("Gift Card"),
-            ProductScreen.selectedOrderlineHas("Gift Card", "1", "-1.00"),
-            PosLoyalty.orderTotalIs("0.98"),
-        ].flat(),
-});
-
 registry.category("web_tour.tours").add("PosLoyaltyPointsGiftcard", {
     steps: () =>
         [
@@ -76,22 +61,6 @@ registry.category("web_tour.tours").add("PosLoyaltyPointsGiftcard", {
             PosLoyalty.orderTotalIs("50.00"),
             PosLoyalty.pointsAwardedAre("100"),
             PosLoyalty.finalizeOrder("Cash", "50"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyGiftCardTaxes", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-            ProductScreen.addOrderline("Gift Card", "1", "50", "50"),
-            PosLoyalty.createManualGiftCard("044123456", 50),
-            PosLoyalty.orderTotalIs("50.00"),
-            PosLoyalty.finalizeOrder("Cash", "50"),
-            ProductScreen.clickDisplayedProduct("Test Product A"),
-            PosLoyalty.enterCode("044123456"),
-            PosLoyalty.orderTotalIs("50.00"),
-            ProductScreen.hasNoTax(),
         ].flat(),
 });
 

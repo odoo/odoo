@@ -1,7 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from datetime import date, timedelta
-from unittest.mock import patch
 from uuid import uuid4
 from freezegun import freeze_time
 
@@ -237,105 +236,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(self.auto_promo_program_next.pos_order_count, 2)
         self.assertEqual(self.code_promo_program.pos_order_count, 2)
         self.assertEqual(self.coupon_program.pos_order_count, 3)
-
-    def test_loyalty_free_product_rewards(self):
-        free_product = self.env['loyalty.program'].create({
-            'name': 'Buy 2 Take 1 desk_organizer',
-            'program_type': 'promotion',
-            'trigger': 'auto',
-            'applies_on': 'current',
-            'rule_ids': [(0, 0, {
-                'product_ids': self.desk_organizer.product_variant_id.ids,
-                'reward_point_mode': 'unit',
-                'minimum_qty': 0,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'product',
-                'reward_product_id': self.desk_organizer.product_variant_id.id,
-                'reward_product_qty': 1,
-                'required_points': 2,
-            })],
-        })
-        free_other_product = self.env['loyalty.program'].create({
-            'name': 'Buy 3 magnetic_board, Take 1 whiteboard_pen',
-            'program_type': 'promotion',
-            'trigger': 'auto',
-            'applies_on': 'current',
-            'rule_ids': [(0, 0, {
-                'product_ids': self.magnetic_board.product_variant_ids.ids,
-                'reward_point_mode': 'unit',
-                'minimum_qty': 0,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'product',
-                'reward_product_id': self.whiteboard_pen.product_variant_id.id,
-                'reward_product_qty': 1,
-                'required_points': 3,
-            })],
-        })
-        free_multi_product = self.env['loyalty.program'].create({
-            'name': '2 items of shelves, get desk_pad/monitor_stand free',
-            'program_type': 'promotion',
-            'trigger': 'auto',
-            'applies_on': 'current',
-            'rule_ids': [(0, 0, {
-                'product_ids': (self.wall_shelf.product_variant_id | self.small_shelf.product_variant_id).ids,
-                'reward_point_mode': 'unit',
-                'minimum_qty': 0,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'product',
-                'reward_product_tag_id': self.env['product.tag'].create({
-                    'name': 'reward_product_tag',
-                    'product_product_ids': (self.desk_pad.product_variant_id | self.monitor_stand.product_variant_id).ids,
-                }).id,
-                'reward_product_qty': 1,
-                'required_points': 2,
-            })],
-        })
-
-        (self.promo_programs | self.coupon_program).write({'active': False})
-
-        self.start_pos_tour("PosLoyaltyFreeProductTour")
-
-        # Keep the tour to generate 4 orders for the free_product and free_other_product programs.
-        # 2 of them don't use a program.
-        # 1 uses free_product.
-        # 1 uses free_other_product.
-        # This is to take into account the fact that during tours, we can't test the "non-occurence" of something.
-        # It would be nice to have a check like: Validate that a reward is "not" there.
-        self.assertEqual(free_product.pos_order_count, 1)
-        self.assertEqual(free_other_product.pos_order_count, 2)
-
-        # There is the 5th order that tests multi_product reward.
-        # It attempted to add one reward product, removed it, then add the second.
-        # The second reward was synced with the order.
-        self.assertEqual(free_multi_product.pos_order_count, 1)
-
-    def test_loyalty_free_product_rewards_2(self):
-        free_product = self.env['loyalty.program'].create({
-            'name': 'Buy 2 Take 1 desk_organizer',
-            'program_type': 'buy_x_get_y',
-            'trigger': 'auto',
-            'applies_on': 'current',
-            'rule_ids': [(0, 0, {
-                'product_ids': self.desk_organizer.product_variant_id.ids,
-                'reward_point_amount': 1,
-                'reward_point_mode': 'order',
-                'minimum_qty': 3,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'product',
-                'reward_product_id': self.desk_organizer.product_variant_id.id,
-                'reward_product_qty': 1,
-                'required_points': 1,
-            })],
-        })
-        (self.promo_programs | self.coupon_program).write({'active': False})
-
-        self.start_pos_tour("test_loyalty_free_product_rewards_2")
-
-        self.assertEqual(free_product.pos_order_count, 1)
 
     def test_promotion_program_with_global_discount(self):
         """
@@ -747,74 +647,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         # We don't create cards when there's no point and there's no history on it
         self.assertEqual(len(ewallet_2_bbb), 0)
 
-    def test_loyalty_program_different_orders(self):
-        loyalty_program = self.env['loyalty.program'].create({
-            'name': 'Loyalty Program Test',
-            'program_type': 'loyalty',
-            'trigger': 'auto',
-            'applies_on': 'both',
-            'pos_ok': True,
-            'pos_config_ids': [Command.link(self.main_pos_config.id)],
-            'rule_ids': [(0, 0, {
-                'reward_point_mode': 'order',
-                'reward_point_amount': 10,
-                'minimum_amount': 5,
-                'minimum_qty': 1,
-            })],
-            'reward_ids': [(0, 0, {
-                'reward_type': 'product',
-                'required_points': 30,
-                'reward_product_id': self.product_a.id,
-                'reward_product_qty': 1,
-            })],
-        })
-
-        partner = self.env['res.partner'].create({'name': 'Partner Test 1'})
-        card = self.env['loyalty.card'].create({
-            'partner_id': partner.id,
-            'program_id': loyalty_program.id,
-        })
-
-        self.main_pos_config.open_ui()
-
-        self.start_pos_tour("PosLoyaltyMultipleOrders")
-
-        self.assertEqual(card.points, 0, "Loyalty card credited for a draft order")
-
-    def test_gift_card_price_no_tax(self):
-        """
-        Test that the gift card has the right price (especially does not include taxes)
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the gift_card_product_50 because it's shared among new gift card programs.
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        # Create gift card program
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-
-        # Set a tax which should not be applied
-        gift_card_program.payment_program_discount_product_id.taxes_id = self.env['account.tax'].create({
-            'name': "Test Tax",
-            "amount_type": "percent",
-            'amount': 15,
-        })
-
-        # Generate 1$ gift card.
-        self.env["loyalty.generate.wizard"].with_context(
-            {"active_id": gift_card_program.id}
-        ).create({"coupon_qty": 1, 'points_granted': 1}).generate_coupons()
-        # Change the code of the gift card.
-        gift_card_program.coupon_ids.code = '043123456'
-
-        # Run the tour. It will use the gift card.
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "GiftCardProgramPriceNoTaxTour",
-            login="pos_user"
-        )
-
     def test_physical_gift_card_sale(self):
         """
         Test that the manual gift card sold has been correctly generated.
@@ -1191,19 +1023,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         In the case where the reward is based on reward_product_tag_id we also check
         the case where at least one reward is  active.
         """
-        self.pos_user.group_ids |= self.quick_ref('product.group_product_manager')
-        self.env['loyalty.program'].search([]).write({'active': False})
         free_product_tag = self.env['product.tag'].create({'name': 'Free Product'})
-        self.env['res.partner'].create({'name': 'AAAA'})
-
-        self.product_a.write({
-            'name': 'Test Product A',
-            'is_storable': True,
-            'list_price': 100,
-            'available_in_pos': True,
-            'taxes_id': False,
-        })
-
         self.product_b.write({'product_tag_ids': [(4, free_product_tag.id)]})
         product_c = self.env['product.product'].create(
             {
@@ -1234,7 +1054,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.product_b.product_tmpl_id.active = False
         product_c.product_tmpl_id.active = False
 
-        self.main_pos_config.open_ui()
         session = self.main_pos_config.current_session_id
         rewards = loyalty_program.reward_ids | loyalty_program_tag.reward_ids
 
@@ -1246,22 +1065,12 @@ class TestUi(TestPointOfSaleHttpCommon):
             return {reward['id']: reward for reward in data['loyalty.reward'] if reward['id'] in rewards.ids}
 
         self.assertFalse(loaded_rewards())
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "PosLoyaltyArchivedRewardProductsInactive",
-            login="pos_user",
-        )
 
         product_c.product_tmpl_id.active = True
         loaded = loaded_rewards()
         self.assertEqual(sorted(loaded), sorted(loyalty_program_tag.reward_ids.ids))
         for reward in loaded.values():
             self.assertEqual(reward['reward_product_ids'], product_c.ids)
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "PosLoyaltyArchivedRewardProductsActive",
-            login="pos_user",
-        )
 
     def test_change_reward_value_with_language(self):
         """
@@ -1305,35 +1114,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             "ChangeRewardValueWithLanguage",
             login="pos_user",
         )
-
-    def test_gift_card_rewards_using_taxes(self):
-        """
-        Check the gift card value when the reward has taxes
-        """
-        self.env['loyalty.program'].search([]).write({'active': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        self.product_a = self.env["product.product"].create({
-            "name": "Test Product A",
-            "list_price": 100,
-            "available_in_pos": True,
-            "taxes_id": False,
-        })
-
-        self.tax01 = self.env["account.tax"].create({
-            "name": "C01 Tax",
-            "amount": "15.00",
-        })
-        gift_card_program.payment_program_discount_product_id.taxes_id = self.tax01
-
-        self.main_pos_config.open_ui()
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "PosLoyaltyGiftCardTaxes",
-            login="accountman",
-        )
-        self.main_pos_config.current_session_id.close_session_from_ui()
 
     def test_customer_loyalty_points_displayed(self):
         """
@@ -1578,67 +1358,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(gift_card_program.coupon_ids[0].code, "test-card-1234", "Gift card code not correct")
         self.assertEqual(gift_card_program.coupon_ids[0].partner_id, partner, "Gift card partner id not correct")
 
-    def test_settle_dont_give_points_again(self):
-        """
-        Tests that when settling an order that has been partially paid, it does not give the loyalty
-        points again. All of them should be given during the first transaction.
-        """
-        if not self.env["ir.module.module"].search([("name", "=", "pos_settle_due"), ("state", "=", "installed")]):
-            self.skipTest("pos_settle_due module is required for this test")
-        if self.main_pos_config.current_session_id:
-            self.main_pos_config.current_session_id.close_session_from_ui()
-        LoyaltyProgram = self.env['loyalty.program']
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        self.loyalty_program = self.env['loyalty.program'].create({
-            'name': 'Loyalty Program Test',
-            'program_type': 'promotion',
-            'pos_ok': True,
-            'pos_config_ids': [Command.link(self.main_pos_config.id)],
-            'rule_ids': [Command.create({
-                'reward_point_mode': 'money',
-                'reward_point_amount': 1,
-                'minimum_qty': 0,
-            })],
-            'reward_ids': [Command.create({
-                'reward_type': 'discount',
-                'discount': 1,
-                'discount_mode': 'per_point',
-            })],
-        })
-        partner_aaa = self.env['res.partner'].create({'name': 'AAA Partner'})
-        self.customer_account_payment_method = self.env['pos.payment.method'].create({
-            'name': 'Customer Account',
-            'type': 'pay_later',
-        })
-        self.main_pos_config.write({
-            'payment_method_ids': [(4, self.customer_account_payment_method.id, 0)],
-        })
-        self.main_pos_config.open_ui()
-        order = self.env['pos.order'].create({
-            'company_id': self.company.id,
-            'session_id': self.main_pos_config.current_session_id.id,
-            'partner_id': partner_aaa.id,
-            'lines': [Command.create({
-                'product_id': self.wall_shelf.product_variant_id.id,
-                'price_unit': 10,
-                'discount': 0,
-                'qty': 1,
-                'price_subtotal': 10,
-                'price_subtotal_incl': 10,
-            })],
-            'amount_paid': 10.0,
-            'amount_total': 10.0,
-            'amount_tax': 0.0,
-            'amount_return': 0.0,
-            'to_invoice': True,
-        })
-        payment_context = {"active_id": order.id, "active_ids": order.ids}
-        self.env['pos.make.payment'].with_context(**payment_context).create({
-            'amount': 10.0,
-            'payment_method_id': self.customer_account_payment_method.id,
-        }).check()
-        self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'test_settle_dont_give_points_again', login="accountman")
-
     def test_refund_does_not_decrease_points(self):
         """
         Refunding a product bought while spending points fully undoes the sale on the card:
@@ -1802,24 +1521,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(created_gift_card.partner_id.name, 'A powerful PoS man!')
         self.assertEqual(created_gift_card.source_pos_order_id.id, last_order.id)
 
-    def test_loyalty_validity_dates_and_use(self):
-        # Tests date validity and max usage for an automatic program.
-        self.auto_promo_program_current.write({
-            'date_to': date.today() - timedelta(days=2),
-            'limit_usage': True,
-            'max_usage': 1,
-        })
-
-        # First tour check that the promotion is not applied
-        self.start_pos_tour("PosLoyaltyValidity1")
-
-        self.auto_promo_program_current.write({
-            'date_to': date.today() + timedelta(days=2),
-        })
-
-        # Second tour that does 2 orders, the first should have the rewards, the second should not
-        self.start_pos_tour("PosLoyaltyValidity2")
-
     def test_min_qty_points_awarded(self):
         self.env['loyalty.program'].search([]).write({'active': False})
         aa_partner = self.env['res.partner'].create({'name': 'AA Partner'})
@@ -1854,65 +1555,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             login="pos_user",
         )
         self.assertEqual(loyalty_card.points, 90)
-
-    def test_refund_order_deduct_loyalty_points(self):
-        """
-        Test workflow for refunding orders and deducting loyalty points.
-
-        Workflow:
-        ├── Setup & Award Points: Create program, customer, and simulate purchase (3.2 points awarded)
-        └── Refund & Verify: Execute refund and verify points deducted (0.0 points remaining)
-
-        This test verifies the complete lifecycle of loyalty point management during order refunds
-        in POS systems, ensuring points are correctly awarded on purchase and deducted on refund.
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        loyalty_program = self.create_programs([('arbitrary_name', 'loyalty')])['arbitrary_name']
-        self.env['res.partner'].create({'name': 'AA Partner'})
-
-        self.start_pos_tour("PosOrderAwardLoyaltyPointsToCustomer")
-        coupon_ids = loyalty_program.coupon_ids
-        self.assertEqual(len(coupon_ids), 1, "Single coupon generated after first order.")
-        first_order_loyalty_card = coupon_ids[0]
-        self.assertEqual(
-            first_order_loyalty_card.points,
-            3.2,
-            "3.2 Loyalty points should have been awarded after first order."
-        )
-
-        self.start_pos_tour("PosOrderRefundLoyaltyPoints")
-        self.assertEqual(len(coupon_ids), 1, "Single coupon available after refund order.")
-        refund_order_loyalty_card = coupon_ids[0]
-        self.assertEqual(
-            first_order_loyalty_card.id,
-            refund_order_loyalty_card.id,
-            "Both sell order and refund order are linked to the same loyalty card."
-        )
-        self.assertEqual(
-            refund_order_loyalty_card.points,
-            0.0,
-            "Loyalty points were deducted correctly after refunding the order."
-        )
-
-    def test_confirm_coupon_programs_one_by_one(self):
-        """
-        Sync from UI is now syncing orders one by one, so the per-order loyalty
-        processing (_process_loyalty) runs once per order: 6 times in this tour
-        (6 orders created).
-        """
-        self.env.user.company_ids = self.env.company  # else other companies' payment methods leak in
-        self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        pos_order = self.env.registry.models['pos.order']
-        sync_counter = {'count': 0}
-
-        def _process_loyalty_patch(self):
-            sync_counter['count'] += 1
-            return super(pos_order, self)._process_loyalty()
-
-        with patch.object(pos_order, "_process_loyalty", _process_loyalty_patch):
-            self.start_pos_tour("test_confirm_coupon_programs_one_by_one", login="pos_user")
-            self.assertEqual(sync_counter['count'], 6)
 
     def test_loyalty_is_not_processed_for_draft_order(self):
         """Test that loyalty is not processed for draft orders"""

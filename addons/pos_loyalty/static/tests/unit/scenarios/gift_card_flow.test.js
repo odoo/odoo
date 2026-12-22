@@ -292,6 +292,7 @@ test("[Old Tour] GiftCardProgramPriceNoTaxTour", async () => {
             trigger: "auto",
             applies_on: "future",
             trigger_product_ids: [giftCardProduct],
+            is_payment_program: true,
         },
         rewardValues: [
             {

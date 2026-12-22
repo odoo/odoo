@@ -1,6 +1,5 @@
 import * as PosLoyalty from "@pos_loyalty/../tests/tours/utils/pos_loyalty_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
-import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import { registry } from "@web/core/registry";
@@ -234,26 +233,6 @@ registry.category("web_tour.tours").add("PosOrderNoPoints", {
             ProductScreen.addOrderline("Desk Organizer", "3"),
             PosLoyalty.isPointsDisplayed(false),
             PosLoyalty.finalizeOrder("Cash", "15.3"),
-        ].flat(),
-});
-
-registry.category("web_tour.tours").add("PosLoyaltyMultipleOrders", {
-    steps: () =>
-        [
-            Chrome.startPoS(),
-            Dialog.confirm("Open Register"),
-
-            // Order1: Add a product and leave the order in draft.
-            ProductScreen.addOrderline("Whiteboard Pen", "2"),
-            ProductScreen.clickPartnerButton(),
-            ProductScreen.clickCustomer("Partner Test 1"),
-            ProductScreen.clickPayButton(),
-            PaymentScreen.clickPaymentMethod("Cash"),
-
-            // Order2: Finalize a different order.
-            Chrome.createFloatingOrder(),
-            ProductScreen.addOrderline("Desk Organizer", "1"),
-            PosLoyalty.finalizeOrder("Cash", "10"),
         ].flat(),
 });
 

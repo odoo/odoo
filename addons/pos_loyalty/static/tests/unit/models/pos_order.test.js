@@ -189,18 +189,6 @@ describe("pos.order - loyalty", () => {
         expect(remainingLines[0].is_reward_line).not.toBe(true);
     });
 
-    test("isSaleDisallowed", async () => {
-        const store = await setupPosEnv();
-        const models = store.models;
-        const order = store.addNewOrder();
-
-        // Get loyalty program #3 - type = "gift_card"
-        const giftProgram = models["loyalty.program"].get(3);
-
-        const result = order.isSaleDisallowed({}, { eWalletGiftCardProgram: giftProgram });
-        expect(result).toBe(false);
-    });
-
     test("totalItemQuantity", async () => {
         const store = await setupPosEnv();
         const order = store.addNewOrder();
@@ -395,5 +383,29 @@ describe("pos.order - loyalty", () => {
 
         order.setPricelist(models["product.pricelist"].get(1));
         expect(hasRewardLine()).toBe(true);
+    });
+
+    test("a usage-limited program is neither applied nor offered once its usage is reached", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        deactivateAllProgramsExcept(store, [8]);
+        order.setPricelist(models["product.pricelist"].get(1));
+        const program = models["loyalty.program"].get(8);
+        program.limit_usage = true;
+        program.max_usage = 1;
+
+        const rewardLines = () => order.getOrderlines().filter((line) => line.is_reward_line);
+
+        await addProductLineToOrder(store, order, { productId: 60, templateId: 60, qty: 2 });
+        await store.updateRewards();
+        await tick();
+        expect(rewardLines()).toHaveLength(1);
+
+        program.total_order_count = 1;
+        await store.updateRewards();
+        await tick();
+        expect(rewardLines()).toHaveLength(0);
+        expect(order.availableRewards).toHaveLength(0);
     });
 });

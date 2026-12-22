@@ -51,7 +51,11 @@ test("[Old Tour] PosLoyaltyTour6", async () => {
             },
         ],
     });
-    Utils.createLoyaltyCard({ partner_id: partner, program_id: program, points: 100 });
+    const card = Utils.createLoyaltyCard({
+        partner_id: partner,
+        program_id: program,
+        points: 100,
+    });
     const store = await setupAndMountPosApp({ use_pricelist: false });
     await Utils.selectCustomer("AAA Partner");
     await Utils.clickDisplayedProduct("Test Product A");
@@ -80,6 +84,25 @@ test("[Old Tour] PosLoyaltyTour6", async () => {
         "Balance:",
     ]);
     expect(data.extra_data.loyalties.map((entry) => entry.points).slice(0, 2)).toEqual([26.5, 100]);
+
+    order.getOrderlines().find((line) => line.is_reward_line).card_id = card;
+    await Utils.clickNextOrder();
+    await Utils.clickOrders();
+    await waitFor(".ticket-screen");
+    await Utils.selectTicketFilter("Paid");
+    await Utils.selectTicketOrder("001");
+    await Utils.clickTicketNumpad("1"); // the product
+    await Utils.sendBufferKeys();
+    await Utils.clickTicketNumpad("1"); // the reward, selected automatically
+    await Utils.sendBufferKeys();
+    await Utils.clickTicketAction("Refund");
+    await waitFor(".payment-screen");
+
+    const refund = store.getOrder();
+    expect(refund.priceIncl).toBe(-165);
+    const loyaltyProgram = store.models["loyalty.program"].get(program);
+    expect(loyaltyProgram.getEarnedPoints(refund)).toBe(-26.5);
+    expect(loyaltyProgram.getSpentPoints(refund)).toBe(-100);
 });
 
 test("[Old Tour] PosLoyaltySpecificDiscountTour", async () => {
