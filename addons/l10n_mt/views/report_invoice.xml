@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document" inherit_id="account.report_invoice_document">
+        <xpath expr="//t[@t-call='web.external_layout']" position="before">
+            <t t-set="l10n_mt_is_fiscal_receipt" t-value="o._l10n_mt_is_fiscal_receipt()"/>
+        </xpath>
+    </template>
+
+    <template id="company_address_list" inherit_id="web.company_address_list">
+        <xpath expr="//ul[@name='company_address_list']" position="inside">
+            <li t-if="l10n_mt_is_fiscal_receipt and company.l10n_mt_exo_number">
+                EXO Number: <span t-out="company.l10n_mt_exo_number"/>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="external_layout_footer_content" inherit_id="web.external_layout_footer_content">
+        <xpath expr="//div[contains(@t-attf-class, 'o_footer_content')]" position="inside">
+            <div t-if="l10n_mt_is_fiscal_receipt">
+                This is a fiscal receipt as per schedule 13 of the Maltese VAT Act.
+            </div>
+        </xpath>
+    </template>
+</odoo>
