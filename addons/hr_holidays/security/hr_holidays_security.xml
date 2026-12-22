@@ -158,6 +158,30 @@ A user without any rights on Time Off will be able to see the application, creat
         ]</field>
     </record>
 
+    <record id="hr_work_entry_type_rule_employee_read" model="ir.rule">
+        <field name="name">Time Types: employee: read their country and their team's time off</field>
+        <field name="model_id" ref="model_hr_work_entry_type"/>
+        <field name="domain_force">[
+            '|',
+                ('country_id', 'in', user.env.companies.country_id.ids + [False]),
+                ('is_used_by_user_or_team', '=', True),
+        ]</field>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="hr_work_entry_type_rule_officer_read" model="ir.rule">
+        <field name="name">Time Types: officer: read all</field>
+        <field name="model_id" ref="model_hr_work_entry_type"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
     <record id="hr_leave_allocation_rule_employee" model="ir.rule">
         <field name="name">Allocations: employee: read own</field>
         <field name="model_id" ref="model_hr_leave_allocation"/>

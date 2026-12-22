@@ -61,6 +61,9 @@ class HrWorkEntryType(models.Model):
     group_days_leave = fields.Float(
         compute='_compute_group_days_leave', string='Group Time Off')
     is_used = fields.Boolean(compute="_compute_is_used")
+    is_used_by_user_or_team = fields.Boolean(
+        compute='_compute_is_used_by_user_or_team', search='_search_is_used_by_user_or_team',
+        export_string_translation=False)
     country_id = fields.Many2one('res.country', string='Country',
                                  default=lambda self: self.env.company.country_id,
                                  domain=lambda self: [('id', 'in', self.env.companies.country_id.ids)])
@@ -322,6 +325,31 @@ class HrWorkEntryType(models.Model):
         allocations_count = self._allocations_count_by_work_entry_type_id()
         for work_entry_type in self:
             work_entry_type.is_used = leaves_count.get(work_entry_type.id, 0) or allocations_count.get(work_entry_type.id, 0)
+
+    def _get_user_or_team_time_off_domain(self):
+        # searched as superuser by the compute and the search: the time types of
+        # their time off must stay readable whatever the user's rights on time off
+        return Domain('employee_id.user_id', '=', self.env.uid) | Domain('employee_id.leave_manager_id', '=', self.env.uid)
+
+    @api.depends_context('uid')
+    def _compute_is_used_by_user_or_team(self):
+        domain = self._get_user_or_team_time_off_domain() & Domain('work_entry_type_id', 'in', self.ids)
+        used_ids = {
+            work_entry_type.id
+            for model in ('hr.leave', 'hr.leave.allocation')
+            for [work_entry_type] in self.env[model].sudo()._read_group(domain, ['work_entry_type_id'])
+        }
+        for work_entry_type in self:
+            work_entry_type.is_used_by_user_or_team = work_entry_type.id in used_ids
+
+    def _search_is_used_by_user_or_team(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        domain = self._get_user_or_team_time_off_domain()
+        return Domain.OR(
+            Domain('id', 'in', self.env[model].sudo()._search(domain).subselect('work_entry_type_id'))
+            for model in ('hr.leave', 'hr.leave.allocation')
+        )
 
     def _leaves_count_by_work_entry_type_id(self):
         leave_domain = [
