@@ -385,6 +385,24 @@ test("when scrolling to the bottom right then updating to smaller rows and colum
     expect(virtualGrid.firstColumn()).toBe(180);
     expect(virtualGrid.lastColumn()).toBe(199);
 
+    // smaller, but still too big to be fully displayed: the previous start indices (190 and 180) are out of range.
+    virtualGrid.setRowHeights(Array(50).fill(ITEM_HEIGHT));
+    virtualGrid.setColumnWidths(Array(50).fill(ITEM_WIDTH));
+
+    expect(virtualGrid.firstRow()).toBe(49);
+    expect(virtualGrid.lastRow()).toBe(49);
+    expect(virtualGrid.firstColumn()).toBe(49);
+    expect(virtualGrid.lastColumn()).toBe(49);
+
+    await scroll(".scrollable", { top: 1000, left: 1000 });
+    await animationFrame();
+
+    expect(virtualGrid.firstRow()).toBe(15);
+    expect(virtualGrid.lastRow()).toBe(29);
+    expect(virtualGrid.firstColumn()).toBe(10);
+    expect(virtualGrid.lastColumn()).toBe(39);
+
+    // smaller and fully displayed.
     virtualGrid.setRowHeights([1, 2, 3]);
     virtualGrid.setColumnWidths([1, 2, 3]);
 
