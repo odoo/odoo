@@ -63,3 +63,25 @@ test("custom icons are preserved after score change", async () => {
     expect(":iframe .s_rating_inactive_icons i").toHaveAttribute("data-icon", "favorite");
     expect(":iframe .s_rating_inactive_icons i.oi-filled").toHaveCount(1);
 });
+
+test("standard inactive icons are filled unless both groups have the same color", async () => {
+    await setupWebsiteBuilderWithSnippet("s_rating", { loadIframeBundles: true });
+    await contains(":iframe .s_rating").click();
+
+    await contains("[data-action-id='activeIconsNumber'] input").edit("2");
+    expect(":iframe .s_rating_inactive_icons i.oi-filled").toHaveCount(3);
+
+    await contains("[data-label='Active'] button.o_we_color_preview").click();
+    await contains(".o_popover button.o_color_button[data-color='#FF0000']").click();
+    await contains("[data-label='Inactive'] button.o_we_color_preview").click();
+    await contains(".o_popover button.o_color_button[data-color='#FF0000']").click();
+    expect(":iframe .s_rating_active_icons i.oi-filled").toHaveCount(2);
+    expect(":iframe .s_rating_inactive_icons i:not(.oi-filled)").toHaveCount(3);
+
+    await contains("[data-action-id='customIcon'][data-action-param='customActiveIcon']").click();
+    await contains(
+        ".o_select_media_dialog .font-icons-icons span.oi-filled[data-icon='favorite']"
+    ).click();
+    await contains("[data-action-id='activeIconsNumber'] input").edit("3");
+    expect(":iframe .s_rating_inactive_icons i:not(.oi-filled)").toHaveCount(2);
+});
