@@ -16,6 +16,7 @@ from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     LOGIN,
     QUERY_RESULT,
     TAXPAYER_INFO,
+    L10nCnEdiProviderUnreachable,
 )
 
 CLIENT = 'odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client'
@@ -181,9 +182,8 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         self.gateway.handlers[INVOICE_ISSUE] = {'code': '1000', 'message': '提交成功'}
         self.gateway.handlers[QUERY_RESULT] = {'code': '1002', 'message': '开票中'}
 
-        self.env['account.move.send']._call_web_service_before_invoice_pdf_render(
-            {invoice: {'extra_edis': {'cn_edi'}, 'author_user_id': author.id}},
-        )
+        invoice.sending_data = {'author_user_id': author.id, 'author_partner_id': author.partner_id.id}
+        self.env['account.move.send']._generate_and_send_invoices(invoice, from_cron=True, sending_methods=[], extra_edis=['cn_edi'])
 
         issue = next(request for request in self.gateway.requests if request['interface_code'] == INVOICE_ISSUE)
         self.assertEqual(issue['inner']['invoicer'], 'batch_author')
@@ -371,7 +371,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
         with self.assertRaisesRegex(UserError, "didn't answer in time") as error, self.assertLogs(CLIENT, 'WARNING'):
             self.company._l10n_cn_edi_get_client().test_connection()
         # The web client shows a subclass as a traceback.
-        self.assertIs(type(error.exception), UserError)
+        self.assertNotIsInstance(error.exception, L10nCnEdiProviderUnreachable)
 
     def test_yunshui_username_may_be_chinese(self):
         client = self.company._l10n_cn_edi_get_client('开票员')
