@@ -354,6 +354,7 @@ export class CartPage extends Component {
 
     get showTipSection() {
         return (
+            this.selfOrder.config.iface_tipproduct &&
             this.selfOrder.config.tip_product_id &&
             this.selfOrder.hasPaymentMethod() &&
             this.totalPriceAndTax.priceWithTax > 0 &&

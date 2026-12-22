@@ -528,6 +528,20 @@ test("sendDraftOrderToServer syncs tip even when order.changes is empty (extra s
     expect(store.models["pos.order"].length).toBe(1);
 });
 
+test("tip section follows the tips setting, not only the tip product", async () => {
+    const store = await setupSelfPosEnv();
+    await getFilledSelfOrder(store);
+    store.hasPaymentMethod = () => true;
+    expect(store.config.tip_product_id).not.toBe(undefined);
+
+    store.config.iface_tipproduct = false;
+    const comp = await mountWithCleanup(CartPage, {});
+    expect(comp.showTipSection).toBe(false);
+
+    store.config.iface_tipproduct = true;
+    expect(comp.showTipSection).toBe(true);
+});
+
 test("service fee split over several tax rates shows once above the total", async () => {
     const store = await setupSelfPosEnv();
     // TEST (15%) and TEST 2 (25%): the fee is stored as one line per tax rate
