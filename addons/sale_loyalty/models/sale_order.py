@@ -21,7 +21,7 @@ class SaleOrder(models.Model):
 
     # Contains how much points should be given to a coupon upon validating the order
     applied_coupon_ids = fields.Many2many(
-        string="Manually Applied Coupons", comodel_name="loyalty.card", copy=False
+        string="Manually Applied Cards", comodel_name="loyalty.card", copy=False
     )
     code_enabled_rule_ids = fields.Many2many(
         string="Manually Triggered Rules", comodel_name="loyalty.rule", copy=False
@@ -247,8 +247,8 @@ class SaleOrder(models.Model):
             if change < 0 and abs(change) > coupon.points:
                 raise ValidationError(
                     self.env._(
-                        "You don't have enough coupon points to proceed. Please check your applied"
-                        " rewards and coupon balance. "
+                        "You don't have enough points to proceed. Please check your applied"
+                        " rewards and points balance. "
                     )
                 )
         for order in self:
@@ -1129,13 +1129,9 @@ class SaleOrder(models.Model):
             and reward.program_id.applies_on == "future"
             and coupon in self.coupon_point_ids.coupon_id
         ):
-            return {"error": self.env._("The coupon can only be claimed on future orders.")}
+            return {"error": self.env._("This reward can only be claimed on future orders.")}
         if self._get_real_points_for_coupon(coupon) < reward.required_points:
-            return {
-                "error": self.env._(
-                    "The coupon does not have enough points for the selected reward."
-                )
-            }
+            return {"error": self.env._("There aren't enough points for the selected reward.")}
         reward_vals = self._get_reward_line_values(reward, coupon, **kwargs)
         self._write_vals_from_reward_vals(reward_vals, old_reward_lines)
         return {}
@@ -1649,7 +1645,7 @@ class SaleOrder(models.Model):
         so_products_per_rule = programs._get_valid_products(self.order_line.product_id)
         lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
         # Skip lines that have no effect on the minimum amount to reach.
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
+        for line in self._get_threshold_lines():
             if line.combo_item_id:
                 continue
             is_discount = line.reward_id.reward_type == "discount"
@@ -1995,9 +1991,9 @@ class SaleOrder(models.Model):
             ):
                 return {"error": self.env._("This code is invalid (%s).", code), "not_found": True}
             if coupon.expiration_date and coupon.expiration_date < check_date:
-                return {"error": self.env._("This coupon is expired.")}
+                return {"error": self.env._("This code is expired.")}
             if coupon.points < min(coupon.program_id.reward_ids.mapped("required_points")):
-                return {"error": self.env._("This coupon has already been used.")}
+                return {"error": self.env._("This code has already been used.")}
             program = coupon.program_id
 
         if not program or not program.active:

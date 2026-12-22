@@ -287,7 +287,7 @@ class TestWebsiteSaleDelivery(HttpCase, WebsiteSaleCommon):
         """Batch-unarchiving two programs that share the same rule code but are each
         restricted to a different website should succeed (regression test: previously raised
         "The promo code must be unique." even though same-code-different-website programs are
-        meant to be allowed to coexist, see `loyalty.rule._constrains_code`).
+        meant to be allowed to coexist, see `loyalty.rule._constrains_code_unique`).
         """
         program1 = self.create_program_with_code("FREE", self.website)
         program1.action_archive()
