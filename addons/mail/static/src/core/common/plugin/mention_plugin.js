@@ -141,7 +141,12 @@ export class MentionPlugin extends Plugin {
             );
         }
         if (oeModel) {
-            return oeModel === "res.role" && Boolean(record) && text.includes(`@${record.name}`);
+            return (
+                oeModel === "res.role" &&
+                Boolean(record) &&
+                record.active !== false &&
+                text.includes(`@${record.name}`)
+            );
         }
         return store.specialMentions.some(
             (special) =>

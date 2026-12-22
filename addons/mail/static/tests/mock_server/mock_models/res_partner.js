@@ -128,7 +128,7 @@ export class ResPartner extends webModels.ResPartner {
             [["name", "ilike", search || ""]],
             makeKwArgs({ limit: limit || 8 })
         );
-        store.add(ResRole.browse(roleIds), ["name", "user_ids_count"]);
+        store.add(ResRole.browse(roleIds), ["active", "name", "user_ids_count"]);
 
         return store.as_dict();
     }
@@ -201,7 +201,7 @@ export class ResPartner extends webModels.ResPartner {
             [["name", "ilike", searchLower || ""]],
             makeKwArgs({ limit: limit || 8 })
         );
-        store.add(ResRole.browse(roleIds), ["name", "user_ids_count"]);
+        store.add(ResRole.browse(roleIds), ["active", "name", "user_ids_count"]);
         return store.as_dict();
     }
 
