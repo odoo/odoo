@@ -1,10 +1,9 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from datetime import timedelta, UTC
-from zoneinfo import ZoneInfo
+from datetime import timedelta
 
 from odoo import api, fields, models, tools
-from odoo.tools import SQL, format_time
+from odoo.tools import SQL
 from odoo.addons.mail.tools.discuss import Store
 
 
@@ -53,8 +52,6 @@ class HrEmployeePublic(models.Model):
         selection='_get_selection_hr_icon_display',
         compute='_compute_presence_icon')
     show_hr_icon_display = fields.Boolean(compute='_compute_presence_icon')
-    last_activity = fields.Date(compute="_compute_last_activity")
-    last_activity_time = fields.Char(compute="_compute_last_activity")
     resource_calendar_id = fields.Many2one('resource.calendar', readonly=True)
     hours_per_week = fields.Float(compute="_compute_hours_per_week")
     hours_per_day = fields.Float(compute="_compute_hours_per_day")
@@ -126,23 +123,6 @@ class HrEmployeePublic(models.Model):
             employee = employee_per_id[public_employee.id]
             for field_name in field_names:
                 public_employee[field_name] = employee[field_name]
-
-    @api.depends('user_id')
-    def _compute_last_activity(self):
-        for employee in self:
-            today = fields.Date.context_today(self)
-            tz = employee.tz
-            # sudo: res.users - can access presence of accessible user
-            if last_presence := employee.user_id.sudo().presence_ids.last_presence:
-                last_activity_datetime = last_presence.replace(tzinfo=UTC).astimezone(ZoneInfo(tz)).replace(tzinfo=None)
-                employee.last_activity = last_activity_datetime.date()
-                if employee.last_activity == today:
-                    employee.last_activity_time = format_time(self.env, last_presence, time_format='short')
-                else:
-                    employee.last_activity_time = False
-            else:
-                employee.last_activity = False
-                employee.last_activity_time = False
 
     def _compute_country_code(self):
         self._compute_from_employee('country_code')

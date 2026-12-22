@@ -64,6 +64,3 @@ class HrEmployeeSkill(models.Model):
             },
             'views': [(self.env.ref('hr.employee_skill_view_inherit_certificate_form').id, 'form')],
         }
-
-    def action_save(self):
-        return {'type': 'ir.actions.act_window_close'}
