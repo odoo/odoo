@@ -133,6 +133,7 @@ class MrpWorkorder(models.Model):
     qty_reported_from_previous_wo = fields.Float('Carried Quantity', digits='Product Unit', copy=False,
         help="The quantity already produced awaiting allocation in the backorders chain.")
     is_planned = fields.Boolean(compute='_compute_is_planned')
+    planned_manually = fields.Boolean('Placed by Hand', copy=False, help="Placed by the user in the kanban: replanning keeps its dates.")
     allow_workorder_dependencies = fields.Boolean(related='production_id.allow_workorder_dependencies')
     blocked_by_workorder_ids = fields.Many2many('mrp.workorder', relation="mrp_workorder_dependencies_rel",
                                      column1="workorder_id", column2="blocked_by_id", string="Blocked By",
@@ -623,6 +624,11 @@ class MrpWorkorder(models.Model):
                         ('date_to', '>=', now),
                     ('date_from', '>=', now),
             ])
+        # workorders placed by hand keep their dates, the others are planned around them
+        planned_manually = workorders_to_plan.filtered(lambda wo: wo.planned_manually and wo.is_planned)
+        workorders_to_plan -= planned_manually
+        if leaves_to_ignore:
+            leaves_to_ignore -= planned_manually.leave_id
         # we need to keep the order of the workorder before removing the start date
         done_wo = set()
         workorders_to_plan.action_unplan()
@@ -840,13 +846,27 @@ class MrpWorkorder(models.Model):
         workorders._action_plan(from_date=date, alternative=False)
 
         # since date_start changes, we need to resequence
-        for mo in workorders.production_id:
+        workorders._resequence_by_dependencies()
+        return True
+
+    def _resequence_by_dependencies(self):
+        """Number the steps of these workorders' MOs by start date, but never before what blocks them."""
+        for mo in self.production_id:
             sorted_wos = mo.workorder_ids.sorted(
                 key=lambda w: (w.date_start or datetime.max, w.sequence, w.id)
             )
-            for ind, wo in enumerate(sorted_wos):
-                wo.sequence = ind + 1
+            ind = 0
+            while sorted_wos:
+                wo = next((w for w in sorted_wos if not w.blocked_by_workorder_ids & sorted_wos), sorted_wos[0])
+                ind += 1
+                wo.sequence = ind
+                sorted_wos -= wo
 
+    def button_replan(self):
+        self.planned_manually = False
+        self.action_replan()
+        for wo in self:
+            wo._plan_followers()
         return True
 
     def action_select_mo_to_plan(self):
@@ -862,7 +882,90 @@ class MrpWorkorder(models.Model):
             'target': 'new',
         }
 
+    def _get_column(self):
+        """Planned workorders of this workorder's workcenter, ordered like the kanban column."""
+        self.ensure_one()
+        return self.search([
+            ('workcenter_id', '=', self.workcenter_id.id),
+            ('state', 'in', ('ready', 'blocked', 'progress')),
+            ('date_start', '!=', False),
+            ('date_finished', '!=', False),
+            ('id', '!=', self.id),
+        ])
+
+    def _plan_behind(self, previous_wo):
+        """Place this workorder right behind `previous_wo` on its workcenter (first when empty),
+        ignoring what blocks it. The workorders behind it on that workcenter keep their order: they
+        are only pushed later as far as needed. Return False when it can't be done this way."""
+        self.ensure_one()
+        column = self._get_column()
+        if self.state not in ('ready', 'blocked') or (previous_wo and previous_wo not in column):
+            return False
+        now = datetime.now()
+        date_start = max(previous_wo.date_finished, now) if previous_wo else now
+        index = column.ids.index(previous_wo.id) + 1 if previous_wo else 0
+        to_place = self | column[index:]
+        self.planned_manually = True  # before pushing: its pushed blockers must not move it behind them
+        to_place._push_from(date_start)
+        return True
+
+    def _get_followers(self):
+        """The workorders waiting for this one, and the ones waiting for those."""
+        followers = self.needed_by_workorder_ids
+        while new_followers := followers.needed_by_workorder_ids - followers:
+            followers |= new_followers
+        return followers
+
+    def _plan_followers(self):
+        """Insert the workorders waiting for this one, and the ones waiting for those, right after
+        their blockers on their own workcenter. The workorders behind them are pushed later."""
+        self.ensure_one()
+        followers = self._get_followers().filtered(lambda wo: wo.state in ('ready', 'blocked'))
+        followers.planned_manually = False  # they follow it now, also when placed by hand before
+        while followers:
+            # a follower is placed once all its blockers are placed
+            placeable = followers.filtered(lambda wo: not wo.blocked_by_workorder_ids & followers)
+            if not placeable:
+                break
+            for wo in placeable:
+                date_start = max([datetime.now()] + [b.date_finished for b in wo.blocked_by_workorder_ids if b.date_finished])
+                (wo | wo._get_column().filtered(lambda w: w.date_start >= date_start))._push_from(date_start)
+            followers -= placeable
+
+    def _push_from(self, date_start):
+        """Plan these workorders of one workcenter one after the other from `date_start`, in this
+        order. The first one is always placed; the next ones only move when they would overlap.
+        The workorders waiting for a moved one that now start too early are inserted behind it."""
+        moved = self.browse()
+        for index, wo in enumerate(self):
+            if index and wo.date_start >= date_start:
+                break  # already behind: it and the following ones keep their dates
+            if wo.state == 'progress':  # started, can't move: go after it
+                date_start = max(date_start, wo.date_finished)
+                continue
+            # the workorders not placed yet will move behind this one, their slots are free
+            slot_start, slot_stop = wo.workcenter_id._get_first_available_slot(
+                date_start, wo.duration_expected, leaves_to_ignore=self[index:].leave_id)
+            if not slot_start:
+                raise UserError(_('Impossible to plan the workorder. Please check the workcenter availabilities.'))
+            wo.with_context(bypass_duration_calculation=True).write({
+                'date_start': slot_start,
+                'date_finished': slot_stop,
+            })
+            moved |= wo
+            date_start = slot_stop
+        for wo in moved:
+            for follower in wo.needed_by_workorder_ids:
+                if follower.state in ('ready', 'blocked') and not follower.planned_manually \
+                        and follower.date_start and follower.date_start < wo.date_finished:
+                    (follower | follower._get_column().filtered(lambda w: w.date_start >= wo.date_finished))._push_from(wo.date_finished)
+
     def web_resequence(self, specification, field_name='sequence', offset=0):
+        moved_wo = self.filtered(lambda wo: wo.id in self.env.context.get('moved_workorder_ids', []))
+        previous_wo = self.browse(self.env.context.get('moved_after_workorder_id'))
+        if len(moved_wo) == 1 and moved_wo._plan_behind(previous_wo):
+            moved_wo._plan_followers()
+            return self.web_read({'date_start': {}, 'date_finished': {}, 'sequence': {}})
         # Loop through workorders from the later one to the sooner one. Make sure the date_start are
         # always decresing. If not, set the same than the next one then set the sequence to keep the
         # order.
@@ -1035,7 +1138,9 @@ class MrpWorkorder(models.Model):
         self.write({
             'date_start': False,
             'date_finished': False,
+            'planned_manually': False,
         })
+        self._resequence_by_dependencies()
 
     def action_scrap(self):
         self.ensure_one()
