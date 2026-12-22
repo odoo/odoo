@@ -75,6 +75,8 @@ class TestUpdateEvents(TestCommon):
         """ Only the organizer's account can update the Outlook event: a user's change would be lost in Outlook,
         then overwritten in Odoo by the next sync of the attendee. """
         self.organizer_user.microsoft_synchronization_stopped = True
+        for user in (self.organizer_user, self.attendee_user):
+            self.assertFalse(self.simple_event.with_user(user).user_can_edit, user.login)
 
         with self.assertRaises(UserError) as error:
             self.simple_event.write({

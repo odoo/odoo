@@ -176,6 +176,13 @@ class Meeting(models.Model):
             return False
         return any(syncs(user) for user in self.partner_ids.user_ids - organizer)
 
+    @api.depends_context('uid')
+    def _compute_user_can_edit(self):
+        super()._compute_user_can_edit()
+        for event in self.filtered('user_can_edit'):
+            if event._is_microsoft_synced_without_organizer():
+                event.user_can_edit = False
+
     def _check_microsoft_organizer_sync(self):
         """ Forbid changing in Odoo an Outlook event whose organizer does not sync while an attendee does.
         Only the organizer's account can update the Outlook event, so the change would not reach Outlook

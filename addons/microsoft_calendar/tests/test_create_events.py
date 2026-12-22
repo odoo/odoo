@@ -1012,6 +1012,7 @@ class TestSyncOdoo2MicrosoftMail(TestCommon, MailCommon):
 
         self.assertFalse(event.microsoft_id)
         self.assertTrue(event.active)
+        self.assertTrue(event.user_can_edit, "An event not in Outlook stays editable when only an attendee syncs")
 
         event.write({
             'user_id': self.attendee_user.id,
