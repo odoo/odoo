@@ -370,31 +370,15 @@ class SaleOrder(models.Model):
             return progress_bars
 
         # --- Compute order-line data only for unapplied programs ---
-        # Mirrors the logic in _program_check_compute_points.
-        order_lines = self._get_not_rewarded_order_lines()
-        products = order_lines.product_id
-        products_qties = dict.fromkeys(products, 0)
-        for line in order_lines:
-            products_qties[line.product_id] += line.product_uom_id._compute_quantity(
-                line.product_uom_qty, line.product_id.uom_id
-            )
-        products_per_rule = unapplied_programs._get_valid_products(products)
-
-        # Build per-rule line sets for amount computation, excluding lines that shouldn't
-        # count toward the threshold (discounts from auto programs, combo items).
-        so_products_per_rule = unapplied_programs._get_valid_products(self.order_line.product_id)
-        lines_per_rule = defaultdict(lambda: self.env["sale.order.line"])
-        for line in self.order_line - self._get_no_effect_on_threshold_lines():
-            is_discount = line.reward_id.reward_type == "discount"
-            reward_program = line.reward_id.program_id
-            if (is_discount and reward_program.trigger == "auto") or line.combo_item_id:
-                continue
-            for program in unapplied_programs:
-                if is_discount and reward_program == program:
-                    continue
-                for rule in program.rule_ids:
-                    if line.product_id in so_products_per_rule.get(rule, []):
-                        lines_per_rule[rule] |= line._get_lines_with_price()
+        # Reuses the same quantity/amount computation as the actual points-granting logic
+        # (_program_check_compute_points), so the progress bar can never drift out of sync
+        # with what points/rewards the order would actually get.
+        products_qties, products_per_rule, productless_order_lines_per_rule = (
+            self._get_program_check_quantities(unapplied_programs)
+        )
+        _so_products_per_rule, lines_per_rule = self._get_program_check_amounts(
+            unapplied_programs, productless_order_lines_per_rule
+        )
 
         # For each unapplied program, find the first rule (sorted by minimum_amount) where
         # product/qty conditions pass but the amount condition doesn't.
