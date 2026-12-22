@@ -29,6 +29,25 @@ STORAGE_MIMETYPES = {
 STORAGE_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'"
 
 
+# Every file served under /pos/storage/, by folder: what the PoS service worker keeps for the
+# worker to start offline, from the first load of a register on. Written out rather than
+# listed from the disk; a test checks that it matches the files the route serves.
+STORAGE_FILES = [
+    'lib/index.mjs',
+    'lib/sqlite3.wasm',
+    'worker/db_worker.js',
+    'worker/schema.js',
+    'worker/sqlite.js',
+    'protocol/endpoint.js',
+    'protocol/errors.js',
+]
+
+
+def get_storage_files():
+    """ URLs of the files served under /pos/storage/ (see STORAGE_FILES) """
+    return [f'/pos/storage/{name}' for name in STORAGE_FILES]
+
+
 class PosStorageController(http.Controller):
 
     # Public: these files are already public under /point_of_sale/static/. A login redirect
