@@ -211,7 +211,7 @@ class TestVNEDIPOS(TestVNEDI, TestPointOfSaleHttpCommon):
         xml_resp = {'name': 'sinvoice.xml', 'mimetype': 'application/xml', 'raw': b'xml', 'res_field': 'l10n_vn_edi_sinvoice_xml_file'}
 
         with patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.create_invoice', return_value=(create_resp, None)), \
-             patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_access_token', return_value=(token_resp, None)), \
+             patch('odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_access_token', return_value=token_resp), \
              patch('odoo.addons.l10n_vn_edi_viettel.models.account_move.AccountMove._l10n_vn_edi_fetch_invoice_pdf_file_data', return_value=(pdf_resp, '')), \
              patch('odoo.addons.l10n_vn_edi_viettel.models.account_move.AccountMove._l10n_vn_edi_fetch_invoice_xml_file_data', return_value=(xml_resp, '')):
             order._generate_order_invoice()

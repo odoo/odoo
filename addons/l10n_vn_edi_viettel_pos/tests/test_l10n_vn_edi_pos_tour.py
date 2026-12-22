@@ -65,5 +65,5 @@ class TestVNEDIPOSTour(TestVNEDI, TestPointOfSaleHttpCommon):
         })
 
         with patch("odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService._send_request", side_effect=self._mock_sinvoice_send_request), \
-             patch("odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_access_token", return_value=({"access_token": "test_access_token", "expires_in": "3600"}, None)):
+             patch("odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service.SInvoiceService.get_access_token", return_value={"access_token": "test_access_token", "expires_in": "3600"}):
             self.start_pos_tour("L10nVnEdiPosRefundReasonTour", login="pos_admin")
