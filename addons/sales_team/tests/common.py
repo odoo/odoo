@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.tests import TransactionCase
+from odoo.tests.common import new_test_user
 
 from odoo.addons.base.tests.common import BaseCommon
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -18,24 +19,6 @@ class SalesTeamCommon(BaseCommon):
         cls.group_sale_salesman = cls.env.ref('sales_team.group_sale_salesman')
         cls.group_sale_manager = cls.env.ref('sales_team.group_sale_manager')
 
-        cls.sale_user = cls.env['res.users'].create({
-            'name': 'Test Salesman',
-            'login': 'salesman',
-            'password': 'salesman',
-            'email': 'default_user_salesman@example.com',
-            'signature': '--\nMark',
-            'notification_type': 'email',
-            'group_ids': [(6, 0, cls.group_sale_salesman.ids)],
-        })
-        cls.sale_manager = cls.env['res.users'].create({
-            'name': 'Test Sales Manager',
-            'login': 'salesmanager',
-            'password': 'salesmanager',
-            'email': 'default_user_salesmanager@example.com',
-            'signature': '--\nDamien',
-            'notification_type': 'email',
-            'group_ids': [(6, 0, cls.group_sale_manager.ids)],
-        })
         cls.sale_team = cls.env['crm.team'].create({
             'name': 'Test Sales Team',
         })
@@ -48,6 +31,21 @@ class SalesTeamCommon(BaseCommon):
     def get_default_groups(cls):
         groups = super().get_default_groups()
         return groups | cls.quick_ref('sales_team.group_sale_manager')
+
+    @classmethod
+    def _create_new_sale_user(cls, **kwargs):
+        """Create a salesman, or another sales user when given other `groups`."""
+        return new_test_user(
+            cls.env,
+            **({
+                'login': 'salesman',
+                'groups': 'sales_team.group_sale_salesman',
+                'name': 'Test Salesman',
+                'email': 'default_user_salesman@example.com',
+                'signature': '--\nMark',
+                'notification_type': 'email',
+            } | kwargs),
+        )
 
 
 class TestSalesCommon(TransactionCase):

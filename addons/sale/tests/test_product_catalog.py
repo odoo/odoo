@@ -8,19 +8,13 @@ from odoo.addons.sale.tests.common import SaleCommon
 
 @tagged("post_install", "-at_install")
 class TestProductCatalog(HttpCase, SaleCommon):
-    _test_user_groups = (
-        'product.group_product_manager',
-        'sales_team.group_sale_manager',  # FIXME: use sales_team.group_sale_salesman
-    )
-
-    _test_user_name = 'Test Sales & Product Manager'
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
 
         cls.pricelist = cls._enable_pricelists()
-        cls.empty_order = cls._create_so(order_line=[])
+        cls.empty_order = cls._create_so(order_line=[], user_id=cls._test_user.id)
 
         cls.res_model = cls.empty_order._name
         cls.res_id = cls.empty_order.id
@@ -30,7 +24,7 @@ class TestProductCatalog(HttpCase, SaleCommon):
     def setUp(self):
         super().setUp()
 
-        self.authenticate(self.sale_manager.login, self.sale_manager.login)
+        self.authenticate(self._test_user.login, self._test_user.login)
 
     def request_get_order_lines_info(self, products, **kwargs):
         response = self.opener.post(
@@ -86,7 +80,7 @@ class TestProductCatalog(HttpCase, SaleCommon):
                 self.assertEqual(product_data[key], value, f"{key} doesn't match")
 
     def _create_pricelist_discount_rules(self):
-        self.pricelist.item_ids = [
+        self.pricelist.sudo().item_ids = [
             Command.create({
                 "min_quantity": 1.0,
                 "product_id": self.product.id,
@@ -172,7 +166,7 @@ class TestProductCatalog(HttpCase, SaleCommon):
         })
         self.request_update_order_line_info(product=self.product, section_id=section.id)
         self.request_update_order_line_info(product=self.service_product, section_id=section.id)
-        other_products = self.env["product.product"].create([
+        other_products = self.env["product.product"].sudo().create([
             {"name": "product #3"},
             {"name": "product #4"},
         ])
@@ -236,7 +230,7 @@ class TestProductCatalog(HttpCase, SaleCommon):
 
     def test_sale_order_product_catalog_branch_company_tour(self):
         """Test adding products to a SO through the catalog view when in a branch company."""
-        self.env["product.template"].create({
+        self.env["product.template"].sudo().create({
             "name": "Restricted Product",
             "company_id": self.company.id,
         })
@@ -249,15 +243,14 @@ class TestProductCatalog(HttpCase, SaleCommon):
         )
         # sudo: the test user is not allowed to change the company of other users
         admin.sudo().company_id = branch
-        self.env.user.company_ids += branch
-        self.env["product.template"].create({
+        self.env["product.template"].sudo().create({
             "name": "AAA Product",
             "company_id": branch.id,
         })
         self.start_tour("/web#action=sale.action_quotations", "sale_catalog", login="admin")
 
     def test_add_section_from_product_catalog_on_sale_order_tour(self):
-        self.product.is_favorite = True
+        self.product.sudo().is_favorite = True
         self.start_tour(
             "/web#action=sale.action_quotations",
             "test_add_section_from_product_catalog_on_sale_order",

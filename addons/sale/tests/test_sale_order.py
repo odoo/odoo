@@ -35,6 +35,7 @@ class TestSaleOrder(SaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.sale_user = cls._create_new_sale_user()
         cls.confirmation_email_template = cls.sale_order._get_confirmation_template()
         cls.async_emails_cron = cls.env.ref("sale.send_pending_emails_cron")
 

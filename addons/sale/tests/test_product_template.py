@@ -16,6 +16,11 @@ class TestSaleProductTemplate(SaleCommon):
 
     _test_user_name = 'Test Sales & Product Manager'
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.sale_user = cls._create_new_sale_user()
+
     @users("salesman")
     def test_sale_get_configurator_display_price(self):
         configurator_price = self.env["product.template"]._get_configurator_display_price(

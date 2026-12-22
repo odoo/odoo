@@ -14,6 +14,7 @@ class TestSaleCouponMultiCompany(TestSaleCouponCommon):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.sale_user = cls._create_new_sale_user()
         cls.company_a = cls.env.company
         cls.company_b = cls.add_class_company('base.test_company_template', {"name": "TEST"})
         if cls.company_a == cls.company_b:
