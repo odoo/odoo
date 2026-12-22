@@ -40,6 +40,10 @@ point_of_sale/
     │   ├── storage_client.js  starts the worker, waits until it is ready, sends requests
     │   └── register_storage.js  starts the storage of the register when the PoS loads
     │                          ("new" mode), says in a notification when it cannot
+    ├── check/             the diagnostic page /pos/storage/check (native module, removed
+    │   │                  from the PoS bundle): can this browser run the local storage,
+    │   │                  which registers keep their database on this device (reset)
+    │   └── check.js
     ├── flows/             page side, one file per flow:
     │   ├── boot.js            first start and next starts (hot set, then delta)
     │   ├── orders.js          granular and atomic writes of the orders
@@ -82,8 +86,10 @@ route serves), as the PoS does for its bundle: the worker starts offline from th
 of a register on. A worker served from `/web/assets/` or from a
 module's `/static/` would be out of that scope.
 
-`/pos/storage/check` runs the same worker on a test database, without any PoS session: it
-tells whether a browser can run the new architecture, e.g. before installing a register.
+`/pos/storage/check` runs the same worker on a test pool of its own (`?check=1`), without any
+PoS session nor asset bundle: it tells whether a browser can run the new architecture, e.g.
+before installing a register, lists the registers that keep their database on the device,
+and resets one of them.
 
 ## Schema
 

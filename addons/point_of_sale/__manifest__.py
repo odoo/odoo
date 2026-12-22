@@ -33,6 +33,7 @@
         'wizard/pos_make_invoice.xml',
         'wizard/pos_price_inclusion_wizard.xml',
         'views/pos_assets_index.xml',
+        'views/pos_storage_check.xml',
         'views/point_of_sale_report.xml',
         'views/point_of_sale_view.xml',
         'views/pos_note_view.xml',
@@ -231,6 +232,8 @@
             ('remove', 'point_of_sale/static/src/**/*.dark.css'),
             # Runs in the dedicated worker of the new storage architecture, never in the page
             ('remove', 'point_of_sale/static/src/app/storage_next/worker/**/*'),
+            # The diagnostic page of /pos/storage/check, outside of the PoS
+            ('remove', 'point_of_sale/static/src/app/storage_next/check/**/*'),
             ('include', 'point_of_sale.payment_terminals'),
             # main.js boots the pos app, it is only included in the prod bundle as tests mount the app themselves
             ('remove', 'point_of_sale/static/src/app/main.js'),

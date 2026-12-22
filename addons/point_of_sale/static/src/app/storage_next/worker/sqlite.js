@@ -17,16 +17,18 @@ const DB_FILE = "/pos.sqlite3";
 /**
  * @param {Object} params
  * @param {string} params.directory OPFS directory of this register's pool
+ * @param {boolean} [params.clear=false] empty the pool first (the test pool of the diagnostic)
  * @returns {Promise<{ db: Object, pool: Object }>} `db`: the open database, an "oo1" DB of
  *     SQLite Wasm (exec, selectValue...); `pool`: the utility object of the VFS
  *     (getFileNames, getCapacity...), see installOpfsSAHPoolVfs() in lib/index.mjs
  */
-export async function openDatabase({ directory }) {
+export async function openDatabase({ directory, clear = false }) {
     const sqlite3 = await sqlite3InitModule();
     let pool;
     try {
         pool = await sqlite3.installOpfsSAHPoolVfs({
             directory,
+            clearOnInit: clear,
             // By default, a failed install deletes the pool: the one of the tab that holds it
             preserveOnInitFailure: true,
         });
