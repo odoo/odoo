@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo auto_sequence="1">
     <record id="tds_credit_report" model="account.report">
-        <field name="name">TDS I.T. Act 25 Credit Report</field>
+        <field name="name">TDS Receivable</field>
         <field name="root_report_id" ref="account.generic_tax_report"/>
         <field name="country_id" ref="base.in"/>
         <field name="allow_foreign_vat" eval="True"/>
@@ -17,6 +17,7 @@
         <field name="line_ids">
             <record id="tds_credit_report_line_section_392_1" model="account.report.line">
                 <field name="name">Section 392(1): Salary income based on slab rate</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_392_1_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -157,6 +158,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_1_5_ii_a" model="account.report.line">
                 <field name="name">Section 393(1) SI.5(ii) D(a): Income by Way of Interest other than Interest on securities (senior citizen)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_1_5_ii_a_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -187,6 +189,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_1_6_i_a" model="account.report.line">
                 <field name="name">Section 393(1) SI.6(i) D(a): Contract payments to Individual/HUF contractor (designated person)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_1_6_i_a_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -267,6 +270,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_1_8_iii" model="account.report.line">
                 <field name="name">Section 393(1) SI.8(iii): Total Income of a Specified Senior Citizen</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_1_8_iii_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -307,6 +311,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_1" model="account.report.line">
                 <field name="name">Section 393(2) SI.1: Income of non-resident sportsman (incl. athlete) or entertainer who is not a citizen of India, or a non-resident sports association/institution</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_1_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -317,6 +322,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_2" model="account.report.line">
                 <field name="name">Section 393(2) SI.2: Interest payable on money borrowed in foreign currency under loan agreement or LT infrastructure bond (1 Jul 2012 – 1 Jul 2023), approved by Central Govt</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_2_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -327,6 +333,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_3" model="account.report.line">
                 <field name="name">Section 393(2) SI.3: Interest on money borrowed outside India via rupee denominated bond before 1 Jul 2023, payable to non-resident (not a company) or foreign company</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_3_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -337,6 +344,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_4_a" model="account.report.line">
                 <field name="name">Section 393(2) SI.4 E(a): Interest on LT bond or rupee denominated bond listed only on recognised stock exchange in IFSC (Pre 1 Jul 2023)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_4_a_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -347,6 +355,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_4_b" model="account.report.line">
                 <field name="name">Section 393(2) SI.4 E(b): Interest on LT bond or rupee denominated bond listed only on recognised stock exchange in IFSC (Post 1 Jul 2023)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_4_b_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -357,6 +366,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_5" model="account.report.line">
                 <field name="name">Section 393(2) SI.5: Interest income paid by infrastructure debt fund [Sch VII Table SI. No. 46] to non-resident (not a company) or foreign company</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_5_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -367,6 +377,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_6_a" model="account.report.line">
                 <field name="name">Section 393(2) SI.6 E(a): Distributed income referred to in section 223 of the nature in Sch V Table SI.3.B(a) payable to non-resident/foreign company unitholder by Business Trust</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_6_a_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -377,6 +388,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_6_b" model="account.report.line">
                 <field name="name">Section 393(2) SI.6 E(b): Distributed income referred to in section 223 of the nature in Sch V Table SI.3.B(b) payable to non-resident/foreign company unitholder by Business Trust</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_6_b_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -387,6 +399,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_7" model="account.report.line">
                 <field name="name">Section 393(2) SI.7: Distributed income (section 223, Sch V SI.4) payable to non-resident/foreign company unitholder by Business Trust – actual rate as per DTAA/slab</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_7_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -397,6 +410,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_8" model="account.report.line">
                 <field name="name">Section 393(2) SI.8: Income (other than exempt portion under Sch V SI.2) from units of investment fund u/s 224, payable to non-resident/foreign company unitholder</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_8_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -407,6 +421,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_9" model="account.report.line">
                 <field name="name">Section 393(2) SI.9: Income from investment in securitisation trust u/s 221, payable to non-resident/foreign company investor</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_9_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -417,6 +432,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_10" model="account.report.line">
                 <field name="name">Section 393(2) SI.10: Income from Mutual Fund units [Sch VII SI.20 or 21] or units from specified company, to non-resident/foreign company</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_10_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -427,6 +443,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_11" model="account.report.line">
                 <field name="name">Section 393(2) SI.11: Income in respect of units referred to in section 208 payable by any person to an offshore fund</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_11_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -437,6 +454,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_12" model="account.report.line">
                 <field name="name">Section 393(2) SI.12: Long-term capital gains arising from transfer of units referred to in section 208, payable to offshore fund</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_12_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -447,6 +465,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_13" model="account.report.line">
                 <field name="name">Section 393(2) SI.13: Income by way of interest or dividends on bonds or Global Depository Receipts referred to in section 209, payable to non-resident</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_13_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -457,6 +476,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_14" model="account.report.line">
                 <field name="name">Section 393(2) SI.14: Long-term capital gains arising from transfer of bonds or Global Depository Receipts referred to in section 209, payable to non-resident</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_14_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -467,6 +487,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_15" model="account.report.line">
                 <field name="name">Section 393(2) SI.15: Income in respect of securities u/s 210(1) Table SI.1 payable to Foreign Institutional Investor (FII)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_15_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -477,6 +498,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_2_16" model="account.report.line">
                 <field name="name">Section 393(2) SI.16: Income in respect of securities u/s 210(1) Table SI.1 payable to specified fund referred to in Sch VI Note 1(g)</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_2_16_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -497,6 +519,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_1" model="account.report.line">
                 <field name="name">Section 393(3) SI.1: Winnings from lottery, crossword puzzle, card game, other games, gambling or betting. Threshold: ₹10,000 per single transaction</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_1_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -507,6 +530,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_2" model="account.report.line">
                 <field name="name">Section 393(3) SI.2: Net winnings from online games at end of tax year and/or at time of withdrawal; computed as per prescribed manner</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_2_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -517,6 +541,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_3" model="account.report.line">
                 <field name="name">Section 393(3) SI.3: Winnings from horse race by a bookmaker or licensed person under law. Threshold: ₹10,000 per single transaction</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_3_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -537,6 +562,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_5_a" model="account.report.line">
                 <field name="name">Section 393(3) SI.5 D(a): Sum paid in cash from one or more accounts by banking company / co-operative bank / post office where recipient is a co-operative society</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_5_a_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -557,6 +583,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_6" model="account.report.line">
                 <field name="name">Section 393(3) SI.6: Any amount referred to in section 80CCA(2)(a) of the Income-tax Act, 1961 (National Savings Scheme deposit withdrawals). Threshold: ₹2,500</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_6_tag" model="account.report.expression">
                         <field name="label">balance</field>
@@ -567,6 +594,7 @@
             </record>
             <record id="tds_credit_report_line_section_393_3_7" model="account.report.line">
                 <field name="name">Section 393(3) SI.7: Salary, remuneration, commission, bonus or interest paid to a partner of the firm or credited to partner's account (including capital account). Threshold: ₹20,000</field>
+                <field name="hide_if_zero" eval="True"/>
                 <field name="expression_ids">
                     <record id="tds_credit_report_line_section_393_3_7_tag" model="account.report.expression">
                         <field name="label">balance</field>
