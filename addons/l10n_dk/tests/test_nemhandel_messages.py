@@ -222,6 +222,19 @@ class TestNemhandelMessage(TestAccountMoveSendCommon):
 
         move = self.env['account.move'].search([('nemhandel_message_uuid', '=', INCOMING_MESSAGE_UUID)])
         self.assertRecordValues(move, [{'nemhandel_move_state': 'done', 'move_type': 'in_invoice'}])
+        import_message = move.message_ids.filtered(lambda m: 'Nemhandel document received' in (m.body or ''))
+        self.assertIn(f'Nemhandel document UUID: {INCOMING_MESSAGE_UUID}', import_message.body)
+
+    def test_receive_nemhandel_document_import_failure(self):
+        with (
+            patch('odoo.addons.account.models.account_move.AccountMove._extend_with_attachments', return_value=False),
+            mock_nemhandel_documents_retrieval(),
+        ):
+            self.env['account_edi_proxy_client.user']._cron_nemhandel_get_new_documents()
+
+        move = self.env['account.move'].search([('nemhandel_message_uuid', '=', INCOMING_MESSAGE_UUID)])
+        message = move.message_ids.filtered(lambda m: INCOMING_MESSAGE_UUID in (m.body or ''))
+        self.assertEqual(message.attachment_ids.mapped('name'), ['test_incoming.xml'])
 
     def test_validate_partner_nemhandel(self):
         new_partner = self.env['res.partner'].create({
