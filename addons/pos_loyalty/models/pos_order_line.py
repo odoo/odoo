@@ -40,6 +40,47 @@ class PosOrderLine(models.Model):
         program_id = (self.gift_card_vals or {}).get('program_id')
         return self.env['loyalty.program'].browse(program_id) if program_id else self.env['loyalty.program']
 
+    def _get_loyalty_card_split_count(self, program):
+        """
+        How many cards this line sells for `program`: one per unit when a rule splits its
+        points per unit, one otherwise (and always one for a physical card, sold with its code).
+        """
+        self.ensure_one()
+        if (
+            program.applies_on != 'future'
+            or program.is_nominative
+            or (self.gift_card_vals or {}).get('code')
+            or self.qty <= 1
+            or self.qty != int(self.qty)
+            or not program.rule_ids.filtered(
+                lambda r: r.reward_point_split and r.reward_point_mode != 'order'
+            )
+        ):
+            return 1
+        return int(self.qty)
+
+    def _get_loyalty_sold_cards(self):
+        """
+        Cards this line sold: its own card, followed by the ones created with it when it was
+        split per unit, which are only linked to the order (up to the next line's card).
+        """
+        self.ensure_one()
+        card = self.card_id
+        if not card or card.source_pos_order_id != self.order_id:
+            return card
+        order_cards = self.env['loyalty.card'].search([
+            ('source_pos_order_id', '=', self.order_id.id),
+            ('program_id', '=', card.program_id.id),
+            ('id', '>', card.id),
+        ], order='id')
+        other_line_cards = (self.order_id.lines - self).card_id
+        sold_cards = card
+        for order_card in order_cards:
+            if order_card in other_line_cards:
+                break
+            sold_cards |= order_card
+        return sold_cards
+
     def _get_loyalty_price(self, tax_included=True):
         """
         Total price of these lines, a combo being priced through its child lines (the

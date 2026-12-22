@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from odoo import _, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
+from odoo.tools import float_compare, float_round
 from odoo.tools.image import image_data_uri
 
 
@@ -52,12 +52,14 @@ class PosOrder(models.Model):
                 )
                 for card in new_coupon_cards
             }
+            physical_codes = {
+                (line.gift_card_vals or {}).get('code') for line in self.lines
+            } - {None}
             report_by_card = {}
-            for line in self.lines:
-                card = line.card_id
-                if (card and card.source_pos_order_id in self
+            for card in cards:
+                if (card.source_pos_order_id in self
                         and card.program_id.program_type == 'gift_card'
-                        and not (line.gift_card_vals or {}).get('code')
+                        and card.code not in physical_codes
                         and card.program_id.pos_report_print_id):
                     report_by_card[card.id] = card.program_id.pos_report_print_id.id
 
@@ -129,6 +131,7 @@ class PosOrder(models.Model):
         )
         for line in topup_lines:
             card = line.card_id or line.refunded_orderline_id.card_id
+            split_cards = self.env['loyalty.card']
             if not card:
                 program = line._get_loyalty_program()
                 if program.program_type in ('gift_card', 'ewallet'):
@@ -141,6 +144,15 @@ class PosOrder(models.Model):
                         source_order=self,
                     )
                     line.card_id = card
+                    # A program splitting its points per unit sells one card per unit: the
+                    # line keeps the first one, the others are only linked by their source order.
+                    for _i in range(line._get_loyalty_card_split_count(program) - 1):
+                        split_cards |= self.env['loyalty.card']._get_or_create_pos_card(
+                            program,
+                            self.partner_id.id,
+                            expiration_date=vals.get('expiration_date'),
+                            source_order=self,
+                        )
             if not card:
                 continue
             origin_line = line.refunded_orderline_id
@@ -151,18 +163,36 @@ class PosOrder(models.Model):
                     card.program_id._get_pos_order_points(origin_line.order_id, origin_line)
                     * (line.qty / origin_line.qty)
                 )) or 0
+                split_cards = origin_line._get_loyalty_sold_cards() - card
+                split_cards.lock_for_update()
             else:
                 points_issued = card.program_id._get_pos_order_points(self, line)
             if card.program_id.program_type == 'gift_card' and not card.source_pos_order_id:
                 card.source_pos_order_id = self.id
                 if card.points:
                     points_issued = 0
-            credited_cards |= card
-            # Selling a gift card that already holds points awards nothing, but the card
-            # still gets a row: this order's history is what tells a second run it is done.
-            history_vals += LoyaltyHistory._get_history_lines_values(
-                card, base_values, points_issued
-            ) or [{**base_values, 'card_id': card.id, 'issued': 0, 'used': 0}]
+            if split_cards and self.is_refund:
+                # Refunding units of a line split per unit: each card sold by the line is
+                # debited up to its balance, what none of them holds anymore by the first one.
+                points_by_card = {}
+                to_debit = -points_issued
+                for sold_card in card | split_cards:
+                    points_by_card[sold_card] = -min(max(sold_card.points, 0), to_debit)
+                    to_debit += points_by_card[sold_card]
+                points_by_card[card] -= float_round(to_debit, precision_rounding=0.01)
+            elif split_cards:
+                points_by_card = dict.fromkeys(card | split_cards, float_round(
+                    points_issued / (len(split_cards) + 1), precision_rounding=0.01
+                ))
+            else:
+                points_by_card = {card: points_issued}
+            for issued_card, card_points in points_by_card.items():
+                credited_cards |= issued_card
+                # Selling a gift card that already holds points awards nothing, but the card
+                # still gets a row: this order's history is what tells a second run it is done.
+                history_vals += LoyaltyHistory._get_history_lines_values(
+                    issued_card, base_values, card_points
+                ) or [{**base_values, 'card_id': issued_card.id, 'issued': 0, 'used': 0}]
 
         # The programs below read `card.points`, which only counts the top-ups once their
         # lines exist.
