@@ -212,9 +212,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
         Returns the attribute-only reset (used by the attribute filter form) and the
         full reset extending it with the tag, price and ribbon filters.
         """
-        reset_attribute_value_params = {
-            attr: 0 for attr in request.session.get("attribute_value_params", {})
-        }
+        reset_attribute_value_params = dict.fromkeys(
+            request.session.get("attribute_value_params", {}), 0
+        )
         reset_filters = {
             **reset_attribute_value_params,
             "tags": 0,
@@ -276,18 +276,23 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if category.website_id.id not in (website.id, False):
             category = ProductCategory
         slug = self.env["ir.http"]._slug
-        # 308 rewrites can change the order of the path's parameters and add characters before, after
-        # & inbetween them. This means we can't check the order of the categories or if they are
-        # in excess, because it would lead to infinite redirection if the new 308 url does not match.
-        # We instead check that all categories are present, because that cannot be changed by 308 rewrites.
+        # 308 rewrites can change the order of the path's parameters and add characters before,
+        # after & inbetween them. This means we can't check the order of the categories or if they
+        # are in excess, because it would lead to infinite redirection if the new 308 url does not
+        # match. We instead check that all categories are present, because that cannot be changed
+        # by 308 rewrites.
         if (
-            not_reload_request and
-            category and
-            any(slug(cat) not in request.httprequest.path for cat in category.parents_and_self[-5:])
+            not_reload_request
+            and category
+            and any(
+                slug(cat) not in request.httprequest.path for cat in category.parents_and_self[-5:]
+            )
         ):
             # Redirect to the canonical category URL if the category's parents weren't
             # correctly included in the path.
-            path = self.env["ir.http"]._url_for(category.website_url + (f"/page/{page}" if page else ""))
+            path = self.env["ir.http"]._url_for(
+                category.website_url + (f"/page/{page}" if page else "")
+            )
             url = urlsplit(request.httprequest.url)
             return request.redirect(url._replace(path=path).geturl(), code=301)
 
@@ -994,7 +999,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
                 args = []
                 converted = []
                 for k, v in query:
-                    if k not in ('min_price', 'max_price'):
+                    if k not in ("min_price", "max_price"):
                         args.append((k, v))
                         continue
                     if not v or k in converted:
@@ -1004,11 +1009,15 @@ class WebsiteSale(payment_portal.PaymentPortal):
                         price = float(v)
                     except (ValueError, TypeError):
                         continue
-                    args.append((k, price and str(
-                        prev_currency._convert(
-                            price, website.currency_id, website.company_id, round=False
-                        )
-                    )))
+                    args.append((
+                        k,
+                        price
+                        and str(
+                            prev_currency._convert(
+                                price, website.currency_id, website.company_id, round=False
+                            )
+                        ),
+                    ))
                 return args
 
             redirect_url = query_update(redirect_url, update=convert_prices)
@@ -1049,7 +1058,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             "amount": order_sudo.amount_total,
             "minor_amount": (
                 order_sudo.amount_total
-                and self.env["payment.provider"]._to_minor_currency_units(
+                and order_sudo._get_express_checkout_provider()._to_minor_currency_units(
                     order_sudo.amount_total, order_sudo.currency_id
                 )
             ),
@@ -1461,7 +1470,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         creation_context = clean_context(self.env.context)
         creation_context.update({
             # The customer creates their own address: don't notify the assigned salesperson.
-            "mail_auto_subscribe_no_notify": True,
+            "mail_auto_subscribe_no_notify": True
             # 'no_vat_validation': True,  # TODO VCR VAT validation or not ?
         })
         return self.env["res.partner"].sudo().with_context(creation_context).create(address_values)
@@ -1859,8 +1868,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
             sale_order = self.env["sale.order"].sudo().browse(sale_order_id)
-            order_name = sale_order.name
-            filename = "%s.pdf" % (f"Order - {order_name}" if order_name else "Order")
+            filename = f"Order - {sale_order.name}.pdf"
             pdf, _ = (
                 self
                 .env["ir.actions.report"]
@@ -1914,7 +1922,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
 
     @route(["/shop/config/products/resequence"], type="jsonrpc", auth="user")
     def resequence_products(self, product_ids):
-        """Reorder the products of a shop page by permuting their `website_sequence` to follow the `product_ids` order."""
+        """Reorder the products of a shop page by permuting their `website_sequence` to follow the
+        `product_ids` order.
+        """
         if not self.env.user.has_group("website.group_website_restricted_editor"):
             raise NotFound
 

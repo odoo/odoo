@@ -523,7 +523,7 @@ class SaleOrder(models.Model):
         :return: values used by the cart service to give feedback to the customer.
         """
         self.ensure_one()
-        self = self.with_company(self.company_id)
+        self = self.with_company(self.company_id)  # noqa: PLW0642
 
         self._check_not_partially_paid()  # Prevent modifying the cart if it's partially paid
 
@@ -531,7 +531,7 @@ class SaleOrder(models.Model):
         if not uom_id or not product._has_multiple_uoms():
             # Fall back on product uom if uom is not specified or if multi-uom is not
             # allowed/supported for that product.
-            uom_id = product._get_main_uom().id  # type: ignore
+            uom_id = product._get_main_uom().id
         elif uom_id not in product._get_available_uoms().ids:
             raise ValidationError(
                 self.env._("This product is not available (anymore) in this unit of measure.")
@@ -540,9 +540,7 @@ class SaleOrder(models.Model):
         if existing_sol := self._cart_find_product_line(product_id, uom_id=uom_id, **kwargs)[:1]:
             # If a matching line is found, update the existing line instead.
             return self._cart_update_line_quantity(
-                line_id=existing_sol.id,  # type: ignore
-                quantity=existing_sol.product_uom_qty + quantity,
-                **kwargs,
+                line_id=existing_sol.id, quantity=existing_sol.product_uom_qty + quantity, **kwargs
             )
 
         quantity, warning = self._verify_updated_quantity(
@@ -1410,7 +1408,9 @@ class SaleOrder(models.Model):
         """Whether the commitment date is still up to date with the carrier constraints."""
         self.ensure_one()
         allowed_commitment_dates = (
-            self.commitment_date and self.carrier_id and self.carrier_id._get_delivery_estimate_dates(order=self)
+            self.commitment_date
+            and self.carrier_id
+            and self.carrier_id._get_delivery_estimate_dates(order=self)
         ) or []
         if (
             not allowed_commitment_dates  # No allowed date means any date is acceptable.
@@ -1466,7 +1466,7 @@ class SaleOrder(models.Model):
         return super()._clear_alerts()
 
     @api.model
-    def retrieve_ecommerce_dashboard(self, domain=None, period_days=7):
+    def retrieve_ecommerce_dashboard(self, domain=None, period_days=7):  # noqa: ARG002
         """Retrieve statistics for the eCommerce dashboard for a given period(number of days).
 
         :param int period_days: The selected days used to filter orders and visitors.
@@ -1481,9 +1481,18 @@ class SaleOrder(models.Model):
             "to_confirm": 0,
             "to_invoice": 0,
             "cards": {
-                "to_confirm": {"label": self.env._("To Confirm"), "title": self.env._("Orders to Confirm")},
-                "to_fulfill": {"label": self.env._("To Fulfill"), "title": self.env._("Orders to Fulfill")},
-                "to_invoice": {"label": self.env._("To Invoice"), "title": self.env._("Orders to Invoice")},
+                "to_confirm": {
+                    "label": self.env._("To Confirm"),
+                    "title": self.env._("Orders to Confirm"),
+                },
+                "to_fulfill": {
+                    "label": self.env._("To Fulfill"),
+                    "title": self.env._("Orders to Fulfill"),
+                },
+                "to_invoice": {
+                    "label": self.env._("To Invoice"),
+                    "title": self.env._("Orders to Invoice"),
+                },
                 "visitors": {"label": self.env._("Visitors")},
                 "orders": {"label": self.env._("Orders")},
                 "sales": {"label": self.env._("Sales")},
@@ -1518,7 +1527,7 @@ class SaleOrder(models.Model):
 
         self._fill_dashboard_gains(dashboard_data, current_period_totals, previous_period_totals)
         dashboard_data["sales"]["total"] = format_amount(
-            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id,
+            self.env, dashboard_data["sales"]["total"], self.env.company.currency_id
         )
 
         dashboard_data.update({
@@ -1537,6 +1546,28 @@ class SaleOrder(models.Model):
 
     def _allow_express_checkout(self):
         return True
+
+    def _get_express_checkout_provider(self):
+        """Return the provider of the express checkout form of the order, if any.
+
+        Note: `self.ensure_one()`
+        """
+        self.ensure_one()
+        partner = self.partner_id if self.env.user._is_public() else self.env.user.partner_id
+        return (
+            self
+            .env["payment.provider"]
+            .sudo()
+            ._find_available_providers(
+                self.company_id.id,
+                partner.id,
+                self.currency_id.round(self.amount_to_pay - self.amount_paid),
+                currency_id=self.currency_id.id,
+                is_express_checkout=True,
+                sale_order_id=self.id,
+                website_id=self.website_id.id,
+            )[:1]
+        )
 
     def _get_common_product_lines(self, product_id=None):
         """Get all the lines of the current order with the given product."""
@@ -1667,8 +1698,8 @@ class SaleOrder(models.Model):
         return result
 
     def _get_order_history_domain(self) -> Domain:
-        """Return the domain of the confirmed orders of the current user on the current website, from
-        which the order history is built.
+        """Return the domain of the confirmed orders of the current user on the current website,
+        from which the order history is built.
 
         :rtype: Domain
         """
@@ -1690,9 +1721,7 @@ class SaleOrder(models.Model):
         if self.env.website.is_public_user():
             return False
         return bool(
-            self.env["sale.order"]
-            .sudo()
-            .search_count(self._get_order_history_domain(), limit=1),
+            self.env["sale.order"].sudo().search_count(self._get_order_history_domain(), limit=1)
         )
 
     def _get_order_history_data(self) -> dict:
