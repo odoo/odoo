@@ -11,7 +11,7 @@
 </t>
 
 <t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
-    <xpath expr="//device_visibility_option" position="after">
+    <xpath expr="//t[@id='snippet_specific_options']" position="after">
         <dynamic_snippet_blog_posts_carousel_option selector=".s_blog_posts_carousel"/>
     </xpath>
 </t>
