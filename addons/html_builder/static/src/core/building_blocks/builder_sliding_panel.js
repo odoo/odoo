@@ -78,10 +78,4 @@ export class BuilderSlidingPanel extends Component {
             this.props.onClose?.();
         }, 180);
     }
-
-    onBackdropClick(ev) {
-        if (!this.props.fullHeight && ev.target === ev.currentTarget) {
-            this.hideSlidingPanel();
-        }
-    }
 }
