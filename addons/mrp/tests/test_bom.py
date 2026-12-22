@@ -3075,6 +3075,28 @@ class TestBoM(TestMrpCommon):
         ])
         self.assertEqual(bom_product_1.subassembly_count, 1)
 
+    def test_bom_cycle_on_variant_update(self):
+        """Check that updating apply-on-variants validates BoM cycles on both BoM and line writes."""
+        red_value = self.product_sofa_red.product_template_attribute_value_ids.ids
+        blue_value = self.product_sofa_blue.product_template_attribute_value_ids.ids
+        green_value = self.product_sofa_green.product_template_attribute_value_ids.ids
+        bom = self.env['mrp.bom'].create({
+            'product_tmpl_id': self.product_template_sofa.id,
+            'bom_line_ids': [
+                Command.create({'product_id': self.product_sofa_red.id, 'bom_product_template_attribute_value_ids': [Command.set(green_value)]}),
+                Command.create({'product_id': self.product_sofa_blue.id, 'bom_product_template_attribute_value_ids': [Command.set(red_value)]}),
+            ],
+        })
+        line_1, line_2 = bom.bom_line_ids
+        bom.write({
+            'bom_line_ids': [
+                Command.update(line_1.id, {'bom_product_template_attribute_value_ids': [Command.set(blue_value)]}),
+                Command.update(line_2.id, {'bom_product_template_attribute_value_ids': [Command.set(green_value)]}),
+            ],
+        })
+        with self.assertRaises(exceptions.ValidationError):
+            line_1.write({'bom_product_template_attribute_value_ids': [Command.clear()]})
+
     def test_archive_product_without_bom_access(self):
         """ A user who may edit products but not read the BoMs can archive them: the BoMs
         of an archived product follow it, and archiving a component still warns that it is
