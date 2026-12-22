@@ -78,7 +78,7 @@ class PeppolRegistration(models.TransientModel):
     contact_email = fields.Char(
         related='selected_company_id.account_peppol_contact_email',
         readonly=False,
-        required=True,
+        ui_required=True,
     )
     phone_number = fields.Char(related='selected_company_id.account_peppol_phone_number', readonly=False)
     peppol_eas = fields.Selection(

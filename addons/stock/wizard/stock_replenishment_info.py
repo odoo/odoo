@@ -17,9 +17,9 @@ class StockReplenishmentInfo(models.TransientModel):
     orderpoint_id = fields.Many2one('stock.warehouse.orderpoint')
     product_id = fields.Many2one('product.product', related='orderpoint_id.product_id')
     product_uom_name = fields.Char(related='orderpoint_id.product_uom_name')
-    product_min_qty = fields.Float('Min', related='orderpoint_id.product_min_qty', readonly=False, related_sudo=False, required=True)
-    product_max_qty = fields.Float('Max', related='orderpoint_id.product_max_qty', readonly=False, related_sudo=False, required=True)
-    daily_demand = fields.Float("Demand is", related='orderpoint_id.daily_demand', readonly=False, related_sudo=False, required=True)
+    product_min_qty = fields.Float('Min', related='orderpoint_id.product_min_qty', readonly=False, related_sudo=False, ui_required=True)
+    product_max_qty = fields.Float('Max', related='orderpoint_id.product_max_qty', readonly=False, related_sudo=False, ui_required=True)
+    daily_demand = fields.Float("Demand is", related='orderpoint_id.daily_demand', readonly=False, related_sudo=False, ui_required=True)
     min_coverage = fields.Integer(
         compute='_compute_min_coverage', readonly=False,
         help="Days of demand covered by Minimum level:\n"

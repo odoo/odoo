@@ -118,7 +118,7 @@ class AccountWithholdingLine(models.AbstractModel):
     comodel_currency_id = fields.Many2one(
         comodel_name='res.currency',
         compute='_compute_comodel_currency_id',
-        required=True,
+        ui_required=True,
     )
 
     # --------------------------------

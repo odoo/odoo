@@ -9,7 +9,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     has_accounting_entries = fields.Boolean(compute='_compute_has_chart_of_accounts')
-    currency_id = fields.Many2one('res.currency', related="company_id.currency_id", required=True, readonly=False,
+    currency_id = fields.Many2one('res.currency', related="company_id.currency_id", ui_required=True, readonly=False,
         string='Currency', help="Main currency of the company.")
     currency_exchange_journal_id = fields.Many2one(
         comodel_name='account.journal',
@@ -54,7 +54,7 @@ class ResConfigSettings(models.TransientModel):
         string='Default Sales Price Include',
         related='company_id.account_price_include',
         readonly=False,
-        required=True,
+        ui_required=True,
         help="Default on whether the sales price used on the product and invoices with this Company includes its taxes."
     )
     vat_disabled = fields.Boolean(string="Not Subject to VAT", related='company_id.vat_disabled', readonly=False)
