@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+    Lines of the micro-entity balance sheet (Companies Act 2006, SI 2008/409, Schedule 1, Section C, Format 1),
+    used to file the accounts with Companies House. Lines F (net current assets), G (total assets less current
+    liabilities) and the net assets total are computed from the others, so they have no tag.
+    -->
+    <record id="account_tag_uk_micro_a" model="account.account.tag">
+        <field name="name">A. Called up share capital not paid</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_b" model="account.account.tag">
+        <field name="name">B. Fixed assets</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_c" model="account.account.tag">
+        <field name="name">C. Current assets</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_d" model="account.account.tag">
+        <field name="name">D. Prepayments and accrued income</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_e" model="account.account.tag">
+        <field name="name">E. Creditors: amounts falling due within one year</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_h" model="account.account.tag">
+        <field name="name">H. Creditors: amounts falling due after more than one year</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_i" model="account.account.tag">
+        <field name="name">I. Provisions for liabilities</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_j" model="account.account.tag">
+        <field name="name">J. Accruals and deferred income</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+    <record id="account_tag_uk_micro_k" model="account.account.tag">
+        <field name="name">K. Capital and reserves</field>
+        <field name="applicability">accounts</field>
+        <field name="color" eval="10"/>
+        <field name="country_id" ref="base.uk"/>
+    </record>
+</odoo>
