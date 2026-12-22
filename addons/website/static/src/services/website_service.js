@@ -2,7 +2,7 @@ import { jsToPyLocale } from "@web/core/l10n/utils";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
-import { isVisible } from "@web/core/utils/ui";
+import { getVisibleElements } from "@web/core/utils/ui";
 
 import { FullscreenIndication } from "../components/fullscreen_indication/fullscreen_indication";
 import { WebsiteLoader } from "../components/website_loader/website_loader";
@@ -59,14 +59,10 @@ export const websiteService = {
             "escape",
             () => {
                 // Toggle fullscreen mode when pressing escape.
-                if (
-                    (!currentWebsiteId && !fullscreen) ||
-                    (pageDocument && isVisible(pageDocument.querySelector(".modal")))
-                ) {
+                if (!currentWebsiteId && !fullscreen) {
                     // Only allow to use this feature while on the website app, or
                     // while it is already fullscreen (in case you left the website
-                    // app in fullscreen mode, thanks to CTRL-K), or if a modal
-                    // is open within the preview and could be closed with escape.
+                    // app in fullscreen mode, thanks to CTRL-K).
                     return;
                 }
                 fullscreen = !fullscreen;
@@ -75,7 +71,15 @@ export const websiteService = {
                     fullscreen ? "FULLSCREEN-INDICATION-SHOW" : "FULLSCREEN-INDICATION-HIDE"
                 );
             },
-            { global: true }
+            {
+                global: true,
+                // Not available if a modal is open within the preview and could
+                // be closed with escape.
+                isAvailable: () =>
+                    !pageDocument ||
+                    !getVisibleElements(pageDocument, ".modal:not([data-bs-keyboard='false'])")
+                        .length,
+            }
         );
         registry.category("main_components").add("FullscreenIndication", {
             Component: FullscreenIndication,
