@@ -292,3 +292,31 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
         })
         self.assertEqual(attendance.allowed_work_entry_type_ids, free_type)
         self.assertNotIn(allocation_type, attendance.allowed_work_entry_type_ids)
+
+    def test_attendance_across_versions(self):
+        """ An attendance overlapping two versions gives its hours once: each version gets the part
+        of the attendance in its own period. """
+        employee = self.env['hr.employee'].create({
+            'name': 'Attendance Based Employee',
+            'tz': 'UTC',
+            'date_version': date(2024, 1, 1),
+            'contract_date_start': date(2024, 1, 1),
+            'attendance_based': True,
+        })
+        version_1 = employee.version_id
+        version_2 = employee.create_version({'date_version': date(2024, 1, 16), 'attendance_based': True})
+        self.assertEqual(version_1.date_end, date(2024, 1, 15))
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': employee.id,
+            'check_in': datetime(2024, 1, 15, 22, 0),
+            'check_out': datetime(2024, 1, 16, 2, 0),
+        })
+        attendance.action_validate()
+
+        work_entries_vals = (version_1 | version_2).generate_work_entries(date(2024, 1, 1), date(2024, 1, 31))
+        attendance_vals = [vals for vals in work_entries_vals if vals.get('attendance_ids') == attendance]
+        self.assertEqual(sum(vals['duration'] for vals in attendance_vals), 4.0)
+        self.assertEqual(
+            sorted((vals['version_id'], vals['date'], vals['duration']) for vals in attendance_vals),
+            [(version_1, date(2024, 1, 15), 2.0), (version_2, date(2024, 1, 16), 2.0)],
+        )
