@@ -5,9 +5,14 @@ from odoo.tests.common import tagged
 @tagged('post_install_l10n', 'post_install', '-at_install')
 class TestFECExport(AccountTestInvoicingCommon):
     def test_fec_export(self):
+        # Control characters, the separator '|' and ';' must not end up in the exported text fields
+        self.partner_a.write({'name': 'partner|a;\nwith\tbreaks', 'ref': 'REF|A;1'})
+        self.company_data['default_journal_sale'].name = 'Customer\r\nInvoices;|'
+        self.company_data['default_account_revenue'].name = 'Product\x0bSales;|\u2028'
         self.init_invoice("out_invoice", self.partner_a, "2019-01-01", amounts=[1000, 2000], post=True)
         inv = self.init_invoice("out_invoice", self.partner_a, "2020-01-01", amounts=[1000, 2000])
         inv.write({
+            "ref": "my\tref|1;2",
             "line_ids": [
                 Command.create({
                     "name": "Note",
@@ -15,6 +20,7 @@ class TestFECExport(AccountTestInvoicingCommon):
                 })
             ]
         })
+        inv.invoice_line_ids[0].name = 'line\r\nlabel|x;y\x1f'
         inv.action_post()
         # Create a new FEC export
         fec_export = self.env['l10n_fr.fec.export.wizard'].create({
@@ -26,10 +32,10 @@ class TestFECExport(AccountTestInvoicingCommon):
             b''.join(result['file_content']).decode(),
             'JournalCode|JournalLib|EcritureNum|EcritureDate|CompteNum|CompteLib|CompAuxNum|CompAuxLib|PieceRef|PieceDate|EcritureLib|Debit|Credit|EcritureLet|DateLet|ValidDate|Montantdevise|Idevise\r\n'
             'OUV|Balance initiale|OUVERTURE/2020|20200101|999999|Undistributed Profits/Losses|||-|20200101|/|0,00| 000000000003000,00|||20200101||\r\n'
-            f'OUV|Balance initiale|OUVERTURE/2020|20200101|121000|Account Receivable|{self.partner_a.id}|partner_a|-|20200101|/| 000000000003000,00|0,00|||20200101||\r\n'
-            'INV|Customer Invoices|INV/2020/00001|20200101|400000|Product Sales|||-|20200101|test line|0,00| 000000000001000,00|||20200101|-000000000001000,00|USD\r\n'
-            'INV|Customer Invoices|INV/2020/00001|20200101|400000|Product Sales|||-|20200101|test line|0,00| 000000000002000,00|||20200101|-000000000002000,00|USD\r\n'
-            f'INV|Customer Invoices|INV/2020/00001|20200101|121000|Account Receivable|{self.partner_a.id}|partner_a|-|20200101|INV/2020/00001| 000000000003000,00|0,00|||20200101| 000000000003000,00|USD'
+            'OUV|Balance initiale|OUVERTURE/2020|20200101|121000|Account Receivable|REF/A/1|partner/a/ with breaks|-|20200101|/| 000000000003000,00|0,00|||20200101||\r\n'
+            'INV|Customer  Invoices//|INV/2020/00001|20200101|400000|Product Sales// |||my ref/1/2|20200101|line  label/x/y |0,00| 000000000001000,00|||20200101|-000000000001000,00|USD\r\n'
+            'INV|Customer  Invoices//|INV/2020/00001|20200101|400000|Product Sales// |||my ref/1/2|20200101|test line|0,00| 000000000002000,00|||20200101|-000000000002000,00|USD\r\n'
+            'INV|Customer  Invoices//|INV/2020/00001|20200101|121000|Account Receivable|REF/A/1|partner/a/ with breaks|my ref/1/2|20200101|my ref/1/2 - INV/2020/00001| 000000000003000,00|0,00|||20200101| 000000000003000,00|USD'
         )
 
     def test_fec_sub_companies(self):
