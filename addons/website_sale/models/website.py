@@ -35,7 +35,8 @@ class Website(models.Model):
         related='pricelist_id.currency_id', depends=(), related_sudo=False,
         string='Default Currency', readonly=False)
     pricelist_ids = fields.One2many('product.pricelist', compute="_compute_pricelist_ids",
-                                    string='Price list available for this Ecommerce/Website')
+                                    string='Price list available for this Ecommerce/Website',
+                                    groups='base.group_user')
     # Technical: Used to recompute pricelist_ids
     all_pricelist_ids = fields.One2many('product.pricelist', 'website_id', string='All pricelists')
 
@@ -164,7 +165,8 @@ class Website(models.Model):
 
         # If there is a GeoIP country, find a pricelist for it
         if country_code:
-            pricelists |= self.env['res.country.group'].search(
+            # sudo: the website users cannot access the pricelists of the country groups
+            pricelists |= self.env['res.country.group'].sudo().search(
                 [('country_ids.code', '=', country_code)]
             ).pricelist_ids.filtered(
                 lambda pl: pl._is_available_on_website(self) and check_pricelist(pl)

@@ -578,10 +578,11 @@ class ProductTemplate(models.Model):
         }
 
     def _get_contextual_pricelist(self):
-        """ Override to fallback on website current pricelist
+        """ Override to fallback on website current pricelist, which is also the only one
+        that the public and portal users can use, as the context can come from the client.
         """
         pricelist = super()._get_contextual_pricelist()
-        if pricelist:
+        if pricelist and (self.env.su or self.env.user._is_internal()):
             return pricelist
         website = ir_http.get_request_website()
         if website:

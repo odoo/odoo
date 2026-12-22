@@ -16,10 +16,17 @@ class ProductWishlist(models.Model):
     partner_id = fields.Many2one('res.partner', string='Owner')
     product_id = fields.Many2one('product.product', string='Product', required=True)
     currency_id = fields.Many2one('res.currency', related='pricelist_id.currency_id', readonly=True)
-    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', help='Pricelist when added')
+    pricelist_id = fields.Many2one('product.pricelist', string='Pricelist', help='Pricelist when added', groups='base.group_user')
     price = fields.Monetary(currency_field='currency_id', string='Price', help='Price of the product when it has been added in the wishlist')
     website_id = fields.Many2one('website', ondelete='cascade', required=True)
     active = fields.Boolean(default=True, required=True)
+
+    @api.model
+    def _prepare_create_values(self, vals_list):
+        # The groups of the fields are not checked by the ORM on creation
+        vals_list = super()._prepare_create_values(vals_list)
+        self.check_field_access_rights('create', {fname for vals in vals_list for fname in vals})
+        return vals_list
 
     @api.model
     def current(self):
@@ -41,7 +48,8 @@ class ProductWishlist(models.Model):
 
     @api.model
     def _add_to_wishlist(self, pricelist_id, currency_id, website_id, price, product_id, partner_id=False):
-        wish = self.env['product.wishlist'].create({
+        # sudo: the portal users cannot set the pricelist themselves
+        wish = self.env['product.wishlist'].sudo().create({
             'partner_id': partner_id,
             'product_id': product_id,
             'currency_id': currency_id,
@@ -49,7 +57,7 @@ class ProductWishlist(models.Model):
             'price': price,
             'website_id': website_id,
         })
-        return wish
+        return wish.sudo(self.env.su)
 
     @api.model
     def _check_wishlist_from_session(self):
