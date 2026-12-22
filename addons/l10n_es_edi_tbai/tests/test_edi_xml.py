@@ -433,3 +433,21 @@ class TestEdiTbaiXmls(TestEsEdiTbaiCommon):
             certificate._l10n_es_edi_tbai_get_issuer(),
             'CN=AC REPRESENTACIÓN G2,2.5.4.97=VATES-A00000000,O=FNMT-RCM,C=ES',
         )
+
+    def test_xml_tree_in_cancel(self):
+        """Vendor bill cancellation XML must use purchase sequence/number logic without splitting ref."""
+        company = self.company_data['company']
+        company.l10n_es_tbai_tax_agency = 'bizkaia'
+        company.l10n_es_tbai_test_env = False
+
+        with freeze_time(self.frozen_today):
+            in_invoice = self._create_invoice(
+                move_type='in_invoice',
+                ref='26457A02734031',
+                post=True,
+            )
+            cancel_bill_doc = in_invoice._l10n_es_tbai_create_edi_document(cancel=True)
+            cancel_bill_doc._generate_xml(in_invoice._l10n_es_tbai_get_values(cancel=True))
+            cancel_bill_xml = cancel_bill_doc._get_xml()
+
+        self.assertEqual(cancel_bill_xml.findtext('.//IDRecibida/NumFactura'), '26457A02734031')
