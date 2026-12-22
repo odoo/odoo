@@ -239,9 +239,9 @@ class AccountMove(models.Model):
             quantity = float(line.findtext('{*}quantity') or 1)
             discount = float(line.findtext('{*}lineDiscountData/{*}discountRate') or 0) * 100
             amounts = line.find('{*}lineAmountsSimplified' if invoice_category == 'SIMPLIFIED' else '{*}lineAmountsNormal')
-            skip_tax = False
+            skip_tax = amounts is None
             price_unit = float(line.findtext('{*}unitPrice') or 0)
-            if not price_unit:
+            if not price_unit and not skip_tax:
                 if invoice_category == 'SIMPLIFIED':
                     price_unit = float(amounts.findtext('{*}lineGrossAmountSimplified') or 0)
                 else:
