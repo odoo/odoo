@@ -10,7 +10,7 @@ from odoo.tools import formatLang
 class PurchaseRequisition(models.Model):
     _name = 'purchase.requisition'
     _description = "Purchase Requisition"
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'product.catalog.mixin']
     _order = "id desc"
 
     name = fields.Char(
@@ -167,10 +167,29 @@ class PurchaseRequisition(models.Model):
         if any(requisition.state not in ('draft', 'cancel') for requisition in self):
             raise UserError(_('You can only delete draft or cancelled requisitions.'))
 
+    def action_add_from_catalog(self):
+        res = super().action_add_from_catalog()
+        kanban_view_id = self.env.ref('purchase.product_view_kanban_catalog_purchase_only').id
+        res['views'][0] = (kanban_view_id, 'kanban')
+        res['search_view_id'] = [self.env.ref('purchase.product_view_search_catalog').id, 'search']
+        return res
+
+    def _get_action_add_from_catalog_extra_context(self):
+        return {
+            **super()._get_action_add_from_catalog_extra_context(),
+            'precision': self.env['decimal.precision'].precision_get('Product Unit'),
+            'is_purchase_document': True,
+            'search_default_sold_by_vendor_id': self.vendor_id.id,
+            'partner_id': self.vendor_id.id,
+        }
+
+    def _is_readonly(self) -> bool:
+        return super()._is_readonly() or self.state in ('done', 'cancel')
+
 
 class PurchaseRequisitionLine(models.Model):
     _name = 'purchase.requisition.line'
-    _inherit = ['analytic.mixin']
+    _inherit = ['analytic.mixin', 'product.catalog.line.mixin']
     _description = "Purchase Requisition Line"
     _rec_name = 'product_id'
     _order = 'sequence, id'
@@ -462,3 +481,13 @@ class PurchaseRequisitionLine(models.Model):
             'sequence': self.sequence,
             'requisition_line_id': self._origin.id or self.id,
         }
+
+    def action_add_from_catalog(self):
+        requisition = self.env['purchase.requisition'].browse(self.env.context.get('order_id'))
+        return requisition.with_context(child_field='line_ids').action_add_from_catalog()
+
+    def _get_quantity_field(self) -> str:
+        return 'product_qty'
+
+    def _get_product_uom_field(self) -> str:
+        return 'uom_id'
