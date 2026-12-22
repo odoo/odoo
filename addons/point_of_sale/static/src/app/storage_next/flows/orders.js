@@ -4,8 +4,11 @@
  *
  * - their tables, built from the fields the server announces (prepareOrderTables);
  * - their writes (OrderStorage): only what changed, sent in one transaction, without reading
- *   anything back.
+ *   anything back;
+ * - their reload when the PoS starts (readOrderData): read once, converted back to the raw
+ *   values of the records.
  */
+import { SERIALIZED_UI_STATE_PROP } from "@point_of_sale/app/models/related_models/utils";
 
 /**
  * The models of the records created by the register, and their key: an uuid is given when
@@ -59,6 +62,97 @@ export function getOrderModels(relations) {
  */
 export function prepareOrderTables(storage, relations) {
     return storage.request("sync_models", { models: getOrderModels(relations) });
+}
+
+/** Field types kept as JSON: the ids of a x2many, a json field... */
+const JSON_TYPES = new Set(["many2many", "one2many", "json", "properties"]);
+const X2MANY_TYPES = new Set(["many2many", "one2many"]);
+
+/**
+ * Records ready to be written: the text a json field holds (e.g. the receipt of a payment
+ * terminal) is written as JSON too, or it could not be told from JSON once read back.
+ *
+ * @param {Object<string, Object[]>} writes records by model; not modified
+ * @param {Object} relations the fields of each model (PosDataPlugin.relations)
+ * @returns {Object<string, Object[]>}
+ */
+export function encodeJsonTexts(writes, relations) {
+    const encode = (record, fields) => {
+        const texts = fields.filter((field) => typeof record[field] === "string");
+        const encoded = texts.map((field) => [field, JSON.stringify(record[field])]);
+        return texts.length ? { ...record, ...Object.fromEntries(encoded) } : record;
+    };
+    return Object.fromEntries(
+        Object.entries(writes).map(([model, records]) => {
+            const fields = Object.entries(relations?.[model] || {})
+                .filter(([, { type }]) => JSON_TYPES.has(type))
+                .map(([field]) => field);
+            return [model, records.map((record) => encode(record, fields))];
+        })
+    );
+}
+
+/** A value kept as JSON; as it is when it is not JSON, rather than losing every record */
+function parseJson(value) {
+    try {
+        return JSON.parse(value);
+    } catch {
+        return value;
+    }
+}
+
+/**
+ * A row of a table, converted back to the raw values of the record (see toSqlValue in
+ * worker/records.js): it takes the type of each field, which only the page knows.
+ *
+ * @param {Object} row as read_records returns it
+ * @param {Object<string, { type: string }>} fields of the model, as the server announces them
+ * @returns {Object} the raw values of the record; a column without field is left out
+ */
+export function deserializeRecord(row, fields) {
+    const record = {};
+    for (const [column, value] of Object.entries(row)) {
+        if (column === UI_STATE_COLUMN) {
+            if (value) {
+                // As the PoS expects it to restore the state (Base.restoreState)
+                record[SERIALIZED_UI_STATE_PROP] = value;
+            }
+            continue;
+        }
+        const type = fields[column]?.type;
+        if (!type) {
+            // A field gone since it was written: its column stays until the next reset
+            continue;
+        }
+        if (value === null) {
+            record[column] = X2MANY_TYPES.has(type) ? [] : false;
+        } else if (type === "boolean") {
+            record[column] = Boolean(value);
+        } else if (JSON_TYPES.has(type)) {
+            record[column] = parseJson(value);
+        } else {
+            record[column] = value;
+        }
+    }
+    return record;
+}
+
+/**
+ * The records of the orders kept by the local database, as the PoS loads them.
+ *
+ * @param {import("../client/storage_client").StorageClient} storage
+ * @param {Object} relations the fields of each model (PosDataPlugin.relations)
+ * @returns {Promise<Object<string, Object[]>>}
+ */
+export async function readOrderData(storage, relations) {
+    const models = ORDER_MODELS.map(({ name }) => name).filter((name) => relations[name]);
+    const rows = await storage.request("read_records", { models });
+    return Object.fromEntries(
+        Object.entries(rows).map(([model, modelRows]) => [
+            model,
+            modelRows.map((row) => deserializeRecord(row, relations[model])),
+        ])
+    );
 }
 
 /** ms after the last change before writing, so that a burst of scans is one write */
@@ -128,10 +222,15 @@ export class OrderStorage {
      * @param {Object} params.models the models of the PoS (PosDataPlugin.models)
      * @param {Promise<?import("../client/storage_client").StorageClient>} params.ready the
      *     storage, once the tables of the orders are prepared; null: nothing is written
+     * @param {() => Object} params.getRelations the fields of each model
+     *     (PosDataPlugin.relations)
+     * @param {() => void} [params.onNotKept] records could not be written, tried again or not
      */
-    constructor({ models, ready }) {
+    constructor({ models, ready, getRelations, onNotKept = () => {} }) {
         this.models = models;
         this.ready = ready;
+        this.getRelations = getRelations;
+        this.onNotKept = onNotKept;
         this._changed = new Map(); // model -> ids (in memory) of the records changed
         this._deleted = new Map(); // model -> uuids of the records deleted
         // model -> uuids of the records written, to delete them. By uuid: the id of a record
@@ -142,6 +241,7 @@ export class OrderStorage {
         this._timer = null;
         this._retryTimer = null;
         this._writing = Promise.resolve();
+        this._loading = false;
     }
 
     /** Follows the changes of the order models */
@@ -167,12 +267,38 @@ export class OrderStorage {
     }
 
     /**
-     * Notes a record to write.
+     * Reloads the records kept by the local database: they are not written again, but their
+     * uuid is known, to delete them later (e.g. right away, if the server lost an order).
+     *
+     * @param {Object<string, Object[]>} data the records read, by model (see readOrderData)
+     * @param {() => Promise<any>} loadRecords creates them in the models
+     * @returns {Promise<any>} what loadRecords returns
+     */
+    async load(data, loadRecords) {
+        for (const [model, records] of Object.entries(data)) {
+            for (const record of records) {
+                this._written.get(model)?.add(record.uuid);
+                this._uuidById.get(model)?.set(record.id, record.uuid);
+            }
+        }
+        this._loading = true;
+        try {
+            return await loadRecords();
+        } finally {
+            this._loading = false;
+        }
+    }
+
+    /**
+     * Notes a record to write, unless the records are being reloaded.
      *
      * @param {string} model
      * @param {number|string} id the id of the record in memory
      */
     markChanged(model, id) {
+        if (this._loading) {
+            return;
+        }
         // Its uuid now: once deleted from memory, the record cannot tell it any more
         const uuid = this.models[model].get(id)?.uuid;
         if (uuid) {
@@ -216,7 +342,7 @@ export class OrderStorage {
     }
 
     /** Sends these notes in one write; if it fails, their records are tried again later */
-    _send(changed, deleted) {
+    _send(changed, deleted, retried = false) {
         const changes = this._takeChanges(changed, deleted);
         // Never rejects (nobody waits for the delayed writes): a failed write is reported,
         // and does not stop the next ones
@@ -229,6 +355,9 @@ export class OrderStorage {
                 this._keepFailed(changed, changes.deletes);
                 if (!STOPPED.has(error.code)) {
                     this._retryTimer ??= setTimeout(() => this._retry(), RETRY_DELAY);
+                }
+                if (retried || error.code === "worker_failed") {
+                    this.onNotKept();
                 }
                 return {};
             })
@@ -257,10 +386,12 @@ export class OrderStorage {
         const { changed, deleted } = this._failed;
         this._failed = { changed: new Map(), deleted: new Map() };
         for (const [model, ids] of changed) {
-            ids.forEach((id) => this._send(new Map([[model, new Set([id])]]), new Map()));
+            ids.forEach((id) => this._send(new Map([[model, new Set([id])]]), new Map(), true));
         }
         for (const [model, uuids] of deleted) {
-            uuids.forEach((uuid) => this._send(new Map(), new Map([[model, new Set([uuid])]])));
+            uuids.forEach((uuid) =>
+                this._send(new Map(), new Map([[model, new Set([uuid])]]), true)
+            );
         }
     }
 
@@ -328,7 +459,10 @@ export class OrderStorage {
         }
         const storage = await this.ready;
         if (storage) {
-            await storage.request("write_records", { writes, deletes });
+            await storage.request("write_records", {
+                writes: encodeJsonTexts(writes, this.getRelations()),
+                deletes,
+            });
         }
         return writes;
     }

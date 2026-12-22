@@ -1,7 +1,8 @@
 // @odoo-module ignore
 /**
  * Writes records of Odoo models into their tables (see schema.js): what changed, in one
- * transaction, all or nothing.
+ * transaction, all or nothing. Reads them back as the tables keep them: the page converts
+ * them back, as it knows the type of each field (see flows/orders.js).
  */
 import { StorageError } from "../protocol/errors.js";
 
@@ -101,4 +102,26 @@ export function writeRecords(db, { writes = {}, deletes = {} }) {
         }
         return { written, deleted };
     });
+}
+
+/**
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {string[]} models
+ * @returns {Object<string, Object[]>} the rows of each model, as the tables keep them; none
+ *     for a model without table yet
+ */
+export function readRecords(db, models) {
+    const rows = {};
+    for (const model of models) {
+        const table = model.replaceAll(".", "_");
+        if (!NAME.test(table)) {
+            throw new StorageError("bad_request", `Invalid model name "${model}"`);
+        }
+        const exists = db.selectValue(
+            "SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = ?",
+            [table]
+        );
+        rows[model] = exists ? db.selectObjects(`SELECT * FROM "${table}"`) : [];
+    }
+    return rows;
 }
