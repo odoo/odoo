@@ -126,6 +126,48 @@ test("writes settle once committed and report their failures", async () => {
     db.db.close();
 });
 
+test("reads keys and records by keys", async () => {
+    const db = await openDB(uniqueDbName(), [["uuid", "pos.order"]]);
+    const order1 = { uuid: "order-1", state: "paid" };
+    const order2 = { uuid: "order-2", state: "draft" };
+    await db.create("pos.order", [order1, order2]);
+
+    const keys = await db.readAllKeys(["pos.order"]);
+    expect(keys["pos.order"]).toEqual(["order-1", "order-2"]);
+
+    const records = await db.readByKeys("pos.order", ["order-1", "missing"]);
+    expect(records).toEqual({ "order-1": order1, missing: undefined });
+
+    db.db.close();
+});
+
+test("reads by keys that fail or stay blocked resolve to false", async () => {
+    const db = await openDB(uniqueDbName(), [["uuid", "pos.order"]]);
+    await db.create("pos.order", [{ uuid: "order-1" }]);
+
+    const failedRead = db.readByKeys("pos.order", ["order-1"]);
+    db.activeTransactions.forEach((transaction) => transaction.abort());
+    expect(await failedRead).toBe(false);
+
+    const blockingWrite = db.db.transaction(["pos.order"], "readwrite");
+    const keepOpen = () => {
+        blockingWrite.objectStore("pos.order").get("order-1").onsuccess = keepOpen;
+    };
+    keepOpen();
+    const blockedReads = Promise.all([
+        db.readAllKeys(["pos.order"]),
+        db.readByKeys("pos.order", ["order-1"]),
+    ]);
+    await advanceTime(5000);
+    expect(await blockedReads).toEqual([false, false]);
+    expect(db.activeTransactions.size).toBe(0);
+
+    blockingWrite.abort();
+    expect(await db.create("pos.order", [{ uuid: "order-2" }])).toBe(true);
+
+    db.db.close();
+});
+
 test("a failed reconnection is tried again on the next write", async () => {
     patchWithCleanup(console, { error: () => {} });
     const dbName = uniqueDbName();

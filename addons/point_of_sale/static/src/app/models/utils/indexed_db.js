@@ -359,14 +359,17 @@ export default class IndexedDB {
         return this.readAll(storeNames);
     }
 
-    readAll(store = [], retry = 0) {
-        const storeNames = store.length > 0 ? store : this.dbStores.map((store) => store[1]);
+    /**
+     * Sends the `[name, request]` pairs of `getRequests` in one transaction and resolves to the
+     * results by name, without the failed ones, or to false without transaction or after `timeout`.
+     */
+    _read(storeNames, getRequests, label, { timeout = 0, retry = 0 } = {}) {
         const transaction = this.getNewTransaction(storeNames, "readonly");
 
         if (!transaction && retry < 5) {
-            return this.readAll(store, retry + 1);
+            return this._read(storeNames, getRequests, label, { timeout, retry: retry + 1 });
         } else if (!transaction) {
-            return new Promise((resolve) => resolve(false));
+            return Promise.resolve(false);
         }
 
         const removeTransaction = () => {
@@ -376,44 +379,93 @@ export default class IndexedDB {
         transaction.oncomplete = removeTransaction;
         transaction.onabort = removeTransaction;
         transaction.onerror = removeTransaction;
-        transaction.onsuccess = removeTransaction;
 
-        const promises = storeNames.map(
-            (store) =>
+        const promises = getRequests(transaction).map(
+            ([name, request]) =>
                 new Promise((resolve, reject) => {
-                    const objectStore = transaction.objectStore(store);
-                    const request = objectStore.getAll();
-
-                    const errorMethod = (event) => {
+                    request.onerror = (event) => {
                         logPosMessage(
                             "IndexedDB",
-                            "readAll",
-                            `Error reading data from store ${store}: ${event.target.error}`,
+                            label,
+                            `Error reading ${name} from ${storeNames}: ${event.target.error}`,
                             CONSOLE_COLOR
                         );
-                        reject(event.target.error || "Unknown error");
+                        reject(event.target.error);
                     };
-
-                    const successMethod = (event) => {
-                        const result = event.target.result;
-                        resolve({ [store]: result });
-                    };
-
-                    request.onerror = errorMethod;
-                    request.onabort = errorMethod;
-                    request.onsuccess = successMethod;
+                    request.onsuccess = (event) => resolve([name, event.target.result]);
                 })
         );
 
-        return Promise.allSettled(promises).then((results) =>
-            results.reduce((acc, result) => {
-                if (result.status === "fulfilled") {
-                    return { ...acc, ...result.value };
-                } else {
-                    return acc;
-                }
-            }, {})
+        const readPromise = Promise.allSettled(promises).then((results) =>
+            Object.fromEntries(
+                results
+                    .filter((result) => result.status === "fulfilled")
+                    .map((result) => result.value)
+            )
         );
+        return timeout
+            ? this._abortOnTimeout(transaction, readPromise, label, timeout)
+            : readPromise;
+    }
+
+    /**
+     * An open read would make the next writes on its stores wait.
+     */
+    async _abortOnTimeout(transaction, readPromise, label, timeout) {
+        let timeoutId;
+        const timeoutPromise = new Promise((resolve) => {
+            timeoutId = setTimeout(() => {
+                logPosMessage("IndexedDB", label, "Read timeout", CONSOLE_COLOR, [], true);
+                resolve(false);
+                this.activeTransactions.delete(transaction);
+                try {
+                    transaction.abort();
+                } catch {
+                    // The transaction is already aborted or committing
+                }
+            }, timeout);
+        });
+        const result = await Promise.race([readPromise, timeoutPromise]);
+        clearTimeout(timeoutId);
+        return result;
+    }
+
+    readAll(store = []) {
+        const storeNames = store.length > 0 ? store : this.dbStores.map((store) => store[1]);
+        return this._read(
+            storeNames,
+            (transaction) =>
+                storeNames.map((name) => [name, transaction.objectStore(name).getAll()]),
+            "readAll"
+        );
+    }
+
+    /**
+     * Resolves to the keys by store, or to false when they could not be read in time.
+     */
+    readAllKeys(storeNames) {
+        return this._read(
+            storeNames,
+            (transaction) =>
+                storeNames.map((name) => [name, transaction.objectStore(name).getAllKeys()]),
+            "readAllKeys",
+            { timeout: TRANSACTION_TIMEOUT }
+        );
+    }
+
+    /**
+     * Resolves to the records by key (undefined for a missing one), or to false when they
+     * could not all be read in time.
+     */
+    async readByKeys(storeName, keys) {
+        const recordsByKey = await this._read(
+            [storeName],
+            (transaction) => keys.map((key) => [key, transaction.objectStore(storeName).get(key)]),
+            "readByKeys",
+            { timeout: TRANSACTION_TIMEOUT }
+        );
+        const allRead = recordsByKey && keys.every((key) => key in recordsByKey);
+        return allRead ? recordsByKey : false;
     }
 
     delete(storeName, keys) {

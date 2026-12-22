@@ -310,7 +310,7 @@ describe("local persistence", () => {
         });
         let pruned = false;
         data.indexedDB.create = async () => false;
-        data.indexedDB.readAll = async () => {
+        data.indexedDB.readAllKeys = async () => {
             pruned = true;
             return {};
         };
@@ -329,6 +329,41 @@ describe("local persistence", () => {
         data.indexedDB.create = async () => false;
         await data._synchronizeLocalDataInIndexedDB();
         expect(dialogCount).toBe(2);
+    });
+
+    test("an empty local sync does not clear a previous IndexedDB failure", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        data.network.failedStorages.add("IndexedDB");
+        data.indexedDB.create = async () => true;
+
+        await data._synchronizeLocalDataInIndexedDB();
+        expect([...data.network.failedStorages]).toEqual(["IndexedDB"]);
+    });
+
+    test("a local sync prunes the stale records and releases the stored paid orders", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        const order = await getFilledOrder(store);
+        order.state = "paid";
+        data.localUnsyncedPaidOrderUuids().add(order.uuid);
+        const idbOrders = new Map([["stale", { uuid: "stale" }]]);
+        patchWithCleanup(data.indexedDB, {
+            create: async (model, records) => {
+                if (model === "pos.order") {
+                    records.forEach((record) => idbOrders.set(record.uuid, record));
+                }
+                return true;
+            },
+            readAllKeys: async () => ({ "pos.order": [...idbOrders.keys()] }),
+            readByKeys: async () => Object.fromEntries(idbOrders),
+            delete: async (model, keys) => keys.forEach((key) => idbOrders.delete(key)),
+        });
+
+        await data._synchronizeLocalDataInIndexedDB();
+
+        expect([...idbOrders.keys()]).toEqual([order.uuid]);
+        expect(data.localUnsyncedPaidOrderUuids().size).toBe(0);
     });
 
     test("the reload dialog replaces the storage failure dialog", async () => {

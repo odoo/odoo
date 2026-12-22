@@ -344,98 +344,107 @@ export class PosDataPlugin extends Plugin {
      * DO NOT CALL THIS METHOD DIRECTLY, use synchronizeLocalDataInIndexedDB instead.
      */
     async _synchronizeLocalDataInIndexedDB() {
-        // This methods will synchronize local data and state in indexedDB. This methods is mostly
-        // used with models like pos.order, pos.order.line, pos.payment etc. These models are created
-        // in the frontend and are not loaded from the backend.
-        const modelsParams = Object.entries(this.opts.databaseTable);
-        const data = {};
-        let orderlinesToKeep = [];
-
-        for (const [model, params] of modelsParams) {
-            if (!params.getRecordsBasedOnLines) {
-                const recordsToPut = this.models[model]
-                    .getAll()
-                    .filter((record) => !params.condition(record));
-                if (model === "pos.order.line") {
-                    orderlinesToKeep = recordsToPut;
-                }
-                data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
-            }
-        }
-
-        for (const [model, params] of modelsParams) {
-            if (params.getRecordsBasedOnLines) {
-                const recordsToPut = params.getRecordsBasedOnLines(orderlinesToKeep);
-                data[model] = uniqueBy(recordsToPut, (r) => r[params.key]).map((r) =>
-                    r.serializeForIndexedDB()
-                );
-            }
-        }
-
+        const data = this._serializeLocalData();
         if (!(await this.writeLocalRecords(data))) {
             // Pruning would delete the records that could not be written
             return data;
         }
-        this.network.failedStorages.delete("IndexedDB");
+        if (Object.values(data).some((records) => records.length)) {
+            this.network.failedStorages.delete("IndexedDB");
+        }
+        await this._pruneLocalData(data);
+        return data;
+    }
 
-        this.indexedDB.readAll(Object.keys(this.opts.databaseTable)).then((idbData) => {
-            if (!idbData) {
-                return;
+    _serializeLocalData() {
+        const data = {};
+        const lineBasedModels = [];
+        let orderlinesToKeep = [];
+
+        for (const [model, params] of Object.entries(this.opts.databaseTable)) {
+            if (params.getRecordsBasedOnLines) {
+                lineBasedModels.push([model, params]);
+                continue;
             }
-
-            for (const [model, records] of Object.entries(idbData)) {
-                const key = this.opts.databaseTable[model].key;
-                const keysToKeep = new Set(data[model].map((r) => r[key]));
-                const keysToDelete = [];
-
-                for (const record of records) {
-                    const localRecord = this.models[model].get(record.id);
-                    if (!localRecord || !keysToKeep.has(record[key])) {
-                        keysToDelete.push(record[key]);
-                    }
-                }
-
-                if (model === "pos.order") {
-                    const idbOrdersByUuid = new Map(records.map((r) => [r[key], r]));
-                    for (const trackedUuid of [...this.localUnsyncedPaidOrderUuids()]) {
-                        const idbRecord = idbOrdersByUuid.get(trackedUuid);
-                        if (!idbRecord) {
-                            logPosMessage(
-                                "IndexedDB",
-                                "localUnsyncedPaidOrderUuids",
-                                `Paid order ${trackedUuid} is flagged but not found in IndexedDB — potential data loss`,
-                                CONSOLE_COLOR,
-                                [],
-                                true
-                            );
-                            continue;
-                        }
-                        const localRecord = this.models[model].get(idbRecord.id);
-                        if (idbRecord.state === "paid" || !localRecord?.isUnsyncedPaid) {
-                            // Remove guard when either:
-                            // - the order is confirmed in IndexedDB in paid state (safe on reload), or
-                            // - the order is no longer unsynced in memory (synced to server).
-                            this.localUnsyncedPaidOrderUuids().delete(trackedUuid);
-                        } else {
-                            logPosMessage(
-                                "IndexedDB",
-                                "localUnsyncedPaidOrderUuids",
-                                `Paid order ${trackedUuid} is in IndexedDB but has state "${idbRecord.state}" instead of "paid"`,
-                                CONSOLE_COLOR,
-                                [],
-                                true
-                            );
-                        }
-                    }
-                }
-
-                if (keysToDelete.length) {
-                    this.indexedDB.delete(model, keysToDelete);
-                }
+            const recordsToPut = this.models[model]
+                .getAll()
+                .filter((record) => !params.condition(record));
+            if (model === "pos.order.line") {
+                orderlinesToKeep = recordsToPut;
             }
-        });
+            data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
+        }
+
+        for (const [model, params] of lineBasedModels) {
+            const recordsToPut = uniqueBy(
+                params.getRecordsBasedOnLines(orderlinesToKeep),
+                (r) => r[params.key]
+            );
+            data[model] = recordsToPut.map((r) => r.serializeForIndexedDB());
+        }
 
         return data;
+    }
+
+    async _pruneLocalData(data) {
+        const idbKeys = await this.indexedDB.readAllKeys(Object.keys(this.opts.databaseTable));
+        if (!idbKeys) {
+            return;
+        }
+
+        await this._verifyPaidOrdersInIndexedDB();
+
+        const deletePromises = [];
+        for (const [model, keys] of Object.entries(idbKeys)) {
+            const { key } = this.opts.databaseTable[model];
+            const keysToKeep = new Set(data[model].map((r) => r[key]));
+            const keysToDelete = keys.filter((k) => !keysToKeep.has(k));
+
+            if (keysToDelete.length) {
+                deletePromises.push(this.indexedDB.delete(model, keysToDelete));
+            }
+        }
+        await Promise.all(deletePromises);
+    }
+
+    async _verifyPaidOrdersInIndexedDB() {
+        const trackedUuids = this.localUnsyncedPaidOrderUuids();
+        if (!trackedUuids.size) {
+            return;
+        }
+        const uuids = [...trackedUuids];
+        const idbOrdersByUuid = await this.indexedDB.readByKeys("pos.order", uuids);
+        if (!idbOrdersByUuid) {
+            return;
+        }
+        for (const trackedUuid of uuids) {
+            const idbRecord = idbOrdersByUuid[trackedUuid];
+            if (!idbRecord) {
+                logPosMessage(
+                    "IndexedDB",
+                    "localUnsyncedPaidOrderUuids",
+                    `Paid order ${trackedUuid} is flagged but not found in IndexedDB - potential data loss`,
+                    CONSOLE_COLOR,
+                    [],
+                    true
+                );
+                continue;
+            }
+            const localRecord = this.models["pos.order"].get(idbRecord.id);
+            if (idbRecord.state === "paid" || !localRecord?.isUnsyncedPaid) {
+                // Stored as paid (safe on reload), or already synced to the server
+                trackedUuids.delete(trackedUuid);
+            } else {
+                logPosMessage(
+                    "IndexedDB",
+                    "localUnsyncedPaidOrderUuids",
+                    `Paid order ${trackedUuid} is in IndexedDB but has state "${idbRecord.state}" instead of "paid"`,
+                    CONSOLE_COLOR,
+                    [],
+                    true
+                );
+            }
+        }
     }
 
     async synchronizeServerDataInIndexedDB(serverData = {}) {

@@ -14,6 +14,8 @@ patch(PosDataPlugin.prototype, {
             create: async () => true,
             reset: async () => ({}),
             readAll: async () => ({}),
+            readAllKeys: async () => ({}),
+            readByKeys: async () => ({}),
             readAllExceptStores: async () => ({}),
             dbStores: [],
         };
