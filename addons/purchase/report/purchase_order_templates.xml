@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 <template id="report_purchaseorder_document">
+    <t t-set="lines_with_arrival_date" t-value="o.order_line.filtered(lambda l: l.product_qty and l.date_planned)"/>
+    <t t-set="first_line_arrival_date" t-value="lines_with_arrival_date and context_timestamp(lines_with_arrival_date[0].date_planned).date()"/>
+    <t t-set="display_arrival_column" t-value="any(context_timestamp(l.date_planned).date() != first_line_arrival_date for l in lines_with_arrival_date[1:])"/>
     <t t-set="address">
         <div t-field="o.partner_id"
              t-options='{"widget": "contact", "fields": ["address", "name", "phone", "vat"], "no_marker": True, "phone_icons": True}'/>
@@ -24,30 +27,33 @@
         <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
         <div class="page">
             <div class="oe_structure"/>
+            <t t-set="lines_to_report" t-value="o.order_line.filtered(lambda l: l.display_type or l.product_qty != 0)"/>
+            <t t-set="display_discount_column" t-value="any(l.discount > 0 for l in lines_to_report)"/>
+            <t t-set="display_taxes_column" t-value="any(l.tax_ids for l in lines_to_report)"/>
             <div id="informations" class="row mb-4 mt-4">
-                <div t-if="o.user_id" class="col">
+                <div t-if="o.user_id" class="col-2 mb-2">
                     <strong>Buyer</strong>
                     <div t-field="o.user_id"/>
                 </div>
-                <div t-if="o.partner_ref" class="col">
+                <div t-if="o.partner_ref" class="col-3 mb-2">
                     <strong>Your Order Reference</strong>
                     <div t-field="o.partner_ref"/>
                 </div>
-                <div t-if="o.state == 'purchase' and o.date_approve" class="col-3 bm-2">
+                <div t-if="o.state == 'purchase' and o.date_approve" class="col-2 mb-2">
                     <strong>Order Date:</strong>
                     <p t-field="o.date_approve" t-options="{'date_only': 'true'}" class="m-0"/>
                 </div>
-                <div t-elif="o.date_order" class="col-2 bm-2">
+                <div t-else="" class="col-2 mb-2">
                     <strong>Order Deadline:</strong>
                     <p t-field="o.date_order" t-options="{'date_only': 'true'}" class="m-0"/>
                 </div>
-                <div t-if="o.date_planned" class="col-2 bm-2">
+                <div t-if="lines_with_arrival_date and not display_arrival_column" class="col-3 mb-2">
                     <strong>Expected Arrival:</strong>
-                    <p t-field="o.date_planned" t-options="{'date_only': 'true'}" class="m-0"/>
+                    <p t-field="lines_with_arrival_date[0].date_planned" t-options="{'date_only': 'true'}" class="m-0"/>
                 </div>
-                <div t-if="o.incoterm_id" class="col-2 bm-2">
+                <div t-if="o.incoterm_id" class="col-2 mb-2">
                     <strong>Incoterm:</strong>
-                    <p t-if="o.incoterm_location">
+                    <p t-if="o.incoterm_location" class="m-0">
                         <span t-field="o.incoterm_id.code"/> <br/>
                         <span t-field="o.incoterm_location"/>
                     </p>
@@ -57,23 +63,47 @@
 
             <table class="o_has_total_table table o_main_table table-borderless">
                 <thead style="display: table-row-group">
+                    <!-- Count the columns actually rendered, so the section rows still span them when a column is removed (e.g. by Studio) -->
+                    <t t-set="colspan_count" t-value="0"/>
                     <tr>
-                        <th name="th_description" class="text-start"><strong>Description</strong></th>
-                        <th name="th_quantity" class="text-end"><strong>Qty</strong></th>
-                        <th name="th_price_unit" class="text-end"><strong>Unit Price</strong></th>
-                        <th name="th_discount" class="text-end"><strong>Disc.</strong></th>
-                        <th name="th_taxes" class="text-end"><strong>Taxes</strong></th>
+                        <th name="th_description" class="text-start">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Description</strong>
+                        </th>
+                        <th t-if="display_arrival_column" name="th_expected_arrival" class="text-center">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Expected Arrival</strong>
+                        </th>
+                        <th name="th_quantity" class="text-end">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Qty</strong>
+                        </th>
+                        <th name="th_price_unit" class="text-end">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Unit Price</strong>
+                        </th>
+                        <th t-if="display_discount_column" name="th_discount" class="text-end">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Disc.</strong>
+                        </th>
+                        <th t-if="display_taxes_column" name="th_taxes" class="text-end">
+                            <t t-set="colspan_count" t-value="colspan_count + 1"/>
+                            <strong>Taxes</strong>
+                        </th>
                         <th name="th_subtotal" class="text-end">
                             <strong>Amount</strong>
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <t t-foreach="o.order_line.filtered(lambda l: l.display_type or l.product_qty != 0)" t-as="line">
+                    <t t-foreach="lines_to_report" t-as="line">
                         <tr t-att-class="'fw-bolder o_line_section' if line.display_type == 'line_section' else 'fw-bold o_line_subsection' if line.display_type == 'line_subsection' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
                             <t t-if="not line.display_type">
                                 <td id="product" class="text-start">
                                     <span t-field="line.label"/>
+                                </td>
+                                <td t-if="display_arrival_column" class="text-center">
+                                    <span t-field="line.date_planned" t-options="{'date_only': 'true'}"/>
                                 </td>
                                 <td class="text-end">
                                     <span t-field="line.product_qty"/>
@@ -84,12 +114,13 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <span t-field="line.price_unit"/>
+                                    <span t-if="line.discount &lt; 0" t-field="line.price_unit_discounted"/>
+                                    <span t-else="" t-field="line.price_unit"/>
                                 </td>
-                                <td class="text-end">
-                                    <span class="text-align-bottom"><span t-field="line.discount"/>%</span>
+                                <td t-if="display_discount_column" class="text-end">
+                                    <span t-if="line.discount > 0" class="text-align-bottom"><span t-field="line.discount"/>%</span>
                                 </td>
-                                <td class="text-end">
+                                <td t-if="display_taxes_column" class="text-end">
                                     <span t-out="', '.join(tax.tax_label for tax in line.tax_ids if tax.tax_label)"/>
                                 </td>
                                 <td class="text-end">
@@ -98,7 +129,7 @@
                                 </td>
                             </t>
                             <t t-if="line.display_type in ('line_section', 'line_subsection')">
-                                <td colspan="5" id="section">
+                                <td t-att-colspan="colspan_count" id="section">
                                     <span t-field="line.name"/>
                                 </td>
                                 <td class="text-end">

@@ -25,9 +25,10 @@
                     <td>Order Deadline:</td>
                     <td><t t-out="o.date_order" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                 </tr>
-                <tr t-if="o.date_planned">
-                    <td>Expected Arrival:</td>
-                    <td><t t-out="o.date_planned" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
+                <tr t-if="lines_with_arrival_date and not display_arrival_column">
+                    <td t-if="din5008_rfq_report">Requested Arrival:</td>
+                    <td t-else="">Expected Arrival:</td>
+                    <td><t t-out="lines_with_arrival_date[0].date_planned" t-options="{'widget': 'date', 'format': 'dd.MM.yyyy'}"/></td>
                 </tr>
                 <tr t-if="o.incoterm_id">
                     <td>Incoterm:</td>
@@ -71,7 +72,7 @@
     <template id="report_purchasequotation_document" inherit_id="purchase.report_purchasequotation_document">
         <xpath expr="//t[@t-set='address']" position="after">
             <t t-set="din5008_document_information">
-                <t t-call="l10n_din5008_purchase.report_common_purchase_din5008_template_document_information"/>
+                <t t-call="l10n_din5008_purchase.report_common_purchase_din5008_template_document_information" din5008_rfq_report="True"/>
             </t>
             <t t-set="din5008_address_block">
                 <t t-call="l10n_din5008_purchase.report_common_purchase_din5008_template_address_block"/>
