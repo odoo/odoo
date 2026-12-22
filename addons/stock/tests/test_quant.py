@@ -445,6 +445,38 @@ class StockQuant(TransactionCase):
         self.assertEqual(self.env['stock.quant']._get_available_quantity(self.product, self.stock_location), 10.0)
         self.assertEqual(len(self.gather_relevant(self.product, self.stock_location)), 1)
 
+    def test_get_reserved_quantity_multicompany_children_locations(self):
+        """ stock.pickings where the selected location has children locations belonging exclusively
+        to different companies can contain stock move lines containing stock from other companies.
+        This is not practical and eventually leads to access rights errors in pages such as physical inventory
+        """
+
+        # create a parent location accessible to all companies, with a child visible only to the other company
+        other_company = self.env['res.company'].create({
+            'name': 'Company 2',
+        })
+        parent_location = self.env['stock.location'].create({
+            'name': 'Parent location',
+            'usage': 'internal',
+            'company_id': False
+        })
+        child_location = self.env['stock.location'].create({
+            'name': 'Child other location',
+            'usage': 'internal',
+            'company_id': other_company.id,
+            'location_id': parent_location.id
+        })
+
+        self.env['stock.quant'].create({
+            'product_id': self.product.id,
+            'location_id': child_location.id,
+            'quantity': 10.0,
+        })
+
+        self.assertFalse(self.env['stock.quant']._get_reserve_quantity(self.product, parent_location, 5.0))
+        reserved = self.env['stock.quant'].with_company(other_company)._get_reserve_quantity(self.product, parent_location, 5.0)
+        self.assertEqual([(q.location_id, qty) for q, qty in reserved], [(child_location, 5.0)])
+
     def test_action_done_1(self):
         pack_location = self.env.ref('stock.location_pack_zone')
         pack_location.active = True
