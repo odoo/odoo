@@ -169,5 +169,6 @@ class TestPoSSaleReport(TestPoSCommon, TestPointOfSaleHttpCommon):
         self.assertFalse(refund_order.lines.sale_order_line_id)
 
         get_pos_order_with_so(sale_order)
+        self.env.flush_all()
         reports = self.env['sale.report'].sudo().search([('product_id', '=', self.product0.id)])
         self.assertEqual(sum(reports.mapped('product_uom_qty')), 1)
