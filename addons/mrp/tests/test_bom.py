@@ -2250,8 +2250,40 @@ class TestBoM(TestMrpCommon):
             for i, record in enumerate(boms[0] | boms[1] | boms[5] | boms[3] | boms[2] | boms[4]):
                 record.write({'sequence': i})
 
+    def test_cycle_on_bom_archive(self):
+        """
+        Five BoMs, created one by one:
+            A -> D (sequence 1)
+            A -> B (sequence 2)
+            E -> A
+            C -> E
+            B -> C
+        A -> D is the main BoM of A, so there is no cycle. Archiving it makes
+        A -> B the main BoM of A, which creates a cycle: A -> B -> C -> E -> A
+        """
+        product_A, product_B, product_C, product_D, product_E = self.env['product.product'].create([{
+            'name': name,
+        } for name in 'ABCDE'])
+        boms = self.env['mrp.bom']
+        for sequence, (finished, compo) in enumerate([
+            (product_A, product_D),
+            (product_A, product_B),
+            (product_E, product_A),
+            (product_C, product_E),
+            (product_B, product_C),
+        ]):
+            boms |= self.env['mrp.bom'].create({
+                'product_tmpl_id': finished.product_tmpl_id.id,
+                'sequence': sequence,
+                'bom_line_ids': [Command.create({'product_id': compo.id})],
+            })
+
+        with self.assertRaises(exceptions.ValidationError):
+            boms[0].action_archive()
+
     def test_cycle_on_legit_apply_variants(self):
-        """ Should not raise anything """
+        """ A cycle through an apply-on-variant line only exists for the variant
+        on which the line is applied. """
         self.env['mrp.bom'].create({
             'product_tmpl_id': self.product_7_template.id,
             'product_uom_id': self.product_7_template.uom_id.id,
@@ -2263,6 +2295,11 @@ class TestBoM(TestMrpCommon):
                     'product_qty': 1.0
                 }),
                 (0, 0, {
+                    'product_id': self.product_3.id,
+                    'product_qty': 1.0,
+                    'bom_product_template_attribute_value_ids': [(4, self.product_7_attr1_v2.id)]
+                }),
+                (0, 0, {
                     'product_id': self.product_2.id,
                     'product_qty': 1.0,
                     'bom_product_template_attribute_value_ids': [(4, self.product_7_attr1_v2.id)]
@@ -2270,7 +2307,7 @@ class TestBoM(TestMrpCommon):
             ],
         })
 
-        self.env['mrp.bom'].create({
+        bom = self.env['mrp.bom'].create({
             'product_tmpl_id': self.product_2.product_tmpl_id.id,
             'product_uom_id': self.product_2.uom_id.id,
             'product_qty': 1.0,
@@ -2279,6 +2316,9 @@ class TestBoM(TestMrpCommon):
                 (0, 0, {'product_id': self.product_7_1.id, 'product_qty': 1.0}),
             ],
         })
+
+        with self.assertRaises(exceptions.ValidationError):
+            bom.bom_line_ids = [Command.update(bom.bom_line_ids.id, {'product_id': self.product_7_2.id})]
 
     def test_component_when_bom_change(self):
         """
