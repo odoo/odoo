@@ -19,6 +19,8 @@ from odoo.tools import convert, float_compare, float_is_zero, format_datetime
 from odoo.tools.date_utils import date_range, float_to_time, time_to_float
 from odoo.tools.intervals import Intervals
 
+from odoo.addons.resource.models.utils import TOLERANCE_DIGITS
+
 _logger = logging.getLogger(__name__)
 
 
@@ -265,7 +267,12 @@ class HrAttendance(models.Model):
         for attendance in self:
             overtime = attendance.worked_hours - attendance.expected_hours
             tolerance = attendance.employee_id.company_id.attendance_validation_tolerance / 60
-            if attendance.state == 'refused' or not attendance.check_out or abs(overtime) <= tolerance:
+            # 3h20 then 4h55 for a day of 8 hours are 0.2500000000000009 hour over, within a tolerance of 15 minutes
+            if (
+                attendance.state == 'refused'
+                or not attendance.check_out
+                or float_compare(abs(overtime), tolerance, precision_digits=TOLERANCE_DIGITS) <= 0
+            ):
                 overtime = 0.0
             attendance.overtime_hours = overtime
 

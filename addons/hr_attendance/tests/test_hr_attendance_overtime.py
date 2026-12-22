@@ -180,6 +180,23 @@ class TestAttendanceOvertime(TransactionCase):
                 attendance = self._create(check_in, check_out, break_duration=break_duration)
                 self.assertAlmostEqual(attendance.overtime_hours, overtime, places=4)
 
+    def test_overtime_within_the_tolerance(self):
+        # the afternoon expects the hours the morning left: 4h55 for 8h - 3h20 are 0.2500000000000009 hour over, and
+        # 3h50 for 8h - 4h10 are 4.4e-16 hour over
+        cases = [
+            # tolerance in minutes, day, end of the morning, start of the afternoon, overtime
+            (15, 8, (11, 20), (12, 5), 0.0),  # 8h15, the tolerance of 15 minutes
+            (15, 10, (11, 20), (12, 4), 16 / 60),  # 8h16
+            (0, 9, (12, 10), (13, 10), 0.0),  # 8h
+        ]
+        for tolerance, day, morning_end, afternoon_start, overtime in cases:
+            with self.subTest(tolerance=tolerance, day=day):
+                self.env.company.attendance_validation_tolerance = tolerance
+                self._create(datetime(2026, 6, day, 8, 0), datetime(2026, 6, day, *morning_end))
+                afternoon = self._create(datetime(2026, 6, day, *afternoon_start), datetime(2026, 6, day, 17, 0))
+                self.assertAlmostEqual(afternoon.overtime_hours, overtime, places=4)
+                self.assertEqual(afternoon.has_issue, bool(overtime))
+
     def test_attendance_reviewed_at_once(self):
         officer = new_test_user(self.env, login='attendance_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
         self.employee.attendance_manager_id = officer
