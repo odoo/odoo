@@ -1057,6 +1057,48 @@ test("no search items created for search panel sections", async () => {
     expect(sanitizeSearchItems(model)).toEqual([]);
 });
 
+test("exportState() only keeps the search panel selection and restoring reloads the values", async () => {
+    const searchViewArch = `
+        <search>
+            <searchpanel>
+                <field name="company_id"/>
+                <field name="company_ids" select="multi"/>
+            </searchpanel>
+        </search>
+    `;
+    const model = await createSearchModel(
+        { searchViewArch, resModel: "partner" },
+        { viewType: "kanban" }
+    );
+    await model.sectionsPromise;
+    const [categorySection, filterSection] = model.getSections();
+    model.toggleCategoryValue(categorySection.id, 5);
+    model.toggleFilterValues(filterSection.id, [3]);
+    await model.sectionsPromise;
+
+    const state = JSON.parse(JSON.stringify(model.exportState()));
+    const [[, exportedCategory], [, exportedFilter]] = state.sections;
+    expect(exportedCategory.values.map(([id]) => id)).toEqual([false]);
+    expect(exportedCategory.activeValueId).toBe(5);
+    expect(exportedFilter.values.map(([id]) => id)).toEqual([3]);
+    expect(state.searchPanelInfo.loaded).toBe(false);
+
+    const restoredModel = await createSearchModel(
+        {
+            searchViewArch,
+            resModel: "partner",
+            globalState: { searchModel: JSON.stringify(state) },
+        },
+        { viewType: "kanban" }
+    );
+    const [restoredCategory, restoredFilter] = restoredModel.getSections();
+    expect(restoredCategory.activeValueId).toBe(5);
+    expect(restoredCategory.values.size).toBeGreaterThan(1);
+    expect(
+        [...restoredFilter.values].filter(([, value]) => value.checked).map(([id]) => id)
+    ).toEqual([3]);
+});
+
 test("a field of type 'properties' should not be accepted as a search_default", async () => {
     const searchViewArch = `
         <search>
