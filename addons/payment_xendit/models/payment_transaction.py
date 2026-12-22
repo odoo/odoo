@@ -211,6 +211,9 @@ class PaymentTransaction(models.Model):
             ],
             "currency": self.currency_id.name,
         }
+        if self.partner_lang:
+            # Xendit expects an ISO 639-1 code and defaults to English
+            payload["locale"] = self.partner_lang.split("_")[0]
         if partner_first_name and partner_last_name:
             payload["customer"]["individual_detail"]["surname"] = partner_last_name
         # The channels available depend on the merchant's country, not the customer's.
