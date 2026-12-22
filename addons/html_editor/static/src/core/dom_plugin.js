@@ -739,7 +739,11 @@ export class DomPlugin extends Plugin {
                 isPhrasingContent(block) ||
                 block.nodeName === "BLOCKQUOTE"
             ) {
-                if (newCandidate.matches(baseContainerGlobalSelector) && isListItemElement(block)) {
+                if (
+                    !extraClass &&
+                    newCandidate.matches(baseContainerGlobalSelector) &&
+                    isListItemElement(block)
+                ) {
                     continue;
                 }
                 const params = { block, newEl, tagName, cursors };
