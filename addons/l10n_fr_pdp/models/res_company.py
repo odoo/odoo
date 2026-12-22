@@ -99,6 +99,12 @@ class ResCompany(models.Model):
             return self.env._("the Approved Platform")
         return super()._get_einvoicing_network_name()
 
+    def _get_einvoicing_tax_authority_name(self):
+        self.ensure_one()
+        if self._l10n_fr_pdp_uses_french_terminology():
+            return self.env._("the PPF")
+        return super()._get_einvoicing_tax_authority_name()
+
     def _get_einvoicing_identifier_name(self):
         self.ensure_one()
         if self._l10n_fr_pdp_uses_french_terminology():
