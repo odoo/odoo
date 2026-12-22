@@ -1437,6 +1437,7 @@ class MailThread(models.AbstractModel):
             alternative = False
             mixed = False
             html = u''
+            body_fragments = []
             for part in message.walk():
                 if part.get_content_type() == 'binary/octet-stream':
                     _logger.warning("Message containing an unexpected Content-Type 'binary/octet-stream', assuming 'application/octet-stream'")
@@ -1474,9 +1475,8 @@ class MailThread(models.AbstractModel):
                     attachments.append(self._Attachment(filename or 'attachment', content, info))
                     continue
                 # 2) text/plain -> <pre/>
-                if part.get_content_type() == 'text/plain' and (not alternative or not body):
-                    body = tools.append_content_to_html(body, tools.ustr(content,
-                                                                         encoding, errors='replace'), preserve=True)
+                if part.get_content_type() == 'text/plain' and (not alternative or not body_fragments):
+                    body_fragments.append(tools.append_content_to_html('', tools.ustr(content, encoding, errors='replace'), preserve=True))
                 # 3) text/html -> raw
                 elif part.get_content_type() == 'text/html':
                     # mutlipart/alternative have one text and a html part, keep only the second
@@ -1484,14 +1484,32 @@ class MailThread(models.AbstractModel):
                     append_content = not alternative or (html and mixed)
                     html = tools.ustr(content, encoding, errors='replace')
                     if not append_content:
-                        body = html
+                        body_fragments = []
+                        body_fragment = html
                     else:
-                        body = tools.append_content_to_html(body, html, plaintext=False)
+                        body_fragment = tools.append_content_to_html('', html, plaintext=False)
+                        if body_fragments:
+                            # neutral wrapper, dropped by the sanitize unless it has to isolate a quote
+                            body_fragment = '<div>%s</div>' % body_fragment
                     # we only strip_classes here everything else will be done in by html field of mail.message
-                    body = tools.html_sanitize(body, sanitize_tags=False, strip_classes=True)
+                    body_fragment = tools.html_sanitize(body_fragment, sanitize_tags=False, strip_classes=True)
+                    if body_fragments and body_fragment.startswith('<div data-o-mail-quote="1"'):
+                        # the wrapper itself is a signature: its parent is folded too when storing the body
+                        body_fragment = Markup('<div>%s</div>') % body_fragment
+                    if body_fragment:
+                        body_fragments.append(body_fragment)
+                    else:
+                        # keep a Markup even if all the parts are empty
+                        body = Markup('')
                 # 4) Anything else -> attachment
                 else:
                     attachments.append(self._Attachment(filename or 'attachment', content, info))
+
+            # join only once: processing the whole body for each part is quadratic
+            if body_fragments:
+                body = body_fragments[0]
+            if len(body_fragments) > 1:
+                body = tools.append_content_to_html(body, ''.join(body_fragments[1:]), plaintext=False)
 
         return self._message_parse_extract_payload_postprocess(message, {'body': body, 'attachments': attachments})
 
