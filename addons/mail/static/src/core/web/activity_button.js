@@ -6,54 +6,35 @@ import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { Record } from "@web/model/relational_model/record";
 
+const ACTIVITY_STATE_COLORS = {
+    overdue: "danger",
+    today: "warning",
+    planned: "success",
+};
+
 export class ActivityButton extends Component {
     static template = "mail.ActivityButton";
 
     buttonRef = signal.ref();
+    isOpen = signal(false);
 
     setup() {
         super.setup();
-        this.props = useProps({ record: types.instanceOf(Record) });
-        this.popover = usePopover(ActivityListPopover, { position: "bottom-start" });
-        this.defaultActivityStateClass = "text-muted";
-        this.defaultActivityDecorationClass = "btn-link text-dark";
+        this.props = useProps({
+            record: types.instanceOf(Record),
+            buttonClasses: types.string().optional(),
+        });
+        this.popover = usePopover(ActivityListPopover, {
+            position: "bottom-start",
+            onClose: () => this.isOpen.set(false),
+        });
+        this.defaultActivityDecorationClass = "btn-light";
     }
 
-    get buttonClass() {
-        const classes = [];
-        const { activity_ids, activity_state, activity_exception_decoration } =
-            this.props.record.data;
-        switch (activity_state) {
-            case "overdue":
-                classes.push("text-danger");
-                break;
-            case "today":
-                classes.push("text-warning");
-                break;
-            case "planned":
-                classes.push("text-success");
-                break;
-            default:
-                if (this.defaultActivityStateClass) {
-                    classes.push(this.activityStateClass);
-                }
-                break;
-        }
-        switch (activity_exception_decoration) {
-            case "warning":
-                classes.push("text-warning");
-                break;
-            case "danger":
-                classes.push("text-danger");
-                break;
-            default: {
-                if (!activity_ids.records.length) {
-                    classes.push(this.defaultActivityDecorationClass);
-                }
-                break;
-            }
-        }
-        return classes.join(" ");
+    get btnContextualClass() {
+        const { activity_state, activity_exception_decoration } = this.props.record.data;
+        const color = activity_exception_decoration || ACTIVITY_STATE_COLORS[activity_state];
+        return color ? `o_status o_status_${color}` : this.defaultActivityDecorationClass;
     }
 
     get buttonIcon() {
@@ -65,17 +46,33 @@ export class ActivityButton extends Component {
         }
     }
 
+    getMostUrgentActivityCount() {
+        const { activity_ids, activity_state } = this.props.record.data;
+        const mostUrgentActivities = activity_ids.records.filter(
+            (activity) => activity.data.state === activity_state
+        );
+        return mostUrgentActivities.length;
+    }
+
+    /** Number of activities in a less urgent state than the most urgent one. */
+    getOtherActivityCount() {
+        return this.props.record.data.activity_ids.count - this.getMostUrgentActivityCount();
+    }
+
     get title() {
         if (this.props.record.data.activity_exception_decoration) {
             return _t("Warning");
         }
-        if (this.props.record.data.activity_summary) {
-            return this.props.record.data.activity_summary;
+        const { activity_summary, activity_type_id } = this.props.record.data;
+        const name = activity_summary || activity_type_id?.display_name;
+        if (!name) {
+            return _t("Show activities");
         }
-        if (this.props.record.data.activity_type_id) {
-            return this.props.record.data.activity_type_id.display_name;
+        const otherCount = this.props.record.data.activity_ids.count - 1;
+        if (otherCount > 0) {
+            return _t("%(name)s and %(count)s more", { name, count: otherCount });
         }
-        return _t("Show activities");
+        return name;
     }
 
     async onClick() {
@@ -100,6 +97,7 @@ export class ActivityButton extends Component {
                 resIds,
                 resModel: this.props.record.resModel,
             });
+            this.isOpen.set(true);
         }
     }
 

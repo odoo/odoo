@@ -88,6 +88,12 @@ export class KanbanRecord extends CardRenderer {
         this.longTouchTimer = null;
         this.touchStartMs = 0;
         this.showMenu = this.constructor.MENU_ATTRIBUTE in this.templates;
+        const menuCallSelector = `t[t-call="${this.constructor.MENU_ATTRIBUTE}"]`;
+        this.isMenuInCard =
+            this.showMenu &&
+            Object.values(this.props.archInfo.templateDocs).some((doc) =>
+                doc.querySelector(menuCallSelector)
+            );
 
         // In selection mode, the card is the only Tab stop: Tab and the arrow
         // keys then focus the same element.

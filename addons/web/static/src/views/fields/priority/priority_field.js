@@ -1,18 +1,27 @@
 import { useCommand } from "@web/core/commands/command_hook";
+import { Dropdown } from "@web/core/dropdown/dropdown";
+import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
+import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "../standard_field_props";
 
 import { Component, proxy, t, useProps } from "@odoo/owl";
 
 export class PriorityField extends Component {
     static template = "web.PriorityField";
+    static components = {
+        Dropdown,
+        DropdownItem,
+    };
     props = useProps({
         ...standardFieldProps,
         withCommand: t.boolean().optional(),
+        isFormView: t.boolean().optional(),
     });
 
     setup() {
+        this.ui = useService("ui");
         this.state = proxy({
             index: -1,
         });
@@ -58,6 +67,9 @@ export class PriorityField extends Component {
             ? this.state.index
             : this.options.findIndex((o) => o[0] === this.props.record.data[this.props.name]);
     }
+    get colorClass() {
+        return this.index > 0 ? `o_priority_lvl_${this.index}` : "";
+    }
 
     getTooltip(value, label) {
         if (!this.tooltipLabel || this.tooltipLabel === label) {
@@ -97,6 +109,7 @@ export const priorityField = {
     extractProps({ viewType }, dynamicInfo) {
         return {
             withCommand: viewType === "form",
+            isFormView: viewType === "form",
             readonly: dynamicInfo.readonly,
         };
     },

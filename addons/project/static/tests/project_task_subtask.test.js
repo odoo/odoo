@@ -212,7 +212,7 @@ test("project.task (kanban): check closed subtask count update", async () => {
     const inProgressStatesSelector = `
         .subtask_list
         .o_field_widget.o_field_project_task_state_selection.subtask_state_widget_col
-        [title="In Progress"] .o_status:not(.o_status_green,.o_status_bubble)
+        [data-tooltip="In Progress"] .o_status:not(.o_status_success,.o_status_bubble)
     `;
     expect(inProgressStatesSelector).toHaveCount(1, {
         message: "The state of the subtask should be in progress",
@@ -244,7 +244,7 @@ test("project.task (kanban): closed subtask stays visible until the parent task 
     expect(".subtask_list_row").toHaveCount(3, {
         message: "The subtask closed from the card should stay in the list",
     });
-    expect(".subtask_list_row:contains('Task 7 (Project 1)') .subtask_name_col").toHaveClass("opacity-50", {
+    expect(".subtask_list_row:contains('Task 7 (Project 1)')").toHaveClass("opacity-50", {
         message: "The closed subtask should be greyed out",
     });
 
