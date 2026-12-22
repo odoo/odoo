@@ -127,8 +127,13 @@ class LoyaltyReward(models.Model):
         help="These are the products that can be claimed with this rule.",
         comodel_name="product.product",
         compute="_compute_multi_product",
-    )  # TODO(loti): do we really need this field? Can't it be computed "on the go" (same as
-    # discount products and rule products).
+        # Unlike discount products (a plain `_get_discount_product_domain()` method, only ever
+        # consumed from Python), this genuinely needs to be a field: it's read from view
+        # expressions (`required=`/`ui_domain=` in loyalty_reward_views.xml and the reward
+        # wizard), an ORM search domain (`reward_product_ids.active` in sale_order.py), the
+        # `@api.depends()` of sibling computed fields, and directly off already-loaded record
+        # data in the POS JS client - none of which can call an arbitrary Python method.
+    )
     reward_product_qty = fields.Integer(default=1)
 
     required_points = fields.Float(string="Points needed", default=1)
