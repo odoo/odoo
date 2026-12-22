@@ -109,12 +109,22 @@ class LoyaltyProgram(models.Model):
         ],
         required=True,
         default="promotion",
-    )  # TODO(loti): should this really be a model field? Or simply used to initialize some fields?
-    # Because no matter the type, you can still do whatever in the rules and rewards. It seems like
-    # this only constrains `applies_on` and `trigger`.
-    # TODO(loti): gift cards and eWallets might be better off in a separate model.
-    # TODO(loti): it seems weird that all programs use points and loyalty cards. It's probably
-    # possible to do without for some
+    )
+    # NOTE: investigated whether this should be a separate model for gift_card/ewallet instead of
+    # a field. Against: of this model's ~27 fields, only `payment_program_discount_product_id` is
+    # gift_card/ewallet-specific - a split would duplicate most of the schema. The split is
+    # already cleanly expressed via `is_payment_program`, which is the established discriminator
+    # used throughout sale_loyalty/pos_loyalty (Python and JS alike). `program_type` itself is
+    # also a genuine runtime field, not just a creation-time initializer: it's read well past
+    # creation (point/reward computation, view visibility) and locked (`readonly="coupon_count !=
+    # 0"`) once a program has real coupons, which wouldn't make sense for a one-shot input.
+    #
+    # One real gap found, deliberately left unaddressed for now: coupon/card creation in
+    # `_update_applied_programs` doesn't condition on program_type, so a one-shot,
+    # non-nominative "promotion" program still gets a real `loyalty.card` row created to hold its
+    # single point entry. That card is only deleted if the program later becomes inapplicable
+    # again; if it stays applied, it persists indefinitely as a per-order artifact that's never
+    # shown to anyone and never reused - unlike an actual reusable gift card/ewallet/loyalty card.
     date_from = fields.Date(
         string="Start Date",
         help="The start date is included in the validity period of this program",
