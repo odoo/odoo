@@ -345,249 +345,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.main_pos_config2.with_user(self.pos_user).open_ui()
         self.start_pos_tour("PosLoyaltySpecificProductDiscountWithGlobalDiscount", pos_config=self.main_pos_config2)
 
-    def test_gift_card_program(self):
-        """
-        Test for gift card program.
-        """
-        # Ensure Gift Card product is displayed in the PoS session when the selected category is enabled in the configuration.
-        self.main_pos_config.current_session_id.close_session_from_ui()
-        pos_category = self.env['pos.category'].search([], limit=1)
-        self.main_pos_config.write({
-            'limit_categories': True,
-            'iface_available_categ_ids': [(6, 0, [pos_category.id])],
-        })
-        self.whiteboard_pen.write({'pos_categ_ids': [(6, 0, [pos_category.id])]})
-        self.main_pos_config.open_ui()
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the gift_card_product_50 because it's shared among new gift card programs.
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-        # Create gift card program
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        # Run the tour to create a gift card
-        self.start_pos_tour("GiftCardProgramTour1")
-        # Check that gift cards are created
-        self.assertEqual(len(gift_card_program.coupon_ids), 1)
-        gift_card_creation_history = self.env['loyalty.history'].search([('card_id', '=', gift_card_program.coupon_ids.id)])
-        self.assertEqual(gift_card_creation_history.issued, 50.0, "The gift card should have 50 points issued.")
-        # Change the code to 044123456 so that we can use it in the next tour.
-        # Make sure it starts with 044 because it's the prefix of the loyalty cards.
-        gift_card_program.coupon_ids.code = '044123456'
-        # Run the tour to use the gift card
-        self.start_pos_tour("GiftCardProgramTour2")
-        # Check that gift cards are used (Whiteboard Pen price is 1.20)
-        self.assertEqual(gift_card_program.coupon_ids.points, 46.8)
-        loyalty_history = self.env['loyalty.history'].search([('card_id', '=', gift_card_program.coupon_ids.id), ('id', '!=', gift_card_creation_history.id)])
-        self.assertEqual(loyalty_history.used, 3.2)
-
-    def test_gift_card_two_cards_same_program(self):
-        """Paying one order with two gift cards of the same program must keep both
-        payment lines and debit each card its own amount."""
-        LoyaltyProgram = self.env['loyalty.program']
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        card_1, card_2 = self.env['loyalty.card'].create([
-            {'program_id': gift_card_program.id, 'code': '044111111'},
-            {'program_id': gift_card_program.id, 'code': '044222222'},
-        ])
-        card_1._adjust_points({card_1: 20}, "Initial balance")
-        card_2._adjust_points({card_2: 15}, "Initial balance")
-        self.main_pos_config.open_ui()
-        self.start_pos_tour("GiftCardProgramTwoCardsTour")
-
-        card_1.invalidate_recordset()
-        card_2.invalidate_recordset()
-        self.assertEqual(card_1.points, 0, "The first card should be fully spent")
-        self.assertEqual(card_2.points, 0, "The second card should be fully spent")
-        self.assertEqual(sum(card_1.history_ids.mapped('used')), 20)
-        self.assertEqual(sum(card_2.history_ids.mapped('used')), 15)
-
-    def test_ewallet_program(self):
-        """
-        Test for ewallet program.
-        - Collect points in EWalletProgramTour1.
-        - Use points in EWalletProgramTour2.
-        """
-        # Ensure eWallet product is displayed in the PoS session when the selected category is enabled in the configuration.
-        self.main_pos_config.current_session_id.close_session_from_ui()
-        pos_category = self.env['pos.category'].search([], limit=1)
-        self.main_pos_config.write({
-            'limit_categories': True,
-            'iface_available_categ_ids': [(6, 0, [pos_category.id])],
-        })
-        self.whiteboard_pen.write({'pos_categ_ids': [(6, 0, [pos_category.id])]})
-        self.main_pos_config.open_ui()
-
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the ewallet_product_50 because it's shared among new ewallet programs.
-        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.write({'active': True})
-        # Create ewallet program
-        ewallet_program = self.create_programs([('arbitrary_name', 'ewallet')])['arbitrary_name']
-        # Create test partners
-        partner_aaa = self.env['res.partner'].create({'name': 'AAAAAAA'})
-        partner_bbb = self.env['res.partner'].create({'name': 'BBBBBBB'})
-        # Run the tour to topup ewallets.
-        self.start_pos_tour("EWalletProgramTour1")
-        # Check that ewallets are created for partner_aaa.
-        ewallet_aaa = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id), ('program_id', '=', ewallet_program.id)])
-        self.assertEqual(len(ewallet_aaa), 1)
-        self.assertAlmostEqual(ewallet_aaa.points, 50, places=2)
-        # Check that ewallets are created for partner_bbb.
-        ewallet_bbb = self.env['loyalty.card'].search([('partner_id', '=', partner_bbb.id), ('program_id', '=', ewallet_program.id)])
-        self.assertEqual(len(ewallet_bbb), 1)
-        self.assertAlmostEqual(ewallet_bbb.points, 10, places=2)
-        self.desk_pad.write({'pos_categ_ids': [(6, 0, [pos_category.id])]})
-        # Run the tour consume ewallets.
-        self.start_pos_tour("EWalletProgramTour2")
-        # Check that ewallets are consumed for partner_aaa.
-        self.assertAlmostEqual(ewallet_aaa.points, 0, places=2)
-        # Check final balance after consumption and refund eWallet for partner_bbb.
-        self.assertAlmostEqual(ewallet_bbb.points, 20, places=2)
-
-    def test_ewallet_refund_credit_note_line_quantity(self):
-        """Reproduce: sell+invoice product, refund order, use eWallet refund payment.
-        The generated credit note must keep refunded product quantity positive."""
-        LoyaltyProgram = self.env['loyalty.program']
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.write({'active': True})
-        self.create_programs([('arbitrary_name', 'ewallet')])
-        partner_aaa = self.env['res.partner'].create({'name': 'Ewal'})
-
-        self.start_pos_tour("EWalletRefundCreditNoteQtyTour")
-
-        refund_orders = self.main_pos_config.current_session_id.order_ids.filtered(
-            lambda o: o.partner_id == partner_aaa and o.refunded_order_id and o.account_move and o.account_move.move_type == 'out_refund'
-        )
-        self.assertEqual(len(refund_orders), 1, "A single invoiced refund order should be created.")
-
-        refund_order = refund_orders[0]
-        refunded_product_line = refund_order.lines.filtered('refunded_orderline_id')[:1]
-        self.assertTrue(refunded_product_line, "Refund order should contain a refunded product line.")
-
-        invoice_product_line = refund_order.account_move.invoice_line_ids.filtered(
-            lambda l: l.product_id == refunded_product_line.product_id,
-        )
-        self.assertTrue(invoice_product_line, "Credit note should contain the refunded product line.")
-        self.assertEqual(invoice_product_line[:1].quantity, 1, "Refunded product quantity on credit note must be positive (1).")
-
-    def test_multiple_gift_wallet_programs(self):
-        """
-        Test for multiple gift_card and ewallet programs.
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the gift_card_product_50 and ewallet_product_50 because they're shared among new programs.
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.write({'active': True})
-        # Create programs
-        programs = self.create_programs([
-            ('gift_card_1', 'gift_card'),
-            ('gift_card_2', 'gift_card'),
-            ('ewallet_1', 'ewallet'),
-            ('ewallet_2', 'ewallet')
-        ])
-        # Create test partners
-        partner_aaa = self.env['res.partner'].create({'name': 'AAAAAAA'})
-        partner_bbb = self.env['res.partner'].create({'name': 'BBBBBBB'})
-        # Run the tour to topup ewallets.
-        self.start_pos_tour("MultipleGiftWalletProgramsTour")
-        # Check the created gift cards.
-        self.assertEqual(len(programs['gift_card_1'].coupon_ids), 1)
-        self.assertAlmostEqual(programs['gift_card_1'].coupon_ids.points, 10)
-        self.assertEqual(len(programs['gift_card_2'].coupon_ids), 1)
-        self.assertAlmostEqual(programs['gift_card_2'].coupon_ids.points, 20)
-        # Check the created ewallets.
-        ewallet_1_aaa = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id), ('program_id', '=', programs['ewallet_1'].id)])
-        self.assertEqual(len(ewallet_1_aaa), 1)
-        self.assertAlmostEqual(ewallet_1_aaa.points, 18, places=2)
-        ewallet_2_aaa = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id), ('program_id', '=', programs['ewallet_2'].id)])
-        self.assertEqual(len(ewallet_2_aaa), 1)
-        self.assertAlmostEqual(ewallet_2_aaa.points, 40, places=2)
-        ewallet_1_bbb = self.env['loyalty.card'].search([('partner_id', '=', partner_bbb.id), ('program_id', '=', programs['ewallet_1'].id)])
-        self.assertEqual(len(ewallet_1_bbb), 1)
-        self.assertAlmostEqual(ewallet_1_bbb.points, 50, places=2)
-        ewallet_2_bbb = self.env['loyalty.card'].search([('partner_id', '=', partner_bbb.id), ('program_id', '=', programs['ewallet_2'].id)])
-        # Before the tour there's no card for partner B and ewallet 2
-        # During the tour the ewallet 2 is not used for partner 2 and no "points" are granted
-        # We don't create cards when there's no point and there's no history on it
-        self.assertEqual(len(ewallet_2_bbb), 0)
-
-    def test_physical_gift_card_sale(self):
-        """
-        Test that the manual gift card sold has been correctly generated.
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference and activate the gift_card_product_50
-        LoyaltyProgram.search([]).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        # Create gift card program
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-
-        # Run the tour
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "PhysicalGiftCardProgramSaleTour",
-            login="pos_user"
-        )
-
-        expected_coupons = {
-            "test-card-0000": 125,
-            "new-card-0001": 250,
-        }
-
-        # Check if the expected coupon codes are present
-        coupon_codes = {coupon.code for coupon in gift_card_program.coupon_ids}
-        for expected_code in expected_coupons:
-            self.assertIn(expected_code, coupon_codes, f"Expected coupon code '{expected_code}' not found")
-
-        # Check if the expected number of coupons are generated
-        self.assertEqual(len(gift_card_program.coupon_ids), 3, "Three coupons should be generated")
-
-        # Check if the coupon codes and points match the expected values
-        for coupon in gift_card_program.coupon_ids:
-            if coupon.code in expected_coupons:
-                self.assertEqual(coupon.points, expected_coupons[coupon.code], f"Coupon points for '{coupon.code}' should be {expected_coupons[coupon.code]}")
-            else:
-                # This is the auto-generated coupon with 50 points
-                self.assertEqual(coupon.points, 100, "Auto-generated coupon should have 100 points")
-
-        # Check if the total points of all coupons match the expected value
-        total_points = sum(coupon.points for coupon in gift_card_program.coupon_ids)
-        self.assertEqual(total_points, 475, "Total points should be 425")
-
-    def test_gift_card_code_links_to_correct_program(self):
-        """
-        Test that the manual gift card sold has been correctly generated
-        with the correct assigned code.
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference and activate the gift_card_product_50
-        LoyaltyProgram.search([]).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        # Create gift card programs
-        program1 = self.create_programs([('Gift Cards1', 'gift_card')])['Gift Cards1']
-        program2 = self.create_programs([('Gift Cards2', 'gift_card')])['Gift Cards2']
-        program3 = self.create_programs([('Gift Cards3', 'gift_card')])['Gift Cards3']
-
-        # Run the tour
-        self.start_tour(
-            "/pos/web?config_id=%d" % self.main_pos_config.id,
-            "MultiplePhysicalGiftCardProgramSaleTour",
-            login="pos_user"
-        )
-
-        self.assertTrue(len(program1.coupon_ids) == len(program2.coupon_ids) == len(program3.coupon_ids) == 1)
-        self.assertEqual(program1.coupon_ids.code, 'test-card-0000')
-        self.assertEqual(program2.coupon_ids.code, 'test-card-0001')
-        self.assertEqual(program3.coupon_ids.code, 'test-card-0002')
-
     def test_loyalty_free_product_points_sync(self):
         """Free products paid with the points of the customer's card, per unit and per money spent."""
         pen = self.whiteboard_pen.product_variant_id
@@ -654,6 +411,80 @@ class TestUi(TestPointOfSaleHttpCommon):
             free_pen(money_reward),
         ], partner=ddd)
         self.assertAlmostEqual(money_program.coupon_ids.points, 5.2)
+
+    def test_gift_card_and_ewallet_payments(self):
+        """Paying one order with two gift cards of the same program keeps both payment lines
+        and debits each card its own amount. Refunding an invoiced order to the customer's
+        eWallet keeps a positive quantity on the credit note and credits the eWallet."""
+        self.env['loyalty.program'].search([]).write({'pos_ok': False})
+        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.active = True
+        programs = self.create_programs([('gift_card', 'gift_card'), ('ewallet', 'ewallet')])
+        card_1, card_2 = self.env['loyalty.card'].create([
+            {'program_id': programs['gift_card'].id, 'code': '044111111'},
+            {'program_id': programs['gift_card'].id, 'code': '044222222'},
+        ])
+        card_1._adjust_points({card_1: 20}, "Initial balance")
+        card_2._adjust_points({card_2: 15}, "Initial balance")
+        partner_aaa = self.env['res.partner'].create({'name': 'Ewal'})
+
+        self.start_pos_tour("GiftCardAndEWalletPaymentsTour")
+
+        self.assertEqual(card_1.points, 0, "The first card should be fully spent")
+        self.assertEqual(card_2.points, 0, "The second card should be fully spent")
+        self.assertEqual(sum(card_1.history_ids.mapped('used')), 20)
+        self.assertEqual(sum(card_2.history_ids.mapped('used')), 15)
+
+        refund_orders = self.main_pos_config.current_session_id.order_ids.filtered(
+            lambda o: o.partner_id == partner_aaa and o.refunded_order_id and o.account_move and o.account_move.move_type == 'out_refund'
+        )
+        self.assertEqual(len(refund_orders), 1, "A single invoiced refund order should be created.")
+
+        refund_order = refund_orders[0]
+        refunded_product_line = refund_order.lines.filtered('refunded_orderline_id')[:1]
+        self.assertTrue(refunded_product_line, "Refund order should contain a refunded product line.")
+
+        invoice_product_line = refund_order.account_move.invoice_line_ids.filtered(
+            lambda l: l.product_id == refunded_product_line.product_id,
+        )
+        self.assertTrue(invoice_product_line, "Credit note should contain the refunded product line.")
+        self.assertEqual(invoice_product_line[:1].quantity, 1, "Refunded product quantity on credit note must be positive (1).")
+        ewallet = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id)])
+        self.assertEqual(ewallet.points, 20)
+
+    def test_gift_card_and_ewallet_programs_sales(self):
+        """Each gift card / eWallet sale credits a card of the program chosen on its line:
+        a card per gift card, with its code when given, and a card per eWallet and customer."""
+        self.env['loyalty.program'].search([]).write({'pos_ok': False})
+        programs = self.create_programs([
+            ('gift_card_1', 'gift_card'),
+            ('gift_card_2', 'gift_card'),
+            ('ewallet_1', 'ewallet'),
+            ('ewallet_2', 'ewallet'),
+        ])
+        gift_card_product = self.env.ref('loyalty.gift_card_product_50')
+        top_up_product = self.env.ref('loyalty.ewallet_product_50')
+        partner_aaa, partner_bbb = self.env['res.partner'].create([{'name': 'AAAAAAA'}, {'name': 'BBBBBBB'}])
+
+        for product, program, price, partner, code in (
+            (gift_card_product, 'gift_card_1', 10, None, None),
+            (gift_card_product, 'gift_card_1', 125, None, 'test-card-0000'),
+            (gift_card_product, 'gift_card_2', 125, None, 'test-card-0001'),
+            (top_up_product, 'ewallet_1', 30, partner_aaa, None),
+            (top_up_product, 'ewallet_2', 40, partner_aaa, None),
+            (top_up_product, 'ewallet_1', 50, partner_bbb, None),
+        ):
+            gift_card_vals = {'program_id': programs[program].id, **({'code': code} if code else {})}
+            self._sync_paid_order([self._ui_line(product, 1, price, gift_card_vals=gift_card_vals)], partner=partner)
+
+        def cards(program):
+            return sorted(
+                (card.partner_id.name or '', card.points, card.code if card.code.startswith('test-card') else '')
+                for card in programs[program].coupon_ids
+            )
+        self.assertEqual(cards('gift_card_1'), [('', 10, ''), ('', 125, 'test-card-0000')])
+        self.assertEqual(cards('gift_card_2'), [('', 125, 'test-card-0001')])
+        self.assertEqual(cards('ewallet_1'), [('AAAAAAA', 30, ''), ('BBBBBBB', 50, '')])
+        self.assertEqual(cards('ewallet_2'), [('AAAAAAA', 40, '')])
 
     def test_dont_grant_points_reward_order_lines(self):
         """
@@ -934,25 +765,6 @@ class TestUi(TestPointOfSaleHttpCommon):
             {'id': data['id'], 'points': data['points']} for data in sent_cards
         ])
 
-    def test_gift_card_program_create_with_invoice(self):
-        """
-        Test for gift card program when pos.config.gift_card_settings == 'create_set'.
-        """
-        LoyaltyProgram = self.env['loyalty.program']
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-
-        gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
-        self.env['res.partner'].create({'name': 'A Test Partner'})
-
-        self.main_pos_config.with_user(self.pos_user).open_ui()
-        self.start_tour(
-            "/pos/ui/%d" % self.main_pos_config.id,
-            "GiftCardProgramInvoice",
-            login="pos_user",
-        )
-        self.assertEqual(len(gift_card_program.coupon_ids), 1)
-
     def test_loyalty_program_with_next_order_coupon_free_product(self):
         """The earning order creates the coupon, the next one empties it."""
         self.env['loyalty.program'].search([]).write({'active': False})
@@ -1049,20 +861,25 @@ class TestUi(TestPointOfSaleHttpCommon):
         """
         This will test that all transactions made on an ewallet are registered in the loyalty history
         """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference
-        (LoyaltyProgram.search([])).write({'pos_ok': False})
-        # But activate the ewallet_product_50 because it's shared among new ewallet programs.
-        self.env.ref('loyalty.ewallet_product_50').product_tmpl_id.write({'active': True})
-        # Create ewallet program
         ewallet_program = self.create_programs([('arbitrary_name', 'ewallet')])['arbitrary_name']
-        # Create test partners
         partner_aaa = self.env['res.partner'].create({'name': 'AAAAAAA'})
-        # Run the tour to topup ewallets.
-        self.start_pos_tour("EWalletLoyaltyHistory")
-        # Check that ewallets are created for partner_aaa.
+        self._sync_paid_order([
+            self._ui_line(
+                self.env.ref('loyalty.ewallet_product_50'), 1, 50,
+                gift_card_vals={'program_id': ewallet_program.id},
+            ),
+        ], partner=partner_aaa)
         ewallet_aaa = self.env['loyalty.card'].search([('partner_id', '=', partner_aaa.id), ('program_id', '=', ewallet_program.id)])
-        loyalty_history = self.env['loyalty.history'].search([('card_id','=',ewallet_aaa.id)])
+        reward = ewallet_program.reward_ids
+        self._sync_paid_order([
+            self._ui_line(self.whiteboard_pen.product_variant_id, 2, 6),
+            self._ui_line(
+                reward.discount_line_product_id, 1, -12,
+                is_reward_line=True, reward_id=reward.id, card_id=ewallet_aaa.id,
+            ),
+        ], partner=partner_aaa)
+
+        loyalty_history = self.env['loyalty.history'].search([('card_id', '=', ewallet_aaa.id)])
         self.assertEqual(loyalty_history.mapped("issued"), [0.0, 50.0])
         self.assertEqual(loyalty_history.mapped("used"), [12.0, 0.0])
 
@@ -1127,21 +944,17 @@ class TestUi(TestPointOfSaleHttpCommon):
     def test_physical_gift_card_invoiced(self):
         """
         Test that the manual gift card sold has been generated with correct code and partner id"""
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference and activate the gift_card_product_50
-        LoyaltyProgram.search([]).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
         partner = self.env['res.partner'].create({'name': 'AABBCC Test Partner'})
-        # Create gift card program
         gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
 
-        # Run the tour
-        self.start_tour(
-            "/pos/web?config_id=%d" % self.main_pos_config.id,
-            "test_physical_gift_card_invoiced",
-            login="pos_user",
-        )
+        order = self._sync_paid_order([
+            self._ui_line(
+                self.env.ref('loyalty.gift_card_product_50'), 1, 125,
+                gift_card_vals={'program_id': gift_card_program.id, 'code': 'test-card-1234'},
+            ),
+        ], partner=partner, to_invoice=True)
 
+        self.assertTrue(order.account_move)
         self.assertEqual(len(gift_card_program.coupon_ids), 1, "Gift card not generated")
         self.assertEqual(gift_card_program.coupon_ids[0].code, "test-card-1234", "Gift card code not correct")
         self.assertEqual(gift_card_program.coupon_ids[0].partner_id, partner, "Gift card partner id not correct")
@@ -1200,8 +1013,6 @@ class TestUi(TestPointOfSaleHttpCommon):
         self.assertEqual(card.points, 100)
 
     def test_physical_gift_card(self):
-        self.env['loyalty.program'].search([]).write({'active': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
         gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
         example_order_1, example_order_2, example_order_3 = self.env['pos.order'].create([{
             'name': 'Gift Card Sold',
@@ -1262,18 +1073,64 @@ class TestUi(TestPointOfSaleHttpCommon):
         })
         gift_card_generated_but_not_sold._adjust_points({gift_card_generated_but_not_sold: 60.0}, description="Initial balance")
 
-        self.start_pos_tour("test_physical_gift_card")
+        def status(code):
+            return self.env['loyalty.card'].get_card_status(code, self.main_pos_config.id)['status']
+
+        self.assertEqual(
+            [status(code) for code in (
+                'gift_card_partner', 'gift_card_expired', 'gift_card_sold',
+                'gift_card_generated_but_not_sold', 'unknown_code',
+            )],
+            [False, False, False, True, True],
+        )
+        unsold_card = self.env['loyalty.card'].get_card_status('gift_card_generated_but_not_sold', self.main_pos_config.id)
+        self.assertEqual(unsold_card['loyalty.card'][0]['points'], 60)
+        self.assertEqual(
+            [
+                self.env['loyalty.card'].get_card_data(code, self.main_pos_config.id)['loyalty.card'][0]['_has_source_order']
+                for code in ('gift_card_valid', 'gift_card_generated_but_not_sold')
+            ],
+            [True, False],
+        )
+
+        gift_card_product = self.env.ref('loyalty.gift_card_product_50')
+        self._sync_paid_order([self._ui_line(gift_card_product, 1, 60, gift_card_vals={
+            'program_id': gift_card_program.id,
+            'code': 'gift_card_generated_but_not_sold',
+        })])
+        self.assertEqual(gift_card_generated_but_not_sold.points, 60)
+        pen = self.whiteboard_pen.product_variant_id
+        reward = gift_card_program.reward_ids
+        for card, pens in (
+            (gift_card_valid, 1),
+            (gift_card_partner, 1),
+            (gift_card_sold, 2),
+            (gift_card_generated_but_not_sold, 4),
+        ):
+            self._sync_paid_order([
+                self._ui_line(pen, pens, 3.2),
+                self._ui_line(
+                    reward.discount_line_product_id, 1, round(-3.2 * pens, 2),
+                    is_reward_line=True, reward_id=reward.id, card_id=card.id,
+                ),
+            ])
         self.assertEqual(gift_card_valid.points, 56.80)
         self.assertEqual(gift_card_sold.points, 53.60)
         self.assertEqual(gift_card_partner.points, 56.80)
         self.assertEqual(gift_card_generated_but_not_sold.points, 47.20)
         self.assertEqual(gift_card_expired.points, 60.0)
 
-        created_gift_card = self.env['loyalty.card'].search([('points', '=', 999)], order='id desc', limit=1)
-        last_order = self.env['pos.order'].search([], order='id desc', limit=1)
+        pos_man = self.env['res.partner'].search([('name', '=', 'A powerful PoS man!')])
+        order = self._sync_paid_order([self._ui_line(gift_card_product, 1, 999, gift_card_vals={
+            'program_id': gift_card_program.id,
+        })], partner=pos_man)
+        created_gift_card = gift_card_program.coupon_ids.filtered(lambda card: card.source_pos_order_id == order)
         self.assertEqual(created_gift_card.points, 999.00)
-        self.assertEqual(created_gift_card.partner_id.name, 'A powerful PoS man!')
-        self.assertEqual(created_gift_card.source_pos_order_id.id, last_order.id)
+        self.assertEqual(created_gift_card.partner_id, pos_man)
+        sent_cards = order.read_pos_data([], self.main_pos_config)['loyalty.card']
+        self.assertIn({'id': created_gift_card.id, 'points': 999}, [
+            {'id': data['id'], 'points': data['points']} for data in sent_cards
+        ])
 
     def test_min_qty_points_awarded(self):
         aa_partner = self.env['res.partner'].create({'name': 'AA Partner'})
@@ -1329,20 +1186,23 @@ class TestUi(TestPointOfSaleHttpCommon):
         """
         Test that the manual gift card sold has been correctly generated.
         """
-        LoyaltyProgram = self.env['loyalty.program']
-        # Deactivate all other programs to avoid interference and activate the gift_card_product_50
-        LoyaltyProgram.search([]).write({'pos_ok': False})
-        self.env.ref('loyalty.gift_card_product_50').product_tmpl_id.write({'active': True})
-        # Create gift card program
         gift_card_program = self.create_programs([('arbitrary_name', 'gift_card')])['arbitrary_name']
+        gift_card_product = self.env.ref('loyalty.gift_card_product_50')
 
-        # Run the tour
-        self.start_tour(
-            "/pos/web?config_id=%d" % self.main_pos_config.id,
-            "test_multiple_physical_gift_card_sale",
-            login="pos_user",
+        self._sync_paid_order([
+            self._ui_line(
+                gift_card_product, 1, 125,
+                gift_card_vals={'program_id': gift_card_program.id, 'code': 'test-card-0000'},
+            ),
+            self._ui_line(
+                gift_card_product, 1, 100,
+                gift_card_vals={'program_id': gift_card_program.id, 'code': 'test-card-0001'},
+            ),
+        ])
+        self.assertEqual(
+            {card.code: card.points for card in gift_card_program.coupon_ids},
+            {'test-card-0000': 125, 'test-card-0001': 100},
         )
-        self.assertEqual(len(gift_card_program.coupon_ids), 2)
 
     def test_discount_count_sale_report(self):
         """ This test make sure that discount from loyalty rewards are correctly counted in the sales report """

@@ -4,22 +4,7 @@ import * as TextInputPopup from "@point_of_sale/../tests/generic_helpers/text_in
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
-import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 
-export function selectRewardLine(rewardName) {
-    return [
-        ...Order.hasLine({
-            withClass: ".fst-italic",
-            withoutClass: ".selected",
-            run: "click",
-            productName: rewardName,
-        }),
-        ...Order.hasLine({
-            withClass: ".selected.fst-italic",
-            productName: rewardName,
-        }),
-    ];
-}
 export function enterCode(code) {
     return [
         ...ProductScreen.clickControlButton("Enter Code"),
@@ -113,96 +98,5 @@ export function finalizeOrder(paymentMethod, amount) {
         ...PaymentScreen.clickValidate(),
         ...FeedbackScreen.isShown(),
         ...FeedbackScreen.clickNextOrder(),
-    ];
-}
-export function removeRewardLine(name) {
-    return [selectRewardLine(name), ProductScreen.clickNumpad("⌫")].flat();
-}
-
-export function useExistingLoyaltyCard(code, valid = true) {
-    const steps = [
-        {
-            trigger: `a:contains("Sell physical gift card?")`,
-            run: "click",
-        },
-        {
-            content: `Input code '${code}'`,
-            trigger: `input[id="code"]`,
-            run: `edit ${code}`,
-        },
-        {
-            content: "Not loading",
-            trigger: `.modal:not(:has(.gift-card-loading))`,
-        },
-    ];
-
-    if (!valid) {
-        steps.push(Dialog.proceed({ title: "invalid gift card code", button: "Ok" }));
-        steps.push(Dialog.cancel({ title: "sell/manage physical gift card" }));
-        steps.push({
-            trigger: `a:contains("Sell physical gift card?")`,
-        });
-    } else {
-        steps.push(...Chrome.waitRequest());
-        steps.push(Dialog.proceed({ button: "add existing gift card" }));
-    }
-
-    return steps;
-}
-
-export function createManualGiftCard(code, amount, date = false) {
-    const steps = [
-        {
-            trigger: `a:contains("Sell physical gift card?")`,
-            run: "click",
-        },
-        {
-            content: `Input code '${code}'`,
-            trigger: `input[id="code"]`,
-            run: `edit ${code}`,
-        },
-        {
-            content: "Editing the code involves verifications",
-            trigger: `.modal:has(.gift-card-loading)`,
-        },
-        {
-            trigger: `.modal input[id="code"]:value(${code})`,
-        },
-        {
-            content: `Input amount '${amount}'`,
-            trigger: `input[id="amount"]`,
-            run: `edit ${amount}`,
-        },
-    ];
-    if (date !== false) {
-        steps.push({
-            content: `Input date '${date}'`,
-            trigger: `.modal input.o_datetime_input.cursor-pointer.form-control.form-control-lg`,
-            run: `edit ${date}`,
-        });
-    }
-    steps.push({
-        trigger: `.btn-primary:contains("Add Balance")`,
-        run: "click",
-    });
-    return steps;
-}
-
-export function clickGiftCardProgram(name) {
-    return [
-        {
-            content: `Click gift card program '${name}'`,
-            trigger: `button.selection-item:has(span:contains("${name}"))`,
-            run: "click",
-        },
-    ];
-}
-
-export function clickPhysicalGiftCard(code = "Sell physical gift card?") {
-    return [
-        {
-            trigger: `ul.info-list .text-wrap:contains("${code}")`,
-            run: "click",
-        },
     ];
 }

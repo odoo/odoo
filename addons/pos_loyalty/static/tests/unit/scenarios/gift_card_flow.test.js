@@ -212,7 +212,7 @@ test("[Old Tour] BuyingAndUsingGiftCard", async () => {
         list_price: 100,
     });
 
-    Utils.createLoyaltyProgram({
+    const { programId: program } = Utils.createLoyaltyProgram({
         programValues: {
             name: "Gift Card Program",
             program_type: "gift_card",
@@ -237,6 +237,7 @@ test("[Old Tour] BuyingAndUsingGiftCard", async () => {
                 discount: 1,
                 discount_mode: "per_point",
                 is_global_discount: false,
+                discount_line_product_id: giftCardProduct,
             },
         ],
     });
@@ -251,10 +252,19 @@ test("[Old Tour] BuyingAndUsingGiftCard", async () => {
     await Utils.finalizeOrder("Cash", "50");
 
     // Phase 2: a fresh order for the customer spending the gift card
+    Utils.createLoyaltyCard({
+        code: "044123456",
+        program_id: program,
+        points: 50,
+        source_pos_order_id: MockServer.env["pos.order"].create({}),
+    });
     await Utils.clickDisplayedProduct("Regular Product");
     await Utils.waitForOrderTotal(store, 100, "Expected product total to be 100 before gift card");
 
-    Utils.expectOrderTotal("100.00");
+    await Utils.enterCode("044123456");
+    await Utils.waitForOrderTotal(store, 50, "Expected the gift card to pay 50 of the 100");
+    Utils.expectRewardLine("Gift Card", "-50.00");
+    Utils.expectOrderTotal("50.00");
 });
 
 test("[Old Tour] GiftCardProgramPriceNoTaxTour", async () => {
@@ -523,3 +533,352 @@ async function clickTicketOrderline(name) {
     await contains(`.ticket-screen .orderline .product-name:contains("${name}")`).click();
     await animationFrame();
 }
+
+async function expectEWalletButton(label, highlighted) {
+    await Utils.openControlButtons();
+    const button = await Utils.getControlButton(label);
+    expect(button.classList.contains(highlighted ? "highlight" : "disabled")).toBe(true, {
+        message: `expected "${label}" to be ${highlighted ? "highlighted" : "disabled"}`,
+    });
+    if (highlighted) {
+        await contains(button).click();
+        await animationFrame();
+    } else {
+        await contains(".modal header .btn-close").click();
+        await animationFrame();
+    }
+}
+
+test.tags("desktop");
+test("[Old Tour] EWalletProgramTour1/2: top-up, pay with the customer's eWallet", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const partnerA = Utils.createPartner({ name: "AAAAAAA" });
+    const partnerB = Utils.createPartner({ name: "BBBBBBB" });
+    Utils.createPartner({ name: "CCCCCCC" });
+    Utils.createPosProduct({ name: "Whiteboard Pen", list_price: 6 });
+    Utils.createPosProduct({ name: "Desk Pad", list_price: 6 });
+    const { productId: topUpProduct } = Utils.createPosProduct({
+        name: "Top-up eWallet",
+        list_price: 50,
+    });
+    const { programId: program } = Utils.createLoyaltyProgram({
+        programValues: {
+            name: "eWallet Program",
+            program_type: "ewallet",
+            applies_on: "future",
+            trigger_product_ids: [topUpProduct],
+            is_payment_program: true,
+            is_nominative: true,
+        },
+        ruleValues: [
+            {
+                product_ids: [topUpProduct],
+                reward_point_mode: "money",
+            },
+        ],
+        rewardValues: [
+            {
+                description: "eWallet",
+                discount: 1,
+                discount_mode: "per_point",
+                is_global_discount: false,
+            },
+        ],
+    });
+    Utils.createLoyaltyCard({
+        code: "EW-A",
+        partner_id: partnerA,
+        program_id: program,
+        points: 50,
+    });
+    Utils.createLoyaltyCard({
+        code: "EW-B",
+        partner_id: partnerB,
+        program_id: program,
+        points: 10,
+    });
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+
+    // A top-up is nominative: it asks for the customer first.
+    await Utils.clickDisplayedProduct("Top-up eWallet");
+    await contains('.partner-info:contains("AAAAAAA")').click();
+    await Utils.waitForOrderTotal(store, 50, "Expected the $50 top-up");
+    expect(store.getOrder().getPartner().name).toBe("AAAAAAA");
+    await Utils.finalizeOrder("Cash", "50");
+
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 2, unitPrice: 6 });
+    await expectEWalletButton("eWallet", false);
+    await Utils.selectCustomer("AAAAAAA");
+    await expectEWalletButton("eWallet Pay", true);
+    await Utils.waitForOrderTotal(store, 0, "Expected the eWallet to pay the 12");
+    Utils.expectRewardLine("eWallet", "-12.00");
+
+    // The eWallet line takes the numpad like any line, its balance row too.
+    await Utils.clickOrderline("eWallet");
+    expect(".numpad").toHaveCount(1, { message: "numpad after selecting the eWallet line" });
+    await Utils.clickOrderline("eWallet");
+    expect(".numpad").toHaveCount(0, { message: "numpad after unselecting the eWallet line" });
+    await contains(".orderline li:contains(Current Balance:)").click();
+    await animationFrame();
+    expect(".numpad").toHaveCount(1, { message: "numpad after clicking the balance row" });
+    await Utils.finalizeOrder("Cash", "0");
+
+    // A balance smaller than the order pays part of it.
+    await Utils.selectCustomer("BBBBBBB");
+    await expectEWalletButton("eWallet", false);
+    await Utils.addOrderlineFromProductScreen("Desk Pad", { quantity: 6, unitPrice: 6 });
+    await expectEWalletButton("eWallet Pay", true);
+    await expectEWalletButton("eWallet", false);
+    await Utils.waitForOrderTotal(store, 26, "Expected the 10 of the eWallet to be spent");
+    await Utils.finalizeOrder("Cash", "26");
+
+    // Switching customers drops the other customer's eWallet payment.
+    await Utils.selectCustomer("CCCCCCC");
+    await Utils.addOrderlineFromProductScreen("Desk Pad", { quantity: 2, unitPrice: 19 });
+    await expectEWalletButton("eWallet", false);
+    await Utils.selectCustomer("AAAAAAA");
+    await expectEWalletButton("eWallet Pay", true);
+    await Utils.waitForOrderTotal(store, 0, "Expected AAAAAAA's eWallet to pay");
+    await Utils.selectCustomer("CCCCCCC");
+    await expectEWalletButton("eWallet", false);
+    await Utils.waitForOrderTotal(store, 38, "Expected the eWallet line gone");
+    await Utils.selectCustomer("AAAAAAA");
+    await expectEWalletButton("eWallet Pay", true);
+    await Utils.waitForOrderTotal(store, 0, "Expected AAAAAAA's eWallet to pay again");
+});
+
+async function typePhysicalGiftCardCode(code) {
+    await Utils.ensurePane("cart");
+    await contains('.orderline a:contains("Sell physical gift card?")').click();
+    await waitFor(".modal input#code");
+    await contains(".modal input#code").edit(code);
+    await advanceTime(500);
+    await waitUntil(() => !document.querySelector(".modal .gift-card-loading"));
+}
+
+async function payWithGiftCard(store, code, pens, paid) {
+    for (let i = 0; i < pens; i++) {
+        await Utils.clickDisplayedProduct("Whiteboard Pen");
+    }
+    await Utils.enterCode(code);
+    await Utils.waitForOrderTotal(store, 0, `Expected ${code} to pay the order`);
+    Utils.expectRewardLine("Gift Card", `-${paid}`);
+    await Utils.finalizeOrder("Cash", "0");
+}
+
+test.tags("desktop");
+test("[Old Tour] test_physical_gift_card", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const partner = Utils.createPartner({ name: "Test Partner" });
+    Utils.createPartner({ name: "A powerful PoS man!" });
+    Utils.createPosProduct({ name: "Whiteboard Pen", list_price: 3.2 });
+    const { productId: giftCardProduct } = Utils.createPosProduct({
+        name: "Gift Card",
+        list_price: 50,
+    });
+    const { programId: program } = Utils.createLoyaltyProgram({
+        programValues: {
+            name: "Gift Cards",
+            program_type: "gift_card",
+            applies_on: "future",
+            trigger_product_ids: [giftCardProduct],
+            is_payment_program: true,
+        },
+        ruleValues: [{ reward_point_mode: "money", product_ids: [giftCardProduct] }],
+        rewardValues: [
+            {
+                description: "Gift Card",
+                discount: 1,
+                discount_mode: "per_point",
+                is_global_discount: false,
+                discount_line_product_id: giftCardProduct,
+            },
+        ],
+    });
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+    const soldOrder = MockServer.env["pos.order"].create({});
+    const card = (code, values = {}) =>
+        Utils.createLoyaltyCard({ code, program_id: program, points: 60, ...values });
+    card("gift_card_valid", { source_pos_order_id: soldOrder });
+    card("gift_card_partner", { source_pos_order_id: soldOrder, partner_id: partner });
+    card("gift_card_expired", { expiration_date: DateTime.now().minus({ days: 2 }).toISODate() });
+    card("gift_card_sold", { source_pos_order_id: soldOrder });
+    card("gift_card_generated_but_not_sold");
+
+    // Only an unsold, unassigned, valid card can be sold as a physical gift card.
+    await Utils.clickDisplayedProduct("Gift Card", { exact: true });
+    for (const code of ["gift_card_partner", "gift_card_expired", "gift_card_sold"]) {
+        await typePhysicalGiftCardCode(code);
+        await waitFor('.modal-title:contains("Invalid Gift Card Code")');
+        await contains(".modal:not(.o_inactive_modal) .btn-primary").click();
+        await animationFrame();
+        await contains(".modal .btn-close").click();
+        await animationFrame();
+        expect(".modal").toHaveCount(0, { message: `${code} must be refused` });
+    }
+
+    await Utils.enterCode("gift_card_generated_but_not_sold");
+    await waitFor('.modal:not(.o_inactive_modal):has(.modal-title:contains("Unpaid gift card"))');
+    await Utils.cancelDialog();
+    Utils.expectNoRewardLine("Gift Card");
+
+    await typePhysicalGiftCardCode("gift_card_generated_but_not_sold");
+    await contains('.modal .btn-primary:contains("Add existing Gift Card")').click();
+    await animationFrame();
+    const giftCardLine = store.getOrder().getSelectedOrderline();
+    expect(giftCardLine.gift_card_vals.code).toBe("gift_card_generated_but_not_sold");
+    await Utils.waitForOrderTotal(store, 60, "Expected the card to be sold for its balance");
+    await Utils.clickNumpad("2");
+    await waitFor(
+        '.modal-body:contains("You cannot change the quantity or the price of a physical gift card.")'
+    );
+    await Utils.confirmDialog();
+    expect(giftCardLine.qty).toBe(1);
+    Utils.expectOrderTotal("60.00");
+    await Utils.finalizeOrder("Cash", "60");
+
+    await payWithGiftCard(store, "gift_card_valid", 1, "3.20");
+    await payWithGiftCard(store, "gift_card_partner", 1, "3.20");
+    await payWithGiftCard(store, "gift_card_sold", 2, "6.40");
+    await payWithGiftCard(store, "gift_card_generated_but_not_sold", 4, "12.80");
+
+    for (let i = 0; i < 3; i++) {
+        await Utils.clickDisplayedProduct("Whiteboard Pen");
+    }
+    await Utils.enterCode("gift_card_expired");
+    await waitFor('.o_notification:contains("That card has expired")');
+    Utils.expectNoRewardLine("Gift Card");
+    await Utils.waitForOrderTotal(store, 9.6, "Expected the expired card to pay nothing");
+    await Utils.finalizeOrder("Cash", "9.60");
+
+    await Utils.selectCustomer("A powerful PoS man!");
+    await Utils.clickDisplayedProduct("Gift Card", { exact: true });
+    await Utils.clickNumpad("Price");
+    await Utils.sendBufferKeys("9", "9", "9");
+    await Utils.waitForOrderTotal(store, 999, "Expected a gift card sold at a typed price");
+});
+
+async function chooseProgram(store, names, name) {
+    await waitFor(".selection-item");
+    expect(
+        [...document.querySelectorAll(".selection-item")].map((el) => el.textContent.trim())
+    ).toEqual(names);
+    await Utils.clickSelectionPopupItem(name);
+}
+
+test.tags("desktop");
+test("[Old Tour] MultipleGiftWalletProgramsTour, (Multiple)PhysicalGiftCardProgramSaleTour", async () => {
+    await makeMockServer();
+    Utils.clearLoyaltyData();
+
+    const partner = Utils.createPartner({ name: "AAAAAAA" });
+    Utils.createPosProduct({ name: "Whiteboard Pen", list_price: 6 });
+    const { productId: giftCardProduct } = Utils.createPosProduct({
+        name: "Gift Card",
+        list_price: 50,
+    });
+    const { productId: topUpProduct } = Utils.createPosProduct({
+        name: "Top-up eWallet",
+        list_price: 50,
+    });
+    const programIds = {};
+    for (const [name, programType, triggerProduct] of [
+        ["gift_card_1", "gift_card", giftCardProduct],
+        ["gift_card_2", "gift_card", giftCardProduct],
+        ["ewallet_1", "ewallet", topUpProduct],
+        ["ewallet_2", "ewallet", topUpProduct],
+    ]) {
+        programIds[name] = Utils.createLoyaltyProgram({
+            programValues: {
+                name,
+                program_type: programType,
+                applies_on: "future",
+                trigger_product_ids: [triggerProduct],
+                is_payment_program: true,
+                is_nominative: programType === "ewallet",
+            },
+            ruleValues: [{ reward_point_mode: "money", product_ids: [triggerProduct] }],
+            rewardValues: [
+                {
+                    description: programType,
+                    discount: 1,
+                    discount_mode: "per_point",
+                    is_global_discount: false,
+                },
+            ],
+        }).programId;
+    }
+    for (const [name, points] of [
+        ["ewallet_1", 30],
+        ["ewallet_2", 40],
+    ]) {
+        Utils.createLoyaltyCard({
+            code: name,
+            partner_id: partner,
+            program_id: programIds[name],
+            points,
+        });
+    }
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+
+    // The chosen gift card program and the physical card code both stay on the line.
+    await Utils.clickDisplayedProduct("Gift Card", { exact: true });
+    await chooseProgram(store, ["gift_card_1", "gift_card_2"], "gift_card_2");
+    await Utils.clickNumpad("Price");
+    await Utils.sendBufferKeys("2", "0");
+    await Utils.waitForOrderTotal(store, 20, "Expected the gift card sold at 20");
+    await typePhysicalGiftCardCode("test-card-0000");
+    await contains(".modal input#amount").edit("125");
+    await contains('.modal .btn-primary:contains("Add Balance")').click();
+    await animationFrame();
+    await Utils.clickDisplayedProduct("Gift Card", { exact: true });
+    await chooseProgram(store, ["gift_card_1", "gift_card_2"], "gift_card_1");
+    await typePhysicalGiftCardCode("test-card-0001");
+    await contains(".modal input#amount").edit("100");
+    await contains('.modal .btn-primary:contains("Add Balance")').click();
+    await animationFrame();
+    expect(
+        store
+            .getOrder()
+            .getOrderlines()
+            .map((line) => [
+                line.gift_card_vals.program_id,
+                line.gift_card_vals.code,
+                line.price_unit,
+            ])
+    ).toEqual([
+        [programIds.gift_card_2, "test-card-0000", 125],
+        [programIds.gift_card_1, "test-card-0001", 100],
+    ]);
+    await contains('ul.info-list .text-wrap:contains("test-card-0000")').click();
+    await animationFrame();
+    expect(store.getOrder().getSelectedOrderline().gift_card_vals.code).toBe("test-card-0000");
+    await Utils.waitForOrderTotal(store, 225, "Expected the two physical gift cards");
+    await Utils.finalizeOrder("Cash", "225");
+
+    await Utils.clickDisplayedProduct("Top-up eWallet");
+    await chooseProgram(store, ["ewallet_1", "ewallet_2"], "ewallet_2");
+    await contains('.partner-info:contains("AAAAAAA")').click();
+    await animationFrame();
+    expect(store.getOrder().getSelectedOrderline().gift_card_vals.program_id).toBe(
+        programIds.ewallet_2
+    );
+    await Utils.finalizeOrder("Cash", "50");
+
+    await Utils.addOrderlineFromProductScreen("Whiteboard Pen", { quantity: 2 });
+    await Utils.selectCustomer("AAAAAAA");
+    await Utils.openControlButtons();
+    await contains(await Utils.getControlButton("eWallet Pay")).click();
+    await chooseProgram(store, ["ewallet (ewallet_1)", "ewallet (ewallet_2)"], "ewallet_1");
+    await Utils.waitForOrderTotal(store, 0, "Expected ewallet_1 to pay the 12");
+    expect(
+        store
+            .getOrder()
+            .getOrderlines()
+            .find((line) => line.is_reward_line).card_id.code
+    ).toBe("ewallet_1");
+});
