@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
 import { getContent, setSelection } from "./_helpers/selection";
 import { animationFrame, click, press, queryOne, waitFor } from "@odoo/hoot-dom";
-import { insertText, splitBlock } from "./_helpers/user_actions";
+import { insertText, pasteOdooEditorHtml, splitBlock } from "./_helpers/user_actions";
 import {
     compareHighlightedContent,
     highlightedPre,
@@ -14,7 +14,6 @@ import { setupEditor, testEditor } from "./_helpers/editor";
 import { EMBEDDED_COMPONENT_PLUGINS, MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { MAIN_EMBEDDINGS } from "@html_editor/others/embedded_components/embedding_sets";
 import { unformat } from "./_helpers/format";
-import { parseHTML } from "@html_editor/utils/html";
 import { oeTab } from "./_helpers/tabs";
 
 // Press a key combination, then wait for useEffect to kick in.
@@ -1155,8 +1154,7 @@ test("can copy/paste a highlighted code block", async () => {
             expect(getContent(editor.editable)).toBe(
                 `<p o-we-hint-text='Type "/" for commands' class="o-we-hint">[]<br></p>`
             );
-            editor.shared.dom.insert(parseHTML(editor.document, copiedValue));
-            editor.shared.history.addStep();
+            pasteOdooEditorHtml(editor, copiedValue);
             await animationFrame();
         },
         contentAfterEdit: unformat(
