@@ -1575,6 +1575,30 @@ class TestCompute(common.TransactionCase):
         finally:
             sys.setrecursionlimit(limit)
 
+    def test_keep_to_compute(self):
+        """ Automation rules keep the pending computations of the fields that depend on the written fields, without marking more fields to compute.
+        Marking the dependents of those fields makes the recomputation loop forever when computed fields depend on each other.
+        """
+        Task = self.env['test_base_automation.task']
+        create_automation(
+            self,
+            model_id=self.env.ref('test_base_automation.model_test_base_automation_task').id,
+            trigger='on_create_or_write',
+            _actions={'state': 'code'},
+        )
+        task1, task2 = Task.create([{'name': 'task1'}, {'name': 'task2'}])
+        self.env.flush_all()
+
+        effective_hours = Task._fields['effective_hours']
+        remaining_hours = Task._fields['remaining_hours']
+        self.env.add_to_compute(effective_hours, task1 + task2)
+
+        task1.trigger_hours = 4
+        self.assertTrue(self.env.is_to_compute(effective_hours, task1))
+        self.assertTrue(self.env.is_to_compute(effective_hours, task2))
+        self.assertTrue(self.env.is_to_compute(remaining_hours, task1))
+        self.assertFalse(self.env.is_to_compute(remaining_hours, task2))
+
     def test_mail_triggers(self):
         lead_model = self.env["ir.model"]._get("base.automation.lead.test")
         with self.assertRaises(ValidationError):

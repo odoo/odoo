@@ -50,7 +50,7 @@ def _keep_to_compute(env, changed_fields):
     }
     yield
     for dep, comp in to_compute.items():
-        comp.mark_to_compute([dep.name])
+        env.add_to_compute(dep, comp)
 
 
 DATE_RANGE = {
