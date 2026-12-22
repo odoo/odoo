@@ -47,6 +47,10 @@ class TestMultiCompany(TransactionCase):
             'company_id': cls.company_b.id,
             'company_ids': [(6, 0, [cls.company_a.id, cls.company_b.id])]
         })
+        cls.product = cls.env['product.product'].create({
+            'name': 'product',
+            'is_storable': True,
+        })
 
     def test_picking_type_1(self):
         """As a user of Company A, check it is not possible to use a warehouse of Company B in a
@@ -817,3 +821,71 @@ class TestMultiCompany(TransactionCase):
         domain = expression.AND([base_domain, self.env['stock.quant'].with_company(self.branch_company_a)._get_quants_action()['domain']])
         quants_branch = self.env['stock.quant'].with_company(self.branch_company_a).search(domain)
         self.assertTrue(quants_branch)
+
+    def create_parent_child_locations(self):
+        parent_location = self.env['stock.location'].create({
+            'name': 'Parent location',
+            'usage': 'internal',
+            'company_id': False,
+        })
+        child_location = self.env['stock.location'].create({
+            'name': 'Child other location',
+            'usage': 'internal',
+            'company_id': self.company_b.id,
+            'location_id': parent_location.id,
+        })
+
+        return parent_location, child_location
+
+    def create_quant(self, location, qty=10):
+        self.env['stock.quant'].create({
+            'product_id': self.product.id,
+            'location_id': location.id,
+            'quantity': qty,
+        })
+
+    def test_reserved_qty_multi_company_action_assign(self):
+        parent_location, child_location = self.create_parent_child_locations()
+        self.create_quant(child_location)
+
+        picking = self.env['stock.picking'].create({
+            'company_id': self.company_a.id,
+            'picking_type_id': self.warehouse_a.out_type_id.id,
+            'location_id': parent_location.id,
+        })
+
+        move = self.env['stock.move'].create({
+            'name': 'move',
+            'picking_id': picking.id,
+            'company_id': self.company_a.id,
+            'product_id': self.product.id,
+            'product_uom_qty': 3.0,
+        })
+
+        self.assertIn(self.company_b, self.env.companies)
+        picking.action_assign()
+        self.assertFalse(move.quantity)
+
+    def test_reserved_qty_multi_company_manual_edit(self):
+        parent_location, child_location = self.create_parent_child_locations()
+        self.create_quant(child_location)
+
+        picking = self.env['stock.picking'].create({
+            'company_id': self.company_b.id,
+            'picking_type_id': self.warehouse_b.out_type_id.id,
+            'location_id': parent_location.id,
+        })
+
+        move = self.env['stock.move'].create({
+            'name': 'move',
+            'picking_id': picking.id,
+            'company_id': self.company_b.id,
+            'product_id': self.product.id,
+            'product_uom_qty': 3.0,
+        })
+
+        # ensure we are looking at move's company, not current active company        
+        move.with_company(self.company_a).write({
+            "quantity": 3.0,
+        })
+        self.assertEqual(picking.move_line_ids.location_id, child_location)
