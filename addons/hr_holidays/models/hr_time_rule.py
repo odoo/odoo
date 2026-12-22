@@ -126,6 +126,13 @@ class HrTimeRule(models.Model):
         :param dict approve_ctx: context to approve the created allocations with
         """
         approve_ctx = approve_ctx or {}
+        # no email to the employee nor to the approver
+        create_ctx = {
+            'skip_time_rules': True,
+            'time_rule_deduction': True,
+            'mail_notrack': True,
+            'mail_activity_quick_update': True,
+        }
 
         # pre-fetch version-aware hours_per_day for all (employee, source_date) pairs
         emps_by_date = defaultdict(lambda: self.env['hr.employee'])
@@ -207,7 +214,7 @@ class HrTimeRule(models.Model):
                 })
                 alloc_create_keys.append((employee, alloc_type))
         if alloc_create_vals:
-            new_allocs = self.env['hr.leave.allocation'].sudo().with_context(skip_time_rules=True, time_rule_deduction=True).create(alloc_create_vals)
+            new_allocs = self.env['hr.leave.allocation'].sudo().with_context(**create_ctx).create(alloc_create_vals)
             new_allocs.with_context(time_rule_deduction=True, **approve_ctx).action_approve()
             for key, alloc in zip(alloc_create_keys, new_allocs):
                 alloc_by_key[key] = alloc
@@ -230,7 +237,7 @@ class HrTimeRule(models.Model):
                 })
                 deficit_create_keys.append((employee, alloc_type))
         if deficit_create_vals:
-            new_allocs = self.env['hr.leave.allocation'].sudo().with_context(skip_time_rules=True, time_rule_deduction=True).create(deficit_create_vals)
+            new_allocs = self.env['hr.leave.allocation'].sudo().with_context(**create_ctx).create(deficit_create_vals)
             new_allocs.with_context(time_rule_deduction=True, **approve_ctx).action_approve()
             for key, alloc in zip(deficit_create_keys, new_allocs):
                 alloc_by_key[key] = alloc
