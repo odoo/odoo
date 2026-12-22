@@ -18,6 +18,7 @@ This module allows the user to issue electronic tax invoices to the NTS through 
         'views/res_config_settings_views.xml',
         'views/res_partner_views.xml',
         'views/res_company_views.xml',
+        'views/res_users_views.xml',
         'wizard/account_move_reversal_views.xml',
     ],
     'author': 'Odoo S.A.',

@@ -64,6 +64,7 @@ class TestL10nKrEdiCommon(TestAccountMoveSendCommon):
             'move_id': move.id,
             'document_type': 'cash_receipt' if move.l10n_kr_issuance_type == 'cash_receipt' else 'tax_invoice',
             'mgt_num': uuid.uuid4().hex[:24],
+            'issuer_id': cls.env.user.id,
             'status': status,
             **values,
         })

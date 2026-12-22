@@ -25,7 +25,7 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
         )
         document = self._create_kr_document(invoice, status=False)
 
-        values = self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice, document.mgt_num)
+        values = document._prepare_tax_invoice_values()
 
         self.assertDictEqual(
             {key: values[key] for key in ('IssueDirection', 'TaxInvoiceType', 'TaxType', 'PurposeType', 'ModifyCode', 'WriteDate', 'AmountTotal', 'TaxTotal', 'TotalAmount', 'Remark1', 'SerialNum')},
@@ -72,7 +72,7 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
     def test_prepare_tax_exempt_invoice_values(self):
         invoice = self._create_invoice_one_line(product_id=self.product_a, quantity=2, tax_ids=self.tax_exempt, l10n_kr_issuance_type='tax_exempt_invoice', post=True)
 
-        values = self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice)
+        values = self._create_kr_document(invoice, status=False)._prepare_tax_invoice_values()
 
         self.assertEqual((values['TaxInvoiceType'], values['TaxType'], values['TaxTotal']), (2, 3, '0'))
         self.assertFalse(self.env['l10n_kr_edi.document']._get_tax_invoice_errors(invoice))
@@ -81,7 +81,7 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
         currency = self.setup_other_currency('USD', rates=[('2026-01-01', 0.001)])
         invoice = self._create_invoice_one_line(product_id=self.product_a, price_unit=1000, quantity=2, currency_id=currency, post=True)
 
-        values = self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice)
+        values = self._create_kr_document(invoice, status=False)._prepare_tax_invoice_values()
 
         self.assertEqual((values['AmountTotal'], values['TaxTotal'], values['TotalAmount']), ('2000000', '200000', '2200000'))
         line = values['TaxInvoiceTradeLineItems']['TaxInvoiceTradeLineItem'][0]
@@ -254,13 +254,13 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
                 self._register_payment(move, amount=1000)
             self.assertEqual((invoice + cash_receipt).mapped('payment_state'), ['in_payment', 'in_payment'])
             self.assertFalse(invoice._l10n_kr_edi_is_fully_paid())
-            self.assertEqual(self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice)['PurposeType'], 2)
+            self.assertEqual(self._create_kr_document(invoice, status=False)._prepare_tax_invoice_values()['PurposeType'], 2)
             self.assertIn(unpaid_error, self.env['l10n_kr_edi.document']._get_cash_receipt_errors(cash_receipt))
 
             for move in invoice + cash_receipt:
                 self._register_payment(move, amount=1200)
             self.assertTrue(invoice._l10n_kr_edi_is_fully_paid())
-            self.assertEqual(self.env['l10n_kr_edi.document']._prepare_tax_invoice_values(invoice)['PurposeType'], 1)
+            self.assertEqual(self._create_kr_document(invoice, status=False)._prepare_tax_invoice_values()['PurposeType'], 1)
             self.assertNotIn(unpaid_error, self.env['l10n_kr_edi.document']._get_cash_receipt_errors(cash_receipt))
 
     def test_cancel_tax_invoice_already_sent(self):
@@ -333,6 +333,49 @@ class TestL10nKrEdiTaxInvoice(TestL10nKrEdiCommon):
             'MgtKeyList': {'string': documents.mapped('mgt_num')},
             'ID': 'barobill_user',
         })])
+
+    def test_barobill_id(self):
+        invoice = self._create_invoice_one_line(product_id=self.product_a, quantity=2, post=True)
+        document = self._create_kr_document(invoice)
+        other_company = self.env['res.company'].create({'name': "Other Company"})
+        self.env.user.with_company(other_company).l10n_kr_edi_barobill_id = 'other_company_user'
+        self.assertEqual(document._get_barobill_id(), 'barobill_user')
+
+        self.env.user.with_company(self.company).l10n_kr_edi_barobill_id = 'own_user'
+        self.assertEqual(document._get_barobill_id(), 'own_user')
+
+        with self._patch_barobill({'GetTaxInvoicesPrintURL': 'https://testws.baroservice.com/print/tax_invoices'}) as calls:
+            invoice.action_l10n_kr_edi_print('tax_invoice')
+        self.assertEqual(calls[0][1]['ID'], 'barobill_user')
+
+    def test_batch_send_uses_sender_barobill_id(self):
+        salesperson = self.env['res.users'].create({'name': "Salesperson", 'login': 'kr_salesperson'})
+        self.env.user.with_company(self.company).l10n_kr_edi_barobill_id = 'own_user'
+        tax_invoice, other_tax_invoice = (
+            self._create_invoice_one_line(product_id=self.product_a, quantity=2, invoice_user_id=salesperson, post=True)
+            for _i in range(2)
+        )
+        cash_receipt = self._create_invoice_one_line(product_id=self.product_a, quantity=2, partner_id=self.partner_b, post=True)
+        self._register_payment(cash_receipt, amount=cash_receipt.amount_residual)
+
+        self.create_send_and_print(tax_invoice + other_tax_invoice + cash_receipt).action_send_and_print()
+        with self._patch_barobill({
+            'RegistAndIssueTaxInvoice': 1,
+            'GetTaxInvoiceStatesEX': [self._tax_invoice_status()],
+            'RegistAndIssueCashBill': 1,
+            'GetCashBillStates': [self._cash_receipt_status(3000)],
+        }) as calls, self.enter_registry_test_mode():
+            self.env.ref('account.ir_cron_account_move_send').method_direct_trigger()
+
+        invoicers = [kwargs['Invoice']['InvoicerParty'] for operation, kwargs in calls if operation == 'RegistAndIssueTaxInvoice']
+        self.assertEqual(
+            [(invoicer['ContactID'], invoicer['ContactName']) for invoicer in invoicers],
+            [('own_user', self.env.user.name)] * 2,
+        )
+        self.assertEqual(
+            [(kwargs['UserID'], kwargs['Invoice']['FranchiseMemberID']) for operation, kwargs in calls if operation == 'RegistAndIssueCashBill'],
+            [('own_user', 'own_user')],
+        )
 
     def test_print_errors(self):
         invoice = self._create_invoice_one_line(product_id=self.product_a, quantity=2, post=True)
