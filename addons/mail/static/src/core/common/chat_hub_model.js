@@ -41,7 +41,7 @@ export class ChatHub extends Record {
         const chatHub = super.new(...arguments);
         browser.addEventListener("storage", (ev) => {
             if (ev.key === CHAT_HUB_KEY) {
-                chatHub.load(ev.newValue);
+                chatHub.load(ev.newValue ?? undefined);
             } else if (ev.key === null) {
                 chatHub.load();
             }
