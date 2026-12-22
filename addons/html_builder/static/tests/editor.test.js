@@ -300,6 +300,19 @@ describe("font types", () => {
         expect(".o-we-toolbar .btn[name='font']").toHaveText("Light");
         expect(editor.editable.querySelector("p")).toHaveClass("lead");
     });
+    test("'Light' can be applied to a list item", async () => {
+        const { getEditor } = await setupHTMLBuilder(`<ul><li>abc</li></ul>`);
+        const editor = getEditor();
+        const li = editor.editable.querySelector("li");
+        setSelection({ anchorNode: li, anchorOffset: 0, focusOffset: 1 });
+        await waitFor(".o-we-toolbar");
+        click(".o-we-toolbar .btn[name='font']");
+        await waitFor(".o_font_selector_menu");
+        click(".o_font_selector_menu .o-dropdown-item:contains('Light')");
+        await waitForNone(".o_font_selector_menu");
+        expect(".o-we-toolbar .btn[name='font']").toHaveText("Light");
+        expect(editor.editable.querySelector("li > p")).toHaveClass("lead");
+    });
     test("'Small' is available", async () => {
         const { getEditor } = await setupHTMLBuilder(`<p>abc</p>`);
         const editor = getEditor();
