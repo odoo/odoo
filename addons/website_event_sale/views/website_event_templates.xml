@@ -2,6 +2,13 @@
 <odoo>
 
 <template id="modal_ticket_registration" inherit_id="website_event.modal_ticket_registration">
+    <xpath expr="//div[@t-if=&quot;registration_error_code == 'insufficient_seats'&quot;]" position="after">
+        <div t-if="registration_error_code == 'sold_out_answers'" class="alert alert-danger" role="alert">
+            <p class="mb-0">
+                Registration failed! Some of the selected options are not available anymore.
+            </p>
+        </div>
+    </xpath>
     <!-- Change pricelist -->
     <xpath expr="//div[hasclass('o_wevent_price_range')]" position="after">
         <t
@@ -96,6 +103,28 @@
                 <span t-else="">Confirm Registration</span>
             </button>
         </t>
+    </xpath>
+</template>
+
+<template id="registration_event_question" inherit_id="website_event.registration_event_question">
+    <!-- Number of attendees receiving the answer of a question asked once per order, to count its product -->
+    <xpath expr="//select" position="attributes">
+        <attribute name="t-att-data-attendee-count">registration_index == 0 and (attendee_count_per_general_question or {}).get(question.id)</attribute>
+    </xpath>
+    <!-- Display the answer product price and grey out answers whose product reached its maximum.
+         Answer products are sold under the ticket of the attendees: no price without tickets. -->
+    <xpath expr="//option[@t-att-value='answer.id']" position="attributes">
+        <attribute name="t-out">answer._get_website_label() if event.event_ticket_ids else answer.name</attribute>
+        <attribute name="t-att-data-quantity-available">(answer_quantities_available or {}).get(answer.id)</attribute>
+        <attribute name="t-att-disabled">(answer_quantities_available or {}).get(answer.id) == 0</attribute>
+    </xpath>
+</template>
+
+<template id="registration_template" inherit_id="website_event.registration_template">
+    <xpath expr="//div[@t-if=&quot;registration_error_code == 'insufficient_seats'&quot;]" position="after">
+        <div t-if="registration_error_code == 'sold_out_answers'" class="alert alert-danger my-3" role="alert">
+            Registration failed! Some of the selected options are not available anymore.
+        </div>
     </xpath>
 </template>
 

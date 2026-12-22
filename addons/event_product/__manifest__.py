@@ -5,6 +5,7 @@
     'data': [
         'views/event_ticket_views.xml',
         'views/event_registration_views.xml',
+        'views/event_question_views.xml',
         'data/event_product_data.xml',
     ],
     'demo': [

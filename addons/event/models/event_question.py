@@ -22,6 +22,10 @@ class EventQuestion(models.Model):
     active = fields.Boolean('Active', default=True)
     event_type_ids = fields.Many2many('event.type', string='Event Types', copy=False)
     event_ids = fields.Many2many('event.event', string='Events', copy=False)
+    event_ticket_ids = fields.Many2many(
+        'event.event.ticket', string='Tickets', copy=False,
+        help="Only ask this question to the attendees of these tickets. On an event where none of "
+             "its tickets is selected, the question is asked to every attendee.")
     event_count = fields.Integer('# Events', compute='_compute_event_count')
     is_default = fields.Boolean('Default question', help="Include by default in new events.")
     is_reusable = fields.Boolean('Is Reusable',
@@ -73,6 +77,17 @@ class EventQuestion(models.Model):
     def _unlink_except_default_question(self):
         if set(self.ids) & set(self.env['event.type']._default_question_ids()):
             raise UserError(_('You cannot delete a default question.'))
+
+    def _filter_for_tickets(self, tickets):
+        """ Return the questions of self asked to the attendees of the given tickets, which all
+        belong to the same event. A question linked to tickets of that event is only asked for
+        those tickets; otherwise, it is asked for every ticket."""
+        event = tickets.event_id
+        return self.filtered(
+            lambda question: not (
+                event_tickets := question.event_ticket_ids.filtered(lambda ticket: ticket.event_id == event)
+            ) or event_tickets & tickets
+        )
 
     def action_view_question_answers(self):
         """ Allow analyzing the attendees answers to event questions in a convenient way:
