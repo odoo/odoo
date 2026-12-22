@@ -559,6 +559,9 @@ class PosOrder(models.Model):
         child_line_free = []
         child_line_extra = []
 
+        def qty_per_combo(line):
+            return line.qty / line.combo_parent_id.qty if line.combo_parent_id.qty else line.qty
+
         child_lines_by_combo = {}
         for line in child_lines:
             combo = line.combo_item_id.combo_id
@@ -569,7 +572,7 @@ class PosOrder(models.Model):
             max_free = combo.qty_free
 
             for line in child_lines:
-                qty_per_line = line.qty / line.combo_parent_id.qty if line.combo_parent_id.qty else line.qty
+                qty_per_line = qty_per_combo(line)
                 qty_free = max(0, max_free - free_count)
                 free_qty = min(qty_per_line, qty_free)
                 extra_qty = qty_per_line - free_qty
@@ -581,23 +584,22 @@ class PosOrder(models.Model):
                 if extra_qty > 0:
                     child_line_extra.append(line)
 
-        original_total = sum(
-            line.combo_item_id.combo_id.base_price * (
-                line.qty / line.combo_parent_id.qty
-                if line.combo_parent_id.qty
-                else line.qty
-            ) for line in child_line_free if line.combo_item_id.combo_id.qty_free > 0
-        )
+        def get_price_share_getter(lines):
+            if any(not line.combo_item_id.combo_id.base_price for line in lines):
+                return lambda line: line.product_id.lst_price
+            return lambda line: line.combo_item_id.combo_id.base_price
+
+        get_price_share = get_price_share_getter(child_line_free)
+        original_total = sum(get_price_share(line) * qty_per_combo(line) for line in child_line_free)
         remaining_total = parent_lst_price
 
         for index, child in enumerate(child_line_free):
-            combo_item = child.combo_item_id
-            combo = combo_item.combo_id
             unit_devision_factor = original_total or 1
-            price_unit = currency.round(combo.base_price * parent_lst_price / unit_devision_factor)
-            remaining_total -= price_unit * (child.qty / child.combo_parent_id.qty if child.combo_parent_id.qty else child.qty)
+            price_unit = currency.round(get_price_share(child) * parent_lst_price / unit_devision_factor)
+            remaining_total -= price_unit * qty_per_combo(child)
 
-            if index == len(child_line_free) - 1:
+            # Without any price share, the remainder goes to the extra items, if any.
+            if (original_total or not child_line_extra) and index == len(child_line_free) - 1:
                 price_unit += remaining_total
                 remaining_total = 0
 
@@ -606,11 +608,11 @@ class PosOrder(models.Model):
             total_price = price_unit + price_extra + child.combo_item_id.extra_price
             child.price_unit = total_price
 
+        get_extra_price_share = get_price_share_getter(child_line_extra)
         extra_original_total = 0
         if remaining_total and child_line_extra:
             extra_original_total = sum(
-                line.combo_item_id.combo_id.base_price * line.qty
-                for line in child_line_extra
+                get_extra_price_share(line) * qty_per_combo(line) for line in child_line_extra
             ) or 1
 
         for index, child in enumerate(child_line_extra):
@@ -618,14 +620,15 @@ class PosOrder(models.Model):
             price_unit = currency.round(combo_item.combo_id.base_price)
 
             if extra_original_total:
+                qty_per_line = qty_per_combo(child)
                 remaining_proportion = currency.round(
-                    combo_item.combo_id.base_price * parent_lst_price / extra_original_total
+                    get_extra_price_share(child) * parent_lst_price / extra_original_total
                 )
                 price_unit += remaining_proportion
-                remaining_total -= remaining_proportion * child.qty
+                remaining_total -= remaining_proportion * qty_per_line
 
                 if index == len(child_line_extra) - 1:
-                    price_unit += remaining_total / child.qty
+                    price_unit += remaining_total / qty_per_line
 
             selected_attributes = child.attribute_value_ids
             price_extra = sum(attr.price_extra for attr in selected_attributes)
