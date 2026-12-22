@@ -100,11 +100,11 @@ class WebclientController(ThreadController):
 
     @store_handler("res.role")
     def store_get_res_role(self, store: Store, id):
-        role = request.env["res.role"].search_fetch([("id", "=", id)], ["name"])
+        role = request.env["res.role"].search_fetch([("id", "=", id)], ["active", "name"])
         # Counts the role members: no write_date reflects it.
         store.add(
             role,
-            lambda res: (res.attr("name"), res.attr("user_ids_count", version=False)),
+            lambda res: (res.attr("active"), res.attr("name"), res.attr("user_ids_count", version=False)),
         )
 
     @store_handler("mail.activity")

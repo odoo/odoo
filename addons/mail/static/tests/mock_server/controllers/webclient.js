@@ -80,7 +80,7 @@ registerStoreHandler("res.role", function store_get_res_role(store, params) {
     /** @type {import("mock_models").ResRole} */
     const ResRole = this.env["res.role"];
     const [roleId] = ResRole.search([["id", "=", params["id"]]]);
-    store.add(ResRole.browse(roleId), ["name", "user_ids_count"]);
+    store.add(ResRole.browse(roleId), ["active", "name", "user_ids_count"]);
 });
 
 registerStoreHandler("mail.activity", function store_get_mail_activity(store, params) {

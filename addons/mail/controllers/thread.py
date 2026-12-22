@@ -255,7 +255,7 @@ class ThreadController(StoreController):
                 partners |= (
                     request.env["res.users"]
                     .sudo()
-                    .search_fetch([("role_ids", "in", role_ids)], ["partner_id"])
+                    .search_fetch([("role_ids", "any", [("id", "in", role_ids)])], ["partner_id"])
                     .partner_id
                 )
             if partner_emails:

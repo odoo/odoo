@@ -556,6 +556,28 @@ test("Mention with @-role send correct role id", async () => {
     await expect.waitForSteps(["message_post"]);
 });
 
+test("an archived role is not suggested in chatter", async () => {
+    const pyEnv = await startServer();
+    const [, archivedRoleId] = pyEnv["res.role"].create([
+        { name: "rd-Discuss" },
+        { name: "rd-Archived", active: false },
+    ]);
+    const partnerId = pyEnv["res.partner"].create({});
+    pyEnv["mail.activity"].create({
+        res_id: partnerId,
+        res_model: "res.partner",
+        role_id: archivedRoleId,
+        user_id: false,
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await waitFor(".o-mail-Activity-user:contains(rd-Archived)");
+    await contains("button:text('Log note')").click();
+    await insertTextInComposer(".o-mail-Composer", "@rd-");
+    await waitFor(".o-mail-Composer-suggestion:contains(rd-Discuss):count(1)");
+    expect(".o-mail-Composer-suggestion:contains(rd-Archived)").toHaveCount(0);
+});
+
 test("Mention with @-role trigger one RPC only", async () => {
     const pyEnv = await startServer();
     const [roleId1, roleId2] = pyEnv["res.role"].create([
