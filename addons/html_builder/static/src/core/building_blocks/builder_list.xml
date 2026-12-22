@@ -48,7 +48,7 @@
                                     </td>
                                 </t>
                                 <td>
-                                    <button type="button" class="btn d-flex align-items-center text-danger builder_list_remove_item"
+                                    <button type="button" class="o_hb_remove_btn btn d-flex align-items-center justify-content-center p-0 text-danger builder_list_remove_item"
                                             t-if="this.props.isEditable and !(this.props.forbidLastItemRemoval and (items.length === 1))"
                                             t-on-click="() => this.deleteItem(item._id)">
                                         <i class="oi oi-fw" data-icon="remove" role="img" aria-hidden="true"/>
@@ -81,7 +81,7 @@
                                 </SelectMenu>
                             </t>
                         </div>
-                        <button t-if="!this.props.realTimeSearchOnInput" type="button" class="oi oi-filled btn btn-lg btn-secondary" data-icon="content_copy" title="Add all available records to the list and sort it alphabetically" aria-label="Add all available records to the list and sort it alphabetically" t-on-click="this.updateRecords"/>
+                        <button t-if="!this.props.realTimeSearchOnInput" type="button" class="oi btn btn-lg btn-secondary" data-icon="autorenew" title="Add all available records to the list and sort it alphabetically" aria-label="Add all available records to the list and sort it alphabetically" t-on-click="this.updateRecords"/>
                         <t t-if="this.props.refreshRecordsAction">
                             <button type="button" class="oi btn btn-lg btn-secondary" data-icon="refresh" title="Update the listed records with the latest data" aria-label="Update the listed records with the latest data" t-on-click="this.refreshRecords"/>
                         </t>
