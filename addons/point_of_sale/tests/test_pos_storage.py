@@ -199,6 +199,10 @@ class TestPosStorageWorker(HttpCase):
         """ The real worker, SQLite Wasm and OPFS in the browser, without any PoS session """
         self.browser_js('/web/login', WORKER_TEST_JS)
 
+    def test_worker_sync_models(self):
+        """ The tables of Odoo models, built from their fields, all or nothing """
+        self.browser_js('/web/login', SYNC_MODELS_JS)
+
 
 SCHEMA_TEST_JS = """
 // worker/schema.js on a real SQLite, in memory: no worker, no OPFS
@@ -335,7 +339,21 @@ POS_STORAGE_JS = """
         throw new Error("the storage of the register did not start");
     }
     // The page side and the real worker, in the PoS
+    // The tables of the orders, built from the real fields of the models
+    const prepared = await posmodel.data.storageTables;
+    if (!prepared) {
+        throw new Error("the tables of the orders were not prepared");
+    }
     const status = await storage.request("status");
+    const tables = status.tables;
+    for (const table of ["pos_order", "pos_order_line", "pos_payment", "product_attribute_custom_value", "pos_prep_order", "pos_prep_line"]) {
+        if (!tables[table] || !tables[table].includes("__ui_state")) {
+            throw new Error(`table ${table}: ${tables[table]}`);
+        }
+    }
+    if (!tables.pos_order.includes("amount_total") || !tables.pos_order_line.includes("qty")) {
+        throw new Error(`columns: ${tables.pos_order} / ${tables.pos_order_line}`);
+    }
     const directory = `.pos-storage/${odoo.info.db}/${odoo.pos_config_id}`;
     if (status.directory !== directory || status.schemaVersion !== storage.info.schema.version) {
         throw new Error(`status: ${JSON.stringify(status)}, info: ${JSON.stringify(storage.info)}`);
@@ -505,3 +523,58 @@ class TestPosStorageCheck(HttpCase):
     def test_check_page(self):
         """ The page, as on the device of a customer: no session """
         self.browser_js('/pos/storage/check', CHECK_PAGE_JS)
+
+
+SYNC_MODELS_JS = """
+// sync_models in the real worker: tables built from fields, columns added, names checked
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+let nextId = 1;
+const request = (worker, op, data = {}) =>
+    new Promise((resolve) => {
+        const id = nextId++;
+        worker.addEventListener("message", (event) => {
+            if (event.data.type === "res" && event.data.id === id) {
+                resolve(event.data);
+            }
+        });
+        worker.postMessage({ type: "req", id, op, data });
+    });
+const order = (fields) => ({ name: "pos.order", key: "uuid", fields });
+
+(async () => {
+    const worker = new Worker("/pos/storage/worker/db_worker.js?db=pos_sync_models&config=1", { type: "module" });
+    const ready = await new Promise((resolve) => (worker.onmessage = (event) => resolve(event.data)));
+    check(ready.op === "ready", `ready: ${JSON.stringify(ready)}`);
+
+    let reply = await request(worker, "sync_models", { models: [
+        order({ uuid: { type: "char" }, amount_total: { type: "monetary" }, __ui_state: { type: "text" } }),
+        { name: "product.attribute.custom.value", key: "uuid", fields: { uuid: { type: "char" } } },
+    ] });
+    check(reply.ok && reply.data.map((r) => r.created).join() === "true,true", `create: ${JSON.stringify(reply)}`);
+    let tables = (await request(worker, "status")).data.tables;
+    check(tables.pos_order.join() === "uuid,amount_total,__ui_state", `pos_order: ${tables.pos_order}`);
+    check(tables.product_attribute_custom_value.join() === "uuid", `custom value: ${tables.product_attribute_custom_value}`);
+
+    // A field added by a module: its column is added
+    reply = await request(worker, "sync_models", { models: [order({ uuid: { type: "char" }, table_id: { type: "many2one" } })] });
+    check(reply.ok && reply.data[0].added.join() === "table_id", `add: ${JSON.stringify(reply)}`);
+
+    // All or nothing: an invalid name, and the valid model before it is not created either
+    reply = await request(worker, "sync_models", { models: [
+        { name: "pos.payment", key: "uuid", fields: { uuid: { type: "char" } } },
+        order({ 'x" TEXT); DROP TABLE meta; --': { type: "char" } }),
+    ] });
+    check(!reply.ok && reply.error.code === "bad_request", `invalid: ${JSON.stringify(reply)}`);
+    tables = (await request(worker, "status")).data.tables;
+    check(!tables.pos_payment && tables.meta, `after the invalid request: ${Object.keys(tables)}`);
+    reply = await request(worker, "sync_models", {});
+    check(!reply.ok && reply.error.code === "bad_request", `no models: ${JSON.stringify(reply)}`);
+
+    worker.terminate();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
