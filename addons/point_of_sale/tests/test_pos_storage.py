@@ -25,6 +25,7 @@ class TestPosStorageFiles(HttpCase):
             ('lib/sqlite3.wasm', 'application/wasm'),
             ('worker/db_worker.js', 'text/javascript'),
             ('protocol/endpoint.js', 'text/javascript'),
+            ('check/check.js', 'text/javascript'),
         ):
             with self.subTest(path=path):
                 response = self.url_open(f'/pos/storage/{path}', allow_redirects=False)
@@ -44,6 +45,13 @@ class TestPosStorageFiles(HttpCase):
                     served.add(f'{folder}/{path.name}')
         self.assertEqual(set(STORAGE_FILES), served)
 
+    def test_check_page(self):
+        """ The diagnostic page, without any session: it loads its module, not a bundle """
+        response = self.url_open('/pos/storage/check', allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('src="/pos/storage/check/check.js"', response.text)
+        self.assertNotIn('/web/assets/', response.text)
+
     def test_storage_files(self):
         """ What the service worker keeps: what the route serves, and nothing else """
         files = get_storage_files()
@@ -59,6 +67,12 @@ class TestPosStorageFiles(HttpCase):
         for url in files:
             with self.subTest(url=url):
                 self.assertEqual(self.url_open(url, allow_redirects=False).status_code, 200)
+
+    def test_parameters_of_the_url(self):
+        """ The worker is loaded with ?db=&config=: served, and no warning in the server log """
+        with self.assertNoLogs('odoo.http', level='WARNING'):
+            response = self.url_open('/pos/storage/lib/index.mjs?db=pos&config=1', allow_redirects=False)
+        self.assertEqual(response.status_code, 200)
 
     def test_revalidates_with_etag(self):
         response = self.url_open('/pos/storage/lib/index.mjs')
@@ -370,3 +384,124 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
 
     def test_legacy_engine_starts_no_storage(self):
         self._open_pos('legacy')
+
+
+CHECK_WORKER_JS = """
+// The worker in check mode: its own test pool, never the database of a register
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const start = (query) =>
+    new Promise((resolve) => {
+        const worker = new Worker(`/pos/storage/worker/db_worker.js?${query}`, { type: "module" });
+        worker.onmessage = (event) => resolve({ worker, message: event.data });
+    });
+let nextId = 1;
+const request = (worker, op) =>
+    new Promise((resolve) => {
+        const id = nextId++;
+        worker.addEventListener("message", (event) => {
+            if (event.data.type === "res" && event.data.id === id) {
+                resolve(event.data);
+            }
+        });
+        worker.postMessage({ type: "req", id, op, data: {} });
+    });
+
+(async () => {
+    const register = await start("db=pos_check_mode&config=1");
+    check(register.message.op === "ready", `register: ${JSON.stringify(register.message)}`);
+    check(!(await request(register.worker, "selftest")).ok, "selftest outside of check mode");
+
+    const tester = await start("check=1");
+    check(tester.message.op === "ready", `check mode: ${JSON.stringify(tester.message)}`);
+    const status = await request(tester.worker, "status");
+    check(status.data.directory === ".pos-storage-check", `directory: ${status.data.directory}`);
+    const selftest = await request(tester.worker, "selftest");
+    check(selftest.ok && selftest.data.rows === 1000, `selftest: ${JSON.stringify(selftest)}`);
+    // The register beside it still has its database
+    check((await request(register.worker, "status")).data.directory === ".pos-storage/pos_check_mode/1",
+        "the register lost its database");
+
+    register.worker.terminate();
+    tester.worker.terminate();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+CHECK_PAGE_JS = """
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+(async () => {
+    for (let wait = 0; !window.storageCheck; wait += 100) {
+        check(wait < 10000, "the page did not start its checks");
+        await sleep(100);
+    }
+    const ok = await storageCheck.done;
+    const summary = document.getElementById("summary").textContent;
+    const states = Object.fromEntries(
+        [...document.querySelectorAll("#checks li")].map((li) => [li.dataset.check, li.dataset.state])
+    );
+    check(ok, `summary: ${summary}, states: ${JSON.stringify(states)}`);
+    for (const name of ["browser", "secure", "opfs", "allowed", "worker", "sqlite"]) {
+        check(states[name] === "ok", `${name}: ${states[name]}`);
+    }
+    for (const name of ["space", "persistent", "service_worker"]) {
+        check(["ok", "info"].includes(states[name]), `${name}: ${states[name]}`);
+    }
+    const sqlite = document.querySelector('[data-check="sqlite"] .detail').textContent;
+    check(/^SQLite 3[.]\\d+[.]\\d+: 1000 rows/.test(sqlite), `sqlite: ${sqlite}`);
+
+    // The test pool is deleted once checked
+    const root = await navigator.storage.getDirectory();
+    let left = true;
+    for (let wait = 0; left && wait < 3000; wait += 100) {
+        left = await root.getDirectoryHandle(".pos-storage-check").then(() => true, () => false);
+        await sleep(100);
+    }
+    check(!left, "the test pool was not deleted");
+
+    // A register open in a tab: listed as in use, and its reset is refused
+    const worker = new Worker("/pos/storage/worker/db_worker.js?db=pos_check_page&config=7", { type: "module" });
+    await new Promise((resolve) => (worker.onmessage = resolve));
+    const find = async () =>
+        (await storageCheck.listRegisters()).find((r) => r.db === "pos_check_page" && r.config === "7");
+    const listed = await find();
+    check(listed && listed.inUse, `listed: ${JSON.stringify(listed)}`);
+    const refused = await storageCheck.resetRegister("pos_check_page", "7");
+    check(!refused.ok && refused.code === "in_use", `reset while open: ${JSON.stringify(refused)}`);
+
+    // Once the register is closed, its reset deletes it
+    worker.terminate();
+    let reset;
+    for (let wait = 0; wait < 3000; wait += 100) {
+        reset = await storageCheck.resetRegister("pos_check_page", "7");
+        if (reset.ok) {
+            break;
+        }
+        await sleep(100);
+    }
+    check(reset.ok, `reset once closed: ${JSON.stringify(reset)}`);
+    check(!(await find()), "still listed after its reset");
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+@odoo.tests.tagged('post_install', '-at_install')
+class TestPosStorageCheck(HttpCase):
+
+    def test_worker_check_mode(self):
+        self.browser_js('/web/login', CHECK_WORKER_JS)
+
+    def test_check_page(self):
+        """ The page, as on the device of a customer: no session """
+        self.browser_js('/pos/storage/check', CHECK_PAGE_JS)

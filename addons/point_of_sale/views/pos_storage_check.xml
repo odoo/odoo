@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!--
+    Diagnostic page of the local storage of the PoS (/pos/storage/check). Light and standalone:
+    no asset bundle, the checks run in storage_next/check/check.js, a native module. The texts
+    are here to be translated; the <template> elements hold the messages the checks show.
+-->
+<template id="point_of_sale.storage_check" name="PoS Storage Check">&lt;!DOCTYPE html&gt;
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>PoS storage check</title>
+        <style>
+            :root {
+                --bg: #f5f7f8; --surface: #fff; --fg: #172026; --muted: #586670; --line: #d4dde2;
+                --ok: #1d7a4a; --fail: #b2352c; --info: #1f6f8b;
+                color-scheme: light dark;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg: #11171b; --surface: #182126; --fg: #e4eaee; --muted: #9babb5;
+                    --line: #2b373e; --ok: #6fd39b; --fail: #f2877d; --info: #6cbad6;
+                }
+            }
+            body {
+                margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg);
+                font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+            }
+            main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+            h1 { font-size: 1.6rem; margin: 0; }
+            h2 { font-size: 1.15rem; margin: 0; }
+            p { margin: 0; }
+            .muted { color: var(--muted); font-size: 0.92rem; }
+            .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+            #summary { font-weight: 600; }
+            #summary[data-state="ok"] { color: var(--ok); }
+            #summary[data-state="fail"] { color: var(--fail); }
+            ul { list-style: none; margin: 0; padding: 0; }
+            #checks li { display: grid; grid-template-columns: 1.5em minmax(0, 1fr); gap: 2px 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+            #checks li:first-child { border-top: 0; }
+            #checks .mark::before { content: "…"; color: var(--muted); }
+            #checks li[data-state="ok"] .mark::before { content: "✔"; color: var(--ok); }
+            #checks li[data-state="fail"] .mark::before { content: "✘"; color: var(--fail); }
+            #checks li[data-state="info"] .mark::before { content: "ℹ"; color: var(--info); }
+            #checks .label { font-weight: 600; }
+            #checks .detail { grid-column: 2; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+            button { font: inherit; font-size: 0.9rem; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+            table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+            th, td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--line); }
+            th { color: var(--muted); font-weight: 600; border-top: 0; }
+            td.actions { text-align: right; }
+        </style>
+        <script type="module" src="/pos/storage/check/check.js"/>
+    </head>
+    <body>
+        <main>
+            <h1>Local storage of the Point of Sale</h1>
+            <p class="muted">Checks whether this browser can keep the data of the Point of Sale on this device, to work offline. Nothing is read from or sent to the server.</p>
+            <p id="summary" class="card" data-state="running">Checking…</p>
+
+            <section class="card">
+                <ul id="checks">
+                    <li data-check="browser"><span class="mark"/><span class="label">Browser</span><span class="detail"/></li>
+                    <li data-check="secure"><span class="mark"/><span class="label">Secure connection (HTTPS)</span><span class="detail"/></li>
+                    <li data-check="opfs"><span class="mark"/><span class="label">File storage (OPFS)</span><span class="detail"/></li>
+                    <li data-check="allowed"><span class="mark"/><span class="label">Storage allowed</span><span class="detail"/></li>
+                    <li data-check="worker"><span class="mark"/><span class="label">Storage worker</span><span class="detail"/></li>
+                    <li data-check="sqlite"><span class="mark"/><span class="label">SQLite</span><span class="detail"/></li>
+                    <li data-check="space"><span class="mark"/><span class="label">Space</span><span class="detail"/></li>
+                    <li data-check="persistent"><span class="mark"/><span class="label">Persistent storage</span><span class="detail"/>
+                        <span class="detail"><button type="button" id="persist" hidden="hidden">Request persistent storage</button></span>
+                    </li>
+                    <li data-check="service_worker"><span class="mark"/><span class="label">Offline start (service worker)</span><span class="detail"/></li>
+                </ul>
+            </section>
+
+            <section class="card">
+                <h2>Registers on this device</h2>
+                <p id="registers-empty" class="muted">No register on this device yet.</p>
+                <table id="registers" hidden="hidden">
+                    <thead><tr><th>Database</th><th>Register</th><th>Size</th><th/></tr></thead>
+                    <tbody/>
+                </table>
+                <p id="registers-message" class="muted" role="status"/>
+            </section>
+        </main>
+
+        <!-- Messages of the checks; {0}, {1}... are replaced by check.js -->
+        <template id="msg-summary-ok">This device can run the local storage of the Point of Sale.</template>
+        <template id="msg-summary-fail">This device cannot run the local storage of the Point of Sale: see the problems below.</template>
+        <template id="msg-browser">{0} {1}</template>
+        <template id="msg-browser-old">{0} {1}: too old, {0} {2} at least is needed.</template>
+        <template id="msg-browser-unknown">Unknown browser: the checks below tell whether it works.</template>
+        <template id="msg-secure-ok">Secure connection.</template>
+        <template id="msg-secure-fail">Not a secure connection: the local storage needs HTTPS.</template>
+        <template id="msg-opfs-ok">Available.</template>
+        <template id="msg-opfs-fail">Not available: this browser is too old (Chrome 108, Safari 16.4 or Firefox 111 at least).</template>
+        <template id="msg-allowed-ok">Allowed.</template>
+        <template id="msg-error-storage_denied">Denied by the browser: private browsing, or the data of this site is blocked. Use a normal window, and allow the data of this site.</template>
+        <template id="msg-error-opfs_unsupported">This browser is too old for the local storage: Chrome 108, Safari 16.4 or Firefox 111 at least.</template>
+        <template id="msg-error-worker_failed">The storage worker could not run: its files could not be loaded.</template>
+        <template id="msg-error-start_timeout">The storage worker did not answer.</template>
+        <template id="msg-error">Failed ({0}): {1}</template>
+        <template id="msg-worker-ok">Started in {0} ms.</template>
+        <template id="msg-sqlite-ok">SQLite {0}: {1} rows written in {2} ms, read in {3} ms.</template>
+        <template id="msg-skipped">Not checked: see the problem above.</template>
+        <template id="msg-space">{0} used out of {1} available for this site.</template>
+        <template id="msg-space-unknown">Unknown.</template>
+        <template id="msg-persistent-ok">Persistent: the browser does not clear this data on its own.</template>
+        <template id="msg-persistent-no">Not persistent: the browser may clear this data when the device runs out of space.</template>
+        <template id="msg-persistent-refused">The browser refused to make it persistent.</template>
+        <template id="msg-service_worker-ok">Registered: the Point of Sale starts offline.</template>
+        <template id="msg-service_worker-later">Not registered yet: it is installed the first time the Point of Sale opens on this device.</template>
+        <template id="msg-service_worker-fail">Not supported by this browser: the Point of Sale cannot start offline.</template>
+        <template id="msg-register-in-use">In use</template>
+        <template id="msg-register-reset">Reset</template>
+        <template id="msg-register-confirm">Reset the local storage of register {1} of {0} on this device? Its data is loaded again from the server the next time it opens.</template>
+        <template id="msg-register-locked">Register {1} of {0} is open in a tab: close it first.</template>
+        <template id="msg-register-done">Register {1} of {0}: local storage reset.</template>
+    </body>
+</html>
+</template>
+
+</odoo>

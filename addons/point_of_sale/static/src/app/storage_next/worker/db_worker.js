@@ -6,6 +6,9 @@
  *     new Worker("/pos/storage/worker/db_worker.js?db=<database>&config=<pos.config id>",
  *                { type: "module" })
  *
+ * or by the diagnostic page (/pos/storage/check) with "?check=1": the same code on a test
+ * pool of its own, emptied when opened, which never touches the database of a register.
+ *
  * It opens the local database of that register, then talks to the page through
  * protocol/endpoint.js. Its first event is one of:
  *     "ready"   { sqliteVersion, schema: { version, reset } }  reset: the database was
@@ -14,7 +17,7 @@
  *               "bad_request" (missing or invalid parameters), "already_open" (the register
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
- * Requests: "status".
+ * Requests: "status"; "selftest" in check mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
@@ -34,9 +37,11 @@ function supportsSyncOpfs() {
     );
 }
 
+/** OPFS directory of the test pool of the diagnostic page */
+const CHECK_DIRECTORY = ".pos-storage-check";
+
 /** OPFS directory of the pool of a register: one per Odoo database and register */
-function getDirectory() {
-    const params = new URL(globalThis.location.href).searchParams;
+function getDirectory(params) {
     const db = params.get("db");
     const config = params.get("config");
     // Both become OPFS path elements: no separator, no "." nor ".."
@@ -58,6 +63,29 @@ function handleRequests({ db, pool }, directory) {
     }));
 }
 
+/** Check mode: writes rows, reads them back, then drops them (ms of each step) */
+function handleSelftest({ db }) {
+    endpoint.handle("selftest", () => {
+        const rows = 1000;
+        let start = performance.now();
+        db.exec("CREATE TABLE selftest (id INTEGER PRIMARY KEY, value TEXT)");
+        db.transaction(() => {
+            for (let id = 1; id <= rows; id++) {
+                db.exec({ sql: "INSERT INTO selftest VALUES (?, ?)", bind: [id, `row ${id}`] });
+            }
+        });
+        const writeMs = performance.now() - start;
+        start = performance.now();
+        const read = db.selectValue("SELECT count(*) FROM selftest WHERE value LIKE 'row %'");
+        const readMs = performance.now() - start;
+        db.exec("DROP TABLE selftest");
+        if (read !== rows) {
+            throw new StorageError("selftest_failed", `${rows} rows written, ${read} read back`);
+        }
+        return { rows, writeMs: Math.round(writeMs), readMs: Math.round(readMs) };
+    });
+}
+
 /** Opens the database of the register, then answers the page, or tells it why it cannot */
 async function start() {
     if (!supportsSyncOpfs()) {
@@ -67,10 +95,15 @@ async function start() {
                 "Origin Private File System is required (Chrome 108+, Safari 16.4+, Firefox 111+)"
         );
     }
-    const directory = getDirectory();
-    const database = await openDatabase({ directory });
+    const params = new URL(globalThis.location.href).searchParams;
+    const check = params.get("check") === "1";
+    const directory = check ? CHECK_DIRECTORY : getDirectory(params);
+    const database = await openDatabase({ directory, clear: check });
     const { version, reset } = prepareSchema(database.db);
     handleRequests(database, directory);
+    if (check) {
+        handleSelftest(database);
+    }
     // Asked to the database itself: the answer proves that it runs queries
     endpoint.notify("ready", {
         sqliteVersion: database.db.selectValue("SELECT sqlite_version()"),

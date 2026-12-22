@@ -15,6 +15,7 @@ STORAGE_FOLDERS = {
     'lib': ('point_of_sale/static/lib/sqlite-wasm', {'index.mjs', 'sqlite3.wasm'}),
     'worker': ('point_of_sale/static/src/app/storage_next/worker', None),
     'protocol': ('point_of_sale/static/src/app/storage_next/protocol', None),
+    'check': ('point_of_sale/static/src/app/storage_next/check', None),
 }
 STORAGE_FILE_NAME = re.compile(r'[a-z_]+\.js')
 STORAGE_MIMETYPES = {
@@ -40,6 +41,7 @@ STORAGE_FILES = [
     'worker/sqlite.js',
     'protocol/endpoint.js',
     'protocol/errors.js',
+    'check/check.js',
 ]
 
 
@@ -52,8 +54,18 @@ class PosStorageController(http.Controller):
 
     # Public: these files are already public under /point_of_sale/static/. A login redirect
     # would be cached by the service worker in place of the file, and break the PoS offline.
-    @http.route('/pos/storage/<any(lib,worker,protocol):folder>/<string:name>', type='http', auth='public', replica=True)
-    def pos_storage_file(self, folder, name):
+    @http.route('/pos/storage/check', type='http', auth='public', replica=True)
+    def pos_storage_check(self):
+        """ Diagnostic page: can this browser run the local storage of the PoS? Everything runs
+        in the browser of the device, nothing is read from the server: no session needed, e.g.
+        to check a device before installing a register. """
+        return request.render('point_of_sale.storage_check')
+
+    @http.route('/pos/storage/<any(lib,worker,protocol,check):folder>/<string:name>', type='http', auth='public', replica=True)
+    def pos_storage_file(self, folder, name, **kwargs):
+        """ A file of the local storage, from the fixed list of STORAGE_FOLDERS """
+        # kwargs: the parameters of the URL, e.g. db_worker.js?db=<db>&config=<id>, read by the
+        # worker itself. Accepted here, otherwise Odoo logs a warning on every load.
         addon_path, names = STORAGE_FOLDERS[folder]
         allowed = name in names if names is not None else STORAGE_FILE_NAME.fullmatch(name)
         if not allowed:
