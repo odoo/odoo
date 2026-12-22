@@ -345,11 +345,11 @@ class TestAccess(common.TestSurveyCommon):
 @tagged('post_install', '-at_install')
 class TestSurveySecurityControllers(common.TestSurveyCommon, HttpCase):
     def test_survey_start_short(self):
-        # avoid name clash with existing data
-        surveys = self.env['survey.survey'].search([
-            ('session_state', 'in', ['ready', 'in_progress'])
-        ])
+        # This test expects some strings to be in English, make sure it's available
+        en = self.env['res.lang']._activate_lang('en_US')
+
         self.survey.write({
+            'lang_ids': en.ids,
             'session_state': 'ready',
             'session_code': '123456',
             'session_start_time': datetime.datetime.now(),
