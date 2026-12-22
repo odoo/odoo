@@ -31,7 +31,7 @@ function computeIndices(sizes, start, span, prevStartIndex, bufferCoef) {
     const bufferEnd = start + span + bufferSize;
 
     // search the first index such that sizes[index] > bufferStart
-    let startIndex = prevStartIndex || 0;
+    let startIndex = Math.min(prevStartIndex || 0, sizes.length - 1);
     while (startIndex > 0 && sizes[startIndex] > bufferStart) {
         startIndex--;
     }
