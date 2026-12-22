@@ -25,21 +25,10 @@
     <!-- Multi record & common options -->
     <BuilderRow id="this.section_title_opt_row" label.translate="Section Title" t-if="!isSingleMode">
         <BuilderButtonGroup applyTo="'.s_dynamic_snippet_title'" action="'setSectionTitlePosition'">
-            <t t-set="left">Left</t>
-            <t t-set="right">Right</t>
-            <BuilderButton
-                label.translate="Top"
-                actionParam="this.dynamicOptionParams.getSnippetTitleClasses('top')"
-            />
-            <BuilderButton
-                label="this.env.langDir.content === 'ltr' ? left : right"
-                actionParam="this.dynamicOptionParams.getSnippetTitleClasses('left')"
-            />
-            <BuilderButton
-                label.translate="None"
-                title.translate="No title"
-                actionParam="this.dynamicOptionParams.getSnippetTitleClasses('none')"
-            />
+            <BuilderButton title.translate="No title" actionParam="this.dynamicOptionParams.getSnippetTitleClasses('none')" icon="'visibility_off'" />
+            <BuilderButton title.translate="Top" actionParam="this.dynamicOptionParams.getSnippetTitleClasses('top')" icon="'vertical_align_top'" />
+            <BuilderButton title.translate="Left" actionParam="this.dynamicOptionParams.getSnippetTitleClasses('left')" icon="'horizontal_align_left'" ltrRtlMapping="'left-right'" />
+            <BuilderButton title.translate="Right" actionParam="this.dynamicOptionParams.getSnippetTitleClasses('right')" icon="'horizontal_align_right'" ltrRtlMapping="'left-right'" />
         </BuilderButtonGroup>
     </BuilderRow>
     <BuilderRow id="this.filter_opt_row" label.translate="Filter" t-if="!!this.dynamicOptionParams.showFilterOption()">
