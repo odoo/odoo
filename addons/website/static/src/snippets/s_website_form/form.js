@@ -9,6 +9,7 @@ import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { formatList } from "@web/core/l10n/utils";
 import { post } from "@web/core/network/http_service";
+import { SignatureDialog } from "@web/core/signature/signature_dialog";
 import { user } from "@web/core/user";
 import { delay } from "@web/core/utils/concurrency";
 import { session } from "@web/session";
@@ -25,6 +26,9 @@ import { getParsedDataFor } from "@website/js/utils";
 import { generateHTMLId } from "@web/core/utils/strings";
 
 const { DateTime } = luxon;
+
+export const SIGNATURE_FIELD_HINT_TEXT = _t("Click to Sign");
+const SIGNATURE_FIELD_REPLACE_TEXT = _t("Click anywhere to replace");
 
 export class Form extends Interaction {
     static selector = ".s_website_form form, form.s_website_form"; // !compatibility
@@ -68,6 +72,32 @@ export class Form extends Interaction {
                 this.disabledInputEls.delete(el);
             },
         },
+        ".s_website_form_signature_sign": {
+            "t-on-click": this.openSignatureDialog,
+            "t-att-class": (el) => ({ "pb-5": this.isSignatureFieldSigned(el) }),
+            "t-att-title": (el) =>
+                this.isSignatureFieldSigned(el)
+                    ? SIGNATURE_FIELD_REPLACE_TEXT
+                    : SIGNATURE_FIELD_HINT_TEXT,
+        },
+        ".s_website_form_signature_preview": {
+            "t-att-alt": () => _t("Your signature"),
+            "t-att-src": (el) => this.getSignatureInput(el).signatureImage,
+            "t-att-class": (el) => ({ "d-none": !this.isSignatureFieldSigned(el) }),
+        },
+        ".s_website_form_signature_hint": {
+            "t-att-class": (el) => ({ "d-none": this.isSignatureFieldSigned(el) }),
+        },
+        ".s_website_form_signature_actions": {
+            "t-att-class": (el) => ({ "d-none": !this.isSignatureFieldSigned(el) }),
+        },
+        ".s_website_form_signature_clear": {
+            "t-att-aria-label": () => _t("Clear signature"),
+            "t-on-click": this.clearSignature,
+        },
+        ".s_website_form_signature_hint_text": { "t-out": () => SIGNATURE_FIELD_HINT_TEXT },
+        ".s_website_form_signature_replace_text": { "t-out": () => SIGNATURE_FIELD_REPLACE_TEXT },
+        ".s_website_form_signature_clear_text": { "t-out": () => _t("Clear") },
         ".s_website_form_datetime, .o_website_form_datetime, .s_website_form_date, .o_website_form_date":
             {
                 "t-att-class": () => ({
@@ -154,11 +184,13 @@ export class Form extends Interaction {
         }
 
         // Add the files zones where the file blocks will be displayed.
-        this.el.querySelectorAll("input[type=file]").forEach((inputEl) => {
-            const filesZoneEl = document.createElement("DIV");
-            filesZoneEl.classList.add("o_files_zone", "row", "gx-1");
-            inputEl.parentNode.insertBefore(filesZoneEl, inputEl);
-        });
+        this.el
+            .querySelectorAll("input[type=file]:not(.s_website_form_signature_input)")
+            .forEach((inputEl) => {
+                const filesZoneEl = document.createElement("DIV");
+                filesZoneEl.classList.add("o_files_zone", "row", "gx-1");
+                inputEl.parentNode.insertBefore(filesZoneEl, inputEl);
+            });
     }
 
     destroy() {
@@ -599,7 +631,64 @@ export class Form extends Interaction {
             fieldEl.querySelectorAll(".o_add_files_button").forEach((el) => el.remove());
             inputEl.classList.remove("d-none");
             delete inputEl.fileList;
+            delete inputEl.signatureImage;
         });
+    }
+
+    /**
+     * @param {HTMLElement} el an element inside a signature field
+     * @returns {HTMLInputElement} the hidden input holding the signature
+     */
+    getSignatureInput(el) {
+        return el.closest(".s_website_form_field").querySelector(".s_website_form_signature_input");
+    }
+
+    /**
+     * @param {HTMLElement} el an element inside a signature field
+     * @returns {boolean} whether the field holds a signature
+     */
+    isSignatureFieldSigned(el) {
+        return !!this.getSignatureInput(el).signatureImage;
+    }
+
+    /**
+     * @param {Event} ev
+     */
+    openSignatureDialog(ev) {
+        const inputEl = this.getSignatureInput(ev.currentTarget);
+        const close = this.services.dialog.add(SignatureDialog, {
+            nameAndSignatureProps: { noInputName: true, fontColor: "black" },
+            uploadSignature: ({ signatureImage }) => this.setSignature(inputEl, signatureImage),
+        });
+        this.registerCleanup(close);
+    }
+
+    /**
+     * @param {Event} ev
+     */
+    clearSignature(ev) {
+        const fieldEl = ev.currentTarget.closest(".s_website_form_field");
+        this.setSignature(this.getSignatureInput(fieldEl));
+        fieldEl.querySelector(".s_website_form_signature_sign").focus();
+    }
+
+    /**
+     * @param {HTMLInputElement} inputEl
+     * @param {string} [signatureImage] PNG data URL, omit to clear
+     */
+    setSignature(inputEl, signatureImage) {
+        const dataTransfer = new DataTransfer();
+        if (signatureImage) {
+            const bytes = Uint8Array.from(atob(signatureImage.split(",")[1]), (char) =>
+                char.charCodeAt(0)
+            );
+            dataTransfer.items.add(new File([bytes], `${inputEl.name}.png`, { type: "image/png" }));
+        }
+        inputEl.files = dataTransfer.files;
+        inputEl.signatureImage = signatureImage;
+        this.onFieldInput();
+        // The dialog callback runs outside this interaction's event handlers.
+        this.updateContent();
     }
 
     checkErrorFields(errorFields) {
@@ -619,7 +708,9 @@ export class Form extends Interaction {
                     ".s_website_form_input:not(#editable_select), .o_website_form_input:not(#editable_select)"
                 ),
             ]; // !compatibility
-            inputEls.forEach((el) => el.removeAttribute("aria-errormessage"));
+            fieldEl
+                .querySelectorAll("[aria-errormessage]")
+                .forEach((el) => el.removeAttribute("aria-errormessage"));
             const invalidInputs = inputEls.filter((inputEl) => {
                 // Special check for multiple required checkbox for same
                 // field as it seems checkValidity forces every required
@@ -714,10 +805,12 @@ export class Form extends Interaction {
                     controlEl.classList.add("is-invalid");
                     controlEl.setAttribute("aria-invalid", "true");
                     if (!controlEl.hasAttribute("aria-errormessage")) {
-                        const message =
-                            isCheckboxGroup && controlEl.type === "checkbox"
-                                ? _t("Please select at least one option.")
-                                : controlEl.validationMessage;
+                        let message = controlEl.validationMessage;
+                        if (isCheckboxGroup && controlEl.type === "checkbox") {
+                            message = _t("Please select at least one option.");
+                        } else if (controlEl.matches(".s_website_form_signature_sign")) {
+                            message = _t("Please sign this field.");
+                        }
                         this.updateStatusInline(message, controlEl, true);
                     }
                 }
@@ -734,6 +827,9 @@ export class Form extends Interaction {
                 }
                 if (!firstInvalidInput) {
                     firstInvalidInput = invalidInputs[0] || controlEls[0];
+                    if (firstInvalidInput?.matches(".s_website_form_signature_input")) {
+                        firstInvalidInput = fieldEl.querySelector(".s_website_form_signature_sign");
+                    }
                 }
                 formValid = false;
             }
