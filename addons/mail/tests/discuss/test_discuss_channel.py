@@ -964,3 +964,31 @@ class TestChannelInternals(MailCommon, HttpCase):
         self.assertFalse(self.env["ir.cron.trigger"].search(trigger_domain))
         self.make_jsonrpc_request("/discuss/settings/mute", {"minutes": 60})
         self.assertEqual(len(self.env["ir.cron.trigger"].search(trigger_domain)), 1)
+
+    def test_search_messages_does_not_mark_as_read(self):
+        """Fetching messages with a search term must not mark them as read."""
+        self.authenticate("employee", "employee")
+        partner = self.env["res.partner"].create({"name": "Test Contact"})
+        channel = self.env["discuss.channel"].create({"name": "General"})
+        channel._add_members(users=self.user_employee)
+        for record, route, params in [
+            (partner, "/mail/thread/messages", {"thread_model": partner._name, "thread_id": partner.id}),
+            (channel, "/discuss/channel/messages", {"channel_id": channel.id}),
+        ]:
+            with self.subTest(route=route):
+                message = record.message_post(
+                    body="Test Body",
+                    message_type="comment",
+                    partner_ids=self.partner_employee.ids,
+                    subtype_xmlid="mail.mt_comment",
+                )
+                notification = message.notification_ids.filtered(
+                    lambda n: n.res_partner_id == self.partner_employee
+                )
+                self.assertEqual(notification.notification_type, "inbox")
+                self.assertFalse(notification.is_read)
+
+                self.make_jsonrpc_request(route, {**params, "search_term": "Test"})
+                self.assertFalse(notification.is_read)
+                self.make_jsonrpc_request(route, params)
+                self.assertTrue(notification.is_read)
