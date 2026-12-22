@@ -5,6 +5,7 @@
     'category': 'Accounting/Localizations/EDI',
     'depends': [
         'account_edi_proxy_client',
+        'account_edi_ubl_cii',
         'l10n_gr_edi',
     ],
     'data': [
