@@ -834,13 +834,18 @@ class Transaction:
             self.ormcaches__[name] = CacheLayer(None)
 
     def invalidate_access_cache(self, model_name: str = '') -> None:
-        """ Clear the access cache for record rule checks. """
+        """ Clear the access cache for record and fields rule checks. """
         # clear each context separately because it is cached in Environment
         for context_dict in self.access_read.values():
             if model_name:
                 context_dict.pop(model_name, None)
             else:
                 context_dict.clear()
+
+        for env in self.envs:
+            # rechecking field access is cheaper than finding the fields of a model
+            env.__dict__.pop('_field_access_memo', None)
+
         self._wrote__ = True  # assume we wrote something
 
     def invalidate_field_data(self) -> None:
