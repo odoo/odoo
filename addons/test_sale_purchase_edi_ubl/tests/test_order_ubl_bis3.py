@@ -16,7 +16,7 @@ class TestOrderEdiUbl(TestAccountEdiUblCii, SaleCommon):
     @classmethod
     def get_default_groups(cls):
         groups = super().get_default_groups()
-        return groups | cls.quick_ref('sales_team.group_sale_manager')
+        return groups | cls.env.ref('sales_team.group_sale_manager')
 
     @classmethod
     def setUpClass(cls):

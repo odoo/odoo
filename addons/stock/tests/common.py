@@ -137,7 +137,7 @@ class TestStockCommon(ProductVariantsCommon):
 
         # FIXME multi-company group is automatic, shouldn't be ever enforced
         cls.group_user.write({'implied_ids': [
-            (4, cls.quick_ref('base.group_multi_company').id),
+            (4, cls.env.ref('base.group_multi_company').id),
         ]})
 
         cls.route_mto = cls.warehouse_1.mto_pull_id.route_id
@@ -169,9 +169,9 @@ class TestStockCommon(ProductVariantsCommon):
         cls.output_location = output_location
 
         cls.input_location = cls.warehouse_1.wh_input_stock_loc_id
-        cls.supplier_location = cls.quick_ref('stock.stock_location_suppliers')
-        cls.customer_location = cls.quick_ref('stock.stock_location_customers')
-        cls.inter_company_location = cls.quick_ref('stock.stock_location_inter_company')
+        cls.supplier_location = cls.env.ref('stock.stock_location_suppliers')
+        cls.customer_location = cls.env.ref('stock.stock_location_customers')
+        cls.inter_company_location = cls.env.ref('stock.stock_location_inter_company')
 
         # Product Created A, B, C, D
         (

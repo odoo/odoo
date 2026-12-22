@@ -162,7 +162,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
     @classmethod
     def get_default_groups(cls):
         groups = super().get_default_groups()
-        return groups | cls.quick_ref('sales_team.group_sale_salesman_all_leads')
+        return groups | cls.env.ref('sales_team.group_sale_salesman_all_leads')
 
     def test_downpayment_refund(self):
         #create a sale order
@@ -259,7 +259,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
 
         current_session.close_session_from_ui()
         self.env.flush_all()
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
         self.assertEqual(self.desk_pad.sales_count, 1)
 
     def test_untaxed_invoiced_amount(self):
@@ -1087,7 +1087,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         Tests that the fiscal position of the sale order is not the same as the partner's fiscal position.
         The PoS should always use the fiscal position of the sale order when settling it.
         """
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
         tax = self.env['account.tax'].create({
             'name': 'Base Tax',
             'amount': 15,
@@ -1214,7 +1214,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         has no unpaid amount left, so that it is filtered out of the orders list
         of the Point of Sale.
         """
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
         partner_1 = self.env['res.partner'].create({'name': 'A Test Partner 1'})
         product_a = self.env['product.product'].create({
             'name': 'Product A',
@@ -1259,7 +1259,7 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         Tests that a Sale Order fully paid via a payment.transaction (eCommerce)
         does not appear in the list of orders fetched by the Point of Sale.
         """
-        self.env.user.group_ids += self.quick_ref('sales_team.group_sale_salesman')
+        self.env.user.group_ids += self.env.ref('sales_team.group_sale_salesman')
         partner_1 = self.env['res.partner'].create({'name': 'A Test Partner 1'})
         product_a = self.env['product.product'].create({
             'name': 'Product A',

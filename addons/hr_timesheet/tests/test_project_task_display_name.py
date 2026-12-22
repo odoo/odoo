@@ -12,7 +12,7 @@ class TestTaskDisplayNameParent(BaseCommon):
 
     @classmethod
     def get_default_groups(cls):
-        return super().get_default_groups() | cls.quick_ref('project.group_project_manager')
+        return super().get_default_groups() | cls.env.ref('project.group_project_manager')
 
     @classmethod
     def setUpClass(cls):

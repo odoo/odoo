@@ -11,7 +11,7 @@ class TestSaleProjectCommon(TestSaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.user.group_ids += cls.quick_ref('project.group_project_manager')
+        cls.env.user.group_ids += cls.env.ref('project.group_project_manager')
 
         cls.env.user.group_ids |= cls.env.ref('project.group_project_milestone')
 

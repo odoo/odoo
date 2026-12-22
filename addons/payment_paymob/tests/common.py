@@ -8,7 +8,7 @@ class PaymobCommon(PaymentCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.country_egypt = cls.quick_ref("base.eg")
+        cls.country_egypt = cls.env.ref("base.eg")
         cls.paymob = cls._prepare_provider(
             "paymob",
             update_values={

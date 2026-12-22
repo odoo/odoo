@@ -303,10 +303,10 @@ class AccountTestInvoicingCommon(ProductCommon):
             | (cls.env.ref('mrp.group_mrp_manager', False) or no_group)
             | (cls.env.ref('purchase.group_purchase_manager', False) or no_group)
             | (cls.env.ref('stock.group_stock_manager', False) or no_group)
-            | cls.quick_ref('account.group_account_manager')
-            | cls.quick_ref('account.group_account_user')
-            | cls.quick_ref('account.group_validate_bank_account')
-            | cls.quick_ref('base.group_system')  # company creation during setups
+            | cls.env.ref('account.group_account_manager')
+            | cls.env.ref('account.group_account_user')
+            | cls.env.ref('account.group_validate_bank_account')
+            | cls.env.ref('base.group_system')  # company creation during setups
         )
 
     @classmethod

@@ -168,7 +168,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
         groups = super().get_default_groups()
         if cls.env['ir.module.module']._get('sales_team').state != 'installed':
             return groups
-        return groups | cls.quick_ref('sales_team.group_sale_manager')
+        return groups | cls.env.ref('sales_team.group_sale_manager')
 
     @classmethod
     @TestUblCiiCommon.setup_country('fr')

@@ -1191,7 +1191,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         In the case where the reward is based on reward_product_tag_id we also check
         the case where at least one reward is  active.
         """
-        self.pos_user.group_ids |= self.quick_ref('product.group_product_manager')
+        self.pos_user.group_ids |= self.env.ref('product.group_product_manager')
         self.env['loyalty.program'].search([]).write({'active': False})
         free_product_tag = self.env['product.tag'].create({'name': 'Free Product'})
         self.env['res.partner'].create({'name': 'AAAA'})
@@ -1645,7 +1645,7 @@ class TestUi(TestPointOfSaleHttpCommon):
         Here the card starts at 100, the sale earns 30 and spends 100 (-> 30), and the full
         refund restores it to 100.
         """
-        self.pos_user.group_ids |= self.quick_ref('product.group_product_manager')
+        self.pos_user.group_ids |= self.env.ref('product.group_product_manager')
         LoyaltyProgram = self.env['loyalty.program']
         (LoyaltyProgram.search([])).write({'pos_ok': False})
         self.loyalty_program = self.env['loyalty.program'].create({

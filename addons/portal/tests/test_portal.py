@@ -13,7 +13,7 @@ class TestUsersHttp(BaseCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.country_be = cls.quick_ref('base.be')
+        cls.country_be = cls.env.ref('base.be')
         cls.portal_user = cls._create_new_portal_user()
         cls.address_test_data = {
             'email': 'o@d.oo',

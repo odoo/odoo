@@ -84,8 +84,8 @@ class TestPurchaseOrder(ValuationReconciliationTestCommon):
             ])],
         })
         self.env.user.group_ids |= (
-            self.quick_ref('project.group_project_manager') |
-            self.quick_ref('sales_team.group_sale_salesman')
+            self.env.ref('project.group_project_manager') |
+            self.env.ref('sales_team.group_sale_salesman')
         )
         project = self.env['project.project'].create({
             'name': 'Test Project',

@@ -28,7 +28,7 @@ class TestDiscountPrivilegeWizard(TestPhCommon):
     @classmethod
     def get_default_groups(cls):
         groups = super().get_default_groups()
-        return groups | cls.quick_ref("sales_team.group_sale_salesman")
+        return groups | cls.env.ref("sales_team.group_sale_salesman")
 
     @classmethod
     def setUpClass(cls):

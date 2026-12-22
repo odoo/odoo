@@ -64,7 +64,7 @@ class TestMrpCommon(TestStockCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.group_mrp_routings = cls.quick_ref('mrp.group_mrp_routings')
+        cls.group_mrp_routings = cls.env.ref('mrp.group_mrp_routings')
 
         # Kept for reduced diff in existing tests, should be dropped someday
         cls.product_7_template = cls.product_template_sofa

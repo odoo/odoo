@@ -15,8 +15,8 @@ class ProductCommon(UomCommon):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.group_product_pricelist = cls.quick_ref('product.group_product_pricelist')
-        cls.group_product_variant = cls.quick_ref('product.group_product_variant')
+        cls.group_product_pricelist = cls.env.ref('product.group_product_pricelist')
+        cls.group_product_variant = cls.env.ref('product.group_product_variant')
 
         cls.product_category = cls.env['product.category'].create({'name': 'Test Category'})
         cls.product, cls.service_product = cls.env['product.product'].create([
@@ -48,7 +48,7 @@ class ProductCommon(UomCommon):
     @classmethod
     def get_default_groups(cls):
         groups = super().get_default_groups()
-        return groups | cls.quick_ref('product.group_product_manager')
+        return groups | cls.env.ref('product.group_product_manager')
 
     @classmethod
     def _enable_pricelists(cls):

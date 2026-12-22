@@ -11,11 +11,11 @@ class TestPoSEventSale(TestUi):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.pos_user.group_ids += cls.quick_ref('sales_team.group_sale_salesman_all_leads')
+        cls.pos_user.group_ids += cls.env.ref('sales_team.group_sale_salesman_all_leads')
 
     @classmethod
     def get_default_groups(cls):
-        return super().get_default_groups() | cls.quick_ref('sales_team.group_sale_salesman_all_leads')
+        return super().get_default_groups() | cls.env.ref('sales_team.group_sale_salesman_all_leads')
 
     def _create_event_sale_order(self):
         event = self.test_event_registration_not_mandatory

@@ -20,7 +20,7 @@ class SaleCommon(
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.env.company.country_id = cls.quick_ref("base.us")
+        cls.env.company.country_id = cls.env.ref("base.us")
 
         if cls._disable_taxes():
             (cls.product + cls.service_product).write({"taxes_id": [Command.clear()]})
@@ -197,7 +197,7 @@ class TestSaleCommon(AccountTestInvoicingCommon):
     @classmethod
     def get_default_groups(cls):
         groups = super().get_default_groups()
-        return groups | cls.quick_ref("sales_team.group_sale_manager")
+        return groups | cls.env.ref("sales_team.group_sale_manager")
 
 
 class TestTaxCommonSale(TestSaleCommon, TestTaxCommon):

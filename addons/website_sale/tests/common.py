@@ -87,8 +87,8 @@ class WebsiteSaleCommon(DeliveryCommon):
         })
         cls.assertNotEqual(cls, cls.cart.order_line[0].price_unit, 0)
 
-        cls.country_be = cls.quick_ref("base.be")
-        cls.country_us = cls.quick_ref("base.us")
+        cls.country_be = cls.env.ref("base.be")
+        cls.country_us = cls.env.ref("base.us")
         cls.country_us_state_id = cls.env["ir.model.data"]._xmlid_to_res_id("base.state_us_39")
         cls.dummy_partner_address_values = {
             "street": "215 Vine St",

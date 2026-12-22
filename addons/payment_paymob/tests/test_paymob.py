@@ -55,7 +55,7 @@ class PaymobTest(PaymobCommon, PaymentHttpCommon):
 
     def test_change_paymob_account_country(self):
         """Test that changing the Paymob account country will change the currency accordingly."""
-        self.provider.paymob_account_country_id = self.quick_ref("base.sa")
+        self.provider.paymob_account_country_id = self.env.ref("base.sa")
         self.assertEqual(self.provider.available_currency_ids.name, "SAR")
 
     def test_visa_payment_rounded_to_supported_decimals_is_accepted(self):
