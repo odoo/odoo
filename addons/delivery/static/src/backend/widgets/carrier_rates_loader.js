@@ -1,81 +1,51 @@
-import { Component, useEffect, useProps, signal } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
+import { Component, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
+import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
+/**
+ * "Get all rates" button of the delivery method wizard, set on its `rate_ids` field.
+ *
+ * It computes the rate of each available carrier in parallel, since some of them call a
+ * third-party service, then reloads the wizard to show the cached rates.
+ */
 export class CarrierRatesLoader extends Component {
-    static template = "delivery.carrier_rates_loader";
-
-    props = useProps();
-    showButton = signal(true);
+    static template = "delivery.CarrierRatesLoader";
+    props = useProps(standardFieldProps);
 
     setup() {
-        this.ormService = useService("orm");
-        this.lastWeight = this.props.record.data.total_weight;
-
-        // display the button if the weight changes
-        useEffect(
-            () => {
-                const currWeight = this.props.record.data.total_weight;
-                if (currWeight !== this.lastWeight) {
-                    this.showButton.set(true);
-                    this.lastWeight = currWeight;
-                }
-            }
-        )
+        this.orm = useService("orm");
     }
 
-    async loadCarrierRates() {
-        // save to get the resId for the wizard
-        if (this.props.record.save) {
-            await this.props.record.save();
-        }
-
-        const wizardId = this.props.record.resId;
-        const carrierIds = this.props.record.data.available_carrier_ids._currentIds || [];
-        if (!wizardId || !carrierIds.length) {
+    async loadRates() {
+        const { record } = this.props;
+        // The rates are computed for the saved weight
+        if (!(await record.save())) {
             return;
         }
 
+        await record.update({ is_loading_prices: true });
         try {
-            await this.props.record.update({ is_loading_prices: true });
-
-            // Make asynchronous calls to calculate the delivery rate for each carrier
-            const ratePromises = carrierIds.map(async (carrierId) => {
-                const result = await this.ormService.call(
-                    "choose.delivery.carrier",
-                    "get_wizard_carrier_rate",
-                    [wizardId, carrierId]
-                );
-                return { carrierId, result };
-            });
-
-            const rates = await Promise.all(ratePromises);
-            const carrierPrices = {};
-            for (const rate of rates) {
-                carrierPrices[rate.carrierId] = rate.result;
-            }
-
-            await this.props.record.update({
-                carrier_prices: carrierPrices,
-                carrier_prices_dumped: JSON.stringify(carrierPrices),
-            });
+            await Promise.all(
+                record.data.available_carrier_ids.currentIds.map((carrierId) =>
+                    this.orm.call(record.resModel, "load_carrier_rate", [record.resId, carrierId])
+                )
+            );
         } finally {
-            await this.props.record.update({ is_loading_prices: false });
-            this.showButton.set(false);
-
-            // reopen the carrier list after a short delay
-            setTimeout(() => {
-                const carrierInput = document.querySelector('div[name="carrier_id"] input');
-                if (carrierInput) {
-                    carrierInput.click();
-                    carrierInput.dispatchEvent(new InputEvent("change", { bubbles: true }));
-                    carrierInput.focus();
-                }
-            }, 100);
+            await record.load();
         }
     }
 }
 
-registry.category("view_widgets").add("delivery_carrier_rates_loader", {
+registry.category("fields").add("delivery_carrier_rates_loader", {
     component: CarrierRatesLoader,
+    supportedTypes: ["one2many"],
+    // Read by the delivery_carrier_rate_many2one widget of carrier_id
+    relatedFields: [
+        { name: "carrier_id", type: "many2one" },
+        { name: "weight", type: "float" },
+        { name: "display_price", type: "monetary" },
+        { name: "no_rate", type: "boolean" },
+        { name: "error_message", type: "text" },
+    ],
 });
