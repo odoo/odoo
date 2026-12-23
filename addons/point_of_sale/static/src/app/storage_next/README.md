@@ -49,7 +49,8 @@ point_of_sale/
     │   │                      again; the hot set comes later
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
-    │   ├── search.js          product and customer search
+    │   ├── search.js          product search, by the worker in the full-text index;
+    │   │                      the screen shows what it showed until the worker answers
     │   └── records.js         to come: records missing from memory, read locally first
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):
@@ -59,7 +60,8 @@ point_of_sale/
         ├── schema.js          schema version, our own tables, and the tables of the Odoo
         │                      models, built from their fields
         ├── search.js          full-text index of the products (FTS5, trigram): the text
-        │                      the PoS searches, computed from the tables at each write
+        │                      the PoS searches, computed from the tables at each write;
+        │                      searched and sorted as the PoS does in memory
         └── records.js         writes records into those tables: what changed, in one
                                transaction; reads them back, or only which ones it keeps
 ```

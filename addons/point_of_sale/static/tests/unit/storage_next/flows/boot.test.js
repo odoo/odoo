@@ -319,3 +319,19 @@ test("the cache tells when the data of the start is written", async () => {
     await tick();
     expect(cache.booted).toBe(true);
 });
+
+test("the cache knows it lacks records once a write failed", async () => {
+    patch(console, { warn: () => {} });
+    const storage = fakeStorage({
+        write_records: () => {
+            throw new Error("disk full");
+        },
+    });
+    const cache = new ServerCache({
+        storage: Promise.resolve(storage),
+        getRelations: () => PRODUCT_FIELDS,
+    });
+    expect(cache.incomplete).toBe(false);
+    await cache.write({ "product.product": [{ id: 1, name: "Desk" }] });
+    expect(cache.incomplete).toBe(true);
+});

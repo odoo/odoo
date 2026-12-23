@@ -6,6 +6,7 @@ import {
     createEmptyStore,
     waitStorageAtStart,
 } from "@point_of_sale/app/storage_next/switch";
+import { PosStore } from "@point_of_sale/app/services/pos_store";
 
 describe.current.tags("headless");
 
@@ -51,4 +52,37 @@ test("the start waits for the storage, but not more than BOOT_STORAGE_TIMEOUT", 
     expect.verifySteps([
         "[PoS storage: new] The local storage did not start in 10000 ms: the PoS starts without its local data",
     ]);
+});
+
+/** The product search of the store, in "new" mode, with the results the worker gave */
+function searchInStore(results, products) {
+    patch(odoo, { storage_engine: "new" });
+    const store = { data: { productSearch: { results: (word) => results(word) } } };
+    return PosStore.prototype.getProductsBySearchWord.call(store, "Café", products);
+}
+
+const PRODUCTS = [
+    { id: 1, searchString: "the cafe", normalizedName: "the cafe" },
+    { id: 2, searchString: "cafe", normalizedName: "cafe" },
+    { id: 3, searchString: "lait", normalizedName: "lait" },
+];
+
+test("the products of a word, in the order of the worker, among those given", () => {
+    const words = [];
+    const found = searchInStore((word) => {
+        words.push(word);
+        return [2, 3, 1, 9];
+    }, PRODUCTS.slice(0, 2).values());
+    // Normalized as the PoS normalizes the text; 3 and 9 are not among those given
+    expect(words).toEqual(["cafe"]);
+    expect(found.map((p) => p.id)).toEqual([2, 1]);
+});
+
+test("while the worker answers the first word, the products are shown as they are", () => {
+    expect(searchInStore(() => null, PRODUCTS.values()).map((p) => p.id)).toEqual([1, 2, 3]);
+});
+
+test("without the search of the worker, the PoS searches in memory", () => {
+    const found = searchInStore(() => undefined, PRODUCTS.values());
+    expect(found.map((p) => p.id)).toEqual([2, 1]);
 });
