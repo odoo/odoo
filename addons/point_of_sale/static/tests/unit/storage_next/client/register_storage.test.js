@@ -4,6 +4,7 @@ import { patch } from "@web/core/utils/patch";
 import { allowTranslations } from "@web/../tests/web_test_helpers";
 import {
     precacheStorageFiles,
+    requestPersistence,
     RETRY_DELAY,
     RETRY_DURATION,
     startRegisterStorage,
@@ -50,6 +51,11 @@ async function runRetries() {
 beforeEach(() => {
     // The messages of the notifications go through _t
     allowTranslations();
+    // The real browser of the tests: already persistent, so the start asks nothing and says
+    // nothing more (see the tests of requestPersistence below)
+    if (navigator.storage) {
+        patch(navigator.storage, { persisted: async () => true });
+    }
     patch(console, {
         // The duration varies: "Ready in N ms"
         info: (message) =>
@@ -148,4 +154,46 @@ test("the files of the worker are given to the service worker to keep", async ()
     ]);
     // No service worker (unsupported, or not registered yet): nothing to do
     precacheStorageFiles({ db: "pos_20k", config: 3, files }, undefined);
+});
+
+/** A StorageManager answering persisted() and persist(), which records the calls */
+function fakeStorageManager({ persisted, granted }) {
+    return {
+        persisted: async () => {
+            expect.step("persisted");
+            return persisted;
+        },
+        persist: async () => {
+            expect.step("persist");
+            return granted;
+        },
+    };
+}
+
+test("persistent storage: already granted, nothing asked", async () => {
+    expect(await requestPersistence(fakeStorageManager({ persisted: true }))).toBe(true);
+    expect.verifySteps(["persisted"]);
+});
+
+test("persistent storage: asked, and granted", async () => {
+    expect(await requestPersistence(fakeStorageManager({ persisted: false, granted: true }))).toBe(
+        true
+    );
+    expect.verifySteps(["persisted", "persist"]);
+});
+
+test("persistent storage: refused, said in the console", async () => {
+    expect(await requestPersistence(fakeStorageManager({ persisted: false, granted: false }))).toBe(
+        false
+    );
+    expect.verifySteps([
+        "persisted",
+        "persist",
+        "info: [PoS storage: new] Storage not persistent: the browser may clear the data of this site (see /pos/storage/check)",
+    ]);
+});
+
+test("persistent storage: a browser without it", async () => {
+    expect(await requestPersistence(null)).toBe(null);
+    expect(await requestPersistence({})).toBe(null);
 });

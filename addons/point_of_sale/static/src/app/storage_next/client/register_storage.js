@@ -41,6 +41,8 @@ export async function startRegisterStorage({ db, config, files = [], notificatio
                 CONSOLE_STYLE,
                 ""
             );
+            // In the background: Firefox asks the user, the PoS does not wait for the answer
+            requestPersistence();
             return storage;
         } catch (e) {
             error = e;
@@ -63,6 +65,36 @@ export async function startRegisterStorage({ db, config, files = [], notificatio
         sticky: true,
     });
     return null;
+}
+
+/**
+ * Asks the browser to keep the data of this site under storage pressure: the local database
+ * holds sales not sent yet. Chrome answers on its own (installed app, engagement), Firefox
+ * asks the user once, Safari grants it to a web app added to the home screen only. A refusal
+ * is said in the console; the diagnostic page explains what to do.
+ *
+ * @param {StorageManager} [storageManager] navigator.storage
+ * @returns {Promise<?boolean>} whether the storage is persistent; null when the browser
+ *     cannot tell
+ */
+export async function requestPersistence(storageManager = navigator.storage) {
+    if (typeof storageManager?.persist !== "function") {
+        return null;
+    }
+    try {
+        const persistent = (await storageManager.persisted()) || (await storageManager.persist());
+        if (!persistent) {
+            console.info(
+                "%c[PoS storage: new]%c Storage not persistent: the browser may clear the data " +
+                    "of this site (see /pos/storage/check)",
+                CONSOLE_STYLE,
+                ""
+            );
+        }
+        return persistent;
+    } catch {
+        return null;
+    }
 }
 
 /**
