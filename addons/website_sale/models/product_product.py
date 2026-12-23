@@ -197,8 +197,9 @@ class ProductProduct(models.Model):
         # Use sudo to access cross-company taxes.
         price = self._apply_taxes_to_price(product_price, website.currency_id, website=website)
 
-        is_zero_price = website.currency_id.is_zero(price)
-        hide_price = website._prevent_product_sale(self, is_zero_price) and is_zero_price
+        hide_price = website.prevent_sale_for == "zero_price" and website._prevent_product_sale(
+            self, website.currency_id.is_zero(price)
+        )
         offer = None
         if not hide_price:
             offer = {"@type": "Offer", "price": price, "priceCurrency": website.currency_id.name}

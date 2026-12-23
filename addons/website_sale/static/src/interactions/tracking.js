@@ -61,7 +61,7 @@ export class Tracking extends Interaction {
         const { trackingInfo, currency } = event.detail;
         this._trackGa("event", "view_item", {
             currency,
-            value: trackingInfo.price,
+            value: trackingInfo.price ?? 0,
             items: [trackingInfo],
         });
     }
@@ -149,7 +149,7 @@ export class Tracking extends Interaction {
         if (!trackingInfo) return;
         this._trackGa("event", "add_to_wishlist", {
             currency,
-            value: trackingInfo.price,
+            value: trackingInfo.price ?? 0,
             items: [trackingInfo],
         });
     }

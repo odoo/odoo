@@ -450,8 +450,8 @@ class TestWebsitePriceList(WebsiteSaleCommon):
                 product_tmpl.product_variant_id, combination_info
             )
 
-        self.assertTrue(combination_info["hide_price"])
-        self.assertNotIn("list_price", combination_info)
+        self.assertNotIn("price", combination_info)
+        self.assertNotIn("strikethrough_price", combination_info)
         self.assertNotIn("price", analytics_data)
 
     def test_base_price_with_discount_on_pricelist_tax_included(self):
@@ -796,9 +796,7 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
                 (
                     6,
                     0,
-                    (
-                        cls.env.ref("base.be") + cls.env.ref("base.lu") + cls.env.ref("base.nl")
-                    ).ids,
+                    (cls.env.ref("base.be") + cls.env.ref("base.lu") + cls.env.ref("base.nl")).ids,
                 )
             ],
         })
@@ -811,9 +809,9 @@ class TestWebsitePriceListAvailableGeoIP(TestWebsitePriceListAvailable):
             {"name": "Netherlands", "country_ids": [(6, 0, [NL.id])]},
         ])
 
-        (
-            cls.backend_pl + cls.generic_pl_select + cls.generic_pl_code + cls.w1_pl_select
-        ).write({"country_group_ids": [Command.set(c_BE.ids)]})
+        (cls.backend_pl + cls.generic_pl_select + cls.generic_pl_code + cls.w1_pl_select).write({
+            "country_group_ids": [Command.set(c_BE.ids)]
+        })
         (cls.generic_pl_code_select + cls.w1_pl + cls.w2_pl).write({
             "country_group_ids": [Command.set(c_BENELUX.ids)]
         })
@@ -948,7 +946,7 @@ class TestWebsitePriceListHttp(HttpCaseWithUserPortal):
         from another company and the code would raise an access error when
         reading that `property_product_pricelist`.
         """
-        test_company = self.env.ref('base.test_company')
+        test_company = self.env.ref("base.test_company")
         test_company.flush_recordset()
         self.env["product.pricelist"].create({
             "name": 'Backend Pricelist For "Test Company"',
@@ -983,7 +981,7 @@ class TestWebsitePriceListMultiCompany(TransactionCaseWithUserDemo):
 
         # Create and add demo user to 2 companies
         self.company1 = self.demo_user.company_id
-        self.company2 = self.add_company('base.test_company_with_branch')
+        self.company2 = self.add_company("base.test_company_with_branch")
         self.demo_user.company_ids += self.company2
         # Set company2 as current company for demo user
         Website = self.env["website"]

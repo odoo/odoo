@@ -117,7 +117,7 @@ class ProductRibbon(models.Model):
                     and (price_data["base_price"] > price_data["price_reduce"])
                 )
                 # for /product page
-                or price_data.get("list_price")
+                or price_data.get("strikethrough_price")
             )
         ):
             return True

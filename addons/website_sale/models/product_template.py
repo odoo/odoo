@@ -800,7 +800,6 @@ class ProductTemplate(models.Model):
 
             base_price = None
             template_price_vals = {
-                "hide_price": False,
                 "raw_pricelist_price": pricelist_price,
                 "pricelist_rule_id": pricelist_rule_id,
                 "price_reduce": template._apply_taxes_to_price(
@@ -921,8 +920,8 @@ class ProductTemplate(models.Model):
 
             - price_extra: the computed extra price of the combination
 
-            - list_price: the strikethrough price to display next to `price`, only set when it
-                is strictly higher than `price`; see `_get_price_info`
+            - strikethrough_price: the price to display struck through next to `price`, only set
+                when it is strictly higher than `price`; see `_get_price_info`
         """
         self.ensure_one()
 
@@ -1009,7 +1008,7 @@ class ProductTemplate(models.Model):
         )
         combination_info = {
             **price_info,
-            "prevent_sale": price_info["hide_price"]
+            "prevent_sale": price_info.get("price") is None
             or website._prevent_product_sale(product_or_template, False),
         }
 
@@ -1020,15 +1019,14 @@ class ProductTemplate(models.Model):
                 uom_price = pricelist._get_product_price(  # unit price in packaging UOM
                     product=product_or_template, quantity=quantity, uom=product_uom
                 )
-                if product_taxes := price_info.get("product_taxes"):
-                    uom_price = product_or_template._apply_taxes_to_price(
-                        uom_price,
-                        price_info["currency"],
-                        product_taxes=product_taxes,
-                        taxes=price_info["taxes"],
-                        website=website,
-                        fiscal_position=fiscal_position,
-                    )
+                uom_price = product_or_template._apply_taxes_to_price(
+                    uom_price,
+                    price_info["currency"],
+                    product_taxes=price_info.get("product_taxes"),
+                    taxes=price_info.get("taxes"),
+                    website=website,
+                    fiscal_position=fiscal_position,
+                )
                 base_uom_price = product_uom._compute_price(  # convert packaging prices to base UOM
                     price=uom_price, to_unit=product_or_template.uom_id
                 )
@@ -1116,7 +1114,16 @@ class ProductTemplate(models.Model):
         return combination_info
 
     def _get_price_info(
-        self, product_or_template, quantity, uom, website, pricelist, fiscal_position, **_kwargs
+        self,
+        product_or_template,
+        quantity,
+        uom,
+        website,
+        pricelist,
+        fiscal_position,
+        *,
+        compute_strikethrough_price=True,
+        **_kwargs,
     ):
         """Compute the price information to display for a product on the website.
 
@@ -1126,16 +1133,27 @@ class ProductTemplate(models.Model):
         :param website website: The website on which the price is displayed.
         :param product.pricelist pricelist: The pricelist to apply.
         :param account.fiscal.position fiscal_position: The fiscal position used to map taxes.
-        :returns: A dict with ``hide_price``, and if it is ``False``:
-            - ``price``: the pricelist price, taxes applied according to the website settings
-            - ``currency``: the pricelist currency, in which all prices are expressed
-            - ``list_price`` (optional): the strikethrough price, only set when strictly higher
-              than ``price``. Either the price before discount, taxes applied like ``price``, if
-              the pricelist rule shows its discount on the shop, or else the product's
-              ``compare_list_price``, without taxes, if price comparison is enabled.
-            - ``base_unit_name``, ``base_unit_price`` (optional): the reference unit price, if
-              enabled on the website
-            - ``price_suffix`` (optional): the text to display after the price, e.g. "/ Month"
+        :param bool compute_strikethrough_price: Whether to compute ``strikethrough_price``.
+        :returns: The price information. Optional keys are left out when they don't apply::
+
+            {
+                # The pricelist currency, in which all prices are expressed.
+                "currency": res.currency,
+                # Optional, left out if the price must be hidden. The pricelist price, taxes applied
+                # according to the website settings.
+                "price": float,
+                # Optional, only set when strictly higher than `price`. Either the price before
+                # discount, taxes applied like `price`, if the pricelist rule shows its discount on
+                # the shop, or else the product's `compare_list_price`, without taxes, if price
+                # comparison is enabled.
+                "strikethrough_price": float,
+                # Optional, the reference unit price, if enabled on the website.
+                "base_unit_name": str,
+                "base_unit_price": float,
+                # Optional, the text to display after the price, e.g. "/ Month".
+                "price_suffix": str,
+            }
+
         :rtype: dict
         """
         currency = pricelist.currency_id or website.currency_id
@@ -1148,14 +1166,13 @@ class ProductTemplate(models.Model):
         if website.prevent_sale and website.prevent_sale_for == "zero_price" and is_zero_price:
             # If the price should be hidden, we don't want to send any price information regarding
             # the product
-            return {"hide_price": True}
+            return {"currency": currency}
 
         pricelist_item_sudo = self.env["product.pricelist.item"].sudo().browse(pricelist_rule_id)
         product_taxes = product_or_template.sudo().taxes_id._filter_taxes_by_company()
         taxes = fiscal_position.map_tax(product_taxes) if product_taxes else self.env["account.tax"]
 
         price_info = {
-            "hide_price": False,
             "price": price,
             "currency": currency,
             # Additional info to simplify overrides
@@ -1165,26 +1182,27 @@ class ProductTemplate(models.Model):
             "taxes": taxes,  # taxes after fpos mapping
         }
 
-        list_price = self._get_price_before_discount(
-            pricelist_item_sudo, price, product_or_template, quantity, uom, currency
-        )
-        if currency.compare_amounts(list_price, price) == 1:
-            price_info["list_price"] = list_price
+        if compute_strikethrough_price:
+            strikethrough_price = self._get_price_before_discount(
+                pricelist_item_sudo, price, product_or_template, quantity, uom, currency
+            )
+            if currency.compare_amounts(strikethrough_price, price) == 1:
+                price_info["strikethrough_price"] = strikethrough_price
 
         # Apply taxes
-        if product_taxes:
-            for price_key in {"price", "list_price"} & price_info.keys():
-                price_info[price_key] = product_or_template._apply_taxes_to_price(
-                    price_info[price_key],
-                    currency,
-                    product_taxes=product_taxes,
-                    taxes=taxes,
-                    website=website,
-                    fiscal_position=fiscal_position,
-                )
+        for price_key in {"price", "strikethrough_price"} & price_info.keys():
+            price_info[price_key] = product_or_template._apply_taxes_to_price(
+                price_info[price_key],
+                currency,
+                product_taxes=product_taxes,
+                taxes=taxes,
+                website=website,
+                fiscal_position=fiscal_position,
+            )
 
         if (
-            "list_price" not in price_info
+            compute_strikethrough_price
+            and "strikethrough_price" not in price_info
             and product_or_template.compare_list_price
             and self.env["res.groups"]._is_feature_enabled(
                 "website_sale.group_product_price_comparison"
@@ -1196,10 +1214,11 @@ class ProductTemplate(models.Model):
                 product_or_template.compare_list_price, uom
             )
             compare_list_price = product_or_template.currency_id._convert(
-                compare_list_price, currency
+                compare_list_price, currency, self.env.company, round=False
             )
             if currency.compare_amounts(compare_list_price, price_info["price"]) == 1:
-                price_info["list_price"] = price_info["compare_list_price"] = compare_list_price
+                price_info["strikethrough_price"] = compare_list_price
+                price_info["compare_list_price"] = compare_list_price
                 # We do not apply taxes on the compare_list_price value because it's meant to be
                 # a strict value displayed as is.
 
@@ -1725,8 +1744,10 @@ class ProductTemplate(models.Model):
 
         if price := combination_info.get("price"):
             tracking_data["price"] = combination_info["price"]
-        if list_price := combination_info.get("list_price"):
-            tracking_data["discount"] = combination_info["currency"].round(list_price - price)
+        if strikethrough_price := combination_info.get("strikethrough_price"):
+            tracking_data["discount"] = combination_info["currency"].round(
+                strikethrough_price - price
+            )
 
         if combination_name := combination_info["combination"]._get_combination_name():
             tracking_data["item_variant"] = combination_name

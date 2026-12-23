@@ -43,7 +43,7 @@ class ProductTemplate(models.Model):
         )
         if (
             website
-            and not combination_info['hide_price']
+            and combination_info.get('price') is not None
             and website.company_id.country_code == 'AR'
             and website.l10n_ar_website_sale_show_both_prices
             and website.tax_display == 'tax_included'
@@ -52,7 +52,7 @@ class ProductTemplate(models.Model):
             combination_info['l10n_ar_price_tax_excluded'] = (
                 product_or_template._apply_taxes_to_price(
                     combination_info['untaxed_price'],
-                    website.currency_id,
+                    combination_info['currency'],
                     product_taxes=combination_info['product_taxes'],
                     taxes=combination_info['taxes'],
                     tax_display='total_excluded',
