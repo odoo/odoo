@@ -38,6 +38,7 @@ import {
     defineParams,
     destroyApp,
     fields,
+    installLanguages,
     models,
     mountView,
     mountViewInDialog,
@@ -3059,6 +3060,41 @@ describe("translatable", () => {
         // Click away to remove focus
         await contains(".o_form_label").click();
         expect(".o_field_html .btn.o_field_translate").not.toBeVisible();
+    });
+
+    test("media uploaded in the translation dialog are linked to the translated record", async () => {
+        installLanguages({ en_US: "English", fr_BE: "French (Belgium)" });
+        serverState.lang = "en_US";
+        Partner._fields.txt = fields.Html({ string: "txt", translate: true });
+        onRpc("/html_editor/attachment/add_data", async (request) => {
+            const { params } = await request.json();
+            expect.step(`add_data: ${params.res_model} ${params.res_id}`);
+            return {
+                image_src: "/web/image/44.png",
+                access_token: "1234",
+                public: false,
+            };
+        });
+
+        await mountView({
+            type: "form",
+            resModel: "partner",
+            resId: 1,
+            arch: `<form><field name="txt" widget="html"/></form>`,
+        });
+        await contains(".odoo-editor-editable").click();
+        await contains(".o_field_html .btn.o_field_translate").click();
+        await waitFor(".o_translation_dialog .odoo-editor-editable");
+
+        htmlEditor.shared.media.openMediaDialog();
+        await waitFor(".o_select_media_dialog");
+        const fileInput = queryOne(".o_select_media_dialog input.d-none.o_file_input");
+        Object.defineProperty(fileInput, "files", {
+            value: [new File([], "44.png", { type: "image/png" })],
+        });
+        manuallyDispatchProgrammaticEvent(fileInput, "change");
+        await expectElementCount(".o_select_media_dialog", 0);
+        expect.verifySteps(["add_data: partner 1"]);
     });
 });
 

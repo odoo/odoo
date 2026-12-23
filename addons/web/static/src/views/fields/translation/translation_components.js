@@ -265,8 +265,8 @@ export class TranslateHTML extends TranslateText {
 
         return {
             fields,
-            resModel: "dummy",
-            resId: 1,
+            resModel: this.model.resModel(),
+            resId: this.model.resId(),
             mode: "edit",
             activeFields,
             hooks: {
