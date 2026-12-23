@@ -37,7 +37,9 @@ import {
 
 import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { MENU_TABS } from "@mail/core/public_web/messaging_menu/messaging_menu_model";
+import { Mp3Encoder } from "@mail/discuss/voice_message/common/mp3_encoder";
 import { VoicePlayer } from "@mail/discuss/voice_message/common/voice_player";
+import { patchable as voiceRecorderPatchable } from "@mail/discuss/voice_message/common/voice_recorder";
 import { click, contains as mailContains, TIMEOUT } from "./mail_test_helpers_contains";
 
 import { closeStream, mailGlobal } from "@mail/utils/common/misc";
@@ -113,6 +115,24 @@ const { AudioContext } = window;
 class SilentAudioContext extends AudioContext {
     constructor(options) {
         super({ ...options, sinkId: { type: "none" } });
+    }
+}
+
+class MockSpeechRecognition {
+    /** @type {MockSpeechRecognition} */
+    static session;
+    static endsOnStop = true;
+
+    start() {
+        MockSpeechRecognition.session = this;
+    }
+    stop() {
+        if (MockSpeechRecognition.endsOnStop) {
+            setTimeout(() => this.onend?.(), 0);
+        }
+    }
+    abort() {
+        setTimeout(() => this.onend?.(), 0);
     }
 }
 
@@ -618,6 +638,8 @@ export function mockMediaCaptureElements() {
 /**
  * Prevents tests from using the actual microphone, camera, screen and speakers.
  * Patches prototypes so that a test's own `navigator.mediaDevices` mocks take precedence.
+ * Turns speech recognition off unless the test mocks it, as it would listen to the actual
+ * microphone.
  */
 function preventActualMediaUsage() {
     patch(Rtc.prototype, {
@@ -636,6 +658,10 @@ function preventActualMediaUsage() {
     if (window.AudioContext === AudioContext) {
         // not already mocked by the test, e.g. with `patchVoiceMessageAudio`
         patch(window, { AudioContext: SilentAudioContext });
+    }
+    if (window.SpeechRecognition !== MockSpeechRecognition) {
+        // not already mocked by the test, e.g. with `mockSpeechRecognition`
+        patch(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined });
     }
 }
 
@@ -1285,6 +1311,75 @@ export function patchVoiceMessageAudio() {
     return {
         get audioProcessor() {
             return currentAudioProcessor;
+        },
+    };
+}
+
+/**
+ * Mocks the microphone, the audio nodes and the MP3 encoder, so that a voice message can be
+ * recorded and sent as a fixed 25 kB MP3 file.
+ *
+ * @param {{ holdUserMedia?: boolean }} [options] @see mockGetMedia
+ * @returns {{ audio: ReturnType<typeof patchVoiceMessageAudio>, media: ReturnType<typeof mockGetMedia> }}
+ */
+export function mockVoiceRecording({ holdUserMedia = false } = {}) {
+    const media = mockGetMedia({ holdUserMedia });
+    const audio = patchVoiceMessageAudio();
+    patch(Mp3Encoder.prototype, {
+        encode() {},
+        finish() {
+            return Array.from({ length: 500 }, () => new Int8Array());
+        },
+    });
+    const file = new File([new Uint8Array(25000)], "test.mp3", { type: "audio/mp3" });
+    patch(voiceRecorderPatchable, { makeFile: () => file });
+    return { audio, media };
+}
+
+/**
+ * Starts a voice recording from the "More Actions" menu of the given composer, and waits until
+ * the recorder is ready.
+ *
+ * @param {string} [composerSelector=".o-mail-Composer"]
+ */
+export async function startVoiceRecording(composerSelector = ".o-mail-Composer") {
+    await click(`${composerSelector} button[title='More Actions']`);
+    await click(".dropdown-item:contains('Voice Message')");
+    await mailContains(".o-mail-VoiceRecorder button[title='Stop Recording']:enabled");
+}
+
+/**
+ * Replaces the speech recognition of the browser, so that the test decides what is heard.
+ *
+ * @param {{ endsOnStop?: boolean }} [options] `endsOnStop: false` simulates a speech service
+ *   that does not answer when it is stopped
+ * @returns {{
+ *     getSession: () => MockSpeechRecognition,
+ *     say: (finals: string[], pending?: string, session?: MockSpeechRecognition) => void,
+ *     fail: (error: string) => void,
+ * }}
+ */
+export function mockSpeechRecognition({ endsOnStop = true } = {}) {
+    MockSpeechRecognition.session = undefined;
+    MockSpeechRecognition.endsOnStop = endsOnStop;
+    patch(window, { SpeechRecognition: MockSpeechRecognition });
+    const result = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
+    return {
+        getSession() {
+            return MockSpeechRecognition.session;
+        },
+        say(finals, pending = "", session = MockSpeechRecognition.session) {
+            session.onresult({
+                results: [
+                    ...finals.map((transcript) => result(transcript, true)),
+                    ...(pending ? [result(pending, false)] : []),
+                ],
+            });
+        },
+        fail(error) {
+            const session = MockSpeechRecognition.session;
+            session.onerror({ error });
+            session.onend();
         },
     };
 }
