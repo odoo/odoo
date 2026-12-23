@@ -5,6 +5,9 @@
         <field name="model">printer.printer</field>
         <field name="arch" type="xml">
             <form string="Printer">
+                <header>
+                    <widget name="printer_test_button" invisible="type not in ('zpl', 'epos') or not ip_address"/>
+                </header>
                 <sheet>
                     <h1>
                         <field name="name" placeholder="e.g. Zebra ZD421"/>

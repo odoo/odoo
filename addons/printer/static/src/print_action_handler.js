@@ -14,7 +14,7 @@ const base64Decode = (base64) => {
 }
 
 
-const printerFetch = (address, path, report, extraParams = {}) => {
+export const printerFetch = (address, path, report, extraParams = {}) => {
     const host = new URL(`http://${address}`).hostname;
     const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
     const protocol = isIp || host === "localhost" ? "http" : "https";
