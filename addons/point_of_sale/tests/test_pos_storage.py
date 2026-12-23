@@ -429,6 +429,14 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextServerCacheTour', login='pos_user')
 
+    def test_new_engine_outbox(self):
+        """ Calls queued offline survive a reload, and are replayed once back online: one the
+        server refuses does not hold the next one back """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        partner = self.env['res.partner'].create({'name': 'Storage Outbox Partner'})
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextOutboxTour', login='pos_user')
+        self.assertEqual(partner.name, 'Renamed offline')
+
     def test_new_engine_writes_the_orders(self):
         """ The changes of an order reach the local database, only what changed """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')

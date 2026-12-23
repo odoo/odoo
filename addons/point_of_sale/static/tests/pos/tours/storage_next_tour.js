@@ -85,3 +85,48 @@ registry.category("web_tour.tours").add("StorageNextServerCacheTour", {
             OfflineUtil.setOnlineMode(),
         ].flat(),
 });
+
+// In the "new" storage engine: a call queued offline survives a reload, and is replayed once
+// back online
+registry.category("web_tour.tours").add("StorageNextOutboxTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            OfflineUtil.setOfflineMode(true),
+            run(async () => {
+                const partner = posmodel.models["res.partner"].find(
+                    (p) => p.name === "Storage Outbox Partner"
+                );
+                // Refused by the server once online (no such record): the next one must go on
+                await posmodel.data.ormWrite("res.partner", [999999999], { name: "Nobody" });
+                await posmodel.data.ormWrite("res.partner", [partner.id], {
+                    name: "Renamed offline",
+                });
+                if (posmodel.data.network.unsyncData.length !== 2) {
+                    throw new Error("the calls were not queued");
+                }
+                await posmodel.data.outbox.flush();
+            }, "rename two customers offline, one of them unknown: the calls are queued"),
+            refresh(),
+            run(async () => {
+                const queue = posmodel.data.network.unsyncData;
+                if (queue.length !== 2 || queue[1].args[0].values.name !== "Renamed offline") {
+                    throw new Error(`queue after the reload: ${JSON.stringify(queue)}`);
+                }
+            }, "the queued calls are back after the reload"),
+            OfflineUtil.setOnlineMode(),
+            {
+                content: "the cashier is told about the refused call",
+                trigger: ".o_notification:contains(A change made offline could not be applied)",
+            },
+            run(async () => {
+                await posmodel.data.outbox.flush();
+                const storage = await posmodel.data.storage;
+                const { outbox } = await storage.request("read_records", { models: ["outbox"] });
+                if (posmodel.data.network.unsyncData.length || outbox.length) {
+                    throw new Error(`still queued: ${outbox.length}`);
+                }
+            }, "replayed once online: the outbox is empty"),
+        ].flat(),
+});
