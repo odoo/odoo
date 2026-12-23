@@ -491,13 +491,14 @@ class HrTimeRule(models.Model):
                 sched_cal = schedule_calendar or version.resource_calendar_id
                 leave_cal = version.resource_calendar_id
 
-                key = (sched_cal.id, tz, p_dt_start, p_dt_end)
+                company = version.company_id
+                key = (sched_cal.id, company.id, tz, p_dt_start, p_dt_end)
                 if key not in sched_cache:
                     tz_empty = {tz: empty_resource}
                     att_batch = sched_cal._attendance_intervals_batch(p_dt_start, p_dt_end, resources_per_tz=tz_empty)
                     ph_batch = sched_cal._leave_intervals_batch(
                         p_dt_start, p_dt_end, resources_per_tz=tz_empty,
-                        domain=[('resource_id', '=', False)],
+                        domain=[('resource_id', '=', False), ('company_id', 'in', (company.id, False))],
                     )
                     sched_cache[key] = (
                         _naivify(att_batch.get(False, [])),
