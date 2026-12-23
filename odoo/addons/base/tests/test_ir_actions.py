@@ -63,7 +63,6 @@ class TestServerActionsBase(TransactionCaseWithUserDemo):
         self.res_country_model = Model.search([('model', '=', 'res.country')])
         self.res_country_name_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'name')])
         self.res_country_code_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'code')])
-        self.res_country_zip_applicability_field = Fields.search([('model', '=', 'res.country'), ('name', '=', 'zip_applicability')])
         self.res_partner_category_model = Model.search([('model', '=', 'res.partner.category')])
         self.res_partner_category_name_field = Fields.search([('model', '=', 'res.partner.category'), ('name', '=', 'name')])
 
@@ -300,17 +299,15 @@ ZeroDivisionError: division by zero""" % self.test_server_action.id
         # Don't want to use res.partner because no 'normal selection field' exists there
         # we'll use a speficic action for this test instead of the one from the test setup
         # Do: update country zip_applicability field
-        selection_value = self.res_country_zip_applicability_field.selection_ids.filtered(lambda s: s.value == 'not_applicable')
         action = self.env['ir.actions.server'].create({
             'name': 'TestAction',
             'model_id': self.res_country_model.id,
             'model_name': 'res.country',
             'state': 'object_write',
             'update_path': 'zip_applicability',
-            'selection_value': selection_value.id,
+            'selection_value': 'not_applicable',
         })
-        action._set_selection_value()  # manual onchange
-        self.assertEqual(action.value, selection_value.value)
+        self.assertEqual(action.value, 'not_applicable')
         context = {
             'active_model': 'res.country',
             'active_id': self.test_country.id,
