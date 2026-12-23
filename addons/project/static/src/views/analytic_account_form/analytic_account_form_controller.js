@@ -18,11 +18,15 @@ export class AnalyticAccountFormController extends FormController {
     getStaticActionMenuItems() {
         const menuItems = super.getStaticActionMenuItems();
         if (this.model.root.data.project_count) {
+            const defaultArchiveCallback = menuItems.archive.callback;
             menuItems.archive.callback = async () => {
                 const projects = await this.orm.call("project.project", "search_read", [
                     [["account_id", "=", this.props.resId]],
                     ["name"],
                 ]);
+                if (!projects.length) {
+                    return defaultArchiveCallback();
+                }
                 this.dialogService.add(ConfirmationDialog, {
                     ...this.archiveDialogProps,
                     body: _t(

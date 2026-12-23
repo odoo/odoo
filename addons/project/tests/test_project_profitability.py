@@ -89,6 +89,22 @@ class TestProfitability(TestProjectProfitabilityCommon):
         other_account.plan_id = self.analytic_plan
         self.assertRecordValues(self.project, [{'account_id': False, plan_fname: account.id}])
 
+    def test_analytic_account_projects_stat_button(self):
+        """ The projects stat button includes the projects using the account in any plan. """
+        self.project.write({'account_id': False, self.analytic_plan._column_name(): self.analytic_account.id})
+        self.assertEqual(self.analytic_account.project_count, 1)
+        self.assertEqual(self.analytic_account.action_view_projects()['res_id'], self.project.id)
+
+        other_project = self.project.copy()
+        other_project._create_analytic_account()
+        projects = self.project + other_project
+        self.analytic_account.invalidate_recordset(['project_count'])
+        self.assertEqual(self.analytic_account.project_count, 2)
+        self.assertEqual(other_project.account_id.project_count, 1)
+        action = self.analytic_account.action_view_projects()
+        self.assertNotIn('res_id', action)
+        self.assertEqual(self.env['project.project'].search(action['domain']), projects)
+
 
 @tagged('-at_install', 'post_install')
 class TestProjectProfitabilityAccess(TestProjectProfitabilityCommon):

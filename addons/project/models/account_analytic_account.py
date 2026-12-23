@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import format_list
@@ -15,10 +17,13 @@ class AccountAnalyticAccount(models.Model):
 
     @api.depends('project_ids')
     def _compute_project_count(self):
-        project_data = self.env['project.project']._read_group([('account_id', 'in', self.ids)], ['account_id'], ['__count'])
-        mapping = {analytic_account.id: count for analytic_account, count in project_data}
+        Project = self.env['project.project']
+        project_count = defaultdict(int)
+        for *accounts, count in Project._read_group([('auto_account_id', 'in', self.ids)], Project._get_plan_fnames(), ['__count']):
+            for account in set(accounts):
+                project_count[account.id] += count
         for account in self:
-            account.project_count = mapping.get(account.id, 0)
+            account.project_count = project_count[account.id]
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_existing_tasks(self):
@@ -77,15 +82,17 @@ class AccountAnalyticAccount(models.Model):
 
     def action_view_projects(self):
         kanban_view_id = self.env.ref('project.view_project_kanban').id
+        domain = [('auto_account_id', '=', self.id)]
         result = {
             "type": "ir.actions.act_window",
             "res_model": "project.project",
             "views": [[kanban_view_id, "kanban"], [False, "form"]],
-            "domain": [['account_id', '=', self.id]],
+            "domain": domain,
             "context": {"create": False},
             "name": _("Projects"),
         }
-        if len(self.project_ids) == 1:
+        projects = self.env['project.project'].search(domain, limit=2)
+        if len(projects) == 1:
             result['views'] = [(False, "form")]
-            result['res_id'] = self.project_ids.id
+            result['res_id'] = projects.id
         return result
