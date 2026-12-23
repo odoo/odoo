@@ -12,6 +12,7 @@ import {
     waitFor,
 } from "@odoo/hoot-dom";
 import { onRpc, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { downloadFile } from "@web/core/network/download";
 import { setupEditor, testEditor } from "./_helpers/editor";
 import { deleteBackward, insertText } from "./_helpers/user_actions";
 import { getContent, setSelection } from "./_helpers/selection";
@@ -269,6 +270,28 @@ describe("file command", () => {
             // Click the file icon to open the file viewer
             await click(fileImage);
             await expectElementCount(".o-FileViewer", 1);
+        });
+
+        test("Should show a dialog on file icon click when the file is missing", async () => {
+            patchWithCleanup(downloadFile, {
+                _download: () => Promise.reject(new Error("Not found")),
+            });
+            const { editor } = await setupEditor("<p>[]<br></p>");
+            patchWithCleanup(editor.services.uploadLocalFiles, {
+                async upload() {
+                    return [{ id: 1, name: "file.zip", mimetype: "application/zip" }];
+                },
+            });
+
+            // Upload a non viewable file and wait until the file image is
+            // rendered.
+            execCommand(editor, "uploadFile");
+            const fileImage = await waitFor(".o_file_box .o_file_image");
+
+            // Click the file icon to download the missing file
+            await click(fileImage);
+            await waitFor(".modal-title:contains('Missing File')");
+            expect(".modal-body").toHaveText(/could not be found/);
         });
     });
 

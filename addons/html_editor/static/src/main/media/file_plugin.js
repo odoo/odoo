@@ -239,7 +239,7 @@ export class FilePlugin extends Plugin {
         return renderStaticFileBox(filename, mimetype, url, id, this.document);
     }
 
-    onClickFileImage(fileImage) {
+    async onClickFileImage(fileImage) {
         const fileBox = closestElement(fileImage, ".o_file_box");
         // We use the url text content as file name.
         const fileName =
@@ -255,7 +255,7 @@ export class FilePlugin extends Plugin {
         } else {
             // If not viewable, download it
             try {
-                downloadFile(fileModel.downloadUrl);
+                await downloadFile(fileModel.downloadUrl);
             } catch {
                 this.services.dialog.add(AlertDialog, {
                     body: _t(
