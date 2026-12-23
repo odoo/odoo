@@ -698,9 +698,10 @@ export class StaticList extends DataPoint {
                             addOwnCommand([DELETE, command[1]]);
                         }
                     } else {
-                        const linkToIndex = ownCommands.findIndex((x) => x.command[0] === LINK);
-                        if (linkToIndex >= 0) {
-                            ownCommands.splice(linkToIndex, 1);
+                        if (ownCommands.some((x) => x.command[0] === LINK)) {
+                            commandsByIds[command[1]] = ownCommands.filter(
+                                (x) => x.command[0] === UNLINK
+                            );
                         } else {
                             const hasCreateCommand = ownCommands.some(
                                 (x) => x.command[0] === CREATE
@@ -736,6 +737,13 @@ export class StaticList extends DataPoint {
                     nextCurrentIds.push(record.resId);
                     currentIdsSet.add(record.resId);
                     addOwnCommand([command[0], command[1]]);
+                    const hasUpdateCommand = getOwnCommands(command[1]).some(
+                        (x) => x.command[0] === UPDATE
+                    );
+                    if (Object.keys(record._changes).length && !hasUpdateCommand) {
+                        // the record was edited then removed, which dropped its UPDATE command
+                        addOwnCommand([UPDATE, command[1]]);
+                    }
                     break;
                 }
                 case CLEAR: {
