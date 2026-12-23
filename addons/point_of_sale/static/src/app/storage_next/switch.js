@@ -23,7 +23,13 @@ import {
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
-import { ProductSearch } from "@point_of_sale/app/storage_next/flows/search";
+import {
+    createPartnerSearch,
+    createProductSearch,
+    PARTNER_PAGE,
+    partnerQuery,
+} from "@point_of_sale/app/storage_next/flows/search";
+import { PartnerList } from "@point_of_sale/app/screens/partner_list/partner_list";
 
 /**
  * An object with the shape of the legacy IndexedDB store, in its place: it stores nothing.
@@ -420,16 +426,36 @@ patch(PosDataPlugin.prototype, {
         }
         // The orders are followed by flows/orders.js, the server records by flows/boot.js
         this.serverCache.follow(this.models);
-        // The products are searched by the worker, in the products the cache keeps: it
-        // writes those still noted before each search. In memory while the data of the start is
-        // written, and once a write failed: the index lacks records
-        this.productSearch = new ProductSearch({
+        // The products and customers are searched by the worker, in the records the cache
+        // keeps: it writes those still noted before each search. In memory while the data of the
+        // start is written, and once a write failed: the index lacks records
+        const isReady = () => this.serverCache.booted;
+        const prepare = async () => {
+            await this.serverCache.flush();
+            if (this.serverCache.incomplete) {
+                throw new Error("the local database lacks records");
+            }
+        };
+        this.productSearch = createProductSearch({ storage: this.storage, prepare, isReady });
+        // The customers found but not in memory are loaded from the local database
+        let loadingFound = false;
+        const partners = this.models["res.partner"];
+        this.partnerSearch = createPartnerSearch({
             storage: this.storage,
-            isReady: () => this.serverCache.booted,
-            prepare: async () => {
-                await this.serverCache.flush();
-                if (this.serverCache.incomplete) {
-                    throw new Error("the local database lacks records");
+            prepare,
+            isReady,
+            getRecord: (id) => partners.get(id),
+            load: (rows) => {
+                if (!rows.length) {
+                    return;
+                }
+                loadingFound = true;
+                try {
+                    this.models.connectNewData({
+                        "res.partner": this.serverCache.toRecords("res.partner", rows),
+                    });
+                } finally {
+                    loadingFound = false;
                 }
             },
         });
@@ -437,6 +463,8 @@ patch(PosDataPlugin.prototype, {
             this.models["product.template"].addEventListener(event, () =>
                 this.productSearch.markStale()
             );
+            // Not for the customers it just loaded itself: nothing changed in the database
+            partners.addEventListener(event, () => loadingFound || this.partnerSearch.markStale());
         }
     },
 });
@@ -478,5 +506,76 @@ patch(PosStore.prototype, {
             this.data.productSearch?.clear();
         }
         return super.productsToDisplay;
+    },
+});
+
+patch(PartnerList.prototype, {
+    /**
+     * In "new" mode, the pages of results shown, for the word they were scrolled for (see
+     * onScroll): another word starts again at one page.
+     */
+    setup() {
+        super.setup(...arguments);
+        this.state.partnerPages = { word: "", pages: 1 };
+    },
+    /**
+     * The search of the customers of the worker, and its query for the word typed; none in
+     * legacy mode, or without a word.
+     *
+     * @returns {?{ search: Object, query: Object }} see flows/search.js
+     */
+    get workerPartnerSearch() {
+        const word = normalize(this.state.query?.trim() ?? "");
+        const search = getStorageEngine() === "new" && this.pos.data.partnerSearch;
+        if (!search || !word) {
+            search?.clear();
+            return null;
+        }
+        const { word: scrolled, pages } = this.state.partnerPages;
+        return { search, query: partnerQuery(word, scrolled === word ? pages : 1) };
+    },
+    /**
+     * In "new" mode, with a word typed: one list, the customers the worker finds among all
+     * those the local database keeps, sorted as the products, the selected one first; the
+     * customers received from the server (Enter) are in it once kept. The PoS searches in
+     * memory without the storage, and until the worker answered a first time.
+     *
+     * @param {Object[]} partners initialPartners, or the customers received from the server
+     * @param {number} [limit] how many to show at most, when the PoS searches in memory
+     * @returns {Object[]}
+     */
+    getPartners(partners) {
+        const worker = this.workerPartnerSearch;
+        const result = worker?.search.results(worker.query);
+        if (!result) {
+            return super.getPartners(...arguments);
+        }
+        if (partners !== this.initialPartners) {
+            return [];
+        }
+        const selected = this.props.partner;
+        if (!selected || !result.partners.includes(selected)) {
+            return result.partners;
+        }
+        return [selected, ...result.partners.filter((partner) => partner !== selected)];
+    },
+    /**
+     * In "new" mode, with a word typed: the next page of results, once the list is scrolled
+     * near its end and the worker found more. Otherwise, the scroll event goes to the PoS.
+     */
+    onScroll() {
+        const worker = this.workerPartnerSearch;
+        if (!worker) {
+            return super.onScroll(...arguments);
+        }
+        const content = this.modalContent();
+        if (
+            content &&
+            content.scrollTop + content.offsetHeight >= content.scrollHeight * 0.8 &&
+            worker.search.results(worker.query)?.more
+        ) {
+            const word = normalize(this.state.query.trim());
+            this.state.partnerPages = { word, pages: worker.query.limit / PARTNER_PAGE + 1 };
+        }
     },
 });

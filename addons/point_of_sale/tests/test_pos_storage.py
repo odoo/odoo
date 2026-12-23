@@ -338,8 +338,8 @@ class TestPosStorageSchema(HttpCase):
 
     def test_search_index(self):
         """ worker/search.js with a real SQLite: the worker indexes the text of the products and
-        customers, as the PoS computes it, at each write; the products are found and sorted
-        as in memory """
+        customers, as the PoS computes it, at each write; they are found and sorted as the PoS
+        does in memory """
         self.browser_js('/web/login', SEARCH_TEST_JS)
 
 
@@ -447,6 +447,15 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         """ The products are searched by the worker, and found as in memory """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextProductSearchTour', login='pos_user')
+
+    def test_new_engine_partner_search(self):
+        """ The customers are searched by the worker, by name or phone, and set on the order """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.env['res.partner'].create([
+            {'name': 'Storage Search Alpha', 'phone': '+32 478 11 22 33'},
+            {'name': 'Storage Search Beta', 'phone': '+32 499 00 00 00'},
+        ])
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextPartnerSearchTour', login='pos_user')
 
     def test_new_engine_outbox(self):
         """ Calls queued offline survive a reload, and are replayed once back online: one the
@@ -800,8 +809,8 @@ const expectError = (fn, code) => {
 
 
 SEARCH_TEST_JS = """
-// worker/search.js on a real SQLite, in memory: the worker indexes the text of the products,
-// as ProductTemplate.searchString computes it, from the rows it writes
+// worker/search.js on a real SQLite, in memory: the worker indexes the text of the products
+// and customers, as the PoS computes it, from the rows it writes; and both searches
 const check = (condition, message) => {
     if (!condition) {
         throw new Error(message);
@@ -920,6 +929,47 @@ const check = (condition, message) => {
             `"${query}": ${JSON.stringify(ids)} instead of ${JSON.stringify(inMemory(query))}`);
     }
     check(searchProducts(db, { query: "" }).length === 0, "empty query");
+
+    // The customers, as the customer list finds them; the page builds the query
+    const { searchPartners } = await import("/pos/storage/worker/search.js");
+    write({ "res.partner": [
+        { id: 20, name: "dupont marie", barcode: "c020", phone: "+32 478 12 34 56", address: "rue haute 3" },
+        { id: 21, name: "marie dupuis", barcode: "c021", address: "rue basse" },
+        { id: 22, name: "alain", barcode: "c022", parent_name: "dupont&co" },
+        { id: 23, name: "du", barcode: "c023" },
+    ] });
+    const customers = (pattern, parts, barcode, limit) => {
+        const { ids, rows, more } = searchPartners(db, { pattern, parts, barcode, limit });
+        check(JSON.stringify(rows.map((row) => row.id)) === JSON.stringify(ids), `rows: ${ids}`);
+        return [ids.join(), more];
+    };
+    const same = (actual, expected, what) =>
+        check(JSON.stringify(actual) === JSON.stringify(expected), `${what}: ${JSON.stringify(actual)}`);
+    // The word early in the name first, then by name; the others after
+    same(customers("dup", ["dup"], "dup"), ["20,21,22", false], "dup");
+    same(customers("dup", ["dup"], "dup", 1), ["20", true], "limit");
+    // An exact barcode: only its customer
+    same(customers("c022", ["c022"], "c022"), ["22", false], "barcode");
+    // A number, without its spaces (built by the page)
+    same(customers("32478123456", ["32478123456"], "+32 478 12 34 56"), ["20", false], "phone");
+    // "%" for anything
+    same(customers("du.*rue", ["du", "rue"], "du%rue"), ["20,21", false], "wildcard");
+    // Short: the whole table
+    same(customers("du", ["du"], "du"), ["23,20,21,22", false], "short");
+    check(searchPartners(db, { pattern: "x", parts: ["x"], barcode: "x" }).ids.length === 0, "nothing");
+    check(db.selectValue("SELECT name FROM res_partner WHERE id = 20") === "dupont marie", "row");
+    // A customer whose receivable account is not a trade one: never shown, as in the list
+    model("account.account", { non_trade: { type: "boolean" } });
+    model("res.partner", { property_account_receivable_id: { type: "many2one" } });
+    write({
+        "account.account": [{ id: 1, non_trade: true }, { id: 2, non_trade: false }],
+        "res.partner": [
+            { id: 20, property_account_receivable_id: 1 },
+            { id: 21, property_account_receivable_id: 2 },
+        ],
+    });
+    same(customers("dup", ["dup"], "dup"), ["21,22", false], "non-trade");
+    same(customers("c020", ["c020"], "c020"), ["", false], "non-trade, by barcode");
     let refused = false;
     try {
         searchProducts(db, {});
