@@ -6,6 +6,7 @@ from odoo.fields import Domain
 from odoo.http import request
 
 from odoo.addons.mail.controllers.webclient import WebclientController
+from odoo.addons.mail.models.mail_message import MAX_SEARCH_LIMIT
 from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.mail.tools.store_handler import store_handler
 
@@ -66,7 +67,9 @@ class MessagingMenuController(WebclientController):
         for tab_id, domain in domain_by_tab_id.items():
             store.add_model_values(
                 "MessagingMenuTab",
-                {"init_counter_ids": self.env["mail.message"].search(domain).ids},
+                {"init_counter_ids": self.env["mail.message"].search(
+                    domain, limit=MAX_SEARCH_LIMIT,
+                ).ids},
                 id_data={"id": tab_id},
             )
 
