@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Bikram Sambat picker (bikramSambat prop): AD period under the title, AD day in the corner of the day cells, AD period under the months and years -->
+    <t t-inherit="web.DateTimePicker" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_datetime_picker')]" position="attributes">
+            <attribute name="t-att-class">{
+                'o_datetime_picker_reduced': !this.props.showWeekNumbers,
+                'o_l10n_np_bs_calendar': this.props.bikramSambat,
+            }</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_zoom_out')]" position="attributes">
+            <attribute name="t-att-class">{ 'disabled': this.isLastPrecisionLevel, 'text-start': this.props.bikramSambat }</attribute>
+        </xpath>
+        <xpath expr="//nav[hasclass('o_datetime_picker_header')]/div[hasclass('btn-group')]" position="attributes">
+            <attribute name="t-att-class">{ 'align-self-center': this.props.bikramSambat }</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_zoom_out')]/t[@t-foreach='this.titles']" position="after">
+            <small t-if="this.props.bikramSambat and this.adTitle()" class="o_l10n_np_ad_title d-block opacity-75" t-out="this.adTitle()"/>
+        </xpath>
+    </t>
+
+    <t t-inherit="web.DateTimePicker.DaysPanel" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_date_item_cell')]" position="inside">
+            <span t-if="itemInfo.adLabel" class="o_l10n_np_ad_label o_l10n_np_ad_day lh-1 opacity-75" t-out="itemInfo.adLabel"/>
+        </xpath>
+    </t>
+
+    <t t-inherit="web.DateTimePicker.GridPanel" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_date_item_cell')]" position="attributes">
+            <attribute name="class" add="align-content-center" separator=" "/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_date_item_cell')]" position="inside">
+            <span t-if="itemInfo.adLabel" class="o_l10n_np_ad_label smaller lh-1 opacity-75 text-nowrap" t-out="itemInfo.adLabel"/>
+        </xpath>
+    </t>
+
+</templates>
