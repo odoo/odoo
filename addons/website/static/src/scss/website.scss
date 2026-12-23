@@ -3868,6 +3868,13 @@ ul.o_checklist > li.o_checked::after {
     border-left-width: 0;
 }
 
+/* The border color still changes on focus, so the field stays visible. */
+@if not o-website-value('input-focus-shadow') {
+    .s_website_form :is(.form-control, .form-select, .form-check-input):focus {
+        box-shadow: none;
+    }
+}
+
 .form-control:not(:focus):has(~ .input-group-text-subtle),
 .form-select:not(:focus):not(:hover):has(~ .input-group-text-subtle) {
     border-right-width: 0;
