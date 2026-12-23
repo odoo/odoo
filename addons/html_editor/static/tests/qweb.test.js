@@ -10,12 +10,13 @@ import {
     waitFor,
 } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { setupEditor } from "./_helpers/editor";
+import { setupEditor, testEditor } from "./_helpers/editor";
 import { getContent, setContent, setSelection } from "./_helpers/selection";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { processThroughCleanForSave } from "./_helpers/dispatch";
 import { expectElementCount } from "./_helpers/ui_expectations";
+import { splitBlock } from "./_helpers/user_actions";
 
 const config = { Plugins: [...MAIN_PLUGINS, QWebPlugin] };
 describe("qweb picker", () => {
@@ -427,4 +428,13 @@ test("formatting toolbar items are disabled on t-att-class and t-att-style (and 
     expect(`button[name="underline"]`).toHaveCount(0);
     expect(`button[name="strikethrough"]`).toHaveCount(0);
     expect(`button[name="font_size"]`).toHaveCount(0);
+});
+
+test("should not split a t-else element without value", async () => {
+    await testEditor({
+        contentBefore: `<div t-if="test">a</div><div t-else="">b[]c</div>`,
+        stepFunction: splitBlock,
+        contentAfter: `<div t-if="test">a</div><div t-else="">b<br>[]c</div>`,
+        config,
+    });
 });
