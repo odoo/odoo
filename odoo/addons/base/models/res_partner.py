@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models, tools, _, Command
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tools import SQL, LazyTranslate, frozendict
-from odoo.tools.business_data import street_split, split_vat
+from odoo.tools.business_data import VOID_VAT_STRINGS, street_split, split_vat
 from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.date_utils import all_timezones
 from odoo.tools.translate import LazyGettext
@@ -336,8 +336,8 @@ class ResPartner(models.Model):
         compute="_compute_has_vat",
         compute_sql="_compute_sql_has_vat",
         compute_sudo=True,
-        help="Technical field indicating whether the Tax ID is not a placeholder."
-             "Returns False for placeholder values such as '/', 'NA', 'na', or an empty string.",
+        help="Technical field indicating whether the Tax ID is not a placeholder. "
+             "Returns False for placeholder values such as '/', 'NA', 'N/A', or an empty string.",
     )
     additional_identifiers = fields.Json(string="Additional Identifiers", copy=False)
     available_additional_identifiers_metadata = fields.Json(compute='_compute_available_additional_identifiers_metadata')
@@ -974,17 +974,16 @@ class ResPartner(models.Model):
     @api.depends('vat')
     def _compute_has_vat(self):
         for partner in self:
-            vat = partner.vat
-            partner.has_vat = vat and vat not in ('/', 'na', 'NA')
+            partner.has_vat = not is_identifier_void(partner.vat)
 
     def _compute_sql_has_vat(self, table):
-        return SQL("%s NOT IN ('/', 'na', 'NA', '')", table.vat)
+        return SQL("LOWER(%s) NOT IN %s", table.vat, (*VOID_VAT_STRINGS, ''))
 
     @api.depends('has_vat', 'commercial_partner_id')
     def _compute_is_company(self):
         """ By default, a partner is considered as a company if they are their own
         commercial entity (see computed field), and if their VAT is considered as being
-        valid, based on a default heuristic (not void, '/', 'na' or 'NA').
+        valid, based on a default heuristic (not void, nor a placeholder like '/' or 'N/A').
 
         Each localization can then further refine this definition according to legal
         definition of what is a company (e.g. more strict VAT, specific field usage,
@@ -1479,7 +1478,7 @@ class ResPartner(models.Model):
             if validation == 'setnull':
                 return '', False
             if validation == 'error':
-                raise ValidationError(_("To explicitly indicate no (valid) VAT, use '/', 'na' or 'NA' instead. "))
+                raise ValidationError(_("To explicitly indicate no (valid) VAT, use '/' or 'N/A' instead. "))
         vat_prefix, vat_number = split_vat(vat)
         original_vat = vat
 
