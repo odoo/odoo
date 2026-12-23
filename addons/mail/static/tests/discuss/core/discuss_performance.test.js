@@ -13,6 +13,7 @@ import {
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
 import { Composer } from "@mail/core/common/composer";
 import { Message } from "@mail/core/common/message";
+import { MessageAction } from "@mail/core/common/message_actions";
 import { describe, expect, rightClick, test, waitFor } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
 import { range } from "@web/core/utils/numbers";
@@ -149,4 +150,26 @@ test("right-click message selection should only render relevant part", async () 
     rightClicking = false;
     const result = stopObserve();
     expect(result.get(Message)).toBe(1);
+});
+
+test("message actions are only created on first use", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
+    const messageIds = pyEnv["mail.message"].create(
+        range(3).map((i) => ({ body: `msg_${i}`, model: "discuss.channel", res_id: channelId }))
+    );
+    const createdFor = new Set();
+    patch(MessageAction.prototype, {
+        setup() {
+            createdFor.add(this.params.message.id);
+            return super.setup();
+        },
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(3)");
+    expect([...createdFor]).toEqual([]);
+    await hover(".o-mail-Message:last");
+    await waitFor(".o-mail-Message:last [title='Expand']:count(1)");
+    expect([...createdFor]).toEqual([messageIds.at(-1)]);
 });
