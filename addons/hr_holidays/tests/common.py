@@ -400,7 +400,7 @@ class TestFutureLeavesCommon(TransactionCase):
 
     def _get_info(self, from_dashboard, target_date=None, work_entry_type=None):
         """ Return the data of a time type as the dashboard requests it (`from_dashboard`),
-        or as any other caller (validation, cron, ...) gets it. """
+        or as any other caller (validation, cron, ...) gets it. None if the type is left out. """
         work_entry_type = work_entry_type or self.work_entry_type
         target_date = target_date or date.today()
         if from_dashboard:
@@ -408,7 +408,7 @@ class TestFutureLeavesCommon(TransactionCase):
                 employee_id=self.employee.id, from_dashboard=True).get_allocation_data_request(target_date, False)
         else:
             data = work_entry_type.get_allocation_data(self.employee, target_date)[self.employee]
-        return next(info for _name, info, _requires_allocation, type_id in data if type_id == work_entry_type.id)
+        return next((info for _name, info, _requires_allocation, type_id in data if type_id == work_entry_type.id), None)
 
     def _create_planned_leaves(self, work_entry_type):
         """ Create 20 days (4 weeks) of future leaves. """

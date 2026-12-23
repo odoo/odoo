@@ -113,6 +113,36 @@ class TestDashboardFutureLeaves(TestFutureLeavesCommon):
         self.assertAlmostEqual(info['virtual_remaining_leaves'], 16)
 
     @freeze_time('2026-09-29')
+    def test_dashboard_hides_used_up_allocations_of_previous_years(self):
+        """ Verify that a type used up in previous years has no card, unless there is a reason to keep it. """
+        allocations = self.env['hr.leave.allocation'].create([{
+            'name': f'Allocation {year}',
+            'employee_id': self.employee.id,
+            'work_entry_type_id': self.work_entry_type.id,
+            'date_from': date(year, 1, 1),
+            'number_of_days': 1,
+        } for year in (2024, 2025)])
+        allocations.filtered(lambda a: a.state != 'validate').action_approve()
+        leave = self._create_leave(date(2026, 3, 2), date(2026, 3, 3))
+
+        self.assertEqual(self._get_info(from_dashboard=False)['max_leaves'], 2)
+
+        allocation = allocations[1]
+        for reason, record, field, value in (
+            ("some days are left", allocation, 'number_of_days', 2),
+            ("an allocation started this year", allocation, 'date_from', date(2026, 1, 1)),
+            ("an allocation has an end date", allocation, 'date_to', date(2026, 12, 31)),
+            ("an allocation will accrue again", allocation, 'accrual_plan_id', self.accrual_plan),
+            ("a request is to approve", leave, 'state', 'confirm'),
+        ):
+            with self.subTest(reason):
+                initial_value = record[field]
+                self.assertIsNone(self._get_info(from_dashboard=True))
+                record[field] = value
+                self.assertIsNotNone(self._get_info(from_dashboard=True))
+                record[field] = initial_value
+
+    @freeze_time('2026-09-29')
     def test_dashboard_balance_can_be_negative(self):
         """ Verify that the dashboard displays a negative balance when future accrual requests exceed today's accrued amount. """
         self._create_allocation()

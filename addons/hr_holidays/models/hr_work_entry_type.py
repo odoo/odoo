@@ -536,7 +536,9 @@ been taken for this time type. Changing it now would affect existing employee ba
     def get_allocation_data_request(self, target_date=None, hidden_allocations=True, same_year_only=False):
         """Return the balances of the contextual employee for every type.
 
-        With the context key ``from_dashboard``, types without allocated time are left out.
+        With the context key ``from_dashboard``, only the types still relevant to the employee
+        are returned: those without allocated time, or with only used up allocations of previous
+        years and nothing left to expect or to warn about, are left out.
 
         :param target_date: date of the balances, today by default
         :param bool hidden_allocations: include the types hidden on the dashboard
@@ -557,12 +559,27 @@ been taken for this time type. Changing it now would affect existing employee ba
         # We only need to filter allocation_data for the dashboard
         if not self.env.context.get("from_dashboard", False):
             return employee_work_entry_type_infos
-        filtered_employee_work_entry_type_infos = [
-            work_entry_type_info
-            for work_entry_type_info in employee_work_entry_type_infos
-            if work_entry_type_info[1]["max_leaves"]
-        ]
-        return filtered_employee_work_entry_type_infos
+
+        def is_relevant(info):
+            return info["max_leaves"] and (
+                not info["only_past_allocations"]
+                or info["virtual_remaining_leaves"]
+                or info["remaining_leaves"]
+                or self._has_dashboard_warning(info)
+            )
+
+        return [type_data for type_data in employee_work_entry_type_infos if is_relevant(type_data[1])]
+
+    @api.model
+    def _has_dashboard_warning(self, info):
+        """Return whether the dashboard card of a time type has a warning to show.
+
+        Such a card is kept on the dashboard, even when the time type is used up.
+
+        :param dict info: balance of an employee for the time type, see :meth:`get_allocation_data`
+        :rtype: bool
+        """
+        return bool(info["virtual_excess_data"] or info["exceeding_duration"])
 
     def get_allocation_data(self, employees, target_date=None, same_year_only=False, subtract_future_leaves=False):
         """Return the balance of the employees for each type of ``self`` on a date.
@@ -585,7 +602,9 @@ been taken for this time type. Changing it now would affect existing employee ba
             ``leaves_requested``, ``leaves_approved``, ``accrual_bonus``,
             ``closest_allocation_expire`` (formatted date), ``closest_allocation_remaining``,
             ``closest_allocation_duration``, ``holds_changes``, ``total_virtual_excess``,
-            ``virtual_excess_data``, ``exceeding_duration`` and type information
+            ``virtual_excess_data``, ``exceeding_duration``, ``only_past_allocations`` (all the
+            summed allocations started before the year of ``target_date``, and none of them has
+            an end date or an accrual plan) and type information
             (``request_unit``, ``unit_of_measure``, ``allows_negative``,
             ``max_allowed_negative``, ``color``, ...)
         :rtype: dict
@@ -670,6 +689,7 @@ been taken for this time type. Changing it now would affect existing employee ba
                 allocations_now = self.env['hr.leave.allocation']
                 allocations_date = self.env['hr.leave.allocation']
                 allocations_with_remaining_leaves = self.env['hr.leave.allocation']
+                summed_allocations = []
                 primary_unit = 'hours' if work_entry_type.unit_of_measure == 'hour' else 'days'
                 for allocation, data in allocations_leaves_consumed[employee][work_entry_type].items():
                     # We only need the allocation that are valid at the given date
@@ -688,6 +708,7 @@ been taken for this time type. Changing it now would affect existing employee ba
                             continue
                         if same_year_only and allocation.date_from.year != target_date.year:
                             continue
+                    summed_allocations.append(allocation)
                     lt_info[1]['remaining_leaves'] += data[f'{primary_unit}_remaining_leaves']
                     lt_info[1]['virtual_remaining_leaves'] += data[f'{primary_unit}_virtual_remaining_leaves']
                     lt_info[1]['max_leaves'] += data[f'{primary_unit}_max_leaves']
@@ -736,6 +757,13 @@ been taken for this time type. Changing it now would affect existing employee ba
                     'closest_allocation_expire': closest_allocation_expire,
                     'closest_allocation_duration': closest_allocation_duration,
                     'holds_changes': holds_changes,
+                    'only_past_allocations': bool(summed_allocations) and all(
+                        allocation
+                        and not allocation.date_to
+                        and not allocation.accrual_plan_id
+                        and allocation.date_from.year < target_date.year
+                        for allocation in summed_allocations
+                    ),
                 })
                 # format all float fields
                 for key, value in lt_info[1].items():
