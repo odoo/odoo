@@ -80,7 +80,8 @@ export function scrollFixedOffset(doc = document) {
  *      offset used instead of the automatic one (extraOffset will be
  *      ignored too)
  * @param {HTMLElement} [options.scrollable] the element to scroll
- * @param {number} [options.duration] the scroll duration in ms
+ * @param {number} [options.duration] the scroll duration in ms (the scroll is
+ *      not animated if the user prefers reduced motion)
  * @return {Promise}
  */
 export function scrollTo(el, options = {}) {
@@ -142,6 +143,7 @@ export function scrollTo(el, options = {}) {
         scrollable.scrollTop = _computeScrollTop();
         return Promise.resolve();
     }
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     return new Promise((resolve) => {
         const start = scrollable.scrollTop;
         const startTime = performance.now();
@@ -154,7 +156,9 @@ export function scrollTo(el, options = {}) {
             // Recompute the scroll destination every time, to adapt to any
             // occurring change that would modify the scroll offset.
             const change = _computeScrollTop() - start;
-            const newScrollTop = start + change * easeInOutQuad;
+            // With reduced motion, jump on the first frame. The next ones only
+            // follow the header, which may show, hide or shrink after the jump.
+            const newScrollTop = start + change * (reducedMotion ? 1 : easeInOutQuad);
 
             scrollable.scrollTop = newScrollTop;
 
