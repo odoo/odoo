@@ -1256,6 +1256,44 @@
         <field name="country_id" ref="base.hk"/>
     </record>
 
+<!-- HR : Croatia -->
+    <!-- Overtime is encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.l10n_hr_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+    </record>
+
+    <!-- Sick leave of days 1 to 42, paid by the employer, on a medical certificate -->
+    <record id="hr_work_entry.l10n_hr_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
+        <field name="support_document">True</field>
+        <field name="hide_on_dashboard">True</field>
+    </record>
+
+    <!-- Sick leave paid on behalf of HZZO, from day 43 or from day 1 in the cases of the Zakon o
+         obveznom zdravstvenom osiguranju (Art. 41): on a medical certificate, like the sick leave -->
+    <record id="hr_work_entry.l10n_hr_work_entry_type_sick_leave_hzzo" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_sick"/>
+        <field name="support_document">True</field>
+        <field name="hide_on_dashboard">True</field>
+    </record>
+
+    <!-- Paid religious holidays of the believers, on the dates of their religion (Zakon o blagdanima Art. 3) -->
+    <record id="hr_work_entry.l10n_hr_work_entry_type_religious_holiday" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
+    </record>
+
 <!-- ID : Indonesia -->
     <record id="hr_work_entry.l10n_id_work_entry_type_annual_leave" model="hr.work.entry.type">
         <field name="requires_allocation">True</field>
