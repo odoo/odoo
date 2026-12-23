@@ -288,7 +288,7 @@ test("Opening ended livechat and seeing last messages automatically marks it as 
     await click(".o-mail-ChatBubble[name='Visitor']");
     await waitFor(".o-mail-ChatWindow .o-mail-Message:count(2)");
     await waitFor("span:text('This live chat conversation has ended.'):count(1)");
-    await waitFor(".o-mail-ChatWindow .o-mail-Thread.o-focused:count(1)");
+    await waitFor(".o-mail-ChatWindow .o-mail-Thread[data-focused]:count(1)");
     await waitFor(".o-mail-Thread-banner:has(:text('2 new messages')):count(1)");
     resolve();
     await waitForNone(".o-mail-Thread-banner");
