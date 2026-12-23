@@ -16,6 +16,7 @@ class Publisher_WarrantyContract(models.AbstractModel):
         msg = super()._get_message()
         employee_query = self.env["hr.employee"]._search([
             ('active', '=', True),
+            ('company_id.active', '=', True),
             '|', ('user_id', '=', False),
                 '|', ('user_id.active', '=', False),
                      ('user_id.share', '=', True),
