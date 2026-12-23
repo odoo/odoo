@@ -378,15 +378,21 @@ export class LinkPopover extends Component {
             this.state.previewIcon.value = "logout";
             return;
         }
+        let previewUrl = this.state.url;
         if (this.isAttachmentUrl()) {
-            const { mimetype } = await this.props.getAttachmentMetadata(this.state.url);
-            this.resetPreview();
-            this.state.urlTitle = this.props.linkElement.textContent;
-            this.state.previewIcon = { type: "mimetype", value: mimetype };
-            return;
+            const attachment = await this.props.getAttachmentMetadata(this.state.url);
+            if (attachment.type !== "url" || !attachment.url) {
+                this.resetPreview();
+                this.state.urlTitle = this.props.linkElement.textContent;
+                this.state.previewIcon = { type: "mimetype", value: attachment.mimetype };
+                return;
+            }
+            // URL-type attachments redirect to their original URL, so preview
+            // that URL instead.
+            previewUrl = attachment.url;
         }
         try {
-            url = new URL(this.state.url, document.URL); // relative to absolute
+            url = new URL(previewUrl, document.URL); // relative to absolute
         } catch {
             // Invalid URL, might happen with editor unsuported protocol. eg type
             // `geo:37.786971,-122.399677`, become `http://geo:37.786971,-122.399677`
@@ -418,7 +424,7 @@ export class LinkPopover extends Component {
             };
 
             const externalMetadata = await this.props
-                .getExternalMetaData(this.state.url)
+                .getExternalMetaData(previewUrl)
                 .catch((error) => {
                     console.warn(`Error fetching external metadata for ${url.href}:`, error);
                     return {};
@@ -529,7 +535,9 @@ export class LinkPopover extends Component {
         return (
             !!this.state.url.match(/\/hr_attendance\/kiosk_mode_menu\/\d+/) ||
             !!this.state.url.match(/\/hr_attendance\/[0-9a-f]{32}/) ||
-            !!this.state.url.match(/\/hr_attendance\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}/)
+            !!this.state.url.match(
+                /\/hr_attendance\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}/
+            )
         );
     }
 
