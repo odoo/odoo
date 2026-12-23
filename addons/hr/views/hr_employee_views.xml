@@ -354,7 +354,7 @@
                                                 <field name="bank_account_ids"
                                                         widget="many2many_tags_salary_bank"
                                                         class="flex-grow-1 min-w-0"
-                                                        context="{'default_partner_id': work_contact_id}"
+                                                        context="{'default_partner_id': work_contact_id, 'hr_employee_bank_account': True}"
                                                         options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
                                             <div class="pt-0 ms-2 flex-shrink-0">
                                                 <button name="action_open_allocation_wizard"
@@ -369,7 +369,7 @@
                                             <field name="bank_account_ids"
                                                 widget="many2many_tags_salary_bank"
                                                 class="flex-grow-1 min-w-0"
-                                                context="{'default_partner_id': work_contact_id}"
+                                                context="{'default_partner_id': work_contact_id, 'hr_employee_bank_account': True}"
                                                 options="{'color_field': 'color', 'no_quick_create': True, 'on_tag_click': 'open_form'}"/>
                                             <div class="d-flex align-items-start flex-shrink-0 gap-2" invisible="not bank_account_ids">
                                                 <span invisible="is_trusted_bank_account" class="text-muted">Untrusted</span>
