@@ -18,6 +18,7 @@ import { ViewScaleSelector } from "@web/views/view_components/view_scale_selecto
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { browser } from "@web/core/browser/browser";
 import { standardViewProps } from "@web/views/standard_view_props";
+import { CreateChoicesDropdown } from "@web/views/view_components/create_choices_dropdown";
 import { MultiSelectionButtons } from "@web/views/view_components/multi_selection_buttons";
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
 
@@ -57,6 +58,7 @@ export class CalendarController extends Component {
         ViewScaleSelector,
         CogMenu,
         CalendarSidePanel,
+        CreateChoicesDropdown,
         MultiSelectionButtons,
     };
     static template = "web.CalendarController";
@@ -391,6 +393,16 @@ export class CalendarController extends Component {
             }
             this.action.doAction(action);
         }
+    }
+    getAdditionalContext() {
+        if (this.model.scale !== "day") {
+            return {};
+        }
+        const start = this.model.data.range.start;
+        return this.model.makeContextDefaults(this.model.buildRawRecord({ start, isAllDay: true }));
+    }
+    createWithDefaults() {
+        return this.editRecord({}, this.getAdditionalContext());
     }
     editRecordInCreation(record) {
         const rawRecord = this.model.buildRawRecord(record);

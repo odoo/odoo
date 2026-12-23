@@ -101,7 +101,16 @@
     </t>
 
     <t t-name="web.KanbanView.Buttons">
-        <button t-if="!this.env.inDialog and this.canCreate" type="button" t-att-disabled="this.isNewButtonDisabled" class="btn btn-primary o-kanban-button-new" accesskey="c" t-custom-click="(_, newWindow) => this.createRecord(newWindow)" data-bounce-button="" t-att-data-available-offline="this.isNewButtonAvailableOffline">
+        <CreateChoicesDropdown t-if="!this.env.inDialog and this.canCreate and this.props.archInfo.createChoices"
+            resModel="this.props.resModel"
+            method="this.props.archInfo.createChoices"
+            context="this.props.context"
+            onCreate="(context, newWindow) => this.createRecord(newWindow)"
+            onReload="() => this.reload()"
+            newButtonClasses="'btn btn-primary o-kanban-button-new'"
+            isDisabled="this.isNewButtonDisabled"
+            availableOffline="this.isNewButtonAvailableOffline"/>
+        <button t-if="!this.env.inDialog and this.canCreate and !this.props.archInfo.createChoices" type="button" t-att-disabled="this.isNewButtonDisabled" class="btn btn-primary o-kanban-button-new" accesskey="c" t-custom-click="(_, newWindow) => this.createRecord(newWindow)" data-bounce-button="" t-att-data-available-offline="this.isNewButtonAvailableOffline">
             New
         </button>
     </t>

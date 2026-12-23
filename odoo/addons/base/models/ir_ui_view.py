@@ -1956,6 +1956,18 @@ actual arch.
                     model=model_name,
                 ), node)
 
+        if node_info is None and (method := node.get('create_choices')):
+            try:
+                func = models.get_public_method(self.env[model_name], method)
+                is_model_method = vars(func).get('_api_model', False)
+            except (AccessError, AttributeError):
+                is_model_method = False
+            if not is_model_method:
+                self._raise_view_error(_(
+                    "Attribute create_choices must be the name of a public @api.model method of %(model)s (%(method)s)",
+                    model=model_name, method=method,
+                ), node)
+
         group_definitions = self.env['res.groups']._get_group_definitions()
 
         # model_groups/view_groups: access groups for the model/view

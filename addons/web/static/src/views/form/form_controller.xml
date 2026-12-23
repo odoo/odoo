@@ -60,7 +60,15 @@
     </t>
 
     <t t-name="web.FormView.Buttons">
-        <button t-if="this.canCreate" type="button" class="btn btn-outline-primary o_form_button_create" data-hotkey="c" t-custom-click.stop="this.create" t-att-data-available-offline="this.isNewButtonAvailableOffline">New</button>
+        <CreateChoicesDropdown t-if="this.canCreate and this.archInfo.createChoices"
+            resModel="this.props.resModel"
+            method="this.archInfo.createChoices"
+            context="this.props.context"
+            onCreate="(context, newWindow) => this.create(null, newWindow, context || {})"
+            onReload="() => this.model.load()"
+            newButtonClasses="'btn btn-outline-primary o_form_button_create'"
+            availableOffline="this.isNewButtonAvailableOffline"/>
+        <button t-if="this.canCreate and !this.archInfo.createChoices" type="button" class="btn btn-outline-primary o_form_button_create" data-hotkey="c" t-custom-click.stop="this.create" t-att-data-available-offline="this.isNewButtonAvailableOffline">New</button>
     </t>
 
     <t t-name="web.DefaultButtonsSlot">
