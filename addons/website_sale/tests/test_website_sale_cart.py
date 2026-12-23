@@ -205,6 +205,51 @@ class TestWebsiteSaleCart(BaseUsersCommon, ProductAttributesCommon, WebsiteSaleC
             self.WebsiteSaleController.cart_update_json(product_id=self.product.id, add_qty=0)
             self.assertEqual(sale_order.order_line, SaleOrderLine)
 
+    def test_cart_update_quantity_limit(self):
+        """Quantities are capped so that the order total fits in 15 significant digits."""
+        website = self.website.with_user(self.user_portal)
+        product2 = self.env['product.product'].create({
+            'name': 'Cheap Product',
+            'sale_ok': True,
+            'website_published': True,
+            'lst_price': 0.5,
+        })
+        with MockRequest(self.product.with_user(self.user_portal).env, website=website):
+            values = self.WebsiteSaleController.cart_update_json(
+                product_id=self.product.id, add_qty=10 ** 20,
+            )
+            order = website.sale_get_order()
+            max_total = 10 ** (15 - order.currency_id.decimal_places)
+            line = order.order_line
+            self.assertEqual(values['quantity'], line.product_uom_qty)
+            self.assertLess(line.product_uom_qty, 10 ** 20)
+            self.assertLess(order.amount_total, max_total)
+            self.assertGreater(order.amount_total, max_total * 0.99)
+            self.assertTrue(values['notification_info']['warning'])
+
+            # Adding more doesn't go over the limit.
+            capped_qty = line.product_uom_qty
+            values = self.WebsiteSaleController.cart_update_json(
+                product_id=self.product.id, line_id=line.id, add_qty=1,
+            )
+            self.assertEqual(line.product_uom_qty, capped_qty)
+            self.assertTrue(values['notification_info']['warning'])
+
+            # Other lines take the remaining room, and a value too big for a float
+            # doesn't crash.
+            values = self.WebsiteSaleController.cart_update_json(
+                product_id=product2.id, add_qty=10 ** 400,
+            )
+            self.assertLess(order.amount_total, max_total)
+            self.assertTrue(values['notification_info']['warning'])
+
+            # Normal quantities are untouched.
+            values = self.WebsiteSaleController.cart_update_json(
+                product_id=self.product.id, line_id=line.id, set_qty=3,
+            )
+            self.assertEqual(line.product_uom_qty, 3)
+            self.assertFalse(values['notification_info']['warning'])
+
     def test_unpublished_accessory_product_visibility(self):
         # Check if unpublished product is shown to public user
         accessory_product = self.env['product.product'].create({
