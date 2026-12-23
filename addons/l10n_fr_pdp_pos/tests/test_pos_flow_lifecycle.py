@@ -332,7 +332,7 @@ class TestPdpPosFlowLifecycle(TestPoSCommon):
         self.assertRecordValues(session.move_id.l10n_fr_pdp_last_flow_id, [{
             'period_start': fields.Date.to_date('2025-09-11'),
             'period_end': fields.Date.to_date('2025-09-20'),
-            'due_period_start': fields.Date.to_date('2025-09-30'),
+            'due_period_start': fields.Date.to_date('2025-09-21'),
             'due_period_end': fields.Date.to_date('2025-09-30'),
         }])
 
