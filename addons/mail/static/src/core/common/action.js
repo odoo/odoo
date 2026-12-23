@@ -634,7 +634,7 @@ export class Action {
 
     /** @param {Action} action @returns {true|undefined} */
     _setup(action) {}
-    /** Runs in the setup of the component using this action, so it may use hooks. */
+    /** Can use hooks except `onWillStart` and `onMounted`: the component may already be mounted. */
     setup() {
         return this._setup(this.params) ?? this.definition.setup?.call(this, this.params);
     }

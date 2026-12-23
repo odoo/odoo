@@ -132,7 +132,7 @@
             <Dropdown state="this.optionsDropdown" menuClass="this.store.discussDropdownMenuClass(this.ancestors)">
                 <button class="d-none"/>
                 <t t-set-slot="content">
-                    <ActionList actions="this.messageActions.actionsComputed" dropdown="true"/>
+                    <ActionList actions="this.getMessageActions().actionsComputed" dropdown="true"/>
                 </t>
             </Dropdown>
         </t>
