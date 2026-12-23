@@ -163,3 +163,20 @@ export function readIds(db, models) {
     }
     return ids;
 }
+
+/**
+ * What waits to be sent to the server: the orders with lines (in progress, or paid offline)
+ * and the calls queued offline. Asked before the database of a register is reset (see the
+ * diagnostic page), which would lose them.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @returns {{ orders: number, outbox: number }}
+ */
+export function countPending(db) {
+    const columns = (table) => db.selectValues("SELECT name FROM pragma_table_info(?)", [table]);
+    const outbox = columns("outbox").length ? db.selectValue("SELECT count(*) FROM outbox") : 0;
+    const orders = columns("pos_order").includes("lines")
+        ? db.selectValue("SELECT count(*) FROM pos_order WHERE lines IS NOT NULL AND lines != '[]'")
+        : 0;
+    return { orders, outbox };
+}
