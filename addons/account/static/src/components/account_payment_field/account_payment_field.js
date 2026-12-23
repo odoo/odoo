@@ -36,9 +36,14 @@ export class AccountPaymentField extends Component {
         };
         for (const [key, value] of Object.entries(info.content)) {
             value.index = key;
-            value.amount_formatted = formatMonetary(value.amount, {
+            value.amount_formatted = formatMonetary(value.amount - (value.discount_amount || 0), {
                 currencyId: value.currency_id,
             });
+            if (value.discount_amount) {
+                value.discount_amount_formatted = formatMonetary(value.discount_amount, {
+                    currencyId: value.currency_id,
+                });
+            }
             if (value.date) {
                 // value.date is a string, parse to date and format to the users date format
                 value.formattedDate = formatDate(deserializeDate(value.date))
