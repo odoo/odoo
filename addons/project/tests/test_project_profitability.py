@@ -63,6 +63,32 @@ class TestProfitability(TestProjectProfitabilityCommon):
             'The profitability data of the project should be return no data and so 0 for each total amount.'
         )
 
+    def test_change_analytic_account_plan(self):
+        """ Changing the plan of an analytic account moves it to the right plan field on the projects,
+            unless the project already has an account for the new plan.
+            The user doesn't need any access right on the projects. """
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
+        plan_fname = self.analytic_plan._column_name()
+        self.analytic_account.plan_id = project_plan
+        self.project.privacy_visibility = 'followers'
+        accountant = mail_new_test_user(self.env, 'accountant', groups='base.group_user,analytic.group_analytic_accounting')
+        self.assertFalse(self.project.with_user(accountant).has_access('write'))
+
+        account = self.analytic_account.with_user(accountant)
+        self.assertFalse(account.get_plan_change_warning(project_plan.id), "There is nothing to confirm if the plan doesn't change.")
+        self.assertIn("the following project(s): Project.", account.get_plan_change_warning(self.analytic_plan.id))
+        account.plan_id = self.analytic_plan
+        self.assertRecordValues(self.project, [{'account_id': False, plan_fname: account.id}])
+
+        self.project._create_analytic_account()
+        other_account = self.project.account_id.with_user(accountant)
+        self.assertIn(
+            "also be removed from the project(s) that already have an account in the 'Plan A' plan: Project.",
+            other_account.get_plan_change_warning(self.analytic_plan.id),
+        )
+        other_account.plan_id = self.analytic_plan
+        self.assertRecordValues(self.project, [{'account_id': False, plan_fname: account.id}])
+
 
 @tagged('-at_install', 'post_install')
 class TestProjectProfitabilityAccess(TestProjectProfitabilityCommon):
