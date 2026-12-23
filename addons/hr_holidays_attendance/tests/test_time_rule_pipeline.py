@@ -340,6 +340,52 @@ class TestTimeRulePipeline(TransactionCase):
             (date(2022, 12, 26), 5, public_type),
         ])
 
+    def test_public_holiday_only_affects_its_company(self):
+        """A UAE public holiday without schedule makes the whole day of the UAE employees overtime,
+        but not the one of the German employees, even when both share a schedule and are evaluated
+        together."""
+        self.calendar.company_id = False
+        self.time_rule.country_id = False
+        german_company, uae_company = self.env['res.company'].create([
+            {'name': 'German Company', 'country_id': self.env.ref('base.de').id},
+            {'name': 'UAE Company', 'country_id': self.env.ref('base.ae').id},
+        ])
+        german_emp, uae_emp = self.env['hr.employee'].create([{
+            'name': f'{company.name} Employee',
+            'company_id': company.id,
+            'tz': 'UTC',
+            'resource_calendar_id': self.calendar.id,
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3500,
+        } for company in (german_company, uae_company)])
+        self.env['resource.calendar.leaves'].create({
+            'name': 'UAE National Day',
+            'company_id': uae_company.id,
+            'date_from': datetime(2022, 12, 2, 0, 0, 0),
+            'date_to': datetime(2022, 12, 2, 23, 59, 59),
+        })
+        self.env['hr.attendance'].create([{
+            'employee_id': employee.id,
+            'work_entry_type_id': self.att_type.id,
+            'check_in': datetime(2022, 12, 2, 8),
+            'check_out': datetime(2022, 12, 2, 17),
+        } for employee in (german_emp, uae_emp)])
+
+        for employee, overtime_start in [
+            (german_emp, datetime(2022, 12, 2, 16)),
+            (uae_emp, datetime(2022, 12, 2, 8)),
+        ]:
+            with self.subTest(employee=employee.name):
+                overtime = self.env['hr.attendance'].search([
+                    ('employee_id', '=', employee.id), ('time_rule_id', '=', self.time_rule.id),
+                ])
+                self.assertRecordValues(overtime, [{
+                    'check_in': overtime_start,
+                    'check_out': datetime(2022, 12, 2, 17),
+                    'work_entry_type_id': self.overtime_type.id,
+                }])
+
     def test_employer_tolerance(self):
         """8h30min worked, 1h employer tolerance: 30min excess < tolerance -> no overtime."""
         self.time_rule.employer_tolerance = 1.0
