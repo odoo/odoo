@@ -56,6 +56,29 @@ class TestTaskTemplates(TestProjectCommon, MailCase):
         child_task = task.child_ids
         self.assertEqual(child_task.partner_id, self.partner_3, "The child of the created task should have the same partner as the project.")
 
+    def test_new_offers_task_templates_of_the_project(self):
+        Task = self.env["project.task"]
+        self.assertEqual(Task.get_task_templates()["choices"], [], "No project, no template to offer")
+
+        Task = Task.with_context(default_project_id=self.project_with_templates.id)
+        choices = Task.get_task_templates()
+        self.assertEqual(
+            [c["name"] for c in choices["choices"]],
+            ["Template", "Template without project"],
+            "Templates of the project come first, then those of no project; sub-templates aren't offered",
+        )
+        self.assertEqual(choices["choices"][0]["method"], "action_create_from_template")
+        self.assertFalse(choices["view_more"])
+
+        Task.create([{"name": f"Extra {i}", "is_template": True} for i in range(9)])
+        choices = Task.get_task_templates()
+        self.assertEqual(len(choices["choices"]), 10)
+        self.assertEqual(choices["view_more"]["method"], "action_create_from_template")
+        self.assertNotIn(
+            self.child_task, Task.search(choices["view_more"]["domain"]),
+            "View More doesn't offer sub-templates either",
+        )
+
     def test_create_from_template_subtask_keeps_own_project(self):
         """
         Sub-tasks of a template set in another project than the template should keep their project,

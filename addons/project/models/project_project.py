@@ -880,17 +880,37 @@ class ProjectProject(models.Model):
                     'to align with the stage\'s company or remove the company designation from the stage', project.stage_id.company_id.name)
                 )
 
-    def get_template_tasks(self):
+    @api.model
+    def get_project_templates(self):
+        domain = [('is_template', '=', True)]
+        templates = self.search(domain, limit=11)
+        is_manager = self.env.user.has_group('project.group_project_manager')
+        return {
+            'new_label': _("New Project"),
+            'choices': [{
+                'key': template.id,
+                'name': template.name,
+                'method': 'action_open_template_wizard',
+                'args': [[template.id]],
+                'res_model': self._name,
+                'res_id': template.id,
+                'can_edit': is_manager,
+                'can_delete': is_manager,
+            } for template in templates[:10]],
+            'view_more': len(templates) > 10 and {
+                'title': _("Project Templates"),
+                'domain': domain,
+                'context': {},
+                'method': 'action_open_template_wizard',
+            },
+        }
+
+    def action_open_template_wizard(self):
         self.ensure_one()
-        return self.env['project.task'].search_read(
-            domain=[
-                ('project_id', 'in', [self.id, False]),
-                ('is_template', '=', True),
-                ('parent_id', '=', False),
-            ],
-            fields=['id', 'name'],
-            order='project_id',
-        )
+        return self.env['project.template.create.wizard'].with_context(
+            template_id=self.id,
+            template_name=self.name,
+        ).action_open_template_view()
 
     @api.model
     def _check_project_group_with_field(self, field_name, group_name):
