@@ -15,7 +15,7 @@ class PickingFormController extends FormController {
     async onWillSaveRecord(record, changes) {
 
         const picking = this.model.root.data;
-        if (["draft", "cancel"].includes(picking.state)) {
+        if (["draft", "cancel"].includes(picking.state) || !changes.move_ids) {
             return super.onWillSaveRecord(record, changes);
         }
 
