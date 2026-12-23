@@ -40,11 +40,12 @@ class TestGenericIN(TestGenericLocalization, CommonPosTest):
         })
 
     def test_generic_localization(self):
-        _, html = super().test_generic_localization()
+        order, html = super().test_generic_localization()
         self.assertTrue("HSN Code" in html)
-        self.assertTrue("Tax Invoice" in html)
+        self.assertTrue(order.is_singly_invoiced)
+        self.assertIn(f"Invoice: {order.account_move.name}", html)
 
-    def _get_refund_receipt_html(self, to_invoice=False):
+    def _get_refund_and_receipt_html(self, to_invoice=False):
         _, refund = self.create_backend_pos_order({
             'pos_config': self.main_pos_config,
             'order_data': {
@@ -65,10 +66,15 @@ class TestGenericIN(TestGenericLocalization, CommonPosTest):
                 }
             ],
         })
-        return refund.order_receipt_generate_html()
+        return refund, refund.order_receipt_generate_html()
 
     def test_refund_order_receipt(self):
-        self.assertIn("R-INVOICE", self._get_refund_receipt_html())
+        refund, html = self._get_refund_and_receipt_html()
+        b2c_number = refund._l10n_in_get_b2c_invoice_number()
+        self.assertEqual(b2c_number, f"R{refund.config_id.id}/{refund.sequence_number}")
+        self.assertIn(f"Invoice: {b2c_number}", html)
 
     def test_refund_invoice_order_receipt(self):
-        self.assertIn("Tax R-Invoice", self._get_refund_receipt_html(to_invoice=True))
+        refund, html = self._get_refund_and_receipt_html(to_invoice=True)
+        self.assertTrue(refund.is_singly_invoiced)
+        self.assertIn(f"Invoice: {refund.account_move.name}", html)
