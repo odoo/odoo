@@ -1,14 +1,27 @@
+import { _t } from "@web/core/l10n/translation";
 import { Plugin, isValidTargetForDomListener } from "../plugin";
 import { leftLeafOnlyNotBlockPath } from "@html_editor/utils/dom_state";
 import { omit } from "@web/core/utils/objects";
 import { escapeRegExp } from "@web/core/utils/strings";
+import { withSequence } from "@html_editor/utils/resource";
+
+/**
+ * @typedef {Object} ShortcutCategory
+ * @property {string} id
+ * @property {TranslatedString} name
+ *
+ * @typedef {ShortcutCategory[]} shortcut_categories
+ */
 
 /**
  * @typedef {Object} Shortcut
  * @property {string} hotkey
  * @property {string} commandId
  * @property {Object} [commandParams]
+ * @property {string} [categoryId]
  * @property {boolean} [global]
+ * @property {boolean} [bypassEditableProtection=true] when false, the shortcut
+ *  is ignored when the focus is in an editable element.
  *
  * @typedef {Shortcut[]} shortcuts
  *
@@ -19,9 +32,14 @@ import { escapeRegExp } from "@web/core/utils/strings";
  *         user_commands: [
  *             { id: "myCommands", run: myCommandFunction },
  *         ],
+ *         // See ShortcutCategory
+ *         shortcut_categories: withSequence(50, {
+ *             id: "myCategory",
+ *             name: _t("My Category"),
+ *         }),
  *         // See Shortcut
  *         shortcuts: [
- *             { hotkey: "control+shift+q", commandId: "myCommands" },
+ *             { hotkey: "control+shift+q", commandId: "myCommands", categoryId: "myCategory" },
  *         ],
  *     }
  */
@@ -30,7 +48,9 @@ import { escapeRegExp } from "@web/core/utils/strings";
  * @typedef {{
  *     literals: string[];
  *     commandId: string;
+ *     title?: TranslatedString;
  *     commandParams?: object;
+ *     inline?: boolean,
  * }[]} shorthands
  */
 
@@ -55,20 +75,24 @@ export class ShortCutPlugin extends Plugin {
                 run: ({ symbol }) => this.replaceSymbol(symbol),
             },
         ],
+        shortcut_categories: [withSequence(10, { id: "general", name: _t("General") })],
         shorthands: [
             {
+                title: _t("Right arrow"),
                 literals: ["->"],
                 commandId: "replaceSymbol",
                 commandParams: { symbol: "\u2192" }, //→
                 inline: true,
             },
             {
+                title: _t("Left arrow"),
                 literals: ["<-"],
                 commandId: "replaceSymbol",
                 commandParams: { symbol: "\u2190" }, //←
                 inline: true,
             },
             {
+                title: _t("Heavy right arrow"),
                 literals: ["=>"],
                 commandId: "replaceSymbol",
                 commandParams: { symbol: "\u2B95" }, //⮕
@@ -114,6 +138,7 @@ export class ShortCutPlugin extends Plugin {
                 {
                     isAvailable: command.isAvailable,
                     global: !!shortcut.global,
+                    bypassEditableProtection: shortcut.bypassEditableProtection ?? true,
                 }
             );
         }
@@ -133,14 +158,17 @@ export class ShortCutPlugin extends Plugin {
         this.removeEditorCommandPalette();
     }
 
-    addShortcut(hotkey, action, { isAvailable, global }) {
+    addShortcut(hotkey, action, { isAvailable, global, bypassEditableProtection }) {
         this._cleanups.push(
             this.services.hotkey.add(hotkey, action, {
-                bypassEditableProtection: true,
+                bypassEditableProtection,
                 allowRepeat: true,
                 isAvailable: (target) => {
-                    // Shortcuts are available when focus is in the editable or the toolbar
+                    // Shortcuts bypassing the editable protection are available
+                    // when focus is in the editable or the toolbar. The others
+                    // are available anywhere outside of an editable element.
                     const isFocusInAvailableArea =
+                        !bypassEditableProtection ||
                         this.editable.contains(target) ||
                         !!target?.closest(".o-we-toolbar[data-namespace], .o-we-toolbar-dropdown");
                     return (
