@@ -2124,10 +2124,7 @@ test("failure on loading messages should display error", async () => {
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
     await openDiscuss(MENU_ACTIVE_IDS.CHAT);
-    await waitStoreFetch([
-        "/mail/messaging_menu/discuss.channel/load_more",
-        "/mail/messaging_menu/discuss.channel/load_more",
-    ]);
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains(".o-mail-Thread:has(:text('An error occurred while loading messages.'))");
@@ -2158,10 +2155,7 @@ test("failure on loading messages should prompt retry button", async () => {
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
     await openDiscuss(MENU_ACTIVE_IDS.CHAT);
-    await waitStoreFetch([
-        "/mail/messaging_menu/discuss.channel/load_more",
-        "/mail/messaging_menu/discuss.channel/load_more",
-    ]);
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains("button:text('Try again')");
@@ -2206,10 +2200,7 @@ test("Retry on failed initial load should load messages", async () => {
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
     await openDiscuss(MENU_ACTIVE_IDS.CHAT);
-    await waitStoreFetch([
-        "/mail/messaging_menu/discuss.channel/load_more",
-        "/mail/messaging_menu/discuss.channel/load_more",
-    ]);
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await contains("button:text('Try again')");
