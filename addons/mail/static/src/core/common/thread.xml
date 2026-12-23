@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
 <t t-name="mail.Thread">
-    <div class="o-mail-Thread position-relative flex-grow-1 d-flex flex-column overflow-auto o-scrollbar-thin bg-inherit" t-att-class="{ 'pb-5': this.ancestors.inChatter?.aside, 'o-pb-3_5': !this.ancestors.inChatter?.aside, 'o-px-3_5': this.ancestors.inDiscussContent, 'o-focused': this.props.thread.isFocused }" t-att-data-transient="this.props.thread.isTransient" t-ref="this.rootRef" tabindex="-1" t-on-focusin="this.onFocusin" t-on-focusout="this.onFocusout">
+    <div class="o-mail-Thread position-relative flex-grow-1 d-flex flex-column overflow-auto o-scrollbar-thin bg-inherit" t-att-class="{ 'pb-5': this.ancestors.inChatter?.aside, 'o-pb-3_5': !this.ancestors.inChatter?.aside, 'o-px-3_5': this.ancestors.inDiscussContent }" t-att-data-focused="this.props.thread.isFocused" t-att-data-transient="this.props.thread.isTransient" t-ref="this.rootRef" tabindex="-1" t-on-focusin="this.onFocusin" t-on-focusout="this.onFocusout">
         <t t-if="!this.props.thread.isEmpty or this.props.thread.loadOlder or this.props.thread.hasLoadingFailed" name="content">
             <div class="o-mail-Thread-content d-flex flex-column position-relative flex-grow-1 bg-inherit" t-att-class="{'justify-content-end': !this.ancestors.inChatter, 'o-hasMessageHighlighted': this.hasHighlightedMessage()}">
                 <span class="position-absolute w-100 invisible" t-att-class="this.props.order === 'asc' ? 'bottom-0' : 'top-0'" t-ref="this.presentThresholdRef" t-att-style="`height: Min(${this.PRESENT_THRESHOLD}px, 100%)`"/>
@@ -69,10 +69,13 @@
 </t>
 
 <t t-name="mail.Thread.jumpPresent">
-    <button t-if="this.props.showJumpPresent and (this.state.showJumpPresent or this.state.isJumpingToPresent)" class="o-mail-Thread-jumpPresent position-fixed p-2 rounded-circle lh-1 m-n3 user-select-none btn btn-secondary border border-dark" t-att-class="{ 'bottom-0': this.ancestors.inChatter and !this.ancestors.inChatter.aside }" t-ref="this.jumpPresentRef" t-on-click="() => this.jumpToPresent()" t-att-disabled="this.state.isJumpingToPresent" title="Jump to Present">
-        <i t-if="this.state.isJumpingToPresent" class="oi oi-spin" data-icon="autorenew"/>
-        <i t-else="" class="oi" t-att-data-icon="this.props.order === 'asc' ? 'keyboard_arrow_down' : 'keyboard_arrow_up'"/>
-    </button>
+    <!-- own wrapper: adding the button next to the messages makes the browser restyle all of them -->
+    <div class="d-contents">
+        <button t-if="this.props.showJumpPresent and (this.state.showJumpPresent or this.state.isJumpingToPresent)" class="o-mail-Thread-jumpPresent position-fixed p-2 rounded-circle lh-1 m-n3 user-select-none btn btn-secondary border border-dark" t-att-class="{ 'bottom-0': this.ancestors.inChatter and !this.ancestors.inChatter.aside }" t-ref="this.jumpPresentRef" t-on-click="() => this.jumpToPresent()" t-att-disabled="this.state.isJumpingToPresent" title="Jump to Present">
+            <i t-if="this.state.isJumpingToPresent" class="oi oi-spin" data-icon="autorenew"/>
+            <i t-else="" class="oi" t-att-data-icon="this.props.order === 'asc' ? 'keyboard_arrow_down' : 'keyboard_arrow_up'"/>
+        </button>
+    </div>
 </t>
 
 <t t-name="mail.Thread.loadOlder">
