@@ -262,7 +262,7 @@
         <field name="country_id" ref="base.al"/>
     </record>
 
-    <!-- First 14 days of a sick report, paid by the employer (Labour Code, art. 130(1)) -->
+    <!-- First 14 days of a sick report, paid by the employer at least at 80% of the wage (Labour Code, art. 130(1)) -->
     <record id="al_work_entry_type_sick_leave" model="hr.work.entry.type">
         <field name="name">Sick Leave (Days 1-14)</field>
         <field name="color">5</field>
@@ -270,9 +270,11 @@
         <field name="code">013.00</field>
         <field name="count_as">absence</field>
         <field name="country_id" ref="base.al"/>
+        <field name="amount_rate">0.8</field>
     </record>
 
-    <!-- Sick report from day 15, paid by the Social Insurance Institute (Labour Code, art. 130(1)) -->
+    <!-- Medical report of a sickness or a sick child from day 15, paid by the Social Insurance Institute (Labour Code,
+        art. 130(1); Instr 23/2014, pt 10.2) -->
     <record id="al_work_entry_type_sick_leave_issh" model="hr.work.entry.type">
         <field name="name">Sick Leave (From Day 15)</field>
         <field name="color">5</field>
@@ -326,9 +328,9 @@
         <field name="country_id" ref="base.al"/>
     </record>
 
-    <!-- Paid care of a sick child: 12 days a year, 15 for a child under 3 (Labour Code, art. 132(1)) -->
+    <!-- Paid care of a dependent child: 12 days a year, 15 for a sick child under 3 (Labour Code, art. 132(1)) -->
     <record id="al_work_entry_type_child_care_leave" model="hr.work.entry.type">
-        <field name="name">Sick Child Leave</field>
+        <field name="name">Child Care Leave</field>
         <field name="color">5</field>
         <field name="display_code">SCL</field>
         <field name="code">ALLEAVE150</field>
