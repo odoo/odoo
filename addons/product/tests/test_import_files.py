@@ -186,3 +186,28 @@ class TestImportFiles(TransactionCase):
         product = self.env['product.product'].search([('default_code', '=', 'CERT20')])
         self.assertEqual(product.list_price, 200)
         self.assertEqual(product.standard_price, 5)
+
+    def test_import_product_ignores_archived_attribute(self):
+        attr_name = 'TestImportSleeves'
+        archived_attribute = self.env['product.attribute'].create({
+            'name': attr_name,
+            'value_ids': [(0, 0, {'name': name}) for name in ('Short', 'Middle', 'Long')],
+        })
+        archived_attribute.action_archive()
+        attribute = self.env['product.attribute'].create({
+            'name': attr_name,
+            'value_ids': [(0, 0, {'name': name}) for name in ('Short', 'Long')],
+        })
+
+        self.env['product.product']._load_records_create([{
+            'name': 'Test Polo',
+            'import_attribute_values': f'{attr_name}:Long',
+        }, {
+            'name': 'Test Polo',
+            'import_attribute_values': f'{attr_name}:Middle',
+        }])
+
+        template = self.env['product.template'].search([('name', '=', 'Test Polo')])
+        self.assertEqual(template.attribute_line_ids.attribute_id, attribute)
+        self.assertEqual(attribute.value_ids.mapped('name'), ['Short', 'Long', 'Middle'])
+        self.assertEqual(len(archived_attribute.value_ids), 3)

@@ -531,7 +531,8 @@ class ProductProduct(models.Model):
 
         # create missing attribute
         pa_records = {}  # attribute_name => Record<'product.attribute'>
-        attribute_names = PA.search(Domain('name', 'in', list(attribute_to_values))).mapped('name')
+        for pa in PA.search(Domain('name', 'in', list(attribute_to_values))):
+            pa_records.setdefault(pa.name, pa)
         missing_pa = [
             {
                 'name': attribute_name,
@@ -539,7 +540,7 @@ class ProductProduct(models.Model):
                 'display_type': 'radio',
             }
             for attribute_name in attribute_to_values
-            if attribute_name not in attribute_names
+            if attribute_name not in pa_records
         ]
         if missing_pa:
             for pa in PA.create(missing_pa):
@@ -549,10 +550,8 @@ class ProductProduct(models.Model):
         pa_pav_records = {}  # (attribute_name, value_name) => Record<'product.attribute.value'>
         domain = Domain(False)
         for attribute_name, value_names in attribute_to_values.items():
-            # search attribute values
-            domain |= Domain('name', 'in', value_names) & Domain('attribute_id.name', '=', attribute_name)
+            domain |= Domain('name', 'in', value_names) & Domain('attribute_id', '=', pa_records[attribute_name].id)
         for pav in PAV.search(domain):
-            pa_records[pav.attribute_id.name] = pav.attribute_id
             pa_pav_records[pav.attribute_id.name, pav.name] = pav
 
         # create missing attribute values
