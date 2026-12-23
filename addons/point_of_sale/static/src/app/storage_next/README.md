@@ -8,8 +8,8 @@ dedicated worker.
 
 Both architectures live side by side while the new one is built. The system parameter
 `point_of_sale.storage_engine` (`legacy` by default, or `new`; `?pos_storage=` in the URL
-for development) picks one of them, see `engine.js`. The new architecture is migrated flow
-by flow: in `new` mode, a flow that is not migrated yet stores nothing locally and says so.
+for development) picks one of them, see `engine.js`. The new architecture was built flow by
+flow; in `new` mode, every flow of the legacy storage now goes through it.
 
 This folder is temporary as a whole: once the new architecture replaces the legacy one,
 its files move to the usual folders of the PoS, and the switch (`engine.js`,
@@ -28,8 +28,6 @@ point_of_sale/
     ├── engine.js          which engine runs: legacy or new
     ├── switch.js          the only file that knows both engines: routes the data plugin to
     │                      the new architecture in "new" mode
-    ├── not_migrated.js    reports, in the console, a flow that the new architecture does
-    │                      not handle yet
     │
     ├── protocol/          shared by the page and the worker. Imports nothing out of this
     │   │                  folder: the page loads it as an Odoo module, the worker as a
@@ -46,13 +44,13 @@ point_of_sale/
     │   └── check.js
     ├── flows/             page side, one file per flow:
     │   ├── boot.js            server data kept locally: read back at each start (also
-    │   │                      offline), the server only sends what changed; the hot set
-    │   │                      comes later
+    │   │                      offline), the server only sends what changed, and the
+    │   │                      records changed in memory (bus, RPC responses) are written
+    │   │                      again; the hot set comes later
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
-    │   ├── server_updates.js  records changed by the server (bus, RPC responses)
     │   ├── search.js          product and customer search
-    │   └── records.js         records missing from memory, read locally first
+    │   └── records.js         to come: records missing from memory, read locally first
     └── worker/            runs in the dedicated worker only, as native ES modules
         │                  (removed from the PoS bundle, `// @odoo-module ignore`):
         ├── db_worker.js       entry point; checks that the browser has synchronous OPFS
@@ -64,8 +62,8 @@ point_of_sale/
                                transaction; reads them back, or only which ones it keeps
 ```
 
-Folders are created with their first real file: a flow absent from `flows/` is a flow not
-migrated yet.
+Folders are created with their first real file; a file of this tree not written yet is
+marked "to come".
 
 ## Loading
 
@@ -116,8 +114,7 @@ The local database is a copy of the server, except what waits to be sent to it.
    `data_service_options.js`. Only `switch.js` knows both engines.
 2. `worker/` never touches the DOM nor Owl. It talks to the page through `protocol/` only.
 3. Flows talk to the worker through `client/` only: no `postMessage` anywhere else.
-4. One flow, one file in `flows/`. While a flow is not migrated, `switch.js` reports it
-   through `not_migrated.js`.
+4. One flow, one file in `flows/`.
 5. In `new` mode, IndexedDB is never opened: the two engines never share data.
 
 Unit tests live in `static/tests/unit/storage_next/`, with the same layout.

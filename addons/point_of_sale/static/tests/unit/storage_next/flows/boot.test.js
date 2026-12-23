@@ -1,4 +1,5 @@
 import { describe, expect, test } from "@odoo/hoot";
+import { advanceTime, tick } from "@odoo/hoot-mock";
 import { patch } from "@web/core/utils/patch";
 import { deepImmutable } from "@point_of_sale/app/models/related_models/utils";
 import {
@@ -206,4 +207,115 @@ test("the cached ids wait for the writes in progress", async () => {
     release({});
     expect(Object.keys((await ids)["product.product"])).toEqual(["1"]);
     expect(storage.requests.at(-1)).toEqual(["read_ids", { models: ["product.product"] }]);
+});
+
+/** Models of the PoS, as far as the cache uses them: records and their events */
+function fakeModels(records) {
+    const listeners = {};
+    const models = {};
+    for (const [name, list] of Object.entries(records)) {
+        const byId = new Map(list.map((raw) => [raw.id, { id: raw.id, raw }]));
+        models[name] = {
+            byId,
+            get: (id) => byId.get(id),
+            addEventListener: (event, callback) => {
+                (listeners[`${name}/${event}`] ||= []).push(callback);
+            },
+        };
+    }
+    const trigger = (name, event, payload) =>
+        (listeners[`${name}/${event}`] || []).forEach((callback) => callback(payload));
+    return { models, trigger };
+}
+
+/** A cache that follows these records in memory, and its writes */
+function followedCache(records, relations) {
+    const storage = fakeStorage({ read_ids: () => ({}) });
+    const { models, trigger } = fakeModels(records);
+    const cache = new ServerCache({
+        storage: Promise.resolve(storage),
+        getRelations: () => relations,
+        delay: 300,
+    });
+    cache.follow(models);
+    const writes = () => storage.requests.filter(([type]) => type === "write_records");
+    return { cache, models, trigger, writes };
+}
+
+test("the server records changed in memory are written by batches", async () => {
+    const { models, trigger, writes } = followedCache(
+        { "product.product": [{ id: 1, name: "Desk", tag_ids: new Set([3]) }] },
+        PRODUCT_FIELDS
+    );
+    trigger("product.product", "update", { id: 1, fields: ["name"] });
+    models["product.product"].byId.get(1).raw.name = "Big desk";
+    await advanceTime(200);
+    trigger("product.product", "update", { id: 1, fields: ["name"] });
+    await advanceTime(200);
+    expect(writes()).toEqual([]);
+    await advanceTime(100);
+    expect(writes()).toEqual([
+        [
+            "write_records",
+            {
+                writes: { "product.product": [{ id: 1, name: "Big desk", tag_ids: [3] }] },
+                deletes: {},
+            },
+        ],
+    ]);
+});
+
+test("a server record deleted from memory is deleted, the last event wins", async () => {
+    const { trigger, writes } = followedCache(
+        { "product.product": [{ id: 1, name: "Desk" }] },
+        PRODUCT_FIELDS
+    );
+    trigger("product.product", "update", { id: 1 });
+    trigger("product.product", "delete", { key: 1, id: 1 });
+    await advanceTime(300);
+    expect(writes()).toEqual([
+        ["write_records", { writes: {}, deletes: { "product.product": [1] } }],
+    ]);
+});
+
+test("the records of the orders are not followed", async () => {
+    const { trigger, writes } = followedCache(
+        { "pos.order": [{ id: 1, uuid: "a" }] },
+        { "pos.order": { uuid: { type: "char" } } }
+    );
+    trigger("pos.order", "update", { id: 1 });
+    await advanceTime(300);
+    expect(writes()).toEqual([]);
+});
+
+test("the cached ids are asked once what is noted is written", async () => {
+    const { cache, trigger, writes } = followedCache(
+        { "product.product": [{ id: 1, name: "Desk" }] },
+        PRODUCT_FIELDS
+    );
+    trigger("product.product", "delete", { key: 1, id: 1 });
+    // Without waiting for the delay: the server must not be told about a deleted record
+    await cache.ids(["product.product"]);
+    expect(writes()).toEqual([
+        ["write_records", { writes: {}, deletes: { "product.product": [1] } }],
+    ]);
+});
+
+test("the cache tells when the data of the start is written", async () => {
+    let release;
+    const storage = fakeStorage({
+        write_records: () => new Promise((resolve) => (release = resolve)),
+    });
+    const cache = new ServerCache({
+        storage: Promise.resolve(storage),
+        getRelations: () => PRODUCT_FIELDS,
+    });
+    const written = cache.write({ "product.product": [{ id: 1, name: "Desk" }] });
+    cache.follow(fakeModels({ "product.product": [] }).models);
+    await tick();
+    expect(cache.booted).toBe(false);
+    release({});
+    await written;
+    await tick();
+    expect(cache.booted).toBe(true);
 });
