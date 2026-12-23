@@ -56,7 +56,8 @@ function describeTable(db, model) {
  * @param {Object<string, Object[]>} [changes.writes] records to insert or update, by model;
  *     values without a column are left out
  * @param {Object<string, (string|number)[]>} [changes.deletes] keys to delete, by model
- * @returns {{ written: number, deleted: number }}
+ * @returns {{ written: number, deleted: number }} or a StorageError: "bad_request" (no table,
+ *     a record without its key), "write_failed" (SQLite refused a record, named in the message)
  */
 export function writeRecords(db, { writes = {}, deletes = {} }) {
     return db.transaction(() => {
@@ -78,12 +79,22 @@ export function writeRecords(db, { writes = {}, deletes = {} }) {
                           .map((name) => `"${name}" = excluded."${name}"`)
                           .join(", ")}`
                     : "DO NOTHING";
-                db.exec({
-                    sql: `INSERT INTO "${table}" (${names.map((name) => `"${name}"`).join(", ")})
-                          VALUES (${names.map(() => "?").join(", ")})
-                          ON CONFLICT ("${key}") ${upsert}`,
-                    bind: names.map((name) => toSqlValue(record[name])),
-                });
+                try {
+                    db.exec({
+                        sql: `INSERT INTO "${table}" (${names
+                            .map((name) => `"${name}"`)
+                            .join(", ")})
+                              VALUES (${names.map(() => "?").join(", ")})
+                              ON CONFLICT ("${key}") ${upsert}`,
+                        bind: names.map((name) => toSqlValue(record[name])),
+                    });
+                } catch (error) {
+                    // Which record could not be written: the message of SQLite alone does not say
+                    throw new StorageError(
+                        "write_failed",
+                        `${model} ${key}=${JSON.stringify(record[key])}: ${error.message}`
+                    );
+                }
                 written++;
             }
         }
@@ -124,4 +135,31 @@ export function readRecords(db, models) {
         rows[model] = exists ? db.selectObjects(`SELECT * FROM "${table}"`) : [];
     }
     return rows;
+}
+
+/**
+ * Which records the tables keep, without reading them: what the PoS tells the server it has
+ * already, so that the server only sends what changed.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {string[]} models
+ * @returns {Object<string, Array<[number|string, ?string]>>} [id, write_date] of each record,
+ *     by model; none for a model without table yet
+ */
+export function readIds(db, models) {
+    const ids = {};
+    for (const model of models) {
+        const table = model.replaceAll(".", "_");
+        if (!NAME.test(table)) {
+            throw new StorageError("bad_request", `Invalid model name "${model}"`);
+        }
+        const columns = db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
+        if (!columns.includes("id")) {
+            ids[model] = [];
+            continue;
+        }
+        const writeDate = columns.includes("write_date") ? '"write_date"' : "NULL";
+        ids[model] = db.selectArrays(`SELECT "id", ${writeDate} FROM "${table}"`);
+    }
+    return ids;
 }

@@ -18,7 +18,7 @@
 import { StorageError } from "../protocol/errors.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -96,7 +96,8 @@ export function prepareSchema(
  * @param {Object} model
  * @param {string} model.name e.g. "product.product", whose table is "product_product"
  * @param {"id"|"uuid"} model.key the primary key: "uuid" for the records created by the
- *     register (orders, their lines and payments...), "id" for the others
+ *     register (orders, their lines and payments...), "id" for the server data; an "id" may
+ *     be an integer or a text
  * @param {Object<string, { type: string }>} model.fields as announced by the server
  * @returns {{ table: string, created: boolean, added: string[] }} `added`: the columns added
  *     to an existing table
@@ -119,7 +120,9 @@ export function syncModelTable(db, { name, key, fields }) {
 
     const existing = db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
     if (!existing.length) {
-        const keyColumn = key === "id" ? '"id" INTEGER PRIMARY KEY' : '"uuid" TEXT PRIMARY KEY';
+        // "id" without a type: not an alias of the rowid, which only takes integers, as some
+        // records the server sends have a text id (e.g. the templates of ir.ui.view)
+        const keyColumn = key === "id" ? '"id" PRIMARY KEY' : '"uuid" TEXT PRIMARY KEY';
         db.exec(`CREATE TABLE "${table}" (${[keyColumn, ...columns.map(definition)].join(", ")})`);
         return { table, created: true, added: [] };
     }

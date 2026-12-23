@@ -412,6 +412,11 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextOrderSurvivesReloadTour', login='pos_user')
 
+    def test_new_engine_server_cache(self):
+        """ The server data is kept: the PoS starts again from it, online and offline """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextServerCacheTour', login='pos_user')
+
     def test_new_engine_writes_the_orders(self):
         """ The changes of an order reach the local database, only what changed """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
@@ -654,6 +659,26 @@ const expectError = (fn, code) => {
     expectError(() => writeRecords(db, { writes: { "pos.order": [{ uuid: "c" }, { amount_total: 1 }] } }), "bad_request");
     check(!row("c"), "a failed write left a record");
     expectError(() => writeRecords(db, { writes: { "pos.payment": [{ uuid: "p" }] } }), "bad_request");
+
+    // The server data, keyed by id: an integer, or a text for some records (ir.ui.view)
+    syncModelTable(db, { name: "product.product", key: "id", fields: {
+        name: { type: "char" }, write_date: { type: "datetime" },
+    } });
+    syncModelTable(db, { name: "ir.ui.view", key: "id", fields: { arch: { type: "text" } } });
+    writeRecords(db, { writes: {
+        "product.product": [{ id: 3, name: "Desk", write_date: "2026-12-01 10:00:00" }, { id: 4, name: "Chair" }],
+        "ir.ui.view": [{ id: "b8b2d5aa", arch: "<t/>" }],
+    } });
+    // Which records the tables keep, without reading them: [id, write_date], none when the
+    // model has no write_date column, or no table yet
+    const { readIds } = await import("/pos/storage/worker/records.js");
+    const ids = readIds(db, ["product.product", "ir.ui.view", "pos.category"]);
+    check(JSON.stringify(ids) === JSON.stringify({
+        "product.product": [[3, "2026-12-01 10:00:00"], [4, null]],
+        "ir.ui.view": [["b8b2d5aa", null]],
+        "pos.category": [],
+    }), `ids: ${JSON.stringify(ids)}`);
+    expectError(() => readIds(db, ["bad name;"]), "bad_request");
     db.close();
     console.log("test successful");
 })().catch((error) => console.error(error.message));

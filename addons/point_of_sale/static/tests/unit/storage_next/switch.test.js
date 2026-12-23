@@ -60,6 +60,16 @@ test("the empty store reports the server data, not the orders (flows/orders.js)"
     ]);
 });
 
+test("the empty store hands the server deletes to the cache (flows/boot.js)", async () => {
+    const store = createNotMigratedStore(isOrderModel, (model, keys) =>
+        expect.step(`${model} ${keys}`)
+    );
+    await store.delete("res.partner", [7, 8]);
+    await store.delete("pos.order", ["a"]);
+    await store.delete("res.partner", []);
+    expect.verifySteps(["res.partner 7,8"]);
+});
+
 test("the start waits for the storage, but not more than BOOT_STORAGE_TIMEOUT", async () => {
     const client = { name: "client" };
     expect(await waitStorageAtStart(Promise.resolve(client))).toBe(client);
