@@ -233,6 +233,10 @@ class AccountMove(models.Model):
         collected_amounts = {}
         for response in paid_responses:
             for payment_info in (response.pdp_payment_info or []):
+                # Only count the payment info we sent ourselves (it is the only one containing 'amount_changed').
+                # When we invoice ourselves, the status we send also comes back to us on the same move.
+                if 'amount_changed' not in payment_info:
+                    continue
                 percent_string = payment_info.get('tax_percent')
                 if percent_string and payment_info.get('type_code') in PAID_CODES and payment_info.get('currency', '').upper() == 'EUR':
                     percent = float(percent_string)
