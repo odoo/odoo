@@ -2684,7 +2684,7 @@ test("Newly created chat is at the top of the DM list", async () => {
     await start();
     await openDiscuss();
     await triggerHotkey("control+k");
-    await waitFor(".o_command_name:count(3)");
+    await waitFor(".o_command_name:count(4)");
     await insertText(".o_command_palette_search input[placeholder='Search conversations']", "Jer");
     await waitFor(".o_command_name:count(2)");
     await contains(".o_command_name:text('Jerry Golay'):count(1)").click();

@@ -18,6 +18,8 @@ export class ResPartner extends ServerModel {
                 partner.main_user_id = internalUsers[0].id;
             } else if (users.length > 0) {
                 partner.main_user_id = users[0].id;
+            } else if (partner.id === serverState.odoobotId && partner.user_ids.length > 0) {
+                partner.main_user_id = serverState.odoobotUid;
             } else {
                 partner.main_user_id = false;
             }

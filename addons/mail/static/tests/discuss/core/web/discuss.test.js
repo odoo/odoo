@@ -146,7 +146,7 @@ test("can make a DM chat", async () => {
     await waitFor(".o-mail-Discuss:count(1)");
     await waitForNone(".o-mail-MessagingMenuItem:has(:text('Mario'))");
     await triggerHotkey("control+k");
-    await waitFor(".o_command_name:count(2)");
+    await waitFor(".o_command_name:count(3)");
     await insertText(
         ".o_command_palette_search input[placeholder='Search conversations']",
         "mario"
@@ -211,7 +211,7 @@ test("Chat is pinned on other tabs when joined", async () => {
     await triggerHotkey("control+k");
     const env2 = await start({ asTab: true, waitUntilSubscribe: false });
     await openDiscuss(undefined, { target: env2 });
-    await waitFor(`${env1.selector} .o_command_name:count(2)`);
+    await waitFor(`${env1.selector} .o_command_name:count(3)`);
     await insertText(
         `${env1.selector} .o_command_palette_search input[placeholder='Search conversations']`,
         "Jer"
