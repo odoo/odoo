@@ -1,6 +1,7 @@
 declare module "models" {
     export interface LivechatChannel {
         join: (param0: { notify: boolean }) => Promise<void>;
+        joinLeaveTitle: () => string;
         joinTitle: Readonly<string>;
         leave: (param0: { notify: boolean }) => Promise<void>;
         leaveTitle: Readonly<string>;

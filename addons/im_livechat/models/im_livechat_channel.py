@@ -99,6 +99,46 @@ class Im_LivechatChannel(models.Model):
             user_context["im_livechat_channel_id"] = self.id
         return super().web_read(specification)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        channels = super().create(vals_list)
+        channels._bus_update_name()
+        for channel in channels:
+            channel._bus_update_membership(channel.user_ids)
+        return channels
+
+    def write(self, vals):
+        old_users_by_channel = {channel: channel.user_ids for channel in self}
+        res = super().write(vals)
+        for channel, old_users in old_users_by_channel.items():
+            new_users = channel.user_ids
+            channel._bus_update_membership((old_users - new_users) | (new_users - old_users))
+        if "name" in vals:
+            self._bus_update_name()
+        return res
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_notify_operators(self):
+        group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
+        Store(bus_channel=group_livechat_user).delete(self)
+
+    def _bus_update_name(self):
+        group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
+        Store(bus_channel=group_livechat_user).add(self, ["name"])
+
+    def _bus_update_membership(self, users):
+        for user in users:
+            Store(bus_channel=user).add(
+                self.with_user(user),
+                # sudo: im_livechat.channel - users can know the channels they joined or left
+                lambda res: (
+                    res.attr("are_you_inside", sudo=True, version=False),
+                    res.attr("name", sudo=True),
+                ),
+            )
+
+    @api.depends_context("uid")
+    @api.depends("user_ids")
     def _are_you_inside(self):
         for channel in self:
             channel.are_you_inside = self.env.user in channel.user_ids
@@ -317,17 +357,11 @@ class Im_LivechatChannel(models.Model):
             raise AccessError(_("Only Live Chat operators can join Live Chat channels"))
         # sudo: im_livechat.channel - operators can join channels
         self.sudo().user_ids = [Command.link(self.env.user.id)]
-        Store(bus_channel=self.env.user).add(
-            self, lambda res: (res.attr("are_you_inside", version=False), res.attr("name")),
-        )
 
     def action_quit(self):
         self.ensure_one()
         # sudo: im_livechat.channel - users can leave channels
         self.sudo().user_ids = [Command.unlink(self.env.user.id)]
-        Store(bus_channel=self.env.user).add(
-            self.sudo(), lambda res: (res.attr("are_you_inside", version=False), res.attr("name")),
-        )
 
     def action_view_rating(self):
         """ Action to display the rating relative to the channel, so all rating of the

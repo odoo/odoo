@@ -22,6 +22,9 @@ const livechatChannelPatch = {
     get joinTitle() {
         return _t("Join %s", this.name);
     },
+    joinLeaveTitle() {
+        return this.are_you_inside ? this.leaveTitle : this.joinTitle;
+    },
     async leave({ notify = true } = {}) {
         this.are_you_inside = false;
         if (notify) {
