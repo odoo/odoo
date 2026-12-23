@@ -58,6 +58,8 @@ point_of_sale/
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
         ├── schema.js          schema version, our own tables, and the tables of the Odoo
         │                      models, built from their fields
+        ├── search.js          full-text index of the products (FTS5, trigram): the text
+        │                      the PoS searches, computed from the tables at each write
         └── records.js         writes records into those tables: what changed, in one
                                transaction; reads them back, or only which ones it keeps
 ```
@@ -76,6 +78,7 @@ page /pos/ui/<config>
   └─ new Worker("/pos/storage/worker/db_worker.js?db=<db>&config=<id>",
                { type: "module" })
        ├─ import "../protocol/endpoint.js"   → /pos/storage/protocol/endpoint.js
+       ├─ import "../web/normalize.js"       → /pos/storage/web/normalize.js (of @web)
        └─ import "../lib/index.mjs"          → /pos/storage/lib/index.mjs
             └─ fetch "sqlite3.wasm"          → /pos/storage/lib/sqlite3.wasm (application/wasm)
 ```
@@ -100,8 +103,8 @@ The local database is a copy of the server, except what waits to be sent to it.
 - The table of an Odoo model has one column per field, built from the fields the server
   announces, as the ORM does: a new field adds its column, a field gone leaves its column
   unused. A change of the Odoo models never needs a migration.
-- Our own tables (`meta`, the outbox, then the full-text search...) are described at the
-  current `SCHEMA_VERSION` of `worker/schema.js`. Any change of them bumps it.
+- Our own tables (`meta`, the outbox, the full-text tables of the search) are described at
+  the current `SCHEMA_VERSION` of `worker/schema.js`. Any change of them bumps it.
 - There are no migration scripts: at another version (older or newer), the copy of the
   server is dropped and created again, and the PoS reloads it from the server. What waits to
   be sent is always kept: the tables keyed by uuid, i.e. the records created by the register

@@ -22,8 +22,9 @@
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
-import { countPending, readIds, readRecords, writeRecords } from "./records.js";
+import { countPending, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
+import { prepareSearchIndexes, writeIndexedRecords } from "./search.js";
 import { openDatabase } from "./sqlite.js";
 
 const endpoint = new Endpoint(globalThis);
@@ -82,8 +83,9 @@ function handleRequests({ db, pool }, directory) {
                 .map((table) => [table, db.selectValue(`SELECT count(*) FROM "${table}"`)])
         ),
     }));
-    // Records changed by the page (see flows/orders.js), in one transaction
-    endpoint.handle("write_records", (changes) => writeRecords(db, changes));
+    // Records changed by the page (flows/), in one transaction, with the index of the search
+    // (see search.js)
+    endpoint.handle("write_records", (changes) => writeIndexedRecords(db, changes));
     // The records kept, read once when the PoS starts (see flows/orders.js)
     endpoint.handle("read_records", ({ models }) => readRecords(db, models));
     // Which records the cache keeps, to tell the server (see flows/boot.js)
@@ -98,7 +100,12 @@ function handleRequests({ db, pool }, directory) {
         if (!Array.isArray(models)) {
             throw new StorageError("bad_request", "sync_models expects a list of models");
         }
-        return db.transaction(() => models.map((model) => syncModelTable(db, model)));
+        return db.transaction(() => {
+            const tables = models.map((model) => syncModelTable(db, model));
+            // The tables of the indexed models may have just been created: follow their deletes
+            prepareSearchIndexes(db);
+            return tables;
+        });
     });
 }
 

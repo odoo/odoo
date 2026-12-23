@@ -7,8 +7,8 @@
  *   fields the server announces, as the ORM does with PostgreSQL. A new field adds its
  *   column, a field gone leaves its column unused: a change of the Odoo models never needs
  *   a migration, nor a new SCHEMA_VERSION.
- * - our own tables (meta, the outbox, then the full-text search...): any change of them
- *   bumps SCHEMA_VERSION.
+ * - our own tables (meta, the outbox, the full-text tables of the search): any change of
+ *   them bumps SCHEMA_VERSION.
  *
  * There are no migration scripts: the database is a copy of the server, except what waits
  * to be sent. At another version, the copy of the server is dropped and created again, and
@@ -18,9 +18,10 @@
  * and the outbox keeps the calls in the format of the server.
  */
 import { StorageError } from "../protocol/errors.js";
+import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -44,6 +45,8 @@ const FIXED_TABLES = [
         options TEXT,
         queue INTEGER
     )`,
+    // Full-text search of the products, kept up to date by triggers (see search.js)
+    ...SEARCH_TABLES,
 ];
 
 /**
@@ -96,8 +99,11 @@ export function prepareSchema(
     const kept = [];
     // One transaction: if anything fails, the database stays as it was, version included
     db.transaction(() => {
+        // The virtual tables first (full-text search): dropping one drops its own tables
+        // (product_search_data...), which must not be dropped alone
         const names = db.selectValues(
-            "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+            `SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+             ORDER BY sql NOT LIKE 'CREATE VIRTUAL TABLE%'`
         );
         for (const name of names) {
             if (!clear && keepsTable(db, name)) {

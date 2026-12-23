@@ -61,6 +61,22 @@ function serverDataKept() {
         if (!ids["product.product"].length || !ids["res.partner"].length) {
             throw new Error(`server data not kept: ${JSON.stringify(ids)}`);
         }
+        // Every product is indexed by the worker with the text the PoS searches in memory
+        // (worker/search.js computes it from its tables, as ProductTemplate.searchString)
+        const { product_search: indexed } = await storage.request("read_records", {
+            models: ["product_search"],
+        });
+        const texts = new Map(indexed.map((row) => [row.id, row.text]));
+        const wrong = posmodel.models["product.template"]
+            .filter((product) => typeof product.id === "number")
+            .filter((product) => texts.get(product.id) !== product.searchString);
+        if (!indexed.length || wrong.length) {
+            throw new Error(
+                `products indexed with another text: ${wrong.map(
+                    (p) => `${p.id}: ${texts.get(p.id)} / ${p.searchString}`
+                )}`
+            );
+        }
     }, "the server data is kept in the local database");
 }
 

@@ -61,6 +61,7 @@ class TestPosStorageFiles(HttpCase):
             '/pos/storage/worker/db_worker.js',
             '/pos/storage/worker/schema.js',
             '/pos/storage/protocol/endpoint.js',
+            '/pos/storage/web/normalize.js',
         ):
             self.assertIn(url, files)
         self.assertNotIn('/pos/storage/lib/LICENSE.md', files)
@@ -90,6 +91,7 @@ class TestPosStorageFiles(HttpCase):
             'worker/Engine.js',
             'worker/..%2Fengine.js',  # out of the folder
             'protocol/..%2F..%2F..%2F..%2F..%2F__manifest__.py',
+            'web/collation.js',  # in the folder of normalize.js, but not in its list
             'static/engine.js',  # not a known folder
             'lib',
         ):
@@ -228,15 +230,19 @@ const expectError = (fn, code) => {
     );
     const sqlite3 = await sqlite3InitModule();
     const db = new sqlite3.oo1.DB(":memory:");
+    // The tables, but those of SQLite for the full-text search (product_search_data...)
     const tables = () =>
-        db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table' ORDER BY name");
+        db.selectValues(
+            "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'product_search_*' ORDER BY name"
+        );
+    const allTables = () => db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'");
     const columns = (table) => db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
 
     // A new database gets the current shape
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta,outbox", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox,product_search", `tables: ${tables()}`);
     check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
         `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
@@ -289,10 +295,12 @@ const expectError = (fn, code) => {
     check(result.reset && result.previousVersion === SCHEMA_VERSION, `bump: ${JSON.stringify(result)}`);
     check(result.kept.sort().join() === "outbox,pos_order", `kept: ${result.kept}`);
     check(tables().join() === "meta2,outbox,pos_order", `tables after bump: ${tables()}`);
+    // The full-text table is dropped with its own tables
+    check(!allTables().some((name) => name.startsWith("product_search")), `left: ${allTables()}`);
     check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
     check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta,outbox,pos_order", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,pos_order,product_search", `back: ${tables()}`);
     check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
@@ -304,7 +312,7 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta,outbox,pos_order", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,pos_order,product_search", `tables after a failure: ${tables()}`);
 
     // "Reload Data": everything goes, at the same version, what waits to be sent included
     result = prepareSchema(db, { clear: true });
@@ -327,6 +335,11 @@ class TestPosStorageSchema(HttpCase):
     def test_records(self):
         """ worker/records.js with a real SQLite: what changed, in one transaction """
         self.browser_js('/web/login', RECORDS_TEST_JS)
+
+    def test_search_index(self):
+        """ worker/search.js with a real SQLite: the worker indexes the text of the products,
+        as the PoS computes it, at each write """
+        self.browser_js('/web/login', SEARCH_TEST_JS)
 
 
 POS_STORAGE_JS = """
@@ -774,6 +787,82 @@ const expectError = (fn, code) => {
     } });
     check(JSON.stringify(countPending(db)) === JSON.stringify({ orders: 1, outbox: 1 }),
         `pending: ${JSON.stringify(countPending(db))}`);
+    db.close();
+    console.log("test successful");
+})().catch((error) => console.error(error.message));
+"""
+
+
+SEARCH_TEST_JS = """
+// worker/search.js on a real SQLite, in memory: the worker indexes the text of the products,
+// as ProductTemplate.searchString computes it, from the rows it writes
+const check = (condition, message) => {
+    if (!condition) {
+        throw new Error(message);
+    }
+};
+
+(async () => {
+    const { default: sqlite3InitModule } = await import("/pos/storage/lib/index.mjs");
+    const { prepareSchema, syncModelTable } = await import("/pos/storage/worker/schema.js");
+    const { prepareSearchIndexes, writeIndexedRecords } = await import("/pos/storage/worker/search.js");
+    const sqlite3 = await sqlite3InitModule();
+    const db = new sqlite3.oo1.DB(":memory:");
+    prepareSchema(db);
+    const text = (id) => db.selectValue("SELECT text FROM product_search WHERE rowid = ?", [id]);
+    const count = () => db.selectValue("SELECT count(*) FROM product_search");
+    const write = (writes, deletes = {}) => writeIndexedRecords(db, { writes, deletes });
+
+    // The deletes are followed once the table of the products exists
+    check(prepareSearchIndexes(db).length === 0, "followed without the table");
+    const model = (name, fields) => syncModelTable(db, { name, key: "id", fields: { id: {}, ...fields } });
+    model("product.template", { name: { type: "char" }, default_code: { type: "char" },
+        barcode: { type: "char" }, product_variant_ids: { type: "one2many" } });
+    model("product.product", { display_name: { type: "char" }, barcode: { type: "char" },
+        default_code: { type: "char" }, product_tmpl_id: { type: "many2one" },
+        product_template_attribute_value_ids: { type: "many2many" } });
+    model("product.template.attribute.value", { name: { type: "char" } });
+    check(prepareSearchIndexes(db).join() === "product_template", "not followed");
+    check(prepareSearchIndexes(db).join() === "product_template", "not followed again");
+
+    // Written alone, before its variants: its own text
+    write({ "product.template": [
+        { id: 1, name: "Café", default_code: "CF01", barcode: "4006", product_variant_ids: [10, 11] },
+        { id: 2, name: "Thé", product_variant_ids: [] },
+        { id: "x-1", name: "Sucre" }, // a text id: not indexed
+    ] });
+    check(text(1) === "cafe cf01 4006", `alone: ${text(1)}`);
+    check(text(2) === "the" && count() === 2, `others: ${text(2)}, ${count()}`);
+    check(db.selectValue("SELECT name FROM product_search WHERE rowid = 1") === "cafe", "name");
+    // Then its variants and their attribute values: their text after its own
+    write({
+        "product.product": [
+            { id: 10, display_name: "Café (Noir)", barcode: "5001", product_tmpl_id: 1,
+                product_template_attribute_value_ids: [100] },
+            { id: 11, display_name: "Café (Lait)", product_tmpl_id: 1,
+                product_template_attribute_value_ids: [101] },
+        ],
+        "product.template.attribute.value": [{ id: 100, name: "Noir" }, { id: 101, name: "Lait" }],
+    });
+    check(text(1) === "cafe cf01 4006 cafe (noir) 5001 noir cafe (lait) lait", `variants: ${text(1)}`);
+    // An attribute value renamed: the text of the products of its variants
+    write({ "product.template.attribute.value": [{ id: 100, name: "Black" }] });
+    check(text(1) === "cafe cf01 4006 cafe (noir) 5001 black cafe (lait) lait", `renamed: ${text(1)}`);
+    // A variant deleted: out of the text of its product
+    write({}, { "product.product": [11] });
+    check(text(1) === "cafe cf01 4006 cafe (noir) 5001 black", `variant deleted: ${text(1)}`);
+    // A product deleted: out of the index
+    write({}, { "product.template": [1, "x-1"] });
+    check(text(1) === undefined && count() === 1, `deleted: ${count()}`);
+    // A failed write leaves the index as it was
+    let failed = false;
+    try {
+        write({ "product.template": [{ id: 2, name: "Thé vert" }, { name: "no id" }] });
+    } catch {
+        failed = true;
+    }
+    check(failed && text(2) === "the", `failed write: ${text(2)}`);
+
     db.close();
     console.log("test successful");
 })().catch((error) => console.error(error.message));
