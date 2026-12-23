@@ -1676,13 +1676,13 @@ class MyInvoisDocument(models.Model):
             return self.env['myinvois.document'], cancelled_documents
 
         currencies = self.env['res.currency'].with_context(active_test=False).search([
-            ('name', 'in', [data['currency'] for data in new_documents_data]),
+            ('name', 'in', [data.get('currency', 'MYR') for data in new_documents_data]),
         ]).grouped('name')
         documents = self.create([
             {
                 'name': data['internal_id'],
                 'company_id': company.id,
-                'currency_id': currencies[data['currency']].id,
+                'currency_id': currencies[data.get('currency', 'MYR')].id,
                 'journal_id': journal.id,
                 'move_type': RECEIVED_DOCUMENT_MOVE_TYPES[data['document_type']],
                 'is_debit_note': data['document_type'] == '03',
