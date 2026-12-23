@@ -9,7 +9,7 @@ from odoo import api, fields, models, tools
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.http import Response
-from odoo.tools.sql import SQL, escape_like_value
+from odoo.tools.sql import SQL
 
 from odoo.addons.base.models.ir_http import EXTENSION_TO_WEB_MIMETYPES
 from odoo.addons.website.tools import text_from_html
@@ -311,32 +311,15 @@ class WebsitePage(models.Model):
     def _search_fetch(self, search_detail, search, offset, limit, order):
         # Cannot rely on the super's _search_fetch because the search must be
         # performed among the most specific pages only.
-        fields = search_detail['search_fields']
-        base_domain = Domain.AND(search_detail['base_domain'])
-        domain = self._search_build_domain([base_domain], search, fields, search_detail.get('search_extra'))
-        most_specific_pages = self.env['website']._get_website_pages(
-            domain=base_domain, order=order
+        results = self.env['website']._get_website_pages(
+            domain=Domain.AND(search_detail['base_domain']), order=order
         )
-
-        if search and most_specific_pages:
-            # Perform search in translations
-            # TODO Remove when domains will support xml_translate fields
-            custom_view_domain = Domain.custom(
-                to_sql=lambda table: SQL(
-                    "%(name)s ILIKE %(search)s OR %(arch_db)s ILIKE %(search)s",
-                    name=table.name,
-                    arch_db=table.arch_db,
-                    search=f"%{escape_like_value(search)}%",
-                )
+        if search:
+            domain = self._search_build_domain(
+                [Domain('id', 'in', results.ids)], search,
+                search_detail['search_fields'], search_detail.get('search_extra'),
             )
-            # most_specific_pages is already filtered and ordered
-            pages = self.sudo().with_context(active_test=False).search(
-                Domain('view_id', 'any', custom_view_domain)
-                & Domain('id', 'in', most_specific_pages.ids)
-            )
-            # just update the domain for filtering
-            domain |= Domain('id', 'in', pages.ids)
-        results = most_specific_pages.filtered_domain(domain)  # already sudo
+            results &= self.sudo().search(domain)
 
         def filter_page(search, page, all_pages):
             if not page.website_published:
@@ -347,7 +330,7 @@ class WebsitePage(models.Model):
             if search:
                 # Search might have matched words in the xml tags and parameters therefore we make
                 # sure the terms actually appear inside the text.
-                text = '%s %s %s' % (page.name, page.url, text_from_html(page.arch))
+                text = '%s %s %s' % (page.name, page.url, text_from_html(page.view_id.arch))
                 pattern = '|'.join([re.escape(search_term) for search_term in search.split()])
                 return re.findall('(%s)' % pattern, text, flags=re.I) if pattern else False
             return True
