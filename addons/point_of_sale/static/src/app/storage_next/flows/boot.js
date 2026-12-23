@@ -199,6 +199,19 @@ export class ServerCache {
     }
 
     /**
+     * Rows of the table of a model, as records the PoS loads, once the data is loaded (e.g.
+     * the customers found by the worker, see flows/search.js).
+     *
+     * @param {string} model
+     * @param {Object[]} rows as the worker reads them from the table of the model
+     * @returns {Object[]} the records, their values converted back (see read)
+     */
+    toRecords(model, rows) {
+        const fields = { ...this.getRelations()?.[model], ...SERVER_COLUMNS };
+        return rows.map((row) => deserializeRecord(row, fields));
+    }
+
+    /**
      * Which records the cache keeps, for the server to send only what changed.
      *
      * @param {string[]} models

@@ -14,8 +14,8 @@
  * record has its text even when it is not in memory. A trigger takes a deleted record out of
  * the index.
  *
- * The products are then searched in it, and sorted, as the PoS searches and sorts them in
- * memory (see searchProducts).
+ * The products and the customers are then searched in it, and sorted, as the PoS searches
+ * and sorts them in memory (see searchProducts, searchPartners).
  */
 import { StorageError } from "../protocol/errors.js";
 import { normalize } from "../web/normalize.js";
@@ -279,4 +279,87 @@ export function searchProducts(db, { query } = {}) {
          ORDER BY instr(name, ?1) = 0, instr(name, ?1), name, rowid`,
         indexed ? [query, `"${query.replaceAll('"', '""')}"`] : [query]
     );
+}
+
+/**
+ * The customers the list never shows: their receivable account is not a trade one (see
+ * PartnerList.initialPartners). None until the tables have these fields.
+ */
+function hiddenPartners(db) {
+    const has = (table, column) =>
+        db.selectValue("SELECT count(*) FROM pragma_table_info(?) WHERE name = ?", [table, column]);
+    if (
+        !has("res_partner", "property_account_receivable_id") ||
+        !has("account_account", "non_trade")
+    ) {
+        return new Set();
+    }
+    return new Set(
+        db.selectValues(
+            `SELECT p.id FROM res_partner p
+             JOIN account_account a ON a.id = p.property_account_receivable_id
+             WHERE a.non_trade = 1`
+        )
+    );
+}
+
+/**
+ * The customers the PoS would find for a word, as the customer list searches them in
+ * memory: those whose barcode is the word, if any; else those whose text matches the pattern
+ * of the list (a number without its spaces, "%" for anything), sorted as the products (the
+ * match early in the name first, then by name).
+ *
+ * The page builds the pattern, as the list does; the worker applies it as such, after the
+ * index found the records holding its longest fixed part (from 3 characters; below, the
+ * whole table is read).
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} [params]
+ * @param {string} params.pattern the source of the regular expression of the list
+ * @param {string[]} [params.parts=[]] the fixed parts of the pattern, as typed
+ * @param {string} [params.barcode=""] the word normalized, matched exactly with the barcodes
+ * @param {number} [params.limit=50] how many customers at most
+ * @returns {{ ids: number[], rows: Object[], more: boolean }} the ids found, in order; their
+ *     rows, as the table of the customers keeps them; whether others match beyond the limit
+ */
+export function searchPartners(db, { pattern, parts = [], barcode = "", limit = 50 } = {}) {
+    if (typeof pattern !== "string" || !Array.isArray(parts)) {
+        throw new StorageError("bad_request", "search_partners expects a pattern and its parts");
+    }
+    // The rows of these customers, in this order
+    const rowsOf = (ids) =>
+        rowsWhere(db, "res_partner", "id", ids).sort(
+            (a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)
+        );
+    const hidden = hiddenPartners(db);
+    const exact = barcode
+        ? db
+              .selectValues("SELECT rowid FROM partner_search WHERE barcode = ? ORDER BY rowid", [
+                  barcode,
+              ])
+              .filter((id) => !hidden.has(id))
+        : [];
+    if (exact.length) {
+        return { ids: exact, rows: rowsOf(exact), more: false };
+    }
+    const longest = parts.reduce((a, b) => ([...b].length > [...a].length ? b : a), "");
+    const candidates =
+        [...longest].length >= TRIGRAM
+            ? db.selectObjects(
+                  "SELECT rowid AS id, text, name FROM partner_search WHERE partner_search MATCH ?",
+                  [`"${longest.replaceAll('"', '""')}"`]
+              )
+            : db.selectObjects("SELECT rowid AS id, text, name FROM partner_search");
+    const regex = new RegExp(pattern);
+    const found = candidates
+        .filter(({ id, text }) => !hidden.has(id) && regex.test(text))
+        .map(({ id, name }) => ({ id, name, position: name.search(regex) }))
+        .sort(
+            (a, b) =>
+                (a.position === -1) - (b.position === -1) ||
+                a.position - b.position ||
+                (a.name === b.name ? a.id - b.id : a.name > b.name ? 1 : -1)
+        );
+    const ids = found.slice(0, limit).map(({ id }) => id);
+    return { ids, rows: rowsOf(ids), more: found.length > limit };
 }

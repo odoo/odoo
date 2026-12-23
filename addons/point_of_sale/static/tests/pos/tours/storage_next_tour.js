@@ -3,6 +3,7 @@
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as OfflineUtil from "@point_of_sale/../tests/generic_helpers/offline_util";
+import * as PartnerList from "@point_of_sale/../tests/pos/tours/utils/partner_list_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import { refresh, run } from "@point_of_sale/../tests/generic_helpers/utils";
 import { registry } from "@web/core/registry";
@@ -162,7 +163,7 @@ registry.category("web_tour.tours").add("StorageNextProductSearchTour", {
             // The field waits 500 ms before searching, then the worker answers
             run(async () => {
                 const search = posmodel.data.productSearch;
-                for (let wait = 0; search._shown?.word !== "desk org"; wait += 50) {
+                for (let wait = 0; search._shown?.key !== '"desk org"'; wait += 50) {
                     if (wait > 5000) {
                         throw new Error(
                             `not searched by the worker: ${JSON.stringify(search._shown)}`
@@ -173,8 +174,8 @@ registry.category("web_tour.tours").add("StorageNextProductSearchTour", {
                 const desk = posmodel.models["product.template"].find(
                     (p) => p.name === "Desk Organizer"
                 );
-                if (!search._shown.ids.includes(desk.id)) {
-                    throw new Error(`Desk Organizer not found: ${search._shown.ids}`);
+                if (!search._shown.result.includes(desk.id)) {
+                    throw new Error(`Desk Organizer not found: ${search._shown.result}`);
                 }
             }, "the worker found the products of the word"),
             ProductScreen.productIsDisplayed("Desk Organizer"),
@@ -184,5 +185,47 @@ registry.category("web_tour.tours").add("StorageNextProductSearchTour", {
             },
             ProductScreen.clickDisplayedProduct("Desk Organizer"),
             ProductScreen.orderLineHas("Desk Organizer", "1"),
+        ].flat(),
+});
+
+/** Waits for the worker to answer the customer search of this pattern, with these customers */
+function partnersFoundByWorker(pattern, names) {
+    return run(async () => {
+        const search = posmodel.data.partnerSearch;
+        const found = () =>
+            search._shown?.key.includes(`"pattern":"${pattern}"`) &&
+            search._shown.result.partners.map((p) => p.name);
+        for (let wait = 0; !found(); wait += 50) {
+            if (wait > 5000) {
+                throw new Error(`not searched by the worker: ${search._shown?.key}`);
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        if (JSON.stringify(found()) !== JSON.stringify(names)) {
+            throw new Error(`customers found: ${found()}`);
+        }
+    }, `the worker found the customers of "${pattern}"`);
+}
+
+// In the "new" storage engine: the customers are searched by the worker, by name or by phone
+// number as typed, and the one picked is set on the order
+registry.category("web_tour.tours").add("StorageNextPartnerSearchTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.clickPartnerButton(),
+            PartnerList.searchCustomer("Storage Search"),
+            partnersFoundByWorker("storage search", [
+                "Storage Search Alpha",
+                "Storage Search Beta",
+            ]),
+            PartnerList.checkCustomerShown("Storage Search Alpha"),
+            // A number: found without its spaces
+            PartnerList.searchCustomer("478 11 22"),
+            partnersFoundByWorker("4781122", ["Storage Search Alpha"]),
+            PartnerList.checkCustomerNotShown("Storage Search Beta"),
+            PartnerList.clickPartner("Storage Search Alpha"),
+            ProductScreen.customerIsSelected("Storage Search Alpha"),
         ].flat(),
 });

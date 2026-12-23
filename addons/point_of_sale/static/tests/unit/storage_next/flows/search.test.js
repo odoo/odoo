@@ -1,6 +1,10 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { patch } from "@web/core/utils/patch";
-import { ProductSearch } from "@point_of_sale/app/storage_next/flows/search";
+import {
+    createPartnerSearch,
+    createProductSearch,
+    partnerQuery,
+} from "@point_of_sale/app/storage_next/flows/search";
 
 describe.current.tags("headless");
 
@@ -28,7 +32,7 @@ async function settle() {
 
 test("a word is asked once; what was shown stays until the worker answers", async () => {
     const storage = fakeStorage();
-    const search = new ProductSearch({ storage: Promise.resolve(storage) });
+    const search = createProductSearch({ storage: Promise.resolve(storage) });
     // Nothing shown before: the products as they are
     expect(search.results("caf")).toBe(null);
     expect(search.results("caf")).toBe(null);
@@ -50,7 +54,7 @@ test("a word is asked once; what was shown stays until the worker answers", asyn
 
 test("a late answer for an older word is dropped", async () => {
     const storage = fakeStorage();
-    const search = new ProductSearch({ storage: Promise.resolve(storage) });
+    const search = createProductSearch({ storage: Promise.resolve(storage) });
     search.results("ca");
     await settle();
     search.results("caf");
@@ -64,7 +68,7 @@ test("a late answer for an older word is dropped", async () => {
 
 test("once no word is searched, the next word shows the products as they are meanwhile", async () => {
     const storage = fakeStorage();
-    const search = new ProductSearch({ storage: Promise.resolve(storage) });
+    const search = createProductSearch({ storage: Promise.resolve(storage) });
     search.results("caf");
     await settle();
     storage.answer("caf", [3]);
@@ -75,7 +79,7 @@ test("once no word is searched, the next word shows the products as they are mea
 
 test("changed products: the word is asked again, once the cache has written them", async () => {
     const storage = fakeStorage();
-    const search = new ProductSearch({
+    const search = createProductSearch({
         storage: Promise.resolve(storage),
         prepare: async () => expect.step("flush"),
     });
@@ -98,7 +102,7 @@ test("changed products: the word is asked again, once the cache has written them
 });
 
 test("without storage, the PoS searches in memory", async () => {
-    const search = new ProductSearch({ storage: Promise.resolve(null) });
+    const search = createProductSearch({ storage: Promise.resolve(null) });
     expect(search.results("caf")).toBe(null);
     await settle();
     expect(search.results("caf")).toBe(undefined);
@@ -111,21 +115,78 @@ test("a failed search is logged, and the PoS searches in memory from then on", a
             throw new Error("worker stopped");
         },
     };
-    const search = new ProductSearch({ storage: Promise.resolve(storage) });
+    const search = createProductSearch({ storage: Promise.resolve(storage) });
     search.results("caf");
     await settle();
-    expect.verifySteps([
-        "[PoS storage: new] The product search failed, the PoS searches in memory:",
-    ]);
+    expect.verifySteps(["[PoS storage: new] A search failed, the PoS searches in memory:"]);
     expect(search.results("caf")).toBe(undefined);
     expect(search.results("the")).toBe(undefined);
+});
+
+test("the query of the customer list, built as the list builds its pattern", () => {
+    expect(partnerQuery("dupont", 1)).toEqual({
+        pattern: "dupont",
+        parts: ["dupont"],
+        barcode: "dupont",
+        limit: 50,
+    });
+    // A number: without its spaces, "+", "-" and brackets
+    expect(partnerQuery("+32 (478) 12-34", 2)).toEqual({
+        pattern: "324781234",
+        parts: ["324781234"],
+        barcode: "+32 (478) 12-34",
+        limit: 100,
+    });
+    // "%" for anything, the other special characters as typed
+    expect(partnerQuery("du%rue.", 1)).toEqual({
+        pattern: "du.*rue\\.",
+        parts: ["du", "rue."],
+        barcode: "du%rue.",
+        limit: 50,
+    });
+});
+
+test("the customers found but not in memory are loaded from the rows of the worker", async () => {
+    const inMemory = new Map([[7, { id: 7, name: "Élise" }]]);
+    const storage = {
+        async request(type, query) {
+            expect(type).toBe("search_partners");
+            expect(query.pattern).toBe("e");
+            return {
+                ids: [8, 7],
+                rows: [
+                    { id: 8, name: "Marc" },
+                    { id: 7, name: "Élise" },
+                ],
+                more: true,
+            };
+        },
+    };
+    const search = createPartnerSearch({
+        storage: Promise.resolve(storage),
+        getRecord: (id) => inMemory.get(id),
+        load: (rows) => {
+            expect.step(rows.map((row) => row.id));
+            rows.forEach((row) => inMemory.set(row.id, { ...row, loaded: true }));
+        },
+    });
+    const query = partnerQuery("e", 1);
+    expect(search.results(query)).toBe(null);
+    await settle();
+    expect.verifySteps([[8]]);
+    const { partners, more } = search.results(query);
+    expect(partners.map((p) => [p.id, Boolean(p.loaded)])).toEqual([
+        [8, true],
+        [7, false],
+    ]);
+    expect(more).toBe(true);
 });
 
 test("the PoS searches in memory while the cache is written, and if it lacks records", async () => {
     patch(console, { warn: (message) => expect.step(message) });
     const storage = fakeStorage();
     let ready = false;
-    const search = new ProductSearch({
+    const search = createProductSearch({
         storage: Promise.resolve(storage),
         isReady: () => ready,
         prepare: async () => {
@@ -140,5 +201,5 @@ test("the PoS searches in memory while the cache is written, and if it lacks rec
     await settle();
     expect(search.results("caf")).toBe(undefined);
     expect(storage.asked).toEqual([]);
-    expect.verifySteps(["[PoS storage: new] The product search failed, the PoS searches in memory:"]);
+    expect.verifySteps(["[PoS storage: new] A search failed, the PoS searches in memory:"]);
 });
