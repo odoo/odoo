@@ -6,14 +6,14 @@
         primaryTitle.translate="Create"
         primaryClick="() => this.addPage()"
         close="this.props.close">
-        <div class="row gy-4">
+        <div class="row gy-4 o_add_page_options">
             <label class="col-form-label col-md-3">
                 Page Title
             </label>
             <div class="col-md-9">
-                <input type="text" t-model.proxy="this.state.name" class="form-control" required="required" t-ref="this.autofocusRef"/>
+                <input type="text" t-model.proxy="this.state.name" class="form-control" required="required" t-att-readonly="this.props.nameReadonly" t-ref="this.autofocusRef"/>
             </div>
-            <Switch extraClasses="'offset-md-3 col-md-9 text-start'" label.translate="Add to menu" value="this.state.addMenu" onChange="(value) => this.onChangeAddMenu(value)"/>
+            <Switch t-if="!this.props.pageUrl" extraClasses="'offset-md-3 col-md-9 text-start'" label.translate="Add to menu" value="this.state.addMenu" onChange="(value) => this.onChangeAddMenu(value)"/>
         </div>
     </WebsiteDialog>
 </t>
