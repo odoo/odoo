@@ -45,7 +45,9 @@ point_of_sale/
     │   │                  which registers keep their database on this device (reset)
     │   └── check.js
     ├── flows/             page side, one file per flow:
-    │   ├── boot.js            first start and next starts (hot set, then delta)
+    │   ├── boot.js            server data kept locally: read back at each start (also
+    │   │                      offline), the server only sends what changed; the hot set
+    │   │                      comes later
     │   ├── orders.js          granular and atomic writes of the orders
     │   ├── outbox.js          durable queue of the operations to send to the server
     │   ├── server_updates.js  records changed by the server (bus, RPC responses)
@@ -59,7 +61,7 @@ point_of_sale/
         ├── schema.js          schema version, our own tables, and the tables of the Odoo
         │                      models, built from their fields
         └── records.js         writes records into those tables: what changed, in one
-                               transaction
+                               transaction; reads them back, or only which ones it keeps
 ```
 
 Folders are created with their first real file: a flow absent from `flows/` is a flow not

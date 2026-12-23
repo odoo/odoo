@@ -1,0 +1,240 @@
+/**
+ * Flow of the server data: the records of load_data (products, partners, taxes...) are kept
+ * in the local database, as the legacy storage kept them in IndexedDB. The PoS then starts
+ * offline, asks the server only for what changed since, and loads on demand only what it
+ * lacks.
+ *
+ * The boot mechanism of the PoS stays as it is (merge of the cache and of the server data,
+ * records removed on the server, unique models...): only its accesses to the storage come
+ * here (see switch.js).
+ */
+import {
+    deserializeRecord,
+    encodeJsonTexts,
+    ORDER_MODELS,
+} from "@point_of_sale/app/storage_next/flows/orders";
+
+const ORDER_MODEL_NAMES = new Set(ORDER_MODELS.map(({ name }) => name));
+
+/**
+ * Whether a model holds server data: the records created by the register go through
+ * flows/orders.js, not through the cache.
+ *
+ * @param {string} model
+ * @returns {boolean}
+ */
+export function isServerModel(model) {
+    return !ORDER_MODEL_NAMES.has(model);
+}
+
+/**
+ * The records the cache keeps, as the PoS tells the server it has them: write_date as Unix
+ * seconds (see getCachedServerIdsFromIndexedDB), now when a record has none.
+ *
+ * @param {Object<string, Array<[number|string, ?string]>>} rows as read_ids returns them
+ * @returns {Object<string, Object<number, number>>} records with a text id left out
+ */
+export function toCachedIds(rows) {
+    const now = Date.now() / 1000;
+    return Object.fromEntries(
+        Object.entries(rows).map(([model, records]) => [
+            model,
+            Object.fromEntries(
+                // As the legacy storage: only the records with a numeric id
+                records
+                    .filter(([id]) => typeof id === "number")
+                    .map(([id, writeDate]) => [
+                        id,
+                        // "YYYY-MM-DD HH:MM:SS" in UTC
+                        writeDate ? Date.parse(writeDate.replace(" ", "T") + "Z") / 1000 : now,
+                    ])
+            ),
+        ])
+    );
+}
+
+/**
+ * A record that can cross postMessage. The data plugin also passes the raw values of a record
+ * in memory (record.raw, e.g. after a write): a read-only proxy, which cannot be copied. It
+ * gives its values as JSON, its Sets as lists. The records of load_data are plain already.
+ */
+function toPlainRecord(record) {
+    return record?.__deepImmutable ? JSON.parse(JSON.stringify(record)) : record;
+}
+
+/**
+ * The columns every server record has, even when its model does not list them among its
+ * fields: its key, and write_date, which the server adds to every record it sends
+ * (_load_pos_data_read). Without write_date, the PoS would tell the server it has a record
+ * as of now, and the server would no longer send its changes.
+ */
+const SERVER_COLUMNS = { id: { type: "integer" }, write_date: { type: "datetime" } };
+
+/** The tables of server models, as sync_models expects them: one column per field */
+function describeModels(names, relations) {
+    return names.map((name) => ({
+        name,
+        key: "id",
+        fields: {
+            ...SERVER_COLUMNS,
+            ...Object.fromEntries(
+                Object.entries(relations[name]).map(([field, { type }]) => [field, { type }])
+            ),
+        },
+    }));
+}
+
+/** The server data kept in the local database */
+export class ServerCache {
+    /**
+     * @param {Object} params
+     * @param {Promise<?import("../client/storage_client").StorageClient>} params.storage
+     *     null: nothing is kept
+     * @param {() => Object} params.getRelations the fields of each model, once the data is
+     *     loaded (PosDataPlugin.relations)
+     */
+    constructor({ storage, getRelations }) {
+        this.storage = storage;
+        this.getRelations = getRelations;
+        this._tables = new Set(); // models whose table is up to date with their fields
+        this._writing = Promise.resolve();
+    }
+
+    /**
+     * Waits for the writes in progress.
+     *
+     * @returns {Promise<void>} never rejects, a failure is logged
+     */
+    flush() {
+        return this._writing;
+    }
+
+    /**
+     * The records kept, read once when the PoS starts, as the boot mechanism expects them.
+     *
+     * @param {Object} params the models and their fields, as saved by the PoS
+     *     (pos_data_params): the data is not loaded yet
+     * @param {Promise<?Object>} [storage] the storage to read from, e.g. one the PoS waits
+     *     for a limited time when it starts
+     * @returns {Promise<Object<string, Object[]>>}
+     */
+    async read(params, storage = this.storage) {
+        storage = await storage;
+        const models = Object.keys(params || {}).filter(isServerModel);
+        if (!storage || !models.length) {
+            return {};
+        }
+        const rows = await storage.request("read_records", { models });
+        return Object.fromEntries(
+            Object.entries(rows).map(([model, records]) => {
+                // The key always comes back, as it is (a number or a text), even for a model
+                // that does not list "id" among its fields: without it, the record would get a
+                // new id in memory and no longer match the server. So does write_date (see
+                // SERVER_COLUMNS)
+                const fields = { ...params[model].relations, ...SERVER_COLUMNS };
+                return [model, records.map((row) => deserializeRecord(row, fields))];
+            })
+        );
+    }
+
+    /**
+     * Which records the cache keeps, for the server to send only what changed.
+     *
+     * @param {string[]} models
+     * @returns {Promise<Object<string, Object<number, number>>>}
+     */
+    async ids(models) {
+        // What is being written counts too: the answer must match what the PoS has
+        await this.flush();
+        const storage = await this.storage;
+        const serverModels = models.filter(isServerModel);
+        if (!storage || !serverModels.length) {
+            return {};
+        }
+        return toCachedIds(await storage.request("read_ids", { models: serverModels }));
+    }
+
+    /**
+     * Records received from the server, written in the background, one write at a time.
+     *
+     * @param {Object<string, Object[]>} serverData records by model; those of the orders and
+     *     of a model without fields are left out
+     * @returns {Promise<void>} resolved once written; never rejects, a failure is logged
+     */
+    write(serverData) {
+        return this._send({ writes: serverData });
+    }
+
+    /**
+     * Records removed on the server, deleted in the background.
+     *
+     * @param {string} model
+     * @param {number[]} ids
+     * @returns {Promise<void>} never rejects, a failure is logged
+     */
+    delete(model, ids) {
+        return this._send({ deletes: { [model]: ids } });
+    }
+
+    /**
+     * Writes and deletes the records of server models, in the background, one write at a
+     * time. The records of the orders, and those of a model the PoS has no fields for (no
+     * table), are left out.
+     */
+    _send({ writes = {}, deletes = {} }) {
+        const keep = (changes) =>
+            Object.entries(changes).filter(
+                ([model, records]) => isServerModel(model) && records?.length
+            );
+        const pendingWrites = keep(writes).map(([model, records]) => [
+            model,
+            records.map(toPlainRecord),
+        ]);
+        const pendingDeletes = keep(deletes);
+        if (!pendingWrites.length && !pendingDeletes.length) {
+            return this._writing;
+        }
+        return this._queue(async (storage) => {
+            const models = [...pendingWrites, ...pendingDeletes].map(([model]) => model);
+            await this._prepareTables(storage, [...new Set(models)]);
+            const withTable = (changes) =>
+                Object.fromEntries(changes.filter(([model]) => this._tables.has(model)));
+            const request = {
+                writes: encodeJsonTexts(withTable(pendingWrites), this.getRelations()),
+                deletes: withTable(pendingDeletes),
+            };
+            if (Object.keys(request.writes).length || Object.keys(request.deletes).length) {
+                await storage.request("write_records", request);
+            }
+        });
+    }
+
+    /** Creates the tables of these models, or adds the columns of their new fields */
+    async _prepareTables(storage, models) {
+        const relations = this.getRelations() || {};
+        const missing = models.filter((model) => !this._tables.has(model) && relations[model]);
+        if (missing.length) {
+            await storage.request("sync_models", { models: describeModels(missing, relations) });
+            missing.forEach((model) => this._tables.add(model));
+        }
+    }
+
+    /** Never rejects (nobody waits for these writes): a failed write is reported */
+    _queue(task) {
+        this._writing = this._writing.then(async () => {
+            const storage = await this.storage;
+            if (!storage) {
+                return;
+            }
+            try {
+                await task(storage);
+            } catch (error) {
+                console.warn(
+                    "[PoS storage: new] The server data could not be kept locally:",
+                    error
+                );
+            }
+        });
+        return this._writing;
+    }
+}
