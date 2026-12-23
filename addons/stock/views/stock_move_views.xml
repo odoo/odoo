@@ -378,7 +378,13 @@
                                 <field name="location_dest_id" string="Scrap Location" domain="[('usage', '=', 'inventory')]" options="{'no_create': True}" readonly="state in ('done', 'cancel')" groups="stock.group_stock_multi_locations"/>
                                 <field name="picking_id" invisible="not picking_id" readonly="1"/>
                                 <field name="company_id" groups="base.group_multi_company" readonly="state in ('done', 'cancel')"/>
-                                <field name="should_replenish_scrapped" readonly="state in ('done', 'cancel')"/>
+                                <label for="should_replenish_scrapped"/>
+                                <div class="d-flex align-items-center gap-2">
+                                    <field name="should_replenish_scrapped" class="w-auto mb-0" readonly="state in ('done', 'cancel')"/>
+                                    <i class="oi text-warning" data-icon="warning" role="img" aria-label="Warning"
+                                        invisible="not show_scrap_replenish_warning"
+                                        data-tooltip="Your product is missing a way to be replenished (Route, Vendor, Bill of Materials)."/>
+                                </div>
                             </group>
                         </group>
                     </sheet>
