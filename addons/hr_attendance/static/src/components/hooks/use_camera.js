@@ -47,9 +47,22 @@ export function useCamera({ width = 480, height = 480 } = {}) {
         return canvas.toDataURL("image/webp").slice(0, 15) === "data:image/webp";
     }
 
-    function capturePicture() {
+    function isStreamLive() {
+        const track = stream?.getVideoTracks()[0];
+        return Boolean(
+            track && track.readyState === "live" && !track.muted && videoEl?.videoWidth
+        );
+    }
+
+    async function capturePicture() {
         if (!videoEl || !stream) {
             return null;
+        }
+        if (!isStreamLive()) {
+            // Restart the stream if muted
+            stop();
+            await start();
+            await attachStreamToVideo(videoEl);
         }
 
         const canvas = document.createElement("canvas");
