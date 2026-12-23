@@ -24,7 +24,7 @@
                     id="product_detail"
                     data-anchor="true"
                     t-attf-class="oe_website_sale mt-1 mt-lg-2 mb-5
-                       {{combination_info.get('list_price') and 'discount'}}
+                       {{combination_info.get('strikethrough_price') and 'discount'}}
                        {{website._get_product_page_container() == 'regular' and 'o_wsale_container_lg container-lg' or (website._get_product_page_container() == 'fluid' and 'o_wsale_container_fluid container-fluid' or false)}}
                        o_wsale_product_page_opt_image_width_{{website.product_page_image_width}}
                        o_wsale_product_page_opt_image_ratio_{{website.product_page_image_ratio}}
@@ -641,7 +641,7 @@
         <xpath expr="//div[@id='o_wsale_cta_wrapper']" position="inside">
             <div
                 id="o_wsale_cta_wrapper_boxed_price"
-                t-attf-class="d-flex gap-5 flex-grow-1 justify-content-between align-items-center order-first w-100 mb-3 pb-3 border-bottom {{combination_info['hide_price'] and 'd-none'}}"
+                t-attf-class="d-flex gap-5 flex-grow-1 justify-content-between align-items-center order-first w-100 mb-3 pb-3 border-bottom {{combination_info.get('price') is None and 'd-none'}}"
             >
                 <span name="o_wsale_cta_wrapper_boxed_price_label" class="text-muted">Price</span>
                 <div>
@@ -1013,7 +1013,7 @@
     <template id="website_sale.product_price">
         <div
             name="product_price"
-            t-attf-class="product_price d-inline-block {{combination_info['hide_price'] and 'd-none'}}"
+            t-attf-class="product_price d-inline-block {{combination_info.get('price') is None and 'd-none'}}"
         >
             <div
                 name="product_price_container"
@@ -1021,7 +1021,7 @@
             >
                 <t
                     t-call="website_sale.price"
-                    _list_price_classes.f="h6 mb-0"
+                    _strikethrough_price_classes.f="h6 mb-0"
                     _price_suffix_classes.f="h6 mb-0"
                 />
             </div>
@@ -1041,56 +1041,54 @@
 
     <template id="website_sale.price">
         <t t-set="price_info" t-value="price_info or combination_info"/>
-        <t t-if="not price_info['hide_price']">
-            <span
-                name="product_price"
-                t-attf-class="oe_price text-nowrap {{_price_classes}} {{editable and product and 'css_editable_mode_hidden'}}"
-                t-out="price_info.get('price', 0)"
-                t-options="{'widget': 'monetary', 'display_currency': price_info['currency']}"
-                aria-label="Sale price"
-            />
-            <span
-                name="editable_product_price"
-                t-if="editable and product"
-                t-attf-class="css_non_editable_mode_hidden {{_price_classes}}"
-                t-field="product.list_price"
-                t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
-            /> <!-- Allow direct edition -->
-            <t t-set="hide_list_price" t-value="not price_info.get('list_price')"/>
-            <t
-                t-set="editable_compare_list_price"
-                t-value="not hide_list_price and editable and product"
-            />
-            <del
-                name="product_list_price"
-                t-attf-class="oe_list_price bidi-isolate text-nowrap text-muted {{_list_price_classes or 'small'}} {{editable_compare_list_price and 'css_editable_mode_hidden'}} {{hide_list_price and 'd-none'}}"
-                t-out="price_info.get('list_price', 0)"
-                t-options="{'widget': 'monetary', 'display_currency': price_info['currency']}"
-                aria-label="Original price"
-            />
-            <del
-                name="editable_compare_list_price"
-                t-if="editable_compare_list_price"
-                t-attf-class="oe_list_price css_non_editable_mode_hidden bidi-isolate text-nowrap text-muted {{_list_price_classes or 'small'}}"
-                t-field="product.compare_list_price"
-                t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
-            /> <!-- Allow direct edition -->
-            <span
-                name="price_suffix"
-                t-attf-class="text-muted {{_price_suffix_classes or 'small'}} {{not price_info.get('price_suffix') and 'd-none'}}"
-                t-out="price_info.get('price_suffix', '')"
-            />
-        </t>
+        <t t-set="editable_price" t-value="editable and product"/>
+        <span
+            name="product_price"
+            t-attf-class="oe_price text-nowrap {{_price_classes}} {{price_info.get('price') is None and 'd-none'}} {{editable_price and 'css_editable_mode_hidden'}}"
+            t-out="price_info.get('price') or 0"
+            t-options="{'widget': 'monetary', 'display_currency': price_info['currency']}"
+            aria-label="Sale price"
+        />
+        <span
+            t-if="editable_price"
+            name="editable_product_price"
+            t-attf-class="css_non_editable_mode_hidden {{_price_classes}}"
+            t-field="product.list_price"
+            t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
+        /> <!-- Allow direct edition -->
+        <t t-set="hide_strikethrough_price" t-value="price_info.get('strikethrough_price') is None"/>
+        <t
+            t-set="editable_compare_list_price"
+            t-value="not hide_strikethrough_price and editable_price"
+        />
+        <del
+            name="product_strikethrough_price"
+            t-attf-class="oe_strikethrough_price bidi-isolate text-nowrap text-muted {{_strikethrough_price_classes or 'small'}} {{editable_compare_list_price and 'css_editable_mode_hidden'}} {{hide_strikethrough_price and 'd-none'}}"
+            t-out="price_info.get('strikethrough_price') or 0"
+            t-options="{'widget': 'monetary', 'display_currency': price_info['currency']}"
+            aria-label="Original price"
+        />
+        <del
+            t-if="editable_compare_list_price"
+            name="editable_compare_list_price"
+            t-attf-class="oe_strikethrough_price css_non_editable_mode_hidden bidi-isolate text-nowrap text-muted {{_strikethrough_price_classes or 'small'}}"
+            t-field="product.compare_list_price"
+            t-options="{'widget': 'monetary', 'display_currency': product.currency_id}"
+        /> <!-- Allow direct edition -->
+        <span
+            name="price_suffix"
+            t-attf-class="text-muted {{_price_suffix_classes or 'small'}} {{not price_info.get('price_suffix') and 'd-none'}}"
+            t-out="price_info.get('price_suffix', '')"
+        />
     </template>
 
     <template id="website_sale.base_unit_price" name="Product Base unit price">
         <t t-set="price_info" t-value="price_info or combination_info"/>
         <small
-            t-if="not price_info['hide_price']"
-            t-attf-class="o_product_price_unit d-block text-muted {{not price_info.get('base_unit_price') and 'd-none'}}"
+            t-attf-class="o_product_price_unit d-block text-muted {{price_info.get('base_unit_price') is None and 'd-none'}}"
         >
             (<span
-                t-out="price_info.get('base_unit_price', 0)"
+                t-out="price_info.get('base_unit_price') or 0"
                 t-options="{'widget': 'monetary', 'display_currency': price_info['currency']}"
                 aria-label="Price per base unit"
             />

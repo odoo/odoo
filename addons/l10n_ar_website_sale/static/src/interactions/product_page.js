@@ -14,7 +14,7 @@ patch(ProductPage.prototype, {
         await super._onChangeCombination(...arguments);
         this._updatePrice(
             parent,
-            '.o_l10n_ar_price_tax_excluded',
+            '[name="l10n_ar_price_tax_excluded"]',
             combination.l10n_ar_price_tax_excluded,
             combination.currency_precision
         );

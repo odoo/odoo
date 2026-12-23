@@ -95,7 +95,7 @@
                         <div class="o_wsale_product_sub justify-content-between gap-2">
                             <!-- Price(s) -->
                             <div
-                                t-if="not data.get('is_sample') and not data['hide_price']"
+                                t-if="not data.get('is_sample') and data.get('price') is not None"
                                 class="product_price"
                                 aria-label="Price information"
                             >

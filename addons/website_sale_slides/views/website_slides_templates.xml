@@ -103,13 +103,13 @@
 <template name="Buy Course Button" id="course_buy_course_button">
     <t t-if="channel.product_id.website_published and not channel.is_member">
         <div
-            t-if="not price_info['hide_price']"
-            t-attf-class="d-flex align-items-baseline text-center pb-1 text-wrap #{'justify-content-between' if price_info.get('list_price') else 'justify-content-around'}"
+            t-if="price_info.get('price') is not None"
+            t-attf-class="d-flex align-items-baseline text-center pb-1 text-wrap #{'justify-content-between' if price_info.get('strikethrough_price') else 'justify-content-around'}"
         >
             <t
                 t-call="website_sale.price"
                 product="channel.product_id"
-                _price_classes.f="fw-bold my-2 {{'h4' if len(str(price_info['price'])) > 10 else 'h2'}}"
+                _price_classes.f="fw-bold my-2 {{'h4' if len(str(price_info.get('price') or 0)) > 10 else 'h2'}}"
             />
         </div>
         <t t-if="not invite_preview and channel.prerequisite_channel_ids and not channel.prerequisite_user_has_completed">

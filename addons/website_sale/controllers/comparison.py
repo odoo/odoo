@@ -35,13 +35,11 @@ class ProductComparison(Controller):
         ]
 
     def _prepare_product_price_data(self, price_info):
-        price_data = {
-            "hide_price": price_info["hide_price"],
-            "price": price_info.get("price", 0),
-            "currency_id": (price_info.get("currency") or self.env.website.currency_id).id,
-        }
-        if list_price := price_info.get("list_price"):
-            price_data["list_price"] = list_price
+        price_data = {"currency_id": price_info["currency"].id}
+        if (price := price_info.get("price")) is not None:
+            price_data["price"] = price
+        if strikethrough_price := price_info.get("strikethrough_price"):
+            price_data["strikethrough_price"] = strikethrough_price
         if price_suffix := price_info.get("price_suffix"):
             price_data["price_suffix"] = price_suffix
         return price_data

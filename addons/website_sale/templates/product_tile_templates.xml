@@ -79,10 +79,7 @@
                                 t-out="template_price_vals['base_price']"
                                 t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"
                             />
-                            <t
-                                t-call="website_sale.base_unit_price"
-                                price_info="{**template_price_vals, 'hide_price': False}"
-                            />
+                            <t t-call="website_sale.base_unit_price" price_info="template_price_vals"/>
                         </t>
                     </div>
                 </t>

@@ -732,7 +732,7 @@ export class ProductPage extends Interaction {
         const outOfStockWrapper = parent.querySelector("#out_of_stock_buttons_wrapper");
 
         const preventSale = combination.prevent_sale;
-        const hidePrice = combination.hide_price;
+        const hidePrice = (combination.price ?? null) === null;
         parent.querySelector('.product_price')?.classList?.toggle('d-none', hidePrice);
         parent.querySelector('#o_wsale_cta_wrapper_boxed_price')
             ?.classList?.toggle('d-none', hidePrice);
@@ -756,7 +756,7 @@ export class ProductPage extends Interaction {
         }
 
         this._updatePrice(parent, '.oe_price', combination.price, precision);
-        this._updatePrice(parent, '.oe_list_price', combination.list_price, precision);
+        this._updatePrice(parent, '.oe_strikethrough_price', combination.strikethrough_price, precision);
         for (const priceSuffixEl of parent.querySelectorAll('span[name="price_suffix"]')) {
             priceSuffixEl.classList.toggle('d-none', !combination.price_suffix);
             priceSuffixEl.textContent = combination.price_suffix || '';
@@ -922,7 +922,7 @@ export class ProductPage extends Interaction {
     _updatePrice(parent, selector, price, precision = 2) {
         const priceStr = this._priceToStr(price ?? 0, precision);
         for (const priceEl of parent.querySelectorAll(selector)) {
-            priceEl.classList.toggle('d-none', price === undefined);
+            priceEl.classList.toggle('d-none', (price ?? null) === null);
             priceEl.querySelector('.oe_currency_value').textContent = priceStr;
         }
     }
