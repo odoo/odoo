@@ -8,6 +8,8 @@ import {
     mountView,
     onRpc,
     selectFieldDropdownItem,
+    toggleActionMenu,
+    toggleMenuItem,
 } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
@@ -27,11 +29,13 @@ class AccountAnalyticAccount extends models.Model {
     _name = "account.analytic.account";
 
     name = fields.Char();
+    active = fields.Boolean({ default: true });
     plan_id = fields.Many2one({ relation: "account.analytic.plan" });
+    project_count = fields.Integer();
 
     _records = [
-        { id: 1, name: "Account 1", plan_id: 1 },
-        { id: 2, name: "Account 2", plan_id: 1 },
+        { id: 1, name: "Account 1", plan_id: 1, project_count: 1 },
+        { id: 2, name: "Account 2", plan_id: 1, project_count: 1 },
     ];
     _views = {
         form: `
@@ -40,6 +44,8 @@ class AccountAnalyticAccount extends models.Model {
             </form>`,
         list: `
             <list js_class="analytic_account_list_view" multi_edit="1">
+                <field name="active" column_invisible="1"/>
+                <field name="project_count" column_invisible="1"/>
                 <field name="name"/>
                 <field name="plan_id"/>
             </list>`,
@@ -84,4 +90,16 @@ test("list: changing the plan in batch asks for a confirmation", async () => {
     expect.verifySteps([]);
     await contains(".modal-footer .btn:contains(Confirm)").click();
     expect.verifySteps([["write", [1, 2]]]);
+});
+
+test("list: archiving only mentions timesheets for the accounts of the project plan", async () => {
+    onRpc("project.project", "search_read", () => [{ id: 1, account_id: [2, "Account 2"] }]);
+    await mountView({ resModel: "account.analytic.account", type: "list", actionMenus: {} });
+
+    await contains(".o_list_view thead .o_list_record_selector input").click();
+    await toggleActionMenu();
+    await toggleMenuItem("Archive");
+    expect(".modal-body:contains(log timesheets)").toHaveCount(1);
+    expect(".modal-body:contains(Account 2)").toHaveCount(1);
+    expect(".modal-body:contains(Account 1)").toHaveCount(0);
 });
