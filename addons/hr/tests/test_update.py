@@ -50,3 +50,7 @@ class TestUpdateEmployeesWithoutUser(TestUpdateEmployeesCommon):
             employee.active = False
             self.env.flush_all()
             self.assertEqual(self._count(), before + 3)
+            # employees of an archived company are never counted
+            company.active = False
+            self.env.flush_all()
+            self.assertEqual(self._count(), before)
