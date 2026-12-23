@@ -1128,6 +1128,7 @@ SERVICES_MAPPING = {
     "discuss.upgrade": ['DiscussUpgradePlugin', '@mail/core/common/upgrade/upgrade_plugin'],
     "documents_client_thumbnail": ['DocumentsClientThumbnailPlugin', '@documents/views/helper/documents_client_thumbnail_plugin'],
     "effect": ['EffectPlugin', '@web/core/effects/effect_plugin'],
+    "field": ['FieldPlugin', '@web/core/field_plugin'],
     "field_service_geolocation": ['FieldServiceGeolocationPlugin', '@planning_field_service/services/field_service_geolocation_plugin'],
     "fillTemporalService": ['FillTemporalPlugin', '@crm/views/fill_temporal_plugin'],
     "frequent_emoji": ['FrequentEmojiPlugin', '@web/core/emoji_picker/frequent_emoji_plugin'],
