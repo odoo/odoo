@@ -1161,6 +1161,7 @@ SERVICES_MAPPING = {
     "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],
+    "spreadsheet_collaborative": ['SpreadsheetCollaborativePlugin', '@spreadsheet_edition/bundle/o_spreadsheet/collaborative/spreadsheet_collaborative_plugin'],
     "static_timesheet_timer": ['TimesheetTimerPlugin', '@timesheet_grid/services/timesheet_timer_plugin'],
     "timer": ['TimerPlugin', '@timer/services/timer_plugin'],
     "timesheet_systray_cache": ['TimesheetSystrayCachePlugin', '@timesheet_grid/services/timesheet_systray_cache_plugin'],
