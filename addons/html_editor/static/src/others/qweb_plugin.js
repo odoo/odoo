@@ -18,7 +18,7 @@ const isUnsplittableQWebElement = (node) =>
             "t-esc",
             "t-out",
             "t-raw",
-        ].some((attr) => node.getAttribute(attr)));
+        ].some((attr) => node.hasAttribute(attr)));
 
 export class QWebPlugin extends Plugin {
     static id = "qweb";
