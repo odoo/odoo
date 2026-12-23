@@ -143,6 +143,22 @@
     </function>
 
 <!-- BE : Belgium -->
+    <record id="hr_work_entry.be_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="is_favorite" eval="True"/>
+    </record>
+
+    <record id="hr_work_entry.be_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="is_favorite" eval="True"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_be_work_entry_type_youth_time_off" model="hr.work.entry.type">
+        <field name="is_favorite" eval="True"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_be_work_entry_type_senior_time_off" model="hr.work.entry.type">
+        <field name="is_favorite" eval="True"/>
+    </record>
+
     <record id="hr_work_entry.l10n_be_work_entry_type_small_unemployment" model="hr.work.entry.type">
         <field name="requires_allocation">True</field>
         <field name="employee_requests">True</field>
@@ -150,6 +166,7 @@
         <field name="unit_of_measure">day</field>
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_maternity" model="hr.work.entry.type">
@@ -160,6 +177,7 @@
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
         <field name="time_off_selectable">False</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_birth" model="hr.work.entry.type">
@@ -170,6 +188,7 @@
         <field name="employee_requests">True</field>
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <!-- Set when splitting the Leave for Birth (000.05) requests, see l10n_be_hr_payroll: only the time off
@@ -218,6 +237,7 @@
         <field name="hide_on_dashboard">True</field>
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave_unpaid"/>
         <field name="allocation_validation_type">no_validation</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_training_time_off" model="hr.work.entry.type">
@@ -228,6 +248,7 @@
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
         <field name="allocation_validation_type">manager</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off" model="hr.work.entry.type">
@@ -248,6 +269,7 @@
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="sequence">6</field>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_european" model="hr.work.entry.type">
@@ -257,6 +279,7 @@
         <field name="unit_of_measure">day</field>
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_credit_time" model="hr.work.entry.type">
@@ -372,6 +395,7 @@
         <field name="unit_of_measure">day</field>
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <!-- Generic types: the employees encode them, their validation splits them in the guaranteed salary types -->
@@ -384,6 +408,7 @@
         <field name="hide_on_dashboard">True</field>
         <field name="color">9</field>
         <field name="sequence">2</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_universal_work_accident" model="hr.work.entry.type">
@@ -394,6 +419,7 @@
         <field name="leave_notif_subtype_id" ref="hr_holidays.mt_leave"/>
         <field name="color">9</field>
         <field name="country_id" ref="base.be"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_work_accident_first_week" model="hr.work.entry.type">
@@ -511,6 +537,7 @@
     <record id="hr_work_entry.l10n_be_work_entry_type_paid_compensatory_rest" model="hr.work.entry.type">
         <field name="count_days_as">working</field>
         <field name="requires_allocation" eval="True"/>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_unpaid_compensatory_rest" model="hr.work.entry.type">
@@ -648,6 +675,7 @@
 
     <record id="hr_work_entry.be_work_entry_type_unpaid_leave" model="hr.work.entry.type">
         <field name="request_unit">hour</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.be_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
@@ -659,6 +687,7 @@
     <record id="hr_work_entry.be_work_entry_type_home_working" model="hr.work.entry.type">
         <field name="requires_allocation">False</field>
         <field name="time_off_selectable">False</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.be_work_entry_type_overtime" model="hr.work.entry.type">
@@ -706,6 +735,7 @@
 
     <record id="hr_work_entry.l10n_be_work_entry_type_unjustified_reason" model="hr.work.entry.type">
         <field name="requires_allocation">False</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_solicitation_time_off" model="hr.work.entry.type">
@@ -718,6 +748,7 @@
 
     <record id="hr_work_entry.l10n_be_work_entry_type_recovery_additional" model="hr.work.entry.type">
         <field name="request_unit">hour</field>
+        <field name="is_favorite" eval="True"/>
     </record>
 
     <record id="hr_work_entry.l10n_be_work_entry_type_economic_unemployment" model="hr.work.entry.type">

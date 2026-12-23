@@ -72,7 +72,7 @@ class HrLeave(models.Model):
 
     @api.model
     def _get_default_work_entry_type_domain(self, defaults):
-        """ The time types a new time off can be prefilled with, the first one by sequence being chosen.
+        """ The time types a new time off can be prefilled with, the first one in the default order being chosen.
 
         :param dict defaults: the default values of the new time off, its employee included
         :rtype: Domain
@@ -93,8 +93,7 @@ class HrLeave(models.Model):
         defaults = self._default_get_request_dates(defaults)
         if self.env.context.get('work_entry_type_display_name', True) and 'work_entry_type_id' in fields and not defaults.get('work_entry_type_id'):
             defaults['work_entry_type_id'] = False
-            work_entry_types = self.env['hr.work.entry.type'].search(
-                self._get_default_work_entry_type_domain(defaults), order='sequence')
+            work_entry_types = self.env['hr.work.entry.type'].search(self._get_default_work_entry_type_domain(defaults))
             selected_work_entry_type = next(
                 (
                     work_entry_type for work_entry_type in work_entry_types
