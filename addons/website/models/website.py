@@ -728,7 +728,9 @@ class Website(models.Model):
         configurator_snippets = website.get_theme_configurator_snippets(theme_name)
         industry = kwargs['industry_name']
 
-        IrQweb = self.env['ir.qweb'].with_context(website_id=website.id, lang=website.default_lang_id.code)
+        # Like the snippets of the website builder, the rendered blocks are
+        # stored: `rendering_bundle` keeps their URLs as written.
+        IrQweb = self.env['ir.qweb'].with_context(website_id=website.id, lang=website.default_lang_id.code, rendering_bundle=True)
         snippets_cache = {}
         translated_content = {}
         hashes_to_tags_and_attributes = {}
