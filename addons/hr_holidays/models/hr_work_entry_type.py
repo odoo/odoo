@@ -8,7 +8,7 @@ from collections import defaultdict
 from datetime import date, datetime, time, UTC
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import format_date
 from odoo.tools.translate import _
@@ -29,11 +29,14 @@ PY_OPERATORS = {
 
 class HrWorkEntryType(models.Model):
     _inherit = 'hr.work.entry.type'
+    _order = 'is_favorite desc, sequence'
 
     @api.model
     def _model_sorting_key(self, work_entry_type):
-        """Return the sort key of the types in :meth:`_search` (``sequence``)."""
-        return work_entry_type.sequence
+        """Return the sort key of the types in :meth:`_search`: favorites first, then ``sequence``."""
+        return not work_entry_type.is_favorite, work_entry_type.sequence
+
+    is_favorite = fields.Boolean(string="Favorite", copy=False, tracking=True)
 
     create_calendar_meeting = fields.Boolean(
         string="Display Time Off in Calendar",
@@ -457,6 +460,21 @@ been taken for this time type. Changing it now would affect existing employee ba
     def _compute_eligible_for_accrual_rate(self):
         for work_entry_type in self:
             work_entry_type.elligible_for_accrual_rate = work_entry_type.count_as != 'absence'
+
+    def _check_favorite_access(self):
+        if not self.env.su and not self.env.user.has_group('hr_holidays.group_hr_holidays_manager'):
+            raise AccessError(self.env._("Only the Time Off administrators can change the favorite time types."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if any(vals.get('is_favorite') for vals in vals_list):
+            self._check_favorite_access()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'is_favorite' in vals and self.filtered(lambda t: t.is_favorite != vals['is_favorite']):
+            self._check_favorite_access()
+        return super().write(vals)
 
     @api.model
     def _search(self, domain, offset=0, limit=None, order=None, **kwargs):
