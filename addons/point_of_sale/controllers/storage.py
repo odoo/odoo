@@ -16,6 +16,8 @@ STORAGE_FOLDERS = {
     'worker': ('point_of_sale/static/src/app/storage_next/worker', None),
     'protocol': ('point_of_sale/static/src/app/storage_next/protocol', None),
     'check': ('point_of_sale/static/src/app/storage_next/check', None),
+    # The text the worker indexes is normalized as the page normalizes it: the same file
+    'web': ('web/static/src/core/l10n/utils', {'normalize.js'}),
 }
 STORAGE_FILE_NAME = re.compile(r'[a-z_]+\.js')
 STORAGE_MIMETYPES = {
@@ -39,10 +41,12 @@ STORAGE_FILES = [
     'worker/db_worker.js',
     'worker/records.js',
     'worker/schema.js',
+    'worker/search.js',
     'worker/sqlite.js',
     'protocol/endpoint.js',
     'protocol/errors.js',
     'check/check.js',
+    'web/normalize.js',
 ]
 
 
@@ -62,7 +66,7 @@ class PosStorageController(http.Controller):
         to check a device before installing a register. """
         return request.render('point_of_sale.storage_check')
 
-    @http.route('/pos/storage/<any(lib,worker,protocol,check):folder>/<string:name>', type='http', auth='public', replica=True)
+    @http.route('/pos/storage/<any(lib,worker,protocol,check,web):folder>/<string:name>', type='http', auth='public', replica=True)
     def pos_storage_file(self, folder, name, **kwargs):
         """ A file of the local storage, from the fixed list of STORAGE_FOLDERS """
         # kwargs: the parameters of the URL, e.g. db_worker.js?db=<db>&config=<id>, read by the

@@ -1,0 +1,206 @@
+// @odoo-module ignore
+/**
+ * Full-text search of the local database: the products, found as the PoS finds them in
+ * memory today (the text of the record contains the words typed).
+ *
+ * For each product it writes, the worker computes the text the PoS searches
+ * (ProductTemplate.searchString: its name, reference and barcode, then those of its variants
+ * with the names of their attribute values), normalized by the same function as the page
+ * (normalize of @web, served to the worker), and keeps it in a full-text table (FTS5,
+ * trigram tokenizer: any part of a word, from 3 characters), with the normalized name, to
+ * sort the results. It does so in the transaction of each write, from what its tables keep:
+ * the page sends the server data as it is, and a product has its text even when it is not in
+ * memory. A trigger takes a deleted product out of the index.
+ */
+import { normalize } from "../web/normalize.js";
+import { writeRecords } from "./records.js";
+
+/** SQLite accepts at most 32766 bound values per statement */
+const CHUNK = 500;
+
+/**
+ * The indexed models: the table of the model, and its full-text table (rowid: the id of the
+ * record; `text` indexed, the other columns kept). The table of the model is created by
+ * sync_models; the full-text table is one of our own tables (SEARCH_TABLES).
+ */
+const SEARCH_INDEXES = [
+    { table: "product_template", index: "product_search", columns: ["text", "name"] },
+];
+
+/** The full-text tables, at SCHEMA_VERSION (see schema.js) */
+export const SEARCH_TABLES = SEARCH_INDEXES.map(({ index, columns }) => {
+    const [text, ...kept] = columns;
+    const definition = [text, ...kept.map((column) => `${column} UNINDEXED`)].join(", ");
+    return `CREATE VIRTUAL TABLE ${index} USING fts5(${definition}, tokenize = 'trigram')`;
+});
+
+/** Whether the database has this table */
+function hasTable(db, table) {
+    return Boolean(
+        db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = ?", [
+            table,
+        ])
+    );
+}
+
+/** The rows of a table whose column is one of these values, by chunks; none without table */
+function rowsWhere(db, table, column, values) {
+    if (!values.length || !hasTable(db, table)) {
+        return [];
+    }
+    const rows = [];
+    for (let start = 0; start < values.length; start += CHUNK) {
+        const chunk = values.slice(start, start + CHUNK);
+        rows.push(
+            ...db.selectObjects(
+                `SELECT * FROM "${table}" WHERE "${column}" IN (${chunk
+                    .map(() => "?")
+                    .join(", ")})`,
+                chunk
+            )
+        );
+    }
+    return rows;
+}
+
+/** The ids of a many2many / one2many column, as the tables keep them ("[3,7]") */
+function idsOf(value) {
+    return value ? JSON.parse(value) : [];
+}
+
+/** These values, as the PoS joins and normalizes them into a text to search */
+function textOf(values) {
+    return normalize(values.filter(Boolean).join(" "));
+}
+
+/**
+ * Creates the triggers that take a deleted record out of the indexes, once the tables of the
+ * models exist (sync_models creates them). The triggers go with their table: a reset drops
+ * them, the next sync_models creates them again.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @returns {string[]} the tables whose deletes are followed
+ */
+export function prepareSearchIndexes(db) {
+    const followed = [];
+    for (const { table, index } of SEARCH_INDEXES) {
+        if (!hasTable(db, table)) {
+            continue;
+        }
+        db.exec(`
+            CREATE TRIGGER IF NOT EXISTS ${index}_delete AFTER DELETE ON "${table}"
+            BEGIN DELETE FROM ${index} WHERE rowid = old.id; END;
+        `);
+        followed.push(table);
+    }
+    return followed;
+}
+
+/**
+ * Indexes these products again, from what the tables keep: the text of
+ * ProductTemplate.searchString, and the normalized name. A product gone, or with a text id,
+ * leaves the index.
+ */
+function indexProducts(db, templateIds) {
+    const templates = rowsWhere(db, "product_template", "id", [...templateIds]);
+    const variants = new Map(
+        rowsWhere(
+            db,
+            "product_product",
+            "id",
+            templates.flatMap((template) => idsOf(template.product_variant_ids))
+        ).map((variant) => [variant.id, variant])
+    );
+    const attributeNames = new Map(
+        rowsWhere(
+            db,
+            "product_template_attribute_value",
+            "id",
+            [...variants.values()].flatMap((variant) =>
+                idsOf(variant.product_template_attribute_value_ids)
+            )
+        ).map((value) => [value.id, value.name])
+    );
+    // ProductProduct.searchString
+    const variantText = (variant) =>
+        textOf([
+            variant.display_name,
+            variant.barcode,
+            variant.default_code,
+            ...idsOf(variant.product_template_attribute_value_ids).map((id) =>
+                attributeNames.get(id)
+            ),
+        ]);
+    for (const id of templateIds) {
+        db.exec({ sql: "DELETE FROM product_search WHERE rowid = ?", bind: [id] });
+    }
+    for (const template of templates) {
+        if (!Number.isInteger(template.id)) {
+            continue;
+        }
+        // ProductTemplate.searchString: its own text, then those of its variants
+        const own = textOf([template.name, template.default_code, template.barcode]);
+        const ofVariants = idsOf(template.product_variant_ids)
+            .filter((id) => variants.has(id))
+            .map((id) => variantText(variants.get(id)))
+            .join(" ");
+        db.exec({
+            sql: "INSERT INTO product_search (rowid, text, name) VALUES (?, ?, ?)",
+            bind: [
+                template.id,
+                ofVariants ? `${own} ${ofVariants}` : own,
+                normalize(template.name || ""),
+            ],
+        });
+    }
+}
+
+/** The products whose text these changes may change, once they are written */
+function changedProducts(db, { writes = {} }, before) {
+    const ids = new Set(before);
+    for (const template of writes["product.template"] || []) {
+        ids.add(template.id);
+    }
+    const variantIds = (writes["product.product"] || []).map((variant) => variant.id);
+    for (const variant of rowsWhere(db, "product_product", "id", variantIds)) {
+        ids.add(variant.product_tmpl_id);
+    }
+    // The variants that hold an attribute value written
+    const valueIds = (writes["product.template.attribute.value"] || []).map((value) => value.id);
+    if (valueIds.length && hasTable(db, "product_product")) {
+        for (let start = 0; start < valueIds.length; start += CHUNK) {
+            const chunk = valueIds.slice(start, start + CHUNK);
+            db.selectValues(
+                `SELECT DISTINCT product_tmpl_id FROM product_product,
+                     json_each(product_product.product_template_attribute_value_ids)
+                 WHERE json_each.value IN (${chunk.map(() => "?").join(", ")})`,
+                chunk
+            ).forEach((id) => ids.add(id));
+        }
+    }
+    return ids;
+}
+
+/**
+ * Writes records (see writeRecords), and indexes again, in the same transaction, the products
+ * whose text these changes change: those written, those of the variants written or deleted,
+ * those of the attribute values written.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} changes see writeRecords
+ * @returns {{ written: number, deleted: number }} see writeRecords
+ */
+export function writeIndexedRecords(db, changes) {
+    return db.transaction(() => {
+        // The products of the variants deleted: unknown once they are
+        const before = rowsWhere(
+            db,
+            "product_product",
+            "id",
+            changes.deletes?.["product.product"] || []
+        ).map((variant) => variant.product_tmpl_id);
+        const result = writeRecords(db, changes);
+        indexProducts(db, changedProducts(db, changes, before));
+        return result;
+    });
+}

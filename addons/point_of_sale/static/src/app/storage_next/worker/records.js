@@ -60,7 +60,9 @@ function describeTable(db, model) {
  *     a record without its key), "write_failed" (SQLite refused a record, named in the message)
  */
 export function writeRecords(db, { writes = {}, deletes = {} }) {
-    return db.transaction(() => {
+    // A savepoint: alone, a transaction of its own; in the transaction of the caller (the
+    // index of the search, see search.js), it nests in it
+    return db.savepoint(() => {
         let written = 0;
         let deleted = 0;
         for (const [model, records] of Object.entries(writes)) {
@@ -117,7 +119,8 @@ export function writeRecords(db, { writes = {}, deletes = {} }) {
 
 /**
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
- * @param {string[]} models
+ * @param {string[]} models also a full-text table (e.g. "product_search", for tests): its
+ *     rows come with their rowid, the id of their record, as `id`
  * @returns {Object<string, Object[]>} the rows of each model, as the tables keep them; none
  *     for a model without table yet
  */
@@ -128,11 +131,11 @@ export function readRecords(db, models) {
         if (!NAME.test(table)) {
             throw new StorageError("bad_request", `Invalid model name "${model}"`);
         }
-        const exists = db.selectValue(
-            "SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = ?",
-            [table]
-        );
-        rows[model] = exists ? db.selectObjects(`SELECT * FROM "${table}"`) : [];
+        const columns = db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
+        const keyed = columns.includes("id") || columns.includes("uuid");
+        rows[model] = columns.length
+            ? db.selectObjects(`SELECT ${keyed ? "" : "rowid AS id, "}* FROM "${table}"`)
+            : [];
     }
     return rows;
 }
