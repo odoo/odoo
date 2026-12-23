@@ -35,8 +35,8 @@ registry.category("web_tour.tours").add("sale_tour", {
             run: "click",
         },
         {
-            isActive: ["desktop", "div.o_popover:has(.o_sale_management_template)"],
-            trigger: "div.o_popover:has(.o_sale_management_template) > button.o-dropdown-item:not(.o_sale_management_template)",
+            isActive: ["desktop", ".o_create_choice_new"],
+            trigger: ".o_create_choice_new",
             content: _t("Select New Quotation."),
             run: "click",
         },

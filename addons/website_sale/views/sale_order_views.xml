@@ -84,6 +84,7 @@
                 multi_edit="1"
                 decoration-muted="state == 'cancel'"
                 js_class="sale_onboarding_list"
+                create_choices="get_quotation_templates"
                 banner_id="%(website_sale.sale_order_view_banner_ecommerce)d"
             >
                 <header>
@@ -191,6 +192,7 @@
         <field name="arch" type="xml">
             <kanban class="o_kanban_mobile" position="attributes">
                 <attribute name="js_class">sale_onboarding_kanban</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
                 <attribute name="banner_id">%(website_sale.sale_order_view_banner_ecommerce)d</attribute>
             </kanban>
         </field>

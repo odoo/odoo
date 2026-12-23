@@ -1906,6 +1906,10 @@ class SaleOrder(models.Model):
     def _get_order_creation_context(self):
         return {}
 
+    @api.model
+    def get_quotation_templates(self):
+        return {'new_label': self.env._("New Quotation"), 'choices': [], 'view_more': False}
+
     # INVOICING #
 
     def _prepare_invoice(self):

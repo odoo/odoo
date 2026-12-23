@@ -106,6 +106,7 @@
         <field name="arch" type="xml">
             <kanban position="attributes">
                 <attribute name="js_class">sale_file_upload_kanban</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
             </kanban>
         </field>
     </record>
@@ -206,6 +207,7 @@
         <field name="arch" type="xml">
             <list position="attributes">
                 <attribute name="js_class">sale_file_upload_list</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
             </list>
         </field>
     </record>
@@ -246,6 +248,7 @@
         <field name="arch" type="xml">
             <list position="attributes">
                 <attribute name="js_class">sale_onboarding_list</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </list>
         </field>
@@ -259,6 +262,7 @@
         <field name="arch" type="xml">
             <kanban position="attributes">
                 <attribute name="js_class">sale_onboarding_kanban</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </kanban>
         </field>
@@ -268,7 +272,7 @@
         <field name="name">sale.order.form</field>
         <field name="model">sale.order</field>
         <field name="arch" type="xml">
-            <form string="Sales Order" class="o_sale_order" js_class="sale_order_form">
+            <form string="Sales Order" class="o_sale_order" js_class="sale_order_form" create_choices="get_quotation_templates">
             <header>
                 <button
                     string="Capture Payment"
@@ -1265,6 +1269,7 @@
         <field name="arch" type="xml">
             <list position="attributes">
                 <attribute name="js_class">sale_file_upload_list</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
                 <attribute name="banner_id">%(sale.sale_order_view_banner)d</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </list>
@@ -1279,6 +1284,7 @@
         <field name="arch" type="xml">
             <kanban position="attributes">
                 <attribute name="js_class">sale_file_upload_kanban</attribute>
+                <attribute name="create_choices">get_quotation_templates</attribute>
                 <attribute name="banner_id">%(sale.sale_order_view_banner)d</attribute>
                 <attribute name="help_id">%(sale.sale_order_view_help)d</attribute>
             </kanban>

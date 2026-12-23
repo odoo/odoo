@@ -2,11 +2,13 @@
 <templates>
     <t t-inherit="sale.NewQuotationButton" t-inherit-mode="extension">
         <button position="replace">
-            <SaleTemplateDropdown
+            <CreateChoicesDropdown
+                resModel="'sale.order'"
+                method="'get_quotation_templates'"
+                context="{}"
+                onCreate.bind="this.createQuotation"
                 newButtonClasses="'btn btn-primary oe_highlight'"
-                record="this.props.record"
-                action="this.props.action"
-                string="this.props.string"
+                label="this.props.string"
                 hotkey="this.props.hotkey"
             />
         </button>
