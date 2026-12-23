@@ -568,16 +568,16 @@ class TestHrAttendanceUndertime(HttpCase):
                 }),
             ],
         })
-        self.employee.ruleset_id = ruleset
-
-        attendance = self.env['hr.attendance'].create({
-            'employee_id': self.employee.id,
-            'check_in': datetime(2021, 1, 9, 8, 0),  # Saturday
-            'check_out': datetime(2021, 1, 9, 10, 30),
-        })
-
-        self.assertEqual(attendance.overtime_hours, 2.5)
-        overtime = attendance._linked_overtimes()
-        self.assertEqual(len(overtime), 1)
-        self.assertEqual(overtime.duration, 2.5)
-        self.assertEqual(overtime.rule_ids, ruleset.rule_ids)
+        (self.employee | self.flexible_employee).ruleset_id = ruleset
+        quantity_rule = ruleset.rule_ids.filtered(lambda r: r.base_off == 'quantity')
+        # Fixed hours are expected on working days only: Saturday 9th is a day off on a schedule, not without one
+        for employee, day, extra_hours, rules in [
+            (self.employee, 9, 2.5, ruleset.rule_ids),
+            (self.employee, 11, -5.5, quantity_rule),
+            (self.flexible_employee, 9, -5.5, quantity_rule),
+        ]:
+            with self.subTest(employee=employee.name, day=day):
+                attendance = self.env['hr.attendance'].create({'employee_id': employee.id, 'check_in': datetime(2021, 1, day, 8, 0)})
+                attendance.check_out = datetime(2021, 1, day, 10, 30)
+                self.assertEqual(attendance.overtime_hours, extra_hours)
+                self.assertRecordValues(attendance.linked_overtime_ids, [{'duration': extra_hours, 'rule_ids': rules.ids}])

@@ -367,6 +367,7 @@ class HrAttendanceOvertimeRule(models.Model):
 
         if (not self.expected_hours_from_contract
                 and self.quantity_period == 'day'
+                and version.resource_calendar_id
                 and not version.resource_calendar_id._works_on_date(start.date())
         ):
             expected_duration = 0
