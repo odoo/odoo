@@ -233,7 +233,13 @@ class ProjectTaskType(models.Model):
             ('rating_status', '=', 'periodic'),
             ('rating_request_deadline', '<=', fields.Datetime.now())
         ])
+        tasks_per_stage = dict(self.env['project.task']._read_group(
+            [('stage_id', 'in', stages.ids), ('is_closed', '=', False)],
+            ['stage_id'],
+            ['id:recordset'],
+        ))
         for stage in stages:
-            stage.project_ids.task_ids._send_task_rating_mail()
+            if tasks := tasks_per_stage.get(stage):
+                tasks._send_task_rating_mail()
             stage._compute_rating_request_deadline()
             self.env.cr.commit()
