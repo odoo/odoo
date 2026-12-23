@@ -46,7 +46,7 @@
                     </t>
                     <t t-name="card">
                         <field name="name" class="fw-medium fs-5"/>
-                        <div t-if="duration" class="d-flex"><field name="duration" widget="float_time"/>hours</div>
+                        <div t-if="duration" class="d-flex"><field name="duration" widget="duration"/>hours</div>
                         <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
                         <footer class="pt-0">
                             <div class="d-flex align-items-center">
@@ -159,7 +159,7 @@
                         <group>
                             <field name="date"/>
                             <field name="location_id"/>
-                            <field name="duration" widget="float_time"/>
+                            <field name="duration" widget="duration"/>
                             <field name="wishlisted_by_default"/>
                         </group>
                         <group>

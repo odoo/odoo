@@ -331,7 +331,7 @@ export function formatDuration(value, options = {}) {
 
 /**
  *
- * Returns a string representing a time value, from a float.  The idea is that
+ * Returns a string representing a duration, from a float. The idea is that
  * we sometimes want to display something like 1h 45m instead of 1.75, or 0:15
  * instead of 0.25.
  *
@@ -361,6 +361,16 @@ formatFloatTime.extractOptions = ({ options }) => ({
     numeric: Boolean(options.numeric),
     unit: options.unit,
 });
+
+export function formatTime(value, { showSeconds = false } = {}) {
+    if (value === false || value < 0 || value >= 24) {
+        return formatFloatTime(value, { showSeconds, numeric: true });
+    }
+    const format = showSeconds ? l10n.timeFormat : l10n.timeFormat.replace(":ss", "");
+    const step = showSeconds ? 1000 : 60000;
+    const ms = Math.min(Math.round((value * 3600000) / step) * step, 24 * 3600000 - step);
+    return DateTime.fromMillis(ms, { zone: "utc" }).toFormat(format);
+}
 
 /**
  * Returns a string representing an integer.  If the value is false, then we
@@ -598,9 +608,9 @@ registry
     .add("char", formatChar)
     .add("date", formatDate)
     .add("datetime", formatDateTime)
+    .add("duration", formatFloatTime)
     .add("float", formatFloat)
     .add("float_factor", formatFloatFactor)
-    .add("float_time", formatFloatTime)
     .add("html", formatHtml)
     .add("integer", formatInteger)
     .add("json", formatJson)

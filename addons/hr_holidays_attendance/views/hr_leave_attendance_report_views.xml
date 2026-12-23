@@ -9,11 +9,11 @@
                 <field name="employee_id"/>
                 <field name="date"/>
                 <field name="schedule_id" optional="hide"/>
-                <field name="expected_hours" widget="float_time"/>
-                <field name="worked_hours" widget="float_time"/>
-                <field name="leave_hours" widget="float_time"/>
+                <field name="expected_hours" widget="duration"/>
+                <field name="worked_hours" widget="duration"/>
+                <field name="leave_hours" widget="duration"/>
                 <field name="work_entry_type_names" optional="hide" groups="hr_holidays.group_hr_holidays_user"/>
-                <field name="difference_hours" widget="float_time" decoration-danger="difference_hours &lt; 0"
+                <field name="difference_hours" widget="duration" decoration-danger="difference_hours &lt; 0"
                     decoration-success="difference_hours &gt;= 0" decoration-bf="True"/>
             </list>
         </field>
@@ -26,10 +26,10 @@
             <pivot sample="1">
                 <field name="employee_id" type="row"/>
                 <field name="date" interval="month" type="col"/>
-                <field name="expected_hours" type="measure" widget="float_time"/>
-                <field name="worked_hours" type="measure" widget="float_time"/>
-                <field name="leave_hours" type="measure" widget="float_time"/>
-                <field name="difference_hours" type="measure" widget="float_time"/>
+                <field name="expected_hours" type="measure" widget="duration"/>
+                <field name="worked_hours" type="measure" widget="duration"/>
+                <field name="leave_hours" type="measure" widget="duration"/>
+                <field name="difference_hours" type="measure" widget="duration"/>
             </pivot>
         </field>
     </record>
@@ -44,13 +44,13 @@
                     <group name="report_details">
                         <group>
                             <field name="date"/>
-                            <field name="worked_hours" widget="float_time"/>
-                            <field name="leave_hours" widget="float_time"/>
+                            <field name="worked_hours" widget="duration"/>
+                            <field name="leave_hours" widget="duration"/>
                         </group>
                         <group>
                             <field name="schedule_id"/>
-                            <field name="expected_hours" widget="float_time"/>
-                            <field name="difference_hours" widget="float_time" decoration-danger="difference_hours &lt; 0"
+                            <field name="expected_hours" widget="duration"/>
+                            <field name="difference_hours" widget="duration" decoration-danger="difference_hours &lt; 0"
                                 decoration-success="difference_hours &gt;= 0" decoration-bf="True"/>
                         </group>
                     </group>
@@ -60,7 +60,7 @@
                                 <list>
                                     <field name="check_in"/>
                                     <field name="check_out"/>
-                                    <field name="worked_hours" widget="float_time"/>
+                                    <field name="worked_hours" widget="duration"/>
                                 </list>
                             </field>
                         </page>

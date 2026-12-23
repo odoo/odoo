@@ -6,7 +6,7 @@ export class TimesheetDurationUOM extends TimesheetUOM {
      * @override
      */
     getTimesheetComponent(fieldName) {
-        if (fieldName === "float_time") {
+        if (fieldName === "duration") {
             fieldName = "time_hour_uom";
         }
         return super.getTimesheetComponent(fieldName);

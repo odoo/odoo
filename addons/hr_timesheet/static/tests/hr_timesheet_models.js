@@ -110,7 +110,7 @@ export function patchSession() {
             1: {
                 id: 1,
                 name: "hour",
-                timesheet_widget: "float_time",
+                timesheet_widget: "duration",
             },
             2: {
                 id: 2,

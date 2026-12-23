@@ -574,7 +574,7 @@ test("format total in hh:mm when measure is unit_amount", async () => {
         resModel: "foo",
         arch: /* xml */ `
             <graph>
-                <field name="unit_amount" type="measure" widget="float_time" options="{'numeric': 1}" />
+                <field name="unit_amount" type="measure" widget="duration" options="{'numeric': 1}" />
             </graph>
         `,
     });
@@ -587,8 +587,8 @@ test("format total in hh:mm when measure is unit_amount", async () => {
     checkLegend(view, []);
     checkMeasure(view, "unit_amount");
     checkLabels(view, ["Total"]);
-    expect(fieldAttrs[measure].widget).toBe("float_time", {
-        message: "should be a float_time widget",
+    expect(fieldAttrs[measure].widget).toBe("duration", {
+        message: "should be a duration widget",
     });
     checkYTicks(view, ["0:00", "1:00", "2:00", "3:00", "4:00", "5:00", "6:00", "7:00", "8:00"]);
     checkTooltip(view, { title: "Unit Amount", lines: [{ label: "Total", value: "8:00" }] }, 0);

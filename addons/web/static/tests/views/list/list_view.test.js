@@ -5879,7 +5879,7 @@ test(`hide aggregated value in grouped lists when no data provided by RPC call`,
         arch: `
             <list editable="bottom">
                 <field name="foo"/>
-                <field name="qux" widget="float_time" sum="Sum"/>
+                <field name="qux" widget="duration" sum="Sum"/>
             </list>
         `,
     });
@@ -5906,12 +5906,12 @@ test(`aggregates are formatted according to field widget`, async () => {
         arch: `
             <list>
                 <field name="foo"/>
-                <field name="qux" widget="float_time" sum="Sum"/>
+                <field name="qux" widget="duration" sum="Sum"/>
             </list>
         `,
     });
     expect(`tfoot`).toHaveText("19h 24m", {
-        message: "total should be formatted as a float_time",
+        message: "total should be formatted as a duration",
     });
 });
 
@@ -5922,12 +5922,12 @@ test(`aggregates are formatted according to field widget with options`, async ()
         arch: `
             <list>
                 <field name="foo"/>
-                <field name="qux" widget="float_time" sum="Sum" options="{'unit': 'minutes', 'show_seconds': true}"/>
+                <field name="qux" widget="duration" sum="Sum" options="{'unit': 'minutes', 'show_seconds': true}"/>
             </list>
         `,
     });
     expect(`tfoot`).toHaveText("19m 24s", {
-        message: "total should be formatted as a float_time",
+        message: "total should be formatted as a duration",
     });
 });
 
@@ -6365,12 +6365,12 @@ test(`groups are formatted according to field widget with options`, async () => 
         arch: `
             <list>
                 <field name="foo"/>
-                <field name="qux" widget="float_time" sum="Sum" options="{'unit': 'minutes', 'show_seconds': true}"/>
+                <field name="qux" widget="duration" sum="Sum" options="{'unit': 'minutes', 'show_seconds': true}"/>
             </list>
         `,
     });
     expect(`.o_list_number:eq(0)`).toHaveText("22m 0s", {
-        message: "total should be formatted as a float_time",
+        message: "total should be formatted as a duration",
     });
 });
 
@@ -21937,14 +21937,14 @@ test(`multi_edit: edit field with operator with localization`, async () => {
 });
 
 test.tags("desktop");
-test(`multi_edit: float_time field with operation`, async () => {
+test(`multi_edit: duration field with operation`, async () => {
     // records have qux = 0.4, 13, -3, 9 (in hours)
     await mountView({
         resModel: "foo",
         type: "list",
         arch: `
             <list multi_edit="1">
-                <field name="qux" widget="float_time"/>
+                <field name="qux" widget="duration"/>
             </list>
         `,
     });

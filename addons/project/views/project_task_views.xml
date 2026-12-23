@@ -144,8 +144,8 @@
                 <graph string="Tasks" sample="1" js_class="project_task_graph">
                     <field name="project_id" invisible="context.get('default_project_id', False)"/>
                     <field name="stage_id"/>
-                    <field name="working_hours_open" widget="float_time"/>
-                    <field name="working_hours_close" widget="float_time"/>
+                    <field name="working_hours_open" widget="duration"/>
+                    <field name="working_hours_close" widget="duration"/>
                     <field name="color" invisible="1"/>
                     <field name="sequence" invisible="1"/>
                     <field name="rating_last_value" string="Rating (/5)"/>
@@ -178,9 +178,9 @@
                     <field name="project_id" type="row"/>
                     <field name="color" invisible="1"/>
                     <field name="sequence" invisible="1"/>
-                    <field name="allocated_hours" widget="float_time"/>
-                    <field name="working_hours_close" widget="float_time"/>
-                    <field name="working_hours_open" widget="float_time"/>
+                    <field name="allocated_hours" widget="duration"/>
+                    <field name="working_hours_close" widget="duration"/>
+                    <field name="working_hours_open" widget="duration"/>
                 </pivot>
             </field>
         </record>
@@ -605,11 +605,11 @@
                                     <field name="date_last_stage_update" groups="base.group_no_one"/>
                                 </group>
                                 <group string="Working Time to Assign" invisible="working_hours_open == 0.0">
-                                    <field name="working_hours_open" widget="float_time" string="Hours"/>
+                                    <field name="working_hours_open" widget="duration" string="Hours"/>
                                     <field name="working_days_open" string="Days"/>
                                 </group>
                                 <group string="Working Time to Close" invisible="working_hours_close == 0.0">
-                                    <field name="working_hours_close" widget="float_time" string="Hours"/>
+                                    <field name="working_hours_close" widget="duration" string="Hours"/>
                                     <field name="working_days_close" string="Days"/>
                                 </group>
                             </group>
@@ -923,7 +923,7 @@
                             <main class="gap-1">
                                 <header name="card_header" class="d-flex align-items-baseline gap-2">
                                     <field name="name" class="fw-bold text-truncate"/>
-                                    <field name="allocated_hours" invisible="not allocated_hours" widget="float_time" class="ms-auto text-nowrap flex-shrink-0"/>
+                                    <field name="allocated_hours" invisible="not allocated_hours" widget="duration" class="ms-auto text-nowrap flex-shrink-0"/>
                                 </header>
                                 <field name="milestone_id" invisible="not allow_milestones or not milestone_id" class="text-truncate text-muted" context="{'display_milestone_deadline': False}"/>
                                 <footer class="gap-1">

@@ -14,7 +14,7 @@ class VariableResourceCalendar extends ResourceCalendar {
         form: `
             <form>
                 <sheet class="mw-100 pb-2 d-flex flex-grow-1">
-                    <field name="hours_per_week" widget="float_time"/>
+                    <field name="hours_per_week" widget="duration"/>
                     <field nolabel="1" name="attendance_ids" widget="resource_calendar_attendance_calendar_one2many" class="flex-grow-1"/>
                 </sheet>
             </form>

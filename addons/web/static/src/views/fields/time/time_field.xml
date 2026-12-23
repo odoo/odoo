@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web.TimeField">
+        <Dropdown t-if="this.props.showPicker and !this.props.readonly"
+            state="this.picker"
+            items="this.props.anyMinute ? [] : this.pickerItems"
+            bottomSheet="false"
+            menuClass="'o_time_picker_dropdown'"
+            navigationOptions="this.pickerNavigation"
+            onOpened.bind="this.onPickerOpened"
+        >
+            <t t-call="web.DurationField"/>
+            <t t-set-slot="content">
+                <div t-if="this.props.anyMinute" class="d-flex gap-1 px-2" t-on-change="this.onSelectChange">
+                    <select t-foreach="this.pickerRanges" t-as="values" t-key="values_index" class="form-select">
+                        <option t-foreach="values" t-as="value" t-key="value"
+                            t-att-value="value"
+                            t-att-selected="value === this.pickedTime[values_index]"
+                            t-out="value.toString().padStart(2, '0')"/>
+                    </select>
+                </div>
+            </t>
+        </Dropdown>
+        <t t-else="" t-call="web.DurationField"/>
+    </t>
+</templates>

@@ -25,7 +25,7 @@ export function getTimesheetWidget() {
  */
 export function formatTimesheetUOM(value, options = {}) {
     const timesheetWidget = getTimesheetWidget();
-    if (timesheetWidget === "float_time") {
+    if (timesheetWidget === "duration") {
         return formatFloatTime(value, options);
     }
     const factor = user.activeCompany.timesheet_uom_factor || 1;
