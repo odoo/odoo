@@ -63,6 +63,21 @@ test("renders header, content, scroll-end and footer slots around the product", 
     expect(".o_self_product_image img").toHaveCount(1);
 });
 
+test("hides the image placeholder on mobile only", async () => {
+    const { store, productTemplate } = await mountInterface();
+    productTemplate.image_128 = false;
+    await animationFrame();
+    expect(".o_self_product_image").toHaveCount(1);
+
+    store.config.self_ordering_mode = "mobile";
+    await animationFrame();
+    expect(".o_self_product_image").toHaveCount(0);
+
+    productTemplate.image_128 = true;
+    await animationFrame();
+    expect(".o_self_product_image").toHaveCount(1);
+});
+
 test("puts the content slots inside the scroll area and the footer outside of it", async () => {
     await mountInterface();
 
