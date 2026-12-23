@@ -248,6 +248,7 @@ export class FilePlugin extends Plugin {
             id: fileBox.dataset.attachmentId,
             name: fileName,
             mimetype: fileImage.dataset.mimetype,
+            url: fileBox.dataset.url,
         });
         if (fileModel.isViewable) {
             this.attachmentViewer.open(fileModel);

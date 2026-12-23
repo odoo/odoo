@@ -424,6 +424,40 @@ describe("document tab in media dialog", () => {
     });
 });
 
+describe("URL attachment in document tab of media dialog", () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 1,
+            name: "video",
+            mimetype: "application/octet-stream",
+            public: true,
+            image_src: "",
+            type: "url",
+            url: "https://www.youtube.com/watch?v=abc",
+        },
+    ]);
+
+    test("file icon click should preview the URL in the file viewer", async () => {
+        const { editor } = await setupEditor("<p>[]<br></p>");
+        execCommand(editor, "insertMedia");
+        await animationFrame();
+        await click(".nav-link:contains('Documents')");
+        await animationFrame();
+        await click(".o_we_attachment_highlight .o_button_area");
+        await animationFrame();
+        expect(".odoo-editor-editable .o_file_box").toHaveAttribute(
+            "data-url",
+            "https://www.youtube.com/watch?v=abc"
+        );
+
+        await click(".o_file_box .o_file_image");
+        await expectElementCount(
+            ".o-FileViewer iframe[data-src='https://www.youtube.com/embed/abc']",
+            1
+        );
+    });
+});
+
 describe("powerbutton", () => {
     test("file powerbutton uploads a file directly via the system's selector", async () => {
         const { editor } = await setupEditor("<p>[]<br></p>");
