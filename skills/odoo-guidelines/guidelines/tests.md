@@ -4,7 +4,22 @@
   `odoo.addons.base.tests.common.BaseCommon` (independent non-admin user and
   company, mail side effects disabled), or
   `TransactionCaseWithUserDemo`/`HttpCaseWithUserDemo` when demo data is
-  needed (it is not guaranteed present). Assert behavior, not implementation.
+  needed (it is not guaranteed present).
+- Assert what callers can observe (a returned value, a field read back,
+  the exception class, what an outside service receives), never a private
+  method or an intermediate value: the test should fail when the behavior
+  breaks and survive a refactor. Write the expected value as a literal
+  from the requirement, never recomputed through the code under test.
+- Write few tests of high value: the main flow of a feature, with many
+  assertions, rather than one test per field or branch. Test the code that
+  is new or changes often, not what the framework already guarantees (a
+  field default, a plain related field): every test runs on every build.
+- When a test already builds the setup of the feature, add assertions to
+  it instead of writing a new test.
+- Test each case at the lowest layer that shows it: the main flow through
+  its entry point (an action, a route), an error or edge case with a direct
+  call of the method. Never test business logic through a tour: a tour is
+  the slowest test by far.
 - Reuse the records the common test class already builds, and build the
   other records the tests of a class share once, in `setUpClass`: each test
   runs in a savepoint rolled back after it, so a test that needs another

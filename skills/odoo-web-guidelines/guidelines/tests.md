@@ -1,3 +1,25 @@
+# Tests
+
+- Write few tests of high value: the main flow of a feature, with many
+  assertions, rather than one test per state or option. Test the code that
+  is new or changes often: every test runs on every build.
+- When a test already builds the setup of the feature, add assertions to
+  it instead of writing a new test; tests that differ by one variation
+  share their setup and steps.
+- Test each case at the lowest layer that shows it: UI in a Hoot test,
+  server logic in a Python test. A tour is the slowest test by far: write
+  one only for a main flow that needs the real client and server together,
+  and convert an existing tour when a Hoot or Python test covers it.
+- Assert what the user sees and what the server receives (the DOM, the
+  routes and arguments of the RPCs), never a component's state or a spy on
+  its methods: `expect.verifySteps` on RPCs is behavior, on internal calls
+  it is not.
+- A Hoot test runs on desktop and on mobile unless it already has a
+  `desktop` or `mobile` tag, from wherever it comes. Tag an untagged test
+  `desktop` (`test.tags("desktop")`, or `describe.current.tags("desktop")`
+  for the current suite, the whole file at top level) unless the mobile
+  layout changes what it checks.
+
 # Pair every absence check with a positive one
 
 In a Hoot test or a tour, a check that an element is absent (`toHaveCount(0)`,
