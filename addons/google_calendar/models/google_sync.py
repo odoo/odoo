@@ -37,6 +37,14 @@ def after_commit(func):
         if self.env.context.get('no_calendar_sync'):
             return
 
+        # The request is sent with the token of this user, but the current user stays the author of what is
+        # written in Odoo. Read it now, as the events of a deleted series are archived after the commit.
+        sender = self._get_event_user()
+        if sender.sudo().google_synchronization_stopped:
+            # Never call Google with the token of a user who stopped their synchronization.
+            return
+        context = dict(context, google_calendar_sender_id=sender.id)
+
         @self.env.cr.postcommit.add
         def called_after():
             db_registry = Registry(dbname)
@@ -75,7 +83,7 @@ class GoogleSync(models.AbstractModel):
         if self.env.user._get_google_sync_status() != "sync_paused":
             for record in self:
                 if record.need_sync and record.google_id:
-                    record.with_user(record._get_event_user())._google_patch(google_service, record.google_id, record._google_values(), timeout=3)
+                    record._google_patch(google_service, record.google_id, record._google_values(), timeout=3)
 
         return result
 
@@ -93,7 +101,7 @@ class GoogleSync(models.AbstractModel):
         if self.env.user._get_google_sync_status() != "sync_paused":
             for record in records:
                 if record.need_sync and record.active:
-                    record.with_user(record._get_event_user())._google_insert(google_service, record._google_values(), timeout=3)
+                    record._google_insert(google_service, record._google_values(), timeout=3)
         return records
 
     def _handle_allday_recurrences_edge_case(self, records, vals_list):
@@ -135,6 +143,10 @@ class GoogleSync(models.AbstractModel):
     def _event_ids_from_google_ids(self, google_ids):
         return self.search([('google_id', 'in', google_ids)]).ids
 
+    def _get_google_sender(self):
+        """ Return the user whose token is used to send the request, see after_commit. """
+        return self.env['res.users'].browse(self.env.context['google_calendar_sender_id'])
+
     def _sync_odoo2google(self, google_service: GoogleCalendarService):
         if not self:
             return
@@ -149,13 +161,13 @@ class GoogleSync(models.AbstractModel):
         if self.env.user._get_google_sync_status() != "sync_paused":
             for record in cancelled_records:
                 if record.google_id and record.need_sync:
-                    record.with_user(record._get_event_user())._google_delete(google_service, record.google_id)
+                    record._google_delete(google_service, record.google_id)
             for record in new_records:
                 if record._is_google_insertion_blocked(sender_user=self.env.user):
                     continue
-                record.with_user(record._get_event_user())._google_insert(google_service, record._google_values())
+                record._google_insert(google_service, record._google_values())
             for record in updated_records:
-                record.with_user(record._get_event_user())._google_patch(google_service, record.google_id, record._google_values())
+                record._google_patch(google_service, record.google_id, record._google_values())
 
     def _cancel(self):
         self.with_context(dont_notify=True).write({'google_id': False})
@@ -267,28 +279,30 @@ class GoogleSync(models.AbstractModel):
 
     @after_commit
     def _google_delete(self, google_service: GoogleCalendarService, google_id, timeout=TIMEOUT):
-        with google_calendar_token(self.env.user.sudo()) as token:
+        with google_calendar_token(self._get_google_sender().sudo()) as token:
             if token:
                 is_recurrence = self._context.get('is_recurrence', False)
                 google_service.google_service = google_service.google_service.with_context(is_recurrence=is_recurrence)
                 google_service.delete(google_id, token=token, timeout=timeout)
                 # When the record has been deleted on our side, we need to delete it on google but we don't want
                 # to raise an error because the record don't exists anymore.
-                self.exists().with_context(dont_notify=True).need_sync = False
+                self.sudo().exists().with_context(dont_notify=True).need_sync = False
 
     @after_commit
     def _google_patch(self, google_service: GoogleCalendarService, google_id, values, timeout=TIMEOUT):
-        with google_calendar_token(self.env.user.sudo()) as token:
+        # sudo: the current user may have no access to the event, e.g. a visitor booking an appointment
+        record = self.sudo()
+        with google_calendar_token(self._get_google_sender().sudo()) as token:
             if token:
                 try:
-                    send_updates = not self._is_event_over()
+                    send_updates = not record._is_event_over()
                     google_service.google_service = google_service.google_service.with_context(send_updates=send_updates)
                     google_service.patch(google_id, values, token=token, timeout=timeout)
                 except HTTPError as e:
                     if e.response.status_code in (400, 403):
-                        self._google_error_handling(e)
+                        record._google_error_handling(e)
                 if values:
-                    self.exists().with_context(dont_notify=True).need_sync = False
+                    record.exists().with_context(dont_notify=True).need_sync = False
 
     def _get_post_sync_values(self, request_values, google_values):
         """ Return the values to be written in the event right after its insertion in Google side. """
@@ -309,17 +323,19 @@ class GoogleSync(models.AbstractModel):
     def _google_insert(self, google_service: GoogleCalendarService, values, timeout=TIMEOUT):
         if not values:
             return
-        with google_calendar_token(self.env.user.sudo()) as token:
+        # sudo: the current user may have no access to the event, e.g. a visitor booking an appointment
+        record = self.sudo()
+        with google_calendar_token(self._get_google_sender().sudo()) as token:
             if token:
                 try:
-                    send_updates = self._context.get('send_updates', True) and not self._is_event_over()
+                    send_updates = self._context.get('send_updates', True) and not record._is_event_over()
                     google_service.google_service = google_service.google_service.with_context(send_updates=send_updates)
-                    google_values = google_service.insert(values, token=token, timeout=timeout, need_video_call=self._need_video_call())
-                    self.with_context(dont_notify=True).write(self._get_post_sync_values(values, google_values))
+                    google_values = google_service.insert(values, token=token, timeout=timeout, need_video_call=record._need_video_call())
+                    record.with_context(dont_notify=True).write(record._get_post_sync_values(values, google_values))
                 except HTTPError as e:
                     if e.response.status_code in (400, 403):
-                        self._google_error_handling(e)
-                        self.with_context(dont_notify=True).need_sync = False
+                        record._google_error_handling(e)
+                        record.with_context(dont_notify=True).need_sync = False
 
     def _get_records_to_sync(self, full_sync=False):
         """Return records that should be synced from Odoo to Google
