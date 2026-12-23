@@ -1,6 +1,5 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { Location } from "../location/location";
-import { Component, onMounted, t, useProps } from "@odoo/owl";
+import { Component, onMounted, onPatched, shallowEqual, t, useProps } from "@odoo/owl";
 import { LOCATION_LIST } from "../utils";
 
 export class LocationList extends Component {
@@ -19,19 +18,24 @@ export class LocationList extends Component {
     });
 
     setup() {
-        onMounted(() => {
-            document.getElementById(`location-${this.props.selectedLocationId}`)?.focus({ preventScroll: true });
-        });
-
-        // Focus on the location on the list when clicking on the map marker.
-        useLayoutEffect(
-            (locations, selectedLocationId) => {
-                const selectedLocation = locations.find((l) => String(l.id) === selectedLocationId);
-                if (selectedLocation) {
-                    document.getElementById(`location-${selectedLocation.id}`)?.focus({ preventScroll: true });
-                }
-            },
-            () => [this.props.locations, this.props.selectedLocationId]
-        );
+        // Focus on the location on the list on mount and when clicking on the map marker.
+        let lastDeps;
+        const focusSelectedLocation = () => {
+            const currentDeps = [this.props.locations, this.props.selectedLocationId];
+            if (shallowEqual(currentDeps, lastDeps)) {
+                return;
+            }
+            lastDeps = currentDeps;
+            const selectedLocation = this.props.locations.find(
+                (l) => String(l.id) === this.props.selectedLocationId
+            );
+            if (selectedLocation) {
+                document
+                    .getElementById(`location-${selectedLocation.id}`)
+                    ?.focus({ preventScroll: true });
+            }
+        };
+        onMounted(focusSelectedLocation);
+        onPatched(focusSelectedLocation);
     }
 }
