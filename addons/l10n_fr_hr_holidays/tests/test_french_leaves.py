@@ -510,6 +510,8 @@ class TestFrenchLeaves(TransactionCase):
         - Company works from Monday to Friday
         - Employee requests monday to wednesday off -> according to french law, he has to take all week (5 days)
         - In a given week thursday is a holiday -> in that week a whole week is 4 days -> 4 days off
+        - Employee requests from a wednesday holiday to the next wednesday -> the time off starts on
+          the next monday, thursday and friday after the holiday are not counted -> 5 days off
         """
         employee_calendar = self.env['resource.calendar'].create({
             'name': 'Employee Calendar',
@@ -551,6 +553,26 @@ class TestFrenchLeaves(TransactionCase):
             'request_date_to': '2024-12-25',
         })
         self.assertEqual(leave.number_of_days, 4.0, 'Public holidays for French part-time employees should be considered')
+
+        self.env['resource.calendar.leaves'].with_company(self.company).create({
+            'name': 'Public Holiday',
+            'calendar_id': False,
+            'date_from': tz.localize(fields.Datetime.from_string("2025-01-01 00:00:00")).astimezone(pytz.UTC).replace(tzinfo=None),
+            'date_to': tz.localize(fields.Datetime.from_string("2025-01-01 23:59:59")).astimezone(pytz.UTC).replace(tzinfo=None),
+            'resource_id': False,
+        })
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Test leave',
+            'holiday_status_id': self.time_off_type.id,
+            'employee_id': self.employee.id,
+            'request_date_from': '2025-01-01',
+            'request_date_to': '2025-01-08',
+        })
+        self.assertEqual(leave.number_of_days, 5.0, 'A time off starting on a public holiday should start on the next working day of the employee')
+
+        leave.request_date_from_period = 'pm'
+        self.assertEqual(leave.number_of_days, 5.0, 'A half day on a public holiday should not be moved to the next working day')
 
     def test_leave_on_non_working_day(self):
         """Check that a one day time off taken on a non-working day of the
