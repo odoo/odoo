@@ -20,6 +20,7 @@ import {
     readOrderData,
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
+import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
 
 /**
  * An object with the shape of the legacy IndexedDB store, in its place: it stores nothing.
@@ -110,7 +111,16 @@ patch(PosDataPlugin.prototype, {
         // writes once the tables of the orders are ready
         let tablesPrepared;
         this.orderTablesReady = new Promise((resolve) => (tablesPrepared = resolve));
+        // The calls queued offline before the last reload, read while the data loads, and
+        // put back in the queue as soon as read: ahead of the calls queued since the start,
+        // before any sync of the outbox, and before the first heartbeat replays the queue
+        this.outbox = new Outbox({ storage: this.storage });
+        const queued = this.outbox.load((entries) => {
+            const inQueue = new Set(this.network.unsyncData.map((entry) => entry.uuid));
+            this.network.unsyncData.unshift(...entries.filter((e) => !inQueue.has(e.uuid)));
+        }, this.bootStorage);
         const result = await super.initializeDataRelation(...arguments);
+        await queued;
         // The fields of the models are known once the data is loaded. In the background: a
         // promise of the tables, or of null.
         this.storageTables = this.storage
@@ -182,6 +192,66 @@ patch(PosDataPlugin.prototype, {
             }
         }
         return this.orderStorage.load(localData, () => super.getLocalDataFromIndexedDB(localData));
+    },
+    /**
+     * Calls the server; offline, the call may be queued (network.unsyncData): the outbox
+     * keeps the queue.
+     *
+     * @param {Object} params the call (type, model, ids, values, method, args, kwargs...)
+     * @returns {Promise<any>} what the server returns
+     */
+    async execute() {
+        if (getStorageEngine() !== "new") {
+            return super.execute(...arguments);
+        }
+        try {
+            return await super.execute(...arguments);
+        } finally {
+            this.outbox?.sync(this.network.unsyncData);
+        }
+    },
+    /**
+     * Replays the calls queued offline: the outbox follows, replayed calls leave it. A call the
+     * server refuses leaves the queue too, and the cashier is told: the next ones go on.
+     *
+     * @returns {Promise<void>}
+     */
+    async syncData() {
+        if (getStorageEngine() !== "new") {
+            return super.syncData(...arguments);
+        }
+        // One replay at a time: the first call of the queue is then the one that failed
+        this.replaying ??= this.replayCalls(() => super.syncData(...arguments)).finally(() => {
+            this.replaying = null;
+            this.outbox?.sync(this.network.unsyncData);
+        });
+        return this.replaying;
+    },
+    /** Replays the queue until it is empty, or its first call has to wait for the next time */
+    async replayCalls(replay) {
+        for (;;) {
+            try {
+                return await replay();
+            } catch (error) {
+                const queue = this.network.unsyncData;
+                const next = queue.length ? afterFailedReplay(error, queue[0].try) : "keep";
+                if (next !== "drop") {
+                    if (next === "retry") {
+                        queue[0].try += 1;
+                    }
+                    throw error;
+                }
+                console.warn("[PoS storage: new] A call made offline is dropped:", queue[0], error);
+                queue.shift();
+                this.notification.add(
+                    _t(
+                        "A change made offline could not be applied: %s",
+                        error.data?.message || error.message
+                    ),
+                    { title: _t("Change refused"), type: "danger", sticky: true }
+                );
+            }
+        }
     },
     /**
      * Writes now every record of the orders (asked at key moments).
