@@ -119,6 +119,16 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         self._send_patched(invoice)
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_invoice_rounding")
 
+    def test_export_early_discount_without_description(self):
+        payment_term = self._create_early_payment_term(note=False)
+        invoice = self._create_french_invoice(invoice_payment_term_id=payment_term.id)
+        invoice.action_post()
+        self._send_patched(invoice)
+        self.assertIn(
+            b"#AAB#2% discount for early payment within 7 days of the invoice date.",
+            invoice.ubl_cii_xml_id.raw,
+        )
+
     def test_export_credit_note_partner_fr(self):
         invoice = self._create_french_invoice()
 
