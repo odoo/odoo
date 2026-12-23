@@ -9,12 +9,12 @@ import {
     waitFor,
 } from "@odoo/hoot-dom";
 import { animationFrame, tick } from "@odoo/hoot-mock";
-import { setupEditor } from "./_helpers/editor";
+import { setupEditor, testEditor } from "./_helpers/editor";
 import { getContent, setContent, setSelection } from "./_helpers/selection";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
 import { processThroughCleanForSave } from "./_helpers/dispatch";
-import { setColor, setFontSize } from "./_helpers/user_actions";
+import { setColor, setFontSize, splitBlock } from "./_helpers/user_actions";
 import { unformat } from "./_helpers/format";
 import { contains } from "@web/../tests/web_test_helpers";
 
@@ -461,6 +461,15 @@ test("should color `t` with `span` and be able to remove it", async () => {
     expect(getContent(el)).toBe(
         `<p>x[<t t-out="hello" data-oe-t-inline="true" data-oe-protected="true" contenteditable="false">abc</t>]x</p>`
     );
+});
+
+test("should not split a t-else element without value", async () => {
+    await testEditor({
+        contentBefore: `<div t-if="test">a</div><div t-else="">b[]c</div>`,
+        stepFunction: splitBlock,
+        contentAfter: `<div t-if="test">a</div><div t-else="">b<br>[]c</div>`,
+        config,
+    });
 });
 
 test("should not apply font tag to t nodes (protects if else nodes separation)", async () => {
