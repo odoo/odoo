@@ -378,6 +378,41 @@ class TestRedirect(HttpCase):
         self.assertURLEqual(r.headers.get('Location'), redirect.url_to)
 
     @mute_logger('odoo.http')
+    def test_11_redirect_unslug_target_language_and_anchor(self):
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.env['website'].search([]).language_ids = self.env.ref('base.lang_en') + lang_fr
+        rec_unpublished = self.env['test.model'].create({'name': 'name-unpub', 'website_published': False})
+        rec_published = self.env['test.model'].create({'name': 'name-pub', 'website_published': True})
+        rec_published.with_context(lang='fr_FR').name = 'nom-publié'
+        url_rec1 = '/test_website/200/a-random-slug-%d' % rec_unpublished.id
+        url_rec2 = '/test_website/200/%d#details' % rec_published.id
+        url_rec2_en = '/test_website/200/name-pub-%d#details' % rec_published.id
+        url_rec2_fr = '/fr/test_website/200/nom-publie-%d#details' % rec_published.id
+
+        redirect = self.env['website.rewrite'].create({
+            'name': 'Test Website Redirect',
+            'redirect_type': '301',
+            'url_from': '/test_website/200/%d' % rec_unpublished.id,
+            'url_to': url_rec2,
+        })
+
+        # The anchor of the target is always kept. Its language is the one of
+        # the visitor, unless the target names one: `fr`, its alias `fr_FR` or
+        # the default one, `en`, which the router then removes from the url.
+        for target_lang, visitor_en, visitor_fr in [
+            ('', url_rec2_en, url_rec2_fr),
+            ('/fr', url_rec2_fr, url_rec2_fr),
+            ('/fr_FR', url_rec2_fr, url_rec2_fr),
+            ('/en', url_rec2_en, url_rec2_en),
+        ]:
+            redirect.url_to = target_lang + url_rec2
+            for visitor_lang, expected_url in [('/en', visitor_en), ('/fr', visitor_fr)]:
+                with self.subTest(url_to=redirect.url_to, visitor_lang=visitor_lang):
+                    r = self.url_open(visitor_lang + url_rec1)
+                    self.assertEqual(r.status_code, 200)
+                    self.assertURLEqual(r.url, expected_url)
+
+    @mute_logger('odoo.http')
     def test_redirect_308_multiple_url_endpoint(self):
         self.env['website.rewrite'].create({
             'name': 'Test Multi URL 308',
