@@ -3,6 +3,7 @@
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import format_list
 
 
 class AccountAnalyticAccount(models.Model):
@@ -25,6 +26,53 @@ class AccountAnalyticAccount(models.Model):
         has_tasks = self.env['project.task'].search_count([('project_id', 'in', projects.ids)])
         if has_tasks:
             raise UserError(_('Please remove existing tasks in the project linked to the accounts you want to delete.'))
+
+    def get_plan_change_warning(self, plan_id):
+        self.check_access('write')
+        new_plan = self.env['account.analytic.plan'].browse(plan_id)
+        new_fname = new_plan._column_name()
+        fnames = {plan._column_name() for plan in self.plan_id} - {new_fname}
+        projects = self.env['project.project'].sudo().search([('auto_account_id', 'in', self.ids)])
+        main_account_projects = conflicting_projects = projects.browse()
+        for project in projects:
+            moved_fnames = [fname for fname in fnames if project[fname] in self]
+            if 'account_id' in moved_fnames:
+                main_account_projects |= project
+            # only one account can be kept per plan
+            if moved_fnames and (project[new_fname] or len(moved_fnames) > 1):
+                conflicting_projects |= project
+
+        messages = []
+        if main_account_projects:
+            messages.append(self._get_project_account_removal_warning(main_account_projects))
+        if conflicting_projects:
+            values = {
+                'plan': new_plan.root_id.name,
+                'projects': format_list(self.env, conflicting_projects.mapped('display_name')),
+            }
+            if messages:
+                messages.append(_("The account(s) will also be removed from the project(s) that already have an account in the '%(plan)s' plan: %(projects)s.", **values))
+            else:
+                messages.append(_("The analytic account(s) will be removed from the project(s) that already have an account in the '%(plan)s' plan: %(projects)s.", **values))
+        if not messages:
+            return False
+        return "\n".join([" ".join(messages), _("Are you sure you want to continue?")])
+
+    def _get_project_account_removal_warning(self, projects):
+        return _(
+            "Moving the analytic account(s) to another plan will exclude the related costs and revenues "
+            "from the profitability of the following project(s): %(projects)s.",
+            projects=format_list(self.env, projects.mapped('display_name')),
+        )
+
+    def _update_accounts_in_analytic_lines(self, new_fname, current_fname, accounts):
+        super()._update_accounts_in_analytic_lines(new_fname, current_fname, accounts)
+        if current_fname != new_fname:
+            projects = self.env['project.project'].sudo().with_context(active_test=False).search([(current_fname, 'in', accounts.ids)])
+            projects_to_clear = projects.filtered(new_fname)
+            projects_to_clear.write({current_fname: False})
+            for account, projects_to_move in (projects - projects_to_clear).grouped(current_fname).items():
+                projects_to_move.write({new_fname: account.id, current_fname: False})
 
     def action_view_projects(self):
         kanban_view_id = self.env.ref('project.view_project_kanban').id

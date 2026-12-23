@@ -120,7 +120,6 @@ class TestTimesheet(TestCommonTimesheet):
             {'name': 'Timesheet Plan Test'},
             {'name': 'Analytic Plan'},
         ])
-        cls.analytic_account.plan_id = cls.analytic_plan
 
     def setUp(self):
         super(TestTimesheet, self).setUp()
@@ -777,7 +776,33 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(other_project.account_id, timesheet.account_id)
         self.assertEqual(other_project[plan_name], timesheet[plan_name])
 
+    def test_change_analytic_account_plan(self):
+        """ Moving the analytic account of a project to another plan warns the user and disables timesheets. """
+        self.assertIn("prevent timesheet entries", self.analytic_account.get_plan_change_warning(self.analytic_plan.id))
+        self.analytic_account.plan_id = self.analytic_plan
+        self.assertFalse(self.project_customer.account_id)
+        self.assertFalse(self.project_customer.allow_timesheets)
+
+    def test_change_plan_of_several_analytic_accounts(self):
+        """ Only one account is kept on a project when several of its accounts are moved to the same plan. """
+        self.analytic_account.plan_id = self.analytic_plan
+        self.project_customer._create_analytic_account()
+        accounts = self.analytic_account + self.project_customer.account_id
+
+        warning = accounts.get_plan_change_warning(self.other_analytic_plan.id)
+        self.assertIn("the following project(s): Project X.", warning)
+        self.assertIn("also be removed from the project(s) that already have an account in the 'Analytic Plan' plan: Project X.", warning)
+
+        accounts.write({'plan_id': self.other_analytic_plan.id})
+        self.assertRecordValues(self.project_customer, [{
+            'account_id': False,
+            self.analytic_plan._column_name(): False,
+            self.other_analytic_plan._column_name(): self.analytic_account.id,
+        }])
+
     def test_mandatory_plan_timesheet_applicability(self):
+        # Plans without accounts are ignored
+        self.env['account.analytic.account'].create({'name': 'Analytic Account', 'plan_id': self.analytic_plan.id})
         self.env['account.analytic.applicability'].create({
             'business_domain': 'timesheet',
             'applicability': 'mandatory',
