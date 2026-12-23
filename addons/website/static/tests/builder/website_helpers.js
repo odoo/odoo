@@ -415,13 +415,13 @@ export async function setupWebsiteBuilder(
     await loadBundle("website.website_builder_assets");
     await animationFrame();
     if (openEditor) {
-        await openBuilderSidebar(editAssetsLoaded);
+        await openBuilderSidebar(editAssetsLoaded, translateMode);
     }
     return {
         getEditor: () => editor,
         getEditableContent: () => editableContent,
         openBuilderSidebar: async () => {
-            await openBuilderSidebar(editAssetsLoaded);
+            await openBuilderSidebar(editAssetsLoaded, translateMode);
             if (translateMode) {
                 iframe.contentDocument.documentElement.dataset.edit_translations = "1";
             }
@@ -430,11 +430,12 @@ export async function setupWebsiteBuilder(
     };
 }
 
-async function openBuilderSidebar(editAssetsLoaded) {
+async function openBuilderSidebar(editAssetsLoaded, translateMode) {
     // The next line allow us to await asynchronous fetches and cache them before it is used
     await Promise.all([
         getWebsiteSnippets(),
         loadBundle("html_editor.assets_image_cropper"),
+        translateMode && loadBundle("website.website_builder_translation_assets"),
     ]);
 
     await click(".o_website_btn_custo_primary");
