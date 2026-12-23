@@ -99,6 +99,7 @@ class TestMultiCompany(TestHrCommon):
         current_company = self.env['res.company'].create({'name': 'Scenic company'})
         other_company = self.env['res.company'].create({'name': 'Cringe company'})
 
+<<<<<<< 820fd4b94c4f20897ce21d9953eb61519ced18f1
         manager_user = mail_new_test_user(
             self.env, groups="hr.group_hr_user", login='manager_user',
             company_id=current_company.id, company_ids=current_company.ids,
@@ -148,3 +149,18 @@ class TestMultiCompany(TestHrCommon):
                 AccessError, msg="A user cannot access other employees if they are not in a selected company"
         ):
             emp_other_comp_b.check_access('read')
+||||||| ea8c422a8af4fec1ae192cac791f6e9afa0808e1
+        # user A should still read hr_presence_state even if he does not have access to the company of the employee
+        self.employee_b.with_user(self.user_a).with_company(self.company_a).hr_presence_state
+=======
+        # user A should still read hr_presence_state even if he does not have access to the company of the employee
+        self.employee_b.with_user(self.user_a).with_company(self.company_a).hr_presence_state
+
+    def test_company_change_warning(self):
+        """Changing the company shows a warning, but going back to the saved company does not."""
+        employee = self.env['hr.employee'].new({'company_id': self.company_b.id}, origin=self.employee_other_a)
+        self.assertTrue(employee._onchange_company_id())
+
+        employee.company_id = self.company_a
+        self.assertFalse(employee._onchange_company_id())
+>>>>>>> b6627467a3a2b7224195fc5f6e5e82146ca26f7e
