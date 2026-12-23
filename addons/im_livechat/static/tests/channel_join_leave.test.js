@@ -25,15 +25,29 @@ test("from the command palette", async () => {
             .search_read([["id", "=", serverState.groupLivechatId]])
             .map(({ id }) => id),
     });
-    pyEnv["im_livechat.channel"].create({ name: "HR", user_ids: [serverState.userId] });
+    const livechatChannelId = pyEnv["im_livechat.channel"].create({
+        name: "HR",
+        user_ids: [serverState.userId],
+    });
     await start();
+    await triggerHotkey("control+k");
+    await contains(".o_command", { text: "Leave HR" });
+    // simulate leaving the channel from another tab
+    pyEnv["im_livechat.channel"].action_quit(livechatChannelId);
+    await click(".o_command", { text: "Join HR" });
+    await contains(".o_notification", { text: "You joined HR." });
+    await contains(".o_command", { text: "HR", count: 0 });
     await triggerHotkey("control+k");
     await click(".o_command", { text: "Leave HR" });
     await contains(".o_notification", { text: "You left HR." });
     await contains(".o_command", { text: "HR", count: 0 });
     await triggerHotkey("control+k");
-    await click(".o_command", { text: "Join HR" });
-    await contains(".o_notification", { text: "You joined HR." });
+    await contains(".o_command", { text: "Join HR" });
+    pyEnv["bus.bus"]._sendone(serverState.userId, "mail.record/insert", {
+        "im_livechat.channel": [{ id: livechatChannelId, _DELETE: true }],
+    });
+    await contains(".o_command", { text: "Join HR", count: 0 });
+    await contains(".o_command_palette");
 });
 
 test("from chat window", livechatLastAgentLeaveFromChatWindow);

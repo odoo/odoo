@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from odoo.tests import new_test_user
 from odoo.exceptions import AccessError, ValidationError
+from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
 from odoo.addons.im_livechat.tests.test_get_operator import TestGetOperator
 from odoo.fields import Command, Datetime
@@ -24,6 +25,40 @@ class TestImLivechatChannel(TestImLivechatCommon, TestGetOperator):
         self.assertIn(bob_operator, self.livechat_channel.user_ids)
         self.livechat_channel.with_user(bob_operator).action_quit()
         self.assertNotIn(bob_operator, self.livechat_channel.user_ids)
+
+    def test_bus_notify_operators_on_create_write_unlink(self):
+        bob = new_test_user(
+            self.env, "bob_user", groups="base.group_user,im_livechat.im_livechat_group_user"
+        )
+        group_livechat_user = self.env.ref("im_livechat.im_livechat_group_user")
+        with self.assertBus(lambda: [
+            BusResult(group_livechat_user, "mail.record/insert", {
+                "im_livechat.channel": [{"id": channel.id, "name": "HR"}],
+            }),
+            BusResult(bob, "mail.record/insert", {
+                "im_livechat.channel": [{"id": channel.id, "are_you_inside": True, "name": "HR"}],
+            }),
+        ]):
+            channel = self.env["im_livechat.channel"].create({"name": "HR", "user_ids": bob.ids})
+        with self.assertBus(BusResult(bob, "mail.record/insert", {
+            "im_livechat.channel": [{"id": channel.id, "are_you_inside": False, "name": "HR"}],
+        })):
+            channel.user_ids = [Command.unlink(bob.id)]
+        joined_channel = self.env["im_livechat.channel"].create({"name": "IT", "user_ids": bob.ids})
+        with self.assertBus(BusResult(bob, "mail.record/insert", {
+            "im_livechat.channel": [{"id": channel.id, "are_you_inside": True, "name": "HR"}],
+        })):
+            (channel | joined_channel).user_ids = [Command.link(bob.id)]
+        with self.assertBus([]):
+            channel.write({"primary_color": "#000000", "user_ids": [Command.link(bob.id)]})
+        with self.assertBus(BusResult(group_livechat_user, "mail.record/insert", {
+            "im_livechat.channel": [{"id": channel.id, "name": "Sales"}],
+        })):
+            channel.name = "Sales"
+        with self.assertBus(BusResult(group_livechat_user, "mail.record/insert", {
+            "im_livechat.channel": [{"id": channel.id, "_DELETE": True}],
+        })):
+            channel.unlink()
 
     def test_leave_livechat_channels_when_operator_access_revoked(self):
         bob_operator = new_test_user(

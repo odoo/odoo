@@ -1,17 +1,25 @@
 import { Component, t, useProps } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { highlightText } from "@web/core/utils/html";
 
 class LivechatChannelCommand extends Component {
     static template = "im_livechat.LivechatChannelCommand";
     props = useProps({
+        channel: t.object(),
         executeCommand: t.function(),
-        icon: t.string(),
-        iconClass: t.string(),
         name: t.string(),
         searchValue: t.string(),
         slots: t.object(),
     });
+
+    highlightedTitle() {
+        return highlightText(
+            this.props.searchValue,
+            this.props.channel.joinLeaveTitle(),
+            "fw-bolder text-primary"
+        );
+    }
 }
 
 registry.category("command_provider").add("im_livechat.channel_join_leave", {
@@ -41,13 +49,14 @@ registry.category("command_provider").add("im_livechat.channel_join_leave", {
                 return c1.id - c2.id;
             })
             .map((c) => ({
-                action: c.are_you_inside ? c.leave.bind(c) : c.join.bind(c),
-                Component: LivechatChannelCommand,
-                name: c.are_you_inside ? c.leaveTitle : c.joinTitle,
-                props: {
-                    icon: c.are_you_inside ? "logout" : "login",
-                    iconClass: c.are_you_inside ? "text-danger" : "text-success",
+                action: () => {
+                    if (c.exists()) {
+                        return c.are_you_inside ? c.leave() : c.join();
+                    }
                 },
+                Component: LivechatChannelCommand,
+                name: c.joinLeaveTitle(),
+                props: { channel: c },
             }));
     },
 });
