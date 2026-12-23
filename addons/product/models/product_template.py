@@ -1234,6 +1234,27 @@ class ProductTemplate(models.Model):
         self.env.invalidate_all()
         return True
 
+    def replace_variant_with_original_product(self, attributes):
+        """ Delete or archive the product variant with attributes and moves
+        attribute to the product original variant containing moves history,
+        quants, lots,... """
+        self.ensure_one()
+        old_variant = self.with_context(active_test=False).product_variant_ids.filtered(
+            lambda p: not p.active and not p.product_template_attribute_value_ids,
+        )
+        if not old_variant:
+            return False
+        combination = self.attribute_line_ids.product_template_value_ids.filtered(
+            lambda ptav: attributes.get(str(ptav.attribute_line_id.attribute_id.id), 0) == ptav.product_attribute_value_id.id,
+        )
+        new_variant = self._get_variant_for_combination(combination)
+        if not new_variant:
+            raise UserError(_("The requested variant does not exists."))
+        new_variant._unlink_or_archive()
+        old_variant.active = True
+        old_variant.product_template_attribute_value_ids = combination
+        return True
+
     def _prepare_variant_values(self, combination):
         self.ensure_one()
         return {
