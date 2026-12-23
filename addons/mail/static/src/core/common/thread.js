@@ -14,6 +14,7 @@ import {
     computed,
     onMounted,
     onPatched,
+    onWillUnmount,
     proxy,
     signal,
     STATUS,
@@ -264,6 +265,7 @@ export class Thread extends Component {
                 this.fetchInitialMessages();
             }
         });
+        onWillUnmount(() => this.props.thread.unloadOlderMessages());
         useOnChange(
             () => [this.props.thread, this.isFocused()],
             function onChangeIsFocused(thread, isFocused) {

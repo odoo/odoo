@@ -6,10 +6,12 @@ import {
     dragenterFiles,
     isInViewportOf,
     listenStoreFetch,
+    onRpcBefore,
     openDiscuss,
     openFormView,
     openMessagingMenu,
     scroll,
+    setupChatHub,
     start,
     startServer,
     waitStoreFetch,
@@ -48,6 +50,7 @@ import {
     Command,
     contains,
     getService,
+    makeServerError,
     MockServer,
     onRpc,
     serverState,
@@ -60,6 +63,33 @@ import { range } from "@web/core/utils/numbers";
 
 describe.current.tags("desktop");
 defineMailModels();
+
+/**
+ * Create a channel whose messages (`message 0`, `message 1`...) are all read by the current user.
+ *
+ * @param {Object} pyEnv
+ * @param {number} messageCount
+ * @param {Object} [channelValues]
+ * @returns {number} id of the channel
+ */
+function createReadChannel(pyEnv, messageCount, channelValues) {
+    const channelId = pyEnv["discuss.channel"].create({ name: "General", ...channelValues });
+    const messageIds = pyEnv["mail.message"].create(
+        range(messageCount).map((i) => ({
+            body: `message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        }))
+    );
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: messageIds.at(-1) + 1,
+    });
+    return channelId;
+}
 
 test("messages still render when thread is reloaded twice in a row", async () => {
     // Two reloads in quick succession (e.g. overlapping jumps to present) must
@@ -178,6 +208,162 @@ test("load more messages from channel (auto-load on scroll)", async () => {
     await mailContains(".o-mail-Message:has(:text('30'))", {
         after: [".o-mail-Message:has(:text('29'))"],
     });
+});
+
+test("older messages are unloaded when leaving a channel at the bottom", async () => {
+    const pyEnv = await startServer();
+    const channelId = createReadChannel(pyEnv, 91);
+    const otherChannelId = pyEnv["discuss.channel"].create({ name: "Other" });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(30)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(60)");
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(90)");
+    const store = getService("mail.store");
+    const thread = store["mail.thread"].get({ model: "discuss.channel", id: channelId });
+    const transientMessage = store["mail.message"].insert({
+        id: thread.messages[0].id + 0.01,
+        body: "transient",
+        is_transient: true,
+        thread,
+    });
+    thread.messages.splice(1, 0, transientMessage);
+    thread.transientMessages.push(transientMessage);
+    await waitFor(".o-mail-Message:count(91)");
+    await scroll(".o-mail-Thread", "bottom");
+    await openDiscuss(otherChannelId);
+    await waitForNone(".o-mail-Message");
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(60)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(90)");
+    await mailContains(".o-mail-Message:has(:text('message 31'))", {
+        after: [".o-mail-Message:has(:text('message 30'))"],
+    });
+});
+
+test("own post unloads older messages but keeps the ones that failed to post", async () => {
+    const pyEnv = await startServer();
+    const channelId = createReadChannel(pyEnv, 90);
+    onRpcBefore("/mail/message/post", (args) => {
+        if (args.post_data.body.includes("failed")) {
+            throw makeServerError({ message: "Error message" });
+        }
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(30)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(60)");
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(90)");
+    await scroll(".o-mail-Thread", "bottom");
+    await insertTextInComposer(".o-mail-Composer", "failed");
+    await press("Enter");
+    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:has(:text('failed')) button[title*='Click to retry']");
+    const store = getService("mail.store");
+    store.FETCH_LIMIT = 15;
+    const thread = store["mail.thread"].get({ model: "discuss.channel", id: channelId });
+    for (let i = 0; i < 2 * store.FETCH_LIMIT; i++) {
+        await thread.post(`new ${i}`);
+        await waitFor(`.o-mail-Message:has(:text('new ${i}'))`);
+    }
+    await waitFor(".o-mail-Message:count(31)");
+    await waitFor(".o-mail-Message:first:has(:text('failed')) button[title*='Click to retry']");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(46)");
+    await mailContains(".o-mail-Message:has(:text('failed'))", {
+        after: [".o-mail-Message:has(:text('message 89'))"],
+        before: [".o-mail-Message:has(:text('new 0'))"],
+    });
+});
+
+test("older messages are not unloaded while older messages are loading", async () => {
+    const pyEnv = await startServer();
+    const userId = pyEnv["res.users"].create({ name: "Bob" });
+    const partnerId = pyEnv["res.partner"].create({ name: "Bob", user_ids: [userId] });
+    const channelId = createReadChannel(pyEnv, 92, {
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+    });
+    let fetchDeferred;
+    patch(ThreadModel.prototype, {
+        async fetchMessagesData() {
+            await fetchDeferred?.promise;
+            return super.fetchMessagesData(...arguments);
+        },
+    });
+    const receiveMessage = () =>
+        withUser(userId, () =>
+            rpc("/mail/message/post", {
+                post_data: { body: "hello", message_type: "comment" },
+                thread_id: channelId,
+                thread_model: "discuss.channel",
+            })
+        );
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(30)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    await scroll(".o-mail-Thread", 0);
+    await waitFor(".o-mail-Message:count(60)");
+    fetchDeferred = Promise.withResolvers();
+    await scroll(".o-mail-Thread", 0);
+    await scroll(".o-mail-Thread", "bottom");
+    receiveMessage();
+    await waitFor(".o-mail-Message:count(61)");
+    fetchDeferred.resolve();
+    await waitFor(".o-mail-Message:count(91)");
+    await mailContains(".o-mail-Thread", { scroll: "bottom" });
+    receiveMessage();
+    await waitFor(".o-mail-Message:count(60)");
+    await waitFor(".o-mail-Message:has(:text('hello')):count(2)");
+});
+
+test("channel opens at the first unread message when it was unloaded", async () => {
+    const pyEnv = await startServer();
+    const userId = pyEnv["res.users"].create({ name: "Bob" });
+    const partnerId = pyEnv["res.partner"].create({ name: "Bob", user_ids: [userId] });
+    const channelId = createReadChannel(pyEnv, 20, {
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+    });
+    // Message ids are shared by all records: here, the first unread id is in another thread.
+    pyEnv["mail.message"].create({ body: "other", model: "res.partner", res_id: partnerId });
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await waitFor(".o-mail-ChatWindow .o-mail-Message:count(20)");
+    await mailContains(".o-mail-ChatWindow .o-mail-Thread", { scroll: "bottom" });
+    await click(".o-mail-ChatWindow-header");
+    await waitFor(".o-mail-ChatBubble");
+    const store = getService("mail.store");
+    store.FETCH_LIMIT = 10;
+    const thread = store["mail.thread"].get({ model: "discuss.channel", id: channelId });
+    for (let i = 0; i < 40; i++) {
+        await withUser(userId, () =>
+            rpc("/mail/message/post", {
+                post_data: { body: `unread ${i}`, message_type: "comment" },
+                thread_id: channelId,
+                thread_model: "discuss.channel",
+            })
+        );
+    }
+    await waitUntil(() => thread.messages.at(-1).body.toString().includes("unread 39"));
+    expect(thread.messages).toHaveLength(20);
+    await click(".o-mail-ChatBubble");
+    await mailContains(".o-mail-Thread-newMessage + .o-mail-Message:has(:text('unread 0'))");
+    await isInViewportOf(".o-mail-Message:has(:text('unread 0'))", ".o-mail-Thread");
 });
 
 test("load more messages again only once the loaded ones are rendered", async () => {
