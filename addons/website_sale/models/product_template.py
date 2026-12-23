@@ -1775,17 +1775,16 @@ class ProductTemplate(models.Model):
         currency = website.currency_id
         for template in self:
             price_vals = products_prices.get(template.id, {})
-            price = price_vals.get("price_reduce", template.list_price)
-            list_price = price_vals.get("base_price", price)
             tracking_data = {
                 "item_id": str(template.default_code or template.id),
                 "item_name": template.with_context(display_default_code=False).display_name,
                 "item_category": template.categ_id.name,
                 "item_list_name": item_list_name,
-                "price": price,
             }
-            if discount := currency.round(list_price - price):
-                tracking_data["discount"] = discount
+            if (price := price_vals.get("price_reduce")) is not None:
+                tracking_data["price"] = price
+                if discount := currency.round(price_vals.get("base_price", price) - price):
+                    tracking_data["discount"] = discount
             result[template.id] = tracking_data
         return result
 

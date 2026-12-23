@@ -56,10 +56,11 @@
                 <t t-else="">
                     <t t-set="template_price_vals" t-value="get_product_prices(product)"/>
                     <div class="product_price" aria-label="Price information">
-                        <t t-set="hide_price" t-value="(
-                            website.currency_id.is_zero(template_price_vals['price_reduce'])
-                            and website.prevent_sale
-                            and website._prevent_product_sale(product, True)
+                        <t t-set="hide_price" t-value="template_price_vals.get('price_reduce') is None or (
+                            website.prevent_sale_for == 'zero_price'
+                            and website._prevent_product_sale(
+                                product, website.currency_id.is_zero(template_price_vals['price_reduce'])
+                            )
                         )"/>
                         <t t-if="not hide_price">
                             <span
@@ -223,8 +224,8 @@
     <t name="buttons_container">
         <div class="o_wsale_product_action_row">
             <t
-                t-if="product._website_show_quick_add(
-                    price=template_price_vals and template_price_vals['price_reduce']
+                t-if="not hide_price and product._website_show_quick_add(
+                    price=template_price_vals['price_reduce']
                 )"
                 t-call="website_sale.product_tile_element_visibility"
                 visible_element_class.f="o_wsale_products_opt_has_cta"
@@ -243,11 +244,7 @@
                     <span class="o_label small ms-1">Add to Cart</span>
                 </button>
             </t>
-            <t
-                t-elif="website._prevent_product_sale(
-                    product, website.currency_id.is_zero(template_price_vals['price_reduce'])
-                )"
-            >
+            <t t-elif="hide_price or website._prevent_product_sale(product, False)">
                 <a
                     title="Contact us"
                     aria-label="Contact us"
