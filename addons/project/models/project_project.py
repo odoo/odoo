@@ -192,7 +192,7 @@ class ProjectProject(models.Model):
     duration_tracking = fields.Json(groups="project.group_project_stages")
     rotting_days = fields.Integer(groups="project.group_project_stages")
     is_rotting = fields.Boolean(groups="project.group_project_stages")
-    date_last_stage_update = fields.Datetime(string='Last Stage Update', index=True, default=fields.Datetime.now)
+    date_last_stage_update = fields.Datetime(string='Last Stage Update', index=True, default=fields.Datetime.now, copy=False, readonly=True)
 
     update_ids = fields.One2many('project.update', 'project_id', export_string_translation=False)
     update_count = fields.Integer(compute='_compute_total_update_ids', export_string_translation=False)
