@@ -623,6 +623,25 @@ class Ewaybill(models.Model):
             ewaybill_json["subSupplyDesc"] = self.type_description
         return ewaybill_json
 
+    def _get_transportation_details(self):
+        """Return the transportation details that apply to the selected mode,
+        keyed as in the e-waybill JSON.
+
+        The form hides the vehicle details unless the mode is road or ship, and
+        the transport document details when no mode is set, but the values
+        typed before the mode changed stay stored. Hidden values are returned
+        as False so they never reach the e-waybill.
+        """
+        self.ensure_one()
+        has_vehicle = self.mode in ('1', '4')
+        doc_date = self.mode and self.transportation_doc_date
+        return {
+            "transDocNo": self.mode and self.transportation_doc_no,
+            "transDocDate": doc_date and doc_date.strftime("%d/%m/%Y"),
+            "vehicleNo": has_vehicle and self.vehicle_no,
+            "vehicleType": has_vehicle and self.vehicle_type,
+        }
+
     def _prepare_ewaybill_transportation_json_payload(self):
         # only pass transporter details when value is exist
         return dict(
@@ -630,10 +649,7 @@ class Ewaybill(models.Model):
                 "transporterId": self.transporter_id.vat,
                 "transporterName": self.transporter_id.name,
                 "transMode": self.mode,
-                "transDocNo": self.transportation_doc_no,
-                "transDocDate": self.transportation_doc_date and self.transportation_doc_date.strftime("%d/%m/%Y"),
-                "vehicleNo": self.vehicle_no,
-                "vehicleType": self.vehicle_type,
+                **self._get_transportation_details(),
             }.items())
         )
 
