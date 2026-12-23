@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import math
 import random
 
 from datetime import datetime
@@ -11,7 +12,10 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command
 from odoo.http import request
 from odoo.osv import expression
-from odoo.tools import float_is_zero
+from odoo.tools import float_is_zero, formatLang
+
+# Significant digits a float (quantities, amounts) can hold without losing precision.
+CART_MAX_DIGITS = 15
 
 
 class SaleOrder(models.Model):
@@ -346,6 +350,15 @@ class SaleOrder(models.Model):
             else:
                 quantity = add_qty or 0
 
+        # Floats only hold ~15 significant digits: larger quantities are stored
+        # rounded (or can't be converted at all) and give wrong amounts.
+        uom_digits = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        max_qty = 10 ** (CART_MAX_DIGITS - uom_digits) - 1
+        limit_warning = ''
+        if quantity > max_qty:
+            quantity = max_qty
+            limit_warning = self._get_cart_quantity_limit_warning(max_qty)
+
         if quantity > 0:
             quantity, warning = self._verify_updated_quantity(
                 order_line,
@@ -357,8 +370,20 @@ class SaleOrder(models.Model):
             # If the line will be removed anyway, there is no need to verify
             # the requested quantity update.
             warning = ''
+        warning = warning or limit_warning
 
         order_line = self._cart_update_order_line(product_id, quantity, order_line, **kwargs)
+
+        # The amounts must fit in the same 15 digits; the unit price (pricelist,
+        # taxes) is only known once the line exists.
+        if order_line:
+            max_qty = self._get_cart_line_max_quantity(order_line)
+            if quantity > max_qty:
+                quantity = max_qty
+                order_line = self._cart_update_order_line(
+                    product_id, quantity, order_line, **kwargs
+                )
+                warning = self._get_cart_quantity_limit_warning(max_qty)
 
         if (
             order_line
@@ -456,6 +481,28 @@ class SaleOrder(models.Model):
     # hook to be overridden
     def _verify_updated_quantity(self, order_line, product_id, new_qty, **kwargs):
         return new_qty, ''
+
+    def _get_cart_line_max_quantity(self, order_line):
+        """Return the highest quantity `order_line` can have while the order total
+        keeps within CART_MAX_DIGITS significant digits."""
+        self.ensure_one()
+        if order_line.product_uom_qty <= 0:
+            return order_line.product_uom_qty
+        unit_total = order_line.price_total / order_line.product_uom_qty
+        if unit_total <= 0:
+            # Free products and discounts can't make the total overflow.
+            return order_line.product_uom_qty
+        max_total = 10 ** (CART_MAX_DIGITS - self.currency_id.decimal_places)
+        other_lines_total = self.amount_total - order_line.price_total
+        return max(math.floor((max_total - other_lines_total) / unit_total) - 1, 0)
+
+    def _get_cart_quantity_limit_warning(self, max_qty):
+        if max_qty <= 0:
+            return _("Your cart total is too high to add this product.")
+        return _(
+            "You can order at most %(max_qty)s units of this product.",
+            max_qty=formatLang(self.env, max_qty, digits=0),
+        )
 
     def _prepare_order_line_values(
         self, product_id, quantity, linked_line_id=False,
