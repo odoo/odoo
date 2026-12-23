@@ -27,6 +27,7 @@ class TestProjectRecurrenceAvailability(BaseCommon):
             'repeat_interval': 1,
             'repeat_unit': 'day',
             'repeat_type': 'forever',
+            'child_ids': [Command.create({'name': 'Subtask', 'user_ids': [Command.set(cls.bob.ids)]})],
         })
 
     def _close_occurrences(self, count):
@@ -59,6 +60,11 @@ class TestProjectRecurrenceAvailability(BaseCommon):
             "An assignee on time off is left out (Alice on Wed-Thu, Bob on Thu), the occurrence is "
             "unassigned when they all are (Thu), and they are assigned again once back (Fri). "
             "The public holiday (Tue) changes nothing.",
+        )
+        self.assertEqual(
+            [sorted(occurrence.child_ids.user_ids.mapped('name')) for occurrence in occurrences],
+            [['Bob'], ['Alice', 'Bob'], ['Bob'], [], ['Alice', 'Bob']],
+            "The subtask of each new occurrence gets the assignees of its parent",
         )
 
         occurrences[-1].user_ids = self.alice

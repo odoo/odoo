@@ -147,10 +147,11 @@ class ProjectTaskRecurrence(models.Model):
         ):
             recurrence = recurrence_by_task[task]
             fields_to_postpone.pop('id', None)
+            list_child_values = self._create_next_occurrences_values({child: recurrence for child in task.child_ids})
             create_values = {
                 'priority': '0',
                 'stage_id': task.sudo().project_id.type_ids[0].id if task.sudo().project_id.type_ids else task.stage_id.id,
-                'child_ids': [Command.create(vals) for vals in self._create_next_occurrences_values({child: recurrence for child in task.child_ids})]
+                'child_ids': [Command.create(vals) for vals in list_child_values],
             }
             create_values.update({
                 field: value[0] if isinstance(value, tuple) else value
@@ -169,6 +170,9 @@ class ProjectTaskRecurrence(models.Model):
                     create_values.get('date_deadline'),
                     leaves_per_resource,
                     calendars_per_resource)
+                # the subtasks get the assignees of the new task
+                for child_values in list_child_values:
+                    child_values['user_ids'] = list(copy_data['user_ids'])
 
             copy_data.update(create_values)
             list_create_values.append(copy_data)
