@@ -13,6 +13,9 @@ import { BaseOptionComponent } from "@html_builder/core/utils";
 import { forwardToThumbnail } from "@html_builder/utils/utils_css";
 import { uuid } from "@web/core/utils/strings";
 
+// Media that can be an item of a gallery
+const GALLERY_MEDIA_SELECTOR = "img, span.fa.object-fit-cover, div.media_iframe_video";
+
 /**
  * @typedef { Object } ImageGalleryOptionShared
  * @property { ImageGalleryOption['getColumns'] } getColumns
@@ -58,6 +61,15 @@ class ImageGalleryOption extends Plugin {
         on_will_remove_handlers: this.onWillRemove.bind(this),
         on_removed_handlers: this.onRemoved.bind(this),
         on_replaced_media_handlers: ({ newMediaEl }) => this.updateCarouselThumbnail(newMediaEl),
+        // Give the new media the position of the replaced one in the gallery,
+        // because the media dialog does not copy the "data-index".
+        on_media_dialog_saved_handlers: (elements, { node }) => {
+            if (node?.closest?.(".s_image_gallery") && node.dataset.index) {
+                for (const el of elements) {
+                    el.dataset.index = node.dataset.index;
+                }
+            }
+        },
         on_image_updated_handlers: ({ imageEl }) => this.updateCarouselThumbnail(imageEl),
         on_image_saved_handlers: ({ imageEl }) => this.updateCarouselThumbnail(imageEl),
         on_snippet_dropped_handlers: ({ snippetEl }) => {
@@ -164,7 +176,9 @@ class ImageGalleryOption extends Plugin {
                 updateCarouselIndicators(carouselEl, newPosition);
 
                 // Activate the active image.
-                const activeImageEl = galleryEl.querySelector(".carousel-item.active img");
+                const activeImageEl = this.getImageElement(
+                    galleryEl.querySelector(".carousel-item.active")
+                );
                 this.dependencies.builderOptions.setNextTarget(activeImageEl);
             }
         }
@@ -222,7 +236,7 @@ class ImageGalleryOption extends Plugin {
             let min = Infinity;
             let smallestColEl;
             for (const colEl of columns) {
-                const imagesInCol = colEl.querySelectorAll("img");
+                const imagesInCol = colEl.querySelectorAll(GALLERY_MEDIA_SELECTOR);
                 const lastImageRect =
                     imagesInCol.length &&
                     imagesInCol[imagesInCol.length - 1].getBoundingClientRect();
@@ -312,12 +326,18 @@ class ImageGalleryOption extends Plugin {
             carouselEl.removeEventListener("slid.bs.carousel", this.onCarouselSlid);
         }
         container.replaceChildren(slideshowEl);
-        slideshowEl.querySelectorAll("img").forEach((img, index) => {
-            img.setAttribute("data-index", index);
-            if (imagesData[index]?.linkEl) {
-                const linkEl = imagesData[index].linkEl.cloneNode(false);
-                img.before(linkEl);
-                linkEl.append(img);
+        slideshowEl.querySelectorAll(".carousel-item").forEach((slideEl, index) => {
+            const { imgEl: mediaEl, linkEl } = imagesData[index];
+            let itemEl = slideEl.firstElementChild;
+            if (mediaEl.tagName !== "IMG") {
+                itemEl.replaceWith(mediaEl);
+                itemEl = mediaEl;
+            }
+            itemEl.setAttribute("data-index", index);
+            if (linkEl) {
+                const newLinkEl = linkEl.cloneNode(false);
+                itemEl.before(newLinkEl);
+                newLinkEl.append(itemEl);
             }
         });
         if (images.length) {
@@ -335,7 +355,9 @@ class ImageGalleryOption extends Plugin {
 
     onCarouselSlid(ev) {
         // When the carousel slides, update the builder options to select the active image
-        const activeImageEl = ev.target.querySelector(".carousel-item.active img");
+        const activeImageEl = this.getImageElement(
+            ev.target.querySelector(".carousel-item.active")
+        );
         this.dependencies.builderOptions.updateContainers(activeImageEl);
     }
 
@@ -395,13 +417,15 @@ class ImageGalleryOption extends Plugin {
             // and not correctly loaded from cache, we use a clone of the
             // image to force the loading.
             const newImg = image.cloneNode(true);
-            const imgEl = newImg.tagName === "IMG" ? newImg : newImg.querySelector(":scope > img");
-            imgEl.loading = "eager";
-            imgLoaded.push(
-                imgEl.decode().then(() => {
-                    imgEl.loading = "lazy";
-                })
-            );
+            const imgEl = this.getImageElement(newImg);
+            if (imgEl.tagName === "IMG") {
+                imgEl.loading = "eager";
+                imgLoaded.push(
+                    imgEl.decode().then(() => {
+                        imgEl.loading = "lazy";
+                    })
+                );
+            }
             if (currentContainers.at(-1)?.element === image) {
                 imageToSelect = newImg;
             }
@@ -430,7 +454,7 @@ class ImageGalleryOption extends Plugin {
     }
 
     getImages(currentContainer) {
-        const imgs = currentContainer.querySelectorAll("img");
+        const imgs = currentContainer.querySelectorAll(GALLERY_MEDIA_SELECTOR);
         return [...imgs].sort((imgA, imgB) => this.getIndex(imgA) - this.getIndex(imgB));
     }
 
@@ -473,16 +497,15 @@ class ImageGalleryOption extends Plugin {
     }
 
     onImageCloned(cloneEl) {
-        if (!cloneEl.matches(".s_image_gallery img")) {
+        const galleryEl = cloneEl.closest(".s_image_gallery");
+        if (!galleryEl || !cloneEl.matches(GALLERY_MEDIA_SELECTOR)) {
             return;
         }
-        const galleryEl = cloneEl.closest(".s_image_gallery");
-
         // If the original image is in a link, the copy was inserted in that
         // same link. Take the copy out of it and put it in a duplicate of
         // the link, so each image has its own link.
         const linkEl = cloneEl.parentElement;
-        if (linkEl.tagName === "A" && linkEl.querySelectorAll("img").length > 1) {
+        if (linkEl.tagName === "A" && linkEl.querySelectorAll(GALLERY_MEDIA_SELECTOR).length > 1) {
             const newLinkEl = linkEl.cloneNode(false);
             linkEl.after(newLinkEl);
             newLinkEl.append(cloneEl);
@@ -499,7 +522,7 @@ class ImageGalleryOption extends Plugin {
     }
 
     getImageElement(el) {
-        return el.tagName === "IMG" ? el : el.querySelector("img");
+        return el.matches(GALLERY_MEDIA_SELECTOR) ? el : el.querySelector(GALLERY_MEDIA_SELECTOR);
     }
 
     getContentEditableEls(rootEl) {
