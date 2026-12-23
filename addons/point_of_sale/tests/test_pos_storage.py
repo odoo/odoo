@@ -236,7 +236,9 @@ const expectError = (fn, code) => {
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox", `tables: ${tables()}`);
+    check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
+        `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
     db.exec("INSERT INTO meta VALUES ('cursor', '42')");
     check(!prepareSchema(db).reset, "reset at the same version");
@@ -279,12 +281,19 @@ const expectError = (fn, code) => {
     expectError(() => syncModelTable(db, { name: "res.partner", key: "name", fields: {} }), "bad_request");
     check(tables().includes("meta"), "meta dropped");
 
-    // Another version (older or newer): everything is dropped and created again
+    // Another version (older or newer): the copy of the server is dropped and created again,
+    // what waits to be sent is kept (tables keyed by uuid: the orders, the outbox)
+    db.exec("INSERT INTO pos_order VALUES ('order-1')");
+    db.exec("INSERT INTO outbox (uuid, position, type, model) VALUES ('call-1', 1, 'create', 'res.partner')");
     result = prepareSchema(db, { version: SCHEMA_VERSION + 1, tables: ["CREATE TABLE meta2 (key TEXT)"] });
     check(result.reset && result.previousVersion === SCHEMA_VERSION, `bump: ${JSON.stringify(result)}`);
-    check(tables().join() === "meta2", `tables after bump: ${tables()}`);
+    check(result.kept.sort().join() === "outbox,pos_order", `kept: ${result.kept}`);
+    check(tables().join() === "meta2,outbox,pos_order", `tables after bump: ${tables()}`);
+    check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
+    check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,pos_order", `back: ${tables()}`);
+    check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
     let failed = false;
@@ -295,14 +304,12 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,pos_order", `tables after a failure: ${tables()}`);
 
-    // Data still to send: no reset
-    expectError(
-        () => prepareSchema(db, { version: 99, hasPendingData: () => true }),
-        "pending_data"
-    );
-    check(tables().join() === "meta", "reset with pending data");
+    // "Reload Data": everything goes, at the same version, what waits to be sent included
+    result = prepareSchema(db, { clear: true });
+    check(result.reset && !result.kept.length && !tables().includes("pos_order"), `clear: ${tables()}`);
+    check(db.selectValue("SELECT count(*) FROM outbox") === 0, "outbox left by a clear");
 
     db.close();
     console.log("test successful");
@@ -411,6 +418,11 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         """ An order in progress, with its selected line, comes back after a reload """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextOrderSurvivesReloadTour', login='pos_user')
+
+    def test_new_engine_reload_data(self):
+        """ "Reload Data" empties the local database: the order in progress does not come back """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextReloadDataTour', login='pos_user')
 
     def test_new_engine_server_cache(self):
         """ The server data is kept: the PoS starts again from it, online and offline """

@@ -7,23 +7,43 @@
  *   fields the server announces, as the ORM does with PostgreSQL. A new field adds its
  *   column, a field gone leaves its column unused: a change of the Odoo models never needs
  *   a migration, nor a new SCHEMA_VERSION.
- * - our own tables (meta, then the outbox, the full-text search...): any change of them
+ * - our own tables (meta, the outbox, then the full-text search...): any change of them
  *   bumps SCHEMA_VERSION.
  *
  * There are no migration scripts: the database is a copy of the server, except what waits
- * to be sent. A database of another version is dropped and created again, and the PoS
- * reloads its data from the server. What waits to be sent (the outbox, step 4) is kept in the
- * format of the server, so that any version can still send it first.
+ * to be sent. At another version, the copy of the server is dropped and created again, and
+ * the PoS reloads it from the server. What waits to be sent is always kept: the tables keyed
+ * by uuid, i.e. the records created by the register (orders, their lines and payments...)
+ * and the outbox. Their shape never changes: the tables of the orders only gain columns,
+ * and the outbox keeps the calls in the format of the server.
  */
 import { StorageError } from "../protocol/errors.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
     // Settings of the register (not used yet)
     "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)",
+    // The calls to the server made offline, replayed in order once back online. Kept by a
+    // reset: it already exists then
+    `CREATE TABLE IF NOT EXISTS outbox (
+        uuid TEXT PRIMARY KEY,
+        position INTEGER NOT NULL,
+        date TEXT,
+        try INTEGER,
+        type TEXT,
+        model TEXT,
+        method TEXT,
+        ids TEXT,
+        "values" TEXT,
+        args TEXT,
+        kwargs TEXT,
+        fields TEXT,
+        options TEXT,
+        queue INTEGER
+    )`,
 ];
 
 /**
@@ -44,48 +64,54 @@ const COLUMN_TYPES = {
 // Table and column names are written into the SQL, they cannot be bound: only plain names
 const NAME = /^[a-z_][a-z0-9_]*$/;
 
+/** Whether a reset keeps a table: what waits to be sent, keyed by uuid (see above) */
+function keepsTable(db, name) {
+    const key = db.selectValue("SELECT name FROM pragma_table_info(?) WHERE pk = 1", [name]);
+    return key === "uuid";
+}
+
 /**
- * Brings the database to `version`: an empty database is created, a database of another
- * version (older or newer) is dropped and created again.
+ * Brings the database to `version`: an empty database is created. At another version (older
+ * or newer), the copy of the server is dropped and created again, what waits to be sent is
+ * kept (see keepsTable).
  *
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
  * @param {Object} [options] for tests: another shape than the current one
  * @param {number} [options.version=SCHEMA_VERSION]
  * @param {string[]} [options.tables=FIXED_TABLES]
- * @param {(db: Object) => boolean} [options.hasPendingData] whether something waits to be
- *     sent to the server (the outbox, from step 4)
- * @returns {{ version: number, previousVersion: number, reset: boolean }} `reset` when the
- *     tables were created again: the PoS has to reload its data from the server
+ * @param {boolean} [options.clear=false] drops everything, at any version, also what waits to
+ *     be sent (the "Reload Data" of the PoS)
+ * @returns {{ version: number, previousVersion: number, reset: boolean, kept: string[] }}
+ *     `reset` when the copy of the server was dropped: the PoS has to reload it from the
+ *     server; `kept`: the tables kept by the reset
  */
 export function prepareSchema(
     db,
-    { version = SCHEMA_VERSION, tables = FIXED_TABLES, hasPendingData = () => false } = {}
+    { version = SCHEMA_VERSION, tables = FIXED_TABLES, clear = false } = {}
 ) {
     const previousVersion = db.selectValue("PRAGMA user_version");
-    if (previousVersion === version) {
-        return { version, previousVersion, reset: false };
+    if (previousVersion === version && !clear) {
+        return { version, previousVersion, reset: false, kept: [] };
     }
-    if (previousVersion !== 0 && hasPendingData(db)) {
-        // From step 4, the outbox is sent first, then the database is reset
-        throw new StorageError(
-            "pending_data",
-            `The local database (version ${previousVersion}) still holds data to send to the server`
-        );
-    }
+    const kept = [];
     // One transaction: if anything fails, the database stays as it was, version included
     db.transaction(() => {
         const names = db.selectValues(
             "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
         );
         for (const name of names) {
-            db.exec(`DROP TABLE IF EXISTS "${name}"`);
+            if (!clear && keepsTable(db, name)) {
+                kept.push(name);
+            } else {
+                db.exec(`DROP TABLE IF EXISTS "${name}"`);
+            }
         }
         for (const sql of tables) {
             db.exec(sql);
         }
         db.exec(`PRAGMA user_version = ${Number(version)}`);
     });
-    return { version, previousVersion, reset: true };
+    return { version, previousVersion, reset: true, kept };
 }
 
 /**
