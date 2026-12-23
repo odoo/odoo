@@ -188,6 +188,11 @@ class TestConfiguratorPreview(odoo.tests.HttpCase):
 
         cls.classPatch(WebsiteModel, '_get_configurator_theme_preview_url', preview_url_mocked)
         cls.classPatch(WebsiteController, '_load_configurator_preview_html', lambda controller, url: cls.PREVIEW_HTML)
+        # Nor the style sheet compiled next to it.
+        cls.classPatch(
+            WebsiteController, '_apply_configurator_preview_css',
+            lambda controller, final_html, preview_url, palette_map, is_dark: final_html,
+        )
 
     def _preview(self, **params):
         params.setdefault('theme_name', 'theme_default')
