@@ -39,6 +39,9 @@ class CalendarEvent(models.Model):
     def create(self, vals_list):
         events = super().create(vals_list)
         for event in events:
+            # Only the base event of a recurrence should be logged on the opportunity.
+            if event.recurrence_id and event != event.recurrence_id.base_event_id:
+                continue
             if event.opportunity_id and not event.meeting_activity_ids:
                 event.opportunity_id.log_meeting(event)
         return events
