@@ -1,4 +1,3 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { Component, computed, proxy, signal, t, useOnChange, useProps } from "@odoo/owl";
 import { KeepLast } from "@web/core/utils/concurrency";
 import { useTabsKeyboardNavigation } from "@web/core/navigation/navigation";
@@ -89,12 +88,17 @@ export class Notebook extends Component {
                     )
                 ),
         });
-        useLayoutEffect(
-            () => {
-                this.props.onPageUpdate(this.state.currentPage);
-                this.activePane()?.classList.add("show");
-            },
-            () => [this.state.currentPage]
+        useOnChange(
+            () => [this.state.currentPage],
+            (currentPage) => {
+                this.props.onPageUpdate(currentPage);
+            }
+        );
+        useOnChange(
+            () => [this.activePane(), this.state.currentPage],
+            (activePane) => {
+                activePane?.classList.add("show");
+            }
         );
         // the default page changed: always activate it
         useOnChange(
