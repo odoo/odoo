@@ -182,13 +182,29 @@ export class GeneratePrinterData {
         return generateQRCodeDataUrl(value);
     }
 
+    generateComboLineStrings(comboParent) {
+        return comboParent.combo_line_ids.map((childLine) => {
+            const childLineName = `${childLine.qty} ${childLine.full_product_name}`;
+            return childLine.customer_note
+                ? `${childLineName}${_t("(Note: %s)", childLine.customer_note)}`
+                : childLineName;
+        });
+    }
+
     generateLineData() {
+        const showUnitPrice = this.getCountriesToDisplayUnitPrice().includes(
+            this.company?.country_id?.code
+        );
         return this.order.getOrderlines().map((line) => {
             const productData = { ...line.product_id.raw };
-            productData.display_name = line.getFullProductName();
+            productData.display_name = line.isDiscountLine
+                ? line.getFullProductName()
+                : line.product_id.name;
             return {
                 ...line.raw,
                 product_data: productData,
+                attribute_value_ids: line.constructAttributeString().replaceAll(", ", " - "),
+                child_combo_lines: this.generateComboLineStrings(line),
                 product_uom_name: line.product_id.uom_id?.name || "",
                 tax_group_labels: line.taxGroupLabels,
                 unit_price:
@@ -199,9 +215,20 @@ export class GeneratePrinterData {
                 price_subtotal_incl: line.currencyDisplayPrice,
                 is_service_fee_line: line.isServiceFeeLine(),
                 service_fee_display_info: line.getServiceFeeDisplayInfo(),
+                show_unit_price: Math.abs(line.qty) != 1 || showUnitPrice,
                 no_discount_price: formatCurrency(line.displayPriceNoDiscount, line.currency.id),
             };
         });
+    }
+
+    getCountriesToDisplayUnitPrice() {
+        // Override this method to include additional country codes where the unit price should be displayed on the receipt.
+        return ["SA", "PE", "VN", "TW", "BR", "PL", "AR"];
+    }
+
+    displayComboLines() {
+        // Override this method to print each combo item on its own line, as a fiscal item of its own
+        return false;
     }
 
     generatePaymentData() {
@@ -291,6 +318,7 @@ export class GeneratePrinterData {
                 display_url: company.point_of_sale_ticket_portal_url_display_mode != "qr_code",
                 use_self_invoicing: company.point_of_sale_use_ticket_qr_code,
                 module_pos_restaurant: this.config.module_pos_restaurant,
+                display_combo_lines: this.displayComboLines(),
             },
             extra_data: {
                 ...this.commonExtraData,

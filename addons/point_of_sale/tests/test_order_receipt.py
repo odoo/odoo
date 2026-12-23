@@ -156,6 +156,7 @@ class TestPosReceipt(PosReceiptCommon):
         )
         parent_data = order._order_receipt_generate_line_data()[0]
         self.assertEqual(parent_data['unit_price'], order._order_receipt_format_currency(8))  # (2 * 5 + 2 * 3) / 2
+        self.assertEqual(parent_data['child_combo_lines'], ['2 Product B', '2 Product C'])
 
     def test_split_per_product_preserves_combo_children(self):
         """Test that split_per_product keeps combo parent + children on the same ticket."""
@@ -472,7 +473,7 @@ class TestPosReceipt(PosReceiptCommon):
         product = self.example_simple_product.product_variant_id
         order = self.create_pos_order(
             [
-                (product, 1, 0, {'full_product_name': f"{product.name} (40)"}),
+                (product, 1, 0, {'full_product_name': f"{product.name} (40)", 'extra_tax_data': {'discount_value': 40}}),
                 (product, 1),
             ],
             state='draft',
@@ -521,30 +522,6 @@ class TestPosReceipt(PosReceiptCommon):
         order = self._create_receipt_test_order('2026-08-27 11:16:53')
 
         self.assertFalse(self._get_preparation_extra_data(order)['customer'])
-
-    def _create_receipt_combo_order(self):
-        product_b = self.create_pos_product('Combo Child B', 6.0, is_storable=False)
-        product_c = self.create_pos_product('Combo Child C', 4.0, is_storable=False)
-        combo = self.env['product.combo'].create({
-            'name': 'Receipt Combo',
-            'company_id': self.env.company.id,
-            'combo_item_ids': [
-                Command.create({'product_id': product.id})
-                for product in (product_b, product_c)
-            ],
-        })
-        combo_product = self.create_pos_product(
-            'Receipt Combo Product', 10.0, type='combo', is_storable=False,
-            combo_ids=[Command.link(combo.id)],
-        )
-
-        order = self.create_pos_order(
-            [[combo_product, 1, 0, {'price_unit': 0}], [product_b], [product_c]],
-            state='draft',
-        )
-        parent_line = order.lines.filtered(lambda l: l.product_id == combo_product)
-        (order.lines - parent_line).write({'combo_parent_id': parent_line.id})
-        return order, parent_line
 
     def test_receipt_combo_parent_line_shows_combo_total(self):
         """
