@@ -123,6 +123,28 @@ class StockMove(models.Model):
                     subtype_xmlid='mail.mt_note',
                 )
 
+    def _is_excluded_from_sale_cogs(self):
+        """ Return whether the move, or the one it returns, supplies the company of the sale line with the goods to
+        deliver, or receives them in the company they are sold to. A location cannot tell, the inter-company transit
+        is both where goods are delivered and where a resupply comes from.
+        """
+        self.ensure_one()
+        move = self
+        seen = set()
+        while move.origin_returned_move_id and move.id not in seen:
+            seen.add(move.id)
+            move = move.origin_returned_move_id
+        company = self.sale_line_id.company_id
+        if move.company_id == company and (not move._is_incoming() or move.location_id.usage == 'customer'):
+            return False
+        next_moves = self.browse(move._rollup_move_dests())
+        if move.company_id == company:
+            return any((m.location_final_id or m.location_dest_id)._is_outgoing() for m in next_moves)
+        return company in next_moves.company_id or (
+            company in self.browse(move._rollup_move_origs()).company_id
+            and all(m.location_dest_id.usage != 'customer' for m in next_moves)
+        )
+
     def _get_all_related_sm(self, product):
         return super()._get_all_related_sm(product) | self.filtered(lambda m: m.sale_line_id.product_id == product)
 
