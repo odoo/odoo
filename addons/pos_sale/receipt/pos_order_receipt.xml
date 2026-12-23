@@ -6,7 +6,7 @@
                 <div
                     t-if="line.get('has_default_product')"
                     name="product-name"
-                    class="name text-large"
+                    class="name text-normal"
                     t-out="line['sale_order_line_name']"
                 />
                 <t t-else="">$0</t>

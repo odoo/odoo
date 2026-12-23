@@ -1,7 +1,11 @@
-import { test } from "@odoo/hoot";
+import { expect, test } from "@odoo/hoot";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
-import { renderReceipt, expectTicketData } from "@point_of_sale/../tests/unit/receipt_utils";
+import {
+    renderReceipt,
+    expectTicketData,
+    normalizeText,
+} from "@point_of_sale/../tests/unit/receipt_utils";
 
 definePosModels();
 
@@ -26,17 +30,20 @@ test("receipt prints each deposit under its own line", async () => {
     expectTicketData(ticket, {
         orderlines: [
             { name: "TEST" },
-            {
-                name: "Deposit",
-                quantity: "1",
-                line_price: "$ 1.00",
-                cssRules: [{ css: ".deposit-indent.w-5", length: 1 }],
-            },
+            { name: "Deposit", quantity: "1", line_price: "+ $ 1.00" },
             { name: "Product combo" },
-            { name: "Wood chair" },
-            { name: "Deposit", cssRules: [{ css: ".deposit-indent.w-10", length: 1 }] },
-            { name: "Steel desk" },
-            { name: "Deposit", cssRules: [{ css: ".deposit-indent.w-5", length: 1 }] },
+            { name: "Deposit", line_price: "+ $" },
+            { name: "Deposit", line_price: "+ $" },
         ],
     });
+    // Combo choices are printed as text rows under their combo
+    const choiceLines = [...ticket.querySelectorAll("tr[name='combo-choice-line']")];
+    expect(choiceLines.map((row) => normalizeText(row.textContent))).toEqual([
+        "1 Wood chair",
+        "1 Steel desk",
+    ]);
+    // The deposit of a combo choice is printed right under that choice
+    const choiceDeposits = [...ticket.querySelectorAll("tr[name='combo-choice-deposit-line']")];
+    expect(choiceDeposits).toHaveLength(1);
+    expect(choiceDeposits[0].previousElementSibling).toBe(choiceLines[0]);
 });

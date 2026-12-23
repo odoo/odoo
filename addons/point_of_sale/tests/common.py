@@ -596,6 +596,30 @@ class PosReceiptCommon(CommonPosTest):
             **vals,
         })
 
+    def _create_receipt_combo_order(self):
+        product_b = self.create_pos_product('Combo Child B', 6.0, is_storable=False)
+        product_c = self.create_pos_product('Combo Child C', 4.0, is_storable=False)
+        combo = self.env['product.combo'].create({
+            'name': 'Receipt Combo',
+            'company_id': self.env.company.id,
+            'combo_item_ids': [
+                Command.create({'product_id': product.id})
+                for product in (product_b, product_c)
+            ],
+        })
+        combo_product = self.create_pos_product(
+            'Receipt Combo Product', 10.0, type='combo', is_storable=False,
+            combo_ids=[Command.link(combo.id)],
+        )
+
+        order = self.create_pos_order(
+            [[combo_product, 1, 0, {'price_unit': 0}], [product_b], [product_c]],
+            state='draft',
+        )
+        parent_line = order.lines.filtered(lambda l: l.product_id == combo_product)
+        (order.lines - parent_line).write({'combo_parent_id': parent_line.id})
+        return order, parent_line
+
 
 # TODO task-6603791: Remove once all modules use `CommonPosTest` / `PosHttpCommon`.
 class TestPoSCommon(CommonPosTest):
