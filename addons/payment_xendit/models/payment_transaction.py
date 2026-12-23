@@ -202,11 +202,7 @@ class PaymentTransaction(models.Model):
             },
             "success_return_url": f"{redirect_url}?{success_url_params}",
             "cancel_return_url": redirect_url,
-            "allowed_payment_channels": [
-                const.PAYMENT_METHODS_MAPPING.get(
-                    self.payment_method_code, self.payment_method_code.upper()
-                )
-            ],
+            "allowed_payment_channels": [self._xendit_get_channel_code()],
             "currency": self.currency_id.name,
         }
         if partner_first_name and partner_last_name:
@@ -220,14 +216,30 @@ class PaymentTransaction(models.Model):
             payload["customer"]["email"] = self.partner_email
         if phone := self.partner_id.phone:
             payload["customer"]["mobile_number"] = re.sub(r"[^\d+]", "", phone)
-        if self.operation != "validation" and self.tokenize and self.payment_method_code == "card":
+        if self.operation != "validation" and self.tokenize:
             payload["allow_save_payment_method"] = "FORCED"
-            payload["channel_properties"] = {
-                "cards": {
-                    "card_on_file_type": "CUSTOMER_UNSCHEDULED",
+            if self.payment_method_code == "card":
+                payload["channel_properties"] = {
+                    "cards": {
+                        "card_on_file_type": "CUSTOMER_UNSCHEDULED",
+                    }
                 }
-            }
         return payload
+
+    def _xendit_get_channel_code(self):
+        """Return the Xendit channel code of the transaction's payment method.
+
+        Some payment methods are only saved through a dedicated channel (e.g. `GCASH_LINK_AND_PAY`
+        rather than `GCASH`), which is then used when the payment method is saved.
+
+        :return: The channel code.
+        :rtype: str
+        """
+        code = self.payment_method_code
+        if self.tokenize or self.operation == "validation":
+            if channel_code := const.TOKENIZATION_CHANNELS_MAPPING.get(code):
+                return channel_code
+        return const.PAYMENT_METHODS_MAPPING.get(code, code.upper())
 
     def _send_payment_request(self):
         """Override of `payment` to send a payment request to Xendit.
@@ -436,6 +448,9 @@ class PaymentTransaction(models.Model):
             and channel_code not in const.PAYMENT_METHODS_MAPPING.values()
         ):
             channel_code = "fpx"
+        # Channels dedicated to saving a payment method are mapped back to that payment method.
+        tokenization_channels = {v: k for k, v in const.TOKENIZATION_CHANNELS_MAPPING.items()}
+        channel_code = tokenization_channels.get(channel_code, channel_code)
         payment_method_code = channel_code or payment_data.get("payment_method", "")
 
         payment_method = self.provider_id._get_pm_from_code(
@@ -467,9 +482,10 @@ class PaymentTransaction(models.Model):
     def _extract_token_values(self, payment_data):
         """Override of `payment` to return token data based on Xendit data.
 
-        The masked card number is not included in payment session or payment request data, but
-        is included in `payment_token.activation` webhook notifications. If it is missing, it is
-        instead fetched from the payment token itself.
+        The masked card number (or, for e-wallets, the masked account number) is not included in
+        payment session or payment request data, but is included in `payment_token.activation`
+        webhook notifications. If it is missing, it is instead fetched from the payment token
+        itself.
 
         Note: self.ensure_one() from :meth: `_tokenize`
 
@@ -488,7 +504,8 @@ class PaymentTransaction(models.Model):
             return {}
 
         card_details = payment_data.get("channel_properties", {}).get("card_details", {})
-        if not card_details:
+        token_details = payment_data.get("token_details", {})
+        if not card_details and not token_details:
             try:
                 token_data = self._send_api_request(
                     "GET", f"v3/payment_tokens/{payment_token_id}", api_version="2024-11-11"
@@ -504,9 +521,16 @@ class PaymentTransaction(models.Model):
                 )
                 return {}
             card_details = token_data.get("channel_properties", {}).get("card_details", {})
-        masked_card = card_details.get("masked_card_number", "")
+            token_details = token_data.get("token_details", {})
+
+        if token_details and not card_details:
+            # E-wallets only return a masked account number, if any (e.g. Maya, but not GCash).
+            payment_details = token_details.get("account_number", "")
+        else:
+            masked_card = card_details.get("masked_card_number", "")
+            payment_details = masked_card[-4:] if masked_card else "****"
 
         return {
-            "payment_details": masked_card[-4:] if masked_card else "****",
+            "payment_details": payment_details,
             "provider_ref": payment_token_id,
         }

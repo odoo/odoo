@@ -166,6 +166,43 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
         self.assertEqual(request_payload["session_type"], "SAVE")
         self.assertEqual(request_payload["amount"], 0)
 
+    def test_ewallet_session_payload_with_tokenization(self):
+        """Test that a saved e-wallet is requested to be saved, without the card-only settings."""
+        payment_method_maya = self.xendit._get_pm_from_code("maya")
+        tx = self._create_transaction(
+            "redirect", payment_method_id=payment_method_maya.id, tokenize=True
+        )
+        with patch(
+            "odoo.addons.payment.utils.generate_access_token", new=self._generate_test_access_token
+        ):
+            request_payload = tx._xendit_prepare_invoice_request_payload()
+        self.assertEqual(request_payload["allow_save_payment_method"], "FORCED")
+        self.assertNotIn("channel_properties", request_payload)
+        self.assertEqual(request_payload["allowed_payment_channels"], ["PAYMAYA"])
+
+    def test_gcash_session_payload_uses_link_channel_with_tokenization(self):
+        """Test that GCash is saved through its dedicated channel, as `GCASH` can't be saved."""
+        payment_method_gcash = self.xendit._get_pm_from_code("gcash")
+        for operation, tokenize, expected_channel in (
+            ("online_redirect", False, "GCASH"),
+            ("online_redirect", True, "GCASH_LINK_AND_PAY"),
+            ("validation", True, "GCASH_LINK_AND_PAY"),
+        ):
+            with self.subTest(operation=operation, tokenize=tokenize):
+                tx = self._create_transaction(
+                    "redirect",
+                    reference=f"{self.reference}-{operation}-{tokenize}",
+                    operation=operation,
+                    payment_method_id=payment_method_gcash.id,
+                    tokenize=tokenize,
+                )
+                with patch(
+                    "odoo.addons.payment.utils.generate_access_token",
+                    new=self._generate_test_access_token,
+                ):
+                    request_payload = tx._xendit_prepare_invoice_request_payload()
+                self.assertEqual(request_payload["allowed_payment_channels"], [expected_channel])
+
     def test_validation_builds_redirect_form(self):
         """Test that a validation operation still renders a redirect form: Xendit has no direct
         flow to save a card outside of a (zero-amount) session, unlike providers where `payment`
@@ -614,3 +651,56 @@ class TestPaymentTransaction(PaymentHttpCommon, XenditCommon):
             )
         self.assertEqual(mock_req.call_count, 0)
         self.assertEqual(tx.token_id.payment_details, "1000")
+
+    def test_apply_updates_maps_tokenization_channel_to_payment_method(self):
+        """Test that a channel dedicated to saving a payment method is mapped back to it."""
+        payment_method_gcash = self.xendit._get_pm_from_code("gcash")
+        tx = self._create_transaction("redirect", tokenize=True)
+        tx.with_context(payment_safe_write=True)._apply_updates(
+            dict(self.payment_request_notification_data, channel_code="GCASH_LINK_AND_PAY")
+        )
+        self.assertEqual(tx.payment_method_id, payment_method_gcash)
+
+    def test_tokenize_ewallet_saves_masked_account_number(self):
+        """Test that a saved e-wallet shows its masked account number, given inline."""
+        payment_method_maya = self.xendit._get_pm_from_code("maya")
+        tx = self._create_transaction(
+            "redirect", payment_method_id=payment_method_maya.id, tokenize=True
+        )
+        with patch(
+            "odoo.addons.payment.models.payment_transaction.PaymentTransaction._send_api_request"
+        ) as mock_req:
+            tx.with_context(payment_safe_write=True)._tokenize({
+                "payment_token_id": "pt-maya",
+                "channel_code": "PAYMAYA",
+                "status": "ACTIVE",
+                "token_details": {
+                    "account_name": "John Doe",
+                    "account_number": "+63(2)123456XXXX",
+                },
+            })
+        self.assertEqual(mock_req.call_count, 0)
+        self.assertEqual(tx.token_id.payment_details, "+63(2)123456XXXX")
+        self.assertEqual(tx.token_id.provider_ref, "pt-maya")
+
+    def test_tokenize_ewallet_without_account_number(self):
+        """Test that a saved e-wallet with no account number to show is still saved, without
+        payment details."""
+        payment_method_gcash = self.xendit._get_pm_from_code("gcash")
+        tx = self._create_transaction(
+            "redirect", payment_method_id=payment_method_gcash.id, tokenize=True
+        )
+        with patch(
+            "odoo.addons.payment.models.payment_transaction.PaymentTransaction._send_api_request",
+            return_value={
+                "payment_token_id": "pt-gcash",
+                "channel_code": "GCASH_LINK_AND_PAY",
+                "status": "ACTIVE",
+                "token_details": {"account_balance": 10000},
+            },
+        ):
+            tx.with_context(payment_safe_write=True)._tokenize(
+                dict(self.payment_request_notification_data, payment_token_id="pt-gcash")
+            )
+        self.assertEqual(tx.token_id.provider_ref, "pt-gcash")
+        self.assertFalse(tx.token_id.payment_details)
