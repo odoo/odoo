@@ -29,7 +29,7 @@ import {
  */
 export class LoadAroundPlugin extends ListLoaderPlugin {
     static id = "around";
-    static shared = ["loadAround"];
+    static shared = ["loadAround", "unloadOlder"];
 
     resources = {
         page_params_processors: this.processPageParams.bind(this),
@@ -81,6 +81,17 @@ export class LoadAroundPlugin extends ListLoaderPlugin {
             this.newestId = 0;
         }
         return records;
+    }
+
+    /**
+     * Forget that the records older than the given one were loaded, so that the next older page
+     * loads them again.
+     *
+     * @param {number} oldestId id of the oldest record still loaded
+     */
+    unloadOlder(oldestId) {
+        this.oldestId = oldestId;
+        this.loader.state.older = LIST_LOADER_STATUS.IDLE;
     }
 
     /**

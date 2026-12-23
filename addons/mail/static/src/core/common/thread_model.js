@@ -745,6 +745,32 @@ export class Thread extends Record {
     }
 
     /**
+     * Keep only the two newest pages of a channel at the bottom: one may not fill a tall view.
+     * Older pending messages are kept, as they are not on the server. Transient ones are dropped.
+     */
+    unloadOlderMessages() {
+        const count = this.messages.length - 2 * this.initialFetchLimit;
+        if (
+            !this.channel ||
+            count <= 0 ||
+            this.status === "loading" ||
+            this.scrollTop !== "bottom" ||
+            this.loadNewer ||
+            !this.isLoaded
+        ) {
+            return;
+        }
+        const oldestId = this.messages.slice(count).find((message) => message.persistent)?.id;
+        if (oldestId === undefined) {
+            return;
+        }
+        const olderMessages = this.messages.slice(0, count);
+        this.messages.splice(0, count, ...olderMessages.filter((m) => m.isPending));
+        this.transientMessages.delete(...olderMessages.filter((m) => m.is_transient));
+        this.messagesLoader.shared.around.unloadOlder(oldestId);
+    }
+
+    /**
      * Insert the given messages at their place in `messages`, ordered by id.
      *
      * @param {import("models").Message[]} messages
@@ -866,6 +892,7 @@ export class Thread extends Record {
             return;
         }
         this.messages.add(message);
+        this.unloadOlderMessages();
     }
 
     /**
@@ -907,6 +934,7 @@ export class Thread extends Record {
                 thread: this,
             });
             this.messages.push(tmpMsg);
+            this.unloadOlderMessages();
             this.onNewSelfMessage(tmpMsg);
         }
         const data = await this.store.doMessagePost(params, tmpMsg);

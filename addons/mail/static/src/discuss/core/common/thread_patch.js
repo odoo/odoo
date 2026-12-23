@@ -8,6 +8,11 @@ const threadPatch = {
     /** @override */
     getScrollTarget() {
         if (this.channel?.self_member_id && this.props.thread.scrollUnread) {
+            const separator = this.channel.self_member_id.new_message_separator;
+            if (!this.props.thread.isLoadedAround(separator)) {
+                // The first unread message was unloaded: wait for `fetchInitialMessages` to load it.
+                return { key: separator };
+            }
             const firstUnreadMessage = this.props.thread.firstUnreadMessage;
             return firstUnreadMessage ? { key: firstUnreadMessage.id } : { end: true };
         }
