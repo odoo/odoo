@@ -391,9 +391,18 @@ class ProductTemplate(models.Model):
     ):
         """Compute the combo choice prices.
 
-        Invariant: the sum of the combo choice prices must be equal to the combo product's price.
-        Heuristic: prorate the combo product's price among its combo choices by using each combo
-        choice's `base_price` (i.e. the lowest list price among the products in the combo choice).
+        Invariant: the sum of the *mandatory* combo choice prices (i.e. those with
+        `included_qty > 0`, which are always fulfilled) equals the combo product's price.
+        Heuristic: prorate the combo product's price among the mandatory combo choices by using
+        each one's `base_price` (i.e. the lowest list price among the products in the combo
+        choice).
+
+        Optional combo choices (`included_qty == 0`, e.g. PoS upsells) draw no share of the combo
+        product's price: nothing is guaranteed to be selected from them, so folding them into the
+        proration would either overcharge the customer (if skipped, their share would have to be
+        charged elsewhere) or undercharge them (if an item is picked, it would only cost that
+        item's own `extra_price`, which can be 0). Instead, their price is their own `base_price`,
+        charged in full whenever an item is selected, on top of the combo product's price.
 
         :param product.product|product.template product_or_template: The combo product for which to
             get the combo choice prices.
@@ -404,13 +413,19 @@ class ProductTemplate(models.Model):
         :rtype: dict
         :return: A dict containing the prices of the combo choices, keyed by combo choice.
         """
-        combos = product_or_template.sudo().combo_ids
-        # Compute the combos' base prices.
-        combo_base_prices = {
-            combo: combo.currency_id._convert(
+
+        def converted_base_price(combo):
+            return combo.currency_id._convert(
                 from_amount=combo.base_price, to_currency=currency, company=company, date=date
             )
-            for combo in combos
+
+        combos = product_or_template.sudo().combo_ids
+        mandatory_combos = combos.filtered("included_qty")
+        optional_combos = combos - mandatory_combos
+
+        # Compute the mandatory combos' base prices.
+        combo_base_prices = {
+            combo: converted_base_price(combo) * combo.included_qty for combo in mandatory_combos
         }
         total_combo_base_price = sum(combo_base_prices.values())
         # Compute the prorated combo choice prices.
@@ -421,13 +436,19 @@ class ProductTemplate(models.Model):
                 combo: currency.round(base_price * combo_product_price / total_combo_base_price)
                 for (combo, base_price) in combo_base_prices.items()
             }
+        elif mandatory_combos:
+            even_share = currency.round(combo_product_price / len(mandatory_combos))
+            combo_prices = dict.fromkeys(mandatory_combos, even_share)
         else:
-            even_share = currency.round(combo_product_price / len(combo_base_prices))
-            combo_prices = dict.fromkeys(combo_base_prices, even_share)
+            combo_prices = {}
         # Compute the delta between the combo product's price and the sum of its combo prices.
         # Ideally, this should be 0, but division in python isn't perfect, so we may need to adjust
         # the combo prices to make the delta 0.
         combo_price_delta = combo_product_price - sum(combo_prices.values())
-        if combo_price_delta:
-            combo_prices[combos[-1]] += combo_price_delta
+        if combo_price_delta and mandatory_combos:
+            combo_prices[mandatory_combos[-1]] += combo_price_delta
+
+        for combo in optional_combos:
+            combo_prices[combo] = converted_base_price(combo)
+
         return combo_prices

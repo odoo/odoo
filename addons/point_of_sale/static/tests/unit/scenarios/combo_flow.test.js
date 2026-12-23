@@ -87,7 +87,6 @@ test("test_combo_variant_mix: combo with variant and no_variant attributes", asy
         base_price: 20,
         included_qty: 1,
         qty_max: 1,
-        is_upsell: false,
         sequence: 1,
     });
     comboItemSmall.combo_id = combo;
@@ -235,7 +234,6 @@ test("test_convert_orderlines_to_combo: convert orderlines to combo and break", 
         base_price: 10,
         included_qty: 1,
         qty_max: 1,
-        is_upsell: false,
         sequence: 3,
     });
     sci3.combo_id = sCombo3;
@@ -777,14 +775,19 @@ test("test_combo_no_free_item: combo with all upsell items (no free qty)", async
     await Utils.selectComboItem("Combo Product 1");
     await Utils.selectComboItem("Combo Product 2");
     await Utils.selectComboItem("Combo Product 3");
-    await waitFor('.modal div.h3:contains("72.00")');
+    // Every item here is "extra" (all 3 combos are upsell, `qtyFree: 0`): priced at each
+    // product's own real price (10 + 11 + 16 = 37), not the combo's `base_price` placeholder
+    // (which would have given a flat 3 * 10 = 30). 40 (Office Combo) + 37 = 77.
+    await waitFor('.modal div.h3:contains("77.00")');
     await Utils.selectComboItem("Combo Product 4");
     await Utils.selectComboItem("Combo Product 5");
-    await waitFor('.modal div.h3:contains("114.00")');
+    // + Combo Product 4 (20) + Combo Product 5 (25) = 77 + 45 = 122.
+    await waitFor('.modal div.h3:contains("122.00")');
     await Utils.selectComboItem("Combo Product 6");
     await Utils.selectComboItem("Combo Product 7");
     await Utils.selectComboItem("Combo Product 8");
-    await waitFor('.modal div.h3:contains("209.00")');
+    // + Combo Product 6 (30) + Combo Product 7 (32) + Combo Product 8 (40) = 122 + 102 = 224.
+    await waitFor('.modal div.h3:contains("224.00")');
     await Utils.confirmCombo();
     expect(Utils.hasOrderline({ productName: "Office Combo" })).toBe(true);
     await Utils.clickPayButton();
@@ -842,7 +845,6 @@ test("test_convert_orderlines_to_combo_with_same_product: same product with diff
         base_price: 10,
         included_qty: 1,
         qty_max: 2,
-        is_upsell: false,
         sequence: 3,
     });
     comboItem.combo_id = deskAccessoriesCombo;

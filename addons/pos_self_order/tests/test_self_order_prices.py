@@ -208,7 +208,6 @@ class TestSelfOrderPrice(SelfOrderCommonTest):
         combo = cls.env['product.combo'].create({
             'name': f'Test Combo {name}',
             'qty_max': max,
-            'is_upsell': free == 0,
             'included_qty': free,
         })
         cls.env['product.combo.item'].create({

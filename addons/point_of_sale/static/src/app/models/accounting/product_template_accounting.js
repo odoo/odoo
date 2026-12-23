@@ -298,7 +298,7 @@ export class ProductTemplateAccounting extends Base {
         const productTmpl = isVariant ? this.product_tmpl_id : this;
         const variant = isVariant ? this : this.product_variant_ids?.[0] || false;
         const parentLstPrice = productTmpl.getPrice(pricelist, 1, 0, false, variant);
-        let originalTotal = childLineConf.reduce((acc, conf) => {
+        const originalTotal = childLineConf.reduce((acc, conf) => {
             const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
             return acc + originalPrice;
         }, 0);
@@ -356,35 +356,30 @@ export class ProductTemplateAccounting extends Base {
             });
         }
 
-        if (remainingTotal !== 0) {
-            originalTotal = childLineExtra.reduce((acc, conf) => {
-                const originalPrice = conf.combo_item_id.combo_id.base_price * conf.qty;
-                return acc + originalPrice;
-            }, 0);
-        }
-
-        // Process extra child lines using combo 'base_price'
-        for (const extra of childLineExtra) {
+        // Process extra child lines (quantity beyond their combo choice's `included_qty`):
+        // they're priced like standalone products, at their own normal sale price — no
+        // combo-specific `extra_price`, proration, or `combo.base_price` placeholder applies,
+        // since nothing beyond `included_qty` is covered by the combo product's own price.
+        for (let i = 0; i < childLineExtra.length; i++) {
+            const extra = childLineExtra[i];
             const comboItem = extra.combo_item_id;
-            const combo = comboItem.combo_id;
-            let priceUnit = ProductPrice.round(combo.base_price);
-            if (remainingTotal !== 0) {
-                const remaining = ProductPrice.round(
-                    (combo.base_price * parentLstPrice) / originalTotal
-                );
-                priceUnit += remaining;
-                remainingTotal -= remaining * extra.qty;
-
-                if (comboItem.id == childLineExtra[childLineExtra.length - 1].combo_item_id.id) {
-                    priceUnit += remainingTotal / extra.qty;
-                }
+            let priceUnit = ProductPrice.round(
+                comboItem.product_id.getPrice(pricelist, extra.qty, 0, false, comboItem.product_id)
+            );
+            if (i === childLineExtra.length - 1 && remainingTotal) {
+                // No mandatory combo choice claimed the combo product's own price (e.g. every
+                // combo choice on this product is optional/upsell, so `childLineConf` was empty):
+                // fold what's left onto the last extra line instead of silently dropping it. The
+                // combo product's own line always carries a price of 0, so its price must always
+                // be recovered somewhere among its children.
+                priceUnit += remainingTotal / extra.qty;
+                remainingTotal = 0;
             }
             const attribute_value_ids = extra.configuration?.attribute_value_ids.map(
                 (id) => productTemplateAttributeValueById[id]
             );
 
-            const totalPriceExtra =
-                priceUnit + getAttributesPriceExtra(attribute_value_ids) + comboItem.extra_price;
+            const totalPriceExtra = priceUnit + getAttributesPriceExtra(attribute_value_ids);
             comboItems.push({
                 combo_item_id: comboItem,
                 price_unit: totalPriceExtra,

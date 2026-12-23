@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import defaultdict
 from datetime import datetime
 
 from odoo.http import Controller, request, route
@@ -61,6 +62,10 @@ class SaleComboConfiguratorController(Controller):
                 {
                     "id": combo.id,
                     "name": combo.name,
+                    # `included_qty` is 0 for optional (POS upsell) combos: no selection is
+                    # required, every selected item is charged as extra.
+                    "included_qty": combo.included_qty,
+                    "qty_max": combo.qty_max,
                     "combo_items": [
                         self._get_combo_item_data(
                             combo,
@@ -93,6 +98,7 @@ class SaleComboConfiguratorController(Controller):
         currency_id=None,
         company_id=None,
         pricelist_id=None,
+        selected_combo_items=None,
         **kwargs,
     ):
         """Return the price of the specified combo product.
@@ -106,9 +112,15 @@ class SaleComboConfiguratorController(Controller):
         :param int|None company_id: The company to use, as a `res.company` id.
         :param int|None pricelist_id: The pricelist to use to compute the price, as a
             `product.pricelist` id.
+        :param list(dict)|None selected_combo_items: The selected combo items, in the following
+            format, in selection order:
+            {
+                'id': int,
+                'quantity': int,
+            }
         :param dict kwargs: Locally unused data passed to `_get_configurator_display_price`.
         :rtype: float
-        :return: The price of the combo product.
+        :return: The price of the combo product, including the price of the selected combo items.
         """
         if company_id:
             request.update_context(allowed_company_ids=[company_id])
@@ -117,9 +129,77 @@ class SaleComboConfiguratorController(Controller):
         pricelist = self._get_pricelist(pricelist_id)
         date = datetime.fromisoformat(date)
 
-        return product_template._get_configurator_display_price(
+        price = product_template._get_configurator_display_price(
             product_template, quantity, date, currency, pricelist, **kwargs
         )[0]
+        if selected_combo_items:
+            price += self._get_selected_combo_items_price(
+                selected_combo_items, date, currency, pricelist, **kwargs
+            )
+        return price
+
+    def _get_selected_combo_items_price(
+        self, selected_combo_items, date, currency, pricelist, **kwargs
+    ):
+        """Return the price contributed by the selected combo items, on top of the combo product's
+        own price.
+
+        The combo product's own price already accounts for each mandatory combo choice's
+        `included_qty` share (see `_get_combo_choice_prices`): nothing more is owed for an item
+        selected within that allowance, beyond its own `extra_price`. Only quantity beyond
+        `included_qty` (the entirety of an optional combo choice's selection, or any excess on a
+        mandatory one) is priced on top, like a standalone product, at the item's own normal sale
+        price (no `extra_price` applies to it).
+
+        When several distinct combo items are selected within the same combo choice, the included
+        quota is consumed in the order the items were selected (i.e. the order of
+        `selected_combo_items`): whichever item was selected first gets priority on the included
+        quota.
+
+        :param list(dict) selected_combo_items: The selected combo items, in selection order, in
+            the following format: {'id': int, 'quantity': int}.
+        :param datetime date: The date to use to compute prices.
+        :param res.currency currency: The currency to use to compute prices.
+        :param product.pricelist pricelist: The pricelist to use to compute prices.
+        :param dict kwargs: Locally unused data passed to `_get_configurator_display_price`.
+        :rtype: float
+        :return: The price contributed by the selected combo items, on top of the combo product's
+            own price.
+        """
+        combo_items = (
+            self
+            .env["product.combo.item"]
+            .sudo()
+            .browse(item["id"] for item in selected_combo_items)
+        )
+        combo_item_by_id = {combo_item.id: combo_item for combo_item in combo_items}
+
+        selected_items_by_combo = defaultdict(list)
+        for item in selected_combo_items:
+            combo_item = combo_item_by_id[item["id"]]
+            selected_items_by_combo[combo_item.combo_id].append((combo_item, item["quantity"]))
+
+        total = 0.0
+        for combo, combo_item_qty_pairs in selected_items_by_combo.items():
+            for combo_item, free_qty, extra_qty in combo._split_included_extra_qty(
+                combo_item_qty_pairs
+            ):
+                if free_qty:
+                    total += (
+                        combo_item.currency_id._convert(
+                            combo_item.extra_price, currency, request.env.company, date
+                        )
+                        * free_qty
+                    )
+                if extra_qty:
+                    # Priced like a standalone product: no combo-specific `extra_price` applies.
+                    # `_get_configurator_display_price` returns a per-unit price (`extra_qty` only
+                    # picks the applicable pricelist rule), hence the explicit `* extra_qty`.
+                    unit_price = self.env["product.template"]._get_configurator_display_price(
+                        combo_item.product_id, extra_qty, date, currency, pricelist, **kwargs
+                    )[0]
+                    total += unit_price * extra_qty
+        return total
 
     def _get_pricelist(self, pricelist_id):
         return self.env["product.pricelist"].browse(pricelist_id)
@@ -161,6 +241,8 @@ class SaleComboConfiguratorController(Controller):
             "is_preselected": is_preselected,
             "is_selected": bool(selected_combo_item) or is_preselected,
             "is_configurable": is_configurable,
+            # Default quantity for a pre-selected item; fall back to 1 for upsell combos.
+            "quantity": selected_combo_item.get("quantity", combo.included_qty or 1),
             "product": {
                 "id": combo_item.product_id.id,
                 "product_tmpl_id": combo_item.product_id.product_tmpl_id.id,

@@ -351,25 +351,35 @@ export class ComboConfiguratorPopup extends Component {
         return Object.values(this.state.qty[comboId]).reduce((total, qty) => total + qty, 0);
     }
 
-    computeComboExtraPrice(combo) {
-        const extraQty = this.totalQuantityForCombo(combo.id) - combo.included_qty;
-        const extraQtyPrice = extraQty > 0 ? extraQty * combo.base_price : 0;
-
-        const comboChoicesExtraPrices = combo.combo_item_ids.reduce((acc, comboItem) => {
-            const qty = this.state.qty[combo.id][comboItem.id];
-            const extraPrice = comboItem.extra_price;
-            return acc + qty * extraPrice;
-        }, 0);
-        return extraQtyPrice + comboChoicesExtraPrices;
-    }
-
     formatTotalPrice(productTemplate) {
-        const basePrice = productTemplate.list_price;
-        const extraPrice = productTemplate.combo_ids.reduce(
-            (acc, combo) => acc + this.computeComboExtraPrice(combo),
+        // `productTemplate.list_price` already covers each combo choice's `included_qty` share
+        // (whatever item is picked), plus that item's own `extra_price` markup. Quantity beyond
+        // `included_qty` is priced like a standalone product, at its own normal sale price, with
+        // no combo-specific `extra_price` applied — same rule as `getComboPrice`, used once the
+        // combo is confirmed (see `pos_store.js:handleComboProduct`).
+        //
+        // This can't just call `getComboPrice` directly: that method assumes a complete,
+        // exactly-`included_qty` selection to prorate correctly, which isn't guaranteed yet while
+        // the customer is still picking items in this popup.
+        const [itemsIncluded, itemsExtra] = this.getSelectedComboItems();
+        const pricelist = this.pos.getOrder()?.pricelist_id || this.pos.config.pricelist_id;
+        const includedExtraPrice = itemsIncluded.reduce(
+            (total, item) => total + item.qty * item.combo_item_id.extra_price,
             0
         );
-        return this.pos.formatCurrency(basePrice + extraPrice);
+        const extraQtyPrice = itemsExtra.reduce((total, item) => {
+            const priceUnit = item.combo_item_id.product_id.getPrice(
+                pricelist,
+                item.qty,
+                0,
+                false,
+                item.combo_item_id.product_id
+            );
+            return total + item.qty * priceUnit;
+        }, 0);
+        return this.pos.formatCurrency(
+            productTemplate.list_price + includedExtraPrice + extraQtyPrice
+        );
     }
 
     getSelectedComboItemsText(combo) {

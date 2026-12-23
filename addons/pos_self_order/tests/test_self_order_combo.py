@@ -94,7 +94,6 @@ class TestSelfOrderCombo(SelfOrderCommonTest):
         # Upsell combo: included_qty=0 (no free items), all selections are charged as extras
         no_free_combo = self.env['product.combo'].create({
             'name': 'No Free Combo',
-            'is_upsell': True,
             'included_qty': 0,
             'qty_max': 1,
             'combo_item_ids': [
@@ -150,7 +149,7 @@ class TestSelfOrderCombo(SelfOrderCommonTest):
         order.recompute_prices()
 
         # base_price of the combo = min lst_price among items = min(cola.lst_price, fanta.lst_price) = 2.2
-        # With is_upsell=True (included_qty=0), remaining_total = parent lst_price = 10.0 must flow into the child.
+        # With included_qty=0, remaining_total = parent lst_price = 10.0 must flow into the child.
         # price_unit = base_price + proportional_share_of_parent_price
         # = base_price + round(base_price * 10.0 / (base_price * 1)) = base_price + 10.0
         expected_price = no_free_combo.base_price + combo_product.lst_price

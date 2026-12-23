@@ -335,13 +335,16 @@ test("preventRoundingErrorsCombo", async () => {
         order3
     );
     order3.setOrderPrices();
-    expect(order3.amount_total).toBe(92);
+    // lines[3] is the "extra" (beyond included_qty) portion: it's priced at its own product's
+    // real price (product 8's lst_price of 300), not the combo's `base_price` (10) the old
+    // formula used. Subtotal = 16.67*2 + 16.66*1 + 300*3 = 950; with 15% tax: 950 * 1.15 = 1092.5.
+    expect(order3.amount_total).toBe(1092.5);
     expect(order3.lines[1].qty).toBe(2);
     expect(order3.lines[1].price_unit).toBe(16.67);
     expect(Math.round(order3.lines[2].price_unit * 100) / 100).toBe(16.66);
     expect(order3.lines[2].qty).toBe(1);
     expect(order3.lines[3].qty).toBe(3);
-    expect(order3.lines[3].price_unit).toBe(10);
+    expect(order3.lines[3].price_unit).toBe(300);
 });
 
 test("customer requirements", async () => {
