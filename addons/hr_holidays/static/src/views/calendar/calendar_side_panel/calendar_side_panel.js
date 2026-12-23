@@ -1,7 +1,7 @@
 import { CalendarSidePanel } from "@web/views/calendar/calendar_side_panel/calendar_side_panel";
 import { serializeDate, serializeDateTime } from "@web/core/l10n/dates";
 import { Cache } from "@web/core/utils/cache";
-import { useService } from "@web/core/utils/hooks";
+import { useBus, useService } from "@web/core/utils/hooks";
 import { asyncComputed, computed, onWillStart } from "@odoo/owl";
 
 export class TimeOffCalendarSidePanel extends CalendarSidePanel {
@@ -43,6 +43,8 @@ export class TimeOffCalendarSidePanel extends CalendarSidePanel {
         this.mandatoryDays = computed(() =>
             this._mapIsoToDatetimes(this.specialDays().mandatoryDays || [])
         );
+        // The model is not reactive: refetch when its range changes (cached per range)
+        useBus(this.props.model.bus, "update", () => this.specialDays.refresh());
 
         onWillStart(async () => {
             await Promise.all([this.specialDays.currentPromise(), this.holidays.currentPromise()]);
