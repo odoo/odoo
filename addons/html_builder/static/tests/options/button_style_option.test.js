@@ -197,3 +197,34 @@ test("border works even if current border style is none", async () => {
 
     expect(":iframe p > a").toHaveStyle(/border: 4px dotted rgb(0, 0, 255)/, { inline: true });
 });
+
+test("switching to custom keeps the theme gradient under the border", async () => {
+    const gradient = "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)";
+    await setupHTMLBuilder(
+        '<p><a href="http://test.com/" class="btn btn-primary">Link label</a></p>',
+        {
+            styleContent: `
+                p > a.btn-primary {
+                    background-image: ${gradient};
+                    background-origin: border-box;
+                    border: 1px solid transparent;
+                }
+            `,
+        }
+    );
+    const selectType = async (type) => {
+        await contains("[data-label=Type] .o_hb_select_toggle").click();
+        await contains(`.o_popover .dropdown-item:contains('${type}')`).click();
+    };
+    await contains(":iframe p > a").click();
+
+    await selectType("Custom");
+    expect(":iframe p > a").toHaveStyle(
+        { "background-image": gradient, "background-origin": "border-box" },
+        { inline: true }
+    );
+
+    await selectType("Primary");
+    expect(queryOne(":iframe p > a").style.backgroundImage).toBe("");
+    expect(queryOne(":iframe p > a").style.backgroundOrigin).toBe("");
+});

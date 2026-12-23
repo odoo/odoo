@@ -216,7 +216,13 @@ class WebsiteAssets(models.AbstractModel):
                 'danger': 'null',
             })
             # Also reset gradients which are in the "website" values palette
-            preset_gradients = {f'o-cc{cc}-bg-gradient': 'null' for cc in range(1, 6)}
+            # The ones of the buttons must be reset with their solid color, which
+            # is removed above: the color of their text is computed from it.
+            preset_gradients = {
+                f'o-cc{cc}-{element}-gradient': 'null'
+                for cc in range(1, 6)
+                for element in ('bg', 'btn-primary', 'btn-secondary')
+            }
             self.make_scss_customization('/website/static/src/scss/options/user_values.scss', {
                 'menu-gradient': 'null',
                 'menu-secondary-gradient': 'null',

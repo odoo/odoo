@@ -2437,6 +2437,66 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
     }
 };
 
+// Returns whether at least one color preset has a gradient for the given type
+// of button ('primary' or 'secondary'). This avoids generating useless rules on
+// websites which do not use any.
+@function o-has-btn-gradient($type) {
+    @for $index from 1 through 5 {
+        @if o-website-value('o-cc#{$index}-btn-#{$type}-gradient') {
+            @return true;
+        }
+    }
+    @return false;
+}
+
+// Fills a button with the gradient a color preset defines for the given type of
+// button. It must be included right after the `button-variant` of that preset,
+// as the solid color is still what defines the color of the text.
+@mixin o-btn-gradient($index, $type) {
+    $-key: 'o-cc#{$index}-btn-#{$type}';
+    $-gradient: o-website-value('#{$-key}-gradient');
+    $-border: o-color('#{$-key}-border');
+
+    // Presets without gradient explicitly remove it: the same button can also
+    // match the rule of another preset which has one (e.g. a card inside a
+    // section with a different preset).
+    --btn-gradient: #{$-gradient or none};
+    background-image: var(--btn-gradient);
+    // Prevent the gradient from repeating under a transparent border.
+    background-origin: border-box;
+
+    &:hover {
+        // The gradient hides the hover background color: use the same hover
+        // effect as custom buttons instead.
+        filter: if($-gradient, invert(0.2), none);
+    }
+
+    @if $-gradient {
+        @each $-state in ('', 'hover-', 'active-', 'disabled-') {
+            // The solid color must not be visible through a gradient which is
+            // partially transparent.
+            --btn-#{$-state}bg: transparent;
+            // A gradient cannot be used as a border color. Every state is reset
+            // as Bootstrap darkens the border on hover, even a transparent one,
+            // which draws a dark line around the gradient.
+            @if not $-border or alpha($-border) == 0 {
+                --btn-#{$-state}border-color: transparent;
+            }
+        }
+    }
+}
+
+// Same as `o-btn-gradient` but for outline buttons, which are only filled while
+// they are used (hovered, focused, pressed), like with solid colors.
+@mixin o-btn-outline-gradient($index, $type) {
+    --btn-gradient: #{o-website-value('o-cc#{$index}-btn-#{$type}-gradient') or none};
+
+    &:hover, &:focus-visible, &:active, &.active, &.show {
+        background-image: var(--btn-gradient);
+        background-origin: border-box;
+    }
+}
+
 // Replaces 'NULL' string values in a map by the sass null value (this is useful
 // as a "hack" to allow users to define null values in their custom palette as
 // normal null values are immediately removed to act as "removing the user custo

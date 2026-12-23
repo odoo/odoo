@@ -152,9 +152,16 @@
                                             </BuilderRow>
                                             <BuilderRow label.translate="Primary Buttons"
                                                 highlightId="'btn-primary'">
+                                                <!-- The text of the button must stay readable over a gradient:
+                                                     also save its average color, as the color of the text is
+                                                     computed from the solid color. -->
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
-                                                    actionParam="{ mainParam: `o-cc${preset.id}-btn-primary`, gradientColor: `o-cc${preset.id}-btn-primary-gradient` }"
+                                                    actionParam="{
+                                                        mainParam: `o-cc${preset.id}-btn-primary`,
+                                                        gradientColor: `o-cc${preset.id}-btn-primary-gradient`,
+                                                        saveGradientAverage: true,
+                                                    }"
                                                     enabledTabs="['solid', 'custom', 'gradient']"
                                                     tooltip.translate="Fill Color"/>
                                                 <BuilderColorPicker
@@ -165,9 +172,16 @@
                                             </BuilderRow>
                                             <BuilderRow label.translate="Secondary Buttons"
                                                 highlightId="'btn-secondary'">
+                                                <!-- The text of the button must stay readable over a gradient:
+                                                     also save its average color, as the color of the text is
+                                                     computed from the solid color. -->
                                                 <BuilderColorPicker
                                                     action="'customizeWebsiteColor'"
-                                                    actionParam="{ mainParam: `o-cc${preset.id}-btn-secondary`, gradientColor: `o-cc${preset.id}-btn-secondary-gradient` }"
+                                                    actionParam="{
+                                                        mainParam: `o-cc${preset.id}-btn-secondary`,
+                                                        gradientColor: `o-cc${preset.id}-btn-secondary-gradient`,
+                                                        saveGradientAverage: true,
+                                                    }"
                                                     enabledTabs="['solid', 'custom', 'gradient']"
                                                     tooltip.translate="Fill Color"/>
                                                 <BuilderColorPicker
