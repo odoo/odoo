@@ -12,6 +12,7 @@ export class ColorPickerCustomTab extends Component {
     props = useProps({
         applyColor: t.function(),
         colorPickerNavigation: t.function(),
+        getColorTooltip: t.function(),
         onColorClick: t.function(),
         onColorPreview: t.function(),
         onColorPointerOver: t.function(),

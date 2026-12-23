@@ -5,6 +5,7 @@ import {
     rgbaToHex,
     convertCSSColorToRgba,
     extractGradientData,
+    normalizeCSSColor,
 } from "@web/core/utils/colors";
 import { CheckBox } from "@web/core/checkbox/checkbox";
 import { Dropdown } from "@web/core/dropdown/dropdown";
@@ -44,6 +45,7 @@ export class GradientPicker extends Component {
 
         this.onToggleRepeatingBound = this.onToggleRepeating.bind(this);
         this.isMobileOS = isMobileOS();
+        this.normalizeCSSColor = normalizeCSSColor;
 
         // Apply the previewed custom color when the popover is closed.
         this.props.setOnCloseCallback?.(() => {

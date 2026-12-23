@@ -264,6 +264,40 @@ test("colorpicker outside the builder are not linked to the builder theme colors
     expect(getButtonColor("button[data-color='o-color-2']")).toBe("rgb(45, 49, 66)");
 });
 
+test("solid tab colors show their name and hexadecimal value as tooltip", async () => {
+    defineStyle(`:root { --o-color-1: rgb(51, 122, 183); }`);
+    await mountWithCleanup(ColorPicker, {
+        props: {
+            state: {
+                selectedColor: "",
+                defaultTab: "solid",
+            },
+            applyColor() {},
+        },
+    });
+    expect("button[data-color='o-color-1']").toHaveAttribute("title", "#337AB7");
+    expect("button[data-color='#9C9C94']").toHaveAttribute("title", "Silver\n#9C9C94");
+    expect("button[data-color='#E79C9C']").toHaveAttribute("title", "Light coral\n#E79C9C");
+});
+
+test("custom tab colors show their hexadecimal value with transparency as tooltip", async () => {
+    defineStyle(`:root { --xyz-900: rgb(33, 37, 41); }`);
+    await mountWithCleanup(ColorPicker, {
+        props: {
+            state: {
+                selectedColor: "",
+                defaultTab: "custom",
+            },
+            applyColor() {},
+            getUsedCustomColors: () => ["rgba(255, 0, 0, 0.5)", "#f5f5dc"],
+            cssVarColorPrefix: "xyz-",
+        },
+    });
+    expect("button[data-color='rgba(255, 0, 0, 0.5)']").toHaveAttribute("title", "#FF000080");
+    expect("button[data-color='#f5f5dc']").toHaveAttribute("title", "#F5F5DC");
+    expect("button[data-color='900']").toHaveAttribute("title", "#212529");
+});
+
 test("custom color picker sets default color as selected", async () => {
     await mountWithCleanup(CustomColorPicker, {
         props: {

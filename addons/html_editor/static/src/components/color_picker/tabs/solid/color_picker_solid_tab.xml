@@ -6,18 +6,18 @@
         t-on-keydown="this.props.colorPickerNavigation">
         <div class="o_colorpicker_section">
             <t t-foreach="this.props.defaultThemeColorVars" t-as="color" t-key="color">
-                <button type="button" t-att-data-color="color" t-att-class="{'selected': color === this.props.defaultColorSet}"
+                <button type="button" t-att-data-color="color" t-att-title="this.props.getColorTooltip(color)" t-att-class="{'selected': color === this.props.defaultColorSet}"
                     t-att-style="`background-color: var(--${this.props.cssVarColorPrefix + color})` + (color_index === 3 ? '; grid-column: 5' : '')"
                     class="btn p-0 o_color_button o_preview_alpha_background o_color_picker_button o_forced_colors_preserve"/>
             </t>
         </div>
 
         <div class="o_color_section">
-            <t t-foreach="this.props.defaultColors" t-as="line" t-key="line_index">
-                <t t-foreach="line" t-as="color" t-key="color_index">
+            <t t-foreach="this.props.defaultColorSwatches" t-as="swatches" t-key="swatches_index">
+                <t t-foreach="swatches" t-as="swatch" t-key="swatch_index">
                     <button type="button" class="o_color_button o_preview_alpha_background o_color_picker_button o_forced_colors_preserve btn p-0"
-                        t-att-class="{'selected': color === this.props.currentCustomColor?.toUpperCase() and !this.props.defaultColorSet}"
-                        t-att-data-color="color" t-attf-style="background-color: {{color}}"/>
+                        t-att-class="{'selected': swatch.color === this.props.currentCustomColor?.toUpperCase() and !this.props.defaultColorSet}"
+                        t-att-data-color="swatch.color" t-att-title="this.props.getColorTooltip(swatch.color, swatch.name)" t-attf-style="background-color: {{swatch.color}}"/>
                 </t>
             </t>
         </div>

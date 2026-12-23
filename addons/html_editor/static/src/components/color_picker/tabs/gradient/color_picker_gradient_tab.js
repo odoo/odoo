@@ -1,11 +1,15 @@
+import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting";
 import { Component, onPatched, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import {
     applyOpacityToGradient,
+    extractGradientData,
     isColorGradient,
+    normalizeCSSColor,
     standardizeGradient,
 } from "@web/core/utils/colors";
+import { memoize } from "@web/core/utils/functions";
 import { GradientPicker } from "../../gradient_picker/gradient_picker";
 
 export const DEFAULT_GRADIENT_COLORS = [
@@ -40,6 +44,7 @@ export class ColorPickerGradientTab extends Component {
         currentColorPreview: t.string().optional(),
         currentCustomColor: t.string().optional(),
         getUsedCustomColors: t.function().optional(),
+        cssVarColorPrefix: t.string().optional(),
     });
 
     customGradientButton = signal.ref();
@@ -98,6 +103,26 @@ export class ColorPickerGradientTab extends Component {
             return this.props.selectedColor;
         }
     }
+
+    getGradientTooltip = memoize((gradient) => {
+        // Resolve CSS variables (e.g. theme colors) since extractGradientData only parses literal colors.
+        const resolvedGradient = gradient.replace(/var\(--([\w-]+)\)/g, (_, cssVarName) =>
+            getCSSVariableValue(this.props.cssVarColorPrefix + cssVarName, getHtmlStyle(document))
+        );
+        const gradientData = extractGradientData(resolvedGradient);
+        if (!gradientData.colors.length) {
+            return;
+        }
+        const { type, angle } = gradientData;
+        const colors = gradientData.colors.map((color) => normalizeCSSColor(color.hex)).join(", ");
+        if (type === "linear") {
+            return _t("Linear gradient %(angle)s°: %(colors)s", { angle, colors });
+        }
+        if (type === "conic") {
+            return _t("Conic gradient %(angle)s°: %(colors)s", { angle, colors });
+        }
+        return _t("Radial gradient: %(colors)s", { colors });
+    });
 
     toggleGradientPicker() {
         this.showGradientPicker.set(!this.showGradientPicker());

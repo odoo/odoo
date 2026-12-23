@@ -135,6 +135,7 @@
                     <div t-foreach="this.colors" t-as="color" t-key="color_index">
                         <input type="range" min="0" max="100" t-att-value="color.percentage"
                                t-att-class="{'active': this.state.currentColorIndex === color_index}"
+                               t-att-title="this.normalizeCSSColor(color.hex)"
                                t-attf-name="custom gradient percentage color #{color_index+1}"
                                t-on-change="(ev) => this.onColorPercentageChange(color_index, ev)"
                                t-on-pointerdown="() => this.state.currentColorIndex = color_index"
