@@ -12,7 +12,7 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import email_normalize_all, format_amount
+from odoo.tools import SQL, email_normalize_all, format_amount
 
 from odoo.addons.payment import utils as payment_utils
 
@@ -864,10 +864,9 @@ class PaymentTransaction(models.Model):
         for tx in txs_to_post_process:
             tx = tx.with_prefetch()  # Restrict pre-fetching before cache invalidation
             try:
-                if not tx.is_post_processed:  # No other flow post-processed the tx since the search
-                    tx._post_process()
-                    self.env.cr.commit()
-            except psycopg2.OperationalError:
+                tx._post_process_with_lock()
+                self.env.cr.commit()  # Also release the lock if there was nothing to do.
+            except psycopg2.OperationalError:  # The tx is locked or was updated by another flow.
                 self.env.cr.rollback()  # Rollback and try later.
             except Exception as e:
                 _logger.exception(
@@ -875,6 +874,27 @@ class PaymentTransaction(models.Model):
                     tx.reference, e
                 )
                 self.env.cr.rollback()
+
+    def _post_process_with_lock(self):
+        """ Lock the transaction and post-process it if that was not done yet.
+
+        The post-processing can have side effects that are not undone by a rollback, such as sending
+        emails. The transaction must thus be locked before its post-processing status is checked, so
+        that concurrent flows cannot post-process it at the same time.
+
+        Note: `self.ensure_one()`
+
+        :return: None
+        :raise psycopg2.OperationalError: If another flow locked the transaction, or updated it
+                                          since the start of the database transaction.
+        """
+        self.ensure_one()
+
+        self.env.cr.execute(SQL(
+            'SELECT 1 FROM payment_transaction WHERE id = %s FOR NO KEY UPDATE NOWAIT', self.id
+        ), log_exceptions=False)
+        if not self.is_post_processed:
+            self._post_process()
 
     def _post_process(self):
         """ Post-process the transactions.

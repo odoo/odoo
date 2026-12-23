@@ -50,10 +50,10 @@ class PaymentPostProcessing(http.Controller):
         # document.
         if not monitored_tx.is_post_processed:
             try:
-                monitored_tx._post_process()
+                monitored_tx._post_process_with_lock()
             except (
                 psycopg2.OperationalError, psycopg2.IntegrityError
-            ):  # The database cursor could not be committed.
+            ):  # The tx is being post-processed by another flow, or the cursor can't be committed.
                 request.env.cr.rollback()  # Rollback and try later.
                 raise Exception('retry')
             except Exception as e:
