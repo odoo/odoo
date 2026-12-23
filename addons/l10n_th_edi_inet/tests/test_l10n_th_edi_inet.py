@@ -1,12 +1,13 @@
 from contextlib import contextmanager
 from unittest.mock import Mock, patch
+from urllib.parse import urlsplit
 
 import requests
 from lxml import etree
 
 from odoo.exceptions import UserError
 from odoo.tests import Form, freeze_time, tagged
-from odoo.tools import file_open
+from odoo.tools import file_open, hash_sign
 
 from odoo.addons.account.tests.common import AccountTestInvoicingHttpCommon
 from odoo.addons.l10n_th_edi_inet.utils import INET_PARTNER_ID
@@ -56,8 +57,8 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         files = {'https://inet/pdf': self.signed_pdf, **(files or {})}
         calls = []
 
-        def post(url, files, headers, timeout):
-            calls.append((url.removeprefix('https://service-etax.one.th'), {key: value[1] for key, value in files.items()}))
+        def post(url, headers, timeout, files=None, json=None):
+            calls.append((url.removeprefix('https://service-etax.one.th'), json or {key: value[1] for key, value in files.items()}))
             response = responses.pop(0)
             if isinstance(response, Exception):
                 raise response
@@ -101,6 +102,7 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
             'l10n_th_edi_state': 'signed',
             'l10n_th_edi_inet_transaction_code': 'TX1',
             'l10n_th_edi_error': False,
+            'l10n_th_edi_rd_state': 'waiting',
         }])
         self.assertEqual(tax_invoice.l10n_th_edi_pdf_file_id.raw.content, self.signed_pdf)
         self.assertEqual(tax_invoice.l10n_th_edi_pdf_file_id.res_id, invoice.id)
@@ -450,6 +452,48 @@ class TestL10nThEdiInet(AccountTestInvoicingHttpCommon):
         with self._mock_inet(duplicate, files={'https://inet/xml': signed_xml}):
             tax_invoice.action_l10n_th_edi_send()
         self.assertRecordValues(tax_invoice, [{'l10n_th_edi_state': 'signed', 'l10n_th_edi_inet_transaction_code': False}])
+
+    def test_rd_status_from_webhook_and_daily_check(self):
+        invoice, tax_invoice = self._create_tax_invoice()
+        with self._mock_inet(SIGNED) as calls:
+            tax_invoice.action_l10n_th_edi_send()
+        callback_url = urlsplit(calls[0][1]['RdStatusCallbackURL'])
+
+        rd_status_url = callback_url.path.rpartition('/')[0]
+        for wrong_token in (hash_sign(self.env, 'another_scope', [tax_invoice._name, tax_invoice.id]), 'garbage'):
+            response = self.url_open(f'{rd_status_url}/{wrong_token}', json={'rd_status_code': 'R'})
+            self.assertEqual(response.status_code, 404)
+
+        # The webhook of a status change did not reach Odoo.
+        cron = self.env.ref('l10n_th_edi_inet.ir_cron_l10n_th_edi_inet_update_rd_states_tax_invoice')
+        with freeze_time('2026-12-10 02:00:00'), self._mock_inet({'status': 'ER', 'errorCode': 'ER500', 'errorMessage': "Service unavailable"}):
+            cron.method_direct_trigger()
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'waiting', 'l10n_th_edi_error': "[ER500] Service unavailable"}])
+
+        # Out of time, the cron runs again at once: it goes on with the documents it has not checked yet.
+        with freeze_time('2026-12-10 02:01:00'), self._mock_inet() as calls:
+            cron.method_direct_trigger()
+        self.assertFalse(calls)
+
+        with freeze_time('2026-12-11 02:00:00'), self._mock_inet({'status': 'OK', 'result': {'rd_status_code': 'W'}}) as calls:
+            cron.method_direct_trigger()
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'in_review', 'l10n_th_edi_error': False}])
+        self.assertEqual(calls, [('/option-service/document-status-rd', {'taxid': '0105561072420', 'transaction_code': 'TX1'})])
+
+        # A webhook can be delivered twice.
+        for _delivery in range(2):
+            response = self.url_open(callback_url.path, json={'rd_status_code': 'E', 'rd_error_message': "Invalid buyer tax ID"})
+            self.assertEqual(response.status_code, 204)
+        self.env.invalidate_all()
+        self.assertRecordValues(tax_invoice, [{'l10n_th_edi_rd_state': 'failed', 'l10n_th_edi_error': "Invalid buyer tax ID"}])
+        self.assertRecordValues(invoice.message_ids.filtered(lambda message: "to the RD failed" in message.preview), [{
+            'preview': f"The submission of e-Tax document {tax_invoice.tax_invoice_number} to the RD failed: Invalid buyer tax ID",
+            'author_id': self.env.ref('base.partner_root').id,
+        }])
+
+        with freeze_time('2026-12-12 02:00:00'), self._mock_inet() as calls:
+            cron.method_direct_trigger()
+        self.assertFalse(calls)
 
     def test_lost_answer_of_unknown_document_is_sent_again(self):
         _invoice, tax_invoice = self._create_tax_invoice()

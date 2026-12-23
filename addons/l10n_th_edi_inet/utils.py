@@ -14,27 +14,30 @@ INET_PARTNER_ID = 'qgMNedxPQYqxG1k0BYSbZVtlaY9kt6gYwA3C6TZJ8Ht1GyC9hEXZstmACBSMM
 INET_TIMEOUT = 60
 
 
-def call_inet_api(company, endpoint, data, files=None):
-    """ Post a request to INET, with the seller and Odoo added.
+def call_inet_api(company, endpoint, data, files=None, as_json=False):
+    """ Post a request to INET: multipart with the seller and Odoo added, or `data` alone as JSON.
 
     :return: (response_dict, error_message)
     """
     company = company.sudo()
     environment = 'staging' if company.l10n_th_edi_inet_staging_mode else 'production'
     url = urljoin(INET_URLS[environment], endpoint)
-    form_data = {
-        'SellerTaxId': tin.compact(company.vat or ''),
-        'SellerBranchId': company._l10n_th_edi_get_branch_code(),
-        'SourceSystem': 'Odoo',
-        **({'PartnerID': INET_PARTNER_ID} if environment == 'production' else {}),
-        **data,
-    }
-    # Sending every field as a file part forces a multipart body, which is what INET expects.
-    files = {key: (None, value) for key, value in form_data.items()} | (files or {})
+    if as_json:
+        body = {'json': data}
+    else:
+        form_data = {
+            'SellerTaxId': tin.compact(company.vat or ''),
+            'SellerBranchId': company._l10n_th_edi_get_branch_code(),
+            'SourceSystem': 'Odoo',
+            **({'PartnerID': INET_PARTNER_ID} if environment == 'production' else {}),
+            **data,
+        }
+        # Sending every field as a file part forces a multipart body, which is what INET expects.
+        body = {'files': {key: (None, value) for key, value in form_data.items()} | (files or {})}
     try:
         response = requests.post(
             url,
-            files=files,
+            **body,
             headers={'Authorization': company.l10n_th_edi_inet_authorization_code},
             timeout=INET_TIMEOUT,
         )
