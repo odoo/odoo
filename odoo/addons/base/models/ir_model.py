@@ -1572,10 +1572,6 @@ class IrModelFields(models.Model):
             attrs['column2'] = field_data['column2'] or col2
             attrs['domain'] = expr_eval(field_data['domain'] or '[]')
         elif field_data['ttype'] == 'monetary':
-            # be sure that custom monetary field are always instanciated
-            if not self.pool.loaded and \
-                field_data['currency_field'] and not self._is_manual_name(field_data['currency_field']):
-                return
             attrs['currency_field'] = field_data['currency_field']
         # add compute function if given
         if field_data['compute']:

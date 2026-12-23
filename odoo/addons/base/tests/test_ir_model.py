@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from psycopg2 import IntegrityError
 from psycopg2.errors import NotNullViolation
 
@@ -703,6 +705,21 @@ class TestCustomFields(TestCommonCustomFields):
         custom_binary = self.env[self.MODEL]._fields['x_image']
 
         self.assertTrue(custom_binary.attachment)
+
+    def test_create_monetary_during_install(self):
+        """ a custom monetary field using a non-custom currency field must be
+        instantiated while the registry is loading (i.e. during module install)
+        """
+        with patch.object(self.registry, 'loaded', False):
+            self.env['ir.model.fields'].create({
+                'model_id': self.env['ir.model']._get_id('res.company'),
+                'name': 'x_amount',
+                'field_description': 'Amount',
+                'ttype': 'monetary',
+            })
+            Company = self.env['res.company']
+            self.assertIn('x_amount', Company._fields)
+            self.assertEqual(Company._fields['x_amount'].get_currency_field(Company), 'currency_id')
 
     def test_related_field(self):
         """ create a custom related field, and check filled values """
