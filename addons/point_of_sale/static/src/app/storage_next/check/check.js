@@ -205,10 +205,12 @@ async function checkPersistent() {
         return show("persistent", "info", message("persistent-no"));
     }
     const persisted = await navigator.storage.persisted();
+    // Safari grants it to a web app added to the home screen only, never to a tab
+    const safari = parseBrowser(navigator.userAgent)?.name === "Safari";
     show(
         "persistent",
         persisted ? "ok" : "info",
-        message(persisted ? "persistent-ok" : "persistent-no")
+        message(persisted ? "persistent-ok" : safari ? "persistent-safari" : "persistent-no")
     );
     const button = document.getElementById("persist");
     button.hidden = persisted;
