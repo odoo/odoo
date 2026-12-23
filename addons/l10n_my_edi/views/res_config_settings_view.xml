@@ -70,6 +70,12 @@
                         </div>
                     </setting>
                 </block>
+                <block invisible="country_code != 'MY' or not l10n_my_edi_received_sync_date" id="malaysian_edi_received">
+                    <setting class="col-lg-12" string="Received e-invoices" company_dependent="1"
+                             help="List the e-invoices your suppliers issued to you on MyInvois, every day. Empty the date to stop.">
+                        Next sync from <field name="l10n_my_edi_received_sync_date" class="oe_inline"/>
+                    </setting>
+                </block>
             </xpath>
         </field>
     </record>

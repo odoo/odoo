@@ -36,12 +36,14 @@ class AccountMove(models.Model):
             ('rejected', 'Rejected'),
             ('invalid', 'Invalid'),
             ('cancelled', 'Cancelled'),
+            ('received', 'Received'),
         ],
         compute='_compute_l10n_my_edi_state',
         store=True,
         tracking=True,
         export_string_translation=False,
     )
+    l10n_my_edi_is_received = fields.Boolean(compute='_compute_l10n_my_edi_is_received')
     l10n_my_edi_validation_time = fields.Datetime(
         string='MyInvois Validation Date',
         compute='_compute_l10n_my_edi_validation_time',
@@ -65,7 +67,7 @@ class AccountMove(models.Model):
     @api.depends('l10n_my_edi_document_ids.myinvois_state', 'l10n_my_edi_document_ids.is_superseded')
     def _compute_l10n_my_edi_state(self):
         for move in self:
-            myinvois_document = move._get_active_myinvois_document(including_in_progress=True)
+            myinvois_document = move._get_active_myinvois_document(including_in_progress=True, including_received=True)
             if not myinvois_document:
                 # Invalid/cancelled documents are terminal: they must still be reflected here, otherwise the invoice
                 # looks as if it was never sent to MyInvois. Resending is still possible from these states (see
@@ -80,7 +82,13 @@ class AccountMove(models.Model):
     @api.depends('l10n_my_edi_document_ids.myinvois_state', 'l10n_my_edi_document_ids.myinvois_validation_time')
     def _compute_l10n_my_edi_validation_time(self):
         for move in self:
-            move.l10n_my_edi_validation_time = move._get_active_myinvois_document().myinvois_validation_time
+            myinvois_document = move._get_active_myinvois_document(including_received=True)
+            move.l10n_my_edi_validation_time = myinvois_document.myinvois_validation_time
+
+    @api.depends('l10n_my_edi_document_ids.is_received_document')
+    def _compute_l10n_my_edi_is_received(self):
+        for move in self:
+            move.l10n_my_edi_is_received = any(move.l10n_my_edi_document_ids.mapped('is_received_document'))
 
     @api.depends('l10n_my_edi_state')
     def _compute_need_cancel_request(self):
@@ -117,7 +125,7 @@ class AccountMove(models.Model):
                 should_display = proxy_user and any(tax.l10n_my_tax_type == 'E' for tax in move.invoice_line_ids.tax_ids)
                 move.l10n_my_edi_display_tax_exemption_reason = should_display
 
-    @api.depends('move_type', 'state', 'country_code', 'company_id')
+    @api.depends('move_type', 'state', 'country_code', 'company_id', 'l10n_my_edi_is_received')
     def _compute_l10n_my_edi_is_applicable(self):
         """ Whether MyInvois is relevant for this invoice at all, regardless of the state of its document(s).
         Callers that care about the document's state check 'l10n_my_edi_state' on top of this. """
@@ -126,6 +134,7 @@ class AccountMove(models.Model):
                 move.is_invoice()
                 and move.state == 'posted'
                 and move.country_code == 'MY'
+                and not move.l10n_my_edi_is_received
                 and move._l10n_my_edi_get_proxy_user(),
             )
 
@@ -140,6 +149,12 @@ class AccountMove(models.Model):
         if tree is not None and tree.find('{*}InvoiceTypeCode[@listVersionID]') is not None:
             return 'account.edi.xml.ubl_myinvois_my'
         return super()._get_import_file_type(file_data)
+
+    def write(self, vals):
+        # EXTENDS 'account'
+        if 'move_type' in vals and any(move.l10n_my_edi_is_received and move.move_type != vals['move_type'] for move in self):
+            raise UserError(self.env._("The type of a bill received from MyInvois cannot be changed."))
+        return super().write(vals)
 
     def button_request_cancel(self):
         # EXTENDS 'account'
@@ -206,7 +221,8 @@ class AccountMove(models.Model):
         """
         invoice_needing_new_document = self.env['account.move']
         myinvois_documents = self.env['myinvois.document']
-        for move in self.filtered(lambda m: m.state == 'posted' and m.is_invoice()):
+        # Bills received from MyInvois were issued by the supplier; sending them would issue a self-billed invoice.
+        for move in self.filtered(lambda m: m.state == 'posted' and m.is_invoice() and not m.l10n_my_edi_is_received):
             # It already has a document active on the platform, we don't want to send it again. Invalid/cancelled
             # documents are terminal and don't block resending, they're not active on the platform anymore.
             if move.l10n_my_edi_state not in (False, 'invalid', 'cancelled'):
@@ -287,9 +303,9 @@ class AccountMove(models.Model):
 
         return myinvois_document._generate_myinvois_qr_code()
 
-    def _get_active_myinvois_document(self, including_in_progress=False):
+    def _get_active_myinvois_document(self, including_in_progress=False, including_received=False):
         """ Shortcut to get the active document of all invoice in self. """
-        return self.env['myinvois.document'].union(invoice.l10n_my_edi_document_ids._get_active_myinvois_document(including_in_progress) for invoice in self)
+        return self.env['myinvois.document'].union(invoice.l10n_my_edi_document_ids._get_active_myinvois_document(including_in_progress, including_received) for invoice in self)
 
     def _get_invoice_files(self):
         invoice_files = super()._get_invoice_files()
