@@ -2523,7 +2523,7 @@ actual arch.
                 # running index by tag type, for XPath query generation
                 indexes = collections.defaultdict(lambda: 0)
                 for child in e.iterchildren(etree.Element, etree.ProcessingInstruction):
-                    if child.get('data-oe-xpath'):
+                    if child.get('data-oe-xpath') or child.get('data-oe-no-branding'):
                         # injected by view inheritance, skip otherwise
                         # generated xpath is incorrect
                         self.distribute_branding(child)
@@ -2533,6 +2533,11 @@ actual arch.
                         # compute an accurate xpath for subsequent nodes
                         if child.target == 'apply-inheritance-specs-node-removal':
                             indexes[child.text] += 1
+                            if child.tail:
+                                if prev := child.getprevious():
+                                    prev.tail = (prev.tail or '') + child.tail
+                                else:
+                                    e.text = (e.text or '') + child.tail
                             e.remove(child)
                     else:
                         indexes[child.tag] += 1
@@ -2550,7 +2555,7 @@ actual arch.
         :rtype: boolean
         """
         return any(
-            (attr in ('data-oe-model', 'groups') or (attr.startswith('t-')))
+            (attr in ('data-oe-model', 'groups', 'data-oe-no-branding') or (attr.startswith('t-')))
             for attr in node.attrib
         ) or (
             node.tag is etree.ProcessingInstruction
