@@ -10,18 +10,24 @@
                     <h2 class="mb-0">We need more info</h2>
                     <button class="btn-close" aria-label="close" t-on-click="this.close"/>
                 </div>
-                <div class="d-flex flex-column gap-3 overflow-y-auto overflow-x-hidden flex-grow-1">
-                    <input t-if="this.preset.needsName || this.preset.needsPartner"
-                        t-ref="this.autofocusRef"
-                        type="text"
-                        class="form-control form-control-lg"
-                        placeholder="Name" autocomplete="name"
-                        t-model.proxy="this.state.name"/>
-                    <input t-if="this.preset.needsEmail || this.preset.needsPartner"
-                        type="text"
-                        class="form-control form-control-lg"
-                        placeholder="Email" autocomplete="email"
-                        t-model.proxy="this.state.email"/>
+                <div class="d-flex flex-column gap-3 px-1 pt-3 pb-1 overflow-y-auto overflow-x-hidden flex-grow-1">
+                    <div t-if="this.preset.needsName || this.preset.needsPartner" class="form-floating">
+                        <input id="o_self_preset_info_name"
+                            t-ref="this.autofocusRef"
+                            type="text"
+                            class="form-control form-control-lg"
+                            placeholder="Name" autocomplete="name"
+                            t-model.proxy="this.state.name"/>
+                        <label for="o_self_preset_info_name">Name</label>
+                    </div>
+                    <div t-if="this.preset.needsEmail || this.preset.needsPartner" class="form-floating">
+                        <input id="o_self_preset_info_email"
+                            type="text"
+                            class="form-control form-control-lg"
+                            placeholder="Email" autocomplete="email"
+                            t-model.proxy="this.state.email"/>
+                        <label for="o_self_preset_info_email">Email</label>
+                    </div>
                     <t t-if="this.preset.needsName || this.preset.needsPartner">
                         <div class="d-flex gap-3">
                             <SelectMenu
@@ -44,17 +50,24 @@
                                     </span>
                                 </t>
                             </SelectMenu>
-                            <input type="tel"
-                                class="form-control form-control-lg"
-                                placeholder="Phone" autocomplete="tel"
-                                t-on-input="this.onPhoneInput" />
+                            <div class="form-floating flex-grow-1">
+                                <input id="o_self_preset_info_phone"
+                                    type="tel"
+                                    class="form-control form-control-lg"
+                                    placeholder="Phone" autocomplete="tel"
+                                    t-on-input="this.onPhoneInput" />
+                                <label for="o_self_preset_info_phone">Phone</label>
+                            </div>
                         </div>
                         <p t-if="!this.checkPhoneFormat()" class="text-danger">Enter a valid phone number</p>
                     </t>
                     <t t-if="this.preset.needsPartner">
                         <t t-if="this.selfOrder.config._has_google_places_api_key">
                             <div t-att-class="'o_field_widget o_field_google_address_autocomplete' + (this.state.validationError?.type === 'delivery' ? ' address-delivery-error' : '')">
-                                <AddressAutoComplete t-props="this.addressAutoCompleteProps" />
+                                <div class="form-floating">
+                                    <AddressAutoComplete t-props="this.addressAutoCompleteProps" />
+                                    <label>Address</label>
+                                </div>
                                 <div class="d-flex justify-content-end mt-1">
                                     <img src="/google_address_autocomplete/static/src/img/powered_by_google_on_white.png"
                                         alt="Powered by Google"
@@ -74,14 +87,18 @@
                             </t>
                         </t>
                         <t t-else="">
-                            <input type="text"
-                                class="form-control form-control-lg"
-                                placeholder="Address" autocomplete="address-line1"
-                                t-model.proxy="this.state.street"/>
+                            <div class="form-floating">
+                                <input id="o_self_preset_info_street"
+                                    type="text"
+                                    class="form-control form-control-lg"
+                                    placeholder="Address" autocomplete="address-line1"
+                                    t-model.proxy="this.state.street"/>
+                                <label for="o_self_preset_info_street">Address</label>
+                            </div>
                         </t>
                     </t>
                 </div>
-                <div class="w-100 d-flex mt-3">
+                <div class="w-100 d-flex px-1 mt-3">
                     <button class="btn btn-secondary flex-grow-1 me-1"
                         t-on-click="this.props.close">
                         Cancel

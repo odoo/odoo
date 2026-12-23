@@ -23,8 +23,9 @@
                             </div>
                         </label>
                     </div>
-                    <div t-if="value.id == this.props.selected.id and value.is_custom" class="custom-value-cell">
-                        <input type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" class="custom_value form-control form-control-lg" />
+                    <div t-if="value.id == this.props.selected.id and value.is_custom" class="custom-value-cell form-floating">
+                        <input type="text" t-att-id="`o_pos_custom_value_${this.props.attribute.id}`" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" class="custom_value form-control form-control-lg" placeholder="Custom Value"/>
+                        <label t-att-for="`o_pos_custom_value_${this.props.attribute.id}`">Custom Value</label>
                     </div>
                 </t>
             </div>
@@ -57,8 +58,9 @@
                             </div>
                         </label>
                     </div>
-                    <div t-if="value.id == this.props.selected.id and value.is_custom" class="custom-value-cell">
-                        <input type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" class="custom_value form-control form-control-lg mt-2" />
+                    <div t-if="value.id == this.props.selected.id and value.is_custom" class="custom-value-cell form-floating mt-2">
+                        <input type="text" t-att-id="`o_pos_custom_value_${this.props.attribute.id}`" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" class="custom_value form-control form-control-lg" placeholder="Custom Value"/>
+                        <label t-att-for="`o_pos_custom_value_${this.props.attribute.id}`">Custom Value</label>
                     </div>
                 </t>
             </div>
@@ -81,7 +83,10 @@
                 </t>
             </select>
 
-            <input class="custom_value form-control form-control-lg mt-2" t-if="is_custom" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)"/>
+            <div t-if="is_custom" class="form-floating mt-2">
+                <input class="custom_value form-control form-control-lg" t-att-id="`o_pos_custom_value_${this.props.attribute.id}`" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" placeholder="Custom Value"/>
+                <label t-att-for="`o_pos_custom_value_${this.props.attribute.id}`">Custom Value</label>
+            </div>
         </div>
     </t>
 
@@ -116,7 +121,10 @@
                 </li>
             </ul>
 
-            <input class="custom_value form-control form-control-lg mt-2" t-if="is_custom" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)"/>
+            <div t-if="is_custom" class="form-floating mt-2">
+                <input class="custom_value form-control form-control-lg" t-att-id="`o_pos_custom_value_${this.props.attribute.id}`" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" placeholder="Custom Value"/>
+                <label t-att-for="`o_pos_custom_value_${this.props.attribute.id}`">Custom Value</label>
+            </div>
         </div>
     </t>
 
@@ -187,7 +195,10 @@
                 </li>
             </ul>
 
-            <input class="custom_value form-control form-control-lg mt-2" t-if="is_custom" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)"/>
+            <div t-if="is_custom" class="form-floating mt-2">
+                <input class="custom_value form-control form-control-lg" t-att-id="`o_pos_custom_value_${this.props.attribute.id}`" type="text" t-att-value="this.props.customValue" t-on-change="(e) => this.props.setCustomValue(e.target.value)" placeholder="Custom Value"/>
+                <label t-att-for="`o_pos_custom_value_${this.props.attribute.id}`">Custom Value</label>
+            </div>
         </div>
     </t>
 

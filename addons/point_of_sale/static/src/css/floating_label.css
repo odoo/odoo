@@ -1,0 +1,78 @@
+.form-floating {
+    --o-pos-floating-padding-y: 0.75rem;
+    --o-pos-floating-padding-x: 1rem;
+    --o-pos-floating-font-size: 1rem;
+    --o-pos-floating-label-top: calc(var(--border-width) * 0.5 - var(--o-pos-floating-font-size) * 0.75);
+    --o-pos-floating-label-background: var(--o-pos-floating-label-bg, var(--background-color, var(--modal-bg, #fff)));
+}
+.form-floating:has(> .form-control-lg, > .form-select-lg) {
+    --o-pos-floating-padding-y: 1rem;
+    --o-pos-floating-padding-x: 2rem;
+    --o-pos-floating-font-size: 1.25rem;
+}
+.form-floating > .form-control,
+.form-floating > .form-control:focus,
+.form-floating > .form-control:not(:placeholder-shown) {
+    height: auto;
+    min-height: 0;
+    padding: var(--o-pos-floating-padding-y) var(--o-pos-floating-padding-x);
+    font-size: var(--o-pos-floating-font-size);
+    line-height: 1.5;
+}
+.form-floating > .form-control:-webkit-autofill {
+    padding: var(--o-pos-floating-padding-y) var(--o-pos-floating-padding-x);
+}
+.form-floating > .form-select {
+    height: auto;
+    min-height: 0;
+    padding-top: var(--o-pos-floating-padding-y);
+    padding-bottom: var(--o-pos-floating-padding-y);
+    padding-left: var(--o-pos-floating-padding-x);
+    font-size: var(--o-pos-floating-font-size);
+    line-height: 1.5;
+}
+.form-floating > label {
+    top: calc(var(--o-pos-floating-padding-y) + var(--border-width));
+    left: calc(var(--o-pos-floating-padding-x) - 0.25rem + var(--border-width));
+    height: auto;
+    padding: 0 0.25rem;
+    border: 0;
+    font-size: var(--o-pos-floating-font-size);
+    line-height: 1.5;
+    color: rgba(var(--body-color-rgb), 0.65);
+    transform-origin: left center;
+    transition: top 0.1s ease-in-out, transform 0.1s ease-in-out;
+}
+.form-floating > .form-control:focus:not(.is-invalid, .border-danger),
+.form-floating > .form-select:focus:not(.is-invalid, .border-danger),
+.form-floating .o-autocomplete--input:focus {
+    border-color: var(--primary);
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(var(--primary-rgb), 0.25);
+}
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label,
+.form-floating > .form-select ~ label {
+    top: var(--o-pos-floating-label-top);
+    background-color: var(--o-pos-floating-label-background);
+    transform: scale(0.85);
+}
+/* Kept apart: browsers without -webkit-autofill would drop the whole rule */
+.form-floating > .form-control:-webkit-autofill ~ label {
+    top: var(--o-pos-floating-label-top);
+    background-color: var(--o-pos-floating-label-background);
+    transform: scale(0.85);
+}
+.form-floating > .form-control:focus ~ label::after,
+.form-floating > .form-control:not(:placeholder-shown) ~ label::after,
+.form-floating > .form-select ~ label::after {
+    content: none;
+}
+.form-floating .o-autocomplete--input::placeholder {
+    color: transparent;
+}
+.form-floating:has(.o-autocomplete--input:focus, .o-autocomplete--input:not(:placeholder-shown)) > label {
+    top: var(--o-pos-floating-label-top);
+    background-color: var(--o-pos-floating-label-background);
+    transform: scale(0.85);
+}

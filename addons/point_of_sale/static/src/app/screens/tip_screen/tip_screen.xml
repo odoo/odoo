@@ -40,12 +40,16 @@
                                     </button>
                                 </div>
                                 <div class="custom-amount-form d-flex input-group input-group-lg w-100">
-                                    <span class="input-group-text bg-secondary">Tip Amount</span>
-                                    <input type="number"
-                                           class="item form-control fs-3"
-                                           t-model.proxy="this.state.inputTipAmount"
-                                           t-att-data-amount="this.state.inputTipAmount"
-                                           t-on-input="() => { this.state.selectedPercentage = null; }"/>
+                                    <div class="form-floating">
+                                        <input type="number"
+                                               id="o_tip_screen_amount"
+                                               class="item form-control form-control-lg"
+                                               placeholder="Tip Amount"
+                                               t-model.proxy="this.state.inputTipAmount"
+                                               t-att-data-amount="this.state.inputTipAmount"
+                                               t-on-input="() => { this.state.selectedPercentage = null; }"/>
+                                        <label for="o_tip_screen_amount">Tip Amount</label>
+                                    </div>
                                     <span class="input-group-text" t-out="this.pos.currency.symbol"/>
                                 </div>
                             </div>
