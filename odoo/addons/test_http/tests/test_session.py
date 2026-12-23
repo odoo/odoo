@@ -243,6 +243,31 @@ class TestHttpSession(TestHttpBase):
         )
         self.assertEqual(admin_session.debug, '1')
 
+    def _web_authenticate(self, login, password):
+        payload = json.dumps({
+            'jsonrpc': '2.0',
+            'id': None,
+            'method': 'call',
+            'params': {'db': get_db_name(), 'login': login, 'password': password},
+        })
+        res = self.url_open('/web/session/authenticate', data=payload, headers={
+            'Content-Type': 'application/json',
+        })
+        res.raise_for_status()
+        return odoo.http.root.session_store.get(res.cookies['session_id'])
+
+    def test_session11_login_over_other_user(self):
+        self.authenticate('admin', 'admin', session_extra={'test_key': 'admin data'})
+        session = self._web_authenticate('demo', 'demo')
+        self.assertEqual(session.uid, self.user_demo.id)
+        self.assertNotIn('test_key', session)
+
+    def test_session12_login_over_public_user(self):
+        self.authenticate(None, None, session_extra={'test_key': 'public data'})
+        session = self._web_authenticate('demo', 'demo')
+        self.assertEqual(session.uid, self.user_demo.id)
+        self.assertEqual(session['test_key'], 'public data')
+
 
 class TestSessionStore(HttpCaseWithUserDemo):
     def setUp(self):
