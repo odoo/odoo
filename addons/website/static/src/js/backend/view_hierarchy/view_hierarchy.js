@@ -1,9 +1,8 @@
-import { useLayoutEffect } from "@web/owl2/utils";
 import { HierarchyNavbar } from "./hierarchy_navbar";
 import { Layout } from "@web/search/layout";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onWillStart, proxy, useProps } from "@odoo/owl";
+import { Component, onWillStart, proxy, signal, useEffect, useProps } from "@odoo/owl";
 import { router } from "@web/core/browser/router";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
@@ -11,6 +10,7 @@ export class ViewHierarchy extends Component {
     static components = { Layout, HierarchyNavbar };
     static template = "website.view_hierarchy";
     props = useProps({ ...standardActionServiceProps });
+    searchFoundRef = signal.ref();
     setup() {
         this.action = useService("action");
         this.orm = useService("orm");
@@ -28,14 +28,11 @@ export class ViewHierarchy extends Component {
             this.linkViewsToParent();
         });
 
-        useLayoutEffect(
-            (searchFoundElem) => {
-                if (searchFoundElem) {
-                    searchFoundElem.scrollIntoView({ behavior: "smooth", block: "center" });
-                }
-            },
-            () => [document.querySelector(".o_search_found")]
-        );
+        useEffect(() => {
+            this.searchFoundRef()
+                ?.closest(".o_search_found")
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
     }
 
     /**

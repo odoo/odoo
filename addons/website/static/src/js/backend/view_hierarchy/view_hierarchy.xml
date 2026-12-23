@@ -44,7 +44,7 @@
             <i class="oi ms-2 text-muted" data-icon="content_copy" role="img" aria-label="Show Arch Diff" title="Show Arch Diff"/>
         </a>
         <t t-if="this.state.searchedView.id === viewTree.id">
-            <span class="o_tab_hint text-info ms-auto small fst-italic pe-2">Press &lt;Tab&gt; for next [<t t-out="this.state.searchedView.index+1"/>/<t t-out="this.state.searchedView.total"/>]</span>
+            <span class="o_tab_hint text-info ms-auto small fst-italic pe-2" t-ref="this.searchFoundRef">Press &lt;Tab&gt; for next [<t t-out="this.state.searchedView.index+1"/>/<t t-out="this.state.searchedView.total"/>]</span>
         </t>
     </p>
 
