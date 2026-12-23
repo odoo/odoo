@@ -37,7 +37,7 @@ class HrVersion(models.Model):
         return address['default'] if address else False
 
     def _get_hr_responsible_domain(self):
-        return [('share', '=', False), ('company_ids', 'in', self.env.company.ids), ('all_group_ids', 'in', self.env.ref('hr.group_hr_user').id)]
+        return "[('share', '=', False), ('company_ids', 'in', company_id), ('all_group_ids', 'in', %s)]" % self.env.ref('hr.group_hr_user').id
 
     company_id = fields.Many2one('res.company', compute='_compute_company_id', readonly=False, copy=True,
                                  store=True, index=True, default=lambda self: self.env.company, tracking=1)

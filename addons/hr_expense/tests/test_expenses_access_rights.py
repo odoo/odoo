@@ -4,6 +4,7 @@ from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, HttpCase, new_test_user, tagged
 from odoo.tools import mute_logger
+from odoo.tools.safe_eval import expr_eval
 
 from odoo.addons.hr_expense.tests.common import TestExpenseCommon, account_less_only
 
@@ -166,6 +167,39 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
         expense.with_user(another_standard_user).action_submit()
         with self.assertRaises(AccessError):
             expense.with_user(another_standard_user_team_approver).action_approve()
+
+    def test_expense_internal_user_as_approver(self):
+        """ Any internal user of the employee's company can be the expense approver: they get the
+        Expense Approver group, approve and refuse the expenses of this employee, and lose the group
+        when they approve nobody anymore. """
+        approver = new_test_user(self.env, login='expense_internal_approver', groups='base.group_user')
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company_user = new_test_user(self.env, login='expense_other_company', groups='base.group_user', company_id=other_company.id)
+        portal_user = new_test_user(self.env, login='expense_portal', groups='base.group_portal')
+        domain = self.env['hr.employee'].fields_get(['expense_manager_id'], ['domain'])['expense_manager_id']['domain']
+        candidates = self.env['res.users'].search(expr_eval(domain, {'company_id': self.expense_employee.company_id.id}))
+        self.assertIn(approver, candidates)
+        self.assertNotIn(other_company_user, candidates)
+        self.assertNotIn(portal_user, candidates)
+
+        self.expense_employee.sudo().expense_manager_id = approver
+        self.assertTrue(approver.has_group('hr_expense.group_hr_expense_approver'))
+        self.assertFalse(approver.has_group('hr_expense.group_hr_expense_team_approver'))
+        expense_to_approve, expense_to_refuse = self.create_expenses([
+            {'name': "To approve", 'total_amount_currency': 100.0},
+            {'name': "To refuse", 'total_amount_currency': 200.0},
+        ]).sorted('id')
+        (expense_to_approve + expense_to_refuse).action_submit()
+        self.env['hr.expense.refuse.wizard'].with_user(approver).create({
+            'expense_ids': expense_to_refuse.ids,
+            'reason': 'No',
+        }).action_refuse()
+        expense_to_approve.with_user(approver).action_approve()
+        self.assertEqual(expense_to_approve.state, 'approved')
+        self.assertEqual(expense_to_refuse.state, 'refused')
+
+        self.expense_employee.sudo().expense_manager_id = self.expense_user_manager
+        self.assertFalse(approver.has_group('hr_expense.group_hr_expense_approver'))
 
     def test_expense_create_and_post_message_on_submitted_and_approved(self):
         """ Test that different users can post (or not) a message and an attachment when the expense is submitted.

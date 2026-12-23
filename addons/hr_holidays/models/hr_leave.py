@@ -2772,26 +2772,21 @@ class HrLeave(models.Model):
         """Return the user who must approve the request in its current state.
 
         For the approval by the time off approver (``'manager'``, or ``'both'`` in
-        ``'confirm'``): the employee's ``leave_manager_id``, else the manager's user, else the
-        HR responsible. For the approval by HR (``'hr'``, or ``'both'`` in ``'validate1'``): the
-        employee's ``hr_responsible_id``.
+        ``'confirm'``): the employee's ``leave_manager_id``. For the approval by HR (``'hr'``, or
+        ``'both'`` in ``'validate1'``): the employee's ``hr_responsible_id``, if they are a Time Off
+        Officer. Without one, nobody: the Time Off Officers approve from their "To Approve" list.
 
         :rtype: res.users
         """
         self.ensure_one()
 
-        responsible = self.env['res.users']
         if self.validation_type == 'manager' or (self.validation_type == 'both' and self.state == 'confirm'):
-            if self.employee_id.leave_manager_id:
-                responsible = self.employee_id.leave_manager_id
-            elif self.employee_id.parent_id.user_id:
-                responsible = self.employee_id.parent_id.user_id
-            elif self.employee_id.hr_responsible_id:
-                responsible = self.employee_id.hr_responsible_id
-        elif self.validation_type == 'hr' or (self.validation_type == 'both' and self.state == 'validate1'):
-            if self.employee_id.hr_responsible_id:
-                responsible = self.employee_id.hr_responsible_id
-        return responsible
+            return self.employee_id.leave_manager_id
+        if self.validation_type == 'hr' or (self.validation_type == 'both' and self.state == 'validate1'):
+            hr_responsible = self.employee_id.hr_responsible_id
+            if hr_responsible and hr_responsible.has_group('hr_holidays.group_hr_holidays_user'):
+                return hr_responsible
+        return self.env['res.users']
 
     def _get_to_clean_activities(self):
         return ['hr_holidays.mail_act_leave_approval', 'hr_holidays.mail_act_leave_second_approval']

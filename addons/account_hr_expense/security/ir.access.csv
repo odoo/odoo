@@ -5,7 +5,7 @@ ir_rule_hr_expense_employee_account,Employee Expense,hr.expense,base.group_user,
                           '|', ('account_move_id', '=', False), ('account_move_id.state', '!=', 'posted'),
                      '&', ('employee_id.user_id', '=', user.id), ('state', '=', 'draft')
             ]"
-access_account_journal_user,account.journal.user,account.journal,hr_expense.group_hr_expense_team_approver,r,
+access_account_journal_user,account.journal.user,account.journal,hr_expense.group_hr_expense_approver,r,
 hr_expense_team_approver_account_move_rule,Expense Team Approver Journal Entry,account.move,hr_expense.group_hr_expense_team_approver,r,"[('expense_ids', '!=', False)]"
 ir_rule_hr_expense_split_manager,Manager Expense Split,hr.expense.split.wizard,hr_expense.group_hr_expense_manager,cru,"[('expense_id.state', 'in', ['draft', 'submitted'])]"
 ir_rule_hr_expense_split_accountant,Accountant Expense Split,hr.expense.split.wizard,account.group_account_invoice,cru,"[('expense_id.state', 'in', ('draft', 'submitted', 'approved'))]"
