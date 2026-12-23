@@ -307,7 +307,8 @@ class ProjectProject(models.Model):
                 domain_per_model.get(Timesheet._name, []),
                 timesheet_domain,
             ])
-        timesheet_query = Timesheet._search(timesheet_domain)
+        # Users without access to the timesheets can still see the sales orders of the project.
+        timesheet_query = Timesheet._search(timesheet_domain, bypass_access=not Timesheet.has_access('read'))
         timesheet_sql = timesheet_query.select(
             f'{Timesheet._table}.project_id AS id',
             f'{Timesheet._table}.so_line AS sale_line_id',
