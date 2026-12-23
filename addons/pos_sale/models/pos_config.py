@@ -33,6 +33,9 @@ class PosConfig(models.Model):
 
     def _get_special_products(self):
         res = super()._get_special_products()
+        for product in (self._get_default_down_payment_product(), self._get_default_sol_product()):
+            if product:
+                res |= product
         return res | self.env['pos.config'].search([]).mapped(
             lambda config: config.down_payment_product_id | config.default_product_id
         )

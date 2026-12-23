@@ -1415,6 +1415,21 @@ class TestPoSSale(PoSSaleSyncCommon, TestPointOfSaleHttpCommon):
         self.start_tour("/pos/ui?config_id=%d" % self.main_pos_config.id, 'PoSApplyDownpaymentWithExtraLine', login="accountman")
         self.assertEqual(so.amount_unpaid, 90)
 
+    def test_default_products_cannot_be_deleted_when_unused(self):
+        default_products = (
+            self.env.ref('pos_sale.default_downpayment_product')
+            | self.env.ref('pos_sale.default_sol_product')
+        )
+        self.env['pos.config'].with_context(active_test=False).search([]).write({
+            'down_payment_product_id': self.product_a.id,
+            'default_product_id': self.product_a.id,
+        })
+        for product in default_products:
+            with self.assertRaisesRegex(UserError, "a special product in a Point of Sale configuration"):
+                product.unlink()
+            with self.assertRaisesRegex(UserError, "a special product in a Point of Sale configuration"):
+                product.product_tmpl_id.unlink()
+
     def test_ensure_default_products_in_multiple_company(self):
         if self.env['ir.module.module']._get('pos_hr').state != 'installed':
             self.skipTest("pos_hr module is required for this test")
