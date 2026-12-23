@@ -12,6 +12,12 @@
         margin-left: 4px;
         margin-right: 4px;
     }
+    // Revealing the menu on hover makes touch devices swallow the first tap
+    @media (pointer: coarse) {
+        .o_dropdown_kanban {
+            visibility: visible;
+        }
+    }
 }
 
 .stock-overview-links {
