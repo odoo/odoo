@@ -766,6 +766,15 @@ class HrAttendance(models.Model):
                 ('auto_check_out_mode', '=', 'specific_time'),
             ]),
         ])
+        # The employee may have a later attendance (e.g. encoded manually): never check out after it starts,
+        # otherwise both attendances would overlap.
+        next_check_ins = defaultdict(list)
+        if all_open_attendances:
+            for later in self.search([
+                ('employee_id', 'in', all_open_attendances.employee_id.ids),
+                ('check_in', '>', min(all_open_attendances.mapped('check_in'))),
+            ]):
+                next_check_ins[later.employee_id].append(later.check_in)
 
         for company, company_attendances in all_open_attendances.grouped(lambda att: att.employee_id.company_id).items():
             cutoff_time = float_to_time(company.auto_check_out_specific_time)
@@ -788,15 +797,28 @@ class HrAttendance(models.Model):
 
                 employee_checkout = next_cutoff.astimezone(utc_tz).replace(tzinfo=None)
                 employee_checkout = max(employee_checkout, att.check_in + relativedelta(seconds=1))
+                next_check_in = min(
+                    (check_in for check_in in next_check_ins[att.employee_id] if check_in > att.check_in),
+                    default=None,
+                )
+                if next_check_in:
+                    employee_checkout = min(employee_checkout, next_check_in)
 
-                att.write({
-                    'check_out': employee_checkout,
-                    'out_mode': 'auto_check_out',
-                })
+                try:
+                    with self.env.cr.savepoint():
+                        att.write({
+                            'check_out': employee_checkout,
+                            'out_mode': 'auto_check_out',
+                        })
 
-                att.message_post(body=self.env._(
-                    'This attendance was automatically checked out based on company specific time configuration.',
-                ))
+                        att.message_post(body=self.env._(
+                            'This attendance was automatically checked out based on company specific time configuration.',
+                        ))
+                except exceptions.UserError as e:
+                    _logger.warning(
+                        "Automatic check-out skipped for attendance %s of employee %s: %s",
+                        att.id, att.employee_id.name, e,
+                    )
 
     def _get_localized_times(self):
         self.ensure_one()
