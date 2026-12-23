@@ -46,6 +46,7 @@ class TestProjectProject(TransactionCase):
         )
 
     def test_create_projects_with_default_analytic_account(self):
+        """Projects created with a default analytic account keep it, with or without timesheets."""
         project_plan_id = self.env['ir.config_parameter'].sudo().get_int('analytic.analytic_plan_projects')
         if not project_plan_id:
             project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
@@ -64,6 +65,7 @@ class TestProjectProject(TransactionCase):
         self.assertEqual(project2.account_id, analytic_account, 'Project 2 should have the default analytic account')
 
     def test_compute_total_timesheet_time(self):
+        """A project's total timesheet time sums the timesheets of its tasks."""
         employee = self.env['hr.employee'].create({
              'name': 'Test Employee',
         })

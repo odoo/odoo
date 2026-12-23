@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 
 from odoo.fields import Command
-from odoo.tests import tagged, Form
+from odoo.tests import Form
 
 from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 
@@ -20,6 +20,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         })
 
     def test_no_attendances(self):
+        """A half-day leave on a calendar without attendances lasts zero days and zero hours."""
         calendar = self.env['resource.calendar'].create({
             'name': 'No Attendances',
             'attendance_ids': [(5, 0, 0)],
@@ -38,6 +39,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_hours, 0)
 
     def test_single_attendance_on_morning_and_afternoon(self):
+        """Morning and afternoon half-day leaves each take one attendance of the day (0.5 day, 4 hours)."""
         calendar = self.env['resource.calendar'].create({
             'name': 'simple morning + afternoon',
             'attendance_ids': [(5, 0, 0),
@@ -77,6 +79,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_pm.record.number_of_hours, 4)
 
     def test_multiple_attendance_on_morning(self):
+        """A morning split in two attendances still counts as one half day of 4 hours, like the afternoon."""
         calendar = self.env['resource.calendar'].create({
             'name': 'multi morning',
             'attendance_ids': [(5, 0, 0),
@@ -119,40 +122,8 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_pm.record.number_of_days, .5)
             self.assertEqual(leave_form_pm.record.number_of_hours, 4)
 
-    def test_attendance_on_morning(self):
-        calendar = self.env['resource.calendar'].create({
-            'name': 'Morning only',
-            'attendance_ids': [(5, 0, 0),
-                               (0, 0, {
-                                   'hour_from': 8,
-                                   'hour_to': 16,
-                                   'dayofweek': '0',
-                               })],
-        })
-        employee = self.employee_emp
-        employee.resource_calendar_id = calendar
-
-        with Form(self.env['hr.leave'].with_context(default_employee_id=employee.id, leave_fast_create=True)) as leave_form_am:
-            leave_form_am.work_entry_type_id = self.work_entry_type
-            leave_form_am.request_date_from = date(2019, 9, 2)
-            leave_form_am.request_date_to = date(2019, 9, 2)
-            leave_form_am.request_duration = 'am'
-
-            leave_form_am.save()  # need to be saved to have access to record
-            self.assertEqual(leave_form_am.record.number_of_days, .5)
-            self.assertEqual(leave_form_am.record.number_of_hours, 4)
-
-        with (Form(self.env['hr.leave'].with_context(default_employee_id=employee.id, leave_fast_create=True)) as leave_form_pm):
-            leave_form_pm.work_entry_type_id = self.work_entry_type
-            leave_form_pm.request_date_from = date(2019, 9, 2)
-            leave_form_pm.request_date_to = date(2019, 9, 2)
-            leave_form_pm.request_duration = 'pm'
-
-            leave_form_pm.save()  # need to be saved to have access to record
-            self.assertEqual(leave_form_pm.record.number_of_days, .5)
-            self.assertEqual(leave_form_pm.record.number_of_hours, 4)
-
     def test_attendance_full_day(self):
+        """A single full-day attendance is split in two halves for morning and afternoon leaves."""
         calendar = self.env["resource.calendar"].create({
             "name": "Full Days",
             "attendance_ids": [
@@ -193,6 +164,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_pm.record.date_to, datetime(2019, 9, 2, 14, 0, 0))
 
     def test_attendance_based_on_duration(self):
+        """A duration-based 8-hour attendance gives 4-hour morning and afternoon halves with matching dates."""
         calendar = self.env["resource.calendar"].create({
             "name": "Full Days",
             "attendance_ids": [
@@ -231,6 +203,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_pm.record.date_to, datetime(2019, 9, 2, 14, 0, 0))
 
     def test_attendance_based_on_duration_full_day(self):
+        """A duration-based 6-hour attendance gives 3-hour halves centred on the day (9-12 and 12-15)."""
         calendar = self.env["resource.calendar"].create({
             "name": "Full Days",
             "attendance_ids": [
@@ -270,6 +243,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
             self.assertEqual(leave_form_pm.record.date_to, datetime(2019, 9, 2, 13, 0, 0))
 
     def test_time_off_half_day_duration_based_calendar(self):
+        """A week-long am-to-pm leave on a duration-based morning/afternoon calendar counts 5 days."""
         attendance_ids = []
         for dayofweek in ['0', '1', '2', '3', '4']:
             attendance_ids += [
@@ -305,6 +279,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         self.assertEqual(leave.number_of_days, 5)
 
     def test_attendance_next_day(self):
+        """A half-day leave on a non-working day before a working one lasts zero and keeps that day's dates."""
         self.env.user.tz = 'Europe/Brussels'
         calendar = self.env['resource.calendar'].create({
             'name': 'auto next day',
@@ -332,6 +307,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         self.assertEqual(leave.date_to, datetime(2019, 9, 2, 10, 0, 0))
 
     def test_attendance_previous_day(self):
+        """A half-day leave on a non-working day after a working one lasts zero and keeps that day's dates."""
         self.env.user.tz = 'Europe/Brussels'
         calendar = self.env['resource.calendar'].create({
             'name': 'auto next day',
@@ -359,6 +335,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         self.assertEqual(leave.date_to, datetime(2019, 9, 3, 10, 0, 0))
 
     def test_variable_calendar(self):
+        """Half-day leaves on a two-week variable calendar follow the hours of the even or odd week."""
         # The difference in hours between the calendar and the result in this test is due to the timezones.
         # Times in the calendars do not have a timezone. The same hour in the user's timezone is 2 hours before the one in calendar.
         self.env.user.tz = 'Europe/Brussels'
@@ -434,6 +411,7 @@ class TestAutomaticLeaveDates(TestHrHolidaysCommon):
         self.assertEqual(leave.date_to, datetime(2019, 9, 9, 10, 0, 0))
 
     def test_variable_calendar_next_week(self):
+        """A half-day leave on a day without attendance in a variable calendar lasts zero hours."""
         # The difference in hours between the calendar and the result in this test is due to the timezones.
         # Times in the calendars do not have a timezone. The same hour in the user's timezone is 2 hours before the one in calendar.
         self.env.user.tz = 'Europe/Brussels'

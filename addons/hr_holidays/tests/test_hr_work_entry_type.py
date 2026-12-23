@@ -13,6 +13,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 class TestHrWorkEntryType(TestHrHolidaysCommon):
 
     def test_count_as(self):
+        """Working-time leaves may overlap absences and do not mark the employee absent, unlike absence leaves."""
         employee = self.env['hr.employee'].create({'name': 'Test Employee'})
 
         work_entry_type = self.env['hr.work.entry.type'].create({
@@ -94,6 +95,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             self.assertFalse(employee.is_absent)
 
     def test_type_creation_right(self):
+        """A time off officer cannot create a work entry type."""
         # HrUser creates some holiday statuses -> crash because only HrManagers should do this
         with self.assertRaises(AccessError):
             self.env['hr.work.entry.type'].with_user(self.user_hruser_id).create({

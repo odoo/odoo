@@ -1,4 +1,4 @@
-from odoo.tests import HttpCase, new_test_user, tagged
+from odoo.tests import Form, new_test_user
 
 from odoo.addons.hr.tests.test_multi_company import TestMultiCompany
 
@@ -96,14 +96,10 @@ class TestHrDepartment(TestMultiCompany):
             'Expected action target to fall back to "hr.employee.public" when the user lacks "hr.group_hr_user", regardless of administration rights.'
         )
 
-
-@tagged('-at_install', 'post_install', 'is_tour')
-class TestHrDepartmentUi(HttpCase):
     def test_department_plans_smart_button_no_plans(self):
         """
-        A manager opening the department of one of their employees (through the
-        employee's page) must see 0 plans on the smart button, and clicking it
-        must not display any plan nor raise an error.
+        A manager opening the department of one of their employees must see 0 plans on the smart button, and
+        its action must not show any plan: the plans list, or the form of a new plan when they can create one.
         """
         # Plans without department (e.g. Onboarding/Offboarding) count for every department
         self.env['mail.activity.plan'].search([]).action_archive()
@@ -117,9 +113,21 @@ class TestHrDepartmentUi(HttpCase):
             'name': 'Department Without Plans',
             'manager_id': manager.id,
         })
-        self.env['hr.employee'].create({
+        employee = self.env['hr.employee'].create({
             'name': 'Employee Without Plans',
             'department_id': department.id,
             'parent_id': manager.id,
         })
-        self.start_tour('/odoo', 'hr_department_no_plans_tour', login='plan_manager')
+
+        # the manager reaches the department through the public profile of the employee
+        public_employee = self.env['hr.employee.public'].with_user(manager_user).browse(employee.id)
+        self.assertEqual(public_employee.department_id.id, department.id)
+        department_form = Form(department.with_user(manager_user))
+        self.assertEqual(department_form.plans_count, 0)
+
+        action = department.with_user(manager_user).action_plan_from_department()
+        self.assertEqual(action['res_model'], 'mail.activity.plan')
+        self.assertFalse(self.env['mail.activity.plan'].with_user(manager_user).search(action['domain']))
+        can_create_plans = self.env['mail.activity.plan'].with_user(manager_user).has_access('create')
+        self.assertEqual(action.get('views') == [(False, 'form')], can_create_plans,
+            "Without any plan, the action opens a new plan only for the users who can create one")

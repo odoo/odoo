@@ -61,6 +61,7 @@ class TestDeparture(TestHolidayContract):
 
     @freeze_time("2026-02-02")
     def test_departure_with_leave_cancel(self):
+        """A departure caps allocation and ongoing leave at its date, cancels later leaves and deletes drafts."""
         self.env['hr.employee.departure'].create([{
             'employee_id': self.jules_emp.id,
             'dismissal_date': date(2026, 2, 1),

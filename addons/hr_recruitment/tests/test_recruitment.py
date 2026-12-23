@@ -22,6 +22,7 @@ class TestRecruitment(MailCase, TransactionCase):
         cls.Attachment = cls.env['ir.attachment']
 
     def test_infer_applicant_lang_from_context(self):
+        """The partner created from an applicant email takes the context language over the default one."""
         # Prerequisites
         self.env['res.lang']._activate_lang('pl_PL')
         self.env['res.lang']._activate_lang('en_US')
@@ -35,6 +36,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertEqual(applicant.partner_id.lang, 'pl_PL', 'Context langague not used for partner creation')
 
     def test_duplicate_email(self):
+        """Duplicate applications are matched on email case-insensitively, not on similar emails."""
         # Tests that duplicate email matching is case insesitive
         dup1, dup2, no_dup = self.env['hr.applicant'].create([
             {
@@ -98,6 +100,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertEqual(F.application_count, 1)  # F
 
     def test_talent_pool_count(self):
+        """Talent pool count is shared through the pool talent and through matching email, phone or LinkedIn."""
         tp_A, tp_B = self.env["hr.talent.pool"].create([{"name": "Cool Pool"}, {"name": "Other Pool"}])
         t_A, t_B = self.env["hr.applicant"].create(
             [
@@ -311,6 +314,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertFalse(wizard_applicant.partner_name)
 
     def test_applicant_refuse_reason(self):
+        """Refusing with duplicates archives the applicant and its duplicates but leaves unrelated applicants."""
 
         refuse_reason = self.env['hr.applicant.refuse.reason'].create([{'name': 'Fired'}])
 
@@ -338,6 +342,7 @@ class TestRecruitment(MailCase, TransactionCase):
         )
 
     def test_applicant_refuse_duplicates_keeps_talent(self):
+        """Refusing an applicant with duplicates archives the duplicate applications but keeps the pool talent."""
         refuse_reason = self.env['hr.applicant.refuse.reason'].create([{'name': 'Fired'}])
         pool = self.env['hr.talent.pool'].create({'name': 'Developers'})
         talent = self.env['hr.applicant'].create({
@@ -360,7 +365,8 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertFalse(duplicate.active)
 
     def test_applicant_refuse_single_editable_body(self):
-        officer = self.env['res.users'].create({
+        """An officer without template rights can edit the single refuse mail body, sent as written."""
+        officer = self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'Refuse Officer',
             'login': 'refuse_officer',
             'email': 'refuse.officer@example.com',
@@ -409,6 +415,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertNotIn('Dear Laurie Poiret', message.body)
 
     def test_archive_applicant_routing(self):
+        """Archiving one applicant opens the single refuse wizard, several open the multi refuse wizard."""
         app_1, app_2 = self.env['hr.applicant'].create([
             {'partner_name': 'A One', 'email_from': 'a.one@example.com'},
             {'partner_name': 'A Two', 'email_from': 'a.two@example.com'},
@@ -508,6 +515,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertEqual(len(res['domain'][0][2]), 3, "The list view should display 3 applications")
 
     def test_applicant_modify_email_number(self):
+        """Applicant email and phone are written on the linked partner at creation and on update."""
         applicant = self.env['hr.applicant'].create({
             'partner_name': 'Mary Applicant',
             'email_from': 'applicant@example.com',
@@ -569,6 +577,7 @@ class TestRecruitment(MailCase, TransactionCase):
             })
 
     def test_stage_email_header_uses_application_label(self):
+        """The light applicant mail layout shows the 'Your Application' header."""
         recipient = self.env['res.partner'].create({
             'name': 'Recipient',
             'email': 'recipient@example.com',
@@ -589,6 +598,7 @@ class TestRecruitment(MailCase, TransactionCase):
         self.assertIn('Your Application', mail.body_html)
 
     def test_send_mail_when_refuse_applicant(self):
+        """Refusing with send_mail sends the refuse reason template mail to the applicant partner."""
         mail_template = self.env['mail.template'].create({
             'name': 'Test template',
             'model_id': self.env['ir.model']._get('hr.applicant').id,

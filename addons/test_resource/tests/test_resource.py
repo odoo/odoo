@@ -14,6 +14,7 @@ from odoo.addons.test_resource.tests.common import TestResourceCommon
 class TestResource(TestResourceCommon):
 
     def test_calendars_validity_within_period(self):
+        """Calendar validity covers the period with the resource's calendar, or the company's without resource."""
         calendars = self.jean.resource_id._get_calendars_validity_within_period(
             datetime(2021, 7, 1, 8, 0, 0).replace(tzinfo=UTC),
             datetime(2021, 7, 30, 17, 0, 0).replace(tzinfo=UTC),
@@ -45,6 +46,7 @@ class TestResource(TestResourceCommon):
         self.assertFalse(interval - false_entry[false_calendar], "Calendar validity should cover all interval")
 
     def test_performance(self):
+        """Valid work intervals of 50 resources are computed within 17 queries."""
         calendars = [self.calendar_jean, self.calendar_john, self.calendar_jules, self.calendar_patel]
         calendars_len = len(calendars)
         self.resources_test = self.env['resource.test'].create([{
@@ -60,6 +62,7 @@ class TestResource(TestResourceCommon):
         self.assertEqual(len(work_intervals), 50)
 
     def test_get_valid_work_intervals(self):
+        """Valid work intervals of a resource sum its calendar hours over the period (58h)."""
         start = datetime(2021, 7, 7, 12, 0, 0).replace(tzinfo=UTC)
         end = datetime(2021, 7, 16, 23, 59, 59).replace(tzinfo=UTC)
         work_intervals, _ = self.jean.resource_id._get_valid_work_intervals(start, end)
@@ -67,6 +70,7 @@ class TestResource(TestResourceCommon):
         self.assertEqual(58, sum_work_intervals, "Sum of the work intervals for the resource jean should be 40h+18h = 58h")
 
     def test_get_valid_work_intervals_calendars_only(self):
+        """Valid work intervals computed per calendar sum each calendar's hours over the period."""
         calendars = [self.calendar_jean, self.calendar_john, self.calendar_jules, self.calendar_patel]
         start = datetime(2021, 7, 7, 12, 0, 0).replace(tzinfo=UTC)
         end = datetime(2021, 7, 16, 23, 59, 59).replace(tzinfo=UTC)
@@ -81,6 +85,7 @@ class TestResource(TestResourceCommon):
         self.assertEqual(53, sum_work_intervals_patel, "Sum of the work intervals for the calendar of patel should be 4h+14h+35h = 53h")
 
     def test_resource_without_calendar(self):
+        """A flexible resource with no company calendar has no unavailable intervals."""
         flexible_calendar = self.env['resource.calendar'].create({
             'name': 'Flexible Calendar',
             'calendar_type': 'undefined',

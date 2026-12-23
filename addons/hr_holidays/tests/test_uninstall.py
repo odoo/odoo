@@ -9,6 +9,7 @@ from odoo.tests import TransactionCase, tagged
 @tagged('-at_install', 'post_install')
 class TestHrLeaveUninstall(TransactionCase):
     def test_unlink_model(self):
+        """Deleting the hr.leave model removes its activities, activity types, followers and messages."""
         employee = self.env['hr.employee'].create({
             'name': 'Test Employee'
         })

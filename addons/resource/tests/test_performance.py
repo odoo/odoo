@@ -29,6 +29,7 @@ class TestVariableResourceCalendarPerformance(TransactionCase):
 
     @warmup
     def test_performance_attendance_intervals_batch_variable_calendar(self):
+        """Attendance intervals of a variable calendar over a full year take 5 queries."""
         tz = ZoneInfo('UTC')
         start_dt = datetime(2023, 1, 1, 0, 0, 0, tzinfo=tz)
         end_dt = datetime(2023, 12, 31, 23, 59, 59, tzinfo=tz)

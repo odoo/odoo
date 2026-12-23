@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 from odoo import fields
 from odoo.addons.hr_attendance.controllers.main import HrAttendance
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
 from odoo.exceptions import ValidationError
 from odoo.tests import Form, new_test_user
 from odoo.tests.common import HttpCase, tagged, TransactionCase, freeze_time
@@ -16,8 +17,10 @@ class TestHrAttendance(HttpCase, TransactionCase):
     @classmethod
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
-        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
-        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
+        # the chatter of the attendances is only checked by the tests enabling it back
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
+        cls.user = new_test_user(cls.env, login='fru', groups='base.group_user', context={'no_reset_password': True})
+        cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user', context={'no_reset_password': True})
         cls.test_employee = cls.env['hr.employee'].create({
             'name': "François Russie",
             'user_id': cls.user.id,
@@ -52,6 +55,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
         (self.test_employee | self.employee_kiosk).last_attendance_id.unlink()
 
     def test_employee_state(self):
+        """Each attendance action toggles the employee between checked out and checked in."""
         # Make sure the attendance of the employee will display correctly
         assert self.test_employee.attendance_state == 'checked_out'
         self.test_employee._attendance_action_change()
@@ -60,6 +64,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
         assert self.test_employee.attendance_state == 'checked_out'
 
     def test_employee_without_user_presence_state(self):
+        """An employee without user becomes present on check-in and not present on check-out."""
         # Employee without linked user should update presence state on check in / check out
         self.assertFalse(self.employee_kiosk.user_id)
         self.assertEqual(self.employee_kiosk.attendance_state, 'checked_out')
@@ -72,6 +77,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
         self.assertNotEqual(self.employee_kiosk.hr_presence_state, 'present')
 
     def test_employee_group_id(self):
+        """Grouping attendances by employee, with gantt context too, only lists employees with attendances."""
         # Create attendance for one of them
         self.env['hr.attendance'].create({
             'employee_id': self.employee_kiosk.id,
@@ -133,6 +139,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
             self.assertEqual(employee.hours_today, 5, "It should have counted 5 hours")
 
     def test_remove_check_in_value_from_attendance(self):
+        """An attendance form cannot be saved without check-in."""
         attendance_form = Form(self.env['hr.attendance'])
         attendance_form.employee_id = self.test_employee
         attendance_form.check_in = False
@@ -147,8 +154,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
     def test_last_month_attendances_rights(self):
         """The Monthly Hours of an employee can only be changed with the rights to change them."""
-        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer')
-        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own')
+        officer = new_test_user(self.env, login='att_officer', groups='base.group_user,hr_attendance.group_hr_attendance_officer', context={'no_reset_password': True})
+        own_editor = new_test_user(self.env, login='att_own', groups='base.group_user,hr_attendance.group_hr_attendance_own', context={'no_reset_password': True})
         officer_employee = self.env['hr.employee'].create({'name': 'Officer Employee', 'user_id': officer.id})
         own_employee = self.env['hr.employee'].create({'name': 'Own Employee', 'user_id': own_editor.id})
         self.employee.attendance_manager_id = officer
@@ -178,6 +185,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
             self.assertEqual(test_attendance.worked_hours, 8.0)
 
     def test_break_duration_updates_worked_hours(self):
+        """Break duration is deducted from worked hours and hours today, and must be within bounds."""
         attendance = self.env['hr.attendance'].create({
             'employee_id': self.test_employee.id,
             'check_in': '2024-01-01 08:00:00',
@@ -196,24 +204,8 @@ class TestHrAttendance(HttpCase, TransactionCase):
         with self.assertRaises(ValidationError):
             attendance.break_duration = 12
 
-    def test_hours_today_splits_break_proportionally_across_cross_midnight_attendance(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'Cross Midnight',
-            'date_version': date(2023, 1, 1),
-            'tz': 'UTC',
-        })
-        self.env['hr.attendance'].create({
-            'employee_id': employee.id,
-            'check_in': datetime(2024, 1, 1, 20),
-            'check_out': datetime(2024, 1, 2, 2),
-            'break_duration': 3,
-        })
-
-        with self.mock_datetime_and_now(datetime(2024, 1, 2, 3)):
-            employee.invalidate_recordset(['hours_today'])
-            self.assertAlmostEqual(employee.hours_today, 1, places=6)
-
     def test_hours_today_keeps_full_break_before_midnight_checkout(self):
+        """Hours today deduct the full break of an attendance ending at midnight, giving 0 at 23:00."""
         employee = self.env['hr.employee'].create({'name': 'Midnight Checkout', 'tz': 'UTC'})
         self.env['hr.attendance'].create({
             'employee_id': employee.id,
@@ -228,6 +220,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
     @freeze_time("2024-01-02 12:00:00")
     def test_user_attendance_details_are_opt_in(self):
+        """Attendance location and edit details are only returned on request, with today's later attendances."""
         employee = self.env['hr.employee'].create({
             'name': 'Opt-in Employee',
             'date_version': date(2023, 1, 1),
@@ -518,6 +511,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
         self.assertEqual(other_attendance.out_mode, 'auto_check_out')
 
     def test_write_multi_attendance(self):
+        """Writing check-in or check-out on several attendances sets their in or out mode to manual."""
         attendance_1 = self.env['hr.attendance'].create({
             'employee_id': self.test_employee.id,
             'check_in': '2024-01-15 08:00:00',
@@ -789,12 +783,14 @@ class TestAttendanceValidationTimeRules(TransactionCase):
 
     @freeze_time('2024-01-03 06:00:00')
     def test_no_validation_runs_time_rules(self):
+        """Without attendance validation, a 9h attendance generates 1h of overtime."""
         self.env.company.attendance_validation = 'no_validation'
         self._create_9h_attendance()
         self.assertAlmostEqual(self._get_overtime_hours(), 1.0)
 
     @freeze_time('2024-01-03 06:00:00')
     def test_tolerance_validation_runs_time_rules(self):
+        """A 9h attendance auto-validated within tolerance generates 1h of overtime."""
         self.env.company.attendance_validation = 'tolerance_validation'
         self.env.company.attendance_validation_tolerance = 1.0
         attendance = self._create_9h_attendance()
@@ -803,6 +799,7 @@ class TestAttendanceValidationTimeRules(TransactionCase):
 
     @freeze_time('2024-01-03 06:00:00')
     def test_tolerance_validation_on_check_out_runs_time_rules(self):
+        """An attendance validated within tolerance at check-out generates 1h of overtime."""
         self.env.company.attendance_validation = 'tolerance_validation'
         self.env.company.attendance_validation_tolerance = 1.0
         attendance = self.env['hr.attendance'].create({

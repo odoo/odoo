@@ -29,6 +29,7 @@ class TestOutOfOffice(TestHrHolidaysCommon):
 
     @freeze_time('2024-06-06')
     def test_leave_ooo(self):
+        """The chat store and display name give the back-to-office date after consecutive leaves."""
         self.assertFalse(self.employee_hruser.leave_date_to, 'user should not be on leave')
         # validate a leave from 2024-06-05 (Wednesday) to 2024-06-07 (Friday)
         first_leave = self.env['hr.leave'].create({
@@ -82,6 +83,7 @@ class TestOutOfOffice(TestHrHolidaysCommon):
 
     @freeze_time('2024-06-04')
     def test_leave_ooo_batched(self):
+        """leave_date_to is computed per employee when validating leaves in batch."""
         self.assertFalse(self.employee_emp.leave_date_to, 'first employee should not be on leave')
         self.assertFalse(self.employee_hruser.leave_date_to, 'second employee should not be on leave')
         employees = self.employee_emp | self.employee_hruser
@@ -124,6 +126,7 @@ class TestOutOfOffice(TestHrHolidaysCommon):
 
     @freeze_time("2024-06-05")
     def test_public_holiday_ooo(self):
+        """A company public holiday today sets a return date on the employee and their user."""
         self.assertFalse(self.employee_hruser.leave_date_to, "user should not be on leave")
         self.env["resource.calendar.leaves"].create({
             "name": "Public Holiday",
@@ -169,6 +172,7 @@ class TestOutOfOfficePerformance(TestHrHolidaysCommon, TransactionCaseWithUserDe
         cls.employer_partner = cls.user_employee.partner_id
 
     def test_search_absent_employee(self):
+        """Searching on is_absent matches exactly the employees with a validated leave today."""
         present_employees = self.env['hr.employee'].search([('is_absent', '!=', True)])
         absent_employees = self.env['hr.employee'].search([('is_absent', '=', True)])
         today_date = datetime.now(timezone.utc).date()

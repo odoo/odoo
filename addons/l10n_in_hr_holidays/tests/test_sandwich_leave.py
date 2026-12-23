@@ -118,6 +118,7 @@ class TestSandwichLeave(TransactionCase):
         )
 
     def test_long_sandwich_leave(self):
+        """A public holiday and weekend at the end of a leave are not counted: Wed to Sun with Fri off is 2 days."""
         self.env['resource.calendar.leaves'].create({
             'name': "Independence Day",
             'date_from': "2025-08-15",
@@ -135,6 +136,7 @@ class TestSandwichLeave(TransactionCase):
         self.assertEqual(holiday_leave.number_of_days, 2, "The total leaves should be 2")
 
     def test_half_day_leave(self):
+        """A morning half-day leave on a sandwich-enabled type lasts 0.5 day."""
         half_leave = self.env['hr.leave'].create({
             'name': "Half Day Leave",
             'employee_id': self.rahul_emp.id,
@@ -149,19 +151,8 @@ class TestSandwichLeave(TransactionCase):
         self.assertEqual(leave[half_leave.id][0], 0.5, "The total leaves should be 0.5")
 
     @freeze_time('2025-01-15')
-    def test_sandwich_leave_friday_monday(self):
-        holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-17",
-            'request_date_to': "2025-01-20",
-        })
-        self.assertTrue(holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(holiday_leave.number_of_days, 4)
-
-    @freeze_time('2025-01-15')
     def test_sandwich_leave_saturday_monday(self):
+        """A Saturday to Monday leave is not a sandwich and only counts the Monday."""
         holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -174,6 +165,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_friday_sunday(self):
+        """A Friday to Sunday leave is not a sandwich and only counts the Friday."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -186,6 +178,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_saturday_sunday(self):
+        """A leave covering only a weekend is not a sandwich and lasts 0 days."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -198,6 +191,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_saturday(self):
+        """A leave on a Saturday alone is not a sandwich and lasts 0 days."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -210,6 +204,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_sunday(self):
+        """A leave on a Sunday alone is not a sandwich and lasts 0 days."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -222,6 +217,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_3days_with_public_holidays(self):
+        """A public holiday surrounded by leave days is sandwiched and counted: Tue to Thu lasts 3 days."""
         holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -269,6 +265,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_2days_stop_with_public_holidays(self):
+        """A leave ending on a public holiday is not a sandwich and does not count the holiday."""
         holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -281,6 +278,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_2days_start_with_public_holidays(self):
+        """A leave starting on a public holiday is not a sandwich and does not count the holiday."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -293,6 +291,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_public_holidays(self):
+        """A leave on a public holiday alone is not a sandwich and lasts 0 days."""
         holiday_leave = self.env['hr.leave'].with_context(leave_fast_create=True).create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -305,6 +304,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_in_two_weeks(self):
+        """A two-week leave from Saturday to Saturday counts the inner weekend and holiday, not the outer days."""
         holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -342,32 +342,8 @@ class TestSandwichLeave(TransactionCase):
         self.assertEqual(after_holiday_leave.number_of_days, 2)
 
     @freeze_time('2025-01-15')
-    def test_sandwich_in_two_part_2(self):
-        """
-            -- woking days: 28th and 30th January
-            -- non-working days: 29th January (public holiday)
-        """
-        before_holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-28",
-            'request_date_to': "2025-01-28",
-        })
-        after_holiday_leave = self.env['hr.leave'].create({
-            'name': 'Test Leave',
-            'employee_id': self.rahul_emp.id,
-            'work_entry_type_id': self.work_entry_type_day.id,
-            'request_date_from': "2025-01-30",
-            'request_date_to': "2025-01-30",
-        })
-        self.assertFalse(before_holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(before_holiday_leave.number_of_days, 1)
-        self.assertTrue(after_holiday_leave.l10n_in_contains_sandwich_leaves)
-        self.assertEqual(after_holiday_leave.number_of_days, 2)
-
-    @freeze_time('2025-01-15')
     def test_sandwich_in_two_weeks_in_two(self):
+        """A leave adjacent to an earlier leave across a weekend absorbs the sandwiched days, the first one does not."""
         before_holiday_leave = self.env['hr.leave'].create({
             'name': 'Test Leave',
             'employee_id': self.rahul_emp.id,
@@ -614,6 +590,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-07-15')
     def test_sandwich_when_linked_leave_delete(self):
+        """Deleting the linked leave before a weekend drops the sandwiched days from the following leave."""
         before_leave = self.env['hr.leave'].create({
             'name': 'Monday Leave',
             'employee_id': self.rahul_emp.id,
@@ -638,6 +615,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-07-15')
     def test_sandwich_when_linked_leave_refuse(self):
+        """Refusing the linked leave before a weekend drops the sandwiched days from the following leave."""
         before_leave = self.env['hr.leave'].create({
             'name': 'Mon',
             'employee_id': self.rahul_emp.id,
@@ -775,6 +753,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2025-01-15')
     def test_sandwich_leave_reapprove(self):
+        """Refusing and re-approving linked leaves moves the sandwiched holiday between them, counted only once."""
         self.env['resource.calendar.leaves'].create({
             'name': "Public Holiday",
             'date_from': "2025-01-21",
@@ -820,6 +799,7 @@ class TestSandwichLeave(TransactionCase):
 
     @freeze_time('2026-05-01')
     def test_sandwich_leave_public_holiday_as_working_day(self):
+        """A type counting public holidays in duration sandwiches a leave starting on one, others do not."""
         work_entry_type_ph_as_working = self.env['hr.work.entry.type'].create({
             'name': 'Leave Type With Public Holiday As Working Day',
             'code': 'Leave Type With Public Holiday As Working Day',

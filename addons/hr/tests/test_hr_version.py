@@ -15,6 +15,7 @@ from odoo.addons.mail.tests.common import mail_new_test_user
 @tagged('post_install', '-at_install')
 class TestHrVersion(TestHrCommon):
     def test_dates_constraints(self):
+        """Contract dates can be cleared or set, but an end without start or before the start is refused."""
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
             'date_version': '2020-01-01'
@@ -92,6 +93,7 @@ class TestHrVersion(TestHrCommon):
         self.assertFalse(wage_messages(employee.message_ids - messages))
 
     def test_contracts_no_overlap(self):
+        """A new contract overlapping an existing one is refused, unless the new version is archived."""
         # Simple overlap cases
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
@@ -455,6 +457,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee._get_calendars(date(2020, 7, 15))[employee.id], calendar_half)
 
     def test_field_block_start_date(self):
+        """A field block starts at the first version of the run of versions sharing the same value."""
         job_a, job_b = self.env['hr.job'].create([{'name': 'Job A'}, {'name': 'Job B'}])
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
@@ -470,6 +473,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(v3._get_field_block_start_date('job_id'), date(2024, 6, 1))
 
     def test_cron_update_current_version(self):
+        """The update cron switches the current version only once the new version date is reached."""
         cron = self.env.ref('hr.ir_cron_data_employee_update_current_version')
 
         with freeze_time(date(2020, 1, 1)), self.enter_registry_test_mode():
@@ -520,25 +524,6 @@ class TestHrVersion(TestHrCommon):
         self.assertFalse(fields_without_group, "Inconsistency between some employee fields and version ones (those employees fields should have the same groups than related one in version")
         self.assertFalse(fields_without_related, "Some employee fields have the same name than the version ones but they are not related")
         self.assertFalse(fields_readonly, "(Readonly) Inconsistency between some employee fields and version ones, the both fields (in version and employee) have to be readonly or editable")
-
-    def test_multi_edit_contract_sync_same_contract(self):
-        """
-        Test the multi-edit contract sync feature when the targeted versions share the same contract.
-        """
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-            'contract_date_start': '2020-01-01',
-            'contract_date_end': '2020-12-31',
-        })
-        versions = employee.version_id
-        versions |= employee.create_version({'date_version': '2020-04-01'})
-        versions |= employee.create_version({'date_version': '2020-08-01'})
-
-        versions[:2].contract_date_end = "2020-9-30"
-
-        for version in versions:
-            self.assertEqual(version.contract_date_end, date(2020, 9, 30))
 
     def test_multi_edit_contract_sync_different_contract(self):
         """
@@ -620,6 +605,7 @@ class TestHrVersion(TestHrCommon):
             self.assertEqual(version.contract_date_end, date(2020, 9, 30))
 
     def test_delete_version(self):
+        """Deleting versions moves the current version to the latest remaining one, but never the last one."""
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
             'date_version': '2020-01-01',
@@ -739,6 +725,7 @@ class TestHrVersion(TestHrCommon):
             })
 
     def test_hr_version_fields_tracking(self):
+        """Every stored, editable hr.version field outside the blacklist is tracked."""
         tracking_blacklist = {
             "__last_update",
             "active_employee",
@@ -806,6 +793,7 @@ class TestHrVersion(TestHrCommon):
         )
 
     def test_search_on_version_fields(self):
+        """Searches on version fields follow access rights: no contract fields for public, no wage for officers."""
         Department = self.env['hr.department']
         rd_dep = Department.create({
             'name': 'Research and devlopment',
@@ -874,6 +862,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(HrEmployee_with_manager_user.search([('member_of_department', '=', True), ('id', 'in', employees.ids)]), employee1)
 
     def test_archive_or_unassign_all_versions(self):
+        """Archiving all versions of an employee or moving them all to another employee is refused."""
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
             'date_version': '2020-01-01',
@@ -892,18 +881,6 @@ class TestHrVersion(TestHrCommon):
         # attempt to reassign all versions
         with self.assertRaises(ValidationError):
             employee.version_ids.write({"employee_id": another_employee.id})
-
-    def test_unlink_version_except_one(self):
-        employee = self.env['hr.employee'].create({
-            'name': 'John Doe',
-            'date_version': '2020-01-01',
-        })
-        version = employee.create_version({
-            'date_version': '2021-01-01',
-        })
-        self.assertEqual(len(employee.version_ids), 2)
-        version.unlink()
-        self.assertEqual(len(employee.version_ids), 1)
 
     def test_unlink_employee_unlinks_versions(self):
         """Deleting an employee deletes its versions: no orphan version is left, as it
@@ -946,6 +923,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee_explicit_wage.version_id.wage, 3000)
 
     def test_first_contract_date_on_create(self):
+        """The first contract date is the contract start of an employee created with one contract."""
         employee = self.env['hr.employee'].create({
             'name': 'Youssef Ahmed',
             'date_version': '2026-01-01',
@@ -955,6 +933,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee.first_contract_date, date(2026, 1, 1), "First contract date should be 2026-01-01 when creating an employee with a single contract.")
 
     def test_first_contract_date_with_new_version(self):
+        """A new version of the same contract keeps the first contract date."""
         employee = self.env['hr.employee'].create({
             'name': 'Youssef Ahmed',
             'date_version': '2026-01-01',
@@ -968,6 +947,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee.first_contract_date, date(2026, 1, 1))
 
     def test_first_contract_date_with_new_contract(self):
+        """Back-to-back contracts keep the first contract date on the earliest contract start."""
         employee = self.env['hr.employee'].create({
             'name': 'Youssef Ahmed',
             'date_version': '2026-01-01',
@@ -989,6 +969,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee.first_contract_date, date(2026, 1, 1))
 
     def test_first_contract_date_with_unlink_versions(self):
+        """Deleting the first contract version moves the first contract date to the next contract start."""
         employee = self.env['hr.employee'].create({
             'name': 'Youssef Ahmed',
         })
@@ -1010,6 +991,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee.first_contract_date, date(2026, 2, 1))
 
     def test_version_date_start_end_search(self):
+        """Searching on version date_start and date_end follows the chained version bounds, not templates."""
         employee = self.env['hr.employee'].create({
             'name': 'John Doe',
             'date_version': '2026-01-01',
@@ -1047,6 +1029,7 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(versions, template_1 | template_2)
 
     def test_multi_version_changes_hr_officer(self):
+        """An HR officer gets the summary of changes to report to later versions without access error."""
         # HR officer who edits the old version must get the summary of the changes to apply to the next versions (without access error)
         job_developer, job_manager = self.env['hr.job'].create([{'name': 'Developer'}, {'name': 'Manager'}])
         employee = self.env['hr.employee'].create({

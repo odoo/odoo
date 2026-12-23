@@ -11,6 +11,7 @@ class TestUTMConsistencyHrRecruitment(TestUTMCommon):
 
     @users('__system__')
     def test_utm_consistency(self):
+        """The job UTM campaign used by recruitment source aliases cannot be deleted."""
         # you are not supposed to delete the 'utm_campaign_job' record as it is hardcoded in
         # the creation of the alias of the recruitment source
         with self.assertRaises(UserError):

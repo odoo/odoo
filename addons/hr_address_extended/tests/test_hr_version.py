@@ -23,6 +23,7 @@ class TestHrVersion(TransactionCase):
     # Testing the form fields correctly populate even before saving (onchange triggers as expected):
     # 1. New employee form (no record)
     def test_onchange_private_city_id_fills_state_new_employee(self):
+        """Picking a private city on a new employee form fills the state, city name and zip."""
         with Form(self.env['hr.employee']) as employee_form:
             employee_form.name = 'Marzia'
             employee_form.private_country_id = self.country
@@ -33,6 +34,7 @@ class TestHrVersion(TransactionCase):
 
     # 2. Changes to existing employee through form (not yet saved)
     def test_onchange_private_city_id_fills_state_existing_employee(self):
+        """Picking a private city on an existing employee form fills the state, city name and zip."""
         employee = self.env['hr.employee'].create({
             'name': 'Felix',
             'private_country_id': self.country.id,
@@ -45,6 +47,7 @@ class TestHrVersion(TransactionCase):
 
     # regression test: the write() path should correctly trigger _inverse_private_city_id()
     def test_write_private_city_id_fills_state(self):
+        """Writing a private city on an employee fills the state, city name and zip."""
         employee = self.env['hr.employee'].create({'name': 'Edgar'})
         employee.private_city_id = self.city
         self.assertEqual(employee.private_state_id, self.state)

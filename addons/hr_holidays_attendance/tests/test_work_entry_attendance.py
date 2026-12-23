@@ -13,6 +13,7 @@ from .common import HrWorkEntryAttendanceCommon
 class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
 
     def test_basic_generation(self):
+        """Each attendance of the month generates one work entry."""
         # Create an attendance for each afternoon of september
         attendance_vals_list = []
         for i in range(1, 31):
@@ -63,6 +64,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
         self.assertEqual(work_entries_vals[0]['duration'], 8)
 
     def test_attendance_within_period(self):
+        """An attendance added inside an already generated period also generates its work entry."""
         # Tests that an attendance created within an already generated period generates a work entry
         boundaries_attendances = self.env['hr.attendance'].create([
             {
@@ -91,6 +93,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
 
     @freeze_time("2021-09-01")  # to have the timezone in summer time
     def test_attendance_spanning_days(self):
+        """Night attendances on a flexible calendar generate work entries with the expected durations."""
         # Tests that attendances that cross midnight generate work entries that do not cross midnight
         # or conflict. 2 entries for init, 2 for the first attendance, and 4 for the second due to lunch
         flexible_calendar = self.env['resource.calendar'].create({
@@ -240,6 +243,7 @@ class TestWorkentryAttendance(HrWorkEntryAttendanceCommon):
         )
 
     def test_working_time_leave_keeps_attendances_of_its_type_on_other_days(self):
+        """A working-time leave does not drop attendances of the same type on other days."""
         homework_type = self.env['hr.work.entry.type'].create({
             'name': 'Homework',
             'code': 'TEST_HOMEWORK',

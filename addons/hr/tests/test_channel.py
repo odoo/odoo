@@ -21,6 +21,7 @@ class TestChannel(TestHrCommon):
         })
 
     def test_auto_subscribe_department(self):
+        """Subscribing a department to a channel adds the department members' partners to it."""
         self.assertEqual(self.channel.channel_partner_ids, self.env['res.partner'])
         self.emp0.write({'department_id': self.department.id})
         self.department.invalidate_recordset(['member_ids'])
@@ -33,6 +34,7 @@ class TestChannel(TestHrCommon):
         self.assertEqual(self.channel.channel_partner_ids, self.emp0.user_id.partner_id)
 
     def test_auto_subscribe_when_updating_employee_department(self):
+        """Moving an employee into a subscribed department adds its partner to the channel."""
         self.channel.write({
             'subscription_department_ids': [(4, self.department.id)],
         })

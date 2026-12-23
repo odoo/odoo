@@ -8,6 +8,7 @@ from odoo.tests import tagged
 class TestRecruitmentMail(MailCase):
 
     def test_refuse_mail_with_template_recipients(self):
+        """The refuse mail uses the template sender and cc, or the user and default recipients when unset."""
         mail_template = self.env['mail.template'].create({
             'name': 'Test template',
             'model_id': self.env['ir.model']._get('hr.applicant').id,

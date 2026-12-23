@@ -9,6 +9,7 @@ from odoo.addons.test_resource.tests.common import TestResourceCommon
 class TestResMixin(TestResourceCommon):
 
     def test_adjust_calendar(self):
+        """Adjusting a period to the calendar snaps it to the surrounding attendances, or None without any."""
         # Calendar:
         # Tuesdays 8-16
         # Fridays 8-13 and 16-23
@@ -83,6 +84,7 @@ class TestResMixin(TestResourceCommon):
         ), "It should have found the start and end of the shift on the same day on April 2nd, 2020")
 
     def test_adjust_calendar_timezone_before(self):
+        """Adjusting to the calendar finds the attendance of the same local day in a timezone ahead of UTC."""
         # Calendar:
         # Every day 8-16
         self.jean.tz = 'Asia/Tokyo'
@@ -97,6 +99,7 @@ class TestResMixin(TestResourceCommon):
         ), "It should have found a starting time the 1st")
 
     def test_adjust_calendar_timezone_after(self):
+        """Adjusting naive UTC datetimes uses the resource timezone to find the local day's attendances."""
         # Calendar:
         # Tuesdays 8-16
         # Fridays 8-13 and 16-23
@@ -112,6 +115,7 @@ class TestResMixin(TestResourceCommon):
         ), "It should have found a starting time the 3rd")
 
     def test_work_days_data(self):
+        """Work days data of a resource depends on the timezone of the requested period."""
         # Looking at Jean's calendar
 
         # Viewing it as Jean
@@ -237,6 +241,7 @@ class TestResMixin(TestResourceCommon):
         self.assertAlmostEqual(data['hours'], 40, 2)
 
     def test_leaves_days_data(self):
+        """Leave days data only counts leaves within the resource's attendances, whatever the viewer timezone."""
         # Jean takes a leave
         self.env['resource.calendar.leaves'].create({
             'name': 'Jean is visiting India',
@@ -392,6 +397,7 @@ class TestResMixin(TestResourceCommon):
         self.assertIsInstance(data[flexible_record.id]['days'], float)
 
     def test_list_work_time_per_day(self):
+        """Work time per day lists worked days and hours, minus partial leaves, in the resource timezone."""
         working_time = self.john._list_work_time_per_day(
             self.datetime_tz(2018, 4, 9, 0, 0, 0, tzinfo=self.john.tz),
             self.datetime_tz(2018, 4, 13, 23, 59, 59, tzinfo=self.john.tz),

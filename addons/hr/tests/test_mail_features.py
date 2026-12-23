@@ -1,5 +1,5 @@
 from odoo.addons.hr.tests.common import TestHrCommon
-from odoo.addons.mail.tests.common import MailCommon
+from odoo.addons.mail.tests.common import ENABLED_MAIL_CONTEXT, MailCommon
 from odoo.tests.common import tagged
 
 
@@ -9,6 +9,8 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # mail is what this class tests: undo the mail-less context of TestHrCommon
+        cls.env = cls.env(context=dict(cls.env.context, **ENABLED_MAIL_CONTEXT))
         cls.test_template_employee = cls.env['mail.template'].with_user(cls.user_admin).create({
             'auto_delete': True,
             'body_html': '<p>Hello <t t-out="object.name"/></p>',
@@ -30,6 +32,7 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
         ])
 
     def test_assert_initial_values(self):
+        """The test employee starts with a work contact but no follower, email, phone or user."""
         self.assertTrue(self.test_employee.work_contact_id)
         self.assertFalse(self.test_employee.message_partner_ids)
         self.assertFalse(self.test_employee.email)
@@ -37,6 +40,7 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
         self.assertFalse(self.test_employee.user_id)
 
     def test_employee_get_default_recipients(self):
+        """The default mail recipient of an employee is its work contact."""
         employee = self.test_employee.with_user(self.res_users_hr_officer)
         defaults = employee._message_get_default_recipients()
         self.assertDictEqual(
@@ -45,6 +49,7 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
         )
 
     def test_employee_get_suggested_recipients(self):
+        """The work contact is the only suggested recipient of an employee."""
         employee = self.test_employee.with_user(self.res_users_hr_officer)
         suggested = employee._message_get_suggested_recipients()
         self.assertListEqual(suggested, [
@@ -58,6 +63,7 @@ class TestHrEmployeeMail(TestHrCommon, MailCommon):
         ])
 
     def test_employee_template(self):
+        """Posting an employee mail template notifies the work contact only."""
         employee, template = self.test_employee.with_user(self.res_users_hr_officer), self.test_template_employee.with_user(self.res_users_hr_officer)
         message = employee.message_post_with_source(
             template,

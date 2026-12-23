@@ -9,12 +9,15 @@ from odoo.fields import Command
 from odoo.tests import tagged, Form, TransactionCase, new_test_user
 from odoo.exceptions import AccessError, RedirectWarning, UserError, ValidationError
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 class TestCommonTimesheet(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super(TestCommonTimesheet, cls).setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.env.company.resource_calendar_id = cls.env['resource.calendar'].create({
             'attendance_ids': [
@@ -133,11 +136,6 @@ class TestCommonTimesheet(TransactionCase):
 
 
 class TestTimesheet(TestCommonTimesheet):
-
-    def setUp(self):
-        super().setUp()
-        # Make sure to clean the plan fields
-        self.env.transaction.will_change_registry()
 
     def test_log_timesheet(self):
         """ Test when log timesheet: check analytic account, user and employee are correctly set. """
@@ -373,6 +371,7 @@ class TestTimesheet(TestCommonTimesheet):
         }])
 
     def test_recompute_partner_from_task_customer_change(self):
+        """A timesheet's partner follows the task customer, also after the customer changes."""
         partner2 = self.env['res.partner'].create({
             'name': 'Customer Task 2',
             'email': 'customer2@task.com',
@@ -437,6 +436,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(timesheet.project_id, second_project, 'The project_id of non-validated timesheet should have changed')
 
     def test_compute_display_name(self):
+        """The timesheet display name is computed without access error for a manager without project rights."""
         self.timesheet.with_user(self.timesheet_manager_no_project_user)._compute_display_name()
         self.assertEqual(
             self.timesheet.display_name,
@@ -573,6 +573,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(self.task1.subtask_effective_hours, 10)
 
     def test_ensure_product_uom_set_in_timesheet(self):
+        """Timesheets get the company encoding UoM even if left empty, so they count in the project total time."""
         self.assertFalse(self.project_customer.timesheet_ids, 'No timesheet should be recorded in this project')
         self.assertFalse(self.project_customer.total_timesheet_time, 'The total time recorded should be equal to 0 since no timesheet is recorded.')
 
@@ -641,6 +642,7 @@ class TestTimesheet(TestCommonTimesheet):
 
 
     def test_create_timesheet_with_default_employee_in_context(self):
+        """A timesheet created with default_employee_id in context uses that employee."""
         timesheet = self.env['account.analytic.line'].with_context(default_employee_id=self.empl_employee.id).create({
             'project_id': self.project_customer.id,
             'task_id': self.task1.id,
@@ -689,6 +691,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(project_update_days.timesheet_time, 1, "Timesheet time should be 1 day for new project update")
 
     def test_unlink_task_with_timesheet(self):
+        """Deleting a task with timesheets raises a redirect warning, unlike a task without timesheets."""
         self.env['account.analytic.line'].create({
             'project_id': self.project_customer.id,
             'task_id': self.task1.id,
@@ -701,6 +704,7 @@ class TestTimesheet(TestCommonTimesheet):
             self.task1.unlink()
 
     def test_cannot_convert_task_with_timesheets_in_private_task(self):
+        """A task with timesheets cannot be made private by removing its project, even as a sub-task."""
         self.env['account.analytic.line'].create({
             'name': '/',
             'unit_amount': 1,
@@ -746,6 +750,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(self.task1.progress, 1, 'The progress of allocated hours should be 1.')
 
     def test_timesheet_update_user_on_employee(self):
+        """Changing the employee's user updates the user of their timesheets."""
         timesheet = self.env['account.analytic.line'].create({
             'project_id': self.project_customer.id,
             'task_id': self.task1.id,
@@ -761,6 +766,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(timesheet.user_id, new_user)
 
     def test_analytic_plan_timesheet_creation(self):
+        """A new timesheet copies the project's analytic accounts, including one of a child plan."""
         child_analytic_plan = self.env['account.analytic.plan'].create({
             'name': 'Child Analytic Plan',
             'parent_id': self.analytic_plan.id,
@@ -783,6 +789,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(self.project_customer[plan_name], timesheet[plan_name])
 
     def test_analytic_plan_timesheet_change_project(self):
+        """Moving a timesheet to another project takes that project's analytic accounts."""
         timesheet = self.env['account.analytic.line'].create({
             'name': 'Timesheet',
             'unit_amount': 1,
@@ -809,6 +816,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(other_project[plan_name], timesheet[plan_name])
 
     def test_mandatory_plan_timesheet_applicability(self):
+        """A timesheet missing a plan made mandatory for timesheets is refused."""
         self.env['account.analytic.applicability'].create({
             'business_domain': 'timesheet',
             'applicability': 'mandatory',
@@ -824,6 +832,7 @@ class TestTimesheet(TestCommonTimesheet):
             })
 
     def test_timesheet_unactive_analytic_account(self):
+        """A timesheet on a project whose analytic account is archived is refused."""
         self.analytic_account.active = False
         with self.assertRaises(ValidationError):
             # The account_id given to the timesheet must be active
@@ -877,6 +886,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertListEqual(project_update_vals_list, [12, 15, 125])
 
     def test_calendar_display_name(self):
+        """The calendar display name shows the project and duration in hours or days per the encoding UoM."""
         timesheet = self.env['account.analytic.line'].create({
             'name': 'Timesheet',
             'unit_amount': 1,
@@ -974,6 +984,7 @@ class TestTimesheet(TestCommonTimesheet):
             assert_notification(mock_send, 'success', "Timesheets successfully created")
 
     def test_keep_create_account_values_at_timesheet_creation(self):
+        """An analytic account given at timesheet creation is not overwritten by the project's account."""
         field_name = self.analytic_plan._column_name()
         analytic_account, another_account = self.env['account.analytic.account'].create([
             {
@@ -1004,6 +1015,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(line[field_name].id, analytic_account.id, f"The value of {field_name} shouldn't get overwritten by the project's account")
 
     def test_keep_write_account_values_at_timesheet_update(self):
+        """An analytic account written with the project is not overwritten by the project's account."""
         field_name = self.analytic_plan._column_name()
         analytic_account, another_account = self.env['account.analytic.account'].create([
             {
@@ -1037,6 +1049,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(line[field_name].id, analytic_account.id, f"The value of {field_name} shouldn't get overwritten by the project's account")
 
     def test_split_analytic_dynamic_update(self):
+        """Splitting a timesheet's analytic distribution 50/50 halves its cost amount."""
         self.empl_employee.hourly_cost = 10.0
         another_account = self.project.account_id.copy()
 
@@ -1055,6 +1068,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(line.amount, -5)  # the line is split in 2
 
     def test_log_timesheet_with_user_has_two_employees_from_different_companies(self):
+        """A timesheet of a user with employees in two companies is set on the current company."""
         company_2 = self.env['res.company'].create({'name': 'Company 2'})
         self.env['hr.employee'].with_company(company_2).create({
             'name': 'Employee 2',
@@ -1067,6 +1081,7 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertEqual(timesheet.company_id, self.env.company)
 
     def test_sub_task_remaining_hours(self):
+        """Sub-task time counts on the parent; a sub-task goes negative only if its parent has allocated hours."""
         parent_task = self.env['project.task'].create({
             'name': 'Parent Task',
             'project_id':  self.project_customer.id,
@@ -1175,6 +1190,7 @@ class TestTimesheet(TestCommonTimesheet):
         )
 
     def test_is_project_overtime_filter(self):
+        """A project whose timesheets exceed its allocated hours is overtime and found by the overtime filter."""
         self.project.allocated_hours = 3.0
         self.assertEqual(self.project.remaining_hours, 3.0)
         task_1, task_2 = self.env['project.task'].create([
@@ -1288,6 +1304,129 @@ class TestTimesheet(TestCommonTimesheet):
         self.assertFalse(future_timesheet.exists(), "Future timesheets must be deleted when an employee with a departure date is archived.")
         self.assertFalse(employee_no_wizard.active, "The second employee should be archived.")
         self.assertTrue(future_timesheet_no_wizard.exists(), "Future timesheets must NOT be deleted when an employee is archived without the departure wizard.")
+
+    # task analysis report
+
+    def test_task_report_includes_subtasks(self):
+        """The task analysis report progress and remaining hours count the time spent on sub-tasks, like the task."""
+        self.task1.allocated_hours = 2.0
+        subtask = self.env['project.task'].create({
+            'name': 'Subtask One',
+            'project_id': self.project_customer.id,
+            'parent_id': self.task1.id,
+        })
+        self.env['account.analytic.line'].create({
+            'name': 'Timesheet on subtask',
+            'project_id': self.project_customer.id,
+            'task_id': subtask.id,
+            'unit_amount': 2.0,
+            'employee_id': self.empl_employee.id,
+        })
+        self.env.flush_all()
+
+        task_report = self.env['report.project.task.user'].search([('task_id', '=', self.task1.id)])
+        self.assertEqual(len(task_report), 1, "The task should have exactly one row in the task analysis report")
+        self.assertEqual(self.task1.progress, 1.0)
+        self.assertEqual(
+            task_report.progress, self.task1.progress * 100,
+            "The progress in the task analysis report should account for the time spent on the sub-tasks, as the task does",
+        )
+        self.assertEqual(self.task1.remaining_hours, 0.0)
+        self.assertEqual(
+            task_report.remaining_hours, self.task1.remaining_hours,
+            "The time remaining in the task analysis report should subtract the time spent on the sub-tasks, as the task does",
+        )
+
+    # task quick create
+
+    def test_create_task_with_valid_expressions(self):
+        """Quick create parses hours, tags, users and priority from the task name."""
+        # tuple format = (display name, [expected name, expected tags count, expected users count, expected priority, expected planned hours])
+        valid_expressions = {
+            'task A 30H 2.5h #tag1 @user_employee2 2H #tag2 @user_employee 5h !': ('task A', 2, 2, "1", 39.5),
+            'task A 30.H 2.h 1H #tag2 ! @user_employee ! @user_employee2 2.13h !': ('task A 30.H 2.h', 1, 2, "1", 3.13),
+        }
+
+        for expression, values in valid_expressions.items():
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, values)
+
+    def test_create_task_with_invalid_expressions(self):
+        """Quick create keeps the whole name as is when no title precedes the shortcuts."""
+        invalid_expressions = (
+            '30H #tag1 @raouf1 @raouf2 !',
+            '30h #tag1 @raouf1 @raouf2 !',
+        )
+
+        for expression in invalid_expressions:
+            task_form = Form(self.env['project.task'].with_context({'default_project_id': self.project_customer.id}), view="project.quick_create_task_form")
+            task_form.display_name = expression
+            task = task_form.save()
+            results = (task.name, len(task.tag_ids), len(task.user_ids), task.priority, task.allocated_hours)
+            self.assertEqual(results, (expression, 0, 0, '0', 0))
+
+    # employee delete wizard: it refuses the deletion as long as the employee has
+    # timesheets, and offers to archive the employee instead
+
+    def _open_wizard(self, employees, user):
+        action = employees.with_user(user).action_unlink_wizard()
+        self.assertEqual(action['res_model'], 'hr.employee.delete.wizard')
+        return self.env['hr.employee.delete.wizard'].browse(action['res_id'])
+
+    def test_delete_employee_without_timesheet(self):
+        """The employee delete wizard deletes an employee without timesheets."""
+        wizard = self._open_wizard(self.empl_employee2, self.user_manager)
+        self.assertFalse(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_confirm_delete()
+        self.assertFalse(self.empl_employee2.exists(), "The employee should have been deleted")
+
+    def test_archive_employee_with_timesheet(self):
+        """The employee delete wizard archives an employee with timesheets and keeps the timesheets."""
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertTrue(wizard.has_active_employee)
+
+        wizard.action_archive()
+        self.assertFalse(self.empl_employee.active, "The employee should have been archived")
+        self.assertTrue(self.timesheet.exists(), "The timesheets of the employee should be kept")
+
+    def test_delete_archived_employee_with_timesheet_as_approver(self):
+        """ Once the employee is archived, the only way out is to delete their timesheets,
+            so the wizard gives the approver a way to reach them.
+        """
+        self.empl_employee.action_archive()
+        wizard = self._open_wizard(self.empl_employee, self.user_manager)
+        self.assertTrue(wizard.has_timesheet)
+        self.assertFalse(wizard.has_active_employee)
+
+        action = wizard.action_open_timesheets()
+        self.assertEqual(
+            self.env['account.analytic.line'].search(action['domain']), self.timesheet,
+            "The action should list the timesheets of the archived employee")
+
+    def test_delete_archived_employee_with_timesheet_without_approval_rights(self):
+        """Deleting an archived employee with timesheets is refused to an HR manager without approval rights."""
+        user_hr = new_test_user(
+            self.env, 'user_hr',
+            groups='hr.group_hr_manager,hr_timesheet.group_hr_timesheet_user',
+        )
+        self.empl_employee.action_archive()
+        with self.assertRaises(UserError):
+            self.empl_employee.with_user(user_hr).action_unlink_wizard()
+
+    def test_delete_employees_of_which_only_one_has_timesheets(self):
+        """The delete wizard on several employees, one with timesheets, archives them all."""
+        employees = self.empl_employee | self.empl_employee2
+        wizard = self._open_wizard(employees, self.user_manager)
+        self.assertTrue(wizard.has_timesheet, "One of the employees has a timesheet")
+
+        wizard.action_archive()
+        self.assertFalse(employees.filtered('active'), "Both employees should have been archived")
 
 
 @tagged('at_install', '-post_install')

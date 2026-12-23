@@ -88,11 +88,7 @@
         ],
         'web.assets_unit_tests': [
             'hr/static/tests/**/*',
-            ('remove', 'hr/static/tests/tours/**/*'),
             ('remove', 'hr/static/tests/legacy/**/*'),
-        ],
-        'web.assets_tests': [
-            'hr/static/tests/tours/**/*',
         ],
     },
     'author': 'Odoo S.A.',

@@ -10,6 +10,7 @@ from odoo.tests import TransactionCase, tagged
 class TestWorkEntryType(TransactionCase):
 
     def test_duplicate_work_entry_type_same_country(self):
+        """Two work entry types with the same code in the same country are refused, also in one batch."""
         country_be = self.env.ref('base.be')
         self.env['hr.work.entry.type'].create({
             'code': 'test123',
@@ -45,6 +46,7 @@ class TestWorkEntryType(TransactionCase):
             ])
 
     def test_duplicate_work_entry_type_all_countries(self):
+        """Two countryless work entry types with the same code are refused, also in one batch."""
         self.env['hr.work.entry.type'].create({
             'code': 'test123',
             'name': "Test we type",
@@ -213,6 +215,7 @@ class TestWorkEntryType(TransactionCase):
         self.assertEqual(self.env['hr.work.entry.type'].search_count([('code', '=', work_entry_be_copy.code)]), 1)
 
     def test_time_rule_without_country_offers_active_company_types(self):
+        """A time rule without company nor country offers the work entry types of the active company's country."""
         country_be = self.env.ref('base.be')
         self.env.company.country_id = country_be
         generic_type = self.env['hr.work.entry.type'].create({'code': 'GENTEST', 'name': "Generic"})

@@ -40,6 +40,7 @@ class TestReportTimesheet(TestCommonTimesheet):
         return self.env['ir.actions.report']._render_qweb_html(report_xml_id, records.ids)[0].decode()
 
     def test_report_from_timesheets(self):
+        """The timesheet report prints the selected task and project timesheets with the employee name."""
         report = self._render_report('hr_timesheet.timesheet_report', self.timesheet_task1 + self.timesheet_project)
         self.assertIn('Timesheet on the task', report)
         self.assertIn('Timesheet on the project', report)
@@ -47,6 +48,7 @@ class TestReportTimesheet(TestCommonTimesheet):
         self.assertIn(self.user_employee.partner_id.name, report)
 
     def test_report_from_timesheets_grouped_by_task(self):
+        """The task timesheets report prints only the selected task and sub-task timesheets."""
         report = self._render_report('hr_timesheet.timesheet_report_task_timesheets', self.timesheet_task1 + self.timesheet_subtask)
         self.assertIn('Timesheet on the task', report)
         self.assertIn('Timesheet on the sub-task', report)
@@ -62,6 +64,7 @@ class TestReportTimesheet(TestCommonTimesheet):
         self.assertNotIn('Timesheet on the project', report)
 
     def test_report_from_project(self):
+        """The project timesheet report prints the timesheets of the project, its tasks and sub-tasks."""
         report = self._render_report('hr_timesheet.timesheet_report_project', self.project_customer)
         self.assertIn(self.project_customer.name, report)
         self.assertIn('Timesheet on the task', report)
@@ -69,6 +72,7 @@ class TestReportTimesheet(TestCommonTimesheet):
         self.assertIn('Timesheet on the project', report)
 
     def test_report_from_project_without_timesheet(self):
+        """The project timesheet report of a project without timesheets prints no other project's timesheet."""
         project = self.env['project.project'].create({
             'name': 'Project without timesheet',
             'allow_timesheets': True,

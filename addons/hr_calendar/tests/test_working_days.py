@@ -57,6 +57,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_2_emp_same_calendar(self):
+        """Two attendees on the same calendar only get the weekend flagged as unusual days."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -77,6 +78,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_2_emp_contract_start(self):
+        """Days before an attendee's contract start are flagged as unusual for the whole attendee group."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -99,6 +101,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_2_emp_contract_stop(self):
+        """Days after an attendee's contract end, and days off in its calendar, are flagged as unusual."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -123,6 +126,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_3_emp_different_calendar(self):
+        """With three attendees on different calendars, only days worked by all of them stay usual."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -146,6 +150,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_2_emp_same_calendar_different_timezone(self):
+        """An attendee in another timezone on the same calendar does not make weekdays unusual."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -287,6 +292,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_with_employee_without_contract(self):
+        """An attendee without contract does not gray out any weekday in the shared calendar."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -308,6 +314,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_working_hours_one_employee_with_two_contracts(self):
+        """Consecutive contracts with different calendars keep weekdays usual across the contract switch."""
         self.env.user.company_id = self.company_A
         self.env.user.company_ids = [self.company_A.id]
 
@@ -371,6 +378,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         self.assertEqual(work_days, expected_days)
 
     def test_flexible_employee_is_available_in_the_middle_of_a_day(self):
+        """An employee on a flexible calendar has no unusual day, weekend included."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
 
@@ -395,6 +403,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_flexible_employee_is_available_in_the_middle_of_day_after_contract_start(self):
+        """A flexible employee only gets unusual days before the contract start."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
         self.contractD.contract_date_start = datetime(2023, 12, 28)
@@ -420,6 +429,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_flexible_employee_is_always_available_until_contract_end(self):
+        """A flexible employee only gets unusual days after the contract end."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_flexible
         self.contractD.contract_date_end = datetime(2023, 12, 28)
@@ -445,6 +455,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available(self):
+        """An employee on a fully flexible calendar has no unusual day, weekend included."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
 
@@ -469,6 +480,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available_after_contract_start(self):
+        """A fully flexible employee only gets unusual days before the contract start."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
         self.contractD.contract_date_start = datetime(2023, 12, 28)
@@ -494,6 +506,7 @@ class TestWorkingDaysWithVersion(TestHrContractCalendarCommon):
         )
 
     def test_fully_flexible_employee_is_always_available_until_contract_end(self):
+        """A fully flexible employee only gets unusual days after the contract end."""
         self.env.user.company_id = self.company_A
         self.contractD.resource_calendar_id = self.calendar_fully_flexible
         self.contractD.contract_date_end = datetime(2023, 12, 28)

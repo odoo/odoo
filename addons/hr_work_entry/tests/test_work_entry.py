@@ -98,6 +98,7 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertEqual(work_entries_vals[1]['duration'], 8)
 
     def test_separate_overlapping_work_entries_by_type(self):
+        """Contiguous attendances are merged into one work entry per work entry type for the day."""
         calendar = self.env['resource.calendar'].create({'name': 'Calendar'})
         employee = self.env['hr.employee'].create({
             'name': 'Test',
@@ -461,6 +462,7 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertEqual(sum(vals['duration'] for vals in work_entries_vals), 178, "7 * 8h + 6 * 7h + 10 * 8h")
 
     def test_export_work_entries_with_multiple_contract_versions(self):
+        """The work entries export downloads a file for an employee with several contract versions."""
         employee = self.env['hr.employee'].create({
             'name': 'Jimmy',
             'wage': 5000.0,
@@ -478,6 +480,7 @@ class TestWorkEntry(TestWorkEntryBase):
         self.assertEqual(export['name'], 'Download Export')
 
     def test_export_work_entries_duration_in_decimal_hours(self):
+        """The export duration column renders durations as decimal hours (7h36 is 7.6)."""
         export = self.env['hr.export.work.entries'].create({})
         duration_column = export._get_columns(self.env.company)[-1][1]
         # 7h36
@@ -532,6 +535,7 @@ class TestWorkEntry(TestWorkEntryBase):
         )
 
     def test_export_work_entries_employee_versions(self):
+        """An export employee line includes every version active in the reference month."""
         export = self.env['hr.export.work.entries'].create({
             'reference_year': 2024,
             'reference_month': '6',

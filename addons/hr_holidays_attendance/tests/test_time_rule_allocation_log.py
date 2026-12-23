@@ -9,6 +9,8 @@ from freezegun import freeze_time
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
+from odoo.addons.base.tests.common import DISABLED_MAIL_CREATE_CONTEXT
+
 
 @tagged('-at_install', 'post_install', 'work_entry_pipeline', 'time_rule_pipeline')
 class TestTimeRuleAllocationLog(TransactionCase):
@@ -17,6 +19,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env = cls.env(context=dict(cls.env.context, **DISABLED_MAIL_CREATE_CONTEXT))
 
         cls.calendar = cls.env['resource.calendar'].create({
             'name': '40h/week',
@@ -257,6 +260,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
 
     # reversal on source write
     def test_source_write_reverses_inplace_credit(self):
+        """Shortening an in-place overtime attendance reverses the credit logged on the source."""
         self._make_rule()
         # Saturday (in-place case): all 4h is overtime, no output children created.
         # Log is against the source itself; source credit = 0.5d.
@@ -505,6 +509,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
         return alloc
 
     def test_deficit_output_log_keyed_to_output_record(self):
+        """The deficit allocation log points to the output attendance and deducts the missing hours."""
         undertime_type = self.env['hr.work.entry.type'].create({
             'name': 'Undertime', 'code': 'ULMLOG',
             'requires_allocation': False,
@@ -531,6 +536,7 @@ class TestTimeRuleAllocationLog(TransactionCase):
                                msg="2h deficit * 100% / 8h = -0.25 days (deduction)")
 
     def test_deficit_output_unlink_restores_allocation(self):
+        """Deleting a deficit output attendance restores the deducted days and removes its log."""
         undertime_type = self.env['hr.work.entry.type'].create({
             'name': 'Undertime', 'code': 'ULMREV',
             'requires_allocation': False,
