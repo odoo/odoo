@@ -16,15 +16,9 @@ export class PrintPopup extends Component {
     setup() {
         this.pos = usePos();
         this.ui = this.pos.ui;
-        this.doFullPrint = useTrackedAsync(() =>
-            this.pos.ticketPrinter.printOrderReceipt({ order: this.order })
-        );
-        this.doBasicPrint = useTrackedAsync(() =>
-            this.pos.ticketPrinter.printOrderReceipt({ order: this.order, basic: true })
-        );
-        this.doSimplifiedPrint = useTrackedAsync(() =>
-            this.pos.ticketPrinter.printOrderReceipt({ order: this.order, simplified: true })
-        );
+        this.doFullPrint = useTrackedAsync(() => this.printReceipt());
+        this.doBasicPrint = useTrackedAsync(() => this.printReceipt({ basic: true }));
+        this.doSimplifiedPrint = useTrackedAsync(() => this.printReceipt({ simplified: true }));
         if (this.printList.length === 1) {
             this.printList[0].method();
             this.props.close();
@@ -33,6 +27,10 @@ export class PrintPopup extends Component {
 
     get order() {
         return this.props.order;
+    }
+
+    printReceipt(options = {}) {
+        return this.pos.ticketPrinter.printOrderReceipt({ order: this.order, ...options });
     }
 
     get printList() {
