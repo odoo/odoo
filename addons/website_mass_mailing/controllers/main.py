@@ -14,8 +14,11 @@ class MassMailController(main.MassMailController):
         fname = self._get_fname(subscription_type)
         is_subscriber = False
         if value and fname:
+            search_fname, search_value = fname, value
+            if fname == 'email':
+                search_fname, search_value = 'email_normalized', tools.email_normalize(value) or value
             contacts_count = request.env['mailing.subscription'].sudo().search_count(
-                [('list_id', 'in', [int(list_id)]), (f'contact_id.{fname}', '=', value), ('opt_out', '=', False)])
+                [('list_id', 'in', [int(list_id)]), (f'contact_id.{search_fname}', '=', search_value), ('opt_out', '=', False)])
             is_subscriber = contacts_count > 0
 
         return {'is_subscriber': is_subscriber, 'value': value}
@@ -67,11 +70,13 @@ class MassMailController(main.MassMailController):
                 'toast_content': _("Invalid mailing list."),
             }
 
+        # emails are matched on their normalized version (value is normalized above)
+        search_fname = 'email_normalized' if fname == 'email' else fname
         subscription = ContactSubscription.search(
-            [('list_id', '=', int(list_id)), (f'contact_id.{fname}', '=', value)], limit=1)
+            [('list_id', '=', int(list_id)), (f'contact_id.{search_fname}', '=', value)], limit=1)
         if not subscription:
             # inline add_to_list as we've already called half of it
-            contact_id = Contacts.search([(fname, '=', value)], limit=1)
+            contact_id = Contacts.search([(search_fname, '=', value)], limit=1)
             if not contact_id:
                 contact_id = Contacts.create({'name': name, fname: value})
             ContactSubscription.create({'contact_id': contact_id.id, 'list_id': int(list_id)})
