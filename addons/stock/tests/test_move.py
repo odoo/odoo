@@ -6953,3 +6953,35 @@ class StockMove(TransactionCase):
             {'quantity': 149.97, 'quantity_product_uom': 5.29},
             {'quantity': 0.03, 'quantity_product_uom': 0},
         ])
+
+    def test_picking_state_after_done_and_cancel_duplication(self):
+        """Test picking state when a done or cancelled picking is
+        duplicated with a stock move having 'additional' set to True."""
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': self.env.ref('stock.picking_type_in').id,
+            'location_id': self.supplier_location.id,
+            'location_dest_id': self.stock_location.id,
+            'move_ids': [
+                Command.create({
+                    'name': 'move1',
+                    'product_id': self.product_consu.id,
+                    'product_uom_qty': 1,
+                    'location_id': self.supplier_location.id,
+                    'location_dest_id': self.stock_location.id,
+                }),
+                Command.create({
+                    'name': 'move2',
+                    'product_id': self.product.id,
+                    'product_uom_qty': 1,
+                    'location_id': self.supplier_location.id,
+                    'location_dest_id': self.stock_location.id,
+                    'additional': True,
+                }),
+            ],
+        })
+        picking.button_validate()
+        picking_2 = picking.copy()
+        self.assertEqual(picking_2.state, 'draft')
+        picking_2.action_cancel()
+        picking_3 = picking_2.copy()
+        self.assertEqual(picking_3.state, 'draft')
