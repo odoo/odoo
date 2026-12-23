@@ -3,9 +3,10 @@
 
 from datetime import datetime
 from freezegun import freeze_time
+from lxml import html
 
 from odoo.addons.website_event_exhibitor.tests.common import TestEventExhibitorCommon
-from odoo.tests.common import tagged, users
+from odoo.tests.common import HttpCase, tagged, users
 
 
 class TestSponsorData(TestEventExhibitorCommon):
@@ -91,3 +92,41 @@ class TestSponsorData(TestEventExhibitorCommon):
         with freeze_time(datetime(2020, 7, 6, 5, 0, 1)):
             sponsor.invalidate_model(fnames=['is_in_opening_hours'])
             self.assertFalse(sponsor.is_in_opening_hours)
+
+    def test_sponsor_level_text_color(self):
+        """ The badge text is white, or a shade of the badge color when it is too light. """
+        for bg_color, text_color in [
+            ('#000000', '#FFFFFF'), ('#5e76fe', '#FFFFFF'), ('#EE2D2D', '#FFFFFF'), ('#949494', '#FFFFFF'),
+            ('#FFFFFF', '#666666'), ('#f4dc9d', '#62583f'), ('#61C36E', '#274e2c'), ('#959595', '#3c3c3c'),
+            ('red', '#FFFFFF'),
+        ]:
+            with self.subTest(bg_color=bg_color):
+                self.sponsor_type_0.bg_color = bg_color
+                self.assertEqual(self.sponsor_type_0.text_color, text_color)
+
+
+@tagged('post_install', '-at_install')
+class TestSponsorLevelBadge(HttpCase, TestEventExhibitorCommon):
+
+    def test_sponsor_level_badge(self):
+        """ The level of the sponsors is shown as a badge, in the chosen color. """
+        self.event_0.write({'is_published': True, 'website_menu': True, 'exhibitor_menu': True})
+        self.sponsor_type_0.write({'bg_color': '#123456'})
+        self.sponsor_0.write({'exhibitor_type': 'exhibitor', 'is_published': True})
+        self.sponsor_0.copy({
+            'is_published': True,
+            'sponsor_type_id': self.env['event.sponsor.type'].create({'name': 'Partner'}).id,
+        })
+        style = '--badge-bg: #123456; --badge-color: #FFFFFF;'
+
+        footer = html.fromstring(self.url_open(f'{self.event_0.website_url}/register').content)
+        badges = footer.xpath("//a[contains(@class, 'o_wevent_sponsor_card')]//span[contains(@class, 'badge')]")
+        self.assertEqual([badge.text for badge in badges], ['GigaTop', 'Partner'])
+        self.assertIn(style, badges[0].get('style'))
+
+        page = html.fromstring(self.url_open(self.sponsor_0.website_url).content)
+        [badge] = page.xpath("//div[contains(@class, 'o_wesponsor_exhibitor_main')]//span[contains(@class, 'badge')]")
+        self.assertEqual(badge.text, 'GigaTop')
+        self.assertIn(style, badge.get('style'))
+        [badge] = page.xpath("//ul[@id='collapse_exhibitor_aside']//span[contains(@class, 'badge')]")
+        self.assertEqual(badge.text, 'Partner')

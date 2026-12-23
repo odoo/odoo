@@ -189,6 +189,7 @@ class ExhibitorController(WebsiteEventController):
             'website_description', 'website_image_url',
             'hour_from', 'hour_to', 'is_in_opening_hours',
             'event_date_tz', 'country_flag_url',
+            'sponsor_type_bg_color', 'sponsor_type_text_color',
         ])[0]
         if sponsor.country_id:
             sponsor_data['country_name'] = sponsor.country_id.name

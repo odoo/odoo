@@ -25,15 +25,13 @@
 </template>
 
 <template id="event_sponsor_thumb_details">
-    <t t-set="ribbon_style" t-value="sponsor.sudo().sponsor_type_id.display_ribbon_style"/>
-    <t t-set="has_badge" t-value="ribbon_style not in [False, 'no_ribbon']"/>
-    <div t-attf-class="o_wevent_sponsor_logo position-relative border rounded p-2 #{'pt-3' if has_badge else ''} bg-white">
+    <div class="o_wevent_sponsor_logo position-relative border rounded p-2 pt-3 bg-white">
         <span t-field="sponsor.image_128"
             t-options='{"widget": "image", "class": "img w-100 h-100 object-fit-contain", "filename-field": "partner_name", "alt": ""}'/>
-        <span t-if="has_badge"
-            t-field="sponsor.sudo().sponsor_type_id"
+        <span t-field="sponsor.sudo().sponsor_type_id"
             t-att-title="sponsor.sudo().sponsor_type_id.name"
-            t-attf-class="badge position-absolute top-0 start-50 translate-middle fw-medium text-truncate ribbon_#{ribbon_style}"/>
+            class="badge position-absolute top-0 start-50 translate-middle fw-medium text-truncate"
+            t-attf-style="--badge-bg: #{sponsor.sponsor_type_bg_color}; --badge-color: #{sponsor.sponsor_type_text_color};"/>
     </div>
     <span class="o_wevent_sponsor_name o_line_clamp mt-2 smaller lh-sm text-break" t-out="sponsor.name"/>
 </template>
