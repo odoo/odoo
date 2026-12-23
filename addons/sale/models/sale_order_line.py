@@ -450,6 +450,9 @@ class SaleOrderLine(models.Model):
     parent_id = fields.Many2one(
         string="Parent Section Line", comodel_name="sale.order.line", compute="_compute_parent_id"
     )  # The section or subsection this line belongs to.
+    section_line_ids = fields.Many2many(
+        comodel_name="sale.order.line", compute="_compute_section_line_ids"
+    )  # The lines of this section or subsection, see `_is_line_in_section`.
     collapse_prices = fields.Boolean(
         string="Collapse Prices", copy=True, default=False
     )  # Whether this section's lines' prices will be hidden in reports and in the portal.
@@ -1824,6 +1827,14 @@ class SaleOrderLine(models.Model):
                 elif line in sale_order_lines:
                     line.parent_id = last_sub or last_section
 
+    @api.depends(
+        "order_id.order_line.display_type",
+        "order_id.order_line.parent_id",
+        "order_id.order_line.sequence",
+    )
+    def _compute_section_line_ids(self):
+        self._assign_section_line_ids(self, self.order_id.order_line)
+
     def _compute_line_number_offset(self):
         sale_order_lines = set(self)
         for order, lines in self.grouped("order_id").items():
@@ -2311,12 +2322,8 @@ class SaleOrderLine(models.Model):
         """
         self.ensure_one()
 
-        billable_lines = self.order_id.order_line.filtered(
-            lambda line: (
-                not line.display_type
-                and line.product_type != "combo"
-                and self._is_line_in_section(line)
-            )
+        billable_lines = self._get_section_lines().filtered(
+            lambda line: not line.display_type and line.product_type != "combo"
         )
 
         if display_taxes:
@@ -2365,7 +2372,7 @@ class SaleOrderLine(models.Model):
 
     def _get_section_lines(self):
         self.ensure_one()
-        return self.order_id.order_line.filtered(self._is_line_in_section)
+        return self.section_line_ids
 
     # === CORE METHODS OVERRIDES ===#
 

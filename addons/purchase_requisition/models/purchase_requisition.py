@@ -206,6 +206,10 @@ class PurchaseRequisitionLine(models.Model):
         string="Parent Section Line",
         compute='_compute_parent_id',
     )
+    section_line_ids = fields.Many2many(
+        'purchase.requisition.line',
+        compute='_compute_section_line_ids',
+    )  # The lines of this section or subsection, see `_is_line_in_section`.
     received_qty = fields.Float(compute='_compute_received_qty', string="Received")
     remaining_qty = fields.Float(compute='_compute_remaining_qty', string="Remaining")
     lead_time = fields.Integer(
@@ -302,6 +306,16 @@ class PurchaseRequisitionLine(models.Model):
                     last_subsection = line
                 elif line in purchase_requisition_lines:
                     line.parent_id = last_subsection or last_section
+
+    @api.depends(
+        'requisition_id.line_ids.display_type',
+        'requisition_id.line_ids.parent_id',
+        'requisition_id.line_ids.sequence',
+    )
+    def _compute_section_line_ids(self):
+        self.env['product.catalog.line.mixin']._assign_section_line_ids(
+            self, self.requisition_id.line_ids
+        )
 
     @api.depends('purchase_line_ids.state', 'purchase_line_ids.product_qty', 'purchase_line_ids.uom_id')
     def _compute_ordered_qty(self):
@@ -421,7 +435,7 @@ class PurchaseRequisitionLine(models.Model):
 
     def _get_section_lines(self):
         self.ensure_one()
-        return self.requisition_id.line_ids.filtered(self._is_line_in_section)
+        return self.section_line_ids
 
     def _is_line_in_section(self, line):
         """Return whether the line is a direct or indirect child of the section."""
