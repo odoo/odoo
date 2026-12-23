@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { onMounted, onWillDestroy, proxy, signal, useApp } from "@odoo/owl";
+import { onMounted, onWillDestroy, proxy, signal, useApp, useOnChange } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { PlacesAutoComplete } from "@website/components/googleplaces_autocomplete/places_autocomplete";
@@ -27,11 +26,11 @@ export class GoogleMapsOption extends BaseOptionComponent {
             formattedAddress: this.env.getEditingElement().dataset.pinAddress || "",
         });
         this.app = useApp();
-        useLayoutEffect(
-            () => {
-                this.env.getEditingElement().dataset.pinAddress = this.state.formattedAddress;
-            },
-            () => [this.state.formattedAddress]
+        useOnChange(
+            () => [this.state.formattedAddress],
+            (formattedAddress) => {
+                this.env.getEditingElement().dataset.pinAddress = formattedAddress;
+            }
         );
         onMounted(async () => {
             this.initializeAutocomplete(this.inputRef());
