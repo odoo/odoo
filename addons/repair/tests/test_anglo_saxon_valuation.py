@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo import Command
 from odoo.tests import tagged
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 
@@ -62,7 +63,7 @@ class TestAngloSaxonValuation(TestStockValuationCommon):
     def test_ro_invoice_double_valuation(self):
         """This test make sure that the valuation entry for a repair is created only once.
            It could happen if the repair order was already creating the valuation, then the sale order would also create it
-           when invoiced"""
+           when invoiced, or the repair order when invoiced directly"""
 
         self.product_fifo_auto.taxes_id = False
         self.env['stock.quant'].create({
@@ -106,3 +107,27 @@ class TestAngloSaxonValuation(TestStockValuationCommon):
             {'debit': 0.0, 'credit': 10.0, 'account_id': self.account_stock_valuation.id},
             {'debit': 10.0, 'credit': 0.0, 'account_id': self.account_inventory.id},
         ])
+
+        direct_ro = self.env['repair.order'].create({
+            'product_id': self.product.id,
+            'partner_id': self.owner.id,
+            'move_ids': [Command.create({
+                'repair_line_type': 'add',
+                'product_id': self.product_fifo_auto.id,
+                'product_uom_qty': 1,
+            })],
+        })
+        direct_ro.action_validate()
+        direct_ro.action_repair_end()
+
+        direct_ro.action_create_invoice()
+        direct_ro.invoice_ids.action_post()
+        self.env['product.value'].create({
+            'move_id': self.product_fifo_auto.stock_move_ids.filtered(lambda m: m.is_in).id,
+            'value': 75,
+        })
+        self.assertRecordValues(direct_ro.invoice_ids.line_ids, [
+            {'debit': 0.0, 'credit': 20.0, 'account_id': self.account_income.id},
+            {'debit': 20.0, 'credit': 0.0, 'account_id': self.account_receivable.id},
+        ])
+        self.assertEqual(direct_ro.move_ids.value, -15)

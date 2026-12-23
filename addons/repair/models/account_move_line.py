@@ -24,6 +24,6 @@ class AccountMoveLine(models.Model):
             aml.cogs_move_ids |= sale_lines.move_ids.filtered(lambda m: m.repair_line_type == 'add' and m.is_valued)
 
     def _use_inventory_valuation(self):
-        moves = self.cogs_move_ids
+        moves = self.cogs_move_ids | self.stock_move_id
         already_accounted = any(m.repair_id and m.account_move_id for m in moves.filtered(lambda m: m.repair_line_type == 'add'))
         return super()._use_inventory_valuation() and not already_accounted
