@@ -5,7 +5,9 @@ from datetime import datetime, UTC
 from lxml import etree
 
 from odoo import api, models
-from odoo.tools import html2plaintext
+from odoo.tools import float_compare, frozendict, html2plaintext
+
+from odoo.addons.l10n_my_edi.models.product_template import CLASSIFICATION_CODES_LIST
 
 # Far from ideal, but no better solution yet.
 COUNTRY_CODE_MAP = {
@@ -834,3 +836,84 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
         if not number:
             return ''  # This wouldn't happen in the file as it's caught in the validation errors, but the vals are exported before these checks are done.
         return number.replace(' ', '').replace('(', '').replace(')', '').replace('-', '')
+
+    # -------------------------------------------------------------------------
+    # IMPORT
+    # -------------------------------------------------------------------------
+
+    def _import_ubl_invoice_add_customer_values(self, collected_values):
+        # EXTENDS account.edi.ubl
+        super()._import_ubl_invoice_add_customer_values(collected_values)
+        customer_values = collected_values['customer_values']
+        party_tag = 'AccountingCustomerParty' if collected_values['odoo_document_type'] == 'sale' else 'AccountingSupplierParty'
+        party_tree = collected_values['tree'].find(f'./{{*}}{party_tag}/{{*}}Party')
+        # MyInvois gives the TIN of a party as an identification, not in its PartyTaxScheme.
+        if tin := party_tree.findtext("./{*}PartyIdentification/{*}ID[@schemeID='TIN']"):
+            customer_values['vat'] = tin
+        customer_values['street'] = party_tree.findtext('./{*}PostalAddress/{*}AddressLine/{*}Line')
+        # MyInvois uses the 3 letters country codes.
+        customer_values['country_code'] = next(
+            (code for code, myinvois_code in COUNTRY_CODE_MAP.items() if myinvois_code == customer_values['country_code']), None,
+        )
+
+    def _import_ubl_retrieve_customer_search_plan(self, collected_values):
+        # EXTENDS account.edi.ubl
+        # The Malaysian TIN, when set, is the one used on MyInvois.
+        return [
+            self.env['res.partner']._import_retrieve_customer_from_malaysian_tin,
+            *super()._import_ubl_retrieve_customer_search_plan(collected_values),
+        ]
+
+    def _import_check_retrieved_customer(self, collected_values):
+        # EXTENDS account.edi.common
+        # A partner with a Malaysian TIN is the supplier only by it: its Tax ID may be a foreign one.
+        customer_values = collected_values['customer_values']
+        if malaysian_tin := customer_values['customer'].l10n_my_edi_malaysian_tin:
+            return malaysian_tin == customer_values.get('vat')
+        return super()._import_check_retrieved_customer(collected_values)
+
+    def _get_import_document_amount_sign(self, tree):
+        # EXTENDS account.edi.ubl
+        # MyInvois documents are all invoices: credit and refund notes are told by their type code.
+        if tree.findtext('./{*}InvoiceTypeCode') in ('02', '04'):
+            return 'refund', 1
+        return super()._get_import_document_amount_sign(tree)
+
+    def _import_ubl_invoice_line_add_optional_fields(self, collected_values):
+        # EXTENDS account.edi.ubl
+        vals = super()._import_ubl_invoice_line_add_optional_fields(collected_values)
+        code = collected_values['line_tree'].findtext("./{*}Item/{*}CommodityClassification/{*}ItemClassificationCode[@listID='CLASS']")
+        if code in dict(CLASSIFICATION_CODES_LIST):
+            vals['l10n_my_edi_classification_code'] = code
+        return vals
+
+    def _import_ubl_invoice_line_add_taxes_values(self, collected_values):
+        # EXTENDS account.edi.ubl
+        super()._import_ubl_invoice_line_add_taxes_values(collected_values)
+        # MyInvois only requires the taxes of a line in its own TaxTotal, and no rate in the TaxTotal of the document.
+        taxes_values = collected_values['taxes_values']
+        known_tax_keys = {tax_values.get('_tax_key') for tax_values in taxes_values}
+        for subtotal_tree in collected_values['line_tree'].iterfind('./{*}TaxTotal/{*}TaxSubtotal'):
+            category_code = subtotal_tree.findtext('./{*}TaxCategory/{*}ID')
+            percentage = subtotal_tree.findtext('.//{*}Percent')
+            if percentage is None:
+                # MyInvois also accepts a tax without its rate. Amounts are rounded, and Malaysian rates are whole.
+                taxable_amount = float(subtotal_tree.findtext('./{*}TaxableAmount') or 0.0)
+                tax_amount = float(subtotal_tree.findtext('./{*}TaxAmount') or 0.0)
+                # The tax amount of an exemption is the tax that is not due.
+                percentage = round(tax_amount / taxable_amount * 100, 2) if taxable_amount and category_code != 'E' else 0.0
+                if float_compare(taxable_amount * round(percentage) / 100, tax_amount, precision_digits=2) == 0:
+                    percentage = round(percentage)
+            tax_key = frozendict({'category_code': category_code, 'percentage': float(percentage)})
+            if tax_key in known_tax_keys:
+                continue
+            tax_values = {
+                'amount_type': 'percent',
+                'type_tax_use': collected_values['odoo_document_type'],
+                'amount': tax_key['percentage'],
+                'ubl_cii_tax_category_code': category_code,
+                '_tax_key': tax_key,
+            }
+            taxes_values.append(tax_values)
+            if global_tax_values := collected_values['tax_total_values'].get(tax_key):
+                global_tax_values['related_taxes_values'].append(tax_values)

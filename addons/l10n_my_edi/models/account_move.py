@@ -133,6 +133,14 @@ class AccountMove(models.Model):
     # CRUD, inherited methods
     # -----------------------
 
+    def _get_import_file_type(self, file_data):
+        """ Identify the MyInvois documents: their type code carries the version of the MyInvois document type. """
+        # EXTENDS 'account_edi_ubl_cii'
+        tree = file_data['xml_tree']
+        if tree is not None and tree.find('{*}InvoiceTypeCode[@listVersionID]') is not None:
+            return 'account.edi.xml.ubl_myinvois_my'
+        return super()._get_import_file_type(file_data)
+
     def button_request_cancel(self):
         # EXTENDS 'account'
         active_myinvois_document = self._get_active_myinvois_document()
