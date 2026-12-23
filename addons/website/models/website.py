@@ -316,11 +316,7 @@ class Website(models.Model):
         for website in websites:
             website._bootstrap_homepage()
 
-        if not self.env.user.has_group('website.group_multi_website') and self.search_count([]) > 1:
-            all_user_groups = 'base.group_portal,base.group_user,base.group_public'
-            groups = self.env['res.groups'].concat(*(self.env.ref(it) for it in all_user_groups.split(',')))
-            groups.write({'implied_ids': [(4, self.env.ref('website.group_multi_website').id)]})
-
+        self._update_multi_website_group()
         return websites
 
     def write(self, values):
@@ -431,7 +427,21 @@ class Website(models.Model):
         companies = self.company_id
         res = super().unlink()
         companies._compute_website_id()
+        self._update_multi_website_group()
         return res
+
+    @api.model
+    def _update_multi_website_group(self):
+        """ Grant the multi-website group to every user when there is more
+        than one website, and revoke it from everyone otherwise. """
+        multi_website_group = self.env.ref('website.group_multi_website', raise_if_not_found=False)
+        if not multi_website_group:
+            return
+        user_groups = self.env.ref('base.group_portal') + self.env.ref('base.group_user') + self.env.ref('base.group_public')
+        if self.search_count([]) > 1:
+            user_groups._apply_group(multi_website_group)
+        else:
+            user_groups._remove_group(multi_website_group)
 
     def _remove_attachments_on_website_unlink(self):
         # Do not delete invoices, delete what's strictly necessary
