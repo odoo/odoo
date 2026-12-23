@@ -1158,6 +1158,14 @@ class DomainCondition(Domain):
 
         field = self._field(records)
         if field_expr == 'display_name':
+            from .models import BaseModel  # noqa: PLC0415
+            if records._rec_names_search and records.env.registry[records._name]._search_display_name is BaseModel._search_display_name:
+                # like search(), match on the fields of _rec_names_search;
+                # records the user cannot read do not match
+                readable = records._filtered_access('read')
+                readable_ids = set(readable._ids)
+                func = self.optimize_full(readable)._as_predicate(readable)
+                return lambda rec: rec._ids[0] in readable_ids and func(rec)
             # when searching by name, ignore AccessError
             field_expr = 'display_name.no_error'
         elif field_expr == 'id':

@@ -1502,6 +1502,23 @@ class TestExpression(TestOrmPartnerCommon, SavepointCaseWithUserDemo, Transactio
         domain = Domain('child_ids', 'any!', Domain('parent_id', 'any', Domain('child_ids', 'any!', domain.value)))
         self.assertFalse(partner.filtered_domain(domain), "We should not find the record anymore (parent_id is inaccessible)")
 
+    def test_filtered_domain_display_name_search(self):
+        Partner = self.env['test_orm.partner']
+        parent = Partner.create({'name': 'Acme', 'email': 'sales@acme.example.com'})
+        child = Partner.create({'name': 'Bob', 'parent_id': parent.id})
+        no_email = Partner.create({'name': 'Carl', 'parent_id': Partner.create({'name': 'No Email'}).id})
+        no_parent = Partner.create({'name': 'Dan'})
+        only = [('id', 'in', (child | no_email | no_parent).ids)]
+        with patch.object(self.env.registry['test_orm.partner'], '_rec_names_search', ['name', 'email']):
+            self.assertEqual(self._search(Partner, [('parent_id', 'ilike', 'acme.example')]), child)
+            # an empty name field does not make the name empty
+            self.assertFalse(self._search(Partner, [('parent_id', '=', ''), *only], only))
+            self.assertEqual(self._search(Partner, [('display_name', 'in', ['Bob', False]), *only], only), child)
+        with patch.object(self.env.registry['test_orm.partner'], '_rec_names_search', ['email', 'parent_id.email']):
+            # a path is also empty when a field on the way is not set
+            self.assertEqual(self._search(Partner, [('display_name', '=', False), *only], only), no_email | no_parent)
+            self.assertEqual(self._search(Partner, [('display_name', '=', ''), *only], only), no_email | no_parent)
+
 
 @tagged('at_install', '-post_install')
 class TestExpression2(TransactionExpressionCase):
