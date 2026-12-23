@@ -40,8 +40,7 @@ class AccountMoveLine(models.Model):
                     vals['balance'] += cogs_line.balance
                     cogs_line.with_context(check_move_validity=False).write(vals)
                 else:
-                    product = cogs_line.product_id or self.env['product.product'].browse(vals['product_id'])
-                    vals['name'] = f"{account_move.name} - {product.name}"
+                    vals['name'] = account_move.name
                     correction_line_vals.append(vals)
         return correction_line_vals
 

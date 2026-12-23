@@ -2049,7 +2049,7 @@ class AccountMove(models.Model):
                 move_line.tax_ids |= self.fiscal_position_id.map_tax(tax)
             else:
                 message = Markup("<br/>").join((
-                    _("Tax not found for line with description '%s'", move_line.name),
+                    _("Tax not found for line with description '%s'", move_line.label),
                     self._compose_info_message(element, '.')
                 ))
                 message_to_log.append(message)
@@ -2079,7 +2079,7 @@ class AccountMove(models.Model):
             current_total = current_unit_price * move_line.quantity
             if float_compare(expected_total, current_total, precision_rounding=move_line.currency_id.rounding) != 0:
                 message = Markup("<br/>").join((
-                    _("The amount_total %(current_total)s is different than PrezzoTotale %(expected_total)s for '%(move_name)s'", current_total=current_total, expected_total=expected_total, move_name=move_line.name),
+                    _("The amount_total %(current_total)s is different than PrezzoTotale %(expected_total)s for '%(move_name)s'", current_total=current_total, expected_total=expected_total, move_name=move_line.label),
                     self._compose_info_message(element, '.')
                 ))
                 message_to_log.append(message)
@@ -2125,7 +2125,7 @@ class AccountMove(models.Model):
                     move_line.tax_ids |= enasarco_tax
                 else:
                     message_to_log.append(Markup("%s<br/>%s") % (
-                        _("Enasarco tax not found for line with description '%s'", move_line.name),
+                        _("Enasarco tax not found for line with description '%s'", move_line.label),
                         self.env['account.move']._compose_info_message(other_data_element, '.'),
                     ))
 

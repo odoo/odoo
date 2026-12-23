@@ -313,7 +313,7 @@ class StockMove(models.Model):
             account_move.date, sale=False, purchase=False))
 
         common_vals = {
-            'name': self.reference + ' - ' + self.product_id.name,
+            'name': self.reference,
             'product_id': self.product_id.id,
             'stock_move_id': self.id,
             'move_id': account_move.id,

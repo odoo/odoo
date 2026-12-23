@@ -754,12 +754,12 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         cost_share = 0.13
         self.assertEqual(len(mo_aml), 6, "2 Labour + 2 finished product + 7 for the components")
         self.assertRecordValues(mo_aml, [
-            {'name': production.name + ' - Labour', 'debit': 0.0, 'credit': labour},
-            {'name': production.name + ' - Labour', 'debit': labour, 'credit': 0.0},
-            {'name': production.name + ' - ' + self.dining_table.name, 'debit': 0.0, 'credit': (labour + compo_price) * (1 - cost_share)},
-            {'name': production.name + ' - ' + self.dining_table.name, 'debit': (labour + compo_price) * (1 - cost_share), 'credit': 0.0},
-            {'name': production.name + ' - ' + self.glass.name, 'debit': 0.0, 'credit': 100.0},
-            {'name': production.name + ' - ' + self.glass.name, 'debit': 100.0, 'credit': 0.0},
+            {'name': production.name + ' - Labour', 'product_id': False, 'debit': 0.0, 'credit': labour},
+            {'name': production.name + ' - Labour', 'product_id': False, 'debit': labour, 'credit': 0.0},
+            {'name': production.name, 'product_id': self.dining_table.id, 'debit': 0.0, 'credit': (labour + compo_price) * (1 - cost_share)},
+            {'name': production.name, 'product_id': self.dining_table.id, 'debit': (labour + compo_price) * (1 - cost_share), 'credit': 0.0},
+            {'name': production.name, 'product_id': self.glass.id, 'debit': 0.0, 'credit': 100.0},
+            {'name': production.name, 'product_id': self.glass.id, 'debit': 100.0, 'credit': 0.0},
         ])
 
     def test_estimated_cost_valuation(self):
