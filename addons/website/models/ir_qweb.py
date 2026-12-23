@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import re
+import json
 
 from collections import OrderedDict
 from datetime import timezone
@@ -8,6 +9,7 @@ from odoo import models
 from odoo.http import request
 from odoo.addons.website.tools import add_form_signature
 from odoo.exceptions import AccessError
+from odoo.tools.safe_eval import const_eval
 
 re_background_image = re.compile(r"(background-image\s*:\s*url\(\s*['\"]?\s*)([^)'\"]+)")
 re_translate_span = re.compile(r'<span.+?data-oe-translation-source-sha.+?>(.+?)</span>')
@@ -217,4 +219,24 @@ class IrQweb(models.AbstractModel):
             if not skip_datetime_check:
                 visible_from, visible_until = self._get_visibility_datetime_range(el)
                 el.set('t-if', f"check_datetime_visibility({visible_from!r}, {visible_until!r})")
+
+        scope_allowed_record_expressions = el.attrib.pop('t-scope-allowed-record-expressions', None)
+        if scope_allowed_record_expressions:
+            scope_allowed_record_expressions = const_eval(scope_allowed_record_expressions)
+            if not isinstance(scope_allowed_record_expressions, dict):
+                raise SyntaxError("t-scope-allowed-record-expressions must contain a const dict")
+            if any('"' in key for key in scope_allowed_record_expressions):
+                # TODO: handle it (instead of using tricks with {{}})
+                raise SyntaxError("t-scope-allowed-record-expressions's keys do not support double quotes (\")")
+            allowed_record_expressions = {
+                **compile_context.get('allowed_record_expressions', {}),
+                **scope_allowed_record_expressions,
+            }
+            compile_context = {**compile_context, 'allowed_record_expressions': allowed_record_expressions}
+
+        if 'allowed_record_expressions' in compile_context and el.get('data-oe-model'):
+            el.attrib['t-attf-data-oe-allowed-record-expressions'] = json.dumps({
+                record_expr: record_model + ",{{" + record_expr + ".id}}"
+                for record_expr, record_model in compile_context['allowed_record_expressions'].items()
+            })
         return super()._compile_node(el, compile_context, level)
