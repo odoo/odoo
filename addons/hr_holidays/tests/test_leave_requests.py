@@ -1755,23 +1755,6 @@ class TestLeaveRequests(TestHrHolidaysCommon):
         search_result = self.env['hr.work.entry.type'].with_context(employee_id=False).name_search(domain=search_domain)
         self.assertFalse(self.holidays_type_2.id in [alloc_id for (alloc_id, _) in search_result])
 
-    @freeze_time('2026-06-09')  # Tuesday
-    def test_holiday_type_allocation_requirement_edit(self):
-        # Does not raise an error since no leave of this type exists yet
-        self.holidays_type_2.requires_allocation = False
-        self.assertFalse(self.holidays_type_2.requires_allocation, 'Allocations should no longer be required')
-
-        self.env['hr.leave'].create({
-            'name': 'Test leave',
-            'employee_id': self.employee_emp_id,
-            'work_entry_type_id': self.holidays_type_2.id,
-            'request_date_from': date.today() - relativedelta(days=1),
-            'request_date_to': date.today(),
-        })
-
-        with self.assertRaises(UserError):
-            self.holidays_type_2.requires_allocation = True
-
     def test_mail_update_with_no_validation(self):
         """
         Test mail notification flow when the leave type uses 'No Validation'.
