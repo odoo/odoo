@@ -2101,10 +2101,7 @@ test("failure on loading messages should display error", async () => {
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
     await openDiscuss(MENU_ACTIVE_IDS.CHAT);
-    await waitStoreFetch([
-        "/mail/messaging_menu/discuss.channel/load_more",
-        "/mail/messaging_menu/discuss.channel/load_more",
-    ]);
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await waitFor(
@@ -2152,10 +2149,7 @@ test("Retry on failed initial load should load messages", async () => {
     await start();
     // Let all init RPCs settle so they are not in the same batch as the failing messages fetch.
     await openDiscuss(MENU_ACTIVE_IDS.CHAT);
-    await waitStoreFetch([
-        "/mail/messaging_menu/discuss.channel/load_more",
-        "/mail/messaging_menu/discuss.channel/load_more",
-    ]);
+    await waitStoreFetch("/mail/messaging_menu/discuss.channel/load_more");
     messageFetchShouldFail = true;
     await openDiscuss(chatId);
     await waitFor("button:text('Try again'):count(1)");

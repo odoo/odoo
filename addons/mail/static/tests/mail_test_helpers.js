@@ -265,11 +265,6 @@ export const MENU_ACTIVE_IDS = Object.fromEntries(
 
 /** @param {number|MenuTabId} [activeIdOrTabId] */
 export async function openDiscuss(activeIdOrTabId, { target } = {}) {
-    let tabId;
-    if (typeof activeIdOrTabId === "string" && activeIdOrTabId?.startsWith("discuss.tab_")) {
-        tabId = activeIdOrTabId.slice("discuss.tab_".length);
-        activeIdOrTabId = undefined;
-    }
     const actionService = target?.services.action ?? getService("action");
     await actionService.doAction({
         context: { active_id: activeIdOrTabId },
@@ -277,8 +272,8 @@ export async function openDiscuss(activeIdOrTabId, { target } = {}) {
         tag: "mail.action_discuss",
         type: "ir.actions.client",
     });
-    if (tabId) {
-        await click(`.o-mail-Discuss .o-mail-MessagingMenu-tab[data-id=${tabId}]`);
+    if (typeof activeIdOrTabId === "string" && activeIdOrTabId.startsWith("discuss.tab_")) {
+        const tabId = activeIdOrTabId.slice("discuss.tab_".length);
         await mailContains(`.o-mail-Discuss .o-mail-MessagingMenu-tab[data-id=${tabId}].active`);
     }
 }
