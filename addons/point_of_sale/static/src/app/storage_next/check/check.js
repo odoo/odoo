@@ -5,8 +5,9 @@
  * on this device.
  *
  * A native module, outside of any bundle: it works even when the PoS bundle does not load.
- * It runs the storage worker in check mode, on a test pool of its own, and never opens the
- * database of a register: it only lists and deletes their folders.
+ * It runs the storage worker in check mode, on a test pool of its own. It lists and deletes
+ * the folders of the registers, and opens the database of a register only before deleting
+ * it, to know whether something still waits to be sent to the server.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { deserializeError, StorageError } from "../protocol/errors.js";
@@ -87,9 +88,15 @@ function checkBrowser() {
     show("browser", "ok", message("browser", browser.name, version));
 }
 
-/** Starts the worker in check mode, resolves with its endpoint and what it said when ready */
-function startCheckWorker() {
-    const worker = new Worker(`${WORKER_URL}?check=1`, {
+/**
+ * Starts the storage worker, in check mode by default.
+ *
+ * @param {string} [query] of its URL: "check=1", or "db=...&config=..." for a register
+ * @returns {Promise<{ worker: Worker, endpoint: Endpoint, info: Object }>} once ready, or
+ *     a StorageError
+ */
+function startCheckWorker(query = "check=1") {
+    const worker = new Worker(`${WORKER_URL}?${query}`, {
         type: "module",
         name: "pos-storage-check",
     });
@@ -291,29 +298,78 @@ async function isHeld(fileHandle) {
 }
 
 /**
- * Deletes the database of a register on this device; its data is loaded again from the
- * server the next time it opens. Refused while the register is open in a tab.
+ * What the database of a register still has to send to the server, read by the storage
+ * worker of the register, stopped right after.
  *
- * @returns {Promise<{ ok: boolean, code?: "in_use" }>}
+ * @returns {Promise<{ orders: number, outbox: number } | { code: "in_use"|"damaged"|"unchecked" }>}
+ *     "damaged": SQLite cannot open the database, nothing can be recovered from it;
+ *     "unchecked": the check itself failed (the worker did not start or answer): what the
+ *     database holds is unknown
+ */
+async function readPending(db, config) {
+    let started;
+    try {
+        started = await startCheckWorker(new URLSearchParams({ db, config }).toString());
+    } catch (error) {
+        if (error.code === "already_open") {
+            return { code: "in_use" };
+        }
+        return { code: error.code === "open_failed" ? "damaged" : "unchecked" };
+    }
+    try {
+        return await started.endpoint.request("pending");
+    } catch {
+        return { code: "unchecked" };
+    } finally {
+        started.endpoint.close();
+        started.worker.terminate();
+    }
+}
+
+/** ms to wait for the worker of readPending to release the files of the register */
+const RELEASE_TIMEOUT = 3000;
+
+/**
+ * Deletes the database of a register on this device; its data is loaded again from the
+ * server the next time it opens. Refused while the register is open in a tab, while orders
+ * or calls queued offline still wait to be sent (they would be lost), or when what it holds
+ * cannot be checked. A database SQLite cannot open is deleted: nothing can be recovered.
+ *
+ * @returns {Promise<{ ok: boolean, code?: "in_use"|"pending"|"unchecked", orders?: number,
+ *     outbox?: number }>}
  */
 async function resetRegister(db, config) {
+    const pending = await readPending(db, config);
+    if (pending.code === "in_use" || pending.code === "unchecked") {
+        return { ok: false, code: pending.code };
+    }
+    if (pending.orders || pending.outbox) {
+        return { ok: false, code: "pending", orders: pending.orders, outbox: pending.outbox };
+    }
     const root = await navigator.storage.getDirectory();
     const dbHandle = await (
         await root.getDirectoryHandle(REGISTERS_DIRECTORY)
     ).getDirectoryHandle(db);
-    try {
-        await dbHandle.removeEntry(config, { recursive: true });
-    } catch (error) {
-        if (error.name === "NotFoundError") {
-            return { ok: true };
+    // The worker of readPending has just stopped: its files may take a moment to be released
+    for (let waited = 0; ; waited += 100) {
+        try {
+            await dbHandle.removeEntry(config, { recursive: true });
+            break;
+        } catch (error) {
+            if (error.name === "NotFoundError") {
+                return { ok: true };
+            }
+            const held =
+                error.name === "NoModificationAllowedError" ||
+                error.name === "InvalidModificationError";
+            if (!held) {
+                throw error;
+            }
+            if (waited >= RELEASE_TIMEOUT) {
+                return { ok: false, code: "in_use" };
+            }
+            await new Promise((resolve) => setTimeout(resolve, 100));
         }
-        if (
-            error.name === "NoModificationAllowedError" ||
-            error.name === "InvalidModificationError"
-        ) {
-            return { ok: false, code: "in_use" };
-        }
-        throw error;
     }
     // The folder of the database goes with its last register
     const left = await dbHandle.keys().next();
@@ -342,11 +398,16 @@ async function renderRegisters() {
                     return;
                 }
                 const result = await resetRegister(db, config);
-                const status = result.ok ? "register-done" : "register-locked";
+                const failure = { pending: "register-pending", unchecked: "register-unchecked" };
+                const status = result.ok
+                    ? "register-done"
+                    : failure[result.code] || "register-locked";
                 document.getElementById("registers-message").textContent = message(
                     status,
                     db,
-                    config
+                    config,
+                    result.orders,
+                    result.outbox
                 );
                 await renderRegisters();
             },

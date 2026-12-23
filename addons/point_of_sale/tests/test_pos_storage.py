@@ -549,6 +549,67 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     }
     check(reset.ok, `reset once closed: ${JSON.stringify(reset)}`);
     check(!(await find()), "still listed after its reset");
+
+    // A register with an order and a call queued offline, closed: its reset is refused, its
+    // data would be lost
+    const open = async (config) => {
+        const register = new Worker(`/pos/storage/worker/db_worker.js?db=pos_check_page&config=${config}`, { type: "module" });
+        await new Promise((resolve) => (register.onmessage = resolve));
+        let id = 0;
+        register.ask = (op, data = {}) =>
+            new Promise((resolve, reject) => {
+                const reqId = ++id;
+                register.addEventListener("message", ({ data: message }) => {
+                    if (message.type === "res" && message.id === reqId) {
+                        (message.ok ? resolve : reject)(message.data ?? message.error);
+                    }
+                });
+                register.postMessage({ type: "req", id: reqId, op, data });
+            });
+        return register;
+    };
+    let register = await open(8);
+    await register.ask("sync_models", { models: [{ name: "pos.order", key: "uuid", fields: { uuid: { type: "char" }, lines: { type: "one2many" } } }] });
+    await register.ask("write_records", { writes: {
+        "pos.order": [{ uuid: "o1", lines: ["l1"] }, { uuid: "o2", lines: [] }],
+        outbox: [{ uuid: "c1", position: 1, type: "write", model: "res.partner" }],
+    } });
+    register.terminate();
+    let pending;
+    for (let wait = 0; wait < 3000; wait += 100) {
+        pending = await storageCheck.resetRegister("pos_check_page", "8");
+        if (pending.code !== "in_use") {
+            break;
+        }
+        await sleep(100);
+    }
+    // The empty order (no line) does not count
+    check(!pending.ok && pending.code === "pending" && pending.orders === 1 && pending.outbox === 1,
+        `reset with pending data: ${JSON.stringify(pending)}`);
+    check(await (async () => (await storageCheck.listRegisters()).some((r) => r.config === "8"))(),
+        "deleted with pending data");
+    // Once sent (nothing left), the reset goes through
+    register = await open(8);
+    await register.ask("write_records", { deletes: { "pos.order": ["o1"], outbox: ["c1"] } });
+    register.terminate();
+    for (let wait = 0; wait < 3000; wait += 100) {
+        reset = await storageCheck.resetRegister("pos_check_page", "8");
+        if (reset.ok) {
+            break;
+        }
+        await sleep(100);
+    }
+    check(reset.ok, `reset once sent: ${JSON.stringify(reset)}`);
+
+    // What it holds cannot be checked (here the worker refuses to start: bad_request): not
+    // reset, it may hold data to send
+    const pools = await root.getDirectoryHandle(".pos-storage", { create: true });
+    const dbFolder = await pools.getDirectoryHandle("pos_check_page", { create: true });
+    await dbFolder.getDirectoryHandle("abc", { create: true });
+    const unchecked = await storageCheck.resetRegister("pos_check_page", "abc");
+    check(!unchecked.ok && unchecked.code === "unchecked", `reset unchecked: ${JSON.stringify(unchecked)}`);
+    check(await dbFolder.getDirectoryHandle("abc").then(() => true, () => false), "deleted unchecked");
+    await pools.removeEntry("pos_check_page", { recursive: true });
     console.log("test successful");
 })().catch((error) => console.error(error.message));
 """
@@ -699,6 +760,20 @@ const expectError = (fn, code) => {
         "pos.category": [],
     }), `ids: ${JSON.stringify(ids)}`);
     expectError(() => readIds(db, ["bad name;"]), "bad_request");
+
+    // What waits to be sent: orders with lines, calls queued offline
+    const { countPending } = await import("/pos/storage/worker/records.js");
+    // Order "a" still has a line, and there is no outbox table yet
+    check(JSON.stringify(countPending(db)) === JSON.stringify({ orders: 1, outbox: 0 }),
+        `before the outbox: ${JSON.stringify(countPending(db))}`);
+    db.exec("CREATE TABLE outbox (uuid TEXT PRIMARY KEY, position INTEGER)");
+    // An order without lines does not count
+    writeRecords(db, { writes: {
+        "pos.order": [{ uuid: "c", lines: [] }],
+        outbox: [{ uuid: "x", position: 1 }],
+    } });
+    check(JSON.stringify(countPending(db)) === JSON.stringify({ orders: 1, outbox: 1 }),
+        `pending: ${JSON.stringify(countPending(db))}`);
     db.close();
     console.log("test successful");
 })().catch((error) => console.error(error.message));
