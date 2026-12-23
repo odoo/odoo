@@ -3,6 +3,7 @@
 from odoo.fields import Command
 from odoo.tests import HttpCase, tagged
 
+from odoo.addons.website.tests.common import set_url_code
 from odoo.addons.website_sale.controllers.main import SHOP_PATH
 from odoo.addons.website_sale.tests.common import WebsiteSaleCommon
 
@@ -57,6 +58,7 @@ class TestWebsiteSaleShopRedirects(HttpCase, WebsiteSaleCommon):
 
     def test_website_sale_shop_redirects_keep_lang(self):
         lang_fr = self.env["res.lang"].sudo()._activate_lang("fr_FR")
+        set_url_code(lang_fr)
         self.website.sudo().language_ids = self.env.ref("base.lang_en") + lang_fr
         category_a = self.env["product.public.category"].create({"name": "Category A"})
         category_b = self.env["product.public.category"].create({"name": "Category B"})
