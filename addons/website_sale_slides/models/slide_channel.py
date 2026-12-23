@@ -48,7 +48,8 @@ class SlideChannel(models.Model):
 
     def write(self, vals):
         res = super().write(vals)
-        if 'is_published' in vals:
+        # a new product must be published like the course, otherwise customers can't read it
+        if 'is_published' in vals or 'product_id' in vals:
             self.filtered(lambda channel: channel.enroll == 'payment')._synchronize_product_publish()
         return res
 
