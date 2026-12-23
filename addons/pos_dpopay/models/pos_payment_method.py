@@ -5,12 +5,13 @@ import logging
 import requests
 from requests.exceptions import HTTPError, RequestException
 
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
 DPOPAY_DEFAULT_TIMEOUT = 60
+DPOPAY_TERMINAL_IDLE_TEXT = 'NO TXN / SYSTEM IDLE'
 
 
 class PosPaymentMethod(models.Model):
@@ -43,6 +44,28 @@ class PosPaymentMethod(models.Model):
             data['transactionType'] = self._get_dpopay_transaction_type()
         return self._execute_dpopay_api_request(data, endpoint)
 
+    def get_dpopay_terminal_status(self):
+        self.ensure_one()
+        response = self._execute_dpopay_api_request({}, 'get-status')
+        return {**response, 'ready': response.get('displayText') == DPOPAY_TERMINAL_IDLE_TEXT}
+
+    def action_dpopay_test_terminal(self):
+        self.ensure_one()
+        self.check_access('write')
+        response = self.get_dpopay_terminal_status()
+        if error_message := response.get('errorMessage'):
+            raise UserError(error_message)
+        if not response['ready']:
+            raise UserError(self.env._("DPO Pay terminal is not ready: %s", response.get('displayText')))
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'message': self.env._("Connected to DPO Pay. The terminal is ready."),
+                'type': 'success'
+            },
+        }
+
     def _get_dpopay_base_url(self, is_token=False):
         self.ensure_one()
         host = (self.dpopay_test_mode and 'api-dev.network.global') or 'api.network.global'
@@ -71,7 +94,7 @@ class PosPaymentMethod(models.Model):
         access_token = response_json.get('access_token')
 
         if not access_token:
-            raise UserError(_('Unable to retrieve DPO Pay bearer token: check Client ID and Client Secret.'))
+            raise UserError(self.env._('Unable to retrieve DPO Pay bearer token: check Client ID and Client Secret.'))
 
         # The token is short-lived and refreshed automatically to keep the payment flow working.
         # sudo() is used because POS users only have read access to this model.
@@ -81,7 +104,7 @@ class PosPaymentMethod(models.Model):
     def _execute_dpopay_api_request(self, payload, endpoint):
         self.ensure_one()
         if endpoint not in ('start-transaction', 'get-result', 'get-status', 'cancel-transaction'):
-            raise UserError(_('Invalid endpoint'))
+            raise UserError(self.env._('Invalid endpoint'))
 
         mode = 'Test' if self.dpopay_test_mode else 'Production'
         url = f'{self._get_dpopay_base_url()}/{endpoint}'
@@ -110,10 +133,10 @@ class PosPaymentMethod(models.Model):
             error_message = error_json.get('errorMessage') or error_json.get('error_description') or error_json.get('resultDescription') or str(error_json)
 
             if error_code == '403' and error_message == 'Terminal not ready':
-                error_message = _("%s. Please ensure the device is online and confirm that the Merchant ID (MID) and Terminal ID (TID) are correct.", error_message)
+                error_message = self.env._("%s. Please ensure the device is online and confirm that the Merchant ID (MID) and Terminal ID (TID) are correct.", error_message)
 
             if error_code == '999911':
-                error_message = _("Invalid Chain ID. Please verify the configuration. %s", error_message)
+                error_message = self.env._("Invalid Chain ID. Please verify the configuration. %s", error_message)
 
             return {'errorMessage': error_message}
 
