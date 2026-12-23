@@ -184,8 +184,13 @@ const KEEPS = {
     "pos.prep.line": (prepLine) => Boolean(prepLine.prep_order_id),
 };
 
-/** A copy of a value of a record that can cross postMessage (records hold proxies, Sets) */
-function plain(value) {
+/**
+ * A copy of a value of a record that can cross postMessage (records hold proxies, Sets).
+ *
+ * @param {any} value
+ * @returns {any}
+ */
+export function plain(value) {
     if (value instanceof Set) {
         return Array.from(value);
     }

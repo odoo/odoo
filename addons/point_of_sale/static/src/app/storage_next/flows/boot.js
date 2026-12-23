@@ -6,12 +6,15 @@
  *
  * The boot mechanism of the PoS stays as it is (merge of the cache and of the server data,
  * records removed on the server, unique models...): only its accesses to the storage come
- * here (see switch.js).
+ * here (see switch.js). During the session, the records changed or deleted in memory (bus,
+ * answers of the server) are noted, and written by batches (see follow).
  */
 import {
     deserializeRecord,
     encodeJsonTexts,
     ORDER_MODELS,
+    plain,
+    WRITE_DELAY,
 } from "@point_of_sale/app/storage_next/flows/orders";
 
 const ORDER_MODEL_NAMES = new Set(ORDER_MODELS.map(({ name }) => name));
@@ -50,6 +53,13 @@ export function toCachedIds(rows) {
                     ])
             ),
         ])
+    );
+}
+
+/** A server record as its table keeps it: its raw values (a many2one is an id...) */
+function serializeServerRecord(record) {
+    return Object.fromEntries(
+        Object.entries(record.raw).map(([field, value]) => [field, plain(value)])
     );
 }
 
@@ -92,21 +102,70 @@ export class ServerCache {
      *     null: nothing is kept
      * @param {() => Object} params.getRelations the fields of each model, once the data is
      *     loaded (PosDataPlugin.relations)
+     * @param {number} [params.delay=WRITE_DELAY] ms between the last change of a record and
+     *     its write
      */
-    constructor({ storage, getRelations }) {
+    constructor({ storage, getRelations, delay = WRITE_DELAY }) {
         this.storage = storage;
         this.getRelations = getRelations;
+        this.delay = delay;
+        // Whether the data the PoS started with is written: long with a big catalog
+        this.booted = false;
         this._tables = new Set(); // models whose table is up to date with their fields
         this._writing = Promise.resolve();
+        this._models = null;
+        this._changed = new Map(); // model -> ids of the records changed in memory
+        this._deleted = new Map(); // model -> ids of the records deleted from memory
+        this._timer = null;
     }
 
     /**
-     * Waits for the writes in progress.
+     * Follows the changes of the server records in memory, as the legacy listeners did:
+     * a record updated is written again, a record deleted is deleted, WRITE_DELAY ms after
+     * the last change.
+     *
+     * @param {Object} models the models of the PoS (PosDataPlugin.models), once loaded
+     */
+    follow(models) {
+        this._models = models;
+        for (const name of Object.keys(this.getRelations() || {})) {
+            if (!isServerModel(name) || !models[name]) {
+                continue;
+            }
+            models[name].addEventListener("update", ({ id }) =>
+                this._mark(this._changed, this._deleted, name, id)
+            );
+            models[name].addEventListener("delete", ({ id }) =>
+                this._mark(this._deleted, this._changed, name, id)
+            );
+        }
+        this._writing.then(() => (this.booted = true));
+        // Closing the page: what is noted is sent, without waiting
+        window.addEventListener("pagehide", () => this.flush());
+    }
+
+    /**
+     * Writes now what is noted.
      *
      * @returns {Promise<void>} never rejects, a failure is logged
      */
     flush() {
-        return this._writing;
+        clearTimeout(this._timer);
+        this._timer = null;
+        const writes = {};
+        const deletes = {};
+        for (const [model, ids] of this._changed) {
+            const records = [...ids].map((id) => this._models[model].get(id)).filter(Boolean);
+            if (records.length) {
+                writes[model] = records.map(serializeServerRecord);
+            }
+        }
+        for (const [model, ids] of this._deleted) {
+            deletes[model] = [...ids];
+        }
+        this._changed = new Map();
+        this._deleted = new Map();
+        return this._send({ writes, deletes });
     }
 
     /**
@@ -144,7 +203,8 @@ export class ServerCache {
      * @returns {Promise<Object<string, Object<number, number>>>}
      */
     async ids(models) {
-        // What is being written counts too: the answer must match what the PoS has
+        // What is noted or being written counts too: the answer must match what the PoS has
+        // in memory, or the server would not send a record deleted meanwhile
         await this.flush();
         const storage = await this.storage;
         const serverModels = models.filter(isServerModel);
@@ -174,6 +234,17 @@ export class ServerCache {
      */
     delete(model, ids) {
         return this._send({ deletes: { [model]: ids } });
+    }
+
+    /** Notes a record (as changed or deleted, the last event wins) and delays the write */
+    _mark(notes, otherNotes, model, id) {
+        otherNotes.get(model)?.delete(id);
+        if (!notes.has(model)) {
+            notes.set(model, new Set());
+        }
+        notes.get(model).add(id);
+        clearTimeout(this._timer);
+        this._timer = setTimeout(() => this.flush(), this.delay);
     }
 
     /**

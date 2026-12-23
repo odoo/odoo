@@ -2,10 +2,9 @@
  * Switch between the legacy storage (IndexedDB) and the new architecture of storage_next.
  *
  * The only file that knows both engines. In "legacy" mode it does nothing: the data plugin
- * runs as before. In "new" mode IndexedDB is never opened: until the flows are migrated,
- * an empty store takes its place, stores nothing and reports each flow it absorbs. Once a
- * flow is migrated, the method of the data plugin that runs it is routed here to
- * storage_next/flows/.
+ * runs as before. In "new" mode IndexedDB is never opened: an empty store takes its place
+ * (createEmptyStore), and the methods of the data plugin that run the flows of the storage
+ * are routed here to storage_next/flows/.
  *
  * Removed, with engine.js, once the new architecture replaces the legacy one.
  */
@@ -14,64 +13,46 @@ import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
-import { notMigrated } from "@point_of_sale/app/storage_next/not_migrated";
 import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
 import {
     OrderStorage,
     prepareOrderTables,
     readOrderData,
 } from "@point_of_sale/app/storage_next/flows/orders";
-import { ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
+import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 
 /**
- * An object with the shape of the legacy IndexedDB store, which stores nothing.
- *
- * The data plugin keeps calling it from its internal methods (e.g. cleanLocalData, which
- * both deletes stale records and builds the data the PoS starts with): writes succeed
- * without storing, reads find nothing.
+ * An object with the shape of the legacy IndexedDB store, in its place: it stores nothing.
+ * The data plugin still calls it from its internal methods (e.g. cleanLocalData, which
+ * deletes the records removed on the server): the server deletes go to the server cache,
+ * writes succeed without storing, reads find nothing.
  *
  * @param {(model: string) => boolean} isOrderModel whether a model holds the orders of
  *     the register (pos.order, its lines, payments...), as opposed to the server data
- * @param {?(model: string, keys: number[]) => void} [onServerDelete] receives the records
- *     removed on the server; none: they are reported
+ * @param {(model: string, keys: number[]) => void} onServerDelete receives the records
+ *     removed on the server
  * @returns {Object} the store, as this.indexedDB
  */
-export function createNotMigratedStore(isOrderModel, onServerDelete = null) {
-    // The records of the orders go through flows/orders.js, the server data through
-    // flows/boot.js: a call that still reaches this store is reported
-    const report = (model, detail) => {
-        if (!isOrderModel(model)) {
-            notMigrated("boot", `${model} records are ${detail}`);
-        }
-    };
+export function createEmptyStore(isOrderModel, onServerDelete) {
     return {
         dbStores: [],
         // Read by the refresh() helper of the tours, which waits for no transaction to run
         activeTransactions: new Set(),
-        async create(model, records) {
-            if (records?.length) {
-                report(model, "not stored locally");
-            }
+        async create() {
             return true;
         },
         async delete(model, keys) {
-            if (!keys?.length || isOrderModel(model)) {
-                return true;
-            }
-            // Records removed on the server (cleanLocalData): out of the cache too
-            if (onServerDelete) {
+            // The orders are deleted by flows/orders.js
+            if (keys?.length && !isOrderModel(model)) {
                 onServerDelete(model, keys);
-            } else {
-                report(model, "not deleted locally");
             }
             return true;
         },
         async readAll() {
-            notMigrated("boot", "the local cache is not read, the PoS only starts online");
             return {};
         },
         async readAllExceptStores() {
-            return this.readAll();
+            return {};
         },
         async reset() {
             return true;
@@ -233,7 +214,7 @@ patch(PosDataPlugin.prototype, {
             storage: this.storage,
             getRelations: () => this.relations,
         });
-        this.indexedDB = createNotMigratedStore(
+        this.indexedDB = createEmptyStore(
             (model) => model in this.opts.databaseTable,
             (model, keys) => this.serverCache.delete(model, keys)
         );
@@ -305,6 +286,18 @@ patch(PosDataPlugin.prototype, {
             return super.getCachedServerIdsFromIndexedDB(...arguments);
         }
         const names = models.length ? models : Object.keys(this.relations || {});
+        if (!this.serverCache.booted) {
+            // The cache is still being written: the same records, as they are in memory
+            const inMemory = names
+                .filter((name) => isServerModel(name) && this.models[name])
+                .map((name) => [
+                    name,
+                    this.models[name]
+                        .getAll()
+                        .map(({ id, raw }) => ({ id, write_date: raw.write_date })),
+                ]);
+            return super.getCachedServerIdsFromIndexedDB(names, Object.fromEntries(inMemory));
+        }
         try {
             return await this.serverCache.ids(names);
         } catch (error) {
@@ -333,7 +326,7 @@ patch(PosDataPlugin.prototype, {
         if (getStorageEngine() !== "new") {
             return super.initListeners(...arguments);
         }
-        // The legacy listeners write every change of the records into IndexedDB
-        notMigrated("server_updates", "record changes are not stored locally");
+        // The orders are followed by flows/orders.js, the server records by flows/boot.js
+        this.serverCache.follow(this.models);
     },
 });
