@@ -1134,6 +1134,7 @@ SERVICES_MAPPING = {
     "fileViewer": ['FileViewerPlugin', '@web/core/file_viewer/file_viewer_plugin'],
     "home_menu": ['HomeMenuPlugin', '@web_enterprise/webclient/home_menu/home_menu_plugin'],
     "hotkey": ['HotkeyPlugin', '@web/core/hotkeys/hotkey_plugin'],
+    "hrHolidayPopoverService": ['HrHolidayPopoverPlugin', '@hr_holidays_gantt/components/hr_holidays_popover/hr_holidays_gantt_popover_plugin'],
     "iapNotification": ['IapNotificationPlugin', '@iap_mail/js/services/iap_notification_plugin'],
     "iot_longpolling": ['IoTLongpollingPlugin', '@iot/network_utils/iot_longpolling_plugin'],
     "knowledge.toc": ['KnowledgeTocPlugin', '@knowledge/services/knowledge_toc_plugin'],
