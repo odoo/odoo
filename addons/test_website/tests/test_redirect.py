@@ -378,6 +378,30 @@ class TestRedirect(HttpCase):
         self.assertURLEqual(r.headers.get('Location'), redirect.url_to)
 
     @mute_logger('odoo.http')
+    def test_11_redirect_unslug_target_language_and_anchor(self):
+        lang_fr = self.env['res.lang']._activate_lang('fr_FR')
+        self.env['website'].search([]).language_ids = self.env.ref('base.lang_en') + lang_fr
+        rec_unpublished = self.env['test.model'].create({'name': 'name-unpub', 'website_published': False})
+        rec_published = self.env['test.model'].create({'name': 'name-pub', 'website_published': True})
+        rec_published.with_context(lang='fr_FR').name = 'nom-publié'
+
+        # A redirect to a record in a given language, at a given anchor
+        self.env['website.rewrite'].create({
+            'name': 'Test Website Redirect',
+            'redirect_type': '301',
+            'url_from': '/test_website/200/%d' % rec_unpublished.id,
+            'url_to': '/fr/test_website/200/%d#details' % rec_published.id,
+        })
+
+        # The language and the anchor of the target are kept, whatever the
+        # language of the visitor
+        url_rec1 = '/test_website/200/a-random-slug-%d' % rec_unpublished.id
+        for url in (url_rec1, '/fr' + url_rec1):
+            r = self.url_open(url, allow_redirects=False)
+            self.assertEqual(r.status_code, 301)
+            self.assertURLEqual(r.headers.get('Location'), '/fr/test_website/200/nom-publie-%d#details' % rec_published.id)
+
+    @mute_logger('odoo.http')
     def test_redirect_308_multiple_url_endpoint(self):
         self.env['website.rewrite'].create({
             'name': 'Test Multi URL 308',

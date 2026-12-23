@@ -353,8 +353,15 @@ class IrHttp(models.AbstractModel):
         if redirect:
             redirect_to = redirect.url_to
             if redirect_to.startswith('/') and ir_http._UNSLUG_RE.search(redirect_to):
-                # rewrite the url to add or fix the slug
-                redirect_to = request.env['ir.http']._url_localized(redirect_to, request.lang.code)
+                # rewrite the url to add or fix the slug, keeping the language
+                # (/fr/shop/desk-12) and the anchor (#reviews) of the target
+                path, hash_sign, anchor = redirect_to.partition('#')
+                url_code, _, rest = path[1:].partition('/')
+                langs = {lang.url_code: lang.code for lang in request.env['res.lang']._get_frontend().values()}
+                lang_code = request.lang.code
+                if url_code in langs:
+                    path, lang_code = f'/{rest}', langs[url_code]
+                redirect_to = request.env['ir.http']._url_localized(path, lang_code) + hash_sign + anchor
             return request.redirect(
                 _build_url_w_params(redirect_to, request.params),
                 code=redirect.redirect_type,
