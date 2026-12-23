@@ -1235,6 +1235,22 @@ class HrLeave(models.Model):
         return context
 
     @api.model
+    def get_time_off_kinds(self):
+        return {
+            'new_label': False,
+            'choices': [{
+                'key': 'time_off',
+                'name': _("New Time Off"),
+                'action': {'type': 'ir.actions.client', 'tag': 'hr_holidays.new_time_off'},
+            }, {
+                'key': 'allocation',
+                'name': _("New Allocation Request"),
+                'action': {'type': 'ir.actions.client', 'tag': 'hr_holidays.new_allocation_request'},
+            }],
+            'view_more': False,
+        }
+
+    @api.model
     def get_time_off_banner_data(self, domain=None):
         """Return the data of the banner of the time off calendar: the balances of the
         contextual employee.

@@ -1,14 +1,12 @@
 import { userHasEmployeeInCurrentCompany } from "@hr_holidays/utils";
 import { AlertDialog, ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
-import { Dropdown } from "@web/core/dropdown/dropdown";
-import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { CalendarController } from "@web/views/calendar/calendar_controller";
 
 import { serializeDate } from "@web/core/l10n/dates";
 
 import { onWillStart } from "@odoo/owl";
-import { useLeaveCancelWizard, useNewAllocationRequest } from "../hooks";
+import { useLeaveCancelWizard } from "../hooks";
 import { TimeOffFormViewDialog } from "../view_dialog/form_view_dialog";
 import { TimeOffCalendarSidePanel } from "./calendar_side_panel/calendar_side_panel";
 
@@ -16,15 +14,12 @@ export class TimeOffCalendarController extends CalendarController {
     static components = {
         ...CalendarController.components,
         CalendarSidePanel: TimeOffCalendarSidePanel,
-        Dropdown,
-        DropdownItem,
     };
 
     setup() {
         super.setup();
 
         this.leaveCancelWizard = useLeaveCancelWizard();
-        this.newAllocRequest = useNewAllocationRequest();
 
         onWillStart(async () => {
             this.hasEmployee = await userHasEmployeeInCurrentCompany(this.orm);
@@ -47,65 +42,24 @@ export class TimeOffCalendarController extends CalendarController {
         return this.hasSidePanel;
     }
 
-    newTimeOffRequest() {
-        if (!this.employeeId && !this.hasEmployee) {
-            this.displayDialog(AlertDialog, {
-                title: _t("UserError"),
-                body: _t(
-                    "This operation is not allowed as you are not linked to an employee in the current company."
-                ),
-            });
-            return;
-        }
-        const context = {};
-        if (this.props.context.active_id && this.props.context.active_model === "hr.employee") {
-            context["default_employee_id"] = this.props.context.active_id;
-        } else if (this.employeeId) {
-            context["default_employee_id"] = this.employeeId;
+    getAdditionalContext() {
+        const { active_id, active_model, hide_employee_name } = this.props.context;
+        const employeeId = (active_model === "hr.employee" && active_id) || this.employeeId;
+        const context = { time_off_form_view_id: this.model.formViewId, hide_employee_name };
+        if (employeeId) {
+            context.default_employee_id = employeeId;
         }
         if (this.model.meta.scale == "day") {
-            context["default_date_from"] = serializeDate(
+            context.default_date_from = serializeDate(
                 this.model.data.range.start.set({ hours: 7 }),
                 "datetime"
             );
-            context["default_date_to"] = serializeDate(
+            context.default_date_to = serializeDate(
                 this.model.data.range.end.set({ hours: 19 }),
                 "datetime"
             );
         }
-
-        this.displayDialog(TimeOffFormViewDialog, {
-            resModel: "hr.leave",
-            title: _t("New Time Off"),
-            viewId: this.model.formViewId,
-            onRecordSaved: () => this.model.load(),
-            onRecordDeleted: (record) => {},
-            onLeaveCancelled: (record) => {},
-            size: "md",
-            context: context,
-        });
-    }
-
-    newAllocationRequest() {
-        if (!this.employeeId && !this.hasEmployee) {
-            this.displayDialog(AlertDialog, {
-                title: _t("UserError"),
-                body: _t(
-                    "This operation is not allowed as you are not linked to an employee in the current company."
-                ),
-            });
-            return;
-        }
-        let empId;
-        if (this.props.context.active_id && this.props.context.active_model === "hr.employee") {
-            empId = this.props.context.active_id;
-        } else if (this.employeeId) {
-            empId = this.employeeId;
-        }
-        this.newAllocRequest({
-            employeeId: empId,
-            forceLargeDialog: this.props.context.hide_employee_name ?? false,
-        });
+        return context;
     }
 
     _deleteRecord(resId, canCancel) {
