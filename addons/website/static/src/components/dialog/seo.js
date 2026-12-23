@@ -99,7 +99,7 @@ const inspectLink = async (url, options) => {
     }
 };
 
-const checkLinkStatus = async (url, { useNoCorsFallback = false } = {}) => {
+export const checkLinkStatus = async (url, { useNoCorsFallback = false } = {}) => {
     let status = await inspectLink(url, LINK_CHECK_BASE_OPTIONS);
     if (status === "failed") {
         const fallbackStatus = await inspectLink(url, LINK_CHECK_MANUAL_OPTIONS);
@@ -232,7 +232,7 @@ const getSeo = async (self, onlyKeywords = false) => {
  * @param {HTMLElement} contentEl
  * @returns {string[]} the issues found, empty if the headings are valid
  */
-function getHeadingIssues(contentEl) {
+export function getHeadingIssues(contentEl) {
     const levels = [...contentEl.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((headingEl) =>
         parseInt(headingEl.tagName[1])
     );
@@ -255,6 +255,82 @@ function getHeadingIssues(contentEl) {
         previousLevel = level;
     }
     return issues;
+}
+
+/**
+ * List the links of the page to another page of the website, once per record
+ * and field they are stored in.
+ *
+ * @param {Document} pageDocument
+ * @returns {Object[]}
+ */
+export function getInternalLinks(pageDocument) {
+    const hrefEls = pageDocument.querySelectorAll("#wrapwrap a[href]:not(.oe_unremovable)");
+    const links = Array.from(hrefEls)
+        .filter((a) => {
+            const href = a.href;
+            // Check if the href is not empty and belongs to the same origin as the
+            // current page
+            return (
+                href !== "" &&
+                href.startsWith("http") &&
+                new URL(href).origin === window.location.origin &&
+                a.getAttribute("href") !== "#"
+            );
+        })
+        .map((el, index) => {
+            const recordEl = el.closest(
+                "[data-res-model][data-res-id], [data-oe-model][data-oe-id]"
+            );
+            if (
+                !recordEl ||
+                ((recordEl.dataset.oeModel !== "ir.ui.view" ||
+                    recordEl.dataset.oeField !== "arch") &&
+                    recordEl.dataset.oeType !== "html")
+            ) {
+                return false;
+            }
+            const hashIndex = el.href.indexOf("#");
+            const cleanedUrl = hashIndex !== -1 ? el.href.substring(0, hashIndex) : el.href;
+            const path = new URL(cleanedUrl);
+            let label = "";
+            let isImageLink = false;
+            const textContent = el.textContent.trim();
+            if (textContent) {
+                label = textContent;
+            } else {
+                const imgLinkEl = el.querySelector("img");
+                if (imgLinkEl?.src) {
+                    label = imgLinkEl.src.split("/").pop();
+                    isImageLink = true;
+                } else if (el.querySelector(".oi")) {
+                    label = el.ariaLabel || el.title || el.href.split("/").filter(Boolean).pop();
+                    isImageLink = true;
+                }
+            }
+            return {
+                link: path.pathname + path.search,
+                rawHref: el.getAttribute("href").split("#")[0],
+                res_model: recordEl.dataset.resModel || recordEl.dataset.oeModel,
+                res_id: parseInt(recordEl.dataset.resId || recordEl.dataset.oeId, 10),
+                field: recordEl.dataset.oeField || null,
+                label: label,
+                isImageLink: isImageLink,
+                position: index,
+            };
+        })
+        .filter(Boolean);
+    const seen = new Set();
+    return links.filter((item) => {
+        const key = `${item.link}::${item.res_model || ""}::${item.res_id || ""}::${
+            item.field || ""
+        }`;
+        if (seen.has(key)) {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
 }
 
 /**
@@ -596,7 +672,9 @@ class SEOPreview extends Component {
     setup() {
         this.website = useService("website");
         this.seoContext = proxy(seoContext);
-        this.favicon = `/web/image/website/${encodeURIComponent(this.website.currentWebsite.id)}/favicon`;
+        this.favicon = `/web/image/website/${encodeURIComponent(
+            this.website.currentWebsite.id
+        )}/favicon`;
     }
 
     get urlToBreadcrumbs() {
@@ -1009,75 +1087,7 @@ export class SeoChecks extends Component {
     async getBrokenLinks() {
         this.state.checkingLinks = true;
         this.state.counterLinks = 1;
-        const hrefEls = this.website.pageDocument.documentElement.querySelectorAll(
-            "#wrapwrap a[href]:not(.oe_unremovable)"
-        );
-        let links = Array.from(hrefEls)
-            .filter((a) => {
-                const href = a.href;
-                // Check if the href is not empty and belongs to the same origin as the
-                // current page
-                return (
-                    href !== "" &&
-                    href.startsWith("http") &&
-                    new URL(href).origin === window.location.origin &&
-                    a.getAttribute("href") !== "#"
-                );
-            })
-            .map((el, index) => {
-                const recordEl = el.closest(
-                    "[data-res-model][data-res-id], [data-oe-model][data-oe-id]"
-                );
-                if (
-                    !recordEl ||
-                    ((recordEl.dataset.oeModel !== "ir.ui.view" ||
-                        recordEl.dataset.oeField !== "arch") &&
-                        recordEl.dataset.oeType !== "html")
-                ) {
-                    return false;
-                }
-                const hashIndex = el.href.indexOf("#");
-                const cleanedUrl = hashIndex !== -1 ? el.href.substring(0, hashIndex) : el.href;
-                const path = new URL(cleanedUrl);
-                let label = "";
-                let isImageLink = false;
-                const textContent = el.textContent.trim();
-                if (textContent) {
-                    label = textContent;
-                } else {
-                    const imgLinkEl = el.querySelector("img");
-                    if (imgLinkEl?.src) {
-                        label = imgLinkEl.src.split("/").pop();
-                        isImageLink = true;
-                    } else if (el.querySelector(".oi")) {
-                        label =
-                            el.ariaLabel || el.title || el.href.split("/").filter(Boolean).pop();
-                        isImageLink = true;
-                    }
-                }
-                return {
-                    link: path.pathname + path.search,
-                    rawHref: el.getAttribute("href").split("#")[0],
-                    res_model: recordEl.dataset.resModel || recordEl.dataset.oeModel,
-                    res_id: parseInt(recordEl.dataset.resId || recordEl.dataset.oeId, 10),
-                    field: recordEl.dataset.oeField || null,
-                    label: label,
-                    isImageLink: isImageLink,
-                    position: index,
-                };
-            })
-            .filter(Boolean);
-        const seen = new Set();
-        links = links.filter((item) => {
-            const key = `${item.link}::${item.res_model || ""}::${item.res_id || ""}::${
-                item.field || ""
-            }`;
-            if (seen.has(key)) {
-                return false;
-            }
-            seen.add(key);
-            return true;
-        });
+        const links = getInternalLinks(this.website.pageDocument);
         this.state.totalLinks = links.length;
         const brokenLinks = [];
         const promises = links.map(async (link) => {
