@@ -55,10 +55,11 @@ test("can open channel from @channel_name in command palette", async () => {
     await start();
     triggerHotkey("control+k");
     await insertText(".o_command_palette_search input", "@");
-    await waitFor(".o_command:count(3)");
+    await waitFor(".o_command:count(4)");
     await waitFor(".o_command:eq(0):text('project'):count(1)");
     await waitFor(".o_command:eq(1):text('general'):count(1)");
-    await waitFor(".o_command:eq(2):text('Mitchell Admin'):count(1)"); // self-conversation
+    await waitFor(".o_command:eq(2):text('OdooBot'):count(1)");
+    await waitFor(".o_command:eq(3):text('Mitchell Admin'):count(1)"); // self-conversation
     await contains(".o_command.focused:text('project'):count(1)").click();
     await waitFor(".o-mail-ChatWindow-displayName:text('project'):count(1)");
 });
@@ -125,8 +126,9 @@ test("only partners with dedicated users will be displayed in command palette", 
     await start();
     triggerHotkey("control+k");
     await insertText(".o_command_palette_search input", "@");
-    await waitFor(".o_command_name:count(2)");
+    await waitFor(".o_command_name:count(3)");
     await waitFor(".o_command_name:text('Demo'):count(1)");
+    await waitFor(".o_command_name:text('OdooBot'):count(1)");
     await waitFor(".o_command_name:text('Mitchell Admin'):count(1)"); // self-conversation
     await waitForNone(".o_command_name:text('Portal')");
 });

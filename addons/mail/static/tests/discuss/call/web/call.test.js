@@ -40,7 +40,7 @@ test("no auto-call on joining chat", async () => {
     await start();
     await openDiscuss();
     await triggerHotkey("control+k");
-    await waitFor(".o_command_name:count(2)");
+    await waitFor(".o_command_name:count(3)");
     await insertText(
         ".o_command_palette_search input[placeholder='Search conversations']",
         "mario"
