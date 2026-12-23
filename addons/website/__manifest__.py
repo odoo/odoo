@@ -334,10 +334,8 @@
             'website/static/src/js/content/age_verification_content_blur.js',
         ],
         'website.assets_frontend_internal_user': [
-            'website/static/src/js/content/redirect.js',
-        ],
-        'website.assets_edit_translations': [
             'website/static/src/scss/website.edit_translations.css',
+            'website/static/src/js/content/redirect.js',
             'website/static/src/js/content/adapt_content.js',
         ],
         'website.assets_inside_builder_iframe': [
