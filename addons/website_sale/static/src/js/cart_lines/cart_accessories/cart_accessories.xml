@@ -40,15 +40,15 @@
                             </div>
                             <div class="d-flex flex-column gap-2 align-items-end">
                                 <h6
-                                    t-if="!accessoryProduct.price_info.hide_price"
+                                    t-if="accessoryProduct.price_info.price !== undefined"
                                     class="d-flex mb-0 text-end"
                                     name="suggested_product_price_container"
                                 >
                                     <del
-                                        t-if="accessoryProduct.price_info.list_price"
-                                        name="suggested_product_list_price"
+                                        t-if="accessoryProduct.price_info.strikethrough_price"
+                                        name="suggested_product_strikethrough_price"
                                         class="me-2 text-nowrap text-muted"
-                                        t-out="this.cart.formatPrice(accessoryProduct.price_info.list_price)"
+                                        t-out="this.cart.formatPrice(accessoryProduct.price_info.strikethrough_price)"
                                     />
                                     <span
                                         name="suggested_product_price"

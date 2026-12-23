@@ -27,5 +27,5 @@ class WebsiteSaleSlides(WebsiteSlides):
             if product:
                 values['price_info'] = product._get_default_price_info()
             else:
-                values['price_info'] = {'hide_price': True}
+                values['price_info'] = {}
         return values

@@ -42,7 +42,7 @@
                                                     class="flex-grow-1 text-truncate mb-0 small"
                                                     t-out="product.display_name"
                                                 />
-                                                <div t-if="not price_info['hide_price']" class="text-body text-wrap">
+                                                <div t-if="price_info.get('price') is not None" class="text-body text-wrap">
                                                     <t t-call="website_sale.price"/>
                                                 </div>
                                             </div>
@@ -101,13 +101,13 @@
                                             <i class="oi oi-filled me-2 text-danger" data-icon="circle" role="img" aria-hidden="true"/>
                                             Out of stock
                                         </span>
-                                        <span t-if="not price_info['hide_price']">
+                                        <span t-if="price_info.get('price') is not None">
                                             <t t-call="website_sale.price"/>
                                             <t t-call="website_sale.base_unit_price"/>
                                         </span>
                                         <div class="mt-auto pt-3">
                                             <a
-                                                t-if="website._prevent_product_sale(product, price_info['hide_price'])"
+                                                t-if="website._prevent_product_sale(product, price_info.get('price') is None)"
                                                 t-att-href="website._get_contact_us_url(product.display_name)"
                                                 class="btn btn-primary btn_cta"
                                             >

@@ -280,17 +280,17 @@ class ProductFeed(models.Model):
         price_info = product._get_default_price_info(
             website=self.website_id, pricelist=self.pricelist_id or None
         )
-        if price_info["hide_price"]:
+        if price_info.get("price") is None:
             return {}
 
         def format_price(price):
             return f"{price_info['currency'].round(price)} {price_info['currency'].name}"
 
         gmc_price_info = {
-            "price": format_price(price_info.get("list_price") or price_info["price"])
+            "price": format_price(price_info.get("strikethrough_price") or price_info["price"])
         }
 
-        if price_info.get("list_price"):
+        if price_info.get("strikethrough_price"):
             gmc_price_info["sale_price"] = format_price(price_info["price"])
             pricelist_rule = price_info["pricelist_rule"]
             start_date = pricelist_rule.date_start or pricelist_rule.create_date

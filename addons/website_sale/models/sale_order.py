@@ -1745,6 +1745,7 @@ class SaleOrder(models.Model):
                 line_sudo.linked_line_id.product_type == "combo"
                 or not line_sudo._is_sellable()
                 or self.env.website._prevent_product_sale(
+                    # Ensure contextual price is computed with the selected uom
                     line_sudo.product_id.with_context(uom=line_sudo.product_uom_id)
                 )
             ):
@@ -1813,9 +1814,8 @@ class SaleOrder(models.Model):
         def get_price_data(product):
             price_info = product._get_default_price_info()
             displayed_keys = (
-                "hide_price",
                 "price",
-                "list_price",
+                "strikethrough_price",
                 "price_suffix",
                 "base_unit_price",
                 "base_unit_name",

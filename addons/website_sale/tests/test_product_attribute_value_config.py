@@ -61,7 +61,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
         ):
             combination_info = product_template._get_combination_info()
             self.assertEqual(combination_info["price"], 2222 * discount_rate * currency_ratio)
-            self.assertEqual(combination_info["list_price"], 2222 * currency_ratio)
+            self.assertEqual(combination_info["strikethrough_price"], 2222 * currency_ratio)
 
             # CASE: B2C setting
             website.show_line_subtotals_tax_selection = "tax_included"
@@ -71,7 +71,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
                 combination_info["price"], 2222 * discount_rate * currency_ratio * tax_ratio
             )
             self.assertAlmostEqual(
-                combination_info["list_price"], 2222 * currency_ratio * tax_ratio
+                combination_info["strikethrough_price"], 2222 * currency_ratio * tax_ratio
             )
 
     def test_get_combination_info_with_fpos(self):
@@ -128,7 +128,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
             "700$ (500 fixed price + 200 attribute extra price) + 15% tax",
         )
         self.assertNotIn(
-            "list_price",
+            "strikethrough_price",
             combination_info,
             msg="Discount is fixed and therefore not displayed on the website",
         )
@@ -153,7 +153,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
             combination_info = product._get_combination_info()
         self.assertEqual(combination_info["price"], 700, "700$ + 0% tax (mapped from fp 15% -> 0%)")
         self.assertNotIn(
-            "list_price",
+            "strikethrough_price",
             combination_info,
             msg="Discount is fixed and therefore not displayed on the website",
         )
@@ -167,7 +167,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
             combination_info = product._get_combination_info()
         self.assertEqual(combination_info["price"], 700, "608.70$ + 15% tax")
         self.assertNotIn(
-            "list_price",
+            "strikethrough_price",
             combination_info,
             msg="Discount is fixed and therefore not displayed on the website",
         )
@@ -182,7 +182,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
             "608.70$ + 0% tax (mapped from fp 15% -> 0%)",
         )
         self.assertNotIn(
-            "list_price",
+            "strikethrough_price",
             combination_info,
             msg="Discount is fixed and therefore not displayed on the website",
         )
@@ -197,7 +197,7 @@ class TestWebsiteSaleProductAttributeValueConfig(
             "608.70$ + 5% tax (mapped from fp 15% -> 5% for BE)",
         )
         self.assertNotIn(
-            "list_price",
+            "strikethrough_price",
             combination_info,
             msg="Discount is fixed and therefore not displayed on the website",
         )

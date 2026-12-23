@@ -46,7 +46,7 @@
                                     t-att-data-product-id="product_variant.id"
                                 >
                                     <t t-set="product_price">
-                                        <br t-if="price_info['hide_price']"/>
+                                        <br t-if="price_info.get('price') is None"/>
                                         <div t-else="" class="align-middle o_wish_price">
                                             <t t-call="website_sale.price"/>
                                             <t t-call="website_sale.base_unit_price"/>
@@ -55,7 +55,7 @@
                                     <t t-set="product_actions">
                                         <div class="o_wsale_product_action_row">
                                             <a
-                                                t-if="website._prevent_product_sale(product, price_info['hide_price'])"
+                                                t-if="website._prevent_product_sale(product, price_info.get('price') is None)"
                                                 t-att-href="website._get_contact_us_url(product_variant.display_name)"
                                                 class="o_wsale_product_btn_primary btn btn-primary"
                                             >

@@ -90,5 +90,5 @@ class SlideChannel(models.Model):
         return {
             '@type': 'Offer',
             'price': price_info.get('price', 0),
-            'priceCurrency': price_info.get('currency', product.currency_id).name,
+            'priceCurrency': price_info['currency'].name,
         }

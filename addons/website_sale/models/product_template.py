@@ -1695,7 +1695,7 @@ class ProductTemplate(models.Model):
             data["badges"] = tags + categories + values.read(["name"])
 
             price_info = product._get_default_price_info()
-            if not price_info["hide_price"]:
+            if price_info.get("price") is not None:
                 data["price"] = self.env.website._render_template(
                     "website_sale.price", values={"price_info": price_info}
                 )

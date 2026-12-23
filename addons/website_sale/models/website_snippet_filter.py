@@ -139,13 +139,26 @@ class WebsiteSnippetFilter(models.Model):
                         # Still display a product.product if the template is not configurable
                         res_product["_record"] = product = product.product_variant_id
 
-                    res_product.update(product._get_default_price_info())
+                    price_info = product._get_default_price_info()
+                    res_product.update({
+                        **price_info,
+                        "prevent_sale": price_info.get("price") is None
+                        or self.env.website._prevent_product_sale(product, False),
+                    })
                     res_product["hide_variants"] = hide_variants
 
                     if self.env.website.google_analytics_key:
-                        res_product.get("product_tracking_info", {})["item_list_name"] = (
-                            self.with_context(lang=False).name
-                        )
+                        variant = product.product_variant_id
+                        combination = self.env["product.template.attribute.value"]
+                        if product.is_product_variant:
+                            variant = product
+                            combination = product.product_template_attribute_value_ids
+                        res_product["product_tracking_info"] = {
+                            **variant.product_tmpl_id._get_google_analytics_data(
+                                variant, {**price_info, "combination": combination}
+                            ),
+                            "item_list_name": self.with_context(lang=False).name,
+                        }
 
                     if records.env.context.get("add2cart_rerender"):
                         res_product["_add2cart_rerender"] = True
