@@ -3000,7 +3000,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async ensureRefundedOrderLoaded(order) {
-        if (!order?.isRefund || order.refunded_order_id || this.data.network.offline) {
+        if (!order?.isRefund || order.refunded_order_id) {
             return order;
         }
 
@@ -3009,8 +3009,24 @@ export class PosStore extends WithLazyGetterTrap {
             return order;
         }
 
+        // A refund created before its original order was synced still references it
+        // by uuid, while the original order now has a server id.
+        const isUuid = typeof refundedOrderId === "string";
+        const relinkByUuid = () => {
+            const original = isUuid && this.models["pos.order"].getBy("uuid", refundedOrderId);
+            if (original) {
+                order.refunded_order_id = original;
+            }
+            return Boolean(original);
+        };
+
+        if (relinkByUuid() || this.data.network.offline) {
+            return order;
+        }
+
         try {
-            await this.data.loadServerOrders([["id", "=", refundedOrderId]]);
+            await this.data.loadServerOrders([[isUuid ? "uuid" : "id", "=", refundedOrderId]]);
+            relinkByUuid();
         } catch (error) {
             logPosMessage(
                 "Store",
