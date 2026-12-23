@@ -59,9 +59,9 @@ point_of_sale/
         ├── sqlite.js          opening the database on OPFS ("opfs-sahpool" VFS)
         ├── schema.js          schema version, our own tables, and the tables of the Odoo
         │                      models, built from their fields
-        ├── search.js          full-text index of the products (FTS5, trigram): the text
-        │                      the PoS searches, computed from the tables at each write;
-        │                      searched and sorted as the PoS does in memory
+        ├── search.js          full-text index of the products and customers (FTS5,
+        │                      trigram): the text the PoS searches, computed from the
+        │                      tables at each write; searched and sorted as in memory
         └── records.js         writes records into those tables: what changed, in one
                                transaction; reads them back, or only which ones it keeps
 ```

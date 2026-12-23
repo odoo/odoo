@@ -1,16 +1,18 @@
 // @odoo-module ignore
 /**
- * Full-text search of the local database: the products, found as the PoS finds them in
- * memory today (the text of the record contains the words typed).
+ * Full-text search of the local database: the products and the customers, found as the PoS
+ * finds them in memory today (the text of the record contains the words typed).
  *
- * For each product it writes, the worker computes the text the PoS searches
+ * For each product or customer it writes, the worker computes the text the PoS searches
  * (ProductTemplate.searchString: its name, reference and barcode, then those of its variants
- * with the names of their attribute values), normalized by the same function as the page
- * (normalize of @web, served to the worker), and keeps it in a full-text table (FTS5,
- * trigram tokenizer: any part of a word, from 3 characters), with the normalized name, to
- * sort the results. It does so in the transaction of each write, from what its tables keep:
- * the page sends the server data as it is, and a product has its text even when it is not in
- * memory. A trigger takes a deleted product out of the index.
+ * with the names of their attribute values; ResPartner.searchString: name, barcode, phone,
+ * email...), normalized by the same function as the page (normalize of @web, served to the
+ * worker), and keeps it in a full-text table (FTS5, trigram tokenizer: any part of a word,
+ * from 3 characters), with the normalized name, to sort the results, and the normalized
+ * barcode of a customer, which the PoS matches exactly. It does so in the transaction of
+ * each write, from what its tables keep: the page sends the server data as it is, and a
+ * record has its text even when it is not in memory. A trigger takes a deleted record out of
+ * the index.
  *
  * The products are then searched in it, and sorted, as the PoS searches and sorts them in
  * memory (see searchProducts).
@@ -31,6 +33,7 @@ const TRIGRAM = 3;
  */
 const SEARCH_INDEXES = [
     { table: "product_template", index: "product_search", columns: ["text", "name"] },
+    { table: "res_partner", index: "partner_search", columns: ["text", "name", "barcode"] },
 ];
 
 /** The full-text tables, at SCHEMA_VERSION (see schema.js) */
@@ -161,6 +164,41 @@ function indexProducts(db, templateIds) {
     }
 }
 
+/**
+ * Indexes these customers again, from what the table keeps: the text of
+ * ResPartner.searchString, the normalized name and barcode. A customer gone, or with a text
+ * id, leaves the index.
+ */
+function indexPartners(db, partnerIds) {
+    const partners = rowsWhere(db, "res_partner", "id", partnerIds);
+    for (const id of partnerIds) {
+        db.exec({ sql: "DELETE FROM partner_search WHERE rowid = ?", bind: [id] });
+    }
+    for (const partner of partners) {
+        if (!Number.isInteger(partner.id)) {
+            continue;
+        }
+        db.exec({
+            sql: "INSERT INTO partner_search (rowid, text, name, barcode) VALUES (?, ?, ?, ?)",
+            bind: [
+                partner.id,
+                // ResPartner.searchString: the phone without its spaces, "+", "-", brackets
+                textOf([
+                    partner.name,
+                    partner.barcode,
+                    partner.phone && String(partner.phone).replace(/[+\s()-]/g, ""),
+                    partner.email,
+                    partner.vat,
+                    partner.parent_name,
+                    partner.address,
+                ]),
+                normalize(partner.name || ""),
+                normalize(partner.barcode || ""),
+            ],
+        });
+    }
+}
+
 /** The products whose text these changes may change, once they are written */
 function changedProducts(db, { writes = {} }, before) {
     const ids = new Set(before);
@@ -188,9 +226,9 @@ function changedProducts(db, { writes = {} }, before) {
 }
 
 /**
- * Writes records (see writeRecords), and indexes again, in the same transaction, the products
- * whose text these changes change: those written, those of the variants written or deleted,
- * those of the attribute values written.
+ * Writes records (see writeRecords), and indexes again, in the same transaction, the records
+ * whose text these changes change: the customers written; the products written, those of the
+ * variants written or deleted, those of the attribute values written.
  *
  * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
  * @param {Object} changes see writeRecords
@@ -207,6 +245,10 @@ export function writeIndexedRecords(db, changes) {
         ).map((variant) => variant.product_tmpl_id);
         const result = writeRecords(db, changes);
         indexProducts(db, changedProducts(db, changes, before));
+        indexPartners(
+            db,
+            (changes.writes?.["res.partner"] || []).map((partner) => partner.id)
+        );
         return result;
     });
 }

@@ -21,7 +21,7 @@ import { StorageError } from "../protocol/errors.js";
 import { SEARCH_TABLES } from "./search.js";
 
 /** Bumped on any change of FIXED_TABLES, or of the way the model tables are built */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /** Our own tables, at SCHEMA_VERSION */
 const FIXED_TABLES = [
@@ -45,7 +45,8 @@ const FIXED_TABLES = [
         options TEXT,
         queue INTEGER
     )`,
-    // Full-text search of the products, kept up to date by triggers (see search.js)
+    // Full-text search of the products and customers, kept up to date by triggers (see
+    // search.js)
     ...SEARCH_TABLES,
 ];
 
