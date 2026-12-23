@@ -220,6 +220,25 @@ patch(PosDataPlugin.prototype, {
         );
     },
     /**
+     * Empties the local database, orders and offline queue included, as the legacy storage did
+     * ("Reload Data", which asks first when paid orders are not synced). The page reloads
+     * right after: the worker is stopped, nothing is written back meanwhile.
+     *
+     * @returns {Promise<void>}
+     */
+    async resetIndexedDB() {
+        if (getStorageEngine() !== "new") {
+            return super.resetIndexedDB(...arguments);
+        }
+        const storage = await this.bootStorage;
+        try {
+            await storage?.request("clear");
+        } catch (error) {
+            console.warn("[PoS storage: new] The local database could not be emptied:", error);
+        }
+        storage?.stop();
+    },
+    /**
      * Offline, nothing can be fetched: the records given come back as they are, rather than
      * nothing. Each caller loads what this returns (the orders reloaded at boot, the answers
      * of the server...): the legacy storage did not notice, as it loaded the orders through

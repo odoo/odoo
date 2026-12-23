@@ -29,6 +29,23 @@ registry.category("web_tour.tours").add("StorageNextOrderSurvivesReloadTour", {
         ].flat(),
 });
 
+// In the "new" storage engine: "Reload Data" empties the local database
+registry.category("web_tour.tours").add("StorageNextReloadDataTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            ProductScreen.clickDisplayedProduct("Desk Organizer"),
+            ProductScreen.orderLineHas("Desk Organizer", "1"),
+            run(async () => {
+                await posmodel.data.synchronizeLocalDataInIndexedDB();
+                await posmodel.data.resetIndexedDB();
+            }, "write the order, then empty the local database"),
+            refresh(),
+            ProductScreen.orderIsEmpty(),
+        ].flat(),
+});
+
 /**
  * Waits for the server data and the orders to be written in the local database (rather than
  * WRITE_DELAY ms after the last change), and checks the server data is there.

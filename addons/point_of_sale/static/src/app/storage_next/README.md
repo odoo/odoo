@@ -100,12 +100,13 @@ The local database is a copy of the server, except what waits to be sent to it.
 - The table of an Odoo model has one column per field, built from the fields the server
   announces, as the ORM does: a new field adds its column, a field gone leaves its column
   unused. A change of the Odoo models never needs a migration.
-- Our own tables (`meta`, then the outbox, the full-text search...) are described at the
+- Our own tables (`meta`, the outbox, then the full-text search...) are described at the
   current `SCHEMA_VERSION` of `worker/schema.js`. Any change of them bumps it.
-- There are no migration scripts: a database of another version (older or newer) is dropped
-  and created again, and the PoS reloads its data from the server. What waits to be sent
-  (the outbox) is kept in the format of the server and never changes shape, so that any
-  version can send it first.
+- There are no migration scripts: at another version (older or newer), the copy of the
+  server is dropped and created again, and the PoS reloads it from the server. What waits to
+  be sent is always kept: the tables keyed by uuid, i.e. the records created by the register
+  (orders, lines, payments...) and the outbox. Their shape never changes: the tables of the
+  orders only gain columns, the outbox keeps the calls in the format of the server.
 
 ## Rules
 
