@@ -338,7 +338,7 @@ class TestPosStorageSchema(HttpCase):
 
     def test_search_index(self):
         """ worker/search.js with a real SQLite: the worker indexes the text of the products,
-        as the PoS computes it, at each write """
+        as the PoS computes it, at each write; they are found and sorted as in memory """
         self.browser_js('/web/login', SEARCH_TEST_JS)
 
 
@@ -441,6 +441,11 @@ class TestPosStorageInPos(TestPointOfSaleHttpCommon):
         """ The server data is kept: the PoS starts again from it, online and offline """
         self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
         self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextServerCacheTour', login='pos_user')
+
+    def test_new_engine_product_search(self):
+        """ The products are searched by the worker, and found as in memory """
+        self.env['ir.config_parameter'].sudo().set_str('point_of_sale.storage_engine', 'new')
+        self.start_tour(f'/pos/ui/{self.main_pos_config.id}', 'StorageNextProductSearchTour', login='pos_user')
 
     def test_new_engine_outbox(self):
         """ Calls queued offline survive a reload, and are replayed once back online: one the
@@ -862,6 +867,44 @@ const check = (condition, message) => {
         failed = true;
     }
     check(failed && text(2) === "the", `failed write: ${text(2)}`);
+
+    // The search: the same products, in the same order, as getProductsBySearchWord in memory
+    const { searchProducts } = await import("/pos/storage/worker/search.js");
+    write({}, { "product.template": [2] });
+    // [id, name, barcode]; their text: the name, then the barcode
+    const products = [
+        [10, "cafe noir", "4006"],
+        [11, "le cafe"],
+        [12, "decafeine"],
+        [13, "the", "0cafe1"], // only in its barcode
+        [14, "cafe noir"], // same name as 10
+        [15, 'a%b"c_d'],
+        [16, "ca"],
+    ].map(([id, name, barcode]) => [id, name, barcode ? `${name} ${barcode}` : name, barcode]);
+    write({ "product.template": products.map(([id, name, , barcode]) => (
+        { id, name, barcode: barcode || false, product_variant_ids: [] }
+    )) });
+    // getProductsBySearchWord: the word in the text; its place in the name, absent last,
+    // then the name (and the order of the products, by id here)
+    const inMemory = (query) => products
+        .filter(([, , text]) => text.includes(query))
+        .map(([id, name]) => ({ id, name, index: name.indexOf(query) }))
+        .sort((a, b) => (a.index === -1) - (b.index === -1) || a.index - b.index ||
+            (a.name === b.name ? a.id - b.id : a.name > b.name ? 1 : -1))
+        .map(({ id }) => id);
+    for (const query of ["caf", "cafe", "e", "ca", "noir 4", '%b"', "%", "_", '"', "xyz", "the 0"]) {
+        const ids = searchProducts(db, { query });
+        check(JSON.stringify(ids) === JSON.stringify(inMemory(query)),
+            `"${query}": ${JSON.stringify(ids)} instead of ${JSON.stringify(inMemory(query))}`);
+    }
+    check(searchProducts(db, { query: "" }).length === 0, "empty query");
+    let refused = false;
+    try {
+        searchProducts(db, {});
+    } catch (error) {
+        refused = error.code === "bad_request";
+    }
+    check(refused, "a search without query not refused");
 
     db.close();
     console.log("test successful");

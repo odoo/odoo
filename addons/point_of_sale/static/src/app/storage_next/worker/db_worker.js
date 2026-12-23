@@ -18,13 +18,13 @@
  *               is open in another tab), "storage_denied" (the browser denies OPFS to the
  *               site, e.g. private browsing), "open_failed" (unexpected)
  * Requests: "status", "sync_models", "write_records", "read_records", "read_ids", "pending",
- * "clear"; "selftest" in check mode.
+ * "clear", "search_products"; "selftest" in check mode.
  */
 import { Endpoint } from "../protocol/endpoint.js";
 import { serializeError, StorageError } from "../protocol/errors.js";
 import { countPending, readIds, readRecords } from "./records.js";
 import { prepareSchema, syncModelTable } from "./schema.js";
-import { prepareSearchIndexes, writeIndexedRecords } from "./search.js";
+import { prepareSearchIndexes, searchProducts, writeIndexedRecords } from "./search.js";
 import { openDatabase } from "./sqlite.js";
 
 const endpoint = new Endpoint(globalThis);
@@ -94,6 +94,8 @@ function handleRequests({ db, pool }, directory) {
     endpoint.handle("pending", () => countPending(db));
     // Drops everything, also what waits to be sent (the "Reload Data" of the PoS)
     endpoint.handle("clear", () => prepareSchema(db, { clear: true }));
+    // The products whose text contains a word, sorted as the PoS sorts them (see search.js)
+    endpoint.handle("search_products", (params) => searchProducts(db, params));
     // Creates the tables of Odoo models, or adds the columns of their new fields (see
     // syncModelTable): all of them or none
     endpoint.handle("sync_models", ({ models }) => {

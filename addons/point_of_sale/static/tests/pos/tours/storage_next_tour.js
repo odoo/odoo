@@ -146,3 +146,41 @@ registry.category("web_tour.tours").add("StorageNextOutboxTour", {
             }, "replayed once online: the outbox is empty"),
         ].flat(),
 });
+
+// In the "new" storage engine: the products are searched by the worker, in the full-text
+// index of the local database, and found as in memory
+registry.category("web_tour.tours").add("StorageNextProductSearchTour", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            // Shown before the search, not after
+            ProductScreen.productIsDisplayed("Letter Tray"),
+            ProductScreen.searchProduct("Desk Org"),
+            // The field waits 500 ms before searching, then the worker answers
+            run(async () => {
+                const search = posmodel.data.productSearch;
+                for (let wait = 0; search._shown?.word !== "desk org"; wait += 50) {
+                    if (wait > 5000) {
+                        throw new Error(
+                            `not searched by the worker: ${JSON.stringify(search._shown)}`
+                        );
+                    }
+                    await new Promise((resolve) => setTimeout(resolve, 50));
+                }
+                const desk = posmodel.models["product.template"].find(
+                    (p) => p.name === "Desk Organizer"
+                );
+                if (!search._shown.ids.includes(desk.id)) {
+                    throw new Error(`Desk Organizer not found: ${search._shown.ids}`);
+                }
+            }, "the worker found the products of the word"),
+            ProductScreen.productIsDisplayed("Desk Organizer"),
+            {
+                content: "only the products of the word are shown",
+                trigger: `.product-list:not(:has(.product-name:contains("Letter Tray")))`,
+            },
+            ProductScreen.clickDisplayedProduct("Desk Organizer"),
+            ProductScreen.orderLineHas("Desk Organizer", "1"),
+        ].flat(),
+});

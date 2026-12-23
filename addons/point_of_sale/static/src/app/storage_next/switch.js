@@ -11,7 +11,9 @@
 
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
+import { normalize } from "@web/core/l10n/utils";
 import { PosDataPlugin } from "@point_of_sale/app/plugins/pos_data_plugin";
+import { PosStore } from "@point_of_sale/app/services/pos_store";
 import { getStorageEngine } from "@point_of_sale/app/storage_next/engine";
 import { startRegisterStorage } from "@point_of_sale/app/storage_next/client/register_storage";
 import {
@@ -21,6 +23,7 @@ import {
 } from "@point_of_sale/app/storage_next/flows/orders";
 import { isServerModel, ServerCache } from "@point_of_sale/app/storage_next/flows/boot";
 import { afterFailedReplay, Outbox } from "@point_of_sale/app/storage_next/flows/outbox";
+import { ProductSearch } from "@point_of_sale/app/storage_next/flows/search";
 
 /**
  * An object with the shape of the legacy IndexedDB store, in its place: it stores nothing.
@@ -417,5 +420,63 @@ patch(PosDataPlugin.prototype, {
         }
         // The orders are followed by flows/orders.js, the server records by flows/boot.js
         this.serverCache.follow(this.models);
+        // The products are searched by the worker, in the products the cache keeps: it
+        // writes those still noted before each search. In memory while the data of the start is
+        // written, and once a write failed: the index lacks records
+        this.productSearch = new ProductSearch({
+            storage: this.storage,
+            isReady: () => this.serverCache.booted,
+            prepare: async () => {
+                await this.serverCache.flush();
+                if (this.serverCache.incomplete) {
+                    throw new Error("the local database lacks records");
+                }
+            },
+        });
+        for (const event of ["create", "update", "delete"]) {
+            this.models["product.template"].addEventListener(event, () =>
+                this.productSearch.markStale()
+            );
+        }
+    },
+});
+
+patch(PosStore.prototype, {
+    /**
+     * In "new" mode, the products of a word as the worker finds and sorts them (see
+     * flows/search.js), among those given: what the screen shows before the worker answers
+     * stays meanwhile. The PoS searches in memory without the storage.
+     *
+     * @param {string} searchWord as typed
+     * @param {Iterable<Object>} products the products to search among (all of them, or
+     *     those of a category)
+     * @returns {Object[]} the products found, in order
+     */
+    getProductsBySearchWord(searchWord, products) {
+        const search = getStorageEngine() === "new" && this.data.productSearch;
+        const ids = search ? search.results(normalize(searchWord)) : undefined;
+        if (ids === undefined) {
+            return super.getProductsBySearchWord(...arguments);
+        }
+        if (ids === null) {
+            return [...products];
+        }
+        const given = new Map();
+        for (const product of products) {
+            given.set(product.id, product);
+        }
+        return ids.map((id) => given.get(id)).filter(Boolean);
+    },
+    /**
+     * In "new" mode, once no word is searched, the next word shows the products as they are
+     * until the worker answers.
+     *
+     * @returns {Object[]} see PosStore
+     */
+    get productsToDisplay() {
+        if (getStorageEngine() === "new" && !this.searchProductWord.trim()) {
+            this.data.productSearch?.clear();
+        }
+        return super.productsToDisplay;
     },
 });

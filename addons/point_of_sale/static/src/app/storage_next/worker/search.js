@@ -11,12 +11,18 @@
  * sort the results. It does so in the transaction of each write, from what its tables keep:
  * the page sends the server data as it is, and a product has its text even when it is not in
  * memory. A trigger takes a deleted product out of the index.
+ *
+ * The products are then searched in it, and sorted, as the PoS searches and sorts them in
+ * memory (see searchProducts).
  */
+import { StorageError } from "../protocol/errors.js";
 import { normalize } from "../web/normalize.js";
 import { writeRecords } from "./records.js";
 
 /** SQLite accepts at most 32766 bound values per statement */
 const CHUNK = 500;
+/** Below this length, the trigram index cannot be used: the table is read through */
+const TRIGRAM = 3;
 
 /**
  * The indexed models: the table of the model, and its full-text table (rowid: the id of the
@@ -203,4 +209,32 @@ export function writeIndexedRecords(db, changes) {
         indexProducts(db, changedProducts(db, changes, before));
         return result;
     });
+}
+
+/**
+ * The products whose text contains the word, as getProductsBySearchWord finds and sorts
+ * them in memory: those whose name contains it first, the earlier the better, then by name.
+ * From 3 characters, through the index (a phrase of the query: any part of the text); below,
+ * through the whole table. The word is matched as typed: % _ " * are plain characters.
+ *
+ * @param {Object} db the open database (an "oo1" DB of SQLite Wasm)
+ * @param {Object} [params]
+ * @param {string} params.query the word, normalized as the PoS normalizes the text
+ * @returns {number[]} the ids of all the products found, in order
+ */
+export function searchProducts(db, { query } = {}) {
+    if (typeof query !== "string") {
+        throw new StorageError("bad_request", "search_products expects a query");
+    }
+    if (!query) {
+        return [];
+    }
+    // ?1: the word; ?2: the word as an FTS5 phrase (quotes doubled), only bound when used
+    const indexed = [...query].length >= TRIGRAM;
+    return db.selectValues(
+        `SELECT rowid FROM product_search
+         WHERE ${indexed ? "product_search MATCH ?2" : "instr(text, ?1) > 0"}
+         ORDER BY instr(name, ?1) = 0, instr(name, ?1), name, rowid`,
+        indexed ? [query, `"${query.replaceAll('"', '""')}"`] : [query]
+    );
 }

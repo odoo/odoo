@@ -111,6 +111,8 @@ export class ServerCache {
         this.delay = delay;
         // Whether the data the PoS started with is written: long with a big catalog
         this.booted = false;
+        // Whether a write failed: the cache may lack records the PoS has in memory
+        this.incomplete = false;
         this._tables = new Set(); // models whose table is up to date with their fields
         this._writing = Promise.resolve();
         this._models = null;
@@ -300,6 +302,7 @@ export class ServerCache {
             try {
                 await task(storage);
             } catch (error) {
+                this.incomplete = true;
                 console.warn(
                     "[PoS storage: new] The server data could not be kept locally:",
                     error
