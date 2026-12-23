@@ -61,6 +61,7 @@ export class MailActivity extends models.ServerModel {
         });
         res.attr("note", (a) => ["markup", a.note]);
         res.extend(["phone", "res_id", "res_model", "state", "summary"]);
+        res.one("role_id", ["active", "name"]);
         res.one("user_id", (r) => r.one("partner_id", "_store_partner_fields"));
         res.many("attachment_ids", ["name"]);
         res.many("mail_template_ids", ["name"], {

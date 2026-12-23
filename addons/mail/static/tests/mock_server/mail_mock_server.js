@@ -608,7 +608,9 @@ export async function mail_message_post(request) {
         allowedParams.push("parent_id", "special_mentions");
     }
     if (post_data.role_ids?.length) {
-        const userIds = this.env["res.users"].search([["role_ids", "in", post_data.role_ids]]);
+        // archived roles notify nobody
+        const roleIds = this.env["res.role"].search([["id", "in", post_data.role_ids]]);
+        const userIds = this.env["res.users"].search([["role_ids", "in", roleIds]]);
         const partnerIds = this.env["res.partner"].search([["user_ids", "in", userIds]]);
         post_data.partner_ids = [...new Set([...(post_data.partner_ids || []), ...partnerIds])];
     }
