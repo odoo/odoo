@@ -97,3 +97,11 @@ class TestMultiCompany(TestHrCommon):
 
         with self.assertRaises(AccessError):
             self.employee_a.with_user(self.user_b).name
+
+    def test_company_change_warning(self):
+        """Changing the company shows a warning, but going back to the saved company does not."""
+        employee = self.env['hr.employee'].new({'company_id': self.company_b.id}, origin=self.employee_other_a)
+        self.assertTrue(employee._onchange_company_id())
+
+        employee.company_id = self.company_a
+        self.assertFalse(employee._onchange_company_id())
