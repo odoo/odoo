@@ -1,0 +1,203 @@
+{
+  "$defs": {
+    "address": {
+      "additionalProperties": false,
+      "properties": {
+        "b": {
+          "examples": [
+            "5"
+          ],
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Boîte",
+          "type": "string"
+        },
+        "n": {
+          "examples": [
+            "15"
+          ],
+          "maxLength": 20,
+          "minLength": 1,
+          "title": "Numéro",
+          "type": "string"
+        },
+        "s": {
+          "examples": [
+            "Rue Principale"
+          ],
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Rue",
+          "type": "string"
+        },
+        "c": {
+          "examples": [
+            "Bruxelles"
+          ],
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Ville",
+          "type": "string"
+        },
+        "p": {
+          "examples": [
+            "1000"
+          ],
+          "maxLength": 50,
+          "minLength": 1,
+          "title": "Code postal",
+          "type": "string"
+        },
+        "l": {
+          "description": "Code pays INS, voir https://www.socialsecurity.be",
+          "examples": [
+            "150"
+          ],
+          "pattern": "^[0-9]{3}$",
+          "title": "Pays",
+          "type": "string"
+        }
+      },
+      "required": [
+        "l"
+      ],
+      "title": "Adresse",
+      "type": "object"
+    }
+  },
+  "$id": "urn:r:d:p:1:fr",
+  "$schema": "https://belcotax.be/resources/schema/1",
+  "additionalProperties": false,
+  "properties": {
+    "$s": {
+      "oneOf": [
+        {
+          "const": "urn:r:d:p:1"
+        },
+        {
+          "const": "urn:r:d:p:1:fr"
+        },
+        {
+          "const": "urn:r:d:p:1:nl"
+        },
+        {
+          "const": "urn:r:d:p:1:de"
+        }
+      ],
+      "title": "Schéma",
+      "type": "string"
+    },
+    "integrityHash": {
+      "description": "Integrity hash",
+      "title": "Integrity hash",
+      "type": "string"
+    },
+    "k": {
+      "description": "Clé utilisée pour identifier cette ressource",
+      "examples": [
+        "PERS-12345"
+      ],
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Clé",
+      "type": "string"
+    },
+    "i": {
+      "additionalProperties": false,
+      "description": "Clés d'identification de la personne",
+      "minProperties": 1,
+      "properties": {
+        "ssin": {
+          "examples": [
+            "80010100107"
+          ],
+          "mask": "00.00.00-000.00",
+          "pattern": "^[0-9]{2}(0[0-9]|1[0-2]|2[0-9]|3[0-2]|4[0-9]|5[0-2])([0-2][0-9]|3[01])[0-9]{3}([0-8][0-9]|[9][0-7])$",
+          "title": "Numéro de sécurité sociale",
+          "type": "string"
+        },
+        "cbein": {
+          "examples": [
+            "0123456789"
+          ],
+          "mask": "0000.000.000",
+          "pattern": "^[0-1][0-9]{9}$",
+          "title": "Numéro d'entreprise",
+          "type": "string"
+        },
+        "tin": {
+          "examples": [
+            "BE0123456789"
+          ],
+          "pattern": "^[a-zA-Z0-9]*$",
+          "title": "Numéro d'identification fiscale",
+          "type": "string"
+        }
+      },
+      "title": "Identifications",
+      "type": "object"
+    },
+    "fn": {
+      "examples": [
+        [
+          "John",
+          "David"
+        ]
+      ],
+      "items": {
+        "maxLength": 50,
+        "minLength": 1,
+        "title": "Prénom",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Prénoms",
+      "type": "array"
+    },
+    "ln": {
+      "examples": [
+        [
+          "Doe",
+          "Smith"
+        ]
+      ],
+      "items": {
+        "maxLength": 50,
+        "minLength": 1,
+        "title": "Nom de famille",
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Noms de famille",
+      "type": "array"
+    },
+    "bd": {
+      "examples": [
+        "1980-01-31"
+      ],
+      "format": "date",
+      "title": "Date de naissance",
+      "type": "string"
+    },
+    "bp": {
+      "examples": [
+        "Bruxelles, Belgique"
+      ],
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Lieu de naissance",
+      "type": "string"
+    },
+    "a": {
+      "$ref": "#/$defs/address"
+    }
+  },
+  "required": [
+    "$s",
+    "k"
+  ],
+  "title": "Personne",
+  "type": "object"
+}
