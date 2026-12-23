@@ -19,7 +19,7 @@ class BinaryController(Binary):
     def discuss_channel_partner_avatar_128(self, channel_id, partner_id, unique=False):
         channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
         partner = request.env["res.partner"].browse(partner_id).exists()
-        domain = [("channel_id", "=", channel_id), ("partner_id", "=", partner_id)]
+        domain = [("channel_id", "=", channel.id), ("partner_id", "=", partner.id)]
         if channel and partner and request.env["discuss.channel.member"].search(domain):
             # sudo: res.partner - the partner is in the same channel as the current user, so they can see their avatar
             return (
@@ -34,7 +34,7 @@ class BinaryController(Binary):
     def discuss_channel_guest_avatar_128(self, channel_id, guest_id, unique=False):
         channel = request.env["discuss.channel"].search([("id", "=", channel_id)])
         guest = request.env["mail.guest"].browse(guest_id).exists()
-        domain = [("channel_id", "=", channel_id), ("guest_id", "=", guest_id)]
+        domain = [("channel_id", "=", channel.id), ("guest_id", "=", guest.id)]
         if channel and guest and request.env["discuss.channel.member"].search(domain):
             # sudo: mail.guest - the guest is in the same channel as the current user, so they can see their avatar
             return request.env["ir.binary"]._get_image_stream_from(guest.sudo(), field_name="avatar_128").get_response(immutable=True if unique else False)
@@ -50,8 +50,9 @@ class BinaryController(Binary):
             raise NotFound()
         domain = [
             ("id", "=", int(attachment_id)),
-            ("res_id", "=", int(channel_id)),
+            ("res_id", "=", channel.id),
             ("res_model", "=", "discuss.channel"),
+            *channel._get_visible_attachments_domain(),
         ]
         # sudo: ir.attachment - searching for an attachment on a specific channel that the current user can access
         attachment_sudo = request.env["ir.attachment"].sudo().search(domain)
@@ -80,8 +81,9 @@ class BinaryController(Binary):
             raise NotFound()
         domain = [
             ("id", "=", attachment_id),
-            ("res_id", "=", channel_id),
+            ("res_id", "=", channel.id),
             ("res_model", "=", "discuss.channel"),
+            *channel._get_visible_attachments_domain(),
         ]
         # sudo: ir.attachment - searching for an attachment on a specific channel that the current user can access
         attachment_sudo = request.env["ir.attachment"].sudo().search(domain, limit=1)

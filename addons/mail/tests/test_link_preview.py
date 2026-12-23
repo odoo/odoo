@@ -4,6 +4,7 @@ from markupsafe import Markup
 from unittest.mock import patch
 
 import io
+import json
 import requests
 
 from odoo.addons.mail.tests.common import MailCommon
@@ -181,3 +182,22 @@ class TestLinkPreview(MailCommon):
                         [("message_id", "=", message.id)]
                     )
                     self.assertEqual(link_preview_count, counter)
+
+    def test_link_preview_of_hidden_channel_message(self):
+        channel = self.env["discuss.channel"].channel_create(name="public channel", group_id=None)
+        with (
+            patch.object(requests.Session, "get", self._patch_with_og_properties),
+            patch.object(requests.Session, "head", self._patch_head_html),
+        ):
+            message = channel.message_post(
+                body=Markup('<a href="%s">Test link</a>') % self.source_url,
+                message_type="comment",
+                subtype_xmlid="mail.mt_note",
+            )
+            with self.mock_bus():
+                self.env["mail.link.preview"]._create_from_message_and_notify(message)
+        preview_notifs = self._new_bus_notifs.filtered(lambda notif: self.og_description in notif.message)
+        self.assertEqual(
+            [json.loads(notif.channel) for notif in preview_notifs],
+            [[self.cr.dbname, "discuss.channel", channel.id, "internal_users"]],
+        )

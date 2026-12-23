@@ -92,6 +92,8 @@ class IrWebsocket(models.AbstractModel):
         all_user_channels = self.env["discuss.channel"].search(domain)
         member_specific_channels = [(c, "members") for c in all_user_channels if c.id not in discuss_channel_ids]
         channels.extend([*all_user_channels, *member_specific_channels])
+        if self.env.user._is_internal():
+            channels.extend((c, "internal_users") for c in all_user_channels)
         return super()._build_bus_channel_list(channels)
 
     @add_guest_to_context
