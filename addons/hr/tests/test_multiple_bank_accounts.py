@@ -45,6 +45,16 @@ class TestEmployeeBankAccount(TransactionCase):
         partner = self.env['res.partner'].create({'name': 'Not an employee'})
         self.assertTrue(self._create_account('BE68539007547035', partner))
 
+    def test_account_without_employee_refused(self):
+        """An account created from the employee form without work contact is refused with a clear message."""
+        BankAccount = self.env['res.partner.bank'].with_context(hr_employee_bank_account=True)
+        with self.assertRaisesRegex(ValidationError, "Employee is not linked to this bank account."):
+            BankAccount.with_context(default_partner_id=False).create({'account_number': '123456789'})
+
+        # with the work contact of the employee, the account is created
+        account = BankAccount.with_context(default_partner_id=self.partner.id).create({'account_number': '123456789'})
+        self.assertEqual(account.partner_id, self.partner)
+
     def test_edit_account_number(self):
         account = self._create_account('BE68539007547034')
         self.employee.bank_account_ids = [Command.link(account.id)]

@@ -32,6 +32,15 @@ class ResPartnerBank(models.Model):
             else:
                 bank.employee_salary_amount = 0
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        # set by the employee form, where the partner of the account is the work contact of the employee
+        if self.env.context.get('hr_employee_bank_account'):
+            default_partner_id = self.env.context.get('default_partner_id')
+            if not all(vals.get('partner_id', default_partner_id) for vals in vals_list):
+                raise ValidationError(self.env._("Employee is not linked to this bank account."))
+        return super().create(vals_list)
+
     def _search_employee_id(self, operator, value):
         matching_employees = self.env['hr.employee'].sudo().search([('id', operator, value)])
         return [('id', 'in', matching_employees.bank_account_ids.ids)]
