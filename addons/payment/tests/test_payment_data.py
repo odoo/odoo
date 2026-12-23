@@ -13,14 +13,17 @@ class TestPaymentData(PaymentCommon):
     def setUp(self):
         super().setUp()
         self.tx = self._create_transaction("redirect")
-        self.payment_data = self.env["payment.data"].create({
-            "transaction_id": self.tx.id,
-            "payload": {"dummy": "data"},
-        })
+        self.payment_data = self._create_payment_data(self.tx)
 
         self.IrCron = self.registry["ir.cron"]
         self.PaymentData = self.registry["payment.data"]
         self.PaymentTransaction = self.registry["payment.transaction"]
+
+    def _create_payment_data(self, tx):
+        return self.env["payment.data"].create({
+            "transaction_id": tx.id,
+            "payload": {"dummy": "data"},
+        })
 
     def test_processing_cron_processes_new_payment_data(self):
         self._run_processing()
@@ -30,6 +33,13 @@ class TestPaymentData(PaymentCommon):
         self.payment_data.errored = True
         self._run_processing()
         self.assertEqual(self.process_mock.call_count, 0)
+
+    def test_processing_cron_processes_online_payment_data_first(self):
+        offline_tx = self._create_transaction("token", reference="offline", operation="offline")
+        self.payment_data.transaction_id = offline_tx  # Older than the online payment data below
+        self._create_payment_data(self.tx)
+        self._run_processing()
+        self.assertEqual(self.process_mock.call_args_list[0].args[0], self.tx)
 
     def test_processing_cron_locks_records(self):
         with (
@@ -67,12 +77,6 @@ class TestPaymentData(PaymentCommon):
     def test_processing_cron_skips_processing_when_failing_to_acquire_locks(self):
         with (
             patch.object(self.PaymentTransaction, "try_lock_for_update", return_value=None),
-            patch.object(
-                self.PaymentData,
-                "search",
-                # Find the record on the first call, but avoid infinite loops with the next calls
-                side_effect=iter([self.payment_data, self.payment_data.browse([])]),
-            ),
             patch.object(self.PaymentTransaction, "_process") as process_mock,
         ):
             self._run_processing()
@@ -81,12 +85,6 @@ class TestPaymentData(PaymentCommon):
     def test_processing_cron_releases_locks_when_skipping_processing(self):
         with (
             patch.object(self.PaymentTransaction, "try_lock_for_update", return_value=None),
-            patch.object(
-                self.PaymentData,
-                "search",
-                # Find the record on the first call, but avoid infinite loops with the next calls
-                side_effect=iter([self.payment_data, self.payment_data.browse([])]),
-            ),
             patch.object(self.IrCron, "_rollback_progress") as rollback_mock,
         ):
             self._run_processing()
