@@ -4889,3 +4889,21 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             (alloc_tokyo | alloc_la)._process_accrual_plans()
             self.assertEqual(alloc_tokyo.number_of_days, 2.0)
             self.assertEqual(alloc_la.number_of_days, 2.0)
+
+    def test_carryover_at_allocation_on_leap_day(self):
+        """ Assert that an allocation starting on 29 February carries over
+            on 28 February in non-leap years instead of crashing
+        """
+        accrual_plan = self.env['hr.leave.accrual.plan'].with_context(tracking_disable=True).create({
+            'name': 'Accrual Plan For Test',
+            'carryover_date': 'allocation',
+            'level_ids': [Command.create({
+                'frequency': 'monthly',
+                'cap_accrued_time': False,
+                'action_with_unused_accruals': 'lost',
+            })],
+        })
+        with freeze_time('2025-03-05'):
+            allocation = self._create_form_test_accrual_allocation(self.leave_type_day, '2024-02-29', self.employee_emp, accrual_plan)
+        # Days accrued before 2025-02-28 are lost, only the accrual of 2025-03-01 is left
+        self.assertAlmostEqual(allocation.number_of_days, 1, 2)

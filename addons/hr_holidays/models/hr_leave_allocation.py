@@ -304,7 +304,7 @@ class HolidaysAllocation(models.Model):
         if carryover_time == 'year_start':
             carryover_date = date(date_from.year, 1, 1)
         elif carryover_time == 'allocation':
-            carryover_date = date(date_from.year, self.date_from.month, self.date_from.day)
+            carryover_date = date(date_from.year, self.date_from.month, 1) + relativedelta(day=self.date_from.day)
         else:
             max_day = monthrange(date_from.year, MONTHS_TO_INTEGER[accrual_plan.carryover_month])[1]
             day = min(accrual_plan.carryover_day, max_day)
