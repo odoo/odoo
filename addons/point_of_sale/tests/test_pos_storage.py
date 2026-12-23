@@ -233,7 +233,7 @@ const expectError = (fn, code) => {
     // The tables, but those of SQLite for the full-text search (product_search_data...)
     const tables = () =>
         db.selectValues(
-            "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB 'product_search_*' ORDER BY name"
+            "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT GLOB '*_search_*' ORDER BY name"
         );
     const allTables = () => db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'");
     const columns = (table) => db.selectValues(`SELECT name FROM pragma_table_info('${table}')`);
@@ -242,7 +242,7 @@ const expectError = (fn, code) => {
     let result = prepareSchema(db);
     check(result.reset && result.previousVersion === 0, `new: ${JSON.stringify(result)}`);
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version not written");
-    check(tables().join() === "meta,outbox,product_search", `tables: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,product_search", `tables: ${tables()}`);
     check(columns("outbox").join() === "uuid,position,date,try,type,model,method,ids,values,args,kwargs,fields,options,queue",
         `outbox: ${columns("outbox")}`);
     // Opened again: nothing changes
@@ -295,12 +295,12 @@ const expectError = (fn, code) => {
     check(result.reset && result.previousVersion === SCHEMA_VERSION, `bump: ${JSON.stringify(result)}`);
     check(result.kept.sort().join() === "outbox,pos_order", `kept: ${result.kept}`);
     check(tables().join() === "meta2,outbox,pos_order", `tables after bump: ${tables()}`);
-    // The full-text table is dropped with its own tables
-    check(!allTables().some((name) => name.startsWith("product_search")), `left: ${allTables()}`);
+    // The full-text tables are dropped with their own tables
+    check(!allTables().some((name) => name.includes("_search")), `left: ${allTables()}`);
     check(db.selectValue("SELECT uuid FROM pos_order") === "order-1", "order lost by a reset");
     check(db.selectValue("SELECT model FROM outbox") === "res.partner", "outbox lost by a reset");
     result = prepareSchema(db);
-    check(result.reset && tables().join() === "meta,outbox,pos_order,product_search", `back: ${tables()}`);
+    check(result.reset && tables().join() === "meta,outbox,partner_search,pos_order,product_search", `back: ${tables()}`);
     check(db.selectValue("SELECT count(*) FROM outbox") === 1, "outbox lost when back");
 
     // A failed reset leaves the database as it was, version included
@@ -312,7 +312,7 @@ const expectError = (fn, code) => {
     }
     check(failed, "a broken table did not fail");
     check(db.selectValue("PRAGMA user_version") === SCHEMA_VERSION, "version changed by a failure");
-    check(tables().join() === "meta,outbox,pos_order,product_search", `tables after a failure: ${tables()}`);
+    check(tables().join() === "meta,outbox,partner_search,pos_order,product_search", `tables after a failure: ${tables()}`);
 
     // "Reload Data": everything goes, at the same version, what waits to be sent included
     result = prepareSchema(db, { clear: true });
@@ -337,8 +337,9 @@ class TestPosStorageSchema(HttpCase):
         self.browser_js('/web/login', RECORDS_TEST_JS)
 
     def test_search_index(self):
-        """ worker/search.js with a real SQLite: the worker indexes the text of the products,
-        as the PoS computes it, at each write; they are found and sorted as in memory """
+        """ worker/search.js with a real SQLite: the worker indexes the text of the products and
+        customers, as the PoS computes it, at each write; the products are found and sorted
+        as in memory """
         self.browser_js('/web/login', SEARCH_TEST_JS)
 
 
@@ -867,6 +868,27 @@ const check = (condition, message) => {
         failed = true;
     }
     check(failed && text(2) === "the", `failed write: ${text(2)}`);
+
+    // The customers: the text of ResPartner.searchString, their normalized name and barcode
+    model("res.partner", { name: { type: "char" }, barcode: { type: "char" }, phone: { type: "char" },
+        email: { type: "char" }, vat: { type: "char" }, parent_name: { type: "char" },
+        address: { type: "char" } });
+    check(prepareSearchIndexes(db).join() === "product_template,res_partner", "customers not followed");
+    write({ "res.partner": [
+        { id: 7, name: "Élise", barcode: "CUST007", phone: "+32 (478) 12-34-56", email: "elise@x.be",
+            parent_name: "Acmé", address: "Rue Haute 3, 1000 Bruxelles" },
+        { id: 8, name: "Marc", phone: "+ - ()" }, // a phone of nothing but separators: left out
+    ] });
+    const partner = (id) => db.selectObject("SELECT text, name, barcode FROM partner_search WHERE rowid = ?", [id]);
+    check(JSON.stringify(partner(7)) === JSON.stringify({
+        text: "elise cust007 32478123456 elise@x.be acme rue haute 3, 1000 bruxelles",
+        name: "elise", barcode: "cust007",
+    }), `customer: ${JSON.stringify(partner(7))}`);
+    check(partner(8).text === "marc", `separators only: ${partner(8).text}`);
+    write({ "res.partner": [{ id: 7, name: "Élise", barcode: "CUST008" }] });
+    check(partner(7).barcode === "cust008", "barcode not updated");
+    write({}, { "res.partner": [7, 8] });
+    check(db.selectValue("SELECT count(*) FROM partner_search") === 0, "deleted customer still indexed");
 
     // The search: the same products, in the same order, as getProductsBySearchWord in memory
     const { searchProducts } = await import("/pos/storage/worker/search.js");

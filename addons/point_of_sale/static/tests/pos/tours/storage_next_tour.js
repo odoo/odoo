@@ -61,21 +61,23 @@ function serverDataKept() {
         if (!ids["product.product"].length || !ids["res.partner"].length) {
             throw new Error(`server data not kept: ${JSON.stringify(ids)}`);
         }
-        // Every product is indexed by the worker with the text the PoS searches in memory
-        // (worker/search.js computes it from its tables, as ProductTemplate.searchString)
-        const { product_search: indexed } = await storage.request("read_records", {
-            models: ["product_search"],
-        });
-        const texts = new Map(indexed.map((row) => [row.id, row.text]));
-        const wrong = posmodel.models["product.template"]
-            .filter((product) => typeof product.id === "number")
-            .filter((product) => texts.get(product.id) !== product.searchString);
-        if (!indexed.length || wrong.length) {
-            throw new Error(
-                `products indexed with another text: ${wrong.map(
-                    (p) => `${p.id}: ${texts.get(p.id)} / ${p.searchString}`
-                )}`
-            );
+        // Every product and customer is indexed by the worker with the text the PoS
+        // searches in memory (worker/search.js computes it from its tables, as
+        // ProductTemplate.searchString and ResPartner.searchString)
+        const indexes = { product_search: "product.template", partner_search: "res.partner" };
+        const indexed = await storage.request("read_records", { models: Object.keys(indexes) });
+        for (const [index, model] of Object.entries(indexes)) {
+            const texts = new Map(indexed[index].map((row) => [row.id, row.text]));
+            const wrong = posmodel.models[model]
+                .filter((record) => typeof record.id === "number")
+                .filter((record) => texts.get(record.id) !== record.searchString);
+            if (!indexed[index].length || wrong.length) {
+                throw new Error(
+                    `${model} indexed with another text: ${wrong.map(
+                        (r) => `${r.id}: ${texts.get(r.id)} / ${r.searchString}`
+                    )}`
+                );
+            }
         }
     }, "the server data is kept in the local database");
 }
