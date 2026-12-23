@@ -4,28 +4,10 @@
    ones on elements. The `o_text_content_invisible` class is mainly used on JS
    to have the same behaviour for textareas, since it's not possible to target
    them on CSS using the "value" attribute unlike inputs. */
-.o_text_content_invisible,
-input[value*="data-oe-translation-source-sha"] {
-    color: transparent !important;
-}
-[placeholder*="data-oe-translation-source-sha"] {
-    &::-webkit-input-placeholder { /* WebKit */
-        color: transparent;
-        opacity: 0;
+html[data-edit_translations="1"] {
+    input[value*="data-oe-translation-source-sha"],
+    .o_text_content_invisible,
+    [placeholder*="data-oe-translation-source-sha"]::placeholder {
+        color: transparent !important;
     }
-    &::-moz-placeholder { /* Firefox */
-        color: transparent;
-        opacity: 0;
-    }
-}
-
-.o_translation_select {
-    max-height: 50vh;
-    overflow-y: auto;
-}
-
-.o_translation_select + select {
-    /* Hide translatable `<select/>`s since we use `.o_translation_select`
-       elements to handle translations. */
-    display: none !important;
 }

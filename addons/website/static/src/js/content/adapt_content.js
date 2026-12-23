@@ -1,4 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+    if (!document.documentElement.dataset.edit_translations) {
+        return;
+    }
     // Hack: on translation editor, textareas with translatable text content
     // will get a `<span/>` as translation value which stays visible until
     // the values are updated on the editor. The same issue was fixed on CSS
