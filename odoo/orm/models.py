@@ -1583,6 +1583,12 @@ class BaseModel(metaclass=MetaModel):
             # optimize out the default criterion of ``like ''`` that matches everything
             # return all when operator is positive
             return Domain.FALSE if operator in Domain.NEGATIVE_OPERATORS else Domain.TRUE
+        if operator in ('in', 'not in') and not all(value):
+            # an empty display name: every name field is empty
+            domain = Domain.AND(Domain(fname, 'in', [False]) for fname in search_fnames)
+            if names := [v for v in value if v]:
+                domain |= self._search_display_name('in', names)
+            return domain if operator == 'in' else ~domain
         aggregator = Domain.AND if operator in Domain.NEGATIVE_OPERATORS else Domain.OR
         domains = []
         for field_name in search_fnames:
