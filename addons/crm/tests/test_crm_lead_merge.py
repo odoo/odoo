@@ -280,7 +280,7 @@ class TestLeadMerge(TestLeadMergeCommon):
     def test_lead_merge_probability_manual_empty(self):
         """ Check master lead keeps its manual probability when merged even if
         its probability is 0. """
-        self.lead_1.write({'type': 'opportunity', 'probability': 0})
+        self.lead_1.write({'type': 'opportunity', 'probability': 0, 'automated_probability': 50})
         leads = self.env['crm.lead'].browse((self.lead_1 + self.lead_w_partner + self.lead_w_partner_company).ids)
         merged_lead = self._run_merge_wizard(leads)
         self.assertEqual(merged_lead, self.lead_1)

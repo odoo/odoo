@@ -2237,11 +2237,11 @@ class Lead(models.Model):
                 team_won = result[save_team_id]['team_won']
                 team_lost = result[save_team_id]['team_lost']
                 team_total = result[save_team_id]['team_total']
-                # if one count = 0, we cannot compute lead probability
-                if not team_won or not team_lost:
-                    continue
-                p_won = team_won / team_total
-                p_lost = team_lost / team_total
+            # if one count = 0, we cannot compute lead probability
+            if not team_won or not team_lost:
+                continue
+            p_won = team_won / team_total
+            p_lost = team_lost / team_total
 
             # 2. Compute won and lost score using each variable's individual probability
             s_lead_won, s_lead_lost = p_won, p_lost
