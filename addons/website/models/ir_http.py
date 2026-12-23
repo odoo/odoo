@@ -272,7 +272,7 @@ class IrHttp(models.AbstractModel):
 
     @api.model
     def _get_default_lang(self):
-        website = self.env.website or self.env.website.browse(request.env.context['host_id'])
+        website = self.env.website or self.env.website.browse(self.env.context.get('host_id'))
         if website:
             return self.env['res.lang']._get_data(id=website.default_lang_id.id)
         return super()._get_default_lang()
@@ -429,6 +429,8 @@ class IrHttp(models.AbstractModel):
             if not self.env.website.cookies_bar:
                 # Cookies bar is disabled on this website
                 return True
+            if not request:
+                return False
             accepted_cookie_types = json_scriptsafe.loads(request.cookies.get('website_cookies_bar', '{}'))
 
             # pre-16.0 compatibility, `website_cookies_bar` was `"true"`.
