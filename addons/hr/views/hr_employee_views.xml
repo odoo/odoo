@@ -152,7 +152,7 @@
                             </div>
                             <div class="w-100">
                                 <h1 class="o_employee_form_header_info d-none d-md-flex flex-row align-items-center gap-2">
-                                    <field name="name" class="flex-grow-1" placeholder="Employee's Name (e.g. John Doe, ...)" required="True"/>
+                                    <field name="name" class="flex-grow-1" placeholder="Employee's Name (e.g. John Doe, ...)" required="True" default_focus="1"/>
                                 </h1>
                                 <group class="d-flex flex-column gap-md-0 w-100 m-0 p-0">
                                     <label for="work_email" class="d-md-none"/>
@@ -526,7 +526,7 @@
                                     <group name="managers" string="Approvers">
                                         <field name="hr_responsible_id" widget="many2one_avatar_user"/>
                                     </group>
-                                    <group name="application_group" string="Application Settings" invisible="1">
+                                    <group name="application_group" string="Costing &amp; Accounting" invisible="1">
                                         <label for="hourly_cost"/>
                                         <div name="hourly_cost">
                                             <field name="hourly_cost" class="oe_inline"/>
