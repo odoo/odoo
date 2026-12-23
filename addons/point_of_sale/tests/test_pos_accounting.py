@@ -292,6 +292,33 @@ class TestPosAccounting(AccountTestInvoicingCommon):
         self.assertEqual(closing_data['default_cash_details']['amount'], 25.81)
         self.assertEqual(closing_data['default_cash_details']['payment_amount'], 25.81)
 
+    def test_closing_bank_payments_without_order(self):
+        """ Bank payments of the session linked to no order (e.g. a customer
+        invoice settled from the PoS) are part of the expected amount.
+        """
+        session = self.open_pos_session()
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+        )
+        self.create_pos_order(
+            payment_method=[[self.bank_pm, {'amount': 10.6}]],
+            products=[[self.product_6, {}]],
+            extra_data={'partner_id': self.partner_1.id, 'to_invoice': True},
+        )
+        receivable = self.partner_1.property_account_receivable_id
+        self.bank_pm._create_payment_line(session, 7, receivable, "Customer payment", self.partner_1)
+        self.bank_pm._create_payment_line(session, -2, receivable, "Customer refund", self.partner_1)
+
+        closing_data = session.get_closing_control_data()
+        bank_details = next(pm for pm in closing_data['non_cash_payment_methods'] if pm['id'] == self.bank_pm.id)
+        self.assertEqual(bank_details['amount'], 26.2)
+        self.assertEqual(bank_details['number'], 4)
+
+        session.close_session_from_ui({self.cash_pm.id: 0, self.bank_pm.id: 26.2})
+        self.assertEqual(session.state, 'closed')
+        self.assertFalse(session.correction_move_ids)
+
     def test_invoiced_order_are_on_partner_receivable_account(self):
         session = self.open_pos_session()
         order = self.create_pos_order(
