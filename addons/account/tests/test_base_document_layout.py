@@ -1,3 +1,4 @@
+from odoo.exceptions import AccessError
 from odoo.tests import Form, tagged
 from odoo.tests.common import new_test_user
 
@@ -58,3 +59,66 @@ class TestAccountBaseDocumentLayout(AccountTestInvoicingCommon):
 
         self.assertEqual(action, report_action)
         self.assertFalse(company.external_report_layout_id)
+
+    def test_document_layout_preserves_report_footer_translations(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        company = self.company_data['company']
+        report_layout = self.env['report.layout'].search([], limit=1)
+        company.with_context(lang='en_US').report_footer = '<p>default_footer</p>'
+        company.update_field_translations('report_footer', {'fr_FR': {'default_footer': 'default_footer_fr'}})
+
+        layout_form = Form(self.env['base.document.layout'].with_user(self.account_user).with_company(company).with_context(
+            account_document_layout_configurator=True,
+            lang='en_US',
+        ))
+        layout_form.report_layout_id = report_layout
+        wizard = layout_form.save()
+        wizard.document_layout_save()
+
+        self.assertEqual(company.with_context(lang='en_US').report_footer, '<p>default_footer</p>')
+        self.assertEqual(company.with_context(lang='fr_FR').report_footer, '<p>default_footer_fr</p>')
+
+        # Reopening and saving the wizard again must still preserve the French translation
+        layout_form = Form(self.env['base.document.layout'].with_user(self.account_user).with_company(company).with_context(
+            account_document_layout_configurator=True,
+            lang='en_US',
+        ))
+        layout_form.save().document_layout_save()
+
+        self.assertEqual(company.with_context(lang='en_US').report_footer, '<p>default_footer</p>')
+        self.assertEqual(company.with_context(lang='fr_FR').report_footer, '<p>default_footer_fr</p>')
+
+    def test_account_user_can_translate_report_footer(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        company = self.company_data['company']
+        report_layout = self.env['report.layout'].search([], limit=1)
+        company.with_context(lang='en_US').report_footer = '<p>default_footer</p>'
+
+        wizard = self.env['base.document.layout'].with_user(self.account_user).with_company(company).with_context(
+            account_document_layout_configurator=True,
+            lang='en_US',
+        ).create({
+            'company_id': company.id,
+            'report_layout_id': report_layout.id,
+        })
+
+        # Mimic translation dialog RPC, which does not pass account_document_layout_configurator in context
+        res = wizard.with_context(account_document_layout_configurator=False).update_field_translations(
+            'report_footer',
+            {'fr_FR': {'default_footer': 'default_footer_fr'}},
+        )
+        self.assertTrue(res)
+        self.assertEqual(company.with_context(lang='fr_FR').report_footer, '<p>default_footer_fr</p>')
+
+        # Multi-company check: account_user cannot update translations for an inaccessible company
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        other_company.with_context(lang='en_US').report_footer = '<p>other_footer</p>'
+        other_wizard = self.env['base.document.layout'].create({
+            'company_id': other_company.id,
+            'report_layout_id': report_layout.id,
+        })
+        with self.assertRaises(AccessError):
+            other_wizard.with_user(self.account_user).update_field_translations(
+                'report_footer',
+                {'fr_FR': {'other_footer': 'other_footer_fr'}},
+            )
