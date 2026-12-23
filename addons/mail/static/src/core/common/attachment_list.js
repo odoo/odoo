@@ -193,11 +193,14 @@ export class AttachmentList extends Component {
             this.props.onToggleSelected?.(attachment);
             return;
         }
-        const attachments = this.props.attachmentGroups.map((group) => group.attachment);
-        this.fileViewer.open(attachment, attachments, {
-            onUnlink: (file) => this.onClickUnlink(file),
-            canUnlink: (file) => this.showDelete(file),
-        });
+        this.fileViewer.open(
+            attachment,
+            () => this.props.attachmentGroups.map((group) => group.attachment),
+            {
+                onUnlink: (file) => this.onClickUnlink(file),
+                canUnlink: (file) => this.showDelete(file),
+            }
+        );
     }
 
     /**

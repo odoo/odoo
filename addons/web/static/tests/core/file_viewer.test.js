@@ -1,9 +1,12 @@
-import { expect, test, waitFor } from "@odoo/hoot";
+import { expect, mockTouch, test, waitFor, waitForNone } from "@odoo/hoot";
 import { click, press } from "@odoo/hoot-dom";
-import { mountWithCleanup } from "@web/../tests/web_test_helpers";
+import { signal } from "@odoo/owl";
+import { contains, getService, mountWithCleanup } from "@web/../tests/web_test_helpers";
 
 import { FileModel } from "@web/core/file_viewer/file_model";
 import { FileViewer } from "@web/core/file_viewer/file_viewer";
+import { FileViewerPlugin } from "@web/core/file_viewer/file_viewer_plugin";
+import { MainComponentsContainer } from "@web/core/main_components_container";
 
 test("can delete an attachment from the file viewer", async () => {
     const attachment = Object.assign(new FileModel(), {
@@ -28,14 +31,11 @@ test("can delete an attachment from the file viewer", async () => {
 });
 
 /**
+ * @param {{ id?: number, name?: string }} [values]
  * @returns {FileModel}
  */
-function makeImage() {
-    return Object.assign(new FileModel(), {
-        id: 1,
-        name: "test_image.png",
-        mimetype: "image/png",
-    });
+function makeImage({ id = 1, name = "test_image.png" } = {}) {
+    return Object.assign(new FileModel(), { id, name, mimetype: "image/png" });
 }
 
 const RESET_ZOOM_BUTTON =
@@ -130,4 +130,145 @@ test("keyboard shortcuts still work after the focused button is removed", async 
     await waitFor(".o-FileViewer-header:contains(test_image.png)");
     await press("Escape");
     expect.verifySteps(["close"]);
+});
+
+/**
+ * @param {number} startIndex
+ * @param {Object} [props]
+ */
+async function mountThreeImages(startIndex, props = {}) {
+    await mountWithCleanup(FileViewer, {
+        props: {
+            files: [
+                makeImage({ id: 1, name: "a.png" }),
+                makeImage({ id: 2, name: "b.png" }),
+                makeImage({ id: 3, name: "c.png" }),
+            ],
+            startIndex,
+            close: () => expect.step("close"),
+            ...props,
+        },
+    });
+    await waitFor(`.o-FileViewer-counterInput:value(${startIndex + 1}):count(1)`);
+}
+
+test("counter jumps to the typed position when it is valid", async () => {
+    await mountThreeImages(0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3");
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect(".o-FileViewer").toBeFocused();
+
+    await contains(".o-FileViewer-counterInput:count(1)").edit("2", { confirm: "tab" });
+    await waitFor(".o-FileViewer-headerStart span:text('b.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+
+    await contains(".o-FileViewer-counterInput:count(1)").edit("4");
+    await waitFor(".o-FileViewer-counterInput:value(2):count(1)");
+    expect(".o-FileViewer-headerStart span:text('b.png')").toHaveCount(1);
+});
+
+test("counter escape keeps the current file", async () => {
+    await mountThreeImages(1);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    await press("Escape");
+    await waitFor(".o-FileViewer-counterInput:value(2):count(1)");
+    expect(".o-FileViewer-headerStart span:text('b.png')").toHaveCount(1);
+    expect(".o-FileViewer").toBeFocused();
+    expect.verifySteps([]);
+
+    await press("Escape");
+    expect.verifySteps(["close"]);
+});
+
+test("backdrop click drops the typed position and closes the viewer without touch", async () => {
+    mockTouch(false);
+    await mountThreeImages(0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-main:count(1)").click();
+    expect.verifySteps(["close"]);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("backdrop tap applies the typed position, the next one closes on touch devices", async () => {
+    mockTouch(true);
+    await mountThreeImages(0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-main:count(1)").click();
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect.verifySteps([]);
+
+    await contains(".o-FileViewer-main:count(1)").click();
+    expect.verifySteps(["close"]);
+});
+
+test("remove acts on the shown file after a position is typed on touch devices", async () => {
+    mockTouch(true);
+    await mountThreeImages(0, {
+        canUnlink: () => true,
+        onUnlink: (file) => expect.step(`remove ${file.name}`),
+    });
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await contains(".o-FileViewer-headerButton[title='Remove']:count(1)").click();
+    expect.verifySteps(["remove a.png"]);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("press outside the viewer drops the typed position on touch devices", async () => {
+    mockTouch(true);
+    await mountThreeImages(0);
+    await contains(".o-FileViewer-counterInput:count(1)").edit("3", { confirm: false });
+    await click(document.body);
+    await waitFor(".o-FileViewer-counterInput:value(1):count(1)");
+    expect(".o-FileViewer-headerStart span:text('a.png')").toHaveCount(1);
+});
+
+test("viewer follows a files list given as a function", async () => {
+    const [a, b, c, d, e, f, g] = [..."abcdefg"].map((name, index) =>
+        makeImage({ id: index + 1, name: `${name}.png` })
+    );
+    d.checksum = g.checksum = "copy";
+    const archive = Object.assign(new FileModel(), {
+        id: 8,
+        name: "archive.zip",
+        mimetype: "application/zip",
+    });
+    const files = signal([a, archive, b, c, d, e, f, g]);
+    await mountWithCleanup(MainComponentsContainer);
+    getService(FileViewerPlugin)
+        .createFileViewer()
+        .open(d, () => files());
+    await waitFor(".o-FileViewer-counterInput:value(4):count(1)");
+    expect(".o-FileViewer-counterTotal").toHaveText("7");
+    expect(".o-FileViewer-headerStart span:text('d.png')").toHaveCount(1);
+
+    // another file leaves: the shown one stays
+    files.set([archive, b, c, d, e, f, g]);
+    await waitFor(".o-FileViewer-counterInput:value(3):count(1)");
+    expect(".o-FileViewer-counterTotal").toHaveText("6");
+    expect(".o-FileViewer-headerStart span:text('d.png')").toHaveCount(1);
+
+    // the shown file and the one after it leave: the next one left is shown, not the copy
+    files.set([archive, b, c, f, g]);
+    await waitFor(".o-FileViewer-headerStart span:text('f.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("3");
+    expect(".o-FileViewer-counterTotal").toHaveText("4");
+
+    // no file is left after the shown one: the last one is shown
+    files.set([archive, b, c]);
+    await waitFor(".o-FileViewer-headerStart span:text('c.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveValue("2");
+    expect(".o-FileViewer-counterTotal").toHaveText("2");
+
+    // a single file is left: the counter is hidden
+    files.set([archive, b]);
+    await waitFor(".o-FileViewer-headerStart span:text('b.png'):count(1)");
+    expect(".o-FileViewer-counterInput").toHaveCount(0);
+
+    files.set([archive]);
+    await waitForNone(".o-FileViewer");
 });
