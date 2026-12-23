@@ -2165,6 +2165,7 @@ class HrExpense(models.Model):
         payment_vals = {
             'date': self.date,
             'memo': self.name,
+            'journal_id': self.payment_method_line_id.journal_id.id,
             'amount': self.total_amount_currency,
             'payment_type': 'outbound',
             'partner_type': 'supplier',
