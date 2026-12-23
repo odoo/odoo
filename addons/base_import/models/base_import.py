@@ -183,12 +183,12 @@ class Import(models.TransientModel):
           choose import options for the different errors.
 
           - Get file data and fields to import into (see :meth:`_convert_import_data`).
-          - Parse date, float and binary data (see :meth:`_parse_import_data`).
+          - Parse date and float data (see :meth:`_parse_import_data`).
           - Handle multiple mapping -> concatenate char/text/many2many columns
             mapped on the same field (see :meth:`_handle_multi_mapping`).
           - Handle fallback values for boolean and selection fields, in case
             input data does not match any allowed values (see :meth:`_handle_fallback_values`).
-          - Load data (see ir.model "load" method).
+          - Parse images for the current batch and load its data (see ir.model "load" method).
           - Rollback transaction if test mode or if encountered error.
           - Save mapping if any import is successful to ease later mapping suggestions.
           - Return import result to the UI (success or errors if any).
@@ -1202,13 +1202,14 @@ class Import(models.TransientModel):
         return thousand_separator, decimal_separator
 
     def _parse_import_data(self, data, import_fields, options):
-        """ Lauch first call to :meth:`_parse_import_data_recursive` with an
+        """ Launch first call to :meth:`_parse_import_data_recursive` with an
         empty prefix. :meth:`_parse_import_data_recursive` will be run
         recursively for each relational field.
         """
         return self._parse_import_data_recursive(self.res_model, '', data, import_fields, options)
 
     def _parse_import_data_recursive(self, model, prefix, data, import_fields, options):
+        deferred_image_fields = options.get('_deferred_image_fields')
         # Get fields of type date/datetime
         all_fields = self.env[model].fields_get()
         for name, field in all_fields.items():
@@ -1227,30 +1228,34 @@ class Import(models.TransientModel):
                 index = import_fields.index(name)
                 self._parse_float_from_data(data, index, name, options)
             elif field['type'] == 'binary' and field.get('attachment') and any(f in name for f in IMAGE_FIELDS) and name in import_fields:
-                index = import_fields.index(name)
-
-                with requests.Session() as session:
-                    session.stream = True
-
-                    for num, line in enumerate(data):
-                        if re.match(config.get("import_image_regex", DEFAULT_IMAGE_REGEX), line[index]):
-                            if not self.env.user._can_import_remote_urls():
-                                raise ImportValidationError(
-                                    _("You can not import images via URL, check with your administrator or support for the reason."),
-                                    field=name, field_type=field['type']
-                                )
-
-                            line[index] = self._import_image_by_url(line[index], session, name, num)
-                        else:
-                            try:
-                                base64.b64decode(line[index], validate=True)
-                            except ValueError:
-                                raise ImportValidationError(
-                                    _("Found invalid image data, images should be imported as either URLs or base64-encoded data."),
-                                    field=name, field_type=field['type']
-                                )
+                if deferred_image_fields is None:
+                    self._parse_image_from_data(data, import_fields.index(name), name)
+                else:
+                    deferred_image_fields.append(name)
 
         return data
+
+    def _parse_image_from_data(self, data, index, name):
+        with requests.Session() as session:
+            session.stream = True
+
+            for num, line in enumerate(data):
+                if re.match(config.get("import_image_regex", DEFAULT_IMAGE_REGEX), line[index]):
+                    if not self.env.user._can_import_remote_urls():
+                        raise ImportValidationError(
+                            _("You can not import images via URL, check with your administrator or support for the reason."),
+                            field=name, field_type='binary'
+                        )
+
+                    line[index] = self._import_image_by_url(line[index], session, name, num)
+                else:
+                    try:
+                        base64.b64decode(line[index], validate=True)
+                    except ValueError:
+                        raise ImportValidationError(
+                            _("Found invalid image data, images should be imported as either URLs or base64-encoded data."),
+                            field=name, field_type='binary'
+                        )
 
     def _parse_date_from_data(self, data, index, name, field_type, options):
         dt = datetime.datetime
@@ -1355,12 +1360,16 @@ class Import(models.TransientModel):
         self.ensure_one()
         sp = self.env.cr.savepoint(flush=False)
 
+        deferred_image_fields = []
         try:
             input_file_data, import_fields = self._convert_import_data(fields, options)
-            # Parse date and float field
+            # Parser overrides use the original signature and can update options.
+            options['_deferred_image_fields'] = deferred_image_fields
             input_file_data = self._parse_import_data(input_file_data, import_fields, options)
         except ImportValidationError as error:
             return {'messages': [error.__dict__]}
+        finally:
+            options.pop('_deferred_image_fields', None)
 
         _logger.info('importing %d rows...', len(input_file_data))
 
@@ -1377,7 +1386,16 @@ class Import(models.TransientModel):
             import_set_empty_fields=options.get('import_set_empty_fields', []),
             import_skip_records=options.get('import_skip_records', []),
             _import_limit=import_limit)
-        import_result = model.load(import_fields, merged_data)
+        batch_data = merged_data
+        if deferred_image_fields:
+            batch_data = self._get_batch_data(model, import_fields, merged_data, import_limit)
+            try:
+                for name in deferred_image_fields:
+                    self._parse_image_from_data(batch_data, import_fields.index(name), name)
+            except ImportValidationError as error:
+                return {'messages': [error.__dict__]}
+
+        import_result = model.load(import_fields, batch_data)
         _logger.info('done importing data into model: %s', model._name)
 
         # If transaction aborted, RELEASE SAVEPOINT is going to raise
@@ -1427,6 +1445,17 @@ class Import(models.TransientModel):
             import_result['nextrow'] += skip
 
         return import_result
+
+    def _get_batch_data(self, model, import_fields, data, limit):
+        if limit is None or limit >= len(data):
+            return data
+        if limit <= 0:
+            return []
+
+        # Start at the last in-limit row to include its one2many continuation rows.
+        field_paths = [models.fix_import_export_id_paths(field) for field in import_fields]
+        _, info = next(model._extract_records(field_paths, data[limit - 1:], limit=1))
+        return data[:limit + info['rows']['to']]
 
     def _handle_multi_mapping(self, import_fields, input_file_data):
         """ This method handles multiple mapping on the same field.
