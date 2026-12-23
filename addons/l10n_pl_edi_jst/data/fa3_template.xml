@@ -28,10 +28,11 @@
           <AdresL2 t-if="jst_subordinate.street2" t-out="jst_subordinate.street2"/>
         </Adres>
         </t>
-        <t t-if="jst_subordinate.email or jst_subordinate.phone">
+        <t t-set="jst_subordinate_phone" t-value="get_phone(jst_subordinate.phone)"/>
+        <t t-if="jst_subordinate.email or jst_subordinate_phone">
         <DaneKontaktowe>
           <Email t-out="jst_subordinate.email"/>
-          <Telefon t-out="jst_subordinate.phone"/>
+          <Telefon t-if="jst_subordinate_phone" t-out="jst_subordinate_phone"/>
         </DaneKontaktowe>
         </t>
         <!-- Rola: Role of the lgu subordinate. 8 = Local government unit (LGU) - recipient-->
