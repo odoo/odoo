@@ -62,6 +62,16 @@ class ProjectTaskRecurrence(models.Model):
             )
         }
 
+    def _get_first_task_id_per_recurrence_id(self):
+        return {} if not self else {
+            recurrence.id: min_task_id
+            for recurrence, min_task_id in self.env['project.task'].sudo().with_context(active_test=False)._read_group(
+                [('recurrence_id', 'in', self.ids)],
+                ['recurrence_id'],
+                ['id:min'],
+            )
+        }
+
     def _get_recurrence_delta(self):
         return relativedelta(**{
             f"{self.repeat_unit}s": self.repeat_interval
@@ -116,6 +126,18 @@ class ProjectTaskRecurrence(models.Model):
         list_copy_data = tasks.with_context(copy_project=True, active_test=False).sudo().copy_data()
         list_fields_to_copy = tasks._read_format(self._get_recurring_fields_to_copy())
         list_fields_to_postpone = tasks._read_format(self._get_recurring_fields_to_postpone())
+        first_task_id_per_recurrence_id = tasks.recurrence_id._get_first_task_id_per_recurrence_id()
+
+        # the time off and contracts of the assignees are fetched once, for the deadlines of all the occurrences
+        tasks_with_deadline = tasks.filtered(lambda task: task.recurrence_id and task.date_deadline)
+        first_tasks = self.env['project.task'].sudo().browse([
+            first_task_id_per_recurrence_id[recurrence.id] for recurrence in tasks_with_deadline.recurrence_id
+        ])
+        deadlines = tasks_with_deadline.mapped('date_deadline') + [
+            recurrence_by_task[task]._postpone_value(task.date_deadline, task) for task in tasks_with_deadline
+        ]
+        leaves_per_resource, calendars_per_resource = self._get_time_off_and_contracts(
+            tasks_with_deadline.user_ids | first_tasks.user_ids, deadlines)
 
         for task, copy_data, fields_to_copy, fields_to_postpone in zip(
             tasks,
@@ -142,16 +164,18 @@ class ProjectTaskRecurrence(models.Model):
             if task.recurrence_id and fields_to_postpone.get('date_deadline'):
                 copy_data = self._filter_non_working_employees(
                     copy_data,
-                    self._get_original_task(recurrence),
+                    self.env['project.task'].sudo().browse(first_task_id_per_recurrence_id[recurrence.id]),
                     task,
-                    create_values.get('date_deadline'))
+                    create_values.get('date_deadline'),
+                    leaves_per_resource,
+                    calendars_per_resource)
 
             copy_data.update(create_values)
             list_create_values.append(copy_data)
 
         return list_create_values
 
-    def _filter_non_working_employees(self, data, original_task, last_task, next_task_date_deadline):
+    def _filter_non_working_employees(self, data, original_task, last_task, next_task_date_deadline, leaves_per_resource, calendars_per_resource):
         '''
         Filters out all users that should not be assigned to this particular recurrent task
         and adds back in the users that should be assigned, if they weren't in the previous task.
@@ -164,11 +188,17 @@ class ProjectTaskRecurrence(models.Model):
 
         :param next_task_date_deadline: the deadline for this task
 
+        :param leaves_per_resource: the time off of the users, see `_get_time_off_and_contracts`
+
+        :param calendars_per_resource: the contracts of the users, see `_get_time_off_and_contracts`
+
         :return: the updated data with the correct users.
         '''
         last_unavailable, next_unavailable = self._get_unavailable_users(
             original_task.user_ids | last_task.user_ids,
-            [last_task.date_deadline, next_task_date_deadline])
+            [last_task.date_deadline, next_task_date_deadline],
+            leaves_per_resource,
+            calendars_per_resource)
 
         # add back unavailable users from last task, not the ones removed by hand
         removed_users = (original_task.user_ids - last_task.user_ids) & last_unavailable
@@ -182,18 +212,34 @@ class ProjectTaskRecurrence(models.Model):
         data['user_ids'] += [Command.unlink(user_id) for user_id in users_to_remove.ids]
         return data
 
-    def _get_original_task(self, recurrence):
-        return recurrence.task_ids.sorted('id')[0]
-
-    def _get_unavailable_users(self, users, deadlines):
+    def _get_unavailable_users(self, users, deadlines, leaves_per_resource, calendars_per_resource):
         '''
         Return, for each deadline, the users on time off or out of contract on its day, in their
         timezone. Working schedules and public holidays are not taken into account.
+
+        :param leaves_per_resource: the time off of the users, see `_get_time_off_and_contracts`
+        :param calendars_per_resource: the contracts of the users, see `_get_time_off_and_contracts`
         '''
         resources = users.sudo().resource_ids
-        if not resources:
-            return [self.env['res.users']] * len(deadlines)
-        # fetch everything once, with a day of margin to cover the day of each timezone
+
+        def is_unavailable(resource, deadline):
+            tz = ZoneInfo(resource.tz)
+            day = deadline.replace(tzinfo=UTC).astimezone(tz).date()
+            day = Intervals([(datetime.combine(day, time.min, tzinfo=tz), datetime.combine(day, time.max, tzinfo=tz), resource)])
+            return leaves_per_resource[resource.id] & day or not any(validity & day for validity in calendars_per_resource[resource.id].values())
+
+        return [resources.filtered(lambda r: is_unavailable(r, deadline)).user_id for deadline in deadlines]
+
+    def _get_time_off_and_contracts(self, users, deadlines):
+        '''
+        Return the time off and the contracts of the users around the deadlines, as
+        ({resource id: Intervals}, {resource id: {calendar: Intervals}}).
+        Public holidays are not taken into account.
+        '''
+        resources = users.sudo().resource_ids
+        if not resources or not deadlines:
+            return {}, {}
+        # with a day of margin to cover the day of each timezone
         start = datetime.combine(min(deadlines).date(), time.min, tzinfo=UTC) - relativedelta(days=1)
         end = datetime.combine(max(deadlines).date(), time.max, tzinfo=UTC) + relativedelta(days=1)
         # time off of the resources, without the public holidays
@@ -201,11 +247,4 @@ class ProjectTaskRecurrence(models.Model):
             start, end, resources._get_resources_per_tz(), [('count_as', '=', 'absence'), ('resource_id', '!=', False)])
         # no calendar to a resource out of contract
         calendars = resources._get_calendars_validity_within_period(start, end)
-
-        def is_unavailable(resource, deadline):
-            tz = ZoneInfo(resource.tz)
-            day = deadline.replace(tzinfo=UTC).astimezone(tz).date()
-            day = Intervals([(datetime.combine(day, time.min, tzinfo=tz), datetime.combine(day, time.max, tzinfo=tz), resource)])
-            return leaves[resource.id] & day or not any(validity & day for validity in calendars[resource.id].values())
-
-        return [resources.filtered(lambda r: is_unavailable(r, deadline)).user_id for deadline in deadlines]
+        return leaves, calendars
