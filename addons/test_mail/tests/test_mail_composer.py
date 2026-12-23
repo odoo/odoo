@@ -4008,3 +4008,45 @@ class TestComposerResultsMassStatus(TestMailComposer):
                     }
                 )
         self.assertEqual(len(self._mails), 2, 'Should have sent 2 emails, even to excluded email.')
+
+
+@tagged('mail_composer')
+class TestComposerUpdateMessage(TestMailComposer):
+    """ Test updating an existing message through the composer """
+
+    @users('employee')
+    def test_mail_composer_update_message(self):
+        """ Editing a message with the composer is reserved to its author (and
+        admins), whatever the access on the message or its document. """
+        message = self.test_record.with_user(self.user_employee_2).message_post(
+            body='<p>Initial Body</p>',
+            message_type='comment',
+            partner_ids=self.partner_employee.ids,
+            subtype_xmlid='mail.mt_comment',
+        )
+        for user, can_edit in (
+            (self.user_employee, False),  # notified and document writer, not author
+            (self.user_employee_2, True),
+            (self.user_admin, True),
+        ):
+            with self.subTest(user=user.name):
+                composer = self.env['mail.compose.message'].with_user(user).with_context(
+                    self._get_web_context(self.test_record, add_web=False, default_message_id=message.id),
+                ).create({'body': f'<p>Edited by {user.name}</p>'})
+                if can_edit:
+                    composer.action_update_message()
+                    self.assertIn(f'Edited by {user.name}', message.body)
+                else:
+                    with self.assertRaises(UserError):
+                        composer.action_update_message()
+                    self.assertIn('Initial Body', message.body)
+
+        # message is updated in sudo: composer cannot hold attachments its user cannot read
+        private_attachment = self.env['ir.attachment'].sudo().create({'name': 'Private', 'raw': b'Private'})
+        with self.assertRaises(AccessError):
+            self.env['mail.compose.message'].with_user(self.user_employee_2).with_context(
+                self._get_web_context(self.test_record, add_web=False, default_message_id=message.id),
+            ).create({
+                'attachment_ids': [(4, private_attachment.id)],
+                'body': '<p>With Attachment</p>',
+            })

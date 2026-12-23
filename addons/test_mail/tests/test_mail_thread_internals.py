@@ -1179,6 +1179,53 @@ class TestAPI(ThreadRecipients):
                 ticket_record._message_update_content(message, body="<p>New Body</p>")
 
 
+@tagged('mail_thread', 'security')
+class TestThreadAccess(MailCommon):
+    """ Security of thread tools giving access to threads based on operations
+    on their messages. """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_portal = mail_new_test_user(
+            cls.env,
+            groups='base.group_portal',
+            login='chell',
+            name='Chell Gladys',
+        )
+        (
+            cls.record_portal, cls.record_portal_ro,
+            cls.record_internal, cls.record_internal_ro,
+            cls.record_admin,
+        ) = cls.env['mail.test.access'].create([
+            {'access': 'logged', 'name': 'Portal Record'},
+            {'access': 'logged_ro', 'name': 'Portal RO Record'},
+            {'access': 'internal', 'name': 'Internal Record'},
+            {'access': 'internal_ro', 'name': 'Internal Readonly Record'},
+            {'access': 'admin', 'name': 'Admin Record'},
+        ])
+
+    @mute_logger('odoo.addons.base.models.ir_access')
+    def test_get_thread_with_message_access(self):
+        """ Message operations on a thread require the document operation given
+        by '_mail_get_operation_for_mail_message_operation': read access to read
+        messages, write access to post ('_mail_post_access'). """
+        for record, user, exp_read, exp_create in [
+            (self.record_internal, self.user_employee, True, True),
+            (self.record_internal_ro, self.user_employee, True, False),
+            (self.record_admin, self.user_employee, False, False),
+            (self.record_portal, self.user_portal, True, True),
+            (self.record_portal_ro, self.user_portal, True, False),
+            (self.record_internal, self.user_portal, False, False),
+        ]:
+            Model = self.env[record._name].with_user(user)
+            with self.subTest(record=record.name, user=user.name):
+                self.assertEqual(bool(Model._get_thread_with_message_access(record.id, 'read')), exp_read)
+                self.assertEqual(bool(Model._get_thread_with_message_access(record.id, 'create')), exp_create)
+        # unexisting thread
+        self.assertFalse(self.env['mail.test.access']._get_thread_with_message_access(-1, 'read'))
+
+
 @tagged('mail_thread')
 class TestChatterTweaks(ThreadRecipients):
 
