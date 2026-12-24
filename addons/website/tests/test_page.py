@@ -327,6 +327,43 @@ class TestPage(common.TransactionCase):
         self.assertFalse(websites.cookie_policy_id)
 
 
+class TestPageDisplayVisibility(common.TransactionCase):
+
+    def test_display_visibility(self):
+        """ The parent page field flags the pages visitors get without link. """
+        page = self.env['website.page'].create({
+            'name': 'Child 1',
+            'type': 'qweb',
+            'arch': '<div/>',
+            'url': '/child-1',
+        })
+        for is_published, visibility, label in [
+            (True, 'public', 'Child 1'),
+            (True, 'password', 'Child 1'),
+            (True, 'connected', 'Child 1 (restricted)'),
+            (True, 'restricted_group', 'Child 1 (restricted)'),
+            (False, 'public', 'Child 1 (unpublished)'),
+        ]:
+            with self.subTest(is_published=is_published, visibility=visibility):
+                page.write({'is_published': is_published, 'visibility': visibility})
+                self.assertEqual(page.display_name, 'Child 1')
+                self.assertEqual(page.with_context(display_visibility=True).display_name, label)
+
+    def test_display_visibility_parent(self):
+        """ A page whose parents get no link in its breadcrumb is flagged too. """
+        Page = self.env['website.page']
+        values = {'type': 'qweb', 'arch': '<div/>', 'is_published': True}
+        home = Page.create({**values, 'name': 'Home', 'url': '/home', 'is_published': False})
+        private = Page.create({**values, 'name': 'Private', 'url': '/private', 'visibility': 'connected'})
+        child_1 = Page.create({**values, 'name': 'Child 1', 'url': '/child-1', 'parent_id': home.id})
+        child_2 = Page.create({**values, 'name': 'Child 2', 'url': '/child-2', 'parent_id': child_1.id})
+        child_3 = Page.create({**values, 'name': 'Child 3', 'url': '/child-3', 'parent_id': private.id})
+        self.assertEqual(
+            (child_1 | child_2 | child_3).with_context(display_visibility=True).mapped('display_name'),
+            ['Child 1 (unpublished parent)', 'Child 2 (unpublished parent)', 'Child 3 (restricted parent)'],
+        )
+
+
 @tagged('-at_install', 'post_install')
 class WithContext(HttpCase):
     @classmethod
