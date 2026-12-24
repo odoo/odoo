@@ -442,6 +442,86 @@ class TestUi(TestPointOfSaleHttpCommon, OnlinePaymentCommon):
         self.assertEqual(current_session.state, 'closed', 'Session was not properly closed')
         self.assertEqual(order.state, 'done')
 
+    def _sync_draft_order(self, order_uid, payment_commands):
+        amount_paid = sum(command[2]['amount'] for command in payment_commands)
+        create_result = self.env['pos.order'].with_user(self.pos_user).sync_from_ui([{
+            'uuid': order_uid,
+            'name': 'Order ' + order_uid,
+            'session_id': self.pos_config.current_session_id.id,
+            'user_id': self.pos_user.id,
+            'partner_id': False,
+            'access_token': str(uuid.uuid4()),
+            'amount_paid': amount_paid,
+            'amount_return': 0,
+            'state': 'draft',
+            'amount_tax': 0,
+            'amount_total': 4.8,
+            'date_order': fields.Datetime.to_string(fields.Datetime.now()),
+            'fiscal_position_id': False,
+            'lines': [Command.create({
+                'product_id': self.letter_tray.id,
+                'qty': 1,
+                'discount': 0,
+                'tax_ids': [],
+                'price_unit': 4.8,
+                'price_subtotal': 4.8,
+                'price_subtotal_incl': 4.8,
+            })],
+            'payment_ids': payment_commands,
+        }])
+        order_id = next(order_data['id'] for order_data in create_result['pos.order'] if order_data['uuid'] == order_uid)
+        return self.env['pos.order'].browse(order_id)
+
+    def test_online_payment_invoiced_order_and_session_closing(self):
+        invoiced_order = self._open_session_fake_cashier_unpaid_order()
+        current_session = self.pos_config.current_session_id
+        invoiced_order.write({'partner_id': self.partner_full.id, 'to_invoice': True})
+        invoiced_order.with_user(self.pos_user).get_and_set_online_payments_data(invoiced_order.amount_total)
+        self._fake_online_payment(invoiced_order.id, invoiced_order.access_token, self.payment_provider.id)
+
+        invoice = invoiced_order.account_move
+        self.assertEqual(invoiced_order.state, 'paid')
+        self.assertEqual(invoiced_order.amount_paid, 4.8)
+        self.assertEqual(invoice.state, 'posted')
+        self.assertEqual(invoice.amount_total, 4.8)
+        self.assertEqual(invoice.payment_state, invoice._get_invoice_in_payment_state())
+        self.assertEqual(invoiced_order.payment_ids.online_account_payment_id.reconciled_invoice_ids, invoice)
+
+        mixed_order = self._sync_draft_order('00055-001-0002', [Command.create({
+            'amount': 2.0,
+            'payment_method_id': self.cash_payment_method.id,
+        })])
+        mixed_order.with_user(self.pos_user).get_and_set_online_payments_data(2.8)
+        self._fake_online_payment(mixed_order.id, mixed_order.access_token, self.payment_provider.id)
+        self.assertEqual(mixed_order.state, 'paid')
+        self.assertEqual(mixed_order.amount_paid, 4.8)
+        self.assertEqual(mixed_order.payment_ids.online_account_payment_id.amount, 2.8)
+
+        later_invoiced_order = self._sync_draft_order('00055-001-0003', [])
+        later_invoiced_order.with_user(self.pos_user).get_and_set_online_payments_data(4.8)
+        self._fake_online_payment(later_invoiced_order.id, later_invoiced_order.access_token, self.payment_provider.id)
+        self.assertEqual(later_invoiced_order.state, 'paid')
+        later_invoiced_order.partner_id = self.partner_full
+        later_invoiced_order.with_user(self.pos_user).action_pos_order_invoice()
+
+        later_invoice = later_invoiced_order.account_move
+        self.assertEqual(later_invoice.amount_total, 4.8)
+        self.assertEqual(later_invoice.payment_state, later_invoice._get_invoice_in_payment_state())
+
+        current_session.close_session_from_ui({self.cash_payment_method.id: 2.0})
+
+        self.assertEqual(current_session.state, 'closed')
+        self.assertEqual(mixed_order.state, 'done')
+        receivable = current_session._get_receivable_account()
+        closing_move = current_session.sale_move_ids
+        self.assertEqual(closing_move.state, 'posted')
+        self.assertTrue(closing_move.line_ids.filtered(lambda line: line.account_id == receivable))
+        self.assertEqual(self.env['account.move.line'].search_count([
+            ('account_id', '=', receivable.id),
+            ('parent_state', '=', 'posted'),
+            ('reconciled', '=', False),
+        ]), 0)
+
     def test_no_second_online_payment_before_post_processing(self):
         order = self._open_session_fake_cashier_unpaid_order()
         payment_context = self._fake_open_pos_order_pay_page(order.id, order.access_token)

@@ -1146,7 +1146,11 @@ class PosSession(models.Model):
         for payment, term in zip(payments, payment_term_lines.sorted('id')):
             metadata = payment['metadata']
             pm = metadata['payment_method_id']
-            payment_line = pm._create_payment_line(
+            # The payments of this term line let a payment method settle only them
+            # (e.g. online payments). Passed through the context to keep the
+            # signature of _create_payment_line in stable.
+            # TODO master: pass them as an argument of _create_payment_line.
+            payment_line = pm.with_context(pos_payment_ids=metadata['payments'].ids)._create_payment_line(
                 self,
                 metadata['amount'],
                 receivable_account,
