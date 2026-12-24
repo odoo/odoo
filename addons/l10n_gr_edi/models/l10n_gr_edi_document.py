@@ -56,6 +56,7 @@ def _make_mydata_request(company, endpoint, xml_content) -> dict[str, str] | dic
             res_cls_mark = response_element.findtext('classificationMark')
             result[response_index] = {
                 'mydata_mark': response_element.findtext('invoiceMark'),
+                'mydata_cancel_mark': response_element.findtext('cancellationMark'),
                 'mydata_url': response_element.findtext('qrUrl'),
                 **({'mydata_cls_mark': res_cls_mark} if res_cls_mark else {}),  # for in_invoice / in_refund
             }
