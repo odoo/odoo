@@ -1109,7 +1109,8 @@ class PosSession(models.Model):
         # payments, pair them so each payment is reconciled with its own
         # term line. We cannot reconcile automatically all lines together
         # because sometime it create weird reconciliation with multiple payments
-        for payment, term in zip(payments, payment_term_lines.sorted('id')):
+        extra_payment_vals_list = orders._prepare_extra_payment_vals(move, payments)
+        for payment, term, extra_payment_vals in zip(payments, payment_term_lines.sorted('id'), extra_payment_vals_list):
             metadata = payment['metadata']
             pm = metadata['payment_method_id']
             payment_line = pm._create_payment_line(
@@ -1120,6 +1121,7 @@ class PosSession(models.Model):
                 metadata['partner'] or default_partner,
                 metadata['foreign_currency_id'].id,
                 metadata['amount_currency'],
+                extra_payment_vals,
             )
             to_reconcile = (payment_line + term).filtered(
                 lambda line: not line.reconciled,
