@@ -18,14 +18,11 @@ $o-wsale-shop-ratios: (
     --btn-bg: #{rgba($-bg-color, 0.5)};
     backdrop-filter: blur(var(--o-wsale-card-btn-subtle-blur, 3px));
     /* This design does not use the colors of the theme buttons: remove their
-       gradient and the hover effect which comes with it too. */
+       gradient too, in every state. */
     @if o-has-btn-gradient('primary') or o-has-btn-gradient('secondary') {
         --btn-gradient: none;
-        background-image: none;
-
-        &:hover {
-            filter: none;
-        }
+        --btn-hover-gradient: none;
+        --btn-active-gradient: none;
     }
 }
 

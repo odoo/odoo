@@ -2456,19 +2456,37 @@ $o-offcanvas-horizontal-width: var(--Offcanvas-horizontal-width, #{$o-offcanvas-
     $-key: 'o-cc#{$index}-btn-#{$type}';
     $-gradient: o-website-value('#{$-key}-gradient');
     $-border: o-color('#{$-key}-border');
+    $-hover-gradient: none;
+    $-active-gradient: none;
+
+    @if $-gradient {
+        // `button-variant` mixes a solid color with black if its text is light,
+        // or with white if it is dark, when the button is hovered or pressed.
+        // SCSS cannot do it for a gradient: draw a transparent layer of black or
+        // white over it instead, which gives the same result. Unlike a `filter`,
+        // this does not alter the text.
+        $-shade: color-contrast(o-color($-key) or map-get($theme-colors, $type)) == $color-contrast-light;
+        $-hover-layer: if($-shade, rgba(black, $btn-hover-bg-shade-amount / 100%), rgba(white, $btn-hover-bg-tint-amount / 100%));
+        $-active-layer: if($-shade, rgba(black, $btn-active-bg-shade-amount / 100%), rgba(white, $btn-active-bg-tint-amount / 100%));
+        $-hover-gradient: linear-gradient($-hover-layer, $-hover-layer), $-gradient;
+        $-active-gradient: linear-gradient($-active-layer, $-active-layer), $-gradient;
+    }
 
     // Presets without gradient explicitly remove it: the same button can also
     // match the rule of another preset which has one (e.g. a card inside a
     // section with a different preset).
     --btn-gradient: #{$-gradient or none};
+    --btn-hover-gradient: #{$-hover-gradient};
+    --btn-active-gradient: #{$-active-gradient};
     background-image: var(--btn-gradient);
     // Prevent the gradient from repeating under a transparent border.
     background-origin: border-box;
 
-    &:hover {
-        // The gradient hides the hover background color: use the same hover
-        // effect as custom buttons instead.
-        filter: if($-gradient, invert(0.2), none);
+    &:hover, &:focus-visible {
+        background-image: var(--btn-hover-gradient);
+    }
+    &:active, &.active, &.show {
+        background-image: var(--btn-active-gradient);
     }
 
     @if $-gradient {
