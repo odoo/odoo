@@ -1,5 +1,6 @@
 import {
     Component,
+    markup,
     onWillUnmount,
     signal,
     t,
@@ -13,7 +14,7 @@ import { _t } from "@web/core/l10n/translation";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 import { useService } from "@web/core/utils/hooks";
 import { Tabs, Tab } from "@mail/core/common/tabs";
-import { useMicrophoneVolume } from "@mail/utils/common/hooks";
+import { useMicrophoneTest, useSpeakerTest } from "@mail/discuss/call/common/audio_test";
 import { ActionPanel } from "@mail/discuss/core/common/action_panel";
 import { CameraPreview } from "@mail/discuss/call/common/camera_preview";
 import { DeviceSelect } from "@mail/discuss/call/common/device_select";
@@ -40,38 +41,52 @@ export class CallSettings extends Component {
         this.showCameraPreview = signal(false);
         this.store = useService("mail.store");
         this.rtc = useService("discuss.rtc");
-        this.microphoneVolume = useMicrophoneVolume();
+        this.microphoneTest = useMicrophoneTest();
+        this.speakerTest = useSpeakerTest();
         this.pttExtension = usePlugin(PttExtensionPlugin);
         useListener(window, "keydown", (ev) => this._onKeyDown(ev), { capture: true });
         useListener(window, "keyup", (ev) => this._onKeyUp(ev), { capture: true });
+        useListener(window, "blur", () => this.microphoneTest.setPttHeld(false));
         onWillUnmount(() => (this.store.settings.isRegisteringKey = false));
         this.isMobileOS = isMobileOS;
     }
 
-    get stopText() {
-        return _t("Stop");
-    }
-
-    get testText() {
-        return _t("Test");
-    }
-
     _onKeyDown(ev) {
-        if (!this.store.settings.isRegisteringKey) {
+        if (this.store.settings.isRegisteringKey) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            this.store.settings.setPushToTalkKey(ev);
             return;
         }
-        ev.stopPropagation();
-        ev.preventDefault();
-        this.store.settings.setPushToTalkKey(ev);
+        if (this.isPushToTalkTestKey(ev)) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            this.microphoneTest.setPttHeld(true);
+        }
     }
 
     _onKeyUp(ev) {
-        if (!this.store.settings.isRegisteringKey) {
+        if (this.store.settings.isRegisteringKey) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            this.store.settings.isRegisteringKey = false;
             return;
         }
-        ev.stopPropagation();
-        ev.preventDefault();
-        this.store.settings.isRegisteringKey = false;
+        if (this.isPushToTalkTestKey(ev)) {
+            ev.preventDefault();
+            this.microphoneTest.setPttHeld(false);
+        }
+    }
+
+    /** @param {KeyboardEvent} ev */
+    isPushToTalkTestKey(ev) {
+        return this.microphoneTest.isActive && this.store.settings.isPushToTalkKey(ev);
+    }
+
+    pushToTalkTestHint() {
+        return _t("Hold %(key)s and speak to hear yourself while the mic is open.", {
+            key: markup`<b class="text-body">${this.store.settings.pushToTalkKeyText}</b>`,
+        });
     }
 
     onChangeLogRtc(ev) {
@@ -98,8 +113,9 @@ export class CallSettings extends Component {
         this.store.settings.useCallAutoFocus = !this.store.settings.useCallAutoFocus;
     }
 
-    onChangePushToTalk(ev) {
-        this.store.settings.usePushToTalk = ev.target.checked;
+    /** @param {boolean} usePushToTalk */
+    setUsePushToTalk(usePushToTalk) {
+        this.store.settings.usePushToTalk = usePushToTalk;
     }
 
     onChangeShowCameraPreview(ev) {

@@ -15,12 +15,9 @@ import {
     useScope,
 } from "@odoo/owl";
 
-import { CallPermissionDeniedDialog } from "@mail/discuss/call/common/call_permission_denied_dialog";
-import { monitorAudio } from "@mail/utils/common/media_monitoring";
 import { OVERLAY_SYMBOL } from "@web/core/overlay/overlay_container";
 import { useEnv } from "@web/owl2/utils";
 import { makeDraggableHook } from "@web/core/utils/draggable_hook_builder_owl";
-import { useService } from "@web/core/utils/hooks";
 import { useDropdownState } from "@web/core/dropdown/dropdown_hooks";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
 import { localization } from "@web/core/l10n/localization";
@@ -340,68 +337,6 @@ export function useVisible(ref, cb, { ready = true } = {}) {
         { initialRun: false }
     );
     onWillUnmount(unobserve);
-    return state;
-}
-
-export function useMicrophoneVolume() {
-    let isClosed = false;
-    let audioTrack = null;
-    let disconnectAudioMonitor;
-    let audioMonitorPromise;
-    const store = useService("mail.store");
-    const state = proxy({
-        isReady: true,
-        isActive: false,
-        value: 0,
-        toggle: async () => {
-            if (!state.isReady) {
-                return;
-            }
-            state.isReady = false;
-            disconnectAudioMonitor?.();
-            disconnectAudioMonitor = undefined;
-            if (audioTrack) {
-                audioTrack.stop();
-                audioTrack = null;
-                state.isReady = true;
-                state.isActive = false;
-                state.value = 0;
-                return;
-            }
-            let track;
-            try {
-                const audioStream = await window.navigator.mediaDevices.getUserMedia({
-                    audio: store.settings.audioConstraints,
-                });
-                track = audioStream.getAudioTracks()[0];
-            } catch {
-                store.dialog.add(CallPermissionDeniedDialog, {
-                    permissionType: "microphone",
-                });
-                return;
-            }
-            if (isClosed) {
-                track.stop();
-                return;
-            }
-            audioMonitorPromise = monitorAudio(track, {
-                onTic: (value) => {
-                    state.value = value;
-                },
-                processInterval: 100,
-            });
-            disconnectAudioMonitor = await audioMonitorPromise;
-            audioTrack = track;
-            state.isActive = true;
-            state.isReady = true;
-        },
-    });
-    onWillUnmount(async () => {
-        isClosed = true;
-        await audioMonitorPromise;
-        audioTrack?.stop();
-        disconnectAudioMonitor?.();
-    });
     return state;
 }
 
