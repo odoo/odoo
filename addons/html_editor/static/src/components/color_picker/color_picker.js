@@ -179,6 +179,7 @@ export class ColorPicker extends Component {
 
     applyColor(color) {
         this.state.currentCustomColor = color;
+        this.state.currentColorPreview = undefined;
         this.props.applyColor(color);
         this.onApplyCallback();
     }
@@ -259,9 +260,10 @@ export class ColorPicker extends Component {
     }
 
     getDefaultColorSet() {
-        const colorToMatch = this.state.currentColorPreview || this.state.isHoverPreviewActive
-            ? this.state.currentCustomColor
-            : this.props.state.selectedColor;
+        const colorToMatch =
+            this.state.currentColorPreview || this.state.isHoverPreviewActive
+                ? this.state.currentCustomColor
+                : this.props.state.selectedColor;
         if (!colorToMatch) {
             return;
         }

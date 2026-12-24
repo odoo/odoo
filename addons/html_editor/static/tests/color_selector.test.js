@@ -24,6 +24,8 @@ import { expectElementCount } from "./_helpers/ui_expectations";
 import { execCommand } from "./_helpers/userCommands";
 import { unformat } from "./_helpers/format";
 import { getIframeInput } from "./_helpers/iframe_input";
+import { ColorUIPlugin } from "@html_editor/main/font/color_ui_plugin";
+import { patch } from "@web/core/utils/patch";
 
 test("can set foreground color", async () => {
     const { el } = await setupEditor("<p>[test]</p>");
@@ -1511,6 +1513,41 @@ describe("color preview", () => {
         await press("Enter");
         await animationFrame();
         expect("p font").toHaveStyle({ color });
+    });
+
+    test.tags("desktop");
+    test("should not re-apply the preview when re-entering the picker after applying a custom color with Enter", async () => {
+        let previewCount = 0;
+        patch(ColorUIPlugin.prototype, {
+            applyColorPreview() {
+                previewCount++;
+                return super.applyColorPreview(...arguments);
+            },
+        });
+        await setupEditor(`<p>[test]</p>`);
+
+        await expandToolbar();
+        await animationFrame();
+        await click(".o-select-color-foreground");
+        await animationFrame();
+        await click(".btn:contains('Custom')");
+        await animationFrame();
+        const hexInputEl = await getIframeInput(
+            ".o_font_color_selector .o_color_picker_inputs iframe.o_hex_iframe",
+            "input[name='hex_input']"
+        );
+        await click(hexInputEl);
+        await edit("#017E84", { confirm: false });
+        expect(previewCount).toBeGreaterThan(0);
+        await press("Enter");
+        previewCount = 0;
+
+        // Leave the picker then re-enter it, the color is already applied
+        // so there is no preview to re-apply.
+        await hover("p");
+        await animationFrame();
+        await hover(".o_font_color_selector");
+        expect(previewCount).toBe(0);
     });
 
     test("should preview the custom color after hovering out of color swatch", async () => {
