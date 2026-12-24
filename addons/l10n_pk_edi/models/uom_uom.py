@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class UoM(models.Model):
@@ -42,6 +42,11 @@ class UoM(models.Model):
         string="FBR UoM Code",
         help="Unit of Measure(UoM) is a standard unit to express quantities of stock or products.",
     )
+    l10n_pk_edi_enable = fields.Boolean(compute='_compute_l10n_pk_edi_enable')
+
+    @api.depends_context('company')
+    def _compute_l10n_pk_edi_enable(self):
+        self.l10n_pk_edi_enable = self.env.company.l10n_pk_edi_enable
 
     # -------------------------------------------------------------------------
     # Validation Methods
