@@ -773,6 +773,16 @@ class TestBoM(TestMrpCommon):
         # total price = Cream (15.51€) + crumble_cost (45.47 €) + operation_cost(209,33) = 270.31€
         self.assertEqual(float_compare(report_values['lines']['bom_cost'], 270.31, precision_digits=2), 0, 'Product Bom Price is not correct')
 
+        # test operation time with a capacity below 0.5
+        self.env['mrp.workcenter.capacity'].create({
+            'workcenter_id': workcenter.id,
+            'product_id': crumble.id,
+            'capacity': 0.4,
+        })
+        report_values = self.env['report.mrp.report_bom_structure']._get_report_data(bom_id=bom_crumble.id, searchQty=2, searchVariant=False)
+        # 2 kg of crumble with a capacity of 0.4 kg is 5 cycles of 143 minutes
+        self.assertEqual(report_values['lines']['operations_time'], 715.0, 'A capacity below 0.5 should be used')
+
     def test_bom_report_dozens(self):
         """ Simulate a drawer bom with dozens as bom units
         """
