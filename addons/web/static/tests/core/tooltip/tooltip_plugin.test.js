@@ -70,6 +70,13 @@ test("basic rendering 2", async () => {
     expect(".o_popover").toHaveCount(0);
     expect("[data-tooltip]").toHaveAttribute("aria-description", "hello");
     expect("[data-tooltip]").not.toHaveAttribute("aria-describedby");
+
+    await hover(".inner_span");
+    await click(".inner_span");
+    await runAllTimers();
+    expect(".o_popover").toHaveCount(0, {
+        message: "clicking a child of the element cancels its tooltip (e.g. a tap on touch screens)",
+    });
 });
 
 test.tags("desktop");
