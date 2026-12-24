@@ -31,5 +31,5 @@ registry.category("web_tour.tours").add("blog_autocomplete_with_date", {
     expectUnloadPage: true,
 }, {
     content: "Ensure both filters are applied",
-    trigger: `#o_wblog_posts_loop:has(span a[href="/blog?search=a"]):has(span i.fa-calendar-o):has(span a[href^="/blog?date_begin"]):has(span i.fa-search)`,
+    trigger: `#o_wblog_posts_loop:has(span a[data-post="/blog?search=a"]):has(span i.fa-calendar-o):has(span a[data-post^="/blog?date_begin"]):has(span i.fa-search)`,
 }]});

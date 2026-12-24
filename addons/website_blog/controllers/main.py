@@ -88,7 +88,7 @@ class WebsiteBlog(http.Controller):
                 path = request.httprequest.full_path
                 new_url = path.replace("/tag/%s" % tags, fixed_tag_slug and "/tag/%s" % fixed_tag_slug or "", 1)
                 if new_url != path:  # check that really replaced and avoid loop
-                    return request.redirect(new_url, 301)
+                    return request.redirect(request.env['ir.http']._url_for(new_url), 301)
             domain += [('tag_ids', 'in', active_tags.ids)]
 
         if request.env.user.has_group('website.group_website_designer'):
@@ -184,12 +184,14 @@ class WebsiteBlog(http.Controller):
 
         date_begin, date_end = opt.get('date_begin'), opt.get('date_end')
 
-        if tag and request.httprequest.method == 'GET':
-            # redirect get tag-1,tag-2 -> get tag-1
-            tags = tag.split(',')
-            if len(tags) > 1:
-                url = QueryURL('' if blog else '/blog', ['blog', 'tag'], blog=blog, tag=tags[0], date_begin=date_begin, date_end=date_end, search=search)()
-                return request.redirect(url, code=302)
+        if tag and request.httprequest.method == 'GET' and search is None:
+            # Visitors combine filters with POST requests (see post_link). A GET
+            # comes from a crawler or an old link: send it to the first tag. The
+            # search form is the exception, it uses GET.
+            first_tag = tag.split(',')[0]
+            if first_tag != tag or date_begin or date_end:
+                url = QueryURL('' if blog else '/blog', ['blog', 'tag'], blog=blog, tag=first_tag)()
+                return request.redirect(request.env['ir.http']._url_for(url), code=301)
 
         values = self._prepare_blog_values(blogs=blogs, blog=blog, tags=tag, page=page, search=search, **opt)
 
