@@ -9,7 +9,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { advanceTime, describe, mockTouch, test, waitFor, waitForNone } from "@odoo/hoot";
 
-import { Command, contains } from "@web/../tests/web_test_helpers";
+import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -167,4 +167,36 @@ test("tap on the info button of a truncated poll option shows its full label", a
     await waitFor(".o-mail-PollOption input:not(:checked):count(2)");
     await contains(`.o-mail-PollOption span:text('${longLabel}'):count(1)`).click();
     await waitFor(".o-mail-PollOption input:checked:count(1)");
+});
+
+test("deleting a poll closes its voters list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    const pollId = pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Burger", number_of_votes: 1 }),
+            Command.create({ option_label: "Salad" }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [burgerId] = pyEnv["mail.poll.option"].search([["option_label", "=", "Burger"]]);
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('1 vote'):count(1)").click();
+    const [channel] = pyEnv["discuss.channel"].browse(channelId);
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll.vote": [{ id: 1, option_id: burgerId, user_id: serverState.userId }],
+    });
+    await waitFor(".modal span:text('Mitchell Admin'):count(1)");
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll": [{ id: pollId, _DELETE: true }],
+    });
+    await waitForNone(".modal");
 });
