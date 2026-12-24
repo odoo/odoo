@@ -239,7 +239,7 @@ class WebsiteBlog(http.Controller):
 
         return request.render("website_blog.blog_post_short", values)
 
-    @http.route(['''/blog/<model("blog.blog"):blog>/feed'''], type='http', auth="public", website=True, sitemap=True)
+    @http.route(['''/blog/<model("blog.blog"):blog>/feed'''], type='http', auth="public", website=True, sitemap=False)
     def blog_feed(self, blog, limit='15', **kwargs):
         v = {}
         v['blog'] = blog
@@ -249,7 +249,7 @@ class WebsiteBlog(http.Controller):
             ('website_published', '=', True),
         ], limit=min(int(limit), 50), order="published_date DESC")
         v['html2plaintext'] = html2plaintext
-        r = request.render("website_blog.blog_feed", v, headers=[('Content-Type', 'application/atom+xml')])
+        r = request.render("website_blog.blog_feed", v, headers=[('Content-Type', 'application/atom+xml'), ('X-Robots-Tag', 'noindex')])
         return r
 
     @http.route([
