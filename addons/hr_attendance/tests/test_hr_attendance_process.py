@@ -1043,9 +1043,10 @@ class TestAttendanceValidation(TransactionCase):
             self.env['hr.attendance'].search([('overtime_hours', '<', 0), ('employee_id', '=', self.employee.id)]),
             afternoon,
         )
-        # within the tolerance
+        # within the tolerance: reviewed, the undertime is kept
         afternoon.break_duration = 0.1
-        self.assertRecordValues(afternoon, [{'overtime_hours': 0.0, 'state': 'validated'}])
+        self.assertEqual(afternoon.state, 'validated')
+        self.assertAlmostEqual(afternoon.overtime_hours, -0.1)
 
         open_day, auto_checked_out, day_off = self.env['hr.attendance'].create([{
             # Tuesday, still at work
@@ -1079,8 +1080,11 @@ class TestAttendanceValidation(TransactionCase):
             'date_from': datetime(2024, 1, 1, 8, 0),
             'date_to': datetime(2024, 1, 1, 12, 0),
         })
-        self.assertRecordValues(afternoon, [{'is_late_check_in': False, 'overtime_hours': 0.0, 'state': 'validated'}])
-        self.assertFalse(self._get_overtime_hours(), "The extra 10 minutes are within the tolerance")
+        self.assertRecordValues(afternoon, [{'is_late_check_in': False, 'state': 'validated'}])
+        self.assertAlmostEqual(afternoon.overtime_hours, 10 / 60)
+        self.assertAlmostEqual(
+            self._get_overtime_hours(), 10 / 60, msg="The extra 10 minutes count, even within the tolerance",
+        )
         holiday.date_from = datetime(2024, 1, 1, 10, 0)
         self.assertRecordValues(afternoon, [{'is_late_check_in': True, 'state': 'validated'}])
         self.assertLess(afternoon.overtime_hours, 0)

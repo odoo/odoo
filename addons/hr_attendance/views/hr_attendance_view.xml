@@ -140,7 +140,8 @@
                 <field name="check_in" decoration-danger="state == 'draft' and in_mode == 'manual'"/>
                 <field name="check_out" options="{}" decoration-danger="state == 'draft' and out_mode == 'manual'"/>
                 <field name="break_duration" widget="float_time" optional="show"/>
-                <field name="worked_hours" string="Hours" widget="float_time" decoration-danger="overtime_hours != 0"/>
+                <field name="has_issue" column_invisible="1"/>
+                <field name="worked_hours" string="Hours" widget="float_time" decoration-danger="has_issue"/>
                 <field name="expected_hours" widget="float_time" optional="show"/>
                 <field name="overtime_hours" widget="float_time" optional="show"/>
                 <field name="state" widget="badge" invisible="not check_out"
@@ -185,6 +186,7 @@
                 <field name="is_late_check_in"/>
                 <field name="is_early_check_out"/>
                 <field name="overtime_hours"/>
+                <field name="has_issue"/>
                 <templates>
                     <t t-name="card">
                         <div class="d-flex align-items-center gap-2 mb-1">
@@ -216,7 +218,7 @@
                                 </div>
                             </div>
                             <field name="worked_hours" widget="float_time" invisible="not check_out"
-                                   decoration-danger="overtime_hours != 0"/>
+                                   decoration-danger="has_issue"/>
                         </div>
                     </t>
                 </templates>
@@ -283,8 +285,9 @@
                                        groups="hr_attendance.group_hr_attendance_officer"/>
                                 <field name="expected_hours" widget="float_time"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
+                                <field name="has_issue" invisible="1"/>
                                 <field name="overtime_hours" widget="float_time"
-                                       decoration-danger="overtime_hours != 0"
+                                       decoration-danger="has_issue"
                                        groups="hr_attendance.group_hr_attendance_officer"/>
                                 <field name="break_duration" widget="float_time" readonly="not can_edit"/>
                             </group>

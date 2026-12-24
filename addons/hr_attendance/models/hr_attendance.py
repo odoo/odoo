@@ -127,7 +127,7 @@ class HrAttendance(models.Model):
     has_issue = fields.Boolean(
         compute="_compute_has_issue",
         export_string_translation=False,
-        help="Late check-in, early check-out, overtime, undertime or another issue, flagged on the gantt view.",
+        help="Late check-in, early check-out, overtime, undertime or another issue, flagged in red on the views.",
     )
 
     @api.depends('date')
@@ -259,13 +259,11 @@ class HrAttendance(models.Model):
 
     @api.depends('worked_hours', 'expected_hours', 'state', 'check_out')
     def _compute_overtime_hours(self):
-        """Compute ``overtime_hours``: the worked minus the expected hours, nothing within the
-        company's tolerance (``attendance_validation_tolerance``, in minutes). A refused attendance
+        """Compute ``overtime_hours``: the worked minus the expected hours. A refused attendance
         makes no overtime, an open one none yet."""
         for attendance in self:
             overtime = attendance.worked_hours - attendance.expected_hours
-            tolerance = attendance.employee_id.company_id.attendance_validation_tolerance / 60
-            if attendance.state == 'refused' or not attendance.check_out or abs(overtime) <= tolerance:
+            if attendance.state == 'refused' or not attendance.check_out:
                 overtime = 0.0
             attendance.overtime_hours = overtime
 
@@ -408,13 +406,17 @@ class HrAttendance(models.Model):
         same_day_attendances.invalidate_recordset(["has_issue"])
         return had_issue
 
-    @api.depends('is_late_check_in', 'is_early_check_out', 'overtime_hours')
+    @api.depends('is_late_check_in', 'is_early_check_out', 'overtime_hours',
+                 'employee_id.company_id.attendance_validation_tolerance')
     def _compute_has_issue(self):
+        """An overtime or an undertime within the company's tolerance (``attendance_validation_tolerance``, in
+        minutes) is no issue."""
         for attendance in self:
+            tolerance = attendance.employee_id.company_id.attendance_validation_tolerance / 60
             attendance.has_issue = (
                 attendance.is_late_check_in
                 or attendance.is_early_check_out
-                or attendance.overtime_hours != 0
+                or abs(attendance.overtime_hours) > tolerance
             )
 
     @api.constrains('break_duration', 'check_in', 'check_out')
