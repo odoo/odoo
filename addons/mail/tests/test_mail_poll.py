@@ -4,6 +4,7 @@ from datetime import timedelta
 from pprint import pformat
 
 from odoo import fields
+from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.fields import Command
 from odoo.tests.common import HttpCase, JsonRpcException, RecordCapturer, new_test_user, tagged
@@ -238,3 +239,16 @@ class TestMailPoll(MailCommon, HttpCase):
             "WARNING:odoo.http:The end time must be in the future.",
             log_catcher.output,
         )
+
+    def test_delete_ended_poll(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        poll = self._create_poll()
+        self.make_jsonrpc_request("/mail/poll/end", {"poll_id": poll.id})
+        with self.assertBus(
+            BusResult(
+                self.test_record,
+                "mail.record/insert",
+                {"mail.poll": [{"id": poll.id, "_DELETE": True}]},
+            ),
+        ):
+            self.make_jsonrpc_request("/mail/poll/delete", {"poll_id": poll.id})

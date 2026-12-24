@@ -21,7 +21,7 @@ import {
 } from "@odoo/hoot";
 
 import { editTime, getPickerCell } from "@web/../tests/core/datetime/datetime_test_helpers";
-import { Command, contains, onRpc } from "@web/../tests/web_test_helpers";
+import { Command, contains, onRpc, serverState } from "@web/../tests/web_test_helpers";
 import { OPEN_DELAY, SHOW_AFTER_DELAY } from "@web/core/tooltip/tooltip_plugin";
 
 describe.current.tags("desktop");
@@ -316,4 +316,36 @@ test("invalid custom end time blocks posting", async () => {
     await selectPollDuration("1 hour");
     await contains(".modal-footer button:text('Post')").click();
     await expect.waitForSteps(["poll_create 60 undefined"]);
+});
+
+test("deleting a poll closes its voters list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    const pollId = pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Burger", number_of_votes: 1 }),
+            Command.create({ option_label: "Salad" }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [burgerId] = pyEnv["mail.poll.option"].search([["option_label", "=", "Burger"]]);
+    await start();
+    await openDiscuss(channelId);
+    await contains(".o-mail-Poll a:text('1 vote'):count(1)").click();
+    const [channel] = pyEnv["discuss.channel"].browse(channelId);
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll.vote": [{ id: 1, option_id: burgerId, user_id: serverState.userId }],
+    });
+    await waitFor(".modal span:text('Mitchell Admin'):count(1)");
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll": [{ id: pollId, _DELETE: true }],
+    });
+    await waitForNone(".modal");
 });
