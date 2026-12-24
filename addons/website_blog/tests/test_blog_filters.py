@@ -2,7 +2,7 @@
 from lxml import html
 
 from odoo import http
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install')
@@ -18,7 +18,7 @@ class TestBlogFilters(HttpCase):
         # Two blogs, as /blog redirects to the blog when there is only one.
         cls.blog, _other_blog = cls.env['blog.blog'].create([{'name': 'First Blog'}, {'name': 'Second Blog'}])
         cls.tag_a, cls.tag_b = cls.env['blog.tag'].create([{'name': 'Tag A'}, {'name': 'Tag B'}])
-        cls.env['blog.post'].create({
+        cls.post = cls.env['blog.post'].create({
             'name': 'Tagged Post',
             'blog_id': cls.blog.id,
             'tag_ids': (cls.tag_a + cls.tag_b).ids,
@@ -70,3 +70,28 @@ class TestBlogFilters(HttpCase):
         ):
             self.assertIn(link_filter, ' '.join(self._get_links(url, 'data-post')), url)
             self.assertNotIn(link_filter, ' '.join(self._get_links(url, 'href')), url)
+
+    def test_old_dates_redirect_to_month(self):
+        fr = self.lang_fr.url_code
+        may = 'date_begin=2018-05-01+00%3A00%3A00&date_end=2018-06-01+00%3A00%3A00'
+        for dates in (
+            'date_begin=2018-04-30+22:00:00&date_end=2018-05-31+22:00:00',  # Brussels
+            'date_begin=2018-05-01+05:00:00&date_end=2018-06-01+05:00:00',  # Chicago
+            'date_begin=2018-05-10&date_end=2018-05-20',
+        ):
+            self._assert_redirect(f'/{fr}/blog/page/2?{dates}&search=a', f'/{fr}/blog/page/2?{may}&search=a')
+        self.assertEqual(self.url_open(f'/{fr}/blog?{may}', allow_redirects=False).status_code, 200)
+
+    def test_months_use_website_timezone(self):
+        self.patch(self.registry['website'], '_get_tz', lambda website: 'Asia/Tokyo')
+        self.post.post_date = '2025-09-30 15:00:00'  # October 1, 00:00 in Tokyo
+        new_test_user(self.env, 'new_york', groups='base.group_portal', tz='America/New_York')
+        self.authenticate('new_york', 'new_york')
+
+        blog_page = html.fromstring(self.url_open(f'/blog/{self.blog_slug}').content)
+        [october] = blog_page.xpath('//select[@name="archive"]/optgroup/option')
+        self.assertEqual(october.text_content().split(), ['October', '2025'])
+        october_page = self.url_open(october.get('value')).text
+        self.assertIn('Tagged Post', october_page)
+        self.assertIn('Oct 2025', october_page)
+        self.assertNotIn('Tagged Post', self.url_open(f'/blog?{self.dates}').text)
