@@ -26,6 +26,7 @@ Each company uses its own organization code (组织编码) and identity code (�
         'views/res_users_views.xml',
         'wizard/l10n_cn_edi_yunshui_login_views.xml',
     ],
+    'post_init_hook': '_post_init_hook',
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
 }

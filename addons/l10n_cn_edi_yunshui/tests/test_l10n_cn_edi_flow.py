@@ -534,6 +534,36 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual([(item['sumPrice'], item['tax']) for item in payload['invoiceItems']], [('100.98', '2.02'), ('-10.10', '-0.20')])
         self.assertEqual((payload['sumPrice'], payload['sumTax']), (f"{invoice.amount_untaxed:.2f}", f"{invoice.amount_tax:.2f}"))
 
+    def test_default_reduced_taxes_are_ready_to_issue(self):
+        ref = self.env['account.chart.template'].ref
+        for xmlid, header, row in (
+            ('l10n_cn_tax_sales_3_R_2', '03', ('0.02', '7625.26', '152.51', 'Y', '按2%简易征收')),
+            ('l10n_cn_tax_sales_3_R_1_5', '05', ('0.03', '7662.83', '114.94', 'Y', '按3%简易征收减按1.5%计征')),
+            ('l10n_cn_tax_sales_3_R_1', None, ('0.01', '7700.77', '77.00', None, None)),
+            ('l10n_cn_tax_sales_3_R_1_S', None, ('0.01', '7700.77', '77.00', None, None)),
+        ):
+            with self.subTest(tax=xmlid):
+                tax = ref(xmlid)
+                tax.children_tax_ids.price_include_override = 'tax_included'
+                invoice = self._invoice_of([{'price_unit': 7777.77, 'tax_ids': tax.ids}])
+                invoice.action_post()
+
+                payload = invoice._l10n_cn_edi_prepare_issue_payload(invoice._l10n_cn_edi_get_document('fapiao'))
+
+                self.assertFalse(invoice._l10n_cn_edi_check_invoice())
+                self.assertEqual(payload.get('jazslxdm'), header)
+                self.assertEqual(
+                    [tuple(item.get(key) for key in ('taxRate', 'sumPrice', 'tax', 'yhzcbs', 'zzstsgl')) for item in payload['invoiceItems']],
+                    [row],
+                )
+
+        # The Reduced Tax Code is optional, and stays cleared when the chart is reloaded.
+        tax = ref('l10n_cn_tax_sales_3_R_2')
+        tax.l10n_cn_reduced_tax_code = False
+        self.env['account.chart.template'].try_loading('cn', self.company_data['company'])
+        self.assertFalse(tax.l10n_cn_reduced_tax_code)
+        self.assertEqual(tax.l10n_cn_vat_special_policy, 'simplified_2')
+
     def test_global_discount_over_different_reduced_rates_is_refused(self):
         reduced = self._reduced_tax_group(1)
         exempt = self._sale_tax(0)

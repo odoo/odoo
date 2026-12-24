@@ -82,6 +82,9 @@ class AccountTax(models.Model):
         return len(self) == 1 and len(taxes.filtered(lambda tax: tax.amount >= 0)) == 1 and set(taxes.mapped('amount_type')) == {'percent'}
 
     def _l10n_cn_edi_rate(self):
+        if 'simplified_3_1_5' in self.mapped('l10n_cn_vat_special_policy'):
+            # The policy tells the reduction: the row shows the full rate.
+            return '0.03'
         # A reduced rate's group shows the rate it reduces to.
         amount = sum(self.flatten_taxes_hierarchy().mapped('amount'))
         return f"{abs(amount) / 100.0:.8f}".rstrip('0').rstrip('.')
