@@ -48,7 +48,13 @@ export class EmbeddedActionsConfigHandler {
             "res.users.settings",
             "get_embedded_actions_settings",
             [user.settings.id],
-            { context: { res_model: this.parentResModel, res_id: this.currentActiveId } }
+            {
+                context: {
+                    parent_action_id: this.parentActionId,
+                    res_model: this.parentResModel,
+                    res_id: this.currentActiveId,
+                },
+            }
         );
     }
 

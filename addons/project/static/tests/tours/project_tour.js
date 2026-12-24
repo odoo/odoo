@@ -238,8 +238,13 @@ registry.category("web_tour.tours").add('project_test_tour', {
         run: "click",
     },
     {
+        content: "Open the embedded action picker",
+        trigger: ".o_embedded_actions button[name='openEmbeddedActions']",
+        run: "click",
+    },
+    {
         content: "Put the updates in the embedded actions",
-        trigger: ".o-dropdown-item div span:contains('Updates')",
+        trigger: ".o_embedded_actions_dropdown_menu .o-dropdown-item:contains('Updates')",
         run: "click",
     },
     {
