@@ -105,12 +105,14 @@ values in use are not overwritten.
 The header values are integers of the mapping (``ctypes``), read with plain
 reads (an aligned 8-byte read is not torn).
 
-The writes are serialized by a lock that never blocks: a ``fcntl.lockf``
-lock of a temporary file opened before forking the workers (and a thread
-lock in the process), that the kernel releases when its process dies, e.g.
-a worker killed while it writes. A write waits at most ``LOCK_TIMEOUT`` for
-another writer, then gives up: the value is not shared this time. Two
-writers never write the same bytes, nor the same slot.
+The writes are serialized by a ``fcntl.lockf`` lock of a temporary file
+opened before forking the workers, and a thread lock in the process (a
+``lockf`` lock belongs to a process, not to a thread). The kernel releases
+it when its process dies, e.g. a worker killed while it writes; a
+``multiprocessing.Lock`` (a semaphore) would stay acquired, and block every
+writer. A write waits for the other writers, without timeout: it holds the
+lock for a copy of at most a tenth of the ring. Two writers never write the
+same bytes, nor the same slot.
 
 No lock for the lookups: a value written or overwritten during its copy
 fails its checks (``written`` passed it, another tail, fails to deserialize
@@ -136,7 +138,6 @@ import pickle
 import struct
 import tempfile
 import threading
-import time
 import typing
 from types import MappingProxyType
 
@@ -175,8 +176,6 @@ assert SLOT_SIZE == 32, "slots must be aligned with memory"
 DEFAULT_HASHTABLE_RATIO = 0.05  # part of the mapping taken by the hashtable, without ratio given
 MAX_VALUE_RATIO = 10            # a value takes at most a tenth of the ring
 REFRESH_RATIO = 0.2             # a value read in the oldest 20% of the ring is written again
-LOCK_TIMEOUT = 0.002            # s: a write waits at most that long for another writer, then gives up
-LOCK_RETRY = 0.00005            # s: between two attempts to take the lock
 
 
 # the kind of a value, the byte before it
@@ -361,31 +360,18 @@ class SharedMemory:
 
     def _set__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int = 0) -> None:
         """ Write the bytes-like ``parts`` for the key of ``key_hash``, one
-        after the other, unless another writer holds the lock for more than
-        ``LOCK_TIMEOUT``. A refresh gives ``stale_pos``, the position of the
-        value read: the same value at another position is not written
-        again. """
-        if not self._thread_lock.acquire(timeout=LOCK_TIMEOUT):
-            return  # another thread writes
-        try:
+        after the other, under the lock. A refresh gives ``stale_pos``, the
+        position of the value read: the same value at another position is
+        not written again. """
+        with self._thread_lock:
             if self._lock_file is None:
                 self._write__(key_hash, parts, stale_pos)
                 return
-            deadline = time.monotonic() + LOCK_TIMEOUT
-            while True:
-                try:
-                    fcntl.lockf(self._lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    break
-                except OSError:
-                    if time.monotonic() > deadline:
-                        return  # another process writes, or is stuck: not written
-                    time.sleep(LOCK_RETRY)
+            fcntl.lockf(self._lock_file, fcntl.LOCK_EX)
             try:
                 self._write__(key_hash, parts, stale_pos)
             finally:
                 fcntl.lockf(self._lock_file, fcntl.LOCK_UN)
-        finally:
-            self._thread_lock.release()
 
     def _write__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int) -> None:
         """ Write ``parts`` for the key of ``key_hash``, under the lock. """

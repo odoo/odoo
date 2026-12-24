@@ -6,7 +6,7 @@ import os
 import random
 import signal
 import struct
-import time
+import threading
 import warnings
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -298,8 +298,8 @@ class TestSharedMemoryHeader(BaseCase):
                          "1: a wrong value, 2: too few hits")
 
     def test_write_lock_held(self):
-        """ Another process writes, or is stuck while it writes: a write
-        gives up after LOCK_TIMEOUT, and the lookups do not wait. """
+        """ Another process writes: a write waits for it, and the lookups do
+        not wait. """
         shm = SharedMemory(1 << 20)
         shm.set__(key('a'), b'value a')
         locked_r, locked_w = os.pipe()
@@ -313,17 +313,19 @@ class TestSharedMemoryHeader(BaseCase):
         pid = fork(hold_the_lock)
         try:
             os.read(locked_r, 1)
-            start = time.monotonic()
-            shm.set__(key('b'), b'value b')
-            self.assertLess(time.monotonic() - start, 0.1, "the write gave up")
-            self.assertIsNone(get(shm, key('b')), "not written")
+            writer = threading.Thread(target=shm.set__, args=(key('b'), b'value b'))
+            writer.start()
+            writer.join(0.1)
+            self.assertTrue(writer.is_alive(), "the write waits")
+            self.assertIsNone(get(shm, key('b')), "not written yet")
             self.assertEqual(shm.get__(key('a')), b'value a', "the lookups do not wait")
         finally:
             os.write(release_w, b'x')
             os.waitpid(pid, 0)
             for fd in (locked_r, locked_w, release_r, release_w):
                 os.close(fd)
-        shm.set__(key('b'), b'value b')
+        writer.join(5)
+        self.assertFalse(writer.is_alive())
         self.assertEqual(shm.get__(key('b')), b'value b', "written once the lock is released")
 
     def test_write_lock_of_a_killed_process(self):
@@ -350,8 +352,8 @@ class TestSharedMemoryHeader(BaseCase):
         self.assertEqual(shm.get__(a), b'value a')
 
     def test_concurrent_writers(self):
-        """ The processes writing at the same time write distinct bytes: a
-        write gives up only after LOCK_TIMEOUT, which hardly happens. """
+        """ The processes writing at the same time write distinct bytes: the
+        writes wait for each other. """
         shm = SharedMemory(16 << 20, 0.2)  # ~2 % of the slots used: no collision
         values = {key((p, i)): bytes([i % 256]) * (50 + i) for p in range(4) for i in range(300)}
 
