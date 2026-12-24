@@ -9,7 +9,7 @@ function selectCompany(companyName) {
         },
         {
             content: `Select ${companyName}`,
-            trigger: ".o_field_widget[name='company_id'] input",
+            trigger: ".o_field_widget[name='version_company_id'] input",
             run: `edit ${companyName}`,
         },
         {
@@ -25,7 +25,7 @@ registry.category("web_tour.tours").add("hr_employee_company_change_tour", {
         {
             content: "The company is changed in the form, without dialog",
             trigger:
-                "body:not(:has(.modal)) .o_field_widget[name='company_id'] input:value(Company B)",
+                "body:not(:has(.modal)) .o_field_widget[name='version_company_id'] input:value(Company B)",
         },
         {
             content: "Save the employee",
@@ -53,7 +53,7 @@ registry.category("web_tour.tours").add("hr_employee_company_move_tour", {
         {
             content: "The company is unchanged",
             trigger:
-                "body:not(:has(.modal)) .o_field_widget[name='company_id'] input:value(Company A)",
+                "body:not(:has(.modal)) .o_field_widget[name='version_company_id'] input:value(Company A)",
         },
         ...selectCompany("Company B").slice(1),
         {
@@ -68,7 +68,7 @@ registry.category("web_tour.tours").add("hr_employee_company_move_tour", {
         {
             content: "The employee is moved to Company B from the effective date",
             trigger:
-                "body:not(:has(.modal)) .o_field_widget[name='company_id'] input:value(Company B)",
+                "body:not(:has(.modal)) .o_field_widget[name='version_company_id'] input:value(Company B)",
         },
     ],
 });

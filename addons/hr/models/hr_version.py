@@ -336,7 +336,8 @@ class HrVersion(models.Model):
         are emptied, the work location is chosen in ``company`` as when creating a version in it (see
         :meth:`_compute_work_location_id`), the work address follows the work location, or becomes the one of
         ``company`` when it was the one of the old company, the working schedule is replaced by the one of
-        ``company`` and the timezone becomes the one of ``company``. Single version only.
+        ``company`` and the timezone becomes the one of ``company``. The manager and the coach not in ``company``
+        are emptied as well. Single version only.
 
         :param company: the new company
         :type company: res.company
@@ -345,7 +346,8 @@ class HrVersion(models.Model):
         self.ensure_one()
         values = {'company_id': company.id}
         for field_name, field in self._fields.items():
-            if field.type == 'many2one' and field.check_company and self[field_name] \
+            if field.type == 'many2one' and (field.check_company or field_name in ('parent_id', 'coach_id')) \
+                    and self[field_name] \
                     and not self[field_name].filtered_domain(self[field_name]._check_company_domain(company)):
                 values[field_name] = False
         work_location = self.work_location_id
@@ -522,6 +524,9 @@ class HrVersion(models.Model):
         `_track_on_employees`). Pass ``skip_employee_tracking=True`` in
         the context to skip it (see `_track_log_context_disabled`).
 
+        Changing the company of the versions of employees empties their values not allowed in the new company
+        (see :meth:`_get_company_change_values`), except the ones written with it.
+
         Also notifies the employee when ``hr_responsible_id`` changes, and
         propagates ``tz`` to the employee's user (same company) when written on
         the current version.
@@ -554,6 +559,16 @@ class HrVersion(models.Model):
                     raise ValidationError(self.env._(
                         "You can't change the company on a contract with payslips. Move the employee to the new "
                         "company from an effective date after the payslips period instead."))
+            company = self.env['res.company'].browse(company_id)
+            versions_to_move = self.filtered(lambda v: v.employee_id and v.company_id != company)
+            if versions_to_move and not self.env.context.get('hr_version_company_change'):
+                versions_to_move.employee_id._check_company_move(company)
+                for version in versions_to_move.with_context(hr_version_company_change=True):
+                    # the values written with the company take precedence on the reset ones
+                    version.write({**version._get_company_change_values(company), **vals})
+                versions_to_move.employee_id._share_work_contact(company)
+                other_versions = self - versions_to_move
+                return other_versions.write(vals) if other_versions else True
         if 'hr_responsible_id' in vals:
             new_responsible = self.env['res.users'].browse(vals['hr_responsible_id'])
             for version in self:

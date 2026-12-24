@@ -23,7 +23,7 @@ export class EmployeeCompanyField extends Many2OneField {
     async onUpdate(value, options) {
         const record = this.props.record;
         const newCompanyId = value?.id;
-        if (record.resId && newCompanyId && newCompanyId !== record.data.company_id?.id) {
+        if (record.resId && newCompanyId && newCompanyId !== record.data[this.props.name]?.id) {
             const action = await this.orm.call(
                 "hr.employee",
                 "action_change_company",
