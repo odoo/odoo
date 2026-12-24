@@ -51,13 +51,26 @@
             <i class="fa fa-3x fa-envelope" aria-hidden="true"/>
             <h3>Authentication code via email</h3>
         </div>
-        <div>
-            Enter below the six-digit authentication code just sent to your email
-        </div>
-        <input name="token" inputmode="numeric" pattern="[0-9]+" class="form-control" placeholder="XXXXXX"/>
-        <div class="text-center gap-1 d-grid mb-1 pt-3">
-            <button type="submit" class="btn btn-primary">Verify</button>
-        </div>
+        <t t-if="state.totpMailSent">
+            <div>
+                Enter below the six-digit authentication code just sent to your email
+            </div>
+            <input name="token" inputmode="numeric" pattern="[0-9]+" class="form-control" placeholder="XXXXXX"/>
+            <div class="text-center gap-1 d-grid mb-1 pt-3">
+                <button type="submit" class="btn btn-primary">Verify</button>
+            </div>
+            <div class="text-end">
+                <a href="#" class="o_auth_timeout_resend_totp_mail" t-on-click.prevent="sendTotpMailCode">Resend the code</a>
+            </div>
+        </t>
+        <t t-else="">
+            <div>
+                We will send a six-digit authentication code to your email
+            </div>
+            <div class="text-center gap-1 d-grid mb-1 pt-3">
+                <button type="button" class="btn btn-primary o_auth_timeout_send_totp_mail" t-on-click="sendTotpMailCode">Send the code</button>
+            </div>
+        </t>
     </t>
     <t t-name="auth_timeout.CheckIdentityLinkStringTOTPMail">Use an authentication code sent by email</t>
 
