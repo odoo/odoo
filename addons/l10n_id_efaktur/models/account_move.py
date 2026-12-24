@@ -180,6 +180,15 @@ class AccountMove(models.Model):
 
         return self.download_csv()
 
+    def _l10n_id_get_idr_rate(self):
+        """ Return the rate by which to divide the amounts of the invoice to get them in IDR.
+        The rate of the invoice is relative to the company currency, which is not always IDR. """
+        self.ensure_one()
+        idr = self.env.ref('base.IDR')
+        if self.company_currency_id == idr:
+            return self.invoice_currency_rate
+        return self.env['res.currency']._get_conversion_rate(idr, self.currency_id, self.company_id, self.invoice_date)
+
     def _prepare_etax(self):
         # These values are never set
         return {'JUMLAH_PPNBM': 0, 'UANG_MUKA_PPNBM': 0, 'JUMLAH_BARANG': 0, 'TARIF_PPNBM': 0, 'PPNBM': 0}

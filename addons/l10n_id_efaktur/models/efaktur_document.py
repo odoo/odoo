@@ -102,6 +102,7 @@ class EfakturDocument(models.Model):
 
         for move in self.invoice_ids.filtered(lambda m: m.state == 'posted'):
             eTax = move._prepare_etax()
+            idr_rate = move._l10n_id_get_idr_rate()
 
             commercial_partner = move.partner_id.commercial_partner_id
             nik = str(commercial_partner.l10n_id_nik) if not commercial_partner.vat else ''
@@ -144,16 +145,16 @@ class EfakturDocument(models.Model):
             eTax['NPWP'] = invoice_npwp
             eTax['NAMA'] = etax_name
             eTax['ALAMAT_LENGKAP'] = move.partner_id._display_address(without_company=True).replace('\n', ' ').replace('  ', ' ').strip()
-            eTax['JUMLAH_DPP'] = int(float_round(move.amount_untaxed, 0))  # currency rounded to the unit
-            eTax['JUMLAH_PPN'] = int(float_round(move.amount_tax, 0, rounding_method="DOWN"))  # tax amount ALWAYS rounded down
+            eTax['JUMLAH_DPP'] = int(float_round(move.amount_untaxed / idr_rate, 0))  # currency rounded to the unit
+            eTax['JUMLAH_PPN'] = int(float_round(move.amount_tax / idr_rate, 0, rounding_method="DOWN"))  # tax amount ALWAYS rounded down
             eTax['ID_KETERANGAN_TAMBAHAN'] = '1' if move.l10n_id_kode_transaksi == '07' else ''
             eTax['REFERENSI'] = number_ref
             eTax['KODE_DOKUMEN_PENDUKUNG'] = '0'
 
             lines = move.line_ids.filtered(lambda x: x.move_id._is_downpayment() and x.price_unit < 0 and x.display_type == 'product')
             eTax['FG_UANG_MUKA'] = 0
-            eTax['UANG_MUKA_DPP'] = float_repr(abs(sum(lines.mapped(lambda l: float_round(l.price_subtotal, 0)))), 0)
-            eTax['UANG_MUKA_PPN'] = float_repr(abs(sum(lines.mapped(lambda l: float_round(l.price_total - l.price_subtotal, 0)))), 0)
+            eTax['UANG_MUKA_DPP'] = float_repr(abs(sum(lines.mapped(lambda l: float_round(l.price_subtotal / idr_rate, 0)))), 0)
+            eTax['UANG_MUKA_PPN'] = float_repr(abs(sum(lines.mapped(lambda l: float_round((l.price_total - l.price_subtotal) / idr_rate, 0)))), 0)
 
             fk_values_list = ['FK'] + [eTax[f] for f in FK_HEAD_LIST[1:]]
 
@@ -165,17 +166,18 @@ class EfakturDocument(models.Model):
                 # *invoice_line_quantity is quantity use for jumlah_barang's column
                 # *invoice_line_total_price is bruto price use for harga_total's column
                 # *invoice_line_discount_m2m is discount price use for diskon's column
-                # *line.price_subtotal is subtotal price use for dpp's column
+                # *price_subtotal is subtotal price use for dpp's column
                 # *tax_line or free_tax_line is tax price use for ppn's column
+                price_subtotal = line.price_subtotal / idr_rate
                 free_tax_line = tax_line = 0.0
 
                 for tax in line.tax_ids:
                     if tax.amount > 0:
-                        tax_line += line.price_subtotal * (tax.amount / 100.0)
+                        tax_line += price_subtotal * (tax.amount / 100.0)
 
                 discount = 1 - (line.discount / 100)
                 # guarantees price to be tax-excluded
-                invoice_line_total_price = line.price_subtotal / discount if discount else 0
+                invoice_line_total_price = price_subtotal / discount if discount else 0
                 invoice_line_unit_price = invoice_line_total_price / line.quantity if line.quantity else 0
 
                 line_dict = {
@@ -184,21 +186,21 @@ class EfakturDocument(models.Model):
                     'HARGA_SATUAN': float_repr(idr.round(invoice_line_unit_price), idr.decimal_places),
                     'JUMLAH_BARANG': line.quantity,
                     'HARGA_TOTAL': idr.round(invoice_line_total_price),
-                    'DPP': line.price_subtotal,
+                    'DPP': price_subtotal,
                     'product_id': line.product_id.id,
                 }
 
-                if line.price_subtotal < 0:
+                if price_subtotal < 0:
                     for tax in line.tax_ids:
-                        free_tax_line += (line.price_subtotal * (tax.amount / 100.0)) * -1.0
+                        free_tax_line += (price_subtotal * (tax.amount / 100.0)) * -1.0
 
                     line_dict.update({
-                        'DISKON': float_round(invoice_line_total_price - line.price_subtotal, 0),
+                        'DISKON': float_round(invoice_line_total_price - price_subtotal, 0),
                         'PPN': free_tax_line,
                     })
                     free.append(line_dict)
-                elif line.price_subtotal != 0.0:
-                    invoice_line_discount_m2m = invoice_line_total_price - line.price_subtotal
+                elif price_subtotal:
+                    invoice_line_discount_m2m = invoice_line_total_price - price_subtotal
 
                     line_dict.update({
                         'DISKON': float_round(invoice_line_discount_m2m, 0),

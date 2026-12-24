@@ -170,6 +170,15 @@ class TestIndonesianEfaktur(AccountTestInvoicingCommon):
         efaktur_csv_expected = output_head + line_4 + line_5
         self.assertEqual(efaktur_csv_expected, efaktur_csv_output)
 
+    def test_efaktur_csv_output_foreign_currency(self):
+        """ Test that the amounts of a foreign currency invoice are exported in IDR """
+        usd = self.setup_other_currency('USD', rates=[('2016-01-01', 1 / 16000)])
+        invoice = self._create_invoice_one_line(price_unit=110, discount=10, tax_ids=self.tax_id, partner_id=self.partner_id, currency_id=usd, post=True)
+        invoice.download_efaktur()
+        invoice_row, line_row = list(csv.reader(invoice.l10n_id_efaktur_document._generate_efaktur_invoice().splitlines()))[3:]
+        self.assertEqual(invoice_row[10:12], ['1440000', '144000'])
+        self.assertEqual(line_row[3:9], ['1600000.00', '1.0', '1600000.00', '160000', '1440000.00', '144000.00'])
+
     def test_efaktur_use_vat(self):
         """ Test to ensure that the e-faktur uses the VAT on NPWP column of efaktur when
         VAT is non-zeros """
