@@ -80,6 +80,18 @@ class WebsitePage(models.Model):
         for page in self:
             page.is_visible = page.website_published
 
+    def _is_accessible(self):
+        """ Whether the current user gets a link to the page, in the menu and
+        the breadcrumb. """
+        self.ensure_one()
+        if self.env.user._is_internal():
+            return True
+        page = self.sudo()
+        return page.is_visible and (
+            page.view_id._get_cached_visibility() == 'password'
+            or page.view_id._handle_visibility(do_raise=False)
+        )
+
     @api.depends('menu_ids')
     def _compute_website_menu(self):
         website_menus = self.env['website'].search([]).menu_id
