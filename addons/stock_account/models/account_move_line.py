@@ -55,6 +55,15 @@ class AccountMoveLine(models.Model):
 
         cogs_qty = self._get_cogs_qty()
         if moves := self.cogs_move_ids:
+            returns = moves.filtered(lambda m: m.is_in and m.origin_returned_move_id)
+            cogs_lines = self.move_id.line_ids.filtered(lambda l: l.display_type == 'cogs' and l.cogs_origin_id == self)
+            if self.move_id.move_type == 'out_refund' and returns:
+                # a credit note only uses refunds
+                moves = returns
+            elif cogs_lines:
+                # an invoice ignores returns made after posting
+                posted_at = min(cogs_lines.mapped('create_date'))
+                moves -= returns.filtered(lambda m: m.date > posted_at)
             price_unit = moves._get_price_unit(include_consigned=True, product=self.product_id)
         else:
             if self.product_id.cost_method in ['standard', 'average']:
