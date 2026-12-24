@@ -162,6 +162,7 @@ class HrEmployee(models.Model):
 
     active = fields.Boolean('Active', related='resource_id.active', default=True, store=True, readonly=False)
     company_id = fields.Many2one('res.company', required=True, tracking=True)
+    version_company_id = fields.Many2one('res.company', compute='_compute_version_company_id', inverse='_inverse_version_company_id', groups="hr.group_hr_user")
     company_country_id = fields.Many2one('res.country', 'Company Country', related='company_id.country_id', readonly=True, groups="base.group_system,hr.group_hr_user")
     company_country_code = fields.Char(related='company_country_id.code', depends=['company_country_id'], readonly=True, groups="base.group_system,hr.group_hr_user", string='Company Country Code')
     parent_company_id = fields.Many2one(related="company_id.parent_id", groups="hr.group_hr_user", readonly=True)
@@ -652,6 +653,12 @@ class HrEmployee(models.Model):
         if self.department_id and self.job_id.department_id and self.job_id.department_id != self.department_id:
             self.job_id = False
 
+    @api.onchange('version_company_id')
+    def _onchange_version_company_id(self):
+        # the employee follows its current version
+        if self.version_company_id and self._origin.version_id == self._origin.current_version_id:
+            self.company_id = self.version_company_id
+
     @api.onchange('company_id')
     def _onchange_company_id_department_job(self):
         if self.company_id:
@@ -871,6 +878,18 @@ class HrEmployee(models.Model):
                     elif company_versions:
                         version = min(company_versions, key=lambda v: v.date_version)
             employee.version_id = version
+
+    @api.depends_context('version_id', 'allowed_company_ids')
+    @api.depends('version_id.company_id')
+    def _compute_version_company_id(self):
+        for employee in self:
+            employee.version_company_id = employee.version_id.company_id
+
+    def _inverse_version_company_id(self):
+        for employee in self:
+            if not employee.version_company_id:
+                raise ValidationError(self.env._("The company of an employee record can't be empty."))
+            employee._move_versions_to_company(employee.version_id, employee.version_company_id)
 
     @api.depends('version_ids.company_id')
     def _compute_version_company_ids(self):
@@ -2621,14 +2640,13 @@ class HrEmployee(models.Model):
                     'Additional Information: \n %(description)s',
                     description=vals.get('departure_description')))
         if 'company_id' in vals:
-            # without payslips, the employee is moved with all its versions (see hr.version._get_company_change_date);
+            # the next versions are moved too, not to bring the employee back to the old company once they start;
             # the company dependent values written with it take precedence on the reset ones
             vals = dict(vals)
             company = self.env['res.company'].browse(self._fields['company_id'].convert_to_cache(vals.pop('company_id'), self))
-            self._check_company_move(company)
-            for version in self.version_ids.filtered(lambda v: v.company_id != company):
-                version.write(version._get_company_change_values(company))
-            self._share_work_contact(company)
+            next_versions = self.version_ids.filtered(
+                lambda v: v.date_version > v.employee_id.current_version_id.date_version and not v._get_company_change_date())
+            self._move_versions_to_company(self.current_version_id | next_versions, company)
         # Only one write call for all the fields from hr.version
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
@@ -2749,10 +2767,10 @@ class HrEmployee(models.Model):
 
     def action_change_company(self, company_id):
         """Return the action moving the employee to the company ``company_id``, or ``False`` if the company can
-        directly be changed on the employee (with all its versions).
+        directly be changed on the displayed version (see :meth:`_move_versions_to_company`).
 
-        Called by the company field of the employee form when another company is selected: once versions are
-        covered by payslips (see :meth:`hr.version._get_company_change_date`), the employee can only be moved to
+        Called by the company field of the employee form when another company is selected: once the displayed
+        version is covered by payslips (see :meth:`hr.version._get_company_change_date`), the employee can only be moved to
         another company from an effective date after them (see :meth:`_move_to_company`). Single employee only.
 
         :param int company_id: the new company
@@ -2760,7 +2778,7 @@ class HrEmployee(models.Model):
         """
         self.ensure_one()
         self.check_access('write')
-        if not any(version._get_company_change_date() for version in self.version_ids):
+        if not self.version_id._get_company_change_date():
             return False
         return {
             'type': 'ir.actions.act_window',
@@ -2774,6 +2792,13 @@ class HrEmployee(models.Model):
                 'dialog_size': 'medium',
             },
         }
+
+    def _move_versions_to_company(self, versions, company):
+        """Move ``versions`` of the employees to ``company``, the other versions keep their company."""
+        self._check_company_move(company)
+        for version in versions.filtered(lambda v: v.company_id != company):
+            version.write(version._get_company_change_values(company))
+        self._share_work_contact(company)
 
     def _move_to_company(self, company, date):
         """Move the employee to ``company`` from ``date``.
