@@ -25,18 +25,18 @@ class AccountJournal(models.Model):
     def button_fetch_in_einvoices(self):
         # EXTENDS 'account'
         """ Fetches bills from Nilvera."""
-        self._check_api_key()
+        self._l10n_tr_check_api_key()
         super().button_fetch_in_einvoices()
         self.env['account.move']._cron_nilvera_get_new_einvoice_purchase_documents()
 
     def button_refresh_out_einvoices_status(self):
         # EXTENDS 'account'
-        self._check_api_key()
+        self._l10n_tr_check_api_key()
         super().button_refresh_out_einvoices_status()
         self.env['account.move']._cron_nilvera_get_invoice_status()
 
-    def _check_api_key(self):
-        if self.sudo().filtered(lambda j: not j.l10n_tr_nilvera_api_key):
+    def _l10n_tr_check_api_key(self):
+        if self.sudo().filtered(lambda j: j.company_id.country_code == 'TR' and not j.l10n_tr_nilvera_api_key):
             raise RedirectWarning(
                 _("Please configure your Nilvera API key"),
                 self.env.ref('account.action_account_config').id,
