@@ -1385,7 +1385,10 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         doc = self._fapiao(invoice)
         self.assertEqual([method for method, _args in self.client.calls].count('query_invoice'), 1)
         self.assertEqual((doc.pdf_url, doc.ofd_url), ('https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'))
-        self.assertEqual((invoice.l10n_cn_edi_pdf_url, invoice.l10n_cn_edi_ofd_url), ('https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'))
+        self.assertEqual(
+            [invoice.with_context(l10n_cn_edi_file=file).action_l10n_cn_edi_open_file()['url'] for file in ('xml', 'pdf', 'ofd')],
+            [f'/web/content/{doc.xml_id.id}?download=true', 'https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'],
+        )
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
         self.assertEqual(invoice.message_ids.mapped('body').count(invoice.message_ids[0].body), 1)
         issued = invoice.message_ids.filtered(lambda message: 'issued successfully' in message.body)

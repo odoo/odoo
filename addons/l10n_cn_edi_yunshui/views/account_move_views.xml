@@ -56,15 +56,29 @@
                         <group>
                             <field name="l10n_cn_edi_fapiao_no" readonly="l10n_cn_edi_state in ('sent', 'issued')"/>
                             <field name="l10n_cn_edi_fapiao_date" readonly="l10n_cn_edi_state in ('sent', 'issued')"/>
-                            <field name="l10n_cn_edi_state" widget="badge"
+                            <field name="l10n_cn_edi_state" widget="badge" readonly="1"
                                 invisible="move_type in ('in_invoice', 'in_refund')"
                                 decoration-success="l10n_cn_edi_state == 'issued'"
                                 decoration-warning="l10n_cn_edi_state in ('sent', 'waiting_login')"
                                 decoration-danger="l10n_cn_edi_state == 'failed'"/>
                         </group>
                         <group>
-                            <field name="l10n_cn_edi_pdf_url" widget="url" text="PDF" invisible="not l10n_cn_edi_pdf_url"/>
-                            <field name="l10n_cn_edi_ofd_url" widget="url" text="OFD" invisible="not l10n_cn_edi_ofd_url"/>
+                            <!-- Buttons: account_invoice_extract crashes when a url widget of this form gets the focus. -->
+                            <label for="l10n_cn_edi_xml_id" invisible="not l10n_cn_edi_xml_id"/>
+                            <button name="action_l10n_cn_edi_open_file" type="object" class="btn-link text-start p-0" invisible="not l10n_cn_edi_xml_id"
+                                context="{'l10n_cn_edi_file': 'xml'}">
+                                <field name="l10n_cn_edi_xml_id" options="{'no_open': True}"/>
+                            </button>
+                            <label for="l10n_cn_edi_pdf_url" invisible="not l10n_cn_edi_pdf_url"/>
+                            <button name="action_l10n_cn_edi_open_file" type="object" class="btn-link text-start p-0" invisible="not l10n_cn_edi_pdf_url"
+                                context="{'l10n_cn_edi_file': 'pdf'}">
+                                <field name="l10n_cn_edi_pdf_url"/>
+                            </button>
+                            <label for="l10n_cn_edi_ofd_url" invisible="not l10n_cn_edi_ofd_url"/>
+                            <button name="action_l10n_cn_edi_open_file" type="object" class="btn-link text-start p-0" invisible="not l10n_cn_edi_ofd_url"
+                                context="{'l10n_cn_edi_file': 'ofd'}">
+                                <field name="l10n_cn_edi_ofd_url"/>
+                            </button>
                         </group>
                     </group>
                     <group>

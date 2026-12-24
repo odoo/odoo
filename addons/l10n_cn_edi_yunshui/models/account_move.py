@@ -87,8 +87,9 @@ class AccountMove(models.Model):
     )
     l10n_cn_edi_fapiao_no = fields.Char(string="Fapiao No.", copy=False, index='btree_not_null')
     l10n_cn_edi_fapiao_date = fields.Datetime(string="Fapiao Date", copy=False)
-    l10n_cn_edi_pdf_url = fields.Char(string="Fapiao PDF", compute='_compute_l10n_cn_edi_file_urls')
-    l10n_cn_edi_ofd_url = fields.Char(string="Fapiao OFD", compute='_compute_l10n_cn_edi_file_urls')
+    l10n_cn_edi_xml_id = fields.Many2one(comodel_name='ir.attachment', string="Fapiao XML", compute='_compute_l10n_cn_edi_files')
+    l10n_cn_edi_pdf_url = fields.Char(string="Fapiao PDF", compute='_compute_l10n_cn_edi_files')
+    l10n_cn_edi_ofd_url = fields.Char(string="Fapiao OFD", compute='_compute_l10n_cn_edi_files')
     l10n_cn_edi_red_form_reason = fields.Selection(
         selection=RED_FORM_REASONS,
         string="Red Form Reason",
@@ -216,10 +217,14 @@ class AccountMove(models.Model):
             }
         return alerts
 
-    @api.depends('l10n_cn_edi_fapiao_no', 'l10n_cn_edi_document_ids.fapiao_no', 'l10n_cn_edi_document_ids.pdf_url', 'l10n_cn_edi_document_ids.ofd_url')
-    def _compute_l10n_cn_edi_file_urls(self):
+    @api.depends(
+        'l10n_cn_edi_fapiao_no', 'l10n_cn_edi_document_ids.fapiao_no',
+        'l10n_cn_edi_document_ids.xml_id', 'l10n_cn_edi_document_ids.pdf_url', 'l10n_cn_edi_document_ids.ofd_url',
+    )
+    def _compute_l10n_cn_edi_files(self):
         for move in self:
             document = move.l10n_cn_edi_document_ids.filtered(lambda doc: doc.fapiao_no and doc.fapiao_no == move.l10n_cn_edi_fapiao_no)[:1]
+            move.l10n_cn_edi_xml_id = document.xml_id
             move.l10n_cn_edi_pdf_url = document.pdf_url
             move.l10n_cn_edi_ofd_url = document.ofd_url
 
@@ -532,6 +537,15 @@ class AccountMove(models.Model):
             raise UserError(self.env._("The red form couldn't be revoked: %(error)s", error=e))
         doc.write({'state': 'cancelled', 'bureau_state': '08', 'error_message': self.env._("Revoked in Odoo.")})
         self.message_post(body=self.env._("Red form %(number)s revoked. You can now request a new one.", number=doc.red_form_number))
+
+    def action_l10n_cn_edi_open_file(self):
+        self.ensure_one()
+        urls = {
+            'xml': f'/web/content/{self.l10n_cn_edi_xml_id.id}?download=true',
+            'pdf': self.l10n_cn_edi_pdf_url,
+            'ofd': self.l10n_cn_edi_ofd_url,
+        }
+        return {'type': 'ir.actions.act_url', 'url': urls[self.env.context['l10n_cn_edi_file']], 'target': 'new'}
 
     def action_l10n_cn_edi_login(self):
         """Log the drawer back in to the tax bureau, then send this invoice again."""
