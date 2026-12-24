@@ -80,6 +80,10 @@ export class OptionsContainer extends BaseOptionComponent {
 
     /** @param {PointerEvent | FocusEvent} ev */
     updateOverlayPreview(ev) {
+        if (this.env.editor.isDestroyed) {
+            // The sidebar stays displayed until a new builder replaces it.
+            return;
+        }
         const shouldShow = this.rootRef()?.contains(ev.target);
         if (shouldShow === this.showingOverlayPreview) {
             return;

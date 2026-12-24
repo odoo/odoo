@@ -343,7 +343,7 @@ export class Builder extends Component {
     }
 
     switchTab(tab, { animated = false } = {}) {
-        if (this.state.activeTab === tab) {
+        if (this.state.activeTab === tab || this.editor.isDestroyed) {
             return;
         }
 
@@ -371,7 +371,7 @@ export class Builder extends Component {
     }
 
     completeTabSwitch() {
-        if (!this.state.pendingTab) {
+        if (!this.state.pendingTab || this.editor.isDestroyed) {
             return;
         }
         clearTimeout(this.tabTransitionFallbackTimeout);
@@ -381,10 +381,16 @@ export class Builder extends Component {
     }
 
     undo() {
+        if (this.editor.isDestroyed) {
+            return;
+        }
         this.editor.shared.operation.next(() => this.editor.shared.history.undo());
     }
 
     redo() {
+        if (this.editor.isDestroyed) {
+            return;
+        }
         this.editor.shared.operation.next(() => this.editor.shared.history.redo());
     }
 

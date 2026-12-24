@@ -1,6 +1,14 @@
 import { onMounted, onWillStart, xml } from "@odoo/owl";
 import { beforeEach, describe, expect, test } from "@odoo/hoot";
-import { advanceTime, animationFrame, click, press, queryOne, waitFor } from "@odoo/hoot-dom";
+import {
+    advanceTime,
+    animationFrame,
+    click,
+    hover,
+    press,
+    queryOne,
+    waitFor,
+} from "@odoo/hoot-dom";
 import { Builder } from "@html_builder/builder";
 import { Plugin } from "@html_editor/plugin";
 import { setSelection } from "@html_editor/../tests/_helpers/selection";
@@ -31,6 +39,7 @@ import {
     toggleMobilePreview,
 } from "./website_helpers";
 import { MainComponentsContainer } from "@web/core/main_components_container";
+import { WebsiteBuilder } from "@website/builder/website_builder";
 import { WebsiteBuilderClientAction } from "@website/client_actions/website_preview/website_builder_action";
 
 beforeEach(defineWebsiteModels);
@@ -272,6 +281,51 @@ test("Builder is disabled when reloading", async () => {
     expect(".o_website_builder_sidebar .o_builder_disabled").toHaveCount(0);
     await contains(".o_hb_snippets_tabs [data-name='blocks']").click();
     expect(".o_hb_snippets_tabs [data-name='blocks']").toHaveClass("active");
+});
+
+test("the editor is destroyed when its page is unloaded", async () => {
+    addBuilderOption({
+        selector: ".target",
+        template: xml`<BuilderButton classAction="'test'">Test</BuilderButton>`,
+    });
+    const { getEditor, waitSidebarUpdated } = await setupWebsiteBuilder(
+        `<section class="target">Section</section>`
+    );
+    await contains(":iframe .target").click();
+    await waitSidebarUpdated();
+    const editor = getEditor();
+    expect(editor.isDestroyed).toBe(false);
+    // Simulates the iframe being reloaded, before the new builder replaces
+    // the current one.
+    editor.document.defaultView.dispatchEvent(new Event("pagehide"));
+    expect(editor.isDestroyed).toBe(true);
+    // The previous sidebar is still displayed and must not use the editor.
+    await hover(".o_hb_options_container");
+    expect(".o_hb_options_container").toHaveCount(1);
+});
+
+test.tags("desktop");
+test("user actions are ignored once the editor is destroyed", async () => {
+    let builder;
+    patch(WebsiteBuilder.prototype, {
+        setup() {
+            super.setup();
+            builder = this;
+        },
+    });
+    const { getEditor } = await setupWebsiteBuilder(`<section>Section</section>`);
+    getEditor().document.defaultView.dispatchEvent(new Event("pagehide"));
+    // Undo, redo, discard, save and theme tab.
+    for (const hotkey of ["ctrl+z", "ctrl+y", "alt+j", "alt+s", "alt+3"]) {
+        await press(hotkey.split("+"));
+        await animationFrame();
+    }
+    expect(".o_hb_snippets_tabs [data-name='blocks']").toHaveClass("active");
+    // Leaving the page is not blocked.
+    const event = new Event("beforeunload", { cancelable: true });
+    builder.onBeforeUnload(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(await builder.onBeforeLeave()).toBe(true);
 });
 
 test.tags("desktop");
