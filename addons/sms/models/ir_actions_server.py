@@ -16,6 +16,7 @@ class IrActionsServer(models.Model):
         'sms.template', 'SMS Template',
         compute='_compute_sms_template_id',
         ondelete='set null', readonly=False, store=True,
+        precompute=True,
         ui_domain="[('model_id', '=', model_id)]",
     )
 
