@@ -129,11 +129,12 @@ class StockLandedCost(models.Model):
                 'line_ids': [],
                 'move_type': 'entry',
             }
-            for line in cost.valuation_adjustment_lines.filtered(lambda line: line.move_id):
-                product = line.move_id.product_id
-                # Products with manual inventory valuation are ignored because they do not need to create journal entries.
-                if product.valuation != "real_time":
-                    continue
+            # Landed costs only affect the value of AVCO and FIFO products.
+            valued_lines = cost.valuation_adjustment_lines.filtered(
+                lambda line: line.move_id.product_id.cost_method in ('fifo', 'average')
+            )
+            # Products with manual inventory valuation are ignored because they do not need to create journal entries.
+            for line in valued_lines.filtered(lambda line: line.move_id.product_id.valuation == 'real_time'):
                 move_vals['line_ids'] += line._create_accounting_entries(line.move_id.remaining_qty)
 
             # batch standard price computation avoid recompute quantity_svl at each iteration
@@ -157,8 +158,7 @@ class StockLandedCost(models.Model):
             if cost.account_move_id:
                 move._post()
             # This cost is already done but not yet part of the moves' value.
-            cost.valuation_adjustment_lines.move_id.with_context(
-                landed_cost_in_progress=cost.id)._set_value()
+            valued_lines.move_id.with_context(landed_cost_in_progress=cost.id)._set_value()
         return True
 
     def get_valuation_lines(self):
