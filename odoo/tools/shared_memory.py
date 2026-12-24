@@ -137,6 +137,12 @@ import threading
 import time
 from types import MappingProxyType
 
+#from .misc import human_size
+def human_size(s):
+    if isinstance(s, int):
+        s <<= 20
+    return str(s)
+
 try:
     import fcntl
 except ImportError:  # Windows: no fork, a single process
@@ -435,18 +441,9 @@ class SharedMemory:
         used = min(self.written.value - 1, self._ring_size)
         return (
             f"{alive} alive values in {self._slots} slots ({alive / self._slots:.1%}), "
-            f"ring {_human_size(used)}/{_human_size(self._ring_size)}"
+            f"ring {human_size(used) or '0 bytes'}/{human_size(self._ring_size)}"
         )
 
-
-def _human_size(size: int) -> str:
-    for unit in ('bytes', 'KB', 'MB'):
-        if size < 1024:
-            break
-        size /= 1024
-    else:
-        unit = 'GB'
-    return f"{size} {unit}" if unit == 'bytes' else f"{size:.1f} {unit}"
 
 #####################################################
 
