@@ -74,8 +74,11 @@ class SaleOrderLine(models.Model):
         if not lines_by_milestones:
             return delivered_qties
 
+        milestone_domain = [('sale_line_id', 'in', lines_by_milestones.ids), ('is_reached', '=', True)]
+        if self.env.context.get('accrual_entry_date'):
+            milestone_domain += [('reached_date', '<=', self.env.context['accrual_entry_date'])]
         project_milestone_read_group = self.env['project.milestone']._read_group(
-            [('sale_line_id', 'in', lines_by_milestones.ids), ('is_reached', '=', True)],
+            milestone_domain,
             ['sale_line_id'],
             ['quantity_percentage:sum'],
         )
