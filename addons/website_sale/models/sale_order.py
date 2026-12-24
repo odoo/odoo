@@ -278,18 +278,10 @@ class SaleOrder(models.Model):
             'linked_line_id': linked_line_id,
         }
 
-        # add no_variant attributes that were not received
-        for ptav in combination.filtered(
-            lambda ptav: ptav.attribute_id.create_variant == 'no_variant' and ptav not in received_no_variant_values
-        ):
-            no_variant_attribute_values.append({
-                'value': ptav.id,
-            })
-
-        if no_variant_attribute_values:
-            values['product_no_variant_attribute_value_ids'] = [
-                fields.Command.set([int(attribute['value']) for attribute in no_variant_attribute_values])
-            ]
+        # keep only the no_variant values of the resolved combination
+        no_variant_ptavs = combination - combination._without_no_variant_attributes()
+        if no_variant_ptavs:
+            values['product_no_variant_attribute_value_ids'] = [fields.Command.set(no_variant_ptavs.ids)]
 
         # add is_custom attribute values that were not received
         custom_values = product_custom_attribute_values or []

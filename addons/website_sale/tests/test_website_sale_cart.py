@@ -1,5 +1,6 @@
 # coding: utf-8
 
+import json
 from unittest.mock import patch
 
 from odoo.addons.base.tests.common import TransactionCaseWithUserPortal
@@ -118,6 +119,36 @@ class WebsiteSaleCart(TransactionCaseWithUserPortal):
             # Try processing payment with the old amount
             with self.assertRaises(UserError):
                 PaymentPortal().shop_payment_transaction(sale_order.id, sale_order.access_token, amount=old_amount)
+
+    def test_add_cart_variant_with_sibling_value_as_no_variant(self):
+        """Check that a value of a variant-creating attribute sent as a no-variant
+        value is not kept on the cart line."""
+        attribute = self.env['product.attribute'].create({
+            'name': 'Size',
+            'create_variant': 'always',
+            'value_ids': [Command.create({'name': 'BIG'}), Command.create({'name': 'SMALL'})],
+        })
+        template = self.env['product.template'].create({
+            'name': 'Shirt',
+            'website_published': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set(attribute.value_ids.ids)],
+            })],
+        })
+        big_ptav, small_ptav = template.attribute_line_ids.product_template_value_ids
+        big_variant = template._get_variant_for_combination(big_ptav)
+        website = self.website.with_user(self.public_user)
+        with MockRequest(big_variant.with_user(self.public_user).env, website=website):
+            self.WebsiteSaleController.cart_update_json(
+                product_id=big_variant.id,
+                add_qty=1,
+                no_variant_attribute_values=json.dumps([{'value': small_ptav.id}]),
+            )
+            sale_order = website.sale_get_order()
+        self.assertRecordValues(
+            sale_order.order_line, [{'product_no_variant_attribute_value_ids': []}]
+        )
 
     def test_update_cart_zero_qty(self):
         # Try to remove a product that has already been removed
