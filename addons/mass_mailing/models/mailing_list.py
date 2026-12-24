@@ -223,6 +223,8 @@ class MassMailingList(models.Model):
         # Then we create the Many2many relation between the destination list and the contacts
         # while avoiding to insert an existing email address (if the destination is in the source
         # for example)
+        # Contacts without email (NULL or '') are not duplicates of each other: each one is kept,
+        # and one already on the destination is not inserted again.
         self.ensure_one()
         # Put destination is sources lists if not already the case
         src_lists |= self
@@ -236,14 +238,14 @@ class MassMailingList(models.Model):
                     contact.id AS contact_id,
                     contact.email AS email,
                     list.id AS list_id,
-                    row_number() OVER (PARTITION BY email ORDER BY email) AS rn
+                    row_number() OVER (PARTITION BY email, CASE WHEN NULLIF(email, '') IS NULL THEN contact.id END ORDER BY email) AS rn
                 FROM
                     mailing_contact contact,
                     mailing_subscription contact_list_rel,
                     mailing_list list
                 WHERE contact.id=contact_list_rel.contact_id
                 AND COALESCE(contact_list_rel.opt_out,FALSE) = FALSE
-                AND contact.email_normalized NOT IN (select email from mail_blacklist where active = TRUE)
+                AND (contact.email_normalized IS NULL OR contact.email_normalized NOT IN (select email from mail_blacklist where active = TRUE))
                 AND list.id=contact_list_rel.list_id
                 AND list.id IN %s
                 AND NOT EXISTS
@@ -252,12 +254,19 @@ class MassMailingList(models.Model):
                     FROM
                         mailing_contact contact2,
                         mailing_subscription contact_list_rel2
-                    WHERE contact2.email = contact.email
+                    WHERE contact2.email = NULLIF(contact.email, '')
                     AND contact_list_rel2.contact_id = contact2.id
                     AND contact_list_rel2.list_id = %s
                     )
+                AND NOT EXISTS
+                    (
+                    SELECT 1
+                    FROM mailing_subscription contact_list_rel3
+                    WHERE contact_list_rel3.contact_id = contact.id
+                    AND contact_list_rel3.list_id = %s
+                    )
                 ) st
-            WHERE st.rn = 1;""", (self.id, tuple(src_lists.ids), self.id))
+            WHERE st.rn = 1;""", (self.id, tuple(src_lists.ids), self.id, self.id))
         self.env.invalidate_all()
         if archive:
             (src_lists - self).action_archive()
