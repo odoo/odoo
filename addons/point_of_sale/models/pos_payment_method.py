@@ -455,11 +455,11 @@ class PosPaymentMethod(models.Model):
     ##############################################################
     #                 Accounting related methods                 #
     ##############################################################
-    def _create_payment_line(self, session, amount, account=None, message=None, partner=None, foreign_currency=None, amount_currency=None):
+    def _create_payment_line(self, session, amount, account=None, message=None, partner=None, foreign_currency=None, amount_currency=None, extra_payment_vals=None):
         if self.type == 'cash':
             return self._create_cash_payment_line(session, amount, account, message, partner, foreign_currency, amount_currency)
         if self.type == 'bank':
-            return self._create_bank_payment_line(session, amount, account, message, partner, foreign_currency, amount_currency)
+            return self._create_bank_payment_line(session, amount, account, message, partner, foreign_currency, amount_currency, extra_payment_vals)
         if self.type == 'pay_later':
             return self._create_pay_later_payment_line(session, amount, account, message, partner, foreign_currency, amount_currency)
 
@@ -514,7 +514,7 @@ class PosPaymentMethod(models.Model):
             lambda line: line.account_id == session_account,
         )
 
-    def _create_bank_payment_line(self, session, amount, account=None, message=None, partner=None, foreign_currency=None, amount_currency=None):
+    def _create_bank_payment_line(self, session, amount, account=None, message=None, partner=None, foreign_currency=None, amount_currency=None, extra_payment_vals=None):
         self.ensure_one()
         outstanding_account = self.outstanding_account_id
         pm_account = self.receivable_account_id
@@ -538,6 +538,7 @@ class PosPaymentMethod(models.Model):
             'pos_session_id': session.id,
             'partner_id': partner.id if partner else None,
             'company_id': self.company_id.id,
+            **(extra_payment_vals or {}),
         }
 
         if foreign_currency and amount_currency:
