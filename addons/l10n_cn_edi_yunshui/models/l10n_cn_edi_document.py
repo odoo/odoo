@@ -83,6 +83,7 @@ class L10nCnEdiDocument(models.Model):
         copy=False,
         help="The content Odoo submitted to the provider, for reference.",
     )
+    sent_data_raw = fields.Binary(string="Sent Data File", related='sent_data_id.raw')
     fapiao_no = fields.Char(
         string="Fapiao No.",
         copy=False,
