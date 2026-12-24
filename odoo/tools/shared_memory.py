@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 r"""
-Memory shared by the processes of a prefork server, for the values of
-``api.ormcache`` in the caches listed by ``--shared-memory``.
+Memory shared by the processes of a prefork server: a cache of values by
+key, in an anonymous shared mapping.
 
 ::
 
@@ -28,12 +28,10 @@ Memory shared by the processes of a prefork server, for the values of
   ██▒▒▒▒██    ██▒▒▒▒██                                ██▒▒▒▒██    ██▒▒▒▒██
   ▓▓██████    ██████▓▓                                ▓▓██████    ██████▓▓
 
-One anonymous shared mapping per cache, created before forking the workers;
-``--shared-memory=templates:64,stable:8`` gives its size in MB, and the
-registry gives the part of the mapping taken by the hashtable, per cache (see
-``_REGISTRY_SHM_CACHES``): about 125 bytes of slots per value (3.9 slots of
-32 bytes), e.g. a third of the mapping for values of 250 bytes, 1% for values
-of 10 KB. The layout never changes::
+A :class:`SharedMemory` is a mapping of a given size, created before forking
+the workers. The hashtable takes a given part of it: about 125 bytes of
+slots per value (3.9 slots of 32 bytes), e.g. a third of the mapping for
+values of 250 bytes, 1% for values of 10 KB. The layout never changes::
 
     header:
     +---------+---------+-----------+
@@ -71,16 +69,16 @@ of 10 KB. The layout never changes::
     plus the secret (8 bytes). The key checks the start of the value
     (compared as bytes, before deserializing), the tail its end.
 
-.. note:: Possible optimization, for the space of the small values (e.g. the
-    cache ``stable``, where the key takes ~135 of the ~175 bytes of a
-    value): keep the key hash in the value instead of the serialized key:
+.. note:: Possible optimization, for the space of the small values (e.g.
+    values of ~175 bytes, of which the key takes ~135): keep the key hash
+    in the value instead of the serialized key:
     two keys with the same 160-bit BLAKE2b digest are not to be expected.
 
 The mapping is anonymous: only the server and its forked workers map it.
 The code evaluated by ``safe_eval`` (server actions, QWeb) can neither read
-it nor call ``get__`` / ``set__`` (names with ``__``): it only writes values
-through the ``ormcache`` methods, of which it may choose the content (e.g. a
-view arch, a translation).
+it nor call ``get__`` / ``set__`` (names with ``__``): it may only choose the
+content of some values written by the callers (e.g. a view arch, a
+translation).
 
 The secret is random, drawn before forking the workers, and kept in the
 memory of the processes, never in the shared memory. It makes the tail
@@ -261,7 +259,7 @@ class SharedMemory:
             raise ValueError(f"Shared memory size too small: {size}, needs 64k")
         if not 0 < hashtable_ratio < 1:
             raise ValueError(f"Shared memory hashtable ratio out of ]0, 1[: {hashtable_ratio}")
-        self.size = size  # from --shared-memory config
+        self.size = size  # the size of the mapping
         self.buffer = mmap.mmap(-1, size)  # anonymous and MAP_SHARED: inherited by the forked processes
         self.written = ctypes.c_uint64.from_buffer(self.buffer, WRITTEN)
         self.slots = ctypes.c_uint64.from_buffer(self.buffer, SLOTS)
