@@ -8,6 +8,15 @@ import { Dropdown } from "@web/core/dropdown/dropdown";
 export class InstallScopedApp extends Component {
     static template = "web.InstallScopedApp";
     static components = { Dropdown };
+    qrCodeSrc = `/report/barcode/?${new URLSearchParams({
+        barcode_type: "QR",
+        value: location.href,
+        width: 200,
+        height: 200,
+        quiet: 0,
+        barLevel: "H",
+    })}`;
+
     setup() {
         this.pwa = useService("pwa");
         this.state = proxy({ manifest: {}, showInstallUI: false });
