@@ -555,6 +555,17 @@ class ResPartner(models.Model):
             return check == int(num[8])
         return False
 
+    __check_vat_cn_re = re.compile(r'^[0-9A-HJ-NPQRTUWXY]{2}[0-9]{6}[0-9A-HJ-NPQRTUWXY]{10}$')
+
+    def check_vat_cn(self, vat):
+        """ China USCC validation. The first two characters can be letters ("G1" for example), which python-stdnum refuses.
+
+        See https://www.lookuptax.com/docs/tax-identification-number/china-tax-id-guide#the-first-two-characters--who-registered-the-organisation
+        """
+        uscc = stdnum.util.get_cc_module('cn', 'uscc')
+        vat = uscc.compact(vat)
+        return bool(self.__check_vat_cn_re.match(vat)) and vat[-1] == uscc.calc_check_digit(vat)
+
 
     def is_valid_ruc_ec(self, vat):
         if len(vat) in (10, 13) and vat.isdecimal():
