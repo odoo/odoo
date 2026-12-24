@@ -315,7 +315,12 @@ class GoogleSync(models.AbstractModel):
                     send_updates = self._context.get('send_updates', True) and not self._is_event_over()
                     google_service.google_service = google_service.google_service.with_context(send_updates=send_updates)
                     google_values = google_service.insert(values, token=token, timeout=timeout, need_video_call=self._need_video_call())
-                    self.with_context(dont_notify=True).write(self._get_post_sync_values(values, google_values))
+                    post_sync_values = self._get_post_sync_values(values, google_values)
+                    # The sender organizes the inserted event in Google: an event without organizer
+                    # would otherwise look organized by someone outside Odoo, see _is_google_synced_without_organizer.
+                    if self._name == 'calendar.event' and not self.user_id:
+                        post_sync_values['user_id'] = self.env.user.id
+                    self.with_context(dont_notify=True).write(post_sync_values)
                 except HTTPError as e:
                     if e.response.status_code in (400, 403):
                         self._google_error_handling(e)
