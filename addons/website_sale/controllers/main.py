@@ -238,6 +238,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             'displayExtraLink': True,
             'displayImage': True,
             'allowFuzzy': not post.get('noFuzzy'),
+            'rankByRelevance': not post.get('order'),
             'category': str(category.id) if category else None,
             'tags': tags,
             'min_price': min_price / conversion_rate,
