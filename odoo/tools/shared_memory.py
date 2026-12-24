@@ -303,24 +303,13 @@ class SharedMemory:
     # the 3 probes of a key, from its key hash
     _probes = staticmethod(PROBES.unpack_from)
 
-    def _check(self, entry: bytes, pos: int, key_bytes: bytes):
-        """ Return the value of a copied entry, wrapped in a tuple (the value
-        may be ``None``), or ``None``. """
-        if int.from_bytes(entry[-TAIL_SIZE:], 'little') != (pos + self.__tail_secret) & MASK:
-            return None  # its end overwritten, or not written at pos
-        if not entry.startswith(key_bytes):
-            return None  # another key with the same slot
-        try:
-            return (deserialize(memoryview(entry)[len(key_bytes):]),)
-        except Exception:  # noqa: BLE001
-            return None  # not a value
-
     def get__(self, key):
         """ Return the value of ``key``, or raise ``KeyError``. Raise
         ``TypeError`` if the key can not be shared. """
         buffer = self.buffer
         unpack_from = HASHTABLE_SLOT.unpack_from
         key_bytes, key_hash = self._hash(key)
+        key_length = len(key_bytes)
         slots, ring_size, ring_start = self._slots, self._ring_size, self._ring_start
 
         written = self.written.value
@@ -334,12 +323,18 @@ class SharedMemory:
             entry = buffer[at:at + length]
             if pos < self.written.value - ring_size:
                 continue  # overwritten during the copy
-            checked = self._check(entry, pos, key_bytes)
-            if checked is not None:
-                if pos < written - ring_size * REFRESH_RATIO:
-                    # LRU: the value is in use, write it again before it gets overwritten
-                    self._set__(key_hash, memoryview(entry)[:-TAIL_SIZE], pos)
-                return checked[0]
+            if int.from_bytes(entry[-TAIL_SIZE:], 'little') != (pos + self.__tail_secret) & MASK:
+                continue  # its end overwritten, or not written at pos
+            if not entry.startswith(key_bytes):
+                continue  # another key with the same slot
+            try:
+                value = deserialize(memoryview(entry)[key_length:])
+            except Exception:  # noqa: BLE001
+                continue  # not a value
+            if pos < written - ring_size * REFRESH_RATIO:
+                # LRU: the value is in use, write it again before it gets overwritten
+                self._set__(key_hash, memoryview(entry)[:-TAIL_SIZE], pos)
+            return value
         raise KeyError(key)
 
     def set__(self, key, value) -> None:
