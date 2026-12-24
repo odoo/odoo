@@ -8,6 +8,7 @@ from odoo.http import request, route
 from odoo.tools import SQL
 
 from odoo.addons.payment.controllers import portal as payment_portal
+from odoo.addons.sale.controllers import portal as sale_portal
 
 # TODO ANVFE part of payment routes ? /shop/payment ? express_checkout ?
 
@@ -63,9 +64,7 @@ class PaymentPortal(payment_portal.PaymentPortal):
             }
 
         currency = order_sudo.currency_id
-        remaining_amount = currency.round(
-            max(0, order_sudo.amount_to_pay - order_sudo.amount_paid)
-        )
+        remaining_amount = currency.round(max(0, order_sudo.amount_to_pay - order_sudo.amount_paid))
 
         self._validate_transaction_kwargs(kwargs)
         kwargs.update({
@@ -80,6 +79,11 @@ class PaymentPortal(payment_portal.PaymentPortal):
 
         if order_sudo._is_paid():
             raise UserError(self.env._("The cart has already been paid. Please refresh the page."))
+
+        payment_options_context = sale_portal.CustomerPortal._get_order_payment_options_context(
+            self, order_sudo, amount
+        )
+        self._check_payment_option(payment_options_context, **kwargs)
 
         if delay_token_charge := kwargs.get("flow") == "token":
             request.update_context(delay_token_charge=True)  # wait until after tx validation
