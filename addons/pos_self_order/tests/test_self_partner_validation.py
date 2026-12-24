@@ -180,3 +180,58 @@ class TestSelfPartnerValidationMobile(SelfPartnerValidationChecks, SelfOrderComm
 @odoo.tests.tagged("post_install", "-at_install")
 class TestSelfPartnerValidationKiosk(SelfPartnerValidationChecks, SelfOrderCommonTest):
     SELF_ORDERING_MODE = "kiosk"
+
+
+@odoo.tests.tagged("post_install", "-at_install")
+class TestSelfPartnerTableMate(SelfOrderCommonTest):
+    """Pay after meal: anyone with the table's QR code gets the table's draft orders
+    (/pos-self-order/get-user-data), but only the customer who proved the order is theirs
+    (its access token) gets its customer's signed id, a proof of identity."""
+
+    def setUp(self):
+        super().setUp()
+        self.pos_config.write({
+            "self_ordering_mode": "mobile",
+            "self_ordering_service_mode": "table",
+            "self_ordering_pay_after": "meal",
+        })
+        self.pos_config.with_user(self.pos_user).open_ui()
+        self.pos_config.current_session_id.set_opening_control(0, "")
+        self.customer = self.env["res.partner"].create({"name": "Table Customer"})
+        self.signed_customer = self.env["pos.order"]._get_signed_self_partner_id(self.pos_config, self.customer.id)
+        self.order = self.process_self_order(
+            [{"product": self.cola}], table=self.pos_table_1, partner_id=self.signed_customer,
+        )
+        self.assertEqual(self.order.partner_id, self.customer)
+
+    def _get_user_data(self, order_access_tokens):
+        return self.make_jsonrpc_request("/pos-self-order/get-user-data", {
+            "access_token": self.pos_config.access_token,
+            "order_access_tokens": order_access_tokens,
+            "table_identifier": self.pos_table_1.identifier,
+        })
+
+    def test_order_found_by_its_table_only_has_no_signed_partner(self):
+        result = self._get_user_data([])
+        self.assertEqual([(o["id"], o["partner_id"]) for o in result["pos.order"]], [(self.order.id, False)])
+        self.assertNotIn(self.signed_customer, json.dumps(result))
+
+    def test_order_found_by_its_access_token_has_its_signed_partner(self):
+        result = self._get_user_data([{"access_token": self.order.access_token}])
+        self.assertEqual([(o["id"], o["partner_id"]) for o in result["pos.order"]], [(self.order.id, self.signed_customer)])
+
+    def test_table_mate_updating_the_order_keeps_its_customer(self):
+        """The table mate sends the order back without its customer's signed id."""
+        order_data = self._create_order_data([{"product": self.fanta}], table=self.pos_table_1)
+        order_data["order"].update({"id": self.order.id, "uuid": self.order.uuid, "partner_id": False})
+        result = self.make_request_to_controller("/pos-self-order/process-order/mobile", order_data)
+        self.assertEqual(result["pos.order"][0]["id"], self.order.id)
+        self.assertEqual(self.order.partner_id, self.customer)
+        self.assertIn(self.fanta, self.order.lines.product_id)
+
+    def test_table_mate_cannot_set_an_unsigned_customer(self):
+        other = self.env["res.partner"].create({"name": "Someone Else"})
+        order_data = self._create_order_data([{"product": self.fanta}], table=self.pos_table_1)
+        order_data["order"].update({"id": self.order.id, "uuid": self.order.uuid, "partner_id": str(other.id)})
+        self.make_request_to_controller("/pos-self-order/process-order/mobile", order_data)
+        self.assertEqual(self.order.partner_id, self.customer)

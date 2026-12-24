@@ -396,4 +396,133 @@ describe("pos.order - loyalty", () => {
         order.setPricelist(models["product.pricelist"].get(1));
         expect(hasRewardLine()).toBe(true);
     });
+
+    test("a reward for a no_variant/custom attribute product carries the selected attributes onto the order line", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        deactivateAllProgramsExcept(store, [7]);
+
+        // Product 51 (Cake, Chocolate) has attribute line 4: attribute 11 "Customization" is
+        // no_variant and its only value (7, "Yes") is_custom.
+        const product = models["product.product"].get(51);
+        const customizationValue = models["product.template.attribute.value"].get(7);
+
+        // Reward 3 (program 7) costs 1 point; give it product 51 as its free product.
+        const reward = models["loyalty.reward"].get(3);
+        reward.update({ reward_product_id: product, reward_product_ids: [product] });
+
+        // Card 4 gives partner 1 exactly the 3 (>= 1 required) points program 7 needs.
+        store.setPartnerToCurrentOrder(models["res.partner"].get(1));
+
+        order.active_rewards = [
+            {
+                reward_id: reward.id,
+                attribute_value_ids: [customizationValue.id],
+                attribute_custom_values: { [customizationValue.id]: "Happy Birthday" },
+            },
+        ];
+        order.recomputeRewards();
+        await tick();
+
+        const rewardLine = order.getOrderlines().find((line) => line.is_reward_line);
+        expect(rewardLine).not.toBe(undefined);
+        expect(rewardLine.product_id.id).toBe(product.id);
+        expect(rewardLine.attribute_value_ids.map((v) => v.id)).toInclude(customizationValue.id);
+        expect(rewardLine.custom_attribute_value_ids.length).toBe(1);
+        expect(
+            rewardLine.custom_attribute_value_ids[0].custom_product_template_attribute_value_id.id
+        ).toBe(customizationValue.id);
+        expect(rewardLine.custom_attribute_value_ids[0].custom_value).toBe("Happy Birthday");
+    });
+
+    test("a multi-product reward saved with its product id is rebuilt on that product", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        deactivateAllProgramsExcept(store, [7]);
+
+        // Reward 3 (program 7) costs 1 point, card 4 gives partner 1 the 3 points it needs.
+        const defaultProduct = models["product.product"].get(5);
+        const chosenProduct = models["product.product"].get(6);
+        const reward = models["loyalty.reward"].get(3);
+        reward.update({
+            multi_product: true,
+            reward_product_id: defaultProduct,
+            reward_product_ids: [defaultProduct, chosenProduct],
+        });
+        store.setPartnerToCurrentOrder(models["res.partner"].get(1));
+
+        // As saved on the order (IndexedDB, server, another POS): a JSON id, not a record
+        order.active_rewards = [{ reward_id: reward.id, reward_product_id: chosenProduct.id }];
+        order.recomputeRewards();
+        await tick();
+
+        const rewardLine = order.getOrderlines().find((line) => line.is_reward_line);
+        expect(rewardLine?.product_id?.id).toBe(chosenProduct.id);
+    });
+
+    test("a free product reward without chosen attributes copies those of the same product ordered", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        const order = store.addNewOrder();
+        deactivateAllProgramsExcept(store, [7]);
+
+        // Product 51 (Cake, Chocolate) has the no_variant attribute value 7.
+        const product = models["product.product"].get(51);
+        const attributeValue = models["product.template.attribute.value"].get(7);
+        const reward = models["loyalty.reward"].get(3);
+        reward.update({ reward_product_id: product, reward_product_ids: [product] });
+        store.setPartnerToCurrentOrder(models["res.partner"].get(1));
+
+        const orderLine = await addProductLineToOrder(store, order, {
+            productId: 51,
+            templateId: product.product_tmpl_id.id,
+            attribute_value_ids: [attributeValue],
+        });
+        // As an automatically applied reward: no attribute chosen
+        order.active_rewards = [{ reward_id: reward.id }];
+        order.recomputeRewards();
+        await tick();
+
+        const rewardLine = order.getOrderlines().find((line) => line.is_reward_line);
+        expect(rewardLine.attribute_value_ids.map((value) => value.id)).toEqual(
+            orderLine.attribute_value_ids.map((value) => value.id)
+        );
+    });
+    test("a gift card paying the whole order brings it to 0 when rounded globally", async () => {
+        const store = await setupPosEnv();
+        const models = store.models;
+        deactivateAllProgramsExcept(store, [3]);
+        store.company.tax_calculation_rounding_method = "round_globally";
+        const order = store.addNewOrder();
+
+        // 9.25 with 10% off, 15% tax: untaxed 8.325, unrounded total 9.57375, rounded 9.58
+        await addProductLineToOrder(store, order, {
+            productId: 5,
+            templateId: 5,
+            price_unit: 9.25,
+            discount: 10,
+        });
+        expect(order.priceIncl).toBe(9.58);
+
+        // Gift card #3 holds 15 points of 50 each (reward #5)
+        const card = models["loyalty.card"].get(3);
+        order.active_payment_programs = [{ reward_id: 5, card_id: card.id }];
+        order.recomputeRewards();
+
+        // Sized on the rounded total (9.58), the card would move the rounding of the
+        // untaxed total (8.325 - 9.58 = -1.255 rounds to -1.26) and leave -0.01
+        const cardLine = order.getOrderlines().find((line) => line.card_id?.id === card.id);
+        expect(cardLine.price_unit).toBeCloseTo(-9.57375, { digits: 5 });
+        expect(cardLine.points_cost).toBe(0.19);
+        expect(order.priceIncl).toBe(0);
+
+        // A card paying part of the order pays its balance, the rest is paid otherwise
+        card.points = 0.1;
+        order.recomputeRewards();
+        const partialLine = order.getOrderlines().find((line) => line.card_id?.id === card.id);
+        expect(partialLine.price_unit).toBe(-5);
+        expect(partialLine.points_cost).toBe(0.1);
+    });
 });

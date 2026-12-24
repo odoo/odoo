@@ -133,7 +133,7 @@ export class LoyaltyReward extends models.ServerModel {
             all_discount_product_ids: [],
             is_global_discount: false,
             discount_max_amount: 0,
-            discount_line_product_id: 200,
+            discount_line_product_id: 300,
             reward_product_id: false,
             multi_product: false,
             reward_product_ids: [],
