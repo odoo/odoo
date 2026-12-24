@@ -6,7 +6,7 @@ from datetime import date
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import HOST, L10nCnEdiYunshuiTestCommon, MockYunshuiGateway
 from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
@@ -97,6 +97,19 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         self.assertEqual(doc.pdf_url, 'https://digi.51fapiao.cn/v/0')
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
         self.assertEqual(credit_note.state, 'posted')
+
+    def test_accounting_user_issues_a_red_fapiao(self):
+        self.company.l10n_cn_edi_yunshui_region_code = '4403'
+        user = new_test_user(self.env, 'accountant', 'account.group_account_user', company_id=self.company.id)
+        user.with_company(self.company).l10n_cn_edi_yunshui_username = 'accountant'
+        credit_note = self._credit_note(reason='01')
+        self.gateway.handlers[RED_FORM_ISSUE] = self._form('01', RED_NO)
+
+        credit_note.with_user(user).action_l10n_cn_edi_request_red_form()
+
+        self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_state': 'issued', 'l10n_cn_edi_fapiao_no': RED_NO}])
+        download = next(request for request in self.gateway.requests if request['interface_code'] == H5_DOWNLOAD)
+        self.assertEqual(download['inner']['dqbm'], '4403')
 
     def test_red_form_waits_for_the_buyer(self):
         credit_note = self._credit_note(reason='02')

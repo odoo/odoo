@@ -85,6 +85,7 @@ class YunshuiClient:
         self.identity_code = company_sudo.l10n_cn_edi_yunshui_identity_code or ''
         self.platform_code = company_sudo.l10n_cn_edi_yunshui_platform_code or ''
         self.gateway = company_sudo.l10n_cn_edi_yunshui_gateway or 'test'
+        self.region_code = company_sudo.l10n_cn_edi_yunshui_region_code
 
     def wait(self, seconds):
         time.sleep(seconds)
@@ -301,8 +302,8 @@ class YunshuiClient:
             'username': self.username,
             **extra_payload,
         }
-        if self.company.l10n_cn_edi_yunshui_region_code and 'dqbm' not in payload:
-            payload['dqbm'] = self.company.l10n_cn_edi_yunshui_region_code
+        if self.region_code and 'dqbm' not in payload:
+            payload['dqbm'] = self.region_code
         if step_name == 'login':
             if any(self._users().mapped('l10n_cn_edi_yunshui_relogin')):
                 payload['reloginflag'] = 'true'
@@ -391,7 +392,7 @@ class YunshuiClient:
             'kprq': issued_at.replace('-', '').replace(':', '').replace(' ', ''),
             'xsfnsrsbh': self.tax_no,
             'nsrsbh': self.tax_no,
-            'dqbm': self.company.l10n_cn_edi_yunshui_region_code,
+            'dqbm': self.region_code,
         }
         files = {}
         try:

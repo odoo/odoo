@@ -111,6 +111,18 @@ class TestYunshuiLogin(L10nCnEdiYunshuiTestCommon):
 
         self.assertEqual(self.env['l10n_cn_edi_yunshui.login'].browse(action['res_id']).step_code, '2')
 
+    def test_accounting_user_logs_in_from_an_invoice(self):
+        self.company.l10n_cn_edi_yunshui_region_code = '4403'
+        user = new_test_user(self.env, 'accountant', 'account.group_account_user', company_id=self.company.id)
+        user.with_company(self.company).l10n_cn_edi_yunshui_username = 'accountant'
+        self.gateway.handlers['ele.eleLogin'] = {'step_code': '1', 'message': '请选择验证方式'}
+
+        action = self._post_invoice().with_user(user).action_l10n_cn_edi_login()
+
+        self.assertEqual(action['res_model'], 'l10n_cn_edi_yunshui.login')
+        login = self.gateway.requests[-1]['inner']
+        self.assertEqual((login['username'], login['dqbm']), ('accountant', '4403'))
+
     def test_login_uses_region_code_when_configured(self):
         self.company.l10n_cn_edi_yunshui_region_code = '4403'
         calls = []
