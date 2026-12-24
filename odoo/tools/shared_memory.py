@@ -97,8 +97,8 @@ A lookup copies the value if the key hash matches, checks that ``written``
 did not pass it during the copy and its tail, unmarshals it and returns it
 only if its key is the one looked up; else it tries the next candidate.
 
-LRU: a value read out of the newest part of the ring (``pos < written -
-ring size * REFRESH_RATIO``) is written again at the head of the ring, so the
+LRU: a value read in the oldest part of the ring (``pos < written - ring
+size * (1 - REFRESH_RATIO)``) is written again at the head of the ring, so the
 values in use are not overwritten.
 
 The header values are integers of the mapping (``ctypes``), read with plain
@@ -168,7 +168,7 @@ assert SLOT_SIZE == 32, "slots must be aligned with memory"
 
 DEFAULT_HASHTABLE_RATIO = 0.05  # part of the mapping taken by the hashtable, without ratio given
 MAX_VALUE_RATIO = 10            # a value takes at most a tenth of the ring
-REFRESH_RATIO = 0.5             # a value read in the oldest half of the ring is written again
+REFRESH_RATIO = 0.2             # a value read in the oldest 20% of the ring is written again
 LOCK_TIMEOUT = 0.002            # s: a write waits at most that long for another writer, then gives up
 LOCK_RETRY = 0.00005            # s: between two attempts to take the lock
 
@@ -331,7 +331,7 @@ class SharedMemory:
                 value = deserialize(memoryview(entry)[key_length:])
             except Exception:  # noqa: BLE001
                 continue  # not a value
-            if pos < written - ring_size * REFRESH_RATIO:
+            if pos < written - ring_size * (1 - REFRESH_RATIO):
                 # LRU: the value is in use, write it again before it gets overwritten
                 self._set__(key_hash, memoryview(entry)[:-TAIL_SIZE], pos)
             return value

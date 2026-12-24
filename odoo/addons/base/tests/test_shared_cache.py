@@ -227,14 +227,14 @@ class TestSharedMemory(BaseCase):
         shm = SharedMemory(1 << 20)
         shm.set__(key('a'), b'value a')
         length = len(entry(key('a'), b'value a'))
-        self.assertEqual(shm.report(), f"1 alive values in 1638 slots (0.1%), ring {length} bytes/972.8 KB")
+        self.assertEqual(shm.report(), f"1 alive values in 1638 slots (0.1%), ring {length}.00 bytes/972.75 Kb")
         for i in range(2000):
             shm.set__(key(i), bytes(1000))
         alive = shm.alive_values()
-        with patch.object(shared_memory, 'REFRESH_RATIO', 1):  # the lookups do not write the old values again
+        with patch.object(shared_memory, 'REFRESH_RATIO', 0):  # the lookups do not write the old values again
             found = sum(get(shm, k) is not None for k in [key('a'), *map(key, range(2000))])
         self.assertEqual(alive, found, "the values that a lookup finds")
-        self.assertRegex(shm.report(), rf"^{alive} alive values in 1638 slots \(\d+\.\d%\), ring 972\.8 KB/972\.8 KB$")
+        self.assertRegex(shm.report(), rf"^{alive} alive values in 1638 slots \(\d+\.\d%\), ring 972\.75 Kb/972\.75 Kb$")
 
 
 def fork(function):
