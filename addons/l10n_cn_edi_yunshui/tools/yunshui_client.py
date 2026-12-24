@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from odoo import fields
 from odoo.exceptions import UserError
 
 from odoo.addons.l10n_cn_edi_yunshui.crypto import sm4_envelope
@@ -220,7 +221,7 @@ class YunshuiClient:
         )
         red_net = round(sum(float(line['je']) for line in lines), 2)
         red_tax = round(sum(float(line['se']) for line in lines), 2)
-        answer = self._h5(RED_FORM_ISSUE, {
+        payload = {
             **form,
             'lzfpqd_hm': form.get('lzfphm'),
             'xhf_nsrsbh': form.get('xsfnsrsbh'),
@@ -242,7 +243,10 @@ class YunshuiClient:
             'chyydm': document.red_form_reason,
             'chyy_dm': document.red_form_reason,
             'nsrsbh': self.tax_no,
-        })
+        }
+        document._l10n_cn_edi_attach_sent_data(payload)
+        document.sent_date = fields.Datetime.now()
+        answer = self._h5(RED_FORM_ISSUE, payload)
         return {**self._red_form_result(answer), 'amount_untaxed': red_net, 'amount_tax': red_tax}
 
     def query_red_form(self, document):

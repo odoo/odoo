@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import io
+import json
 import zipfile
 from base64 import b64encode
 from datetime import date
@@ -110,6 +111,19 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_state': 'issued', 'l10n_cn_edi_fapiao_no': RED_NO}])
         download = next(request for request in self.gateway.requests if request['interface_code'] == H5_DOWNLOAD)
         self.assertEqual(download['inner']['dqbm'], '4403')
+
+    def test_red_form_request_is_kept_even_when_refused(self):
+        credit_note = self._credit_note(reason='01')
+        self.gateway.handlers[RED_FORM_ISSUE] = {'code': 'N', 'message': '开具失败'}
+
+        credit_note.action_l10n_cn_edi_request_red_form()
+
+        doc = self._red_form(credit_note)
+        self.assertEqual(doc.state, 'failed')
+        self.assertTrue(doc.sent_date)
+        sent = json.loads(doc.sent_data_id.raw.content)
+        self.assertEqual((sent['chyydm'], sent['nsrsbh']), ('01', self.company.vat))
+        self.assertEqual(len(sent['hzqrxxmxlist']), 1)
 
     def test_red_form_waits_for_the_buyer(self):
         credit_note = self._credit_note(reason='02')
