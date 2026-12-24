@@ -14,7 +14,7 @@ import { getClosestSavableArea } from "@html_builder/utils/utils_css";
 
 export class SetupEditorPlugin extends Plugin {
     static id = "setup_editor_plugin";
-    static shared = shared(["getSavableAreas"]);
+    static shared = shared(["getSavableAreas", "isSavableElement"]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         clean_for_save_processors: this.cleanForSave.bind(this),

@@ -29,7 +29,6 @@
                 class="o_wsale_product_page"
                 t-att-data-has-available-uoms="has_available_uoms"
                 t-att-data-name="product.name"
-                t-scope-allowed-record-expressions="{'product': 'product.product'}"
             >
                 <div class="oe_structure oe_empty oe_structure_not_nearest" id="oe_structure_website_sale_product_1" data-editor-message.translate="Drag blocks here to add them on all products"/>
                 <section
@@ -498,6 +497,7 @@
     <template id="website_sale.product_title">
         <div
             t-attf-class="o_wsale_product_details_content_section o_wsale_product_details_content_section_title {{'mb-3' if not product.description_ecommerce else ''}}"
+            t-scope-allowed-record-expressions="{'product': 'product.template', 'website': 'website'}"
         >
             <section>
                 <h1

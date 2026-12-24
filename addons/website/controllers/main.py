@@ -2362,6 +2362,45 @@ class Website(Home):
         return files_data_by_bundle
 
     # ------------------------------------------------------
+    # Embedded fields
+    # ------------------------------------------------------
+
+    @http.route('/website/field/render', type='jsonrpc', auth='user', website=True)
+    def render_field(self, model, res_id, expression, default_value=None):
+        if not re.fullmatch(r'[a-zA-Z]\w*\.[a-zA-Z]\w*', expression):
+            raise UserError(_("Invalid field expression: %s", expression))
+        record_expression, field_name = expression.split('.')
+        record = request.env[model].browse(int(res_id)).exists()
+        if not record:
+            raise UserError(_("The record does not exist anymore."))
+        record.check_access('read')
+        field = record._fields.get(field_name)
+        if not field or not self._is_field_allowed_on_page(record, field):
+            raise UserError(_("This field cannot be added to the page: %s", field_name))
+
+        field_el = etree.Element('span', {'t-field': expression})
+        # The body of a `t-field` is rendered when the field is empty, and kept
+        # in `data-oe-default` so that it is saved back in the view. QWeb
+        # outputs it as markup: escape it to display the default value as text.
+        if default_value:
+            field_el.text = str(escape(default_value))
+        return request.env['ir.qweb'].with_context(inherit_branding=True, loco=True)._render(
+            field_el, {record_expression: record},
+        )
+
+    @http.route('/website/field/allowed_fields', type='jsonrpc', auth='user', website=True, replica=True)
+    def get_allowed_fields(self, model):
+        Model = request.env[model]
+        Model.check_access('read')
+        return [
+            name for name, field in Model._fields.items()
+            if self._is_field_allowed_on_page(Model, field)
+        ]
+
+    def _is_field_allowed_on_page(self, model, field):
+        return model.with_user(request.env.website.user_id).has_field_access(field, 'read')
+
+    # ------------------------------------------------------
     # Translations
     # ------------------------------------------------------
 
