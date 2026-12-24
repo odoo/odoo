@@ -19,7 +19,7 @@ class TestUpdateEmployeesCommon(BaseCommon):
 class TestUpdateEmployeesWithoutUser(TestUpdateEmployeesCommon):
 
     def test_count_employees(self):
-        company = self.env['res.company'].create({'name': 'OTHER COMPANY'})
+        company = self.add_company('base.test_company_template', {'name': 'OTHER COMPANY'})
         Employee = self.env['hr.employee']
         before = self._count()
         Employee.create({'name': 'No user', 'company_id': company.id})
