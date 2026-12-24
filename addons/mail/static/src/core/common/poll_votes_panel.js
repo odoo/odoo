@@ -2,7 +2,7 @@ import { TabHeader, TabPanel, Tabs } from "@mail/core/common/tabs";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { onExternalClick } from "@mail/utils/common/hooks";
 
-import { Component } from "@odoo/owl";
+import { Component, useEffect } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { useChildRef, useService } from "@web/core/utils/hooks";
@@ -22,6 +22,11 @@ export class PollVotesPanel extends Component {
         this.store = useService("mail.store");
         this.ui = useService("ui");
         this.tabsRef = useChildRef();
+        useEffect(() => {
+            if (!this.props.poll.exists()) {
+                this.props.close?.();
+            }
+        });
         onExternalClick(this.tabsRef, (ev) => {
             if (ev.target && !ev.target.closest(".modal-header")) {
                 this.props.close?.();
