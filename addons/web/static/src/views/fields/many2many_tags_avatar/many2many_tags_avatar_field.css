@@ -16,10 +16,6 @@
             border: none;
         }
     }
-
-    .dropdown-item-selected > a {
-        font-weight: bold !important;
-    }
 }
 
 .o_kanban_record, .o_activity_record  {
@@ -61,7 +57,7 @@
     .o-autocomplete--dropdown-menu {
         font-size: var(--o-bs-dropdown-font-size);
         .dropdown-item {
-            padding: var(--o-dropdown-vpadding) calc(var(--o-dropdown-hpadding) / 2);
+            padding: var(--o-dropdown-vpadding) var(--o-dropdown-hpadding);
         }
     }
     .o-autocomplete .o-autocomplete--input.o_input {

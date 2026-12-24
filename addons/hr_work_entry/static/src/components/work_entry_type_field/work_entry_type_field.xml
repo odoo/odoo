@@ -26,8 +26,7 @@
         </xpath>
         <xpath expr="//t[@t-set-slot='autoCompleteItem']" position="replace">
             <t t-set-slot="autoCompleteItem" t-slot-scope="autoCompleteItemScope">
-                <div class="o_avatar_many2x_autocomplete d-flex align-items-center"
-                     t-att-class="{ 'fw-bold': this.isSelected(autoCompleteItemScope.record) }">
+                <div class="o_avatar_many2x_autocomplete d-flex align-items-center">
                     <t t-call="hr_work_entry.WorkEntryType" data="autoCompleteItemScope.record" className="'me-1'" label="autoCompleteItemScope.label"/>
                 </div>
             </t>

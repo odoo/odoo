@@ -59,7 +59,7 @@
                         <t t-tag="option.unselectable ? 'span' : 'a'"
                             t-attf-id="{{this.props.id or 'autocomplete'}}_{{source_index}}_{{option_index}}"
                             class="dropdown-item ui-menu-item-wrapper text-truncate"
-                            t-att-class="{ 'o-navigable cursor-pointer': !option.unselectable }"
+                            t-att-class="{ 'o-navigable cursor-pointer': !option.unselectable, 'selected': option.isSelected?.() }"
                             t-att-role="!option.unselectable and 'option'"
                             t-att-data-option-id="option.id"
                         >
