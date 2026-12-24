@@ -41,7 +41,9 @@
                 <span class="vr my-2 mx-2 text-600"/>
             </t>
             <t t-if="this.model.metaData.mode !== 'pie'">
-                <div class="btn-group o_switcher" role="toolbar" aria-label="Sort graph" name="toggleOrderToolbar">
+                <div class="btn-group o_switcher" role="toolbar" aria-label="Sort graph" name="toggleOrderToolbar"
+                     t-att-class="{ o_switcher_no_selection: !this.model.metaData.order }"
+                >
                     <button class="oi btn btn-secondary o_graph_button o_sort_desc" data-icon="south" data-tooltip="Descending" aria-label="Descending"
                             t-on-click="() => this.toggleOrder('DESC')"
                             t-att-class="{ active: this.model.metaData.order === 'DESC' }"
