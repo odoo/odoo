@@ -1,3 +1,15 @@
+@keyframes o_hb_sliding_panel_anim_show {
+    from {
+        transform: translate(100%);
+    }
+}
+
+@keyframes o_hb_sliding_panel_anim_hide {
+    to {
+        transform: translate(100%);
+    }
+}
+
 .o_hb_sliding_panel {
     background-color: var(--o-we-bg-darker);
     z-index: 10;
@@ -28,17 +40,6 @@
         .o_hb_sliding_panel_content, .o_hb_sliding_panel_header {
             background-color: var(--o-we-bg-darker);
         }
-    }
-    
-    @keyframes o_hb_sliding_panel_anim_show {
-        from {
-            transform: translate(100%);
-        } 
-    }
-    @keyframes o_hb_sliding_panel_anim_hide {
-        to {
-            transform: translate(100%);
-        } 
     }
 
     animation: 0.2s ease-in-out;
