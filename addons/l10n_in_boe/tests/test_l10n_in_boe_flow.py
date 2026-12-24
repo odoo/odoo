@@ -74,7 +74,7 @@ class TestL10nInBoeWizard(L10nInTestInvoicingCommon):
         # Apply Custom Duty
         wizard.line_ids[:1].write({
             'custom_duty': 500.0,
-            'tax_ids': [Command.set(self.igst_sale_18.ids)],
+            'tax_ids': [Command.set(self.igst_purchase_18.ids)],
         })
         action = wizard.action_on_submit_boe()
 
@@ -85,7 +85,7 @@ class TestL10nInBoeWizard(L10nInTestInvoicingCommon):
         self.assertRecordValues(boe_bill.invoice_line_ids, [
             {
                 'product_id': custom_duty_id,
-                'tax_ids': self.igst_sale_18.ids,
+                'tax_ids': self.igst_purchase_18.ids,
                 'price_unit': 2500.0,
                 'quantity': 1,
                 'price_total': 2950.0,

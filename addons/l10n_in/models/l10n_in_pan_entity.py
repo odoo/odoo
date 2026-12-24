@@ -17,7 +17,7 @@ class L10nInPanEntity(models.Model):
         ('f', 'Firms'),
         ('g', 'Government'),
         ('h', 'Hindu Undivided Family'),
-        ('j', 'Artificial Judicial Person'),
+        ('j', 'Artificial Juridical Person'),
         ('l', 'Local Authority'),
         ('p', 'Individual'),
         ('t', 'Association of Persons for a Trust'),
@@ -82,8 +82,4 @@ class L10nInPanEntity(models.Model):
     @api.depends('name')
     def _compute_type(self):
         for record in self:
-            if record.name:
-                if pan.is_valid(record.name):
-                    record.type = record.name[3].lower()
-                else:
-                    record.type = False
+            record.type = pan.is_valid(record.name) and record.name[3].lower()

@@ -1,4 +1,3 @@
-import logging
 import copy
 import re
 
@@ -21,7 +20,6 @@ EDI_CANCEL_REASON = {
 # GSTR sections of the supplies for which the recipient raises a self invoice under RCM,
 # and of the credit and debit notes on them
 SELF_INVOICE_GSTR_SECTIONS = ('purchase_b2c_rcm', 'purchase_cdnur_rcm', 'purchase_imp_services')
-_logger = logging.getLogger(__name__)
 
 
 class AccountMove(models.Model):
@@ -68,14 +66,9 @@ class AccountMove(models.Model):
     l10n_in_journal_type = fields.Selection(string="Journal Type", related='journal_id.type')
     l10n_in_warning = fields.Json(compute="_compute_l10n_in_warning")
     l10n_in_is_gst_registered_enabled = fields.Boolean(compute="_compute_l10n_in_is_gst_registered_enabled")
-    l10n_in_tds_deduction = fields.Selection(related='commercial_partner_id.l10n_in_pan_entity_id.tds_deduction', string="TDS Deduction")
 
     # self - invoice related field
     l10n_in_is_self_invoice = fields.Boolean(related='journal_id.l10n_in_self_invoice')
-
-    # withholding related fields
-    l10n_in_tds_feature_enabled = fields.Boolean(related='company_id.l10n_in_tds_feature')
-    l10n_in_tcs_feature_enabled = fields.Boolean(related='company_id.l10n_in_tcs_feature')
 
     # gstin_status related field
     l10n_in_partner_gstin_status = fields.Boolean(
@@ -136,6 +129,7 @@ class AccountMove(models.Model):
 
     @api.depends('l10n_in_state_id', 'l10n_in_gst_treatment')
     def _compute_fiscal_position_id(self):
+        """ Choose the GST fiscal position based on the Place of Supply instead of the partner address. """
         foreign_country = self.env['res.country'].new({'name': 'Not India', 'code': '!!'})
         foreign_state = self.env['res.country.state'].new({'country_id': foreign_country})
 
@@ -193,6 +187,7 @@ class AccountMove(models.Model):
 
     @api.onchange('name')
     def _onchange_name_warning(self):
+        """ Warn when the invoice number does not follow GST Rule 46(b). """
         if (
             self.country_code == 'IN'
             and self.company_id.l10n_in_gst_registration_type
@@ -214,7 +209,6 @@ class AccountMove(models.Model):
         'company_id.l10n_in_hsn_code_digit',
         'invoice_line_ids.tax_ids',
         'commercial_partner_id.l10n_in_pan_entity_id',
-        'invoice_line_ids.price_total',
         'l10n_in_is_self_invoice',
         'invoice_line_ids.l10n_in_gstr_section',
     )
@@ -308,13 +302,7 @@ class AccountMove(models.Model):
                 and move.state == 'posted'
                 and move.move_type != 'entry'
                 and move.payment_state not in ['paid', 'reversed']
-                and move.l10n_in_gst_treatment in [
-                    'regular',
-                    'composition',
-                    'special_economic_zone',
-                    'deemed_export',
-                    'uin_holders'
-                ]
+                and move.l10n_in_gst_treatment in self._l10n_in_get_b2b_gst_treatments()
             )
 
     @api.depends('partner_id')
@@ -422,13 +410,14 @@ class AccountMove(models.Model):
         return self.with_company(self.company_id).partner_id.action_l10n_in_verify_gstin_status()
 
     def _get_name_invoice_report(self):
+        """ Use the GST invoice layout for Indian moves. """
         self.ensure_one()
         if self.country_code == 'IN':
             return 'l10n_in.l10n_in_report_invoice_document_inherit'
         return super()._get_name_invoice_report()
 
     def _post(self, soft=True):
-        """Use journal type to define document type because not miss state in any entry including POS entry"""
+        """ Validate mandatory GST data and store the partner GSTIN on Indian sale documents. """
         posted = super()._post(soft)
         gst_treatment_name_mapping = {k: v for k, v in
                              self._fields['l10n_in_gst_treatment']._description_selection(self.env)}
@@ -449,12 +438,7 @@ class AccountMove(models.Model):
             move.l10n_in_gstin = move.partner_id.vat
             if (
                 not move.l10n_in_gstin
-                and move.l10n_in_gst_treatment in [
-                    'regular',
-                    'composition',
-                    'special_economic_zone',
-                    'deemed_export'
-                ]
+                and move.l10n_in_gst_treatment in self._l10n_in_get_b2b_gst_treatments()
             ):
                 raise ValidationError(_(
                     "Partner %(partner_name)s (%(partner_id)s) GSTIN is required under GST Treatment %(name)s",
@@ -471,6 +455,7 @@ class AccountMove(models.Model):
         return False
 
     def _generate_qr_code(self, silent_errors=False):
+        """ Print a UPI payment QR code when the company has a UPI ID. """
         self.ensure_one()
         if (
             self.company_id.l10n_in_upi_id
@@ -509,8 +494,9 @@ class AccountMove(models.Model):
         return False
 
     # ------Utils------
-    @api.model
     def _l10n_in_prepare_tax_details(self):
+        self.ensure_one()
+
         def l10n_in_grouping_key_generator(base_line, tax_data):
             invl = base_line['record']
             tax = tax_data['tax']
@@ -612,6 +598,7 @@ class AccountMove(models.Model):
         )
 
     def _get_sync_stack(self, container):
+        """ Recompute the GSTR section of the lines after they are synchronized. """
         stack, update_containers = super()._get_sync_stack(container)
         if all(move.country_code != 'IN' for move in self):
             return stack, update_containers
@@ -628,6 +615,7 @@ class AccountMove(models.Model):
         moves.line_ids._set_l10n_in_gstr_section(tax_tags_dict)
 
     def _get_base_document_title(self):
+        """ Use the GST document titles (Tax Invoice, Bill of Supply, etc.). """
         self.ensure_one()
 
         if (
