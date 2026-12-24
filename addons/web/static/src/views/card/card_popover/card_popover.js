@@ -129,34 +129,30 @@ export class CardPopover extends Component {
     }
 
     /**
-     * Builds the "card" view arch used to render the CardPopoverCard,
-     * merging the templates/fields declared inline in the `popover` prop
-     * with those of an optional `card_id` view, and falling back on
-     * `getDefaultPopoverBody`/`getDefaultPopoverHeader` when nothing was
-     * provided.
+     * Builds the card shown in the popover: the `card_id` card if it is set,
+     * otherwise what is written in <popover>. When no body or header is
+     * given, a default one is used.
      *
      * @returns {Promise<{xmlDoc: Element, fields: Object, displayDefaultFooter: boolean}>}
      */
     async buildCardPopover() {
         const popoverNode = this.props.popoverNode.cloneNode(true);
         const cardId = parseInt(popoverNode.getAttribute("card_id"), 10) || false;
-        const popoverInfo = extractTemplatesAndFields(popoverNode);
         let allFields = this.props.fields;
-        let fieldNames = popoverInfo.fields;
-        let templates = popoverInfo.templates;
-
-        // load the card if cardId is set and no popover-body is defined
-        if (cardId && !(BODY_ATTRIBUTE in templates)) {
+        let cardNode = popoverNode;
+        if (cardId) {
+            // ignore what is written in <popover>, use the card_id card
             const { fields, views } = await this.viewService.loadViews({
                 resModel: this.props.resModel,
                 views: [[cardId, "card"]],
                 context: this.props.context,
             });
             allFields = { ...fields, ...allFields };
-            const cardInfo = extractTemplatesAndFields(parseXML(views.card.arch));
-            templates = { ...cardInfo.templates, ...templates };
-            fieldNames = unique(fieldNames.concat(cardInfo.fields));
+            cardNode = parseXML(views.card.arch);
         }
+        const cardInfo = extractTemplatesAndFields(cardNode);
+        const fieldNames = unique(cardInfo.fields);
+        const templates = cardInfo.templates;
 
         // the Card component expects the main template to be named "card"
         if (BODY_ATTRIBUTE in templates) {

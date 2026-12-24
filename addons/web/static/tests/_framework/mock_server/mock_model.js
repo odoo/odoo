@@ -446,12 +446,12 @@ function getView(model, args, kwargs) {
         }
     }
     const [arch, viewId] = findView(model, viewType, requestViewId);
-    // Inline the card view if the root element references one via the 'card_id' attribute
+    // Same as the server: if card_id is set, show that card instead of the inline card.
     const doc = domParser.parseFromString(arch, "text/xml").documentElement;
     const cardId = doc.getAttribute("card_id");
     if (cardId) {
         const [cardArch] = findView(model, "card", Number.parseInt(cardId, 10));
-        doc.removeAttribute("card");
+        doc.querySelectorAll(":scope > :is(card, templates)").forEach((node) => node.remove());
         doc.appendChild(domParser.parseFromString(cardArch, "text/xml").documentElement);
     }
     const view = parseView(model, { arch: doc });
