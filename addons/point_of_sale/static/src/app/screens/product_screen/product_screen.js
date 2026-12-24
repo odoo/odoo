@@ -41,6 +41,7 @@ import { OptionalProductPopup } from "@point_of_sale/app/components/popups/optio
 import { useRouterParamsChecker } from "@point_of_sale/app/hooks/pos_router_hook";
 import { debounce } from "@web/core/utils/timing";
 import { useSortable } from "@web/core/utils/sortable_owl";
+import { computeNewSequences } from "@point_of_sale/utils";
 import { localization } from "@web/core/l10n/localization";
 
 const { DateTime } = luxon;
@@ -164,37 +165,28 @@ export class ProductScreen extends Component {
         if (isNaN(elementId)) {
             return;
         }
-        let currentSeq = 0;
-        while (previous) {
-            if (previous.dataset.pos_sequence) {
-                currentSeq = Number(previous.dataset.pos_sequence) + 1;
-                break;
-            }
+        while (previous && !previous.dataset.pos_sequence) {
             previous = previous.previousElementSibling;
         }
-        if (!currentSeq) {
-            currentSeq = 1;
-        }
 
-        const sequenceById = { [elementId]: currentSeq };
-
+        const elements = [element];
         while (next) {
-            if (next == element) {
-                next = next.nextElementSibling;
-                if (!next) {
-                    break;
-                }
-            }
-            const nextSeq = Number(next.dataset.pos_sequence);
-            if (nextSeq > currentSeq) {
-                break;
-            }
-            currentSeq += 1;
-            const nextId = Number(next.dataset.productId);
-            if (!isNaN(nextId)) {
-                sequenceById[nextId] = currentSeq;
+            if (next !== element) {
+                elements.push(next);
             }
             next = next.nextElementSibling;
+        }
+
+        const sequences = computeNewSequences(
+            Number(previous?.dataset.pos_sequence ?? 0),
+            elements.slice(1).map((el) => Number(el.dataset.pos_sequence))
+        );
+        const sequenceById = {};
+        for (const [index, sequence] of sequences.entries()) {
+            const id = Number(elements[index].dataset.productId);
+            if (!isNaN(id)) {
+                sequenceById[id] = sequence;
+            }
         }
 
         // Force a rerender on the screen
