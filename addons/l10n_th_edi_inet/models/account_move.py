@@ -44,12 +44,19 @@ class AccountMove(models.Model):
     l10n_th_edi_other_reason = fields.Char(string="Other Reason", copy=False)
     l10n_th_edi_available_reasons = fields.Json(compute='_compute_l10n_th_edi_available_reasons')
 
-    @api.depends('l10n_th_edi_state', 'l10n_th_tax_invoice_ids.l10n_th_edi_state')
+    @api.depends(
+        'l10n_th_edi_state', 'l10n_th_edi_rd_state',
+        'l10n_th_tax_invoice_ids.l10n_th_edi_state', 'l10n_th_tax_invoice_ids.l10n_th_edi_rd_state',
+    )
     def _compute_show_reset_to_draft_button(self):
         # EXTENDS 'account'
         super()._compute_show_reset_to_draft_button()
         for move in self:
-            if {move.l10n_th_edi_state, *move.l10n_th_tax_invoice_ids.mapped('l10n_th_edi_state')} & {'processing', 'signed', 'unknown'}:
+            # A document the RD rejected stays locked, even when INET then refuses to sign it again.
+            if any(
+                document.l10n_th_edi_state in ('processing', 'signed', 'unknown') or document.l10n_th_edi_rd_state == 'failed'
+                for document in (move, *move.l10n_th_tax_invoice_ids)
+            ):
                 move.show_reset_to_draft_button = False
 
     @api.depends('invoice_line_ids.product_id')

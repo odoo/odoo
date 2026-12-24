@@ -89,7 +89,7 @@ class L10nThEdiDocument(models.AbstractModel):
         company = self.company_id
         partner = document_values['partner']
         errors = []
-        if self.l10n_th_edi_state == 'signed':
+        if self.l10n_th_edi_state == 'signed' and self.l10n_th_edi_rd_state != 'failed':
             errors.append(self.env._("e-Tax document %s is already signed.", document_values['number']))
         if not tin.is_valid(company.vat or ''):
             errors.append(self.env._("The tax ID of %s must have 13 digits with a valid check digit.", company.display_name))
@@ -388,6 +388,9 @@ class L10nThEdiDocument(models.AbstractModel):
     def _l10n_th_edi_save_signed_files(self, xml_content, pdf_content, document_values):
         move = document_values['move']
         file_name = self._l10n_th_edi_get_file_name(document_values)
+        # Only a document the RD rejected is signed again.
+        for rejected_file in self.l10n_th_edi_xml_file_id | self.l10n_th_edi_pdf_file_id:
+            rejected_file.name = f'{rejected_file.name} (rejected)'
         xml_file, pdf_file = self.env['ir.attachment'].create([
             {
                 'name': f'{file_name}.{extension}',

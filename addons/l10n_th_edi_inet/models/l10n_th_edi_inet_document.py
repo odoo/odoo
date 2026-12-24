@@ -63,7 +63,8 @@ class L10nThEdiInetDocument(models.AbstractModel):
             },
         )
         if error:
-            self.write({'l10n_th_edi_state': 'unknown', 'l10n_th_edi_error': error})
+            # A document sent again after an RD rejection still has the code of the rejected transaction.
+            self.write({'l10n_th_edi_state': 'unknown', 'l10n_th_edi_error': error, 'l10n_th_edi_inet_transaction_code': False})
         else:
             self.l10n_th_edi_inet_transaction_code = response.get('status') != 'ER' and response.get('transactionCode')
             self._l10n_th_edi_inet_process_response(response, document_values)
@@ -98,6 +99,12 @@ class L10nThEdiInetDocument(models.AbstractModel):
             if response.get('totalRecord'):
                 # One pair of links per document found with that number.
                 response = {**response, 'xmlURL': response['xmlURL'][0], 'pdfURL': response['pdfURL'][0]}
+                # INET still holds the document the RD rejected: finding only that one means the new one never arrived.
+                rejected_file = self.l10n_th_edi_xml_file_id
+                if rejected_file:
+                    xml_content, error = download_inet_file(self.env, response['xmlURL'])
+                    if xml_content == rejected_file.raw.content:
+                        return False
         if error:
             self.l10n_th_edi_error = error
             return True

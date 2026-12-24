@@ -10,7 +10,7 @@
                         type="object"
                         string="Send to INET"
                         groups="account.group_account_invoice"
-                        invisible="state != 'posted' or l10n_th_edi_state not in ('ready_to_send', 'error', 'processing', 'unknown')"/>
+                        invisible="state != 'posted' or l10n_th_edi_state not in ('ready_to_send', 'error', 'processing', 'unknown') and l10n_th_edi_rd_state != 'failed'"/>
                 <button name="action_l10n_th_edi_inet_update_rd_state"
                         type="object"
                         string="Update RD Status"
@@ -29,16 +29,16 @@
                                    widget="filterable_selection"
                                    options="{'whitelist_fname': 'l10n_th_edi_available_reasons'}"
                                    invisible="move_type != 'out_refund'"
-                                   readonly="l10n_th_edi_state in ('processing', 'signed', 'unknown')"/>
+                                   readonly="l10n_th_edi_state in ('processing', 'unknown') or l10n_th_edi_state == 'signed' and l10n_th_edi_rd_state != 'failed'"/>
                             <field name="l10n_th_edi_debit_note_reason"
                                    widget="filterable_selection"
                                    options="{'whitelist_fname': 'l10n_th_edi_available_reasons'}"
                                    invisible="not debit_origin_id"
-                                   readonly="l10n_th_edi_state in ('processing', 'signed', 'unknown')"/>
+                                   readonly="l10n_th_edi_state in ('processing', 'unknown') or l10n_th_edi_state == 'signed' and l10n_th_edi_rd_state != 'failed'"/>
                             <field name="l10n_th_edi_other_reason"
                                    invisible="l10n_th_edi_credit_note_reason not in ('CDNG99', 'CDNS99') and l10n_th_edi_debit_note_reason not in ('DBNG99', 'DBNS99')"
                                    required="l10n_th_edi_credit_note_reason in ('CDNG99', 'CDNS99') or l10n_th_edi_debit_note_reason in ('DBNG99', 'DBNS99')"
-                                   readonly="l10n_th_edi_state in ('processing', 'signed', 'unknown')"/>
+                                   readonly="l10n_th_edi_state in ('processing', 'unknown') or l10n_th_edi_state == 'signed' and l10n_th_edi_rd_state != 'failed'"/>
                         </group>
                         <group>
                             <field name="l10n_th_edi_state"/>
@@ -68,7 +68,7 @@
                         string="Send to INET"
                         class="btn-link"
                         groups="account.group_account_invoice"
-                        invisible="state != 'posted' or l10n_th_edi_state not in ('ready_to_send', 'error', 'processing', 'unknown')"/>
+                        invisible="state != 'posted' or l10n_th_edi_state not in ('ready_to_send', 'error', 'processing', 'unknown') and l10n_th_edi_rd_state != 'failed'"/>
                 <button name="action_l10n_th_edi_inet_update_rd_state"
                         type="object"
                         string="Update RD Status"

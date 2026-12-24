@@ -14,7 +14,10 @@ class AccountMoveSend(models.AbstractModel):
         return [
             document
             for document in (move, *move.l10n_th_tax_invoice_ids)
-            if document.state == 'posted' and document.l10n_th_edi_state in ('ready_to_send', 'error', 'processing', 'unknown')
+            if document.state == 'posted' and (
+                document.l10n_th_edi_state in ('ready_to_send', 'error', 'processing', 'unknown')
+                or document.l10n_th_edi_rd_state == 'failed'
+            )
         ]
 
     @api.model
