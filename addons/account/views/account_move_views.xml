@@ -742,18 +742,19 @@
                                     or payment_state not in ('not_paid', 'partial', 'in_payment')
                                     or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')
                                     or invoice_has_outstanding
+                                    or (payment_state == 'in_payment' and amount_residual == 0)
                                 )"
                                 context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
                                 string="Pay" data-hotkey="g"
                                 groups="account.group_account_invoice"/>
-                        <!-- Register Payment (only invoices / receipts, with outstanding payments) -->
+                        <!-- Register Payment (only invoices / receipts, with outstanding payments or in payment with nothing left to pay) -->
                         <button name="action_register_payment" id="account_invoice_payment_secondary_btn"
                                 type="object"
                                 invisible="(
                                     state != 'posted'
                                     or payment_state not in ('not_paid', 'partial', 'in_payment')
                                     or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')
-                                    or not invoice_has_outstanding
+                                    or (not invoice_has_outstanding and (payment_state != 'in_payment' or amount_residual != 0))
                                 )"
                                 context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"
                                 string="Pay" data-hotkey="g"
@@ -900,7 +901,7 @@
                                 invisible="payment_state != 'paid' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')"/>
                         <widget name="web_ribbon" title="In Payment"
                                 invisible="payment_state != 'in_payment' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')"/>
-                        <widget name="web_ribbon" title="Partial"
+                        <widget name="web_ribbon" title="Partially Paid"
                                 invisible="payment_state != 'partial' or move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt')"/>
                         <widget name="web_ribbon" title="Reversed"
                                 bg_color="text-bg-danger"
