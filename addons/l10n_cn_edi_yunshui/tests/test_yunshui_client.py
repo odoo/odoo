@@ -220,7 +220,7 @@ class TestYunshuiClient(L10nCnEdiYunshuiTestCommon):
                 if accepted:
                     self.assertEqual(invoice._l10n_cn_edi_prepare_lines()[0]['taxRate'], f'{rate / 100:g}')
                 else:
-                    self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), "tax can't be used on a fapiao")
+                    self.assertRegex('\n'.join(invoice._l10n_cn_edi_check_invoice()), r"tax can't be used on a fapiao.*: 0%, 1%, 1.5%, 2%, 3%, 5%, 6%, 9%, 13%\.")
 
     def test_duplicate_order_is_reconciled_via_query(self):
         invoice = self._post_invoice()

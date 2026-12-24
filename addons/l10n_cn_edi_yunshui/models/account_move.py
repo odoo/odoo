@@ -37,6 +37,8 @@ _logger = logging.getLogger(__name__)
 
 # The bureau's 发票行性质 (line nature).
 LINE_NORMAL, LINE_DISCOUNT, LINE_DISCOUNTED = '0', '1', '2'
+# In the API's list, but no longer in use.
+OLD_TAX_RATES = {'0.04', '0.11', '0.17'}
 # 0.015 and 0.02 are reduced rates (减按): not in the API's list, but Yunshui issues them.
 TAX_RATES = {'0', '0.01', '0.015', '0.02', '0.03', '0.04', '0.05', '0.06', '0.09', '0.11', '0.13', '0.17'}
 
@@ -742,7 +744,7 @@ class AccountMove(models.Model):
                     "Line %(line)s: a %(rate)s%% tax can't be used on a fapiao. Use one of: %(rates)s.",
                     line=name,
                     rate=f"{float(rate) * 100:g}",
-                    rates=", ".join(f"{float(tax_rate) * 100:g}%" for tax_rate in sorted(TAX_RATES, key=float)),
+                    rates=", ".join(f"{float(tax_rate) * 100:g}%" for tax_rate in sorted(TAX_RATES - OLD_TAX_RATES, key=float)),
                 ))
             if not line.price_unit:
                 errors.append(self.env._(
