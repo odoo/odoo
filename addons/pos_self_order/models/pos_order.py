@@ -27,6 +27,10 @@ class PosOrder(models.Model):
     )
 
     @api.model
+    def _get_auto_assign_lot_sources(self):
+        return super()._get_auto_assign_lot_sources() + ['kiosk', 'mobile']
+
+    @api.model
     def _load_pos_self_data_domain(self, data):
         return [('id', '=', False)]
 

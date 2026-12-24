@@ -108,7 +108,7 @@ class StockMove(models.Model):
                     for lot in line.pack_lot_ids.filtered(lambda l: l.lot_name):
                         if line.product_id.uom_id.is_zero(qty_left_to_move):
                             break
-                        qty = min(self._get_lot_line_qty(line, move, lines_data), qty_left_to_move)
+                        qty = min(self._get_lot_line_qty(line, move, lines_data, lot), qty_left_to_move)
                         qty_left_to_move -= qty
                         if existing_lots:
                             existing_lot = existing_lots.filtered_domain([('product_id', '=', line.product_id.id), ('name', '=', lot.lot_name)])
@@ -149,15 +149,15 @@ class StockMove(models.Model):
                     for lot in line.pack_lot_ids.filtered(lambda l: l.lot_name):
                         if line.product_id.uom_id.is_zero(qty_left_to_move):
                             break
-                        qty = min(self._get_lot_line_qty(line, move, lines_data), qty_left_to_move)
+                        qty = min(self._get_lot_line_qty(line, move, lines_data, lot), qty_left_to_move)
                         qty_left_to_move -= qty
                         if existing_lots:
                             existing_lot = existing_lots.filtered_domain([('product_id', '=', line.product_id.id), ('name', '=', lot.lot_name)])
                             if existing_lot:
                                 move._update_reserved_quantity(qty, move.location_id, lot_id=existing_lot)
 
-    def _get_lot_line_qty(self, line, move, lines_data):
-        return 1 if line.product_id.tracking == 'serial' else abs(line.qty)
+    def _get_lot_line_qty(self, line, move, lines_data, pack_lot):
+        return line._get_pack_lot_qty(pack_lot)
 
     @api.depends("product_id")
     def _compute_description_picking(self):
