@@ -284,51 +284,44 @@ export class SelfOrder {
         this.currentOrder.removeOrderline(line);
     }
 
-    _shouldDeliveryBeFree() {
+    _getDeliveryPreset() {
         const preset = this.currentOrder?.preset_id;
-        const freeDeliveryMin = preset?.free_delivery_min_amount || 0;
-        if (!freeDeliveryMin) {
-            return false;
+        return preset?.service_at === "delivery" && preset.delivery_product_id ? preset : null;
+    }
+
+    getFreeDeliveryInfo() {
+        const minAmount = this._getDeliveryPreset()?.free_delivery_min_amount;
+        if (!minAmount) {
+            return null;
         }
-        const deliveryProductId = preset?.delivery_product_id?.id;
-        const nonDeliveryLines = this.currentOrder.lines.filter(
-            (line) => line.product_id?.id !== deliveryProductId
-        );
-        const totalData = this.currentOrder.getPriceWithOptions({ lines: nonDeliveryLines });
-        const td = totalData.taxDetails;
+        const nonDeliveryLines = this.currentOrder.lines.filter((line) => !line.isDeliveryLine);
+        const td = this.currentOrder.getPriceWithOptions({ lines: nonDeliveryLines }).taxDetails;
         const orderTotal = this.currency.round(
             this.isTaxesIncludedInPrice() ? td.total_amount_no_rounding : td.base_amount_currency
         );
-        return orderTotal >= freeDeliveryMin;
+        return {
+            missingAmount: Math.max(this.currency.round(minAmount - orderTotal), 0),
+            minAmount,
+        };
     }
 
-    ensureDeliveryLine() {
-        const preset = this.currentOrder?.preset_id;
-        if (preset?.service_at !== "delivery") {
-            return;
+    getDeliveryFee() {
+        const order = this.currentOrder;
+        const preset = this._getDeliveryPreset();
+        if (
+            !preset ||
+            order.lines.every((line) => line.isDeliveryLine || line.isTipLine()) ||
+            this.getFreeDeliveryInfo()?.missingAmount === 0
+        ) {
+            return null;
         }
-        const deliveryProduct = preset.delivery_product_id;
-        const deliveryTemplate = deliveryProduct?.product_tmpl_id;
-        if (!deliveryProduct || !deliveryTemplate) {
-            return;
-        }
-        const existingLine = this.currentOrder.lines.find(
-            (line) => line.product_id?.id === deliveryProduct.id
-        );
-        if (this._shouldDeliveryBeFree()) {
-            if (existingLine) {
-                this.removeLine(existingLine);
-            }
-            return;
-        }
-        if (existingLine) {
-            return;
-        }
-        const newLine = this.models["pos.order.line"].create(
-            getOrderLineValues(this, deliveryTemplate, 1, "", {}, {}, {})
-        );
-        newLine.price_unit = preset.delivery_product_price;
-        newLine.full_product_name = deliveryTemplate.name;
+        const product = preset.delivery_product_id;
+        const price =
+            preset.delivery_product_price ||
+            product.product_tmpl_id.getPrice(order.pricelist_id, 1, 0, false, product);
+        return product.getTaxDetails({
+            overridedValues: { price, fiscalPosition: order.fiscal_position_id || false },
+        });
     }
 
     getTimingOptions(preset) {
@@ -1263,7 +1256,7 @@ export class SelfOrder {
             (acc, [key, { qty }]) => {
                 const line = this.models["pos.order.line"].getBy("uuid", key);
                 if (line && qty && qty > 0) {
-                    if (line.isTipLine()) {
+                    if (line.isTipLine() || line.isDeliveryLine) {
                         return acc;
                     }
                     if (!line.combo_parent_id) {

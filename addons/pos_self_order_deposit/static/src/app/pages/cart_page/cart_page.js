@@ -1,3 +1,4 @@
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { CartPage } from "@pos_self_order/app/pages/cart_page/cart_page";
 
@@ -33,5 +34,18 @@ patch(CartPage.prototype, {
 
     get totalDepositPrice() {
         return this.lines.reduce((total, line) => total + this.getComboDepositPrice(line), 0);
+    },
+
+    get totalInfoLines() {
+        const lines = super.totalInfoLines;
+        const totalDeposit = this.totalDepositPrice;
+        if (totalDeposit) {
+            lines.push(
+                _t("Deposits: %(amount)s", {
+                    amount: this.selfOrder.formatMonetary(totalDeposit),
+                })
+            );
+        }
+        return lines;
     },
 });
