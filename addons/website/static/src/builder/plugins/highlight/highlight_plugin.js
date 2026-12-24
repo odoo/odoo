@@ -77,6 +77,8 @@ export class HighlightPlugin extends Plugin {
                         getMaxFontSize: this.getMaxFontSize.bind(this),
                     },
                     onClick: this.completeHighlightSelection.bind(this),
+                    setTransparentSelection: (isTransparent) =>
+                        this.editable.classList.toggle("o_transparent_selection", isTransparent),
                 },
                 isAvailable: this.dependencies.dom.supportsHtmlContent,
             },
@@ -291,6 +293,7 @@ class HighlightToolbarButton extends Component {
         isDisabled: t.boolean(),
         highlightConfiguratorProps: t.object(),
         onClick: t.function(),
+        setTransparentSelection: t.function(),
         title: t.string(),
         getSelection: t.function(),
     });
@@ -315,6 +318,7 @@ class HighlightToolbarButton extends Component {
         this.configuratorPopover = usePopover(StackingComponent, {
             onClose: () => {
                 this.state.isOpen = false;
+                this.props.setTransparentSelection(false);
                 while (this.componentStack.stack.length > 1) {
                     this.componentStack.pop();
                 }
@@ -331,6 +335,7 @@ class HighlightToolbarButton extends Component {
     }
     openHighlightConfigurator() {
         this.props.onClick();
+        this.props.setTransparentSelection(true);
         this.configuratorPopover.open(this.root(), {
             stackState: this.componentStack,
             style: "max-height: 320px; width: 250px",

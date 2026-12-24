@@ -334,3 +334,26 @@ test("Edit mode interaction draws, redraws and removes the highlight svgs", asyn
     await waitForNone(":iframe h1 svg");
     expect(":iframe h1").toHaveInnerHTML("Catchy Headline");
 });
+
+test("Selection is transparent while the text effect or highlight popup is open", async () => {
+    await setupWebsiteBuilder("<p>Some text</p>");
+    const p = queryOne(":iframe p");
+    setSelection({ anchorNode: p, anchorOffset: 0, focusNode: p, focusOffset: 1 });
+    await expandToolbar();
+    const editable = queryOne(":iframe .odoo-editor-editable");
+    expect(editable).not.toHaveClass("o_transparent_selection");
+
+    await contains(".o-we-toolbar .o_hb_select_text_effect").click();
+    await waitFor(".o_text_effect_popover");
+    expect(editable).toHaveClass("o_transparent_selection");
+    await contains(".o-we-toolbar .o_hb_select_text_effect").click();
+    await waitForNone(".o_text_effect_popover");
+    expect(editable).not.toHaveClass("o_transparent_selection");
+
+    await contains(".o-we-toolbar .o_hb_select_highlight").click();
+    await waitFor(".o_popover .o_text_highlight_underline");
+    expect(editable).toHaveClass("o_transparent_selection");
+    await press("escape");
+    await waitForNone(".o_popover .o_text_highlight_underline");
+    expect(editable).not.toHaveClass("o_transparent_selection");
+});
