@@ -178,19 +178,24 @@ class ProjectProject(models.Model):
         for project in self:
             project.display_sales_stat_buttons = project.allow_billable and project.partner_id
 
+    def _get_real_cost_domain(self):
+        return Domain('amount', '<', '0')
+
     def _compute_real_cost(self):
+        account_domain = Domain('account_id', 'in', self.account_id.ids)
+        cost_domain = self._get_real_cost_domain()
         cost_per_account = dict(self.env['account.analytic.line']._read_group(
-            domain=[('account_id', 'in', self.account_id.ids), ('amount', '<', 0)],
+            domain=account_domain & cost_domain,
             groupby=['account_id'],
             aggregates=['amount:sum'],
         ))
         revenue_per_account = dict(self.env['account.analytic.line']._read_group(
-            domain=[('account_id', 'in', self.account_id.ids), ('amount', '>=', 0)],
+            domain=account_domain & ~cost_domain,
             groupby=['account_id'],
             aggregates=['amount:sum'],
         ))
         for project in self:
-            project.real_cost = abs(cost_per_account.get(project.account_id, 0))
+            project.real_cost = -cost_per_account.get(project.account_id, 0)
             total = project.real_cost + revenue_per_account.get(project.account_id, 0)
             project.real_cost_ratio = 100 * (project.real_cost / total) if total else 0
 
