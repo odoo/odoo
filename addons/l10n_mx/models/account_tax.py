@@ -15,20 +15,17 @@ class AccountTax(models.Model):
         default='Tasa',
         help="Mexico: 'TipoFactor' is an attribute for CFDI 4.0. This indicates the factor type that is applied to the base of the tax.",
     )
-    l10n_mx_tax_type = fields.Selection(
-        selection=[
-            ('isr', "ISR"),
-            ('iva', "IVA"),
-            ('ieps', "IEPS"),
-            ('local', "Local"),
-        ],
-        string="SAT Tax Type",
-        compute="_compute_l10n_mx_tax_type",
-        store=True,
-        readonly=False,
-    )
 
-    @api.depends("country_id")
-    def _compute_l10n_mx_tax_type(self):
+    @api.model
+    def _get_tax_category_label(self, country_code):
+        # EXTENDS 'account'
+        if country_code == 'MX':
+            return self.env._("SAT Tax Type")
+        return super()._get_tax_category_label(country_code)
+
+    def _compute_tax_category_id(self):
+        # EXTENDS 'account'
+        super()._compute_tax_category_id()
         for tax in self:
-            tax.l10n_mx_tax_type = 'iva' if tax.country_id.code == 'MX' else False
+            if tax.country_code == 'MX' and not tax.tax_category_id:
+                tax.tax_category_id = self.env.ref('l10n_mx.tax_category_iva')

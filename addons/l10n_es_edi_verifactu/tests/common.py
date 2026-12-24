@@ -75,7 +75,7 @@ class TestL10nEsEdiVerifactuCommon(AccountTestInvoicingCommon):
         cls.tax0_exento_export = ChartTemplate.ref('account_tax_template_s_iva0_g_e')
         # We create a 'no_sujeto' tax since there is currently no such tax in the standard chart
         cls.tax0_no_sujeto = cls.tax0_no_sujeto_loc.copy()
-        cls.tax0_no_sujeto.l10n_es_type = 'no_sujeto'
+        cls.tax0_no_sujeto.tax_category_id = cls.env.ref('l10n_es.tax_category_no_sujeto')
 
         # Everything in the tests should be possible without being administrator.
         # We do not want to hide access errors the user may have in production (i.e. with access to the certificates)

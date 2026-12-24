@@ -458,7 +458,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
         }
         # Regime key override for Canarias/Ceuta/Melilla and no_sujeto_loc
         if values['partner'] and values['partner'].country_id.code == 'ES' and values['partner'].state_id.code in ('TF', 'GC', 'CE', 'ME'):
-            if any(t.l10n_es_type == 'no_sujeto_loc' for t in values['taxes']):
+            if any(t.tax_category_id.code == 'no_sujeto_loc' for t in values['taxes']):
                 sale_values.update({'regime_key': ['08']})
 
         if not values['partner'] or values["is_simplified"] or self._l10n_es_tbai_partner_has_nif(values['partner']):
@@ -484,7 +484,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
             price_subtotal = base_line['price_subtotal'] = base_line['tax_details']['raw_total_excluded']
             base_line['price_total'] = base_line['tax_details']['raw_total_included']
             for tax_data in base_line['tax_details']['taxes_data']:
-                if tax_data['tax'].l10n_es_type == 'retencion':
+                if tax_data['tax'].tax_category_id.code == 'retencion':
                     base_line['price_total'] -= tax_data['tax_amount']
 
             if discount == 100.0:
@@ -512,10 +512,10 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
             if not grouping_key:
                 continue
 
-            l10n_es_type = grouping_key['l10n_es_type']
+            tax_category_code = grouping_key['tax_category_code']
             sign = grouping_key['is_refund'] and -1 or 1
-            encountered_l10n_es_type.add(l10n_es_type)
-            if l10n_es_type in ('sujeto', 'sujeto_isp'):
+            encountered_l10n_es_type.add(tax_category_code)
+            if tax_category_code in ('sujeto', 'sujeto_isp'):
                 tax_info = {
                     'TipoImpositivo': grouping_key['applied_tax_amount'],
                     'BaseImponible': sign * float_round(values['base_amount'], 2),
@@ -526,11 +526,11 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
                     .setdefault('NoExenta', {})\
                     .setdefault('DesgloseIVA', {'DetalleIVA': []})['DetalleIVA']\
                     .append(tax_info)
-                if l10n_es_type == 'sujeto':
+                if tax_category_code == 'sujeto':
                     sujeto.append(tax_info)
                 else:
                     sujeto_isp.append(tax_info)
-            elif l10n_es_type == 'exento':
+            elif tax_category_code == 'exento':
                 sujeta_no_sujeta\
                     .setdefault('Sujeta', {})\
                     .setdefault('Exenta', {'DetalleExenta': []})['DetalleExenta']\
@@ -538,7 +538,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
                         'BaseImponible': sign * float_round(values['base_amount'], 2),
                         'CausaExencion': grouping_key['l10n_es_exempt_reason'],
                     })
-            elif l10n_es_type == 'recargo':
+            elif tax_category_code == 'recargo':
                 detalle_iva = sujeta_no_sujeta\
                     .get('Sujeta', {})\
                     .get('NoExenta', {})\
@@ -547,11 +547,11 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
                 if detalle_iva:
                     detalle_iva[-1]['CuotaRecargoEquivalencia'] = sign * float_round(values['tax_amount'], 2)
                     detalle_iva[-1]['TipoRecargoEquivalencia'] = grouping_key['applied_tax_amount']
-            elif l10n_es_type == 'no_sujeto':
+            elif tax_category_code == 'no_sujeto':
                 no_sujeta = sujeta_no_sujeta.setdefault('NoSujeta', {})
                 no_sujeta.setdefault('ImportePorArticulos7_14_Otros', 0.0)
                 no_sujeta['ImportePorArticulos7_14_Otros'] += sign * float_round(values['base_amount'], 2)
-            elif l10n_es_type == 'no_sujeto_loc':
+            elif tax_category_code == 'no_sujeto_loc':
                 no_sujeta = sujeta_no_sujeta.setdefault('NoSujeta', {})
                 no_sujeta.setdefault('ImporteTAIReglasLocalizacion', 0.0)
                 no_sujeta['ImporteTAIReglasLocalizacion'] += sign * float_round(values['base_amount'], 2)
@@ -580,8 +580,8 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
 
             return {
                 'applied_tax_amount': tax.amount,
-                'l10n_es_type': tax.l10n_es_type,
-                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.l10n_es_type == 'exento' else False,
+                'tax_category_code': tax.tax_category_id.code,
+                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.tax_category_id.code == 'exento' else False,
                 'l10n_es_bien_inversion': tax.l10n_es_bien_inversion,
                 'is_reverse_charge': tax_data['is_reverse_charge'],
                 'tax_scope': tax.tax_scope,
@@ -603,7 +603,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
         total_amount = 0.0
         total_retention = 0.0
         for values in values_per_grouping_key.values():
-            if values['grouping_key'] and values['grouping_key']['l10n_es_type'] == 'retencion':
+            if values['grouping_key'] and values['grouping_key']['tax_category_code'] == 'retencion':
                 total_retention += values['tax_amount']
             else:
                 total_amount += values['tax_amount']
@@ -639,8 +639,8 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
 
             return {
                 'applied_tax_amount': tax.amount,
-                'l10n_es_type': tax.l10n_es_type,
-                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.l10n_es_type == 'exento' else False,
+                'tax_category_code': tax.tax_category_id.code,
+                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.tax_category_id.code == 'exento' else False,
                 'l10n_es_bien_inversion': tax.l10n_es_bien_inversion,
                 'is_reverse_charge': tax_data['is_reverse_charge'],
                 'tax_scope': tax.tax_scope,
@@ -668,7 +668,7 @@ class L10n_Es_Edi_TbaiDocument(models.Model):
         total_amount = 0.0
         total_retention = 0.0
         for values in values_per_grouping_key.values():
-            if values['grouping_key'] and values['grouping_key']['l10n_es_type'] == 'retencion':
+            if values['grouping_key'] and values['grouping_key']['tax_category_code'] == 'retencion':
                 total_retention += values['tax_amount']
             else:
                 total_amount += values['tax_amount']

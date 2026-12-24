@@ -117,14 +117,14 @@ class TestOSSSpain(AccountTestInvoicingCommon):
 
     def test_l10n_es_type_oss_tax(self):
         """
-        Test that the foreign oss taxes generate with l10n_es_type as no_sujeto_loc
+        Test that the foreign oss taxes generate with the tax category no_sujeto_loc
         """
         self.ensure_installed('l10n_es')
 
         another_eu_country_code = (self.env.ref('base.europe').country_ids - self.company_data['company'].country_id)[0].code
         tax_oss = self.env['account.tax'].search([('name', 'ilike', f'%"{another_eu_country_code}"%')], limit=1)
 
-        self.assertEqual(tax_oss.l10n_es_type, 'no_sujeto_loc')
+        self.assertEqual(tax_oss.tax_category_id.code, 'no_sujeto_loc')
 
 
 @tagged('post_install', 'post_install_l10n', '-at_install')

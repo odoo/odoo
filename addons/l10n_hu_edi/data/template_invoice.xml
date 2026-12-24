@@ -125,23 +125,24 @@
     </template>
 
     <template id="nav_online_invoice_xml_3_0_vat_rate">
-        <vatPercentage t-if="tax.l10n_hu_tax_type == 'VAT'" t-out="float_repr(vatPercentage, 4)"/>
-        <vatExemption t-if="tax.l10n_hu_tax_type in ['AAM','TAM','KBAET','KBAUK','EAM','NAM']">
-            <case t-out="tax.l10n_hu_tax_type"/>
+        <t t-set="tax_type_code" t-value="tax and tax._get_tax_category_code('HU')"/>
+        <vatPercentage t-if="tax_type_code == 'VAT'" t-out="float_repr(vatPercentage, 4)"/>
+        <vatExemption t-if="tax_type_code in ['AAM','TAM','KBAET','KBAUK','EAM','NAM']">
+            <case t-out="tax_type_code"/>
             <reason t-out="tax.l10n_hu_tax_reason"/>
         </vatExemption>
-        <vatOutOfScope t-if="tax.l10n_hu_tax_type in ['ATK','EUFAD37','EUFADE','EUE','HO']">
-            <case t-out="tax.l10n_hu_tax_type"/>
+        <vatOutOfScope t-if="tax_type_code in ['ATK','EUFAD37','EUFADE','EUE','HO']">
+            <case t-out="tax_type_code"/>
             <reason t-out="tax.l10n_hu_tax_reason"/>
         </vatOutOfScope>
-        <vatDomesticReverseCharge t-if="tax.l10n_hu_tax_type == 'DOMESTIC_REVERSE'" t-translation="off">true</vatDomesticReverseCharge>
-        <marginSchemeIndicator t-if="tax.l10n_hu_tax_type in ['TRAVEL_AGENCY', 'SECOND_HAND', 'ARTWORK', 'ANTIQUES']" t-out="tax.l10n_hu_tax_type"/>
-        <vatAmountMismatch t-if="tax.l10n_hu_tax_type in ['REFUNDABLE_VAT', 'NONREFUNDABLE_VAT']">
+        <vatDomesticReverseCharge t-if="tax_type_code == 'DOMESTIC_REVERSE'" t-translation="off">true</vatDomesticReverseCharge>
+        <marginSchemeIndicator t-if="tax_type_code in ['TRAVEL_AGENCY', 'SECOND_HAND', 'ARTWORK', 'ANTIQUES']" t-out="tax_type_code"/>
+        <vatAmountMismatch t-if="tax_type_code in ['REFUNDABLE_VAT', 'NONREFUNDABLE_VAT']">
             <vatRate>
                 <vatPercentage t-out="float_repr(vatPercentage, 4)"/>
             </vatRate>
         </vatAmountMismatch>
-        <noVatCharge t-if="tax.l10n_hu_tax_type == 'NO_VAT'" t-translation="off">true</noVatCharge>
+        <noVatCharge t-if="tax_type_code == 'NO_VAT'" t-translation="off">true</noVatCharge>
     </template>
     
     <template id="nav_online_invoice_xml_3_0_line">

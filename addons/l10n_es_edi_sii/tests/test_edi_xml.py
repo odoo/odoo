@@ -262,7 +262,7 @@ class TestEdiXmls(TestEsEdiCommon):
         self.assertNotIn('Contraparte', json_file['FacturaExpedida'])
 
     def test_020_out_invoice_s_iva10b_s_iva0_ns(self):
-        """ The ns tax is a special case with l10n_es_type ignore and should not appear in what we send"""
+        """ The ns tax is a special case with the tax category ignore and should not appear in what we send"""
         invoice = self._create_invoice_es(
             partner_id=self.partner_b.id,
             invoice_line_ids=[
@@ -1482,7 +1482,7 @@ class TestEdiXmls(TestEsEdiCommon):
                 'name': f'PT VAT 23% {tax_scope}',
                 'amount': 23.0,
                 'type_tax_use': 'sale',
-                'l10n_es_type': 'no_sujeto_loc',
+                'tax_category_id': self.env.ref('l10n_es.tax_category_no_sujeto_loc').id,
                 'tax_scope': tax_scope,
             }
             for tax_scope in ('service', 'consu')

@@ -778,7 +778,7 @@ class TestL10nEsEdiVerifactuDocument(TestL10nEsEdiVerifactuCommon):
         invoice.action_post()
         tax = invoice.invoice_line_ids.tax_ids
         self.assertTrue(tax, "The invoice should have taxes applied after fiscal position mapping.")
-        self.assertEqual(tax.l10n_es_type, 'no_sujeto_loc')
+        self.assertEqual(tax.tax_category_id.code, 'no_sujeto_loc')
         self.assertEqual(tax.l10n_es_applicability, '01')
 
         with self._mock_last_document(None):

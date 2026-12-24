@@ -119,15 +119,15 @@ class AccountMoveLine(models.Model):
 
             # Nil rated, Exempt, Non-GST Sales
             if gst_treatment != 'overseas':
-                if any(tax.l10n_in_tax_type == 'nil_rated' for tax in line.tax_ids):
+                if any(tax.tax_category_id.code == 'nil_rated' for tax in line.tax_ids):
                     return 'sale_nil_rated'
-                elif any(tax.l10n_in_tax_type == 'exempt' for tax in line.tax_ids):
+                elif any(tax.tax_category_id.code == 'exempt' for tax in line.tax_ids):
                     return 'sale_exempt'
-                elif any(tax.l10n_in_tax_type == 'non_gst' for tax in line.tax_ids):
+                elif any(tax.tax_category_id.code == 'non_gst' for tax in line.tax_ids):
                     return 'sale_non_gst_supplies'
 
             if move.company_id.l10n_in_gst_registration_type == 'composition':
-                if gst_treatment != 'overseas' and transaction_type == 'intra_state' and not any(tax.l10n_in_tax_type == 'gst' for tax in line.tax_ids.flatten_taxes_hierarchy()):
+                if gst_treatment != 'overseas' and transaction_type == 'intra_state' and not any(tax.tax_category_id.code == 'gst' for tax in line.tax_ids.flatten_taxes_hierarchy()):
                     return 'sale_composition_supplies'
                 else:
                     return 'sale_out_of_scope'
@@ -227,11 +227,11 @@ class AccountMoveLine(models.Model):
 
             # Nil rated, Exempt, Non-GST purchases
             if gst_treatment != 'overseas':
-                if any(tax.l10n_in_tax_type == 'nil_rated' for tax in line.tax_ids):
+                if any(tax.tax_category_id.code == 'nil_rated' for tax in line.tax_ids):
                     return 'purchase_nil_rated'
-                elif any(tax.l10n_in_tax_type == 'exempt' for tax in line.tax_ids):
+                elif any(tax.tax_category_id.code == 'exempt' for tax in line.tax_ids):
                     return 'purchase_exempt'
-                elif any(tax.l10n_in_tax_type == 'non_gst' for tax in line.tax_ids):
+                elif any(tax.tax_category_id.code == 'non_gst' for tax in line.tax_ids):
                     return 'purchase_non_gst_supplies'
 
             # Composition scheme purchases without gst taxes

@@ -110,7 +110,7 @@ class L10nHuEdiTestCommon(AccountTestInvoicingCommon):
             'tax_exigibility': 'on_invoice',
             'price_include_override': 'tax_included',
             'include_base_amount': True,
-            'l10n_hu_tax_type': 'VAT',
+            'tax_category_id': cls.env.ref('l10n_hu_edi.tax_category_VAT').id,
             'invoice_repartition_line_ids': [
                 Command.create({'repartition_type': 'base'}),
                 Command.create({

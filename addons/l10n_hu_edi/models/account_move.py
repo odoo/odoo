@@ -478,7 +478,7 @@ class AccountMove(models.Model):
             'invoice_line_not_one_vat_tax': {
                 'records': self.filtered(
                     lambda m: any(
-                        len(l.tax_ids.filtered(lambda t: t.l10n_hu_tax_type)) != 1
+                        len(l.tax_ids.filtered(lambda t: t._get_tax_category_code('HU'))) != 1
                         for l in m.invoice_line_ids.filtered(lambda l: l.display_type == 'product')
                     )
                 ),
@@ -487,14 +487,14 @@ class AccountMove(models.Model):
             },
             'invoice_line_non_vat_taxes_misconfigured': {
                 'records': self.invoice_line_ids.tax_ids.filtered(
-                    lambda t: not t.l10n_hu_tax_type and (not t.price_include or not t.include_base_amount)
+                    lambda t: not t._get_tax_category_code('HU') and (not t.price_include or not t.include_base_amount)
                 ),
                 'message': _("Please set any non-VAT (excise) taxes to be 'Included in Price' and 'Affects subsequent taxes'!"),
                 'action_text': _('View tax(es)'),
             },
             'invoice_line_vat_taxes_misconfigured': {
                 'records': self.invoice_line_ids.tax_ids.filtered(
-                    lambda t: t.l10n_hu_tax_type and not t.is_base_affected
+                    lambda t: t._get_tax_category_code('HU') and not t.is_base_affected
                 ),
                 'message': _("Please set any VAT taxes to be 'Affected by previous taxes'!"),
                 'action_text': _('View tax(es)'),
@@ -964,7 +964,7 @@ class AccountMove(models.Model):
                         })
 
             if line.display_type == 'product':
-                vat_tax = line.tax_ids.filtered(lambda t: t.l10n_hu_tax_type)
+                vat_tax = line.tax_ids.filtered(lambda t: t._get_tax_category_code('HU'))
 
                 if float_is_zero(line.quantity, precision_digits=2) or float_compare(line.discount, 100.0, precision_digits=2) == 0:
                     price_unit_signed = 0.0
@@ -997,7 +997,7 @@ class AccountMove(models.Model):
                 atk_tax = self.env['account.tax'].search(
                     [
                         ('type_tax_use', '=', 'sale'),
-                        ('l10n_hu_tax_type', '=', 'ATK'),
+                        ('tax_category_id.code', '=', 'ATK'),
                         ('company_id', '=', self.company_id.id),
                     ],
                     limit=1,
@@ -1027,7 +1027,7 @@ class AccountMove(models.Model):
                 'vatRateVatAmount': -line.amount_currency,
                 'vatRateVatAmountHUF': -line.balance if is_company_huf else currency_huf.round(-line.amount_currency * currency_rate),
             }
-            for line in self.line_ids.filtered(lambda l: l.tax_line_id.l10n_hu_tax_type)
+            for line in self.line_ids.filtered(lambda l: l.tax_line_id and l.tax_line_id._get_tax_category_code('HU'))
         }
 
         invoice_values['tax_summary'] = [
@@ -1101,7 +1101,7 @@ class AccountMove(models.Model):
                     invert_dict(tax_group, fields_to_reverse)
 
         currency_huf = self.env.ref('base.HUF')
-        vat_lines = self.line_ids.filtered(lambda l: l.tax_line_id.l10n_hu_tax_type)
+        vat_lines = self.line_ids.filtered(lambda l: l.tax_line_id and l.tax_line_id._get_tax_category_code('HU'))
         if self.company_id.currency_id == currency_huf:
             total_vat_huf = sum(vat_lines.mapped('balance'))
         else:
@@ -1224,8 +1224,8 @@ class AccountMove(models.Model):
 
         def _import_retrieve_tax_plan(tax_values):
             domain = [('price_include', '=', tax_values.get('price_include'))]
-            if l10n_hu_tax_type := tax_values.get('l10n_hu_tax_type'):
-                domain.append(('l10n_hu_tax_type', '=', l10n_hu_tax_type))
+            if tax_category_code := tax_values.get('tax_category_code'):
+                domain.append(('tax_category_id.code', '=', tax_category_code))
             return {'criteria': [{'domain': domain}]}
 
         def _import_retrieve_product_from_code_and_category(product_values):
@@ -1340,7 +1340,10 @@ class AccountMove(models.Model):
         lines_tax_values = []
         lines_product_values = []
         has_downpayment_field = 'is_downpayment' in self.env['account.move.line']._fields
-        tax_type_selection = dict(self.env['account.tax']._fields['l10n_hu_tax_type']._description_selection(self.env))
+        tax_category_names = {
+            category.code: category.name
+            for category in self.env['account.tax.category'].search([('country_id.code', '=', 'HU')])
+        }
         for line in invoice_xml.iterfind('{*}invoiceLines/{*}line'):
             quantity = float(line.findtext('{*}quantity') or 1)
             discount = float(line.findtext('{*}lineDiscountData/{*}discountRate') or 0) * 100
@@ -1399,23 +1402,23 @@ class AccountMove(models.Model):
 
             if not skip_tax:
                 line_vat_rate = amounts.find('{*}lineVatRate')
-                l10n_hu_tax_type = rate = None
+                tax_type_code = rate = None
                 if vat_percentage := line_vat_rate.findtext('{*}vatPercentage'):
                     rate = vat_percentage
-                    l10n_hu_tax_type = 'VAT'
+                    tax_type_code = 'VAT'
                 elif (vat_exemption := line_vat_rate.find('{*}vatExemption')) is not None:
-                    l10n_hu_tax_type = vat_exemption.findtext('{*}case')
+                    tax_type_code = vat_exemption.findtext('{*}case')
                 elif (vat_out_of_scope := line_vat_rate.find('{*}vatOutOfScope')) is not None:
-                    l10n_hu_tax_type = vat_out_of_scope.findtext('{*}case')
+                    tax_type_code = vat_out_of_scope.findtext('{*}case')
                 elif line_vat_rate.findtext('{*}vatDomesticReverseCharge') == 'true':
-                    l10n_hu_tax_type = 'DOMESTIC_REVERSE'
+                    tax_type_code = 'DOMESTIC_REVERSE'
                 elif margin_scheme_indicator := line_vat_rate.findtext('{*}marginSchemeIndicator'):
-                    l10n_hu_tax_type = margin_scheme_indicator
+                    tax_type_code = margin_scheme_indicator
                 elif (vat_amount_mismatch := line_vat_rate.find('{*}vatAmountMismatch')) is not None:
-                    l10n_hu_tax_type = vat_amount_mismatch.findtext('{*}case')
+                    tax_type_code = vat_amount_mismatch.findtext('{*}case')
                     rate = vat_amount_mismatch.findtext('{*}vatRate/{*}vatPercentage')
                 elif line_vat_rate.findtext('{*}noVatCharge') == 'true':
-                    l10n_hu_tax_type = 'NO_VAT'
+                    tax_type_code = 'NO_VAT'
                 else:
                     rate = line_vat_rate.findtext('{*}vatContent')
 
@@ -1424,7 +1427,7 @@ class AccountMove(models.Model):
                     'type_tax_use': 'purchase',
                     'amount': float(rate) * 100 if rate else 0.0,
                     'price_include': invoice_category == 'SIMPLIFIED',
-                    'l10n_hu_tax_type': l10n_hu_tax_type,
+                    'tax_category_code': tax_type_code,
                     'label': line_vals['name'],
                 }
                 lines_tax_values.append(tax_values)
@@ -1455,7 +1458,7 @@ class AccountMove(models.Model):
                 else:
                     tax_label = ' '.join(filter(None, [
                         tax_values['amount'] and f"{tax_values['amount']}%",
-                        tax_type_selection.get(tax_values.get('l10n_hu_tax_type')),
+                        tax_category_names.get(tax_values.get('tax_category_code')),
                     ]))
                     no_tax_logs.append(self.env._(
                         "Could not retrieve the tax: %(tax_label)s for line '%(line)s'.",

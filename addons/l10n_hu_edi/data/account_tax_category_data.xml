@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="tax_category_VAT" model="account.tax.category">
+        <field name="name">Normal VAT (percent based)</field>
+        <field name="code">VAT</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_AAM" model="account.tax.category">
+        <field name="name">AAM - Personal tax exemption</field>
+        <field name="code">AAM</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_TAM" model="account.tax.category">
+        <field name="name">TAM - tax-exempt activity or tax-exempt due to being in public interest or special in nature</field>
+        <field name="code">TAM</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_KBAET" model="account.tax.category">
+        <field name="name">KBAET - intra-Community exempt supply, without new means of transport</field>
+        <field name="code">KBAET</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_KBAUK" model="account.tax.category">
+        <field name="name">KBAUK - tax-exempt, intra-Community sales of new means of transport</field>
+        <field name="code">KBAUK</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_EAM" model="account.tax.category">
+        <field name="name">EAM - tax-exempt, extra-Community sales of goods (export of goods to a non-EU country)</field>
+        <field name="code">EAM</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_NAM" model="account.tax.category">
+        <field name="name">NAM - tax-exempt on other grounds related to international transactions</field>
+        <field name="code">NAM</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_ATK" model="account.tax.category">
+        <field name="name">ATK - Outside the scope of VAT</field>
+        <field name="code">ATK</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_EUFAD37" model="account.tax.category">
+        <field name="name">EUFAD37 - Based on section 37 of the VAT Act, a reverse charge transaction carried out in another Member State</field>
+        <field name="code">EUFAD37</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_EUFADE" model="account.tax.category">
+        <field name="name">EUFADE - Reverse charge transaction carried out in another Member State, not subject to Section 37 of the VAT Act</field>
+        <field name="code">EUFADE</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_EUE" model="account.tax.category">
+        <field name="name">EUE - Non-reverse charge transaction performed in another Member State</field>
+        <field name="code">EUE</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_HO" model="account.tax.category">
+        <field name="name">HO - Transaction in a third country</field>
+        <field name="code">HO</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_DOMESTIC_REVERSE" model="account.tax.category">
+        <field name="name">DOMESTIC_REVERSE - Domestic reverse-charge regime</field>
+        <field name="code">DOMESTIC_REVERSE</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_TRAVEL_AGENCY" model="account.tax.category">
+        <field name="name">TRAVEL_AGENCY - Profit-margin based regime for travel agencies</field>
+        <field name="code">TRAVEL_AGENCY</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_SECOND_HAND" model="account.tax.category">
+        <field name="name">SECOND_HAND - Profit-margin based regime for second-hand sales</field>
+        <field name="code">SECOND_HAND</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_ARTWORK" model="account.tax.category">
+        <field name="name">ARTWORK - Profit-margin based regime for artwork sales</field>
+        <field name="code">ARTWORK</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_ANTIQUES" model="account.tax.category">
+        <field name="name">ANTIQUES - Profit-margin based regime for antique sales</field>
+        <field name="code">ANTIQUES</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_REFUNDABLE_VAT" model="account.tax.category">
+        <field name="name">REFUNDABLE_VAT - VAT incurred under sections 11 or 14, without an agreement from the beneficiary to reimburse VAT</field>
+        <field name="code">REFUNDABLE_VAT</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_NONREFUNDABLE_VAT" model="account.tax.category">
+        <field name="name">NONREFUNDABLE_VAT - VAT incurred under sections 11 or 14, with an agreement from the beneficiary to reimburse VAT</field>
+        <field name="code">NONREFUNDABLE_VAT</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+    <record id="tax_category_NO_VAT" model="account.tax.category">
+        <field name="name">VAT not applicable pursuant to section 17 of the VAT Act</field>
+        <field name="code">NO_VAT</field>
+        <field name="country_id" ref="base.hu"/>
+    </record>
+</odoo>

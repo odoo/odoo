@@ -173,14 +173,14 @@ class AccountEdiXmlUBLMyInvoisMY(models.AbstractModel):
             ):
                 return None  # Triggers UserError for missing tax on simple invoice.
 
-            is_exempt_tax = tax and tax.l10n_my_tax_type == 'E'
+            is_exempt_tax = tax and tax.tax_category_id.code == 'E'
             tax_exemption_reason = is_exempt_tax and (
                 myinvois_document.myinvois_exemption_reason
                 or tax.l10n_my_tax_exemption_reason
             )
 
             return {
-                'tax_category_code': tax.l10n_my_tax_type if tax else '06',
+                'tax_category_code': tax._get_tax_category_code('MY') if tax else '06',
                 'tax_exemption_reason': tax_exemption_reason,
                 'amount': tax.amount if tax else 0.0,
                 'amount_type': tax.amount_type if tax else 'percent',

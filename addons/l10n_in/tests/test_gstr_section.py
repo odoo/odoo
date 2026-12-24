@@ -30,7 +30,7 @@ class TestGstrSection(L10nInTestInvoicingCommon):
         def assert_line_sections(lines, expected_sections):
             for line in lines.filtered(lambda l: l.display_type in ('product', 'tax')):
                 if line.display_type == 'product':
-                    tax_types = {tax.l10n_in_tax_type for tax in line.tax_ids}
+                    tax_types = {tax.tax_category_id.code for tax in line.tax_ids}
                     matched = tax_types & expected_sections.keys()
                     if matched:
                         expected = expected_sections[matched.pop()]

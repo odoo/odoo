@@ -26,6 +26,7 @@ Odoo provides the Indian chart of accounts in two formats:
     ],
     'auto_install': ['account'],
     'data': [
+        'data/account_tax_category_data.xml',
         'security/l10n_in_security.xml',
         "data/iap_service_data.xml",
         'data/account.account.tag.csv',

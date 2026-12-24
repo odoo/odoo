@@ -86,7 +86,7 @@ class AccountMove(models.Model):
             purchase_requires_tax_check = move.is_purchase_document() and not partner_in_eu
 
             move.l10n_es_edi_is_required = not purchase_requires_tax_check or any(
-                t.l10n_es_type and t.l10n_es_type != 'ignore'
+                t.tax_category_id and t.tax_category_id.code != 'ignore'
                 for t in move.invoice_line_ids.tax_ids
             )
 
@@ -131,10 +131,10 @@ class AccountMove(models.Model):
                   FROM account_move_line line
                   JOIN account_move_line_account_tax_rel tax_rel ON tax_rel.account_move_line_id = line.id
                   JOIN account_tax tax ON tax.id = tax_rel.account_tax_id
+                  JOIN account_tax_category tax_category ON tax_category.id = tax.tax_category_id
                  WHERE line.move_id = %(move_id)s
                    AND line.display_type = 'product'
-                   AND tax.l10n_es_type IS NOT NULL
-                   AND tax.l10n_es_type NOT IN ('ignore', '')
+                   AND tax_category.code != 'ignore'
             )""",
             move_id=table.id,
         )
@@ -225,7 +225,7 @@ class AccountMove(models.Model):
     def _l10n_es_is_dua(self):
         self.ensure_one()
         mapped_taxes = self.invoice_line_ids.tax_ids.flatten_taxes_hierarchy()
-        return any(t.l10n_es_type == 'dua' for t in mapped_taxes)
+        return any(t.tax_category_id.code == 'dua' for t in mapped_taxes)
 
     # -------------------------------------------------------------------------
     # HELPER METHODS
@@ -353,7 +353,7 @@ class AccountMove(models.Model):
 
         for line in lines:
             taxes = line.tax_ids.flatten_taxes_hierarchy()
-            l10n_types_count = Counter(taxes.mapped('l10n_es_type'))
+            l10n_types_count = Counter(taxes.mapped('tax_category_id.code'))
             duplicate_types = {t for t, count in l10n_types_count.items() if count > 1}
             if duplicate_types:
                 errors.append(
@@ -523,11 +523,11 @@ class AccountMove(models.Model):
                     invoice_node['ImporteTotal'] = float_round(sign * (service_total + consu_total), 2)
             else:
                 tax_details_info_isp_vals = move._l10n_es_edi_get_invoices_tax_details_info(
-                    filter_invl_to_apply=lambda x: any(t.l10n_es_type == 'sujeto_isp' for t in x.tax_ids)
+                    filter_invl_to_apply=lambda x: any(t.tax_category_id.code == 'sujeto_isp' for t in x.tax_ids)
                 )
 
                 tax_details_info_other_vals = move._l10n_es_edi_get_invoices_tax_details_info(
-                    filter_invl_to_apply=lambda x: not any(t.l10n_es_type == 'sujeto_isp' for t in x.tax_ids)
+                    filter_invl_to_apply=lambda x: not any(t.tax_category_id.code == 'sujeto_isp' for t in x.tax_ids)
                 )
 
                 invoice_node['DesgloseFactura'] = {}
@@ -537,7 +537,7 @@ class AccountMove(models.Model):
                 if tax_details_info_other_vals['tax_details_info']:
                     invoice_node['DesgloseFactura']['DesgloseIVA'] = tax_details_info_other_vals['tax_details_info']
 
-                has_ignore_tax = any(t.l10n_es_type == 'ignore' for t in move.invoice_line_ids.tax_ids)
+                has_ignore_tax = any(t.tax_category_id.code == 'ignore' for t in move.invoice_line_ids.tax_ids)
                 if move._l10n_es_is_dua() or has_ignore_tax:
                     isp_total = (
                         tax_details_info_isp_vals['tax_details']['base_amount']
@@ -571,8 +571,8 @@ class AccountMove(models.Model):
             tax = tax_data['tax']
             return {
                 'applied_tax_amount': tax.amount,
-                'l10n_es_type': tax.l10n_es_type,
-                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.l10n_es_type == 'exento' else False,
+                'tax_category_code': tax.tax_category_id.code,
+                'l10n_es_exempt_reason': tax.l10n_es_exempt_reason if tax.tax_category_id.code == 'exento' else False,
                 'l10n_es_bien_inversion': tax.l10n_es_bien_inversion,
             }
 
@@ -580,11 +580,11 @@ class AccountMove(models.Model):
             return (
                 not tax_data['is_reverse_charge']
                 and tax_data['tax'].amount != -100.0
-                and tax_data['tax'].l10n_es_type != 'ignore'
+                and tax_data['tax'].tax_category_id.code != 'ignore'
             )
 
         def full_filter_invl_to_apply(invoice_line):
-            mapped_taxes = invoice_line.tax_ids.flatten_taxes_hierarchy().mapped('l10n_es_type')
+            mapped_taxes = invoice_line.tax_ids.flatten_taxes_hierarchy().mapped('tax_category_id.code')
             if all(t == 'ignore' for t in mapped_taxes):
                 return False
             return filter_invl_to_apply(invoice_line) if filter_invl_to_apply else True
@@ -602,20 +602,20 @@ class AccountMove(models.Model):
         for base_line in tax_details['base_lines']:
             line = base_line['record']
             taxes = line.tax_ids.flatten_taxes_hierarchy()
-            recargo_tax = taxes.filtered(lambda t: t.l10n_es_type == 'recargo')[:1]
+            recargo_tax = taxes.filtered(lambda t: t.tax_category_id.code == 'recargo')[:1]
 
             if recargo_tax and taxes:
-                recargo_main_tax = taxes.filtered(lambda x: x.l10n_es_type in ('sujeto', 'sujeto_isp'))[:1]
+                recargo_main_tax = taxes.filtered(lambda x: x.tax_category_id.code in ('sujeto', 'sujeto_isp'))[:1]
                 aggregated_values = tax_details['tax_details_per_record'][line]
 
                 recargo_values = next(iter(
                     values for values in aggregated_values['tax_details'].values()
                     if values['grouping_key']
-                    and values['grouping_key']['l10n_es_type'] == recargo_tax.l10n_es_type
+                    and values['grouping_key']['tax_category_code'] == recargo_tax.tax_category_id.code
                     and values['grouping_key']['applied_tax_amount'] == recargo_tax.amount
                 ))
 
-                dict_key = (recargo_main_tax.l10n_es_type, recargo_main_tax.amount)
+                dict_key = (recargo_main_tax.tax_category_id.code, recargo_main_tax.amount)
                 recargo_tax_details[dict_key]['tax_amount'] += recargo_values['tax_amount']
                 recargo_tax_details[dict_key]['applied_tax_amount'] = recargo_values['applied_tax_amount']
 
@@ -628,10 +628,10 @@ class AccountMove(models.Model):
         tax_subject_isp_info_list = []
 
         for tax_values in tax_details['tax_details'].values():
-            recargo = recargo_tax_details.get((tax_values['l10n_es_type'], tax_values['applied_tax_amount']))
+            recargo = recargo_tax_details.get((tax_values['tax_category_code'], tax_values['applied_tax_amount']))
 
             if self.is_sale_document():
-                match tax_values['l10n_es_type']:
+                match tax_values['tax_category_code']:
                     case 'sujeto' | 'sujeto_isp':
                         tax_amount_deductible += tax_values['tax_amount']
                         base_amount = sign * tax_values['base_amount']
@@ -646,7 +646,7 @@ class AccountMove(models.Model):
                             tax_info['CuotaRecargoEquivalencia'] = float_round(sign * recargo['tax_amount'], 2)
                             tax_info['TipoRecargoEquivalencia'] = recargo['applied_tax_amount']
 
-                        if tax_values['l10n_es_type'] == 'sujeto':
+                        if tax_values['tax_category_code'] == 'sujeto':
                             tax_subject_info_list.append(tax_info)
                         else:
                             tax_subject_isp_info_list.append(tax_info)
@@ -666,7 +666,7 @@ class AccountMove(models.Model):
                         tax_amount_not_subject_loc += tax_values['tax_amount']
 
             else:
-                match tax_values['l10n_es_type']:
+                match tax_values['tax_category_code']:
                     case 'sujeto' | 'sujeto_isp' | 'dua' | 'sujeto_agricultura':
                         tax_amount_deductible += tax_values['tax_amount']
                     case 'no_sujeto':
@@ -680,11 +680,11 @@ class AccountMove(models.Model):
                     case 'ignore':
                         continue
 
-                if tax_values['l10n_es_type'] not in ['retencion', 'recargo', 'ignore']:
+                if tax_values['tax_category_code'] not in ['retencion', 'recargo', 'ignore']:
                     base_amount = sign * tax_values['base_amount']
                     tax_info = {'BaseImponible': float_round(base_amount, 2)}
 
-                    if tax_values['l10n_es_type'] == 'sujeto_agricultura':
+                    if tax_values['tax_category_code'] == 'sujeto_agricultura':
                         tax_info.update({
                             'PorcentCompensacionREAGYP': tax_values['applied_tax_amount'],
                             'ImporteCompensacionREAGYP': float_round(math.copysign(tax_values['tax_amount'], base_amount), 2)
@@ -726,11 +726,11 @@ class AccountMove(models.Model):
             tax_details_info.setdefault('NoSujeta', {})['ImporteTAIReglasLocalizacion'] = float_round(sign * base_amount_not_subject_loc, 2)
 
         if not tax_details_info and self.is_sale_document():
-            has_no_sujeto = any(t['l10n_es_type'] == 'no_sujeto' for t in tax_details['tax_details'].values())
+            has_no_sujeto = any(t['tax_category_code'] == 'no_sujeto' for t in tax_details['tax_details'].values())
             if has_no_sujeto:
                 tax_details_info.setdefault('NoSujeta', {})['ImportePorArticulos7_14_Otros'] = 0
 
-            has_no_sujeto_loc = any(t['l10n_es_type'] == 'no_sujeto_loc' for t in tax_details['tax_details'].values())
+            has_no_sujeto_loc = any(t['tax_category_code'] == 'no_sujeto_loc' for t in tax_details['tax_details'].values())
             if has_no_sujeto_loc:
                 tax_details_info.setdefault('NoSujeta', {})['ImporteTAIReglasLocalizacion'] = 0
 

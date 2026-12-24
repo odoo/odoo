@@ -66,6 +66,8 @@ access_account_tax_repartition_line_manager,account.tax repartition.line.manager
 tax_rep_comp_rule,Tax Repartition multi-company,account.tax.repartition.line,,crud,"['|',('company_id','=',False), ('company_id', 'parent_of', company_ids)]"
 access_account_tax_group_internal_user,account.tax.group internal user,account.tax.group,base.group_user,r,
 access_account_tax_group_manager,account.tax.group,account.tax.group,account.group_account_manager,crud,
+access_account_tax_category_internal_user,account.tax.category internal user,account.tax.category,base.group_user,r,
+access_account_tax_category_manager,account.tax.category,account.tax.category,account.group_account_manager,crud,
 tax_group_comp_rule,Tax group multi-company,account.tax.group,,crud,"[('company_id', 'parent_of', company_ids)]"
 access_account_reconcile_model_readonly,account.reconcile.model.readonly,account.reconcile.model,account.group_account_readonly,r,
 access_account_reconcile_model_billing,account.reconcile.model.billing,account.reconcile.model,account.group_account_invoice,cr,

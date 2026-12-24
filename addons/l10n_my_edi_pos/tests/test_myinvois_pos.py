@@ -755,7 +755,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             'amount_type': 'percent',
             'amount': 10,
             'price_include_override': 'tax_included',
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
         product = self.create_product("Product", self.categ_basic, 110, tax_ids=tax_included.ids)
 
@@ -782,7 +782,7 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             'amount_type': 'percent',
             'amount': 10,
             'price_include_override': 'tax_included',
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
         product = self.create_product("Product", self.categ_basic, 110, tax_ids=tax_included.ids)
 
@@ -1042,13 +1042,13 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             'name': "5%",
             'amount_type': 'percent',
             'amount': 5,
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
         tax_10 = self.env['account.tax'].create({
             'name': "10%",
             'amount_type': 'percent',
             'amount': 10,
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
 
         product_1 = self.create_product("Product 1", self.categ_basic, 100, tax_ids=tax_5.ids)
@@ -1093,13 +1093,13 @@ class TestMyInvoisPoS(TestPoSCommon, HttpCase):
             'name': "5%",
             'amount_type': 'percent',
             'amount': 5,
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
         tax_10 = self.env['account.tax'].create({
             'name': "10%",
             'amount_type': 'percent',
             'amount': 10,
-            'l10n_my_tax_type': '01',
+            'tax_category_id': self.env.ref('l10n_my_edi.tax_category_01').id,
         })
 
         product_1 = self.create_product("Product 1", self.categ_basic, 100, tax_ids=tax_5.ids)

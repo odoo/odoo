@@ -28,6 +28,7 @@ Spanish charts of accounts (PGCE 2008).
     ],
     'auto_install': ['account'],
     'data': [
+        'data/account_tax_category_data.xml',
         'data/account.account.tag.csv',
         'data/res_partner_data.xml',
         'data/res_country_group.xml',

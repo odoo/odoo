@@ -5,11 +5,10 @@
         <field name="model">account.tax</field>
         <field name="inherit_id" ref="account.view_tax_form"/>
         <field name="arch" type="xml">
-            <field name="name" position="after">
-                <field name="l10n_hu_tax_type" invisible="country_code != 'HU'"/>
+            <field name="tax_category_id" position="after">
                 <field name="l10n_hu_tax_reason"
-                       invisible="country_code != 'HU' or l10n_hu_tax_type in ['VAT', 'DOMESTIC_REVERSE']"
-                       required="country_code == 'HU' and l10n_hu_tax_type not in [False, 'VAT', 'DOMESTIC_REVERSE']"/>
+                       invisible="country_code != 'HU' or tax_category_id in [%(l10n_hu_edi.tax_category_VAT)d, %(l10n_hu_edi.tax_category_DOMESTIC_REVERSE)d]"
+                       required="country_code == 'HU' and tax_category_id not in [False, %(l10n_hu_edi.tax_category_VAT)d, %(l10n_hu_edi.tax_category_DOMESTIC_REVERSE)d]"/>
             </field>
         </field>
     </record>
