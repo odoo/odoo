@@ -76,6 +76,9 @@ class ProductPricelist(models.Model):
         website = ir_http.get_request_website()
         if website:
             domain += self._get_website_pricelists_domain(website)
+            # A pricelist requiring a promotional code is never a default pricelist,
+            # see `_requires_promo_code`
+            domain += ["|", ("code", "=", False), ("selectable", "=", True)]
         return domain
 
     def _get_partner_pricelist_multi_filter_hook(self):
@@ -103,6 +106,15 @@ class ProductPricelist(models.Model):
         return (self.active and self.website_id.id == website.id) or (
             not self.website_id and (self.selectable or self.sudo().code)
         )
+
+    def _requires_promo_code(self):
+        """Return whether the pricelist has a code and is not selectable.
+
+        Such a pricelist is only applied once its code is entered, or as the customer's own
+        pricelist, never by default.
+        """
+        self.ensure_one()
+        return bool(self.sudo().code and not self.selectable)
 
     def _is_available_in_country(self, country_code):
         self.ensure_one()
