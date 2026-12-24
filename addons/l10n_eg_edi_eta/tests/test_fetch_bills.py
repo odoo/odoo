@@ -15,10 +15,13 @@ class TestFetchBills(TestEGEdiCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.purchase_journal = cls.company_data['default_journal_purchase']
-        cls.tax_14, cls.tax_withholding = cls.env['account.tax'].create([
-            {'name': 'ETA purchase 14%', 'type_tax_use': 'purchase', 'amount': 14, 'l10n_eg_eta_code': 't1_v009'},
-            {'name': 'ETA withholding 1%', 'type_tax_use': 'purchase', 'amount': -1, 'l10n_eg_eta_code': 't4_w002'},
-        ])
+        cls.tax_14 = cls.env['account.chart.template'].ref('eg_standard_purchase_14')
+        cls.tax_withholding = cls.env['account.tax'].create({
+            'name': 'ETA withholding 1%',
+            'type_tax_use': 'purchase',
+            'amount': -1,
+            'l10n_eg_eta_code': 't4_w002',
+        })
 
     def _document(self, uuid, type_name='i', **line_vals):
         return {
