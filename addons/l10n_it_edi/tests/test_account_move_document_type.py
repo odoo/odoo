@@ -53,8 +53,9 @@ class TestItAccountMoveDocumentType(TestItEdi):
         invoice_x.action_post()
         self.assertEqual(invoice_x.l10n_it_document_type, dt_invoice)
 
-    def test_td01_assigned_on_imported_in_invoice(self):
-        td01 = self.env.ref('l10n_it_edi.l10n_it_document_type_01')
+    def test_document_type_not_imported_on_vendor_bill(self):
+        """ The TipoDocumento of a received bill (here TD01) must not become the Document Type:
+            for a reverse charge bill, it is the type sent on the self-invoice. """
         self._assert_import_invoice('IT01234567890_FPR01.xml', [{
             'move_type': 'in_invoice',
             'invoice_date': fields.Date.from_string('2014-12-18'),
@@ -66,5 +67,5 @@ class TestItAccountMoveDocumentType(TestItEdi):
                 'debit': 5.0,
             }],
             'l10n_it_payment_method': 'MP01',
-            'l10n_it_document_type': td01.id,
+            'l10n_it_document_type': False,
         }])

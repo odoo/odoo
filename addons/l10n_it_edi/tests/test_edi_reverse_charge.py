@@ -97,6 +97,14 @@ class TestItEdiReverseCharge(TestItEdi):
             'amount': 22.0,
         })
 
+        # Purchase tax 22% without Reverse Charge
+        cls.purchase_tax_22p_ordinary = cls.env['account.tax'].with_company(cls.company).create({
+            'name': 'Tax 22% purchase',
+            'amount': 22.0,
+            'amount_type': 'percent',
+            'type_tax_use': 'purchase',
+        })
+
         # Export tax 0%
         cls.sale_tax_0v = cls.env['account.tax'].with_company(cls.company).create({
             **tax_data,
@@ -214,6 +222,7 @@ class TestItEdiReverseCharge(TestItEdi):
         self._assert_export_invoice(credit_note, 'credit_note_reverse_charge.xml')
 
     def test_reverse_charge_bill_2(self):
+        """ Only the reverse charge line is integrated in the self-invoice, not the ordinary one. """
         bill = self.env['account.move'].with_company(self.company).create({
             'move_type': 'in_invoice',
             'invoice_date': '2022-03-24',
@@ -227,7 +236,7 @@ class TestItEdiReverseCharge(TestItEdi):
                     'name': "Product A",
                     'product_id': self.product_a.id,
                     'price_unit': 800.40,
-                    'tax_ids': [Command.set(self.purchase_tax_22p.ids)],
+                    'tax_ids': [Command.set(self.purchase_tax_22p_ordinary.ids)],
                 }),
                 Command.create({
                     'name': "Product B, taxed 4% Already in Italy",
@@ -265,7 +274,46 @@ class TestItEdiReverseCharge(TestItEdi):
             ],
         })
         bill.action_post()
+        bill.l10n_it_document_type = self.env.ref('l10n_it_edi.l10n_it_document_type_28')
         self._assert_export_invoice(bill, 'bill_reverse_charge_san_marino.xml')
+
+    def test_reverse_charge_document_type(self):
+        """ The document type is only set when all the reverse charge lines match the same one.
+            Otherwise it stays empty and the user chooses among the self-invoice types. """
+        self_invoice_codes = {'TD16', 'TD17', 'TD18', 'TD19', 'TD28'}
+        cases = [
+            # (partner, one tax per line, expected document type)
+            (self.italian_partner_a, self.purchase_tax_vj12, 'TD16'),
+            (self.french_partner, self.purchase_tax_4p, 'TD18'),
+            (self.french_partner, self.purchase_tax_4p_already_in_italy, 'TD19'),
+            # Domestic reverse charge from a foreign vendor
+            (self.french_partner, self.purchase_tax_vj12, False),
+            # Two kinds of reverse charge on the same bill
+            (self.french_partner, self.purchase_tax_4p | self.purchase_tax_4p_already_in_italy, False),
+            # San Marino: TD28 or TD17/TD19 depends on the invoice, the user chooses
+            (self.san_marino_partner, self.purchase_tax_4p, False),
+        ]
+        for partner, taxes, expected_code in cases:
+            with self.subTest(partner=partner.name, taxes=taxes.mapped('name')):
+                bill = self.env['account.move'].with_company(self.company).create({
+                    'move_type': 'in_invoice',
+                    'invoice_date': '2022-03-24',
+                    'partner_id': partner.id,
+                    'invoice_line_ids': [
+                        Command.create({
+                            'product_id': self.product_a.id,
+                            'price_unit': 100.0,
+                            'tax_ids': [Command.set(tax.ids)],
+                        })
+                        for tax in taxes
+                    ],
+                })
+                bill.action_post()
+                self.assertEqual(bill.l10n_it_document_type.code or False, expected_code)
+                self.assertEqual(
+                    set(bill.l10n_it_available_document_type_ids.mapped('code')),
+                    {expected_code} if expected_code else self_invoice_codes,
+                )
 
     def test_receive_bill_reverse_charge_internal(self):
         """ Imported Internal Reverse Charge bill about Construction Subcontractors
