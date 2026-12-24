@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="mail.ConversationDetailsField">
+        <!-- Only child of its box: useAutoresize gives the box the height of the textarea. -->
+        <div class="o-mail-ConversationDetailsField-box">
+            <textarea class="o-mail-ConversationDetailsField d-block w-100 m-0 rounded bg-transparent text-reset" t-att-class="this.props.className" rows="1" t-att-placeholder="this.props.placeholder" t-att-aria-label="this.props.label" t-att-aria-invalid="this.error() ? 'true' : 'false'" t-att-aria-describedby="this.errorId" t-model="this.value" t-on-input="this.onInput" t-on-keydown="this.onKeydown" t-on-blur="this.onBlur" t-ref="this.textareaRef"/>
+        </div>
+        <!-- Always there, so that assistive technologies announce the error once it is set. -->
+        <div class="small text-danger" t-att-class="{ 'mt-1': this.error() }" t-att-id="this.errorId" aria-live="polite" t-out="this.error()"/>
+    </t>
+
+</templates>

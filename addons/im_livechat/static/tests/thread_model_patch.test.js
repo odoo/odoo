@@ -28,7 +28,7 @@ test("Thread name unchanged when inviting new users", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-DiscussContent-threadName[title='Visitor #20']:count(1)");
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await click("button[title='Add People']");
     await click("input", {
         parent: [".o-discuss-ChannelInvitation-selectable", { text: "James" }],

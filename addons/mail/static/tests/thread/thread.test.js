@@ -937,7 +937,7 @@ test("opening a thread with failed prefetch retries the load", async () => {
     await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await contains(".o-mail-NotificationItem:contains(General):count(1)").click();
     await expect.waitForSteps(["fetch messages"]);
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" });
     prefetchDeferred.resolve();
     await expect.waitForSteps(["fetch messages"]);
     await mailContains(".o-mail-Message-content:text('Message on channel')");
@@ -1224,7 +1224,7 @@ test("Can scroll to notification", async () => {
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await isInViewportOf(".o-mail-Message:contains(message 59)", ".o-mail-Thread");
     await click("[title='Pinned Messages']");
-    await click(`${actionPanel("Pinned Messages")} a[role='button']:text('Jump')`);
+    await click(`${actionPanel("Details")} a[role='button']:text('Jump')`);
     await isInViewportOf(".o-mail-NotificationMessage:contains(notification 0)", ".o-mail-Thread");
 });
 

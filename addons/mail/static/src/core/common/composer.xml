@@ -74,15 +74,15 @@
                     t-if="this.props.composer().attachments.length > 0"
                     attachmentGroups="this.attachmentGroups"
                     unlinkAttachments.bind="this.unlinkAttachments"/>
-                <div t-if="!this.extended and !this.props.composer().message" class="o-mail-Composer-pickerContainer" t-att-class="{ 'o-active': this.composerActions.panelAction and this.ui.isSmall() }" t-ref="this.pickerContainerRef">
-                    <div t-if="this.composerActions.partition.panelActions.length > 1 and this.composerActions.panelAction and this.ui.isSmall()" class="btn-group w-100">
-                        <button t-foreach="this.composerActions.partition.panelActions" t-as="action" t-key="'ACTION_PANEL_' + action.id" class="btn btn-secondary" t-out="action.getPanel().name" t-on-click="(ev) => action.onSelected(ev)" t-att-class="{
+                <div t-if="!this.extended and !this.props.composer().message" class="o-mail-Composer-pickerContainer" t-att-class="{ 'o-active': this.composerActions.currentPanelAction and this.ui.isSmall() }" t-ref="this.pickerContainerRef">
+                    <div t-if="this.composerActions.partition.panelActions.length > 1 and this.composerActions.currentPanelAction and this.ui.isSmall()" class="btn-group w-100">
+                        <button t-foreach="this.composerActions.partition.panelActions" t-as="action" t-key="'ACTION_PANEL_' + action.id" class="btn btn-secondary" t-out="action.getPanelContent().name" t-on-click="(ev) => action.onSelected(ev)" t-att-class="{
                             'active': action.isActive
                         }"/>
                     </div>
-                    <t t-set="activePanel" t-value="this.composerActions.activePanel"/>
-                    <div t-if="this.ui.isSmall() and activePanel" class="print-none w-100">
-                        <t t-component="activePanel.component" t-props="activePanel.props"/>
+                    <t t-set="currentPanelContent" t-value="this.composerActions.currentPanelContent"/>
+                    <div t-if="this.ui.isSmall() and currentPanelContent" class="print-none w-100">
+                        <t t-component="currentPanelContent.component" t-props="currentPanelContent.props"/>
                     </div>
                 </div>
                 <div t-else="" class="d-flex align-items-center gap-1 w-100 pe-1">

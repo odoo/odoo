@@ -189,9 +189,9 @@ test("keep new message separator until user goes back to the thread", async () =
         (n) => n["discuss.channel.member"][0].new_message_separator,
     ]);
     await contains(".o-mail-NotificationItem:has(:text('Other')):count(1)").click();
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "Other" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "Other" });
     await contains(".o-mail-NotificationItem:has(:text('test')):count(1)").click();
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "test" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "test" });
     await waitFor(".o-mail-Message:has(:text('Message body 2')):count(1)");
     await waitForNone(".o-mail-Thread-newMessage:contains('New')");
 });
@@ -271,7 +271,7 @@ test("keep new message separator when switching between chat window and discuss 
     await waitFor(".o-mail-Thread-newMessage:count(1)");
     await click("[title='Open Actions Menu']");
     await click(".o-dropdown-item:text('Open in Discuss')");
-    await mailContains(".o-mail-DiscussContent-threadName", { value: "General" });
+    await mailContains(".o-mail-DiscussContent-threadName", { text: "General" });
     await waitFor(".o-mail-Thread-newMessage:count(1)");
     await openFormView("res.partner", serverState.partnerId);
     await waitFor(".o-mail-ChatWindow-header:has(:text('General')):count(1)");

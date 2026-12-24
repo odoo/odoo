@@ -36,7 +36,7 @@ test("display country in channel member list", async () => {
     await start();
     await openDiscuss(channelId);
     await waitFor(".o-mail-ActionPanel:contains(Information):count(1)");
-    await click(".o-mail-DiscussContent-header button[name='member-list']");
+    await click(".o-mail-DiscussContent-header button[name='conversation-details']");
     await contains(".o-discuss-ChannelMember span", { text: "Belgium", count: 2 });
 });
 
@@ -83,7 +83,7 @@ test("live chat members show no role crown nor role actions", async () => {
     // but not in live chats, even though agents are owners
     await openDiscuss(livechatId);
     await waitFor(actionPanel("Information")); // wait for auto-open of this panel
-    await click("button[title='Members']");
+    await click("button[title='Details']");
     await waitFor(".o-discuss-ChannelMember:count(3)");
     expect(".o-discuss-ChannelMember [data-icon='crown_f']").toHaveCount(0);
     expect(".o-discuss-ChannelMember [data-icon='crown']").toHaveCount(0);

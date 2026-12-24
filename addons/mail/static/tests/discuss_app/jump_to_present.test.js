@@ -154,10 +154,10 @@ test("Jump to a pinned message during jump to present in a browser without scrol
     await openDiscuss(channelId);
     await waitFor(".o-mail-Message:count(20)");
     await click("[title='Pinned Messages']");
-    await waitFor(`${actionPanel("Pinned Messages")} a[role='button']:text(Jump):count(1)`);
+    await waitFor(`${actionPanel("Details")} a[role='button']:text(Jump):count(1)`);
     await click("[title='Jump to Present']");
     await smoothScrollStarted.promise;
-    await click(`${actionPanel("Pinned Messages")} a[role='button']:text(Jump)`);
+    await click(`${actionPanel("Details")} a[role='button']:text(Jump)`);
     await waitFor(
         ".o-mail-Message.o-highlighted .o-mail-Message-body:text(pinned-message):count(1)"
     );
@@ -512,7 +512,7 @@ test("when triggering jump to present, keeps showing old messages until recent o
     await openDiscuss(channelId);
     await waitStoreFetch("/discuss/channel/messages");
     await click("[title='Pinned Messages']");
-    await click(`${actionPanel("Pinned Messages")} a[role='button']:text('Jump')`);
+    await click(`${actionPanel("Details")} a[role='button']:text('Jump')`);
     await waitFor(".o-mail-Thread .o-mail-Message:has(:text('first-message')):count(1)");
     await animationFrame();
     slowMessageFetchDeferred = Promise.withResolvers();

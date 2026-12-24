@@ -8,22 +8,23 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { describe, expect, test } from "@odoo/hoot";
-import { tick, waitFor, waitForNone } from "@odoo/hoot-dom";
+import { tick, waitFor } from "@odoo/hoot-dom";
 import { contains, getService, makeTestApp } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 
 describe.current.tags("desktop");
 defineMailModels();
 
-test("Member list and Pinned Messages Panel menu are exclusive", async () => {
+test("Member list and Pinned Messages tabs are exclusive", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor(`${actionPanel("Members")}:count(1)`); // member list open by default
+    const details = actionPanel("Details");
+    await waitFor(`${details} [title='Members'][aria-expanded='true']:count(1)`); // open by default
     await contains("[title='Pinned Messages']:count(1)").click();
-    await waitFor(`${actionPanel("Pinned Messages")}:count(1)`);
-    await waitForNone(actionPanel("Members"));
+    await waitFor(`${details} [title='Pinned Messages'][aria-expanded='true']:count(1)`);
+    await waitFor(`${details} [title='Members'][aria-expanded='false']:count(1)`);
 });
 
 test("subscribe to presence channels according to store data", async () => {

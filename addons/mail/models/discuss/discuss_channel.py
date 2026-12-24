@@ -816,6 +816,40 @@ class DiscussChannel(models.Model):
         res[None].extend(["last_interest_dt", "name", "uuid"])
         res[None].attr("member_count", version=False)
 
+    def _store_details_counts_fields(self, res: Store.FieldList):
+        """How many attachments, threads and pinned messages the channels have, shown on the tabs
+        of their details."""
+        # sudo: ir.attachment - counting the attachments of accessible channels, as they are listed
+        attachment_count = dict(self.env["ir.attachment"].sudo()._read_group(
+            [("res_model", "=", "discuss.channel"), ("res_id", "in", self.ids)],
+            ["res_id"],
+            ["__count"],
+        ))
+        res.attr("attachment_count", lambda c: attachment_count.get(c.id, 0), version=False)
+        sub_channel_count = {
+            channel.id: count
+            for channel, count in self.env["discuss.channel"]._read_group(
+                [("parent_channel_id", "in", self.ids)], ["parent_channel_id"], ["__count"],
+            )
+        }
+        res.attr("sub_channel_count", lambda c: sub_channel_count.get(c.id, 0), version=False)
+        # Only internal users see pinned messages, see '_store_thread_fields'.
+        if res.is_for_internal_users():
+            pinned_message_count = dict(self.env["mail.message"]._read_group(
+                [
+                    ("model", "=", "discuss.channel"),
+                    ("res_id", "in", self.ids),
+                    ("pinned_at", "!=", False),
+                ],
+                ["res_id"],
+                ["__count"],
+            ))
+            res.attr(
+                "pinned_message_count",
+                lambda c: pinned_message_count.get(c.id, 0),
+                version=False,
+            )
+
     def _update_last_interest_dt(self, date=None):
         """Update last_interest_dt while avoiding concurrency errors between parallel posters.
 

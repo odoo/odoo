@@ -9,10 +9,4 @@ patch(DiscussApp.prototype, {
         this.livechats = fields.Many("discuss.channel", { inverse: "appAsLivechats" });
         this.isLivechatInfoPanelOpenByDefault = this.localStorage(true);
     },
-    shouldDisableMemberPanelAutoOpenFromClose(nextActiveAction) {
-        if (nextActiveAction?.id === "livechat-info") {
-            return false;
-        }
-        return super.shouldDisableMemberPanelAutoOpenFromClose(...arguments);
-    },
 });

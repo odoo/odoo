@@ -81,7 +81,7 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
             },
         },
         {
-            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            trigger: ".o-mail-ConversationDetails-tabPanel:has(.o-mail-SubChannelList)",
             run: "scroll bottom",
         },
         {
@@ -99,7 +99,7 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
             },
         },
         {
-            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            trigger: ".o-mail-ConversationDetails-tabPanel:has(.o-mail-SubChannelList)",
             run: "scroll bottom",
         },
         {
@@ -116,7 +116,7 @@ registry.category("web_tour.tours").add("test_discuss_sub_channel_search", {
             },
         },
         {
-            trigger: ".o-mail-ActionPanel:has(.o-mail-SubChannelList)",
+            trigger: ".o-mail-ConversationDetails-tabPanel:has(.o-mail-SubChannelList)",
             run: "scroll bottom",
         },
         {

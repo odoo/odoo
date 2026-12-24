@@ -19,6 +19,8 @@ const SEARCH_RESULT_LIMIT = 100;
  * @property {number} sequence sort key; lower is rendered first.
  * @property {(channel: import("models").DiscussChannel) => import("models").ChannelMember[]} getMembers
  * @property {TranslatedString} label
+ * @property {(ancestors: Readonly<Record<string, any>>) => boolean} [condition] whether it is listed
+ * in the place showing the list, @see useAncestors
  * @property {boolean} [showCount=true] whether to append the member count to the label.
  * @property {number} [sequenceGroup] categories sharing this key are rendered inside a common container.
  * @property {string} [icon] class of an icon shown before the section label.
@@ -88,6 +90,14 @@ export class ChannelMemberList extends Component {
         );
     }
 
+    /** @param {KeyboardEvent} ev */
+    onKeydownSearch(ev) {
+        if (ev.key === "Escape" && !ev.isComposing && this.search.searchTerm()) {
+            ev.stopPropagation();
+            this.search.reset();
+        }
+    }
+
     /** @param {ComputedMemberCategory[]} categories */
     hasFilteredMembers(categories) {
         return categories.some((c) => c.filtered.length > 0);
@@ -115,7 +125,7 @@ export class ChannelMemberList extends Component {
         const term = searchTerm.toLowerCase();
         let remaining = SEARCH_RESULT_LIMIT;
         const shownMemberIds = new Set();
-        return [...MEMBER_CATEGORIES]
+        return MEMBER_CATEGORIES.filter(({ condition }) => condition?.(this.ancestors) ?? true)
             .sort((a, b) => a.sequence - b.sequence)
             .map(({ getMembers, showCount = true, ...definition }) => {
                 const all = getMembers(this.props.channel).filter((m) => {
