@@ -37,6 +37,8 @@ export class EditInteractionPlugin extends Plugin {
         );
         const event = new CustomEvent("edit_interaction_plugin_loaded");
         event.shared = this.__editor.shared;
+        // Only the page being edited must answer (see `reloadIframe`).
+        event.editableDocument = this.document;
         window.parent.document.dispatchEvent(event);
     }
     destroy() {
