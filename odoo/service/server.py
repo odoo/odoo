@@ -1126,7 +1126,7 @@ class PreforkServer(CommonServer):
         self.start()
 
         # Create the shared memory before forking workers.
-        sizes = {name: size for name, (size, _ratio) in _REGISTRY_SHM_CACHES.items()}
+        sizes = dict(_REGISTRY_SHM_CACHES)
         for name, size in config['shared_memory'].items():
             if name not in _REGISTRY_SHM_CACHES:
                 _logger.warning("cannot use shared memory for cache: %r", name)
@@ -1135,10 +1135,7 @@ class PreforkServer(CommonServer):
         sizes = {name: size for name, size in sizes.items() if size}
         if sizes and not config['test_enable']:
             _logger.info("shared memory: %s", sizes)
-            init_shared_memory({
-                name: (size << 20, _REGISTRY_SHM_CACHES[name][1])  # MB, part of the hashtable
-                for name, size in sizes.items()
-            })
+            init_shared_memory({name: size << 20 for name, size in sizes.items()})  # MB
 
         rc = preload_registries(preload)
 

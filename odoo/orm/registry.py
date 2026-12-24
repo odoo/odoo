@@ -63,14 +63,12 @@ _REGISTRY_CACHES = {
     'groups': 64,  # see res.groups
 }
 # shared memory per cache (see odoo.tools.shared_memory): its default size in
-# MB (overridden by --shared-memory, 0 disables it), and the part of it taken
-# by the hashtable: ~125 bytes of slots per value, i.e. 125 / (125 + the
-# average size of the values, key included), e.g. 33% for 250 bytes
+# MB (overridden by --shared-memory, 0 disables it)
 _REGISTRY_SHM_CACHES = {
-    'assets': (0, 0.15),  # ~650 bytes
-    'stable': (0, 0.15),  # ~800 bytes
-    'templates': (8, 0.35),  # ~250 bytes: ~21k values (2.7k for 4 dbs x 200 pages)
-    'templates.code': (32, 0.04),  # ~3.5 KB: compiled code, ~8.8k templates (0.9k for 4 dbs x 200 pages)
+    'assets': 0,  # ~650 bytes per value
+    'stable': 0,  # ~800 bytes per value
+    'templates': 8,  # ~250 bytes per value: ~21k values (2.7k for 4 dbs x 200 pages)
+    'templates.code': 32,  # ~3.5 KB per value: compiled code, ~8.8k templates (0.9k for 4 dbs x 200 pages)
 }
 
 # cache invalidation dependencies, as follows:

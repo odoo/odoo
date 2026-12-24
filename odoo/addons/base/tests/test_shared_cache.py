@@ -25,9 +25,9 @@ from odoo.tools.lru import LRU
 from odoo.tools.misc import OrderedSet, frozendict
 from odoo.tools.translate import StoredTranslations
 from odoo.tools import shared_memory
-from odoo.tools.shared_memory import HASH_SIZE, HASHTABLE_SLOT, HEADER_SIZE, KEY_LENGTH, TAIL_SIZE, SharedMemory, deserialize, serialize
+from odoo.tools.shared_memory import FOOTER_SIZE, HASH_SIZE, HASHTABLE_SLOT, KEY_LENGTH, TAIL_SIZE, SharedMemory, deserialize, serialize
 
-HEADER = struct.Struct('=QQ')  # written, slots
+FOOTER = struct.Struct('=QQ')  # written, slots, at the end of the mapping
 
 
 def key(name):
@@ -55,7 +55,8 @@ def get(shm, k):
 
 def slots_of(shm, k_hash, slots):
     """ The offsets of the 3 candidate slots of the key hash ``k_hash``. """
-    return [HEADER_SIZE + HASHTABLE_SLOT.size * (probe % slots) for probe in shm._probes(k_hash)]
+    hashtable = shm.size - FOOTER_SIZE - HASHTABLE_SLOT.size * slots
+    return [hashtable + HASHTABLE_SLOT.size * (probe % slots) for probe in shm._probes(k_hash)]
 
 
 def slot_of(shm, k):
@@ -229,13 +230,81 @@ class TestSharedMemory(BaseCase):
         exec(value['code'], namespace)  # noqa: S102
         self.assertEqual(namespace['result'], 42)
 
+    def test_grow(self):
+        """ An insert finds its 3 candidate slots alive with more than MAX_LOAD
+        of the slots alive, in the first turn of the ring: the hashtable
+        doubles over the end of the ring, and the values stay. """
+        shm = SharedMemory(1 << 20)
+        steps = [1638, 3276, 6552, 13104]  # 5%, 10%, 20%, 40% of the mapping
+        n = 0
+        while shm.slots.value == steps[0]:
+            shm.set__(key(n), bytes(900))
+            n += 1
+        self.assertGreater(n, 0.25 * steps[0], "more than MAX_LOAD of the slots alive")
+        self.assertEqual(shm.slots.value, steps[1])
+        found = [get(shm, key(i)) for i in range(n)]
+        self.assertEqual({v for v in found if v is not None}, {bytes(900)}, "no wrong value")
+        self.assertGreater(sum(v is not None for v in found), 0.95 * n, "the values stay")
+        self.assertEqual(shm.get__(key(n - 1)), bytes(900), "written in the new layout")
+        self.assertEqual(shm.alive_values(), sum(v is not None for v in found), "a value counts once, in two slots")
+        self.assertEqual(shm._layout[1], (1 << 20) - FOOTER_SIZE - steps[1] * HASHTABLE_SLOT.size, "the ring shrinks")
+        shm = SharedMemory(1 << 20)
+        slots = []
+        for i in range(100_000):  # small values: the hashtable doubles up to its last step
+            shm.set__(key(i), bytes(50))
+            if shm.slots.value not in slots:
+                slots.append(shm.slots.value)
+        self.assertEqual(slots, steps, "up to 40 % of the mapping")
+        self.assertEqual(shm.get__(key(99_999)), bytes(50))
+
+    def test_no_grow_end_written(self):
+        """ The end of the ring that the hashtable would take is written: the
+        hashtable no longer grows. """
+        shm = SharedMemory(1 << 20)
+        ring_size = shm._layout[1]
+        n = 0
+        while shm.written.value < ring_size - 1638 * HASHTABLE_SLOT.size:
+            shm.set__(key(n), bytes(10_000))
+            n += 1
+        with patch.object(shared_memory, 'MAX_LOAD', 0):  # grow whatever the alive slots
+            self.assertFalse(shm._grow__(shm.written.value, 1638, ring_size))
+        self.assertEqual(shm.slots.value, 1638)
+
+    def test_no_grow(self):
+        """ Large values: the ring turns, no insert loses an alive value, the
+        hashtable does not grow. """
+        shm = SharedMemory(1 << 20)
+        for i in range(500):  # ~10 turns of ~47 values
+            shm.set__(key(i), bytes(20_000))
+        self.assertEqual(shm.slots.value, 1638)
+        self.assertEqual(shm.get__(key(499)), bytes(20_000))
+
+    def test_no_grow_after_first_turn(self):
+        """ Once the ring turned, the hashtable no longer grows, even when the
+        inserts lose alive values. """
+        shm = SharedMemory(1 << 20)
+        for i in range(60):  # a turn of large values
+            shm.set__(key(('large', i)), bytes(20_000))
+        for i in range(20_000):  # small values: more than MAX_LOAD of the slots alive
+            shm.set__(key(i), bytes(50))
+        self.assertGreater(shm.alive_values(), 0.25 * 1638)
+        self.assertEqual(shm.slots.value, 1638)
+
+    def test_size(self):
+        """ The size of the mapping is a multiple of 64 bytes, at least 64 KB. """
+        with self.assertRaises(ValueError):
+            SharedMemory((1 << 20) + 32)
+        with self.assertRaises(ValueError):
+            SharedMemory(32 * 1024)
+        self.assertEqual(SharedMemory((1 << 20) + 64).size, (1 << 20) + 64)
+
     def test_report(self):
         shm = SharedMemory(1 << 20)
         shm.set__(key('a'), b'value a')
         length = len(entry(key('a'), b'value a'))
         self.assertEqual(shm.report(), f"1 alive values in 1638 slots (0.1%), ring {length}.00 bytes/972.75 Kb")
         for i in range(2000):
-            shm.set__(key(i), bytes(1000))
+            shm.set__(key(i), bytes(3000))  # ~20 % of the slots alive: the hashtable does not grow
         alive = shm.alive_values()
         with patch.object(shared_memory, 'REFRESH_RATIO', 0):  # the lookups do not write the old values again
             found = sum(get(shm, k) is not None for k in [key('a'), *map(key, range(2000))])
@@ -263,17 +332,17 @@ class TestSharedMemoryHeader(BaseCase):
     def test_header(self):
         shm = SharedMemory(1 << 20)
         self.assertIsInstance(shm.written, ctypes.c_uint64)
-        self.assertEqual(HEADER.unpack_from(shm.buffer), (1, 1638))
+        self.assertEqual(FOOTER.unpack_from(shm.buffer, shm.size - FOOTER_SIZE), (1, 1638))
         shm.set__(key('a'), b'value a')
         length = len(entry(key('a'), b'value a'))
-        self.assertEqual(HEADER.unpack_from(shm.buffer), (1 + length, 1638), "in the mapping itself")
+        self.assertEqual(FOOTER.unpack_from(shm.buffer, shm.size - FOOTER_SIZE), (1 + length, 1638), "in the mapping itself")
 
     def test_stress(self):
         """ Processes reading and writing at the same time a small shared
         memory: the ring turns (large values first, then small ones),
         writers are late... A lookup returns the value written for the key,
         or misses: never another value. """
-        shm = SharedMemory(256 * 1024, 0.3)
+        shm = SharedMemory(256 * 1024)  # the hashtable grows while the processes read and write
 
         def expected(i, version, size):
             return (i, version, bytes([(i * 31 + version) % 256]) * size)
@@ -296,6 +365,34 @@ class TestSharedMemoryHeader(BaseCase):
 
         self.assertEqual(run_forked(*(partial(run, p) for p in range(6))), [0] * 6,
                          "1: a wrong value, 2: too few hits")
+
+    def test_stress_grow(self):
+        """ Processes reading and writing small values at the same time: the
+        hashtable grows while they do. A lookup returns the value written for
+        the key, or misses: never another value. """
+        shm = SharedMemory(256 * 1024)
+
+        def expected(i, version, size):
+            return (i, version, bytes([(i * 31 + version) % 256]) * size)
+
+        def run(p):
+            rnd = random.Random(p)
+            wrong = hits = 0
+            for _n in range(20_000):
+                i = rnd.randrange(3000)
+                if rnd.random() < 0.3:
+                    shm.set__(key(i), expected(i, rnd.randrange(1000), rnd.randrange(10, 60)))
+                    continue
+                value = get(shm, key(i))
+                if value is not None:
+                    hits += 1
+                    i_, version, payload = value
+                    wrong += value != expected(i, version, len(payload)) or i_ != i
+            return 1 if wrong else 2 if hits < 1000 else 0
+
+        self.assertEqual(run_forked(*(partial(run, p) for p in range(6))), [0] * 6,
+                         "1: a wrong value, 2: too few hits")
+        self.assertGreater(shm.slots.value, 409, "the hashtable grew")
 
     def test_write_lock_held(self):
         """ Another process writes: a write waits for it, and the lookups do
@@ -344,7 +441,7 @@ class TestSharedMemoryHeader(BaseCase):
     def test_reservation_next_turn(self):
         """ No room left at the end of the ring: the reservation skips it. """
         shm = SharedMemory(1 << 20)
-        ring_size = shm._ring_size
+        ring_size = shm._layout[1]
         shm.written.value = 2 * ring_size - 5
         a = key('a')
         shm.set__(a, b'value a')
@@ -354,7 +451,7 @@ class TestSharedMemoryHeader(BaseCase):
     def test_concurrent_writers(self):
         """ The processes writing at the same time write distinct bytes: the
         writes wait for each other. """
-        shm = SharedMemory(16 << 20, 0.2)  # ~2 % of the slots used: no collision
+        shm = SharedMemory(16 << 20)  # ~5 % of the slots used: hardly a collision
         values = {key((p, i)): bytes([i % 256]) * (50 + i) for p in range(4) for i in range(300)}
 
         def write(p):
