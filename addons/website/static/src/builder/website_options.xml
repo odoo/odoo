@@ -118,6 +118,7 @@
         <animate_option
             selector=".o_animable, section .row > div, img, .oi, .btn, .s_card"
             t-attf-exclude="[data-oe-xpath], .o_not-animable, .s_col_no_resize.row > div, .s_col_no_resize, .s_social_media i.oi, .s_share i.oi, .s_website_form_submit, {{socialMediaElementsSelector}}, {{this.specialBlockquoteSelector}}, div:is({{this.cardParentHandlers}}) > .s_card, .s_references_carousel_item img"/>
+        <animate_option selector="section" applyTo=":scope > .s_allow_columns:not(:has(> .row))"/>
         <animate_option selector=".s_social_media, .s_share" t-att-applyTo="socialMediaElementsSelector"/>
         <visibility_option selector="section, .s_hr"/>
         <device_visibility_option

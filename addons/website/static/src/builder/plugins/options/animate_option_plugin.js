@@ -4,7 +4,12 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { AnimateText } from "./animate_text";
 import { unwrapContents } from "@html_editor/utils/dom";
-import { ancestors, closestElement, findFurthest } from "@html_editor/utils/dom_traversal";
+import {
+    ancestors,
+    closestElement,
+    findFurthest,
+    selectElements,
+} from "@html_editor/utils/dom_traversal";
 import { closestBlock } from "@html_editor/utils/blocks";
 import { containsAnyNonPhrasingContent, isVisibleTextNode } from "@html_editor/utils/dom_info";
 import { childNodeIndex, DIRECTIONS, nodeSize } from "@html_editor/utils/position";
@@ -25,7 +30,7 @@ import { applyFunDependOnSelectorAndExclude } from "@html_builder/plugins/utils"
 
 export class AnimateOptionPlugin extends Plugin {
     static id = "animateOption";
-    static dependencies = ["dom", "history", "selection", "split", "properties"];
+    static dependencies = ["builderActions", "dom", "history", "selection", "split", "properties"];
     static shared = shared([
         "getDirectionsItems",
         "getEffectsItems",
@@ -392,6 +397,18 @@ export class AnimateOptionPlugin extends Plugin {
     }
 
     normalize(root) {
+        // A container is only animated as long as its content is not in columns,
+        // as they have their own animation.
+        for (const el of selectElements(root, "section > .s_allow_columns.o_animate:has(> .row)")) {
+            this.dependencies.builderActions.getAction("setAnimationMode").clean({
+                editingElement: el,
+                // Also remove the scroll settings. "clean" is synchronous in this
+                // case.
+                value: "onScroll",
+                nextAction: {},
+            });
+        }
+
         const previewEls = [...root.querySelectorAll(".o_animate_preview")];
         if (root.classList.contains("o_animate_preview")) {
             previewEls.push(root);
