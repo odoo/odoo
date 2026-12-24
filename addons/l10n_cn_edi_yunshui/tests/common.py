@@ -235,7 +235,7 @@ class L10nCnEdiTestCommon(TestAccountMoveSendCommon):
     def _set_sent(self, moves):
         """Put ``moves`` where the provider accepted their fapiao and still has to issue it."""
         for move in moves:
-            move._l10n_cn_edi_get_document('fapiao')._l10n_cn_edi_set_sent(self.client)
+            move._l10n_cn_edi_get_document('fapiao')._l10n_cn_edi_set_sent()
 
     def _issue(self, invoice):
         """Issue through the send flow; return the invoice's error, or None."""

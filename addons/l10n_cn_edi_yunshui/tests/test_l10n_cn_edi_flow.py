@@ -258,9 +258,11 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.responses['issue'] = {'state': 'sent'}
         self.responses['query_invoice'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
 
-        errors = self.env['account.move.send']._l10n_cn_edi_issue_invoices(invoices)
+        with patch.object(self.env.registry['ir.cron'], '_trigger') as trigger:
+            errors = self.env['account.move.send']._l10n_cn_edi_issue_invoices(invoices)
 
         self.assertFalse(errors)
+        trigger.assert_not_called()
         self.assertEqual(
             [method for method, _args in self.client.calls],
             ['ensure_ready', 'get_session_state', 'issue', 'issue', 'wait', 'query_invoice', 'query_invoice'],
@@ -328,12 +330,11 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.client.result_delays = (3, 5)
         self.responses['issue'] = {'state': 'sent'}
         self.responses['query_invoice'] = {'state': 'sent'}
-        cron = self.env.ref('l10n_cn_edi_yunshui.ir_cron_l10n_cn_edi_poll_invoices')
 
         with freeze_time('2026-10-02 10:00:00'):
-            self._issue(invoice)
-            trigger = self.env['ir.cron.trigger'].search([('cron_id', '=', cron.id)], order='id desc', limit=1)
-            self.assertEqual(trigger.call_at, datetime(2026, 10, 2, 10, 0, 8))
+            with patch.object(self.env.registry['ir.cron'], '_trigger') as trigger:
+                self._issue(invoice)
+            trigger.assert_called_once()
             self.client.calls.clear()
             self.env['account.move']._cron_l10n_cn_edi_poll_invoices()
         self.assertEqual(self.client.calls, [('query_invoice', (self._fapiao(invoice), True))])

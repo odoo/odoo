@@ -618,13 +618,13 @@ class AccountMove(models.Model):
             doc._l10n_cn_edi_attach_sent_data(payload)
             result = client.issue(payload)
         except L10nCnEdiProviderUnreachable as e:
-            doc._l10n_cn_edi_set_unreachable(client, e)
+            doc._l10n_cn_edi_set_unreachable(e)
             return None
         except UserError as e:
             # Nothing was submitted: leave the invoice retryable.
             self.message_post(body=str(e))
             return str(e)
-        return doc._l10n_cn_edi_apply_fapiao_result(result, client)
+        return doc._l10n_cn_edi_apply_fapiao_result(result)
 
     def _l10n_cn_edi_fetch_submitted(self, client):
         """
@@ -644,8 +644,10 @@ class AccountMove(models.Model):
                 except UserError as e:
                     _logger.warning("E-Fapiao: could not follow up on invoice %s: %s", doc.move_id.name, e)
                     continue
-                if error := doc._l10n_cn_edi_apply_fapiao_result(result, client):
+                if error := doc._l10n_cn_edi_apply_fapiao_result(result):
                     errors[doc.move_id] = error
+        if any(doc.kind == 'fapiao' and doc.state == 'sent' for doc in self.l10n_cn_edi_document_ids):
+            self.env.ref('l10n_cn_edi_yunshui.ir_cron_l10n_cn_edi_poll_invoices')._trigger()
         return errors
 
     def _l10n_cn_edi_issued_document(self):
@@ -681,7 +683,7 @@ class AccountMove(models.Model):
                 just_submitted = bool(doc.sent_date and doc.sent_date > grace_start)
                 try:
                     with self.env.cr.savepoint():
-                        doc._l10n_cn_edi_apply_fapiao_result(doc._l10n_cn_edi_query(client, just_submitted), client)
+                        doc._l10n_cn_edi_apply_fapiao_result(doc._l10n_cn_edi_query(client, just_submitted))
                 except UserError as e:
                     _logger.warning("E-Fapiao: could not poll invoice %s: %s", doc.move_id.name, e)
                 if not self.env['ir.cron']._commit_progress(1):

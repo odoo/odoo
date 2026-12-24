@@ -147,22 +147,20 @@ class L10nCnEdiDocument(models.Model):
     # Fapiao
     # ------------------------------------------------------------------
 
-    def _l10n_cn_edi_set_sent(self, client):
-        """Lock the move while the provider holds its fapiao; the cron takes over after the client's follow-ups."""
+    def _l10n_cn_edi_set_sent(self):
+        """Lock the move while the provider holds its fapiao."""
         self.ensure_one()
-        now = fields.Datetime.now()
-        self.write({'state': 'sent', 'sent_date': now})
+        self.write({'state': 'sent', 'sent_date': fields.Datetime.now()})
         self.move_id.l10n_cn_edi_state = 'sent'
-        self.env.ref('l10n_cn_edi_yunshui.ir_cron_l10n_cn_edi_poll_invoices')._trigger(now + timedelta(seconds=sum(client.result_delays)))
 
-    def _l10n_cn_edi_set_unreachable(self, client, error):
-        self._l10n_cn_edi_set_sent(client)
+    def _l10n_cn_edi_set_unreachable(self, error):
+        self._l10n_cn_edi_set_sent()
         self.move_id.message_post(body=self.env._(
             "No response from Aisino Yunshui yet. Odoo checks automatically whether the fapiao was issued and updates this invoice. Don't send it again. (Details: %(error)s)",
             error=error,
         ))
 
-    def _l10n_cn_edi_apply_fapiao_result(self, result, client):
+    def _l10n_cn_edi_apply_fapiao_result(self, result):
         """Record a fapiao result of the provider on this document and its move. Return an error message, or None."""
         self.ensure_one()
         move = self.move_id
@@ -188,7 +186,7 @@ class L10nCnEdiDocument(models.Model):
             return None
         if result.get('state') == 'sent':
             if self.state != 'sent':
-                self._l10n_cn_edi_set_sent(client)
+                self._l10n_cn_edi_set_sent()
             return None
         error = result.get('error') or self.env._("Aisino Yunshui gave an unexpected answer, so the fapiao wasn't issued. Reset the invoice to draft and send it again; if it keeps happening, contact Aisino.")
         # A dead order lets the next request use a new document, with a new serial number.
