@@ -218,12 +218,14 @@ class AccountMove(models.Model):
         return alerts
 
     @api.depends(
-        'l10n_cn_edi_fapiao_no', 'l10n_cn_edi_document_ids.fapiao_no',
+        'l10n_cn_edi_fapiao_no', 'reversed_entry_id', 'l10n_cn_edi_document_ids.fapiao_no',
         'l10n_cn_edi_document_ids.xml_id', 'l10n_cn_edi_document_ids.pdf_url', 'l10n_cn_edi_document_ids.ofd_url',
     )
     def _compute_l10n_cn_edi_files(self):
         for move in self:
-            document = move.l10n_cn_edi_document_ids.filtered(lambda doc: doc.fapiao_no and doc.fapiao_no == move.l10n_cn_edi_fapiao_no)[:1]
+            # The red form the other party raised, whose red fapiao the credit note carries, stays on the invoice.
+            documents = move.l10n_cn_edi_document_ids | move.reversed_entry_id.l10n_cn_edi_document_ids
+            document = documents.filtered(lambda doc: doc.fapiao_no and doc.fapiao_no == move.l10n_cn_edi_fapiao_no)[:1]
             move.l10n_cn_edi_xml_id = document.xml_id
             move.l10n_cn_edi_pdf_url = document.pdf_url
             move.l10n_cn_edi_ofd_url = document.ofd_url
@@ -438,6 +440,7 @@ class AccountMove(models.Model):
     def _l10n_cn_edi_carry_red_form(self, doc):
         self.write({
             'l10n_cn_edi_fapiao_no': doc.fapiao_no,
+            'l10n_cn_edi_fapiao_date': doc.fapiao_date,
             'l10n_cn_edi_state': 'issued',
             'l10n_cn_edi_red_form_reason': doc.red_form_reason,
         })

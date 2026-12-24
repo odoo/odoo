@@ -1107,7 +1107,8 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
              'original_fapiao_no': '24442000000071309399'},
         ]
         self.responses['query_red_form'] = {
-            'bureau_state': '01', 'red_fapiao_no': '24442000000071309400', 'pdf_url': 'https://digi.51fapiao.cn/v/red', 'xml': b'<EInvoice/>',
+            'bureau_state': '01', 'red_fapiao_no': '24442000000071309400', 'red_fapiao_date': datetime(2026, 12, 24, 1),
+            'pdf_url': 'https://digi.51fapiao.cn/v/red', 'xml': b'<EInvoice/>',
         }
 
         self.env['l10n_cn_edi.document']._cron_check_red_form_status()
@@ -1118,6 +1119,11 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         # The XML is the red fapiao's: it goes with the credit note that carries it.
         credit_note = self._reverse(invoice)
         self.assertEqual(doc.xml_id.res_id, credit_note.id)
+        self.assertRecordValues(credit_note, [{
+            'l10n_cn_edi_fapiao_date': datetime(2026, 12, 24, 1),
+            'l10n_cn_edi_xml_id': doc.xml_id.id,
+            'l10n_cn_edi_pdf_url': 'https://digi.51fapiao.cn/v/red',
+        }])
 
     def _create_user(self, group):
         company = self.company_data['company']
