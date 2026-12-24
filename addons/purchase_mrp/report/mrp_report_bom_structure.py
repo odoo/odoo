@@ -7,6 +7,20 @@ from odoo import api, models
 class ReportMrpReport_Bom_Structure(models.AbstractModel):
     _inherit = 'report.mrp.report_bom_structure'
 
+    def _get_report_data(self, bom_id, searchQty=0, searchVariant=False):
+        res = super()._get_report_data(bom_id, searchQty, searchVariant)
+        lines = res['lines']
+        bom, product = lines['bom'], lines['product']
+        if bom.type == 'phantom' and product and product.purchase_ok and self.env.user.has_group('purchase.group_purchase_user') and (
+            seller_info := product._select_seller(quantity=lines['quantity'], uom_id=bom.uom_id)
+                    or product._select_seller(quantity=None, uom_id=bom.uom_id)
+        ):
+            lines.update({
+                'vendor_id': seller_info['partner_id'].id,
+                'bom_uom_id': bom.uom_id.id,
+            })
+        return res
+
     @api.model
     def _format_route_info(self, rules, rules_delay, warehouse, product, bom, quantity):
         res = super()._format_route_info(rules, rules_delay, warehouse, product, bom, quantity)
