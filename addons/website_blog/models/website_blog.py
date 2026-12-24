@@ -1,6 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
+from datetime import UTC
+from zoneinfo import ZoneInfo
 
 from odoo import _, api, fields, models
 from odoo.fields import Domain
@@ -331,6 +333,22 @@ class BlogPost(models.Model):
         return super()._mail_get_operation_for_mail_message_operation(message_operation)
 
     @api.model
+    def _get_date_domain(self, website, date_begin, date_end):
+        """Return the domain of the posts between two dates.
+
+        :param website: website whose timezone the dates are in
+        :param str date_begin: start of the period, included
+        :param str date_end: end of the period, excluded
+        """
+        website_tz = ZoneInfo(website._get_tz())
+
+        def to_utc(date):
+            local_date = fields.Datetime.to_datetime(date).replace(tzinfo=website_tz)
+            return local_date.astimezone(UTC).replace(tzinfo=None)
+
+        return Domain('published_date', '>=', to_utc(date_begin)) & Domain('published_date', '<', to_utc(date_end))
+
+    @api.model
     def _search_get_detail(self, website, order, options):
         blog = options.get('blog')
         tags = options.get('tag')
@@ -352,7 +370,7 @@ class BlogPost(models.Model):
                     for ids in tags_by_category.values()
                 ])
         if date_begin and date_end:
-            domain.append([("published_date", ">=", date_begin), ("published_date", "<=", date_end)])
+            domain.append(self._get_date_domain(website, date_begin, date_end))
         if self.env.user.has_group('website.group_website_designer'):
             if state == "published":
                 domain.append([("website_published", "=", True)])
