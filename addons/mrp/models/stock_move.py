@@ -518,6 +518,7 @@ class StockMove(models.Model):
         old_qties = old_qties or {}
         to_assign = self.env['stock.move']
         self._adjust_procure_method()
+        mtso_quantities = self._get_mtso_procurement_qties(old_qties)
         for move in self:
             if float_compare(move.product_uom_qty - old_qties.get(move.id, 0), 0, precision_rounding=move.product_uom.rounding) < 0\
                     and move.procure_method == 'make_to_order'\
@@ -530,7 +531,7 @@ class StockMove(models.Model):
                     to_assign |= move
 
             if move.procure_method == 'make_to_order' or move.rule_id.procure_method == 'mts_else_mto':
-                procurement_qty = move.product_uom_qty - old_qties.get(move.id, 0)
+                procurement_qty = mtso_quantities.get(move.id, move.product_uom_qty - old_qties.get(move.id, 0))
                 if move.move_orig_ids:
                     possible_reduceable_qty = -sum(move.move_orig_ids.filtered(lambda m: m.state not in ('done', 'cancel') and m.product_uom_qty).mapped('product_uom_qty'))
                     procurement_qty = max(procurement_qty, possible_reduceable_qty)
@@ -543,6 +544,45 @@ class StockMove(models.Model):
         to_assign._action_assign()
         if procurements:
             self.env['procurement.group'].run(procurements)
+
+    def _get_mtso_procurement_qties(self, old_qties):
+        """ Return the quantity to procure, by move id, when the demand of `mts_else_mto` moves
+        goes from `old_qties` to its current value. As in `_prepare_procurement_qty`, only what the
+        stock can't cover is procured: the result is the variation of the uncovered quantity.
+        Moves that are not concerned (e.g. pure MTO or bypassing the reservation) are left out.
+        """
+        moves_by_product_location = defaultdict(lambda: self.env['stock.move'])
+        for move in self:
+            if move.procure_method != 'make_to_order' and move.rule_id.procure_method == 'mts_else_mto' and not move._should_bypass_reservation():
+                moves_by_product_location[move.product_id, move.location_id] |= move
+
+        quantities = {}
+        for (product, location), moves in moves_by_product_location.items():
+            # What is already reserved for these moves is not free anymore but still covers their demand.
+            # It also makes the result independent from a reservation changed along with the demand.
+            # The other lines of the same MO need their own part of the stock, reserved or not.
+            sibling_moves = moves.raw_material_production_id.move_raw_ids.filtered(
+                lambda m: m.product_id == product and m.location_id == location and m.state not in ('draft', 'done', 'cancel')
+            ) - moves
+            reserved_qty = sum(
+                move.product_uom._compute_quantity(move.quantity, product.uom_id, rounding_method='HALF-UP')
+                for move in moves | sibling_moves
+            )
+            free_qty = product.with_context(location=location.id).free_qty
+            available_qty = max(free_qty + reserved_qty - sum(sibling_moves.mapped('product_qty')), 0)
+            old_available_qty = new_available_qty = available_qty
+            for move in moves:
+                old_uom_qty = old_qties.get(move.id, 0)
+                old_product_qty = move.product_uom._compute_quantity(old_uom_qty, product.uom_id, rounding_method='HALF-UP')
+                old_covered_qty = min(old_product_qty, old_available_qty)
+                new_covered_qty = min(move.product_qty, new_available_qty)
+                old_available_qty -= old_covered_qty
+                new_available_qty -= new_covered_qty
+                covered_uom_qty = product.uom_id._compute_quantity(
+                    new_covered_qty - old_covered_qty, move.product_uom, rounding_method='HALF-UP',
+                )
+                quantities[move.id] = move.product_uom_qty - old_uom_qty - covered_uom_qty
+        return quantities
 
     def _action_assign(self, force_qty=False):
         res = super(StockMove, self)._action_assign(force_qty=force_qty)
