@@ -1,5 +1,5 @@
 .o_add_snippets_preview .o_snippets_preview_row {
-    @include media-breakpoint-up(lg) {
+    @media (min-width: 992px) { /* media-breakpoint-up(lg) */
         transform: scale(0.6);
         width: 166%;
     }
@@ -21,7 +21,7 @@
         font-size: 25px;
     }
 
-    .o_mail_snippet_general { 
+    .o_mail_snippet_general {
         .row {
             margin-left: 0;
             margin-right: 0;

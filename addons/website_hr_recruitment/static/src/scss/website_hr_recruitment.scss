@@ -2,7 +2,6 @@
     #jobs_grid {
         .o_job_infos {
             .oi {
-                color: theme-color('secondary');
                 margin-right: .5rem;
             }
         }
@@ -48,7 +47,9 @@
     background-color: #fff;
 }
 
-%o_website_hr_recruitment_hover {
+.o_jobs_image_gallery.s_image_gallery img,
+#jobs_section .s_company_team .o_jobs_hr_recruiter,
+#jobs_thankyou .s_company_team .o_jobs_hr_recruiter {
     transition: .5s;
 
     &:hover {
@@ -56,17 +57,9 @@
         box-shadow: 0 0 20px rgba(0, 0, 0, 0.25) !important;
     }
 }
-.o_jobs_image_gallery.s_image_gallery img {
-    @extend %o_website_hr_recruitment_hover;
-}
-#jobs_section, #jobs_thankyou {
-    .s_company_team .o_jobs_hr_recruiter {
-        @extend %o_website_hr_recruitment_hover;
-    }
-}
 
-// The skills field of the application form is hidden until a skill category is
-// selected in the editor.
+/* The skills field of the application form is hidden until a skill category is
+   selected in the editor. */
 body:not(.editor_enable) .s_website_form_field[data-type="one2many_skill"]:has(.o_website_form_skills_empty) {
     display: none !important;
 }

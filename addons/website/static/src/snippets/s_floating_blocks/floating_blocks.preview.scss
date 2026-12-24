@@ -13,7 +13,7 @@
         .s_floating_blocks_block {
             opacity: 1;
 
-            @include media-breakpoint-down(md) {
+            @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
                 max-height: 550px !important;
             }
 
@@ -38,7 +38,7 @@
         margin: 3% 0 -30%;
         transform: scale(.95);
 
-        @include media-breakpoint-down(md) {
+        @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
             margin: 3% 0 -100%;
         }
     }
