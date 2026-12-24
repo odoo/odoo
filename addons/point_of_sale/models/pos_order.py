@@ -528,7 +528,7 @@ class PosOrder(models.Model):
             order.amount_return = -sum((payment.amount < 0 and payment.amount) or 0 for payment in order.payment_ids)
             order.amount_tax = refund_factor * tax_totals['tax_amount_currency']
             order.amount_total = refund_factor * amount_total
-            order.amount_difference = order.amount_paid - amount_total
+            order.amount_difference = order.amount_paid - order.amount_total
 
     @api.depends('lines.is_edited', 'has_deleted_line')
     def _compute_is_edited(self):
