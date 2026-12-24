@@ -1,6 +1,7 @@
 import re
 
 from odoo.tools.partner_identifier_validation import validate_email
+from odoo.tools.partner_identifiers import normalize_identifier
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
@@ -91,3 +92,22 @@ def normalize_vat_for_ubl(country_code, vat):
     if country_code == 'NO' and vat[-3:] != 'MVA':
         vat += 'MVA'
     return vat
+
+
+LU_MAT_RE = re.compile(r'\d{11}')
+
+
+def is_valid_lu_mat(number):
+    """Validate 11-digit identifier for LU Register of legal persons via checksum."""
+    if not (number := normalize_identifier(number)) or not LU_MAT_RE.fullmatch(number):
+        return False
+    weights = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
+    checksum = sum(w * int(n) for w, n in zip(weights, number)) % 11
+    expected = 0 if checksum == 0 else 11 - checksum
+
+    return checksum != 1 and int(number[10]) == expected
+
+
+def is_lu_mat_as_vat_endpoint(scheme, value):
+    """TODO: remove once 9938 only accepts VAT numbers."""
+    return scheme == '9938' and is_valid_lu_mat(value)

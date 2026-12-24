@@ -224,6 +224,8 @@ class PeppolRegistration(models.TransientModel):
             if all((
                 wizard.peppol_eas,
                 wizard.peppol_endpoint,
+                # we should technically disallow it here, but if they have that endpoint why not?
+                # We can also add a separate warning for that
                 not self.env['res.partner']._validate_identifier_by_scheme(wizard.peppol_eas, wizard.peppol_endpoint)['valid'],
             )):
                 peppol_warnings['company_peppol_endpoint_warning'] = {
