@@ -154,7 +154,7 @@
         ],
         'mass_mailing.iframe_add_dialog': [
             ('include', 'html_builder.iframe_add_dialog'),
-            'mass_mailing/static/src/builder/snippet_viewer/*.scss',
+            'mass_mailing/static/src/builder/snippet_viewer/*.css',
         ],
         'mass_mailing.mailing_assets': [
             'mass_mailing/static/src/scss/mailing_portal.css',

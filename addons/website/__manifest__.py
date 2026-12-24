@@ -526,7 +526,6 @@
             'website/static/src/builder/plugins/translation/**/*',
         ],
         'html_builder.iframe_add_dialog': [
-            'website/static/src/snippets/**/*.preview.scss',
             'website/static/src/snippets/**/*.preview.css',
         ],
     },
