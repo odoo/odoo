@@ -179,6 +179,7 @@ export class ColorPicker extends Component {
 
     applyColor(color) {
         this.state.currentCustomColor = color;
+        this.state.currentColorPreview = undefined;
         this.props.applyColor(color);
         this.onApplyCallback();
     }
