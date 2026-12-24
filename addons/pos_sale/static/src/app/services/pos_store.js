@@ -70,8 +70,13 @@ patch(PosStore.prototype, {
             }
             // don't mix the sale order into a restored draft order
             if (!this.getOrder() || this.getOrder().lines.length) {
-                this.addNewOrder();
+                this.addNewOrder(
+                    this.config.use_presets ? { preset_id: this.config.default_preset_id } : {}
+                );
             }
+            // In restaurant, race with FloorScreen: its resetTable() removes this order before
+            // settleSO() adds lines. Navigating to ProductScreen avoids it.
+            this.navigate("ProductScreen", { orderUuid: this.getOrder().uuid });
             // not blocked: settleSO may ask the cashier (pos_sale_stock's SN/Lots dialog)
             await this._processSaleOrder(saleOrder, { settle: true });
         }
