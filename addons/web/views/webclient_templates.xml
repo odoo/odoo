@@ -185,7 +185,7 @@ For more information, please visit: https://developer.mozilla.org/en-US/docs/Web
                 </div>
 
                 <div class="mb-3 field-login form-floating">
-                    <input type="text" name="login" t-att-value="login" id="login" class="form-control" required="required" autocapitalize="off" autocomplete="username" placeholder=" "/>
+                    <input type="text" name="login" t-att-value="login" id="login" class="form-control" required="required" autocapitalize="off" autocomplete="username" placeholder=" " t-att-aria-invalid="'true' if error else None" t-att-aria-describedby="'login-error-message' if error else None"/>
                     <label for="login" class="form-label">Email</label>
                 </div>
 
@@ -195,13 +195,14 @@ For more information, please visit: https://developer.mozilla.org/en-US/docs/Web
                             <input type="password" name="password" id="password" class="form-control" required="required" autocomplete="current-password" t-att-autofocus="'autofocus' if login else None" maxlength="4096" placeholder=" "/>
                             <label for="password" class="form-label">Password</label>
                         </div>
-                        <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-label="Show password" tabindex="0">
-                            <i class="oi" data-icon="visibility" aria-hidden="true"/>
+                        <div class="o_show_password_status visually-hidden" aria-live="polite"></div>
+                        <button type="button" class="btn btn-sm border border-start-0 o_show_password" aria-label="Show password" aria-controls="password" tabindex="0">
+                            <i class="oi" data-icon="visibility" role="img" aria-hidden="true" />
                         </button>
                     </div>
                 </div>
 
-                <p class="alert alert-danger" t-if="error" role="alert">
+                <p id="login-error-message" class="alert alert-danger" t-if="error" role="alert">
                     <t t-out="error"/>
                 </p>
                 <p class="alert alert-success" t-if="message" role="status">
