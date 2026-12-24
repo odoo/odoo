@@ -1,8 +1,5 @@
 import json
-import logging
-import time
 from collections import defaultdict
-from datetime import timedelta
 
 from werkzeug.urls import url_encode
 from odoo import Command, api, models, fields
@@ -12,13 +9,6 @@ from odoo.tools.float_utils import json_float_round
 from odoo.addons.l10n_eg_edi_eta.lib.eta_client import ETAClient
 from odoo.addons.l10n_eg_edi_eta.models.eta_submission import ETA_SUBMISSION_STATES
 
-_logger = logging.getLogger(__name__)
-
-
-ETA_SEARCH_DOCUMENTS_DELAY = 2  # seconds
-# The API accepts 2 requests per second, and answers 429 to the ones over that rate.
-ETA_RAW_DOCUMENT_DELAY = 0.5  # seconds
-ETA_RATE_LIMIT_RETRY_DELAY = 1  # seconds
 
 ETA_INVOICE_SUBMISSION_STATES = ETA_SUBMISSION_STATES + [('to_send', 'To Send')]
 
@@ -62,12 +52,6 @@ class AccountMove(models.Model):
     )
     l10n_eg_signing_time = fields.Datetime(string="Signing Time", copy=False)
     l10n_eg_is_signed = fields.Boolean(string="Is Signed", copy=False)
-    l10n_eg_eta_received_uuid = fields.Char(
-        string="ETA Received Document UUID",
-        copy=False,
-        readonly=True,
-        index='btree_not_null',
-    )
 
     @api.depends('l10n_eg_uuid', 'l10n_eg_long_id')
     def _compute_eta_qr_code_str(self):
@@ -85,13 +69,13 @@ class AccountMove(models.Model):
             last_submission = move.l10n_eg_eta_submission_ids[-1:]
             move.l10n_eg_long_id = last_submission.eta_document_longid if last_submission else False
 
-    @api.depends('l10n_eg_eta_submission_ids', 'state', 'move_type')
+    @api.depends('l10n_eg_eta_submission_ids', 'state')
     def _compute_l10n_eg_edi_submission_values(self):
         for move in self:
             if last_submission := move.l10n_eg_eta_submission_ids[-1:]:
                 move.l10n_eg_edi_submission_state = last_submission.state
             else:
-                move.l10n_eg_edi_submission_state = move.state == 'posted' and move.is_sale_document() and 'to_send' or False
+                move.l10n_eg_edi_submission_state = move.state == 'posted' and 'to_send' or False
 
     @api.depends('l10n_eg_eta_submission_ids')
     def _compute_l10n_eg_edi_uuid(self):
@@ -119,7 +103,6 @@ class AccountMove(models.Model):
     def action_l10n_eg_cancel_invoice(self):
         eg_moves = self.filtered(lambda inv: (
             inv.country_code == "EG"
-            and inv.is_sale_document()
             and inv.l10n_eg_edi_submission_state in {"accepted", "test"}
             and inv.state == "posted"
         ))
@@ -943,7 +926,6 @@ class AccountMove(models.Model):
         """
         eg_moves = self.filtered(lambda inv: (
             inv.country_code == 'EG'
-            and inv.is_sale_document()
             and inv.l10n_eg_edi_submission_state in ['test', 'accepted']
         ))
         if not eg_moves:
@@ -1032,239 +1014,65 @@ class AccountMove(models.Model):
         }
 
     # ===================================================
-    # Fetch received bills
+    # Import of received documents
     # ===================================================
 
-    @api.model
-    def _l10n_eg_eta_fetch_received_bills(self, journal):
-        """ Create draft vendor bills in `journal` for the documents received on the ETA portal
-        during the last 30 days, skipping the ones already imported in the current company.
+    def _get_import_file_type(self, file_data):
+        # EXTENDS 'account'
+        if file_data['mimetype'] == 'application/json' and b'"submissionUUID"' in file_data['raw']:
+            return 'l10n_eg_edi_eta.json'
+        return super()._get_import_file_type(file_data)
 
-        :return: the newly created bills.
-        """
-        company = self.env.company
-        client = ETAClient(is_production=company.l10n_eg_edi_api_mode == 'production')
-        headers = self._l10n_eg_edi_prepare_headers(self._l10n_eg_eta_get_fetch_access_token(client))
-
-        documents = self._l10n_eg_eta_get_received_documents(client, headers)
-        known_uuids = set(self.search_fetch(
-            [
-                ('l10n_eg_eta_received_uuid', 'in', list(documents)),
-                *self._check_company_domain(company),
-            ],
-            ['l10n_eg_eta_received_uuid'],
-        ).mapped('l10n_eg_eta_received_uuid'))
-
-        bills_vals = []
-        for uuid, document in documents.items():
-            if uuid in known_uuids:
-                continue
-            if bills_vals:  # a raw document was just downloaded
-                time.sleep(ETA_RAW_DOCUMENT_DELAY)
-            raw_document = self._l10n_eg_eta_parse_fetch_response(
-                self._l10n_eg_eta_send_fetch_request(client.get_document_raw, uuid, headers),
-                f'raw document {uuid}',
-            )
-            bills_vals.append(self._l10n_eg_eta_prepare_received_bill_vals(journal, document, raw_document))
-
-        bills = self.create(bills_vals)
-        for bill in bills:
-            bill.message_post(body=self.env._("This bill was fetched from the ETA portal."))
-        return bills
+    def _get_edi_decoder(self, file_data, new=False):
+        # EXTENDS 'account'
+        if file_data['import_file_type'] == 'l10n_eg_edi_eta.json':
+            return {'priority': 20, 'decoder': self._l10n_eg_edi_import_document}
+        return super()._get_edi_decoder(file_data, new=new)
 
     @api.model
-    def _l10n_eg_eta_get_fetch_access_token(self, client):
-        company_sudo = self.env.company.sudo()
-        if not (company_sudo.l10n_eg_client_identifier and company_sudo.l10n_eg_client_secret):
-            raise UserError(self._l10n_eg_eta_fetch_error_message('auth'))
+    def _l10n_eg_edi_import_document(self, invoice, file_data, new=False):
+        """ Fill the bill with a document from the ETA `raw` API. """
+        if invoice.invoice_line_ids:
+            return invoice._reason_cannot_decode_has_invoice_lines()
 
-        status_code, content = client.get_access_token_with_status(
-            body={
-                'grant_type': 'client_credentials',
-                'client_id': company_sudo.l10n_eg_client_identifier,
-                'client_secret': company_sudo.l10n_eg_client_secret,
-            },
-            headers={'Content-Type': 'application/x-www-form-urlencoded'},
-        )
-        request = 'access token'
-        if status_code is None:
-            self._l10n_eg_eta_raise_fetch_error('unreachable', request, status_code, content)
-        if status_code >= 500:
-            self._l10n_eg_eta_raise_fetch_error('other', request, status_code, content)
-        try:
-            data = json.loads(content)
-        except ValueError:
-            data = None
-        if not isinstance(data, dict):
-            self._l10n_eg_eta_raise_fetch_error('other', request, status_code, content)
-        if status_code in (400, 401) or data.get('error') or not data.get('access_token'):
-            self._l10n_eg_eta_raise_fetch_error('auth', request, status_code, content)
-        return data['access_token']
-
-    @api.model
-    def _l10n_eg_eta_get_received_documents(self, client, headers):
-        """ Page through the documents received during the last 30 days (Search Documents API).
-
-        :return: a dict {uuid: document} of the documents, whatever their status, in the order given by ETA.
-        """
-        now = fields.Datetime.now()
-        params = {
-            'direction': 'Received',
-            'pageSize': 100,
-            'submissionDateFrom': (now - timedelta(days=30)).strftime('%Y-%m-%dT%H:%M:%S'),
-            'submissionDateTo': now.strftime('%Y-%m-%dT%H:%M:%S'),
-        }
-        documents = {}
-        while True:
-            data = self._l10n_eg_eta_parse_fetch_response(
-                self._l10n_eg_eta_send_fetch_request(client.search_documents, dict(params), headers),
-                'search documents',
-            )
-            for document in data.get('result') or []:
-                if isinstance(document, dict) and document.get('uuid'):
-                    documents.setdefault(document['uuid'], document)
-            token = (data.get('metadata') or {}).get('continuationToken')
-            if not data.get('result') or not token or token == 'EndofResultSet':
-                return documents
-            params['continuationToken'] = token
-            # The API accepts one search request every 2 seconds per taxpayer.
-            time.sleep(ETA_SEARCH_DOCUMENTS_DELAY)
-
-    @api.model
-    def _l10n_eg_eta_send_fetch_request(self, send_request, *args):
-        """ Return `send_request(*args)`, sent a second time if ETA refused it for exceeding its rate limit."""
-        response = send_request(*args)
-        if response[0] == 429:
-            time.sleep(ETA_RATE_LIMIT_RETRY_DELAY)
-            response = send_request(*args)
-        return response
-
-    @api.model
-    def _l10n_eg_eta_parse_fetch_response(self, response, request):
-        """ Decode a `(status_code, content)` response of the ETA API, raising the matching UserError if it failed.
-
-        :param request: a description of the request, for the log.
-        """
-        status_code, content = response
-        if status_code is None:
-            self._l10n_eg_eta_raise_fetch_error('unreachable', request, status_code, content)
-        if status_code in (401, 403):
-            self._l10n_eg_eta_raise_fetch_error('auth', request, status_code, content)
-        if status_code == 429:
-            self._l10n_eg_eta_raise_fetch_error('rate_limit', request, status_code, content)
-        if not 200 <= status_code < 300:
-            self._l10n_eg_eta_raise_fetch_error('other', request, status_code, content)
-        try:
-            data = json.loads(content)
-        except ValueError:
-            data = None
-        if not isinstance(data, dict):
-            self._l10n_eg_eta_raise_fetch_error('other', request, status_code, content)
-        return data
-
-    @api.model
-    def _l10n_eg_eta_raise_fetch_error(self, error_type, request, status_code=None, content=b''):
-        """ Log what the ETA portal answered, the error shown to the user being generic, then raise it."""
-        if isinstance(content, bytes):
-            content = content[:500].decode(errors='replace')
-        _logger.warning(
-            "ETA fetch of received bills: %s request failed (status %s): %s",
-            request, status_code, (content or '')[:500],
-        )
-        raise UserError(self._l10n_eg_eta_fetch_error_message(error_type))
-
-    @api.model
-    def _l10n_eg_eta_fetch_error_message(self, error_type):
-        return {
-            'unreachable': self.env._("Unable to reach the ETA portal. Please check your connection or try again later."),
-            'auth': self.env._("ETA authentication failed. Please verify your Client ID, Client Secret, and environment in the settings."),
-            'rate_limit': self.env._("The ETA portal received too many requests. Please try again in a minute."),
-            'other': self.env._("The ETA portal returned an error. Please try again later."),
-        }[error_type]
-
-    @api.model
-    def _l10n_eg_eta_prepare_received_bill_vals(self, journal, document, raw_document):
-        eta_document = raw_document.get('document') or {}
-        if isinstance(eta_document, str):
-            try:
-                eta_document = json.loads(eta_document)
-            except ValueError:
-                pass
-        if not isinstance(eta_document, dict):
-            self._l10n_eg_eta_raise_fetch_error(
-                'other', f"raw document {document['uuid']}", content=str(raw_document.get('document')),
-            )
-
-        partner = self.env['res.partner']
-        if issuer_vat := document.get('issuerId'):
-            partner = partner.search([
-                ('vat', '=', issuer_vat),
-                *partner._check_company_domain(self.env.company),
-            ], limit=1)
-
+        company = invoice.company_id
+        data = json.loads(file_data['raw'])
         lines_vals = []
-        for line in eta_document.get('invoiceLines') or []:
-            taxes = self._l10n_eg_eta_get_purchase_taxes(line.get('taxableItems'))
+        for line in json.loads(data['document'])['invoiceLines']:
+            taxes_values = [
+                {
+                    'type_tax_use': 'purchase',
+                    'amount_type': 'percent',
+                    # T4 is the withholding tax, deducted from the total.
+                    'amount': -item['rate'] if item['taxType'] == 'T4' else item['rate'],
+                    'l10n_eg_eta_code': f"{item['taxType']}_{item['subType']}".lower(),
+                }
+                for item in line.get('taxableItems', [])
+            ]
+            self.env['account.tax']._import_retrieve_tax(
+                search_plan=[lambda values: {
+                    'criteria': [{'domain': [('l10n_eg_eta_code', '=', values['l10n_eg_eta_code'])]}],
+                }],
+                company=company,
+                tax_values_list=taxes_values,
+            )
+            sales_total = line['salesTotal']
             lines_vals.append(Command.create({
-                'name': line.get('description'),
-                'quantity': line.get('quantity') or 0.0,
-                'price_unit': (line.get('unitValue') or {}).get('amountEGP') or 0.0,
-                'discount': (line.get('discount') or {}).get('rate') or 0.0,
-                # Always set the taxes explicitly so that the default taxes of the account are not applied.
-                'tax_ids': [Command.set(taxes.ids)],
+                'name': line['description'],
+                'quantity': line['quantity'],
+                'price_unit': line['unitValue']['amountEGP'],
+                # The discount rate is optional, and is 0 when only an amount was given.
+                'discount': sales_total and 100 * (sales_total - line['netTotal']) / sales_total,
+                'tax_ids': [Command.set([values['tax'].id for values in taxes_values if 'tax' in values])],
             }))
 
-        document_type = document.get('typeName') or raw_document.get('typeName') or eta_document.get('documentType')
-        return {
-            'move_type': 'in_refund' if str(document_type or '').lower() in ('c', 'ec') else 'in_invoice',
-            'journal_id': journal.id,
-            'currency_id': self.env.company.currency_id.id,
-            'partner_id': partner.id,
-            'ref': document.get('internalId'),
-            'invoice_date': (document.get('dateTimeIssued') or '')[:10] or False,
-            'l10n_eg_eta_received_uuid': document['uuid'],
-            'invoice_line_ids': lines_vals,
-            'l10n_eg_eta_submission_ids': [Command.create({
-                'eta_document_uuid': document['uuid'],
-                'eta_document_longid': document.get('longId'),
-                'eta_submission_id': document.get('submissionUUID'),
-                'state': self._l10n_eg_eta_get_received_document_state(document.get('status')),
-            })],
-        }
-
-    @api.model
-    def _l10n_eg_eta_get_received_document_state(self, eta_status):
-        status = str(eta_status or '').lower()
-        if status == 'cancelled':
-            return 'cancel'
-        if status in ('rejected', 'invalid'):
-            return 'rejected'
-        return 'test' if self.env.company.l10n_eg_edi_api_mode != 'production' else 'accepted'
-
-    @api.model
-    def _l10n_eg_eta_get_purchase_taxes(self, taxable_items):
-        """ Match the `taxableItems` of an ETA invoice line with the purchase taxes of the current company,
-        based on the ETA code and the rate. Items without matching tax are ignored.
-        """
-        items = []
-        for item in taxable_items or []:
-            if not isinstance(item, dict) or not item.get('taxType') or not item.get('subType'):
-                continue
-            rate = item.get('rate') or 0.0
-            if isinstance(rate, (int, float)):
-                items.append((f"{item['taxType']}_{item['subType']}".lower(), rate))
-
-        AccountTax = self.env['account.tax']
-        if not items:
-            return AccountTax
-        candidate_taxes = AccountTax.search([
-            ('type_tax_use', '=', 'purchase'),
-            ('l10n_eg_eta_code', 'in', [code for code, _rate in items]),
-            *AccountTax._check_company_domain(self.env.company),
-        ])
-        taxes = AccountTax
-        for code, rate in items:
-            taxes |= candidate_taxes.filtered(
-                lambda tax: tax.l10n_eg_eta_code == code and float_compare(abs(tax.amount), rate, precision_digits=4) == 0,
-            )[:1]
-        return taxes
+        with invoice._get_edi_creation() as invoice:
+            invoice.write({
+                'move_type': 'in_refund' if data['typeName'].lower() in ('c', 'ec') else 'in_invoice',
+                'partner_id': self.env['res.partner']._retrieve_partner(
+                    name=data['issuerName'], vat=data['issuerId'], company=company,
+                ).id,
+                'ref': data['internalId'],
+                'invoice_date': data['dateTimeIssued'][:10],
+                'invoice_line_ids': lines_vals,
+            })

@@ -1,21 +1,11 @@
 import json
 from unittest.mock import patch
 
-import requests
-
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.addons.l10n_eg_edi_eta.lib.eta_client import ETAClient
 
 from .common import TestEGEdiCommon
-
-LOGGER = 'odoo.addons.l10n_eg_edi_eta.models.account_move'
-
-
-def _response(status_code, content):
-    response = requests.Response()
-    response.status_code = status_code
-    response._content = content if isinstance(content, bytes) else json.dumps(content).encode()
-    return response
 
 
 @tagged('post_install_l10n', 'post_install', '-at_install')
@@ -25,109 +15,121 @@ class TestFetchBills(TestEGEdiCommon):
     def setUpClass(cls):
         super().setUpClass()
         cls.purchase_journal = cls.company_data['default_journal_purchase']
-        cls.tax_14 = cls.env['account.tax'].create({
-            'name': 'ETA purchase 14%',
-            'type_tax_use': 'purchase',
-            'amount': 14,
-            'l10n_eg_eta_code': 't1_v009',
-        })
-        cls.tax_withholding = cls.env['account.tax'].create({
-            'name': 'ETA withholding 1%',
-            'type_tax_use': 'purchase',
-            'amount': -1,
-            'l10n_eg_eta_code': 't4_w002',
-        })
+        cls.tax_14, cls.tax_withholding = cls.env['account.tax'].create([
+            {'name': 'ETA purchase 14%', 'type_tax_use': 'purchase', 'amount': 14, 'l10n_eg_eta_code': 't1_v009'},
+            {'name': 'ETA withholding 1%', 'type_tax_use': 'purchase', 'amount': -1, 'l10n_eg_eta_code': 't4_w002'},
+        ])
 
-    def _document(self, uuid, **kwargs):
+    def _document(self, uuid, type_name='i', **line_vals):
         return {
             'uuid': uuid,
+            'submissionUUID': f'SUB-{uuid}',
+            'longId': f'LONG-{uuid}',
             'internalId': f'INV-{uuid}',
-            'typeName': 'I',
+            'typeName': type_name,
             'issuerId': '123456789',
+            'issuerName': 'partner_a',
             'dateTimeIssued': '2022-03-15T10:00:00Z',
-            'status': 'Valid',
-            **kwargs,
+            'document': json.dumps({'invoiceLines': [{
+                'description': 'Service',
+                'quantity': 2,
+                'unitValue': {'amountEGP': 50.0},
+                'salesTotal': 100.0,
+                'netTotal': 90.0,
+                'discount': {'rate': 0.0, 'amount': 10.0},
+                'taxableItems': [
+                    {'taxType': 'T1', 'subType': 'V009', 'rate': 14},
+                    {'taxType': 'T4', 'subType': 'W002', 'rate': 1},
+                    {'taxType': 'T2', 'subType': 'Tbl01', 'rate': 5},
+                ],
+                **line_vals,
+            }]}),
         }
 
-    def _patch_eta(self, pages, raw_lines=None, raw_status=200):
-        """ Mock the ETA API: `pages` is the list of search-documents results, one entry per page."""
-        raw_lines = raw_lines or [{'description': 'Service', 'quantity': 2, 'unitValue': {'amountEGP': 50.0}}]
+    def _fetch_bills(self, *pages, from_cron=False):
+        """ Fetch with the ETA API mocked, each page being a list of documents.
 
-        def request(method, url, **kwargs):
-            if url.endswith('/connect/token'):
-                return _response(200, {'access_token': 'tok'})
-            if url.endswith('/api/v1.0/documents/search'):
-                index = int(kwargs['params'].get('continuationToken') or 0)
-                token = str(index + 1) if index + 1 < len(pages) else 'EndofResultSet'
-                return _response(200, {'result': pages[index], 'metadata': {'continuationToken': token}})
-            return _response(raw_status, {'document': json.dumps({'invoiceLines': raw_lines})})
+        :return: the fetched bills, and the uuids of the downloaded documents.
+        """
+        documents = {document['uuid']: document for page in pages for document in page}
 
-        return patch('odoo.addons.l10n_eg_edi_eta.lib.eta_client.requests.request', side_effect=request)
+        def search_documents(client, params, headers):
+            index = int(params.get('continuationToken', 0))
+            return json.dumps({
+                'result': pages[index],
+                'metadata': {'continuationToken': index + 1 if index + 1 < len(pages) else 'EndofResultSet'},
+            })
 
-    def setUp(self):
-        super().setUp()
-        for delay in ('ETA_SEARCH_DOCUMENTS_DELAY', 'ETA_RAW_DOCUMENT_DELAY', 'ETA_RATE_LIMIT_RETRY_DELAY'):
-            self.startPatcher(patch(f'odoo.addons.l10n_eg_edi_eta.models.account_move.{delay}', 0))
+        with (
+            patch.object(ETAClient, 'get_access_token', return_value='{"access_token": "token", "expires_in": 3600}'),
+            patch.object(ETAClient, 'search_documents', search_documents),
+            patch.object(
+                ETAClient, 'get_document_raw', side_effect=lambda uuid, headers: json.dumps(documents[uuid]).encode(),
+            ) as get_document_raw,
+            patch('odoo.addons.l10n_eg_edi_eta.models.account_journal.time.sleep'),
+        ):
+            if from_cron:
+                self.env['account.journal']._cron_l10n_eg_edi_fetch_bills()
+            else:
+                self.purchase_journal._l10n_eg_edi_fetch_bills()
+        bills = self.env['account.move'].search([('journal_id', '=', self.purchase_journal.id)], order='id')
+        return bills, [call.args[0] for call in get_document_raw.call_args_list]
 
     def test_fetch_bills(self):
         self.assertTrue(self.purchase_journal.show_fetch_in_einvoices_button)
-        pages = [
-            [self._document('UUID1'), self._document('UUID2', typeName='C', status='Invalid')],
-            [self._document('UUID3', typeName='c'), self._document('UUID1')],
-        ]
-        raw_lines = [{
-            'description': 'Service',
-            'quantity': 2,
-            'unitValue': {'amountEGP': 50.0},
-            'discount': {'rate': 10},
-            'taxableItems': [
-                {'taxType': 'T1', 'subType': 'V009', 'rate': 14},
-                {'taxType': 'T4', 'subType': 'W002', 'rate': 1},
-                {'taxType': 'T2', 'subType': 'Tbl01', 'rate': 5},
-            ],
-        }]
-        with self._patch_eta(pages, raw_lines) as mock_request:
-            self.purchase_journal.button_fetch_in_einvoices()
-            bills = self.env['account.move'].search([('l10n_eg_eta_received_uuid', '!=', False)], order='id')
-            self.assertRecordValues(bills, [
-                {'l10n_eg_eta_received_uuid': 'UUID1', 'move_type': 'in_invoice', 'ref': 'INV-UUID1', 'journal_id': self.purchase_journal.id, 'l10n_eg_edi_submission_state': 'accepted'},
-                {'l10n_eg_eta_received_uuid': 'UUID2', 'move_type': 'in_refund', 'ref': 'INV-UUID2', 'journal_id': self.purchase_journal.id, 'l10n_eg_edi_submission_state': 'rejected'},
-                {'l10n_eg_eta_received_uuid': 'UUID3', 'move_type': 'in_refund', 'ref': 'INV-UUID3', 'journal_id': self.purchase_journal.id, 'l10n_eg_edi_submission_state': 'accepted'},
-            ])
-            self.assertRecordValues(bills[0].invoice_line_ids, [{
-                'name': 'Service',
-                'quantity': 2,
-                'price_unit': 50.0,
-                'discount': 10,
-                'tax_ids': (self.tax_14 + self.tax_withholding).ids,
-            }])
-            self.assertEqual(str(bills[0].invoice_date), '2022-03-15')
-
-            # Fetching again does not create duplicates nor download the documents again.
-            mock_request.reset_mock()
-            self.purchase_journal.button_fetch_in_einvoices()
-            self.assertFalse([call for call in mock_request.call_args_list if call.args[1].endswith('/raw')])
-            self.assertEqual(self.env['account.move'].search_count([('l10n_eg_eta_received_uuid', '!=', False)]), 3)
-
-    def test_fetch_bills_errors(self):
-        messages = {
-            'unreachable': "Unable to reach the ETA portal. Please check your connection or try again later.",
-            'auth': "ETA authentication failed. Please verify your Client ID, Client Secret, and environment in the settings.",
-            'rate_limit': "The ETA portal received too many requests. Please try again in a minute.",
-            'other': "The ETA portal returned an error. Please try again later.",
+        pages = [[self._document('UUID1')], [self._document('UUID2', type_name='C')]]
+        bills, downloaded_uuids = self._fetch_bills(*pages)
+        self.assertEqual(downloaded_uuids, ['UUID1', 'UUID2'])
+        common_vals = {
+            'state': 'draft',
+            'partner_id': self.partner_a.id,
+            'invoice_date': self.frozen_today.date(),
+            'l10n_eg_edi_submission_state': 'accepted',
+            'amount_untaxed': 90.0,
+            'amount_total': 101.7,
         }
-        for side_effect, expected in (
-            (requests.exceptions.ConnectionError(), 'unreachable'),
-            (_response(401, {'error': 'invalid_client'}), 'auth'),
-            (_response(500, b'Internal Server Error'), 'other'),
-        ):
-            with self.subTest(expected=expected), patch(
-                'odoo.addons.l10n_eg_edi_eta.lib.eta_client.requests.request', side_effect=[side_effect],
-            ), self.assertLogs(LOGGER, 'WARNING'), self.assertRaisesRegex(UserError, messages[expected]):
-                self.purchase_journal.button_fetch_in_einvoices()
+        self.assertRecordValues(bills, [
+            {**common_vals, 'l10n_eg_uuid': 'UUID1', 'ref': 'INV-UUID1', 'move_type': 'in_invoice'},
+            {**common_vals, 'l10n_eg_uuid': 'UUID2', 'ref': 'INV-UUID2', 'move_type': 'in_refund'},
+        ])
+        self.assertRecordValues(bills[0].invoice_line_ids, [{
+            'name': 'Service',
+            'quantity': 2,
+            'price_unit': 50.0,
+            'discount': 10.0,
+            'tax_ids': (self.tax_14 + self.tax_withholding).ids,
+        }])
 
-        for raw_status, expected in ((403, 'auth'), (429, 'rate_limit'), (404, 'other')):
-            with self.subTest(raw_status=raw_status), self._patch_eta([[self._document('UUID1')]], raw_status=raw_status), \
-                    self.assertLogs(LOGGER, 'WARNING'), self.assertRaisesRegex(UserError, messages[expected]):
-                self.purchase_journal.button_fetch_in_einvoices()
-        self.assertFalse(self.env['account.move'].search_count([('l10n_eg_eta_received_uuid', '!=', False)]))
+        # Fetching again neither downloads nor creates the bills a second time.
+        self.assertEqual(self._fetch_bills(*pages), (bills, []))
+
+        bills.action_post()
+        self.assertTrue(bills[0].show_reset_to_draft_button)
+
+    def test_fetch_bills_cron(self):
+        bills, _uuids = self._fetch_bills([self._document('UUID1')], from_cron=True)
+        self.assertRecordValues(bills, [{'l10n_eg_uuid': 'UUID1', 'amount_total': 101.7}])
+
+    def test_fetch_bills_import_error(self):
+        """ A document that cannot be imported leaves a bill with its file, and is not fetched again. """
+        pages = [[self._document('UUID1', unitValue=None), self._document('UUID2')]]
+        with self.assertLogs('odoo.addons.account.models.account_document_import_mixin', 'ERROR'):
+            bills, _uuids = self._fetch_bills(*pages)
+        self.assertEqual(bills.mapped('invoice_line_ids.name'), ['Service'])
+        self.assertEqual(bills[0].attachment_ids.name, 'UUID1.json')
+        self.assertEqual(self._fetch_bills(*pages), (bills, []))
+
+    def test_fetch_bills_api_error(self):
+        for response in (
+            {'error': {'code': 'Forbidden', 'message': 'No luck'}},
+            {'error': 'Too many requests', 'message': 'No luck', 'code': 429},
+        ):
+            with (
+                self.subTest(response=response),
+                patch.object(ETAClient, 'get_access_token', return_value='{"access_token": "token", "expires_in": 3600}'),
+                patch.object(ETAClient, 'search_documents', return_value=json.dumps(response)),
+            ):
+                with self.assertRaisesRegex(UserError, 'No luck'):
+                    self.purchase_journal._l10n_eg_edi_fetch_bills()
+                with self.assertLogs('odoo.addons.l10n_eg_edi_eta.models.account_journal', 'WARNING'):
+                    self.env['account.journal']._cron_l10n_eg_edi_fetch_bills()
