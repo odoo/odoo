@@ -1500,3 +1500,28 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             'withholding_deducted_amount_currency': 100.0,
             'withholding_residual_amount_currency': 0.0,
         }] * 2)
+
+    def test_withholding_bases_netted_and_rounded_per_tax(self):
+        """ The withholding lines of an invoice match what is due on it: a discount booked on another account is netted
+        from the other lines of its tax, and all the lines are rounded together. """
+        self.company_data['company'].withholding_tax_base_account_id = False
+        tax, other_tax = self.percent_tax(-0.5, is_withholding_tax=True), self.percent_tax(-2, is_withholding_tax=True)
+        account = self.company_data['default_account_revenue']
+        other_account = account.copy({'code': 'OTHREV'})
+        for name, invoice_lines, expected_lines in (
+            ('discount', [(1000.0, tax, account), (-100.0, tax, other_account)], [(account, 900.0, 4.5)]),
+            ('all positive', [(1000.0, tax, account), (100.0, tax, other_account)], [(account, 1000.0, 5.0), (other_account, 100.0, 0.5)]),
+            ('nothing left', [(100.0, tax, account), (-100.0, tax, other_account), (1000.0, other_tax, account)], [(account, 1000.0, 20.0)]),
+            ('rounding', [(33.0, tax, account), (33.0, tax, account)], [(account, 66.0, 0.33)]),
+        ):
+            with self.subTest(name):
+                invoice = self._create_invoice(post=True, invoice_line_ids=[
+                    self._prepare_invoice_line(price_unit=price, tax_ids=line_tax, account_id=line_account)
+                    for price, line_tax, line_account in invoice_lines
+                ])
+                payment = self._register_payment(invoice, withhold='withhold')
+                self.assertCountEqual(
+                    [(line.account_id, line.base_amount, line.amount) for line in payment.withholding_line_ids],
+                    expected_lines,
+                )
+                self.assertEqual(invoice.withholding_residual_amount_currency, 0.0)
