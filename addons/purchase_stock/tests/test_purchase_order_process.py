@@ -1,4 +1,5 @@
 from odoo import Command, fields
+from odoo.exceptions import UserError
 from odoo.tests import Form, tagged, users
 from odoo.tools import float_compare
 
@@ -97,6 +98,8 @@ class TestPurchaseOrderProcess(PurchaseTestCommon):
         po.button_draft()
         self.assertEqual(po.state, 'draft', "The PO should gracefully return to draft state.")
         self.assertEqual(picking.state, 'done', "Done pickings should not change state.")
+        with self.assertRaises(UserError, msg="The product of a received line should not be changed."):
+            po.order_line.product_id = self.product_standard
 
         po.button_confirm()
         self.assertEqual(po.state, 'purchase')
