@@ -252,6 +252,9 @@ class ProductProduct(models.Model):
             actions += ['buy']
         return actions
 
+    def action_view_po_template(self):
+        return self.product_tmpl_id.action_view_po()
+
 
 class ProductSupplierinfo(models.Model):
     _inherit = 'product.supplierinfo'
