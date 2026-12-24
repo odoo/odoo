@@ -533,13 +533,17 @@ class AccountMove(models.Model):
         self.check_access('write')
         doc = self.l10n_cn_edi_document_ids.filtered(lambda doc: doc.kind == 'red_form' and doc.state == 'red_form_pending')[:1]
         if not doc:
-            return
+            return None
+        client = self.company_id._l10n_cn_edi_get_client()
+        if client.get_session_state() != 'ok':
+            return self.company_id._l10n_cn_edi_action_login()
         try:
-            self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'revoke')
+            client.operate_red_form(doc, 'revoke')
         except UserError as e:
             raise UserError(self.env._("The red form couldn't be revoked: %(error)s", error=e))
         doc.write({'state': 'cancelled', 'bureau_state': '08', 'error_message': self.env._("Revoked in Odoo.")})
         self.message_post(body=self.env._("Red form %(number)s revoked. You can now request a new one.", number=doc.red_form_number))
+        return None
 
     def action_l10n_cn_edi_open_file(self):
         self.ensure_one()
@@ -562,15 +566,19 @@ class AccountMove(models.Model):
         self.check_access('write')
         doc = self.l10n_cn_edi_document_ids.filtered(lambda d: d.state == 'red_form_pending')[:1]
         if not doc:
-            return
+            return None
         doc._l10n_cn_edi_check_action_role('confirm')
+        client = self.company_id._l10n_cn_edi_get_client()
+        if client.get_session_state() != 'ok':
+            return self.company_id._l10n_cn_edi_action_login()
         try:
-            self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'confirm')
+            client.operate_red_form(doc, 'confirm')
         except UserError as e:
             raise UserError(self.env._("The red form couldn't be confirmed: %(error)s", error=e))
         # The bureau issues the red fapiao now; the cron picks up its number.
         doc._l10n_cn_edi_apply_red_form_result({'bureau_state': '04'})
         self.message_post(body=self.env._("Red form confirmed: the tax bureau is issuing the red fapiao."))
+        return None
 
     def action_l10n_cn_edi_reject_inbound_red_form(self):
         """Refuse a red form the other party raised against this vendor bill or invoice."""
@@ -578,16 +586,20 @@ class AccountMove(models.Model):
         self.check_access('write')
         doc = self.l10n_cn_edi_document_ids.filtered(lambda d: d.state == 'red_form_pending')[:1]
         if not doc:
-            return
+            return None
         doc._l10n_cn_edi_check_action_role('reject')
+        client = self.company_id._l10n_cn_edi_get_client()
+        if client.get_session_state() != 'ok':
+            return self.company_id._l10n_cn_edi_action_login()
         try:
-            self.company_id._l10n_cn_edi_get_client().operate_red_form(doc, 'reject')
+            client.operate_red_form(doc, 'reject')
         except UserError as e:
             raise UserError(self.env._("The red form couldn't be rejected: %(error)s", error=e))
         # 05: the buyer refused the seller's form; 06: the seller refused the buyer's.
         bureau_state = '06' if self.move_type == 'out_invoice' else '05'
         doc.write({'state': 'cancelled', 'bureau_state': bureau_state, 'error_message': self.env._("Rejected in Odoo.")})
         self.message_post(body=self.env._("Customer red form %(number)s rejected.", number=doc.red_form_number))
+        return None
 
     # ------------------------------------------------------------------
     # Blue fapiao issuance
