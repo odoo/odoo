@@ -1,7 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor, press } from "@odoo/hoot-dom";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { contains } from "@web/../tests/web_test_helpers";
 import {
     setupAndMountPosApp,
     createAttribute,
@@ -330,7 +329,6 @@ test("ProductConfiguratorTour: full product configurator flow", async () => {
 });
 
 test("test_optional_product: optional product popup and add to cart", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp({ use_pricelist: false });
 
     const { template: smallShelfTmpl } = createTestProduct(store, {

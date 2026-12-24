@@ -171,7 +171,8 @@ class PosSession(models.Model):
             'res.lang', 'product.category', 'product.pricelist', 'product.pricelist.item',
             'account.cash.rounding', 'account.fiscal.position', 'res.currency', 'pos.note',
             'product.tag', 'account.move', 'account.account',
-            'pos.snooze', 'pos.prep.order', 'pos.prep.line', 'ir.ui.view']
+            'pos.snooze', 'pos.prep.order', 'pos.prep.line', 'ir.ui.view',
+            'barcode.nomenclature', 'barcode.rule']
 
     @api.model
     def _load_pos_data_domain(self, data):

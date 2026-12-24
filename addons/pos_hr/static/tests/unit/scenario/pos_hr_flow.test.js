@@ -1,7 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor } from "@odoo/hoot-dom";
-import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { contains } from "@web/../tests/web_test_helpers";
 import { createTestProduct } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
@@ -235,7 +234,6 @@ test("test_cost_and_margin_visibility: financials hidden only for a restrictive 
 });
 
 test("test_scan_employee_barcode_with_pos_hr_disabled: scanning a cashier badge is a no-op", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await Utils.setupAndMountPosHrApp({ module_pos_hr: false });
 
     await Utils.clickOpenRegister();
@@ -247,7 +245,6 @@ test("test_scan_employee_barcode_with_pos_hr_disabled: scanning a cashier badge 
 });
 
 test("test_switch_cashier_with_badge: scanning a badge switches the cashier", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await Utils.setupAndMountPosHrApp();
 
     expect(Utils.loginScreenIsShown()).toBe(true);

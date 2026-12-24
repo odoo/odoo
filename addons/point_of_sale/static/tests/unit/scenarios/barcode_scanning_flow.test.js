@@ -1,9 +1,9 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor } from "@odoo/hoot-dom";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { onRpc } from "@web/../tests/web_test_helpers";
 import {
     setupAndMountPosApp,
+    setupPosEnv,
     createAttribute,
     createAttributeValue,
     createAttributeLine,
@@ -15,7 +15,6 @@ import * as Utils from "@point_of_sale/../tests/unit/ui_utils";
 definePosModels();
 
 test("BarcodeScanningTour: scan product and weighted barcodes", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp({ use_pricelist: false });
 
     createTestProduct(store, {
@@ -46,7 +45,6 @@ test("BarcodeScanningTour: scan product and weighted barcodes", async () => {
 });
 
 test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp({ use_pricelist: false });
 
     const packOf10 = store.models["uom.uom"].create({
@@ -119,7 +117,6 @@ test("BarcodeScanningProductPackagingTour: scan product packaging barcodes", asy
 });
 
 test("BarcodeScanPartnerTour: scan customer barcode sets partner", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp();
 
     store.models["res.partner"].get(3).barcode = "0421234567890";
@@ -136,7 +133,6 @@ test("BarcodeScanPartnerTour: scan customer barcode sets partner", async () => {
 });
 
 test("test_quantity_package_of_non_basic_unit: barcode packaging sets the packaged quantity", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp();
 
     const packOf6 = store.models["uom.uom"].get(2);
@@ -157,7 +153,6 @@ test("test_quantity_package_of_non_basic_unit: barcode packaging sets the packag
 });
 
 test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attributes", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp({ use_pricelist: false });
 
     const category = store.models["pos.category"].get(1);
@@ -223,4 +218,32 @@ test("test_one_attribute_value_scan_barcode: scan barcode adds variant with attr
             quantity: "1",
         })
     ).toBe(true);
+});
+
+test("parser is built from the loaded nomenclature, without RPC", async () => {
+    onRpc("barcode.nomenclature", "read", () => {
+        throw new Error("no nomenclature RPC");
+    });
+    onRpc("barcode.rule", "search_read", () => {
+        throw new Error("no rule RPC");
+    });
+    const store = await setupPosEnv();
+    expect(store.barcodeReader.parser.parse_barcode("2212345").type).toBe("discount");
+    expect(store.barcodeReader.parser.parse_barcode("0123456789").type).toBe("product");
+});
+
+test("fallback equal to main is ignored", async () => {
+    const store = await setupAndMountPosApp({ use_pricelist: false });
+    const gs1 = store.models["barcode.nomenclature"].get(2);
+    store.barcodeReader.setNomenclatures(gs1, gs1);
+
+    await Utils.scanBarcode("0123456789");
+    expect(".o_notification:contains('not compatible with the GS1 standard')").toHaveCount(1);
+});
+
+test("scan without nomenclature shows the no-format dialog", async () => {
+    const store = await setupAndMountPosApp();
+    store.barcodeReader.setNomenclatures(false, false);
+    await Utils.scanBarcode("0123456789");
+    expect(".modal:contains('Unable to parse barcode')").toHaveCount(1);
 });

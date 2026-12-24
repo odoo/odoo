@@ -619,6 +619,10 @@ export class PosStore extends WithLazyGetterTrap {
         this.user = this.data.models["res.users"].getFirst();
         this.currency = this.config.currency_id;
         this.models = this.data.models;
+        this.barcodeReader.setNomenclatures(
+            this.company.nomenclature_id,
+            this.config.fallback_nomenclature_id
+        );
         this.screenState.partnerList.offsetBySearch = {
             "": this.config._limited_partner_count,
         };

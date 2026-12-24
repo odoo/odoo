@@ -729,7 +729,6 @@ test("onClickScanOrder warns without loading when the qr code holds no order", a
 });
 
 test("scanning an order qr code with a barcode scanner retrieves the order", async () => {
-    patch(session, { nomenclature_id: 1 });
     await setupPosEnv();
     const screen = await mountWithCleanup(TicketScreen);
     const scannedCodes = [];

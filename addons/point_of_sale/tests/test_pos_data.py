@@ -364,6 +364,20 @@ class TestPosData(CommonPosTest):
             self.assertNotEqual(page1[0]['id'], page2[0]['id'],
                 "Page 1 and page 2 should return different records")
 
+    def test_load_data_barcode_nomenclatures(self):
+        gs1 = self.env.ref('barcodes_gs1_nomenclature.default_gs1_nomenclature')
+        default = self.env.ref('barcodes.default_barcode_nomenclature')
+        self.env['barcode.nomenclature'].create({
+            'name': 'Unused',
+            'rule_ids': [Command.create({'name': 'Unused rule', 'pattern': '99'})],
+        })
+        self.pos_config_usd.company_id.nomenclature_id = gs1
+        self.pos_config_usd.fallback_nomenclature_id = default
+        data = self.open_new_session(config=self.pos_config_usd).load_data({'only_records': True})
+
+        self.assertCountEqual([n['id'] for n in data['barcode.nomenclature']], (gs1 | default).ids)
+        self.assertCountEqual([r['id'] for r in data['barcode.rule']], (gs1 | default).rule_ids.ids)
+
     def test_pos_loaded_product_taxes_on_branch(self):
         """ Check loaded product taxes on branch company """
         # create the following branch hierarchy:

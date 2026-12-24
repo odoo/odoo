@@ -1,12 +1,6 @@
 import { test, expect } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
-import {
-    MockServer,
-    onRpc,
-    makeMockServer,
-    patchWithCleanup,
-} from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { MockServer, onRpc, makeMockServer } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
@@ -585,7 +579,6 @@ test("[Old Tour] test_race_conditions_update_program", async () => {
 });
 
 test("[Old Tour] test_discount_after_unknown_scan", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     await makeMockServer();
     Utils.clearLoyaltyData();
 
@@ -829,32 +822,12 @@ async function scanRewardProduct(barcode) {
 }
 
 test("[Old Tour] PosRewardProductScan", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     await setupRewardProductScanFlow();
     await scanRewardProduct("95412427100283");
 });
 
 test("[Old Tour] PosRewardProductScanGS1", async () => {
     await setupRewardProductScanFlow();
-    const gs1Nomenclature = MockServer.env["barcode.nomenclature"].create({
-        name: "Default GS1 Nomenclature",
-        is_gs1_nomenclature: true,
-        gs1_separator_fnc1: false,
-        upc_ean_conv: "always",
-    });
-    const gtinRule = MockServer.env["barcode.rule"].create({
-        name: "Global Trade Item Number (GTIN)",
-        barcode_nomenclature_id: gs1Nomenclature,
-        sequence: 101,
-        type: "product",
-        encoding: "gs1-128",
-        pattern: "(01)(\\d{14})",
-        alias: "",
-        gs1_content_type: "identifier",
-        gs1_decimal_usage: false,
-        associated_uom_id: false,
-    });
-    MockServer.env["barcode.nomenclature"].write([gs1Nomenclature], { rule_ids: [gtinRule] });
-    patchWithCleanup(session, { nomenclature_id: gs1Nomenclature });
+    MockServer.env["res.company"].write([250], { nomenclature_id: 2 });
     await scanRewardProduct("0195412427100283");
 });

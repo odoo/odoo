@@ -188,6 +188,9 @@ registry.category("web_tour.tours").add("ProductScreenTour", {
                 ...Order.hasInternalNote("Test internal note on order"),
             ]),
             ProductScreen.isShown(),
+            // The nomenclature is cached, so scanning works after an offline reload.
+            scan_barcode("0123456789"),
+            ProductScreen.selectedOrderlineHas("Monitor Stand", 1),
             OfflineUtil.setOnlineMode(),
         ].flat(),
 });
