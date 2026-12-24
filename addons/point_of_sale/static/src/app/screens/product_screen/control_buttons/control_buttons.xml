@@ -26,12 +26,11 @@
                 <span t-if="this.currentOrder.preset_id?.name" t-out="this.currentOrder.preset_id?.name" />
                 <span t-else="">Preset</span>
             </button>
-            <button aria-label="Save order" t-if="!this.pos.ui.isMedium()" t-att-disabled="this.pos.getOrder().isEmpty()" t-attf-class="{{ this.buttonClass }} ms-auto" t-on-click="() => this.pos.clickSaveOrder()">
-                <i class="oi" data-icon="upload" aria-hidden="true"/>
-            </button>
-            <button aria-label="More options" t-if="!this.pos.ui.isMedium() and this.props.onClickMore" class="more-btn btn btn-secondary btn-lg flex-shrink-0 lh-lg" t-on-click="this.props.onClickMore">
-                <i class="oi oi-fw" data-icon="more_vert" aria-hidden="true" />
-            </button>
+            <div class="d-flex gap-2 flex-shrink-0 ms-auto">
+                <button aria-label="More options" t-if="!this.pos.ui.isMedium() and this.props.onClickMore" class="more-btn btn btn-secondary btn-lg flex-shrink-0 lh-lg" t-on-click="this.props.onClickMore">
+                    <i class="oi oi-fw" data-icon="more_vert" aria-hidden="true" />
+                </button>
+            </div>
         </t>
         <!-- All these buttons will only be displayed in a dialog -->
         <t t-if="this.props.showRemainingButtons">
@@ -96,9 +95,17 @@
                     onClick="() => this.breakSelectedCombo()">
                 </t>
             </div>
-            <div t-if="this.pos.accessRight.canCancelOrder" class="control-buttons o_pos_dialog_actions d-flex gap-2 mt-2">
-                <!-- Cancel Order Button -->
+            <div class="control-buttons o_pos_dialog_actions d-flex gap-2 mt-2">
+                <!-- Save Order Button -->
                 <t t-call="point_of_sale.controlButton"
+                    icon="'upload'"
+                    btnText.translate="Save Order"
+                    btnClasses="'btn-secondary '"
+                    onClick="() => this.pos.clickSaveOrder()"
+                    disabled="this.pos.getOrder().isEmpty()">
+                </t>
+                <!-- Cancel Order Button -->
+                <t t-if="this.pos.accessRight.canCancelOrder" t-call="point_of_sale.controlButton"
                     icon="'delete'"
                     btnText.translate="Cancel Order"
                     btnClasses="'btn-danger '"
