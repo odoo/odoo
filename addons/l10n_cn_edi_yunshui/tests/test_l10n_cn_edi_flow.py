@@ -1387,7 +1387,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         self.assertEqual((doc.pdf_url, doc.ofd_url), ('https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'))
         self.assertEqual(
             [invoice.with_context(l10n_cn_edi_file=file).action_l10n_cn_edi_open_file()['url'] for file in ('xml', 'pdf', 'ofd')],
-            [f'/web/content/{doc.xml_id.id}?download=true', 'https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'],
+            [f'/web/content/{doc.xml_id.id}', 'https://digi.51fapiao.cn/v/pdf', 'https://digi.51fapiao.cn/v/ofd'],
         )
         self.assertEqual(doc.xml_id.raw.content, b'<EInvoice/>')
         self.assertEqual(invoice.message_ids.mapped('body').count(invoice.message_ids[0].body), 1)

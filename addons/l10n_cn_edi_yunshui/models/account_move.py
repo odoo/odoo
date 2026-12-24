@@ -541,7 +541,7 @@ class AccountMove(models.Model):
     def action_l10n_cn_edi_open_file(self):
         self.ensure_one()
         urls = {
-            'xml': f'/web/content/{self.l10n_cn_edi_xml_id.id}?download=true',
+            'xml': f'/web/content/{self.l10n_cn_edi_xml_id.id}',
             'pdf': self.l10n_cn_edi_pdf_url,
             'ofd': self.l10n_cn_edi_ofd_url,
         }
