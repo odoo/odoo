@@ -10,7 +10,7 @@ import {
 } from "@mail/../tests/mail_test_helpers";
 import { describe, mockTouch, test } from "@odoo/hoot";
 
-import { Command } from "@web/../tests/web_test_helpers";
+import { Command, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -109,4 +109,36 @@ test("tap on the info button of a truncated poll option shows its full label", a
     await contains(".o-mail-PollOption input:not(:checked)", { count: 2 });
     await click(`.o-mail-PollOption span:text('${longLabel}')`);
     await contains(".o-mail-PollOption input:checked");
+});
+
+test("deleting a poll closes its voters list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "",
+        model: "discuss.channel",
+        res_id: channelId,
+        message_type: "comment",
+    });
+    const pollId = pyEnv["mail.poll"].create({
+        option_ids: [
+            Command.create({ option_label: "Burger", number_of_votes: 1 }),
+            Command.create({ option_label: "Salad" }),
+        ],
+        poll_question: "Where do we go for the team lunch?",
+        start_message_id: messageId,
+    });
+    const [burgerId] = pyEnv["mail.poll.option"].search([["option_label", "=", "Burger"]]);
+    await start();
+    await openDiscuss(channelId);
+    await click(".o-mail-Poll a:text('1 vote')");
+    const [channel] = pyEnv["discuss.channel"].browse(channelId);
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll.vote": [{ id: 1, option_id: burgerId, user_id: serverState.userId }],
+    });
+    await contains(".modal span:text('Mitchell Admin')");
+    pyEnv["bus.bus"]._sendone(channel, "mail.record/insert", {
+        "mail.poll": [{ id: pollId, _DELETE: true }],
+    });
+    await contains(".modal", { count: 0 });
 });

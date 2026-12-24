@@ -219,3 +219,27 @@ class TestMailPoll(MailCommon, HttpCase):
         self.env["mail.poll"]._end_expired_polls()
         self.assertTrue(poll.end_message_id)
         self.assertFalse(poll.winning_option_id)
+
+    def test_delete_ended_poll(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        poll_id = self.make_jsonrpc_request(
+            "/mail/poll/create",
+            {
+                "duration": 1,
+                "option_labels": ["Burger", "Pizza"],
+                "question": "What is your favorite food?",
+                "thread_id": self.test_record.id,
+                "thread_model": self.test_record._name,
+            },
+        )
+        self.make_jsonrpc_request("/mail/poll/end", {"poll_id": poll_id})
+        with self.assertBus(
+            [(self.cr.dbname, "discuss.channel", self.test_record.id)],
+            [
+                {
+                    "type": "mail.record/insert",
+                    "payload": {"mail.poll": [{"id": poll_id, "_DELETE": True}]},
+                },
+            ],
+        ):
+            self.make_jsonrpc_request("/mail/poll/delete", {"poll_id": poll_id})

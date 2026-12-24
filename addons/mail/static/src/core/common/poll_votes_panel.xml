@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="mail.PollVotesPanel">
-        <Dialog size="'md'" bodyClass="'d-flex flex-column'" header="true" footer="false" contentClass="contentClass">
+        <Dialog t-if="props.poll.exists()" size="'md'" bodyClass="'d-flex flex-column'" header="true" footer="false" contentClass="contentClass">
             <t t-set-slot="header">
                 <div class="d-flex flex-column fs-4">
                     <span class="fw-bold" t-esc="props.poll.poll_question"/>
