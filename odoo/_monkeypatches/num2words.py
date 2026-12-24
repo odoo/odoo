@@ -993,6 +993,30 @@ def _spanish_apocope_classes():
     return Num2Word_ES_Fixed, Num2Word_ES_CO_Fixed, Num2Word_ES_VE_Fixed
 
 
+def _turkish_class():
+    from num2words.lang_TR import Num2Word_TR  # noqa: PLC0415
+
+    class Num2Word_TR_Fixed(Num2Word_TR):
+        def to_cardinal(self, value):
+            if not self.verify_cardinal(value) or abs(value) < 1000 or value != int(value):
+                return super().to_cardinal(value)
+
+            words = [self.negword] if value < 0 else []
+            groups = f"{abs(int(value)):,}".split(",")
+            for order, group in zip(range(len(groups) - 1, -1, -1), groups):
+                if not int(group):
+                    continue
+                if order != 1 or int(group) != 1:  # 1,000 is "bin", not "birbin"
+                    hundreds, tens, ones = group.zfill(3)
+                    if hundreds != "0":
+                        words += [self.HUNDREDS.get(hundreds, ""), self.CARDINAL_HUNDRED[0]]
+                    words += [self.CARDINAL_TENS.get(tens, ""), self.CARDINAL_ONES.get(ones, "")]
+                words.append(self.CARDINAL_TRIPLETS.get(order, ""))
+            return "".join(words)
+
+    return Num2Word_TR_Fixed
+
+
 def patch_module():
     try:
         import num2words  # noqa: PLC0415
@@ -1011,3 +1035,4 @@ def patch_module():
     num2words.CONVERTER_CLASSES["es"] = es_fixed()
     num2words.CONVERTER_CLASSES["es_CO"] = es_co_fixed()
     num2words.CONVERTER_CLASSES["es_VE"] = es_ve_fixed()
+    num2words.CONVERTER_CLASSES["tr"] = _turkish_class()()
