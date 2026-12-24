@@ -3,6 +3,7 @@
 from datetime import timedelta
 from pprint import pformat
 
+from odoo.addons.bus.tests.common import BusResult
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.fields import Command
 from odoo.tests.common import HttpCase, JsonRpcException, RecordCapturer, new_test_user, tagged
@@ -301,3 +302,25 @@ class TestMailPoll(MailCommon, HttpCase):
         message = self.env["mail.message"].browse(message_id)
         self.assertEqual(message.author_id, self.partner_employee)
         self.assertFalse(capture.records)
+
+    def test_delete_ended_poll(self):
+        self.authenticate(self.user_employee.login, self.user_employee.login)
+        poll_id = self.make_jsonrpc_request(
+            "/mail/poll/create",
+            {
+                "duration": 1,
+                "options": self.POLL_OPTIONS,
+                "question": "What is your favorite food?",
+                "thread_id": self.test_record.id,
+                "thread_model": self.test_record._name,
+            },
+        )
+        self.make_jsonrpc_request("/mail/poll/end", {"poll_id": poll_id})
+        with self.assertBus(
+            BusResult(
+                self.test_record,
+                "mail.record/insert",
+                {"mail.poll": [{"id": poll_id, "_DELETE": True}]},
+            ),
+        ):
+            self.make_jsonrpc_request("/mail/poll/delete", {"poll_id": poll_id})
