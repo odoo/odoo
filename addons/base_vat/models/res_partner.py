@@ -640,6 +640,21 @@ class ResPartner(models.Model):
             return False
         return check == int(vat[8])
 
+    def check_vat_nz(self, vat):
+        """ New Zealand ird validation
+
+        See doc https://www.ird.govt.nz/-/media/project/ir/home/documents/digital-service-providers/iir-file-upload-specification/payday-filing-file-upload-specification-2026-2027.pdf?modified=20260713005039
+        page 66 to 68
+        """
+        ird = stdnum.util.get_cc_module('nz', 'ird')
+        vat = ird.compact(vat)
+        return (
+            len(vat) in (8, 9)
+            and stdnum.util.isdigits(vat)
+            and 10_000_000 <= int(vat) <= 200_000_000
+            and vat[-1] == ird.calc_check_digit(vat[:-1])
+        )
+
     # Peruvian VAT validation, contributed by Vauxoo
     def check_vat_pe(self, vat):
         if len(vat) != 11 or not vat.isdigit():
