@@ -130,6 +130,8 @@ class Website(models.Model):
     )
     address_form_label_width = fields.Char()
 
+    shop_opt_products_image_bg = fields.Char(string="Product image background color on the shop")
+
     shop_opt_products_design_classes = fields.Char(
         string="Shop Design Class",
         default=(
@@ -193,9 +195,15 @@ class Website(models.Model):
         default="none",
     )
     product_page_image_roundness = fields.Selection(
-        selection=[("none", "None"), ("small", "Small"), ("medium", "Medium"), ("big", "Big")],
+        selection=[
+            ("default", "Default"),
+            ("none", "None"),
+            ("small", "Small"),
+            ("medium", "Medium"),
+            ("big", "Big"),
+        ],
         required=True,
-        default="none",
+        default="default",
     )
     product_page_image_ratio = fields.Selection(
         selection=[
@@ -326,9 +334,7 @@ class Website(models.Model):
 
     # Session dependant
     pricelist_id = fields.Many2one(
-        comodel_name="product.pricelist",
-        compute="_compute_pricelist_id",
-        compute_sudo=True,
+        comodel_name="product.pricelist", compute="_compute_pricelist_id", compute_sudo=True
     )
     currency_id = fields.Many2one(
         string="Default Currency",
@@ -406,6 +412,7 @@ class Website(models.Model):
             "shop_default_sort",
             "shop_gap",
             "shop_opt_products_design_classes",
+            "shop_opt_products_image_bg",
             "address_form_marked_fields",
             "address_form_label_marker",
             "address_form_label_marker_color",
@@ -461,10 +468,10 @@ class Website(models.Model):
 
     def _get_cta_candidates(self, website_type):
         candidates = super()._get_cta_candidates(website_type)
-        candidates.append((CTA_PRIORITY_SHOP, {
-            'cta_btn_text': self.env._("Shop Now"),
-            'cta_btn_href': '/shop',
-        }))
+        candidates.append((
+            CTA_PRIORITY_SHOP,
+            {"cta_btn_text": self.env._("Shop Now"), "cta_btn_href": "/shop"},
+        ))
         return candidates
 
     def _get_configurator_preview_urls(self):
@@ -688,12 +695,8 @@ class Website(models.Model):
 
         # no GeoIP or no pricelist for this country
         if not pricelists:
-            pricelists = (
-                pricelists
-                .browse(website_pricelist_ids)
-                .filtered(
-                    lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
-                )
+            pricelists = pricelists.browse(website_pricelist_ids).filtered(
+                lambda pl: check_pricelist(pl) and not (country_code and pl.country_group_ids)
             )
 
         # if logged in, add partner pl (which is `specific_property_product_pricelist`, might not be
@@ -1085,6 +1088,7 @@ class Website(models.Model):
 
     def _get_product_page_image_radius(self):
         radius_map = {
+            "default": "var(--o-wsale-opt-border-radius, 0px)",
             "none": "0",
             "small": "var(--border-radius-sm)",
             "medium": "var(--border-radius)",
@@ -1448,3 +1452,27 @@ class Website(models.Model):
             if class_name in design_classes:
                 return image_height
         return "64px"
+
+    def _get_product_style(self):
+        """Return the custom properties of the product images: aspect ratio and background."""
+        style = self._get_product_image_ratio_style()
+        if self.shop_opt_products_image_bg:
+            style += f" --wsale-product-thumb-bg: {self.shop_opt_products_image_bg};"
+        return style.strip()
+
+    def _get_product_image_roundness_class(self):
+        """Return the shop's configured product image roundness class."""
+        design_classes = (self.shop_opt_products_design_classes or "").split()
+        for class_name in design_classes:
+            if class_name.startswith("o_wsale_products_opt_rounded_"):
+                return class_name
+        return ""
+
+    def _get_wishlist_design_classes(self):
+        """Return the wishlist design classes, with the shop's product image roundness."""
+        design_classes = [
+            class_name
+            for class_name in (self.wishlist_opt_products_design_classes or "").split()
+            if not class_name.startswith("o_wsale_products_opt_rounded_")
+        ]
+        return " ".join([*design_classes, self._get_product_image_roundness_class()])

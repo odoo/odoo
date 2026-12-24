@@ -4,6 +4,8 @@ import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
 import { ProductsDesignPanel } from "./products_design_panel";
 
+const ROUNDNESS_CLASS_PREFIX = "o_wsale_products_opt_rounded_";
+
 export class ProductsDesignPanelPlugin extends Plugin {
     static id = "productsDesignPanel";
     static dependencies = ["builderActions", "builderComponents"];
@@ -32,10 +34,9 @@ export class ProductsDesignPanelPlugin extends Plugin {
                     shop_opt_products_design_classes: productOptClasses.join(" "),
                 };
 
-                const gapToSave = el.style.getPropertyValue("--o-wsale-products-grid-gap");
-                if (gapToSave !== undefined) {
-                    updateData.shop_gap = gapToSave;
-                }
+                updateData.shop_gap = el.style.getPropertyValue("--o-wsale-products-grid-gap");
+                updateData.shop_opt_products_image_bg =
+                    el.style.getPropertyValue("--wsale-product-thumb-bg") || false;
                 return updateData;
             },
         },
@@ -85,9 +86,29 @@ export class ClassActionWithSuggestedAction extends BuilderAction {
         return targetAction.getPriority?.(context) || 0;
     }
 
+    /**
+     * The wishlist follows the roundness of the shop: ignore the one of the presets there.
+     */
+    getPresetParams({ editingElement, params: { className, suggestedClasses } }) {
+        if (!editingElement.matches(".o_wishlist_table")) {
+            return { className, suggestedClasses };
+        }
+        const withoutRoundness = (classes) =>
+            typeof classes === "string"
+                ? classes
+                    .split(/\s+/)
+                    .filter((cls) => !cls.startsWith(ROUNDNESS_CLASS_PREFIX))
+                    .join(" ")
+                : classes;
+        return {
+            className: withoutRoundness(className),
+            suggestedClasses: withoutRoundness(suggestedClasses),
+        };
+    }
+
     isApplied(context) {
         // Transform parameters to match expected format
-        const { className } = context.params;
+        const { className } = this.getPresetParams(context);
 
         const targetAction = Array.isArray(className) ?
             this.setClassRangeAction : this.classAction;
@@ -102,7 +123,7 @@ export class ClassActionWithSuggestedAction extends BuilderAction {
     }
 
     getValue(context) {
-        const { className } = context.params;
+        const { className } = this.getPresetParams(context);
         const targetAction = Array.isArray(className) ?
             this.setClassRangeAction : this.classAction;
 
@@ -115,7 +136,8 @@ export class ClassActionWithSuggestedAction extends BuilderAction {
     }
 
     apply(context) {
-        const { editingElement, params: { className, suggestedClasses } } = context;
+        const { editingElement } = context;
+        const { className, suggestedClasses } = this.getPresetParams(context);
 
         if (suggestedClasses) {
             this.applySuggestedClasses(editingElement, suggestedClasses);
@@ -133,7 +155,8 @@ export class ClassActionWithSuggestedAction extends BuilderAction {
     }
 
     clean(context) {
-        const { editingElement, params: { className, suggestedClasses } } = context;
+        const { editingElement } = context;
+        const { className, suggestedClasses } = this.getPresetParams(context);
 
         if (suggestedClasses) {
             this.cleanSuggestedClasses(editingElement, suggestedClasses);
@@ -158,7 +181,11 @@ export class ClassActionWithSuggestedAction extends BuilderAction {
 
         // 1. Clean slate: Remove ALL existing design classes
         const currentClasses = Array.from(editingElement.classList);
-        const designClasses = currentClasses.filter(cls => cls.startsWith('o_wsale_products_opt_'));
+        const keepRoundness = editingElement.matches(".o_wishlist_table");
+        const designClasses = currentClasses.filter(
+            cls => cls.startsWith('o_wsale_products_opt_')
+                && !(keepRoundness && cls.startsWith(ROUNDNESS_CLASS_PREFIX))
+        );
         designClasses.forEach(cls => editingElement.classList.remove(cls));
 
         // 2. Apply new classes
