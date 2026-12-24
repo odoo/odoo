@@ -6,12 +6,11 @@ import urllib.parse
 
 from datetime import timedelta
 from markupsafe import Markup
-from lxml import etree
 from werkzeug.exceptions import BadRequest, NotFound, Unauthorized
 
 from odoo import _, fields, http, tools
 from odoo.http import request, Response
-from odoo.tools import consteq
+from odoo.tools import consteq, format_list
 
 
 class MassMailController(http.Controller):
@@ -53,6 +52,23 @@ class MassMailController(http.Controller):
             mailing_sudo = request.env['mailing.mailing'].sudo()
         return mailing_sudo
 
+    def _check_mailing_portal_access(self, mailing_id, document_id, email, hash_token):
+        """ Check credentials given to http pages and actions.
+        See '_check_mailing_email_token'.
+        :raise: Unauthorized: If a matching token is not found.
+
+        :return: tuple(sudo-ed mailing, email, hash_token)
+        """
+        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
+        try:
+            mailing_sudo = self._check_mailing_email_token(
+                mailing_id, document_id, email_found, hash_token_found,
+                required_mailing_id=mailing_id is not None,
+            )
+        except NotFound as e:  # avoid leaking ID existence
+            raise Unauthorized() from e
+        return mailing_sudo, email_found, hash_token_found
+
     def _fetch_blocklist_record(self, email):
         if not email or not tools.email_normalize(email):
             return None
@@ -86,121 +102,83 @@ class MassMailController(http.Controller):
         email, _hash_token = self._fetch_user_information(None, None)
         if not email:
             raise Unauthorized()
-
-        render_values = self._prepare_mailing_subscription_values(
-            request.env['mailing.mailing'], False, email, None
-        )
-        render_values.update(feedback_enabled=False)
-        return request.render(
-            'mass_mailing.page_mailing_unsubscribe',
-            render_values
-        )
+        return self._mailing_render_preferences(request.env['mailing.mailing'].sudo(), None, email, None)
 
     # csrf is disabled here because it will be called by the MUA with unpredictable session at that time
     @http.route(['/mailing/<int:mailing_id>/unsubscribe_oneclick'], type='http', website=True, auth='public',
                 methods=["POST"], csrf=False)
     def mailing_unsubscribe_oneclick(self, mailing_id, document_id=None, email=None, hash_token=None, **post):
-        self.mailing_unsubscribe(mailing_id, document_id=document_id, email=email, hash_token=hash_token, **post)
+        mailing_sudo, email, _hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        self._mailing_unsubscribe(mailing_sudo, document_id, email)
         return Response(status=200)
 
     @http.route('/mailing/<int:mailing_id>/confirm_unsubscribe', type='http', website=True, auth='public')
     def mailing_confirm_unsubscribe(self, mailing_id, document_id=None, email=None, hash_token=None):
-        mailing = request.env['mailing.mailing'].sudo().browse(mailing_id)
-        # check that mailing exists/has access
-        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
-        try:
-            self._check_mailing_email_token(
-                mailing_id, document_id, email_found, hash_token_found,
-                required_mailing_id=True
-            )
-        except NotFound as e:  # avoid leaking ID existence
-            raise Unauthorized() from e
-
-        unsubscribed_lists = ''
-        # Display list name if list is public
-        if mailing.mailing_model_real == 'mailing.contact':
-            unsubscribed_lists = ', '.join(mailing_list.name for mailing_list in mailing.contact_list_ids if mailing_list.is_public)
-
+        """ Confirmation page for unsubscriptions.
+        Does not update subscriptions to prevent interference from automated mail checkers """
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
         return request.render('mass_mailing.page_mailing_confirm_unsubscribe', {
-            'mailing_id': mailing_id,
-            'document_id': document_id,
-            'email': email,
-            'hash_token': hash_token,
-            'unsubscribed_lists': unsubscribed_lists,
+            **self._prepare_mailing_subscription_values(mailing_sudo, document_id, email, hash_token),
+            'unsubscribed_lists': self._get_mailing_list_names(mailing_sudo, email),
+            'form_target': self._get_mailing_portal_url('unsubscribe', mailing_id, document_id, email, hash_token),
         })
 
-    # POST method
-    # kept for backwards compatibility, must eventually be merged with mailing/<mailing_id>/unsubscribe
-    @http.route('/mailing/confirm_unsubscribe', type='http', website=True, auth='public', methods=['POST'])
-    def mailing_confirm_unsubscribe_post(self, mailing_id, document_id=None, email=None, hash_token=None):
-        # Unsubscribe user
-        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
-        try:
-            mailing_sudo = self._check_mailing_email_token(
-                int(mailing_id), document_id, email_found, hash_token_found,
-                required_mailing_id=True
-            )
-        except NotFound as e:  # fails if mailing doesn't exist or token is wrong
-            raise Unauthorized() from e
-
-        if mailing_sudo.mailing_on_mailing_list:
-            self._mailing_unsubscribe_from_list(mailing_sudo, document_id, email_found, hash_token_found)
-        else:
-            self._mailing_unsubscribe_from_document(mailing_sudo, document_id, email_found, hash_token_found)
-
-        url_params = urllib.parse.urlencode({
-            'email': email,
-            'document_id': document_id,
-            'hash_token': hash_token,
-        })
-        return request.render('mass_mailing.page_mailing_has_unsubscribed', {
-            'settings_url': f'/mailing/{int(mailing_id)}/unsubscribe?{url_params}',
-        })
-
-    # todo: merge this route with /mail/mailing/confirm_unsubscribe on next minor version
-    @http.route(['/mailing/<int:mailing_id>/unsubscribe'], type='http', website=True, auth='public')
+    @http.route(['/mailing/<int:mailing_id>/unsubscribe'], type='http', website=True, auth='public',
+                methods=['GET', 'POST'])
     def mailing_unsubscribe(self, mailing_id, document_id=None, email=None, hash_token=None):
-        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
-        try:
-            mailing_sudo = self._check_mailing_email_token(
-                mailing_id, document_id, email_found, hash_token_found,
-                required_mailing_id=True
-            )
-        except NotFound as e:  # avoid leaking ID existence
-            raise Unauthorized() from e
+        """
+        The mailing unsubscribe route only unsubscribes if the method is POST.
+        If the method is GET, the page can still be accessed so that users may update their subscription.
+        """
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        if request.httprequest.method != 'POST':
+            return self._mailing_render_preferences(mailing_sudo, document_id, email, hash_token)
 
-        if mailing_sudo.mailing_on_mailing_list:
-            return self._mailing_unsubscribe_from_list(mailing_sudo, document_id, email_found, hash_token_found)
-        return self._mailing_unsubscribe_from_document(mailing_sudo, document_id, email_found, hash_token_found)
+        self._mailing_unsubscribe(mailing_sudo, document_id, email)
+        screen = 'unsubscribed' if mailing_sudo.mailing_on_mailing_list else 'blocklisted'
+        return request.redirect(self._get_mailing_portal_url(screen, mailing_id, document_id, email, hash_token))
 
-    def _mailing_unsubscribe_from_list(self, mailing, document_id, email, hash_token):
-        # Unsubscribe directly + Let the user choose their subscriptions
+    @http.route('/mailing/<int:mailing_id>/unsubscribed', type='http', website=True, auth='public')
+    def mailing_unsubscribed(self, mailing_id, document_id=None, email=None, hash_token=None):
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        return request.render('mass_mailing.page_mailing_unsubscribed', {
+            **self._prepare_mailing_subscription_values(mailing_sudo, document_id, email, hash_token),
+            'last_action': 'subscription_updated',
+            'list_names': self._get_mailing_list_names(mailing_sudo, email, opt_out=True),
+        })
 
-        mailing.contact_list_ids._update_subscription_from_email(email, opt_out=True)
-        # compute name of unsubscribed list: hide non public lists
-        if all(not mlist.is_public for mlist in mailing.contact_list_ids):
-            lists_unsubscribed_name = _('You are no longer part of our mailing list(s).')
-        elif len(mailing.contact_list_ids) == 1:
-            lists_unsubscribed_name = _('You are no longer part of the %(mailing_name)s mailing list.',
-                                        mailing_name=mailing.contact_list_ids.name)
-        else:
-            lists_unsubscribed_name = _(
-                'You are no longer part of the %(mailing_names)s mailing list.',
-                mailing_names=', '.join(mlist.name for mlist in mailing.contact_list_ids if mlist.is_public)
-            )
+    @http.route('/mailing/<int:mailing_id>/resubscribe', type='http', website=True, auth='public', methods=['POST'])
+    def mailing_resubscribe(self, mailing_id, document_id=None, email=None, hash_token=None):
+        """ Undo the last unsubscription done from the mailing """
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        if not mailing_sudo.mailing_on_mailing_list:
+            raise BadRequest()
 
-        return request.render(
-            'mass_mailing.page_mailing_unsubscribe',
-            dict(
-                self._prepare_mailing_subscription_values(
-                    mailing, document_id, email, hash_token
-                ),
-                last_action='subscription_updated',
-                unsubscribed_name=lists_unsubscribed_name,
-            )
+        subscriptions = self._fetch_contacts(email).subscription_ids.filtered(
+            lambda sub: sub.list_id in mailing_sudo.contact_list_ids
         )
+        # unsubscribing leaves all lists: if one is active, it is already undone (e.g. double click)
+        if all(subscriptions.mapped('opt_out')):
+            last_optout_datetime = max(filter(None, subscriptions.mapped('opt_out_datetime')), default=False)
+            subscriptions.filtered(
+                lambda sub: sub.opt_out_datetime == last_optout_datetime
+            ).list_id._update_subscription_from_email(email, opt_out=False)
+        return request.redirect(self._get_mailing_portal_url('resubscribed', mailing_id, document_id, email, hash_token))
 
-    def _mailing_unsubscribe_from_document(self, mailing, document_id, email, hash_token):
+    @http.route('/mailing/<int:mailing_id>/resubscribed', type='http', website=True, auth='public')
+    def mailing_resubscribed(self, mailing_id, document_id=None, email=None, hash_token=None):
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        return request.render('mass_mailing.page_mailing_resubscribed', {
+            **self._prepare_mailing_subscription_values(mailing_sudo, document_id, email, hash_token),
+            'list_names': self._get_mailing_list_names(mailing_sudo, email),
+        })
+
+    def _mailing_unsubscribe(self, mailing, document_id, email):
+        """ Opt-out from the lists of the mailing or, when it is not sent to
+        mailing lists, add the email in the blocklist. """
+        if mailing.mailing_on_mailing_list:
+            mailing.contact_list_ids._update_subscription_from_email(email, opt_out=True)
+            return
         if document_id:
             message = Markup(_(
                 'Blocklist request from unsubscribe link of mailing %(mailing_link)s (document %(record_link)s)',
@@ -213,22 +191,42 @@ class MassMailController(http.Controller):
             ))
         _blocklist_rec = request.env['mail.blacklist'].sudo()._add(email, message=Markup('<p>%s</p>') % message)
 
-        return request.render(
-            'mass_mailing.page_mailing_unsubscribe',
-            dict(
-                self._prepare_mailing_subscription_values(
-                    mailing, document_id, email, hash_token
-                ),
-                last_action='blocklist_add',
-                unsubscribed_name=_('You are no longer part of our services and will not be contacted again.'),
+    def _mailing_render_preferences(self, mailing, document_id, email, hash_token):
+        render_values = self._prepare_mailing_subscription_values(mailing, document_id, email, hash_token)
+        if render_values['is_blocklisted']:
+            return request.redirect(
+                self._get_mailing_portal_url('blocklisted', mailing.id, document_id, email, hash_token)
             )
+        return request.render('mass_mailing.page_mailing_preferences', render_values)
+
+    def _get_mailing_list_names(self, mailing, email, opt_out=False):
+        """ Returns the names of the public lists matching the passed mailing and email
+        If opt_out is set, only return those the user opted out of """
+        subscriptions = self._fetch_contacts(email).subscription_ids.filtered(
+            lambda sub: sub.list_id.is_public and sub.list_id in mailing.contact_list_ids
         )
+        lists = (subscriptions.filtered(lambda sub: sub.opt_out == opt_out) or subscriptions).list_id
+        return format_list(request.env, lists.sorted('name').mapped('name')) if lists else ''
+
+    def _get_mailing_portal_url(self, action, mailing_id=None, document_id=None, email=None, hash_token=None):
+        """ URL for a page or action of the subscription management flow """
+        if action not in ['unsubscribe', 'resubscribe', 'unsubscribed', 'resubscribed', 'blocklist/add', 'blocklist/remove', 'blocklisted']:
+            raise BadRequest
+        url = f'/mailing/{mailing_id}/{action}' if mailing_id else f'/mailing/{action}'
+        if not hash_token:
+            return url
+        params = urllib.parse.urlencode({'document_id': document_id, 'email': email, 'hash_token': hash_token})
+        return f'{url}?{params}'
+
+    def _get_mailing_preferences_url(self, mailing_id=None, document_id=None, email=None, hash_token=None):
+        if not mailing_id:
+            return '/mailing/my'
+        return self._get_mailing_portal_url('unsubscribe', mailing_id, document_id, email, hash_token)
 
     def _prepare_mailing_subscription_values(self, mailing, document_id, email, hash_token):
         """ Prepare common values used in various subscription management or
         blocklist flows done in portal. """
         mail_blocklist = self._fetch_blocklist_record(email)
-        email_normalized = tools.email_normalize(email)
 
         # fetch optout/blacklist reasons
         opt_out_reasons = self._fetch_subscription_optouts()
@@ -251,17 +249,14 @@ class MassMailController(http.Controller):
             order='create_date DESC, id DESC',
         )
 
+        credentials = (mailing.id, document_id, email, hash_token)
         return {
             # customer
             'document_id': document_id,
             'email': email,
-            'email_valid': bool(email_normalized),
             'hash_token': hash_token,
             'mailing_id': mailing.id,
-            'res_id': document_id,
             # feedback
-            'feedback_enabled': True,
-            'feedback_readonly': False,
             'opt_out_reasons': opt_out_reasons,
             # blocklist
             'blocklist_enabled': request.env['ir.config_parameter'].sudo().get_bool(
@@ -271,17 +266,20 @@ class MassMailController(http.Controller):
             'blocklist_possible': mail_blocklist is not None,
             'is_blocklisted': mail_blocklist.active if mail_blocklist else False,
             # mailing lists
-            'contacts': contacts,
-            'lists_contacts': contacts.subscription_ids.list_id.filtered('active'),
-            'lists_optin': lists_optin,
-            'lists_optout': lists_optout,
             'lists_public': lists_public,
+            'lists_optin_public': lists_optin.filtered('is_public'),
+            'lists_optout_public': lists_optout.filtered('is_public'),
+            # actions
+            'blocklist_add_url': self._get_mailing_portal_url('blocklist/add', *credentials),
+            'blocklist_remove_url': self._get_mailing_portal_url('blocklist/remove', *credentials),
+            'preferences_url': self._get_mailing_preferences_url(*credentials),
+            'resubscribe_url': self._get_mailing_portal_url('resubscribe', *credentials),
         }
 
     @http.route('/mailing/list/update', type='jsonrpc', auth='public', csrf=True)
     def mailing_update_list_subscription(self, mailing_id=None, document_id=None,
                                          email=None, hash_token=None,
-                                         lists_optin_ids=None, **post):
+                                         lists_optin_ids=None, opt_out_reason_id=None, **post):
         email_found, hash_token_found = self._fetch_user_information(email, hash_token)
         try:
             _mailing_sudo = self._check_mailing_email_token(
@@ -295,17 +293,26 @@ class MassMailController(http.Controller):
 
         contacts = self._fetch_contacts(email_found)
         lists_optin = request.env['mailing.list'].sudo().browse(lists_optin_ids or []).exists()
-        # opt-out all not chosen lists
-        lists_to_optout = contacts.subscription_ids.filtered(
-            lambda sub: not sub.opt_out and sub.list_id not in lists_optin
-        ).list_id
+        lists_optin_private = contacts.subscription_ids.filtered(
+            lambda sub: not sub.opt_out and not sub.list_id.is_public
+        ).mapped("list_id")
+        # opt-out all not chosen lists (except hidden lists)
+        subscriptions_to_optout = contacts.subscription_ids.filtered(
+            lambda sub: not sub.opt_out and sub.list_id not in (lists_optin + lists_optin_private)
+        )
+        lists_to_optout = subscriptions_to_optout.list_id
         # opt-in in either already member, either public (to avoid trying to opt-in
         # in private lists)
         lists_to_optin = lists_optin.filtered(
             lambda mlist: mlist.is_public or mlist in contacts.list_ids
         )
         lists_to_optout._update_subscription_from_email(email_found, opt_out=True)
+        if lists_to_optin and not contacts:
+            request.env['mailing.contact'].sudo().create({'email': email_found})
         lists_to_optin._update_subscription_from_email(email_found, opt_out=False)
+
+        if subscriptions_to_optout and opt_out_reason_id:
+            subscriptions_to_optout.opt_out_reason_id = opt_out_reason_id
 
         return len(lists_to_optout)
 
@@ -350,7 +357,7 @@ class MassMailController(http.Controller):
 
         # blocklist addition: opt-out and feedback linked to the mail.blacklist records
         if last_action == 'blocklist_add':
-            mail_blocklist = self._fetch_blocklist_record(email)
+            mail_blocklist = self._fetch_blocklist_record(email_found)
             if mail_blocklist:
                 if message:
                     mail_blocklist._track_set_log_message(message)
@@ -492,19 +499,21 @@ class MassMailController(http.Controller):
     # BLACKLIST
     # ------------------------------------------------------------
 
-    @http.route('/mailing/blocklist/add', type='jsonrpc', auth='public')
-    def mail_blocklist_add(self, mailing_id=None, document_id=None,
-                           email=None, hash_token=None):
-        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
-        try:
-            mailing_sudo = self._check_mailing_email_token(
-                mailing_id, document_id, email_found, hash_token_found,
-                required_mailing_id=False,
-            )
-        except BadRequest:
-            return 'error'
-        except (NotFound, Unauthorized):
-            return 'unauthorized'
+    @http.route(['/mailing/blocklisted', '/mailing/<int:mailing_id>/blocklisted'],
+                type='http', website=True, auth='public', sitemap=False)
+    def mailing_blocklisted(self, mailing_id=None, document_id=None, email=None, hash_token=None):
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        return request.render('mass_mailing.page_mailing_blocklisted', {
+            **self._prepare_mailing_subscription_values(mailing_sudo, document_id, email, hash_token),
+            'last_action': 'blocklist_add',
+        })
+
+    @http.route(['/mailing/blocklist/add', '/mailing/<int:mailing_id>/blocklist/add'],
+                type='http', website=True, auth='public', methods=['POST'])
+    def mail_blocklist_add(self, mailing_id=None, document_id=None, email=None, hash_token=None):
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        if not tools.email_normalize(email):
+            raise BadRequest()
 
         if mailing_sudo:
             message = Markup(
@@ -516,22 +525,15 @@ class MassMailController(http.Controller):
         else:
             message = Markup('<p>%s</p>') % _('Blocklist request from portal')
 
-        _blocklist_rec = request.env['mail.blacklist'].sudo()._add(email_found, message=message)
-        return True
+        _blocklist_rec = request.env['mail.blacklist'].sudo()._add(email, message=message)
+        return request.redirect(self._get_mailing_portal_url('blocklisted', mailing_id, document_id, email, hash_token))
 
-    @http.route('/mailing/blocklist/remove', type='jsonrpc', auth='public')
-    def mail_blocklist_remove(self, mailing_id=None, document_id=None,
-                              email=None, hash_token=None):
-        email_found, hash_token_found = self._fetch_user_information(email, hash_token)
-        try:
-            mailing_sudo = self._check_mailing_email_token(
-                mailing_id, document_id, email_found, hash_token_found,
-                required_mailing_id=False,
-            )
-        except BadRequest:
-            return 'error'
-        except (NotFound, Unauthorized):
-            return 'unauthorized'
+    @http.route(['/mailing/blocklist/remove', '/mailing/<int:mailing_id>/blocklist/remove'],
+                type='http', website=True, auth='public', methods=['POST'])
+    def mail_blocklist_remove(self, mailing_id=None, document_id=None, email=None, hash_token=None):
+        mailing_sudo, email, hash_token = self._check_mailing_portal_access(mailing_id, document_id, email, hash_token)
+        if not tools.email_normalize(email):
+            raise BadRequest()
 
         if mailing_sudo and document_id:
             message = Markup(
@@ -543,8 +545,8 @@ class MassMailController(http.Controller):
         else:
             message = Markup('<p>%s</p>') % _('Blocklist removal request from portal')
 
-        _blocklist_rec = request.env['mail.blacklist'].sudo()._remove(email_found, message=message)
-        return True
+        _blocklist_rec = request.env['mail.blacklist'].sudo()._remove(email, message=message)
+        return request.redirect(self._get_mailing_preferences_url(mailing_id, document_id, email, hash_token))
 
     def _format_bl_request(self, mailing, document_id):
         mailing_model_name = request.env['ir.model']._get(mailing.mailing_model_real).display_name
