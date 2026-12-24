@@ -75,20 +75,25 @@ class ProjectTaskBurndownChartReport(models.AbstractModel):
              project_task_tracking AS (
                 SELECT
                        t.id,
-                       now() - (SUM(step.duration::int) OVER (PARTITION BY t.id ORDER BY s.sequence desc)) * interval '1 minute' as date,
+                       (t.duration_tracking->>'d')::timestamp - (SUM(step.duration::int) OVER task_stages) * interval '1 minute' as date,
                        s.id as stage_id,
                        t.allocated_hours as hours,
-                       s.sequence
+                       ROW_NUMBER() OVER task_stages as stage_rank
                   FROM project_task t
-            CROSS JOIN lateral jsonb_each(
-                       (t.duration_tracking - 'd' - 's') || jsonb_build_object(t.duration_tracking->>'s',
-                        (EXTRACT(EPOCH FROM (now() - (t.duration_tracking->>'d')::timestamptz)) / 60)::int + coalesce(t.duration_tracking->>(t.duration_tracking->>'s'), '0')::int
-                       )) AS step(stage_id, duration)
-             LEFT JOIN project_task_type s ON s.id=step.stage_id::int
+            CROSS JOIN lateral (
+                       SELECT t.duration_tracking->>'s' AS stage_id, 0 AS duration, TRUE AS is_current
+                        UNION ALL
+                       SELECT key, value::int, FALSE
+                         FROM jsonb_each_text(t.duration_tracking - 'd' - 's')
+                       ) AS step(stage_id, duration, is_current)
+             JOIN project_task_type s ON s.id=step.stage_id::int
                  WHERE t.active=true AND t.id IN (SELECT id from task_ids)
                   AND t.duration_tracking IS NOT NULL
                   AND t.duration_tracking ? 's'
                   AND t.duration_tracking ? 'd'
+                WINDOW task_stages AS (
+                       PARTITION BY t.id
+                       ORDER BY step.is_current DESC, s.sequence desc, s.id desc)
         ), project_task_tracking_by_end AS (
                 SELECT
                        id,
@@ -97,11 +102,11 @@ class ProjectTaskBurndownChartReport(models.AbstractModel):
                        1 as count,
                        hours
                   FROM project_task_tracking
-            UNION
+            UNION ALL
                 SELECT
                        id,
                        date,
-                       LAG(stage_id) OVER (PARTITION BY id ORDER BY sequence) AS stage_id,
+                       LAG(stage_id) OVER (PARTITION BY id ORDER BY stage_rank desc) AS stage_id,
                        -1 as count,
                        hours * -1
                 FROM project_task_tracking
@@ -129,21 +134,12 @@ class ProjectTaskBurndownChartReport(models.AbstractModel):
 
     @api.model
     def _validate_group_by(self, groupby):
-        """ Check that the both `date` and `stage_id` are part of `group_by`, otherwise raise a `UserError`.
+        """ Check that `stage_id` is part of `group_by`, otherwise raise a `UserError`.
 
         :param groupby: List of group by fields.
         """
-
-        stage_in_groupby = False
-        date_in_groupby = False
-        for gb in groupby:
-            if gb.startswith('date'):
-                date_in_groupby = True
-            elif gb == 'stage_id':
-                stage_in_groupby = True
-
-        if not date_in_groupby or not stage_in_groupby:
-            raise UserError(_('The view must be grouped by date and by Stage - Burndown chart'))
+        if 'stage_id' not in groupby:
+            raise UserError(_('The view must be grouped by Stage - Burndown chart'))
 
     @api.model
     def _determine_domains(self, domain):
