@@ -108,6 +108,11 @@ class PurchaseOrderLine(models.Model):
 
     def write(self, vals):
         values = vals
+        if 'product_id' in values and any(
+            line.product_id.id != values['product_id'] and any(move.state == 'done' for move in line.move_ids)
+            for line in self
+        ):
+            raise UserError(_("You cannot change the product of a purchase order line linked to completed stock moves."))
         if values.get('date_planned') or values.get('date_promised'):
             new_date_planned = values.get('date_planned')
             new_date_promised = values.get('date_promised')
