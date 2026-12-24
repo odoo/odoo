@@ -2,9 +2,13 @@ import { Interaction } from '@web/public/interaction';
 import { registry } from '@web/core/registry';
 
 export class ProductVariantPreview extends Interaction {
-    static selector = "#o_wsale_products_grid, .s_dynamic_snippet_products .carousel-inner";
+    static selector =
+        "#o_wsale_products_grid, .s_dynamic_snippet_products .dynamic_snippet_template";
 
     dynamicContent = {
+        _root: {
+            "t-on-slide.bs.carousel": this.updateVariantPreview,
+        },
         _window: {
             "t-on-resize": this.debounced(this.updateVariantPreview, 250),
         },
