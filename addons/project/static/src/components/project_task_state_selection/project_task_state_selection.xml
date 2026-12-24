@@ -60,7 +60,7 @@
             <div t-if="this.isView(['activity', 'card', 'list', 'calendar']) or this.uiService.isSmall" class="d-flex align-items-center" t-att-class="{'o_task_state_list_view': this.isView(['list'])}" t-att-title="this.label">
                 <i
                     t-if="this.currentValue == '04_waiting_normal'"
-                    t-attf-class="{{ this.stateClassIcon(this.currencyValue) }} {{ this.statusColor(this.currentValue) }}"
+                    t-attf-class="{{ this.stateClassIcon(this.currentValue) }} {{ this.statusColor(this.currentValue) }}"
                     t-att-data-icon="this.stateIcon(this.currentValue)"
                     style="color: #4A4F59;"
                 ></i>
