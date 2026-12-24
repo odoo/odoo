@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from lxml import etree
+
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged, common, Form, HttpCase
 from odoo.tools import float_compare, float_is_zero
+from odoo.tools.safe_eval import expr_eval
 
 
 class TestRepairCommon(common.TransactionCase):
@@ -982,6 +985,36 @@ class TestRepair(TestRepairCommon):
         repair.unlink()
         self.assertFalse(repair.exists())
         self.assertFalse(moves.exists())
+
+    def test_parts_lot_ids_domain(self):
+        """ The serial numbers column of the parts only offers the lots of the
+            part's company or without company, also when the user has several
+            companies allowed.
+        """
+        company_a = self.env.company
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        product = self.env['product.product'].create({
+            'name': 'Cross-Company Part',
+            'is_storable': True,
+            'tracking': 'serial',
+        })
+        lot_a, lot_b, lot_no_company = self.env['stock.lot'].create([
+            {'name': 'SN1', 'product_id': product.id, 'company_id': company_a.id},
+            {'name': 'SN1', 'product_id': product.id, 'company_id': company_b.id},
+            {'name': 'SN2', 'product_id': product.id, 'company_id': False},
+        ])
+        self.env.user.group_ids += self.env.ref('stock.group_production_lot')
+        env = self.env(context={'allowed_company_ids': (company_b | company_a).ids})
+        arch = env['repair.order'].get_views([(False, 'form')])['views']['form']['arch']
+        lot_ids_node = etree.fromstring(arch).xpath("//field[@name='move_ids']//field[@name='lot_ids']")[0]
+        domain = expr_eval(
+            lot_ids_node.get('domain')
+            .replace("'=',product_id)", f"'=',{product.id})")
+            .replace('[company_id,', f'[{company_b.id},'),
+        )
+        lots = env['stock.lot'].search(domain)
+        self.assertNotIn(lot_a, lots)
+        self.assertEqual(lots, lot_b | lot_no_company)
 
 
 @tagged('post_install', '-at_install')
