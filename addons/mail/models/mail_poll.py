@@ -79,13 +79,7 @@ class MailPoll(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _poll_on_delete(self):
-        thread_by_message = (self.start_message_id | self.end_message_id)._record_by_message()
+        thread_by_message = self.start_message_id._record_by_message()
         stores = Store.Stores()
-        for message in self.start_message_id | self.end_message_id:
-            stores[thread_by_message[message]._store_target()].add(
-                message,
-                lambda res: (
-                    res.many("started_poll_ids", []),
-                    res.many("ended_poll_ids", []),
-                ),
-            )
+        for poll in self:
+            stores[thread_by_message[poll.start_message_id]._store_target()].delete(poll)
