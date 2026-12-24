@@ -186,8 +186,13 @@ class TestPackingDelivery(TestPackingCommon):
         wizard = Form.from_action(self.env, delivery.action_put_in_pack())
         self.assertEqual(wizard.shipping_weight, 12)  # 2.4 * 5
         wizard.package_type_id = package_type
-        wizard.shipping_weight = 15
+        wizard.package_capacity = 2
+        self.assertEqual(wizard.shipping_weight, 4.8)  # 2.4 * 2, weight of one package
+        self.assertEqual(wizard.last_package_quantity, 1)  # 2 + 2 + 1 units
+        wizard.shipping_weight = 6
         wizard.save().action_put_in_pack()
+        packages = delivery.move_line_ids.result_package_id
+        self.assertEqual(sorted(packages.mapped('shipping_weight')), [3, 6, 6])  # 2 + 2 + 1 units
         self.assertEqual(delivery.shipping_weight, 16.5)  # 15 + 0.3 * 5
 
         # Picks the second product (bw) and put in in a pack
