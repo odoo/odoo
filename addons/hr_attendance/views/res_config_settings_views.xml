@@ -15,7 +15,7 @@
                                 <label for="attendance_validation_tolerance" string="Exception Tolerance" class="me-2 o_light_label"/>
                                 <field name="attendance_validation_tolerance" class="text-center w-25"/>
                                 <span class="ms-2">Minutes</span>
-                                <div class="text-muted">Late check-ins, early check-outs, overtime and undertime within this margin are not exceptions. The recorded times are not changed.</div>
+                                <div class="text-muted">Late check-ins, early check-outs, overtime and undertime within this margin are not exceptions. The recorded times and the overtime are not changed: to ignore small deviations, use Attendance Rounding.</div>
                             </div>
                         </setting>
                         <setting string="Attendance Rounding" company_dependent="1" help="When registering time from the kiosk or the systray, a check-in or a check-out within these margins is recorded at the planned time: the planning shift if any, else the working schedule. It changes the recorded times, unlike the exception tolerance.">
