@@ -68,7 +68,6 @@ class TimesheetCustomerPortal(CustomerPortal):
     @http.route(['/my/timesheets', '/my/timesheets/page/<int:page>'], type='http', auth="user", website=True)
     def portal_my_timesheets(self, page=1, sortby=None, filterby=None, search=None, search_in='all', groupby='none', **kw):
         Timesheet = request.env['account.analytic.line']
-        domain = Domain(Timesheet._timesheet_get_portal_domain())
         Timesheet_sudo = Timesheet.sudo()
 
         values = self._prepare_portal_layout_values()
@@ -80,39 +79,14 @@ class TimesheetCustomerPortal(CustomerPortal):
 
         searchbar_groupby = dict(sorted(self._get_searchbar_groupby().items(), key=lambda item: item[1]['sequence']))
 
-        today = fields.Date.context_today(request.env.user)
-        quarter_start, quarter_end = date_utils.get_quarter(today)
-        last_quarter_date = date_utils.subtract(quarter_start, weeks=1)
-        last_quarter_start, last_quarter_end = date_utils.get_quarter(last_quarter_date)
-        last_week = today + relativedelta(weeks=-1)
-        last_month = today + relativedelta(months=-1)
-        last_year = today + relativedelta(years=-1)
-
-        searchbar_filters = {
-            'all': {'label': _('All'), 'domain': []},
-            'last_year': {'label': _('Last Year'), 'domain': [('date', '>=', date_utils.start_of(last_year, 'year')), ('date', '<=', date_utils.end_of(last_year, 'year'))]},
-            'last_quarter': {'label': _('Last Quarter'), 'domain': [('date', '>=', last_quarter_start), ('date', '<=', last_quarter_end)]},
-            'last_month': {'label': _('Last Month'), 'domain': [('date', '>=', date_utils.start_of(last_month, 'month')), ('date', '<=', date_utils.end_of(last_month, 'month'))]},
-            'last_week': {'label': _('Last Week'), 'domain': [('date', '>=', date_utils.start_of(last_week, "week")), ('date', '<=', date_utils.end_of(last_week, 'week'))]},
-            'today': {'label': _('Today'), 'domain': [("date", "=", today)]},
-            'week': {'label': _('This Week'), 'domain': [('date', '>=', date_utils.start_of(today, "week")), ('date', '<=', date_utils.end_of(today, 'week'))]},
-            'month': {'label': _('This Month'), 'domain': [('date', '>=', date_utils.start_of(today, 'month')), ('date', '<=', date_utils.end_of(today, 'month'))]},
-            'quarter': {'label': _('This Quarter'), 'domain': [('date', '>=', quarter_start), ('date', '<=', quarter_end)]},
-            'year': {'label': _('This Year'), 'domain': [('date', '>=', date_utils.start_of(today, 'year')), ('date', '<=', date_utils.end_of(today, 'year'))]},
-        }
+        searchbar_filters = self._get_searchbar_filters()
         # default sort by value
         if not sortby:
             sortby = 'date desc'
         # default filter by value
         if not filterby:
             filterby = 'all'
-        domain &= Domain(searchbar_filters[filterby]['domain'])
-
-        if search and search_in:
-            domain &= self._get_search_domain(search_in, search)
-
-        if parent_task_id := kw.get('parent_task_id'):
-            domain &= Domain('parent_task_id', '=', int(parent_task_id))
+        domain = self._get_portal_timesheets_domain(filterby, search, search_in, **kw)
 
         timesheet_count = Timesheet_sudo.search_count(domain)
         # pager
@@ -167,6 +141,42 @@ class TimesheetCustomerPortal(CustomerPortal):
             'is_uom_day': request.env['account.analytic.line']._is_timesheet_encode_uom_day(),
         })
         return request.render("hr_timesheet.portal_my_timesheets", values)
+
+    def _get_searchbar_filters(self):
+        today = fields.Date.context_today(request.env.user)
+        quarter_start, quarter_end = date_utils.get_quarter(today)
+        last_quarter_date = date_utils.subtract(quarter_start, weeks=1)
+        last_quarter_start, last_quarter_end = date_utils.get_quarter(last_quarter_date)
+        last_week = today + relativedelta(weeks=-1)
+        last_month = today + relativedelta(months=-1)
+        last_year = today + relativedelta(years=-1)
+
+        return {
+            'all': {'label': _('All'), 'domain': []},
+            'last_year': {'label': _('Last Year'), 'domain': [('date', '>=', date_utils.start_of(last_year, 'year')), ('date', '<=', date_utils.end_of(last_year, 'year'))]},
+            'last_quarter': {'label': _('Last Quarter'), 'domain': [('date', '>=', last_quarter_start), ('date', '<=', last_quarter_end)]},
+            'last_month': {'label': _('Last Month'), 'domain': [('date', '>=', date_utils.start_of(last_month, 'month')), ('date', '<=', date_utils.end_of(last_month, 'month'))]},
+            'last_week': {'label': _('Last Week'), 'domain': [('date', '>=', date_utils.start_of(last_week, "week")), ('date', '<=', date_utils.end_of(last_week, 'week'))]},
+            'today': {'label': _('Today'), 'domain': [("date", "=", today)]},
+            'week': {'label': _('This Week'), 'domain': [('date', '>=', date_utils.start_of(today, "week")), ('date', '<=', date_utils.end_of(today, 'week'))]},
+            'month': {'label': _('This Month'), 'domain': [('date', '>=', date_utils.start_of(today, 'month')), ('date', '<=', date_utils.end_of(today, 'month'))]},
+            'quarter': {'label': _('This Quarter'), 'domain': [('date', '>=', quarter_start), ('date', '<=', quarter_end)]},
+            'year': {'label': _('This Year'), 'domain': [('date', '>=', date_utils.start_of(today, 'year')), ('date', '<=', date_utils.end_of(today, 'year'))]},
+        }
+
+    def _get_portal_timesheets_domain(self, filterby='all', search=None, search_in='all', **kw):
+        """ Return the domain of the timesheets displayed on /my/timesheets for the
+            given filter, search and parent task, restricted to the timesheets the
+            current user can access on the portal.
+        """
+        searchbar_filters = self._get_searchbar_filters()
+        domain = Domain(request.env['account.analytic.line']._timesheet_get_portal_domain())
+        domain &= Domain(searchbar_filters.get(filterby, searchbar_filters['all'])['domain'])
+        if search and search_in:
+            domain &= self._get_search_domain(search_in, search)
+        if parent_task_id := kw.get('parent_task_id'):
+            domain &= Domain('parent_task_id', '=', int(parent_task_id))
+        return domain
 
 
 class TimesheetProjectCustomerPortal(ProjectCustomerPortal):
