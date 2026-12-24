@@ -2,7 +2,7 @@ import { Tab, Tabs } from "@mail/core/common/tabs";
 import { attClassObjectToString } from "@mail/utils/common/format";
 import { useDialogCloseOnClickAway } from "@mail/utils/common/hooks";
 
-import { Component, signal, t, usePlugin, useProps } from "@odoo/owl";
+import { Component, signal, t, untrack, useEffect, usePlugin, useProps } from "@odoo/owl";
 
 import { Dialog } from "@web/core/dialog/dialog";
 import { UIPlugin } from "@web/core/ui/ui_plugin";
@@ -21,6 +21,11 @@ export class PollVotesPanel extends Component {
         });
         this.ui = usePlugin(UIPlugin);
         this.modalRef = signal.ref();
+        useEffect(() => {
+            if (!this.props.poll.exists()) {
+                untrack(() => this.props.close?.());
+            }
+        });
         useDialogCloseOnClickAway(this.modalRef, () => this.props.close?.());
     }
 
