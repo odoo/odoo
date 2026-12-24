@@ -955,6 +955,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             "view_track": view_track,
             "structured_data": structured_data,
             "shop_path": SHOP_PATH,
+            "website": website,
             "reset_filters": reset_filters,
             "user_email": self.env.user.email_normalized
             or request.session.get("stock_notification_email", ""),

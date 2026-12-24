@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.FieldOption">
+    <BuilderRow label.translate="Field">
+        <BuilderButton action="'changeField'" preview="false" title.translate="Pick another field">Change</BuilderButton>
+    </BuilderRow>
+</t>
+
+<t t-inherit="website.BuilderOptions" t-inherit-mode="extension">
+    <xpath expr="//t[@id='snippet_specific_options']" position="after">
+        <field_option template="website.FieldOption" selector=".s_field"/>
+    </xpath>
+</t>
+</templates>

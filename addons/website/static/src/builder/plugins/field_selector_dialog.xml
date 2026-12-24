@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="website.FieldSelectorDialog">
+        <Dialog title.translate="Add a field" size="'md'">
+            <div t-if="this.recordExpressions.length > 1" class="mb-3">
+                <label class="form-label" for="o_field_selector_record">Record</label>
+                <select id="o_field_selector_record" class="form-select" t-on-change="this.onRecordExpressionChange">
+                    <option t-foreach="this.recordExpressions" t-as="recordExpression" t-key="recordExpression"
+                        t-att-value="recordExpression"
+                        t-att-selected="recordExpression === this.state.recordExpression"
+                        t-out="recordExpression"/>
+                </select>
+            </div>
+            <label class="form-label">Field</label>
+            <ModelFieldSelector
+                resModel="this.resModel"
+                path="this.state.fieldName"
+                readonly="false"
+                followRelation="false"
+                filter.bind="this.filterField"
+                update.bind="this.onFieldChange"/>
+            <div class="mt-3">
+                <label class="form-label" for="o_field_selector_default_value">Default value</label>
+                <input id="o_field_selector_default_value" type="text" class="form-control"
+                    placeholder.translate="Displayed when the field is empty"
+                    t-att-value="this.state.defaultValue"
+                    t-on-input="this.onDefaultValueInput"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-att-disabled="!this.state.fieldName" t-on-click="this.onConfirm" data-hotkey="q">Add</button>
+                <button class="btn btn-secondary" t-on-click="this.props.close" data-hotkey="x">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
