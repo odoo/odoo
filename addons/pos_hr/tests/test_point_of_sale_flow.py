@@ -89,7 +89,10 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.create_backend_pos_order(order_data)
         self.env['pos.session']._launch_cron_generate_invoice_period([('id', '=', session.id)])
         self.create_backend_pos_order(order_data)
+        # Customer deposit: cash received without an order
+        self.cash_payment_method._create_payment_line(session, 5, session._get_receivable_account())
 
         cash_details = session.get_closing_control_data()['default_cash_details']
-        self.assertEqual(cash_details['payment_amount'], 10)
-        self.assertEqual(sum(e['amount'] for e in cash_details['amount_per_employee']), 10)
+        self.assertEqual(cash_details['payment_amount'], 25)
+        self.assertEqual([(e['id'], e['amount']) for e in cash_details['amount_per_employee']], [('others', 25)])
+        self.assertEqual(cash_details['moves_per_employee'], [])
