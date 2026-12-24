@@ -26,6 +26,11 @@ export async function clickOpenRegister() {
     await animationFrame();
 }
 
+export async function clickBackend() {
+    await contains(".login-overlay .select-logout").click();
+    await animationFrame();
+}
+
 export async function clickLoginButton() {
     if (!document.querySelector(".login-overlay .select-cashier")) {
         await clickOpenRegister();
@@ -60,6 +65,10 @@ export function cashierSelectionHas(name) {
 }
 
 export async function selectCashierInPopup(name) {
+    if (!cashierSelectionHas(name)) {
+        await contains('.modal .cashier-selection-item:contains("More...")').click();
+        await animationFrame();
+    }
     const item = queryAll(".modal .cashier-selection-item").find((el) =>
         el.textContent.includes(name)
     );

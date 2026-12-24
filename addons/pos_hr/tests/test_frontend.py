@@ -187,13 +187,6 @@ class TestUi(TestPosHrHttpCommon):
             'manager_employee_ids': [(6, 0, self.emp2.ids)]
         })
 
-    def test_go_backend(self):
-        self.main_pos_config.with_user(self.manager_user).open_ui()
-
-        self.start_pos_tour("pos_hr_go_backend_closed_registered", login="manager_user")
-        self.start_pos_tour("pos_hr_go_backend_opened_registered", login="manager_user")
-        self.start_pos_tour("pos_hr_go_backend_opened_registered_different_user_logged", login="emp1_user")
-
     def test_maximum_closing_difference(self):
         self.main_pos_config.set_maximum_difference = True
         self.main_pos_config.amount_authorized_diff = 0

@@ -2,7 +2,6 @@ import * as CashierSelectionPopup from "@pos_hr/../tests/tours/utils/cashier_sel
 
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
 import * as NumberPopup from "@point_of_sale/../tests/generic_helpers/number_popup_util";
-import { negate } from "@point_of_sale/../tests/generic_helpers/utils";
 
 export function clickLoginButton() {
     return [
@@ -27,14 +26,6 @@ export function loginScreenIsShown() {
         {
             content: "login screen is shown",
             trigger: ".login-overlay .screen-login",
-        },
-    ];
-}
-export function loginScreenIsNotShown() {
-    return [
-        {
-            content: "login screen is not shown",
-            trigger: negate(".login-overlay .screen-login"),
         },
     ];
 }
