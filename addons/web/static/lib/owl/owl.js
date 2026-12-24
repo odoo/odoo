@@ -3174,6 +3174,23 @@ ${issueStrings}`);
           endVn2 = ch2[--endIdx2];
           continue;
         }
+        newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
+        if (newKeys[startKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(startVn1);
+          }
+          cRemove.call(startVn1);
+          startVn1 = ch1[++startIdx1];
+          continue;
+        }
+        if (newKeys[endKey1] === void 0) {
+          if (withBeforeRemove) {
+            beforeRemove.call(endVn1);
+          }
+          cRemove.call(endVn1);
+          endVn1 = ch1[--endIdx1];
+          continue;
+        }
         if (startKey1 === endKey2) {
           cPatch.call(startVn1, endVn2, withBeforeRemove);
           ch2[endIdx2] = startVn1;
@@ -3190,23 +3207,6 @@ ${issueStrings}`);
           cMoveBefore.call(endVn1, nextChild, _anchor);
           endVn1 = ch1[--endIdx1];
           startVn2 = ch2[++startIdx2];
-          continue;
-        }
-        newKeys = newKeys || createMapping(ch2, startIdx2, endIdx2);
-        if (newKeys[startKey1] === void 0) {
-          if (withBeforeRemove) {
-            beforeRemove.call(startVn1);
-          }
-          cRemove.call(startVn1);
-          startVn1 = ch1[++startIdx1];
-          continue;
-        }
-        if (newKeys[endKey1] === void 0) {
-          if (withBeforeRemove) {
-            beforeRemove.call(endVn1);
-          }
-          cRemove.call(endVn1);
-          endVn1 = ch1[--endIdx1];
           continue;
         }
         mapping = mapping || createMapping(ch1, startIdx1, endIdx1);
