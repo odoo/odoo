@@ -189,14 +189,14 @@ class YunshuiClient:
             'ts': '10',
         })
         blue = next((row for row in found.get('list') or [] if row.get('fp_hm') == fapiao_no), None)
+        # 3.2.5 takes no serial: when its answer got lost, the form exists, and asking again could issue a second red fapiao.
+        if (document.sent_date or not blue) and (form := self._find_lost_red_form(document, fapiao_no)):
+            return {
+                **self._red_form_result(self._h5(RED_FORM_DETAIL, {'uuid': form['uuid'], 'xhf_nsrsbh': self.tax_no})),
+                'amount_untaxed': form['amount_untaxed'],
+                'amount_tax': form['amount_tax'],
+            }
         if not blue:
-            # 3.2.5 takes no serial: when its answer got lost, the form exists and the fapiao isn't offered anymore.
-            requested_on = self._shanghai(document.create_date).date()
-            if form := next((
-                form for form in self._red_forms('0', '0', requested_on - timedelta(days=1), requested_on + timedelta(days=1))
-                if form['original_fapiao_no'] == fapiao_no and form['bureau_state'] in ACTIVE_RED_FORM_STATES
-            ), None):
-                return self._red_form_result(self._h5(RED_FORM_DETAIL, {'uuid': form['uuid'], 'xhf_nsrsbh': self.tax_no}))
             raise UserError(self.company.env._(
                 "The tax bureau doesn't allow a red form for fapiao %(fapiao)s; it may already be reversed. Check it in the e-tax portal.",
                 fapiao=fapiao_no,
@@ -248,6 +248,16 @@ class YunshuiClient:
         document.sent_date = fields.Datetime.now()
         answer = self._h5(RED_FORM_ISSUE, payload)
         return {**self._red_form_result(answer), 'amount_untaxed': red_net, 'amount_tax': red_tax}
+
+    def _find_lost_red_form(self, document, fapiao_no):
+        """The active red form we raised on ``fapiao_no`` around ``document``'s request, and that no document of Odoo has."""
+        requested_on = self._shanghai(document.sent_date or document.create_date).date()
+        forms = [
+            form for form in self._red_forms('0', '0', requested_on - timedelta(days=1), requested_on + timedelta(days=1))
+            if form['original_fapiao_no'] == fapiao_no and form['bureau_state'] in ACTIVE_RED_FORM_STATES
+        ]
+        known_uuids = document.search([('red_form_uuid', 'in', [form['uuid'] for form in forms])]).mapped('red_form_uuid')
+        return next((form for form in forms if form['uuid'] not in known_uuids), None)
 
     def query_red_form(self, document):
         return self._red_form_result(self._h5(RED_FORM_DETAIL, {

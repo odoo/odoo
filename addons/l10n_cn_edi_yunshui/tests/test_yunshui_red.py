@@ -4,7 +4,9 @@ import json
 import zipfile
 from base64 import b64encode
 from datetime import date
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import requests
 
 from odoo.exceptions import UserError
 from odoo.tests import new_test_user, tagged
@@ -22,6 +24,7 @@ from odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client import (
     _amount_in_words,
 )
 
+CLIENT = 'odoo.addons.l10n_cn_edi_yunshui.tools.yunshui_client'
 BLUE_NO = '00820748268268168425'
 RED_NO = '00465309071486707222'
 
@@ -198,6 +201,28 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
 
         self.assertRecordValues(self._red_form(credit_note), [{'state': 'red_form_pending', 'red_form_uuid': 'a' * 32}])
         self.assertNotIn(RED_FORM_ISSUE, [request['interface_code'] for request in self.gateway.requests])
+
+    def test_lost_red_form_is_found_while_the_fapiao_is_still_offered(self):
+        credit_note = self._credit_note(reason='01')
+        self.gateway.handlers[RED_FORM_ISSUE] = Mock(side_effect=requests.ReadTimeout)
+        with self.assertLogs(CLIENT, 'WARNING'):
+            credit_note.action_l10n_cn_edi_request_red_form()
+        self.assertEqual(self._red_form(credit_note).state, 'failed')
+
+        # Another credit note of the fapiao has a red form too: it isn't this one's.
+        self.env['l10n_cn_edi.document'].create({'move_id': self._post_invoice().id, 'kind': 'red_form', 'red_form_uuid': 'b' * 32})
+        amounts = {'hzcxje': f'-{credit_note.amount_untaxed:.2f}', 'hzcxse': f'-{credit_note.amount_tax:.2f}'}
+        self.gateway.handlers[RED_FORM_LIST] = {'total': 2, 'list': [
+            {**self._form('01', 'other'), 'uuid': 'b' * 32, 'lzfphm': BLUE_NO, **amounts},
+            {**self._form('01', RED_NO), 'lzfphm': BLUE_NO, **amounts},
+        ]}
+        self.gateway.handlers[RED_FORM_DETAIL] = self._form('01', RED_NO)
+
+        credit_note.action_l10n_cn_edi_request_red_form()
+
+        self.assertEqual([request['interface_code'] for request in self.gateway.requests].count(RED_FORM_ISSUE), 1)
+        self.assertRecordValues(credit_note, [{'state': 'posted', 'l10n_cn_edi_fapiao_no': RED_NO}])
+        self.assertRecordValues(self._red_form(credit_note), [{'red_form_uuid': 'a' * 32, 'amount_untaxed': -credit_note.amount_untaxed}])
 
     def test_inbound_red_forms_are_listed_page_by_page_for_both_sides_once(self):
         rows = {'0': [{**self._form('03'), 'uuid': f'{index:032}', 'lzfphm': BLUE_NO} for index in range(51)]}
