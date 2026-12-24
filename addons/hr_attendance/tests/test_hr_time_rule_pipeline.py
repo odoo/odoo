@@ -534,3 +534,41 @@ class TestTimeRulePipeline(TransactionCase):
         self.assertAlmostEqual(day1.break_duration, 2.0, places=4)
         self.assertAlmostEqual(day2.break_duration, 1.5, places=4)
         self.assertAlmostEqual(day1.worked_hours + day2.worked_hours, 3.5, places=4)
+
+    def test_public_holiday_of_another_company(self):
+        """A public holiday is the employee's company's: another company's leaves a working day.
+
+        Scheduled employee (Mon-Fri 08:00-12:00 / 13:00-17:00) works 08:00-17:00 on Monday
+        Jun 8, a public holiday of another company only (no working hours, so for every
+        schedule): the day is a working day, only 16:00-17:00 is overtime. On Tuesday Jun 9,
+        a public holiday of the employee's company, the whole day is overtime.
+        """
+        other_company = self.env['res.company'].create({'name': 'Other Company (Pipeline Test)'})
+        self.env['resource.calendar.leaves'].create([{
+            'name': 'Public Holiday of Another Company',
+            'company_id': other_company.id,
+            'date_from': datetime(2026, 6, 8, 0, 0),
+            'date_to': datetime(2026, 6, 8, 23, 59, 59),
+        }, {
+            'name': 'Public Holiday of the Employee Company',
+            'company_id': self.employee_scheduled.company_id.id,
+            'date_from': datetime(2026, 6, 9, 0, 0),
+            'date_to': datetime(2026, 6, 9, 23, 59, 59),
+        }])
+        self.env['hr.attendance'].create([{
+            'employee_id': self.employee_scheduled.id,
+            'check_in': datetime(2026, 6, day, 8, 0),
+            'check_out': datetime(2026, 6, day, 17, 0),
+        } for day in (8, 9)])
+        overtime = self.env['hr.attendance'].search([
+            ('employee_id', '=', self.employee_scheduled.id),
+            ('time_rule_id', '=', self.rule.id),
+        ], order='check_in asc')
+        self.assertEqual(
+            [(ot.check_in, ot.check_out) for ot in overtime],
+            [
+                (datetime(2026, 6, 8, 16, 0), datetime(2026, 6, 8, 17, 0)),
+                (datetime(2026, 6, 9, 8, 0), datetime(2026, 6, 9, 17, 0)),
+            ],
+            "another company's public holiday must not apply to the employee, their own company's must",
+        )
