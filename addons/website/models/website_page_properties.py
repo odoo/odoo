@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 
 class WebsitePagePropertiesBase(models.TransientModel):
@@ -17,6 +18,12 @@ class WebsitePagePropertiesBase(models.TransientModel):
     is_published = fields.Boolean(compute='_compute_is_published', inverse='_inverse_is_published')
     published_date = fields.Datetime(compute='_compute_published_date', inverse='_inverse_published_date', readonly=False)
     publish_on = fields.Datetime(compute='_compute_publish_on', inverse='_inverse_publish_on', readonly=False)
+    can_edit_seo_name = fields.Boolean(compute='_compute_can_edit_seo_name')
+    # The `seo_name` is translated like the one of the target.
+    seo_name = fields.Char(
+        compute='_compute_seo_name', inverse='_inverse_seo_name', readonly=False, translate=True,
+        help="This value will be escaped to be compliant with all major browsers and used in url. "
+             "Keep it empty to use the default name of the record.")
 
     def action_unschedule(self):
         for record in self:
@@ -74,6 +81,57 @@ class WebsitePagePropertiesBase(models.TransientModel):
                 target.publish_on = record.publish_on
                 if record.publish_on:
                     target.is_published = False
+
+    def _get_seo_target(self):
+        """ Return the target record, or False if it has no `seo_name`.
+        Pages have a fully customizable URL instead. """
+        self.ensure_one()
+        target = self.target_model_id
+        if not target or target._name in ('website.page', 'ir.ui.view') or 'seo_name' not in target._fields:
+            return False
+        return target
+
+    @api.depends('target_model_id', 'website_id')
+    def _compute_can_edit_seo_name(self):
+        for record in self:
+            target = record._get_seo_target()
+            record.can_edit_seo_name = bool(target) and record._can_write_seo_name(target)
+
+    def _can_write_seo_name(self, target):
+        """ Return whether the current user can edit the `seo_name` of the
+        target. """
+        try:
+            self.website_id._check_user_can_modify(target)
+        except AccessError:
+            return False
+        return target.has_field_access(target._fields['seo_name'], 'write')
+
+    @api.depends('can_edit_seo_name')
+    def _compute_seo_name(self):
+        for record in self:
+            record.seo_name = record.can_edit_seo_name and record._get_seo_target().seo_name
+
+    def _inverse_seo_name(self):
+        slugify = self.env['ir.http']._slugify
+        for record in self.filtered('can_edit_seo_name'):
+            # An empty string only empties the translation of the current language.
+            # False would remove all of them.
+            record._get_seo_target().seo_name = slugify(record.seo_name or '')
+
+    def _update_field_translations(self, field_name, translations, digest=None, source_lang=''):
+        if field_name != 'seo_name':
+            return super()._update_field_translations(field_name, translations, digest, source_lang)
+
+        # The translations of the custom URL are the ones of the target, where
+        # they are stored
+        self.ensure_one()
+        if not self.can_edit_seo_name:
+            return False
+        slugify = self.env['ir.http']._slugify
+        return self._get_seo_target()._update_field_translations('seo_name', {
+            lang: value and slugify(value)
+            for lang, value in translations.items()
+        }, digest, source_lang)
 
     @api.depends('url', 'website_id')
     def _compute_menu_ids(self):

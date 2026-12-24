@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<t t-name="website.SeoCheckField">
+    <t t-set="iconClass" t-if="this.checkState === 'optimized'">text-success</t>
+    <t t-set="iconClass" t-elif="this.checkState === 'not_optimized'">text-warning</t>
+    <t t-set="iconClass" t-else="">text-muted</t>
+    <button type="button" class="btn btn-link p-0" t-att-class="iconClass"
+        t-on-click.stop="this.onClick"
+        t-att-data-tooltip="this.tooltip"
+        t-att-aria-label="this.ariaLabel">
+        SEO<i class="oi ms-1" role="img" aria-hidden="true"
+            t-att-data-icon="this.checkState === 'optimized' ? 'check_circle' : this.checkState === 'not_optimized' ? 'error' : 'help'"/>
+    </button>
+</t>
+
+</templates>
