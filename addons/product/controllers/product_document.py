@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-import json
 import logging
+import traceback
+from http import HTTPStatus
 
 from odoo import _
+from odoo.exceptions import UserError
 from odoo.http import request, route, Controller
 
 logger = logging.getLogger(__name__)
@@ -34,11 +36,21 @@ class ProductDocumentController(Controller):
                     'mimetype': mimetype,
                     'raw': ufile.read(),
                     **self.get_additional_create_params(**kwargs)
-                })
+                }).flush_recordset()
+            except UserError as e:
+                request.env.cr.rollback()
+                return request.make_json_response(
+                    {'error': e},
+                    status=HTTPStatus.BAD_REQUEST,  # TODO saas-18.3 and up: e.http_status
+                )
             except Exception as e:
+                request.env.cr.rollback()
                 logger.exception("Failed to upload document %s", ufile.filename)
-                result = {'error': str(e)}
-        return json.dumps(result)
+                return request.make_json_response(
+                    {'error': traceback.format_exception(e, limit=0)[0].rstrip()},
+                    status=HTTPStatus.INTERNAL_SERVER_ERROR,
+                )
+        return request.make_json_response(result)
 
     # mrp hook
     def get_additional_create_params(self, **kwargs):
