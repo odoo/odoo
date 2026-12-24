@@ -41,7 +41,7 @@ registerWebsitePreviewTour("blog_tags_with_date", {
         trigger: ":iframe #o_wblog_posts_loop span>i.fa-calendar-o",
     }, {
         content: "Check 'adventure' and 'discovery' tag is present after addition of date filter",
-        trigger: ":iframe #o_wblog_posts_loop:has(span:contains('adventure'), span:contains('discovery'))",
+        trigger: ":iframe #o_wblog_posts_loop:has(span:contains('adventure')):has(span:contains('discovery'))",
     }, {
         content: "Remove the date filter",
         trigger: ":iframe #o_wblog_posts_loop span:has(i.fa-calendar-o) a",
@@ -51,6 +51,6 @@ registerWebsitePreviewTour("blog_tags_with_date", {
         trigger: ":iframe #o_wblog_posts_loop span:not(:has(i.fa-calendar-o))",
     }, {
         content: "Check 'adventure' and 'discovery' tag is present after removal of date filter",
-        trigger: ":iframe #o_wblog_posts_loop:has(span:contains('adventure'), span:contains('discovery'))",
+        trigger: ":iframe #o_wblog_posts_loop:has(span:contains('adventure')):has(span:contains('discovery'))",
     }]
 );
