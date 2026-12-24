@@ -188,6 +188,7 @@ class PosOrderReceipt(models.AbstractModel):
                 'display_url': self.company_id.point_of_sale_ticket_portal_url_display_mode != 'qr_code',
                 'use_self_invoicing': self.company_id.point_of_sale_use_ticket_qr_code,
                 'module_pos_restaurant': self.config_id.module_pos_restaurant,
+                'display_tracking_number': self.config_id.module_pos_restaurant,
             },
             'extra_data': {
                 'vat_label': self.company_id.country_id.vat_label or _("Tax ID"),
