@@ -11,7 +11,7 @@ Allows you to add delivery methods in sale orders.
 You can define your own carrier for prices.
 The system is able to add and compute the shipping line.
 """,
-    "depends": ["sale", "payment_custom"],
+    "depends": ["sale", "payment_custom", "base_geolocalize"],
     "data": [
         "report/ir_actions_report_templates.xml",
         "report/ir_actions_report.xml",
@@ -42,7 +42,7 @@ The system is able to add and compute the shipping line.
             ("remove", "delivery/static/src/backend/**/*"),
         ],
         "web.assets_backend": ["delivery/static/src/backend/**/*"],
-        'web.assets_tests': ["delivery/static/tests/tours/*.js"],
+        "web.assets_tests": ["delivery/static/tests/tours/*.js"],
     },
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",
