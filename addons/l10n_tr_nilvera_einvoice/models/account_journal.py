@@ -11,7 +11,8 @@ class AccountJournal(models.Model):
         super()._compute_show_fetch_in_einvoices_button()
         self.filtered(
             lambda j: j.is_nilvera_journal and
-                      j.type == 'purchase'
+                      j.type == 'purchase' and
+                      j.company_id.country_code == 'TR'
         ).show_fetch_in_einvoices_button = True
 
     @api.depends('l10n_tr_nilvera_api_key', 'type')
@@ -19,7 +20,7 @@ class AccountJournal(models.Model):
         # EXTENDS 'account'
         super()._compute_show_refresh_out_einvoices_status_button()
         self.filtered(
-            lambda j: j.type == 'sale'
+            lambda j: j.type == 'sale' and j.company_id.country_code == 'TR'
         ).show_refresh_out_einvoices_status_button = True
 
     def button_fetch_in_einvoices(self):
@@ -36,7 +37,7 @@ class AccountJournal(models.Model):
         self.env['account.move']._cron_nilvera_get_invoice_status()
 
     def _check_api_key(self):
-        if self.sudo().filtered(lambda j: not j.l10n_tr_nilvera_api_key):
+        if self.sudo().filtered(lambda j: j.company_id.country_code == 'TR' and not j.l10n_tr_nilvera_api_key):
             raise RedirectWarning(
                 _("Please configure your Nilvera API key"),
                 self.env.ref('account.action_account_config').id,
