@@ -923,6 +923,23 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             [(3, '-84.08', '-10.92')],
         )
 
+    def test_red_form_reads_the_rows_that_were_sent(self):
+        tax = self._sale_tax(13)
+        invoice = self._invoice_of([{'price_unit': 100.0, 'tax_ids': tax.ids}, {'product_id': self.product_b.id, 'price_unit': 50.0, 'tax_ids': tax.ids}])
+        invoice.action_post()
+        self.responses['issue'] = {'state': 'issued', 'fapiao_no': '24442000000071309399'}
+        self._issue(invoice)
+        # Sent by a version that gave the first line a discount row: the second line is row 3.
+        self._fapiao(invoice)._l10n_cn_edi_attach_sent_data({'invoiceItems': [{'rowType': '2'}, {'rowType': '1'}, {'rowType': '0'}]})
+        blue_lines = [
+            {'xh': 1, 'lzmxxh': 1, 'je': '-100.00', 'se': '-13.00', 'sl': '0.13'},
+            {'xh': 2, 'lzmxxh': 3, 'je': '-50.00', 'se': '-6.50', 'sl': '0.13'},
+        ]
+        credit_note = self._reverse(invoice)
+        credit_note.invoice_line_ids[0].unlink()
+
+        self.assertEqual(credit_note._l10n_cn_edi_prepare_red_lines(blue_lines), [blue_lines[1]])
+
     def test_second_partial_credit_note_is_allowed(self):
         invoice = self._create_posted_invoice(fapiao_no='24442000000071309399')
         first = self._reverse(invoice)

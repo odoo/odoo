@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import hashlib
+import json
 import logging
 
 from odoo import api, fields, models
@@ -896,7 +897,10 @@ class AccountMove(models.Model):
         AccountTax = self.env['account.tax']
         original = self.reversed_entry_id
         # The bureau names each line by the number of its row on the fapiao; a discount row follows its line's row.
-        rows = [index for index, item in enumerate(original._l10n_cn_edi_prepare_lines(), start=1) if item['rowType'] != LINE_DISCOUNT]
+        # As they were sent: preparing them again could give other rows after an upgrade.
+        sent_data = original._l10n_cn_edi_issued_document().sent_data_id
+        items = json.loads(sent_data.raw.content)['invoiceItems'] if sent_data else original._l10n_cn_edi_prepare_lines()
+        rows = [index for index, item in enumerate(items, start=1) if item['rowType'] != LINE_DISCOUNT]
         invoice_lines = [
             base_line['record']
             for base_line in original._l10n_cn_edi_dispatch_negative_lines(original._get_rounded_base_and_tax_lines()[0])
