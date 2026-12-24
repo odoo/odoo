@@ -1654,3 +1654,38 @@ class TestReorderingRule(TransactionCase):
         self.assertFalse(orderpoint.route_id)
         self.product_01.seller_ids.with_context(orderpoint_id=orderpoint.id).action_set_supplier()
         self.assertEqual(orderpoint.route_id, warehouse.buy_pull_id.route_id, 'Buy route should be selected')
+
+    def test_mto_demand_not_merged_in_orderpoint_line(self):
+        """ An MTO demand should not be added to the RFQ line of a reordering rule, otherwise the
+        rule ignores the quantity of that line and orders it again each time the scheduler runs.
+        """
+        self.env.ref('stock.route_warehouse0_mto').active = True
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        orderpoint = self.env['stock.warehouse.orderpoint'].create({
+            'warehouse_id': warehouse.id,
+            'location_id': warehouse.lot_stock_id.id,
+            'product_id': self.product_01.id,
+            'product_min_qty': 0,
+            'product_max_qty': 0,
+        })
+        self.env['stock.quant']._update_available_quantity(self.product_01, warehouse.lot_stock_id, -17)
+        self.env['procurement.group'].run_scheduler()
+
+        mto_move = self.env['stock.move'].create({
+            'name': self.product_01.name,
+            'product_id': self.product_01.id,
+            'product_uom_qty': 2,
+            'location_id': warehouse.lot_stock_id.id,
+            'location_dest_id': self.env.ref('stock.stock_location_customers').id,
+            'picking_type_id': warehouse.out_type_id.id,
+            'procure_method': 'make_to_order',
+        })
+        mto_move._action_confirm()
+        self.env['procurement.group'].run_scheduler()
+
+        po = self.env['purchase.order'].search([('partner_id', '=', self.partner.id)])
+        self.assertRecordValues(po.order_line, [
+            {'product_qty': 17, 'orderpoint_id': orderpoint.id, 'move_dest_ids': []},
+            {'product_qty': 2, 'orderpoint_id': False, 'move_dest_ids': mto_move.ids},
+        ])
+        self.assertEqual(orderpoint.qty_forecast, 0)
