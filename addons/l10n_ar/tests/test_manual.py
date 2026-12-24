@@ -492,3 +492,28 @@ class TestArManual(common.TestArCommon):
         )
         self.assertEqual(invoice.amount_total, 0.0)
         self.assertEqual(invoice._get_vat(), [])
+
+    def test_l10n_ar_get_amounts_perceptions(self):
+        """ Profit perceptions and the other national perceptions (tribute 09) are reported in separate amounts. """
+        perception_taxes = self.env['account.tax'].create([{
+            'name': name,
+            'amount_type': 'fixed',
+            'amount': amount,
+            'type_tax_use': 'purchase',
+            'country_id': self.env.ref('base.ar').id,
+            'company_id': self.company_ri.id,
+            'tax_group_id': self.env.ref(f'account.{self.company_ri.id}_tax_group_{tax_group}').id,
+        } for name, amount, tax_group in (
+            ('Perc. Ganancias', 10.0, 'percepcion_ganancias'),
+            ('Otras Percepciones', 5.0, 'otras_percepciones'),
+        )])
+        bill = self._create_invoice_ar(
+            move_type='in_invoice',
+            l10n_latam_document_number='00001-00000001',
+            invoice_line_ids=[self._prepare_invoice_line(
+                price_unit=100.0,
+                tax_ids=self._search_tax('iva_21', type_tax_use='purchase') + perception_taxes,
+            )],
+        )
+        amounts = bill._l10n_ar_get_amounts(base_lines=bill._get_rounded_base_and_tax_lines()[0])
+        self.assertEqual((amounts['profits_perc_amount'], amounts['other_perc_amount']), (10.0, 5.0))

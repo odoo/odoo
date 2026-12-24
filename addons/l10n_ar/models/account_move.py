@@ -387,7 +387,7 @@ class AccountMove(models.Model):
 
         for grouping_key, values in tribute_09_non_profit_aggregated_tax_details.items():
             if grouping_key['tribute_09_non_profit']:
-                res['tribute_09_non_profit'] = values['tax_amount_currency']
+                res['other_perc_amount'] = values['tax_amount_currency']
 
         if self.l10n_latam_document_type_id.l10n_ar_letter == 'C':
             res['vat_taxable_amount'] = self.amount_untaxed
