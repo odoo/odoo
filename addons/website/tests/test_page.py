@@ -181,6 +181,40 @@ class TestPage(common.TransactionCase):
         self.assertEqual(new_page.view_id.inherit_children_ids[0].website_id.id, 1)
         self.assertEqual(new_page.arch, '<div>website 1 content</div>')
 
+    def test_cow_page_child_pages_follow_copy(self):
+        Page = self.env['website.page']
+        View = self.env['ir.ui.view']
+        website_2 = self.env['website'].create({'name': 'Website 2'})
+
+        def create_child_page(name, website_id):
+            view = View.create({
+                'name': name,
+                'type': 'qweb',
+                'arch': '<div>child content</div>',
+                'key': f'test.{name}',
+                'website_id': website_id,
+            })
+            return Page.create({
+                'view_id': view.id,
+                'url': f'/{name}',
+                'parent_id': self.page_1.id,
+            })
+
+        child_website_1 = create_child_page('child_website_1', 1)
+        child_website_2 = create_child_page('child_website_2', website_2.id)
+        child_generic = create_child_page('child_generic', False)
+
+        # edit through frontend
+        self.page_1.with_context(website_id=1).write({'arch': '<div>website 1 content</div>'})
+
+        new_page = Page.search([('url', '=', '/page_1'), ('website_id', '=', 1)])
+        self.assertTrue(new_page)
+        # Only the child pages of the edited website follow the copy, like
+        # the menus.
+        self.assertEqual(child_website_1.parent_id, new_page)
+        self.assertEqual(child_website_2.parent_id, self.page_1)
+        self.assertEqual(child_generic.parent_id, self.page_1)
+
     def test_cow_extension_view(self):
         ''' test cow on extension view itself (like web_editor would do in the frontend) '''
         Menu = self.env['website.menu']
