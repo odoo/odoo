@@ -65,9 +65,10 @@ values of 250 bytes, 1% for values of 10 KB. The layout never changes::
     ``repr``), and gives the 3 candidate slots of the key; pos is
     ``written`` at write time; len includes the tail.
 - value: the length of the serialized key (4 bytes), the serialized key,
-    the serialized value (see :func:`serialize`), then its tail: ``pos``
-    plus the secret (8 bytes). The key checks the start of the value
-    (compared as bytes, before deserializing), the tail its end.
+    the kind of the value (1 byte) and the serialized value (see
+    :func:`serialize`), then its tail: ``pos`` plus the secret (8 bytes).
+    The key checks the start of the value (compared as bytes, before
+    deserializing), the tail its end.
 
 .. note:: Possible optimization, for the space of the small values (e.g.
     values of ~175 bytes, of which the key takes ~135): keep the key hash
@@ -115,10 +116,11 @@ No lock for the lookups: a value written or overwritten during its copy
 fails its checks (``written`` passed it, another tail, fails to deserialize
 or another key), i.e. a miss.
 
-The values are marshalled (``MARSHAL`` byte), else pickled (``PICKLE``
-byte), e.g. a ``frozendict`` or an ``OrderedSet``. Unpickling may only load
-the classes of ``PICKLE_GLOBALS``: no other function nor class can be called
-by unpickling a value, and a value that needs another one is not shared.
+The ``bytes`` values are kept as they are (``BYTES`` kind), the other
+values are marshalled (``MARSHAL``), else pickled (``PICKLE``), e.g. a
+``frozendict`` or an ``OrderedSet``. Unpickling may only load the classes of
+``PICKLE_GLOBALS``: no other function nor class can be called by unpickling
+a value, and a value that needs another one is not shared.
 """
 
 from __future__ import annotations
@@ -135,6 +137,7 @@ import struct
 import tempfile
 import threading
 import time
+import typing
 from types import MappingProxyType
 
 #from .misc import human_size
@@ -142,6 +145,9 @@ def human_size(s):
     if isinstance(s, int):
         s <<= 20
     return str(s)
+
+if typing.TYPE_CHECKING:
+    from collections.abc import Buffer
 
 try:
     import fcntl
@@ -173,15 +179,19 @@ LOCK_TIMEOUT = 0.002            # s: a write waits at most that long for another
 LOCK_RETRY = 0.00005            # s: between two attempts to take the lock
 
 
-MARSHAL = b'M'                  # first byte of a marshalled value
-PICKLE = b'P'                   # first byte of a pickled value
-# the only globals that unpickling a value may load
+# the kind of a value, the byte before it
+BYTES = ord('B')                # bytes, as they are
+MARSHAL = ord('M')              # marshalled
+PICKLE = ord('P')               # pickled
+# the only globals that unpickling a value may load: the classes that marshal
+# does not support (the builtin containers and numbers are pickle opcodes)
 PICKLE_GLOBALS = frozenset({
     ('odoo.tools.misc', 'frozendict'),
     ('odoo.tools.misc', 'OrderedSet'),
-    ('builtins', 'frozenset'),
+    ('odoo.tools.translate', 'StoredTranslations'),
     ('collections', 'defaultdict'),
     ('builtins', 'set'),
+    ('builtins', 'frozenset'),
     ('builtins', 'int'),
     ('builtins', 'float'),
     ('builtins', 'complex'),
@@ -193,7 +203,6 @@ PICKLE_GLOBALS = frozenset({
     ('decimal', 'Decimal'),
     ('datetime', 'date'),
     ('datetime', 'datetime'),
-    ('odoo.tools.translate', 'StoredTranslations'),
     ('markupsafe', 'Markup'),
 })
 
@@ -217,33 +226,37 @@ class _Unpickler(pickle.Unpickler):
         return super().find_class(module, name)
 
 
-def serialize(obj) -> bytes:
-    """ ``MARSHAL`` and the marshalled value, else ``PICKLE`` and the pickled
-    value. Raise ``TypeError`` if the value can be neither marshalled nor
-    pickled, or if unpickling it needs a global out of ``PICKLE_GLOBALS``
-    (checked here, once per write). """
+def serialize(obj) -> tuple[int, bytes]:
+    """ Return the kind and the bytes of the value: ``BYTES`` and the value
+    itself, else ``MARSHAL`` and the marshalled value, else ``PICKLE`` and
+    the pickled value. Raise ``TypeError`` if the value can be neither
+    marshalled nor pickled, or if unpickling it needs a global out of
+    ``PICKLE_GLOBALS`` (checked here, once per write). """
+    if type(obj) in (bytes, bytearray, memoryview):
+        return BYTES, bytes(obj)
     try:
-        return MARSHAL + marshal.dumps(obj)
+        return MARSHAL, marshal.dumps(obj)
     except ValueError:
         pass
     buffer = io.BytesIO()
-    buffer.write(PICKLE)
     try:
         _Pickler(buffer, protocol=pickle.HIGHEST_PROTOCOL).dump(obj)
         data = buffer.getvalue()
-        deserialize(data)  # only the allowed globals
+        deserialize(PICKLE, data)  # only the allowed globals
     except Exception as e:  # noqa: BLE001
         raise TypeError(f"shared memory: the value can not be shared: {e}") from None
-    return data
+    return PICKLE, data
 
 
-def deserialize(b):
-    """ Return the value of ``b`` (see :func:`serialize`); the bytes after the
-    value (e.g. its tail) are ignored. """
-    if b[0] == MARSHAL[0]:
-        return marshal.loads(b[1:])
-    if b[0] == PICKLE[0]:
-        return _Unpickler(io.BytesIO(b[1:])).load()
+def deserialize(kind: int, data: Buffer):
+    """ Return the value of the bytes-like ``data`` of the given kind (see
+    :func:`serialize`). """
+    if kind == BYTES:
+        return bytes(data)
+    if kind == MARSHAL:
+        return marshal.loads(data)
+    if kind == PICKLE:
+        return _Unpickler(io.BytesIO(data)).load()
     raise ValueError("shared memory: not a value")
 
 
@@ -328,12 +341,12 @@ class SharedMemory:
             if not entry.startswith(key_bytes):
                 continue  # another key with the same slot
             try:
-                value = deserialize(memoryview(entry)[key_length:])
+                value = deserialize(entry[key_length], memoryview(entry)[key_length + 1:-TAIL_SIZE])
             except Exception:  # noqa: BLE001
                 continue  # not a value
             if pos < written - ring_size * (1 - REFRESH_RATIO):
                 # LRU: the value is in use, write it again before it gets overwritten
-                self._set__(key_hash, memoryview(entry)[:-TAIL_SIZE], pos)
+                self._set__(key_hash, (memoryview(entry)[:-TAIL_SIZE],), pos)
             return value
         raise KeyError(key)
 
@@ -341,20 +354,22 @@ class SharedMemory:
         """ Write ``value`` for ``key``; a value larger than a tenth of the
         ring is ignored. Raise ``TypeError`` if the key or the value can not
         be shared. """
-        key_bytes, digest = self._hash(key)
-        data = key_bytes + serialize(value)
-        self._set__(digest, data)
+        key_bytes, key_hash = self._hash(key)
+        kind, data = serialize(value)
+        # the parts of the value, written one after the other: no copy
+        self._set__(key_hash, (key_bytes, bytes((kind,)), data))
 
-    def _set__(self, key_hash: bytes, data, stale_pos: int = 0) -> None:
-        """ Write ``data`` for the key of ``key_hash``, unless another writer
-        holds the lock for more than ``LOCK_TIMEOUT``. A refresh gives
-        ``stale_pos``, the position of the value read: the same value at
-        another position is not written again. """
+    def _set__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int = 0) -> None:
+        """ Write the bytes-like ``parts`` for the key of ``key_hash``, one
+        after the other, unless another writer holds the lock for more than
+        ``LOCK_TIMEOUT``. A refresh gives ``stale_pos``, the position of the
+        value read: the same value at another position is not written
+        again. """
         if not self._thread_lock.acquire(timeout=LOCK_TIMEOUT):
             return  # another thread writes
         try:
             if self._lock_file is None:
-                self._write__(key_hash, data, stale_pos)
+                self._write__(key_hash, parts, stale_pos)
                 return
             deadline = time.monotonic() + LOCK_TIMEOUT
             while True:
@@ -366,19 +381,19 @@ class SharedMemory:
                         return  # another process writes, or is stuck: not written
                     time.sleep(LOCK_RETRY)
             try:
-                self._write__(key_hash, data, stale_pos)
+                self._write__(key_hash, parts, stale_pos)
             finally:
                 fcntl.lockf(self._lock_file, fcntl.LOCK_UN)
         finally:
             self._thread_lock.release()
 
-    def _write__(self, key_hash: bytes, data, stale_pos: int) -> None:
-        """ Write ``data`` for the key of ``key_hash``, under the lock. """
+    def _write__(self, key_hash: bytes, parts: tuple[Buffer, ...], stale_pos: int) -> None:
+        """ Write ``parts`` for the key of ``key_hash``, under the lock. """
         buffer = self.buffer
         slots, ring_size, ring_start = self._slots, self._ring_size, self._ring_start
         written = self.written.value
 
-        size = len(data)
+        size = sum(map(len, parts))
         length = size + TAIL_SIZE
         if length > ring_size // MAX_VALUE_RATIO:
             return
@@ -392,11 +407,16 @@ class SharedMemory:
                 candidate = slot  # not alive: overwrite it
                 break
             if slot_hash == key_hash:
-                at = ring_start + slot_pos % ring_size
-                if slot_pos != stale_pos and slot_length == length and buffer[at:at + size] == data:
-                    # same value (e.g. computed or refreshed by several
-                    # workers at once): do not write it again
-                    return
+                if slot_pos != stale_pos and slot_length == length:
+                    at = ring_start + slot_pos % ring_size
+                    for part in parts:
+                        if buffer[at:at + len(part)] != part:
+                            break
+                        at += len(part)
+                    else:
+                        # same value (e.g. computed or refreshed by several
+                        # workers at once): do not write it again
+                        return
                 candidate = slot  # same key, other value: overwrite it
                 break
             if oldest_pos is None or slot_pos < oldest_pos:
@@ -410,8 +430,10 @@ class SharedMemory:
             pos = written
         self.written.value = pos + length
         at = ring_start + pos % ring_size
-        buffer[at:at + size] = data
-        buffer[at + size:at + length] = ((pos + self.__tail_secret) & MASK).to_bytes(TAIL_SIZE, 'little')
+        for part in parts:
+            buffer[at:at + len(part)] = part
+            at += len(part)
+        buffer[at:at + TAIL_SIZE] = ((pos + self.__tail_secret) & MASK).to_bytes(TAIL_SIZE, 'little')
         HASHTABLE_SLOT.pack_into(buffer, candidate, key_hash, length, pos)
 
     def alive_values(self) -> int:

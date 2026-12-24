@@ -37,7 +37,8 @@ def key(name):
 def data(k, value):
     """ The bytes written in the ring for the ``value`` of ``k``, without its tail. """
     k_bytes = repr(k).encode()
-    return KEY_LENGTH.pack(len(k_bytes)) + k_bytes + serialize(value)
+    kind, value_bytes = serialize(value)
+    return KEY_LENGTH.pack(len(k_bytes)) + k_bytes + bytes((kind,)) + value_bytes
 
 
 def entry(k, value):
@@ -112,8 +113,8 @@ class TestSharedMemory(BaseCase):
         self.assertEqual(other.get__(key('kept')), b'value', "the other caches are untouched")
 
     def test_damaged_value(self):
-        """ A value with another tail, that does not unmarshal, or with another
-        key, is a miss. """
+        """ A value with another tail, of another kind, or with another key, is
+        a miss. """
         shm = SharedMemory(1 << 20)
         a = key('a')
         shm.set__(a, b'value a')
@@ -122,17 +123,19 @@ class TestSharedMemory(BaseCase):
         shm.buffer[offset] = ord('b')
         self.assertIsNone(get(shm, a), "another key")
         shm.buffer[offset] = ord('a')
-        size = shm.buffer.rfind(b'value a') - 4  # the length of the bytes
-        self.assertEqual(shm.buffer[size], len(b'value a'))
-        shm.buffer[size] = 0xff
+        kind = shm.buffer.rfind(b'value a') - 1  # the kind of the value
+        self.assertEqual(shm.buffer[kind], shared_memory.BYTES)
+        shm.buffer[kind] = 0xff
+        self.assertIsNone(get(shm, a), "not a value")
+        shm.buffer[kind] = shared_memory.MARSHAL
         self.assertIsNone(get(shm, a), "not unmarshalled")
-        shm.buffer[size] = len(b'value a')
+        shm.buffer[kind] = shared_memory.BYTES
         tail = shm.buffer.rfind(b'value a') + len(b'value a')  # pos + secret
         pos = HASHTABLE_SLOT.unpack_from(shm.buffer, slot_of(shm, a))[2]
         self.assertNotEqual(shm.buffer[tail:tail + TAIL_SIZE], pos.to_bytes(TAIL_SIZE, 'little'), "not the pos alone")
         shm.buffer[tail] ^= 0xff
-        with patch.object(shared_memory, 'deserialize', side_effect=AssertionError("unmarshalled")):
-            self.assertIsNone(get(shm, a), "another tail, not unmarshalled")
+        with patch.object(shared_memory, 'deserialize', side_effect=AssertionError("deserialized")):
+            self.assertIsNone(get(shm, a), "another tail, not deserialized")
         shm.buffer[tail] ^= 0xff
         self.assertEqual(shm.get__(a), b'value a')
 
@@ -167,6 +170,8 @@ class TestSharedMemory(BaseCase):
             shm.set__(key('a'), timedelta(days=1))  # datetime.timedelta
         with self.assertRaises(TypeError):
             shm.set__(key('a'), defaultdict(int))  # builtins.int
+        with self.assertRaises(TypeError):
+            shm.set__(key('a'), (range(3), OrderedSet()))  # builtins.range
         self.assertIsNone(get(shm, key('a')))
         with self.assertRaisesRegex(TypeError, "not stable between processes"):
             shm.set__(key(object()), 1)  # a key with an address
@@ -178,7 +183,7 @@ class TestSharedMemory(BaseCase):
             'dict': {'a': (1, 'b')},
             'frozendict': frozendict(a=frozendict(b=(1, 2)), c=[OrderedSet(['x'])]),
             'OrderedSet': OrderedSet([3, 1, 2]),
-            'builtins': ({1}, frozenset({2}), 1j, range(3), slice(1, 2), bytearray(b'x'), defaultdict(list, a=[1])),
+            'builtins': ({1}, frozenset({2}), 1.5, 10 ** 30, [{'a': (1,)}], defaultdict(dict, a={1: 2}), OrderedSet()),
             'fields': (Decimal('0.01'), date(2026, 12, 23), datetime(2026, 12, 23, 12), Markup('<b>a</b>'),
                        StoredTranslations({'en_US': 'a', 'fr_FR': 'b'})),
         }
@@ -186,8 +191,9 @@ class TestSharedMemory(BaseCase):
             shm.set__(key(name), value)
         for name, value in values.items():
             self.assertEqual(shm.get__(key(name)), value)
-        self.assertEqual(serialize(values['dict'])[:1], shared_memory.MARSHAL)
-        self.assertEqual(serialize(values['frozendict'])[:1], shared_memory.PICKLE)
+        self.assertEqual(serialize(values['dict'])[0], shared_memory.MARSHAL)
+        self.assertEqual(serialize(values['frozendict'])[0], shared_memory.PICKLE)
+        self.assertEqual(serialize(b'abc'), (shared_memory.BYTES, b'abc'))
         self.assertIsInstance(shm.get__(key('frozendict'))['a'], type(frozendict()), "still a frozendict")
         self.assertIsInstance(shm.get__(key('OrderedSet')), OrderedSet)
         self.assertEqual([type(v) for v in shm.get__(key('fields'))], [type(v) for v in values['fields']], "same types")
@@ -198,7 +204,7 @@ class TestSharedMemory(BaseCase):
         shm = SharedMemory(1 << 20)
         k = key('a')
         k_bytes, k_hash = shm._hash(k)
-        shm._set__(k_hash, k_bytes + shared_memory.PICKLE + b"cos\nsystem\n(S'echo forged'\ntR.")
+        shm._set__(k_hash, (k_bytes, bytes((shared_memory.PICKLE,)), b"cos\nsystem\n(S'echo forged'\ntR."))
         with patch('os.system') as system:
             self.assertIsNone(get(shm, k))
         system.assert_not_called()
@@ -531,7 +537,7 @@ class TestSharedQwebCode(TransactionCase):
         qweb = self.env['ir.qweb']
         code = qweb._compile_code(-1)
         self.assertIsNone(code[4])
-        functions, def_name, _options, _code = qweb._IrQweb__load_code(deserialize(serialize(code)), -1)
+        functions, def_name, _options, _code = qweb._IrQweb__load_code(deserialize(*serialize(code)), -1)
         with self.assertRaises(MissingError):
             functions[def_name](qweb, {}, {}, None)
 
