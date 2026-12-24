@@ -96,6 +96,7 @@ class PosController(PortalAccount):
         session_info['nomenclature_id'] = pos_session.company_id.nomenclature_id.id
         fallback_nomenclature = pos_session.config_id.fallback_nomenclature_id
         session_info['fallback_nomenclature_id'] = fallback_nomenclature.id if fallback_nomenclature != company.nomenclature_id else False
+        qweb = request.env['ir.qweb']
         context = {
             'from_backend': 1 if from_backend else 0,
             'session_info': session_info,
@@ -105,6 +106,10 @@ class PosController(PortalAccount):
             'last_data_change': pos_session.config_id.last_data_change.strftime("%Y-%m-%d %H:%M:%S"),
             'urls_to_cache': json.dumps(pos_config._get_url_to_cache(request.session.debug)),
             'is_restaurant': pos_config.module_pos_restaurant,
+            'color_scheme_css': {
+                'light': qweb._get_asset_link_urls('point_of_sale.assets_prod')[-1],
+                'dark': qweb._get_asset_link_urls('point_of_sale.assets_prod_dark')[-1],
+            },
         }
         response = request.render('point_of_sale.index', context)
         response.headers['Cache-Control'] = 'no-store'
