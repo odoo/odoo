@@ -132,7 +132,8 @@ class StockLandedCost(models.Model):
             for line in cost.valuation_adjustment_lines.filtered(lambda line: line.move_id):
                 product = line.move_id.product_id
                 # Products with manual inventory valuation are ignored because they do not need to create journal entries.
-                if product.valuation != "real_time":
+                # Standard cost products are ignored too: their value doesn't include landed costs.
+                if product.valuation != "real_time" or product.cost_method == 'standard':
                     continue
                 move_vals['line_ids'] += line._create_accounting_entries(line.move_id.remaining_qty)
 
