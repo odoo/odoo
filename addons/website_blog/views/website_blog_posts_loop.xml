@@ -65,7 +65,7 @@ according to the enabled options.
                 </t>
                 <span t-if="date_begin" class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
                     <i class="fa fa-calendar-o me-2 text-muted"/>
-                    <t t-esc="date_begin" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"></t>
+                    <t t-esc="date_begin[:10]" t-options="{'widget': 'date', 'format': 'MMM yyyy'}"></t>
                     <a t-att-href="blog_url(tag=False, date_begin=False, date_end=False, search=False)" t-att-data-post="url_for(blog_url(date_begin=False, date_end=False, tag=tag))" class="btn border-0 py-1">&#215;</a>
                 </span>
                 <hr class="mt-2"/>
