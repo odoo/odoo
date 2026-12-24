@@ -5,6 +5,7 @@ import { loadIframe, loadIframeBundles } from "@mail/convert_inline/iframe_utils
 import {
     Component,
     onMounted,
+    onPatched,
     onWillDestroy,
     onWillUnmount,
     useProps,
@@ -23,7 +24,6 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { renderToFragment } from "@web/core/utils/render";
 import { closestScrollableY } from "@web/core/utils/scrolling";
 import { useThrottleForAnimation } from "@web/core/utils/timing";
-import { useLayoutEffect } from "@web/owl2/utils";
 import { loadGoogleFonts } from "./mass_mailing_iframe_utils";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { isBlock } from "@html_editor/utils/blocks";
@@ -176,36 +176,46 @@ export class MassMailingIframe extends Component {
             iframeResize();
             sidebarResize();
         });
-        useLayoutEffect(
-            () => {
-                this.iframeLoaded.promise.then(() => {
-                    if (this.scope.isDestroyed()) {
-                        return;
-                    }
-                    this.iframeRef().contentDocument.body.classList[
-                        this.state.showFullscreen ? "add" : "remove"
-                    ]("o_mass_mailing_iframe_fullscreen");
-                    this.throttledResize();
-                    this.editor?.shared.builderOverlay?.refreshOverlays();
-                });
-            },
-            () => [this.state.showFullscreen]
-        );
-        useLayoutEffect(
-            () => {
-                this.iframeLoaded.promise.then(() => {
-                    if (this.scope.isDestroyed()) {
-                        return;
-                    }
-                    this.iframeRef().contentDocument.body.classList[
-                        this.state.isMobile ? "add" : "remove"
-                    ]("o_mass_mailing_iframe_mobile");
-                    this.throttledResize();
-                    this.editor?.shared.builderOverlay?.refreshOverlays();
-                });
-            },
-            () => [this.state.isMobile]
-        );
+        // Both run once the dom is updated: the resize measures the sidebar,
+        // which is only shown in fullscreen.
+        let shownFullscreen;
+        const onFullscreenChange = () => {
+            if (this.state.showFullscreen === shownFullscreen) {
+                return;
+            }
+            shownFullscreen = this.state.showFullscreen;
+            this.iframeLoaded.promise.then(() => {
+                if (this.scope.isDestroyed()) {
+                    return;
+                }
+                this.iframeRef().contentDocument.body.classList[
+                    this.state.showFullscreen ? "add" : "remove"
+                ]("o_mass_mailing_iframe_fullscreen");
+                this.throttledResize();
+                this.editor?.shared.builderOverlay?.refreshOverlays();
+            });
+        };
+        onMounted(onFullscreenChange);
+        onPatched(onFullscreenChange);
+        let shownMobile;
+        const onMobileChange = () => {
+            if (this.state.isMobile === shownMobile) {
+                return;
+            }
+            shownMobile = this.state.isMobile;
+            this.iframeLoaded.promise.then(() => {
+                if (this.scope.isDestroyed()) {
+                    return;
+                }
+                this.iframeRef().contentDocument.body.classList[
+                    this.state.isMobile ? "add" : "remove"
+                ]("o_mass_mailing_iframe_mobile");
+                this.throttledResize();
+                this.editor?.shared.builderOverlay?.refreshOverlays();
+            });
+        };
+        onMounted(onMobileChange);
+        onPatched(onMobileChange);
         onWillUnmount(() => {
             if (this.htmlResizeObserver) {
                 this.htmlResizeObserver.disconnect();
