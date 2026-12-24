@@ -34,22 +34,26 @@ function rpcErrorHandler({ originalError }) {
 }
 registry.category("error_handlers").add("pos-rpcErrorHandler", rpcErrorHandler);
 
+export function showConnectionLostDialog(dialog, network) {
+    if (network.warningTriggered) {
+        return;
+    }
+    dialog.add(AlertDialog, {
+        title: _t("Connection Lost"),
+        body: _t(
+            "Until the connection is reestablished, Odoo Point of Sale will operate with limited functionality."
+        ),
+        confirmLabel: _t("Continue with limited functionality"),
+    });
+    network.warningTriggered = true;
+}
+
 /** @type {import("registries").ErrorHandler} */
 export function offlineErrorHandler({ originalError }) {
     const pos = useService("pos");
     const dialog = useService("dialog");
     if (originalError instanceof ConnectionLostError) {
-        if (!pos.data.network.warningTriggered) {
-            dialog.add(AlertDialog, {
-                title: _t("Connection Lost"),
-                body: _t(
-                    "Until the connection is reestablished, Odoo Point of Sale will operate with limited functionality."
-                ),
-                confirmLabel: _t("Continue with limited functionality"),
-            });
-            pos.data.network.warningTriggered = true;
-        }
-
+        showConnectionLostDialog(dialog, pos.data.network);
         return true;
     }
 }

@@ -152,6 +152,8 @@ class ProductTemplate(models.Model):
         sql = self._get_load_product_template_sql(query, limit_count)
         product_tmpl_ids = [r[0] for r in self.env.execute_query(sql)]
         products = self._load_product_with_domain([('id', 'in', product_tmpl_ids)])
+        if cached_ids := set(search_params.get('cached_ids', [])) - set(products.ids):
+            products |= self.search([('id', 'in', list(cached_ids))])
 
         product_combo = products.filtered(lambda p: p['type'] == 'combo')
         products |= product_combo.combo_ids.combo_item_ids.product_id.product_tmpl_id
