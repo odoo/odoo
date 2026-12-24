@@ -13,11 +13,13 @@ import {
     click,
     fill,
     freezeTime,
+    hover,
     press,
     queryFirst,
 } from "@odoo/hoot-dom";
 import { xml } from "@odoo/owl";
 import { contains, defineModels, models } from "@web/../tests/web_test_helpers";
+import { setElementContent } from "@web/core/utils/html";
 
 describe.current.tags("desktop");
 
@@ -456,6 +458,38 @@ describe("operations", () => {
         await click(document.body);
         expect.verifySteps(["customAction 102"]);
         expect(":iframe .test-options-target").toHaveInnerHTML("102");
+    });
+    test("should keep the input changes when previewing another option", async () => {
+        addBuilderAction({
+            customAction: class extends BuilderAction {
+                static id = "customAction";
+                getValue({ editingElement }) {
+                    return editingElement.innerHTML;
+                }
+                apply({ editingElement, value }) {
+                    setElementContent(editingElement, value);
+                }
+            },
+        });
+        addBuilderOption({
+            selector: ".test-options-target",
+            template: xml`
+                <BuilderNumberInput action="'customAction'"/>
+                <BuilderButton classAction="'my-class'">Button</BuilderButton>`,
+        });
+        await setupHTMLBuilder(`<div class="test-options-target">10</div>`);
+        await contains(":iframe .test-options-target").click();
+        await click(".o_hb_options_container input");
+        await fill("2");
+        expect(":iframe .test-options-target").toHaveInnerHTML("102");
+        await hover("[data-class-action='my-class']");
+        await animationFrame();
+        expect(":iframe .test-options-target").toHaveInnerHTML("102");
+        expect(":iframe .test-options-target").toHaveClass("my-class");
+        await hover(".o_hb_options_container input");
+        await animationFrame();
+        expect(":iframe .test-options-target").toHaveInnerHTML("102");
+        expect(":iframe .test-options-target").not.toHaveClass("my-class");
     });
 });
 describe("keyboard triggers", () => {
