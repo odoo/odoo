@@ -50,7 +50,6 @@ const WithResourceFieldMixin = (T) => class ResourceFieldMixin extends T {
         return {
             ...super.specification,
             resource_type: {},
-            color: {},
         }
     }
 
@@ -61,7 +60,6 @@ const WithResourceFieldMixin = (T) => class ResourceFieldMixin extends T {
     getTagProps(record) {
         return {
             ...super.getTagProps(...arguments),
-            color: record.data.color,
             type: record.data.resource_type,
             imageUrl: record.data.resource_type === "user"
                 ? `/web/image/${this.relation}/${record.resId}/avatar_128`
@@ -81,10 +79,6 @@ const resourceFieldMixin = {
                     ["user", _t("Human")],
                     ["material", _t("Material")],
                 ],
-            },
-            {
-                name: "color",
-                type: "integer",
             },
         ];
     },
