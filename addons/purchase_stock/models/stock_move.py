@@ -231,6 +231,10 @@ class StockMove(models.Model):
             returned_layer = returned_move.stock_valuation_layer_ids.filtered(lambda svl: not svl.stock_valuation_layer_id)[:1]
             unit_diff = layer._get_layer_price_unit() - returned_layer._get_layer_price_unit() if returned_layer else 0
         elif returned_move and returned_move._is_out() and returned_move._is_returned(valued_type='out'):
+            # Only reverse a compensation the return actually posted: it has no valuation layer.
+            # The return skips it when its receipt already had a price difference.
+            if not returned_move.account_move_ids.filtered(lambda am: am.state == 'posted' and not am.stock_valuation_layer_ids):
+                return am_vals_list
             returned_layer = returned_move.stock_valuation_layer_ids.filtered(lambda svl: not svl.stock_valuation_layer_id)[:1]
             origin_layer = returned_move.origin_returned_move_id.stock_valuation_layer_ids.filtered(lambda svl: not svl.stock_valuation_layer_id)[:1]
             unit_diff = returned_layer._get_layer_price_unit() - origin_layer._get_layer_price_unit() if returned_layer and origin_layer else 0
