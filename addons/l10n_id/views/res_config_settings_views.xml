@@ -16,6 +16,20 @@
                     <field name="display_qr_code" class="oe_inline"/>
                 </setting>
             </xpath>
+            <xpath expr="//block[@id='peppol']" position="after">
+                <block title="Indonesian Electronic Invoicing" id="id_edi" invisible="country_code != 'ID'">
+                    <setting id="l10n_id_pajakio_activate_setting"
+                             string="e-Faktur"
+                             help="Submit e-Faktur to the Directorate General of Taxes (DJP) through Pajak.io."
+                             documentation="/applications/finance/fiscal_localizations/indonesia.html"
+                             invisible="module_l10n_id_pajakio">
+                        <button string="Activate Pajak.io"
+                                type="object"
+                                name="action_l10n_id_activate_pajakio"
+                                class="btn btn-primary mt-2"/>
+                    </setting>
+                </block>
+            </xpath>
         </field>
     </record>
 
