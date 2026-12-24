@@ -1,0 +1,14 @@
+<odoo>
+    <record model="ir.ui.view" id="view_mail_mass_mailing_form">
+        <field name="name">mailing.mailing.form.inherit.mass.mailing.disable.tracking</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="mass_mailing.view_mail_mass_mailing_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='settings']//field[@name='user_id']" position="after">
+                <field name="disable_open_tracking" invisible="mailing_type != 'mail'" readonly="state in ('sending', 'done')"/>
+                <field name="disable_click_tracking" invisible="mailing_type != 'mail'" readonly="state in ('sending', 'done')"/>
+                <field name="blacklisted_country_ids" invisible="mailing_type != 'mail'" readonly="state in ('sending', 'done')" widget="many2many_tags" placeholder="All Countries, including blank"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
