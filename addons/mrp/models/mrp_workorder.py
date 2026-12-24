@@ -982,11 +982,6 @@ class MrpWorkorder(models.Model):
         self.ensure_one()
         return self.state in ('progress', 'done') and self.duration_expected and self.cost_mode == 'estimated'
 
-    def _update_qty_producing(self, quantity):
-        self.ensure_one()
-        if self.qty_producing:
-            self.qty_producing = quantity
-
     def _intervals_duration(self, intervals):
         """ Return the duration of the given intervals.
         If intervals overlaps the duration is only counted once.
