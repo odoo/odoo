@@ -4,6 +4,10 @@ from odoo import api, fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
+    l10n_id_pajakio_enabled = fields.Boolean(
+        related="company_id.l10n_id_pajakio_enabled",
+        readonly=False,
+    )
     l10n_id_pajakio_mode = fields.Selection(
         string="Pajak.io Integration Mode",
         help="Mode of operation for Pajak.io integration. Will affect the URL path of API requests",

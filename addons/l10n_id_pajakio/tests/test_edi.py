@@ -24,6 +24,7 @@ class L10nIDTestPajakioEdi(TestAccountMoveSendCommon):
             'vat': '1234567890123456',
             # assumes that account has been successfully registered and activated
             'l10n_id_pajakio_mode': 'test',
+            'l10n_id_pajakio_enabled': True,
             'l10n_id_pajakio_active': True,
             'l10n_id_pajakio_key_identifier': 'key_identifier',
             'l10n_id_pajakio_company_registered': True,
@@ -55,6 +56,15 @@ class L10nIDTestPajakioEdi(TestAccountMoveSendCommon):
 
     def test_pajakio_edi_not_shown(self):
         """ Test the conditions where even if module is installed, edi might not be shown yet"""
+        # pajak.io connected, but the company has not opted in
+        self.company_data['company'].l10n_id_pajakio_enabled = False
+
+        invoice = self.init_invoice("out_invoice", partner=self.partner_a, amounts=[1000], post=True)
+        wizard = self.create_send_and_print(invoice)
+        self.assertFalse(wizard.extra_edis)
+
+        self.company_data['company'].l10n_id_pajakio_enabled = True
+
         # pajak.io not activated yet
         self.company_data['company'].l10n_id_pajakio_active = False
 

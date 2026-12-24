@@ -249,6 +249,38 @@ class TestPajakio(AccountTestInvoicingCommon):
             self.assertFalse(company_id.l10n_id_pajakio_email)
             self.assertFalse(self.company_sudo.l10n_id_pajakio_key_identifier)
 
+    # per company opt-in
+
+    def test_pajakio_opt_in_is_company_specific(self):
+        """Installing the module enables nothing; ticking the setting only enables the current company"""
+        company = self.company_data['company']
+        other_company = self.setup_other_company()['company']
+        self.assertFalse(company.l10n_id_pajakio_enabled)
+        self.assertFalse(other_company.l10n_id_pajakio_enabled)
+
+        self.env['res.config.settings'].with_company(company).create({'l10n_id_pajakio_enabled': True}).execute()
+
+        self.assertTrue(company.l10n_id_pajakio_enabled)
+        self.assertFalse(other_company.l10n_id_pajakio_enabled)
+
+    def test_pajakio_opt_out_keeps_module_and_credentials(self):
+        """Unticking the setting neither uninstalls the module nor logs the company out"""
+        company = self.company_data['company']
+        company.write({
+            'l10n_id_pajakio_enabled': True,
+            'l10n_id_pajakio_email': 'test@email.com',
+            'l10n_id_pajakio_active': True,
+        })
+        settings = self.env['res.config.settings'].create({'l10n_id_pajakio_enabled': False})
+        classified = settings._get_classified_fields()
+        self.assertNotIn('l10n_id_pajakio', settings._get_modules_to_uninstall(classified).mapped('name'))
+
+        settings.execute()
+
+        self.assertFalse(company.l10n_id_pajakio_enabled)
+        self.assertEqual(company.l10n_id_pajakio_email, 'test@email.com')
+        self.assertTrue(company.l10n_id_pajakio_active)
+
     # company activation and logout
 
     def test_pajakio_activate_pajakio_success(self):

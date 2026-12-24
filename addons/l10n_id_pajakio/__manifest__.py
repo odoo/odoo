@@ -8,6 +8,7 @@
     """,
     'category': 'Accounting/Localizations/EDI',
     'depends': [
+        'l10n_id',
         'l10n_id_efaktur_coretax',
         'iap',
         'phone_validation',
