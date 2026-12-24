@@ -5,11 +5,12 @@ import base64
 import socket
 
 from datetime import datetime
+from email.message import EmailMessage
 
 from unittest.mock import DEFAULT
 from unittest.mock import patch
 
-from odoo import exceptions
+from odoo import exceptions, tools
 from odoo.addons.mail.models.mail_message import Message
 from odoo.addons.mail.models.mail_thread import MailThread
 from odoo.addons.mail.tests.common import mail_new_test_user
@@ -165,6 +166,63 @@ class TestEmailParsing(TestMailCommon):
         self.assertEqual(msg['bounced_partner'], partner, "A partner with this email should exist")
         self.assertEqual(msg['bounced_msg_id'][0], message.message_id, "The sender message-id should correctly parsed")
         self.assertEqual(msg['bounced_message'], message, "An existing message with this message_id should exist")
+
+    def test_message_parse_multipart_mixed_sanitize_parts(self):
+        """ Check that each html part of a multipart/mixed email is sanitized
+        only once and that all the parts end up in the same html body """
+        message = EmailMessage()
+        message.make_mixed()
+        for content, subtype in [
+            ('<html><head><style>p {color: red}</style></head><body><p class="a">First</p></body></html>', 'html'),
+            ('Second', 'plain'),
+            ('<html><body><p class="b">Third</p></body></html>', 'html'),
+            ('<p>Fourth</p>', 'html'),
+        ]:
+            part = EmailMessage()
+            part.set_content(content, subtype=subtype)
+            message.attach(part)
+
+        with patch.object(tools, 'html_sanitize', side_effect=tools.html_sanitize) as sanitize:
+            payload = self.env['mail.thread']._message_parse_extract_payload(message)
+
+        self.assertEqual(
+            ''.join(payload['body'].split()),
+            '<style>p{color:red}</style><body><p>First</p><pre>Second</pre><p>Third</p><p>Fourth</p></body>',
+        )
+        self.assertFalse(payload['attachments'])
+        sanitized = [call.args[0] for call in sanitize.call_args_list]
+        self.assertEqual(len(sanitized), 3)
+        for content, expected in zip(sanitized, ['First', 'Third', 'Fourth']):
+            self.assertEqual([word for word in ('First', 'Second', 'Third', 'Fourth') if word in content], [expected])
+
+    def test_message_parse_multipart_mixed_isolate_parts(self):
+        """ Check that the html parts of a multipart/mixed email are isolated
+        from each other: a signature only folds its own part, and an unclosed
+        block still starts on a new line """
+        for contents, expected in [
+            (
+                ['<p>First</p>', '<div>-- <br>Signature</div>', '<p>Third</p>'],
+                '<p>First</p><div><div data-o-mail-quote="1">-- <br data-o-mail-quote="1">Signature</div></div><p>Third</p>',
+            ),
+            (
+                ['<p>First</p>', '-- <br>Signature', '<p>Third</p>'],
+                '<p>First</p><div><div data-o-mail-quote="1">-- <br data-o-mail-quote="1">Signature</div></div><p>Third</p>',
+            ),
+            (
+                ['<p>First</p>Tail', '<div>Second'],
+                '<p>First</p>Tail<div>Second</div>',
+            ),
+        ]:
+            with self.subTest(contents=contents):
+                message = EmailMessage()
+                message.make_mixed()
+                for content in contents:
+                    part = EmailMessage()
+                    part.set_content(content, subtype='html')
+                    message.attach(part)
+                payload = self.env['mail.thread']._message_parse_extract_payload(message)
+                body = tools.html_sanitize(payload['body'], sanitize_attributes=True, sanitize_style=True)
+                self.assertEqual(body.replace('\n', ''), expected)
 
     def test_message_parse_plaintext(self):
         """ Incoming email in plaintext should be stored as html """
