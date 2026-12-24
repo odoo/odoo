@@ -7,6 +7,19 @@ setupInteractionWhiteList("html_editor.readonly_content");
 
 describe.current.tags("interaction_dev");
 
+function copySelection(startNode, startOffset, endNode, endOffset) {
+    const range = new Range();
+    range.setStart(startNode, startOffset);
+    range.setEnd(endNode, endOffset);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    const clipboardData = new DataTransfer();
+    queryOne(".o_readonly").dispatchEvent(
+        new ClipboardEvent("copy", { bubbles: true, clipboardData })
+    );
+    return clipboardData;
+}
+
 describe("accessibility attributes", () => {
     test("applies the accessibility attributes set in the editor", async () => {
         await startInteractions(
@@ -49,21 +62,43 @@ describe("copy", () => {
         await startInteractions(
             `<div class="o_readonly"><p>before</p><p><strong>A</strong></p><p>after</p></div>`
         );
-        const range = new Range();
-        range.setStart(queryOne("p:first-child"), 1);
-        range.setEnd(queryOne("p:last-child"), 0);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-
-        const clipboardData = new DataTransfer();
-        queryOne(".o_readonly").dispatchEvent(
-            new ClipboardEvent("copy", { bubbles: true, clipboardData })
+        const clipboardData = copySelection(
+            queryOne("p:first-child"),
+            1,
+            queryOne("p:last-child"),
+            0
         );
 
         expect(clipboardData.getData("text/plain").trim()).toBe("A");
         expect(clipboardData.getData("text/html")).toInclude("<strong>A</strong>");
         expect(clipboardData.getData("application/vnd.odoo.odoo-editor")).toBe(
             clipboardData.getData("text/html")
+        );
+    });
+
+    test("shouldn't copy the rendered part of an embedded component as editor html", async () => {
+        await startInteractions(
+            `<div class="o_readonly"><div data-embedded="clipboard"><span>Clipboard</span><div data-embedded-editable="clipboardContent"><p>a</p></div></div></div>`
+        );
+        const clipboardData = copySelection(queryOne("span"), 0, queryOne("p"), 1);
+        expect(clipboardData.types).not.toInclude("application/vnd.odoo.odoo-editor");
+    });
+
+    test("shouldn't copy a partially selected highlighted code block as editor html", async () => {
+        await startInteractions(
+            `<div class="o_readonly"><pre data-embedded="readonlySyntaxHighlighting"><span class="token keyword">def</span> <span class="token function">f</span></pre></div>`
+        );
+        const clipboardData = copySelection(queryOne(".keyword"), 0, queryOne(".function"), 1);
+        expect(clipboardData.types).not.toInclude("application/vnd.odoo.odoo-editor");
+    });
+
+    test("should mark copied embedded components as requiring the embedded components plugin", async () => {
+        await startInteractions(
+            `<div class="o_readonly"><p>a</p><div data-embedded="clipboard"><span>Clipboard</span><div data-embedded-editable="clipboardContent"><p>b</p></div></div><pre data-embedded="readonlySyntaxHighlighting">c</pre></div>`
+        );
+        const clipboardData = copySelection(queryOne(".o_readonly"), 0, queryOne(".o_readonly"), 3);
+        expect(clipboardData.getData("application/vnd.odoo.odoo-editor")).toBe(
+            `<p>a</p><div data-embedded="clipboard" data-require-plugins="embeddedComponents"><span>Clipboard</span><div data-embedded-editable="clipboardContent"><p>b</p></div></div><pre data-embedded="readonlySyntaxHighlighting">c</pre>`
         );
     });
 });
