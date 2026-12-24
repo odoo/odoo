@@ -78,6 +78,14 @@ class TestQrisTransaction(AccountTestInvoicingCommon):
             trx['qris_amount'] == 11000 and trx['qris_content'] == "qris_content_sample_latest"
         )
 
+    def test_latest_transaction_same_creation_datetime(self):
+        """ Test that the last created transaction is the latest one when several have the same creation datetime """
+        for amount in (1000, 2000, 3000):
+            trx = self._create_sample_transaction(
+                "account.move", "1", "11254", amount, "2024-08-01 03:00:00", "qris_content_sample"
+            )
+            self.assertEqual(self.env['l10n_id.qris.transaction']._get_latest_transaction('account.move', '1'), trx)
+
     def test_l10n_id_get_qris_qr_statuses(self):
         """ Test the method _l10n_id_get_qris_qr_statuses """
 
