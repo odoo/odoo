@@ -94,8 +94,9 @@ written``. An insert takes the first candidate slot that has the same key
 or is not alive, else the oldest one: with too small a hashtable, alive
 values get lost (see the alive values in :meth:`SharedMemory.report`).
 A lookup copies the value if the key hash matches, checks that ``written``
-did not pass it during the copy and its tail, unmarshals it and returns it
-only if its key is the one looked up; else it tries the next candidate.
+did not pass it during the copy, its tail, its key and its kind, then
+deserializes it: the checked bytes are the ones written for the key. Else it
+tries the next candidate.
 
 Growth: when an insert finds its 3 candidate slots alive, the oldest value
 is about to be lost. With more than ``MAX_LOAD`` of the slots alive, it
@@ -124,8 +125,8 @@ lock for a copy of at most a tenth of the ring. Two writers never write the
 same bytes, nor the same slot.
 
 No lock for the lookups: a value written or overwritten during its copy
-fails its checks (``written`` passed it, another tail, fails to deserialize
-or another key), i.e. a miss.
+fails its checks (``written`` passed it, another tail, key or kind), i.e. a
+miss.
 
 The ``bytes`` values are kept as they are (``BYTES`` kind), the other
 values are marshalled (``MARSHAL``), else pickled (``PICKLE``), e.g. a
@@ -176,7 +177,8 @@ HASH_SIZE = 20                  # the bytes of the digest of the key in its slot
 SLOT_SIZE = HASHTABLE_SLOT.size
 PROBES = struct.Struct('>3I')    # the 3 probes of a key, from its key hash
 KEY_LENGTH = struct.Struct('<I')  # the length of the serialized key, at the start of a value
-TAIL_SIZE = 8                   # the pos of the value plus the secret, after it
+TAIL = struct.Struct('<Q')      # the pos of the value plus the secret, after it
+TAIL_SIZE = TAIL.size
 SECRET_SIZE = 32
 MASK = (1 << 64) - 1
 
@@ -193,6 +195,7 @@ REFRESH_RATIO = 0.2             # a value read in the oldest 20% of the ring is 
 BYTES = ord('B')                # bytes, as they are
 MARSHAL = ord('M')              # marshalled
 PICKLE = ord('P')               # pickled
+KINDS = frozenset({BYTES, MARSHAL, PICKLE})
 # the only globals that unpickling a value may load: the classes that marshal
 # does not support (the builtin containers and numbers are pickle opcodes)
 PICKLE_GLOBALS = frozenset({
@@ -300,7 +303,7 @@ class SharedMemory:
         # in the memory of the processes only, inherited by the forked
         # workers, never in the shared memory
         secret = os.urandom(SECRET_SIZE)
-        self.__tail_secret = int.from_bytes(secret[:TAIL_SIZE], 'little')
+        self.__tail_secret = TAIL.unpack_from(secret)[0]
         self._grow_checked = 0  # written when this process last counted the alive slots (see _grow__)
         # the lock of the writes: a lockf lock is held by a process, the
         # thread lock excludes the other threads of the process
@@ -356,14 +359,15 @@ class SharedMemory:
             entry = buffer[at:at + length]
             if pos < self.written.value - ring_size:
                 continue  # overwritten during the copy
-            if int.from_bytes(entry[-TAIL_SIZE:], 'little') != (pos + self.__tail_secret) & MASK:
+            if TAIL.unpack_from(entry, -TAIL_SIZE)[0] != (pos + self.__tail_secret) & MASK:
                 continue  # its end overwritten, or not written at pos
             if not entry.startswith(key_bytes):
                 continue  # another key with the same slot
-            try:
-                value = deserialize(entry[key_length], memoryview(entry)[key_length + 1:-TAIL_SIZE])
-            except Exception:  # noqa: BLE001
+            kind = entry[key_length]
+            if kind not in KINDS:
                 continue  # not a value
+            # its tail and its key are the ones written: it deserializes
+            value = deserialize(kind, memoryview(entry)[key_length + 1:-TAIL_SIZE])
             if pos < written - ring_size * (1 - REFRESH_RATIO):
                 # LRU: the value is in use, write it again before it gets overwritten
                 self._set__(key_hash, (memoryview(entry)[:-TAIL_SIZE],), pos)
@@ -448,7 +452,7 @@ class SharedMemory:
         for part in parts:
             buffer[at:at + len(part)] = part
             at += len(part)
-        buffer[at:at + TAIL_SIZE] = ((pos + self.__tail_secret) & MASK).to_bytes(TAIL_SIZE, 'little')
+        TAIL.pack_into(buffer, at, (pos + self.__tail_secret) & MASK)
         HASHTABLE_SLOT.pack_into(buffer, candidate, key_hash, length, pos)
 
     def _grow__(self, written: int, slots: int, ring_size: int) -> bool:

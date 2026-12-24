@@ -3,6 +3,7 @@ import ctypes
 import fcntl
 import marshal
 import os
+import pickle
 import random
 import signal
 import struct
@@ -128,8 +129,6 @@ class TestSharedMemory(BaseCase):
         self.assertEqual(shm.buffer[kind], shared_memory.BYTES)
         shm.buffer[kind] = 0xff
         self.assertIsNone(get(shm, a), "not a value")
-        shm.buffer[kind] = shared_memory.MARSHAL
-        self.assertIsNone(get(shm, a), "not unmarshalled")
         shm.buffer[kind] = shared_memory.BYTES
         tail = shm.buffer.rfind(b'value a') + len(b'value a')  # pos + secret
         pos = HASHTABLE_SLOT.unpack_from(shm.buffer, slot_of(shm, a))[2]
@@ -200,14 +199,14 @@ class TestSharedMemory(BaseCase):
         self.assertEqual([type(v) for v in shm.get__(key('fields'))], [type(v) for v in values['fields']], "same types")
 
     def test_forged_pickle(self):
-        """ A pickled value that loads another global, e.g. forged: a miss,
-        without loading the global. """
+        """ A pickled value that loads another global, e.g. forged with the
+        tail of a written value: an error, without loading the global. """
         shm = SharedMemory(1 << 20)
         k = key('a')
         k_bytes, k_hash = shm._hash(k)
         shm._set__(k_hash, (k_bytes, bytes((shared_memory.PICKLE,)), b"cos\nsystem\n(S'echo forged'\ntR."))
-        with patch('os.system') as system:
-            self.assertIsNone(get(shm, k))
+        with patch('os.system') as system, self.assertRaisesRegex(pickle.UnpicklingError, "cannot be unpickled"):
+            shm.get__(k)
         system.assert_not_called()
 
     def test_shared_with_forked_processes(self):
