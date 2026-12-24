@@ -538,7 +538,7 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
         ref = self.env['account.chart.template'].ref
         for xmlid, header, row in (
             ('l10n_cn_tax_sales_3_R_2', '03', ('0.02', '7625.26', '152.51', 'Y', '按2%简易征收')),
-            ('l10n_cn_tax_sales_3_R_1_5', '05', ('0.03', '7662.83', '114.94', 'Y', '按3%简易征收减按1.5%计征')),
+            ('l10n_cn_tax_sales_3_R_1_5', None, ('0.015', '7662.83', '114.94', None, None)),
             ('l10n_cn_tax_sales_3_R_1', None, ('0.01', '7700.77', '77.00', None, None)),
             ('l10n_cn_tax_sales_3_R_1_S', None, ('0.01', '7700.77', '77.00', None, None)),
         ):

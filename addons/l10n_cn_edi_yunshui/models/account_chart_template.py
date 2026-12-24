@@ -14,8 +14,4 @@ class AccountChartTemplate(models.AbstractModel):
                 'l10n_cn_vat_special_policy': 'simplified_2',
                 'l10n_cn_reduced_tax_code': '03',
             },
-            'l10n_cn_tax_sales_3_R_1_5': {
-                'l10n_cn_vat_special_policy': 'simplified_3_1_5',
-                'l10n_cn_reduced_tax_code': '05',
-            },
         }
