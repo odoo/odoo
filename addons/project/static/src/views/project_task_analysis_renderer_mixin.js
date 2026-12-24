@@ -10,6 +10,8 @@ export const ProjectTaskAnalysisRendererMixin = (T) => class ProjectTaskAnalysis
         for (const leaf of domain) {
             if (Array.isArray(leaf) && leaf[0] === "task_id") {
                 leaf[0] = "id";
+            } else if (Array.isArray(leaf) && leaf[0] === "stage_name") {
+                leaf[0] = leaf[2] === false ? "stage_id" : "stage_id.name";
             }
         }
         const fieldsNotInBaseModel = ["nbr", "rating_last_value", "rating_avg", "delay_endings_days", "time_spent"];
