@@ -877,12 +877,10 @@ class AccountMove(models.Model):
     def _l10n_cn_edi_line_amounts(self, base_lines):
         """Each product line with its net and tax after its discounts, as the bureau shows it on a red form."""
         amounts = []
-        for base_line in self._l10n_cn_edi_dispatch_negative_lines(base_lines):
+        base_lines = self._l10n_cn_edi_dispatch_negative_lines(base_lines)
+        self.env['account.tax']._squash_global_discount_lines(base_lines, self.company_id)
+        for base_line in base_lines:
             net, tax = _net_and_tax(base_line)
-            for discount_base_line in base_line['discount_base_lines']:
-                share_net, share_tax = _net_and_tax(discount_base_line)
-                net += share_net
-                tax += share_tax
             # A line given away in full has no line on the red form.
             if not float_is_zero(net, precision_digits=2):
                 amounts.append((base_line['record'], net, tax))

@@ -422,7 +422,6 @@ class YunshuiClient:
             'state': 'issued',
             'fapiao_no': response.get('fphm'),
             'fapiao_date': self._utc(response['kprq']) if response.get('kprq') else False,
-            'qr_code': response.get('ewmUrl') or False,
             # Yunshui's links to the PDF and OFD can come after the fapiao itself: the cron fills them in later.
             'pdf_url': self._https_url(response.get('pdfUrl')),
             'ofd_url': self._https_url(response.get('ofdUrl')),
@@ -465,9 +464,6 @@ class YunshuiClient:
             content = b64decode(value, validate=True)
         except (BinasciiError, ValueError, TypeError) as e:
             _logger.warning("Yunshui: invalid base64 file payload for company %s: %s", self.company.vat, e)
-            return None
-        if len(content) > MAX_BASE64_FILE_BYTES:
-            _logger.warning("Yunshui: decoded file payload too large for company %s (%s bytes)", self.company.vat, len(content))
             return None
         return content
 

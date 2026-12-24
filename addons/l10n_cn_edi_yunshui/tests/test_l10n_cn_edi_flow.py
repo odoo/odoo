@@ -55,7 +55,6 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             'state': 'issued',
             'fapiao_no': '24442000000071309399',
             'fapiao_date': datetime(2026, 9, 23, 2, 0),
-            'qr_code': 'qr-payload',
         }
 
         self.assertIsNone(self._issue(invoice))
@@ -70,7 +69,6 @@ class TestL10nCnEdiFlow(L10nCnEdiTestCommon):
             'state': 'issued',
             'fapiao_no': '24442000000071309399',
             'fapiao_date': datetime(2026, 9, 23, 2, 0),
-            'qr_code': 'qr-payload',
         }])
         payload = self.client.calls[-1][1][0]
         self.assertEqual(payload['fpqqlsh'], doc.serial_no)

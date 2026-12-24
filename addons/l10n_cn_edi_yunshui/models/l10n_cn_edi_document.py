@@ -90,7 +90,6 @@ class L10nCnEdiDocument(models.Model):
         help="The fapiao issued for this document: the fapiao itself, or the red fapiao of a red form.",
     )
     fapiao_date = fields.Datetime(string="Fapiao Date", copy=False)
-    qr_code = fields.Char(string="Fapiao QR Code", readonly=True, copy=False)
     yunshui_username = fields.Char(string="Yunshui User", readonly=True, copy=False, help="The Yunshui user the request was sent as.")
     pdf_url = fields.Char(string="Fapiao PDF", readonly=True, copy=False)
     ofd_url = fields.Char(string="Fapiao OFD", readonly=True, copy=False)
@@ -175,7 +174,6 @@ class L10nCnEdiDocument(models.Model):
                 'state': 'issued',
                 'fapiao_no': result.get('fapiao_no'),
                 'fapiao_date': result.get('fapiao_date'),
-                'qr_code': result.get('qr_code'),
                 'red_form_uuid': result.get('red_form_uuid'),
                 'red_form_number': result.get('red_form_number'),
                 'error_message': False,
