@@ -2143,6 +2143,203 @@
         <field name="count_as">absence</field>
     </record>
 
+<!-- ET : Ethiopia -->
+    <record id="et_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">0</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="color">2</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- From 6:00 to 22:00, beyond the normal hours of the day (Labour Proclamation No. 1156/2019, art. 66 and 68(1)(a)) -->
+    <record id="et_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime 150%</field>
+        <field name="color">4</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">1.5</field>
+    </record>
+
+    <!-- From 22:00 to 6:00 (Labour Proclamation No. 1156/2019, art. 68(1)(b)) -->
+    <record id="l10n_et_work_entry_type_overtime_night" model="hr.work.entry.type">
+        <field name="name">Night Overtime 175%</field>
+        <field name="color">4</field>
+        <field name="display_code">NOT</field>
+        <field name="code">ETOT175</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">1.75</field>
+    </record>
+
+    <!-- Outside the schedule: the salary does not pay these hours. A compensatory rest is due as well (Labour Proclamation No. 1156/2019,
+         art. 68(1)(c) and 71) -->
+    <record id="l10n_et_work_entry_type_rest_day_work" model="hr.work.entry.type">
+        <field name="name">Weekly Rest Day Work 200%</field>
+        <field name="color">4</field>
+        <field name="display_code">WRD</field>
+        <field name="code">ETOT200</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">2.0</field>
+    </record>
+
+    <!-- Hours of the schedule worked on a public holiday: double pay in total (Labour Proclamation No. 1156/2019, art. 75), the salary already
+         pays the holiday once -->
+    <record id="l10n_et_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="name">Public Holiday Work (+100%)</field>
+        <field name="color">4</field>
+        <field name="display_code">WPH</field>
+        <field name="code">ETOT100</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">1.0</field>
+    </record>
+
+    <!-- Hours worked on a public holiday beyond the schedule (Labour Proclamation No. 1156/2019, art. 68(1)(d)) -->
+    <record id="l10n_et_work_entry_type_public_holiday_overtime" model="hr.work.entry.type">
+        <field name="name">Public Holiday Overtime 250%</field>
+        <field name="color">4</field>
+        <field name="display_code">OPH</field>
+        <field name="code">ETOT250</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">2.5</field>
+    </record>
+
+    <record id="et_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="et_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="color">3</field>
+        <field name="display_code">PH</field>
+        <field name="code">006.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Rest</field>
+        <field name="color">3</field>
+        <field name="display_code">CR</field>
+        <field name="code">LEAVE105</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Other Paid Leave</field>
+        <field name="color">3</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Annual Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">AL</field>
+        <field name="code">016.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Full Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">SL</field>
+        <field name="code">013.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="l10n_et_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Half Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">HSL</field>
+        <field name="code">ETLEAVE50</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
+    <record id="l10n_et_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Unpaid)</field>
+        <field name="color">5</field>
+        <field name="display_code">USL</field>
+        <field name="code">ETLEAVE101</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="l10n_et_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="name">Maternity Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">ML</field>
+        <field name="code">ETLEAVE110</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="l10n_et_work_entry_type_paternity_leave" model="hr.work.entry.type">
+        <field name="name">Paternity Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">PL</field>
+        <field name="code">ETLEAVE111</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="l10n_et_work_entry_type_family_leave" model="hr.work.entry.type">
+        <field name="name">Family Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">FL</field>
+        <field name="code">ETLEAVE112</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <!-- A type of its own: the benefits paid after a work accident are exempt from the income tax (Labour Proclamation No. 1156/2019, art. 112) -->
+    <record id="l10n_et_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="name">Work Accident</field>
+        <field name="color">5</field>
+        <field name="display_code">WA</field>
+        <field name="code">ETLEAVE115</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+    </record>
+
+    <record id="et_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Leave without pay</field>
+        <field name="color">5</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
 <!-- FR : France -->
 
     <record id="fr_work_entry_type_attendance" model="hr.work.entry.type">
