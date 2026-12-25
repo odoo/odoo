@@ -7,7 +7,7 @@
                   beforeOpen.bind="this.beforeDropdownOpen"
                   menuClass="'p-0'"
                   state="this.dropdown">
-            <button>
+            <button data-available-offline="">
                 <i class="oi oi-filled"
                     data-icon="circle"
                     t-attf-class="text-{{ this.state.checkedIn ? 'success' : 'danger' }}"
@@ -140,6 +140,7 @@
 
                     <div class="o_wrap_btn_sign_out d-flex gap-3 align-items-center bottom-0 p-2 z-2">
                         <button t-on-click="() => this.signInOut()" t-if="!this.state.gettingPosition"
+                                data-available-offline=""
                                 t-attf-class="btn btn-{{ this.state.checkedIn ? 'warning' : 'primary' }} flex-grow-1">
                             <span t-if="!this.state.checkedIn">Check in</span>
                             <span t-else="">Check out</span>

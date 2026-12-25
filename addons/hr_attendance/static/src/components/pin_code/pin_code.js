@@ -74,6 +74,7 @@ export class KioskPinCode extends Component {
     get showVideoStream() {
         return (
             this.props.captureCheckInImage &&
+            !this.props.employeeData.offline &&
             !this.checkedIn &&
             this.state.streamAvailable !== false
         );

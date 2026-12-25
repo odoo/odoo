@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import datetime
+import logging
 from collections import defaultdict
 from datetime import time
 from zoneinfo import ZoneInfo
@@ -9,6 +10,12 @@ from odoo.tools.intervals import Intervals
 from odoo import SUPERUSER_ID, models, fields, api, exceptions
 from odoo.tools import BinaryBytes
 from odoo.tools.date_utils import sum_intervals
+
+_logger = logging.getLogger(__name__)
+
+# How long after a check-in/out made offline (systray or kiosk) it may still be recorded,
+# see `_attendance_action_change_offline`
+OFFLINE_CHECK_IN_OUT_MAX_DELAY = datetime.timedelta(hours=3)
 
 
 class HrEmployee(models.Model):
@@ -321,8 +328,50 @@ class HrEmployee(models.Model):
         planned = min(candidates, key=lambda planned: abs(planned - moment))
         return planned.astimezone(datetime.UTC).replace(tzinfo=None)
 
-    def _attendance_action_change(self, geo_information=None, check_in_image_data=None):
-        """Check the employee in or out, now.
+    def _attendance_action_change_offline(self, action, action_date, mode):
+        """Record a check-in or check-out made while the server was unreachable.
+
+        The systray and the kiosk keep the check-ins/outs made offline in the browser and send
+        them once the connection is back, with the time they were made and the action, chosen in
+        the systray or deduced from the status of the employee on the kiosk: a call sent late,
+        twice or out of order is resolved here, silently. The action is ignored
+        when it was already done (the employee is already checked in/out), when it is not after
+        the last attendance of the employee, or when it is older than
+        ``OFFLINE_CHECK_IN_OUT_MAX_DELAY``. A time in the future (the clock of the device is
+        ahead) is recorded as now. Neither a location nor a picture is recorded.
+
+        :param str action: ``'check_in'`` or ``'check_out'``
+        :param str action_date: when the action was made, a UTC datetime (``'%Y-%m-%d %H:%M:%S'``)
+        :param str mode: the ``in_mode``/``out_mode`` of the attendance (``'systray'``, ``'kiosk'``)
+        :return: whether the check-in/out was recorded
+        :rtype: bool
+        :raise ValidationError: if ``action`` is unknown
+        """
+        self.ensure_one()
+        if action not in ('check_in', 'check_out'):
+            raise exceptions.ValidationError(self.env._("Unknown attendance action: %s", action))
+        now = fields.Datetime.now()
+        action_date = min(fields.Datetime.to_datetime(action_date), now)
+        if now - action_date > OFFLINE_CHECK_IN_OUT_MAX_DELAY:
+            _logger.info("Offline %s of employee %s at %s ignored: too old", action, self.id, action_date)
+            return False
+        checking_in = action == 'check_in'
+        if (self.attendance_state == 'checked_in') == checking_in:
+            return False  # already done, e.g. the same call sent again
+        last_attendance = self.last_attendance_id
+        if last_attendance and action_date <= (last_attendance.check_out if checking_in else last_attendance.check_in):
+            _logger.info("Offline %s of employee %s at %s ignored: before their last attendance", action, self.id, action_date)
+            return False
+        try:
+            with self.env.cr.savepoint():
+                self._attendance_action_change({'mode': mode}, action_date=action_date)
+        except exceptions.UserError as error:  # a ValidationError too
+            _logger.info("Offline %s of employee %s at %s ignored: %s", action, self.id, action_date, error)
+            return False
+        return True
+
+    def _attendance_action_change(self, geo_information=None, check_in_image_data=None, action_date=None):
+        """Check the employee in or out, now or at ``action_date``.
 
         If the employee is not checked in, create an attendance; otherwise set ``check_out`` on
         the open attendance, unless the company uses ``single_check_in`` and the employee's
@@ -333,13 +382,16 @@ class HrEmployee(models.Model):
             'location': ..., 'ip_address': ..., 'browser': ...}``
         :param dict check_in_image_data: ``{'image': bytes, 'type': str}``, stored in
             ``in_image`` and posted on the attendance at check-in
+        :param datetime action_date: when the employee checked in or out (UTC), now by default,
+            e.g. the time of a check-in/out recorded offline, see
+            :meth:`_attendance_action_change_offline`
         :return: ``False``, or a notification ``{'type': 'warning', 'message': str}`` when the
             company requires a check-in picture and none was given
         :raise UserError: if no open attendance is found to check out, or on a check-out from
             the systray (context ``is_from_systray_check_in_out``) with ``single_check_in``
         """
         self.ensure_one()
-        action_date = fields.Datetime.now()
+        action_date = action_date or fields.Datetime.now()
         notification = False
 
         if self.attendance_state != 'checked_in':
