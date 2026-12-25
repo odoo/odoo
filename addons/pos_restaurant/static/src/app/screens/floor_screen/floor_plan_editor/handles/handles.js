@@ -1,4 +1,5 @@
-import { Component, onMounted, onWillPatch, proxy, useProps, signal, t } from "@odoo/owl";
+import { Component, onMounted, proxy, useProps, signal, t } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
 import { setElementTransform } from "@pos_restaurant/app/services/floor_plan/utils/utils";
 import { computeRotationHandlePosition } from "@pos_restaurant/app/screens/floor_screen/floor_plan_editor/handles/utils";
 import { FloorElement } from "@pos_restaurant/app/services/floor_plan/elements";
@@ -30,13 +31,23 @@ export class Handles extends Component {
         this.state = proxy({
             rotationHandlePosition: null,
         });
-        onMounted(() => {
-            this.updateStyle();
-            this.initActionHandler();
-        });
-        onWillPatch(() => {
-            this.updateStyle();
-        });
+        onMounted(() => this.initActionHandler());
+        useLayoutEffect(
+            () => this.updateStyle(),
+            () => {
+                const element = this.props.floorElement;
+                return [
+                    element,
+                    element?.top,
+                    element?.left,
+                    element?.width,
+                    element?.height,
+                    element?.rotation,
+                    element?.scale,
+                    this.props.actionMenuPosition,
+                ];
+            }
+        );
     }
 
     initActionHandler() {
@@ -145,6 +156,11 @@ export class Handles extends Component {
         return true;
     }
 
+    get canRotate() {
+        const element = this.props.floorElement;
+        return !element || element.isRotationAllowed?.() !== false;
+    }
+
     startResize(event) {
         const handle = event.currentTarget;
         const position = handle.dataset.p || handle.dataset.pos;
@@ -152,10 +168,10 @@ export class Handles extends Component {
     }
 
     startDrag(event) {
-        this.props.onStartMove?.(event, this.props.floorElement?.id);
+        this.props.onStartMove?.(event, this.props.floorElement?.uuid);
     }
 
     startRotate(event) {
-        this.props.onStartRotate?.(event, this.props.floorElement?.id);
+        this.props.onStartRotate?.(event, this.props.floorElement?.uuid);
     }
 }
