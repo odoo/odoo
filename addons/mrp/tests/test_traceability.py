@@ -241,6 +241,7 @@ class TestTraceability(TestMrpCommon):
             'product_id': product_final.id,
             'name': 'Final_lot_2',
         }))
+        mo_form.qty_producing = 1
         mo_backorder = mo_form.save()
 
         details_operation_form = Form(

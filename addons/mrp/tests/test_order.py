@@ -1710,6 +1710,8 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         res_dict = serials_wizard.save().action_generate_serial_numbers()
         serials_wizard = Form.from_action(self.env, res_dict)
         serials_wizard.save().action_apply()
+        mo.qty_producing = 1
+        mo.set_qty_producing()
         action = mo.button_mark_done()
         self.assertEqual(action.get('res_model'), 'mrp.production.backorder')
         Form.from_action(self.env, action).save().action_backorder()
@@ -1734,6 +1736,8 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         res_dict = serials_wizard.save().action_generate_serial_numbers()
         serials_wizard = Form.from_action(self.env, res_dict)
         serials_wizard.save().action_apply()
+        mo.qty_producing = 1
+        mo.set_qty_producing()
         action = mo.button_mark_done()
         self.assertEqual(action.get('res_model'), 'mrp.production.backorder')
         Form.from_action(self.env, action).save().action_backorder()
@@ -1743,6 +1747,35 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         mo_backorder = mo.production_group_id.production_ids[-1]
         self.assertEqual(mo_backorder.product_qty, 1)
         self.assertEqual(mo_backorder.move_raw_ids.mapped('product_uom_qty'), [1, 1])
+
+    def test_produce_serials_quantity_mismatch(self):
+        """ Generating serial numbers leaves the quantity to produce untouched, and that
+        quantity is editable in the form. Producing requires one serial number per unit."""
+        mo, _bom, _p_final, p1, p2 = self.generate_mo(tracking_final='serial', qty_final=5, qty_base_1=1, qty_base_2=1)
+        self.env['stock.quant']._update_available_quantity(p1, self.stock_location_components, 5.0)
+        self.env['stock.quant']._update_available_quantity(p2, self.stock_location_components, 5.0)
+        mo.action_assign()
+        serials_wizard = Form.from_action(self.env, mo.action_generate_serial())
+        serials_wizard.lot_name = 'sn#1'
+        serials_wizard.lot_quantity = 3
+        res_dict = serials_wizard.save().action_generate_serial_numbers()
+        Form.from_action(self.env, res_dict).save().action_apply()
+        self.assertEqual(len(mo.lot_producing_ids), 3)
+        self.assertEqual(mo.qty_producing, 0)
+
+        with self.assertRaisesRegex(UserError, "Please specify the produced serial numbers."):
+            mo.button_mark_done()
+
+        with Form(mo) as mo_form:
+            mo_form.qty_producing = 3
+        action = mo.button_mark_done()
+        self.assertEqual(action.get('res_model'), 'mrp.production.backorder')
+        Form.from_action(self.env, action).save().action_backorder()
+        self.assertEqual(mo.state, 'done')
+        self.assertEqual(mo.qty_produced, 3)
+        self.assertEqual(mo.move_raw_ids.mapped('quantity'), [3, 3])
+        mo_backorder = mo.production_group_id.production_ids[-1]
+        self.assertEqual(mo_backorder.product_qty, 2)
 
     def test_immediate_validate_5(self):
         """Validate three productions at once."""
@@ -5576,7 +5609,9 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         wizard.save().action_apply()
         sns = mo.lot_producing_ids
         self.assertEqual(sns.mapped('name'), ['sn#01', 'sn#02'])
-        self.assertEqual(mo.qty_producing, 2)
+        self.assertEqual(mo.qty_producing, 0)
+        mo.qty_producing = 2
+        mo.set_qty_producing()
 
         action = mo.button_mark_done()
         # close MO to confirm producing 2/3 with no backorders
@@ -5602,6 +5637,7 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         wizard.save().action_apply()
         self.assertEqual(mo.lot_producing_ids.mapped('name'), ['sn#01', 'sn#02', 'sn#03'])
         self.assertLessEqual(sns, mo.lot_producing_ids, "the two original serials are kept")
+        mo.qty_producing = 3
 
         action = mo.button_mark_done()
         Form(self.env['mrp.consumption.warning'].with_context(**action['context'])).save().action_confirm()
