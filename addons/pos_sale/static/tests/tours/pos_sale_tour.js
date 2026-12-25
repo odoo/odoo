@@ -169,3 +169,20 @@ registry.category("web_tour.tours").add("test_zero_and_negative_so_listed", {
             },
         ].flat(),
 });
+
+registry.category("web_tour.tours").add("test_pay_in_pos_from_sale_order", {
+    steps: () =>
+        [
+            {
+                content: "Click on the Pay in PoS button",
+                trigger: ".o_field_pay_in_pos button:contains('Pay in Shop'):contains('100.00')",
+                run: "click",
+                expectUnloadPage: true,
+            },
+            PaymentScreen.emptyPaymentlines("100.00"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            Chrome.waitRequest(),
+        ].flat(),
+});

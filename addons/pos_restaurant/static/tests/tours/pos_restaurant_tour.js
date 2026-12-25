@@ -898,3 +898,38 @@ registry.category("web_tour.tours").add("test_guest_count_defaults_to_table_seat
             FeedbackScreen.isShown(),
         ].flat(),
 });
+
+registry.category("web_tour.tours").add("test_pay_in_pos_button_for_restaurant_on_slow_server", {
+    steps: () =>
+        [
+            Chrome.startPoS(),
+            Dialog.confirm("Open Register"),
+            FloorScreen.clickNewOrder(),
+            ProductScreen.isShown(),
+            {
+                content: "Pay the sale order while the floor screen is still loading",
+                trigger: "body",
+                run: async () => {
+                    const pos = window.posmodel;
+                    const originalCall = pos.data.call.bind(pos.data);
+                    const [saleOrderId] = await originalCall("sale.order", "search", [
+                        [["name", "=", "Restaurant SO"]],
+                    ]);
+                    const saleOrder = await pos._getSaleOrder(saleOrderId);
+                    pos._getSaleOrder = async () => saleOrder;
+                    // Slow server: the floor screen is displayed before the order lines are loaded
+                    pos.data.call = async (...args) => {
+                        await delay(500);
+                        return originalCall(...args);
+                    };
+                    pos.navigate("FloorScreen");
+                    await pos.payPendingSaleOrder(saleOrderId);
+                },
+            },
+            PaymentScreen.emptyPaymentlines("2.20"),
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.clickValidate(),
+            FeedbackScreen.isShown(),
+            Chrome.waitRequest(),
+        ].flat(),
+});
