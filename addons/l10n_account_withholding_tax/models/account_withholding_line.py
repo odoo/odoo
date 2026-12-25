@@ -456,6 +456,32 @@ class AccountWithholdingLine(models.AbstractModel):
             'currency_id': self.source_currency_id.id,
         })
 
+    @api.model
+    def _net_negative_withholding_bases(self, values_per_grouping_key):
+        """
+        A withholding line can't have a negative base: when a tax has one, e.g. for a discount booked on another account,
+        net all the bases of this tax on its highest one.
+
+        :param values_per_grouping_key: The aggregated tax amounts of _prepare_withholding_lines_commands.
+        :return: The same mapping, without the keys netted on another one.
+        """
+        keys_per_tax = defaultdict(list)
+        for grouping_key in values_per_grouping_key:
+            if grouping_key and not grouping_key['skip']:
+                keys_per_tax[grouping_key['tax_id'], grouping_key['currency_id']].append(grouping_key)
+
+        result = dict(values_per_grouping_key)
+        for keys in keys_per_tax.values():
+            if len(keys) == 1 or all(result[key]['base_amount_currency'] > 0 for key in keys):
+                continue
+            main_key = max(keys, key=lambda key: result[key]['base_amount_currency'])
+            all_values = [result.pop(key) for key in keys]
+            result[main_key] = {
+                fname: sum(values[fname] for values in all_values)
+                for fname in ('base_amount_currency', 'base_amount', 'tax_amount_currency', 'tax_amount')
+            }
+        return result
+
     def _prepare_withholding_lines_commands(self, base_lines, company):
         """
         Calculate the withholding tax amounts by using the provided tax base lines, and then compare the resulting values
@@ -498,7 +524,9 @@ class AccountWithholdingLine(models.AbstractModel):
             }
 
         base_lines_aggregated_values = AccountTax._aggregate_base_lines_tax_details(new_base_lines, grouping_function)
-        values_per_grouping_key = AccountTax._aggregate_base_lines_aggregated_values(base_lines_aggregated_values)
+        values_per_grouping_key = self._net_negative_withholding_bases(
+            AccountTax._aggregate_base_lines_aggregated_values(base_lines_aggregated_values),
+        )
         withholding_line_commands = []
         for grouping_key, values in values_per_grouping_key.items():
             if not grouping_key or grouping_key['skip']:

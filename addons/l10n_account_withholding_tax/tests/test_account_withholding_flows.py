@@ -1500,3 +1500,35 @@ class TestL10nAccountWithholdingTaxesFlows(TestTaxCommon, AnalyticCommon):
             'withholding_deducted_amount_currency': 100.0,
             'withholding_residual_amount_currency': 0.0,
         }] * 2)
+
+    def test_withholding_negative_base_netted_on_highest_one(self):
+        """ A withholding line can't have a negative base: a discount booked on another account is netted from the other
+        lines of its tax, while the bases which are all positive stay on their own account. """
+        self.company_data['company'].withholding_tax_base_account_id = False
+        withholding_tax = self.percent_tax(-1, is_withholding_tax=True)
+        account = self.company_data['default_account_revenue']
+        other_account = account.copy({'code': 'OTHREV', 'name': 'Other Revenue'})
+        for other_price, expected_lines in (
+            (-100.0, [{'account_id': account.id, 'base_amount': 900.0, 'amount': 9.0}]),
+            (100.0, [
+                {'account_id': account.id, 'base_amount': 1000.0, 'amount': 10.0},
+                {'account_id': other_account.id, 'base_amount': 100.0, 'amount': 1.0},
+            ]),
+        ):
+            with self.subTest(other_price=other_price):
+                invoice = self.env['account.move'].create({
+                    'move_type': 'out_invoice',
+                    'partner_id': self.partner_a.id,
+                    'invoice_date': '2024-01-01',
+                    'invoice_line_ids': [
+                        Command.create({'name': 'line', 'price_unit': price, 'account_id': line_account.id, 'tax_ids': [Command.set(withholding_tax.ids)]})
+                        for price, line_account in ((1000.0, account), (other_price, other_account))
+                    ],
+                })
+                invoice.action_post()
+                payment = self.env['account.payment.register']\
+                    .with_context(active_model='account.move', active_ids=invoice.ids)\
+                    .create({'withhold': 'withhold'})\
+                    ._create_payments()
+                self.assertRecordValues(payment.withholding_line_ids.sorted('base_amount', reverse=True), expected_lines)
+                self.assertRecordValues(invoice, [{'withholding_residual_amount_currency': 0.0}])

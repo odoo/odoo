@@ -1519,16 +1519,16 @@ class PosOrder(models.Model):
             if foreign_currency == payment.currency_id:
                 foreign_currency = self.env['res.currency']
 
-            # Customer account payments are grouped per customer, so each
-            # one gets its own transfer to the customer receivable.
-            line_partner = payment.pos_order_id.partner_id if pm.type == 'pay_later' else partner
+            line_partner = self._get_payment_line_partner(payment, partner)
             key = (pm, foreign_currency, line_partner)
 
             combined_currency.setdefault(key, {
                 'amount': 0.0,
                 'amount_currency': 0.0,
+                'payments': [],
             })
             combined_currency[key]['amount'] += payment.amount
+            combined_currency[key]['payments'].append(payment)
             if foreign_currency:
                 combined_currency[key]['amount_currency'] += payment.amount_currency
 
@@ -1566,10 +1566,31 @@ class PosOrder(models.Model):
                     # for the payment side (liquidity) of the accounting.
                     'foreign_currency_id': foreign_currency,
                     'amount_currency': data['amount_currency'],
+                    'payments': self.env['pos.payment'].concat(data['payments']),
                 },
             })
 
         return result
+
+    def _get_payment_line_partner(self, payment, partner=None):
+        """ Return the partner of the payment line the given payment is aggregated in.
+
+        :param payment: The pos.payment to aggregate.
+        :param partner: The partner of the invoice, None for the session receipt.
+        """
+        # Customer account payments are grouped per customer, so each
+        # one gets its own transfer to the customer receivable.
+        return payment.pos_order_id.partner_id if payment.payment_method_id.type == 'pay_later' else partner
+
+    def _prepare_extra_payment_vals(self, move, payments):
+        """ Hook to add values to the account.payment records paying the invoice or the
+        session receipt of the orders.
+
+        :param move:     The posted invoice or session receipt of the orders.
+        :param payments: The data of _prepare_account_move_line_data_for_payments.
+        :return:         A list of account.payment values, one per item of payments.
+        """
+        return [{} for _payment in payments]
 
     def _prepare_account_move_line_data_for_rounding(self, invoice):
         line_ids_commands = []
@@ -1768,6 +1789,10 @@ class PosOrder(models.Model):
             lambda line: line.display_type == 'payment_term',
         ))
 
+        extra_payment_vals = iter(self._prepare_extra_payment_vals(
+            invoice,
+            [payment for payments in total_payments_by_session.values() for payment in payments],
+        ))
         for session, payments in total_payments_by_session.items():
             for payment in payments:
                 metadata = payment['metadata']
@@ -1781,6 +1806,7 @@ class PosOrder(models.Model):
                     self.partner_id,
                     metadata['foreign_currency_id'].id,
                     metadata['amount_currency'],
+                    next(extra_payment_vals),
                 )
 
                 to_reconcile = (next(payment_term_lines) + payment_line).filtered(
