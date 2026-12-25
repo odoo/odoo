@@ -15,11 +15,21 @@ class TestPosStockMargin(TestPosMargin, TestPosStockCommon):
         super().setUp()
         self.config = self.basic_config
 
+<<<<<<< dbaa4adb2b7ec7044e5db52349b487a1b057b2cc
         self.stock_location = self.env['stock.warehouse'].sudo().create({
             'partner_id': self.env.user.partner_id.id,
             'name': 'Stock location',
             'code': 'WH'
         }).lot_stock_id
+||||||| ffa31ba4ed3cf2a526278ecfbce7adf4baf406da
+        self.stock_location = self.env['stock.warehouse'].create({
+            'partner_id': self.env.user.partner_id.id,
+            'name': 'Stock location',
+            'code': 'WH'
+        }).lot_stock_id
+=======
+        self.stock_location = self.company_data['default_warehouse'].lot_stock_id
+>>>>>>> d43d7995098a744ac6cf1016d9ae8944b011762e
         self.customer_location = self.env.ref('stock.stock_location_customers')
         self.supplier_location = self.env.ref('stock.stock_location_suppliers')
         self.uom_unit = self.env.ref('uom.product_uom_unit')
