@@ -1764,6 +1764,146 @@
         <field name="country_id" ref="base.tr"/>
     </record>
 
+<!-- TZ : Tanzania -->
+    <!-- The time worked beyond the schedule, at night, on the rest day or on a public holiday is encoded by HR, not requested by the
+         employees (Employment and Labour Relations Act, s. 19, 20, 24 and 25) -->
+    <record id="hr_work_entry.tz_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_overtime_night" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_rest_day_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_night_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.tz_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.tz_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- The leaves of the law are counted in calendar days (s. 30(1)(a)). Annual leave: 28 consecutive days, the public holidays
+         included (s. 31(1)) -->
+    <record id="hr_work_entry.tz_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- Sick leave over 36 months: 63 days with full pay, then 63 days with half pay, with a medical certificate (s. 32) -->
+    <record id="hr_work_entry.tz_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_tz_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- 84 days, 100 for several children, more for a premature birth, paid by the employer (s. 33) -->
+    <record id="hr_work_entry.l10n_tz_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- 3 days, 7 for a premature birth (s. 34(1)(a)) -->
+    <record id="hr_work_entry.l10n_tz_work_entry_type_paternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- Sickness or death of a child, death of a close relative: 4 days over 36 months (s. 34(1)(b)) -->
+    <record id="hr_work_entry.l10n_tz_work_entry_type_compassionate_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
+    <!-- At most 30 days, unless agreed otherwise (s. 34A) -->
+    <record id="hr_work_entry.tz_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.tz"/>
+    </record>
+
 <!-- US : United States -->
     <record id="hr_work_entry.l10n_us_work_entry_type_jury_duty" model="hr.work.entry.type">
         <field name="request_unit">hour</field>
