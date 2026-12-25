@@ -106,7 +106,7 @@ class SaleOrder(models.Model):
             order_lines = order.sudo().pos_order_line_ids.filtered(lambda pol: pol.sale_order_line_id.is_downpayment)
             pos_lines = order_lines | order_lines.refund_orderline_ids
             order_amount = sum(pos_lines.filtered(
-                lambda pol: pol.order_id.state in ['paid', 'done', 'invoiced']
+                lambda pol: pol.order_id.state in ['paid', 'done']
             ).mapped(lambda line: line.price_subtotal_incl * line.qty))
             order.amount_invoiced += order_amount
 
