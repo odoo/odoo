@@ -530,12 +530,12 @@ class TestMrpAccountWorkorder(TestBomPriceOperationCommon):
         self.assertEqual(len(wip_entries1.line_ids), 6, "Should be 3 lines per journal entry: 1 for 'Component Value', 1 for '(WO) overhead', 1 for WIP")
         total_component_price = sum(m.product_qty * m.product_id.standard_price for m in mo.move_raw_ids)
         self.assertRecordValues(wip_entries1.line_ids, [
-            {'account_id': self.account_stock_valuation.id, 'debit': total_component_price, 'credit': 0.0},
-            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 100.0, 'credit': 0.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 100.0 + total_component_price},
-            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': total_component_price},
-            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 100.0},
-            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 100.0 + total_component_price, 'credit': 0.0},
+            {'account_id': self.account_stock_valuation.id, 'debit': total_component_price, 'credit': 0.0, 'name': f"WIP - Component Value - {mo.name}"},
+            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 100.0, 'credit': 0.0, 'name': f"WIP - Overhead - {mo.name}"},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 0.0, 'credit': 100.0 + total_component_price, 'name': f"Manufacturing WIP - {mo.name}"},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': total_component_price, 'name': f"WIP - Component Value - {mo.name}"},
+            {'account_id': self.env.company.account_production_wip_overhead_account_id.id, 'debit': 0.0, 'credit': 100.0, 'name': f"WIP - Overhead - {mo.name}"},
+            {'account_id': self.env.company.account_production_wip_account_id.id, 'debit': 100.0 + total_component_price, 'credit': 0.0, 'name': f"Manufacturing WIP - {mo.name}"},
         ])
 
         # Multi-records case
