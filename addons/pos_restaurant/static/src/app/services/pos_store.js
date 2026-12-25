@@ -540,10 +540,7 @@ patch(PosStore.prototype, {
     },
     getDefaultSearchDetails() {
         if (this.config.module_pos_restaurant) {
-            return {
-                fieldName: "REFERENCE",
-                searchTerm: "",
-            };
+            return [{ fieldName: "REFERENCE", searchTerm: "" }];
         }
         return super.getDefaultSearchDetails();
     },

@@ -131,10 +131,6 @@ export class PosStore extends WithLazyGetterTrap {
 
         this.loadingOrderState = false; // used to prevent orders fetched to be put in the update set during the reactive change
         this.screenState = {
-            ticketScreen: {
-                offsetByDomain: {},
-                totalCount: 0,
-            },
             partnerList: {
                 offsetBySearch: {},
             },
@@ -1087,10 +1083,7 @@ export class PosStore extends WithLazyGetterTrap {
             field = "PARTNER";
             term = this.getOrder().getPartner().name;
         }
-        return {
-            fieldName: field,
-            searchTerm: term,
-        };
+        return [{ fieldName: field, searchTerm: term }];
     }
 
     async setDiscountFromUI(line, val) {
@@ -2330,11 +2323,11 @@ export class PosStore extends WithLazyGetterTrap {
     openFinalizedOrders() {
         const order = this.getOrder();
         const partner = order.getPartner();
-        const searchDetails = partner ? { fieldName: "PARTNER", searchTerm: partner.name } : {};
+        const searches = partner ? [{ fieldName: "PARTNER", searchTerm: partner.name }] : [];
         return this.navigate("TicketScreen", {
             stateOverride: {
                 filter: "SYNCED",
-                search: searchDetails,
+                search: searches,
                 destinationOrder: order,
             },
         });
