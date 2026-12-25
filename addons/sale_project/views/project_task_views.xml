@@ -175,6 +175,9 @@
                 </div>
                 <field name="sale_order_state" invisible="1"/> <!-- drives invisible of the oi text -->
             </xpath>
+            <xpath expr="//group[@name='analytic']" position="after">
+                <field name="account_id" invisible="1" groups="!analytic.group_analytic_accounting"/> <!-- saves the account set by the sales order onchange, TODO: remove once task-6708386 is merged -->
+            </xpath>
         </field>
     </record>
 
