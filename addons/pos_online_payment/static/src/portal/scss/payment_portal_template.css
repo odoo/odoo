@@ -10,6 +10,23 @@
     }
 }
 
+@keyframes o_pos_progress_slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+@keyframes draw-circle {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes draw-line {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
 .pos_payment_status {
     .skip-link {
         visibility: hidden;
@@ -48,11 +65,6 @@
         font-variant-numeric: tabular-nums;
     }
 
-    @keyframes o_pos_progress_slide {
-        from { transform: translateX(-100%); }
-        to { transform: translateX(250%); }
-    }
-    
     @media (prefers-reduced-motion: reduce) {
         .o_pos_progress_bar {
             width: 100%;
@@ -83,12 +95,6 @@
             animation: draw-circle 1.2s forwards cubic-bezier(0.5, 0, 0.5, 1);
         }
 
-        @keyframes draw-circle {
-            to {
-                stroke-dashoffset: 0;
-            }
-        }
-
         /* --- Lines */
         .icon-line {
             fill: none;
@@ -102,12 +108,6 @@
 
             animation: draw-line 0.6s forwards ease-out;
             animation-delay: 0.3s;
-        }
-
-        @keyframes draw-line {
-            to {
-                stroke-dashoffset: 0;
-            }
         }
     }
 
