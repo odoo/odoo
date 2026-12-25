@@ -22,11 +22,12 @@ export class ProductCategoriesMenu extends Interaction {
         if (!columnEls.length) {
             return;
         }
+        const columnElByCategoryId = new Map(
+            columnEls.map((el) => [parseInt(el.dataset.parentCategoryId), el])
+        );
         let nextColumnEl = null;
         for (const categoryId of topCategoryIds.toReversed()) {
-            let columnEl = columnEls.find(
-                (el) => parseInt(el.dataset.parentCategoryId) === categoryId
-            );
+            let columnEl = columnElByCategoryId.get(categoryId);
             if (!columnEl) {
                 columnEl = this.createColumn(categoryId, columnEls[0]);
                 this.insert(

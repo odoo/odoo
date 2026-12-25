@@ -20,7 +20,7 @@ export class ProductCategoriesOptionPlugin extends Plugin {
             },
             excludeAncestor: ".s_product_categories",
         },
-        clean_for_save_processors: this.removeColumn.bind(this),
+        clean_for_save_processors: this.cleanForSave.bind(this),
     };
 
     getCategories() {
@@ -33,7 +33,7 @@ export class ProductCategoriesOptionPlugin extends Plugin {
     }
 
     /** Empty the columns in the saved content, as they are rendered when the page loads */
-    removeColumn(root) {
+    cleanForSave(root) {
         for (const snippetEl of selectElements(root, ".s_product_categories")) {
             snippetEl.replaceChildren();
         }
