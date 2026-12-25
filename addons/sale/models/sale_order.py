@@ -1198,7 +1198,27 @@ class SaleOrder(models.Model):
             for line in self.order_line
         ):
             return _("A line on these orders missing a product, you cannot confirm it.")
+        if self._has_outdated_combo():
+            return _(
+                "Some combo products in this order were modified. Please remove them and add them"
+                " again."
+            )
+        return False
 
+    def _has_outdated_combo(self):
+        """ Return whether a combo line of this order no longer matches its combo product, i.e. a
+        combo was added to or removed from the combo product, or a combo item was removed or changed.
+        """
+        self.ensure_one()
+        for combo_line in self.order_line.filtered(lambda line: line.product_type == 'combo'):
+            combos = combo_line.product_template_id.combo_ids
+            combo_item_lines = combo_line._get_linked_lines().filtered('combo_item_id')
+            if (
+                len(combo_item_lines) != len(combos)
+                or combo_item_lines.combo_item_id.combo_id != combos
+                or any(line.combo_item_id.product_id != line.product_id for line in combo_item_lines)
+            ):
+                return True
         return False
 
     def _prepare_confirmation_values(self):
