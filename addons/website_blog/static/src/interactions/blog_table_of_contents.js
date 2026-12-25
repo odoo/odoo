@@ -95,7 +95,8 @@ export class BlogTableOfContents extends Interaction {
             const linkEl = document.createElement("a");
             linkEl.href = `#${headingEl.id}`;
             linkEl.textContent = headingEl.textContent.trim();
-            linkEl.className = `list-group-item list-group-item-action o_wblog_toc_link o_wblog_toc_link_${level} bg-transparent border-0 position-relative small py-2 pe-0`;
+            linkEl.className = `list-group-item list-group-item-action o_wblog_toc_link bg-transparent border-0 position-relative small py-2 pe-0`;
+            linkEl.style.setProperty("--BlogToc-level", level);
             linkEl.classList.add("o_not_editable");
             linkEl.setAttribute("contenteditable", "false");
 

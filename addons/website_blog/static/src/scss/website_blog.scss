@@ -163,15 +163,11 @@
     .o_wblog_toc {
         .o_wblog_toc_nav .list-group {
             .o_wblog_toc_link {
+                padding-left: calc(var(--o-bs-spacer-3) * (0.75 + var(--BlogToc-level)));
+
                 &:focus-visible {
                     --o-forced-colors-active-outline-offset: -2px;
                     --o-focus-ring: var(--o-focus-ring-inset);
-                }
-
-                @for $i from 0 through 5 {
-                    &.o_wblog_toc_link_#{$i} {
-                        padding-left: $spacer * (0.75 + $i);
-                    }
                 }
 
                 /* Prevent long titles from making the sidebar scroll. */
