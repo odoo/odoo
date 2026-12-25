@@ -1725,6 +1725,129 @@
         <field name="country_id" ref="base.sk"/>
     </record>
 
+<!-- SN : Senegal -->
+    <!-- Overtime and work on a paid public holiday are encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.sn_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_overtime_140" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_overtime_160" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_overtime_200" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Annual leave: 2 working days (Monday to Saturday) per month of service, more with the seniority and for the mothers
+         (Labour Code of 2026, art. 249; national collective agreement of 2019, art. 70) -->
+    <record id="hr_work_entry.sn_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">half_day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Sick leave on a medical certificate, paid by the employer: per calendar year, 1 month on full pay and 3 months on half
+         pay below 1 year of service, 1 and 4 months up to 5 years, 2 and 5 months beyond (national collective agreement of
+         2019, art. 87) -->
+    <record id="hr_work_entry.sn_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_sn_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Work accident: daily allowance of the CSS from the day after the accident (Social Security Code of 2026, art. 137) -->
+    <record id="hr_work_entry.l10n_sn_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Maternity leave: 18 weeks since 19 September 2026, 14 before, paid by the CSS (Labour Code of 2026, art. 277) -->
+    <record id="hr_work_entry.l10n_sn_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Family events: on full pay, at most 15 days a year (national collective agreement of 2019, art. 27) -->
+    <record id="hr_work_entry.l10n_sn_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Technical unemployment: at most 1 year, at least 50% of the average gross pay of the last 2 months worked (Labour Code of
+         2026, art. 118 to 126) -->
+    <record id="hr_work_entry.l10n_sn_work_entry_type_technical_unemployment" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
+    <!-- Time off granted hour for hour to the monthly-paid employees working on a public holiday not paid double (national
+         collective agreement of 2019, art. 26) -->
+    <record id="hr_work_entry.sn_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.sn"/>
+    </record>
+
 <!-- PL : Poland -->
     <record id="hr_work_entry.l10n_pl_work_entry_type_sick_leave" model="hr.work.entry.type">
         <field name="requires_allocation" eval="False"/>
