@@ -1741,6 +1741,194 @@
         <field name="country_id" ref="base.bd"/>
     </record>
 
+<!-- CD : Democratic Republic of the Congo -->
+    <record id="cd_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">0</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <record id="cd_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="color">2</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <!-- Hours above 45 a week: the first 6 of the week at 130%, the next ones at 160%, 200% on the weekly rest day (Order No. 68/11 of 17 May 1968,
+         art. 21) -->
+    <record id="cd_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime 130%</field>
+        <field name="color">4</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">1.3</field>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_overtime_160" model="hr.work.entry.type">
+        <field name="name">Overtime 160%</field>
+        <field name="color">4</field>
+        <field name="display_code">O16</field>
+        <field name="code">CDOT160</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">1.6</field>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_overtime_200" model="hr.work.entry.type">
+        <field name="name">Overtime 200% (Rest Day or Public Holiday)</field>
+        <field name="color">4</field>
+        <field name="display_code">O20</field>
+        <field name="code">CDOT200</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">2.0</field>
+    </record>
+
+    <!-- Hours of the schedule worked on a public holiday: paid once more on top of the salary (national collective agreement of 2006, art. 23) -->
+    <record id="l10n_cd_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="name">Public Holiday Work (+100%)</field>
+        <field name="color">4</field>
+        <field name="display_code">WPH</field>
+        <field name="code">CDOT100</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">1.0</field>
+    </record>
+
+    <!-- Premium only, on top of the ordinary hours or of the overtime, from 19:00 to 05:00 (Order No. 68/14 of 17 May 1968, art. 4 to 7) -->
+    <record id="l10n_cd_work_entry_type_night_10" model="hr.work.entry.type">
+        <field name="name">Night Premium +10% (Night Job)</field>
+        <field name="color">4</field>
+        <field name="display_code">N10</field>
+        <field name="code">CDNIGHT10</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">0.1</field>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_night_25" model="hr.work.entry.type">
+        <field name="name">Night Premium +25% (Company Working in Shifts)</field>
+        <field name="color">4</field>
+        <field name="display_code">N25</field>
+        <field name="code">CDNIGHT25</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">0.25</field>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_night_30" model="hr.work.entry.type">
+        <field name="name">Night Premium +30% (Other Cases)</field>
+        <field name="color">4</field>
+        <field name="display_code">N30</field>
+        <field name="code">CDNIGHT30</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">0.3</field>
+    </record>
+
+    <record id="cd_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="cd_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="color">3</field>
+        <field name="display_code">PH</field>
+        <field name="code">006.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <record id="cd_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Rest</field>
+        <field name="color">3</field>
+        <field name="display_code">CR</field>
+        <field name="code">LEAVE105</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <record id="cd_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Other Paid Leave</field>
+        <field name="color">3</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <record id="cd_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Annual Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">AL</field>
+        <field name="code">016.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <!-- Two thirds of the pay, by the employer, for the sickness, the work accidents and the maternity (Labour Code, art. 105, 106 and 130) -->
+    <record id="cd_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Two Thirds)</field>
+        <field name="color">5</field>
+        <field name="display_code">SL</field>
+        <field name="code">013.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate" eval="2/3"/>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="name">Work Accident (Two Thirds)</field>
+        <field name="color">5</field>
+        <field name="display_code">WA</field>
+        <field name="code">CDLEAVE102</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate" eval="2/3"/>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="name">Maternity Leave (Two Thirds)</field>
+        <field name="color">5</field>
+        <field name="display_code">ML</field>
+        <field name="code">CDLEAVE110</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate" eval="2/3"/>
+    </record>
+
+    <record id="l10n_cd_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="name">Family Event Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">FE</field>
+        <field name="code">CDLEAVE120</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+    </record>
+
+    <record id="cd_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Leave without pay</field>
+        <field name="color">5</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.cd"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
 <!-- CH : Switzerland -->
     <record id="ch_work_entry_type_attendance" model="hr.work.entry.type">
         <field name="name">Work</field>
