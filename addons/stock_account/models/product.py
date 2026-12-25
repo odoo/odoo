@@ -179,9 +179,11 @@ class ProductProduct(models.Model):
             std_price_by_company_id[company.id] = std_price_by_product_id
             total_value_by_company_id[company.id] = total_value_by_product_id
 
+        valuation_context = self._with_valuation_context().env.context
         for product in self:
+            valued_qty = product.with_context(valuation_context).qty_available
             product.total_value = sum(c.currency_id._convert(total_value_by_company_id[c.id].get(product.id, 0), self.env.company.currency_id) for c in self.env.companies)
-            product.avg_cost = product.total_value / product._with_valuation_context().qty_available if product._with_valuation_context().qty_available else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
+            product.avg_cost = product.total_value / valued_qty if valued_qty else std_price_by_company_id[self.env.company.id].get(product.id, product.standard_price)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -531,6 +533,7 @@ class ProductProduct(models.Model):
             if lot:
                 lot = lot.with_context(to_date=at_date)
         qty_by_product = {p: (lot.product_qty if lot else p.qty_available) for p in products}
+        product_value_by_product = self._get_last_product_value(date=at_date, lot=lot)
         for product in products:
             quantity = qty_by_product.get(product, 0)
             std_price = lot.standard_price if lot else product.standard_price
@@ -545,7 +548,7 @@ class ProductProduct(models.Model):
                 continue
 
             fifo_stack, qty_on_first_move = product._get_fifo_stack(lot=lot, at_date=at_date)
-            product_value = self._get_last_product_value(date=at_date, lot=lot).get(self)
+            product_value = product_value_by_product.get(product)
             value = 0
             for index, move in enumerate(fifo_stack):
                 # There is a price change after this move. The remaining quantity will be valued with the new price
@@ -732,7 +735,10 @@ class ProductProduct(models.Model):
 
         # Arbitrary limit as we can't guess how many moves correspond to the qty_available, but avoid fetching all moves at the same time.
         initial_limit = 100
-        moves = self.env['stock.move'].search(moves_domain, order='date desc, id desc', limit=initial_limit)
+        moves_fnames = ['date', 'state', 'is_in', 'is_out', 'value', 'move_line_ids']
+        move_lines_fnames = ['company_id', 'location_id', 'location_dest_id', 'lot_id', 'owner_id', 'picked', 'quantity_product_uom']
+        moves = self.env['stock.move'].search_fetch(moves_domain, moves_fnames, order='date desc, id desc', limit=initial_limit)
+        moves.move_line_ids.fetch(move_lines_fnames)
 
         remaining_qty_on_first_stack_move = 0
         current_offset = 0
@@ -747,7 +753,8 @@ class ProductProduct(models.Model):
             if self.uom_id.compare(remaining_size, 0) > 0 and not moves:
                 # We need to fetch more moves
                 current_offset += 1
-                moves = self.env['stock.move'].search(moves_domain, order='date desc, id desc', offset=current_offset * initial_limit, limit=initial_limit)
+                moves = self.env['stock.move'].search_fetch(moves_domain, moves_fnames, order='date desc, id desc', offset=current_offset * initial_limit, limit=initial_limit)
+                moves.move_line_ids.fetch(move_lines_fnames)
         fifo_stack.reverse()
         return fifo_stack, remaining_qty_on_first_stack_move
 
@@ -766,8 +773,9 @@ class ProductProduct(models.Model):
             if cost_method == 'standard':
                 continue
             if cost_method == 'fifo':
+                valuation_context = products._with_valuation_context().env.context
                 for product in products:
-                    qty_available = product._with_valuation_context().qty_available
+                    qty_available = product.with_context(valuation_context).qty_available
                     if product.uom_id.compare(qty_available, 0) > 0:
                         product.sudo().standard_price = product.total_value / qty_available
                     elif last_in := product._get_last_in():
