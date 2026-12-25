@@ -164,15 +164,15 @@
         .o_wblog_toc_nav .list-group {
             .o_wblog_toc_link {
                 padding-left: calc(var(--o-bs-spacer-3) * (0.75 + var(--BlogToc-level)));
+                /* Prevent long titles from making the sidebar scroll. */
+                overflow-x: hidden;
+                text-overflow: ellipsis;
 
                 &:focus-visible {
                     --o-forced-colors-active-outline-offset: -2px;
                     --o-focus-ring: var(--o-focus-ring-inset);
                 }
 
-                /* Prevent long titles from making the sidebar scroll. */
-                overflow-x: hidden;
-                text-overflow: ellipsis;
             }
 
             @media (min-width: 992px) {
@@ -206,8 +206,10 @@
                             width: calc(var(--o-bs-border-width) * 2);
                             background-color: var(--primary);
                             transition: background-color 0.2s;
+                        }
 
-                            @media (forced-colors: active) {
+                        @media (forced-colors: active) {
+                            &::before {
                                 background-color: Highlight;
                             }
                         }
