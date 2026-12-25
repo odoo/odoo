@@ -52,19 +52,19 @@
 </t>
 
 <t t-name="hr_attendance.PublicKiosksSettingScreen">
-    <div class="align-self-center" t-att-class="{'h2 mt-5': !this.ui.isSmall, 'my-3 text-center h5': this.ui.isSmall}">
+    <div class="align-self-center" t-att-class="{'h2 mt-5': !this.ui.isSmall(), 'my-3 text-center h5': this.ui.isSmall()}">
         Choose how to record attendances
     </div>
-    <div class="o_hr_kiosk_mode_main d-flex m-auto" t-att-class="{'gap-5': !this.ui.isSmall, 'gap-3 flex-column': this.ui.isSmall}">
-        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall ? 'max-width: min-content;' : ''">
+    <div class="o_hr_kiosk_mode_main d-flex m-auto" t-att-class="{'gap-5': !this.ui.isSmall(), 'gap-3 flex-column': this.ui.isSmall()}">
+        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall() ? 'max-width: min-content;' : ''">
             <button
                 t-on-click="() => this.setSetting('manual')"
                 class="btn btn-light"
                 t-att-class="{
-                    'd-flex flex-row rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall,
-                    'btn-lg rounded-3': !this.ui.isSmall
+                    'd-flex flex-row rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall(),
+                    'btn-lg rounded-3': !this.ui.isSmall()
                 }">
-                <t t-if="this.ui.isSmall">
+                <t t-if="this.ui.isSmall()">
                     <img src="/hr_attendance/static/img/tablet-pin.svg" alt="Manual Attendance" width="40%"/>
                     <h6 class="m-0">Manually (optional PIN)</h6>
                 </t>
@@ -72,20 +72,20 @@
                     <img src="/hr_attendance/static/img/tablet-pin.svg" height="170px" alt="Manual Attendance"/>
                 </t>
             </button>
-            <t t-if="!this.ui.isSmall">
+            <t t-if="!this.ui.isSmall()">
                 <h5 class="m-0">Select on Tablet</h5>
                 <em>with optional PIN code</em>
             </t>
         </div>
-        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall ? 'max-width: min-content;' : ''">
+        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall() ? 'max-width: min-content;' : ''">
             <button
                 t-on-click="() => this.setSetting('barcode')"
                 class="btn btn-light"
                 t-att-class="{
-                    'flex-row d-flex rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall,
-                    'btn-lg rounded-3': !this.ui.isSmall
+                    'flex-row d-flex rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall(),
+                    'btn-lg rounded-3': !this.ui.isSmall()
                 }">
-                <t t-if="this.ui.isSmall">
+                <t t-if="this.ui.isSmall()">
                     <img src="/hr_attendance/static/img/tablet-cam.svg" alt="Attendance with barcode" width="40%"/>
                     <h6 class="m-0">Badge with Barcode</h6>
                 </t>
@@ -93,19 +93,19 @@
                     <img src="/hr_attendance/static/img/tablet-cam.svg" height="170px" alt="Attendance with barcode"/>
                 </t>
             </button>
-            <t t-if="!this.ui.isSmall">
+            <t t-if="!this.ui.isSmall()">
                 <h5 class="m-0 w-75">Badge with Barcode on Tablet</h5>
             </t>
         </div>
-        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall ? 'max-width: min-content;' : ''">
+        <div class="d-flex flex-column align-items-center text-center gap-2" t-att-style="!this.ui.isSmall() ? 'max-width: min-content;' : ''">
             <button
                 t-on-click="() => this.setSetting('barcode_manual')"
                 class="btn btn-light"
                 t-att-class="{
-                    'flex-row d-flex rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall,
-                    'btn-lg rounded-3': !this.ui.isSmall
+                    'flex-row d-flex rounded-2 ps-2 align-items-center gap-2' : this.ui.isSmall(),
+                    'btn-lg rounded-3': !this.ui.isSmall()
                 }">
-                <t t-if="this.ui.isSmall">
+                <t t-if="this.ui.isSmall()">
                     <img src="/hr_attendance/static/img/tablet-rfid.svg" alt="Manual Attendance or with barcode" width="40%"/>
                     <h6 class="m-0">RFID Token with reader</h6>
                 </t>
@@ -114,7 +114,7 @@
                     alt="Manual Attendance or with barcode"/>
                 </t>
             </button>
-            <t t-if="!this.ui.isSmall">
+            <t t-if="!this.ui.isSmall()">
                 <h5 class="m-0 w-75">RFID Token with reader on tablet</h5>
             </t>
         </div>
