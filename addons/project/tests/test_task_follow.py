@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from unittest.mock import patch
+
 from odoo.tests import tagged
 
 from .test_project_base import TestProjectCommon
@@ -67,3 +69,14 @@ class TestTaskFollow(TestProjectCommon):
         wizard.action_schedule_activities()
         self.assertIn(self.user_projectuser.partner_id, self.task_1.message_partner_ids)
         self.assertIn(self.user_projectuser.partner_id, self.task_2.message_partner_ids)
+
+    def test_project_unfollow_unsubscribe_tasks(self):
+        """ Unfollowing a project unsubscribes the partner from its tasks without
+        computing `message_partner_ids` for every task of the project. """
+        partner = self.user_projectuser.partner_id
+        Task = self.registry['project.task']
+        with patch.object(Task, '_compute_message_partner_ids', autospec=True, side_effect=Task._compute_message_partner_ids) as compute:
+            self.env.invalidate_all()
+            self.project_pigs.with_user(self.user_projectuser).message_unsubscribe(partner_ids=partner.ids)
+        compute.assert_not_called()
+        self.assertNotIn(partner, self.task_1.message_partner_ids)
