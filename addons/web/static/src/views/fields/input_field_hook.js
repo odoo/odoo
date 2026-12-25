@@ -143,7 +143,15 @@ export function useInputField(params) {
         // so we can't only rely on the validity to keep the (invalid) value typed by the user.
         const isInvalid = props.record.isFieldInvalid(fieldName);
         if (!isDirty && (!isInvalid || modelValueChanged)) {
+            const isFullySelected =
+                el === el.ownerDocument.activeElement &&
+                (el.selectionStart === null ||
+                    (el.selectionStart === 0 && el.selectionEnd === el.value.length));
+            const hasValueChanged = el.value !== String(value);
             el.value = value;
+            if (isFullySelected && hasValueChanged) {
+                el.select();
+            }
             lastSetValue = el.value;
         }
     };
