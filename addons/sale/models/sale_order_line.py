@@ -1510,6 +1510,7 @@ class SaleOrderLine(models.Model):
         "price_unit",
         "discount",
         "tax_ids",
+        "document_tax_mode",
     )
     def _compute_untaxed_amount_to_invoice(self):
         """Total of remaining amount to invoice on the sale order line (taxes excl.) as
@@ -1535,7 +1536,8 @@ class SaleOrderLine(models.Model):
                 )
                 price_reduce = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
                 price_subtotal = price_reduce * uom_qty_to_consider
-                if len(line.tax_ids.filtered(lambda tax: tax.price_include)) > 0:
+                document_tax_mode = line.order_id.document_tax_mode
+                if any(tax._is_price_included(document_tax_mode) for tax in line.tax_ids):
                     # As included taxes are not excluded from the computed subtotal, `compute_all()`
                     # method has to be called to retrieve the subtotal without them.
                     # `price_reduce_taxexcl` cannot be used as it is computed from `price_subtotal`.
@@ -1545,6 +1547,7 @@ class SaleOrderLine(models.Model):
                         quantity=uom_qty_to_consider,
                         product=line.product_id,
                         partner=line.order_id.partner_shipping_id,
+                        document_tax_mode=document_tax_mode,
                     )["total_excluded"]
                 inv_lines = line._get_invoice_lines()
                 if any(inv_lines.mapped(lambda invl: invl.discount != line.discount)):
