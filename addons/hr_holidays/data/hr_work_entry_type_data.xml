@@ -1059,6 +1059,93 @@
         <field name="country_id" ref="base.ge"/>
     </record>
 
+<!-- GH : Ghana -->
+    <!-- Overtime is encoded by HR, not requested by the employees. The law sets no rate: 150% on working days and 200% on rest
+         days and public holidays are the usual rates of the collective agreements (Labour Act 2003, s. 35) -->
+    <record id="hr_work_entry.gh_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_gh_work_entry_type_overtime_200" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <record id="hr_work_entry.gh_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- Family events, study, other absences paid by the contract or the collective agreement: no statutory right -->
+    <record id="hr_work_entry.gh_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- Sick leave: the law sets neither a duration nor a rate, the pay comes from the contract or the collective agreement -->
+    <record id="hr_work_entry.gh_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- Sick leave at half pay of the collective agreements, and interdiction during an inquiry, at least 50% of the salary
+         (Labour Regulations 2007, reg. 8) -->
+    <record id="hr_work_entry.l10n_gh_work_entry_type_half_pay_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- Annual leave: at least 15 working days a year with full pay, the public holidays left out (Labour Act 2003, s. 20 and 22) -->
+    <record id="hr_work_entry.gh_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- No loss of earnings during the treatment, paid by the employer (Workmen's Compensation Act 1987, s. 2) -->
+    <record id="hr_work_entry.l10n_gh_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <!-- Maternity leave: at least 12 weeks, 14 for an abnormal confinement or several children, paid by the employer (Labour
+         Act 2003, s. 57) -->
+    <record id="hr_work_entry.l10n_gh_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
+    <record id="hr_work_entry.gh_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.gh"/>
+    </record>
+
 <!-- HK : Hong Kong -->
     <record id="hr_work_entry.l10n_hk_work_entry_type_annual_leave" model="hr.work.entry.type">
         <field name="requires_allocation">True</field>
