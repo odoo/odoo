@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
 from unittest.mock import PropertyMock, patch
 
 from lxml import html
@@ -325,6 +326,15 @@ class TestPage(common.TransactionCase):
         websites.write({'cookies_bar': False})
         self.assertFalse(self.env['website.page'].search(domain))
         self.assertFalse(websites.cookie_policy_id)
+
+    def test_new_page_menu_uses_page_title(self):
+        website = self.env.ref('base.default_website')
+        result = website.new_page('my-new+page', add_menu=True, page_title='Contact Us')
+        page = self.env['website.page'].browse(result['page_id'])
+        menu = self.env['website.menu'].browse(result['menu_id'])
+        self.assertEqual(page.url, '/my-new-page')
+        self.assertEqual(page.name, 'Contact Us')
+        self.assertEqual(menu.name, 'Contact Us')
 
 
 @tagged('-at_install', 'post_install')
@@ -1029,6 +1039,23 @@ class TestNewPage(common.TransactionCase):
                     menu.page_id,
                     f"Menu '{menu.name}' was not linked to the created page."
                 )
+
+    def test_pagenew_reuses_menu_of_slugified_url(self):
+        website = self.env.ref('base.default_website')
+        menu = self.env['website.menu'].create({
+            'name': 'Old Name',
+            'url': '/new-name',
+            'website_id': website.id,
+        })
+        with MockRequest(self.env, website=website):
+            response = Website().pagenew(path='New Name', add_menu=True, page_title='New Name')
+        result = json.loads(response.get_data())
+
+        self.assertEqual(result['url'], '/new-name')
+        self.assertEqual(result['linked_menu_names'], ['Old Name'])
+        self.assertEqual(menu.page_id.url, '/new-name')
+        self.assertEqual(menu.name, 'Old Name', "An existing menu keeps its name.")
+        self.assertEqual(self.env['website.menu'].search_count([('url', '=', '/new-name')]), 1)
 
 
 class TestUrlDependencies(TransactionCaseWithUserDemo):
