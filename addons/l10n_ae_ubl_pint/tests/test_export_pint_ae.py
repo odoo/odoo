@@ -515,3 +515,22 @@ class TestExportPintAe(TestUblCiiCommon):
         invoice = self._create_final_invoice(sale_order, post=True)
         self._generate_invoice_ubl_file(invoice)
         self._assert_invoice_ubl_file(invoice, 'global_discount')
+
+    def test_export_final_invoice_after_down_payment(self):
+        """ MoF guidelines, Appendix 5, example 2: a final invoice covers its remaining balance, the down payment
+        an allowance of the lines of its taxes instead of a negative line.
+        """
+        self.ensure_installed('sale')
+        self.env.user.groups_id |= self.env.ref('sales_team.group_sale_salesman')
+        sale_order = self._create_sale_order(
+            partner_id=self.partner_ae.id,
+            order_line=[
+                self._prepare_order_line(product_id=self.product_a, product_uom_qty=2, price_unit=3000.0, tax_id=self.tax_sale_a),
+                self._prepare_order_line(product_id=self.product_service, price_unit=4000.0, tax_id=self.tax_zero_rated),
+            ],
+        )
+        self._create_down_payment_invoice(sale_order, 'percent', 30, post=True)
+        invoice = self._create_final_invoice(sale_order, post=True)
+        self.assertRecordValues(invoice, [{'amount_untaxed': 7000.0, 'amount_tax': 210.0, 'amount_total': 7210.0}])
+        self._generate_invoice_ubl_file(invoice)
+        self._assert_invoice_ubl_file(invoice, 'final_invoice_after_down_payment')
