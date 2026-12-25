@@ -73,6 +73,7 @@ class MrpBom(models.Model):
     possible_product_template_attribute_value_ids = fields.Many2many(
         'product.template.attribute.value',
         compute='_compute_possible_product_template_attribute_value_ids')
+    show_apply_on_variants = fields.Boolean(compute='_compute_show_apply_on_variants')
     allow_operation_dependencies = fields.Boolean('Custom Operation Dependencies',
         help="Select to customize operation dependencies. When checked, operations will be in parallel by default.",
     )
@@ -104,6 +105,11 @@ class MrpBom(models.Model):
     def _compute_possible_product_template_attribute_value_ids(self):
         for bom in self:
             bom.possible_product_template_attribute_value_ids = bom.product_tmpl_id.valid_product_template_attribute_line_ids.product_template_value_ids._only_active()
+
+    @api.depends('product_id', 'possible_product_template_attribute_value_ids')
+    def _compute_show_apply_on_variants(self):
+        for bom in self:
+            bom.show_apply_on_variants = not bom.product_id and len(bom.possible_product_template_attribute_value_ids) > 1
 
     @api.depends('bom_line_ids')
     def _compute_component_count(self):
@@ -197,8 +203,6 @@ class MrpBom(models.Model):
     def _check_bom_lines(self):
         for bom in self:
             apply_variants = bom.bom_line_ids.bom_product_template_attribute_value_ids | bom.operation_ids.bom_product_template_attribute_value_ids | bom.byproduct_ids.bom_product_template_attribute_value_ids
-            if bom.product_id and apply_variants:
-                raise ValidationError(_("You cannot use the 'Apply on Variant' functionality and simultaneously create a BoM for a specific variant."))
             for ptav in apply_variants:
                 if ptav.product_tmpl_id != bom.product_tmpl_id:
                     raise ValidationError(_(
@@ -220,6 +224,16 @@ class MrpBom(models.Model):
                 total_variant_cost_share = sum(bom.byproduct_ids.filtered(lambda bp: not bp._skip_byproduct_line(product) and not bp.uom_id.is_zero(bp.product_qty)).mapped('cost_share'))
                 if float_compare(total_variant_cost_share, 100, precision_digits=2) > 0:
                     raise ValidationError(_("The total cost share for a BoM's by-products cannot exceed 100."))
+
+    @api.constrains('product_id', 'bom_line_ids', 'byproduct_ids', 'operation_ids')
+    def _check_apply_on_variants(self):
+        for bom in self:
+            if bom.product_id and (
+                bom.bom_line_ids.bom_product_template_attribute_value_ids
+                or bom.byproduct_ids.bom_product_template_attribute_value_ids
+                or bom.operation_ids.bom_product_template_attribute_value_ids
+            ):
+                raise ValidationError(_("You cannot use the 'Apply on Variant' functionality and simultaneously create a BoM for a specific variant."))
 
     @api.onchange('bom_line_ids', 'product_qty', 'product_id', 'product_tmpl_id')
     def onchange_bom_structure(self):
@@ -830,6 +844,10 @@ class MrpBomLine(models.Model):
             child_lines = line.child_bom_id.bom_line_ids.filtered(lambda child: not child._skip_bom_line(line.product_id))
             line.child_line_ids = child_lines.ids or False
 
+    @api.constrains('bom_id', 'bom_product_template_attribute_value_ids')
+    def _check_bom_apply_on_variants(self):
+        self.bom_id._check_apply_on_variants()
+
     @api.constrains('bom_product_template_attribute_value_ids')
     def _check_bom_product_template_attribute_value_ids(self):
         errors = defaultdict(set)
@@ -976,6 +994,10 @@ class MrpBomByproduct(models.Model):
         """ Changes UoM if product_id changes. """
         for record in self:
             record.uom_id = record.product_id.uom_id.id
+
+    @api.constrains('bom_id', 'bom_product_template_attribute_value_ids')
+    def _check_bom_apply_on_variants(self):
+        self.bom_id._check_apply_on_variants()
 
     def _skip_byproduct_line(self, product, never_attribute_values=False):
         """ Control if a byproduct line should be produced, can be inherited to add
