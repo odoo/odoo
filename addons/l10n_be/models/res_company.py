@@ -26,32 +26,43 @@ class ResCompany(models.Model):
 
     def _inverse_vat_disabled(self):
         super()._inverse_vat_disabled()
+
         for company in self.filtered(lambda c: c.vat_disabled_available and c.account_fiscal_country_id.code == 'BE' and c.chart_template):
+            if tax_report_629 := self.env.ref('l10n_be.tax_report_special_declaration', raise_if_not_found=False):
+                tax_report_629.with_company(company).active_selection = str(company.vat_disabled)
             ChartTemplate = company.env['account.chart.template'].with_company(company)
             chart_template_data = ChartTemplate._get_chart_template_data(company.chart_template)
 
             no_subject_to_vat_fp = _get_or_create_chart_template_record(company, 'account.fiscal.position', 'fiscal_position_template_7', chart_template_data)
+            special_declaration_fp = _get_or_create_chart_template_record(company, 'account.fiscal.position', 'fiscal_position_template_8', chart_template_data)
+            fps_to_keep = no_subject_to_vat_fp | special_declaration_fp
             fps_to_toggle = self.env['account.fiscal.position'].with_context(active_test=False).search([
                 ('company_id', '=', company.id),
-                *([('id', '!=', no_subject_to_vat_fp.id)] if no_subject_to_vat_fp else []),
+                *([('id', 'not in', fps_to_keep.ids)] if fps_to_keep else []),
             ])
             fps_to_toggle.active = not company.vat_disabled
-            if no_subject_to_vat_fp:
-                no_subject_to_vat_fp.active = company.vat_disabled
-                no_subject_to_vat_fp.tax_ids.active = company.vat_disabled
+            fps_to_keep.active = company.vat_disabled
+            fps_to_keep.tax_ids.active = company.vat_disabled
 
             company_data = chart_template_data['res.company'][company.id]
+            vat_disabled_taxes_xmlid = (
+                'attn_VAT-IN-21-ND', 'attn_VAT-IN-12-ND', 'attn_VAT-IN-06-ND', 'attn_VAT-IN-00-ND', 'attn_VAT-IN-21-RC',
+                'attn_VAT-IN-12-RC', 'attn_VAT-IN-06-RC', 'attn_VAT-IN-00-RC', 'attn_VAT-IN-S72-21-RC',
+                'attn_VAT-IN-S72-06-RC', 'attn_VAT-IN-S73-21-RC', 'attn_VAT-IN-S73-12-RC', 'attn_VAT-IN-S73-06-RC',
+                'attn_VAT-IN-S76-21-RC', 'attn_VAT-IN-S76-12-RC', 'attn_VAT-IN-S76-06-RC', 'attn_VAT-IN-21-S-RC',
+                'attn_VAT-IN-12-S-RC', 'attn_VAT-IN-06-S-RC', 'attn_VAT-IN-00-S-RC',
+            )
             default_purchase_tax = _get_or_create_chart_template_record(company, 'account.tax', company_data['account_purchase_tax_id'], chart_template_data)
             vat_disabled_purchase_21 = _get_or_create_chart_template_record(company, 'account.tax', 'attn_VAT-IN-21-ND', chart_template_data)
             vat_disabled_purchase_12 = _get_or_create_chart_template_record(company, 'account.tax', 'attn_VAT-IN-12-ND', chart_template_data)
             vat_disabled_purchase_06 = _get_or_create_chart_template_record(company, 'account.tax', 'attn_VAT-IN-06-ND', chart_template_data)
             vat_disabled_purchase_00 = _get_or_create_chart_template_record(company, 'account.tax', 'attn_VAT-IN-00-ND', chart_template_data)
-            vat_disabled_purchase_taxes = vat_disabled_purchase_21 | vat_disabled_purchase_12 | vat_disabled_purchase_06 | vat_disabled_purchase_00
+            vat_disabled_taxes = self.env['account.tax'].union(_get_or_create_chart_template_record(company, 'account.tax', tax_xmlid, chart_template_data) for tax_xmlid in vat_disabled_taxes_xmlid)
             replaced_taxes = self.env['account.tax'].with_context(active_test=False)._read_group([
                 *self.env['account.tax']._check_company_domain(company),
                 ('type_tax_use', '=', 'purchase'),
                 ('amount', 'in', [21, 12, 6, 0]),
-                ('id', 'not in', vat_disabled_purchase_taxes.ids),
+                ('id', 'not in', vat_disabled_taxes.ids),
             ], groupby=['amount'], aggregates=['id:recordset'])
             replaced_taxes_per_amount = dict(replaced_taxes)
             vat_disabled_purchase_21.original_tax_ids = replaced_taxes_per_amount.get(21)
@@ -63,5 +74,5 @@ class ResCompany(models.Model):
                 company.account_purchase_receipt_fiscal_position_id = no_subject_to_vat_fp
             else:
                 company.account_purchase_receipt_fiscal_position_id = _get_or_create_chart_template_record(company, 'account.fiscal.position', company_data['account_purchase_receipt_fiscal_position_id'], chart_template_data)
-            vat_disabled_purchase_taxes.active = company.vat_disabled
+            vat_disabled_taxes.active = company.vat_disabled
             company.account_purchase_tax_id = vat_disabled_purchase_21 if company.vat_disabled else default_purchase_tax
