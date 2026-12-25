@@ -381,13 +381,14 @@ class Many2one(_Relational['IdType']):
     def convert_to_record(self, value, record):
         # use registry to avoid creating a recordset for the model
         ids = () if value is None else (value,)
-        prefetch_ids = Prefetch.relational(self, record)
+        prefetch_ids = Prefetch.relational(self, record._prefetch_ids)
         return record.pool[self.comodel_name](record.env, ids, prefetch_ids)
 
     def convert_to_record_multi(self, values: Iterable[IdType], records: BaseModel) -> BaseModel:
         # return the ids as a recordset without duplicates
         ids = tuple(unique(id_ for id_ in values if id_ is not None))
-        prefetch_ids = Prefetch.relational(self, records, ids)
+        prefetch_ids = Prefetch.relational(self, records._prefetch_ids)
+        prefetch_ids._fallback = ids
         return records.pool[self.comodel_name](records.env, ids, prefetch_ids)
 
     @staticmethod
@@ -752,7 +753,8 @@ class _RelationalMulti(_Relational[tuple['IdType', ...]]):
 
     def convert_to_record(self, value, record):
         # use registry to avoid creating a recordset for the model
-        prefetch_ids = Prefetch.relational(self, record, value)
+        prefetch_ids = Prefetch.relational(self, record._prefetch_ids)
+        prefetch_ids._fallback = value
         env = record.env
         Comodel = env.registry[self.comodel_name]
         corecords = Comodel(env, value, prefetch_ids)

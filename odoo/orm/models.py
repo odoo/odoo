@@ -50,7 +50,7 @@ from odoo.tools import (
 )
 from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.lru import LRU
-from odoo.tools.misc import ReversedIterable, exception_to_unicode, unquote
+from odoo.tools.misc import exception_to_unicode, unquote
 from odoo.tools.safe_eval import _UNSAFE_ATTRIBUTES, safe_checker, safe_eval
 from odoo.tools.translate import _, LazyTranslate
 
@@ -65,13 +65,13 @@ from .fields_textual import Char, StoredTranslations
 from .identifiers import NewId
 from .query import Query, TableSQL
 from .utils import (
-    OriginIds, Prefetch, RegistrySetupError, ReversibleComparator, check_object_name, parse_field_expr, setup_warning,
+    Prefetch, RegistrySetupError, ReversibleComparator, check_object_name, parse_field_expr, setup_warning,
     COLLECTION_TYPES, SQL_OPERATORS,
     SUPERUSER_ID,
 )
 
 if typing.TYPE_CHECKING:
-    from collections.abc import Collection, Iterator, Reversible, Sequence
+    from collections.abc import Collection, Iterator, Sequence
     from types import MappingProxyType
     from typing import Self
     from .table_objects import TableObject
@@ -3603,7 +3603,7 @@ class BaseModel(metaclass=MetaModel):
         # access in batch.
         # We want to avoid rechecking *all* the prefetch every time we have an
         # inaccessible record.
-        ids_to_check = tuple(id_ for id_ in unique(itertools.chain(ids, self._prefetch_ids)) if not access.get(id_))
+        ids_to_check = tuple(id_ for id_ in Prefetch.expand_ids(self) if not access.get(id_))
         records = self.browse(ids_to_check).sudo().with_context(active_test=False)
 
         # Check access
@@ -5595,7 +5595,7 @@ class BaseModel(metaclass=MetaModel):
     #  - the global cache is only an index to "resolve" a record 'id'.
     #
 
-    def __init__(self, env: Environment, ids: tuple[IdType, ...], prefetch_ids: Reversible[IdType]):
+    def __init__(self, env: Environment, ids: tuple[IdType, ...] = (), prefetch_ids: tuple[IdType, ...] | Prefetch | None = None):
         """ Create a recordset instance.
 
         :param env: an environment
@@ -5604,7 +5604,7 @@ class BaseModel(metaclass=MetaModel):
         """
         self.env = env
         self._ids = ids
-        self._prefetch_ids = prefetch_ids
+        self._prefetch_ids = ids if prefetch_ids is None else prefetch_ids
 
     @api.private
     def browse(self, ids: int | typing.Iterable[IdType] = ()) -> Self:
@@ -5623,7 +5623,8 @@ class BaseModel(metaclass=MetaModel):
         else:
             ids = tuple(ids)
             assert all(ids) or all(isinstance(x, NewId) or x for x in ids), "Invalid falsy real id"
-        return self.__class__(self.env, ids, ids)
+        prefetch_ids = Prefetch(ids) if len(ids) > 10 else ids
+        return self.__class__(self.env, ids, prefetch_ids)
 
     #
     # Internal properties, for manipulating the instance's implementation
@@ -5634,7 +5635,7 @@ class BaseModel(metaclass=MetaModel):
         """ Return the list of actual record ids corresponding to ``self``. """
         if all(self._ids):
             return list(self._ids)  # already real records
-        return list(OriginIds(self._ids))
+        return [oid for id_ in self._ids if (oid := id_ or id_.origin)]
 
     #
     # Conversion methods
@@ -5766,12 +5767,14 @@ class BaseModel(metaclass=MetaModel):
 
     @typing.final
     @api.private
-    def with_prefetch(self, prefetch_ids: Reversible[IdType] | None = None) -> Self:
+    def with_prefetch(self, prefetch_ids: Iterable[IdType] | None = None) -> Self:
         """ Return a new version of this recordset that uses the given prefetch ids,
         or ``self``'s ids if not given.
         """
-        if prefetch_ids is None:
-            prefetch_ids = self._ids
+        if hasattr(prefetch_ids, '__iter__'):
+            prefetch_ids = tuple(prefetch_ids)  # make it hashable
+            if len(prefetch_ids) > 10:
+                prefetch_ids = Prefetch(prefetch_ids)
         return self.__class__(self.env, self._ids, prefetch_ids)
 
     @typing.final
@@ -6284,8 +6287,8 @@ class BaseModel(metaclass=MetaModel):
         """ Return the actual records corresponding to ``self``. """
         if all(self._ids):
             return self  # already real records
-        ids = tuple(OriginIds(self._ids))
-        prefetch_ids = OriginIds(self._prefetch_ids)
+        ids = tuple([oid for id_ in self._ids if (oid := id_ or id_.origin)])
+        prefetch_ids = Prefetch.origin(self._prefetch_ids)
         return self.__class__(self.env, ids, prefetch_ids)
 
     #
@@ -6327,7 +6330,7 @@ class BaseModel(metaclass=MetaModel):
             return
         cls = self.__class__
         env = self.env
-        prefetch_ids = ReversedIterable(self._prefetch_ids)
+        prefetch_ids = self._prefetch_ids
         for id_ in reversed(ids):
             yield cls(env, (id_,), prefetch_ids)
 
@@ -6355,9 +6358,13 @@ class BaseModel(metaclass=MetaModel):
         try:
             if other._name != self._name:
                 raise TypeError(f"inconsistent models in: {self} + {other}")
-            if other:
-                ids = self._ids + other._ids
-                return self.__class__(self.env, ids, Prefetch.union(self._prefetch_ids, other._prefetch_ids))
+            if not self._ids:
+                return other.with_env(self.env)
+            if not other._ids:
+                return self
+            ids = self._ids + other._ids
+            prefetch_ids = Prefetch.union((self._prefetch_ids, other._prefetch_ids))
+            return self.__class__(self.env, ids, prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} + {other!r}")
         return self
@@ -6385,10 +6392,7 @@ class BaseModel(metaclass=MetaModel):
             except AttributeError:
                 raise TypeError(f"unsupported operand types in: {self} + {arg!r}")
         ids = tuple(ids)
-        if len(prefetch_ids_list) == 1:
-            prefetch_ids = prefetch_ids_list[0]
-        else:
-            prefetch_ids = Prefetch.union(*prefetch_ids_list)
+        prefetch_ids = Prefetch.union(prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __sub__(self, other) -> Self:
@@ -6424,9 +6428,13 @@ class BaseModel(metaclass=MetaModel):
         try:
             if other._name != self._name:
                 raise TypeError(f"inconsistent models in: {self} | {other}")
-            if other:
-                ids = tuple(dict.fromkeys(self._ids + other._ids))
-                return self.__class__(self.env, ids, Prefetch.union(self._prefetch_ids, other._prefetch_ids))
+            if not self._ids:
+                return other.with_env(self.env)
+            if not other._ids:
+                return self
+            ids = tuple(dict.fromkeys(self._ids + other._ids))
+            prefetch_ids = Prefetch.union((self._prefetch_ids, other._prefetch_ids))
+            return self.__class__(self.env, ids, prefetch_ids)
         except AttributeError:
             raise TypeError(f"unsupported operand types in: {self} | {other!r}")
         return self
@@ -6454,10 +6462,7 @@ class BaseModel(metaclass=MetaModel):
             except AttributeError:
                 raise TypeError(f"unsupported operand types in: {self} | {arg!r}")
         ids = tuple(dict.fromkeys(ids))
-        if len(prefetch_ids_list) == 1:
-            prefetch_ids = prefetch_ids_list[0]
-        else:
-            prefetch_ids = Prefetch.union(*prefetch_ids_list)
+        prefetch_ids = Prefetch.union(prefetch_ids_list)
         return self.__class__(self.env, ids, prefetch_ids)
 
     def __eq__(self, other):
