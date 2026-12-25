@@ -1609,6 +1609,86 @@ class TestSinglePicking(TestStockCommon):
         self.assertEqual(move_lines[0].lot_id.id, serial1.id)
         self.assertEqual(move_lines[1].lot_id.id, serial2.id)
 
+    def test_increase_quantity_same_lot_surplus(self):
+        """ Increasing move quantity when the reserved lot still has free stock should
+        extend that move line instead of creating a lot-less detail line.
+        """
+        self.productA.tracking = 'lot'
+        lot1 = self.env['stock.lot'].create({
+            'name': 'lot_surplus',
+            'product_id': self.productA.id,
+        })
+        stock_location = self.env['stock.location'].browse(self.stock_location)
+        self.env['stock.quant']._update_available_quantity(self.productA, stock_location, 10.0, lot_id=lot1)
+        delivery_order = self.env['stock.picking'].create({
+            'location_id': self.stock_location,
+            'location_dest_id': self.customer_location,
+            'picking_type_id': self.picking_type_out,
+            'state': 'draft',
+        })
+        move1 = self.MoveObj.create({
+            'name': self.productA.name,
+            'product_id': self.productA.id,
+            'product_uom_qty': 2,
+            'product_uom': self.productA.uom_id.id,
+            'picking_id': delivery_order.id,
+            'location_id': self.stock_location,
+            'location_dest_id': self.customer_location,
+        })
+        delivery_order.action_confirm()
+        delivery_order.action_assign()
+        self.assertEqual(move1.quantity, 2.0)
+        self.assertEqual(len(move1.move_line_ids), 1)
+        self.assertEqual(move1.move_line_ids.lot_id, lot1)
+
+        move1.quantity = 5.0
+        self.assertEqual(move1.quantity, 5.0)
+        self.assertEqual(len(move1.move_line_ids), 1)
+        self.assertEqual(move1.move_line_ids.lot_id, lot1)
+        self.assertEqual(move1.move_line_ids.quantity, 5.0)
+
+    def test_increase_quantity_spill_other_lot(self):
+        """ When the reserved lot cannot cover the increase, reserve another lot via
+        the removal strategy instead of creating a lot-less move line.
+        """
+        self.productA.tracking = 'lot'
+        lot1 = self.env['stock.lot'].create({
+            'name': 'lot_first',
+            'product_id': self.productA.id,
+        })
+        lot2 = self.env['stock.lot'].create({
+            'name': 'lot_second',
+            'product_id': self.productA.id,
+        })
+        stock_location = self.env['stock.location'].browse(self.stock_location)
+        self.env['stock.quant']._update_available_quantity(self.productA, stock_location, 2.0, lot_id=lot1)
+        self.env['stock.quant']._update_available_quantity(self.productA, stock_location, 5.0, lot_id=lot2)
+        delivery_order = self.env['stock.picking'].create({
+            'location_id': self.stock_location,
+            'location_dest_id': self.customer_location,
+            'picking_type_id': self.picking_type_out,
+            'state': 'draft',
+        })
+        move1 = self.MoveObj.create({
+            'name': self.productA.name,
+            'product_id': self.productA.id,
+            'product_uom_qty': 2,
+            'product_uom': self.productA.uom_id.id,
+            'picking_id': delivery_order.id,
+            'location_id': self.stock_location,
+            'location_dest_id': self.customer_location,
+        })
+        delivery_order.action_confirm()
+        delivery_order.action_assign()
+        self.assertEqual(move1.move_line_ids.lot_id, lot1)
+        self.assertEqual(move1.quantity, 2.0)
+
+        move1.quantity = 4.0
+        self.assertEqual(move1.quantity, 4.0)
+        self.assertEqual(len(move1.move_line_ids), 2)
+        self.assertEqual(move1.move_line_ids.mapped('lot_id'), lot1 | lot2)
+        self.assertFalse(move1.move_line_ids.filtered(lambda ml: not ml.lot_id))
+
     def test_use_create_lot_use_existing_lot_1(self):
         """ Check the behavior of a picking when `use_create_lot` and `use_existing_lot` are
         set to False and there's a move for a tracked product.
