@@ -27,7 +27,10 @@ class AccountEdiUBLPint(models.AbstractModel):
         super()._ubl_add_invoice_type_code_node(vals)
 
         if self._is_document(vals, 'invoice'):
-            vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 380
+            invoice = vals['invoice']
+            vals['document_node']['cbc:InvoiceTypeCode']['_text'] = (
+                386 if invoice._is_downpayment() else 380
+            )
         elif self._is_document(vals, 'self_invoice'):
             vals['document_node']['cbc:InvoiceTypeCode']['_text'] = 389
 

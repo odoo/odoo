@@ -1,6 +1,7 @@
 import logging
 
 from lxml import etree
+from markupsafe import Markup
 from stdnum.be import vat as be_vat
 
 from odoo import Command, _, fields, models
@@ -2728,6 +2729,34 @@ class AccountEdiUBL(models.AbstractModel):
             else:
                 collected_values['to_write']['ref'] = ref
 
+    def _import_ubl_invoice_add_billing_references(self, collected_values):
+        if collected_values['odoo_document_type'] != 'purchase':
+            return
+
+        tree = collected_values['tree']
+        billing_refs = [
+            node.text for node in tree.findall('./{*}BillingReference/{*}InvoiceDocumentReference/{*}ID')
+            if node.text
+        ]
+        if not billing_refs:
+            return
+
+        partner = collected_values['customer_values'].get('customer')
+        if not partner:
+            return
+
+        referenced_moves = self.env['account.move'].search([
+            ('move_type', 'in', ('in_invoice', 'in_refund')),
+            ('ref', 'in', billing_refs),
+            ('company_id', '=', collected_values['company'].id),
+            ('commercial_partner_id', '=', partner.commercial_partner_id.id),
+        ])
+        if referenced_moves:
+            collected_values['logs'].append(_(
+                "This invoice references the following invoice(s): %s",
+                Markup(', ').join(move._get_html_link() for move in referenced_moves),
+            ))
+
     def _import_ubl_invoice_add_invoice_origin(self, collected_values):
         tree = collected_values['tree']
         if invoice_origin := tree.findtext('./{*}OrderReference/{*}ID'):
@@ -3403,8 +3432,9 @@ class AccountEdiUBL(models.AbstractModel):
         # partner_bank_id
         self._import_ubl_retrieve_partner_bank(collected_values)
 
-        # ref / invoice_origin / narration / payment_reference / delivery_date
+        # ref / billing references / invoice_origin / narration / payment_reference / delivery_date
         self._import_ubl_invoice_add_ref(collected_values)
+        self._import_ubl_invoice_add_billing_references(collected_values)
         self._import_ubl_invoice_add_invoice_origin(collected_values)
         self._import_ubl_invoice_add_narration(collected_values)
         self._import_ubl_invoice_add_payment_reference(collected_values)
