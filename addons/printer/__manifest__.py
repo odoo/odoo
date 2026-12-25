@@ -2,7 +2,7 @@
     "name": "Printer",
     "summary": "Base module to manage external printers (e.g. ePOS, ZPL)",
     "version": "0.1",
-    "depends": ["base"],
+    "depends": ["web"],
     "author": "Odoo S.A.",
     "license": "LGPL-3",
     "data": [
