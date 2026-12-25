@@ -62,7 +62,7 @@ registry.category("web_tour.tours").add("purchase_tour", {
         },
         {
             isActive: ["mobile"],
-            trigger: 'button:contains("Add product")',
+            trigger: 'button:contains("Line")',
             content: _t("Add some products or services to your quotation."),
             run: "click",
         },
