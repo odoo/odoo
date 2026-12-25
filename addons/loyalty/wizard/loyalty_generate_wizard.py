@@ -2,7 +2,6 @@
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
-from odoo.fields import Domain
 
 
 class LoyaltyGenerateWizard(models.TransientModel):
@@ -21,55 +20,62 @@ class LoyaltyGenerateWizard(models.TransientModel):
 
     mode = fields.Selection(
         [("anonymous", "Anonymous Customers"), ("selected", "Selected Customers")],
-        string="For",
+        string="Mode",
+        compute="_compute_mode",
+        readonly=False,
+        store=True,
+        precompute=True,
         required=True,
-        default="anonymous",
     )
 
     customer_ids = fields.Many2many("res.partner", string="Customers")
-    customer_tag_ids = fields.Many2many("res.partner.category", string="Customer Tags")
 
     coupon_qty = fields.Integer(
-        "Quantity", compute="_compute_coupon_qty", readonly=False, store=True
+        string="Generate", compute="_compute_coupon_qty", readonly=False, store=True
     )
-    points_granted = fields.Float("Grant", required=True, default=1)
+    points_granted = fields.Float(
+        string="Value",
+        compute="_compute_points_granted",
+        readonly=False,
+        store=True,
+        precompute=True,
+        required=True,
+    )
     points_name = fields.Char(related="program_id.portal_point_name", readonly=True)
-    valid_until = fields.Date()
+    valid_until = fields.Date(string="Expiration")
     will_send_mail = fields.Boolean(compute="_compute_will_send_mail")
-    confirmation_message = fields.Char(compute="_compute_confirmation_message")
-    description = fields.Text(string="Description")
+    description = fields.Text(string="Reason")
 
     def _get_partners(self):
         self.ensure_one()
         if self.mode != "selected":
             return self.env["res.partner"]
-        domains = []
-        if self.customer_ids:
-            domains.append([("id", "in", self.customer_ids.ids)])
-        if self.customer_tag_ids:
-            domains.append([("category_id", "in", self.customer_tag_ids.ids)])
-        return self.env["res.partner"].search(Domain.OR(domains) if domains else Domain.TRUE)
+        # No customer selected means all of them
+        return self.customer_ids or self.env["res.partner"].search([])
 
-    @api.depends("program_type", "points_granted", "coupon_qty")
-    def _compute_confirmation_message(self):
-        self.confirmation_message = False
+    @api.depends("program_type", "customer_ids")
+    def _compute_mode(self):
         for wizard in self:
-            program_desc = dict(wizard._fields["program_type"]._description_selection(wizard.env))
-            wizard.confirmation_message = wizard.env._(
-                "You're about to generate %(program_type)s with a value of %(value)s for"
-                " %(customer_number)i customers",
-                program_type=program_desc[wizard.program_type],
-                value=wizard.points_granted,
-                customer_number=wizard.coupon_qty,
-            )
+            if wizard.customer_ids:
+                wizard.mode = "selected"
+            elif wizard.program_type != "ewallet":
+                wizard.mode = "anonymous"
+            else:
+                wizard.mode = wizard.mode or "anonymous"
 
-    @api.depends("customer_ids", "customer_tag_ids", "mode")
+    @api.depends("customer_ids", "mode")
     def _compute_coupon_qty(self):
         for wizard in self:
             if wizard.mode == "selected":
                 wizard.coupon_qty = len(wizard._get_partners())
             else:
-                wizard.coupon_qty = wizard.coupon_qty or 0
+                wizard.coupon_qty = wizard.coupon_qty or 1
+
+    @api.depends("program_type")
+    def _compute_points_granted(self):
+        default_values = {"gift_card": 50, "ewallet": 0}
+        for wizard in self:
+            wizard.points_granted = default_values.get(wizard.program_type, 1)
 
     @api.depends("mode", "program_id")
     def _compute_will_send_mail(self):
