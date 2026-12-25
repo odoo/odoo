@@ -249,6 +249,17 @@
         </BuilderSelect>
     </BuilderRow>
     <BuilderRow
+        label.translate="Background"
+        tooltip.translate="Background color behind product images"
+        t-if="this.domState.hasImages and !this.isActiveItem('opt_product_page_image_width_hide')"
+    >
+        <BuilderColorPicker
+            styleAction="'--wsale-product-thumb-bg'"
+            enabledTabs="['solid', 'custom']"
+            applyTo="'#product_detail'"
+        />
+    </BuilderRow>
+    <BuilderRow
         t-if="!this.isActiveItem('opt_product_page_image_width_hide')"
         label.translate="Auto-crop"
     >

@@ -16,11 +16,11 @@ class TestCustomize(
     HttpCaseWithWebsiteUser,
 ):
     _test_user_groups = (
-        'base.group_user',
-        'product.group_product_manager',  # product.attribute / product.template setup
+        "base.group_user",
+        "product.group_product_manager",  # product.attribute / product.template setup
     )
 
-    _test_user_name = 'Test User'
+    _test_user_name = "Test User"
 
     @classmethod
     def setUpClass(cls):
@@ -234,9 +234,12 @@ class TestCustomize(
             product_template.website_url, "website_sale.no_variant_attribute", login="demo"
         )
 
-        sol = self.env["sale.order.line"].sudo().search([
-            ("product_id", "=", product_template.product_variant_id.id)
-        ])
+        sol = (
+            self
+            .env["sale.order.line"]
+            .sudo()
+            .search([("product_id", "=", product_template.product_variant_id.id)])
+        )
         self.assertTrue(sol)
         self.assertEqual(
             sol.product_no_variant_attribute_value_ids,
@@ -415,6 +418,22 @@ class TestCustomize(
             login="admin",
         )
 
+    def test_product_page_editor_saves_product_image_background(self):
+        product = self.env["product.template"].create({
+            "name": "product_with_image_background",
+            "is_published": True,
+            "image_1920": (
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAwS2OUAAAAABJRU5ErkJggg=="
+            ),
+        })
+        self.start_tour(
+            self.env["website"].get_client_action_url(product.website_url, True),
+            "website_sale.product_page_image_background",
+            login="admin",
+        )
+        website = self.env["website"].search([], limit=1)
+        self.assertIn("o-color-1", website.shop_opt_products_image_bg)
+
     def test_shop_editor_no_alternative_products_visibility(self):
         product_no_alternative = self.env["product.template"].create({
             "name": "product_without_alternative",
@@ -425,9 +444,12 @@ class TestCustomize(
             "is_published": True,
             "alternative_product_ids": product_no_alternative.ids,
         })
-        first_sequence = self.env["product.template"].search(
-            [], order="website_sequence ASC", limit=1
-        ).website_sequence
+        first_sequence = (
+            self
+            .env["product.template"]
+            .search([], order="website_sequence ASC", limit=1)
+            .website_sequence
+        )
         product_with_alternative.website_sequence = first_sequence - 10
         product_no_alternative.website_sequence = first_sequence - 5
         self.start_tour(

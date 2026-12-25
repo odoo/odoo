@@ -27,6 +27,23 @@ export class ProductPageOptionPlugin extends Plugin {
             ProductPageImageGridSpacingAction,
             ProductPageImageGridColumnsAction,
         },
+        dirty_trackers: {
+            selector: "#product_detail",
+            dirtyClass: "o_dirty_product_design_list",
+            match: "self",
+        },
+        product_design_list_to_save: {
+            selector: "#product_detail",
+            getData: (el) => {
+                // other changes of the container (e.g. its classes) make it dirty too
+                const imageBg = el.style.getPropertyValue("--wsale-product-thumb-bg");
+                if (imageBg === this.savedImageBg) {
+                    return {};
+                }
+                this.savedImageBg = imageBg;
+                return { shop_opt_products_image_bg: imageBg || false };
+            },
+        },
         clean_for_save_processors: (el) => {
             // TODO the content of this clean_for_save_processors should probably
             // be a generic thing for the whole editor.
@@ -110,6 +127,9 @@ export class ProductPageOptionPlugin extends Plugin {
             }
             // Different targets
             this.productDetailEl = mainEl.querySelector("#product_detail");
+            this.savedImageBg = this.productDetailEl?.style.getPropertyValue(
+                "--wsale-product-thumb-bg"
+            );
             this.productDetailMain = mainEl.querySelector("#product_detail_main");
             this.productPageCarousel = mainEl.querySelector("#o-carousel-product");
             this.productPageGrid = mainEl.querySelector("#o-grid-product");
