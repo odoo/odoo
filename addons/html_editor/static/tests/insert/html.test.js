@@ -438,6 +438,27 @@ describe("collapsed selection", () => {
             contentAfter: `<p><strong>ab[]</strong></p>`,
         });
     });
+
+    test("should not add a <br> to an empty table row", async () => {
+        await testEditor({
+            contentBefore: "<p>a[]</p>",
+            stepFunction: insertHTML(
+                unformat(`
+                    <table><tbody>
+                        <tr><td rowspan="2">1</td><td rowspan="2">2</td></tr>
+                        <tr></tr>
+                    </tbody></table>`)
+            ),
+            contentAfterEdit: unformat(
+                `<p>a</p>
+                <table><tbody>
+                    <tr><td rowspan="2">1</td><td rowspan="2">2[]</td></tr>
+                    <tr></tr>
+                </tbody></table>
+                <p data-selection-placeholder=""><br></p>`
+            ),
+        });
+    });
 });
 
 describe("not collapsed selection", () => {
