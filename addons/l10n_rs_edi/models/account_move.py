@@ -53,7 +53,7 @@ class AccountMove(models.Model):
     l10n_rs_tax_date_obligations_code = fields.Selection(
         string="Tax Date Obligations",
         selection=[
-            ('35', 'By Delivery Date'),
+            ('35', 'By Taxable Supply Date'),
             ('3', 'By Issuance Date'),
             ('432', 'By Billing System'),
         ],
@@ -64,14 +64,6 @@ class AccountMove(models.Model):
     l10n_rs_edi_invoice = fields.Char(string="Invoice Id", copy=False)
     l10n_rs_edi_sales_invoice = fields.Char(string="Sales Invoice Id", copy=False)
     l10n_rs_edi_purchase_invoice = fields.Char(string="Purchase Invoice Id", copy=False)
-
-    @api.depends('country_code', 'move_type')
-    def _compute_show_delivery_date(self):
-        # EXTENDS 'account'
-        super()._compute_show_delivery_date()
-        for move in self:
-            if move.l10n_rs_edi_is_eligible:
-                move.show_delivery_date = True
 
     @api.depends("country_code", "move_type")
     def _compute_l10n_rs_edi_is_eligible(self):
