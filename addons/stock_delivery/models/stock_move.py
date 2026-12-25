@@ -9,6 +9,18 @@ class StockRoute(models.Model):
     _inherit = "stock.route"
 
     shipping_selectable = fields.Boolean("Applicable on Delivery Methods")
+    delivery_carrier_ids = fields.Many2many('delivery.carrier', 'stock_route_shipping', 'route_id', 'shipping_id', 'Delivery Methods')
+    delivery_carrier_count = fields.Integer('Delivery Carrier count', compute='_compute_delivery_carrier_count')
+
+    @api.depends('delivery_carrier_ids')
+    def _compute_delivery_carrier_count(self):
+        for route in self:
+            route.delivery_carrier_count = len(route.delivery_carrier_ids)
+
+    def action_show_delivery_carriers(self):
+        action = self.env["ir.actions.actions"]._for_xml_id("delivery.action_delivery_carrier_form")
+        action['domain'] = [('id', 'in', self.delivery_carrier_ids.ids)]
+        return action
 
 
 class StockMove(models.Model):
