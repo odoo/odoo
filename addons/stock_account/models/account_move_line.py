@@ -55,6 +55,9 @@ class AccountMoveLine(models.Model):
 
         cogs_qty = self._get_cogs_qty()
         if moves := self.cogs_move_ids:
+            field_filter = {'out_invoice': 'is_out', 'out_refund': 'is_in'}.get(self.move_id.move_type)
+            if field_filter and not sum(moves.mapped('value')):
+                moves = moves.filtered(field_filter)
             price_unit = moves._get_price_unit(include_consigned=True, product=self.product_id)
         else:
             if self.product_id.cost_method in ['standard', 'average']:

@@ -1882,3 +1882,39 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
             {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': 9.55},
             {'account_id': self.account_expense.id, 'debit': 9.55, 'credit': 0.0},
         ])
+
+    def test_perpetual_credit_and_reconfirmation(self):
+        """Test that a credit note for a fully returned product reverses the
+        invoice COGS, and reconfirming the invoice restores the COGS."""
+        self.product_avco_auto.invoice_policy = 'delivery'
+        self._make_in_move(self.product_avco_auto, 10, 10)
+        so = self._so_deliver(self.product_avco_auto, 5, 100)
+        invoice_cogs_expected = [
+            {'account_id': self.account_expense.id, 'debit': 50, 'credit': 0},
+            {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 50},
+        ]
+        credit_note_cogs_expected = [
+            {'account_id': self.account_expense.id, 'debit': 0, 'credit': 50},
+            {'account_id': self.account_stock_valuation.id, 'debit': 50, 'credit': 0},
+        ]
+        invoice = so._create_invoices()
+        invoice.action_post()
+        self.assertRecordValues(
+            invoice.line_ids.filtered(lambda line: line.display_type == 'cogs').sorted('credit'),
+            invoice_cogs_expected,
+        )
+        return_transfer = so.picking_ids._create_return()
+        return_transfer.move_ids.product_uom_qty = 5
+        return_transfer.button_validate()
+        credit_note = so._create_invoices(final=True)
+        credit_note.action_post()
+        self.assertRecordValues(
+            credit_note.line_ids.filtered(lambda line: line.display_type == 'cogs').sorted('debit'),
+            credit_note_cogs_expected,
+        )
+        invoice.button_draft()
+        invoice.action_post()
+        self.assertRecordValues(
+            invoice.line_ids.filtered(lambda line: line.display_type == 'cogs').sorted('credit'),
+            invoice_cogs_expected,
+        )
