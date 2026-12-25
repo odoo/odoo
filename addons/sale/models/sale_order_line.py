@@ -1638,7 +1638,7 @@ class SaleOrderLine(models.Model):
             domain &= Domain.OR([
                 [("qty_to_invoice", "!=", 0)],
                 [
-                    ("order_id.invoice_status", "=", "invoiced"),
+                    ("order_id.invoice_status", "in", ("to invoice", "invoiced")),
                     ("order_id.delivery_status", "in", ("pending", "started", "partial")),
                 ],
                 [("invoice_lines.move_id.date", ">", date)],
@@ -1648,12 +1648,16 @@ class SaleOrderLine(models.Model):
     def _search_deferred_revenue(self, operator, value):
         if operator != "in":
             return NotImplemented
-        return [("id", "in", self._get_accrual_line_ids("deferred").ids)]
+        so_lines = self.env['sale.order.line'].search(self._get_accrual_domain())
+        ids = [line.id for line in so_lines if line.qty_invoiced_at_date > line.qty_delivered_at_date]
+        return Domain([('id', 'in', ids)])
 
     def _search_invoice_to_be_issued(self, operator, value):
         if operator != "in":
             return NotImplemented
-        return [("id", "in", self._get_accrual_line_ids("invoice_issued").ids)]
+        so_lines = self.env['sale.order.line'].search(self._get_accrual_domain())
+        ids = [line.id for line in so_lines if line.qty_invoiced_at_date < line.qty_delivered_at_date]
+        return Domain([('id', 'in', ids)])
 
     @api.model
     def _get_accrual_line_ids(self, mode=False, date=False, extra_domain=None):
