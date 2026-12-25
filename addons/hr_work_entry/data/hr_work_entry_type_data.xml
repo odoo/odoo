@@ -5337,6 +5337,169 @@
         <field name="country_id" ref="base.tr"/>
     </record>
 
+<!-- UG : Uganda -->
+    <record id="ug_work_entry_type_attendance" model="hr.work.entry.type">
+        <field name="name">Work</field>
+        <field name="color">0</field>
+        <field name="display_code">A</field>
+        <field name="code">002.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_home_working" model="hr.work.entry.type">
+        <field name="name">Work from home</field>
+        <field name="color">2</field>
+        <field name="display_code">HW</field>
+        <field name="code">002.08</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="name">Overtime 150%</field>
+        <field name="color">4</field>
+        <field name="display_code">OT</field>
+        <field name="code">040.00</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">1.5</field>
+    </record>
+
+    <!-- Hours of the schedule worked on a public holiday: double pay in total (Employment Act, s. 53(2)), the salary already pays the
+         holiday once -->
+    <record id="l10n_ug_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="name">Public Holiday Work (+100%)</field>
+        <field name="color">4</field>
+        <field name="display_code">WPH</field>
+        <field name="code">UGOT100</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">1.0</field>
+    </record>
+
+    <!-- Hours worked on a public holiday beyond the schedule: the salary does not pay them (Employment Act, s. 52(8)) -->
+    <record id="l10n_ug_work_entry_type_public_holiday_overtime" model="hr.work.entry.type">
+        <field name="name">Public Holiday Overtime 200%</field>
+        <field name="color">4</field>
+        <field name="display_code">OPH</field>
+        <field name="code">UGOT200</field>
+        <field name="count_as">working_time</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">2.0</field>
+    </record>
+
+    <record id="ug_hr_work_entry_type_out_of_contract" model="hr.work.entry.type">
+        <field name="name">Out Of Contract</field>
+        <field name="color">0</field>
+        <field name="display_code">OoC</field>
+        <field name="code">000.00</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
+    <record id="ug_work_entry_type_public_holiday" model="hr.work.entry.type">
+        <field name="name">Public Holiday</field>
+        <field name="color">3</field>
+        <field name="display_code">PH</field>
+        <field name="code">006.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="name">Compensatory Rest</field>
+        <field name="color">3</field>
+        <field name="display_code">CR</field>
+        <field name="code">LEAVE105</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="name">Other Paid Leave</field>
+        <field name="color">3</field>
+        <field name="display_code">GTO</field>
+        <field name="code">LEAVE100</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="name">Annual Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">AL</field>
+        <field name="code">016.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="ug_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Full Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">SL</field>
+        <field name="code">013.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="l10n_ug_work_entry_type_sick_leave_half" model="hr.work.entry.type">
+        <field name="name">Sick Leave (Half Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">HSL</field>
+        <field name="code">UGLEAVE50</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
+    <record id="l10n_ug_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="name">Maternity Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">ML</field>
+        <field name="code">UGLEAVE110</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="l10n_ug_work_entry_type_paternity_leave" model="hr.work.entry.type">
+        <field name="name">Paternity Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">PL</field>
+        <field name="code">UGLEAVE111</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="l10n_ug_work_entry_type_family_death_leave" model="hr.work.entry.type">
+        <field name="name">Family Death Leave</field>
+        <field name="color">5</field>
+        <field name="display_code">FD</field>
+        <field name="code">UGLEAVE112</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+    </record>
+
+    <record id="l10n_ug_work_entry_type_suspension" model="hr.work.entry.type">
+        <field name="name">Suspension (Half Pay)</field>
+        <field name="color">5</field>
+        <field name="display_code">SUS</field>
+        <field name="code">UGSUSP50</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">0.5</field>
+    </record>
+
+    <record id="ug_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="name">Leave without pay</field>
+        <field name="color">5</field>
+        <field name="display_code">UN</field>
+        <field name="code">158.00</field>
+        <field name="count_as">absence</field>
+        <field name="country_id" ref="base.ug"/>
+        <field name="amount_rate">0.0</field>
+    </record>
+
 <!-- US : United States -->
     <record id="us_work_entry_type_attendance" model="hr.work.entry.type">
         <field name="name">Work</field>
