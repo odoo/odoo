@@ -336,3 +336,31 @@ class TestSaleRefund(TestSaleCommon):
         self.assertEqual(sol_downpayment.untaxed_amount_to_invoice, -(sol_product.price_unit * 5)/2, "Amount to invoice decreased as the refund is now confirmed")
         self.assertEqual(sol_downpayment.untaxed_amount_invoiced, (sol_product.price_unit * 5)/2, "Amount invoiced is now set as half of all products' total amount to invoice, as refund is validated")
         self.assertEqual(len(sol_downpayment.invoice_lines), 3, "The product line is invoiced, so it should be linked to 3 invoice lines (downpayment invoice, partial invoice and refund)")
+
+    def test_refund_invoice_with_different_discount(self):
+        """ When the invoice line got a different discount than the SO line, the amount to invoice
+        must still ignore draft invoices and take the credit notes into account. """
+        sol = self.sol_serv_order
+        with Form(self.invoice) as invoice_form:
+            for index, inv_line in enumerate(self.invoice.invoice_line_ids):
+                if inv_line.sale_line_ids == sol:
+                    with invoice_form.invoice_line_ids.edit(index) as line_form:
+                        line_form.discount = 10.0
+        self.assertEqual(sol.untaxed_amount_to_invoice, sol.price_unit * 3, "Draft invoices are ignored")
+
+        self.invoice.action_post()
+        self.assertEqual(sol.qty_to_invoice, 0.0)
+        self.assertEqual(sol.untaxed_amount_to_invoice, 0.0)
+
+        credit_note_wizard = self.env['account.move.reversal'].with_context({
+            'active_ids': [self.invoice.id], 'active_id': self.invoice.id, 'active_model': 'account.move',
+        }).create({
+            'reason': 'reason test refund with discount',
+            'journal_id': self.invoice.journal_id.id,
+        })
+        credit_note_wizard.refund_moves()
+        invoice_refund = self.sale_order.invoice_ids.filtered(lambda inv: inv.move_type == 'out_refund')
+        invoice_refund.action_post()
+
+        self.assertEqual(sol.qty_to_invoice, 3.0)
+        self.assertEqual(sol.untaxed_amount_to_invoice, sol.price_unit * 3, "The credit note cancels the invoice")
