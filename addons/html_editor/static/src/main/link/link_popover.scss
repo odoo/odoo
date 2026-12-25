@@ -24,8 +24,8 @@
     }
 
     .form-control:focus, .form-select:focus, .form-check-input:focus {
-        border-color: $input-focus-border-color !important;
-        box-shadow: 0 0 0 $focus-ring-width rgba($input-focus-border-color, $focus-ring-opacity);
+        border-color: var(--o-bs-input-focus-border-color) !important;
+        box-shadow: 0 0 0 var(--o-bs-focus-ring-width) color-mix(in srgb, var(--o-bs-input-focus-border-color) calc(var(--focus-ring-opacity) * 100%), transparent);
     }
 
     .o_link_popover_container {
@@ -44,14 +44,14 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        color: rgba($body-color, 0.7);
+        color: color-mix(in srgb, var(--o-bs-body-color) 70%, transparent);
         border: var(--border-width) solid var(--dark-border-subtle);
         border-radius: var(--border-radius) 0 0 var(--border-radius);
         width: 35px !important;
     }
 
     .oe_link_label_icon {
-        fill: rgba($body-color, 0.7);
+        fill: color-mix(in srgb, var(--o-bs-body-color) 70%, transparent);
     }
 
     .o_we_label_link,

@@ -300,8 +300,8 @@ div[data-oe-local-overlay-id="builder-overlay-container"] {
                             45deg,
                             color-mix(in srgb, var(--o-we-handles-accent-color) 10%, transparent),
                             color-mix(in srgb, var(--o-we-handles-accent-color) 10%, transparent) 5px,
-                            darken(rgba($o-we-color-accent, .25), 5%) 5px,
-                            darken(rgba($o-we-color-accent, .25), 5%) 10px
+                            hsl(from var(--o-we-color-accent) h s calc(l - 5) / .25) 5px,
+                            hsl(from var(--o-we-color-accent) h s calc(l - 5) / .25) 10px
                         );
         }
 
@@ -327,13 +327,9 @@ div[data-oe-local-overlay-id="builder-overlay-container"] {
     }
 }
 
-/* rtl:begin:ignore */
-@each $cursor in (nesw-resize, nwse-resize, ns-resize, ew-resize, move) {
-    .#{$cursor}-important * {
-        cursor: $cursor !important;
-    }
+.o_builder_resizing * {
+    cursor: var(--BuilderOverlay-resize-cursor) !important;
 }
-/* rtl:end:ignore */
 
 .o_resizing {
     pointer-events: none;

@@ -1,5 +1,7 @@
 .o_add_snippet_dialog {
-    max-height: $modal-lg !important;
+    --AddSnippetDialog-max-height: 800px;
+
+    max-height: var(--AddSnippetDialog-max-height) !important;
 
     .modal-body {
         display: flex;
@@ -12,7 +14,7 @@
                    "replace" the magnify icon. */
                 &::-webkit-search-cancel-button {
                     cursor: pointer;
-                    transform: translateX(var(--o-hb-spacer-3)) #{"/*rtl:translateX(calc(var(--o-hb-spacer-3) * -1))*/"};
+                    transform: translateX(var(--o-hb-spacer-3)) /*rtl:translateX(calc(var(--o-hb-spacer-3) * -1))*/;
                 }
 
                 &:not(:placeholder-shown) + .input-group-text {

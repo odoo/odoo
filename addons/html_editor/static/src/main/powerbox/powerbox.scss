@@ -1,16 +1,11 @@
-.o-we-powerbox {
-    box-shadow: $box-shadow;
-
-}
-
 .o-we-category {
     font-size: 11px;
-    color: $o-gray-600;
+    color: var(--o-gray-600);
 }
 
 .o-we-command {
     &.active {
-        background: rgba($o-component-active-bg, .65);
+        background: color-mix(in srgb, var(--o-component-active-bg) 65%, transparent);
 
         @media (forced-colors: active) {
             outline: var(--o-forced-colors-active-outline-width) solid Highlight !important;
@@ -22,7 +17,7 @@
 .o-we-command-img {
     height: 35px;
     width: 35px;
-    background-color: $o-gray-100;
+    background-color: var(--o-gray-100);
 }
 .o-we-command-name {
     font-size: 13px;
@@ -30,5 +25,5 @@
 
 .o-we-command-description, .o-we-command-shorthand {
     font-size: 12px;
-    color: $o-main-color-muted;
+    color: var(--o-main-color-muted);
 }

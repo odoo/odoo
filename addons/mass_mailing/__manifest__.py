@@ -134,6 +134,8 @@
             ('include', 'mass_mailing.assets_iframe_helpers'),
             ('include', 'html_editor.assets_editor'),
             ('include', 'mass_mailing.assets_iframe_style_base'),
+            'web/static/src/scss/css_variables.scss',
+            'html_editor/static/src/scss/css_variables.scss',
         ],
         # style assets used to view the mail content in Odoo, but not used
         # during html conversion, specific to the builder
@@ -142,6 +144,7 @@
             ('include', 'html_editor.assets_editor'),
             ('include', 'html_builder.assets_inside_builder_iframe'),
             ('include', 'mass_mailing.assets_iframe_style_base'),
+            'web/static/src/scss/css_variables.scss',
             'html_editor/static/src/scss/css_variables.scss',
             'html_builder/static/src/scss/css_variables.css',
             'mass_mailing/static/src/builder/**/*.inside.css',

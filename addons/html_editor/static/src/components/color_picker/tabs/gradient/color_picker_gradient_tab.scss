@@ -35,7 +35,7 @@
     }
     .gradient-preview {
         padding: 10px 0;
-        border: 1px solid $o-we-fg-darker;
+        border: 1px solid var(--o-we-fg-darker);
         cursor: copy;
     }
     .gradient-colors {
@@ -78,10 +78,10 @@
         outline: none;
 
         &::-webkit-slider-thumb {
-            box-shadow: 0 0 0 1px var(--o-color-picker-bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
+            box-shadow: 0 0 0 1px var(--o-color-picker-bg, var(--white)), 0 0 0 3px var(--o-color-picker-active-color, var(--o-enterprise-action-color));
         }
         &::-moz-range-thumb {
-            box-shadow: 0 0 0 1px var(--o-color-picker-bg, $white), 0 0 0 3px var(--o-color-picker-active-color, $o-enterprise-action-color);
+            box-shadow: 0 0 0 1px var(--o-color-picker-bg, var(--white)), 0 0 0 3px var(--o-color-picker-active-color, var(--o-enterprise-action-color));
         }
     }
 

@@ -53,16 +53,16 @@
             align-items: center;
 
             &.active {
-                background-color: $o-we-bg-darkest;
+                background-color: var(--o-we-bg-darkest);
             }
         }
 
         button:not(.btn), label, label:active {
             margin: 0;
             border: none;
-            border-right: 1px solid $o-we-bg-light;
-            background-color: $o-we-bg-light;
-            color: $o-we-fg-light;
+            border-right: 1px solid var(--o-we-bg-light);
+            background-color: var(--o-we-bg-light);
+            color: var(--o-we-fg-light);
 
             &:first-child {
                 border-top-left-radius: 0.25rem;
@@ -78,7 +78,7 @@
 
         button:focus-visible, label:focus-within {
             box-shadow: unset;
-            outline: 1px solid $o-we-fg-light;
+            outline: 1px solid var(--o-we-fg-light);
             z-index: 1;
         }
     }

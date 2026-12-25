@@ -17,12 +17,14 @@
         height: 100%;
 
         .o_snippet_preview_wrap {
-            $-snippet-margin-x: map-get($spacers, 5) * .5;
-            $-snippet-margin-bottom: map-get($spacers, 3) * 4;
             --SnippetViewer-zoom: 1;
+            /* The dialog of the mailings has no spacers: use the default values */
+            --SnippetViewer-spacer-x: var(--o-bs-spacer-5, 3rem);
+            --SnippetViewer-spacer-bottom: var(--o-bs-spacer-3, 1rem);
+
             min-height: 100px;
             box-shadow: 0 0 6rem rgba(0, 0, 0, 0.16);
-            margin: 0 calc(#{$-snippet-margin-x} / var(--SnippetViewer-zoom)) calc(#{$-snippet-margin-bottom} / var(--SnippetViewer-zoom));
+            margin: 0 calc(var(--SnippetViewer-spacer-x) * .5 / var(--SnippetViewer-zoom)) calc(var(--SnippetViewer-spacer-bottom) * 4 / var(--SnippetViewer-zoom));
             background-color: var(--body-bg);
             cursor: pointer;
 
@@ -192,13 +194,13 @@
 
     &.o_add_snippets_preview_dark {
         .o_custom_snippet_edit {
-            --body-color: #{$white};
+            --body-color: white;
 
-            color: $white;
+            color: white;
         }
     }
 
-    @include media-breakpoint-down(md) {
+    @media (max-width: 767.98px) { /* media-breakpoint-down(md) */
         > body {
             width: 100%;
         }

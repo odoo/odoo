@@ -1,14 +1,11 @@
-/* TODO define these variables elsewhere. */
-$o-we-overlay-zindex: ($zindex-fixed + $zindex-modal-backdrop) / 2 !default;
-$o-we-zindex: $o-we-overlay-zindex + 1 !default;
-
 .o_snippet {
     /* No root because can be dragged and dropped and the helper is in the body. */
     --o-hb-snippet-border-radius: .375rem; /* Bootstrap's, not the backend's */
     --o-we-sidebar-blocks-content-snippet-bg: var(--o-we-bg-lighter);
 
     position: relative;
-    z-index: $o-we-zindex;
+    /* Above the builder overlay, halfway between a fixed element and the backdrop of a modal */
+    z-index: calc((var(--o-bs-zindex-fixed) + var(--o-bs-zindex-modal-backdrop)) / 2 + 1);
     width: 77px;
     background-color: var(--o-we-sidebar-blocks-content-snippet-bg);
 
@@ -99,7 +96,9 @@ $o-we-zindex: $o-we-overlay-zindex + 1 !default;
             overflow: hidden;
 
             .o_snippet_thumbnail_title {
-                @include o-text-overflow(block);
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
                 white-space: normal;
                 font-size: var(--o-we-font-size-sm);
             }

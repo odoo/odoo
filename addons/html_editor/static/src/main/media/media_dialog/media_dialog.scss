@@ -1,8 +1,7 @@
 .modal .o_select_media_dialog {
     --FileSelectorControlPanelIcons-height: 4rem;
-
-    $min-row-height: 128;
-    $scroll-button-height: 36px;
+    --min-row-height: 128;
+    --scroll-button-height: 36px;
 
     .tab-pane {
         margin-left: var(--Notebook-margin-x);
@@ -10,8 +9,8 @@
     }
 
     .o_we_file_selector_control_panel {
-        top: -$modal-inner-padding;
-        background-color: $modal-content-bg;
+        top: calc(-1 * var(--o-bs-modal-inner-padding));
+        background-color: var(--o-bs-modal-content-bg);
 
         &.o_we_file_selector_control_panel_icons {
             height: var(--FileSelectorControlPanelIcons-height);
@@ -19,11 +18,11 @@
     }
 
     .o_we_existing_attachments {
-        min-height: $min-row-height + px;
+        min-height: calc(var(--min-row-height) * 1px);
 
         .o_we_attachment_placeholder {
-            flex-grow: $min-row-height;
-            flex-basis: $min-row-height + px;
+            flex-grow: var(--min-row-height);
+            flex-basis: calc(var(--min-row-height) * 1px);
         }
 
         .o_existing_attachment_cell.o_we_image {
@@ -31,10 +30,10 @@
         }
 
         .o_existing_attachment_remove {
-            border-radius: 0 0 0 $o-we-item-border-radius;
+            border-radius: 0 0 0 var(--o-we-item-border-radius);
 
             &:hover {
-                color: $o-we-color-danger;
+                color: var(--o-we-color-danger);
             }
         }
     }
@@ -45,7 +44,7 @@
     }
 
     .o_we_load_more {
-        scroll-margin: $modal-inner-padding;
+        scroll-margin: var(--o-bs-modal-inner-padding);
 
         &.o_hide_loading > * {
             display: none;
@@ -54,9 +53,9 @@
 
     .o_scroll_attachments {
         bottom: 0px;
-        width: $scroll-button-height;
-        height: $scroll-button-height;
-        margin-top: -$scroll-button-height;
+        width: var(--scroll-button-height);
+        height: var(--scroll-button-height);
+        margin-top: calc(-1 * var(--scroll-button-height));
         z-index: 2;
     }
 

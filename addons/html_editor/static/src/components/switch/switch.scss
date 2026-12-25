@@ -1,9 +1,8 @@
-$o-we-switch-size: 1.6em !default;
-$o-we-switch-width-ratio: 1.7 !default;
-$o-we-switch-knob-ratio: 0.7 !default;
-$o-we-switch-padding: (1 - $o-we-switch-knob-ratio) * 0.5em;
-$o-we-switch-inactive-color: rgba($text-muted, 0.4) !default;
 .o_switch {
+    --o-we-switch-size: 1.6em;
+    --o-we-switch-width-ratio: 1.7;
+    --o-we-switch-knob-ratio: 0.7;
+
     display: flex;
     align-items: center;
     font-weight: normal;
@@ -16,7 +15,7 @@ $o-we-switch-inactive-color: rgba($text-muted, 0.4) !default;
 
     > input {
         &:focus + span {
-            box-shadow: 0 0 0 3px lighten($o-brand-primary, 30%);
+            box-shadow: 0 0 0 3px hsl(from var(--o-brand-primary) h s calc(l + 30));
         }
 
         + span {
@@ -24,17 +23,17 @@ $o-we-switch-inactive-color: rgba($text-muted, 0.4) !default;
             flex: 0 0 auto;
             display: flex;
             align-items: center;
-            font-size: $o-we-switch-size;
-            width: $o-we-switch-width-ratio * 1em;
+            font-size: var(--o-we-switch-size);
+            width: calc(var(--o-we-switch-width-ratio) * 1em);
             height: 1em;
-            padding: $o-we-switch-padding;
+            padding: calc((1 - var(--o-we-switch-knob-ratio)) * 0.5em);
             border-radius: 1em;
-            background-color: $o-we-switch-inactive-color;
+            background-color: rgb(from var(--o-bs-text-muted) r g b / 0.4);
             transition: all 0.2s cubic-bezier(0.19, 1, 0.22, 1);
 
             &::before {
                 content: "cancel";
-                font-size: $o-we-switch-knob-ratio * 1em;
+                font-size: calc(var(--o-we-switch-knob-ratio) * 1em);
                 width: 1em;
                 text-align: center;
                 color: white;
@@ -43,12 +42,12 @@ $o-we-switch-inactive-color: rgba($text-muted, 0.4) !default;
         }
 
         &:checked + span {
-            background: $o-brand-primary;
+            background: var(--o-brand-primary);
 
             &::before {
                 content: "check_circle";
                 transform: translateX(
-                    calc(100% * #{$o-we-switch-width-ratio - 1} / #{$o-we-switch-knob-ratio})
+                    calc(100% * (var(--o-we-switch-width-ratio) - 1) / var(--o-we-switch-knob-ratio))
                 );
             }
         }
@@ -57,10 +56,10 @@ $o-we-switch-inactive-color: rgba($text-muted, 0.4) !default;
     &.o_switch_danger_success {
         > input {
             &:not(:checked) + span {
-                background: $o-we-color-danger;
+                background: var(--o-we-color-danger);
             }
             &:checked + span {
-                background: $o-we-color-success;
+                background: var(--o-we-color-success);
             }
         }
     }

@@ -30,9 +30,9 @@
                                             </t>
                                             <span t-if="shape[1].imgSize" class="o_we_shape_animated_label">
                                                 <i class="oi" data-icon="expand_content" role="img" aria-hidden="true"></i>
-                                                <span t-out="shape[1].imgSize"/>
+                                                <span class="o_text_overflow" t-out="shape[1].imgSize"/>
                                             </span>
-                                            <span t-elif="shape[1].animated" class="o_we_shape_animated_label">A<span>nimated</span></span>
+                                            <span t-elif="shape[1].animated" class="o_we_shape_animated_label">A<span class="o_text_overflow">nimated</span></span>
                                         </div>
                                     </BuilderButton>
                                 </div>

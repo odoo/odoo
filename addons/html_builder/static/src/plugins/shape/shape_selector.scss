@@ -19,9 +19,8 @@
     font-weight: normal;
 
     > span {
-        $-r: $o-we-sidebar-tabs-size-ratio;
         border-bottom: var(--o-we-sidebar-tabs-active-border-width) solid transparent;
-        padding: (0.6em * $-r) (0.4em * $-r) (0.5em * $-r);
+        padding: 0.6em 0.4em 0.5em;
     }
 
     &:hover > span {
@@ -123,7 +122,6 @@
     color: white;
 
     > span {
-        @include o-text-overflow(inline-block);
         max-width: 0;
     }
 }
