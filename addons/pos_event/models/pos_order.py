@@ -36,7 +36,7 @@ class PosOrder(models.Model):
 
     def action_pos_order_paid(self):
         res = super().action_pos_order_paid()
-        paid_orders = self.filtered_domain([('state', 'in', ['paid', 'done', 'invoiced'])])
+        paid_orders = self.filtered_domain([('state', 'in', ['paid', 'done'])])
         lines_with_event = paid_orders.mapped('lines').filtered(lambda line: line.event_ticket_id)
         self.send_paid_order_mail(lines_with_event)
         return res

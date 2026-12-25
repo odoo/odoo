@@ -554,7 +554,7 @@ class PosOrder(models.Model):
                         country=order.partner_id.country_id or self.env.company.country_id)
             if vals.get('has_deleted_line') is not None and self.has_deleted_line:
                 del vals['has_deleted_line']
-            allowed_vals = ['paid', 'done', 'invoiced']
+            allowed_vals = ['paid', 'done']
             if vals.get('state') and vals['state'] not in allowed_vals and order.state in allowed_vals:
                 raise UserError(_('This order has already been paid. You cannot set it back to draft or edit it.'))
 

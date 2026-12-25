@@ -559,7 +559,7 @@
             "searchParams": {
               "comparison": null,
               "context": { "group_by": [] },
-              "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+              "domain": [["state", "in", ["paid", "done"]]],
               "groupBy": ["date:month"],
               "orderBy": []
             },
@@ -740,7 +740,7 @@
         }
       },
       "context": { "group_by": [] },
-      "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+      "domain": [["state", "in", ["paid", "done"]]],
       "id": "1",
       "measures": [
         { "id": "order_id", "fieldName": "order_id" },
@@ -783,7 +783,7 @@
         }
       },
       "context": { "group_by": [] },
-      "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+      "domain": [["state", "in", ["paid", "done"]]],
       "id": "2",
       "measures": [
         { "id": "order_id", "fieldName": "order_id" },
@@ -828,7 +828,7 @@
       "context": { "group_by": [] },
       "domain": [
         "&",
-        ["state", "in", ["paid", "done", "invoiced"]],
+        ["state", "in", ["paid", "done"]],
         ["user_id", "!=", false]
       ],
       "id": "3",
@@ -875,7 +875,7 @@
       "context": { "group_by": [] },
       "domain": [
         "&",
-        ["state", "in", ["paid", "done", "invoiced"]],
+        ["state", "in", ["paid", "done"]],
         ["product_id", "!=", false]
       ],
       "id": "4",
@@ -920,7 +920,7 @@
         }
       },
       "context": { "group_by": [] },
-      "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+      "domain": [["state", "in", ["paid", "done"]]],
       "id": "5",
       "measures": [
         { "id": "order_id", "fieldName": "order_id" },
@@ -959,7 +959,7 @@
         }
       },
       "context": { "group_by": [] },
-      "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+      "domain": [["state", "in", ["paid", "done"]]],
       "id": "6",
       "measures": [
         { "id": "order_id", "fieldName": "order_id" },
@@ -1033,7 +1033,7 @@
         "amount_total",
         "state"
       ],
-      "domain": [["state", "in", ["paid", "done", "invoiced"]]],
+      "domain": [["state", "in", ["paid", "done"]]],
       "model": "pos.order",
       "context": {},
       "orderBy": [{ "name": "amount_total", "desc": true }],

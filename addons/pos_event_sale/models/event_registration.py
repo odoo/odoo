@@ -10,7 +10,7 @@ class EventRegistration(models.Model):
     def _compute_registration_status(self):
         super()._compute_registration_status()
         for record in self.filtered("pos_order_id.id"):
-            if record.pos_order_id.state in ['paid', 'done', 'invoiced']:
+            if record.pos_order_id.state in ['paid', 'done']:
                 record.sale_status = 'sold'
                 record.state = 'open'
             else:
