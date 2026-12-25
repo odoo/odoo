@@ -19,6 +19,40 @@ class AccountMove(models.Model):
             return 'l10n_th.report_invoice_document'
         return super()._get_name_invoice_report()
 
+    def _l10n_th_is_customer_credit_note(self):
+        self.ensure_one()
+        return self.country_code == 'TH' and self.move_type == 'out_refund'
+
+    @api.onchange('partner_id')
+    def _l10n_th_onchange_partner_id_reversed_entry(self):
+        for move in self:
+            if (
+                move._l10n_th_is_customer_credit_note()
+                and move.reversed_entry_id
+                and move.reversed_entry_id.commercial_partner_id != move.commercial_partner_id
+            ):
+                move.reversed_entry_id = False
+
+    @api.onchange('reversed_entry_id')
+    def _l10n_th_onchange_reversed_entry_id(self):
+        for move in self:
+            if not move._l10n_th_is_customer_credit_note():
+                continue
+
+            invoice = move.reversed_entry_id
+            if not invoice:
+                # Only drop the reference we generated, keep the one typed by the user.
+                prefixes = {
+                    move._get_reversal_ref('', lang=lang)
+                    for lang in (move.partner_id.lang, self.env.lang)
+                    if lang
+                }
+                if move.ref and move.ref.startswith(tuple(prefixes)):
+                    move.ref = False
+                continue
+
+            move.ref = move._get_reversal_ref(invoice.name, lang=move.partner_id.lang)
+
     def _l10n_th_get_credit_debit_note_amounts(self):
         self.ensure_one()
 

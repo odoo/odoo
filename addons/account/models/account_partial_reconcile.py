@@ -148,7 +148,7 @@ class AccountPartialReconcile(models.Model):
                     reversal_date = lock_dates[-1][0] + timedelta(days=1)
                 default_values_list.append({
                     'date': reversal_date,
-                    'ref': move.env._('Reversal of: %s', move.name),
+                    'ref': move._get_reversal_ref(move.name),
                 })
             moves_to_reverse._unlink_or_reverse(default_values_list=default_values_list)
 
