@@ -101,6 +101,30 @@ class TestWebsiteSaleGMC(WebsiteSaleGMCCommon, HttpCase):
         self.assertEqual(self.red_sofa.code, self.red_sofa_item["id"])
         self.assertEqual(self.blue_sofa.id, self.blue_sofa_item["id"])
 
+    def test_gmc_items_description(self):
+        """Send the eCommerce description as plain text, else the meta, else the sales one."""
+        self.product_template_sofa.write({
+            "description_ecommerce": (
+                "<h2>Comfy sofa</h2><p>Seats 3 &amp; more.</p><ul><li>Soft</li></ul>"
+            ),
+            "website_meta_description": "Meta description",
+            "description_sale": "Sales description",
+        })
+        self.update_items()
+        self.assertEqual("Comfy sofa Seats 3 & more. Soft", self.red_sofa_item["description"])
+        self.assertEqual(self.red_sofa_item["description"], self.blue_sofa_item["description"])
+
+        # Images, videos or blank content only: no text to send
+        self.product_template_sofa.description_ecommerce = (
+            '<h1><br></h1><p><img src="/web/image/website.s_banner_default_image"></p>'
+        )
+        self.update_items()
+        self.assertEqual("Meta description", self.red_sofa_item["description"])
+
+        self.product_template_sofa.website_meta_description = False
+        self.update_items()
+        self.assertEqual("Sales description", self.red_sofa_item["description"])
+
     def test_gmc_items_link_redirects_to_correct_product_case_default_pricelist(self):
         self.update_items()
 
