@@ -140,9 +140,6 @@ export class BottomSheet extends Component {
      * Recalculates measurements and snap points while preserving extended state
      */
     updateDimensions() {
-        // Temporarily disable snapping during update
-        this.state.isSnappingEnabled = false;
-
         // Update measurements with new viewport dimensions
         this.measureDimensions();
         this.applyDimensions();
@@ -197,8 +194,13 @@ export class BottomSheet extends Component {
 
         // Set CSS variables for heights
         rail.style.setProperty("--sheet-height", `${heightPercent}dvh`);
-        rail.style.setProperty("--sheet-max-height", `${this.measurements.viewportHeight}px`);
+        rail.style.setProperty("--sheet-max-height", `${this.maxHeightPercent}dvh`);
         rail.style.setProperty("--dismiss-height", `${this.measurements.initialHeight || 0}px`);
+
+        // Swiping a scrollable content must not move, and so dismiss, the sheet
+        const body = this.sheetBodyRef.el;
+        const isScrollable = body.scrollHeight > body.clientHeight;
+        body.style.overscrollBehaviorY = isScrollable ? "contain" : "";
     }
 
     /**
