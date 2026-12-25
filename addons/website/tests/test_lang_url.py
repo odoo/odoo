@@ -314,6 +314,27 @@ class TestTranslateUrl(TestLangUrl):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.url, self.base + '/fr' + self.name_page_fr)
 
+    def test_alternate_translated_url(self):
+        # A page could have a different URL in each language (/page-en, /page-fr).
+        # Its alternate links must point to each of those URLs
+        self.page.view_id.arch = '<t t-call="website.layout"><div>NewPage</div></t>'
+        expected_alternates = {
+            'en': self.base + self.name_page_en,
+            'fr': self.base + '/fr' + self.name_page_fr,
+            'x-default': self.base + self.name_page_en,
+        }
+
+        def assert_alternates(url):
+            r = self.url_open(url)
+            alternates = {
+                link.get('hreflang'): link.get('href')
+                for link in lxml.html.fromstring(r.content).xpath('//link[@rel="alternate"]')
+            }
+            self.assertEqual(alternates, expected_alternates)
+
+        assert_alternates(self.name_page_en)
+        assert_alternates('/fr' + self.name_page_fr)
+
     def test_access_translated_homepage(self):
         # From the homepage, changing the language of the website should
         # redirect to the french url of the specific homepage (as it is the
