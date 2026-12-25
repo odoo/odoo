@@ -311,7 +311,9 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
             self.assertEqual(line.qty_invoiced, 10)
 
     def test_qty_invoiced_not_rounded_up(self):
-        """Test that the billed quantity converted from another unit of measure is not rounded up."""
+        """Test that the billed quantity converted from another unit of measure is not rounded up,
+        and that its price is compared with the order price in the same unit.
+        """
         uom_unit = self.env.ref('uom.product_uom_unit')
         purchase_order = self.env['purchase.order'].create({
             'partner_id': self.partner_a.id,
@@ -319,6 +321,7 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
                 'product_id': self.product_order.id,
                 'product_qty': 1.0,
                 'uom_id': self.env.ref('uom.product_uom_dozen').id,
+                'price_unit': 60.0,
                 'tax_ids': False,
             })],
         })
@@ -332,18 +335,21 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
                 'product_id': self.product_order.id,
                 'quantity': 7.0,
                 'product_uom_id': uom_unit.id,
+                'price_unit': 5.0,
                 'purchase_line_id': po_line.id,
                 'tax_ids': False,
             })],
         })
+        # 5.00 per Unit is 60.00 per Dozen: the bill price matches the order price, so no price warning
+        self.assertNotIn('⬇', bill.invoice_line_ids.purchase_matching_issue_msg)
         bill.action_post()
         precision = self.env['decimal.precision'].precision_get('Product Unit')
         self.assertEqual(po_line.qty_invoiced, float_round(7 / 12, precision_digits=precision))
 
     def test_vendor_severals_bills_and_multicurrency(self):
-        """
-        This test ensures that, when adding several PO to a bill, if they are expressed with different
-        currency, the amount of each AML is converted to the bill's currency
+        """This test ensures that, when adding several PO to a bill, if they are expressed with different
+        currency, the amount of each AML is converted to the bill's currency, and its price is compared with
+        the order price in the same currency.
         """
         PurchaseOrderLine = self.env['purchase.order.line']
         PurchaseBillUnion = self.env['purchase.bill.union']
@@ -379,6 +385,9 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
             move_form.purchase_vendor_bill_id = PurchaseBillUnion.browse(-purchase_orders[1].id)
         move = move_form.save()
 
+        # Prices of an order in another currency are compared after conversion
+        self.assertFalse(any(move.invoice_line_ids.mapped('purchase_matching_issue_msg')))
+
         self.assertInvoiceValues(move, [
             {
                 'display_type': 'product',
@@ -397,6 +406,18 @@ class TestPurchaseToInvoice(TestPurchaseToInvoiceCommon):
             'amount_total': 1500,
             'currency_id': usd.id,
         })
+
+        # Prices are compared in the finer currency, where a price difference can't disappear with rounding
+        bill_eur = self.env['account.move'].create({
+            'move_type': 'in_invoice',
+            'currency_id': eur.id,
+            'invoice_line_ids': [Command.create({
+                'product_id': self.product_order.id,
+                'purchase_line_id': purchase_orders[0].order_line.id,
+                'price_unit': 2000.008,
+            })],
+        })
+        self.assertIn('⬆', bill_eur.invoice_line_ids.purchase_matching_issue_msg)
 
     def test_product_price_decimal_accuracy(self):
         self.env.ref('product.decimal_price').digits = 3

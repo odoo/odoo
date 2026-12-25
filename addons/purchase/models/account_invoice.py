@@ -719,8 +719,9 @@ class AccountMoveLine(models.Model):
                 continue
             if po_line := line.purchase_line_id:
                 msg = ""
-                discounted_price = line.price_unit * (1 - line.discount / 100)
-                if price_compare := line.currency_id.compare_amounts(po_line.price_unit_discounted, discounted_price):
+                if price_compare := line._compare_price_with_purchase_line(
+                    line.price_unit * (1 - line.discount / 100), po_line.price_unit_discounted,
+                ):
                     msg += f" {'⬇' if price_compare > 0 else '⬆'} {po_line.currency_id.format(po_line.price_unit_discounted)}"
 
                 pol_qty = po_line.product_qty if po_line.product_id.purchase_method == 'purchase' else po_line.qty_received
@@ -732,3 +733,33 @@ class AccountMoveLine(models.Model):
                     msg += f" ⚠ {expected_qty} {po_line.uom_id.display_name}"
 
                 line.purchase_matching_issue_msg = msg
+
+    def _compare_price_with_purchase_line(self, invoice_line_price, pol_price):
+        """Compare a price of this bill line with a price of its purchase order line, in the same unit and currency.
+
+        :param float invoice_line_price: price of this bill line, in its currency and unit
+        :param float pol_price: price of the purchase order line, in its currency and unit
+        :return: -1, 0 or 1 if ``pol_price`` is lower than, equal to or greater than ``invoice_line_price``
+        """
+        self.ensure_one()
+        invoice_currency = self.currency_id
+        order_currency = compare_currency = self.purchase_line_id.currency_id
+        invoice_uom = self.product_uom_id
+        order_uom = self.purchase_line_id.uom_id
+
+        # Compare prices in the finer currency because in the other one, a price difference can disappear with rounding
+        if invoice_currency != order_currency:
+            if invoice_currency._convert(invoice_currency.rounding, order_currency, self.company_id, round=False) < order_currency.rounding:
+                compare_currency = invoice_currency
+                pol_price = order_currency._convert(pol_price, invoice_currency, self.company_id, round=False)
+            else:
+                invoice_line_price = invoice_currency._convert(invoice_line_price, order_currency, self.company_id, round=False)
+
+        # Compare prices in the bigger unit because in the smaller one, a price difference can disappear with rounding
+        if invoice_uom and order_uom and invoice_uom != order_uom:
+            if invoice_uom.factor < order_uom.factor:
+                invoice_line_price = invoice_uom._compute_price(invoice_line_price, order_uom)
+            else:
+                pol_price = order_uom._compute_price(pol_price, invoice_uom)
+
+        return compare_currency.compare_amounts(pol_price, invoice_line_price)
