@@ -1207,7 +1207,7 @@ class PosOrder(models.Model):
         return orders.ids
 
     @api.model
-    def search_order_ids(self, config_id, domain, limit, offset, state_filter='paid'):
+    def search_order_ids(self, config_id, domain, limit, offset=0, state_filter='paid'):
         """Search for orders that satisfy the given domain, limit and offset.
 
         state_filter: 'paid' for non-draft/non-cancelled orders, 'cancelled' for cancelled orders.
@@ -1256,7 +1256,6 @@ class PosOrder(models.Model):
 
         return {
             'ordersInfo': list(orders_info.items()),
-            'totalCount': self.search_count(order_domain),
         }
 
     def _should_send_to_preparation(self):

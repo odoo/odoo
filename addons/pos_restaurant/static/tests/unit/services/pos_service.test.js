@@ -428,10 +428,7 @@ describe("restaurant pos_store.js", () => {
     test("getDefaultSearchDetails", async () => {
         const store = await setupPosEnv();
         const result = store.getDefaultSearchDetails();
-        expect(result).toEqual({
-            fieldName: "REFERENCE",
-            searchTerm: "",
-        });
+        expect(result).toEqual([{ fieldName: "REFERENCE", searchTerm: "" }]);
     });
 
     test("findTable", async () => {

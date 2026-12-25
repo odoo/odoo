@@ -1,7 +1,7 @@
 import { test, expect, describe, waitFor, waitForNone } from "@odoo/hoot";
-import { getService, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
+import { contains, getService, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
-import { click, animationFrame } from "@odoo/hoot-dom";
+import { click, animationFrame, fill, press, queryAllTexts } from "@odoo/hoot-dom";
 import { advanceTime } from "@odoo/hoot-mock";
 import { session } from "@web/session";
 import { BarcodePlugin } from "@barcodes/barcode_plugin";
@@ -112,20 +112,27 @@ describe("getFilteredOrderList", () => {
         expect(activeResult.length).toBe(2);
         expect(activeResult[0].pos_reference).toBe("O-01");
         expect(activeResult[1].pos_reference).toBe("O-02");
+    });
 
-        screen.state.filter = "ONGOING";
-        const ongoingResult = screen.getFilteredOrderList();
-        expect(ongoingResult.length).toBe(1);
-        expect(ongoingResult[0].pos_reference).toBe("O-01");
+    test("TIPPING filter keeps the orders waiting for a tip", async () => {
+        const store = await setupPosEnv();
+        const screen = await mountWithCleanup(TicketScreen);
 
-        screen.state.filter = "PAYMENT";
-        const paymentResult = screen.getFilteredOrderList();
-        expect(paymentResult.length).toBe(1);
-        expect(paymentResult[0].pos_reference).toBe("O-02");
+        makeOrder(store, {
+            pos_reference: "O-01",
+            state: "draft",
+            getScreenData: () => ({ name: "ProductScreen" }),
+        });
+        makeOrder(store, {
+            pos_reference: "O-02",
+            state: "paid",
+            getScreenData: () => ({ name: "TipScreen" }),
+        });
 
-        screen.state.filter = "RECEIPT";
-        const receiptResult = screen.getFilteredOrderList();
-        expect(receiptResult.length).toBe(0);
+        screen.state.filter = "TIPPING";
+        const result = screen.getFilteredOrderList();
+        expect(result.length).toBe(1);
+        expect(result[0].pos_reference).toBe("O-02");
     });
 
     test("search.searchTerm", async () => {
@@ -136,7 +143,7 @@ describe("getFilteredOrderList", () => {
         makeOrder(store, { pos_reference: "O-02" });
 
         screen.state.filter = "ACTIVE_ORDERS";
-        screen.state.search = { fieldName: "RECEIPT_NUMBER", searchTerm: "O-01" };
+        screen.state.search = [{ fieldName: "RECEIPT_NUMBER", searchTerm: "O-01" }];
         const result = screen.getFilteredOrderList();
 
         expect(result.length).toBe(1);
@@ -151,7 +158,7 @@ describe("getFilteredOrderList", () => {
         makeOrder(store, { pos_reference: "O-02", partner_id: { id: 2 } });
 
         screen.state.filter = "ACTIVE_ORDERS";
-        screen.state.search = { fieldName: "PARTNER", searchTerm: "", partnerId: 1 };
+        screen.state.search = [{ fieldName: "PARTNER", searchTerm: "", partnerId: 1 }];
         const result = screen.getFilteredOrderList();
 
         expect(result.length).toBe(1);
@@ -226,16 +233,16 @@ describe("getFilteredOrderList", () => {
         expect(result[1].pos_reference).toBe("O-02");
     });
 
-    test("pagination", async () => {
+    test("sort order", async () => {
         const store = await setupPosEnv();
         const screen = await mountWithCleanup(TicketScreen);
 
         const now = DateTime.now();
         // ACTIVE_ORDERS sorts ascending (oldest first); SYNCED/CANCELLED sort descending (newest first)
         const configs = [
-            { state: "draft", prefix: "A", filter: "ACTIVE_ORDERS", page2Ref: "A-03" },
-            { state: "cancel", prefix: "C", filter: "CANCELLED", page2Ref: "C-01" },
-            { state: "paid", prefix: "S", filter: "SYNCED", page2Ref: "S-01" },
+            { state: "draft", prefix: "A", filter: "ACTIVE_ORDERS", lastRef: "A-03" },
+            { state: "cancel", prefix: "C", filter: "CANCELLED", lastRef: "C-01" },
+            { state: "paid", prefix: "S", filter: "SYNCED", lastRef: "S-01" },
         ];
 
         for (const { state, prefix } of configs) {
@@ -248,19 +255,11 @@ describe("getFilteredOrderList", () => {
             }
         }
 
-        screen.state.nbrByPage = 2;
-
-        for (const { filter, page2Ref } of configs) {
+        for (const { filter, lastRef } of configs) {
             screen.state.filter = filter;
-
-            screen.state.page = 1;
-            const page1 = screen.getFilteredOrderList();
-            expect(page1.length).toBe(2);
-
-            screen.state.page = 2;
-            const page2 = screen.getFilteredOrderList();
-            expect(page2.length).toBe(1);
-            expect(page2[0].pos_reference).toBe(page2Ref);
+            const orders = screen.getFilteredOrderList();
+            expect(orders.length).toBe(3);
+            expect(orders[2].pos_reference).toBe(lastRef);
         }
     });
 });
@@ -333,28 +332,24 @@ test("getStatus", async () => {
     expect(screen.getStatus(order)).toBe("Payment");
 });
 
-test("_getOrderStates", async () => {
+test("_getStatusTabs", async () => {
     const store = await setupPosEnv();
     const screen = await mountWithCleanup(TicketScreen);
 
     store.config.set_tip_after_payment = false;
-    const expectedNoTip = new Map([
-        ["ACTIVE_ORDERS", { text: "Active" }],
-        ["ONGOING", { text: "Ongoing", indented: true }],
-        ["PAYMENT", { text: "Payment", indented: true }],
-        ["CANCELLED", { text: "Cancelled" }],
+    expect(screen._getStatusTabs()).toEqual([
+        { key: "ACTIVE_ORDERS", text: "Ongoing" },
+        { key: "SYNCED", text: "Paid" },
+        { key: "CANCELLED", text: "Cancelled" },
     ]);
-    expect(screen._getOrderStates()).toEqual(expectedNoTip);
 
     store.config.set_tip_after_payment = true;
-    const expectedWithTip = new Map([
-        ["ACTIVE_ORDERS", { text: "Active" }],
-        ["ONGOING", { text: "Ongoing", indented: true }],
-        ["OPEN", { text: "Open", indented: true }],
-        ["TIPPING", { text: "Tipping", indented: true }],
-        ["CANCELLED", { text: "Cancelled" }],
+    expect(screen._getStatusTabs()).toEqual([
+        { key: "ACTIVE_ORDERS", text: "Ongoing" },
+        { key: "TIPPING", text: "Tipping" },
+        { key: "SYNCED", text: "Paid" },
+        { key: "CANCELLED", text: "Cancelled" },
     ]);
-    expect(screen._getOrderStates()).toEqual(expectedWithTip);
 });
 
 test("getStatusDecoration", async () => {
@@ -376,7 +371,7 @@ test("_updateSyncedOrders", async () => {
     const capturedCalls = [];
     onRpc("pos.order", "search_order_ids", ({ kwargs }) => {
         capturedCalls.push(kwargs.state_filter);
-        return { ordersInfo: [], totalCount: 0 };
+        return { ordersInfo: [] };
     });
 
     screen.state.filter = "ACTIVE_ORDERS";
@@ -392,6 +387,49 @@ test("_updateSyncedOrders", async () => {
     await screen._updateSyncedOrders();
     expect(capturedCalls.length).toBe(2);
     expect(capturedCalls[1]).toBe("cancelled");
+
+    await screen._updateSyncedOrders();
+    expect(capturedCalls.length).toBe(3, {
+        message: "a search made again is sent again, to get the orders paid since",
+    });
+});
+
+test("onFilterSelected drops the invoice number search outside the Paid tab", async () => {
+    await setupPosEnv();
+    const screen = await mountWithCleanup(TicketScreen);
+    onRpc("pos.order", "search_order_ids", () => ({ ordersInfo: [] }));
+
+    const searches = [
+        { fieldName: "INVOICE_NUMBER", searchTerm: "INV" },
+        { fieldName: "PARTNER", searchTerm: "John" },
+    ];
+    screen.state.search = searches;
+    await screen.onFilterSelected("SYNCED");
+    expect(screen.getSearches()).toEqual(searches);
+
+    await screen.onFilterSelected("CANCELLED");
+    expect(screen.getSearches()).toEqual([{ fieldName: "PARTNER", searchTerm: "John" }]);
+});
+
+test("_computeSyncedOrdersDomain: same field is or-ed, fields and preset are and-ed", async () => {
+    const store = await setupPosEnv();
+    const screen = await mountWithCleanup(TicketScreen);
+
+    screen.state.search = [
+        { fieldName: "RECEIPT_NUMBER", searchTerm: "A" },
+        { fieldName: "RECEIPT_NUMBER", searchTerm: "B" },
+        { fieldName: "PARTNER", searchTerm: "C" },
+    ];
+    screen.state.selectedPreset = store.models["pos.preset"].get(1);
+    expect(screen._computeSyncedOrdersDomain()).toEqual([
+        "&",
+        "&",
+        "|",
+        ["pos_reference", "ilike", "%A%"],
+        ["pos_reference", "ilike", "%B%"],
+        ["partner_id.complete_name", "ilike", "%C%"],
+        ["preset_id", "=", 1],
+    ]);
 });
 
 test("isOrderSynced", async () => {
@@ -576,7 +614,7 @@ test("searching by customer keeps the orders of a nameless address contact", asy
     expect(addressOrder.getPartnerName()).toBe(company.name);
 
     const comp = await mountWithCleanup(TicketScreen, {
-        props: { stateOverride: { search: { fieldName: "PARTNER", searchTerm: company.name } } },
+        props: { stateOverride: { search: [{ fieldName: "PARTNER", searchTerm: company.name }] } },
     });
     expect(comp.getFilteredOrderList().map((order) => order.id)).toEqual(
         [companyOrder.id, addressOrder.id],
@@ -615,8 +653,7 @@ test("onClickScanOrder selects the filter matching the finalized order state and
     const store = await setupPosEnv();
     const screen = await mountWithCleanup(TicketScreen);
     const preset = store.models["pos.preset"].get(2);
-    onRpc("pos.order", "search_order_ids", () => ({ ordersInfo: [], totalCount: 0 }));
-    screen.state.nbrByPage = 30;
+    onRpc("pos.order", "search_order_ids", () => ({ ordersInfo: [] }));
 
     const cases = [
         { state: "paid", screenName: "", filter: "SYNCED" },
@@ -633,10 +670,9 @@ test("onClickScanOrder selects the filter matching the finalized order state and
 
         screen.state.filter = null;
         screen.state.selectedPreset = preset;
-        screen.state.search = { fieldName: "RECEIPT_NUMBER", searchTerm: "foo" };
-        screen.state.page = 2;
+        screen.state.search = [{ fieldName: "RECEIPT_NUMBER", searchTerm: "foo" }];
         await animationFrame();
-        expect(".pos-search-bar input").toHaveValue("foo");
+        expect(".o_searchview_facet").toHaveCount(1);
 
         // The camera scanner is open while scanning, and closed once the order is found
         store.ui.startCameraScan();
@@ -650,41 +686,10 @@ test("onClickScanOrder selects the filter matching the finalized order state and
         expect(screen.state.filter).toBe(filter);
         expect(screen.getSelectedOrder()).toBe(order);
         expect(screen.state.selectedPreset).toBe(null);
-        expect(screen.state.search).toEqual({ fieldName: "RECEIPT_NUMBER", searchTerm: "" });
-        expect(screen.state.page).toBe(1);
-        expect(".pos-search-bar input").toHaveValue("");
+        expect(screen.state.search).toEqual([]);
+        expect(".o_searchview_facet").toHaveCount(0);
         expect(screen.getFilteredOrderList()).toInclude(order);
     }
-});
-
-test("onClickScanOrder displays the page holding the scanned order", async () => {
-    const store = await setupPosEnv();
-    const screen = await mountWithCleanup(TicketScreen);
-    screen.state.nbrByPage = 2;
-
-    onRpc("pos.order", "search_order_ids", () => ({ ordersInfo: [], totalCount: 0 }));
-
-    const now = DateTime.now();
-    const orders = [1, 2, 3].map((i) =>
-        makeOrder(store, {
-            state: "paid",
-            pos_reference: `O-0${i}`,
-            date_order: now.minus({ hours: 4 - i }),
-            getScreenData: () => ({ name: "" }),
-        })
-    );
-    const scannedOrder = orders[0];
-    patch(store.data, { loadServerOrders: async () => [scannedOrder] });
-
-    store.ui.startCameraScan();
-    await screen.onClickScanOrder(
-        `http://localhost/pos/ticket?order_uuid=${scannedOrder.uuid}&oscan_order=true`
-    );
-
-    expect(screen.state.filter).toBe("SYNCED");
-    expect(screen.state.page).toBe(2);
-    expect(screen.getFilteredOrderList()).toInclude(scannedOrder);
-    expect(screen.getSelectedOrder()).toBe(scannedOrder);
 });
 
 test("onClickScanOrder loads a draft order directly", async () => {
@@ -758,13 +763,62 @@ test("onSearch retrieves the order of a qr code typed in the search bar", async 
 
     // Barcode scanners type into the focused search bar
     const qrcode = "http://localhost/?order_uuid=abc&oscan_order=true";
-    await screen.onSearch({ fieldName: "RECEIPT_NUMBER", searchTerm: qrcode });
+    await screen.onSearch([{ fieldName: "RECEIPT_NUMBER", searchTerm: qrcode }]);
     expect(scannedCodes).toEqual([qrcode]);
     expect(searchCount).toBe(0);
-    expect(screen.state.search.searchTerm).not.toBe(qrcode);
+    expect(screen.state.search.map((search) => search.searchTerm)).not.toInclude(qrcode);
 
-    await screen.onSearch({ fieldName: "RECEIPT_NUMBER", searchTerm: "O-01" });
+    const searches = [{ fieldName: "RECEIPT_NUMBER", searchTerm: "O-01" }];
+    await screen.onSearch(searches);
     expect(scannedCodes).toEqual([qrcode]);
     expect(searchCount).toBe(1);
-    expect(screen.state.search).toEqual({ fieldName: "RECEIPT_NUMBER", searchTerm: "O-01" });
+    expect(screen.state.search).toEqual(searches);
+});
+
+describe("search bar", () => {
+    const input = ".pos-search-bar .o_searchview_input";
+
+    test("searches on the same field are shown as one facet and can be edited", async () => {
+        await setupPosEnv();
+        await mountWithCleanup(TicketScreen);
+
+        await contains(input).edit("A");
+        await fill("B");
+        await press("Enter");
+        await animationFrame();
+        expect(".o_searchview_facet").toHaveCount(1);
+        expect(".o_searchview_facet_label").toHaveText("Receipt Number");
+        expect(queryAllTexts(".o_facet_value")).toEqual(["A", "B"]);
+        expect(input).toBeFocused();
+
+        await click(".o_searchview_facet_label");
+        await animationFrame();
+        expect(input).toHaveValue("B");
+        expect(queryAllTexts(".o_facet_value")).toEqual(["A"]);
+        expect(input).toBeFocused();
+
+        await press("Escape");
+        await animationFrame();
+        expect(".pos-search-bar .fields").toHaveCount(0);
+        expect(input).toHaveValue("B");
+        await press("Escape");
+        await animationFrame();
+        expect(input).toHaveValue("");
+
+        await press("Backspace");
+        await animationFrame();
+        expect(".o_searchview_facet").toHaveCount(0);
+    });
+
+    test("empty list offers to clear the search", async () => {
+        await setupPosEnv();
+        await mountWithCleanup(TicketScreen);
+
+        await contains(input).edit("no match");
+        expect(".orders").toHaveText(/No orders match your search/);
+
+        await contains(".orders button:contains(Clear Search)").click();
+        expect(".o_searchview_facet").toHaveCount(0);
+        expect(".orders").toHaveText(/No orders found/);
+    });
 });

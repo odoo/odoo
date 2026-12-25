@@ -4,8 +4,8 @@ import { DropdownItem } from "@web/core/dropdown/dropdown_item";
 import { usePos } from "@point_of_sale/app/hooks/pos_hook";
 
 const filterMapping = {
-    NEW: "ONGOING",
-    ONGOING: "ONGOING",
+    NEW: "ACTIVE_ORDERS",
+    ONGOING: "ACTIVE_ORDERS",
     DONE: "SYNCED",
 };
 
@@ -19,23 +19,19 @@ export class OrderTrackerDropdown extends Component {
     get externalOrderSummary() {
         return [];
     }
-    getOptions(type, state) {
-        return {};
-    }
     getClass(type) {
         return "";
+    }
+    getSearches(type, state, searchTerm) {
+        return [{ fieldName: type, searchTerm }];
     }
     // Shared methods used by both Self Order and Urban Piper
     goToOrders(serviceName, state, searchTerm = "") {
         this.pos.navigate("TicketScreen", {
             stateOverride: {
-                search: {
-                    fieldName: serviceName,
-                    searchTerm: searchTerm,
-                },
+                search: this.getSearches(serviceName, state, searchTerm),
                 filter: filterMapping[state],
             },
-            ...this.getOptions(serviceName, state),
         });
     }
 }

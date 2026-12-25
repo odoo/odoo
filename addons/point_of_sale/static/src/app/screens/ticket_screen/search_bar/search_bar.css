@@ -2,6 +2,15 @@
     z-index: 4;
 }
 
+.pos-search-bar .o_searchview_input {
+    min-width: 6rem;
+}
+
+/* Two rows of facets, then scroll. */
+.pos-search-bar .o_searchview_input_container_small {
+    max-height: 3.75rem;
+}
+
 .fields {
     position: absolute;
     top: calc(100% + 5px);
@@ -13,18 +22,6 @@
     
     li:hover, .highlight {    
         background: var(--search-selected-bg, var(--o-gray-200));
-    }
-}
-
-.options {
-    display: block;
-    position: absolute;
-    top: calc(100% + 5px);
-    right: 0;
-    z-index: 1;
-
-    .indented {
-        text-indent: 1em;
     }
 }
 

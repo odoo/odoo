@@ -119,12 +119,14 @@ export class PartnerList extends Component {
             .getOpenOrders()
             .some((order) => order.partner?.id === partner.id);
         const stateOverride = {
-            search: {
-                fieldName: "PARTNER",
-                searchTerm: partner.name,
-                partnerId: partner.id,
-            },
-            filter: partnerHasActiveOrders ? "" : "SYNCED",
+            search: [
+                {
+                    fieldName: "PARTNER",
+                    searchTerm: partner.name,
+                    partnerId: partner.id,
+                },
+            ],
+            filter: partnerHasActiveOrders ? "ACTIVE_ORDERS" : "SYNCED",
         };
         this.pos.navigate("TicketScreen", { stateOverride });
     }

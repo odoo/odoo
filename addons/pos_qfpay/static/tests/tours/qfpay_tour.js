@@ -77,7 +77,7 @@ registry.category("web_tour.tours").add("qfpay_order_and_refund", {
 
             // REFUND
             Chrome.clickOrders(),
-            TicketScreen.selectFilter("Active"),
+            TicketScreen.selectFilter("Ongoing"),
             TicketScreen.selectFilter("Paid"),
             TicketScreen.selectOrder("0001"),
             TicketScreen.confirmRefund(),
