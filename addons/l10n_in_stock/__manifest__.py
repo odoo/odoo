@@ -11,6 +11,7 @@
     ],
     'data': [
         'views/report_stockpicking_operations.xml',
+        'views/stock_picking_views.xml',
     ],
     'demo': [
         'data/product_demo.xml',

@@ -1,10 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import models
+from odoo import fields, models
 
 
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
+
+    l10n_in_sale_invoice_ids = fields.Many2many(
+        related='sale_id.invoice_ids',
+        string="Sale Order Invoices",
+    )
 
     def _l10n_in_get_invoice_partner(self):
         self.ensure_one()

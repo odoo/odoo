@@ -20,6 +20,10 @@ So this module is to get the warehouse address if the invoice is created from Sa
         'sale_stock'
     ],
 
+    'data': [
+        'views/stock_picking_views.xml',
+    ],
+
     'auto_install': True,
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
