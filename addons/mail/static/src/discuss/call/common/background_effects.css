@@ -1,0 +1,26 @@
+.o-discuss-BackgroundEffects-grid {
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+}
+
+.o-discuss-BackgroundEffects-tile {
+    min-height: 4.5rem;
+}
+
+.o-discuss-BackgroundEffects-remove {
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translate(30%, -30%);
+    visibility: hidden;
+
+    .o-discuss-BackgroundEffects-item:is(:hover, :focus-within) & {
+        visibility: visible;
+    }
+
+    @media (hover: none) {
+        visibility: visible;
+    }
+}
+
+.o-discuss-BackgroundEffects-upload {
+    border-style: dashed !important;
+}
