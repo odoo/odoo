@@ -842,11 +842,6 @@ body:where(:not(.oe_dropzone_active)) {
     h1[itemprop="name"] {
         font-size: var(--o-bs-h3-font-size-fluid);
         font-weight: var(--o-bs-font-weight-bold);
-
-        /* Where the responsive font sizes of Bootstrap stop growing */
-        @media (min-width: 1200px) {
-            font-size: var(--o-bs-h3-font-size);
-        }
     }
 
     input.js_quantity,

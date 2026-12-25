@@ -236,6 +236,7 @@
     --o-bs-cyan-700: #{$cyan-700};
     --o-bs-cyan-800: #{$cyan-800};
     --o-bs-danger-bg-subtle: #{$danger-bg-subtle};
+    --o-bs-display-font-size-4-fluid: min(#{rfs-fluid-value(map-get($display-font-sizes, 4))}, #{map-get($display-font-sizes, 4)});
     --o-bs-display-font-weight: #{$display-font-weight};
     --o-bs-display-line-height: #{$display-line-height};
     --o-bs-dropdown-font-size: #{$dropdown-font-size};
@@ -256,8 +257,11 @@
     --o-bs-focus-ring-width: #{$focus-ring-width};
     --o-bs-font-size-4: #{map-get($font-sizes, 4)};
     --o-bs-font-size-base: #{$font-size-base};
+    --o-bs-font-size-base-fluid: min(#{rfs-fluid-value($font-size-base)}, #{$font-size-base});
     --o-bs-font-size-lg: #{$font-size-lg};
+    --o-bs-font-size-lg-fluid: min(#{rfs-fluid-value($font-size-lg)}, #{$font-size-lg});
     --o-bs-font-size-sm: #{$font-size-sm};
+    --o-bs-font-size-sm-fluid: min(#{rfs-fluid-value($font-size-sm)}, #{$font-size-sm});
     --o-bs-font-weight-bold: #{$font-weight-bold};
     --o-bs-font-weight-bolder: #{$font-weight-bolder};
     --o-bs-font-weight-medium: #{$font-weight-medium};
@@ -274,10 +278,10 @@
     --o-bs-h1-font-size: #{$h1-font-size};
     --o-bs-h2-font-size: #{$h2-font-size};
     --o-bs-h3-font-size: #{$h3-font-size};
-    --o-bs-h3-font-size-fluid: #{rfs-fluid-value($h3-font-size)};
+    --o-bs-h3-font-size-fluid: min(#{rfs-fluid-value($h3-font-size)}, #{$h3-font-size});
     --o-bs-h4-font-size: #{$h4-font-size};
     --o-bs-h5-font-size: #{$h5-font-size};
-    --o-bs-h5-font-size-fluid: #{rfs-fluid-value($h5-font-size)};
+    --o-bs-h5-font-size-fluid: min(#{rfs-fluid-value($h5-font-size)}, #{$h5-font-size});
     --o-bs-h6-font-size: #{$h6-font-size};
     --o-bs-headings-font-weight: #{$headings-font-weight};
     --o-bs-headings-line-height: #{$headings-line-height};
@@ -309,6 +313,7 @@
         --o-bs-kbd-box-shadow: #{$kbd-box-shadow};
     }
     --o-bs-lead-font-size: #{$lead-font-size};
+    --o-bs-lead-font-size-fluid: min(#{rfs-fluid-value($lead-font-size)}, #{$lead-font-size});
     --o-bs-lead-font-weight: #{$lead-font-weight};
     --o-bs-line-height-base: #{$line-height-base};
     --o-bs-line-height-lg: #{$line-height-lg};

@@ -1,6 +1,6 @@
 .s_dynamic {
     .s_events_event_subtitle {
-        @include font-size($font-size-base);
+        font-size: var(--o-bs-font-size-base-fluid);
     }
 
     &.s_event_event_picture {
@@ -37,11 +37,11 @@
                     text-align: center;
 
                     .s_events_event_month {
-                        @include font-size($font-size-sm);
+                        font-size: var(--o-bs-font-size-sm-fluid);
                     }
 
                     .s_events_event_day {
-                        @include font-size($font-size-lg);
+                        font-size: var(--o-bs-font-size-lg-fluid);
                     }
                 }
             }

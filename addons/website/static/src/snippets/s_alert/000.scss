@@ -10,15 +10,15 @@
     }
     &.s_alert_sm {
         padding: calc(var(--o-bs-grid-gutter-width) / 3);
-        @include font-size($font-size-sm);
+        font-size: var(--o-bs-font-size-sm-fluid);
     }
     &.s_alert_md {
         padding: calc(var(--o-bs-grid-gutter-width) / 2);
-        @include font-size($font-size-base);
+        font-size: var(--o-bs-font-size-base-fluid);
     }
     &.s_alert_lg {
         padding: var(--o-bs-grid-gutter-width);
-        @include font-size($font-size-lg);
+        font-size: var(--o-bs-font-size-lg-fluid);
     }
     .s_alert_icon {
         float: left;
