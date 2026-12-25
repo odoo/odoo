@@ -575,6 +575,10 @@ class TestAllocations(TestHrHolidaysCommon):
         self.assertEqual(leave.max_leaves, 22)
         self.assertEqual(leave.virtual_remaining_leaves, 14)
 
+        # The cards of the allocations show the same balance, unless expired
+        allocations = self.env['hr.leave.allocation'].search([('work_entry_type_id', '=', work_entry_type.id)], order='id')
+        self.assertEqual(allocations.mapped('total_balance_display'), [False, '14 / 22 days', '14 / 22 days'])
+
     def test_allocation_request_with_date_from(self):
         allocation = self.env['hr.leave.allocation'].with_user(self.user_hrmanager)
         allocation_view = 'hr_holidays.hr_leave_allocation_view_form'

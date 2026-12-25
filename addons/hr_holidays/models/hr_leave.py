@@ -159,6 +159,7 @@ class HrLeave(models.Model):
                 ('requires_allocation', '=', False),
                 ('has_valid_allocation', '=', True),
         ]""",
+        context={'work_entry_type_sort_by_allocation': True},
         tracking=True)
     allowed_work_entry_type_ids = fields.Many2many(
         'hr.work.entry.type', compute='_compute_allowed_work_entry_type_ids')
@@ -1501,17 +1502,11 @@ class HrLeave(models.Model):
         :rtype: dict
         """
         employee_days_per_allocation = self.employee_id._get_consumed_leaves(self.work_entry_type_id, target_date)[0]
-        balance_per_leave = {}
-        for leave in self:
-            virtual_remaining_leaves = 0
-            max_leaves = 0
-            primary_unit = 'hours' if leave.work_entry_type_id.unit_of_measure == 'hour' else 'days'
-            for allocation, allocation_dict in employee_days_per_allocation[leave.employee_id][leave.work_entry_type_id].items():
-                if allocation and (not allocation.date_to or allocation.date_to >= target_date) and (allocation.date_from <= target_date):
-                    max_leaves += allocation_dict[f'{primary_unit}_max_leaves']
-                    virtual_remaining_leaves += allocation_dict[f'{primary_unit}_virtual_remaining_leaves']
-            balance_per_leave[leave] = (virtual_remaining_leaves, max_leaves)
-        return balance_per_leave
+        return {
+            leave: self.env['hr.leave.allocation']._get_total_balance(
+                employee_days_per_allocation[leave.employee_id][leave.work_entry_type_id], leave.work_entry_type_id, target_date)
+            for leave in self
+        }
 
     def _inverse_supported_attachment_ids(self):
         assigned_attachments = self.env['ir.attachment']
