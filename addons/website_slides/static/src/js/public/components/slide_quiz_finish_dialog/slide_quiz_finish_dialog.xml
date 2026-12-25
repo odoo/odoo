@@ -19,8 +19,8 @@
                     <h1 class="mt-3 display-4 fw-bold" t-out="title"/>
                     <div class="pb-3">
                         <h4 class="pb-2 d-flex fade" t-att-class="state.animateKarmaGain ? 'show in': ''">
-                            <t t-if="props.quiz.quizKarmaWon > 0">
-                                You gained <span class="badge text-bg-success text-white fw-bold ms-2 me-1"><t t-out="props.quiz.quizKarmaWon"/> XP</span>!
+                            <t t-if="props.quiz.karmaWon > 0">
+                                You gained <span class="badge text-bg-success text-white fw-bold ms-2 me-1"><t t-out="props.quiz.karmaWon"/> XP</span>!
                             </t>
                             <t t-else="">You did it!</t>
                         </h4>
