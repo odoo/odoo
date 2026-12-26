@@ -22,8 +22,10 @@ patch(PosOrder.prototype, {
                 false,
                 line.product_id,
                 line,
-                related_lines
+                related_lines,
+                line.product_uom_id
             );
+            line.setUnitPrice(price);
             related_lines
                 .filter((line) => line.price_type === "original")
                 .forEach((line) => line.setUnitPrice(price));

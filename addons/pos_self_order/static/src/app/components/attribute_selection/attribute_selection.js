@@ -27,12 +27,28 @@ export class AttributeSelection extends Component {
             new AttributeSelectionHelper(this.selfOrder, this.attributesToDisplay));
     }
 
+    get uomToDisplay() {
+        if (this.props.isCombo) {
+            return [];
+        }
+        const { productTemplate } = this.props;
+        return productTemplate.getPackagingUoms(
+            this.selectedValues.getSelectedVariant(productTemplate)
+        );
+    }
+
     isValueSelected(attribute, value) {
         return this.selectedValues.isValueSelected(attribute, value);
+    }
+    isUomSelected(uom) {
+        return this.selectedValues.getSelectedUom(this.props.productTemplate).id === uom.id;
     }
 
     selectAttribute(attribute, value) {
         this.selectedValues.selectAttribute(attribute, value, this.props.onSelection);
+    }
+    selectUom(uom) {
+        this.selectedValues.selectUom(uom);
     }
 
     availableAttributeValue(attribute) {

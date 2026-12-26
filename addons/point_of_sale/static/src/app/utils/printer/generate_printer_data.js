@@ -205,7 +205,7 @@ export class GeneratePrinterData {
                 product_data: productData,
                 attribute_value_ids: line.constructAttributeString().replaceAll(", ", " - "),
                 child_combo_lines: this.generateComboLineStrings(line),
-                product_uom_name: line.product_id.uom_id?.name || "",
+                product_uom_name: line.product_uom_id?.name || "",
                 tax_group_labels: line.taxGroupLabels,
                 unit_price:
                     line.combo_line_ids.length && line.qty
