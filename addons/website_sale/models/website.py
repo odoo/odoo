@@ -460,51 +460,19 @@ class Website(models.Model):
         """Override of `website` to generate eCommerce categories for a given industry using AI."""
 
         def generate_categories(industry_name_):
-            lang = self.env.context.get('lang')
-            prompt = (
-                f"You are a seasoned Marketing Expert specializing in crafting high-converting eCommerce experiences.\n"
-                f"Your task is to develop compelling category names and descriptions for a {industry_name_}'s new online store.\n"
-                f"The goal is to create categories that are persuasive, attention-grabbing, and concise, encouraging visitors to explore the offerings.\n"
-                f"All content should be in {lang}.\n"
-                f"Here's the format you will use to generate the categories:\n"
-                f'{{"categories": ['
-                f'{{"name": "$category_name_1", "description": "$category_description_1"}}, '
-                f'{{"name": "$category_name_2", "description": "$category_description_2"}}, '
-                f'{{"name": "$category_name_3", "description": "$category_description_3"}}, '
-                f'{{"name": "$category_name_4", "description": "$category_description_4"}}, '
-                f'{{"name": "$category_name_5", "description": "$category_description_5"}}, '
-                f'{{"name": "$category_name_6", "description": "$category_description_6"}}, '
-                f'{{"name": "$category_name_7", "description": "$category_description_7"}}, '
-                f'{{"name": "$category_name_8", "description": "$category_description_8"}}'
-                f']}}\n'
-                f"Constraints:\n"
-                f"Language: {lang}\n"
-                f"Category Names: Must be nouns only (no adjectives).\n"
-                f"Description Length: Keep descriptions very short and to the point (ideally under 20 words).\n"
-                f"Persuasion: Descriptions should be persuasive and designed to attract attention.\n"
-                f"Number of Categories: Exactly 8 categories are required.\n"
-                f"Now, generate the 8 eCommerce categories for the {industry_name_}, adhering to the specified format and constraints."
-            )
             IrConfigParameterSudo = self.env['ir.config_parameter'].sudo()
-            database_id = IrConfigParameterSudo.get_param('database.uuid')
             try:
-                response = self._OLG_api_rpc('/api/olg/1/chat', {
-                    'prompt': prompt,
-                    'conversation_history': [],
-                    'database_id': database_id,
+                response = self._OLG_api_rpc('/api/olg/1/categories', {
+                    'industry': industry_name_,
+                    'lang': self.env.context.get('lang'),
+                    'database_id': IrConfigParameterSudo.get_param('database.uuid'),
                 })
             except AccessError:
                 logger.warning("API is unreachable for the category generation")
                 return None
 
             if response['status'] == 'success':
-                content = response['content'].replace('```json\n', '').replace('\n```', '')
-                try:
-                    return json.loads(content)
-                except json.JSONDecodeError:
-                    logger.warning("API response is not a valid JSON for the category generation")
-            elif response['status'] == 'error_prompt_too_long':
-                logger.warning("Prompt is too long for the category generation")
+                return {'categories': response['categories']}
             elif response['status'] == 'limit_call_reached':
                 logger.warning("Limit call reached for the category generation")
             else:
