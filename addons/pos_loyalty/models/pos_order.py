@@ -99,9 +99,8 @@ class PosOrder(models.Model):
             'partner_id': get_partner_id(p.get('partner_id', self.partner_id.id)),
             'code': p.get('code') or p.get('barcode') or self.env['loyalty.card']._generate_code(),
             'points': 0,
-            'expiration_date': p.get('date_to', False),
             'source_pos_order_id': self.id,
-            'expiration_date': p.get('expiration_date')
+            'expiration_date': p.get('expiration_date') or p.get('date_to', False)
         } for p in coupons_to_create.values()]
 
         # Pos users don't have the create permission
