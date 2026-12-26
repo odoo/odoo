@@ -1023,7 +1023,8 @@ class SaleOrder(models.Model):
         advantage_tax_excl = total_excl - undiscounted_total_excl
         advantage_tax_incl = total_incl - undiscounted_total_incl
 
-        if not float_is_zero(advantage_tax_incl, precision_rounding=self.currency_id.rounding):
+        currency = self.currency_id or self.company_id.currency_id
+        if not float_is_zero(advantage_tax_incl, precision_rounding=currency.rounding):
             return advantage_tax_excl, advantage_tax_incl
 
         return 0, 0

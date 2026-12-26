@@ -1923,7 +1923,8 @@ class SaleOrderLine(models.Model):
             # Nothing to do, write method raises UserError if quantity is below delivered quantity.
             return
         computed_margin = self._get_subtotal() - self.purchase_price * product_qty
-        if not self.currency_id.compare_amounts(computed_margin, self.margin):
+        currency = self.currency_id or self.company_id.currency_id
+        if not currency.compare_amounts(computed_margin, self.margin):
             # Nothing to do, onchange was triggered because of the compute
             return
         if not (discount := self._get_discount()):
