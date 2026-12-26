@@ -233,6 +233,20 @@
             scroll-snap-type: x mandatory;
         }
 
+        .o_kanban_columns {
+            display: contents;
+        }
+
+        @media screen and (min-width: 768px) {
+            flex-direction: column;
+
+            .o_kanban_columns {
+                flex-grow: 1;
+                display: flex;
+                gap: var(--Kanban-gap);
+            }
+        }
+
         @media screen and (min-width: 992px), print and (min-width: 190mm) {
             --KanbanGroup-width: calc(var(--KanbanRecord-width) + (2 * var(--KanbanGroup-padding-h)));
         }

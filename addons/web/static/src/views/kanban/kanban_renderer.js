@@ -172,6 +172,7 @@ export class KanbanRenderer extends Component {
                 return clickedEl.matches(
                     [
                         ".o_kanban_renderer",
+                        ".o_kanban_columns",
                         ".o_kanban_group",
                         ".o_kanban_header",
                         ".o_column_quick_create",
