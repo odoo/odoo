@@ -27,7 +27,8 @@ patch(PaymentScreenPaymentLines.prototype, {
         if (
             (state.id === "paid" || state.id === "refunded") &&
             line.canBeAdjusted() &&
-            line.pos_order_id.amountPaid < line.pos_order_id.priceIncl
+            line.pos_order_id.amountPaid < line.pos_order_id.priceIncl &&
+            this.pos.config.module_pos_restaurant
         ) {
             state.actions.push({
                 id: "adjust_amount",
