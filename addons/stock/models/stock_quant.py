@@ -777,6 +777,8 @@ class StockQuant(models.Model):
             if owner_id:
                 domain = expression.AND([[('owner_id', '=', owner_id.id)], domain])
             domain = expression.AND([[('location_id', 'child_of', location_id.id)], domain])
+            company = location_id.company_id or self.env.company
+            domain = expression.AND([[('company_id', 'in', [company.id, False])], domain])
         else:
             domain = expression.AND([['|', ('lot_id', '=', lot_id.id), ('lot_id', '=', False)] if lot_id else [('lot_id', '=', False)], domain])
             domain = expression.AND([[('package_id', '=', package_id and package_id.id or False)], domain])
