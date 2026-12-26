@@ -13,8 +13,18 @@ import { setupEditor, testEditor } from "./_helpers/editor";
 import { getContent, setSelection } from "./_helpers/selection";
 import { QWebPlugin } from "@html_editor/others/qweb_plugin";
 import { MAIN_PLUGINS } from "@html_editor/plugin_sets";
+<<<<<<< 48a4179295bb504bf85476da1cfbfde5e7b14336
 import { dispatchCleanForSave } from "./_helpers/dispatch";
 import { bold, setColor, setFontSize } from "./_helpers/user_actions";
+||||||| c15bbc7be570d80163bc73eb95ba89c00d17d3bf
+import { dispatchClean } from "./_helpers/dispatch";
+
+import { bold, setColor, setFontSize } from "./_helpers/user_actions";
+=======
+import { dispatchClean } from "./_helpers/dispatch";
+
+import { bold, setColor, setFontSize, splitBlock } from "./_helpers/user_actions";
+>>>>>>> 735a4bcfd4444b06748ea458ce9810ae4de0692e
 import { unformat } from "./_helpers/format";
 import { contains } from "@web/../tests/web_test_helpers";
 
@@ -422,6 +432,15 @@ test("should color `t` with `span` and be able to remove it", async () => {
     expect(getContent(el)).toBe(
         `<p>x[<t t-out="hello" data-oe-t-inline="true" data-oe-protected="true" contenteditable="false">abc</t>]x</p>`
     );
+});
+
+test("should not split a t-else element without value", async () => {
+    await testEditor({
+        contentBefore: `<div t-if="test">a</div><div t-else="">b[]c</div>`,
+        stepFunction: splitBlock,
+        contentAfter: `<div t-if="test">a</div><div t-else="">b<br>[]c</div>`,
+        config,
+    });
 });
 
 test("should not apply font tag to t nodes (protects if else nodes separation)", async () => {
