@@ -3,6 +3,7 @@ import { beforeEach, expect, test } from "@odoo/hoot";
 import {
     editSearch,
     makeMockServer,
+    MockServer,
     mountView,
     onRpc,
     serverState,
@@ -72,4 +73,21 @@ test("do not apply selected attendees when the action has a domain", async () =>
     expect.verifySteps([domain]);
     expect(".o_data_row").toHaveCount(1);
     expect(".o_data_cell[name='name']").toHaveText("Meeting 2");
+});
+
+test("do not apply an empty list of attendees", async () => {
+    MockServer.env["calendar.filters"][0]["partner_checked"] = false;
+    serverState.userContext = { calendar_filters: { all: false, user: false } };
+    await mountView({ type: "list", resModel: "calendar.event", arch });
+    expect.verifySteps(["get_selected_calendars_partner_ids", []]);
+    expect(".o_data_row").toHaveCount(2);
+});
+
+test("keep selected attendees when the user's own filter is unchecked", async () => {
+    serverState.userContext = { calendar_filters: { all: false, user: false } };
+    await mountView({ type: "list", resModel: "calendar.event", arch });
+    const attendeeDomain = ["partner_ids", "in", [serverData.partnerId_1]];
+    expect.verifySteps(["get_selected_calendars_partner_ids", [attendeeDomain]]);
+    expect(".o_data_row").toHaveCount(1);
+    expect(".o_data_cell[name='name']").toHaveText("Meeting 1");
 });
