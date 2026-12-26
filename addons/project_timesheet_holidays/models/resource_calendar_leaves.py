@@ -17,7 +17,7 @@ class ResourceCalendarLeaves(models.Model):
         calendars = leaves_with_calendar.calendar_id
         leaves_wo_calendar = self - leaves_with_calendar
         if leaves_wo_calendar:
-            calendars += self.env['resource.calendar'].search([
+            calendars |= self.env['resource.calendar'].search([
                 ('company_id', 'in', leaves_wo_calendar.company_id.ids + [False]),
             ])
         return calendars
@@ -272,7 +272,7 @@ class ResourceCalendarLeaves(models.Model):
             if calendar_id:
                 for gto in global_time_off_updated:
                     domain = [] if gto.calendar_id else [('resource_calendar_id', '!=', calendar_id)]
-                    overlapping_leaves += gto._get_overlapping_hr_leaves(domain)
+                    overlapping_leaves |= gto._get_overlapping_hr_leaves(domain)
         result = super(ResourceCalendarLeaves, self).write(vals)
         global_time_off_updated and global_time_off_updated.sudo()._generate_timesheeets()
         if overlapping_leaves:
@@ -284,7 +284,7 @@ class ResourceCalendarLeaves(models.Model):
         overlapping_leaves = self.env['hr.leave']
         global_leaves = self.filtered(lambda l: not l.resource_id)
         for global_leave in global_leaves:
-            overlapping_leaves += global_leave._get_overlapping_hr_leaves()
+            overlapping_leaves |= global_leave._get_overlapping_hr_leaves()
         if overlapping_leaves:
             # we need to ignore the global time off since it hasn't been deleted yet
             overlapping_leaves.sudo()._generate_timesheets(ignored_resource_calendar_leaves=global_leaves.ids)
