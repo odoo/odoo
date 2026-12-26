@@ -429,6 +429,8 @@ class AccountChartTemplate(models.AbstractModel):
             return
 
         company = self.env.company
+        if account_reports_invoice := self.ref('account_reports_demo_invoice_last_year', raise_if_not_found=False):
+            account_reports_invoice.l10n_latam_document_type_id = self.env.ref('l10n_cl.dc_fe_dte')
         moves = self.env['account.move'].search([
             ('company_id', '=', company.id),
             ('partner_id', '!=', False),
