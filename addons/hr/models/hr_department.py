@@ -123,8 +123,9 @@ class HrDepartment(models.Model):
 
     @api.depends('parent_id', 'parent_id.company_id')
     def _compute_company_id(self):
-        if self.parent_id and self.parent_id.company_id:
-            self.company_id = self.parent_id.company_id
+        for department in self:
+            if department.parent_id and department.parent_id.company_id:
+                department.company_id = department.parent_id.company_id
 
     def write(self, vals):
         """ If updating manager of a department, we need to update all the employees
