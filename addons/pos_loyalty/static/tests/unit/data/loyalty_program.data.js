@@ -84,7 +84,7 @@ export class LoyaltyProgram extends models.ServerModel {
             is_nominative: false,
             portal_visible: true,
             portal_point_name: "Gift Card Points",
-            trigger_product_ids: [],
+            trigger_product_ids: [201],
             rule_ids: [1],
             reward_ids: [5],
             write_date: "2025-01-01 10:00:00",
