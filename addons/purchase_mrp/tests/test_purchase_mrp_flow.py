@@ -1436,3 +1436,76 @@ class TestPurchaseMrpFlow(AccountTestInvoicingCommon):
         self.assertEqual(mo.procurement_group_id.stock_move_ids.created_purchase_line_ids.product_qty, 5)
         mo.move_raw_ids.product_uom_qty = 2
         self.assertEqual(mo.procurement_group_id.stock_move_ids.created_purchase_line_ids.product_qty, 2)
+
+    def _create_mtso_mo(self, stock_qty, demand, reservation_method='at_confirm', line_count=1):
+        """ Return a confirmed MO with `line_count` lines, each one needing `demand` component A
+        which is bought by a `mts_else_mto` rule. """
+        self.warehouse.manu_type_id.reservation_method = reservation_method
+        route_mto = self.warehouse.mto_pull_id.route_id
+        route_mto.active = True
+        route_mto.rule_ids.procure_method = 'mts_else_mto'
+        self.component_a.write({
+            'seller_ids': [Command.create({'partner_id': self.partner_a.id})],
+            'route_ids': [Command.set((self.warehouse.buy_pull_id.route_id | route_mto).ids)],
+        })
+        self.env['stock.quant']._update_available_quantity(self.component_a, self.stock_location, stock_qty)
+        mo = self.env['mrp.production'].create({
+            'product_id': self.component_b.id,
+            'product_qty': 1.0,
+            'move_raw_ids': [Command.create({
+                'product_id': self.component_a.id,
+                'product_uom_qty': demand,
+            }) for _dummy in range(line_count)],
+        })
+        mo.action_confirm()
+        mo.is_locked = False
+        return mo
+
+    def _update_component_demand(self, mo, demand):
+        # Use the form: its onchange also resets the reserved quantity of the move.
+        with Form(mo) as mo_form, mo_form.move_raw_ids.edit(0) as move_form:
+            move_form.product_uom_qty = demand
+
+    def _get_component_purchase_qty(self):
+        return sum(self.env['purchase.order.line'].search([('product_id', '=', self.component_a.id)]).mapped('product_qty'))
+
+    def test_mtso_component_demand_update_covered_by_stock(self):
+        """ Increasing then decreasing the demand of a component available in stock should not
+        purchase anything, whether the component is reserved or not. """
+        for reservation_method in ('at_confirm', 'manual'):
+            with self.subTest(reservation_method=reservation_method):
+                mo = self._create_mtso_mo(100, 5, reservation_method)
+                for demand in (20, 3):
+                    self._update_component_demand(mo, demand)
+                    self.assertEqual(mo.move_raw_ids.product_uom_qty, demand)
+                    self.assertFalse(self.env['purchase.order.line'].search([('product_id', '=', self.component_a.id)]))
+                mo.action_cancel()
+
+    def test_mtso_component_demand_update_partially_covered_by_stock(self):
+        """ The purchased quantity should always be the part of the demand missing in stock. """
+        mo = self._create_mtso_mo(10, 5)
+        self.assertEqual(self._get_component_purchase_qty(), 0)
+        for demand, purchase_qty in ((20, 10), (25, 15), (15, 5), (8, 0), (12, 2)):
+            self._update_component_demand(mo, demand)
+            self.assertEqual(self._get_component_purchase_qty(), purchase_qty)
+
+    def test_mtso_component_demand_update_not_reserved(self):
+        """ Same as above when the components are not reserved. """
+        mo = self._create_mtso_mo(10, 20, 'manual')
+        self.assertFalse(mo.move_raw_ids.quantity)
+        self.assertEqual(self._get_component_purchase_qty(), 10)
+        for demand, purchase_qty in ((25, 15), (8, 0), (12, 2)):
+            self._update_component_demand(mo, demand)
+            self.assertEqual(self._get_component_purchase_qty(), purchase_qty)
+
+    def test_mtso_component_demand_update_on_two_lines(self):
+        """ Two lines of a MO needing the same component should not count the same stock twice,
+        even when it is not reserved. """
+        mo = self._create_mtso_mo(25, 5, 'manual', line_count=2)
+        self.assertEqual(len(mo.move_raw_ids), 2)
+        self.assertEqual(self._get_component_purchase_qty(), 0)
+        for demand, purchase_qty in ((20, 15), (10, 0)):
+            mo.write({'move_raw_ids': [
+                Command.update(move.id, {'product_uom_qty': demand}) for move in mo.move_raw_ids
+            ]})
+            self.assertEqual(self._get_component_purchase_qty(), purchase_qty)
