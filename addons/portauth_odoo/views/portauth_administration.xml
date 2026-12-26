@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="credential_list" model="ir.ui.view">
+    <field name="name">portauth.credential.list</field><field name="model">portauth.credential</field>
+    <field name="arch" type="xml">
+      <list delete="0" decoration-info="state == 'draft'" decoration-success="state == 'active'" decoration-warning="state == 'expired'" decoration-danger="state in ('revoked', 'error')">
+        <field name="name"/><field name="state" widget="badge"/><field name="handoff_state" widget="badge"/><field name="purpose"/>
+        <field name="vendor_ref" optional="hide"/><field name="maximum_amount" optional="hide"/><field name="cumulative_amount" optional="hide"/>
+        <field name="valid_until"/><field name="credential_id" optional="hide"/><field name="audience" optional="hide"/>
+      </list>
+    </field>
+  </record>
+  <record id="credential_search" model="ir.ui.view">
+    <field name="name">portauth.credential.search</field><field name="model">portauth.credential</field>
+    <field name="arch" type="xml">
+      <search string="Search credential grants">
+        <field name="name"/><field name="agent_id"/><field name="credential_id"/>
+        <filter name="draft" string="Needs issuing" domain="[('state', '=', 'draft')]"/>
+        <filter name="active" string="Active" domain="[('state', '=', 'active')]"/>
+        <filter name="attention" string="Needs attention" domain="[('state', 'in', ('error', 'expired'))]"/>
+        <filter name="revoked" string="Revoked" domain="[('state', '=', 'revoked')]"/>
+        <group><filter name="group_state" string="Status" context="{'group_by': 'state'}"/></group>
+      </search>
+    </field>
+  </record>
+  <record id="credential_form" model="ir.ui.view">
+    <field name="name">portauth.credential.form</field><field name="model">portauth.credential</field>
+    <field name="arch" type="xml">
+      <form delete="0">
+        <header>
+          <button name="action_issue" string="Issue credential now" type="object" class="btn-primary" invisible="state != 'draft'" confirm="Issue this credential with the displayed recipient, authority, and expiration?"/>
+          <button name="action_start_agent" string="Start replenishment agent" type="object" class="btn-primary" invisible="state != 'active' or purpose != 'keyboard_replenishment'" confirm="Start the agent using this issued grant and the replenishment goal?"/>
+          <button name="action_reset_draft" string="Return to draft and correct" type="object" class="btn-primary" invisible="state != 'error' or credential_id"/>
+          <button name="action_refresh_status" string="Refresh issuer status" type="object" class="btn-secondary" invisible="not credential_id or state == 'draft'"/>
+          <button name="action_revoke" string="Revoke credential" type="object" class="btn-danger" invisible="state not in ('active', 'expired')" confirm="Revoke this credential? Existing protected requests will fail."/>
+          <field name="state" widget="statusbar" statusbar_visible="draft,active,expired,revoked,error"/>
+        </header>
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+            <button name="action_view_audit" type="object" class="oe_stat_button" icon="fa-list-alt" invisible="not credential_id">
+              <field name="audit_event_count" widget="statinfo" string="Audit events"/>
+            </button>
+          </div>
+          <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+            <strong>Next action:</strong> Choose a business purpose, enter the grant scope and expiration, then review the details before selecting <strong>Issue credential now</strong>.
+          </div>
+          <div class="alert alert-success" role="alert" invisible="state != 'active' or purpose == 'keyboard_replenishment'">
+            <strong>Issued, but not delivered.</strong> PortAuth accepted the credential and Odoo stored its token, but this project has no automatic agent-wallet connection. Open <strong>Agent handoff — manual</strong> below for the required next step.
+          </div>
+          <div class="alert alert-success" role="alert" invisible="state != 'active' or purpose != 'keyboard_replenishment'">
+            <strong>Grant issued and ready.</strong> Start the agent here. Odoo will pass the issued grant to the private runtime; the token will not be shown in the demo timeline.
+          </div>
+          <div class="alert alert-warning" role="alert" invisible="state != 'expired'">
+            <strong>This credential has expired.</strong> It can no longer authorize requests. Revoke it for final closure, or create a new credential grant.
+          </div>
+          <div class="alert alert-danger" role="alert" invisible="state != 'revoked'">
+            <strong>This credential is revoked.</strong> It cannot be restored or used. Create a new credential grant if the agent still needs access.
+          </div>
+          <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+            <strong>Issuance needs attention.</strong> Review the error under <strong>Problems and revocation</strong>, then select <strong>Return to draft and correct</strong>.
+          </div>
+          <group string="1. Describe the credential">
+            <field name="name" placeholder="Example: Procurement agent UAT grant"/>
+            <field name="purpose" readonly="state != 'draft'"/>
+            <field name="agent_goal" readonly="state != 'draft'" invisible="purpose != 'keyboard_replenishment'"/>
+          </group>
+          <group string="2. Agent and receiving systems" invisible="not purpose or purpose == 'keyboard_replenishment'">
+            <field name="agent_id" readonly="state != 'draft'" force_save="1"/>
+            <field name="audience" readonly="state != 'draft'" force_save="1"/>
+          </group>
+          <group string="2. Replenishment limits" invisible="not purpose or purpose != 'keyboard_replenishment'">
+            <field name="vendor_ref" readonly="state != 'draft'"/>
+            <field name="maximum_amount" readonly="state != 'draft'"/>
+            <field name="cumulative_amount" readonly="state != 'draft'"/>
+          </group>
+          <div class="alert alert-info" role="alert" invisible="purpose != 'keyboard_replenishment'">
+            <strong>How the limits work:</strong> each order must stay under the per-order maximum, and all orders using this credential share the cumulative maximum.
+          </div>
+          <div class="alert alert-info" role="alert" invisible="purpose != 'keyboard_replenishment'">
+            <strong>Agent and systems configured automatically:</strong> the Caldwell procurement agent and both Caldwell and Brenner permission services.
+          </div>
+          <group string="3. Set the expiration and additional restrictions">
+            <field name="valid_until" readonly="state != 'draft'"/>
+            <field name="restriction_mode" readonly="state != 'draft'"/>
+          </group>
+          <group string="Issued credential details" invisible="not credential_id">
+            <field name="handoff_state" widget="badge"/><field name="credential_id"/><field name="issuer_id"/><field name="issued_at"/><field name="revoked_at"/><field name="last_run_id"/>
+          </group>
+          <notebook>
+            <page string="Advanced technical details">
+              <field name="permissions_text" readonly="state != 'draft' or purpose != 'custom'" force_save="1"/>
+              <field name="constraints_json" readonly="state != 'draft'" invisible="restriction_mode != 'advanced'" placeholder="[]" force_save="1"/>
+            </page>
+            <page string="Problems and revocation"><field name="last_error"/><field name="revoke_reason" readonly="state == 'revoked'" placeholder="Reason required by your process before revoking"/></page>
+            <page string="Agent handoff — manual" groups="portauth_odoo.group_portauth_credential_admin" invisible="not credential_id or purpose == 'keyboard_replenishment'">
+              <div class="alert alert-info" role="alert">
+                <strong>Where this goes:</strong> an operator must copy this token into the credential wallet or secret configuration of the software agent named above. The agent client then loads it into its credential chain and presents the encoded chain when requesting an action from the receiving system.
+              </div>
+              <div class="alert alert-warning" role="alert">
+                <strong>Not connected automatically yet.</strong> This grant is not currently consumed by the guided demo. The agent still needs its separate application/API login.
+              </div>
+              <div class="alert alert-warning" role="alert"><strong>Sensitive bearer credential.</strong> Copy it only into the intended agent's secure configuration. Anyone holding it can exercise its granted authority until expiry or revocation.</div>
+              <field name="credential_token" password="True"/>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="decision_list" model="ir.ui.view">
+    <field name="name">portauth.decision.audit.list</field><field name="model">portauth.decision</field>
+    <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="create_date"/><field name="idempotency_key" optional="show"/><field name="presenter_id"/><field name="operation"/><field name="resource"/><field name="verdict"/><field name="failing_constraint"/><field name="engine_audit_id"/><field name="final_outcome"/></list></field>
+  </record>
+  <record id="attempt_list" model="ir.ui.view">
+    <field name="name">portauth.attempt.audit.list</field><field name="model">portauth.attempt</field>
+    <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="attempt_number"/><field name="request_id"/><field name="outcome"/><field name="started_at"/><field name="finished_at"/><field name="detail"/><field name="engine_audit_id"/></list></field>
+  </record>
+  <record id="attempt_form" model="ir.ui.view">
+    <field name="name">portauth.attempt.audit.form</field><field name="model">portauth.attempt</field>
+    <field name="arch" type="xml"><form create="0" edit="0" delete="0"><sheet><group><field name="decision_id"/><field name="attempt_number"/><field name="request_id"/><field name="outcome"/><field name="started_at"/><field name="finished_at"/><field name="detail"/><field name="engine_audit_id"/></group><group string="Engine response"><field name="engine_response_pretty_json" nolabel="1"/></group></sheet></form></field>
+  </record>
+  <record id="decision_search" model="ir.ui.view">
+    <field name="name">portauth.decision.audit.search</field><field name="model">portauth.decision</field>
+    <field name="arch" type="xml"><search string="Search authorization decisions"><field name="idempotency_key" string="Run or action key"/><field name="presenter_id"/><field name="operation"/><field name="resource"/><filter name="denied" string="Denied" domain="[('verdict', '=', 'DENY')]"/><filter name="permitted" string="Permitted" domain="[('verdict', '=', 'PERMIT')]"/></search></field>
+  </record>
+  <record id="decision_form" model="ir.ui.view">
+    <field name="name">portauth.decision.audit.form</field><field name="model">portauth.decision</field>
+    <field name="arch" type="xml"><form create="0" edit="0" delete="0"><sheet><group><field name="name"/><field name="idempotency_key"/><field name="presenter_id"/><field name="operation"/><field name="resource"/><field name="verdict"/><field name="failing_constraint"/><field name="engine_audit_id"/><field name="final_outcome"/></group><notebook><page string="Request context"><field name="context_pretty_json" nolabel="1"/></page><page string="Engine response"><field name="engine_response_pretty_json" nolabel="1"/></page><page string="Committed result"><field name="business_result_pretty_json" nolabel="1"/></page><page string="Attempts"><field name="attempt_ids" readonly="1"/></page></notebook></sheet></form></field>
+  </record>
+  <record id="approval_list" model="ir.ui.view">
+    <field name="name">portauth.business.approval.list</field><field name="model">portauth.business.approval</field>
+    <field name="arch" type="xml"><list create="0" delete="0"><field name="create_date"/><field name="name"/><field name="operation"/><field name="resource"/><field name="portauth_status"/><field name="state"/><field name="decided_by"/></list></field>
+  </record>
+  <record id="approval_form" model="ir.ui.view">
+    <field name="name">portauth.business.approval.form</field><field name="model">portauth.business.approval</field>
+    <field name="arch" type="xml"><form create="0" delete="0"><header><button name="action_approve" string="Approve request" type="object" class="btn-primary" invisible="state != 'pending' or portauth_status != 'permit'" confirm="Approve this business request?"/><button name="action_reject" string="Reject request" type="object" class="btn-danger" invisible="state != 'pending'" confirm="Reject this business request?"/><field name="state" widget="statusbar"/></header><sheet><div class="alert alert-info" role="alert" invisible="state != 'pending' or portauth_status != 'permit'"><strong>Decision required:</strong> PortAuth permits this request. Review the operation, resource, and request details, enter a reason, then approve or reject it.</div><div class="alert alert-danger" role="alert" invisible="state != 'pending' or portauth_status == 'permit'"><strong>Approval is blocked:</strong> PortAuth did not permit this request. You may reject it, but a human cannot override the authorization result.</div><group><field name="name"/><field name="operation"/><field name="resource"/><field name="portauth_status" widget="badge"/><field name="portauth_audit_id"/><field name="decided_by"/><field name="decided_at"/></group><field name="reason" readonly="state != 'pending'" placeholder="Explain the business decision"/><group string="Request details"><field name="request_pretty_json" nolabel="1"/></group></sheet></form></field>
+  </record>
+  <record id="admin_event_list" model="ir.ui.view">
+    <field name="name">portauth.admin.event.list</field><field name="model">portauth.admin.event</field>
+    <field name="arch" type="xml"><list create="0" edit="0" delete="0"><field name="create_date"/><field name="action"/><field name="actor_id"/><field name="credential_id"/><field name="agent_run_id"/><field name="approval_id"/><field name="detail"/></list></field>
+  </record>
+  <record id="credential_action" model="ir.actions.act_window"><field name="name">Credential grants</field><field name="res_model">portauth.credential</field><field name="view_mode">list,form</field><field name="context">{'default_name': False, 'default_purpose': False, 'default_agent_goal': False, 'default_agent_id': False, 'default_audience': False, 'default_vendor_ref': False, 'default_maximum_amount': False, 'default_cumulative_amount': False, 'default_permissions_text': False, 'default_restriction_mode': False, 'default_constraints_json': False}</field><field name="help" type="html"><p class="o_view_nocontent_smiling_face">Create a credential grant</p><p>Choose a business purpose, then enter its scope and expiry. Issue the grant when it is ready.</p></field></record>
+  <record id="decision_action" model="ir.actions.act_window"><field name="name">Authorization decisions</field><field name="res_model">portauth.decision</field><field name="view_mode">list,form</field></record>
+  <record id="approval_action" model="ir.actions.act_window"><field name="name">Business approvals</field><field name="res_model">portauth.business.approval</field><field name="view_mode">list,form</field></record>
+  <record id="admin_event_action" model="ir.actions.act_window"><field name="name">Administrative audit</field><field name="res_model">portauth.admin.event</field><field name="view_mode">list</field></record>
+  <menuitem id="portauth_menu" name="PortAuth" sequence="75" groups="portauth_odoo.group_portauth_auditor,portauth_odoo.group_portauth_credential_admin,portauth_odoo.group_portauth_approver,portauth_odoo.group_portauth_controller,base.group_system"/>
+  <menuitem id="credential_menu" name="Credential grants" parent="portauth_menu" action="credential_action" groups="portauth_odoo.group_portauth_credential_admin,base.group_system"/>
+  <menuitem id="approval_menu" name="Business approvals" parent="portauth_menu" action="approval_action" groups="portauth_odoo.group_portauth_approver,base.group_system"/>
+  <menuitem id="decision_menu" name="Authorization decisions" parent="portauth_menu" action="decision_action" groups="portauth_odoo.group_portauth_auditor,base.group_system"/>
+  <menuitem id="admin_event_menu" name="Administrative audit" parent="portauth_menu" action="admin_event_action" groups="portauth_odoo.group_portauth_auditor,base.group_system"/>
+</odoo>
