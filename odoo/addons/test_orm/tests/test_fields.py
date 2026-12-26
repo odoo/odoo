@@ -11,9 +11,12 @@ from PIL import Image
 from odoo import Command, fields, models
 from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
 from odoo.fields import Domain
+from odoo.modules.loading import _untranslate_fields
+from odoo.orm.model_classes import add_to_registry
 from odoo.tests import Form, TransactionCase, new_test_user, tagged, users
 from odoo.tools import SQL, float_repr, mute_logger
 from odoo.tools.image import image_data_uri
+from odoo.tools.sql import table_columns
 
 from odoo.addons.base.tests.common import TransactionCaseWithUserDemo
 from odoo.addons.base.tests.test_expression import TransactionExpressionCase
@@ -5486,3 +5489,53 @@ class TestModifiedPerformance(TransactionCase):
         self.assertEqual(self.modified_line_a_child.total_price_quantity, 30)
         self.assertEqual(self.modified_line_a.total_price_quantity, 35)
         self.assertEqual(self.modified_line_a.total_price, 7)
+
+
+class TestUntranslateField(TransactionCase):
+    """ A module overrides a translated field with translate=False. """
+
+    MODEL = 'test_orm.compute.container'
+    FIELD = 'name_translated'
+
+    def test_untranslate_field_after_loading(self):
+        registry = self.registry
+        Model = registry[self.MODEL]
+        # restore the registry once done (cleanups run in reverse order)
+        self.addCleanup(registry._setup_models__, self.cr, [self.MODEL])
+        self.addCleanup(setattr, Model, '_base_classes__', Model._base_classes__)
+        self.patch(registry, '_database_translated_fields', {})
+
+        self.env['res.lang']._activate_lang('fr_FR')
+        record = self.env[self.MODEL].create({self.FIELD: 'Foo'})
+        record.with_context(lang='fr_FR').write({self.FIELD: 'Foo FR'})
+        self.env.flush_all()
+
+        class Override(models.Model):
+            _module = None
+            _name = self.MODEL
+            _inherit = [self.MODEL]
+
+            name_translated = fields.Char(translate=False)
+
+        add_to_registry(registry, Override)
+
+        # while loading modules, the field is still translated in database, and
+        # it is kept translated to not lose its translations
+        database_translated_fields = {f'{self.MODEL}.{self.FIELD}': 'standard'}
+        registry._database_translated_fields = database_translated_fields
+        registry._setup_models__(self.cr, [self.MODEL])
+        self.assertTrue(registry[self.MODEL]._fields[self.FIELD].translate)
+
+        # once all modules are loaded, the registry is set up without the
+        # patch: the field must become non-translated, and its column must be
+        # converted
+        registry._database_translated_fields = {}
+        registry._setup_models__(self.cr, [self.MODEL])
+        _untranslate_fields(registry, self.cr, database_translated_fields)
+        self.assertFalse(registry[self.MODEL]._fields[self.FIELD].translate)
+        column = table_columns(self.cr, Model._table)[self.FIELD]
+        self.assertEqual(column['udt_name'], 'varchar')
+
+        self.env.invalidate_all()
+        record = self.env[self.MODEL].browse(record.id)
+        self.assertEqual(record[self.FIELD], 'Foo')

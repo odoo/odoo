@@ -339,6 +339,31 @@ def _check_module_names(cr: BaseCursor, module_names: Iterable[str]) -> None:
             _logger.warning('invalid module names, ignored: %s', ", ".join(incorrect_names))
 
 
+def _untranslate_fields(
+    registry: Registry,
+    cr: BaseCursor,
+    database_translated_fields: Collection[str],
+) -> None:
+    """ Convert the columns of the fields that were translated in database
+    before loading modules, and that are no longer translated.
+
+    This must be called once the registry is set up without the patch that
+    keeps those fields translated while loading modules (see
+    ``registry._database_translated_fields``).
+    """
+    # determine which translated fields should no longer be translated,
+    # and make their model fix the database schema
+    models_to_untranslate = set()
+    for full_name in database_translated_fields:
+        model_name, field_name = full_name.rsplit('.', 1)
+        if model_name in registry:
+            field = registry[model_name]._fields.get(field_name)
+            if field and not field.translate:
+                _logger.debug("Making field %s non-translated", field)
+                models_to_untranslate.add(model_name)
+    registry.init_models(cr, list(models_to_untranslate), {'models_to_check': True})
+
+
 def load_modules(
     registry: Registry,
     *,
@@ -469,25 +494,15 @@ def load_modules(
             if len(registry.updated_modules) == updated_modules_count:
                 break
 
-        if update_module:
-            # set up the registry without the patch for translated fields
-            database_translated_fields = registry._database_translated_fields
-            registry._database_translated_fields = {}
-            registry._setup_models__(cr, [])  # incremental setup
-            # determine which translated fields should no longer be translated,
-            # and make their model fix the database schema
-            models_to_untranslate = set()
-            for full_name in database_translated_fields:
-                model_name, field_name = full_name.rsplit('.', 1)
-                if model_name in registry:
-                    field = registry[model_name]._fields.get(field_name)
-                    if field and not field.translate:
-                        _logger.debug("Making field %s non-translated", field)
-                        models_to_untranslate.add(model_name)
-            registry.init_models(cr, list(models_to_untranslate), {'models_to_check': True})
+        # set up the registry without the patch for translated fields
+        database_translated_fields = registry._database_translated_fields
+        registry._database_translated_fields = {}
 
         registry.loaded = True
         registry._setup_models__(cr)
+
+        if update_module:
+            _untranslate_fields(registry, cr, database_translated_fields)
 
         # check that all installed modules have been loaded by the registry
         Module = env['ir.module.module']
