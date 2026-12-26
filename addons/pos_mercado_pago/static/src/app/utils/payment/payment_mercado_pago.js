@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { registry } from "@web/core/registry";
 
 // Delay before hinting the operator to refresh the terminal if the order has
@@ -8,9 +7,8 @@ import { registry } from "@web/core/registry";
 const REFRESH_HINT_DELAY = 30000;
 
 export class PaymentMercadoPago extends PaymentInterface {
-    async createOrder() {
-        const order = this.pos.getOrder();
-        const line = order.getSelectedPaymentline();
+    async createOrder(line) {
+        const order = line.pos_order_id;
         // Build informations for creating a order on Mercado Pago.
         // Data in "external_reference" are send back with the webhook notification
         const infos = {
@@ -26,9 +24,8 @@ export class PaymentMercadoPago extends PaymentInterface {
         ]);
     }
     async getLastOrderStatus() {
-        const line = this.pos.getOrder().getSelectedPaymentline();
         return await this.callPaymentMethod("mp_order_get", [
-            [line.payment_method_id.id],
+            [this.payment_method_id.id],
             this.mp_order.id,
         ]);
     }
@@ -57,8 +54,12 @@ export class PaymentMercadoPago extends PaymentInterface {
     async sendPaymentRequest(line) {
         await super.sendPaymentRequest(...arguments);
         if (line.amount < 0) {
-            if (!this.pos.getOrder().isRefund) {
-                this._showMsg(_t("Cannot process transactions with negative amount."), "error");
+            if (!line.pos_order_id.isRefund) {
+                this._showMsg(
+                    _t("Cannot process transactions with negative amount."),
+                    "error",
+                    line
+                );
                 return false;
             }
             return await this._refundOrder(line);
@@ -66,7 +67,7 @@ export class PaymentMercadoPago extends PaymentInterface {
         try {
             // During order creation, user can't cancel the order
             line.setPaymentStatus("waitingCapture");
-            const mp_order = await this.createOrder();
+            const mp_order = await this.createOrder(line);
             if (!("id" in mp_order)) {
                 // 'errors': [{'code': '', 'message': '', 'details': [...]}]
                 this._showMsg(
@@ -75,7 +76,8 @@ export class PaymentMercadoPago extends PaymentInterface {
                             e.details?.length ? `${e.message}: ${e.details.join(", ")}` : e.message
                         )
                         .join("\n"),
-                    "error"
+                    "error",
+                    line
                 );
                 return false;
             }
@@ -92,7 +94,7 @@ export class PaymentMercadoPago extends PaymentInterface {
                 this.webhook_resolver = resolve;
             });
         } catch (error) {
-            this._showMsg(error, _t("System error"));
+            this._showMsg(error, _t("System error"), line);
             return false;
         }
     }
@@ -102,7 +104,8 @@ export class PaymentMercadoPago extends PaymentInterface {
         if (!original) {
             this._showMsg(
                 _t("You can only refund an order that was paid for with Mercado Pago."),
-                "error"
+                "error",
+                line
             );
             return false;
         }
@@ -121,14 +124,15 @@ export class PaymentMercadoPago extends PaymentInterface {
             if (!("id" in result)) {
                 this._showMsg(
                     result.message || result.errorMessage || _t("Refund failed"),
-                    "error"
+                    "error",
+                    line
                 );
                 return false;
             }
             line.transaction_id = result.id;
             return true;
         } catch (error) {
-            this._showMsg(error, "Refund error");
+            this._showMsg(error, "Refund error", line);
             return false;
         }
     }
@@ -146,7 +150,11 @@ export class PaymentMercadoPago extends PaymentInterface {
         if (!("id" in this.mp_order)) {
             return true;
         }
-        this._showMsg(_t("Mercado Pago requires cancellations directly on the terminal."), "info");
+        this._showMsg(
+            _t("Mercado Pago requires cancellations directly on the terminal."),
+            "info",
+            line
+        );
         return true;
     }
 
@@ -172,14 +180,14 @@ export class PaymentMercadoPago extends PaymentInterface {
             return;
         }
 
-        const line = this.pos.getOrder().getSelectedPaymentline();
+        const line = this.getProcessingLine();
         const MAX_RETRY = 5;
         const RETRY_DELAY = 1000;
 
         const showMessageAndResolve = (messageKey, status, resolverValue) => {
             this._clearRefreshHint();
             if (!resolverValue) {
-                this._showMsg(messageKey, status);
+                this._showMsg(messageKey, status, line);
             }
             line.setPaymentStatus("done");
             this.webhook_resolver?.(resolverValue);
@@ -260,11 +268,8 @@ export class PaymentMercadoPago extends PaymentInterface {
         return amount.toFixed(decimals);
     }
 
-    _showMsg(msg, title) {
-        this.dialog.add(AlertDialog, {
-            title: _t("Mercado Pago %s", title),
-            body: msg,
-        });
+    _showMsg(msg, title, line) {
+        this.showPaymentError(msg, { title: _t("Mercado Pago %s", title), line });
     }
 }
 

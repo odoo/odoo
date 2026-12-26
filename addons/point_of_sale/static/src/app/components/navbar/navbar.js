@@ -163,7 +163,12 @@ export class Navbar extends Component {
         return this.pos.showCashMoveButton;
     }
     getOrderTabs() {
-        return this.pos.getOpenOrders().filter((order) => !order.table_id);
+        const validatedInBackground = this.pos.models["pos.order"].filter(
+            (order) => order.finalized && order.uiState.backgroundPaymentState
+        );
+        return [...this.pos.getOpenOrders(), ...validatedInBackground].filter(
+            (order) => !order.table_id
+        );
     }
 
     openCustomerDisplay() {

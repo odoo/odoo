@@ -1,5 +1,4 @@
 import { _t } from "@web/core/l10n/translation";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { delay } from "@web/core/utils/concurrency";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
 import { registry } from "@web/core/registry";
@@ -10,8 +9,6 @@ export class PaymentWorldline extends PaymentInterface {
         this.paymentLineResolvers = {};
         // Payment line uuid -> resolver of a cancellation
         this.cancelResolvers = {};
-        // Payment line uuid -> promise of a transaction
-        this.resumedPayments = {};
 
         this.connectWebSocket("WORLDLINE_API_PAYMENT_STATUS", (payload) => {
             if (payload.pos_session_id !== this.pos.session.id) {
@@ -41,11 +38,8 @@ export class PaymentWorldline extends PaymentInterface {
                 this._isPending(line)
         );
         for (const paymentLine of pendingLines) {
-            this.resumedPayments[paymentLine.uuid] = this._trackTransaction(paymentLine).then(
-                (success) => {
-                    delete this.resumedPayments[paymentLine.uuid];
-                    return paymentLine.handlePaymentResponse(success);
-                }
+            this._trackTransaction(paymentLine).then((success) =>
+                this.handleLostPaymentResponse(paymentLine, success)
             );
         }
     }
@@ -70,7 +64,7 @@ export class PaymentWorldline extends PaymentInterface {
             ]);
             // Transaction failure/cancellation/etc.
             if (data.error) {
-                this._showWorldlineError(data.error);
+                this._showWorldlineError(data.error, paymentLine);
                 return false;
             }
             // Stored in uiState so it is persisted in IndexedDB and the transaction
@@ -79,7 +73,7 @@ export class PaymentWorldline extends PaymentInterface {
             paymentLine.setPaymentStatus("waitingCard");
             return this._trackTransaction(paymentLine);
         } catch (error) {
-            this._showWorldlineError(error);
+            this._showWorldlineError(error, paymentLine);
             return false;
         }
     }
@@ -89,7 +83,8 @@ export class PaymentWorldline extends PaymentInterface {
         if (!exchangeId) {
             this._showWorldlineError(
                 "Cannot cancel a Worldline payment line without an exchange ID with uuid " +
-                    paymentLine.uuid
+                    paymentLine.uuid,
+                paymentLine
             );
             this._popPaymentResolver(paymentLine)?.(false);
             return true;
@@ -102,11 +97,11 @@ export class PaymentWorldline extends PaymentInterface {
                 this.pos.session.id,
             ]);
             if (data.error) {
-                this._showWorldlineError(data.error);
+                this._showWorldlineError(data.error, paymentLine);
                 return false;
             }
         } catch (error) {
-            this._showWorldlineError(error);
+            this._showWorldlineError(error, paymentLine);
             return false;
         }
         // It's impossible to confirm a cancellation sent from PoS by status polling
@@ -178,12 +173,21 @@ export class PaymentWorldline extends PaymentInterface {
                 // the transaction may still complete on the terminal.
                 if (data.error && !errorShown) {
                     errorShown = true;
-                    this._showWorldlineError(data.error);
+                    this._showWorldlineError(data.error, paymentLine);
                 }
                 continue;
             }
             this.handleWorldlineStatusResponse(paymentLine, data);
             return;
+        }
+        const resolver = this._popPaymentResolver(paymentLine);
+        if (resolver) {
+            paymentLine.setPaymentStatus("retry");
+            this._showWorldlineError(
+                _t("The transaction status could not be confirmed. Please check the terminal."),
+                paymentLine
+            );
+            resolver(false);
         }
     }
 
@@ -198,7 +202,8 @@ export class PaymentWorldline extends PaymentInterface {
         } else if (!cancelResolver) {
             // Transaction failed
             this._showWorldlineError(
-                payload.error ?? _t("The transaction was declined or failed. Please try again.")
+                payload.error ?? _t("The transaction was declined or failed. Please try again."),
+                paymentLine
             );
         }
         cancelResolver?.(true);
@@ -207,7 +212,7 @@ export class PaymentWorldline extends PaymentInterface {
         if (resolver) {
             resolver(payload.success);
         } else {
-            paymentLine.handlePaymentResponse(payload.success);
+            this.handleLostPaymentResponse(paymentLine, payload.success);
         }
     }
 
@@ -221,10 +226,10 @@ export class PaymentWorldline extends PaymentInterface {
         return error.message;
     }
 
-    _showWorldlineError(error) {
-        this.env.services.dialog.add(AlertDialog, {
+    _showWorldlineError(error, paymentLine) {
+        this.showPaymentError(this._extractErrorMessage(error), {
             title: _t("Worldline Error"),
-            body: this._extractErrorMessage(error),
+            line: paymentLine,
         });
     }
 }

@@ -5,6 +5,44 @@ import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 import { handleRPCError } from "./error_handlers";
 import { ask } from "./make_awaitable_dialog";
 
+export class UserInteractionRequiredError extends Error {}
+
+// The validated order acts as the current one, and any dialog or screen change stops the
+// validation instead of showing over the order the cashier is working on. Once the order is
+// saved, a dialog no longer stops it: its message is kept for the cashier's notification.
+function makeBackgroundPos(validation, pos) {
+    const dialog = {
+        add(component, props, options) {
+            if (validation.order.state === "draft") {
+                throw new UserInteractionRequiredError();
+            }
+            if (props?.body) {
+                validation.backgroundMessages.push(String(props.body));
+            }
+            options?.onClose?.();
+            return () => {};
+        },
+        closeAll() {},
+    };
+    return new Proxy(pos, {
+        get(target, key) {
+            if (key === "dialog") {
+                return dialog;
+            }
+            if (key === "getOrder") {
+                return () => validation.order;
+            }
+            if (key === "navigate" || key === "selectPartner") {
+                return () => {
+                    throw new UserInteractionRequiredError();
+                };
+            }
+            const value = Reflect.get(target, key);
+            return typeof value === "function" ? value.bind(target) : value;
+        },
+    });
+}
+
 /**
  * This class contains all methods related to order validation. Previously,
  * these methods were only used on the payment screen, but now that we have quick
@@ -16,15 +54,19 @@ import { ask } from "./make_awaitable_dialog";
  * @param {Object} params.pos - The pos_store instance.
  * @param {Object} params.order - The order to validate.
  * @param {Object} [params.fastPaymentMethod=null] - The payment method to use for fast payment validation.
+ * @param {boolean} [params.background=false] - Validate without any screen change or dialog,
+ *  see validateInBackground.
  */
 export default class OrderPaymentValidation {
-    constructor({ pos, orderUuid, fastPaymentMethod = null }) {
-        this.setup({ pos, orderUuid, fastPaymentMethod });
+    constructor({ pos, orderUuid, fastPaymentMethod = null, background = false }) {
+        this.setup({ pos, orderUuid, fastPaymentMethod, background });
     }
 
     setup(vals) {
-        this.pos = vals.pos;
+        this.background = Boolean(vals.background);
+        this.backgroundMessages = [];
         this.orderUuid = vals.orderUuid;
+        this.pos = this.background ? makeBackgroundPos(this, vals.pos) : vals.pos;
         this.payment_methods_from_config = this.pos.config.payment_method_ids
             .slice()
             .sort((a, b) => a.sequence - b.sequence);
@@ -77,6 +119,10 @@ export default class OrderPaymentValidation {
     }
 
     async shouldHideValidationBehindFeedbackScreen() {
+        if (this.background) {
+            await this.finalizeValidation();
+            return;
+        }
         const nextPage = this.nextPage;
         const waitForFn = async () => {
             await this.finalizeValidation();
@@ -107,7 +153,9 @@ export default class OrderPaymentValidation {
         if ((await this._askForCustomerIfRequired()) === false) {
             return false;
         }
-        this.pos.numberBuffer.capture();
+        if (!this.background) {
+            this.pos.numberBuffer.capture();
+        }
         if (!this.checkCashRoundingHasBeenWellApplied()) {
             return false;
         }
@@ -150,7 +198,7 @@ export default class OrderPaymentValidation {
         this.order.state = "paid";
         this.pos.data.localUnsyncedPaidOrderUuids().add(this.order.uuid);
 
-        this.pos.customerDisplay.send({ processingValidation: true });
+        this.sendProcessingValidationToCustomerDisplay(true);
         try {
             // 1. Default the source to pos, keeping the original one (e.g. self-order) if already set.
             this.order.source = this.order.source || "pos";
@@ -190,7 +238,13 @@ export default class OrderPaymentValidation {
         } catch (error) {
             return this.handleValidationError(error);
         } finally {
-            this.pos.customerDisplay.send({ processingValidation: false });
+            this.sendProcessingValidationToCustomerDisplay(false);
+        }
+    }
+
+    sendProcessingValidationToCustomerDisplay(processingValidation) {
+        if (!this.background) {
+            this.pos.customerDisplay.send({ processingValidation });
         }
     }
 
@@ -209,14 +263,46 @@ export default class OrderPaymentValidation {
         // continue working even offline.
         await this.pos.checkPreparationStateAndSentOrderInPreparation(this.order, {
             orderDone: true,
+            silent: this.background,
         });
 
         if (this.order.nb_print === 0 && this.pos.config.autoPrint) {
             const invoiced_finalized = this.order.isToInvoice() ? this.order.finalized : true;
-            if (invoiced_finalized) {
+            if (invoiced_finalized && this.background) {
+                this.printResult = await this.pos.ticketPrinter.printOrderReceipt({
+                    order: this.order,
+                    webFallback: false,
+                    silent: true,
+                });
+            } else if (invoiced_finalized) {
                 this.pos.ticketPrinter.printOrderReceipt({ order: this.order });
             }
         }
+    }
+
+    // Override to exclude the cases that need the cashier
+    canValidateInBackground() {
+        return Boolean(
+            this.pos.config.auto_validate_electronic_payment &&
+                this.nextPage.page === "FeedbackScreen" &&
+                this.order.toBeValidate() &&
+                !this.order.isToInvoice() &&
+                !this.order.isRefundInProcess()
+        );
+    }
+
+    async validateInBackground() {
+        if (!this.canValidateInBackground()) {
+            return false;
+        }
+        try {
+            await this.validateOrder(false);
+        } catch (error) {
+            if (!(error instanceof UserInteractionRequiredError)) {
+                throw error;
+            }
+        }
+        return this.order.finalized;
     }
 
     /**

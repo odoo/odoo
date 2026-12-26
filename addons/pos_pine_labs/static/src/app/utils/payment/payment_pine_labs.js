@@ -1,8 +1,7 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { serializeDateTime } from "@web/core/l10n/dates";
-import { offlineErrorHandler, handleRPCError } from "@point_of_sale/app/utils/error_handlers";
+import { handleRPCError } from "@point_of_sale/app/utils/error_handlers";
 import { registry } from "@web/core/registry";
 import { ConnectionLostError, RPCError } from "@web/core/network/rpc";
 
@@ -20,7 +19,7 @@ export class PaymentPineLabs extends PaymentInterface {
 
     async sendPaymentRequest(line) {
         await super.sendPaymentRequest(...arguments);
-        return this._processPineLabs();
+        return this._processPineLabs(line);
     }
 
     pendingPineLabsPaymentLine() {
@@ -36,12 +35,15 @@ export class PaymentPineLabs extends PaymentInterface {
         return this.pos.data
             .call("pos.payment.method", action, [[this.payment_method_id.id], data])
             .catch((error) => {
-                const line = this.pendingPineLabsPaymentLine();
-                if (line) {
-                    line.setPaymentStatus("force_done");
-                }
                 if (error instanceof ConnectionLostError) {
-                    offlineErrorHandler(this.env, error, error);
+                    const line = this.pendingPineLabsPaymentLine();
+                    line?.setPaymentStatus("force_done");
+                    this.showPaymentError(
+                        _t(
+                            "Could not connect to the Odoo server, please check your internet connection and try again."
+                        ),
+                        { line }
+                    );
                 } else if (error instanceof RPCError) {
                     handleRPCError(error, this.dialog);
                 } else {
@@ -58,8 +60,12 @@ export class PaymentPineLabs extends PaymentInterface {
     async _makePaymentRequestHandler(response) {
         const line = this.pendingPineLabsPaymentLine();
         if (!response || response?.error) {
-            line.setPaymentStatus("retry");
-            this._showError(response?.error || _t("Pine Labs make payment request failed"));
+            if (line.getPaymentStatus() !== "force_done") {
+                line.setPaymentStatus("retry");
+            }
+            this.showPaymentError(response?.error || _t("Pine Labs make payment request failed"), {
+                line,
+            });
             return false;
         }
 
@@ -76,15 +82,17 @@ export class PaymentPineLabs extends PaymentInterface {
      * @returns {Promise<Object|boolean>} - Resolves with the response object on success, otherwise `false`.
      */
     _paymentStatusRequestHandler(response, callBack, resolve, reject) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+        const line = this.pendingPineLabsPaymentLine();
 
         if (!response || response?.error) {
-            const status = response ? "retry" : "force_done";
-            line.setPaymentStatus(status);
-            this._showError(response?.error || _t("Pine Labs get payment status request failed"));
-            if (response) {
-                return resolve(false);
+            if (line.getPaymentStatus() !== "force_done") {
+                line.setPaymentStatus("retry");
             }
+            this.showPaymentError(
+                response?.error || _t("Pine Labs get payment status request failed"),
+                { line }
+            );
+            return resolve(false);
         }
         const resultStatus = response?.status;
         if (resultStatus === "TXN UPLOADED") {
@@ -95,7 +103,9 @@ export class PaymentPineLabs extends PaymentInterface {
             response?.plutusTransactionReferenceID !==
                 parseInt(line.pine_labs_plutus_transaction_ref)
         ) {
-            response.error = _t("Reference number mismatched");
+            line.setPaymentStatus("retry");
+            this.showPaymentError(_t("Reference number mismatched"), { line });
+            return resolve(false);
         } else if (resultStatus === "TXN APPROVED") {
             const data = response.data;
             line.update({
@@ -123,7 +133,10 @@ export class PaymentPineLabs extends PaymentInterface {
     _paymentCancelRequestHandler(response) {
         const line = this.pendingPineLabsPaymentLine();
         if (!response || response?.error) {
-            this._showError(response?.error || _t("Pine Labs payment cancellation request failed"));
+            this.showPaymentError(
+                response?.error || _t("Pine Labs payment cancellation request failed"),
+                { line }
+            );
             return false;
         } else if (response.notification) {
             if (!line) {
@@ -134,7 +147,7 @@ export class PaymentPineLabs extends PaymentInterface {
             }
             line.setPaymentStatus("retry");
             if (this.payment_stopped) {
-                this._showError(_t("Transaction failed due to inactivity"));
+                this.showPaymentError(_t("Transaction failed due to inactivity"), { line });
             } else {
                 this.pos.notification.add(response.notification, {
                     type: "warning",
@@ -163,14 +176,15 @@ export class PaymentPineLabs extends PaymentInterface {
     /**
      * This method processes order data and sends payment requests from POS to Pine Labs.
      */
-    async _processPineLabs() {
-        const order = this.pos.getOrder();
-        const paymentLine = order.getSelectedPaymentline();
+    async _processPineLabs(paymentLine) {
+        const order = paymentLine.pos_order_id;
         const sequenceNumber = order.payment_ids.filter(
             (pi) => pi.payment_method_id.payment_provider === "pine_labs"
         ).length;
         if (paymentLine.amount < 0) {
-            this._showError(_t("Cannot process transactions with negative amount."));
+            this.showPaymentError(_t("Cannot process transactions with negative amount."), {
+                line: paymentLine,
+            });
             return false;
         }
 
@@ -195,7 +209,7 @@ export class PaymentPineLabs extends PaymentInterface {
      * Also, this method uses polling to check the payment status..
      */
     async _waitForPaymentToConfirm() {
-        const paymentLine = this.pos.getOrder().getSelectedPaymentline();
+        const paymentLine = this.pendingPineLabsPaymentLine();
         if (
             !paymentLine ||
             paymentLine.payment_status == "retry" ||
@@ -211,9 +225,9 @@ export class PaymentPineLabs extends PaymentInterface {
             //Clear the previous timeout before setting a new one
             clearTimeout(this.pollingTimeout);
 
-            // If the user navigates to another screen, stop the polling
-            if (this.pos.router.currentScreen() !== "PaymentScreen") {
+            if (!paymentLine.isProcessing()) {
                 this._removePaymentHandler();
+                this.isPolling = false;
                 return;
             }
 
@@ -236,7 +250,8 @@ export class PaymentPineLabs extends PaymentInterface {
                 reject
             );
         };
-        return new Promise(pineLabsFetchPaymentStatus);
+        this.isPolling = true;
+        return new Promise(pineLabsFetchPaymentStatus).finally(() => (this.isPolling = false));
     }
 
     _getPaymentDate(dateString, timeString) {
@@ -258,11 +273,8 @@ export class PaymentPineLabs extends PaymentInterface {
         this.payment_stopped = false;
     }
 
-    _showError(error_msg) {
-        this.dialog.add(AlertDialog, {
-            title: _t("Pine Labs Error"),
-            body: error_msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Pine Labs Error");
     }
 }
 

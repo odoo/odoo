@@ -1,6 +1,5 @@
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/services/pos_store";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 
 patch(PosStore.prototype, {
@@ -36,16 +35,15 @@ patch(PosStore.prototype, {
                 }
             } else {
                 paymentLine.setPaymentStatus("retry");
+                paymentInterface?.showPaymentError(
+                    payload.result_desc || _t("Payment was not completed"),
+                    { title: _t("Payment Failed"), line: paymentLine }
+                );
 
                 // Complete the payment (resolve promise)
                 if (paymentInterface?.completePayment) {
                     paymentInterface.completePayment(paymentLine, false);
                 }
-
-                this.dialog.add(AlertDialog, {
-                    title: _t("Payment Failed"),
-                    body: payload.result_desc || _t("Payment was not completed"),
-                });
             }
         });
         this.data.connectWebSocket("NEW_LIPA_NA_MPESA_TRANSACTION", () => {

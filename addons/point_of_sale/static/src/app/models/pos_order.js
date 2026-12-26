@@ -64,7 +64,14 @@ export class PosOrder extends PosOrderAccounting {
             },
             requiredPartnerDetails: {},
             tip: { value: false, type: false },
+            backgroundPaymentState: false,
+            terminalPaymentError: false,
         };
+    }
+
+    restoreState(uiState) {
+        super.restoreState(uiState);
+        this.uiState.backgroundPaymentState = false;
     }
 
     get user() {
@@ -505,6 +512,29 @@ export class PosOrder extends PosOrderAccounting {
                 return sum;
             }, 0)
         );
+    }
+
+    getTerminalPaymentStatus() {
+        if (this.uiState.backgroundPaymentState) {
+            return this.uiState.backgroundPaymentState;
+        }
+        if (this.finalized) {
+            return false;
+        }
+        const electronicLines = this.payment_ids.filter((line) => line.isElectronic());
+        if (electronicLines.some((line) => line.isProcessing())) {
+            return "pending";
+        }
+        if (electronicLines.some((line) => line.getPaymentStatus() === "force_done")) {
+            return "unknown";
+        }
+        if (electronicLines.some((line) => line.getPaymentStatus() === "retry")) {
+            return "failed";
+        }
+        if (electronicLines.some((line) => line.isDone()) && this.toBeValidate()) {
+            return "paid";
+        }
+        return false;
     }
 
     toBeValidate() {

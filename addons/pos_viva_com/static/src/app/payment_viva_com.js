@@ -1,6 +1,5 @@
 import { _t } from "@web/core/l10n/translation";
 import { PaymentInterface } from "@point_of_sale/app/utils/payment/payment_interface";
-import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { roundPrecision } from "@web/core/utils/numbers";
 import { uuidv4 } from "@point_of_sale/utils";
 import { registry } from "@web/core/registry";
@@ -60,12 +59,13 @@ export class PaymentVivaCom extends PaymentInterface {
     _handleOdooConnectionFailure(paymentLine, data = {}) {
         // handle timeout
         if (!paymentLine.isDone()) {
-            paymentLine.setPaymentStatus("retry");
+            paymentLine.setPaymentStatus("force_done");
         }
-        this._show_error(
+        this.showPaymentError(
             _t(
                 "Could not connect to the Odoo server, please check your internet connection and try again."
-            )
+            ),
+            { line: paymentLine }
         );
 
         return Promise.reject(data); // prevent subsequent onFullFilled's from being called
@@ -73,7 +73,7 @@ export class PaymentVivaCom extends PaymentInterface {
 
     _viva_com_handle_response(response, paymentLine) {
         if (response.error) {
-            this._show_error(response.error);
+            this.showPaymentError(response.error, { line: paymentLine });
             return false;
         }
         paymentLine.setPaymentStatus("waitingCard");
@@ -107,10 +107,11 @@ export class PaymentVivaCom extends PaymentInterface {
         try {
             await this.pos.syncAllOrders?.({ orders: [order], throw: true });
         } catch {
-            this._show_error(
+            this.showPaymentError(
                 _t(
                     "Could not sync the order before starting the Viva.com payment. Please try again."
-                )
+                ),
+                { line }
             );
             return false;
         }
@@ -131,7 +132,7 @@ export class PaymentVivaCom extends PaymentInterface {
         };
         return this._call_viva_com(data, "viva_com_send_payment_cancel", line).then((data) => {
             if (data.error) {
-                this._show_error(data.error);
+                this.showPaymentError(data.error, { line });
             }
             return true;
         });
@@ -152,9 +153,11 @@ export class PaymentVivaCom extends PaymentInterface {
             this.handleSuccessResponse(paymentLine, notification);
         } else if (notification.mismatch) {
             const err = getPaymentMismatchErrorMessage(notification.mismatch);
-            this._show_error(err, _t("Viva.com Payment Error"));
+            this.showPaymentError(err, { title: _t("Viva.com Payment Error"), line: paymentLine });
         } else {
-            this._show_error(_t("Message from Viva.com: %s", notification.error));
+            this.showPaymentError(_t("Message from Viva.com: %s", notification.error), {
+                line: paymentLine,
+            });
         }
 
         // when starting to wait for the payment response we create a promise
@@ -166,7 +169,7 @@ export class PaymentVivaCom extends PaymentInterface {
             this.paymentLineResolvers[paymentLine.uuid] = null;
             resolver(isPaymentSuccessful);
         } else {
-            paymentLine.handlePaymentResponse(isPaymentSuccessful);
+            this.handleLostPaymentResponse(paymentLine, isPaymentSuccessful);
         }
     }
 
@@ -217,10 +220,15 @@ export class PaymentVivaCom extends PaymentInterface {
                         resolve(true);
                     } else if (result.mismatch) {
                         const err = getPaymentMismatchErrorMessage(result.mismatch);
-                        this._show_error(err, _t("Viva.com Payment Error"));
+                        this.showPaymentError(err, {
+                            title: _t("Viva.com Payment Error"),
+                            line: paymentLine,
+                        });
                         resolve(false);
                     } else {
-                        this._show_error(_t("Message from Viva.com: %s", result.message));
+                        this.showPaymentError(_t("Message from Viva.com: %s", result.message), {
+                            line: paymentLine,
+                        });
                         resolve(false);
                     }
                     this.paymentLineResolvers[paymentLine.uuid] = null;
@@ -236,14 +244,8 @@ export class PaymentVivaCom extends PaymentInterface {
         line.card_no = notification.primaryAccountNumberMasked;
     }
 
-    _show_error(msg, title) {
-        if (!title) {
-            title = _t("Viva.com Error");
-        }
-        this.dialog.add(AlertDialog, {
-            title: title,
-            body: msg,
-        });
+    get paymentErrorTitle() {
+        return _t("Viva.com Error");
     }
 }
 
