@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="pos_event.QuestionInputs">
-        <div t-foreach="questions" t-as="question" t-key="question.id" class="global_question input-group mt-3">
-            <span class="input-group-text">
-                <t t-out="question.title"/>
-                <span t-if="question.is_mandatory_answer" class="text-danger">*</span>
-            </span>
-            <select t-if="question.question_type === 'simple_choice'" t-model.proxy="stateObject[question.id]" class="form-select">
+        <div t-foreach="questions" t-as="question" t-key="question.id" class="global_question form-floating mt-3">
+            <t t-set="inputId" t-value="`o_pos_event_question_${ticketIndex ?? 'order'}_${question.id}`"/>
+            <select t-if="question.question_type === 'simple_choice'" t-att-id="inputId" t-model.proxy="stateObject[question.id]" class="form-select">
                 <option value="">--- Select ---</option>
                 <option t-foreach="question.answer_ids" t-as="choice" t-key="choice.id" t-att-value="choice.id">
                     <t t-out="choice.name"/>
                 </option>
             </select>
-            <input t-else="" class="form-control flex-grow-1" t-att-class="this.getValidationClass(question, stateObject, this.ticketIndex)" t-model.proxy="stateObject[question.id]"
-                t-on-blur="() => this.markTouched(question.id, this.ticketIndex)"/>
+            <input t-else="" t-att-id="inputId" class="form-control" t-att-class="this.getValidationClass(question, stateObject, this.ticketIndex)" t-model.proxy="stateObject[question.id]"
+                t-att-placeholder="question.title" t-on-blur="() => this.markTouched(question.id, this.ticketIndex)"/>
+            <label t-att-for="inputId">
+                <t t-out="question.title"/>
+                <span t-if="question.is_mandatory_answer" class="text-danger">*</span>
+            </label>
         </div>
     </t>
     <t t-name="pos_event.EventRegistrationPopup">

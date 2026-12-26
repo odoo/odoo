@@ -30,8 +30,9 @@
                         </div>
                     </t>
                     <t t-set="customValue" t-value="this.getCustomSelectedValue(attribute)"/>
-                    <div t-if="customValue">
-                        <input type="text" t-model.proxy="this.selectedValues.getCustomValue(attribute,customValue).custom_value" class="form-control px-3 py-3 rounded-4 bg-white shadow-sm mt-2" t-ref="this.customValueInputRef" placeholder="Enter your custom value" />
+                    <div t-if="customValue" class="form-floating mt-2">
+                        <input type="text" t-att-id="`o_self_custom_value_${attribute.id}`" t-model.proxy="this.selectedValues.getCustomValue(attribute,customValue).custom_value" class="form-control form-control-lg rounded-4 bg-white shadow-sm" t-ref="this.customValueInputRef" placeholder="Custom Value"/>
+                        <label t-att-for="`o_self_custom_value_${attribute.id}`">Custom Value</label>
                     </div>
                 </div>
             </t>

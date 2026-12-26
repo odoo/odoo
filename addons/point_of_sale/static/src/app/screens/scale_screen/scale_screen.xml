@@ -27,7 +27,10 @@
                         </button>
                         </div>
                         <div class="d-flex flex-row justify-content-end w-50 align-items-center px-5">
-                            <input type="number" class="form-control me-2" t-att-readonly="this.scale.tareRequested" t-model.proxy.number="this.scale.tare"/>
+                            <div class="form-floating me-2">
+                                <input type="number" id="o_scale_screen_tare" class="form-control" placeholder="Tare" t-att-readonly="this.scale.tareRequested" t-model.proxy.number="this.scale.tare"/>
+                                <label for="o_scale_screen_tare">Tare</label>
+                            </div>
                             <span class="text-end fs-3" t-out="this.scale.product.unitOfMeasure"/>
                         </div>
                     </div>

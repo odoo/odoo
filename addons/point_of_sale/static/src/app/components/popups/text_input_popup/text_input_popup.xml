@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="point_of_sale.TextInputPopup">
-        <Dialog size="this.props.size" title="this.props.title" bodyClass="'py-0'">
+        <Dialog size="this.props.size" title="this.props.title" bodyClass="'pt-0 pb-1'">
             <t t-foreach="this.props.buttons" t-as="button" t-key="button_index" id="buttons">
                 <button t-on-click="() => this.buttonClick(button)"
                     type="button"
@@ -11,7 +11,10 @@
                     <t t-out="button.label"/>
                 </button>
             </t>
-            <textarea t-att-rows="this.props.rows" class="form-control form-control-lg mx-auto" type="text" t-model.proxy="this.state.inputValue" t-ref="this.inputRef" t-att-placeholder="this.props.placeholder" t-on-keydown="this.onKeydown" t-on-paste="this.onPaste" />
+            <div t-att-class="{ 'form-floating mt-3': this.props.label }">
+                <textarea id="o_text_input_popup_input" t-att-rows="this.props.rows" class="form-control form-control-lg mx-auto" t-model.proxy="this.state.inputValue" t-ref="this.inputRef" t-att-placeholder="this.props.placeholder || this.props.label" t-on-keydown="this.onKeydown" t-on-paste="this.onPaste"/>
+                <label t-if="this.props.label" for="o_text_input_popup_input" t-out="this.props.label"/>
+            </div>
             <t t-set-slot="footer">
                 <button class="btn btn-primary" t-att-disabled="!this.state.inputValue.trim()" t-on-click="this.confirm">Apply</button>
                 <button class="btn btn-secondary" t-on-click="this.close">Discard</button>
