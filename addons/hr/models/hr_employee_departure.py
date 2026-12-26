@@ -55,6 +55,9 @@ class HrEmployeeDeparture(models.Model):
     apply_immediately = fields.Boolean(compute="_compute_apply_immediately")
     apply_date = fields.Date(readonly=True)
     last_contract_date_end = fields.Date()
+    first_contract_id = fields.Many2one('hr.version', string="First Contract", compute="_compute_first_contract_id",
+        store=True, index='btree_not_null',
+        help="First contract of the employee's current employment, used to compute their seniority.")
     activity_plan_ids = fields.Many2many("mail.activity.plan", string="Activity Plans")
 
     @api.depends('dismissal_date')
@@ -93,6 +96,11 @@ class HrEmployeeDeparture(models.Model):
                 date=format_date(self.env, departure.departure_date),
             )
 
+    @api.depends('employee_id')
+    def _compute_first_contract_id(self):
+        for departure in self:
+            departure.first_contract_id = departure.employee_id._get_first_contract() if departure.employee_id else False
+
     @api.constrains('employee_id')
     def _check_departure_validity(self):
         emps_with_contract_conflict = self.env['hr.employee']
@@ -117,6 +125,22 @@ class HrEmployeeDeparture(models.Model):
                 ', '.join(emps_with_version_conflict.mapped('name')),
             ))
 
+    @api.constrains('departure_date', 'dismissal_date', 'action_date')
+    def _check_dates(self):
+        for departure in self:
+            if departure.departure_date and departure.dismissal_date \
+                    and departure.departure_date < departure.dismissal_date:
+                raise ValidationError(self.env._(
+                    "The departure date cannot be earlier than the dismissal date for %s.",
+                    departure.employee_id.name,
+                ))
+            if departure.action_date and departure.departure_date \
+                    and departure.action_date < departure.departure_date:
+                raise ValidationError(self.env._(
+                    "The archive date must be no earlier than the departure date for %s.",
+                    departure.employee_id.name,
+                ))
+
     @api.model_create_multi
     def create(self, vals_list):
         """Create departures and end the employee's contract on the departure date.
@@ -128,6 +152,11 @@ class HrEmployeeDeparture(models.Model):
         ``hr.employee.action_cancel_departure``). The employee is archived
         later, by :meth:`action_register`.
         """
+        for vals in vals_list:
+            # the dismissal date defaults to today, which would be after a past departure date
+            if vals.get('departure_date') and 'dismissal_date' not in vals \
+                    and 'default_dismissal_date' not in self.env.context:
+                vals['dismissal_date'] = vals['departure_date']
         res = super().create(vals_list)
         for departure in res:
             version = departure.employee_id._get_version(departure.departure_date)
