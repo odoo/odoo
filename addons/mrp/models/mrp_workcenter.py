@@ -14,7 +14,7 @@ from odoo import api, exceptions, fields, models, _
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.intervals import Intervals
 from odoo.tools.date_utils import start_of, end_of, localized, to_timezone
-from odoo.tools.float_utils import float_compare, float_is_zero, float_round
+from odoo.tools.float_utils import float_compare, float_round
 from odoo.tools.misc import get_lang
 
 
@@ -431,7 +431,7 @@ class MrpWorkcenter(models.Model):
             not (not c.product_id and c.product_uom_id == product.uom_id),
         ))[:1]
         if capacity and capacity.product_id in [product, self.env['product.product']] and capacity.product_uom_id in [product.uom_id, unit]:
-            if float_is_zero(capacity.capacity, 0):
+            if not capacity.capacity:
                 return (default_capacity, capacity.time_start, capacity.time_stop)
             return (capacity.product_uom_id._compute_quantity(capacity.capacity, unit), capacity.time_start, capacity.time_stop)
         return (default_capacity, self.time_start, self.time_stop)
