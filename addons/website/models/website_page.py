@@ -48,7 +48,7 @@ class WebsitePage(models.Model):
 
     website_indexed = fields.Boolean('Is Indexed', default=True)
     menu_ids = fields.One2many('website.menu', 'page_id', 'Related Menus')
-    is_in_menu = fields.Boolean(compute='_compute_website_menu')
+    is_in_menu = fields.Boolean(compute='_compute_website_menu', compute_sql='_compute_sql_website_menu', compute_sudo=False)
     is_homepage = fields.Boolean(compute='_compute_is_homepage', string='Homepage')
     is_visible = fields.Boolean(compute='_compute_visible', string='Is Visible')
     is_new_page_template = fields.Boolean(string="New Page Template", help='Add this page to the "+New" page templates. It will be added to the "Custom" category.')
@@ -96,6 +96,11 @@ class WebsitePage(models.Model):
         main_menus = self.env['website.menu'].search([('id', 'child_of', website_menus.ids)])
         for page in self:
             page.is_in_menu = bool(page.menu_ids & main_menus)
+
+    def _compute_sql_website_menu(self, table):
+        main_menus = self.env['website'].search([]).menu_id
+        menus = self.env['website.menu']._search([('id', 'child_of', main_menus.ids)])
+        return SQL("%s IN %s", table.id, menus.subselect(menus.table['page_id']))
 
     # This update was added to make sure the mixin calculations are correct
     # (page.website_url > page.url).

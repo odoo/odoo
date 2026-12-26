@@ -4,14 +4,17 @@ import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { Component, proxy } from "@odoo/owl";
 import { KeepLast } from "@web/core/utils/concurrency";
+import { useService } from "@web/core/utils/hooks";
+import { BaseBadgesField } from "@web/views/fields/badges_selection/base_badges_field";
 
 class WebsiteDashboard extends Component {
     static template = "website.WebsiteDashboardMain";
-    static components = { Layout };
+    static components = { Layout, BaseBadgesField };
 
     setup() {
         super.setup();
         this.keepLast = new KeepLast();
+        this.ui = useService("ui");
 
         this.state = proxy({
             website: false,
@@ -31,6 +34,23 @@ class WebsiteDashboard extends Component {
     get display() {
         return {
             controlPanel: {},
+        };
+    }
+
+    get websiteBadgesProps() {
+        const { websites } = this.state;
+        const selected = websites.find((website) => website.selected);
+        return {
+            // BaseBadgesField is a field component, so `name` and `record`
+            // are required props, but it only renders the badges from the
+            // props below and never reads them: dummy values are enough.
+            name: "website_id",
+            record: {},
+            options: websites.map((website) => [website.id, website.name]),
+            value: selected.id,
+            string: selected.name,
+            badgeLimit: this.ui.isSmall ? 2 : 5,
+            onChange: (websiteId) => (this.state.website = websiteId),
         };
     }
 
