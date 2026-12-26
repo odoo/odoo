@@ -1,5 +1,155 @@
 <?xml version="1.0"?>
 <odoo noupdate="1">
+    <record id="hr_applicant_skill_salesman0_teamwork" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman0"/>
+        <field name="skill_id" ref="hr.hr_skill_teamwork"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_elementary_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_salesman0_email" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman0"/>
+        <field name="skill_id" ref="hr.hr_skill_email"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_ml1"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_marketing"/>
+    </record>
+
+    <record id="hr_case_salesman1_skill_lang_en" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman1"/>
+        <field name="skill_id" ref="hr.hr_skill_english"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_c1"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_case_salesman1_skill_lang_fr" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman1"/>
+        <field name="skill_id" ref="hr.hr_skill_french"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_b2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_applicant_skill_salesman1_conflict" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman1"/>
+        <field name="skill_id" ref="hr.hr_skill_conflict_management"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+
+    <record id="hr_applicant_skill_cto1_leadership" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto1"/>
+        <field name="skill_id" ref="hr.hr_skill_leadership"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_cto1_python" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto1"/>
+        <field name="skill_id" ref="hr.hr_skill_python"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_cto1_scrum_expired" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto1"/>
+        <field name="skill_id" ref="hr.hr_skill_type_certifications_scrum_master"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_certifications"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_certifications"/>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(days=1215)).strftime('%Y-%m-%d')"/>
+        <field name="valid_to" eval="(DateTime.today() - relativedelta(days=120)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <record id="hr_applicant_skill_cto3_leadership" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto3"/>
+        <field name="skill_id" ref="hr.hr_skill_leadership"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_cto3_decision" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto3"/>
+        <field name="skill_id" ref="hr.hr_skill_decision_making"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_cto3_stress" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto3"/>
+        <field name="skill_id" ref="hr.hr_skill_stress_management"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_cto3_python" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto3"/>
+        <field name="skill_id" ref="hr.hr_skill_python"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_cto3_scrum" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_cto3"/>
+        <field name="skill_id" ref="hr.hr_skill_type_certifications_scrum_master"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_certifications"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_certifications"/>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(days=400)).strftime('%Y-%m-%d')"/>
+        <field name="valid_to" eval="(DateTime.today() + relativedelta(days=695)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <record id="hr_applicant_skill_dev0_php_expert" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
+        <field name="skill_id" ref="hr.hr_skill_php"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev0_html_expert" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
+        <field name="skill_id" ref="hr.hr_skill_html"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev0_css_expert" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
+        <field name="skill_id" ref="hr.hr_skill_css"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+
+    <record id="hr_applicant_skill_dev1_js_intermediate" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+        <field name="skill_id" ref="hr.hr_skill_js"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev1_html_intermediate" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+        <field name="skill_id" ref="hr.hr_skill_html"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev1_css_intermediate" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+        <field name="skill_id" ref="hr.hr_skill_css"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+
+    <record id="hr_applicant_skill_dev2_python_advanced" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev2"/>
+        <field name="skill_id" ref="hr.hr_skill_python"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev2_js_elementary" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev2"/>
+        <field name="skill_id" ref="hr.hr_skill_js"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_elementary"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+
+    <record id="hr_applicant_skill_dev3_c_expert" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev3"/>
+        <field name="skill_id" ref="hr.hr_skill_c"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_dev3_go_intermediate" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_dev3"/>
+        <field name="skill_id" ref="hr.hr_skill_go"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+
     <record id="hr_case_mkt0_skill_lang_en" model="hr.applicant.skill">
         <field name="applicant_id" ref="hr_recruitment.hr_case_mkt0"/>
         <field name="skill_id" ref="hr.hr_skill_english"/>
@@ -18,6 +168,24 @@
         <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
     </record>
+    <record id="hr_applicant_skill_mkt0_teamwork" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_mkt0"/>
+        <field name="skill_id" ref="hr.hr_skill_teamwork"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_mkt0_email" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_mkt0"/>
+        <field name="skill_id" ref="hr.hr_skill_email"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_ml2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_marketing"/>
+    </record>
+    <record id="hr_applicant_skill_mkt0_digital_ad" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_mkt0"/>
+        <field name="skill_id" ref="hr.hr_skill_digital_ad"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_ml1"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_marketing"/>
+    </record>
 
     <record id="hr_case_mkt1_skill_softskill_org" model="hr.applicant.skill">
         <field name="applicant_id" ref="hr_recruitment.hr_case_mkt1"/>
@@ -25,68 +193,127 @@
         <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
     </record>
+    <record id="hr_applicant_skill_mkt1_teamwork" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_mkt1"/>
+        <field name="skill_id" ref="hr.hr_skill_teamwork"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_mkt1_email" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_mkt1"/>
+        <field name="skill_id" ref="hr.hr_skill_email"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_ml1"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_marketing"/>
+    </record>
 
-    <record id="hr_case_mkt2_skill_lang_fr_b2" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman1"/>
-        <field name="skill_id" ref="hr.hr_skill_french"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_b1"/>
-        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
-    </record>
-    <record id="hr_case_mkt2_skill_lang_en_a1" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_salesman1"/>
-        <field name="skill_id" ref="hr.hr_skill_english"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_a1"/>
-        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
-    </record>
-
-    <record id="hr_applicant_skill_dev0_go_beginner" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
-        <field name="skill_id" ref="hr.hr_skill_go"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_beginner"/>
-        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
-    </record>
-    <record id="hr_applicant_skill_dev0_html_expert" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
-        <field name="skill_id" ref="hr.hr_skill_html"/>
+    <record id="hr_applicant_skill_marketingjob0_php" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_marketingjob0"/>
+        <field name="skill_id" ref="hr.hr_skill_php"/>
         <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
     </record>
-    <record id="hr_applicant_skill_dev0_css_expert" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev0"/>
-        <field name="skill_id" ref="hr.hr_skill_css"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
-        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
-    </record>
-
-    <record id="hr_applicant_skill_dev1_go_beginner" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
-        <field name="skill_id" ref="hr.hr_skill_go"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_beginner"/>
-        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
-    </record>
-    <record id="hr_applicant_skill_dev1_html_beginner" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+    <record id="hr_applicant_skill_marketingjob0_html" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_marketingjob0"/>
         <field name="skill_id" ref="hr.hr_skill_html"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_beginner"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
     </record>
-    <record id="hr_applicant_skill_dev1_css_beginner" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev1"/>
+    <record id="hr_applicant_skill_marketingjob0_css" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_marketingjob0"/>
         <field name="skill_id" ref="hr.hr_skill_css"/>
-        <field name="skill_level_id" ref="hr.hr_skill_level_beginner"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
     </record>
-
-    <record id="hr_applicant_skill_dev2_go_intermediate" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev2"/>
-        <field name="skill_id" ref="hr.hr_skill_go"/>
+    <record id="hr_applicant_skill_marketingjob0_js" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_marketingjob0"/>
+        <field name="skill_id" ref="hr.hr_skill_js"/>
         <field name="skill_level_id" ref="hr.hr_skill_level_intermediate"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
     </record>
-    <record id="hr_applicant_skill_dev2_ruby_expert" model="hr.applicant.skill">
-        <field name="applicant_id" ref="hr_recruitment.hr_case_dev2"/>
-        <field name="skill_id" ref="hr.hr_skill_ruby"/>
+
+    <record id="hr_applicant_skill_financejob0_english" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob0"/>
+        <field name="skill_id" ref="hr.hr_skill_english"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_b2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_applicant_skill_financejob0_french" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob0"/>
+        <field name="skill_id" ref="hr.hr_skill_french"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_a2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_applicant_skill_financejob0_conflict" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob0"/>
+        <field name="skill_id" ref="hr.hr_skill_conflict_management"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_financejob0_odoo_expired" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob0"/>
+        <field name="skill_id" ref="hr.hr_skill_type_certifications_odoo"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_certifications"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_certifications"/>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(days=730)).strftime('%Y-%m-%d')"/>
+        <field name="valid_to" eval="(DateTime.today() - relativedelta(days=365)).strftime('%Y-%m-%d')"/>
+    </record>
+    <record id="hr_applicant_skill_financejob0_odoo" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob0"/>
+        <field name="skill_id" ref="hr.hr_skill_type_certifications_odoo"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_certifications"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_certifications"/>
+        <field name="valid_from" eval="(DateTime.today() - relativedelta(days=364)).strftime('%Y-%m-%d')"/>
+        <field name="valid_to" eval="(DateTime.today() + relativedelta(days=365)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <record id="hr_applicant_skill_financejob1_english" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob1"/>
+        <field name="skill_id" ref="hr.hr_skill_english"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_b1"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_applicant_skill_financejob1_problem_solving" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_financejob1"/>
+        <field name="skill_id" ref="hr.hr_skill_problem_solving"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+
+    <record id="hr_applicant_skill_programmer_java" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_programmer"/>
+        <field name="skill_id" ref="hr.hr_skill_java"/>
         <field name="skill_level_id" ref="hr.hr_skill_level_expert"/>
         <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_programmer_python" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_programmer"/>
+        <field name="skill_id" ref="hr.hr_skill_python"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_advanced"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+    <record id="hr_applicant_skill_programmer_js" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_programmer"/>
+        <field name="skill_id" ref="hr.hr_skill_js"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_beginner"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_dev"/>
+    </record>
+
+    <record id="hr_applicant_skill_advertisement_english" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_advertisement"/>
+        <field name="skill_id" ref="hr.hr_skill_english"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_b2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_lang"/>
+    </record>
+    <record id="hr_applicant_skill_advertisement_persuasion" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_advertisement"/>
+        <field name="skill_id" ref="hr.hr_skill_persuasion"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_intermediate_softskill"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_softskill"/>
+    </record>
+    <record id="hr_applicant_skill_advertisement_public_speaking" model="hr.applicant.skill">
+        <field name="applicant_id" ref="hr_recruitment.hr_case_advertisement"/>
+        <field name="skill_id" ref="hr.hr_skill_public"/>
+        <field name="skill_level_id" ref="hr.hr_skill_level_ml2"/>
+        <field name="skill_type_id" ref="hr.hr_skill_type_marketing"/>
     </record>
 </odoo>

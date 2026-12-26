@@ -26,36 +26,40 @@
     <!--Manage the job_id to get in hr.applicant-->
     <record id="hr.job_developer" model="hr.job">
         <field name="no_of_recruitment">4</field>
-        <field name="no_of_hired_employee">56</field>
         <field name="expected_degree" ref="degree_graduate"/>
+        <field name="interviewer_ids" eval="[Command.link(ref('base.user_demo'))]"/>
         <field name="tag_ids" eval="[(6, 0, [ref('recruiter_sourced_job_tag')])]"/>
     </record>
     <record id="hr.job_cto" model="hr.job">
-        <field name="no_of_hired_employee">1</field>
         <field name="expected_degree" ref="degree_licenced"/>
+        <field name="expected_experience">5</field>
         <field name="tag_ids" eval="[(6, 0, [ref('cross_departmental_job_tag')])]"/>
     </record>
     <record id="hr.job_consultant" model="hr.job">
         <field name="no_of_recruitment">1</field>
-        <field name="no_of_hired_employee">17</field>
         <field name="expected_degree" ref="degree_bachelor"/>
         <field name="tag_ids" eval="[(6, 0, [ref('multi_site_job_tag')])]"/>
     </record>
     <record id="hr.job_hrm" model="hr.job">
         <field name="no_of_recruitment">1</field>
-        <field name="no_of_hired_employee">5</field>
         <field name="expected_degree" ref="degree_graduate"/>
+        <field name="expected_experience">3</field>
         <field name="tag_ids" eval="[(6, 0, [ref('recruiter_sourced_job_tag')])]"/>
     </record>
     <record id="hr.job_marketing" model="hr.job">
         <field name="no_of_recruitment">3</field>
-        <field name="no_of_hired_employee">2</field>
         <field name="tag_ids" eval="[(6, 0, [ref('cross_departmental_job_tag')])]"/>
     </record>
     <record id="hr.job_trainee" model="hr.job">
         <field name="no_of_recruitment">6</field>
+        <field name="expected_degree" ref="degree_licenced"/>
         <field name="tag_ids" eval="[(6, 0, [ref('recruiter_sourced_job_tag')])]"/>
     </record>
+
+    <record id="stage_job2" model="hr.recruitment.stage">
+        <field name="rotting_threshold_days">14</field>
+    </record>
+
 
     <record id="hr_recruitment_linkedin_developer" model="hr.recruitment.source">
         <field name="source_id" ref="utm.utm_source_linkedin"/>
@@ -87,526 +91,1755 @@
         <field name="job_id" ref="hr.job_trainee"/>
     </record>
 
-    <record id="hr_case_salesman0" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="email_from">enrique.jones152@gmail.example.com</field>
-        <field name="partner_phone">9963214587</field>
+    <record id="hr_case_salesman0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Enrique Jones</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_sales')])]"/>
+        <field name="email_from">enrique.jones152@gmail.example.com</field>
+        <field name="partner_phone">(201) 555-0142</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
         <field name="medium_id" ref="utm.utm_medium_direct"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="stage_id" ref="stage_job2"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=29)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=27)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-29, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-27, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-27, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 1 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_salesman1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_salesman0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-29, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_salesman0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-28, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_salesman0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-27, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_salesman0_aplicant" model="mail.message">
+        <field name="subject">Second thoughts</field>
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-26, hours=16)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>I had a first call with him. The profile is interesting, but I'm not sure his experience matches what we need. Let's hold this application until we have met the other applicants.</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_salesman1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Meldona Thang</field>
         <field name="email_from">meldona.thang@example.com</field>
-        <field name="partner_phone">998655451</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_sales')])]"/>
+        <field name="partner_phone">(212) 555-0187</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">7</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="stage_id" ref="stage_job1"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-4, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-4, hours=9),
+            's': ref('stage_job1'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+        }"/>
     </record>
 
-    <!-- applicant -->
-    <record id="hr_case_cto1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_salesman1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_salesman1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_salesman1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-4, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Emily Brooks</field>
         <field name="email_from">emily.brooks@example.com</field>
-        <field name="partner_phone">6965545</field>
-        <field name="type_id" ref="degree_graduate"/>
+        <field name="partner_phone">(312) 555-0124</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">3</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="medium_id" ref="utm.utm_medium_email"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job1"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-12, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-10, hours=9),
+            's': ref('stage_job1'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_cto2" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Alex Parker</field>
-        <field name="email_from">alex.parker@example.com</field>
-        <field name="partner_phone">9817891</field>
-        <field name="type_id" ref="degree_graduate"/>
+    <record id="hr_case_cto1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-12, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto2" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Alex Moreau</field>
+        <field name="email_from">alex.moreau@example.com</field>
+        <field name="partner_phone">(415) 555-0163</field>
+        <field name="type_id" ref="degree_bac5"/>
+        <field name="experience">12</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="medium_id" ref="utm.utm_medium_email"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
         <field name="stage_id" ref="stage_job2"/>
-        <field name="refuse_reason_id" ref="refuse_reason_8"></field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-40, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-33, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-33, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_8"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-29, hours=11)"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_cto3" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_cto2_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-40, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto2_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-38, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto2_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-33, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto2_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-29, hours=11)"/>
+        <field name="body" type="html"><div> → <b>Refused by applicant: salary</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto3" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Natalie Foster</field>
         <field name="email_from">natalie.foster@example.com</field>
-        <field name="type_id" ref="degree_graduate"/>
+        <field name="partner_phone">(617) 555-0119</field>
+        <field name="linkedin_profile">https://linkedin.example.com/in/natalie-foster</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">8</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_cto"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
+        <field name="salary_expected">9000</field>
+        <field name="salary_proposed">8500</field>
         <field name="stage_id" ref="stage_job4"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-45, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-6, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+            str(ref('stage_job2')): 8 * 24 * 60,
+            str(ref('stage_job3')): 24 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_dev0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_cto3_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-45, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto3_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-43, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto3_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-38, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto3_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-30, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_cto3_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_cto3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Johan Duck</field>
         <field name="email_from">coincoin@gmail.example.com</field>
-        <field name="partner_phone">8955545</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="partner_phone">(503) 555-0178</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="medium_id" ref="utm.utm_medium_email"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
         <field name="stage_id" ref="stage_job1"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-5, hours=9),
+            's': ref('stage_job1'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_dev1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_dev0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_dev0_aplicant" model="mail.message">
+        <field name="subject">Great Application</field>
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-4, hours=14)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>This applicant has excellent skills and would greatly fit in the RD Team!</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_dev1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Kelly Wallant</field>
         <field name="email_from">kelly@wallant.example.com</field>
-        <field name="partner_phone">879895515</field>
+        <field name="partner_phone">(512) 555-0136</field>
         <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="experience">5</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="interviewer_ids" eval="[Command.link(ref('base.user_demo'))]"/>
         <field name="priority">0</field>
         <field name="stage_id" ref="stage_job2"/>
+        <field name="kanban_state">waiting</field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-15, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-8, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_dev2" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_dev1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-15, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-13, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev1_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev2" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Cécile Donth</field>
         <field name="email_from">c-cile72@msn.example.com</field>
-        <field name="partner_phone">98765411</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="partner_phone">(646) 555-0152</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="medium_id" ref="utm.utm_medium_email"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="interviewer_ids" eval="[Command.link(ref('base.user_demo'))]"/>
         <field name="priority">0</field>
         <field name="stage_id" ref="stage_job3"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-25, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-10, hours=9),
+            's': ref('stage_job3'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+            str(ref('stage_job2')): 8 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_dev3" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_dev2_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-25, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev2_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-23, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev2_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-18, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev2_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev3" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Ohen Rizome</field>
         <field name="email_from">ohen@yahoo.example.com</field>
-        <field name="partner_phone">654687987654</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="partner_phone">(702) 555-0193</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">7</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
         <field name="stage_id" ref="stage_job1"/>
-        <field name="refuse_reason_id" ref="refuse_reason_6"></field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-19, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-19, hours=9),
+            's': ref('stage_job1'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_1"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-16, hours=15)"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_traineemca0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_dev3_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev3_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-19, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_dev3_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_dev3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-16, hours=15)"/>
+        <field name="body" type="html"><div> → <b>Does not fit the job requirements</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Marie Justine</field>
         <field name="email_from">justinemarie@outlook.example.com</field>
-        <field name="partner_phone">9988774455</field>
+        <field name="partner_phone">(713) 555-0105</field>
         <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_manager')])]"/>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_trainee"/>
         <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">2</field>
         <field name="stage_id" ref="stage_job4"/>
-        <field name="partner_phone">6633225</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=17)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=7)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-18, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-7, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 1 * 24 * 60,
+            str(ref('stage_job2')): 2 * 24 * 60,
+            str(ref('stage_job3')): 7 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_traineemca1" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Lucas Anderson</field>
-        <field name="email_from">lucas.anderson@example.com</field>
-        <field name="partner_phone">99855</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
-        <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
-        <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_sales"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="priority">2</field>
-        <field name="stage_id" ref="stage_job3"/>
-        <field name="partner_phone">6633225</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=17)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=7)).strftime('%Y-%m-%d')"/>
-        <field name="refuse_reason_id" ref="refuse_reason_1"></field>
-        <field name="active" eval="False"/>
+    <record id="hr_case_traineemca0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-18, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_fresher0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_traineemca0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-17, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-16, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca0_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-14, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca0_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Jose</field>
         <field name="email_from">the.jose@gmail.example.com</field>
-        <field name="partner_phone">999666735</field>
+        <field name="partner_phone">(305) 555-0147</field>
         <field name="type_id" ref="degree_bachelor"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_administration"/>
+        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
         <field name="stage_id" ref="stage_job3"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-6, hours=9),
+            's': ref('stage_job3'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 6 * 24 * 60,
+            str(ref('stage_job2')): 6 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_fresher1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_fresher0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-18, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_fresher0_aplicant" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-14, hours=11)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>We should move further for this application as early as possible.</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_fresher0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-12, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher0_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Daniel Parker</field>
         <field name="email_from">daniel.parker@example.com</field>
-        <field name="partner_phone">996735</field>
+        <field name="partner_phone">(404) 555-0181</field>
         <field name="type_id" ref="degree_bachelor"/>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_administration"/>
+        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
-        <field name="stage_id" ref="stage_job3"/>
-        <field name="refuse_reason_id" ref="refuse_reason_7"></field>
+        <field name="stage_id" ref="stage_job2"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-26, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-19, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-19, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 6 * 24 * 60,
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_2"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-15, hours=10)"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_fresher2" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Lily Patterson</field>
-        <field name="email_from">lilly.patterson@example.com</field>
-        <field name="partner_phone">996711135</field>
-        <field name="type_id" ref="degree_bachelor"/>
+    <record id="hr_case_fresher1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-26, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-25, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher1_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-19, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher1_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-15, hours=10)"/>
+        <field name="body" type="html"><div> → <b>Refused by applicant: job fit</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_fresher3" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Jordan Hayes</field>
+        <field name="email_from">jordan.hayes@example.com</field>
+        <field name="partner_phone">(602) 555-0129</field>
+        <field name="type_id" ref="degree_diploma"/>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_administration"/>
+        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
-        <field name="stage_id" ref="stage_job3"/>
-        <field name="refuse_reason_id" ref="refuse_reason_7"></field>
+        <field name="stage_id" ref="stage_job0"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-16, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-16, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-16, hours=9),
+            's': ref('stage_job0'),
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_7"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-16, hours=14)"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_fresher3" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Jordan Ellis</field>
-        <field name="email_from">jordan.ellis@example.com</field>
-        <field name="partner_phone">99673455</field>
-        <field name="type_id" ref="degree_bachelor"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
-        <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_administration"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="priority">0</field>
-        <field name="stage_id" ref="stage_job3"/>
-        <field name="refuse_reason_id" ref="refuse_reason_7"></field>
-        <field name="active" eval="False"/>
+    <record id="hr_case_fresher3_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-16, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_mkt0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_fresher3_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_fresher3"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-16, hours=14)"/>
+        <field name="body" type="html"><div> → <b>Spam</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Yin Lee</field>
         <field name="email_from">yin.lee@wechat.example.com</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_manager')])]"/>
+        <field name="partner_phone">(206) 555-0174</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">20</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job1"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-6, hours=9),
+            's': ref('stage_job1'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_mkt1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_mkt0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Hubert Blank</field>
         <field name="email_from">st-hubertus@gmail.example.com</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_manager')])]"/>
-        <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
-        <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="priority">3</field>
-        <field name="stage_id" ref="stage_job3"/>
-    </record>
-
-    <record id="hr_case_mkt2" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Natalie Foster</field>
-        <field name="email_from">natalie.foster@example.com</field>
-        <field name="type_id" ref="degree_graduate"/>
+        <field name="partner_phone">(303) 555-0158</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">2</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="priority">3</field>
+        <field name="stage_id" ref="stage_job3"/>
+        <field name="kanban_state">blocked</field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-22, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-5, hours=9),
+            's': ref('stage_job3'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 6 * 24 * 60,
+            str(ref('stage_job2')): 9 * 24 * 60,
+        }"/>
+    </record>
+
+    <record id="hr_case_mkt1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-22, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt1_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-14, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_mkt1_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-12, hours=17)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>The first interview was good. I will propose a second interview</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_mkt1_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-5, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_mkt1_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-4, hours=11)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>After the second interview, I think we should consider hiring him. I'm waiting for his references before we go further.</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_mkt2" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Natalie Foster</field>
+        <field name="email_from">nat.foster@gmail.example.com</field>
+        <field name="partner_phone">(347) 555-0112</field>
+        <field name="linkedin_profile">https://linkedin.example.com/in/natalie-foster</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">8</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
+        <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
+        <field name="job_id" ref="hr.job_marketing"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
         <field name="stage_id" ref="stage_job0"/>
-        <field name="refuse_reason_id" ref="refuse_reason_5"></field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-44, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-44, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-44, hours=9),
+            's': ref('stage_job0'),
+        }"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_mkt3" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Daniel Parker</field>
-        <field name="email_from">daniel.parker@example.com</field>
-        <field name="partner_phone">996735</field>
-        <field name="type_id" ref="degree_bachelor"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
-        <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_administration"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="priority">1</field>
-        <field name="stage_id" ref="stage_job0"/>
-        <field name="refuse_reason_id" ref="refuse_reason_7"></field>
-        <field name="active" eval="False"/>
+    <record id="hr_case_mkt2_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-44, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_yrsexperienceinphp0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="msg_case_mkt2_archived" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_mkt2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-38, hours=11)"/>
+        <field name="body" type="html">
+            <p>Natalie also applied for the Chief Technical Officer position, which fits her profile better. She continues in that process, so this application is archived.</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_yrsexperienceinphp0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">John Bruno</field>
         <field name="email_from">johnnyboy@gmail.example.com</field>
-        <field name="type_id" ref="degree_graduate"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_manager')])]"/>
-        <field eval="(datetime.now()+relativedelta(months=-2)).strftime('%Y-%m-03 01:00:00')" name="create_date"/>
+        <field name="partner_phone">(214) 555-0166</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">4</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_manager')])]"/>
         <field name="job_id" ref="hr.job_marketing"/>
-        <field name="department_id" ref="hr.dep_sales"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job5"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=61)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=37)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-61, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-37, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-37, hours=9),
+            's': ref('stage_job5'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+            str(ref('stage_job2')): 5 * 24 * 60,
+            str(ref('stage_job3')): 8 * 24 * 60,
+            str(ref('stage_job4')): 5 * 24 * 60,
+        }"/>
+        <field name="date_closed" eval="DateTime.today().date() + relativedelta(days=-37, hours=9)"/>
+    </record>
+    <!-- assigned at creation, not at install: create() sets date_open to now -->
+    <function model="hr.applicant" name="write">
+        <value eval="[ref('hr_case_yrsexperienceinphp0')]"/>
+        <value eval="{'date_open': DateTime.today().date() + relativedelta(days=-61, hours=9)}"/>
+    </function>
+
+    <record id="hr_case_yrsexperienceinphp0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-61, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_marketingjob0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_yrsexperienceinphp0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-60, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_yrsexperienceinphp0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-55, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_yrsexperienceinphp0_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-50, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_yrsexperienceinphp0_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-42, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_yrsexperienceinphp0_message_stage_5" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_yrsexperienceinphp0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-37, hours=9)"/>
+        <field name="body" type="html"><div>Contract Proposal → <b>Contract Signed</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_marketingjob0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Sandra Elvis</field>
         <field name="email_from">sandra.elvis.the.king25@gmail.example.com</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_reserve')])]"/>
-        <field eval="(datetime.now()+relativedelta(months=-1)).strftime('%Y-%m-08 01:00:00')" name="create_date"/>
+        <field name="partner_phone">(469) 555-0131</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">6</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job5"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=34)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=7)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-34, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-7, hours=9),
+            's': ref('stage_job5'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 3 * 24 * 60,
+            str(ref('stage_job2')): 6 * 24 * 60,
+            str(ref('stage_job3')): 4 * 24 * 60,
+            str(ref('stage_job4')): 13 * 24 * 60,
+        }"/>
+        <field name="date_closed" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+    </record>
+    <!-- assigned at creation, not at install: create() sets date_open to now -->
+    <function model="hr.applicant" name="write">
+        <value eval="[ref('hr_case_marketingjob0')]"/>
+        <value eval="{'date_open': DateTime.today().date() + relativedelta(days=-34, hours=9)}"/>
+    </function>
+
+    <record id="hr_case_marketingjob0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-34, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_financejob0" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_marketingjob0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-33, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_marketingjob0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-30, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_marketingjob0_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-24, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_marketingjob0_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_marketingjob0_message_stage_5" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_marketingjob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="body" type="html"><div>Contract Proposal → <b>Contract Signed</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob0" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">David Armstrong</field>
         <field name="email_from">david.strongarm@gmail.example.com</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_reserve')])]"/>
-        <field name="partner_phone">33968745</field>
+        <field name="partner_phone">(917) 555-0145</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">9</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
-        <field name="department_id" ref="hr.dep_administration"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="stage_id" ref="stage_job2"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-6, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 3 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_financejob1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_financejob0_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-10, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob0_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-9, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob0_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob0"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-6, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Joren Jacob</field>
         <field name="email_from">joren.jacob@outlook.example.com</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_reserve')])]"/>
+        <field name="partner_phone">(718) 555-0127</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">25</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
         <field name="availability" eval="(DateTime.today() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
-        <field name="department_id" ref="hr.dep_administration"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="stage_id" ref="stage_job2"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=7)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=3)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-3, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-3, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 4 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_financejob2" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Mitchel Armstrong</field>
-        <field name="email_from">mitchel.armstrong@example.com</field>
-        <field name="type_id" ref="degree_licenced"/>
+    <record id="hr_case_financejob1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-8, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob1_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-3, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob2" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Mitchel Grant</field>
+        <field name="email_from">mitchel.grant@example.com</field>
+        <field name="partner_phone">(202) 555-0189</field>
+        <field name="type_id" ref="degree_diploma"/>
+        <field name="experience">1</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
-        <field name="partner_phone">339745</field>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
-        <field name="department_id" ref="hr.dep_administration"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="stage_id" ref="stage_job2"/>
-        <field name="refuse_reason_id" ref="refuse_reason_1"></field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-21, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-15, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-15, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_1"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-13, hours=15)"/>
         <field name="active" eval="False"/>
     </record>
 
-    <record id="hr_case_financejob3" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Elijah Thompson</field>
-        <field name="email_from">elijah.thompson@example.com</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
-        <field name="partner_phone">339745</field>
-        <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
-        <field name="job_id" ref="hr.job_hrm"/>
-        <field name="department_id" ref="hr.dep_administration"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="priority">3</field>
-        <field name="stage_id" ref="stage_job2"/>
+    <record id="hr_case_financejob2_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-21, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_financejob4" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_financejob2_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob2_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-15, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob2_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-13, hours=15)"/>
+        <field name="body" type="html"><div> → <b>Does not fit the job requirements</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_financejob4" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Scarlett Rivera</field>
         <field name="email_from">scarlett.rivera@example.com</field>
+        <field name="partner_phone">(650) 555-0114</field>
+        <field name="linkedin_profile">https://linkedin.example.com/in/scarlett-rivera</field>
         <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">2</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_reserve')])]"/>
-        <field name="partner_phone">33974325</field>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_hrm"/>
-        <field name="department_id" ref="hr.dep_administration"/>
+        <field name="medium_id" ref="utm.utm_medium_website"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">2</field>
+        <field name="applicant_notes"><![CDATA[<p>I have been working in HR for two years and I'm ready to manage a team. Your job offer caught my eye because of its focus on people development.</p>]]></field>
         <field name="stage_id" ref="stage_job0"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-1, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-1, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-1, hours=9),
+            's': ref('stage_job0'),
+        }"/>
     </record>
 
-    <record id="hr_case_traineemca1" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_financejob4_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_financejob4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-1, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca1" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Tina Augustie</field>
         <field name="email_from">tina.turner@gmail.example.com</field>
-        <field name="partner_phone">9898745745</field>
+        <field name="partner_phone">(404) 555-0135</field>
         <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_sales')])]"/>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="job_id" ref="hr.job_trainee"/>
         <field name="department_id" ref="hr.dep_rd"/>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job4"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=67)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=45)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-40, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-20, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+            str(ref('stage_job2')): 6 * 24 * 60,
+            str(ref('stage_job3')): 7 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_traineemca2" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Sebastian Carter</field>
-        <field name="email_from">sebastian.carter@gmail.example.com</field>
-        <field name="partner_phone">8643244</field>
-        <field name="type_id" ref="degree_licenced"/>
+    <record id="hr_case_traineemca1_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-40, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca1_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-38, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca1_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-33, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca1_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-27, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca1_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca1"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-20, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_traineemca2" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Sebastian Wright</field>
+        <field name="email_from">sebastian.wright@gmail.example.com</field>
+        <field name="partner_phone">(615) 555-0172</field>
+        <field name="type_id" ref="degree_bachelor"/>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="job_id" ref="hr.job_trainee"/>
         <field name="department_id" ref="hr.dep_rd"/>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="stage_id" ref="stage_job0"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=67)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=45)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-2, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-2, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-2, hours=9),
+            's': ref('stage_job0'),
+        }"/>
     </record>
 
-    <record id="hr_case_traineemca3" model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Vincent Harris</field>
-        <field name="email_from">vincent.harris@example.com</field>
-        <field name="partner_phone">845242</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
-        <field name="job_id" ref="hr.job_trainee"/>
-        <field name="department_id" ref="hr.dep_rd"/>
-        <field name="stage_id" ref="stage_job1"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=67)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=45)).strftime('%Y-%m-%d')"/>
+    <record id="hr_case_traineemca2_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_traineemca2"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-2, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_programmer" model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_programmer" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Shane Williams</field>
         <field name="email_from">the.real.shane@gmail.example.com</field>
-        <field name="partner_phone">9812398524</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="partner_phone">(720) 555-0161</field>
+        <field name="linkedin_profile">https://linkedin.example.com/in/shane-williams</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">13</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_developer"/>
-        <field name="department_id" ref="hr.dep_rd"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="salary_expected">2800</field>
+        <field name="salary_proposed">2650</field>
         <field name="stage_id" ref="stage_job4"/>
-        <field name="salary_expected">11000.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=13)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=4)).strftime('%Y-%m-%d')"/>
+        <field name="kanban_state">done</field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-14, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-4, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-4, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 2 * 24 * 60,
+            str(ref('stage_job2')): 2 * 24 * 60,
+            str(ref('stage_job3')): 5 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_advertisement"  model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="hr_case_programmer_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_programmer"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-14, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_programmer_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_programmer"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-13, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_programmer_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_programmer"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-11, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_programmer_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_programmer"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-9, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_programmer_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_programmer"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-4, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">David Billy</field>
         <field name="email_from">billy.boy12@gmail.example.com</field>
-        <field name="partner_phone">9988774455</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[(6,0,[ref('tag_applicant_it')])]"/>
+        <field name="partner_phone">(617) 555-0198</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">6</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_consultant"/>
-        <field name="department_id" ref="hr.dep_ps"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="salary_expected">3800</field>
         <field name="stage_id" ref="stage_job2"/>
-        <field name="salary_expected">11000.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=4)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-9, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-2, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-2, hours=9),
+            's': ref('stage_job2'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_advertisement2"  model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Dakota Lane</field>
-        <field name="email_from">dakota.lane@example.com</field>
-        <field name="partner_phone">9981214455</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
-        <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
-        <field name="job_id" ref="hr.job_consultant"/>
-        <field name="department_id" ref="hr.dep_ps"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="stage_id" ref="stage_job2"/>
-        <field name="salary_expected">21000.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=4)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
+    <record id="hr_case_advertisement_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-9, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_advertisement3"  model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Abigail Carter</field>
-        <field name="email_from">abigail.carter@example.com</field>
-        <field name="partner_phone">8299291</field>
-        <field name="type_id" ref="degree_licenced"/>
-        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
-        <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
-        <field name="job_id" ref="hr.job_consultant"/>
-        <field name="department_id" ref="hr.dep_ps"/>
-        <field name="recruiter_id" ref="hr.employee_admin"/>
-        <field name="stage_id" ref="stage_job1"/>
-        <field name="salary_expected">51000.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=4)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
+    <record id="hr_case_advertisement_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-7, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
-    <record id="hr_case_advertisement4"  model="hr.applicant" context="{'auto_create_partner': True}">
+    <record id="msg_case18_aplicant" model="mail.message">
+        <field name="subject">Regarding reference</field>
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-3, hours=15)"/>
+        <field name="body" type="html">
+            <p>Hello!<br />
+            I will surely refer to this application as it is by your reference and <br />
+            will try to conduct an interview within a very short time<br />
+            Thanks,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_advertisement_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-2, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="msg_case_case_aplicant" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-1, hours=16)"/>
+        <field name="body" type="html">
+            <p>Hello,</p>
+            <p>The first interview was good. Skilled and open minded applicant.</p>
+            <p>I think we should consider hiring him.</p>
+            <p>Kind regards,</p>
+        </field>
+        <field name="message_type">comment</field>
+        <field name="subtype_id" ref="mail.mt_comment"/>
+        <field name="author_id" ref="base.partner_demo"/>
+    </record>
+
+    <record id="hr_case_advertisement4" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
         <field name="partner_name">Hunter Reynolds</field>
         <field name="email_from">hunter.reynolds@example.com</field>
-        <field name="partner_phone">8921231</field>
+        <field name="partner_phone">(312) 555-0153</field>
+        <field name="linkedin_profile">https://linkedin.example.com/in/hunter-reynolds</field>
         <field name="type_id" ref="degree_licenced"/>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_consultant"/>
-        <field name="department_id" ref="hr.dep_ps"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="salary_expected">3500</field>
+        <field name="salary_proposed">3400</field>
         <field name="stage_id" ref="stage_job4"/>
-        <field name="salary_expected">71000.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=4)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-30, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-3, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-3, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 2 * 24 * 60,
+            str(ref('stage_job1')): 4 * 24 * 60,
+            str(ref('stage_job2')): 7 * 24 * 60,
+            str(ref('stage_job3')): 14 * 24 * 60,
+        }"/>
     </record>
 
-    <record id="hr_case_advertisement5"  model="hr.applicant" context="{'auto_create_partner': True}">
-        <field name="partner_name">Eren Yeager</field>
-        <field name="email_from">eren.yeager@example.com</field>
-        <field name="partner_phone">8911101</field>
-        <field name="type_id" ref="degree_licenced"/>
+    <record id="hr_case_advertisement4_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-30, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement4_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-28, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement4_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-24, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement4_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-17, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement4_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement4"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-3, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5" model="hr.applicant" context="{'auto_create_partner': True, 'mail_create_nolog': True, 'mail_notrack': True}">
+        <field name="partner_name">Eric Yates</field>
+        <field name="email_from">eric.yates@example.com</field>
+        <field name="partner_phone">(415) 555-0108</field>
+        <field name="type_id" ref="degree_diploma"/>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales')])]"/>
         <field name="availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
         <field name="job_id" ref="hr.job_consultant"/>
-        <field name="department_id" ref="hr.dep_ps"/>
         <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="salary_expected">4200</field>
         <field name="stage_id" ref="stage_job4"/>
-        <field name="salary_expected">51123.0</field>
-        <field name="create_date" eval="DateTime.now() - relativedelta(days=4)"/>
-        <field name="date_last_stage_update" eval="(DateTime.today() - timedelta(days=2)).strftime('%Y-%m-%d')"/>
-        <field name="refuse_reason_id" ref="refuse_reason_8"></field>
+        <field name="create_date" eval="DateTime.today().date() + relativedelta(days=-35, hours=9)"/>
+        <field name="date_last_stage_update" eval="DateTime.today().date() + relativedelta(days=-12, hours=9)"/>
+        <field name="duration_tracking" eval="{
+            'd': DateTime.today().date() + relativedelta(days=-12, hours=9),
+            's': ref('stage_job4'),
+            str(ref('stage_job0')): 1 * 24 * 60,
+            str(ref('stage_job1')): 5 * 24 * 60,
+            str(ref('stage_job2')): 7 * 24 * 60,
+            str(ref('stage_job3')): 10 * 24 * 60,
+        }"/>
+        <field name="refuse_reason_id" ref="refuse_reason_8"/>
+        <field name="refuse_date" eval="DateTime.today().date() + relativedelta(days=-8, hours=11)"/>
         <field name="active" eval="False"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_new" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-35, hours=9)"/>
+        <field name="body" type="html"><div><p>Applicant created</p></div></field>
+        <field name="message_type">notification</field>
+        <field name="subtype_id" ref="mt_applicant_new"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_stage_1" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-34, hours=9)"/>
+        <field name="body" type="html"><div>New → <b>Qualification</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_stage_2" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-29, hours=9)"/>
+        <field name="body" type="html"><div>Qualification → <b>First Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_stage_3" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-22, hours=9)"/>
+        <field name="body" type="html"><div>First Interview → <b>Second Interview</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_stage_4" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-12, hours=9)"/>
+        <field name="body" type="html"><div>Second Interview → <b>Contract Proposal</b> <i>(Stage)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mt_applicant_stage_changed"/>
+        <field name="author_id" ref="base.partner_admin"/>
+    </record>
+
+    <record id="hr_case_advertisement5_message_refuse" model="mail.message">
+        <field name="model">hr.applicant</field>
+        <field name="res_id" ref="hr_case_advertisement5"/>
+        <field name="date" eval="DateTime.today().date() + relativedelta(days=-8, hours=11)"/>
+        <field name="body" type="html"><div> → <b>Refused by applicant: salary</b> <i>(Refuse Reason)</i></div></field>
+        <field name="message_type">tracking</field>
+        <field name="subtype_id" ref="mail.mt_note"/>
+        <field name="author_id" ref="base.partner_admin"/>
     </record>
 
     <record id="hr_case_dev2_cv" model="ir.attachment">
@@ -637,7 +1870,7 @@
         <field name="res_id" ref="hr_recruitment.hr_case_salesman0"/>
     </record>
 
-        <record id="hr_case_mkt1_cv" model="ir.attachment">
+    <record id="hr_case_mkt1_cv" model="ir.attachment">
         <field name="name">Hubert_Blank_CV.pdf</field>
         <field name="raw" type="bytes" file="hr_recruitment/static/applicant_cvs/Hubert_Blank_CV.pdf"></field>
         <field name="res_model">hr.applicant</field>
@@ -694,7 +1927,7 @@
     </record>
 
     <record id="hr_case_dev3_cv" model="ir.attachment">
-        <field name="name">Owen_James_CV.pdf</field>
+        <field name="name">Ohen_Rizome_CV.pdf</field>
         <field name="raw" type="bytes" file="hr_recruitment/static/applicant_cvs/Ohen_Rizome_CV.pdf"></field>
         <field name="res_model">hr.applicant</field>
         <field name="res_id" ref="hr_recruitment.hr_case_dev3"/>
@@ -727,109 +1960,11 @@
         <field name="res_model">hr.applicant</field>
         <field name="res_id" ref="hr_recruitment.hr_case_mkt0"/>
     </record>
-
-    <record id="message_application_demo" model="mail.message">
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_advertisement"/>
-        <field name="body">Please do refer to this application for sure.</field>
-        <field name="message_type">comment</field>
-        <field name="author_id" ref="base.res_partner_2"/>
-    </record>
-    <record id="msg_case18_aplicant" model="mail.message">
-        <field name="subject">Regarding reference</field>
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_advertisement"/>
-        <field name="date" eval="DateTime.now() - relativedelta(days=3)"/>
-        <field name="body" type="html">
-            <p>Hello!<br />
-            I will surely refer to this application as it is by your reference and <br />
-            will try to conduct an interview within a very short time<br />
-            Thanks,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_salesman0_aplicant" model="mail.message">
-        <field name="subject">Refuse Application</field>
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_salesman0"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>I have checked this application but it does not match with our requirements. We don't need to proceed further and we should refuse this application.</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_dev0_aplicant" model="mail.message">
-        <field name="subject">Great Application</field>
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_dev0"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>This applicant has excellent skills and would greatly fit in the RD Team!</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_fresher0_aplicant" model="mail.message">
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_fresher0"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>We should move further for this application as early as possible.</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_case_aplicant" model="mail.message">
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_advertisement"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>The first interview was good. Skilled and open minded applicant.</p>
-            <p>I think we should consider hiring him.</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_mkt1_1" model="mail.message">
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_mkt1"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>The first interview was good. I will propose a second interview</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_demo"/>
-    </record>
-    <record id="msg_case_mkt1_2" model="mail.message">
-        <field name="model">hr.applicant</field>
-        <field name="res_id" ref="hr_recruitment.hr_case_mkt1"/>
-        <field name="body" type="html">
-            <p>Hello,</p>
-            <p>After the second interview, I think we should consider hiring him.</p>
-            <p>Kind regards,</p>
-        </field>
-        <field name="message_type">comment</field>
-        <field name="subtype_id" ref="mail.mt_comment"/>
-        <field name="author_id" ref="base.partner_admin"/>
-    </record>
     <record id="mail_activity_0" model="mail.activity">
         <field name="res_id" ref="hr_recruitment.hr_case_dev0" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_email" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-27 18:15:00')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d')"/>
         <field name="summary">Send mail regarding our interview</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
@@ -838,7 +1973,7 @@
         <field name="res_id" ref="hr_recruitment.hr_case_dev1" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_email" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-%d')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=0)).strftime('%Y-%m-%d')"/>
         <field name="summary">Send mail for first interview</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
@@ -847,7 +1982,7 @@
         <field name="res_id" ref="hr_recruitment.hr_case_salesman0" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_email" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-15 18:15:00')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=-10)).strftime('%Y-%m-%d')"/>
         <field name="summary">Send mail regarding our interview</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
@@ -856,16 +1991,7 @@
         <field name="res_id" ref="hr_recruitment.hr_case_traineemca0" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_call" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-10 18:15:00')"/>
-        <field name="summary">Call to define real needs about training</field>
-        <field name="create_uid" ref="base.user_admin"/>
-        <field name="user_id" ref="base.user_admin"/>
-    </record>
-    <record id="mail_activity_4" model="mail.activity">
-        <field name="res_id" ref="hr_recruitment.hr_case_yrsexperienceinphp0" />
-        <field name="res_model_id" ref="model_hr_applicant"/>
-        <field name="activity_type_id" ref="mail.mail_activity_data_call" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-24 18:15:00')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d')"/>
         <field name="summary">Call to define real needs about training</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
@@ -874,7 +2000,7 @@
         <field name="res_id" ref="hr_recruitment.hr_case_advertisement" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_call" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-26 18:15:00')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d')"/>
         <field name="summary">Call to schedule a second interview</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
@@ -883,27 +2009,46 @@
         <field name="res_id" ref="hr_recruitment.hr_case_mkt1" />
         <field name="res_model_id" ref="model_hr_applicant"/>
         <field name="activity_type_id" ref="mail.mail_activity_data_call" />
-        <field name="date_deadline" eval="time.strftime('%Y-%m-18 17:15:00')"/>
+        <field name="date_deadline" eval="(DateTime.today() + relativedelta(days=4)).strftime('%Y-%m-%d')"/>
         <field name="summary">Call to propose a contract</field>
         <field name="create_uid" ref="base.user_admin"/>
         <field name="user_id" ref="base.user_admin"/>
     </record>
+
+    <record id="calendar_event_dev2_technical_review" model="calendar.event">
+        <field name="name">Technical test review with Cécile Donth</field>
+        <field name="applicant_id" ref="hr_case_dev2"/>
+        <field name="partner_ids" model="hr.applicant" eval="[Command.set([obj(ref('hr_case_dev2')).partner_id.id, ref('base.partner_demo')])]"/>
+        <field name="user_id" ref="base.user_demo"/>
+        <field name="start" eval="DateTime.today().date() + relativedelta(days=7, hours=14)"/>
+        <field name="stop" eval="DateTime.today().date() + relativedelta(days=7, hours=15)"/>
+        <field name="duration" eval="1.0"/>
+    </record>
+
     <record id="talent_pool_0" model="hr.talent.pool">
         <field name="name">Developer</field>
         <field name="categ_ids" eval="[Command.set([ref('tag_applicant_it')])]"/>
     </record>
 
+    <record id="talent_pool_business" model="hr.talent.pool">
+        <field name="name">Business</field>
+        <field name="categ_ids" eval="[Command.set([ref('tag_applicant_sales'), ref('tag_applicant_manager')])]"/>
+    </record>
+
     <record id="hr_talent_dev_1"  model="hr.applicant" context="{'auto_create_partner': True}">
         <field name="partner_name">Cameron Ellis</field>
         <field name="email_from">cameron.ellis@example.com</field>
-        <field name="partner_phone">654687987</field>
+        <field name="partner_phone">(510) 555-0183</field>
+        <field name="experience">3</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">0</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_dev_1" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_dev_1" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_intermediate'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_js'), 'skill_level_id': ref('hr.hr_skill_level_advanced'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_html'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_css'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+        ]"/>
     </record>
 
     <record id="hr_create_dev_applicant_from_talent_2" model="job.add.applicants">
@@ -918,14 +2063,24 @@
     <record id="hr_talent_cto_2"  model="hr.applicant" context="{'auto_create_partner': True}">
         <field name="partner_name">Ethan Carter</field>
         <field name="email_from">ethan.carter@example.com</field>
-        <field name="partner_phone">987891</field>
+        <field name="partner_phone">(617) 555-0177</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">7</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">1</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_cto_2" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_cto_2" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_leadership'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_decision_making'), 'skill_level_id': ref('hr.hr_skill_level_expert_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_advanced'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_scrum_master'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=200)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() + relativedelta(days=530)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
     </record>
 
     <record id="hr_create_cto_applicant_from_talent_1" model="job.add.applicants">
@@ -940,14 +2095,23 @@
     <record id="hr_talent_cto_3"  model="hr.applicant" context="{'auto_create_partner': True}">
         <field name="partner_name">Noah Bennett</field>
         <field name="email_from">noah.bennett@example.com</field>
-        <field name="partner_phone">8951245111</field>
+        <field name="partner_phone">(858) 555-0138</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">2</field>
         <field name="recruiter_id" ref="hr.employee_admin"/>
         <field name="priority">3</field>
         <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"></field>
-    </record>
-
-    <record id="hr_talent_cto_3" model="hr.applicant">
-        <field name="pool_applicant_id" ref="hr_talent_cto_3" />
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_intermediate'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_js'), 'skill_level_id': ref('hr.hr_skill_level_beginner'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_scrum_master'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=900)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() - relativedelta(days=170)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
     </record>
 
     <record id="hr_create_cto_applicant_from_talent_2" model="job.add.applicants">
@@ -958,5 +2122,60 @@
     <function model="job.add.applicants" name="action_add_applicants_to_job">
         <value eval="[ref('hr_create_cto_applicant_from_talent_2')]"/>
     </function>
+
+    <record id="hr_talent_dev_4" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Liam Novak</field>
+        <field name="email_from">liam.novak@example.com</field>
+        <field name="partner_phone">(206) 555-0115</field>
+        <field name="type_id" ref="degree_licenced"/>
+        <field name="experience">6</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_0'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_python'), 'skill_level_id': ref('hr.hr_skill_level_expert'), 'skill_type_id': ref('hr.hr_skill_type_dev')}),
+            Command.create({'skill_id': ref('hr.hr_skill_leadership'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_decision_making'), 'skill_level_id': ref('hr.hr_skill_level_intermediate_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+        ]"/>
+    </record>
+
+    <record id="hr_talent_business_1" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Sofia Marchetti</field>
+        <field name="email_from">sofia.marchetti@example.com</field>
+        <field name="partner_phone">(312) 555-0170</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">4</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_business'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_english'), 'skill_level_id': ref('hr.hr_skill_level_c1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_french'), 'skill_level_id': ref('hr.hr_skill_level_b1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_conflict_management'), 'skill_level_id': ref('hr.hr_skill_level_elementary_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_teamwork'), 'skill_level_id': ref('hr.hr_skill_level_advanced_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_email'), 'skill_level_id': ref('hr.hr_skill_level_ml2'), 'skill_type_id': ref('hr.hr_skill_type_marketing')}),
+            Command.create({
+                'skill_id': ref('hr.hr_skill_type_certifications_odoo'),
+                'skill_level_id': ref('hr.hr_skill_level_certifications'),
+                'skill_type_id': ref('hr.hr_skill_type_certifications'),
+                'valid_from': (DateTime.today() - relativedelta(days=90)).strftime('%Y-%m-%d'),
+                'valid_to': (DateTime.today() + relativedelta(days=640)).strftime('%Y-%m-%d'),
+            }),
+        ]"/>
+    </record>
+
+    <record id="hr_talent_business_2" model="hr.applicant" context="{'auto_create_partner': True}">
+        <field name="partner_name">Inès Duarte</field>
+        <field name="email_from">ines.duarte@example.com</field>
+        <field name="partner_phone">(646) 555-0133</field>
+        <field name="type_id" ref="degree_bachelor"/>
+        <field name="experience">5</field>
+        <field name="recruiter_id" ref="hr.employee_admin"/>
+        <field name="talent_pool_ids" eval="[Command.link(ref('talent_pool_business'))]"/>
+        <field name="applicant_skill_ids" eval="[
+            Command.create({'skill_id': ref('hr.hr_skill_english'), 'skill_level_id': ref('hr.hr_skill_level_c1'), 'skill_type_id': ref('hr.hr_skill_type_lang')}),
+            Command.create({'skill_id': ref('hr.hr_skill_persuasion'), 'skill_level_id': ref('hr.hr_skill_level_intermediate_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+            Command.create({'skill_id': ref('hr.hr_skill_public'), 'skill_level_id': ref('hr.hr_skill_level_ml3'), 'skill_type_id': ref('hr.hr_skill_type_marketing')}),
+            Command.create({'skill_id': ref('hr.hr_skill_problem_solving'), 'skill_level_id': ref('hr.hr_skill_level_elementary_softskill'), 'skill_type_id': ref('hr.hr_skill_type_softskill')}),
+        ]"/>
+    </record>
 
 </odoo>
