@@ -104,6 +104,44 @@ class TestExpensesAccessRights(TestExpenseCommon, HttpCase):
         with self.assertRaises(AccessError):
             expense.with_user(another_standard_user_team_approver).action_approve()
 
+    def test_expense_can_approve_own_expense_autovalidation(self):
+        """ Auto-validation employee can approve its own expense """
+        self.expense_employee.sudo().expense_manager_id = False
+        expense = self.create_expenses({'name': 'Expense Autovalidation'})
+
+        def can_approve():
+            return not expense.with_user(self.expense_user_employee)._get_cannot_approve_reason()[expense.id]
+
+        for groups_to_add in ('', 'hr_expense.group_hr_expense_team_approver', 'hr_expense.group_hr_expense_user'):
+            if groups_to_add:
+                self.expense_user_employee.group_ids |= self.env.ref(groups_to_add)
+            with self.subTest(group=groups_to_add or 'base.group_user'):
+                # No manager -> auto-validation
+                expense.manager_id = False
+                self.assertTrue(can_approve())
+
+                # manager = employee -> auto-validation
+                expense.manager_id = self.expense_user_employee
+                self.assertTrue(can_approve())
+
+                # manager != employee -> cannot auto-validate
+                expense.manager_id = self.expense_user_manager
+                self.assertFalse(can_approve())
+
+    def test_expense_cannot_approve_own_expense_with_expense_manager(self):
+        """ Non auto-validation employee cannot approve its own expense, unless HR admin """
+        expense = self.create_expenses({'name': 'Expense With Expense Manager'})
+        expense.manager_id = self.expense_user_employee
+
+        def can_approve():
+            return not expense.with_user(self.expense_user_employee)._get_cannot_approve_reason()[expense.id]
+
+        self.assertFalse(can_approve())
+        self.expense_user_employee.group_ids |= self.env.ref('hr_expense.group_hr_expense_team_approver')
+        self.assertFalse(can_approve())
+        self.expense_user_employee.group_ids |= self.env.ref('hr_expense.group_hr_expense_manager')
+        self.assertTrue(can_approve(), "HR admins can approve their own expenses")
+
     def test_expense_create_and_post_message_on_submitted_and_approved(self):
         """ Test than different users can post (or not) a message and an attachment when the expense is submitted.
         And once it's approved, only someone using sudo should be able to post/delete an attachment on the expense.
