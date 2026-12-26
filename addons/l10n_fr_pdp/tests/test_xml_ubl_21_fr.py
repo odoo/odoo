@@ -212,6 +212,20 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         wizard.action_send_and_print()
         self._assert_invoice_ubl_file(invoice, "ubl_21_fr_out_no_vat_invoice")
 
+    def test_export_invoice_customer_with_no_vat(self):
+        self.partner_a.vat = False
+        invoice = self._create_french_invoice()
+        invoice.action_post()
+
+        xml_bytes = self.env['account.edi.xml.ubl_21_fr']._export_invoice(invoice)[0]
+        xml_tree = etree.fromstring(xml_bytes)
+
+        customer_tax_scheme_nodes = xml_tree.xpath("//cac:AccountingCustomerParty//cac:PartyTaxScheme", namespaces=self.ubl_namespaces)
+        self.assertFalse(customer_tax_scheme_nodes)
+
+        supplier_vat_nodes = xml_tree.xpath("//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID", namespaces=self.ubl_namespaces)
+        self.assertEqual([node.text for node in supplier_vat_nodes], [self.company_data['company'].vat])
+
     def test_import_downpayments_partner_fr(self):
         downpayment_invoice = self._import_invoice_as_attachment_on('ubl_21_fr_in_downpayment_invoice')
         self.assertEqual(downpayment_invoice.move_type, 'in_invoice')
