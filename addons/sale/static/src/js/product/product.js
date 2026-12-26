@@ -58,6 +58,10 @@ export class Product extends Component {
         return this.env.mainProductTmplId === this.props.product_tmpl_id;
     }
 
+    get isMinusButtonDisabled() {
+        return this.props.quantity === 1 && this.isMainProduct;
+    }
+
     /**
      * Return this product's image URL.
      *
