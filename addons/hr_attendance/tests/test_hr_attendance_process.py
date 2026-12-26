@@ -274,6 +274,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
 
         public_payload = HrAttendance._get_user_attendance_data(employee)
         self.assertNotIn('last_attendance', public_payload)
+        self.assertNotIn('month_summary', public_payload)
         self.assertNotIn('in_location', public_payload['today_attendance_ids'][0])
         self.assertNotIn('can_edit', public_payload['today_attendance_ids'][0])
         self.assertEqual(public_payload['hours_today'], 1.5)
@@ -284,6 +285,7 @@ class TestHrAttendance(HttpCase, TransactionCase):
             include_attendance_details=True,
         )
         self.assertNotIn('last_attendance', user_payload)
+        self.assertIn('month_summary', user_payload)
         self.assertIn('in_location', user_payload['today_attendance_ids'][0])
         self.assertIn('can_edit', user_payload['today_attendance_ids'][0])
         attendance_ids = [attendance['id'] for attendance in user_payload['today_attendance_ids']]

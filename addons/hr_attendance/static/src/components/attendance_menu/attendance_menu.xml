@@ -165,6 +165,72 @@
                             <i class="oi" data-icon="checklist"/>
                         </button>
                     </div>
+
+                    <div t-if="this.state.employee?.month_summary" name="attendance_month_summary"
+                        class="d-flex flex-column gap-2 border-top bg-body-tertiary p-3">
+                        <t t-set="monthSummary" t-value="this.monthSummary"/>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>This month</strong>
+                            <span name="month_label" class="text-muted" t-out="monthSummary.monthLabel"/>
+                        </div>
+                        <t t-if="monthSummary.isFullyFlexible">
+                            <div name="month_worked"
+                                class="d-flex justify-content-between align-items-center bg-view border rounded px-3 py-2">
+                                <span class="text-muted">Worked</span>
+                                <strong class="fs-4" t-out="monthSummary.workedDisplay"/>
+                            </div>
+                            <small class="text-muted">Flexible schedule: no expected hours, no overtime.</small>
+                        </t>
+                        <t t-else="">
+                            <div class="row g-2 text-center">
+                                <div class="col-4">
+                                    <div name="month_expected" class="bg-view border rounded px-1 py-2">
+                                        <small class="d-block text-muted">Expected</small>
+                                        <strong class="fs-4" t-out="monthSummary.expectedDisplay"/>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div name="month_worked" class="bg-view border rounded px-1 py-2">
+                                        <small class="d-block text-muted">Worked</small>
+                                        <strong class="fs-4" t-out="monthSummary.workedDisplay"/>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div name="month_overtime" class="bg-view border rounded px-1 py-2">
+                                        <small class="d-block text-muted">Overtime</small>
+                                        <strong class="fs-4"
+                                            t-att-class="{
+                                                'text-success': monthSummary.overtime > 0,
+                                                'text-danger': monthSummary.overtime &lt; 0,
+                                            }"
+                                            t-out="monthSummary.overtimeDisplay"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div t-if="monthSummary.progress !== null" name="month_progress">
+                                <div class="progress" role="progressbar" style="height: 0.5rem;"
+                                    aria-label="Worked hours out of the expected hours"
+                                    t-att-aria-valuenow="monthSummary.progress"
+                                    aria-valuemin="0" aria-valuemax="100">
+                                    <div class="progress-bar bg-success"
+                                        t-attf-style="width: {{ monthSummary.progressWidth }}%;"/>
+                                </div>
+                                <small class="text-muted">
+                                    <t t-out="monthSummary.progress"/> % of expected hours · closed attendances
+                                </small>
+                            </div>
+                            <div class="d-flex flex-column gap-1 border-top pt-2">
+                                <div name="month_overtime_validated" class="d-flex justify-content-between align-items-center">
+                                    <span>Overtime reviewed</span>
+                                    <span class="badge rounded-pill text-bg-success" t-out="monthSummary.overtimeValidatedDisplay"/>
+                                </div>
+                                <div name="month_overtime_draft" class="d-flex justify-content-between align-items-center">
+                                    <span>Overtime to review</span>
+                                    <span class="badge rounded-pill text-bg-warning" t-out="monthSummary.overtimeDraftDisplay"/>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
                 </div>
             </t>
         </Dropdown>

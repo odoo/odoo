@@ -175,16 +175,8 @@ class HrEmployee(models.Model):
         Only the closed attendances within the month count: ``hours_last_month`` sums their
         worked hours, ``hours_last_month_overtime`` their overtime hours.
         """
-        now = fields.Datetime.now()
-        now_utc = now.replace(tzinfo=datetime.UTC)
         for timezone, employees in self.grouped('tz').items():
-            tz = ZoneInfo(timezone or 'UTC')
-            now_tz = now_utc.astimezone(tz)
-            start_tz = now_tz.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-            start_naive = start_tz.astimezone(datetime.UTC).replace(tzinfo=None)
-            end_tz = datetime.datetime.combine(now_tz + relativedelta(day=31), time.max, tzinfo=now_tz.tzinfo)
-            end_naive = end_tz.astimezone(datetime.UTC).replace(tzinfo=None)
-
+            now_tz, start_naive, end_naive = self._get_current_month_bounds(timezone)
             for employee in employees:
                 current_month_attendances = employee.attendance_ids.filtered(
                     lambda att: att.check_in >= start_naive and att.check_out and att.check_out <= end_naive
@@ -194,6 +186,61 @@ class HrEmployee(models.Model):
                 employee.hours_last_month = round(hours, 2)
                 employee.hours_last_month_display = self.env._("%(hours)g h in %(month)s") % {'hours': employee.hours_last_month, 'month': now_tz.strftime('%b')}
                 employee.hours_last_month_overtime = round(overtime_hours, 2)
+
+    @api.model
+    def _get_current_month_bounds(self, timezone):
+        """Compute the current calendar month in ``timezone``.
+
+        :param str timezone: timezone name, UTC when empty
+        :return: ``(now_tz, start, end)``: now in ``timezone``, then the first and the last
+            moment of its month as naive UTC datetimes
+        :rtype: tuple
+        """
+        now_tz = fields.Datetime.now().replace(tzinfo=datetime.UTC).astimezone(ZoneInfo(timezone or 'UTC'))
+        start_tz = now_tz.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        end_tz = datetime.datetime.combine(now_tz + relativedelta(day=31), time.max, tzinfo=now_tz.tzinfo)
+        return (
+            now_tz,
+            start_tz.astimezone(datetime.UTC).replace(tzinfo=None),
+            end_tz.astimezone(datetime.UTC).replace(tzinfo=None),
+        )
+
+    def _get_current_month_attendance_summary(self):
+        """Return the totals of the employee's closed attendances of the current month (employee's
+        timezone), a running attendance counts once checked out. Refused attendances count nothing.
+
+        :return: ``{'month', 'worked', 'expected', 'overtime', 'overtime_validated',
+            'overtime_draft', 'is_fully_flexible'}``, ``month`` being the number (1-12) of the
+            current month in the employee's timezone
+        :rtype: dict
+        """
+        self.ensure_one()
+        now_tz, start, end = self._get_current_month_bounds(self.tz)
+        totals_by_state = {
+            state: (worked, expected, overtime)
+            for state, worked, expected, overtime in self.env['hr.attendance']._read_group(
+                domain=[
+                    ('employee_id', '=', self.id),
+                    ('check_in', '>=', start),
+                    ('check_out', '!=', False),
+                    ('check_out', '<=', end),
+                    ('state', '!=', 'refused'),
+                ],
+                groupby=['state'],
+                aggregates=['worked_hours:sum', 'expected_hours:sum', 'overtime_hours:sum'],
+            )
+        }
+        validated = totals_by_state.get('validated', (0.0, 0.0, 0.0))
+        draft = totals_by_state.get('draft', (0.0, 0.0, 0.0))
+        return {
+            'month': now_tz.month,
+            'worked': round(validated[0] + draft[0], 2),
+            'expected': round(validated[1] + draft[1], 2),
+            'overtime': round(validated[2] + draft[2], 2),
+            'overtime_validated': round(validated[2], 2),
+            'overtime_draft': round(draft[2], 2),
+            'is_fully_flexible': self._is_fully_flexible(),
+        }
 
     @api.depends('attendance_ids', 'attendance_ids.check_in', 'attendance_ids.check_out', 'attendance_ids.break_duration')
     def _compute_hours_today(self):
