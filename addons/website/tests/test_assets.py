@@ -112,6 +112,24 @@ class TestWebsiteAssets(odoo.tests.HttpCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('session_id', response.cookies)
 
+    def test_palette_change_resets_preset_gradients(self):
+        """Changing the color palette resets the colors of the presets: their
+        gradients must be reset too, including the ones of the buttons."""
+        Assets = self.env['website.assets'].with_context(website_id=self.ref('base.default_website'))
+        values_url = '/website/static/src/scss/options/user_values.scss'
+        gradient_keys = [f'o-cc{cc}-{element}-gradient' for cc in (1, 5) for element in ('bg', 'btn-primary', 'btn-secondary')]
+        gradient = 'linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)'
+
+        def get_gradients():
+            url = Assets._make_custom_asset_url(values_url, 'web.assets_frontend')
+            content = Assets._get_content_from_url(url).decode()
+            return [re.search(rf"'{key}': (.*),\n", content)[1] for key in gradient_keys]
+
+        Assets.make_scss_customization(values_url, dict.fromkeys(gradient_keys, gradient))
+        self.assertEqual(get_gradients(), [gradient] * len(gradient_keys))
+        Assets.make_scss_customization(values_url, {'color-palettes-name': "'default-3'"})
+        self.assertEqual(get_gradients(), ['null'] * len(gradient_keys))
+
     def test_invalid_unlink(self):
         self.env['ir.attachment'].search([('url', '=like', '/web/assets/%')]).unlink()
 

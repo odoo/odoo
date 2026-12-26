@@ -17,6 +17,13 @@ $o-wsale-shop-ratios: (
     );
     --btn-bg: #{rgba($-bg-color, 0.5)};
     backdrop-filter: blur(var(--o-wsale-card-btn-subtle-blur, 3px));
+    /* This design does not use the colors of the theme buttons: remove their
+       gradient too, in every state. */
+    @if o-has-btn-gradient('primary') or o-has-btn-gradient('secondary') {
+        --btn-gradient: none;
+        --btn-hover-gradient: none;
+        --btn-active-gradient: none;
+    }
 }
 
 
@@ -1828,11 +1835,20 @@ $_wsale_products_roundness_map: (
         &:where(.o_wsale_products_opt_actions_promote), &:where(.o_wsale_products_opt_actions_theme) {
             .o_wsale_product_btn .o_wsale_product_btn_primary {
                 @include button-variant($-btn-primary-color, $-btn-primary-border-color);
+                /* The card has its own color preset: use the gradient of that
+                   preset, not the one of the page. */
+                @if o-has-btn-gradient('primary') {
+                    @include o-btn-gradient($index, 'primary');
+                }
             }
         }
         &:where(.o_wsale_products_opt_actions_theme) {
             .o_wsale_product_btn .btn:where(:not(.o_wsale_product_btn_primary)) {
                 @include button-variant($-btn-secondary-color, $-btn-secondary-border-color);
+                /* Same as above, for the secondary buttons of the card. */
+                @if o-has-btn-gradient('secondary') {
+                    @include o-btn-gradient($index, 'secondary');
+                }
             }
         }
     }

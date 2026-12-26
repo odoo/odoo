@@ -242,3 +242,57 @@ test("Undo and redo restore the previous theme color and the color set over it",
     await clickHistoryButton("redo");
     expectColors("3", "", "");
 });
+
+test("Setting a gradient also saves its average color with `saveGradientAverage`", async () => {
+    addBuilderOption({
+        selector: ".test-average-target",
+        template: xml`
+            <BuilderColorPicker
+                enabledTabs="['solid', 'gradient']"
+                preview="false"
+                action="'customizeWebsiteColor'"
+                actionParam="{
+                    mainParam: 'test-custom',
+                    gradientColor: 'test-gradient',
+                    saveGradientAverage: true,
+                }"
+            />
+        `,
+    });
+    class WebsiteAssets extends models.Model {
+        _name = "website.assets";
+        make_scss_customization(location, changes) {
+            expect.step(changes);
+        }
+    }
+    defineModels([WebsiteAssets]);
+    onRpc("/website/theme_customize_bundle_reload", () => {
+        expect.step("asset reload");
+        return "";
+    });
+    await setupWebsiteBuilder(`<div class="test-average-target">b</div>`);
+    await contains(":iframe .test-average-target").click();
+
+    await contains("button.o_we_color_preview").click();
+    await contains("button.gradient-tab").click();
+    await contains("button.o_gradient_color_button").click();
+    await expect.waitForSteps([
+        // Average of rgb(255, 204, 51) and rgb(226, 51, 255)
+        { "test-custom": "#F18099" },
+        {
+            "test-gradient":
+                "linear-gradient(135deg, rgb(255, 204, 51) 0%, rgb(226, 51, 255) 100%)",
+        },
+        "asset reload",
+    ]);
+
+    // The average color must not remain once a solid color is chosen.
+    await contains("button.o_we_color_preview").click();
+    await contains("button.solid-tab").click();
+    await contains("button[data-color='#FF0000']").click();
+    await expect.waitForSteps([
+        { "test-custom": "#FF0000" },
+        { "test-gradient": "null" },
+        "asset reload",
+    ]);
+});

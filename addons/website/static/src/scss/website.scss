@@ -53,6 +53,18 @@ $o-theme-navbar-fixed-logo-height: $nav-link-height !default;
         @include print-variable($key, $value);
     }
 
+    /* By default, the border of a button follows its fill color. A gradient
+       cannot be used as a border color: use a transparent border instead, unless
+       a border color was explicitly chosen. */
+    @for $index from 1 through 5 {
+        @each $-type in ('primary', 'secondary') {
+            $-key: 'o-cc#{$index}-btn-#{$-type}';
+            @if o-website-value('#{$-key}-gradient') and not o-color('#{$-key}-border') {
+                @include print-variable('#{$-key}-border', rgba(0, 0, 0, 0));
+            }
+        }
+    }
+
     /* 5) Use final value used by the theme */
     @include print-variable('logo-height', $o-theme-navbar-logo-height);
     @include print-variable('fixed-logo-height', $o-theme-navbar-fixed-logo-height);
@@ -381,6 +393,23 @@ h1, h2, h3, h4, h5, h6,
     }
 }
 
+/* The solid colors of the buttons which are not inside a color preset are those
+   of the first one (see $o-btn-bg-colors): use its gradient too. This is defined
+   before the presets, as they must take precedence. */
+@each $-type in ('primary', 'secondary') {
+    @if o-website-value('o-cc1-btn-#{$-type}-gradient') {
+        .btn-fill-#{$-type} {
+            @include o-btn-gradient(1, $-type);
+        }
+        .btn-outline-#{$-type} {
+            --btn-hover-border-color: transparent;
+            --btn-active-border-color: transparent;
+
+            @include o-btn-outline-gradient(1, $-type);
+        }
+    }
+}
+
 /* The position of this rule is important: it ensures that manually set
    background gradients on elements take precedence over the color preset
    gradients. */
@@ -391,6 +420,35 @@ h1, h2, h3, h4, h5, h6,
         /* Adaptive focus ring */
         --o-focus-ring-inner-color: var(--o-cc#{$index}-bg);
         --o-focus-ring-outer-color: var(--o-cc#{$index}-text);
+
+        @each $-type in ('primary', 'secondary') {
+            @if o-has-btn-gradient($-type) {
+                $-key: 'o-cc#{$index}-btn-#{$-type}';
+                $-color: o-color($-key) or map-get($theme-colors, $-type);
+                $-border-color: o-color('#{$-key}-border') or $-color;
+                $-outline-color: if(o-color($-key), $-color, increase-contrast($-border-color, o-color('o-cc#{$index}-bg')));
+
+                /* Same selector as the solid colors of the presets, so that the
+                   gradient and the color of the text of a button always come
+                   from the same preset, even when presets are nested. */
+                #{$o-color-extras-nesting-selector} {
+                    /* The solid colors are set again, even for the presets
+                       without gradient: a card would otherwise get the
+                       transparent colors of the gradient of its section. */
+                    .btn-fill-#{$-type} {
+                        @include button-variant($-color, $-border-color);
+                        @include o-btn-gradient($index, $-type);
+                    }
+                    .btn-outline-#{$-type} {
+                        /* A gradient already fills the button up to its edges:
+                           remove the border which would be drawn over it. */
+                        $-active-border: if(o-website-value('#{$-key}-gradient'), transparent, $-outline-color);
+                        @include button-outline-variant($-outline-color, $active-border: $-active-border);
+                        @include o-btn-outline-gradient($index, $-type);
+                    }
+                }
+            }
+        }
     }
 }
 

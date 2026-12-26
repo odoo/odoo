@@ -10,7 +10,12 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
-import { isColorGradient, isCSSColor } from "@web/core/utils/colors";
+import {
+    extractGradientData,
+    isColorGradient,
+    isCSSColor,
+    mixCssColors,
+} from "@web/core/utils/colors";
 import { debounce } from "@web/core/utils/timing";
 import { withSequence } from "@html_editor/utils/resource";
 import { BuilderAction } from "@html_builder/core/builder_action";
@@ -1087,7 +1092,14 @@ export class CustomizeWebsiteColorAction extends BuilderAction {
         return oldValues;
     }
     async apply({
-        params: { mainParam: color, colorType, gradientColor, combinationColor, nullValue },
+        params: {
+            mainParam: color,
+            colorType,
+            gradientColor,
+            combinationColor,
+            nullValue,
+            saveGradientAverage,
+        },
         value,
     }) {
         if (typeof value === "object") {
@@ -1114,6 +1126,13 @@ export class CustomizeWebsiteColorAction extends BuilderAction {
             let gradientValue = "";
             if (isColorGradient(value)) {
                 gradientValue = value;
+                if (saveGradientAverage) {
+                    // SCSS cannot read the colors of a gradient. Without a solid
+                    // color next to it, the colors which depend on it (e.g. the
+                    // text of a button) would be computed from the theme color
+                    // and could be unreadable over the gradient.
+                    colorValue = this.getGradientAverage(value);
+                }
             } else {
                 colorValue = value;
             }
@@ -1145,6 +1164,17 @@ export class CustomizeWebsiteColorAction extends BuilderAction {
         await Promise.allSettled(
             this.getResource("on_website_color_updated_handlers").map((handler) => handler([color]))
         );
+    }
+    /**
+     * @param {string} gradient
+     * @returns {string} the average color of the given gradient, in hexadecimal
+     */
+    getGradientAverage(gradient) {
+        const { colors } = extractGradientData(gradient);
+        // Each new color weighs as much as every color which is already mixed.
+        return colors
+            .map(({ hex }) => hex)
+            .reduce((average, hex, index) => mixCssColors(hex, average, 1 / (index + 1)));
     }
 }
 
