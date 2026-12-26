@@ -49,6 +49,8 @@ export class EmployeeFormController extends FormController {
                     [record._config.resId],
                     {
                         'version_changes': version_changes,
+                        // old values must be read on the version being edited, not the current one
+                        context: { version_id: record._values.version_id.id },
                     }
                 )
                 const proceed = await new Promise((resolve) => {
