@@ -36,7 +36,7 @@ class TestMailingTest(TestMassMailCommon):
     @mute_logger('odoo.addons.mail.models.mail_render_mixin')
     def test_mailing_test_button(self):
         mailing = self.test_mailing_bl.with_env(self.env)
-        model = mailing.mailing_model_real
+        model = mailing.mailing_model_name
         record = self.test_records[0]
         mailing_test = self.env['mailing.mailing.test'].create({
             'email_to': 'test@test.com',
@@ -86,7 +86,7 @@ class TestMailingTest(TestMassMailCommon):
         This also checks that other links containing the /view route aren't replaced along the way.
         """
         mailing = self.test_mailing_bl.with_env(self.env)
-        model = mailing.mailing_model_real
+        model = mailing.mailing_model_name
         record = self.test_records[0]
         mailing_test = self.env['mailing.mailing.test'].create({
             'email_to': 'test@test.com',
@@ -127,7 +127,7 @@ class TestMailingTest(TestMassMailCommon):
             'body_html': '<p>Hello {{ object.name }} <t t-out="object.name"/></p>',
             'subject': 'Subject {{ object.name }} <t t-out="object.name"/>',
         })
-        model = mailing.mailing_model_real
+        model = mailing.mailing_model_name
         record = self.test_records[1]
         mailing_test = self.env['mailing.mailing.test'].create({
             'email_to': 'test@test.com',

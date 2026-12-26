@@ -46,14 +46,14 @@ class MailingMailingTest(models.TransientModel):
 
     @api.depends('mass_mailing_id')
     def _compute_preview_record_ref(self):
-        to_reset = self.filtered(lambda t: not t.mass_mailing_id.mailing_model_real)
+        to_reset = self.filtered(lambda t: not t.mass_mailing_id.mailing_model_name)
         if to_reset:
             to_reset.preview_record_ref = False
 
         for test in (self - to_reset):
             mailing = test.mass_mailing_id
-            res = self.env[mailing.mailing_model_real].search([], limit=1)
-            test.preview_record_ref = f'{mailing.mailing_model_real},{res.id}' if res else False
+            res = self.env[mailing.mailing_model_name].search([], limit=1)
+            test.preview_record_ref = f'{mailing.mailing_model_name},{res.id}' if res else False
 
     @api.depends('mass_mailing_id', 'preview_record_ref')
     def _compute_mailing_preview(self):
@@ -72,7 +72,7 @@ class MailingMailingTest(models.TransientModel):
             if record.preview_record_ref:
                 composer_values = {
                     'composition_mode': 'mass_mail',
-                    'model': mailing.mailing_model_real,
+                    'model': mailing.mailing_model_name,
                     'email_from': mailing.email_from,
                     'subject': mailing.subject,
                     'body': mailing.body_html,

@@ -43,7 +43,7 @@ class TestMassSMSInternals(TestMassSMSCommon):
                 'sms_allow_unsubscribe': False,
             })
 
-            self.assertEqual(mailing.mailing_model_real, 'mail.test.sms')
+            self.assertEqual(mailing.mailing_model_name, 'mail.test.sms')
             self.assertEqual(mailing.medium_id, self.env.ref('mass_mailing_sms.utm_medium_sms'))
             self.assertEqual(mailing.body_plaintext, self.sms_template.body)
 

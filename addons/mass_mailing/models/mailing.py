@@ -62,12 +62,6 @@ class MailingMailing(models.Model):
                 'schedule_type': 'scheduled',
                 'schedule_date': default_calendar_date
             })
-
-        if 'contact_list_ids' in fields and not vals.get('contact_list_ids') and vals.get('mailing_model_id'):
-            if vals.get('mailing_model_id') == self.env['ir.model']._get_id('mailing.list'):
-                mailing_list = self.env['mailing.list'].search([], limit=2)
-                if len(mailing_list) == 1:
-                    vals['contact_list_ids'] = [(6, 0, [mailing_list.id])]
         return vals
 
     @api.model
@@ -145,8 +139,6 @@ class MailingMailing(models.Model):
         compute='_compute_reply_to', readonly=False, store=True,
         help='Preferred Reply-To Address')
     # recipients
-    mailing_model_real = fields.Char(
-        string='Recipients Real Model', compute='_compute_mailing_model_real')
     mailing_model_id = fields.Many2one(
         'ir.model', string='Recipients Model',
         ondelete='cascade', required=True,
@@ -156,9 +148,6 @@ class MailingMailing(models.Model):
     mailing_model_name = fields.Char(
         string='Recipients Model Name',
         related='mailing_model_id.model', readonly=True, related_sudo=True)
-    mailing_on_mailing_list = fields.Boolean(
-        string='Based on Mailing Lists',
-        compute='_compute_mailing_on_mailing_list')
     mailing_domain = fields.Char(
         string='Domain',
         compute='_compute_mailing_domain', readonly=False, store=True, compute_sudo=False)
@@ -169,7 +158,10 @@ class MailingMailing(models.Model):
         index='btree_not_null',
         default=_get_default_mail_server_id,
         help="Use a specific mail server in priority. Otherwise Odoo relies on the first outgoing mail server available (based on their sequencing) as it does for normal mails.")
-    contact_list_ids = fields.Many2many('mailing.list', 'mail_mass_mailing_list_rel', string='Mailing Lists', context={'active_test': False})
+    contact_list_ids = fields.Many2many(
+        'mailing.list', 'mail_mass_mailing_list_rel', string='Mailing Lists',
+        compute='_compute_contact_list_ids', readonly=False, store=True,
+        context={'active_test': False})
     use_exclusion_list = fields.Boolean(
         'Use Exclusion List', default=True, copy=False, store=True,
         readonly=False, compute='_compute_use_exclusion_list',
@@ -303,7 +295,7 @@ class MailingMailing(models.Model):
 
     def _compute_total(self):
         for mass_mailing in self:
-            total = self.env[mass_mailing.mailing_model_real].search_count(mass_mailing._get_recipients_domain())
+            total = self.env[mass_mailing.mailing_model_name].search_count(mass_mailing._get_recipients_domain())
             if total and mass_mailing.ab_testing_enabled and mass_mailing.ab_testing_pc < 100:
                 total = max(int(total / 100.0 * mass_mailing.ab_testing_pc), 1)
             mass_mailing.total = total
@@ -430,11 +422,9 @@ class MailingMailing(models.Model):
     def _compute_reply_to_mode(self):
         """ For main models not really using chatter to gather answers (contacts
         and mailing contacts), set reply-to as email-based. Otherwise answers
-        by default go on the original discussion thread (business document). Note
-        that mailing_model being mailing.list means contacting mailing.contact
-        (see mailing_model_name versus mailing_model_real). """
+        by default go on the original discussion thread (business document). """
         for mailing in self:
-            if mailing.mailing_model_id.model in ['res.partner', 'mailing.list', 'mailing.contact']:
+            if mailing.mailing_model_id.model in ['res.partner', 'mailing.contact']:
                 mailing.reply_to_mode = 'new'
             else:
                 mailing.reply_to_mode = 'update'
@@ -447,22 +437,15 @@ class MailingMailing(models.Model):
             elif mailing.reply_to_mode == 'update':
                 mailing.reply_to = False
 
-    @api.depends('mailing_model_id')
-    def _compute_mailing_model_real(self):
-        for mailing in self:
-            mailing.mailing_model_real = 'mailing.contact' if mailing.mailing_model_id.model == 'mailing.list' else mailing.mailing_model_id.model
-
     def _compute_mailing_model_id(self):
         """Compute acts as default, this avoids issues when the field is made compute stored in overrides."""
-        self.filtered(lambda m: not m.mailing_model_id).mailing_model_id = self.env.ref('mass_mailing.model_mailing_list').id
+        self.filtered(lambda m: not m.mailing_model_id).mailing_model_id = self.env.ref('mass_mailing.model_mailing_contact').id
 
-    @api.depends('mailing_model_id')
-    def _compute_mailing_on_mailing_list(self):
-        mailing_list_model_id = self.env['ir.model']._get('mailing.list')
-        self.mailing_on_mailing_list = False
-        self.filtered(lambda m: m.mailing_model_id == mailing_list_model_id).mailing_on_mailing_list = True
+    @api.depends('mailing_model_name')
+    def _compute_contact_list_ids(self):
+        self.filtered(lambda m: m.mailing_model_name != 'mailing.contact').contact_list_ids = False
 
-    @api.depends('mailing_model_id', 'contact_list_ids', 'mailing_type', 'mailing_filter_ids', 'mailing_filter_ids.mailing_domain')
+    @api.depends('mailing_model_id', 'mailing_type', 'mailing_filter_ids', 'mailing_filter_ids.mailing_domain')
     def _compute_mailing_domain(self):
         for mailing in self:
             if not mailing.mailing_model_id:
@@ -474,12 +457,9 @@ class MailingMailing(models.Model):
 
     @api.depends('mailing_model_id')
     def _compute_use_exclusion_list(self):
-        """Always reset to using exclusion list for mailing lists and contacts."""
-        mailing_list_model_id = self.env['ir.model']._get('mailing.list')
+        """Always reset to using exclusion list for mailing contacts."""
         mailing_contact_model_id = self.env['ir.model']._get('mailing.contact')
-        self.filtered(
-            lambda m: m.mailing_model_id in (mailing_list_model_id, mailing_contact_model_id)
-        ).use_exclusion_list = True
+        self.filtered(lambda m: m.mailing_model_id == mailing_contact_model_id).use_exclusion_list = True
 
     @api.depends('mailing_model_name')
     def _compute_mailing_filter_ids(self):
@@ -513,10 +493,10 @@ class MailingMailing(models.Model):
         self.mail_server_available = self.env['ir.config_parameter'].sudo().get_bool('mass_mailing.outgoing_mail_server')
 
     # Overrides of mail.render.mixin
-    @api.depends('mailing_model_real')
+    @api.depends('mailing_model_name')
     def _compute_render_model(self):
         for mailing in self:
-            mailing.render_model = mailing.mailing_model_real
+            mailing.render_model = mailing.mailing_model_name
 
     @api.depends('mailing_type')
     def _compute_mailing_type_description(self):
@@ -549,7 +529,7 @@ class MailingMailing(models.Model):
         (Opted out contacts are not excluded from the count)"""
         for mailing in self:
             if mailing.mailing_domain:
-                mailing.recipients_count = self.env[mailing.mailing_model_real].search_count(mailing._get_recipients_domain())
+                mailing.recipients_count = self.env[mailing.mailing_model_name].search_count(mailing._get_recipients_domain())
             elif mailing.contact_list_ids:
                 mailing.recipients_count = sum(contact_list.contact_count for contact_list in mailing.contact_list_ids)
             else:
@@ -715,7 +695,7 @@ class MailingMailing(models.Model):
 
     def action_view_link_trackers(self):
         model_name = self.env['ir.model']._get('link.tracker').display_name
-        recipient = self.env['ir.model']._get(self.mailing_model_real).display_name
+        recipient = self.env['ir.model']._get(self.mailing_model_name).display_name
         helper_header = _("No Link Tracker for that mailing!")
         helper_message = _("Link Trackers will measure how many times each link is clicked as well as "
                            "the proportion of %s who clicked at least once in your mailing.", recipient)
@@ -971,9 +951,9 @@ class MailingMailing(models.Model):
         #        actually returns a set. So is it a list, a set, or a dict?
         self.ensure_one()
         opt_out = {}
-        target = self.env[self.mailing_model_real]
-        if hasattr(self.env[self.mailing_model_name], '_mailing_get_opt_out_list'):
-            opt_out = self.env[self.mailing_model_name]._mailing_get_opt_out_list(self)
+        target = self.env[self.mailing_model_name]
+        if hasattr(target, '_mailing_get_opt_out_list'):
+            opt_out = target._mailing_get_opt_out_list(self)
             _logger.info(
                 "Mass-mailing %s targets %s, blacklist: %s emails",
                 self, target._name, len(opt_out))
@@ -1001,18 +981,18 @@ class MailingMailing(models.Model):
         self.ensure_one()
         query = models.Query(self.env['mailing.trace'].sudo())
         s = query.table
-        target = s._make_alias('res_id', self.env[self.mailing_model_real].sudo())
+        target = s._make_alias('res_id', self.env[self.mailing_model_name].sudo())
         query.add_join('JOIN', target, None, SQL("%s = %s", s.res_id, target.id))
         query.add_where(SQL("%s IS NOT NULL", s.email))
 
         if self.ab_testing_enabled:
             query.add_where(SQL("%s = %s", s.campaign_id, self.campaign_id.id))
         else:
-            query.add_where(SQL("%s = %s AND %s = %s", s.mass_mailing_id, self.id, s.model, self.mailing_model_real))
+            query.add_where(SQL("%s = %s AND %s = %s", s.mass_mailing_id, self.id, s.model, self.mailing_model_name))
         self._get_seen_list_extra(query)
         seen_list = {m[0] for m in self.env.execute_query(query.select(s.email))}
         _logger.info(
-            "Mass-mailing %s has already reached %s %s emails", self, len(seen_list), self.mailing_model_real)
+            "Mass-mailing %s has already reached %s %s emails", self, len(seen_list), self.mailing_model_name)
         return seen_list
 
     def _get_seen_list_extra(self, query):
@@ -1026,11 +1006,11 @@ class MailingMailing(models.Model):
 
     def _get_recipients(self):
         mailing_domain = self._get_recipients_domain()
-        res_ids = self.env[self.mailing_model_real].search(mailing_domain).ids
+        res_ids = self.env[self.mailing_model_name].search(mailing_domain).ids
 
         # randomly choose a fragment
         if self.ab_testing_enabled and not self.ab_testing_is_winner_mailing:
-            contact_nbr = self.env[self.mailing_model_real].search_count(mailing_domain)
+            contact_nbr = self.env[self.mailing_model_name].search_count(mailing_domain)
             topick = 0
             if contact_nbr:
                 topick = max(int(contact_nbr / 100.0 * self.ab_testing_pc), 1)
@@ -1046,11 +1026,14 @@ class MailingMailing(models.Model):
 
     def _get_recipients_domain(self):
         """Overridable getter used to get the domain of the recipients at the time of sending."""
-        return Domain(self._parse_mailing_domain())
+        domain = Domain(self._parse_mailing_domain())
+        if self.mailing_model_name == 'mailing.contact' and self.contact_list_ids:
+            domain &= Domain('list_ids', 'in', self.contact_list_ids.ids)
+        return domain
 
     def _get_remaining_recipients(self):
         res_ids = self._get_recipients()
-        trace_domain = Domain('model', '=', self.mailing_model_real)
+        trace_domain = Domain('model', '=', self.mailing_model_name)
         if self.ab_testing_enabled and self.ab_testing_is_winner_mailing:
             trace_domain &= Domain('mass_mailing_id', 'in', self._get_ab_testing_siblings_mailings().ids)
         else:
@@ -1137,7 +1120,7 @@ class MailingMailing(models.Model):
                 'mail_server_id': mailing.mail_server_id.id,
                 'mailing_list_ids': [(4, l.id) for l in mailing.contact_list_ids],
                 'mass_mailing_id': mailing.id,
-                'model': mailing.mailing_model_real,
+                'model': mailing.mailing_model_name,
                 'reply_to_force_new': mailing.reply_to_mode == 'new',
                 'subject': mailing.subject,
                 'template_id': False,

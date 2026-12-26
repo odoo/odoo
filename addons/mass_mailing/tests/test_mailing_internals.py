@@ -227,7 +227,6 @@ class TestMassMailValues(MassMailCommon):
         self.assertEqual(mailing.user_id, self.user_marketing)
         self.assertEqual(mailing.medium_id, self.env.ref('utm.utm_medium_email'))
         self.assertEqual(mailing.mailing_model_name, 'res.partner')
-        self.assertEqual(mailing.mailing_model_real, 'res.partner')
         self.assertEqual(mailing.reply_to_mode, 'new')
         self.assertEqual(mailing.reply_to, self.user_marketing.email_formatted)
         self.assertEqual(literal_eval(mailing.mailing_domain), [])
@@ -239,28 +238,75 @@ class TestMassMailValues(MassMailCommon):
 
         # reset mailing model -> reset domain; set reply_to -> keep it
         mailing.write({
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'reply_to': self.email_reply_to,
         })
-        self.assertEqual(mailing.mailing_model_name, 'mailing.list')
-        self.assertEqual(mailing.mailing_model_real, 'mailing.contact')
+        self.assertEqual(mailing.mailing_model_name, 'mailing.contact')
         self.assertEqual(mailing.reply_to_mode, 'new')
         self.assertEqual(mailing.reply_to, self.email_reply_to)
-        # default for mailing list: depends upon contact_list_ids
-        self.assertEqual(literal_eval(mailing.mailing_domain), [('list_ids', 'in', [])])
+        self.assertEqual(literal_eval(mailing.mailing_domain), [])
+        self.assertFalse(mailing.contact_list_ids)
+        # setting mailing lists -> keep domain
         mailing.write({
             'contact_list_ids': [(4, self.mailing_list_1.id), (4, self.mailing_list_2.id)]
         })
-        self.assertEqual(literal_eval(mailing.mailing_domain), [('list_ids', 'in', (self.mailing_list_1 | self.mailing_list_2).ids)])
+        self.assertEqual(literal_eval(mailing.mailing_domain), [])
+        self.assertEqual(mailing.contact_list_ids, self.mailing_list_1 | self.mailing_list_2)
 
-        # reset mailing model -> reset domain and reply to mode
+        # reset mailing model -> reset domain, mailing lists and reply to mode
         mailing.write({
             'mailing_model_id': self.env['ir.model']._get('discuss.channel').id,
         })
         self.assertEqual(mailing.mailing_model_name, 'discuss.channel')
-        self.assertEqual(mailing.mailing_model_real, 'discuss.channel')
+        self.assertFalse(mailing.contact_list_ids)
         self.assertEqual(mailing.reply_to_mode, 'update')
         self.assertFalse(mailing.reply_to)
+
+    @users('user_marketing')
+    def test_mailing_recipients_mailing_lists(self):
+        """ Mailing lists restrict the recipients of a mailing on contacts, in
+        addition to its domain. Without any list all contacts are targeted. """
+        lists = self.mailing_list_1 | self.mailing_list_2
+        contact_outside = self.env['mailing.contact'].create({
+            'name': 'Outside Contact',
+            'email': 'outside@example.com',
+        })
+        mailing = self.env['mailing.mailing'].create({
+            'subject': 'Test',
+            'body_html': '<p>Hello <t t-out="object.name"/></p>',
+        })
+        self.assertEqual(mailing.mailing_model_name, 'mailing.contact')
+        self.assertFalse(mailing.contact_list_ids)
+        self.assertEqual(
+            set(mailing._get_recipients()),
+            set(self.env['mailing.contact'].search([]).ids),
+        )
+        self.assertIn(contact_outside.id, mailing._get_recipients())
+
+        mailing.contact_list_ids = lists
+        self.assertEqual(set(mailing._get_recipients()), set(lists.contact_ids.ids))
+        self.assertEqual(mailing.recipients_count, len(lists.contact_ids))
+
+        contact = self.mailing_list_1.contact_ids[0]
+        mailing.mailing_domain = [('id', 'in', (contact | contact_outside).ids)]
+        self.assertEqual(mailing.contact_list_ids, lists)
+        self.assertEqual(mailing._get_recipients(), contact.ids)
+        self.assertEqual(mailing.recipients_count, 1)
+
+    @users('user_marketing')
+    def test_mailing_recipients_mailing_lists_form(self):
+        """ The recipients count follows the mailing lists selected in the form,
+        and the lists are reset when targeting another model. """
+        mailing_form = Form(self.env['mailing.mailing'])
+        mailing_form.contact_list_ids.add(self.mailing_list_1)
+        self.assertEqual(mailing_form.recipients_count, len(self.mailing_list_1.contact_ids))
+        mailing_form.contact_list_ids.add(self.mailing_list_2)
+        self.assertEqual(
+            mailing_form.recipients_count,
+            len((self.mailing_list_1 | self.mailing_list_2).contact_ids),
+        )
+        mailing_form.mailing_model_id = self.env['ir.model']._get('res.partner')
+        self.assertFalse(mailing_form.contact_list_ids[:])
 
     @users('user_marketing')
     def test_mailing_computed_fields_domain_w_filter(self):
@@ -408,7 +454,7 @@ class TestMassMailValues(MassMailCommon):
             literal_eval(mailing_form.mailing_domain),
             [('email', 'ilike', 'test.example.com')],
         )
-        self.assertEqual(mailing_form.mailing_model_real, 'res.partner')
+        self.assertEqual(mailing_form.mailing_model_name, 'res.partner')
 
     @users('user_marketing')
     def test_mailing_create_on_send(self):
@@ -688,7 +734,7 @@ class TestMassMailFeatures(MassMailCommon, CronMixinCase):
         mailing = self.env['mailing.mailing'].create({
             'subject': 'TestDeletion',
             'body_html': "<div>Hello {object.name}</div>",
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'contact_list_ids': [(6, 0, self.mailing_list_1.ids)],
             'keep_archives': True,
             'reply_to_mode': 'new',
@@ -804,7 +850,7 @@ Website2: <a id="url2" t-attf-href="https://{{url}}">https://<t t-out="url"/></a
 Website3: <a id="url3" t-att-href="httpurl"><t t-out="httpurl"/></a>
 External1: <a id="url4" href="https://www.example.com/foo/bar?baz=qux">Youpie</a>
 Email: <a id="url5" href="mailto:test@odoo.com">test@odoo.com</a></div>""",
-            'mailing_model_id': self.env['ir.model']._get('mailing.list').id,
+            'mailing_model_id': self.env['ir.model']._get('mailing.contact').id,
             'reply_to_mode': 'new',
             'reply_to': self.email_reply_to,
             'contact_list_ids': [(6, 0, self.mailing_list_1.ids)],
@@ -865,7 +911,7 @@ class TestMailingHeaders(MassMailCommon, HttpCase):
     <a href="/view">VIEW</a>
 </p>""",
             "contact_list_ids": [(4, cls.mailing_list_1.id)],
-            "mailing_model_id": cls.env["ir.model"]._get("mailing.list").id,
+            "mailing_model_id": cls.env["ir.model"]._get("mailing.contact").id,
             "mailing_type": "mail",
             "subject": "Test for {{ object.name }}",
         })

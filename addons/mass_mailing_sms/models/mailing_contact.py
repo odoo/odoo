@@ -19,3 +19,16 @@ class MailingContact(models.Model):
         return super()._from_partners_get_create_vals(partner) | {
             'mobile': partner.phone,
         }
+
+    def _mailing_get_opt_out_list_sms(self, mailing):
+        """ Check subscription on all involved mailing lists. If user is opt_out
+        on one list but not on another, one opted in and the other one opted out,
+        send mailing anyway.
+
+        :return: opt-outed record IDs
+        :rtype: list
+        """
+        subscriptions = mailing.contact_list_ids.subscription_ids
+        opt_out_contacts = subscriptions.filtered(lambda sub: sub.opt_out).mapped('contact_id')
+        opt_in_contacts = subscriptions.filtered(lambda sub: not sub.opt_out).mapped('contact_id')
+        return list(set(c.id for c in opt_out_contacts if c not in opt_in_contacts))
