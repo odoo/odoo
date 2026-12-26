@@ -534,11 +534,18 @@ class TestHrVersion(TestHrCommon):
         versions = employee.version_id
         versions |= employee.create_version({'date_version': '2020-04-01'})
         versions |= employee.create_version({'date_version': '2020-08-01'})
+        out_of_contract = employee.create_version({
+            'date_version': '2021-01-01',
+            'contract_date_start': False,
+            'contract_date_end': False,
+        })
 
-        versions[:2].contract_date_end = "2020-9-30"
+        versions[:2].write({'contract_date_end': '2020-9-30', 'fixed_term': True})
 
         for version in versions:
             self.assertEqual(version.contract_date_end, date(2020, 9, 30))
+            self.assertTrue(version.fixed_term)
+        self.assertFalse(out_of_contract.fixed_term)
 
     def test_multi_edit_contract_sync_different_contract(self):
         """
