@@ -126,6 +126,16 @@ test("formatDateTime in different timezone", async () => {
     expect(formatDateTime(DateTime.utc(), { tz: "Asia/Kolkata" })).toBe("05/04/2009 05:30:00");
 });
 
+test("toLocaleDateTimeString with different timeFormat", async () => {
+    mockDate("2009-05-05 23:45:00", 0);
+
+    patchWithCleanup(localization, { timeFormat: "HH:mm:ss" });
+    expect(toLocaleDateTimeString(DateTime.utc())).toBe("May 5, 23:45");
+
+    patchWithCleanup(localization, { timeFormat: "hh:mm:ss a" });
+    expect(toLocaleDateTimeString(DateTime.utc())).toBe("May 5, 11:45 PM");
+});
+
 test("parseDate(Time) outputs DateTime objects in local TZ", async () => {
     await makeTestApp();
     mockTimeZone(+1);

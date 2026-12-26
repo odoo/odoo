@@ -215,6 +215,12 @@ class Currency extends models.Model {
 
 defineModels([Foo, Bar, Currency, ResCompany, ResPartner, ResUsers]);
 
+defineParams({
+    lang_parameters: {
+        time_format: "%I:%M:%S %p",
+    },
+});
+
 async function clickControlPanelAction(buttonName) {
     if (isSmall()) {
         await contains(".o_cp_action_menus [data-icon='more_vert']").click();
