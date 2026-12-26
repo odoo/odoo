@@ -23,9 +23,18 @@
 }
 
 .o_date_filter_wrapper {
-    @media screen and (min-width: 768px), print and (min-width: 188mm) {
-        border-right: var(--border-width) var(--o-bs-border-style) var(--o-bs-border-color);
-        background: transparent !important;
+    border-right: var(--border-width) var(--o-bs-border-style) var(--o-bs-border-color);
+}
+
+@media screen and (max-width: 767.98px) {
+    .o_website_sale_dashboard .o_dashboard_card {
+        min-width: 0;
+    }
+}
+
+@media screen and (max-width: 359.98px) {
+    .o_website_sale_dashboard .o_dashboard_card_label {
+        font-size: var(--o-font-size-base-smaller);
     }
 }
 
