@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Task Form View -->
+    <record id="project_task_view_form_inherit_sla" model="ir.ui.view">
+        <field name="name">project.task.form.inherit.sla</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[1]" position="after">
+                <group string="SLA Details"
+                       invisible="not sla_id"
+                       groups="project.group_project_user">
+                    <group>
+                        <field name="sla_id"/>
+                        <field name="sla_status"
+                               widget="badge"
+                               decoration-success="sla_status in ('on_track', 'met')"
+                               decoration-warning="sla_status == 'at_risk'"
+                               decoration-danger="sla_status == 'breached'"
+                               decoration-info="sla_status == 'paused'"/>
+                    </group>
+                    <group>
+                        <field name="sla_first_response_deadline" readonly="1"/>
+                        <field name="sla_first_response_date" readonly="1" invisible="not sla_first_response_date"/>
+                        <field name="sla_resolution_deadline" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>
