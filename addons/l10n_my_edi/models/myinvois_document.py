@@ -1,27 +1,46 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import base64
 import datetime
+import json
+import logging
+import random
 import re
 import time
 from collections import defaultdict
+from zoneinfo import ZoneInfo
 
 import dateutil
 import werkzeug
 from dateutil.relativedelta import relativedelta
 from lxml import etree
 
-from odoo import SUPERUSER_ID, api, fields, models, modules
+from odoo import SUPERUSER_ID, Command, api, fields, models, modules
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import BinaryBytes, SQL, config, date_utils, split_every
 from odoo.tools.image import image_data_uri
+from odoo.tools.misc import formatLang
 
 from odoo.addons.account.tools import dict_to_xml
+
+_logger = logging.getLogger(__name__)
 
 # Holds the maximum amount of records that can be sent in a single submission.
 SUBMISSION_MAX_SIZE = 100
 MAX_SUBMISSION_UPDATE = 25
 CANCELLED_STATES = {'invalid', 'cancelled'}
+# Self-billed documents (11 to 14) received by a company are issued by its customers: they are sales, not bills.
+RECEIVED_DOCUMENT_MOVE_TYPES = {
+    '01': 'in_invoice',
+    '02': 'in_refund',
+    '03': 'in_invoice',
+    '04': 'in_refund',
+}
+MALAYSIA_TIMEZONE = ZoneInfo('Asia/Kuala_Lumpur')
+# Suppliers can cancel a document for 72 hours: the last days are always synced again.
+RECEIVED_SYNC_OVERLAP = datetime.timedelta(days=4)
+# MyInvois refuses searches over more than 31 days.
+RECEIVED_SYNC_WINDOW = datetime.timedelta(days=30)
 
 
 class MyInvoisDocument(models.Model):
@@ -87,6 +106,7 @@ class MyInvoisDocument(models.Model):
             ('rejected', 'Rejected'),  # Technically not a state on MyInvois, but having it here helps with managing bills.
             ('invalid', 'Invalid'),
             ('cancelled', 'Cancelled'),
+            ('received', 'Received'),  # Technically not a state on MyInvois: a valid document a supplier issued to this company.
         ],
         copy=False,
         readonly=True,
@@ -183,6 +203,50 @@ class MyInvoisDocument(models.Model):
     is_debit_note = fields.Boolean(
         readonly=True,
     )
+    is_received_document = fields.Boolean(
+        help="Set on documents issued by a supplier to this company, synced from MyInvois.",
+        copy=False,
+        readonly=True,
+    )
+    myinvois_document_type = fields.Selection(
+        string="Document Type",
+        selection=[
+            ('01', 'Invoice'),
+            ('02', 'Credit Note'),
+            ('03', 'Debit Note'),
+            ('04', 'Refund Note'),
+        ],
+        help="Type of the document on MyInvois. Only set on received documents.",
+        copy=False,
+        readonly=True,
+    )
+    myinvois_amount_total = fields.Monetary(
+        string="Received Total",
+        help="Total of the document on MyInvois. Only set on received documents.",
+        currency_field='currency_id',
+        copy=False,
+        readonly=True,
+    )
+    myinvois_supplier_tin = fields.Char(
+        string="Supplier TIN",
+        copy=False,
+        readonly=True,
+    )
+    myinvois_supplier_name = fields.Char(
+        string="Supplier",
+        copy=False,
+        readonly=True,
+    )
+    is_bill_requested = fields.Boolean(
+        help="Set on received documents whose bill will be created in the background.",
+        copy=False,
+        readonly=True,
+    )
+
+    _received_document_uuid_unique = models.UniqueIndex(
+        "(myinvois_external_uuid) WHERE is_received_document",
+        "This document was already received from MyInvois.",
+    )
 
     def init(self):
         super().init()
@@ -204,7 +268,8 @@ class MyInvoisDocument(models.Model):
         If there is only one document, we should skip this computation entirely.
         """
 
-        dated_documents = self.filtered('myinvois_issuance_date')
+        # Received documents keep the number given by their supplier.
+        dated_documents = self.filtered(lambda d: d.myinvois_issuance_date and not d.is_received_document)
         for document in dated_documents.sorted(key=lambda d: (d.myinvois_issuance_date, d._origin.id)):
             document_has_name = document.name and document.name != '/'
             if document_has_name:
@@ -240,6 +305,9 @@ class MyInvoisDocument(models.Model):
     # CRUD, inherited methods
     # -----------------------
 
+    def _must_check_constrains_date_sequence(self):
+        return not self.is_received_document and super()._must_check_constrains_date_sequence()
+
     def _get_starting_sequence(self):
         """ Defines the default sequence to use by MyInvois Documents. """
         self.ensure_one()
@@ -256,10 +324,11 @@ class MyInvoisDocument(models.Model):
         self.ensure_one()
         if not self.myinvois_issuance_date:
             return SQL("FALSE")
-        condition = SQL("journal_id = %s AND name != '/'", self.journal_id.id)
+        condition = SQL("journal_id = %s AND name != '/' AND is_received_document IS NOT TRUE", self.journal_id.id)
 
         if not relaxed:
             domain = [('id', '!=', self.id or self._origin.id), ('name', 'not in', ('/', '', False)), ('journal_id', '=', self.journal_id.id), ('is_consolidated_invoice', '=', self.is_consolidated_invoice)]
+            domain += [('is_received_document', '=', False)]
             if self.journal_id.refund_sequence:
                 refund_types = ('out_refund', 'in_refund')
                 domain += [('move_type', 'in' if self.move_type in refund_types else 'not in', refund_types)]
@@ -312,6 +381,8 @@ class MyInvoisDocument(models.Model):
     @api.ondelete(at_uninstall=False)
     def _unlink_check(self):
         for document in self:
+            if document.is_received_document:
+                raise UserError(document.env._("You cannot delete a received MyInvois document. Archive it instead."))
             if document.myinvois_state in ["in_progress", "valid", "rejected"]:
                 raise UserError(document.env._('You cannot delete a document that is active on MyInvois.\nYou must cancel it first.'))
 
@@ -345,10 +416,12 @@ class MyInvoisDocument(models.Model):
         Fetches the status of all the documents in self.
         Note that the endpoint reached to do so will differ based on the amount of documents in the recordset.
         """
-        if len(self) == 1:
-            self._myinvois_single_status_update()
-        else:
-            self._myinvois_submission_statuses_update()
+        # The state of received documents is updated when syncing them again.
+        documents = self.filtered(lambda d: not d.is_received_document)
+        if len(documents) == 1:
+            documents._myinvois_single_status_update()
+        elif documents:
+            documents._myinvois_submission_statuses_update()
 
     def action_generate_xml_file(self, allow_raising=True):
         """
@@ -357,6 +430,8 @@ class MyInvoisDocument(models.Model):
         """
         errored_doc_messages = {}
         for document in self:
+            if document.is_received_document:
+                continue
             if myinvois_file := document.myinvois_file:
                 self.env['ir.attachment'].browse(myinvois_file.attachment_id).write({
                     'name': f"{myinvois_file.filename} (old)",
@@ -458,6 +533,47 @@ class MyInvoisDocument(models.Model):
             },
             'type': 'ir.actions.act_window',
         }
+
+    def action_open_document_sync_wizard(self):
+        """ Open the wizard, with the journal of the list it is opened from. """
+        return {
+            'name': self.env._('Sync with MyInvois'),
+            'res_model': 'myinvois.document.sync.wizard',
+            'view_mode': 'form',
+            'views': [[False, 'form']],
+            'target': 'new',
+            'context': {
+                'default_journal_id': self.env.context.get('journal_id'),
+            },
+            'type': 'ir.actions.act_window',
+        }
+
+    def action_create_received_bills(self):
+        """ Create the bills of the selected received documents: at once for one document, in the background for several. """
+        documents = self.filtered(lambda d: d.myinvois_state == 'received' and not d.invoice_ids)
+        if len(documents) > 1:
+            documents.is_bill_requested = True
+            self.env.ref('l10n_my_edi.ir_cron_myinvois_received_document_create_bills')._trigger()
+            return {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'type': 'info',
+                    'message': self.env._("%(count)s bills are being created in the background.", count=len(documents)),
+                    'next': {'type': 'ir.actions.act_window_close'},
+                },
+            }
+
+        if documents:
+            documents.lock_for_update()
+            if error := documents._myinvois_create_received_bill():
+                raise UserError(self._myinvois_map_error(error))
+        action = self.env['ir.actions.act_window']._for_xml_id('account.action_move_in_invoice_type')
+        action.update({
+            'name': self.env._("Received Bills"),
+            'domain': [('id', 'in', self.invoice_ids.ids)],
+        })
+        return action
 
     def action_show_myinvois_documents(self):
         """ Open the documents in self in the correct view based on the amount of records. """
@@ -607,6 +723,7 @@ class MyInvoisDocument(models.Model):
             ),
             "update_forbidden": self.env._("You do not have the permission to update this invoice."),
             "search_date_invalid": self.env._("The search params are invalid."),  # Should never happen
+            "search_too_frequent": self.env._("Only one search every 15 seconds is allowed per company. Please try again in a few seconds."),
             'document_not_found': self.env._('The document provided in the request does not exist.'),  # Should never happen
             'submission_too_large': self.env._('The submission is too large, try to send fewer invoices at once.'),
             'action_forbidden': self.env._('Permission to do this action has not been granted. Please ensure that Odoo has sufficient permissions on the MyInvois platform.'),
@@ -652,7 +769,7 @@ class MyInvoisDocument(models.Model):
             res |= self.env['ir.attachment'].browse(myinvois_file.attachment_id)
         return res
 
-    def _get_active_myinvois_document(self, including_in_progress=False):
+    def _get_active_myinvois_document(self, including_in_progress=False, including_received=False):
         """
         Returns the first document in self that is considered active on the platform.
         An active document is a document that has been successfully sent, but no cancelled.
@@ -661,8 +778,9 @@ class MyInvoisDocument(models.Model):
         for a specific record.
 
         :param including_in_progress: if set to true, invoices of state in_progress will be included.
+        :param including_received: if set to true, the documents received from suppliers will be included.
         """
-        active_states = ['valid', 'rejected'] + (['in_progress'] if including_in_progress else [])
+        active_states = ['valid', 'rejected'] + (['in_progress'] if including_in_progress else []) + (['received'] if including_received else [])
         return self.filtered(lambda d: d.myinvois_state in active_states)[:1]
 
     def _generate_myinvois_qr_code(self):
@@ -1413,6 +1531,319 @@ class MyInvoisDocument(models.Model):
                     time.sleep(0.3)  # There is a limit of how many calls we can do, so we spread them out a bit.
         if self._can_commit():
             self.env['ir.cron']._commit_progress(processed=processed_documents, remaining=document_count - processed_documents)
+
+    @api.model
+    def _myinvois_get_companies_to_sync(self):
+        """ The companies whose received documents were not synced yet today, or only in part. """
+        today = datetime.datetime.now(MALAYSIA_TIMEZONE).date()
+        return self.env['res.company'].search([
+            ('l10n_my_edi_received_sync_date', '!=', False),
+            ('l10n_my_edi_default_import_journal_id', '!=', False),
+            '|',
+            ('l10n_my_edi_received_sync_date', '!=', today - RECEIVED_SYNC_OVERLAP),
+            ('l10n_my_edi_received_sync_page', '>', 1),
+        ], order='l10n_my_edi_received_sync_date, id').filtered(lambda company: company._l10n_my_edi_enabled())
+
+    @api.model
+    def _myinvois_spread_received_documents_cron(self):
+        """ Move the daily sync to a random time of the day when the first company of the database starts syncing.
+
+        The searches of all databases share one limit on MyInvois. By default the cron runs at the time the module was
+        installed or upgraded, which many databases have in common: they would all search at once and be refused.
+        """
+        if not self.env['res.company'].sudo().search_count([('l10n_my_edi_received_sync_date', '!=', False)], limit=1):
+            self.env.ref('l10n_my_edi.ir_cron_myinvois_received_document_sync').sudo().nextcall = (
+                fields.Datetime.now() + datetime.timedelta(hours=random.randrange(24))
+            )
+
+    @api.model
+    def _myinvois_sync_received_documents_cron(self):
+        """ Sync the next page of the documents received by each company, as the proxy refuses two searches of a company
+        within 15 seconds.
+        """
+        synced_companies = self.env['res.company']
+        for company in self._myinvois_get_companies_to_sync():
+            try:
+                result = self._myinvois_search_received_documents(company)
+            except UserError as error:
+                result = {'error': {'reference': 'proxy_error', 'data': str(error)}}
+
+            if 'error' in result:
+                _logger.warning("Could not sync the documents received on MyInvois by company %s: %s", company.id, result['error'])
+                if result['error']['reference'] == 'rate_limit_exceeded':
+                    self._myinvois_retry_cron_later('l10n_my_edi.ir_cron_myinvois_received_document_sync', random.randint(10, 30))
+                    return
+                continue
+
+            self._myinvois_process_received_documents(company, result)
+            synced_companies |= company
+            if self._can_commit():
+                self.env['ir.cron']._commit_progress(1)
+        if synced_companies & self._myinvois_get_companies_to_sync():
+            self._myinvois_continue_sync()
+
+    @api.model
+    def _myinvois_continue_sync(self):
+        """ Sync the next page once the proxy accepts another search of the same company. """
+        self.env.ref('l10n_my_edi.ir_cron_myinvois_received_document_sync')._trigger(
+            at=fields.Datetime.now() + datetime.timedelta(minutes=1),
+        )
+
+    @api.model
+    def _myinvois_search_received_documents(self, company):
+        """ Search the next page of the documents received by the company.
+
+        :return: the documents of the page and the number of pages, or an error, as returned by the proxy.
+        """
+        now = datetime.datetime.now(datetime.UTC)
+        # MyInvois refuses searches from more than 2 years ago, to the second.
+        oldest_date = now.astimezone(MALAYSIA_TIMEZONE).date() - relativedelta(years=2, days=-1)
+        date_from = datetime.datetime.combine(
+            max(company.l10n_my_edi_received_sync_date, oldest_date), datetime.time.min, tzinfo=MALAYSIA_TIMEZONE,
+        )
+        date_to = min(date_from + RECEIVED_SYNC_WINDOW, now)
+        return company.sudo().l10n_my_edi_proxy_user_id._l10n_my_edi_contact_proxy(
+            endpoint='api/l10n_my_edi/1/search_received_documents',
+            params={
+                'date_from': date_from.isoformat(),
+                'date_to': date_to.isoformat(),
+                'page': company.l10n_my_edi_received_sync_page,
+            },
+        )
+
+    @api.model
+    def _myinvois_process_received_documents(self, company, result):
+        """ Import the page returned by _myinvois_search_received_documents, and move the company to the next one.
+
+        :return: the new documents, and the ones the suppliers cancelled since the last sync.
+        """
+        documents = self._myinvois_import_received_documents(result['documents'], company.l10n_my_edi_default_import_journal_id)
+        company = company.sudo()
+        now = datetime.datetime.now(MALAYSIA_TIMEZONE)
+        date_from = company.l10n_my_edi_received_sync_date
+        if company.l10n_my_edi_received_sync_page < result['page_count']:
+            company.l10n_my_edi_received_sync_page += 1
+        else:
+            is_last_window = now.date() < date_from + RECEIVED_SYNC_WINDOW
+            company.write({
+                'l10n_my_edi_received_sync_date': now.date() - RECEIVED_SYNC_OVERLAP if is_last_window else date_from + RECEIVED_SYNC_WINDOW,
+                'l10n_my_edi_received_sync_page': 1,
+            })
+        return documents
+
+    @api.model
+    def _myinvois_import_received_documents(self, documents_data, journal):
+        """
+        Create a received document for each valid document of documents_data that is not in Odoo yet. The documents
+        already synced are updated instead, as the supplier may have cancelled them.
+
+        :param documents_data: the documents as returned by the proxy.
+        :param journal: the purchase journal of the new bills.
+        :return: the new documents, and the ones the suppliers cancelled since the last sync.
+        """
+        company = journal.company_id
+        # A document can come back on two pages if MyInvois receives new ones while we page through the results.
+        documents_data = list({
+            data['uuid']: data
+            for data in documents_data
+            if data['document_type'] in RECEIVED_DOCUMENT_MOVE_TYPES
+        }.values())
+        # Branches share the TIN of their parent company, so they receive the same documents. The user may not have
+        # access to the company that already imported them.
+        # Archived documents were imported all the same.
+        existing_documents = self.sudo().with_context(active_test=False).search([
+            ('is_received_document', '=', True),
+            ('myinvois_external_uuid', 'in', [data['uuid'] for data in documents_data]),
+        ])
+        documents_per_uuid = existing_documents.grouped('myinvois_external_uuid')
+
+        cancelled_documents = self.env['myinvois.document']
+        new_documents_data = []
+        for data in documents_data:
+            document = documents_per_uuid.get(data['uuid'])
+            if not document:
+                if data['status'] == 'valid':
+                    new_documents_data.append(data)
+            elif document.company_id == company and document.myinvois_state == 'received' and data['status'] == 'cancelled':
+                cancelled_documents |= document.sudo(False)
+        if cancelled_documents:
+            cancelled_documents._myinvois_log_message(self.env._("The supplier cancelled this document on MyInvois."))
+            cancelled_documents.myinvois_state = 'cancelled'
+            # A posted bill may already be paid: cancelling it would silently undo its reconciliation.
+            cancelled_documents.invoice_ids.filtered(lambda bill: bill.state == 'draft').button_cancel()
+
+        if not new_documents_data:
+            return self.env['myinvois.document'], cancelled_documents
+
+        currencies = self.env['res.currency'].with_context(active_test=False).search([
+            ('name', 'in', [data.get('currency', 'MYR') for data in new_documents_data]),
+        ]).grouped('name')
+        documents = self.create([
+            {
+                'name': data['internal_id'],
+                'company_id': company.id,
+                'currency_id': currencies[data.get('currency', 'MYR')].id,
+                'journal_id': journal.id,
+                'move_type': RECEIVED_DOCUMENT_MOVE_TYPES[data['document_type']],
+                'is_debit_note': data['document_type'] == '03',
+                'is_received_document': True,
+                'myinvois_document_type': data['document_type'],
+                'myinvois_amount_total': data['total'],
+                'myinvois_supplier_tin': data['supplier_tin'],
+                'myinvois_supplier_name': data['supplier_name'],
+                'myinvois_state': 'received',
+                'myinvois_issuance_date': dateutil.parser.isoparse(data['issuance_datetime']).astimezone(MALAYSIA_TIMEZONE).date(),
+                'myinvois_external_uuid': data['uuid'],
+                'myinvois_submission_uid': data['submission_uid'],
+                'myinvois_document_long_id': data['long_id'],
+                'myinvois_validation_time': data['validation_datetime'] and dateutil.parser.isoparse(data['validation_datetime']).replace(tzinfo=None),
+            }
+            for data in new_documents_data
+        ])
+        documents._myinvois_log_message(bodies={
+            document.id: self.env._(
+                "Received from MyInvois with UUID %(uuid)s and submission UID %(submission_uid)s. "
+                "Supplier reference: %(reference)s, total: %(total)s.",
+                uuid=document.myinvois_external_uuid,
+                submission_uid=document.myinvois_submission_uid,
+                reference=document.name,
+                total=formatLang(self.env, document.myinvois_amount_total, currency_obj=document.currency_id),
+            )
+            for document in documents
+        })
+        return documents, cancelled_documents
+
+    @api.model
+    def _myinvois_create_received_bills_cron(self):
+        """ Create the requested bills one by one, as each one has to be fetched from MyInvois. """
+        domain = [('is_bill_requested', '=', True), ('myinvois_state', '=', 'received'), ('invoice_ids', '=', False)]
+        failed_companies = self.env['res.company']
+        for document in self.search(domain, order='myinvois_issuance_date, id'):
+            if document.company_id in failed_companies:
+                continue
+            # The user may be creating this bill from the form of the document.
+            if not document.try_lock_for_update().filtered_domain(domain):
+                continue
+            try:
+                error = document._myinvois_create_received_bill()
+            except UserError as e:
+                _logger.warning("Could not create the bills of the MyInvois documents of company %s: %s", document.company_id.id, e)
+                failed_companies |= document.company_id
+                continue
+
+            if error and error['reference'] == 'rate_limit_exceeded':
+                self._myinvois_retry_cron_later('l10n_my_edi.ir_cron_myinvois_received_document_create_bills', random.randint(1, 5))
+                return
+            if error:
+                document.is_bill_requested = False
+                document._myinvois_log_message(self.env._("The bill could not be created: %(error)s", error=self._myinvois_map_error(error)))
+            if self._can_commit():
+                remaining = self.search_count([*domain, ('company_id', 'not in', failed_companies.ids)])
+                if not self.env['ir.cron']._commit_progress(1, remaining=remaining):
+                    return
+
+    @api.model
+    def _myinvois_retry_cron_later(self, cron_xmlid, minutes):
+        """ Stop the running cron and try again later. The minutes should be random: databases refused together must not
+        all come back together.
+        """
+        self.env.ref(cron_xmlid)._trigger(at=fields.Datetime.now() + datetime.timedelta(minutes=minutes))
+        if self._can_commit():
+            self.env['ir.cron']._commit_progress(remaining=0)
+
+    def _myinvois_create_received_bill(self):
+        """
+        Give a bill to the received document self: the bill of the same supplier and reference if the user entered it
+        already, or else a new draft bill imported from the document validated by MyInvois.
+
+        :return: the error returned by the proxy, if any.
+        """
+        self.ensure_one()
+        # The user may have entered the bill already, from the document the supplier sent them.
+        ResPartner = self.env['res.partner']
+        supplier_values = {'vat': self.myinvois_supplier_tin}
+        ResPartner._import_retrieve_customer(
+            search_plan=[ResPartner._import_retrieve_customer_from_malaysian_tin, ResPartner._import_retrieve_customer_from_vat],
+            company=self.company_id,
+            customer_values_list=[supplier_values],
+        )
+        supplier = supplier_values.get('customer')
+        bill = supplier and supplier._l10n_my_edi_get_tin_for_myinvois() == self.myinvois_supplier_tin and self.env['account.move'].search([
+            ('company_id', '=', self.company_id.id),
+            ('move_type', '=', self.move_type),
+            ('commercial_partner_id', '=', supplier.commercial_partner_id.id),
+            ('ref', '=', self.name),
+            ('state', '!=', 'cancel'),
+            ('l10n_my_edi_document_ids', 'not any', [('is_received_document', '=', True)]),
+        ], limit=1)
+        if bill:
+            self.write({'invoice_ids': [Command.link(bill.id)], 'is_bill_requested': False})
+            return None
+
+        result = self._myinvois_get_proxy_user()._l10n_my_edi_contact_proxy(
+            endpoint='api/l10n_my_edi/1/get_document_file',
+            params={'document_uuid': self.myinvois_external_uuid},
+        )
+        if 'error' in result:
+            return result['error']
+        file = result['document']
+        if not file.lstrip().startswith('<'):
+            file = self._myinvois_ubl_json_to_xml(file)
+        attachment = self.env['ir.attachment'].create({
+            'name': f'{self.name}.xml',
+            'raw': file.encode(),
+        })
+        bill = self.env['account.move'].with_company(self.company_id).create({
+            'move_type': self.move_type,
+            'journal_id': self.journal_id.id,
+        })
+        # The import commits: without the link, the document could get a second bill.
+        self.write({'invoice_ids': [Command.link(bill.id)], 'is_bill_requested': False})
+        if 'is_in_extractable_state' in bill._fields:
+            bill.is_in_extractable_state = False
+        if bill._extend_with_attachments(bill._to_files_data(attachment), new=True):
+            message = self.env._(
+                "%(document_type)s imported from LHDN MyInvois. Official XML attached for reference.",
+                document_type=dict(self._fields['myinvois_document_type']._description_selection(self.env))[self.myinvois_document_type],
+            )
+        else:
+            message = self.env._("There was an error while importing the bill. Official XML from LHDN MyInvois attached for reference.")
+        bill._message_log(body=message, attachment_ids=attachment.ids)
+        return None
+
+    @api.model
+    def _myinvois_ubl_json_to_xml(self, document):
+        """
+        Convert a document submitted to MyInvois in JSON to the same UBL in XML. In the UBL JSON representation, each
+        element is a list of objects: a basic component holds its value in "_" and its attributes, an aggregate holds
+        its children. The signature in UBLExtensions is left out, as the import doesn't read it.
+
+        :param document: the document as a JSON string.
+        :return: the document as an XML string.
+        """
+        data = json.loads(document)
+        aggregate_namespace, basic_namespace = data['_A'], data['_B']
+
+        def add_children(element, children):
+            for name, nodes in children.items():
+                if name == 'UBLExtensions':
+                    continue
+                for node in nodes:
+                    if '_' in node:
+                        attributes = {key: str(value) for key, value in node.items() if key != '_'}
+                        child = etree.SubElement(element, f'{{{basic_namespace}}}{name}', attributes)
+                        # json.dumps writes the booleans of UBL as true/false.
+                        child.text = node['_'] if isinstance(node['_'], str) else json.dumps(node['_'])
+                    else:
+                        add_children(etree.SubElement(element, f'{{{aggregate_namespace}}}{name}'), node)
+
+        [(root_name, [root_children])] = [(key, value) for key, value in data.items() if not key.startswith('_')]
+        root = etree.Element(
+            f'{{{data["_D"]}}}{root_name}',
+            nsmap={None: data['_D'], 'cac': aggregate_namespace, 'cbc': basic_namespace},
+        )
+        add_children(root, root_children)
+        return etree.tostring(root, encoding='unicode', pretty_print=True)
 
     @api.model
     def _myinvois_get_consolidated_invoice_partner_domain(self):
