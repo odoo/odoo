@@ -1948,3 +1948,97 @@ test("Should not duplicate selection placeholders", async () => {
     expect(getContent(e1.editable)).toBe(contentBefore.replace("a[]", "ab[]"));
     expect(getContent(e2.editable)).toBe(contentBefore.replace("a[]", "a[]b"));
 });
+
+describe("links", () => {
+    // Each peer computes its own FEFFs around links, and the class of the link
+    // that holds the selection depends on the selection of each peer.
+    const validateLinkContent = (peerInfos, content) => {
+        for (const peerInfo of Object.values(peerInfos)) {
+            const value = peerInfo.editor.editable.innerHTML.replace(
+                ` class="o_link_in_selection"`,
+                ""
+            );
+            expect(value).toBe(content, { message: `error with peer ${peerInfo.peerId}` });
+        }
+    };
+
+    test("should share text typed after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, { c1: (editor) => insert(editor, "a") });
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeffab</p><p>c</p>`
+        );
+    });
+
+    test("should share the undo of text typed after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, { c1: (editor) => insert(editor, "a") });
+        mergePeersCommits(peerInfos);
+        undo(peerInfos.c1.editor);
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeffb</p><p>c</p>`
+        );
+    });
+
+    test("should share a node inserted right after a link", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p><a href="http://test.test/">link</a>[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, {
+            c1: (editor) => {
+                editor.shared.dom.insert(parseHTML(editor.document, `<span class="x">x</span>`));
+                editor.shared.history.commit();
+            },
+        });
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>\ufeff<a href="http://test.test/">\ufefflink\ufeff</a>\ufeff<span class="x">x</span>b</p><p>c</p>`
+        );
+    });
+
+    test("should share text typed after a link inserted by another peer", async () => {
+        const peerInfos = await setupMultiEditor({
+            peerIds: ["c1", "c2"],
+            contentBefore: `<p>a[c1}{c1]b</p><p>[c2}{c2]c</p>`,
+        });
+        applyConcurrentActions(peerInfos, {
+            c1: (editor) => {
+                editor.shared.dom.insert(
+                    parseHTML(editor.document, `<a href="http://test.test/">x</a>`)
+                );
+                editor.shared.history.commit();
+            },
+        });
+        mergePeersCommits(peerInfos);
+        // c2 types right after the link, next to the FEFFs that its editor
+        // added when it applied the commit of c1.
+        const c2Editor = peerInfos.c2.editor;
+        const link = c2Editor.editable.querySelector("a");
+        c2Editor.shared.selection.setSelection({
+            anchorNode: link.parentNode,
+            anchorOffset: [...link.parentNode.childNodes].indexOf(link) + 1,
+        });
+        insert(c2Editor, "y");
+        mergePeersCommits(peerInfos);
+        validateSameHistory(peerInfos);
+        validateLinkContent(
+            peerInfos,
+            `<p>a\ufeff<a href="http://test.test/">\ufeffxy\ufeff</a>\ufeffb</p><p>c</p>`
+        );
+    });
+});
