@@ -106,6 +106,7 @@ class ProjectProject(models.Model):
                 ))
 
     @api.depends('timesheet_ids', 'timesheet_encode_uom_id')
+    @api.depends_context('total_timesheet_time_in_hours')
     def _compute_total_timesheet_time(self):
         timesheets_read_group = self.env['account.analytic.line']._read_group(
             [('project_id', 'in', self.ids)],
@@ -115,17 +116,22 @@ class ProjectProject(models.Model):
         timesheet_time_dict = defaultdict(list)
         for project, product_uom, unit_amount_sum in timesheets_read_group:
             timesheet_time_dict[project.id].append((product_uom, unit_amount_sum))
-
+        in_hours = self.env.context.get('total_timesheet_time_in_hours')
         for project in self:
             # Timesheets may be stored in a different unit of measure, so first
             # we convert all of them to the reference unit
             # if the timesheet has no product_uom_id then we take the one of the project
             total_time = 0.0
             for product_uom, unit_amount in timesheet_time_dict[project.id]:
+                if in_hours:
+                    # The reference unit is the hour: the factor converts to hours
+                    total_time += unit_amount * (product_uom.factor if product_uom else 1.0)
+                    continue
                 factor = (product_uom or project.timesheet_encode_uom_id).factor
                 total_time += unit_amount * (1.0 if project.encode_uom_in_days else factor)
             # Now convert to the proper unit of measure set in the settings
-            total_time /= project.timesheet_encode_uom_id.factor
+            if not in_hours:
+                total_time /= project.timesheet_encode_uom_id.factor
             project.total_timesheet_time = float_round(total_time, precision_digits=2)
 
     @api.model_create_multi
