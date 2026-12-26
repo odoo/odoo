@@ -841,7 +841,7 @@ test("composer: add an attachment, then remove it without confirmation", async (
     await waitFor(
         ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)"
     );
-    await click(".o-mail-Attachment-unlink");
+    await contains(".o-mail-AttachmentContainer [title='Remove']:count(1)").click();
     await waitForNone(".o-mail-AttachmentList .o-mail-AttachmentContainer");
 });
 
@@ -960,7 +960,7 @@ test("remove an uploading attachment", async () => {
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
     await waitFor(".o-mail-AttachmentContainer.o-isUploading:contains(text.txt):count(1)");
-    await click(".o-mail-Attachment-unlink");
+    await contains(".o-mail-AttachmentContainer [title='Remove']:count(1)").click();
     await waitForNone(".o-mail-Composer .o-mail-AttachmentContainer");
 });
 
@@ -993,9 +993,9 @@ test("[technical] does not crash when an attachment is removed before its upload
     await openDiscuss(channelId);
     await inputFiles(".o-mail-Composer .o_input_file", [text1, text2]);
     await waitFor(".o-mail-AttachmentContainer.o-isUploading:contains(text1.txt):count(1)");
-    await click(
-        ".o-mail-AttachmentContainer.o-isUploading:contains(text2.txt) .o-mail-Attachment-unlink"
-    );
+    await contains(
+        ".o-mail-AttachmentContainer.o-isUploading:contains(text2.txt) [title='Remove']:count(1)"
+    ).click();
     await waitForNone(".o-mail-AttachmentContainer:contains('text2.txt')");
     // Simulates the completion of the upload of the first attachment
     resolve();
