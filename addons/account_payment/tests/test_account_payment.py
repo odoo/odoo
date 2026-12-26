@@ -132,6 +132,14 @@ class TestAccountPayment(AccountPaymentCommon):
             msg="The refunds count should only consider transactions with operation 'refund'."
         )
 
+    def test_payment_data_count_readable_by_accountant(self):
+        """Test that accountants can read a transaction without having access to its payment
+        data."""
+        tx = self._create_transaction('redirect')
+        self.env['payment.data'].create({'transaction_id': tx.id, 'payload': {'dummy': 'data'}})
+        self.assertEqual(tx.with_user(self.simple_accountman).payment_data_count, 0)
+        self.assertEqual(tx.payment_data_count, 1)
+
     def test_refund_message_author_is_logged_in_user(self):
         """Ensure that the chatter message author is the user processing the refund."""
         self.provider.support_refund = 'full_only'
