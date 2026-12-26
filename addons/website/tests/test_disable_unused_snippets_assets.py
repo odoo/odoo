@@ -26,7 +26,9 @@ class TestDisableSnippetsAssets(TransactionCase):
         self.initial_active_snippets_assets = self._get_active_snippets_assets()
 
     def test_homepage_outdated_and_mega_menu_up_to_date(self):
-        self.Website._disable_unused_snippets_assets()
+        with patch.object(self.registry['website'], '_get_snippet_occurrences', wraps=self.Website._get_snippet_occurrences) as mock:
+            self.Website._disable_unused_snippets_assets()
+            self.assertEqual(mock.call_count, 1, 'HTML fields should be scanned once for all snippet assets')
         # Old snippet with scss
         s_website_form_000_scss = self._get_snippet_asset('s_website_form', '000', 'scss')
         s_website_form_001_scss = self._get_snippet_asset('s_website_form', '001', 'scss')
@@ -96,6 +98,60 @@ class TestDisableSnippetsAssets(TransactionCase):
         s_image_gallery_002 = self._get_snippet_asset('s_image_gallery', '002', 'scss')
         self.assertEqual(s_image_gallery_000.active, True)
         self.assertEqual(s_image_gallery_002.active, True)
+
+    def test_collected_snippet_versions(self):
+        self.homepage.arch_db = '''
+            <t>
+                <section data-vcss="001" data-snippet="s_test_versions" data-vjs="002"/>
+                <section data-snippet="s_test_unversioned"/>
+                <section data-snippet="s_test_explicit_zero" data-vcss="000"/>
+                <section data-vcss="003"><div data-snippet="s_test_nested"/></section>
+            </t>
+        '''
+        self.mega_menu.mega_menu_content = '''
+            <section data-vjs="004" data-snippet="s_test_versions" data-vcss="003"></section>
+            <section data-snippet="s_test_unversioned"></section>
+        '''
+        self.homepage.flush_recordset()
+        self.mega_menu.flush_recordset()
+        html_fields = [
+            ('ir.ui.view', 'arch_db'),
+            ('website.menu', 'mega_menu_content'),
+        ]
+        occurrences = self.Website._get_snippet_occurrences(html_fields)
+        website = self.Website.with_context(snippet_occurrences=occurrences)
+
+        with patch.object(self.registry['ir.qweb'], '_render', return_value=False):
+            for snippet_id, version, asset_type, expected in [
+                ('s_test_versions', '001', 'css', True),
+                ('s_test_versions', '003', 'css', True),
+                ('s_test_versions', '002', 'js', True),
+                ('s_test_versions', '004', 'js', True),
+                ('s_test_versions', '000', 'css', False),
+                ('s_test_versions', '002', 'css', False),
+                ('s_test_versions', '003', 'js', False),
+                ('s_test_unversioned', '000', 'css', True),
+                ('s_test_unversioned', '000', 'js', True),
+                ('s_test_unversioned', '001', 'css', False),
+                ('s_test_explicit_zero', '000', 'css', False),
+                ('s_test_explicit_zero', '000', 'js', True),
+                ('s_test_nested', '000', 'css', True),
+                ('s_test_nested', '003', 'css', False),
+                ('s_test_missing', '000', 'css', False),
+            ]:
+                with self.subTest(snippet_id=snippet_id, version=version, asset_type=asset_type):
+                    self.assertEqual(website._is_snippet_used(
+                        'website', snippet_id, version, asset_type, html_fields,
+                    ), expected)
+
+            self.assertTrue(self.Website._is_snippet_used(
+                'website', 's_test_versions', '001', 'css', html_fields,
+            ))
+            with patch.object(self.registry['website'], '_get_snippet_occurrences') as mock:
+                self.assertFalse(self.Website.with_context(snippet_occurrences={})._is_snippet_used(
+                    'website', 's_test_versions', '001', 'css', html_fields,
+                ))
+                mock.assert_not_called()
 
     def _get_snippet_asset(self, snippet_id, asset_version, asset_type):
         return self.IrAsset.search([('path', '=', 'website/static/src/snippets/' + snippet_id + '/' + asset_version + '.' + asset_type)], limit=1)
