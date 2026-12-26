@@ -7,9 +7,11 @@ export class BaseVisibilityOption extends BaseOptionComponent {
     props = useProps({
         visibilityAction: t.string().optional(),
         bgColor: t.string().optional(),
+        bgColorLabel: t.string().optional(),
         label: t.string(),
         overlay: t.string().optional(),
         textColor: t.string().optional(),
+        textColorLabel: t.string().optional(),
         tooltip: t.string().optional(),
         visibilityOpt: t.string().optional(),
         level: t.number().optional(0),
