@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.tools import float_round, formatLang
+from odoo.tools import SQL, float_round, formatLang
 from odoo.exceptions import ValidationError
 
 
@@ -127,3 +127,78 @@ class AccountCashRounding(models.Model):
         amount = currency.round(amount)
         difference = self.round(amount) - amount
         return currency.round(difference)
+
+    @api.model
+    def _search_applicable(self, companies, currencies, partners, payment_method_lines):
+        """Search the rounding methods having at least one condition matched by the given values.
+
+        Rounding methods without any condition are never applied automatically. Pick the rounding
+        method of each document with `_get_first_applicable` on the result.
+
+        :param companies: The companies of the documents.
+        :param currencies: The currencies of the documents.
+        :param partners: The documents' partners, whose categories are checked.
+        :param payment_method_lines: The preferred payment methods of the documents.
+        :return: The candidate rounding methods.
+        """
+        return self.search([
+            *self._check_company_domain(companies),
+            '|', '|',
+            ('currency_ids', 'in', currencies.ids),
+            ('partner_category_ids.partner_ids', 'in', partners.ids),
+            ('payment_method_line_ids', 'in', payment_method_lines.ids),
+        ])
+
+    def _get_first_applicable(self, company, currency, partner, payment_method_line):
+        """Return the first of these rounding methods whose conditions are all met by a document.
+
+        :param company: The document's company.
+        :param currency: The document's currency.
+        :param partner: The document's partner, whose categories are checked.
+        :param payment_method_line: The document's preferred payment method.
+        :return: The matching rounding method, or an empty recordset.
+        """
+        return next((
+            cash_rounding
+            for cash_rounding in self
+            if (not cash_rounding.company_id or cash_rounding.company_id == company)
+            and (not cash_rounding.currency_ids or currency in cash_rounding.currency_ids)
+            and (
+                not cash_rounding.partner_category_ids
+                or partner.category_id & cash_rounding.partner_category_ids
+            )
+            and (
+                not cash_rounding.payment_method_line_ids
+                or payment_method_line in cash_rounding.payment_method_line_ids
+            )
+        ), self.browse())
+
+    @api.model
+    def get_dropdown_values(self, company_id, selected_id=False, limit=5):
+        """Return the most relevant rounding methods to pick from on a document.
+
+        :param company_id: The document's company, or False to use the current company.
+        :param selected_id: The rounding method set on the document, returned first.
+        :param limit: The maximum number of rounding methods to return.
+        :return: The number of rounding methods available and the returned ones.
+        """
+        company = self.env['res.company'].browse(company_id) or self.env.company
+        query = self._search(
+            domain=self._check_company_domain(company),
+            order=self._order,
+            limit=limit,
+        )
+        if selected_id:
+            query.order = SQL("(%s = %s) DESC, %s", query.table.id, selected_id, query.order)
+        rows = self.env.execute_query(query.select(
+            query.table.id,
+            query.table.name,
+            SQL("COUNT(*) OVER ()"),
+        ))
+        return {
+            'total_length': rows[0][2] if rows else 0,
+            'records': [
+                {'id': rounding_method_id, 'display_name': name}
+                for rounding_method_id, name, _count in rows
+            ],
+        }

@@ -246,6 +246,7 @@ class TestTaxCommonSale(TestSaleCommon, TestTaxCommon):
             "currency_id": currency.id,
             "partner_id": self.partner_a.id,
             "pricelist_id": self.foreign_currency_pricelist.id,
+            "cash_rounding_id": document["cash_rounding"] and document["cash_rounding"].id,
             "order_line": [
                 Command.create({
                     "name": str(i),
@@ -265,14 +266,10 @@ class TestTaxCommonSale(TestSaleCommon, TestTaxCommon):
         self._assert_tax_totals_summary(
             sale_order.tax_totals, expected_values, soft_checking=soft_checking
         )
-        cash_rounding_base_amount_currency = sale_order.tax_totals.get(
-            "cash_rounding_base_amount_currency", 0.0
-        )
         expected_amounts = {}
         if "base_amount_currency" in expected_values:
-            expected_amounts["amount_untaxed"] = (
-                expected_values["base_amount_currency"] + cash_rounding_base_amount_currency
-            )
+            # Unlike on invoices, the cash rounding is not part of the untaxed amount
+            expected_amounts["amount_untaxed"] = expected_values["base_amount_currency"]
         if "tax_amount_currency" in expected_values:
             expected_amounts["amount_tax"] = expected_values["tax_amount_currency"]
         if "total_amount_currency" in expected_values:

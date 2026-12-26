@@ -49,6 +49,15 @@ export class CartTotal extends Component {
     }
 
     /**
+     * Whether the cash rounding of the order should be shown.
+     *
+     * @returns {Boolean}
+     */
+    get showCashRounding() {
+        return Boolean(this.data.amount_cash_rounding);
+    }
+
+    /**
      * Whether the total amount of the order should be shown.
      *
      * @returns {Boolean}

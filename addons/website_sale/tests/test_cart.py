@@ -827,3 +827,12 @@ class TestWebsiteSaleCart(ProductVariantsCommon, WebsiteSaleCommon, HttpCase):
             line["id"] for group in order_history["order_history"] for line in group["lines"]
         ]
         self.assertEqual(history_line_ids, order.order_line.ids)
+
+    def test_cart_totals_include_cash_rounding(self):
+        cash_rounding = self.env["account.cash.rounding"].sudo().create({"name": "Round to 1.00"})
+        product = self._create_product(list_price=10.75, taxes_id=None)
+        order = self._create_so(
+            order_line=[Command.create({"product_id": product.id})],
+            cash_rounding_id=cash_rounding.id,
+        )
+        self.assertEqual(order._get_cart_totals_data()["amount_cash_rounding"], 0.25)

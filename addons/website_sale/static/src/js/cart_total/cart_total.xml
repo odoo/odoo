@@ -47,6 +47,20 @@
                 t-call="website_sale.OrderTaxLines"
             />
             <tbody>
+                <tr t-if="this.showCashRounding" name="o_order_cash_rounding">
+                    <td
+                        t-out="this.props.templateData.cashRoundingLabel"
+                        class="border-0 pb-2 ps-0 pt-0 text-muted"
+                        colspan="2"
+                    />
+                    <td class="text-end border-0 pb-2 pe-0 pt-0">
+                        <span
+                            t-out="this.cart.formatPrice(this.data.amount_cash_rounding)"
+                            class="monetary_field"
+                            style="white-space: nowrap;"
+                        />
+                    </td>
+                </tr>
                 <tr t-if="this.showTotal" name="o_order_total">
                     <td
                         name="o_order_total_label"

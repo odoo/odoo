@@ -35,6 +35,7 @@ export class CartTotal extends Interaction {
         return {
             deliveryLabel: "#cart_totals_edit_mode .cart_delivery_label",
             untaxedLabel: "#cart_totals_edit_mode .cart_untaxed_label",
+            cashRoundingLabel: "#cart_totals_edit_mode .cart_cash_rounding_label",
             totalLabel: "#cart_totals_edit_mode .cart_total_label",
             amountPaidLabel: "#cart_totals_edit_mode .cart_paid_label",
             applyPromoLabel: "#cart_totals_edit_mode .cart_apply_promo",
