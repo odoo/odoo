@@ -1081,10 +1081,10 @@ class TestComposerInternals(TestMailComposer):
                     ]
                 )
 
-                # values come from template
+                # values come from template; comment mode keeps email_cc as Cc (not partners)
                 if composition_mode == 'comment' and not batch:
-                    self.assertEqual(len(new_partners), 2)
-                    self.assertEqual(composer.partner_ids, self.partner_1 + new_partners, 'Template took customer_id as set on record')
+                    self.assertEqual(len(new_partners), 0)
+                    self.assertEqual(composer.partner_ids, self.partner_1, 'Template took customer_id as set on record')
                     self.assertEqual(composer.reply_to, 'info@test.example.com', 'Template was rendered')
                     self.assertFalse(composer.reply_to_force_new)  # should not change in comment mode
                 else:
@@ -1118,7 +1118,7 @@ class TestComposerInternals(TestMailComposer):
 
                 # values come from template
                 if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.partner_ids, self.partner_1 + new_partners)
+                    self.assertEqual(composer.partner_ids, self.partner_1)
                 else:
                     self.assertFalse(composer.partner_ids)
                 if composition_mode == 'comment' and not batch:
@@ -1136,7 +1136,7 @@ class TestComposerInternals(TestMailComposer):
 
                 # values come from template
                 if composition_mode == 'comment' and not batch:
-                    self.assertEqual(composer.partner_ids, self.partner_1 + new_partners)
+                    self.assertEqual(composer.partner_ids, self.partner_1)
                 else:
                     self.assertFalse(composer.partner_ids)
                 if composition_mode == 'comment' and not batch:
@@ -1697,8 +1697,9 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
         additional recipients and attachments. It is done in monorecord and
         in batch since this is now supported.
 
-        This tests notifies: 2 new email_to (+ 1 duplicated), 1 email_cc,
-        test_records followers and partner_admin added in partner_to.
+        This tests notifies: 2 new email_to (+ 1 duplicated), 1 email_cc (kept
+        as Cc, not turned into a partner), test_records followers and
+        partner_admin added in partner_to.
 
         Global notification
           * monorecord: send notifications right away (force_send=True)
@@ -1832,7 +1833,8 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                 len(self._new_mails), 2,
                                 'Should have created 1 mail for user, then 1 for customers')
                         self.assertEqual(self._new_mails.mapped('state'), ['sent'] * len(self._new_mails))
-                        self.assertEqual(len(self._mails), 5, 'Should have sent 5 emails, one per recipient per record')
+                        # To partners only (employee + customer + 2 email_to); Cc is a header
+                        self.assertEqual(len(self._mails), 4, 'Should have sent 4 emails, one per To recipient')
                     # multirecord: use email queue
                     else:
                         # see not-batch comment, then add 2 mails for the second
@@ -1859,15 +1861,16 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                 else:
                     self.assertFalse(capt.records)
 
-                # check new partners have been created based on emails given
+                # email_to create partners; email_cc stays as Cc (no partner)
                 new_partners = self.env['res.partner'].search([
                     ('email', 'in', [email_to_1, email_to_2, email_to_3, email_cc_1])
                 ])
-                self.assertEqual(len(new_partners), 3)
+                self.assertEqual(len(new_partners), 2)
                 self.assertEqual(
                     set(new_partners.mapped('email')),
-                    {'test.to.1@test.example.com', 'test.to.2@test.example.com', 'test.cc.1@test.example.com'},
+                    {'test.to.1@test.example.com', 'test.to.2@test.example.com'},
                 )
+                self.assertFalse(self.env['res.partner'].search([('email_normalized', '=', email_cc_1)]))
                 self.assertEqual(
                     set(new_partners.mapped('lang')),
                     {'en_US'},
@@ -1896,7 +1899,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                     len(self._new_mails), 2,
                                     'Should have created 1 mail for user, then 1 for customers')
                             self.assertEqual(self._new_mails.mapped('state'), ['sent'] * len(self._new_mails))
-                            self.assertEqual(len(self._mails), 5, 'Should have sent 5 emails, one per recipient per record')
+                            self.assertEqual(len(self._mails), 4, 'Should have sent 4 emails, one per To recipient')
                         # multirecord: use email queue
                         else:
                             # see not-batch comment, then add 2 mails for the second
@@ -1914,7 +1917,8 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                             # simulate cron sending emails
                             self.env['mail.mail'].sudo().process_email_queue()
 
-                # template is sent only to partners (email_to are transformed)
+                # template is sent only to partners (email_to are transformed);
+                # email_cc stays on the Cc header (not a partner To)
                 for test_record, exp_lang in zip(test_records, langs):
                     message = test_record.message_ids[0]
 
@@ -1964,7 +1968,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                         emails_recipients = [test_record.customer_id + new_partners]
 
                     for recipients in emails_recipients:
-                        self.assertMailMail(recipients, 'sent',
+                        customer_mail = self.assertMailMail(recipients, 'sent',
                                             mail_message=message,
                                             author=author,  # author is different in batch and monorecord mode (raw or rendered email_from)
                                             email_values={
@@ -1982,6 +1986,11 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                                                 'mail_server_id': self.mail_server_domain,
                                             },
                                            )
+                        self.assertIn(
+                            email_cc_1,
+                            customer_mail.email_cc or '',
+                            'Template email_cc should remain on the Cc header',
+                        )
 
                     # Specifically for the language-specific recipient, perform
                     # low-level checks on outgoing email for the recipient to
@@ -2183,12 +2192,12 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
             # don't want to test duplicates, more email management
             composer.with_context(mailing_document_based=True).action_send_mail()
 
-        # find partners created during sending (as emails are transformed into partners)
+        # find partners created during sending (email_to → partners; email_cc stays Cc)
         # FIXME: currently email finding based on formatted / multi emails does
         # not work
         new_partners = self.env['res.partner'].search([]).search([('id', 'not in', existing_partners.ids)])
-        self.assertEqual(len(new_partners), 9,
-                         'Mail (FIXME): multiple partner creation due to formatted / multi emails: 1 extra partner')
+        self.assertEqual(len(new_partners), 6,
+                         'Mail (FIXME): email_to partners only; email_cc no longer creates partners')
         self.assertIn(partner_format_tofind, new_partners)
         self.assertIn(partner_multi_tofind, new_partners)
         self.assertIn(partner_at_tofind, new_partners)
@@ -2199,12 +2208,9 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                     '"FindMe Format" <find.me.format@test.example.com>',
                     'find.me.multi.1@test.example.com, "FindMe Multi" <find.me.multi.2@test.example.com>',
                     'find.me.multi.2@test.example.com',
-                    'test.cc.1@example.com',
-                    'test.cc.2@example.com',
-                    'test.cc.2.2@example.com',
                     'test.to.1@example.com',
                     'test.to.2@example.com']),
-            'Mail: created partners for valid emails (wrong / invalid not taken into account) + did not find corner cases (FIXME)'
+            'Mail: created partners for email_to only (Cc stays as Cc header)'
         )
         self.assertEqual(
             sorted(new_partners.mapped('email_formatted')),
@@ -2212,9 +2218,6 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                     '"FindMe Format" <find.me.format@test.example.com>',
                     '"FindMe Multi" <find.me.multi.1@test.example.com,find.me.multi.2@test.example.com>',
                     '"find.me.multi.2@test.example.com" <find.me.multi.2@test.example.com>',
-                    '"test.cc.1@example.com" <test.cc.1@example.com>',
-                    '"test.cc.2@example.com" <test.cc.2@example.com>',
-                    '"test.cc.2.2@example.com" <test.cc.2.2@example.com>',
                     '"test.to.1@example.com" <test.to.1@example.com>',
                     '"test.to.2@example.com" <test.to.2@example.com>']),
         )
@@ -2224,25 +2227,17 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                     'FindMe Format',
                     'FindMe Multi',
                     'find.me.multi.2@test.example.com',
-                    'test.cc.1@example.com',
                     'test.to.1@example.com',
-                    'test.to.2@example.com',
-                    'test.cc.2@example.com',
-                    'test.cc.2.2@example.com']),
+                    'test.to.2@example.com']),
             'Mail: currently setting name = email, not taking into account formatted emails'
         )
 
         # global outgoing: two mail.mail (all customer recipients, then all employee recipients)
-        # and 11 emails, and 1 inbox notification (admin)
-        # FIXME template is sent only to partners (email_to are transformed) ->
-        #   wrong / weird emails (see email_formatted of partners) is kept
-        # FIXME: more partners created than real emails (see above) -> due to
-        #   transformation from email -> partner in template 'generate_recipients'
-        #   there are more partners than email to notify;
+        # email_cc stays as Cc header so new_partners excludes the 3 Cc addresses
         self.assertEqual(len(self._new_mails), 2, 'Should have created 2 mail.mail')
         self.assertEqual(
             len(self._mails), len(new_partners) + 3,
-            f'Should have sent {len(new_partners) + 3} emails, one / recipient ({len(new_partners)} mailed partners + partner_1 + partner_2 + partner_employee)')
+            f'Should have sent {len(new_partners) + 3} emails ({len(new_partners)} mailed partners + partner_1 + partner_2 + partner_employee)')
         self.assertMailMail(
             self.partner_employee_2, 'sent',
             author=self.partner_employee,
@@ -2259,7 +2254,7 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
             mail_message=self.test_record.message_ids[0],
         )
         recipients = self.partner_1 + self.partner_2 + new_partners
-        self.assertMailMail(
+        customer_mail = self.assertMailMail(
             recipients,
             'sent',
             author=self.partner_employee,
@@ -2281,6 +2276,9 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
             },
             mail_message=self.test_record.message_ids[0],
         )
+        self.assertTrue(customer_mail.email_cc)
+        # Cc is added to the SMTP envelope of the first To of each mail.mail
+        email_cc_smtp = ['test.cc.1@example.com', 'test.cc.2@example.com', 'test.cc.2.2@example.com']
         # actual emails sent through smtp
         for recipient in recipients:
             # multi emails -> send multiple emails (smart)
@@ -2302,6 +2300,9 @@ class TestComposerResultsComment(TestMailComposer, CronMixinCase):
                 smtp_to_list = ['find.me.at@test.example.com']
             else:
                 smtp_to_list = [recipient.email_normalized]
+            # partner_1 is first recipient of the customer mail.mail → carries Cc
+            if recipient == self.partner_1:
+                smtp_to_list = smtp_to_list + email_cc_smtp
             self.assertSMTPEmailsSent(
                 smtp_from=f'{self.alias_bounce}@{self.alias_domain}',
                 smtp_to_list=smtp_to_list,
