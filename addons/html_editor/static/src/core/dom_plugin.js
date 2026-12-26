@@ -658,7 +658,11 @@ export class DomPlugin extends Plugin {
                 isPhrasingContent(block) ||
                 block.nodeName === "BLOCKQUOTE"
             ) {
-                if (newCandidate.matches(baseContainerGlobalSelector) && isListItemElement(block)) {
+                if (
+                    !extraClass &&
+                    newCandidate.matches(baseContainerGlobalSelector) &&
+                    isListItemElement(block)
+                ) {
                     continue;
                 }
                 this.dispatchTo("before_set_tag_handlers", block, tagName, cursors);
