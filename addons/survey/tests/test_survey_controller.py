@@ -171,3 +171,28 @@ class TestSurveyController(common.TestSurveyCommon, HttpCase):
         second_answer = survey.user_input_ids - first_answer
         self.assertEqual(res.history[0].cookies.get(cookie_key), second_answer.access_token)
         self.assertEqual(second_answer.state, 'new', "Attendee should be able to take part in the new run")
+
+    def test_display_page_without_next_question(self):
+        """Test that displaying a survey page marks the attempt as done when no pages remain."""
+        survey = self.env['survey.survey'].with_user(self.survey_manager).create({
+            'title': 'Navigation Edge Case Survey',
+            'questions_layout': 'page_per_question',
+        })
+        q1, q2 = self.env['survey.question'].with_user(self.survey_manager).create([
+            {'survey_id': survey.id, 'title': 'Q1', 'sequence': 1, 'question_type': 'char_box'},
+            {'survey_id': survey.id, 'title': 'Q2', 'sequence': 2, 'question_type': 'char_box'},
+        ])
+        response = self._access_start(survey)
+        user_input = self.env['survey.user_input'].search([
+            ('access_token', '=', response.history[0].cookies.get(f'survey_{survey.access_token}')),
+        ])
+        self._access_begin(survey, user_input.access_token)
+        self._access_submit(survey, user_input.access_token, {
+            'csrf_token': self._find_csrf_token(response.text),
+            'token': user_input.access_token,
+            'question_id': q1.id,
+            str(q1.id): 'Answer 1',
+        })
+        q2.unlink()
+        self.assertResponse(self._access_page(survey, user_input.access_token), 200)
+        self.assertEqual(user_input.state, 'done')
