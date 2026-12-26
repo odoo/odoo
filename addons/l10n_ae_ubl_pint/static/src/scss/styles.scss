@@ -1,0 +1,18 @@
+table.l10n_ae_invoice_line_table {
+    font-size: 0.8rem;
+}
+
+// Justified inline blocks: a full line spreads over the width, the columns that don't fit wrap to the next one.
+.l10n_ae_informations_inline {
+    display: block;
+    text-align: justify;
+    margin-right: -1.5rem; // offsets the margin of the last column
+
+    > .col {
+        display: inline-block;
+        width: auto;
+        margin: 0 1.5rem 0.5rem 0;
+        text-align: start;
+        vertical-align: top;
+    }
+}
