@@ -503,6 +503,8 @@ class WebsitePage(models.Model):
 
         # case insensitive search
         if not page:
+            if req_page != '/' and req_page.endswith('/'):
+                req_page = req_page[:-1]
             page_domain = Domain('url', '=ilike', req_page) & request.website.website_domain()
             page = self.sudo().search_fetch(page_domain, order='website_id asc', limit=1)
 
