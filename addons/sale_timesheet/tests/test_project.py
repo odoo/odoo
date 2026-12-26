@@ -9,6 +9,12 @@ from odoo.tests import tagged, Form
 @tagged('post_install', '-at_install')
 class TestProject(TestCommonSaleTimesheet):
 
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._setup_company_b()
+        cls.so = cls._create_confirmed_so()
+
     def setUp(self):
         super().setUp()
         self.project_global.write({
