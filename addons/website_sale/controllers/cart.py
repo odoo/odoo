@@ -33,6 +33,7 @@ class Cart(PaymentPortal):
             return request.redirect('/web/login')
 
         order_sudo = request.cart
+        cart_revived = False
 
         values = {}
         if id and access_token:
@@ -45,8 +46,11 @@ class Cart(PaymentPortal):
                 request.session['sale_order_id'] = abandoned_order.id
                 return request.redirect('/shop/cart')
             elif revive_method == 'merge':
-                abandoned_order.order_line.write({'order_id': request.session['sale_order_id']})
+                abandoned_order._get_non_delivery_lines().write({
+                    'order_id': request.session['sale_order_id'],
+                })
                 abandoned_order.action_cancel()
+                cart_revived = True
             elif abandoned_order.id != request.session.get('sale_order_id'):  # abandoned cart found, user have to choose what to do
                 values.update({'id': abandoned_order.id, 'access_token': abandoned_order.access_token})
 
@@ -57,6 +61,8 @@ class Cart(PaymentPortal):
         })
         if order_sudo:
             order_sudo.order_line.filtered(lambda sol: sol.product_id and not sol.product_id.active).unlink()
+            if cart_revived:
+                order_sudo._verify_cart_after_update()
             values['suggested_products'] = order_sudo._cart_accessories()
             values.update(self._get_express_shop_payment_values(order_sudo))
 

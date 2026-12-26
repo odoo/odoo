@@ -390,6 +390,48 @@ class TestWebsiteSaleCoupon(HttpCase, WebsiteSaleCommon, PaymentCommon):
         msg = "The coupon should've been removed from the order"
         self.assertEqual(len(order.applied_coupon_ids), 0, msg=msg)
 
+    def test_merge_abandoned_cart(self):
+        """Merging an abandoned cart keeps a single global discount and delivery line."""
+        self.env['loyalty.program'].search([]).active = False
+        self.env['loyalty.program'].create([{
+            'name': f"{discount}% from {minimum_qty} items",
+            'program_type': 'promotion',
+            'trigger': 'auto',
+            'applies_on': 'current',
+            'rule_ids': [Command.create({'minimum_qty': minimum_qty})],
+            'reward_ids': [Command.create({
+                'reward_type': 'discount',
+                'discount': discount,
+                'discount_mode': 'percent',
+                'discount_applicability': 'order',
+            })],
+        } for minimum_qty, discount in ((3, 5), (5, 10))])
+        abandoned_cart, cart = (
+            self._create_so(order_line=[
+                Command.create({'product_id': self.product.id, 'product_uom_qty': quantity}),
+            ])
+            for quantity in (3, 5)
+        )
+        for order in (abandoned_cart, cart):
+            order._set_delivery_method(self.carrier)
+            order._update_programs_and_rewards()
+            order._auto_apply_rewards()
+        self.assertEqual(abandoned_cart.order_line.reward_id.discount, 5)
+        self.assertEqual(cart.order_line.reward_id.discount, 10)
+
+        self.authenticate(None, None, session_extra={'sale_order_id': cart.id})
+        response = self.url_open('/shop/cart', params={
+            'id': abandoned_cart.id,
+            'access_token': abandoned_cart._portal_ensure_token(),
+            'revive_method': 'merge',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(abandoned_cart.state, 'cancel')
+        self.assertEqual(cart.cart_quantity, 8)
+        self.assertEqual(cart.order_line.reward_id.discount, 10)
+        self.assertEqual(len(cart.order_line.filtered('is_delivery')), 1)
+
     def test_04_apply_coupon_code_twice(self):
         """This test ensures that applying a coupon with code twice will:
             1. Raise an error
