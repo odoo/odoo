@@ -43,6 +43,11 @@ export class TutorialPointer extends Component {
     static closeDelay = 300;
     /** The space between the ball and its trigger, in pixels */
     static margin = 10;
+    /**
+     * The space a bubble needs below its trigger, in pixels, the pointer
+     * going above a trigger with less space below than above it
+     */
+    static spaceBelow = 250;
     static template = "web_tutorial.TutorialPointer";
 
     bubbleRef = signal.ref();
@@ -128,7 +133,9 @@ export class TutorialPointer extends Component {
                 },
                 get position() {
                     const triggerVisibility = pointer.#measureTriggerVisibility();
-                    return `${triggerVisibility in SIDES ? triggerVisibility : "bottom"}-middle`;
+                    return `${
+                        triggerVisibility in SIDES ? triggerVisibility : pointer.#getSideInView()
+                    }-middle`;
                 },
                 rememberPosition: false,
             }
@@ -181,6 +188,21 @@ export class TutorialPointer extends Component {
         const { left, right } = bubble.getBoundingClientRect();
         const shift = Math.max(margin - left, 0) + Math.min(window.innerWidth - margin - right, 0);
         bubble.style.setProperty("--TutorialPointer__shift", `${shift}px`);
+    }
+
+    /**
+     * @returns {"bottom"|"top"} the side of the trigger in view to point at:
+     *   below it, unless the bubble wouldn't fit there (e.g. a field at the
+     *   bottom of the window, or a tall editor)
+     */
+    #getSideInView() {
+        const { trigger } = this.pointerState;
+        if (!trigger) {
+            return "bottom";
+        }
+        const { top, bottom } = trigger.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - bottom;
+        return spaceBelow >= this.constructor.spaceBelow || spaceBelow >= top ? "bottom" : "top";
     }
 
     /**
