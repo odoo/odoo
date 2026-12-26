@@ -29,3 +29,9 @@ class ResCompany(models.Model):
             if not vals.get('income_tax_id'):
                 vals.pop('income_tax_id', None)
         return super().create(vals_list)
+
+    def _get_einvoicing_tax_authority_name(self):
+        self.ensure_one()
+        if self.peppol_eas == '0245':
+            return self.env._("the Slovak Financial Administration")
+        return super()._get_einvoicing_tax_authority_name()
