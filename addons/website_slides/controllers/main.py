@@ -426,7 +426,7 @@ class WebsiteSlides(WebsiteProfile):
             return request.redirect(f"/slides?{keep_query('*')}")
         return request.render('website_slides.courses_home', render_values)
 
-    def slides_channel_values(self, slide_category=None, slug_tags=None, my=0, page=None, page_size=12, **post):
+    def slides_channel_values(self, slide_category=None, slug_tags=None, my=0, page=None, page_size=12, price=None, min_rating=None, my_filter='', **post):
         """ Home page displaying a list of courses displayed according to some
         criterion and search terms.
 
@@ -440,6 +440,10 @@ class WebsiteSlides(WebsiteProfile):
           :param dict post: post parameters, including
           :param int|None page: The current page number. Set to None to disable pagination (default).
           :param int page_size: number of element per page
+          :param string price: comma-separated 'free' and/or 'paid' to filter by enroll type
+          :param string min_rating: minimum average star rating (e.g. '4.5')
+          :param string my_filter: when 'my' is active, sub-filter by enrollment status:
+           'in_progress', 'not_started', or 'completed'
 
            * ``search``: filter on course description / name;
         """
@@ -452,6 +456,20 @@ class WebsiteSlides(WebsiteProfile):
         options = self._get_slide_channel_search_options(**search_args)
         search = post.get('search')
         order = self._channel_order_by_criterion.get(post.get('sorting'))
+        # both prices checked means no price filter
+        price_list = [p for p in ('free', 'paid') if p in (price or '').split(',')]
+        try:
+            min_rating_float = float(min_rating) if min_rating else None
+        except ValueError:
+            min_rating_float = None
+        if min_rating_float is not None and not 0 < min_rating_float <= 5:
+            min_rating_float = None
+        my_filter_list = [f for f in ('in_progress', 'not_started', 'completed') if f in (my_filter or '').split(',')] if my else []
+        options.update({
+            'price': price_list[0] if len(price_list) == 1 else None,
+            'min_rating': min_rating_float,
+            'my_filter': my_filter_list,
+        })
         search_count, details, fuzzy_search_term = self.env.website._search_with_fuzzy(
             'slide_channel', search, offset=0, limit=page * page_size if page else 1000, order=order, options=options)
         channels_all = details[0].get('results', request.env['slide.channel'])
@@ -476,11 +494,23 @@ class WebsiteSlides(WebsiteProfile):
             'original_search': fuzzy_search_term and search,
             'search_slide_category': slide_category,
             'search_my': my,
+            'search_my_filter': ','.join(my_filter_list),
             'search_tags': search_tags,
             'search_count': search_count,
+            'search_price': ','.join(price_list) if price_list else None,
+            'search_min_rating': min_rating_float,
+            # same rule as /web/signup, which answers 404 otherwise
+            'signup_allowed': request.env['res.users'].sudo()._get_signup_invitation_scope() == 'b2c',
+            # here, not in courses_home: other pages render courses_search_results
+            'search_channel_filters': bool(fuzzy_search_term or search or slide_category or my or search_tags
+                                           or price_list or min_rating_float or my_filter_list),
             'top3_users': self._get_top3_users(),
             'slugify_tags': self._slugify_tags,
-            'slide_query_url': QueryURL('/slides', ['tag']),
+            # defaults: price, rating and status survive tag and search links
+            'slide_query_url': QueryURL('/slides', ['tag'],
+                price=','.join(price_list) if price_list else '',
+                min_rating=str(min_rating_float) if min_rating_float else '',
+                my_filter=','.join(my_filter_list)),
             'pager': self.env.website.pager(
                 url=request.httprequest.path.partition('/page/')[0],
                 url_args=request.httprequest.args.to_dict(),

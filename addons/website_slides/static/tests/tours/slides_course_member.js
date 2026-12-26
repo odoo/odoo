@@ -69,13 +69,13 @@ registry.category("web_tour.tours").add("course_member", {
             run: "click",
         },
         {
-            trigger: 'a:contains("Join this Course")',
+            trigger: "a.o_wslides_js_course_join_link:contains(Enroll now)",
             run: "click",
             expectUnloadPage: true,
         },
         {
             // check membership
-            trigger: '.o_wslides_js_course_join:contains("You\'re enrolled")',
+            trigger: ".o_wslides_course_sidebar .dropdown-toggle:contains(Enrolled)",
         },
         {
             trigger: 'a:contains("Gardening: The Know-How")',
@@ -174,7 +174,7 @@ registry.category("web_tour.tours").add("course_member", {
         // eLearning: ending course redirect to /slides, course is completed now
         {
             content: "check that the course is marked as completed",
-            trigger: 'div:contains("Basics of Gardening") span:contains("Completed")',
+            trigger: '.card:has(.card-title:contains("Basics of Gardening")) small:contains("Completed")',
         },
         // eLearning: go back on course and rate it
         {
@@ -196,7 +196,7 @@ registry.category("web_tour.tours").add("course_member", {
             run: "click",
         },
         {
-            trigger: ".o_wslides_course_header .o_website_rating_static[title='4 stars on 5']",
+            trigger: ".o_rating_popup_composer_text:contains(Edit Review)",
         },
         {
             trigger: "a[id=review-tab]:contains(Reviews (1))",
@@ -233,7 +233,7 @@ registry.category("web_tour.tours").add("course_member", {
             trigger: "#chatterRoot:shadow .o-mail-Chatter:contains(No reviews yet.)",
         },
         {
-            trigger: ".o_wslides_course_header .o_website_rating_static[title='0 stars on 5']",
+            trigger: ".o_rating_popup_composer_text:contains(Add Review)",
         },
         {
             trigger: "a[id=review-tab]:contains(Reviews):not(:contains(1))",
@@ -257,7 +257,7 @@ registry.category("web_tour.tours").add("course_member", {
             run: "click",
         },
         {
-            trigger: ".o_wslides_course_header .o_website_rating_static[title='3 stars on 5']",
+            trigger: ".o_rating_popup_composer_text:contains(Edit Review)",
         },
         {
             trigger: "a[id=review-tab]:contains(Reviews (1))",
@@ -293,7 +293,7 @@ registry.category("web_tour.tours").add("course_member", {
             run: "click",
         },
         {
-            trigger: ".o_wslides_course_header .o_website_rating_static[title='2 stars on 5']",
+            trigger: ".o_rating_popup_composer_text:contains(Edit Review)",
         },
         {
             trigger: "a[id=review-tab]:contains(Reviews (1))",

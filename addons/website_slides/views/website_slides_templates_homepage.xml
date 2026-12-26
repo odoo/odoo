@@ -1,173 +1,209 @@
 <?xml version="1.0" ?>
 <odoo><data>
 
+<template id="courses_my">
+    <t t-if="not search_my and not search_channel_filters and channels_my">
+        <t t-set="channels_continue" t-value="channels_my.filtered(lambda c: not c.completed)[:2]"/>
+        <section class="mb-4">
+            <div class="d-flex flex-wrap align-items-baseline column-gap-3 row-gap-1 mb-3">
+                <h2 class="h5-fs mb-0 me-auto"><t t-if="channels_continue">Continue Learning</t><t t-else="">My Courses</t></h2>
+                <div class="d-flex column-gap-3 small">
+                    <a t-attf-href="/profile/user/#{user.id}" class="o_wslides_home_profile text-nowrap"><i class="oi me-1" data-icon="person" role="img" aria-hidden="true"/><t>My profile</t></a>
+                    <a href="/slides?my=1" class="text-nowrap">View all</a>
+                </div>
+            </div>
+            <div t-if="channels_continue" class="row gx-4 gy-3 g-lg-3 g-xxl-4 row-cols-1 row-cols-md-2">
+                <t t-foreach="channels_continue" t-as="channel">
+                    <div class="d-flex">
+                        <t t-call="website_slides.course_continue_card"/>
+                    </div>
+                </t>
+            </div>
+            <p t-else="" class="text-muted mb-0"><i class="oi me-1 text-success" data-icon="check_circle" role="img" aria-hidden="true"/><t>You completed all your courses. Find your next one below.</t></p>
+        </section>
+    </t>
+</template>
+
 <template id="courses_home_side_bar">
-    <div class="container o_wslides_home_main">
-        <div class="o_wslides_home_aside_loggedin p-3 p-lg-0 mb-4">
-            <div id="o_wslides_home_aside_content" class="d-none d-lg-block">
-                <div class="row g-0 mb-5 mt-3 mt-lg-0">
-                    <div class="col-12 col-sm-6 col-lg-12">
-                        <t t-call="website_slides.slides_home_user_profile_small"/>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-12 ps-md-5 ps-lg-0 mt-lg-4">
-                        <t t-call="website_slides.slides_home_user_achievements_small"/>
-                    </div>
-                    <div class="col-12 col-md-7 col-lg-12 ps-md-5 ps-lg-0 mt-lg-4 mb-3">
-                        <t t-call="website_slides.slides_home_achievements_small"/>
-                    </div>
-                    <div class="col-12 col-sm-6 col-lg-12 ps-md-5 ps-lg-0 mt-lg-4">
-                        <t t-call="website_slides.slides_home_users_small"/>
+    <aside aria-labelledby="o_wslides_filter_title">
+        <h2 id="o_wslides_filter_title" class="visually-hidden">Filters</h2>
+        <t t-call="website_slides.courses_filter_sidebar" _id_prefix.f="o_wslides_filter" _expanded="True"/>
+        <t t-call="website_slides.courses_clear_filters" _classes.f="mt-3 mb-5"/>
+    </aside>
+</template>
+
+<template id="courses_clear_filters">
+    <a t-if="search_price or search_min_rating or search_tags or search_my_filter or search_slide_category"
+        t-att-href="slide_query_url(price='', min_rating='', tag='', my_filter='', my=search_my, search=search_term)"
+        t-attf-class="btn btn-outline-primary w-100 #{_classes or ''}">
+        <t>Clear Filters</t><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+    </a>
+</template>
+
+<!-- Rendered twice (column, phone panel): _id_prefix keeps ids unique -->
+<template id="courses_filter_sidebar">
+    <div class="accordion accordion-flush o_wslides_filter_sidebar">
+        <t t-if="search_my">
+            <t t-set="_open" t-value="_expanded or search_my_filter"/>
+            <div class="accordion-item">
+                <h3 class="accordion-header mb-0">
+                    <button t-attf-class="accordion-button px-0 bg-transparent shadow-none #{'' if _open else 'collapsed'}"
+                        type="button" data-bs-toggle="collapse" t-attf-data-bs-target="##{_id_prefix}_status"
+                        t-att-aria-expanded="'true' if _open else 'false'" t-attf-aria-controls="#{_id_prefix}_status">
+                        <b>Status</b>
+                    </button>
+                </h3>
+                <div t-attf-id="#{_id_prefix}_status" t-attf-class="accordion-collapse collapse #{'show' if _open else ''}">
+                    <div class="mb-3">
+                        <t t-foreach="['in_progress', 'not_started', 'completed']" t-as="status_key">
+                            <t t-set="_active_status_filters" t-value="(search_my_filter or '').split(',')"/>
+                            <t t-set="_status_is_active" t-value="status_key in _active_status_filters"/>
+                            <t t-set="_new_status_filter" t-value="','.join([f for f in _active_status_filters if f and f != status_key] + ([] if _status_is_active else [status_key]))"/>
+                            <div t-att-data-post="slide_query_url(my_filter=_new_status_filter, tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
+                                class="post_link form-check mb-1 cursor-pointer">
+                                <input class="form-check-input pe-none" type="checkbox"
+                                    t-attf-id="#{_id_prefix}_status_#{status_key}"
+                                    t-att-checked="_status_is_active"/>
+                                <label class="form-check-label w-100 cursor-pointer"
+                                    t-attf-for="#{_id_prefix}_status_#{status_key}">
+                                    <t t-call="website_slides.courses_status_label"/>
+                                </label>
+                            </div>
+                        </t>
                     </div>
                 </div>
             </div>
+        </t>
+        <t t-set="_open" t-value="_expanded or search_min_rating"/>
+        <div class="accordion-item o_wslides_filter_rating">
+            <h3 class="accordion-header mb-0">
+                <button t-attf-class="accordion-button px-0 bg-transparent shadow-none #{'' if _open else 'collapsed'}"
+                    type="button" data-bs-toggle="collapse" t-attf-data-bs-target="##{_id_prefix}_rating"
+                    t-att-aria-expanded="'true' if _open else 'false'" t-attf-aria-controls="#{_id_prefix}_rating">
+                    <b>Ratings</b>
+                </button>
+            </h3>
+            <div t-attf-id="#{_id_prefix}_rating" t-attf-class="accordion-collapse collapse #{'show' if _open else ''}">
+                <div class="mb-3">
+                    <div t-att-data-post="slide_query_url(min_rating='', tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
+                        class="post_link form-check mb-1 cursor-pointer">
+                        <input class="form-check-input pe-none" type="radio" t-attf-name="#{_id_prefix}_rating"
+                            t-attf-id="#{_id_prefix}_rating_any" t-att-checked="not search_min_rating"/>
+                        <label class="form-check-label w-100 cursor-pointer" t-attf-for="#{_id_prefix}_rating_any">Any rating</label>
+                    </div>
+                    <t t-foreach="[(4.5, '4.5'), (4.0, '4.0'), (3.5, '3.5'), (3.0, '3.0')]" t-as="rating_opt">
+                        <div t-att-data-post="slide_query_url(min_rating=str(rating_opt[0]), tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
+                            class="post_link form-check mb-1 cursor-pointer">
+                            <input class="form-check-input pe-none" type="radio" t-attf-name="#{_id_prefix}_rating"
+                                t-attf-id="#{_id_prefix}_rating_#{int(rating_opt[0] * 10)}"
+                                t-att-checked="search_min_rating == rating_opt[0]"/>
+                            <label class="form-check-label w-100 cursor-pointer"
+                                t-attf-for="#{_id_prefix}_rating_#{int(rating_opt[0] * 10)}">
+                                <t t-foreach="range(int(rating_opt[0]))" t-as="s">
+                                    <i class="oi oi-filled text-warning" data-icon="star" role="img" aria-hidden="true"/>
+                                </t>
+                                <t t-if="rating_opt[0] % 1 != 0">
+                                    <i class="oi text-warning" data-icon="star_half" role="img" aria-hidden="true"/>
+                                </t>
+                                <t t-out="rating_opt[1]"/> &amp; up
+                            </label>
+                        </div>
+                    </t>
+                </div>
+            </div>
         </div>
+        <t t-foreach="tag_groups" t-as="tag_group">
+            <t t-set="group_frontend_tags" t-value="tag_group.tag_ids.filtered(lambda tag: tag.color)"/>
+            <t t-if="group_frontend_tags">
+                <t t-set="_open" t-value="_expanded or group_frontend_tags.filtered(lambda t: t in search_tags)"/>
+                <div class="accordion-item">
+                    <h3 class="accordion-header mb-0">
+                        <button t-attf-class="accordion-button px-0 bg-transparent shadow-none #{'' if _open else 'collapsed'}"
+                            type="button" data-bs-toggle="collapse"
+                            t-attf-data-bs-target="##{_id_prefix}_topics_#{tag_group.id}"
+                            t-att-aria-expanded="'true' if _open else 'false'"
+                            t-attf-aria-controls="#{_id_prefix}_topics_#{tag_group.id}">
+                            <b t-out="tag_group.name"/>
+                        </button>
+                    </h3>
+                    <div t-attf-id="#{_id_prefix}_topics_#{tag_group.id}"
+                        t-attf-class="accordion-collapse collapse #{'show' if _open else ''}">
+                        <div class="mb-3">
+                            <t t-foreach="group_frontend_tags" t-as="tag">
+                                <div t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, toggle_tag_id=tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
+                                    class="post_link form-check mb-1 cursor-pointer">
+                                    <input class="form-check-input pe-none" type="checkbox"
+                                        t-attf-id="#{_id_prefix}_tag_#{tag.id}"
+                                        t-att-checked="tag in search_tags"/>
+                                    <label class="form-check-label w-100 cursor-pointer"
+                                        t-attf-for="#{_id_prefix}_tag_#{tag.id}"
+                                        t-out="tag.name"/>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
     </div>
 </template>
 
-<template id="courses_my">
-    <div t-if="channels_my" class="container">
-        <div class="o_wslides_home_content_section mb-5">
-            <div class="d-flex justify-content-between">
-                <h2 class="h5 mb-3">My courses</h2>
-                <a t-if="channels_my[5:]" href="/slides?my=1">View all</a>
-            </div>
-            <div t-foreach="channels_my[:5]" t-as="channel">
-                <div class="row">
-                    <div class="col-5 d-flex align-items-center gap-1 my-2">
-                        <t t-if="not channel.website_published" t-call="website.unpublished_badge" badge_position="'static'" is_minimal_badge="True"/>
-                        <a t-attf-href="/slides/#{slug(channel)}" t-out="channel.name"/>
-                    </div>
-                    <div class="col-5 d-flex justify-content-between align-items-center">
-                        <div t-if="channel.completed" class="badge rounded-pill text-bg-success pull-right">
-                            <i class="oi" data-icon="check" role="img" aria-hidden="true"/> Completed
-                        </div>
-                        <t t-elif="not channel.completion">
-                            <small class="text-muted d-none d-md-inline"><i class="oi me-1" data-icon="check" role="img" aria-hidden="true"/>You are enrolled</small>
-                            <div class="d-md-none">0 %</div>
-                        </t>
-                        <t t-else="">
-                            <div class="d-none d-md-block flex-grow-1">
-                                <div class="progress me-3" style="height: 6px">
-                                    <div class="progress-bar" role="progressbar" t-att-aria-valuenow="channel.completion" aria-valuemin="0" aria-valuemax="100" t-attf-style="width:#{channel.completion}%;" aria-label="Progress bar"/>
-                                </div>
-                            </div>
-                            <div class="text-start" style="width: 6ch;"><t t-out="channel.completion"/> %</div>
-                        </t>
-                        <div class="text-muted d-flex">
-                            <div t-out="'{:.1f}'.format(channel.total_time or 0).removesuffix('.0') if channel.total_time &lt; 1 else round(channel.total_time)" class="text-end pe-1" style="width: 3ch;"/>
-                            hours
-                        </div>
-                    </div>
-                    <div t-if="not channel.completed" class="col-2 d-flex flex-row-reverse align-items-center">
-                        <a t-if="not channel.completion" role="button" class="btn btn-sm btn-primary" t-attf-href="/slides/#{slug(channel)}">
-                            <span class="d-none d-md-inline me-2 me-md-0">Start now</span><i class="oi d-md-none" data-icon="east" role="img" aria-hidden="true"/>
-                        </a>
-                        <a t-else="" role="button" class="align-items-center" t-attf-href="/slides/#{slug(channel)}">
-                            <span class="me-2 d-none d-md-inline">Continue</span><i class="oi" data-icon="east" role="img" aria-hidden="true"/>
-                        </a>
-                    </div>
-                    <div t-else="" class="col-2">&amp;nbsp;</div>
-                </div>
-                <div t-if="not channel_last" class="row mx-1 my-1">
-                    <hr class="m-0"/>
-                </div>
-            </div>
-        </div>
-    </div>
+<template id="courses_status_label">
+    <t t-if="status_key == 'in_progress'">In progress</t>
+    <t t-elif="status_key == 'not_started'">Not started</t>
+    <t t-else="">Completed</t>
 </template>
 
 <!-- Channels home template -->
 <template id='courses_home' name="Odoo Courses Homepage">
     <t t-set="body_classname" t-value="'o_wslides_body'"/>
-    <t t-set="has_side_column" t-value="not is_public_user"/>
     <t t-call="website.layout">
         <div id="wrap" class="wrap o_wslides_wrap">
             <div class="oe_structure oe_empty" id="oe_structure_website_slides_courses_home_1"/>
             <div class="container">
                 <t t-call="website_slides.courses_search_bar"/>
                 <div class="row">
-                    <div t-attf-class="col-12 #{'col-lg-8 col-xl-9 pe-lg-5' if has_side_column else ''}">
+                    <div class="d-none d-lg-block col-lg-4 col-xl-3">
+                        <t t-call="website_slides.courses_home_side_bar"/>
+                    </div>
+                    <div t-attf-class="col-12 col-lg-8 col-xl-9 ps-lg-4">
                         <div t-if="invite_error_msg" role="alert" class="o_not_editable alert alert-danger text-center" t-out="invite_error_msg"/>
                         <div class="o_wslides_home_nav">
                             <div class="o_wprofile_email_validation_container">
                                 <t t-call="website_profile.email_validation_banner"
                                     redirect_url.f="/slides"
-                                    send_alert_classes.f="alert alert-danger alert-dismissible mt-4 mb-0"
-                                    done_alert_classes.f="alert alert-success alert-dismissible mt-4 mb-0"
+                                    send_alert_classes.f="alert alert-warning alert-dismissible mb-4"
+                                    done_alert_classes.f="alert alert-success alert-dismissible mb-4"
                                     additional_validation_email_message.translate="and join this Community"
                                     additional_validated_email_message.translate="You may now participate in our eLearning."/>
                             </div>
                         </div>
+                        <div t-if="is_public_user and signup_allowed" class="alert alert-primary bg-primary-light d-flex flex-wrap align-items-center align-items-md-start justify-content-between gap-2 gap-md-3 mb-4">
+                            <div>
+                                <h2 class="alert-heading h6-fs mb-0 mb-md-2">Start learning today</h2>
+                                <small class="d-none d-md-block">Create a free account to join courses and track your progress.</small>
+                            </div>
+                            <a href="/web/signup?redirect=/slides" class="btn btn-primary flex-shrink-0">Sign up</a>
+                        </div>
                         <t t-call="website_slides.courses_my"/>
                         <t t-call="website_slides.courses_search_results"/>
                     </div>
-                    <div t-if="has_side_column" class="d-none d-lg-block col-lg-4 col-xl-3">
-                        <t t-call="website_slides.courses_home_side_bar"/>
-                    </div>
-                </div>
-            </div>
-            <div class="offcanvas offcanvas-end" tabindex="-1" id="o_wslides_overview_offcanvas" aria-labelledby="o_wslides_overview_offcanvas_header">
-                <div class="offcanvas-header">
-                    <h2 class="h5 offcanvas-title" id="o_wslides_overview_offcanvas_header">Overview</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
-                </div>
-                <div class="offcanvas-body o_wslides_home_aside_loggedin d-flex flex-column gap-4">
-                    <t t-if="is_public_user">
-                        <t t-call="website_slides.slides_home_users_small"/>
-                    </t>
-                    <t t-else="">
-                        <t t-call="website_slides.slides_home_user_profile_small"/>
-                        <t t-call="website_slides.slides_home_user_achievements_small"/>
-                        <t t-call="website_slides.slides_home_achievements_small"/>
-                        <t t-call="website_slides.slides_home_users_small"/>
-                    </t>
                 </div>
             </div>
             <t t-call="website_slides.courses_footer"/>
             <!-- Off canvas filters on mobile -->
-            <div id="o_wslides_index_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible">
+            <div id="o_wslides_index_offcanvas" class="o_website_offcanvas offcanvas offcanvas-end d-lg-none p-0 overflow-visible"
+                tabindex="-1" aria-labelledby="o_wslides_index_offcanvas_title">
                 <div class="offcanvas-header">
-                    <h5 class="offcanvas-title">Filters</h5>
+                    <h2 id="o_wslides_index_offcanvas_title" class="h5 offcanvas-title">Filters</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
-                <div class="offcanvas-body p-0">
-                    <div class="accordion accordion-flush">
-                        <!-- Tag Groups Filters -->
-                        <div class="accordion-item" t-foreach="tag_groups" t-as="tag_group">
-                            <t t-set="group_frontend_tags" t-value="tag_group.tag_ids.filtered('color')"/>
-                            <t t-if="group_frontend_tags">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        t-attf-aria-controls="o_wslides_offcanvas_cat_#{tag_group.id}"
-                                        t-att-data-bs-target="'.o_wslides_offcanvas_cat_%s' % tag_group.id"
-                                        aria-expanded="false"
-                                    >
-                                        <t t-out="tag_group.name"/>
-                                    </button>
-                                </h2>
-                                <div t-attf-id="o_wslides_offcanvas_cat_#{tag_group.id}" t-attf-class="o_wslides_offcanvas_cat_#{tag_group.id} accordion-collapse collapse">
-                                    <div class="accordion-body pt-0">
-                                        <ul class="list-group list-group-flush">
-                                            <li t-foreach="group_frontend_tags" t-as="tag" class="list-group-item border-0 px-0">
-                                                <div t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, toggle_tag_id=tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
-                                                    class="post_link text-reset cursor-pointer" t-att-title="tag.name">
-                                                    <div class="form-check">
-                                                        <input class="form-check-input pe-none" type="checkbox" t-attf-name="#{tag.color}" t-att-checked="tag in search_tags"/>
-                                                        <label class="form-check-label" t-attf-for="#{tag.color}" t-out="tag.name"/>
-                                                    </div>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </t>
-                        </div>
-                    </div>
+                <div class="offcanvas-body px-3 py-0">
+                    <t t-call="website_slides.courses_filter_sidebar" _id_prefix.f="o_wslides_mobile_filter"/>
                 </div>
-                <div class="offcanvas-body flex-grow-0 border-top overflow-hidden">
-                    <a href="/slides" class="btn btn-light">Clear Filters</a>
+                <div t-if="search_price or search_min_rating or search_tags or search_my_filter or search_slide_category"
+                    class="offcanvas-body flex-grow-0 border-top overflow-hidden">
+                    <t t-call="website_slides.courses_clear_filters"/>
                 </div>
             </div>
         </div>
@@ -176,108 +212,111 @@
 
 <template id="courses_search_bar">
     <!-- Navbar dynamically composed using displayed channel tag groups. -->
-    <div class="d-flex flex-wrap align-items-md-center gap-2 mt-4 mb-3">
-        <div class="flex-grow-1">
-            <h1 class="h4 mb-0">Courses</h1>
-        </div>
-        <div class="d-flex gap-2 flex-grow-1 flex-md-grow-0 align-items-start">
-            <!-- Desktop tag groups -->
-            <div id="navbarTagGroups" class="d-none d-lg-block">
-                <t t-set="search_tag_groups" t-value="search_tags.mapped('group_id')"/>
-                <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
-                    <t t-foreach="tag_groups" t-as="tag_group">
-                        <t t-set="group_frontend_tags" t-value="tag_group.tag_ids.filtered(lambda tag: tag.color)"/>
-                        <li class="dropdown" t-if="group_frontend_tags">
-                            <a t-att-class="'btn btn-light dropdown-toggle %s' % ('active' if tag_group in search_tag_groups else '')"
-                                href="/slides"
-                                t-att-data-bs-target="'#navToogleTagGroup%s' % tag_group.id"
-                                role="button" data-bs-toggle="dropdown"
-                                aria-haspopup="true" aria-expanded="false"
-                                t-out="tag_group.name"/>
-                            <div class="dropdown-menu" t-att-id="'navToogleTagGroup%s' % tag_group.id">
-                                <t t-foreach="group_frontend_tags" t-as="tag">
-                                    <span t-att-class="'post_link cursor-pointer dropdown-item %s' % ('active' if tag in search_tags else '')"
-                                        t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, toggle_tag_id=tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
-                                        t-out="tag.name"/>
-                                </t>
-                            </div>
-                        </li>
-                    </t>
-                </ul>
-            </div>
-            <div class="d-flex gap-2 align-items-center ms-auto">
+    <div class="d-flex flex-wrap align-items-md-center gap-2 my-4">
+        <div class="d-flex flex-column gap-3 flex-grow-1 w-100">
+            <div class="d-flex gap-4 align-items-center w-100">
+                <h1 class="h4 mb-0 me-auto"><t t-if="search_my">My Courses</t><t t-else="">Courses</t></h1>
                 <t t-call="website.website_search_box_input"
                     _form_classes.f="d-none d-md-flex"
                     search_type.f="slides"
                     placeholder.translate="Search courses..."
                     search="original_search or search_term">
-                    <!-- No action: remain on same URL -->
                     <input type="hidden" name="my" t-attf-value="#{1 if search_my else 0}"/>
                     <input t-if="search_slide_category" type="hidden" name="slide_category" t-att-value="search_slide_category" />
+                    <input t-if="search_price" type="hidden" name="price" t-att-value="search_price"/>
+                    <input t-if="search_min_rating" type="hidden" name="min_rating" t-att-value="search_min_rating"/>
+                    <input t-if="search_my_filter" type="hidden" name="my_filter" t-att-value="search_my_filter"/>
                     <input type="hidden" name="prevent_redirect" value="True"/>
                 </t>
-                <!-- Mobile Search button -->
-                <t t-call="website.website_search_box_input"
-                    search_type.f="slides"
-                    placeholder.translate="Search courses..."
-                    search="original_search or search_term"
-                    _simple_button_layout="True"
-                    _simple_button_classes.f="d-md-none btn-light">
-                    <input type="hidden" name="my" t-attf-value="#{1 if search_my else 0}"/>
-                    <input t-if="search_slide_category" type="hidden" name="slide_category" t-att-value="search_slide_category" />
-                    <input type="hidden" name="prevent_redirect" value="True"/>
-                </t>
-                <!-- Mobile Filter button -->
-                <button class="o_not_editable btn btn-light position-relative d-lg-none"
+                <button class="o_not_editable btn btn-light position-relative flex-shrink-0 d-none d-md-inline-block d-lg-none"
                     data-bs-toggle="offcanvas"
                     data-bs-target="#o_wslides_index_offcanvas"
                     aria-label="Set filters">
                     <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
-                    <span t-if="search_tags or search_my"
+                    <span t-if="search_tags or search_my or search_price or search_min_rating or search_slide_category"
                         class="position-absolute top-0 start-100 translate-middle border border-light rounded-circle bg-danger p-1"
                     />
                 </button>
-                <a t-if="not env.user._is_public()" class="btn d-block d-lg-none p-0" data-bs-toggle="offcanvas" href="#o_wslides_overview_offcanvas" role="button" aria-controls="o_wslides_overview_offcanvas">
-                    <t t-call="website_slides.slides_misc_user_image"
-                        img_class.f="o_wslides_user_avatar rounded-circle"/>
-                </a>
+            </div>
+            <div class="d-flex gap-2 d-md-none">
+                <!-- Mobile Search -->
+                <t t-call="website.website_search_box_input"
+                    search_type.f="slides"
+                    placeholder.translate="Search courses..."
+                    search="original_search or search_term"
+                    _form_classes.f="d-md-none flex-grow-1">
+                    <input type="hidden" name="my" t-attf-value="#{1 if search_my else 0}"/>
+                    <input t-if="search_slide_category" type="hidden" name="slide_category" t-att-value="search_slide_category" />
+                    <input t-if="search_price" type="hidden" name="price" t-att-value="search_price"/>
+                    <input t-if="search_min_rating" type="hidden" name="min_rating" t-att-value="search_min_rating"/>
+                    <input t-if="search_my_filter" type="hidden" name="my_filter" t-att-value="search_my_filter"/>
+                    <input type="hidden" name="prevent_redirect" value="True"/>
+                </t>
+                <!-- Mobile Filter button -->
+                <button class="o_not_editable btn btn-light position-relative flex-shrink-0"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#o_wslides_index_offcanvas"
+                    aria-label="Set filters">
+                    <i class="oi" data-icon="tune" role="img" aria-hidden="true"/>
+                    <span t-if="search_tags or search_my or search_price or search_min_rating or search_slide_category"
+                        class="position-absolute top-0 start-100 translate-middle border border-light rounded-circle bg-danger p-1"
+                    />
+                </button>
             </div>
         </div>
     </div>
 </template>
 
 <template id="courses_search_tags">
-    <t t-if="search_my">
-          <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-          <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
-          My Courses
-          <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), search=search_term, prevent_redirect=True)"
-             class="post_link cursor-pointer btn border-0 py-1">×</span>
-        </span>
+    <button t-if="search_my" type="button" class="post_link btn btn-sm border rounded-pill"
+        t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), my_filter='', search=search_term, slide_category=search_slide_category, prevent_redirect=True)">
+        <span class="visually-hidden"><t>Remove filter</t></span>
+        <t>My Courses</t><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+    </button>
+    <t t-foreach="['in_progress', 'not_started', 'completed']" t-as="status_key">
+        <t t-if="status_key in (search_my_filter or '').split(',')">
+            <t t-set="_new_status_filter" t-value="','.join([f for f in (search_my_filter or '').split(',') if f and f != status_key])"/>
+            <button type="button" class="post_link btn btn-sm border rounded-pill"
+                t-att-data-post="slide_query_url(my_filter=_new_status_filter, tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)">
+                <span class="visually-hidden"><t>Remove filter</t></span>
+                <t t-call="website_slides.courses_status_label"/><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+            </button>
+        </t>
     </t>
-    <t t-if="search_term">
-          <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-          <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
-          <t t-out="search_term"/>
-          <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), my=search_my, slide_category=search_slide_category, prevent_redirect=True)"
-                         class="post_link cursor-pointer btn border-0 py-1">×</span>
-        </span>
+    <t t-foreach="['free', 'paid']" t-as="price_key">
+        <t t-if="price_key in (search_price or '').split(',')">
+            <t t-set="_new_price_filter" t-value="','.join([f for f in (search_price or '').split(',') if f and f != price_key])"/>
+            <button type="button" class="post_link btn btn-sm border rounded-pill"
+                t-att-data-post="slide_query_url(price=_new_price_filter, tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)">
+                <span class="visually-hidden"><t>Remove filter</t></span>
+                <t t-if="price_key == 'free'">Free</t><t t-else="">Paid</t><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+            </button>
+        </t>
     </t>
-    <t t-foreach="search_tags" t-as="tag">
-        <span class="align-items-baseline border d-inline-flex ps-2 rounded mb-2">
-            <i class="oi me-2 text-muted" data-icon="label" role="img" aria-hidden="true"/>
-            <t t-out="tag.display_name"/>
-            <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
-                         class="post_link cursor-pointer btn border-0 py-1">×</span>
-        </span>
-    </t>
+    <button t-if="search_min_rating" type="button" class="post_link btn btn-sm border rounded-pill"
+        t-att-data-post="slide_query_url(min_rating='', tag=slugify_tags(search_tags.ids), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)">
+        <span class="visually-hidden"><t>Remove filter</t></span>
+        <i class="oi oi-filled text-warning me-1" data-icon="star" role="img" aria-hidden="true"/><t t-out="'%.1f' % search_min_rating"/> <t>&amp; up</t><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+    </button>
+    <button t-if="search_term" type="button" class="post_link btn btn-sm border rounded-pill text-break"
+        t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids), my=search_my, slide_category=search_slide_category, prevent_redirect=True)">
+        <span class="visually-hidden"><t>Remove filter</t></span>
+        <i class="oi me-1" data-icon="search" role="img" aria-hidden="true"/><t t-out="search_term"/><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+    </button>
+    <button t-foreach="search_tags" t-as="tag" type="button" class="post_link btn btn-sm border rounded-pill text-break"
+        t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)">
+        <span class="visually-hidden"><t>Remove filter</t></span>
+        <t t-out="tag.display_name"/><i class="oi ms-1" data-icon="close" role="img" aria-hidden="true"/>
+    </button>
 </template>
 
 <template id="courses_search_results">
     <div class="o_wslides_home_main pb-5">
-        <h2 t-if="not search_term and not search_slide_category and not search_my and not search_tags and channels" class="h5 mb-3">All Courses</h2>
-        <t t-call="website_slides.courses_search_tags"/>
-        <div t-if="not channels and not search_term and not search_slide_category and not search_my and not search_tags" class="text-center">
+        <h2 t-if="not search_channel_filters and channels" class="h5-fs mb-3">All Courses</h2>
+        <div t-if="search_channel_filters" class="o_wslides_home_chips d-flex flex-wrap gap-2 mb-3">
+            <t t-call="website_slides.courses_search_tags"/>
+        </div>
+        <div t-if="not channels and not search_channel_filters" class="text-center">
             <p class="h3">No Course created yet.</p>
             <p groups="website_slides.group_website_slides_officer">Click on "New" in the top-right corner to write your first course.</p>
         </div>
@@ -291,7 +330,7 @@
             <div t-if="original_search" class="alert alert-warning mb-5">
                 No results found for '<span t-out="original_search"/>'. Showing results for '<span t-out="search_term"/>'.
             </div>
-            <div t-attf-class="row g-4 g-lg-3 g-xxl-4 #{'row-cols-1 row-cols-sm-2 row-cols-xl-4' if is_public_user else 'row-cols-1 row-cols-sm-2 row-cols-xl-3'}">
+            <div class="row g-4 g-lg-3 g-xxl-4 row-cols-1 row-cols-sm-2 row-cols-xl-3">
                 <t t-foreach="channels" t-as="channel">
                     <div class="d-flex">
                         <t t-call="website_slides.course_card"/>
@@ -299,10 +338,21 @@
                 </t>
             </div>
         </t>
-        <div class="d-flex justify-content-center" t-if="pager">
+        <div class="d-flex justify-content-center py-5 pb-4" t-if="pager">
             <t t-call="website.pager"/>
         </div>
     </div>
+</template>
+
+<!-- Kept empty: edited copies of courses_home still call them -->
+<template id="slides_home_user_profile_small"/>
+<template id="slides_home_user_achievements_small"/>
+<!-- The root div stays: until an update deletes them, the old toggle views insert into it -->
+<template id="slides_home_achievements_small">
+    <div class="o_wslides_home_aside"/>
+</template>
+<template id="slides_home_users_small">
+    <div class="o_wslides_home_aside"/>
 </template>
 
 <template id='courses_footer'>
@@ -311,51 +361,105 @@
     </section>
 </template>
 
-<template id='course_card' name="Course Card">
-    <div class="card w-100 h-100 text-decoration-none" t-att-data-publish="channel.website_published and 'on' or 'off'">
-        <t t-if="not channel.website_published" t-call="website.unpublished_badge"/>
-        <t t-set="channel_frontend_tags" t-value="channel.tag_ids.filtered(lambda tag: tag.color)"/>
-        <a t-attf-href="/slides/#{slug(channel)}" t-title="channel.name" tabindex="-1" aria-hidden="true">
-            <div t-field="channel.image_1920" t-options="{'widget': 'image', 'preview_image': 'image_512'}" class="o_wslides_background_image ratio ratio-16x9"/>
-        </a>
-        <t t-if="channel.partner_has_new_content" t-call="website_slides.course_card_information"/>
-        <div class="card-body">
-            <a t-attf-href="/slides/#{slug(channel)}" t-title="channel.name" class="o_line_clamp card-title h6" t-field="channel.name"/>
-            <div class="card-text d-flex flex-column flex-grow-1 mt-1">
-                <div class="o_line_clamp small" t-field="channel.description_short"/>
-                <div t-if="channel_frontend_tags" class="small o_line_clamp">
-                    <t t-foreach="channel_frontend_tags" t-as="tag">
-                        <t t-if="search_tags">
-                            <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, toggle_tag_id=tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
-                                t-attf-class="post_link cursor-pointer badge o_badge_clickable #{'o_color_'+str(tag.color) if tag in search_tags else 'o_wslides_channel_tag o_color_0'}" t-out="tag.name"/>
-                        </t>
-                        <t t-else="">
-                            <span t-att-data-post="slide_query_url(tag=slugify_tags(search_tags.ids, toggle_tag_id=tag.id), my=search_my, search=search_term, slide_category=search_slide_category, prevent_redirect=True)"
-                                t-attf-class="post_link cursor-pointer badge o_badge_clickable o_wslides_channel_tag #{'o_color_'+str(tag.color)}" t-out="tag.name"/>
-                        </t>
-                    </t>
+<template id="course_progress_bar" name="Course Progress Bar">
+    <div t-attf-class="o_wslides_course_progress progress #{_classes or ''} #{'rounded-0' if no_roundness else ''}">
+        <div t-attf-class="progress-bar #{_bar_classes or ''}" role="progressbar" t-att-aria-valuenow="channel.completion" aria-valuemin="0" aria-valuemax="100" t-attf-style="width:#{channel.completion}%;" aria-label="Progress bar"/>
+    </div>
+</template>
+
+<template id="course_progress_stats_label" name="Course Progress Stats Label">
+    <t t-set="time_left" t-value="channel.time_left"/>
+    <small t-attf-class="text-muted mb-0 #{is_homepage_card and 'ms-auto text-nowrap' or ''}">
+        <t t-if="channel.completion"><span class="o_wslides_progress_percentage" t-out="channel.completion"/>%<t t-if="time_left"> · <t t-out="time_left" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/> left</t></t><t t-else="">Not started yet</t>
+    </small>
+</template>
+
+<template id="course_card_rating" name="Course Card Rating">
+    <small class="d-flex align-items-center gap-1 mb-0 flex-shrink-0">
+        <i class="oi oi-filled text-warning" data-icon="star" role="img" aria-hidden="true"/>
+        <span class="visually-hidden"><t>Average Rating</t></span>
+        <span class="fw-medium" t-out="'%.1f' % channel.rating_avg_stars"/>
+    </small>
+</template>
+
+<template id="course_card_meta_row" name="Course Card Meta Row">
+    <div class="d-flex align-items-center justify-content-between gap-2 mt-auto w-100">
+        <t t-if="channel.rating_count">
+            <t t-call="website_slides.course_card_rating"/>
+        </t>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+            <t t-if="course_in_progress">
+                <t t-call="website_slides.course_progress_stats_label" is_homepage_card="True"/>
+            </t>
+            <t t-elif="channel.is_member and not channel.completed and not channel.completion">
+                <small class="text-muted text-nowrap mb-0">Not started yet</small>
+            </t>
+            <small t-elif="channel.completed" class="text-muted text-nowrap mb-0">
+                <i class="oi text-success me-1" data-icon="check_circle" role="img" aria-hidden="true"/><t>Completed</t>
+            </small>
+            <span t-if="not channel.is_member" class="o_wslides_course_card_price fw-bold mb-0">
+                <t t-if="channel.enroll == 'public'">Free</t>
+                <t t-elif="channel.enroll == 'invite'">On Invitation</t>
+            </span>
+        </div>
+    </div>
+</template>
+
+<template id="course_continue_card" name="Course Continue Card">
+    <div class="card w-100 rounded-4 border">
+        <div class="card-body d-flex align-items-center gap-3 p-2">
+            <a t-attf-href="/slides/#{slug(channel)}" class="o_wslides_continue_card_image position-relative flex-shrink-0 rounded overflow-hidden" tabindex="-1" aria-hidden="true">
+                <div t-field="channel.image_1920" class="ratio ratio-16x9"
+                    t-options="{'widget': 'image', 'preview_image': 'image_512', 'class': 'object-fit-cover'}"/>
+                <div t-if="channel.completion" class="position-absolute bottom-0 start-0 end-0">
+                    <t t-call="website_slides.course_progress_bar" no_roundness="True" _classes.f="bg-dark" _bar_classes.f="bg-info"/>
                 </div>
+            </a>
+            <div class="d-flex flex-column gap-1 flex-grow-1 min-w-0 pe-2">
+                <div class="d-flex align-items-center gap-1">
+                    <t t-if="not channel.website_published" t-call="website.unpublished_badge" badge_position="'static'" is_minimal_badge="True"/>
+                    <a t-attf-href="/slides/#{slug(channel)}" class="o_line_clamp h6 mb-0 min-w-0 text-decoration-none" t-field="channel.name"/>
+                </div>
+                <t t-call="website_slides.course_progress_stats_label"/>
             </div>
         </div>
-        <div t-attf-class="card-footer d-flex align-items-center #{'justify-content-between' if channel.total_time else 'justify-content-end'}">
-            <t t-if="channel.completion and not channel.completed">
-                <div class="d-flex align-items-center gap-2 flex-basis-50">
-                    <div class="progress flex-grow-1" style="height: 6px">
-                        <div class="progress-bar" role="progressbar" t-att-aria-valuenow="channel.completion" aria-valuemin="0" aria-valuemax="100" t-attf-style="width:#{channel.completion}%;" aria-label="Progress bar"/>
-                    </div>
-                    <small><t t-out="channel.completion"/>%</small>
-                </div>
-                <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-primary">Continue</a>
-            </t>
-            <t t-elif="channel.is_member and not channel.completion">
-                <small t-if="channel.total_time" t-out="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/>
-                <a t-attf-href="/slides/#{slug(channel)}" class="btn btn-sm btn-primary">Start now</a>
-            </t>
-            <span t-elif="channel.is_member and channel.completed" class="badge text-bg-success"><i class="oi" data-icon="check" role="img" aria-hidden="true"/> Completed</span>
-            <t t-else="">
-                <small t-if="channel.total_time" t-out="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/>
-                <small><t t-out="channel.total_slides"/> steps</small>
-            </t>
+    </div>
+</template>
+
+<template id="course_card_status_badge" name="Course Card Status Badge">
+    <span t-if="channel.is_member and channel.completion and not channel.completed" class="badge rounded bg-info position-absolute bottom-0 m-2 pe-none">
+        In progress
+    </span>
+</template>
+
+<template id='course_card' name="Course Card">
+    <t t-set="course_in_progress" t-value="channel.is_member and channel.completion and not channel.completed"/>
+    <div class="card w-100 h-100 rounded-4 text-decoration-none d-flex flex-column" t-att-data-publish="channel.website_published and 'on' or 'off'">
+        <div class="o_wslides_course_card_media position-relative m-2 mb-0">
+            <a t-attf-href="/slides/#{slug(channel)}" class="d-block" tabindex="-1" aria-hidden="true">
+                <div t-field="channel.image_1920" t-options="{'widget': 'image', 'preview_image': 'image_512', 'class': 'rounded'}" class="o_wslides_background_image ratio ratio-16x9"/>
+            </a>
+            <t t-call="website_slides.course_card_status_badge"/>
+            <t t-if="channel.partner_has_new_content" t-call="website_slides.course_card_information" _badge_classes.f="end-0 rounded bg-dark m-2"/>
+        </div>
+        <t t-if="not channel.website_published" t-call="website.unpublished_badge" badge_classes.f="align-self-start mx-3 mt-3"/>
+        <div class="card-body d-flex flex-column flex-grow-1">
+            <a t-attf-href="/slides/#{slug(channel)}" class="o_line_clamp card-title h6" t-field="channel.name"/>
+            <div class="d-flex gap-3 mb-2 small text-muted">
+                <span t-if="channel.total_time">
+                    <i class="oi" data-icon="schedule" role="img" aria-hidden="true"/>
+                    <t t-out="channel.total_time" t-options="{'widget': 'duration', 'unit': 'hour', 'round': 'minute', 'format': 'narrow'}"/>
+                </span>
+                <span>
+                    <i class="oi" data-icon="book" role="img" aria-hidden="true"/>
+                    <t t-if="channel.total_slides == 1">1 lesson</t>
+                    <t t-else=""><t t-out="channel.total_slides"/> lessons</t>
+                </span>
+            </div>
+            <div class="card-text d-flex flex-column flex-grow-1 mt-1">
+                <small class="o_line_clamp text-muted mb-3" t-field="channel.description_short" name="o_wslides_course_description"/>
+                <t t-call="website_slides.course_card_meta_row"/>
+            </div>
         </div>
     </div>
 </template>
@@ -367,118 +471,11 @@
 <template id="course_card_information_badge" inherit_id="website_slides.course_card_information"
     active="True" name='New Content Badge'>
     <xpath expr="//t[@id='course_card_information_content']" position="inside">
-        <span class="position-absolute pe-none top-0 badge bg-secondary mt-2 ms-2">New Content</span>
+        <!-- course page lesson cards keep the default -->
+        <span t-attf-class="position-absolute pe-none top-0 badge #{_badge_classes or 'bg-secondary mt-2 ms-2'}">New Content</span>
     </xpath>
 </template>
 
-<template id='slides_home_achievements_small' name="Users">
-    <div class="o_wslides_home_aside">
-    </div>
-</template>
-
-<template id="toggle_latest_achievements" inherit_id="website_slides.slides_home_achievements_small" active="True" name='Display Achievements'>
-    <xpath expr="//div[hasclass('o_wslides_home_aside')]" position="inside">
-        <div t-if="achievements">
-            <h2 class="h6 mb-3">Latest achievements</h2>
-            <div class="d-flex flex-column gap-3">
-                <t t-foreach="achievements" t-as="achievement">
-                    <t t-call="website_slides.achievement_card"/>
-                </t>
-            </div>
-        </div>
-    </xpath>
-</template>
-
-<template id='achievement_card' name="Achivement Card">
-    <div class="d-flex gap-2">
-        <t t-call="website_slides.slides_misc_user_image" user="achievement.user_id"/>
-        <div>
-            <div class="lh-1" t-out="achievement.user_id.name"/>
-            <small class="text-muted" t-out="achievement.badge_id.name"/>
-        </div>
-    </div>
-</template>
-
-<template id='slides_home_users_small' name="Users">
-    <div class="o_wslides_home_aside">
-    </div>
-</template>
-
-<template id="toggle_leaderboard" inherit_id="website_slides.slides_home_users_small" active="True" name='Display Leaderboard'>
-    <xpath expr="//div[hasclass('o_wslides_home_aside')]" position="inside">
-        <div t-if="not is_public_user" class="d-flex justify-content-between">
-            <h2 class="h6 mb-3">Leaderboard</h2>
-            <a t-if="users" href="/profile/users">View all</a>
-        </div>
-        <t t-if="users">
-            <div class="d-flex flex-column gap-3">
-                <t t-foreach="users" t-as="user">
-                    <t t-call="website_slides.user_quickkarma_card"/>
-                </t>
-            </div>
-        </t>
-        <t t-else=""><p class="text-muted">No leaderboard currently :(</p></t>
-    </xpath>
-</template>
-
-<template id='user_quickkarma_card' name="User QuickKarma Card">
-    <div class="d-flex align-items-start gap-2">
-        <t t-call="website_slides.slides_misc_user_image"/>
-        <div class="flex-grow-1">
-            <div class="lh-1" t-out="user.name"/>
-            <div class="d-flex align-items-center">
-                <small class="text-muted" t-out="user.rank_id.name"/>
-            </div>
-        </div>
-        <div class="small">
-            <span class="badge bg-light"><t t-out="user.karma"/> xp</span>
-        </div>
-    </div>
-</template>
-
-<template id='slides_home_user_profile_small' name="User Profile">
-    <div class="position-relative d-flex justify-content-between gap-3 mb-4">
-        <div class="d-flex gap-2">
-            <t t-call="website_slides.slides_misc_user_image"
-                img_class.f="o_wslides_user_avatar rounded-circle"/>
-            <div class="lh-1">
-                <h6 t-out="user.name" class="mb-0"/>
-                <span class="text-muted"><t t-out="user.karma"/>XP</span>
-            </div>
-        </div>
-        <a class="stretched-link" t-att-href="'/profile/user/%s' % user.id">View</a>
-    </div>
-    <div class="o_wslides_home_aside">
-        <t t-set="next_rank_id" t-value="user._get_next_rank()"/>
-        <div t-if="next_rank_id">
-            <t t-call="website_profile.profile_next_rank_card"/>
-            <div t-field="next_rank_id.description_motivational" class="mt-3 rounded p-3 bg-100"/>
-        </div>
-        <div t-else="" class="mt-3">Congratulations, you have reached the last rank!</div>
-    </div>
-</template>
-
-<template id='slides_home_user_achievements_small' name="User Achievements">
-    <div class="o_wslides_home_aside flex-grow-1">
-        <div class="d-flex justify-content-between">
-            <h2 class="h6 mb-3">Badges</h2>
-            <a href="/profile/ranks_badges?badge_category=slides">View all</a>
-        </div>
-        <t t-foreach="challenges" t-as="challenge">
-            <t t-set="challenge_done" t-value="challenge in challenges_done if challenges_done else False"/>
-            <div t-attf-class="d-flex #{'opacity-50' if challenge_done else ''}">
-                <div t-if="challenge.reward_id.image_1920" class="flex-shrink-0" t-field="challenge.reward_id.image_1920"
-                    t-options="{'widget': 'image', 'preview_image': 'image_128', 'class': 'me-2', 'style': 'max-height: 36px'}"/>
-                <img t-else="" t-attf-src="'/website_profile/static/src/img/badge_%s.svg' % (challenge.reward_id.level)" t-att-alt="challenge.reward_id.name" style="max-height: 36px" class="flex-shrink-0 me-2"/>
-                <div class="flex-grow-1">
-                    <div class="lh-1" t-out="challenge.reward_id.name"/>
-                    <small class="text-muted" t-out="challenge.reward_id.description"/>
-                </div>
-                <i t-if="challenge_done" class="oi text-success" data-icon="check" aria-label="Done" title="Done" role="img"/>
-            </div>
-        </t>
-    </div>
-</template>
 
 <template id='slides_misc_user_image' name="User Avatar">
     <img t-attf-class="o_avatar {{img_class or 'rounded-circle'}}"

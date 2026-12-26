@@ -8,12 +8,7 @@ export class SlideTogglePreview extends Interaction {
     dynamicContent = {
         _root: {
             "t-on-click.prevent": this.toggleSlidePreview,
-            "t-att-class": () => ({
-                "text-bg-success": this.isPreview,
-                "text-bg-light": !this.isPreview,
-                "badge-hide": !this.isPreview,
-                "border": !this.isPreview,
-            }),
+            "t-att-aria-checked": () => String(this.isPreview),
         },
     };
 
@@ -24,6 +19,7 @@ export class SlideTogglePreview extends Interaction {
     async toggleSlidePreview() {
         const isPreview = await this.waitFor(rpc('/slides/slide/toggle_is_preview', { slide_id: this.el.dataset.slideId }));
         this.isPreview = !!isPreview;
+        this.el.closest(".o_wslides_slides_list_slide")?.querySelector(".o_wslides_slides_list_preview")?.classList.toggle("d-none", !this.isPreview);
     }
 }
 
