@@ -54,6 +54,23 @@ class TestEventMenus(OnlineEventCase, HttpCase):
         self.assertIn("This is an intro", event_copy.introduction_menu_ids.view_id.inherit_children_ids[0].arch_db)
 
     @users('admin')
+    def test_menu_copy_edit_block(self):
+        """ Test that editing a block of a duplicated event does not change the
+        original event """
+        website = self.env.ref('base.default_website')
+        event = self.env['event.event'].create({'name': 'TestEvent', 'website_menu': True})
+        block = self.env['ir.ui.view'].create({
+            'arch_db': '<xpath expr="//div[@id=\'oe_structure_website_event_intro_2\']" position="replace"><p>Original</p></xpath>',
+            'inherit_id': event.introduction_menu_ids.view_id.id,
+            'key': 'website_event.intro-test-child',
+            'website_id': website.id,
+        })
+        block_copy = event.copy().introduction_menu_ids.view_id.inherit_children_ids
+        block_copy.with_context(website_id=website.id).save('<p>Duplicate</p>', xpath='//p')
+        self.assertIn('Duplicate', block_copy.arch_db)
+        self.assertIn('Original', block.arch_db)
+
+    @users('admin')
     def test_menu_deletion(self):
         """ Testing the complex case of this module's override of 'website.menu#unlink'.
 
