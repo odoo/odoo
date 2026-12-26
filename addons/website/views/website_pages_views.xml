@@ -42,6 +42,12 @@
     <field name="arch" type="xml">
         <form js_class="page_properties_dialog_form">
             <group class="mt-4">
+                <field invisible="not can_publish" string="Published" name="is_published" widget="boolean_toggle" readonly="publish_on"/>
+                <label invisible="not can_publish or is_published" for="publish_on" string="Publish on"/>
+                <div invisible="not can_publish or is_published" class="o_row">
+                    <field name="publish_on" widget="datetime"/>
+                    <button name="action_unschedule" type="object" invisible="not publish_on">Unschedule</button>
+                </div>
                 <label for="is_in_menu" string="In Menu"/>
                 <div class="o_row">
                     <field name="is_in_menu" widget="boolean_toggle"/>
@@ -49,12 +55,6 @@
                 </div>
                 <!-- is_homepage toggle auto-save is enabled to update the current homepage for assigning parent_id -->
                 <field name="is_homepage" string="Is Homepage" widget="boolean_toggle"/>
-                <field invisible="not can_publish" string="Published" name="is_published" widget="boolean_toggle" readonly="publish_on"/>
-                <label invisible="not can_publish or is_published" for="publish_on" string="Publish on"/>
-                <div invisible="not can_publish or is_published" class="o_row">
-                    <field name="publish_on" widget="datetime"/>
-                    <button name="action_unschedule" type="object" invisible="not publish_on">Unschedule</button>
-                </div>
             </group>
         </form>
     </field>
@@ -66,8 +66,9 @@
     <field name="model">website.page.properties</field>
     <field name="arch" type="xml">
         <xpath expr="//group/*" position="before"> <!-- Top -->
-            <field name="name" string="Page Title" placeholder="e.g. Home Page"/>
-            <label for="url" string="Page URL"/>
+            <separator string="Page"/>
+            <field name="name" string="Title" placeholder="e.g. Home Page"/>
+            <label for="url" string="URL"/>
             <div class="o_col">
                 <field name="url" widget="page_url"/>
                 <div class="my-4" invisible="url_in_website_default_lang == old_url">
@@ -84,25 +85,29 @@
                     </div>
                 </div>
             </div>
-        </xpath>
-        <field name="is_homepage" position="after">
             <label for="has_parent_page" invisible="is_homepage"/>
             <div class="d-flex" invisible="is_homepage">
                 <field name="has_parent_page" class="w-25" widget="boolean_toggle"/>
                 <label for="parent_id" string="/" invisible="not has_parent_page"/>
                 <field name="parent_id" widget="many2one" invisible="not has_parent_page" required="has_parent_page and not is_homepage"/>
             </div>
-        </field>
-        <xpath expr="//group/*[last()]" position="after"> <!-- Bottom -->
+            <separator string="Publication"/>
+        </xpath>
+        <label for="is_in_menu" position="before">
+            <field name="visibility"/>
+            <field name="visibility_password_display" invisible="visibility != 'password'" required="visibility == 'password'" password="True" string="Password"/>
+            <field name="group_ids" invisible="visibility != 'restricted_group'" string="Authorized Groups" widget="many2many_tags"/>
+            <separator string="After Publication"/>
+        </label>
+        <field name="is_homepage" position="after">
             <label for="website_indexed" string="Indexed"/>
             <div class="o_row">
                 <field name="website_indexed" widget="boolean_toggle" help="Hide this page from search results"/>
                 <span invisible="website_indexed">Won't appear in search engine results</span>
             </div>
-
-            <field name="visibility"/>
-            <field name="visibility_password_display" invisible="visibility != 'password'" required="visibility == 'password'" password="True" string="Password"/>
-            <field name="group_ids" invisible="visibility != 'restricted_group'" string="Authorized Groups" widget="many2many_tags"/>
+        </field>
+        <xpath expr="//group/*[last()]" position="after"> <!-- Bottom -->
+            <separator string="Advanced Settings"/>
             <field name="is_new_page_template" string="Is a Template" widget="boolean_toggle"/>
         </xpath>
     </field>

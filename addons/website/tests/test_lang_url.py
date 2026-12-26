@@ -362,9 +362,13 @@ class TestTranslateUrl(TestLangUrl):
         page = self.env['website.page'].search([('url', '=', '/contactus')])
         page_name_fr = '/contactus-fr'
         page.with_context(lang='fr_FR').url = page_name_fr
+        page.publish_on = '2020-01-01 00:00:00'
         self.website.default_lang_id = self.lang_fr
         self.start_tour(self.env['website'].get_client_action_url('/contactus'), 'set_homepage_property_of_a_page', login='admin')
+        self.assertFalse(self.website.homepage_url)
+        self.env.ref('website.ir_cron_publish_scheduled_pages').method_direct_trigger()
         self.assertEqual(self.website.homepage_url, page_name_fr)
+        self.assertFalse(page.future_homepage_website_id)
         self.start_tour(self.env['website'].get_client_action_url('/contactus'), 'set_homepage_property_of_a_page', login='admin')
         self.assertEqual(self.website.homepage_url, False)
 
