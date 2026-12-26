@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server saas~19.4\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-06-30 00:51+0000\n"
-"PO-Revision-Date: 2026-12-15 13:19+0000\n"
+"PO-Revision-Date: 2026-12-20 11:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-s19-4/"
 "populate/es/>\n"
@@ -35,7 +35,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "'%(groupby)s' isn't a valid field for model '%(comodel_name)s'."
-msgstr ""
+msgstr "«%(groupby)s» no es un campo válido para el modelo «%(comodel_name)s»."
 
 #. module: populate
 #. odoo-python
@@ -48,6 +48,8 @@ msgstr ""
 #: code:addons/populate/models/session.py:0
 msgid "A created session should have jobs associated from a blueprint."
 msgstr ""
+"Una sesión creada debe tener trabajos asociados a partir de una plantilla "
+"(blueprint)."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_unique_ref_per_session
@@ -75,7 +77,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__blueprint_id
 #: model:ir.model.fields,field_description:populate.field_populate_session__blueprint_id
 msgid "Blueprint"
-msgstr ""
+msgstr "Plantilla (blueprint)"
 
 #. module: populate
 #. odoo-python
@@ -98,7 +100,7 @@ msgstr ""
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__name
 msgid "Blueprint Name"
-msgstr ""
+msgstr "Nombre de la plantilla"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_blueprint__inherit_id
@@ -106,17 +108,19 @@ msgid ""
 "Blueprint to inherit from. Use XPath expressions in definition_xml to modify"
 " the parent."
 msgstr ""
+"Plantilla de la que heredar. Usa expresiones XPath en definition_xml para "
+"modificar el elemento principal."
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__parallel
 msgid "Can the job be executed in parallel?"
-msgstr ""
+msgstr "¿Puede ejecutarse el trabajo en paralelo?"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot grab the advisory lock on the session %s."
-msgstr ""
+msgstr "No se puede obtener el bloqueo de asesoramiento en la sesión %s."
 
 #. module: populate
 #. odoo-python
@@ -125,12 +129,14 @@ msgid ""
 "Cannot have both a distribution and weighted values. Please provide either "
 "'distribution' or 'values' with weights, but not both."
 msgstr ""
+"No puedes indicar a la vez una distribución y valores ponderados. Indica «"
+"distribution» o «values» con pesos, pero no ambos."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/generator.py:0
 msgid "Cannot have repeated entries in `values`."
-msgstr ""
+msgstr "No puede haber entradas repetidas en `values`."
 
 #. module: populate
 #. odoo-python
@@ -144,7 +150,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Cannot run a parallel session during tests."
-msgstr ""
+msgstr "No se puede ejecutar una sesión en paralelo durante las pruebas."
 
 #. module: populate
 #. odoo-python
@@ -153,6 +159,8 @@ msgid ""
 "Cannot specify a null fraction for a required field. Field '%(field_name)s' "
 "is required and cannot have null values."
 msgstr ""
+"No puedes especificar una fracción nula para un campo obligatorio. El campo "
+"«%(field_name)s» es obligatorio y no puede tener valores nulos."
 
 #. module: populate
 #. odoo-python
@@ -161,11 +169,13 @@ msgid ""
 "Cannot specify a null fraction when using weighted values. The 'null_ratio' "
 "parameter is incompatible with custom weights."
 msgstr ""
+"No puedes especificar una fracción nula al usar valores ponderados. El "
+"parámetro «null_ratio» es incompatible con los pesos personalizados."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__child_ids
 msgid "Child"
-msgstr ""
+msgstr "Secundario"
 
 #. module: populate
 #. odoo-python
@@ -187,6 +197,8 @@ msgid ""
 "Could not generate a value because required dependencies are missing: "
 "%(missing_deps)s. Expected dependencies: %(expected_deps)s."
 msgstr ""
+"No se ha podido generar un valor porque faltan dependencias obligatorias: %"
+"(missing_deps)s. Dependencias esperadas: %(expected_deps)s."
 
 #. module: populate
 #. odoo-python
@@ -202,7 +214,7 @@ msgstr "Crear"
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_job_create_job_without_domain
 msgid "Create jobs cannot define a domain."
-msgstr ""
+msgstr "Los trabajos de creación no pueden definir un dominio."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__create_uid
@@ -221,17 +233,17 @@ msgstr "Creado el"
 #. module: populate
 #: model:ir.model,name:populate.model_populate_blueprint
 msgid "Data Population Blueprint"
-msgstr ""
+msgstr "Plantilla de población de datos"
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_job
 msgid "Data Population Job"
-msgstr ""
+msgstr "Trabajo de población de datos"
 
 #. module: populate
 #: model:ir.model,name:populate.model_populate_session
 msgid "Data Population Session"
-msgstr ""
+msgstr "Sesión de población de datos"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__display_name
@@ -250,6 +262,8 @@ msgstr "Dominio"
 #: model:ir.model.fields,help:populate.field_populate_job__domain
 msgid "Domain selecting target records for jobs that update existing records."
 msgstr ""
+"Dominio que selecciona los registros de destino para los trabajos que "
+"actualizan registros existentes."
 
 #. module: populate
 #: model:ir.model.constraint,message:populate.constraint_populate_blueprint_has_definition
@@ -282,7 +296,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Generator: '%s'"
-msgstr ""
+msgstr "Generador: «%s»"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__id
@@ -299,22 +313,26 @@ msgid ""
 "If `props` are provided, neither `count` or `allowed_types` or "
 "`possible_values` can be set."
 msgstr ""
+"Si indicas `props`, no puedes configurar `count`, `allowed_types` ni "
+"`possible_values`."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/binary.py:0
 msgid "Image dimensions must be positive integers, got %(width)sx%(height)s."
 msgstr ""
+"Las dimensiones de la imagen deben ser números enteros positivos; se ha "
+"obtenido %(width)sx%(height)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__inherit_id
 msgid "Inherited Blueprint"
-msgstr ""
+msgstr "Plantilla heredada"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__instructions
 msgid "Instructions"
-msgstr ""
+msgstr "Instrucciones"
 
 #. module: populate
 #. odoo-python
@@ -331,6 +349,8 @@ msgid ""
 "Invalid parameters: %(invalid_params)s. Only these parameters are allowed "
 "(besides method's arguments): %(allowed_params)s"
 msgstr ""
+"Parámetros no válidos: %(invalid_params)s. Solo se permiten estos parámetros "
+"(además de los argumentos del método): %(allowed_params)s"
 
 #. module: populate
 #. odoo-python
@@ -339,6 +359,8 @@ msgid ""
 "Invalid values %(invalid)s for selection field. Allowed values are: "
 "%(possible)s."
 msgstr ""
+"Valores no válidos %(invalid)s para el campo de selección. Los valores "
+"permitidos son: %(possible)s."
 
 #. module: populate
 #. odoo-python
@@ -351,30 +373,30 @@ msgstr ""
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__is_done
 msgid "Is Done"
-msgstr ""
+msgstr "Completado"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition
 msgid "JSON Definition"
-msgstr ""
+msgstr "Definición JSON"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__job_id
 #: model:ir.model.fields,field_description:populate.field_populate_session__job_ids
 msgid "Job"
-msgstr ""
+msgstr "Trabajo"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Job hierarchy cannot be recursive."
-msgstr ""
+msgstr "La jerarquía de trabajos no puede ser recursiva."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Jobs in the same hierarchy should share the same session."
-msgstr ""
+msgstr "Los trabajos de la misma jerarquía deben compartir la misma sesión."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__write_uid
@@ -402,6 +424,8 @@ msgid ""
 "Model '%(model_name)s' is not in the allowed models for reference field "
 "'%(field_name)s': %(model_names)s."
 msgstr ""
+"El modelo «%(model_name)s» no está entre los modelos permitidos para el "
+"campo de referencia «%(field_name)s»: %(model_names)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__model_name
@@ -422,36 +446,39 @@ msgstr ""
 msgid ""
 "Null fraction must be strictly between 0 and 1, got %(null_ratio)s instead."
 msgstr ""
+"La fracción nula debe estar estrictamente entre 0 y 1; en su lugar se ha "
+"obtenido %(null_ratio)s."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__worker_count
 msgid "Number of parallel workers that will run jobs at the same time"
 msgstr ""
+"Número de trabajadores en paralelo que ejecutarán trabajos al mismo tiempo"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parallel
 msgid "Parallel"
-msgstr ""
+msgstr "En paralelo"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parent_id
 msgid "Parent"
-msgstr "Padre"
+msgstr "Principal"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__parent_path
 msgid "Parent Path"
-msgstr "Ruta padre"
+msgstr "Ruta principal"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition_json
 msgid "Raw JSON Definition"
-msgstr ""
+msgstr "Definición JSON sin procesar"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_blueprint__definition_xml
 msgid "Raw XML Definition"
-msgstr ""
+msgstr "Definición XML sin procesar"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__res_id
@@ -461,19 +488,19 @@ msgstr "Registro"
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__record_count
 msgid "Record Count"
-msgstr ""
+msgstr "Recuento de registros"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__ref
 #: model:ir.model.fields,field_description:populate.field_populate_model_data__ref
 msgid "Ref"
-msgstr ""
+msgstr "Ref."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/job.py:0
 msgid "Ref: '%s'"
-msgstr ""
+msgstr "Ref.: «%s»"
 
 #. module: populate
 #: model:ir.model.fields,help:populate.field_populate_job__ref
@@ -488,18 +515,18 @@ msgstr ""
 #. module: populate
 #: model:ir.model,name:populate.model_populate_model_data
 msgid "Reference to Populated Records."
-msgstr ""
+msgstr "Referencia a registros poblados."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_session__scaling_factor
 msgid "Scaling Factor"
-msgstr ""
+msgstr "Factor de escalado"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__seed
 #: model:ir.model.fields,field_description:populate.field_populate_session__seed
 msgid "Seed"
-msgstr ""
+msgstr "Semilla"
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__session_id
@@ -511,13 +538,13 @@ msgstr "Sesión"
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "Session %(session_id)s is already running."
-msgstr ""
+msgstr "La sesión %(session_id)s ya está en ejecución."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/binary.py:0
 msgid "Size must be a positive integer, got %(size)s."
-msgstr ""
+msgstr "El tamaño debe ser un número entero positivo; se ha obtenido %(size)s."
 
 #. module: populate
 #. odoo-python
@@ -532,6 +559,8 @@ msgid ""
 "Step cannot be zero for the counter generator. Use `eval` with a static "
 "value instead."
 msgstr ""
+"El paso no puede ser cero para el generador de contador. Usa `eval` con un "
+"valor estático en su lugar."
 
 #. module: populate
 #. odoo-python
@@ -540,6 +569,8 @@ msgid ""
 "Subjobs cannot have subjobs themselves. Only one level of hierarchy is "
 "allowed."
 msgstr ""
+"Los subtrabajos no pueden tener subtrabajos a su vez. Solo se permite un "
+"nivel de jerarquía."
 
 #. module: populate
 #. odoo-python
@@ -556,6 +587,8 @@ msgid ""
 "The eval generator takes an expression directly instead of a lambda. Use 'x "
 "+ y' instead of 'lambda x, y: x + y'."
 msgstr ""
+"El generador eval toma una expresión directamente en lugar de una función "
+"lambda. Usa «x + y» en lugar de «lambda x, y: x + y»."
 
 #. module: populate
 #. odoo-python
@@ -570,18 +603,22 @@ msgid ""
 "The multiprocessing feature of the populate module has been disabled at the "
 "platform level."
 msgstr ""
+"La función de multiprocesamiento del módulo populate se ha deshabilitado a "
+"nivel de plataforma."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "The session %(session_id)s is already done. Create a new session."
-msgstr ""
+msgstr "La sesión %(session_id)s ya ha finalizado. Crea una sesión nueva."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "This Eval returns the same value, so it cannot be unique."
 msgstr ""
+"Esta evaluación (eval) devuelve siempre el mismo valor, por lo que no puede "
+"ser única."
 
 #. module: populate
 #: model:ir.model.fields,field_description:populate.field_populate_job__type
@@ -592,37 +629,37 @@ msgstr "Tipo"
 #. odoo-python
 #: code:addons/populate/generators/relation.py:0
 msgid "Unique cannot be used with the '%s' generator."
-msgstr ""
+msgstr "No puedes usar «unique» con el generador «%s»."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/scalar.py:0
 msgid "Unique cannot be used with the boolean generator."
-msgstr ""
+msgstr "No puedes usar «unique» con el generador booleano."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Unique cannot be used with the selection generator."
-msgstr ""
+msgstr "No puedes usar «unique» con el generador de selección."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/choice.py:0
 msgid "Values cannot be empty for the %s generator."
-msgstr ""
+msgstr "Los valores no pueden estar vacíos para el generador %s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Values cannot be empty for the cycle generator."
-msgstr ""
+msgstr "Los valores no pueden estar vacíos para el generador cíclico."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/generators/misc.py:0
 msgid "Weights cannot be provided for the cycle generator."
-msgstr ""
+msgstr "No puedes indicar pesos para el generador cíclico."
 
 #. module: populate
 #. odoo-python
@@ -630,6 +667,8 @@ msgstr ""
 msgid ""
 "When step is negative, end (%(end)s) must be less than start (%(start)s)."
 msgstr ""
+"Cuando el paso es negativo, el final (%(end)s) debe ser menor que el inicio "
+"(%(start)s)."
 
 #. module: populate
 #. odoo-python
@@ -637,17 +676,19 @@ msgstr ""
 msgid ""
 "When step is positive, end (%(end)s) must be greater than start (%(start)s)."
 msgstr ""
+"Cuando el paso es positivo, el final (%(end)s) debe ser mayor que el inicio "
+"(%(start)s)."
 
 #. module: populate
 #: model:ir.model.fields.selection,name:populate.selection__populate_job__type__write
 msgid "Write"
-msgstr ""
+msgstr "Escribir"
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/blueprint.py:0
 msgid "You cannot create recursive inherited blueprints."
-msgstr ""
+msgstr "No puedes crear plantillas heredadas recursivas."
 
 #. module: populate
 #. odoo-python
@@ -664,6 +705,8 @@ msgid ""
 "`possible_values` must be provided when `allowed_types` includes 'selection'"
 " or 'tags'. "
 msgstr ""
+"Debes indicar `possible_values` cuando `allowed_types` incluya «selection» o "
+"«tags». "
 
 #. module: populate
 #. odoo-python
@@ -672,9 +715,11 @@ msgid ""
 "`prop_type` expected to be in fields.Properties.ALLOWED_TYPES '%(allowed)s'."
 " Got %(actual)s instead."
 msgstr ""
+"Se esperaba que `prop_type` estuviera en fields.Properties.ALLOWED_TYPES «%"
+"(allowed)s». En su lugar se ha obtenido %(actual)s."
 
 #. module: populate
 #. odoo-python
 #: code:addons/populate/models/session.py:0
 msgid "in Job %s"
-msgstr ""
+msgstr "en el trabajo %s"
