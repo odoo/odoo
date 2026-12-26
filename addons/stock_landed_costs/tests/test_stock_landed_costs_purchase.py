@@ -74,6 +74,9 @@ class TestLandedCosts(TestStockLandedCostsCommon):
 
         self.landed_cost.categ_id.property_valuation = 'real_time'
 
+        # Standard cost product: part of the split, but without journal items
+        self.product_oven.categ_id = self.categ_real_time.copy({'property_cost_method': 'standard'})
+
         # Process incoming shipment
         income_ship = self._process_incoming_shipment()
         # Create landed costs
@@ -102,20 +105,12 @@ class TestLandedCosts(TestStockLandedCostsCommon):
         self.assertRecordValues(stock_landed_cost.account_move_id.line_ids, [
             {'name': 'equal split - Refrigerator', 'balance': 5},
             {'name': 'equal split - Refrigerator', 'balance': -5},
-            {'name': 'equal split - Microwave Oven', 'balance': 5},
-            {'name': 'equal split - Microwave Oven', 'balance': -5},
             {'name': 'split by quantity - Refrigerator', 'balance': 50},
             {'name': 'split by quantity - Refrigerator', 'balance': -50},
-            {'name': 'split by quantity - Microwave Oven', 'balance': 100},
-            {'name': 'split by quantity - Microwave Oven', 'balance': -100},
             {'name': 'split by weight - Refrigerator', 'balance': 50},
             {'name': 'split by weight - Refrigerator', 'balance': -50},
-            {'name': 'split by weight - Microwave Oven', 'balance': 200},
-            {'name': 'split by weight - Microwave Oven', 'balance': -200},
             {'name': 'split by volume - Refrigerator', 'balance': 5},
             {'name': 'split by volume - Refrigerator', 'balance': -5},
-            {'name': 'split by volume - Microwave Oven', 'balance': 15},
-            {'name': 'split by volume - Microwave Oven', 'balance': -15},
         ])
 
     def test_00_landed_costs_on_incoming_shipment_without_real_time(self):
