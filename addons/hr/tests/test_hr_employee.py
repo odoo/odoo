@@ -849,6 +849,21 @@ class TestHrEmployee(TestHrCommon):
             'Joe', 'Harrison', 'Miles', 'Chris', 'Joe'
         ])
 
+    def test_copy_cache_from_translated_field(self):
+        # a module may add a translated field to both models
+        for model in ('hr.employee', 'hr.employee.public'):
+            self.env['ir.model.fields'].create({
+                'model_id': self.env['ir.model']._get_id(model),
+                'name': 'x_motto',
+                'field_description': 'Motto',
+                'ttype': 'char',
+                'translate': True,
+            })
+        employee = self.env['hr.employee'].create({'name': 'Joe', 'x_motto': 'Carpe diem'})
+        user = new_test_user(self.env, login='employee_without_hr_rights', groups='base.group_user')
+        self.env.invalidate_all()
+        self.assertEqual(employee.with_user(user).x_motto, 'Carpe diem')
+
 @tagged('-at_install', 'post_install')
 class TestHrEmployeeLinks(HttpCase):
     def test_shared_private_link_permissions(self):
