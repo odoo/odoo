@@ -20,13 +20,14 @@ The module adds following features:
 
     Access to download the mandatory Certificate of Conformity delivered by Odoo SA (only for Odoo Enterprise users)
 """,
-    'depends': ['l10n_fr_account', 'point_of_sale'],
+    'depends': ['l10n_fr_pdp', 'pos_account_peppol'],
     'auto_install': True,
     'data': [
         'views/pos_views.xml',
         'views/account_sale_closure.xml',
         'views/pos_inalterability_menuitem.xml',
         'views/res_config_settings_views.xml',
+        'views/res_partner_views.xml',
         'report/pos_hash_integrity.xml',
         'data/account_sale_closure_cron.xml',
         'receipt/pos_order_receipt.xml',
