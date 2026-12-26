@@ -3,6 +3,7 @@ import { Component, proxy, signal } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { useSelfOrder } from "@pos_self_order/app/services/self_order_service";
 import { OrderWidget } from "@pos_self_order/app/components/order_widget/order_widget";
+import { FreeDeliveryWidget } from "@pos_self_order/app/components/free_delivery_widget/free_delivery_widget";
 import { PresetInfoPopup } from "@pos_self_order/app/components/preset_info_popup/preset_info_popup";
 import { useScrollShadow } from "../../utils/scroll_shadow_hook";
 import { CancelPopup } from "@pos_self_order/app/components/cancel_popup/cancel_popup";
@@ -16,10 +17,12 @@ import { ChooseComboPopup } from "@pos_self_order/app/components/choose_combo_po
 import { getOrderLineValues } from "@pos_self_order/app/services/card_utils";
 import { formatCurrency } from "@web/core/currency";
 import { deserializeDateTime } from "@web/core/l10n/dates";
+import { usePopover } from "@web/core/popover/popover_hook";
+import { Tooltip } from "@web/core/tooltip/tooltip";
 
 export class CartPage extends Component {
     static template = "pos_self_order.CartPage";
-    static components = { OrderWidget };
+    static components = { OrderWidget, FreeDeliveryWidget };
 
     scrollContainerRef = signal.ref();
 
@@ -34,16 +37,7 @@ export class CartPage extends Component {
         });
 
         this.scrollShadow = useScrollShadow(this.scrollContainerRef);
-        useLayoutEffect(
-            () => this.selfOrder.ensureDeliveryLine(),
-            () => {
-                const order = this.selfOrder.currentOrder;
-                const nonDeliveryTotal = order.lines
-                    .filter((l) => !l.isDeliveryLine && !l.isTipLine())
-                    .reduce((sum, l) => sum + (l.qty || 0) * (l.price_unit || 0), 0);
-                return [order.preset_id?.id, nonDeliveryTotal];
-            }
-        );
+        this.totalInfoPopover = usePopover(Tooltip, { position: "top" });
         useLayoutEffect(
             () => this.selfOrder.currentOrder.recomputeServiceFees(),
             () => {
@@ -132,12 +126,18 @@ export class CartPage extends Component {
         let lines = [];
         if (this.isCheckout) {
             const sourceLines = payAfter === "each" ? order.getOrderlines() : order.unsentLines;
-            lines = sourceLines.filter((line) => !line.combo_parent_id && !line.isTipLine());
+            lines = sourceLines.filter(
+                (line) => !line.combo_parent_id && !line.isTipLine() && !line.isDeliveryLine
+            );
         } else {
             lines = order
                 .getOrderlines()
                 .filter(
-                    (l) => order.uiState.lineChanges[l.uuid] && !l.combo_parent_id && !l.isTipLine()
+                    (l) =>
+                        order.uiState.lineChanges[l.uuid] &&
+                        !l.combo_parent_id &&
+                        !l.isTipLine() &&
+                        !l.isDeliveryLine
                 );
         }
         return lines;
@@ -676,6 +676,38 @@ export class CartPage extends Component {
             )?.custom_value
         );
     }
+
+    get totalInfoLines() {
+        const lines = [];
+        if (this.tipAmount) {
+            lines.push(
+                _t("Tips included: %(amount)s", {
+                    amount: this.selfOrder.formatMonetary(this.tipAmount),
+                })
+            );
+        }
+        const serviceFee = this.serviceFeePrice;
+        if (serviceFee) {
+            lines.push(
+                _t("Service fee: %(amount)s", {
+                    amount: this.selfOrder.formatMonetary(serviceFee),
+                })
+            );
+        }
+        return lines;
+    }
+
+    toggleTotalInfo(ev) {
+        if (this.totalInfoPopover.isOpen()) {
+            this.totalInfoPopover.close();
+        } else {
+            this.totalInfoPopover.open(ev.currentTarget, {
+                template: "pos_self_order.CartTotalInfo",
+                info: { lines: this.totalInfoLines },
+            });
+        }
+    }
+
     get displayTaxes() {
         return !this.selfOrder.isTaxesIncludedInPrice();
     }
