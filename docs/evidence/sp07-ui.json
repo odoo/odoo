@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6",
+  "scenarios": [
+    {
+      "key": "desktop-en",
+      "language": "en_US",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "passed": true,
+      "independent_appointment_and_financial_approval": true,
+      "fda_reviewed_and_closed": true,
+      "native_bill_and_registered_payment_preserved": true,
+      "pdf_sha256": "c898544418f79686698c6eb57b770ffa579a8aa8423b240e8fe01a632692643c",
+      "stored_pdf_bytes_downloaded": true,
+      "single_shipment_artifact": true
+    },
+    {
+      "key": "mobile-en",
+      "language": "en_US",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "independent_appointment_and_financial_approval": true,
+      "fda_reviewed_and_closed": true,
+      "native_bill_and_registered_payment_preserved": true,
+      "pdf_sha256": "44d55c836408807f229027bced527321f6e266c4540dedb615a7a892d968a680",
+      "stored_pdf_bytes_downloaded": true,
+      "single_shipment_artifact": true
+    },
+    {
+      "key": "desktop-ar",
+      "language": "ar_001",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "passed": true,
+      "independent_appointment_and_financial_approval": true,
+      "fda_reviewed_and_closed": true,
+      "native_bill_and_registered_payment_preserved": true,
+      "pdf_sha256": "01a9c86835d4dc759f9ea511733823a89de85f19c70d9b6a6fef2465ee057650",
+      "stored_pdf_bytes_downloaded": true,
+      "single_shipment_artifact": true
+    },
+    {
+      "key": "mobile-ar",
+      "language": "ar_001",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "passed": true,
+      "independent_appointment_and_financial_approval": true,
+      "fda_reviewed_and_closed": true,
+      "native_bill_and_registered_payment_preserved": true,
+      "pdf_sha256": "230af2efeb264d869fa73d6fac7e04fc8d731184c169257e959b38ca281f8581",
+      "stored_pdf_bytes_downloaded": true,
+      "single_shipment_artifact": true
+    }
+  ],
+  "page_errors": [],
+  "scope": "Actual EN/AR desktop/mobile native forms, independent appointment/PDA/FDA approval, accounting review/close and original QWeb PDF download. Draft quote/claim and native bill/payment references are API-prepared; native new-form saves are separate ORM Form tests. No bank execution, digital signature, Enterprise/Odoo.sh or owner acceptance.",
+  "custom_source_sha256": "4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6",
+  "cleanup": {
+    "synthetic_users_company_sources_archived": true,
+    "native_finance_seed_facts_retained": true,
+    "private_credentials_removed": true,
+    "native_counts_before_browser": {
+      "account.move": 8,
+      "account.move.line": 16,
+      "account.payment": 4,
+      "stock.picking": 0,
+      "stock.move": 0
+    },
+    "native_counts_after_browser": {
+      "account.move": 8,
+      "account.move.line": 16,
+      "account.payment": 4,
+      "stock.picking": 0,
+      "stock.move": 0
+    },
+    "no_browser_created_native_financial_or_stock_transactions": true
+  }
+}
