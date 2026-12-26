@@ -299,3 +299,146 @@ test("Deleted variant combination cannot be added", async () => {
     expect(alertProps.title).toBe("Variant does not exist");
     expect(order.lines).toHaveLength(0);
 });
+<<<<<<< 405503fbeb87fd102ecaf7e0d2ce7d3d22788e85
+||||||| 895b0be47d5fe305994b1ec62d709965ffa1560a
+
+const setupAndAssertExcludedValuesConfigurator = async (displayType, selector) => {
+    const store = await setupPosEnv();
+    const productTemplate = store.models["product.template"].get(51);
+    const ptal = store.models["product.template.attribute.line"].get(5);
+
+    store.models["product.attribute"].readMany([7, 10]).map((attribute) =>
+        attribute.update({
+            display_type: displayType,
+            create_variant: "dynamic",
+        })
+    );
+
+    productTemplate.update({
+        attribute_line_ids: [productTemplate.attribute_line_ids[0], ptal],
+    });
+
+    const [choco, vanilla, s, m] = store.models["product.template.attribute.value"]
+        .getAll()
+        .filter((c) => [5, 6, 8, 9].includes(c.id));
+
+    choco.update({ excluded_value_ids: [m] });
+    vanilla.update({ excluded_value_ids: [s] });
+    store.processProductAttributes();
+
+    await mountWithCleanup(ProductConfiguratorPopup, {
+        props: {
+            productTemplate: productTemplate,
+            getPayload: () => {},
+            close: () => {},
+        },
+    });
+
+    expect(`label[${selector}='Chocolate']`).toHaveClass("active");
+    expect(`label[${selector}='S']`).toHaveClass("active");
+    expect(".btn:contains('Add')").not.toHaveClass("disabled");
+
+    await contains(`label[${selector}='Vanilla']`).click();
+    expect(`label[${selector}='Vanilla']`).toHaveClass("active");
+    expect(".btn:contains('Add')").toHaveClass("disabled");
+    await contains(`label[${selector}='M']`).click();
+    expect(`label[${selector}='M']`).toHaveClass("active");
+    expect(".btn:contains('Add')").not.toHaveClass("disabled");
+
+    await contains(`label[${selector}='Chocolate']`).click();
+    expect(`label[${selector}='Chocolate']`).toHaveClass("active");
+    expect(".btn:contains('Add')").toHaveClass("disabled");
+};
+
+test("pills: excluded value remains selectable and resolves to a valid combination", async () => {
+    await setupAndAssertExcludedValuesConfigurator("pills", "name");
+});
+
+test("color: excluded value remains selectable and resolves to a valid combination", async () => {
+    await setupAndAssertExcludedValuesConfigurator("color", "title");
+});
+=======
+
+const setupAndAssertExcludedValuesConfigurator = async (displayType, selector) => {
+    const store = await setupPosEnv();
+    const productTemplate = store.models["product.template"].get(51);
+    const ptal = store.models["product.template.attribute.line"].get(5);
+
+    store.models["product.attribute"].readMany([7, 10]).map((attribute) =>
+        attribute.update({
+            display_type: displayType,
+            create_variant: "dynamic",
+        })
+    );
+
+    productTemplate.update({
+        attribute_line_ids: [productTemplate.attribute_line_ids[0], ptal],
+    });
+
+    const [choco, vanilla, s, m] = store.models["product.template.attribute.value"]
+        .getAll()
+        .filter((c) => [5, 6, 8, 9].includes(c.id));
+
+    choco.update({ excluded_value_ids: [m] });
+    vanilla.update({ excluded_value_ids: [s] });
+    store.processProductAttributes();
+
+    await mountWithCleanup(ProductConfiguratorPopup, {
+        props: {
+            productTemplate: productTemplate,
+            getPayload: () => {},
+            close: () => {},
+        },
+    });
+
+    expect(`label[${selector}='Chocolate']`).toHaveClass("active");
+    expect(`label[${selector}='S']`).toHaveClass("active");
+    expect(".btn:contains('Add')").not.toHaveClass("disabled");
+
+    await contains(`label[${selector}='Vanilla']`).click();
+    expect(`label[${selector}='Vanilla']`).toHaveClass("active");
+    expect(".btn:contains('Add')").toHaveClass("disabled");
+    await contains(`label[${selector}='M']`).click();
+    expect(`label[${selector}='M']`).toHaveClass("active");
+    expect(".btn:contains('Add')").not.toHaveClass("disabled");
+
+    await contains(`label[${selector}='Chocolate']`).click();
+    expect(`label[${selector}='Chocolate']`).toHaveClass("active");
+    expect(".btn:contains('Add')").toHaveClass("disabled");
+};
+
+test("pills: excluded value remains selectable and resolves to a valid combination", async () => {
+    await setupAndAssertExcludedValuesConfigurator("pills", "name");
+});
+
+test("color: excluded value remains selectable and resolves to a valid combination", async () => {
+    await setupAndAssertExcludedValuesConfigurator("color", "title");
+});
+
+test("Archived variant without the dynamic attribute does not block the combination", async () => {
+    const store = await setupPosEnv();
+    // "Leather Belt" with a "size" line (S/M) and a `dynamic` "Engraving" line. The
+    // "S" variant from before "Engraving" was added is archived, so is "M, Standard".
+    const productTemplate = store.models["product.template"].get(60);
+    productTemplate.update({
+        attribute_line_ids: store.models["product.template.attribute.line"].readMany([5, 6]),
+    });
+    store.models["product.product"].get(61).delete();
+    productTemplate._archived_combinations = [[8], [9, 10]];
+    store.addNewOrder();
+
+    await mountWithCleanup(ProductConfiguratorPopup, {
+        props: {
+            productTemplate: productTemplate,
+            getPayload: () => {},
+            close: () => {},
+        },
+    });
+    expect(".modal .alert-warning").toHaveCount(0);
+    expect(".modal-footer .btn-primary").not.toHaveClass("disabled");
+
+    await contains("input[id='7_9']").click(); // size "M"
+    expect(".modal .alert-warning").toHaveCount(1);
+    expect(".modal-footer .btn-primary").toHaveClass("disabled");
+});
+>>>>>>> ca4bb2e500fca956f51e244f72b8f51ec1dfcf74
