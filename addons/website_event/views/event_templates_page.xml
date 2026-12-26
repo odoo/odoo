@@ -35,12 +35,13 @@
                 <span>All Events</span>
             </a>
             <!-- Add Register additional CTA button, in addition to menus -->
-            <a t-if="is_rendering_cta"
-                t-att-href="'/event/%s/register' % (slug(event))"
-                t-attf-class="btn btn-primary ms-auto"
+            <button t-if="is_rendering_cta" type="button"
+                data-bs-toggle="modal"
+                t-attf-data-bs-target="#modal_{{'slot' if event.is_multi_slots else 'ticket'}}_registration"
+                class="btn btn-primary ms-auto"
                 title="Registration">
                 Registration
-            </a>
+            </button>
 
             <t t-call="website_event.navbar_dropdown"/>
         </div>

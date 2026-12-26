@@ -147,12 +147,7 @@
 <!-- Event - Registration -->
 <!-- cta_additional_classes {string} - classes applied to the main CTA   -->
 <template id="registration_template" name="Registration">
-    <a t-if="event_page and event.event_registrations_open" type="button"
-        t-attf-class="btn btn-primary {{cta_additional_classes}}"
-        t-att-href="'/event/%s/register' % (slug(event))">
-        Register
-    </a>
-    <button t-elif="event.event_registrations_open" type="button"
+    <button t-if="event.event_registrations_open" type="button"
         data-bs-toggle="modal" t-attf-class="btn btn-primary {{cta_additional_classes}}"
         t-attf-data-bs-target="#modal_{{'slot' if event.is_multi_slots else 'ticket'}}_registration">
         Register
