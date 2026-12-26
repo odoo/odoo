@@ -80,9 +80,7 @@ test("Thread description update", async () => {
     );
 });
 
-test.skip("Channel subscription is renewed when channel is added from invite", async () => {
-    const now = luxon.DateTime.now();
-    mockDate(`${now.year}-${now.month}-${now.day} ${now.hour}:${now.minute}:${now.second}`);
+test("Channel subscription is renewed when channel is added from invite", async () => {
     const pyEnv = await startServer();
     const [, channelId] = pyEnv["discuss.channel"].create([
         { name: "R&D" },
@@ -90,25 +88,35 @@ test.skip("Channel subscription is renewed when channel is added from invite", a
     ]);
     // Patch the date to consider those channels as already known by the server
     // when the client starts.
-    const later = now.plus({ seconds: 10 });
-    mockDate(
-        `${later.year}-${later.month}-${later.day} ${later.hour}:${later.minute}:${later.second}`
-    );
+    const later = luxon.DateTime.now().plus({ seconds: 10 });
+    mockDate(later.toUTC().toFormat("yyyy-MM-dd HH:mm:ss"));
     await start();
+<<<<<<< 70b25d83915d895dc2818372ab5cc6188b15b04a
     patch(BusPlugin.prototype, {
         forceUpdateChannels() {
             expect.step("update-channels");
             return super.forceUpdateChannels(...arguments);
+||||||| 42816fa84feaa6cfe1bd5f1cc29ce00be25b387a
+    mockService("bus_service", {
+        forceUpdateChannels() {
+            expect.step("update-channels");
+=======
+    mockService("bus_service", {
+        forceUpdateChannels({ fromId } = {}) {
+            expect.step(fromId ? "update-channels-joined" : "update-channels");
+>>>>>>> f0e11aa3dbaf10cdba49170f9dabada9e16b6f13
         },
     });
-    await openDiscuss();
+    await openDiscuss(MENU_ACTIVE_IDS.CHANNEL);
     await waitFor(".o-mail-MessagingMenuItem:count(1)");
     getService("mail.store").fetchStoreData("/discuss/channel/add_members", {
         channel_id: channelId,
         user_ids: [serverState.userId],
     });
     await waitFor(".o-mail-MessagingMenuItem:count(2)");
-    await expect.waitForSteps(["update-channels"]); // FIXME: sometimes 1 or 2 update-channels
+    await expect.waitForSteps(["update-channels", "update-channels-joined"], {
+        ignoreOrder: true,
+    });
 });
 
 test("Adding attachments", async () => {
