@@ -161,3 +161,36 @@ registerWebsitePreviewTour(
         },
     ]
 );
+
+registerWebsitePreviewTour(
+    "website_sale.product_page_image_background",
+    {
+        edition: true,
+    },
+    () => [
+        {
+            content: "Wait for the product page",
+            trigger: ":iframe #product_detail",
+        },
+        {
+            content: "Open the Style tab",
+            trigger: "button[data-name='customize']",
+            run: "click",
+        },
+        {
+            content: "Open the color picker of the product images background",
+            trigger: ".o_hb_row[data-label='Background'] .o_we_color_preview",
+            run: "click",
+        },
+        {
+            content: "Pick a theme color",
+            trigger: ".o_colorpicker_section button[data-color='o-color-1']",
+            run: "click",
+        },
+        {
+            content: "Check that the product images use the color",
+            trigger: ":iframe #product_detail[style*='--wsale-product-thumb-bg']",
+        },
+        ...clickOnSave(),
+    ]
+);

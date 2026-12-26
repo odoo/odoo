@@ -224,12 +224,14 @@
             action="'productPageRoundness'"
             applyTo="'#product_detail'"
         >
+            <t t-set="defaultLabel">Default</t>
             <t t-set="noneLabel"><em>None</em></t>
             <t t-set="smallLabel">Small</t>
             <t t-set="mediumLabel">Medium</t>
             <t t-set="bigLabel">Big</t>
 
             <t t-set="roundnessMap" t-value="[
+                {label: defaultLabel, saveValue: 'default', radius: 'var(--o-wsale-opt-border-radius, 0px)'},
                 {label: noneLabel, saveValue: 'none', radius: '0'},
                 {label: smallLabel, saveValue: 'small', radius: 'var(--border-radius-sm)'},
                 {label: mediumLabel, saveValue: 'medium', radius: 'var(--border-radius)'},
@@ -245,6 +247,17 @@
                 </BuilderSelectItem>
             </t>
         </BuilderSelect>
+    </BuilderRow>
+    <BuilderRow
+        label.translate="Background"
+        tooltip.translate="Background color behind product images"
+        t-if="this.domState.hasImages and !this.isActiveItem('opt_product_page_image_width_hide')"
+    >
+        <BuilderColorPicker
+            styleAction="'--wsale-product-thumb-bg'"
+            enabledTabs="['solid', 'custom']"
+            applyTo="'#product_detail'"
+        />
     </BuilderRow>
     <BuilderRow
         t-if="!this.isActiveItem('opt_product_page_image_width_hide')"
