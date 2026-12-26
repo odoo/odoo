@@ -27,7 +27,7 @@ export const productProps = {
     archived_combinations: t.array(),
     exclusions: t.object(),
     parent_product_tmpl_id: t.number().optional(),
-    price_info: t.string().optional(),
+    price_suffix: t.string().optional(),
     selectedComboItems: t.array(t.object({ name: t.string() })).optional(),
 };
 

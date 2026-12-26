@@ -390,7 +390,9 @@ class SaleOrderLine(models.Model):
             "product_tmpl_id": self.product_id.product_tmpl_id.id,
             # Its `unique` URL, which the browser caches
             "image_url": self.order_id.website_id.image_url(self.product_id, "image_128"),
-            "combination_info_variant": self.product_id._get_combination_info_variant(),
+            "price": self.product_id._get_default_price_info(
+                quantity=self.product_uom_qty, uom=self.product_uom_id
+            ).get("price", 0),
             "product_uom_qty": self.product_uom_qty,
         }
         if self.product_id._has_multiple_uoms():

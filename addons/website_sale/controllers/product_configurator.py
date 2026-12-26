@@ -153,8 +153,8 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
             basic_product_information["can_be_sold"] = not self.env.website._prevent_product_sale(
                 product_or_template, has_zero_price
             )
-            # Don't compute the strikethrough price if there's a custom price (i.e. if `price_info`
-            # is populated).
+            # Don't compute the strikethrough price if there's a custom price (i.e. if
+            # `price_suffix` is populated).
             strikethrough_price = (
                 self._get_strikethrough_price(
                     product_or_template.with_context(
@@ -165,7 +165,7 @@ class WebsiteSaleProductConfiguratorController(SaleProductConfiguratorController
                     basic_product_information["price"],
                     basic_product_information["pricelist_rule_id"],
                 )
-                if "price_info" not in basic_product_information
+                if "price_suffix" not in basic_product_information
                 else None
             )
             if strikethrough_price:

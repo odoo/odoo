@@ -19,7 +19,6 @@ async function startComparison() {
             image_url: "/web/static/img/placeholder.png",
             price: 10,
             currency_id: 1,
-            hide_price: false,
         }));
     });
     await startInteractions(`

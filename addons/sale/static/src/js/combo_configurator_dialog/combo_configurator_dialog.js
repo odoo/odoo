@@ -25,7 +25,7 @@ export class ComboConfiguratorDialog extends Component {
         company_id: t.number().optional(),
         pricelist_id: t.number().optional(),
         date: t.string(),
-        price_info: t.string().optional(),
+        price_suffix: t.string().optional(),
         edit: t.boolean().optional(),
         options: t
             .object({

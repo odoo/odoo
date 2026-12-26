@@ -21,7 +21,7 @@ export class OrderHistoryLine extends Component {
         uom_name: t.string().optional(),
         product_uom_qty: t.number(),
         // The price of the product, used to compute the price of the quantity to reorder.
-        combination_info_variant: t.object({ price: t.number() }),
+        price: t.number(),
         is_combo: t.boolean().optional(),
         combo_item_lines: t.array(comboItemLineType).optional(),
         // The combo items to add to the cart again.
