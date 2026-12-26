@@ -1,6 +1,7 @@
 <templates xml:space="preserve">
     <t t-name="html_editor.MobileToolbar">
-        <div t-ref="this.toolbarRef" class="o-toolbar-above-keyboard">
+        <div t-ref="this.toolbarRef" class="o-toolbar-above-keyboard"
+            t-on-pointerdown="this.onPointerDown">
             <Toolbar
                 state="this.props.state"
                 getSelection="this.props.getSelection"
