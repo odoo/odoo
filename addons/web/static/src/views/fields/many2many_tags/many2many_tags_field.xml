@@ -20,7 +20,7 @@
                     quickCreate="activeActions.create ? quickCreate : null"
                     context="props.context"
                     getDomain.bind="getDomain"
-                    isToMany="true"
+                    isToMany="!props.context.no_save_and_new"
                     nameCreateField="props.nameCreateField"
                     searchThreshold="props.searchThreshold"
                 >
