@@ -19,6 +19,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
     #   2: hasCannedResponses
     #       - fetch res_groups_users_rel
     #       - search_count mail_canned_response
+    #   [enterprise] search_count whatsapp_account (is_whatsapp_notify_user)
     #   16: store add odoobot and settings:
     #       - fetch res_partner (_read_format)
     #       - search res_users (_compute_im_status)

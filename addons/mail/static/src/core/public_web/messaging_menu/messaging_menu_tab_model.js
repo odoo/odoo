@@ -66,6 +66,9 @@ export class MessagingMenuTab extends Record {
                     filter_id_by_tab_id_by_record_type: {
                         [this.recordType]: { [this.id]: this.defaultFilter?.id ?? null },
                     },
+                    ...(this.hideWhenEmpty && {
+                        has_records_tab_ids_by_record_type: { [this.recordType]: [this.id] },
+                    }),
                 });
             },
             { immediate: true }
@@ -137,6 +140,13 @@ export class MessagingMenuTab extends Record {
     hidden = this.localStorage(false);
     hideWhenZeroCounter = false;
     /**
+     * Hide the tab while it has no record: none loaded, and none found by the server when
+     * the counters were initialized (`has_records`).
+     */
+    hideWhenEmpty = false;
+    /** Whether the server found records in this tab, only checked for `hideWhenEmpty` tabs. */
+    has_records = false;
+    /**
      * Whether this tab contains items that need the user's attention (unread messages,
      * needactions). Impacts both the badge color (red/gray) and whether the count
      * contributes to the global messaging menu counter.
@@ -193,9 +203,17 @@ export class MessagingMenuTab extends Record {
         return this.messages.map((m) => m.id);
     }
 
-    /** Whether `hidden`/`hideWhenZeroCounter` allow this tab to be shown. */
+    /** Whether `hidden`/`hideWhenZeroCounter`/`hideWhenEmpty` allow this tab to be shown. */
     get canBeShown() {
-        return !this.hidden && (!this.hideWhenZeroCounter || this.counter > 0);
+        return (
+            !this.hidden &&
+            (!this.hideWhenZeroCounter || this.counter > 0) &&
+            (!this.hideWhenEmpty || this.has_records || this.hasLoadedRecords)
+        );
+    }
+
+    get hasLoadedRecords() {
+        return this.messages.length > 0;
     }
 
     /** The filter selected by default when this tab is opened, if any. */

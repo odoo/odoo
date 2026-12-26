@@ -40,6 +40,7 @@ export class MessagingMenu extends Record {
     initializeCountersFetcher = this.computed(() =>
         this.store.makeCachedFetchData("/mail/messaging_menu/initialize_counters", () => {
             const filter_id_by_tab_id_by_record_type = {};
+            const has_records_tab_ids_by_record_type = {};
             for (const tab of this.allTabs) {
                 if (tab.hidden) {
                     continue;
@@ -47,8 +48,13 @@ export class MessagingMenu extends Record {
                 filter_id_by_tab_id_by_record_type[tab.recordType] ??= {};
                 filter_id_by_tab_id_by_record_type[tab.recordType][tab.id] =
                     tab.defaultFilter?.id ?? null;
+                if (tab.hideWhenEmpty) {
+                    (has_records_tab_ids_by_record_type[tab.recordType] ??= []).push(tab.id);
+                }
             }
-            return { filter_id_by_tab_id_by_record_type };
+            return Object.keys(has_records_tab_ids_by_record_type).length
+                ? { filter_id_by_tab_id_by_record_type, has_records_tab_ids_by_record_type }
+                : { filter_id_by_tab_id_by_record_type };
         })
     );
 

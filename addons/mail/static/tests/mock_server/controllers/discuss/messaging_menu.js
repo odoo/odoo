@@ -159,7 +159,24 @@ function _channel_has_needaction(env, channel) {
 registerStoreHandler(
     "/mail/messaging_menu/initialize_counters",
     function store_messaging_menu_initialize_counters(store, params) {
-        const { filter_id_by_tab_id_by_record_type = {} } = params;
+        const { filter_id_by_tab_id_by_record_type = {}, has_records_tab_ids_by_record_type = {} } =
+            params;
+        for (const [recordType, tabIds] of Object.entries(has_records_tab_ids_by_record_type)) {
+            for (const tab_id of tabIds) {
+                const domain = _get_menu_tab_full_domain(this.env, tab_id);
+                const hasRecords =
+                    recordType === "mail.message"
+                        ? this.env["mail.message"]._filter(domain).length > 0
+                        : this.env["discuss.channel"].search(
+                              _resolve_self_member_domain.call(this, domain)
+                          ).length > 0;
+                store.add_model_values(
+                    "MessagingMenuTab",
+                    { has_records: hasRecords },
+                    { id_data: { id: tab_id } }
+                );
+            }
+        }
         const filter_id_by_message_tab_id = filter_id_by_tab_id_by_record_type["mail.message"];
         if (filter_id_by_message_tab_id) {
             /** @type {import("mock_models").MailMessage} */
