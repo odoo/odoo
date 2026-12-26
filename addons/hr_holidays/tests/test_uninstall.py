@@ -10,6 +10,7 @@ from odoo.tests import TransactionCase, tagged
 class TestHrLeaveUninstall(TransactionCase):
     def test_unlink_model(self):
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Employee'
         })
         holiday = self.env['hr.leave'].create({

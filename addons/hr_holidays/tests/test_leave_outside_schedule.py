@@ -160,6 +160,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
             'attendance_ids': [(0, 0, {'dayofweek': str(d), 'duration_hours': 8.0}) for d in range(5)],
         })
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Duration Based Employee',
             'company_id': self.company.id,
             'resource_calendar_id': calendar.id,
@@ -178,6 +179,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
             'attendance_ids': [],
         })
         flexible_employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Fully Flexible Employee',
             'company_id': self.company.id,
             'resource_calendar_id': fully_flexible_calendar.id,
@@ -199,6 +201,7 @@ class TestLeaveOutsideSchedule(TestHrHolidaysCommon):
         """ A night shift running from 22:00 to 02:00 keeps its four hours across the
         midnight it crosses, in the timezone of the employee working it. """
         employee = self.env['hr.employee'].create({
+            'date_version': '2010-01-01',
             'name': 'Test Night Shift Employee',
             'company_id': self.company.id,
             'tz': 'Asia/Muscat',  # UTC + 4

@@ -13,7 +13,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 class TestHrWorkEntryType(TestHrHolidaysCommon):
 
     def test_count_as(self):
-        employee = self.env['hr.employee'].create({'name': 'Test Employee'})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'Test Employee'})
 
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Paid Time Off',
@@ -106,7 +106,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             └─────────────────┘             requested
           Valid allocation period              day
         """
-        employee = self.env['hr.employee'].create({'name': 'Test Employee'})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'Test Employee'})
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Test Leave',
             'code': 'Test Leave',
@@ -133,7 +133,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
 
     def test_valid_allocations_are_approved(self):
         """An allocation to approve does not make its type requestable"""
-        employee = self.env['hr.employee'].create({'name': 'Test Employee'})
+        employee = self.env['hr.employee'].create({'date_version': '2010-01-01', 'name': 'Test Employee'})
         work_entry_type = self.env['hr.work.entry.type'].create({
             'name': 'Accrued Leave',
             'code': 'Accrued Leave',
@@ -232,6 +232,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
             'unit_of_measure': 'hour',
         })
         utc_employee, tokyo_employee = self.env['hr.employee'].create([{
+            'date_version': '2010-01-01',
             'name': f'Employee {tz}',
             'tz': tz,
             'resource_calendar_id': self.company.resource_calendar_id.id,
@@ -400,7 +401,7 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         resource timezone to whatever the environment provides makes those two
         fall on different days depending on the machine running the test.
         """
-        values = {'name': name, 'company_id': self.company.id}
+        values = {'name': name, 'company_id': self.company.id, 'date_version': '2010-01-01'}
         if resource_calendar_id is not None:
             values['resource_calendar_id'] = resource_calendar_id
         employee = self.env['hr.employee'].create(values)

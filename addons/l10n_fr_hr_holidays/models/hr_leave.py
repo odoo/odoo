@@ -141,7 +141,12 @@ class HrLeave(models.Model):
                     while current <= holiday_date_to:
                         holidays_days_list.append(current)
                         current += relativedelta(days=1)
+                outside_leaves = leaves._get_leaves_outside_versions()
                 for leave in leaves:
+                    if leave in outside_leaves:
+                        # the days outside the versions of the employee count for nothing
+                        duration_by_leave_id[leave.id] = (0, 0)
+                        continue
                     # Extend the end date to next working day
                     date_start = leave.date_from
                     date_end = leave.date_to

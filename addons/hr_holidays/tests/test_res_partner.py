@@ -34,6 +34,7 @@ class TestPartner(TransactionCase):
             'partner_id': cls.partner.id,
         })
         cls.employees = cls.env['hr.employee'].create([{
+            'date_version': '2010-01-01',
             'user_id': user.id,
         } for user in cls.users])
         cls.work_entry_type = cls.env['hr.work.entry.type'].create({
