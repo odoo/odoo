@@ -85,14 +85,16 @@ class ProductPricelist(models.Model):
         - Have its `website_id` set to current website (specific pricelist).
         - Have no `website_id` set and should be `selectable` (generic pricelist)
           or should have a `code` (generic promotion).
-        - Have no `company_id` or a `company_id` matching its website one.
+        - Have no `company_id`, or the company of its website or one of its parents.
 
         Note: A pricelist without a website_id, not selectable and without a
               code is a backend pricelist.
         """
         return Domain([
             ("active", "=", True),
-            ("company_id", "in", [False, website.company_id.id]),
+            "|",
+            ("company_id", "=", False),
+            ("company_id", "parent_of", website.company_id.id),
             "|",
             ("website_id", "=", website.id),
             "&",

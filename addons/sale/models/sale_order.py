@@ -270,7 +270,6 @@ class SaleOrder(models.Model):
         precompute=True,
         check_company=True,  # Unrequired company
         tracking=1,
-        ui_domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]",
         help="If you change the pricelist, the prices of all order lines will be updated"
         " accordingly.",
     )
@@ -678,7 +677,11 @@ class SaleOrder(models.Model):
         for order in self:
             order.has_active_pricelist = bool(
                 self.env["product.pricelist"].search(
-                    [("company_id", "in", (False, order.company_id.id)), ("active", "=", True)],
+                    Domain("active", "=", True)
+                    & (
+                        Domain("company_id", "=", False)
+                        | Domain("company_id", "parent_of", order.company_id.id)
+                    ),
                     limit=1,
                 )
             )
