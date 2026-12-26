@@ -9,15 +9,12 @@ export function createNewSalesOrder() {
             run: async function ({ anchor, queryFirst }) {
                 // sale_management adds dropdown to the button if there are accessible templates
                 // we need this util to work out of the box without needing to care about templates
-                if (anchor.classList.contains("dropdown")) {
+                if (anchor.classList.contains("o-dropdown-caret")) {
                     anchor.click();
                     await new Promise((resolve) =>
                         requestAnimationFrame(() => setTimeout(resolve))
                     );
-                    const newQuotationButton = queryFirst(
-                        "div.o_popover:has(.o_sale_management_template) > button.o-dropdown-item:not(.o_sale_management_template)"
-                    );
-                    newQuotationButton?.click();
+                    queryFirst(".o_create_choice_new")?.click();
                 } else {
                     anchor.click();
                 }

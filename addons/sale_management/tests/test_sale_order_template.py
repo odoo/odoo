@@ -138,6 +138,26 @@ class TestSaleOrderTemplate(SaleManagementCommon):
         ):
             self.empty_order_template.with_user(self.sale_user).unlink()
 
+    def test_new_offers_the_quotation_templates_of_the_current_company(self):
+        templates = self.env["sale.order.template"].create([
+            {"name": "Current company", "company_id": self.company.id},
+            {"name": "Shared", "company_id": False},
+            {"name": "Other company", "company_id": self.other_company.id},
+            {"name": "Section", "company_id": self.company.id, "template_type": "section"},
+        ])
+        result = (
+            self.env["sale.order"]
+            .with_context(allowed_company_ids=[self.company.id, self.other_company.id])
+            .get_quotation_templates()
+        )
+        offered = [c for c in result["choices"] if c["key"] in templates.ids]
+        self.assertEqual([c["name"] for c in offered], ["Current company", "Shared"])
+        self.assertEqual(
+            offered[0]["context"], {"default_sale_order_template_id": templates[0].id},
+            "Picking a template creates a quotation from it",
+        )
+        self.assertTrue(offered[0]["can_edit"] and offered[0]["can_delete"])
+
     def test_quotation_template_keeps_section_qty_uom(self):
         """Section quantity and UoM should survive creating a quotation template from an order and
         applying it on a new order."""

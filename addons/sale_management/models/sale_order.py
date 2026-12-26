@@ -153,6 +153,25 @@ class SaleOrder(models.Model):
             context['default_sale_order_template_id'] = default_template_id
         return context
 
+    @api.model
+    def get_quotation_templates(self):
+        result = super().get_quotation_templates()
+        templates = self.env['sale.order.template'].search([
+            ('template_type', '=', 'quotation'),
+            ('company_id', 'in', [False, self.env.company.id]),
+        ])
+        is_manager = self.env.user.has_group('sales_team.group_sale_manager')
+        result['choices'] += [{
+            'key': template.id,
+            'name': template.name,
+            'context': {'default_sale_order_template_id': template.id},
+            'res_model': template._name,
+            'res_id': template.id,
+            'can_edit': is_manager,
+            'can_delete': is_manager,
+        } for template in templates]
+        return result
+
     # === TOOLING METHODS ===#
 
     def _prepare_template_order_values(self):

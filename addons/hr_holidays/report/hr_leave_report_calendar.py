@@ -125,6 +125,10 @@ class HrLeaveReportCalendar(models.Model):
     def get_unusual_days(self, date_from, date_to=None):
         return self.env.user.employee_id._get_unusual_days(date_from, date_to)
 
+    @api.model
+    def get_time_off_kinds(self):
+        return self.env['hr.leave'].get_time_off_kinds()
+
     @api.depends('leave_id.request_date_hour_from', 'leave_id.request_date_hour_to')
     @api.depends_context('uid', 'tz')
     def _compute_request_date_hours(self):

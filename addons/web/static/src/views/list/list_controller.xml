@@ -119,9 +119,19 @@
                 Discard
             </button>
         </t>
-        <button t-if="!this.env.inDialog and this.activeActions.create" type="button" class="btn btn-primary o_list_button_add" t-att-data-available-offline="this.isNewButtonAvailableOffline" data-hotkey="c" t-custom-click="this.onClickCreate" data-bounce-button="">
-            New
-        </button>
+        <t t-if="!this.env.inDialog and this.activeActions.create">
+            <CreateChoicesDropdown t-if="this.archInfo.createChoices"
+                resModel="this.props.resModel"
+                method="this.archInfo.createChoices"
+                context="this.props.context"
+                onCreate="(context, newWindow) => this.onClickCreate(null, newWindow)"
+                onReload="() => this.model.load()"
+                newButtonClasses="'btn btn-primary o_list_button_add'"
+                availableOffline="this.isNewButtonAvailableOffline"/>
+            <button t-if="!this.archInfo.createChoices" type="button" class="btn btn-primary o_list_button_add" t-att-data-available-offline="this.isNewButtonAvailableOffline" data-hotkey="c" t-custom-click="this.onClickCreate" data-bounce-button="">
+                New
+            </button>
+        </t>
     </t>
 
 </templates>

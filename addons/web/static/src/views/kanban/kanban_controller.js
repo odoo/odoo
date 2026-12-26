@@ -23,6 +23,7 @@ import { useExportRecords, useDeleteRecords } from "@web/views/view_hook";
 import { addFieldDependencies, extractFieldsFromArchInfo } from "@web/model/relational_model/utils";
 import { KanbanRenderer } from "./kanban_renderer";
 import { ProgressBarState, useProgressBar } from "./progress_bar_hook";
+import { CreateChoicesDropdown } from "@web/views/view_components/create_choices_dropdown";
 import { SelectionBox } from "@web/views/view_components/selection_box";
 
 import {
@@ -55,6 +56,7 @@ export class KanbanController extends Component {
         OfflineSearchBar,
         SearchBar,
         CogMenu,
+        CreateChoicesDropdown,
         SelectionBox,
     };
     static ProgressBarStateClass = ProgressBarState;
@@ -448,9 +450,7 @@ export class KanbanController extends Component {
                 additionalContext: root.context,
                 onClose: async ({ noReload } = {}) => {
                     if (!noReload) {
-                        await this.model.load();
-                        this.model.useSampleModel = false;
-                        render(this, true); // FIXME WOWL reactivity
+                        await this.reload();
                     }
                 },
                 newWindow,
@@ -459,6 +459,12 @@ export class KanbanController extends Component {
         } else {
             await this.props.createRecord(newWindow);
         }
+    }
+
+    async reload() {
+        await this.model.load();
+        this.model.useSampleModel = false;
+        render(this, true); // FIXME WOWL reactivity
     }
 
     get canCreate() {

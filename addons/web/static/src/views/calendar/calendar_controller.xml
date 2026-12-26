@@ -74,5 +74,15 @@
         </div>
     </t>
 
-    <t t-name="web.CalendarController.controlButtons"/>
+    <t t-name="web.CalendarController.controlButtons">
+        <CreateChoicesDropdown t-if="this.props.archInfo.createChoices and this.model.canCreate"
+            resModel="this.props.resModel"
+            method="this.props.archInfo.createChoices"
+            context="this.props.context"
+            getAdditionalContext.bind="this.getAdditionalContext"
+            onCreate.bind="this.createWithDefaults"
+            onReload="() => this.model.load()"
+            newButtonClasses="'btn btn-primary o_calendar_button_new'"
+            isDisabled="!this.model.isReady()"/>
+    </t>
 </templates>

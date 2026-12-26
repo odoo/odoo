@@ -2110,6 +2110,38 @@ class ProjectTask(models.Model):
             fields.extend(self._get_recurrence_fields() + ["recurrence_id", "recurring_task"])
         return fields
 
+    @api.model
+    def get_task_templates(self):
+        templates = self.browse()
+        domain = []
+        if project_id := self.env.context.get('default_project_id'):
+            domain = [
+                ('project_id', 'in', [project_id, False]),
+                ('is_template', '=', True),
+                ('parent_id', '=', False),
+            ]
+            templates = self.search(domain, order='project_id', limit=11)
+        is_manager = self.env.user.has_group('project.group_project_manager')
+        return {
+            'new_label': _("New Task"),
+            'choices': [{
+                'key': template.id,
+                'name': template.name,
+                'method': 'action_create_from_template',
+                'args': [[template.id]],
+                'res_model': self._name,
+                'res_id': template.id,
+                'can_edit': is_manager,
+                'can_delete': is_manager,
+            } for template in templates[:10]],
+            'view_more': len(templates) > 10 and {
+                'title': _("Tasks Templates"),
+                'domain': domain,
+                'context': {'list_view_ref': 'project.project_task_view_tree_base'},
+                'method': 'action_create_from_template',
+            },
+        }
+
     def action_create_from_template(self, values=None):
         self.ensure_one()
         values = values or {}

@@ -4251,6 +4251,30 @@ class TestBannerViews(ViewCase):
         )
 
 
+class TestCreateChoices(ViewCase):
+
+    def test_create_choices_on_every_view_type(self):
+        for arch in (
+            '<list create_choices="name_search"><field name="name"/></list>',
+            '<form create_choices="name_search"><field name="name"/></form>',
+            '<kanban create_choices="name_search"><templates><t t-name="card"><field name="name"/></t></templates></kanban>',
+            '<calendar create_choices="name_search" date_start="create_date"/>',
+        ):
+            with self.subTest(arch=arch):
+                view = self.View.create({'name': 'test view', 'model': 'res.partner', 'arch': arch})
+                arch = etree.fromstring(self.env['res.partner'].get_view(view.id)['arch'])
+                self.assertEqual(arch.get('create_choices'), 'name_search')
+
+    def test_create_choices_must_be_public_api_model_method(self):
+        for method in ('not_a_method', '_get_view', 'write'):
+            with self.subTest(method=method):
+                self.assertInvalid(
+                    f'<list create_choices="{method}"><field name="name"/></list>',
+                    f"Attribute create_choices must be the name of a public @api.model method of res.partner ({method})",
+                    model='res.partner',
+                )
+
+
 class TestHelpViews(ViewCase):
 
     def _create_view(self, arch, model='res.partner'):
