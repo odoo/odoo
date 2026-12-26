@@ -43,6 +43,7 @@
                 <field name="display_code" invisible="1"/>
             </group>
             <field name="recurrency" position="before">
+                <field name="calendar_id" invisible="1"/> <!-- needed to compute allowed_work_entry_type_ids -->
                 <field name="work_entry_type_id" widget="many2one_work_entry_type" placeholder="Work" domain="[('resource_calendar_selectable', '=', True), ('id', 'in', allowed_work_entry_type_ids)]"/>
             </field>
         </field>
