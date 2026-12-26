@@ -65,6 +65,11 @@ class AccountEdiXmlCii(models.AbstractModel):
             'seller_postal_address': self._check_required_fields(
                 vals['record']['company_id']['partner_id']['commercial_partner_id'], 'country_id'
             ),
+            # [BR-10]-An Invoice shall contain the Buyer postal address (BG-8).
+            # [BR-11]-The Buyer postal address shall contain a Buyer country code (BT-55).
+            'buyer_postal_address': self._check_required_fields(
+                vals['record']['partner_id'], 'country_id'
+            ),
             # [BR-CO-26]-In order for the buyer to automatically identify a supplier, the Seller identifier (BT-29),
             # the Seller legal registration identifier (BT-30) and/or the Seller VAT identifier (BT-31) shall be present.
             'seller_identifier': self._check_required_fields(
