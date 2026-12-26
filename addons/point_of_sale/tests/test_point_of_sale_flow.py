@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 from freezegun import freeze_time
+from lxml import html
 
 import odoo
 from odoo import fields
@@ -515,6 +516,43 @@ class TestPointOfSaleFlow(CommonPosTest):
             {'amount': -50.0, 'payment_method_id': self.cash_pm.id, 'is_change': True},
             {'amount': 500.0, 'payment_method_id': self.bank_pm.id, 'is_change': False},
         ])
+
+    def test_payment_changes_tracked_in_chatter(self):
+        order = self.create_pos_order(
+            [[self.ten_dollars_no_tax.product_variant_id]],
+            state='draft',
+        )
+
+        def _get_tracked_changes():
+            """ Values and labels of the last chatter entry tracking a change of `record`, as displayed. """
+            self.env.flush_all()
+            self.env.cr.precommit.run()  # tracking messages are only created when the cursor pre-commits
+            order.invalidate_recordset(['message_ids'])
+            message = order.message_ids.sorted('id')[-1]
+            return ' '.join(
+                text.strip().replace('\xa0', ' ')
+                for text in html.fromstring(message.body).itertext()
+                if text.strip()
+            )
+
+        order.write({'payment_ids': [
+            Command.create({'payment_method_id': self.cash_payment_method.id, 'amount': 4}),
+            Command.create({'payment_method_id': self.bank_payment_method.id, 'amount': 6}),
+        ]})
+        self.assertEqual(
+            _get_tracked_changes(),
+            'Payment changes: $ 0.00 → $ 4.00 (Cash) $ 0.00 → $ 6.00 (Bank)',
+        )
+
+        # The customer pays everything in cash instead:
+        # the PoS removes both payments and creates a new one for the whole amount.
+        order.write({'payment_ids': [Command.delete(payment.id) for payment in order.payment_ids] + [
+            Command.create({'payment_method_id': self.cash_payment_method.id, 'amount': 10}),
+        ]})
+        self.assertEqual(
+            _get_tracked_changes(),
+            'Payment changes: $ 4.00 → $ 10.00 (Cash) $ 6.00 → Removed (Bank)',
+        )
 
     def test_paid_order_resync_replays_payment_deletion(self):
         """Editing the payments of an already paid order and syncing it twice must
@@ -1325,11 +1363,13 @@ class TestPointOfSaleFlow(CommonPosTest):
         )
         order.lines[0].qty = 1
         order.lines[1].unlink()
-        logged_messages = order.message_ids.mapped('body')
+        order._track_finalize()
         self.assertTrue(order.is_edited)
-        self.assertEqual(len(logged_messages), 2)
-        self.assertIn(f'{self.twenty_dollars_no_tax.name}: Deleted line (quantity: 1.0)', logged_messages[0])
-        self.assertIn(f'{self.ten_dollars_no_tax.name}: Ordered quantity: 2.0 → 1', logged_messages[1])
+        self.assertEqual(len(order.message_ids), 1, "The changes made to the lines must be logged in a single entry")
+        edit_log = ' '.join(text.strip() for text in html.fromstring(order.message_ids.body).itertext() if text.strip())
+        self.assertIn('Ordered quantity:', edit_log)
+        self.assertIn(f'2.00 → 1.00 ({self.ten_dollars_no_tax.name})', edit_log)
+        self.assertIn(f'1.00 → Line removed ({self.twenty_dollars_no_tax.name})', edit_log)
 
     def test_cash_in_out_has_no_partner(self):
         """The cashier is not the counterpart of a cash move: it must not be set as

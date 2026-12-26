@@ -10,6 +10,12 @@ patch(PosStore.prototype, {
         this.employeeBuffer = [];
         await super.setup(...arguments);
         if (this.config.module_pos_hr) {
+            // Sent along every request made by the data service, so the backend
+            // always knows which employee is currently using the POS.
+            this.data.registerExecutionContext(() => {
+                const cashier = this.accessRight.loggedCashier;
+                return cashier?.id ? { current_cashier_id: cashier.id } : {};
+            });
             this.login = Boolean(odoo.from_backend) && !this.config.module_pos_hr;
             if (!this.accessRight.hasLoggedIn()) {
                 this.navigate("LoginScreen");
