@@ -119,8 +119,6 @@
         <t t-call="website.layout"
             additional_title="category.name"
             website_sale_sortable="website_sale_sortable">
-            <t t-set="grid_block_name">Grid</t>
-            <t t-set="product_block_name">Product</t>
 
             <!-- Qweb variable defining the class suffix for navbar items.
                  Change accordingly to the derired visual result (eg. `primary`, `dark`...)-->
@@ -395,7 +393,7 @@
                                         {{grid_md_allow_custom_cols and 'o_wsale_products_grid_table_md'}}
                                         {{website.shop_opt_products_design_classes}}"
                                     t-attf-style="--o-wsale-ppr: {{ppr}}; --o-wsale-ppg: {{ppg}}; --o-wsale-products-grid-gap: {{gap}};"
-                                    t-att-data-name="grid_block_name"
+                                    data-builder-name="grid"
                                     t-att-data-wsale-sortable="editable and (order or website.shop_default_sort) == 'website_sequence asc'"
                                 >
                                     <t t-foreach="products" t-as="product">
@@ -420,7 +418,7 @@
                                         />
                                         <div
                                             t-attf-class="oe_product {{col_class}} {{col_class_md}} {{col_class_lg}}"
-                                            t-att-data-name="product_block_name"
+                                            data-builder-name="product"
                                             t-att-data-product-template-id="product.id"
                                         >
                                             <div class="o_wsale_product_grid_wrapper position-relative h-100">

@@ -48,6 +48,7 @@ export class MassMailingBuilder extends Component {
             "CTABadgeOptionPlugin",
             "OperationPlugin",
             "LinkPlugin",
+            "SnippetNamePlugin",
         ];
         const massMailingPlugins = removePlugins(
             [
