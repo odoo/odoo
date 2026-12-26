@@ -4,16 +4,31 @@ import logging
 import re
 import urllib.parse
 
+from werkzeug.exceptions import HTTPException, NotFound
+
 from odoo import api, fields, models, _
 from odoo.fields import Domain
 from odoo.addons.website.tools import text_from_html
-from odoo.http import request
+from odoo.http import request, root
 from odoo.exceptions import AccessError
 from odoo.tools import escape_psql
 from odoo.tools.urls import urljoin as url_join
 from odoo.tools.json import scriptsafe as json_safe
 
 logger = logging.getLogger(__name__)
+
+
+def _is_served_path(path):
+    """ Return whether ``path`` is a route or a static file of this database. """
+    if root.get_static_file(path):
+        return True
+    try:
+        request.env['ir.http'].routing_map().bind('').match(path)
+    except NotFound:
+        return False
+    except HTTPException:  # e.g. a redirection to add a trailing slash
+        pass
+    return True
 
 
 class WebsiteSeoMetadata(models.AbstractModel):
@@ -90,12 +105,16 @@ class WebsiteSeoMetadata(models.AbstractModel):
         if self.website_meta_description:
             opengraph_meta['og:description'] = self.website_meta_description
             twitter_meta['twitter:description'] = self.website_meta_description
-        # 19.0: remove domain of absolute URL before odoo/odoo#228253
-        og_image = self.website_meta_og_img and urllib.parse.urlunsplit(
-            ["", "", *urllib.parse.urlsplit(self.website_meta_og_img)[2:]]
-        )
-        opengraph_meta['og:image'] = url_join(root_url, self.env['ir.http']._url_for(og_image or opengraph_meta['og:image']))
-        twitter_meta['twitter:image'] = url_join(root_url, self.env['ir.http']._url_for(og_image or twitter_meta['twitter:image']))
+        og_url = self.website_meta_og_img and urllib.parse.urlsplit(self.website_meta_og_img)
+        if og_url and og_url.netloc and not _is_served_path(og_url.path):
+            # a picture of another host (e.g. a CDN) keeps its URL: on the
+            # domain of the website, it would lead nowhere
+            opengraph_meta['og:image'] = twitter_meta['twitter:image'] = self.website_meta_og_img
+        else:
+            # 19.0: remove domain of absolute URL before odoo/odoo#228253
+            og_image = og_url and urllib.parse.urlunsplit(["", "", *og_url[2:]])
+            opengraph_meta['og:image'] = url_join(root_url, self.env['ir.http']._url_for(og_image or opengraph_meta['og:image']))
+            twitter_meta['twitter:image'] = url_join(root_url, self.env['ir.http']._url_for(og_image or twitter_meta['twitter:image']))
         return {
             'opengraph_meta': opengraph_meta,
             'twitter_meta': twitter_meta,
