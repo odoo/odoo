@@ -890,7 +890,10 @@ class SaleOrderLine(models.Model):
 
         if self.product_type == "combo":
             return 0  # The display price of a combo line should always be 0.
-        if self.combo_item_id:
+        if (
+            self.combo_item_id
+            and not self._get_linked_line().product_template_id.use_real_combo_item_price
+        ):
             return self._get_combo_item_display_price()
         return self._get_display_price_ignore_combo()
 
