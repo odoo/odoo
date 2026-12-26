@@ -44,6 +44,9 @@ class AccountChartTemplate(models.AbstractModel):
                 vals['cash']['default_account_id'] = 'chart_11'
             if 'bank' in vals:
                 vals['bank']['default_account_id'] = 'chart_12'
+            # Invoices and credit notes are issued in separate AT series, so they are numbered separately.
+            if 'sale' in vals:
+                vals['sale']['refund_sequence'] = True
         return vals
 
     @template('pt', 'account.account')
