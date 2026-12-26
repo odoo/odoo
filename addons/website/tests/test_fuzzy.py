@@ -319,3 +319,15 @@ class TestAutoComplete(TransactionCase):
         self.assertEqual(1, suggestions['results_count'], "Test data contains one exact match")
         suggestions = self._autocomplete("results no_match_1 no_match_2")
         self.assertEqual(0, suggestions['results_count'], "Test data contains no exact match")
+
+    def test_11_search_unknown_type(self):
+        """ Ensures a search type without any model finds nothing """
+        website = self.env.ref('base.default_website')
+        self.assertEqual((0, [], False), website._search_with_fuzzy("unknown", "many", 0, 5, "name asc", {}))
+
+    def test_12_no_unrelated_suggestion(self):
+        """ Ensures that neither unrelated words nor HTML code are suggested """
+        self._create_page("Page", '<p class="container">Page</p>', "/page-with-class")
+        search_details = self.website._search_get_details("pages", "name asc", {})
+        self.assertFalse(self.website._search_find_fuzzy_term(search_details, '"contaniner'))
+        self.assertFalse(self.website._search_find_fuzzy_term({}, "tennis", word_list=["things"]))
