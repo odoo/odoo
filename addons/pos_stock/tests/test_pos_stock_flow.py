@@ -1361,6 +1361,67 @@ class TestPosStockFlow(CommonPosStockTest):
         self.assertIn(mapped_expense, used_accounts)
         self.assertNotIn(default_expense, used_accounts)
 
+    def test_pickup_later_picking_validated_on_pickup_date(self):
+        """The cron validates pickup pickings on their pickup date, with the lot chosen in the POS.
+        A picking without its stock reserved waits for the warehouse.
+        """
+        self.env.company.stock_move_email_validation = True
+        self.pos_config_usd.write({
+            'ship_later': True,
+            'payment_method_ids': [(6, 0, self.cash_payment_method.ids)],
+        })
+        self.pos_config_usd.open_ui()
+        tracked_product = self.env['product.product'].create({
+            'name': 'Lot Product',
+            'is_storable': True,
+            'tracking': 'lot',
+            'available_in_pos': True,
+        })
+        lot = self.env['stock.lot'].create({'name': 'LOT1', 'product_id': tracked_product.id})
+        self.env['stock.quant']._update_available_quantity(
+            tracked_product, self.company_data['default_warehouse'].lot_stock_id, 1, lot_id=lot)
+        self.env['stock.quant']._update_available_quantity(
+            self.ten_dollars_no_tax.product_variant_id, self.company_data['default_warehouse'].lot_stock_id, 2)
+        out_of_stock_product = self.env['product.product'].create({
+            'name': 'Out of Stock Product',
+            'is_storable': True,
+            'available_in_pos': True,
+        })
+        today = fields.Date.today()
+        orders = self.env['pos.order']
+        for pickup_date, product, lot_names in (
+            (today, self.ten_dollars_no_tax.product_variant_id, []),
+            (today + relativedelta(days=1), self.ten_dollars_no_tax.product_variant_id, []),
+            (today, tracked_product, [lot.name]),
+            (today, out_of_stock_product, []),
+        ):
+            order, _refund = self.create_backend_pos_order({
+                'order_data': {
+                    'partner_id': self.partner.id,
+                    'shipping_date': pickup_date,
+                    'pickup_later': True,
+                },
+                'line_data': [{
+                    'product_id': product.id,
+                    'pack_lot_ids': [Command.create({'lot_name': name}) for name in lot_names],
+                }],
+                'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+            })
+            orders |= order
+        due_order, later_order, lot_order, no_stock_order = orders
+        # As the later step of a multi-step delivery, scheduled when the previous one is done
+        later_order.picking_ids.scheduled_date = fields.Datetime.now()
+
+        self.env['pos.order']._cron_process_pos_orders()
+        self.assertEqual(due_order.picking_ids.mapped('state'), ['done'])
+        self.assertIn('Expected pickup', due_order.order_receipt_generate_html())
+        # The customer collects it: no delivery confirmation.
+        self.assertFalse(due_order.picking_ids.message_ids.filtered(lambda m: m.subtype_id == self.env.ref('mail.mt_comment')))
+        self.assertEqual(later_order.picking_ids.mapped('state'), ['assigned'])
+        self.assertEqual(lot_order.picking_ids.mapped('state'), ['done'])
+        self.assertEqual(lot_order.picking_ids.move_line_ids.lot_id, lot)
+        self.assertEqual(no_stock_order.picking_ids.mapped('state'), ['confirmed'])
+
     def test_refund_ship_later_cancels_picking(self):
         self.pos_config_usd.write({
             'ship_later': True,

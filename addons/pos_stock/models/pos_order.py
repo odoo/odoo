@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class PosOrder(models.Model):
@@ -10,6 +11,7 @@ class PosOrder(models.Model):
     picking_type_id = fields.Many2one('stock.picking.type', related='session_id.config_id.picking_type_id', string="Operation Type", readonly=False)
     stock_reference_ids = fields.Many2many('stock.reference', 'stock_reference_pos_order_rel', 'pos_order_id', 'reference_id', string="Reference")
     shipping_date = fields.Date('Shipping Date')
+    pickup_later = fields.Boolean('Pick Up Later', copy=False, help="The customer collects the order in store on the shipping date.")
 
     @api.depends('picking_ids', 'picking_ids.state')
     def _compute_picking_count(self):
@@ -61,10 +63,44 @@ class PosOrder(models.Model):
             else:
                 return product._get_fifo_value(quantity) / quantity if quantity else 0
 
+    def _cron_process_pos_orders(self):
+        super()._cron_process_pos_orders()
+        self._validate_due_pickup_pickings()
+
+    @api.model
+    def _validate_due_pickup_pickings(self):
+        """The goods of a pickup order leave the stock on its pickup date."""
+        warning_type = self.env.ref('mail.mail_activity_data_warning', raise_if_not_found=False) or self.env['stock.picking']._default_activity_type()
+        pickings = self.env['stock.picking'].search([
+            ('pos_order_id.pickup_later', '=', True),
+            # fully reserved, otherwise the warehouse has to act
+            ('state', '=', 'assigned'),
+            ('move_ids', 'not any', [('state', 'not in', ('assigned', 'cancel'))]),
+            # already failed: left to the warehouse
+            ('activity_ids', 'not any', [('activity_type_id', '=', warning_type.id)]),
+        ]).filtered(lambda p:
+            # the order date, as the later steps of a multi-step delivery are scheduled when the previous one is done;
+            # due from midnight in the timezone of the order
+            p.pos_order_id.shipping_date <= fields.Date.context_today(p.with_context(tz=p.pos_order_id.user_id.tz))
+        )
+        for picking in pickings:
+            try:
+                with self.env.cr.savepoint():
+                    picking.move_ids.picked = True
+                    picking._action_done()
+            except UserError as e:
+                picking.activity_schedule(
+                    activity_type_id=warning_type.id, note=str(e),
+                    user_id=(picking.user_id or picking.pos_order_id.user_id).id,
+                )
+
     def process_saved_payments(self, order, existing_order):
         # update pickings
         if order.get('shipping_date'):
-            existing_order.write({'shipping_date': order.get('shipping_date')})
+            existing_order.write({
+                'shipping_date': order.get('shipping_date'),
+                'pickup_later': order.get('pickup_later', False),
+            })
             existing_order.picking_ids.filtered(lambda p: p.state not in ['done', 'cancel']).write({'scheduled_date': order.get('shipping_date')})
         super().process_saved_payments(order, existing_order)
 
