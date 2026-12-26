@@ -12,7 +12,6 @@ import logging
 import os
 import re
 import unicodedata
-from collections import defaultdict
 from collections.abc import Sequence
 
 import chardet
@@ -33,6 +32,8 @@ from odoo.tools.translate import _
 FIELDS_RECURSION_LIMIT = 3
 ERROR_PREVIEW_BYTES = 200
 DEFAULT_CHUNK_SIZE = 32768
+# bytes of uploaded files imported per batch, as in the import view
+DEFAULT_FILES_BATCH_MAX_SIZE = 10 * 1024 * 1024
 _logger = logging.getLogger(__name__)
 BOM_MAP = {
     'utf-16le': codecs.BOM_UTF16_LE,
@@ -164,11 +165,14 @@ class Base_ImportImport(models.TransientModel):
           choose import options for the different errors.
 
           - Get file data and fields to import into (see :meth:`_convert_import_data`).
-          - Parse date, float and binary data (see :meth:`_parse_import_data`).
+          - Parse date and float data (see :meth:`_parse_import_data`).
           - Handle multiple mapping -> concatenate char/text/many2many columns
             mapped on the same field (see :meth:`_handle_multi_mapping`).
           - Handle fallback values for boolean and selection fields, in case
             input data does not match any allowed values (see :meth:`_handle_fallback_values`).
+          - Keep the rows of the current batch (see :meth:`_get_batch_end`),
+            and fetch their binary data: URLs and uploaded files (see
+            :meth:`_parse_binary_data`).
           - Load data (see ir.model "load" method).
           - Rollback transaction if test mode or if encountered error.
           - Save mapping if any import is successful to ease later mapping suggestions.
@@ -1414,35 +1418,136 @@ class Base_ImportImport(models.TransientModel):
                 # We should be able to manage both case
                 index = import_fields.index(name)
                 self._parse_float_from_data(data, index, name, options)
-            elif field['type'] == 'binary' and field.get('attachment') and name in import_fields:
-                index = import_fields.index(name)
-
-                import requests  # noqa: PLC0415
-                with requests.Session() as session:
-                    session.stream = True
-
-                    can_import_urls = self.env.user._can_import_remote_urls()
-                    for num, line in enumerate(data):
-                        if re.match(config.get("import_url_regex"), line[index]):
-                            if not can_import_urls:
-                                raise ImportValidationError(
-                                    _("You can not import file via URL, check with your administrator or support for the reason."),
-                                    field=name, field_type=field['type']
-                                )
-                            line[index] = base64.b64encode(self._import_file_by_url(line[index], session, name, num)).decode()
-                        elif '.' in line[index]:
-                            # Detect if it's a filename
-                            pass
-                        else:
-                            try:
-                                base64.b64decode(line[index], validate=True)
-                            except ValueError:
-                                raise ImportValidationError(
-                                    _("Found invalid image data, images should be imported as either URLs or base64-encoded data."),
-                                    field=name, field_type=field['type']
-                                )
+            # binary fields are handled by _parse_binary_data, on the rows of the batch only
 
         return data
+
+    def _get_import_field_chain(self, field_path):
+        """ Return the fields traversed by an import field path such as
+        ``child_ids/image_1920``, or an empty list if the path does not end on a
+        field (e.g. ``child_ids/id``, a property or an unknown field).
+        Only one2many fields are followed, as ``load`` only creates their
+        sub-records: other paths (e.g. ``parent_id/image_1920``) give an empty
+        list too.
+        """
+        model = self.env[self.res_model]
+        chain = []
+        for name in field_path.split('/'):
+            if chain:
+                if chain[-1].type != 'one2many':
+                    return []
+                model = self.env[chain[-1].comodel_name]
+            field = model._fields.get(name)
+            if field is None:
+                return []
+            chain.append(field)
+        return chain
+
+    def _get_binary_columns(self, import_fields):
+        """ Return the indexes of the import fields that are binary fields
+        stored as attachments, i.e. the ones that can be imported from URLs or
+        from uploaded files. """
+        return [
+            index
+            for index, field_path in enumerate(import_fields)
+            if (chain := self._get_import_field_chain(field_path))
+            and chain[-1].type == 'binary' and chain[-1].attachment
+        ]
+
+    def _get_uploaded_files(self):
+        """ Return the files uploaded for this import (see the
+        ``/base_import/upload_files`` route): the cells of binary fields
+        holding their name are imported with their content. """
+        self.ensure_one()
+        return self.env['ir.attachment'].search([
+            ('res_model', '=', self._name),
+            ('res_id', '=', self.id),
+        ])
+
+    def _get_batch_end(self, import_fields, data, limit, uploaded_files, max_files_size):
+        """ Return the number of rows of ``data`` to import in this batch.
+
+        The batch takes whole records, like :meth:`~odoo.models.Model.load`:
+        the rows of one2many sub-records following a record belong to it. It
+        stops at the first record starting after ``limit`` rows, or before
+        the record that would make the uploaded files of the batch exceed
+        ``max_files_size`` bytes. It always takes at least one record.
+
+        :param dict uploaded_files: ``{name: attachment}``
+        """
+        fields_ = self.env[self.res_model]._fields
+        paths = [models.fix_import_export_id_paths(field_path) for field_path in import_fields]
+        o2m_columns = [
+            index for index, path in enumerate(paths)
+            if path[0] in fields_ and fields_[path[0]].type == 'one2many'
+        ]
+        other_columns = [index for index in range(len(paths)) if index not in o2m_columns]
+        file_columns = self._get_binary_columns(import_fields)
+
+        def is_sub_record_row(row):
+            # same as only_o2m_values in Model._extract_records
+            return any(row[index] for index in o2m_columns) and not any(row[index] for index in other_columns)
+
+        limit = limit or float('inf')
+        end = files_size = 0
+        while end < len(data) and end < limit:
+            record_end = end + 1
+            while record_end < len(data) and is_sub_record_row(data[record_end]):
+                record_end += 1
+            record_files_size = sum(
+                uploaded_files[row[index]].file_size
+                for row in data[end:record_end]
+                for index in file_columns
+                if isinstance(row[index], str) and row[index] in uploaded_files
+            )
+            if max_files_size and end and files_size + record_files_size > max_files_size:
+                break
+            files_size += record_files_size
+            end = record_end
+        return end
+
+    def _parse_binary_data(self, data, import_fields, uploaded_files):
+        """ Replace the values of binary fields stored as attachments by their
+        content: URLs are downloaded, the names of uploaded files are replaced
+        by these files, other values must be base64-encoded data.
+
+        :param dict uploaded_files: ``{name: attachment}``
+        """
+        binary_columns = self._get_binary_columns(import_fields)
+        if not binary_columns:
+            return
+
+        import requests  # noqa: PLC0415
+        with requests.Session() as session:
+            session.stream = True
+
+            can_import_urls = self.env.user._can_import_remote_urls()
+            for index in binary_columns:
+                name = import_fields[index]
+                for num, line in enumerate(data):
+                    value = line[index]
+                    if not value or not isinstance(value, str):
+                        continue
+                    if re.match(config.get("import_url_regex"), value):
+                        if not can_import_urls:
+                            raise ImportValidationError(
+                                _("You can not import file via URL, check with your administrator or support for the reason."),
+                                field=name, field_type='binary'
+                            )
+                        line[index] = base64.b64encode(self._import_file_by_url(value, session, name, num)).decode()
+                    elif value in uploaded_files:
+                        line[index] = uploaded_files[value].raw
+                    elif '.' in value:
+                        # name of a file that was not uploaded: import the record without it
+                        line[index] = ''
+                    else:
+                        try:
+                            base64.b64decode(value, validate=True)
+                        except ValueError:
+                            raise ImportValidationError(
+                                _("Found invalid image data, images should be imported as either URLs, uploaded files or base64-encoded data."),
+                                field=name, field_type='binary'
+                            )
 
     def _parse_date_from_data(self, data, index, name, field_type, options):
         dt = datetime.datetime
@@ -1569,25 +1674,40 @@ class Base_ImportImport(models.TransientModel):
             except ImportValidationError as error:
                 return {'messages': [error.__dict__]}
 
-            _logger.info('importing %d rows...', len(input_file_data))
-
-            binary_filenames = self._extract_binary_filenames(import_fields, input_file_data)
-
             import_fields, merged_data = self.with_context(import_options=options)._handle_multi_mapping(import_fields, input_file_data)
 
             if options.get('fallback_values'):
                 merged_data = self._handle_fallback_values(import_fields, merged_data, options['fallback_values'])
 
-            name_create_enabled_fields = options.pop('name_create_enabled_fields', {})
+            # only the rows of this batch are imported: only fetch their files
+            uploaded_files = self._get_uploaded_files()
+            # the newest file wins when several have the same name
+            files_by_name = {attachment.name: attachment for attachment in uploaded_files.sorted('id')}
             import_limit = options.pop('limit', None)
+            files_batch_max_size = options.get('files_batch_max_size', DEFAULT_FILES_BATCH_MAX_SIZE)
+            batch_end = self._get_batch_end(import_fields, merged_data, import_limit, files_by_name, files_batch_max_size)
+            batch_data = merged_data[:batch_end]
+            try:
+                self._parse_binary_data(batch_data, import_fields, files_by_name)
+            except ImportValidationError as error:
+                return {'messages': [error.__dict__]}
+
+            _logger.info('importing %d rows...', len(batch_data))
+
+            name_create_enabled_fields = options.pop('name_create_enabled_fields', {})
             model = self.env[self.res_model].with_context(
                 import_file=True,
                 name_create_enabled_fields=name_create_enabled_fields,
                 import_set_empty_fields=options.get('import_set_empty_fields', []),
                 import_skip_records=options.get('import_skip_records', []),
             )
-            import_result = model.load(import_fields, merged_data, limit=import_limit)
+            import_result = model.load(import_fields, batch_data)
             _logger.info('done importing data into model: %s', model._name)
+            # 0 when there is nothing left to import
+            import_result['nextrow'] = batch_end if batch_end < len(merged_data) else 0
+
+            if import_result['ids'] and not import_result['nextrow'] and not dryrun:
+                uploaded_files.unlink()
 
             import_savepoint.close(rollback=dryrun)
         finally:
@@ -1637,34 +1757,8 @@ class Base_ImportImport(models.TransientModel):
         # convert load's internal nextrow to the imported file's
         if import_result['nextrow']: # don't update if nextrow = 0 (= no nextrow)
             import_result['nextrow'] += skip
-        if binary_filenames:
-            import_result['binary_filenames'] = binary_filenames
 
         return import_result
-
-    def _extract_binary_filenames(self, import_fields, data, model=False, prefix='', binary_filenames=False):
-        model = model or self.res_model
-        binary_filenames = binary_filenames or defaultdict(list)
-        for name, field in self.env[model]._fields.items():
-            name = prefix + name
-            if any(name + '/' in import_field and name == import_field.split('/')[prefix.count('/')] for import_field in import_fields):
-                # Recursive call with the relational as new model and add the field name to the prefix
-                binary_filenames = self._extract_binary_filenames(import_fields, data, field.comodel_name, name + '/', binary_filenames)
-            elif field.type == 'binary' and field.attachment and name in import_fields:
-                index = import_fields.index(name)
-                for line in data:
-                    filename = None
-                    value = line[index]
-                    if isinstance(value, str):
-                        if re.match(config.get("import_url_regex"), value):
-                            pass
-                        elif '.' in value:
-                            # Detect if it's a filename
-                            filename = value
-                            line[index] = ''
-                        # else base64 nothing to do
-                    binary_filenames[name].append(filename)
-        return binary_filenames
 
     def _handle_multi_mapping(self, import_fields, input_file_data):
         """ This method handles multiple mapping on the same field.

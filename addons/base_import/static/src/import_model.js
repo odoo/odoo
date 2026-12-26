@@ -9,7 +9,6 @@ import { useService } from "@web/core/utils/hooks";
 import { pick } from "@web/core/utils/objects";
 import { session } from "@web/session";
 import { ImportBlockUI } from "./import_block_ui";
-import { BinaryFileManager } from "./binary_file_manager";
 
 const mainComponentRegistry = registry.category("main_components");
 
@@ -131,17 +130,20 @@ export class BaseImportModel {
 
         const maxUploadSize = session.max_file_upload_size || DEFAULT_MAX_FILE_SIZE;
         this.binaryFilesParams = {
+            // files uploaded for this import, by name
             binaryFiles: {
                 value: {},
             },
             maxSizePerBatch: {
-                help: _t("Defines how many megabytes can be imported in each batch"),
+                help: _t(
+                    "Defines how many megabytes of files can be uploaded at once, and imported in each batch"
+                ),
                 value: 10,
                 max: Math.round(maxUploadSize / 1024 / 1024),
                 min: 0,
             },
             delayAfterEachBatch: {
-                help: _t("Delay applied after each batch to prevent unthrottled calls"),
+                help: _t("Delay applied between file uploads to prevent unthrottled calls"),
                 value: 1,
                 min: 1,
             },
@@ -151,6 +153,7 @@ export class BaseImportModel {
 
         this.languagesInstalled = [];
 
+        this.http = useService("http");
         this.notificationService = useService("notification");
     }
 
@@ -183,6 +186,7 @@ export class BaseImportModel {
         for (const [name, option] of Object.entries(this.importOptionsValues)) {
             tempImportOptions[name] = option.value;
         }
+        tempImportOptions.files_batch_max_size = this.maxFilesSize;
 
         for (const key in this.fieldsToHandle) {
             const value = this.fieldsToHandle[key];
@@ -207,6 +211,14 @@ export class BaseImportModel {
         for (const key in options) {
             this.importOptionsValues[key].value = options[key];
         }
+    }
+
+    /**
+     * Maximum size in bytes of the files uploaded at once, and of the uploaded
+     * files imported in one batch (0 for no limit).
+     */
+    get maxFilesSize() {
+        return this.binaryFilesParams.maxSizePerBatch.value * 1024 * 1024;
     }
 
     /**
@@ -265,8 +277,14 @@ export class BaseImportModel {
             columns: this.columns.map((e) => e.name.trim().toLowerCase()),
             hasError: false,
         };
+        if (importProgress) {
+            // don't show the progress of the previous import
+            Object.assign(importProgress, { value: 0, step: 1, totalSteps });
+        }
 
-        for (let i = 1; i <= totalSteps; i++) {
+        // Batches are limited by rows and by the size of the uploaded files they
+        // need: there may be more of them than estimated, import until the end.
+        for (let i = 1; ; i++) {
             if (this.handleInterruption) {
                 if (importRes.hasError || isTest) {
                     importRes.nextrow = startRow;
@@ -294,8 +312,12 @@ export class BaseImportModel {
                 break;
             }
 
+            if (!this.handleInterruption && i >= totalSteps) {
+                totalSteps = i + 1;
+            }
             if (importProgress) {
                 importProgress.step = i;
+                importProgress.totalSteps = totalSteps;
                 importProgress.value = Math.round((100 * (i - 1)) / totalSteps);
             }
         }
@@ -359,15 +381,9 @@ export class BaseImportModel {
         }
     }
 
-    onBinaryFilesParamsChanged(parameterName, value) {
+    async onBinaryFilesParamsChanged(parameterName, value) {
         if (parameterName === "binaryFiles") {
-            const files = {};
-            for (const file of value) {
-                if (checkFileSize(file.size, this.notificationService)) {
-                    files[file.name] = file;
-                }
-            }
-            value = files;
+            return this._uploadBinaryFiles(value);
         }
         this.binaryFilesParams[parameterName].value = value;
     }
@@ -404,16 +420,9 @@ export class BaseImportModel {
     }
 
     async _executeImportStep(isTest, importRes) {
-        const importArgs = [
-            this.id,
-            importRes.fields,
-            importRes.columns,
-            this.formattedImportOptions,
-        ];
-        const { ids, messages, nextrow, name, error, binary_filenames } = await this._callImport(
-            isTest,
-            importArgs
-        );
+        const options = this.formattedImportOptions;
+        const importArgs = [this.id, importRes.fields, importRes.columns, options];
+        const { ids, messages, nextrow, name, error } = await this._callImport(isTest, importArgs);
 
         // Handle server errors
         if (error) {
@@ -422,6 +431,10 @@ export class BaseImportModel {
 
         if (ids) {
             importRes.ids = importRes.ids.concat(ids);
+        }
+        if (!isTest && ids?.length && !nextrow) {
+            // the server removes the uploaded files with the last batch
+            this.binaryFilesParams.binaryFiles.value = {};
         }
 
         // Handle import errors
@@ -433,11 +446,17 @@ export class BaseImportModel {
             }
         }
 
-        // Push local image to records
-        await this._pushLocalImageToRecords(ids, binary_filenames, isTest);
-
         // Check if we should continue
         if (nextrow) {
+            if (nextrow <= options.skip) {
+                // the import must move forward, or it would never end
+                this._addMessage("danger", [
+                    _t("The import stopped at line %s: it does not move forward.", nextrow + 1),
+                ]);
+                importRes.hasError = true;
+                this.stopImport();
+                return false;
+            }
             this.setOption("skip", nextrow);
             importRes.nextrow = nextrow;
         } else {
@@ -448,45 +467,76 @@ export class BaseImportModel {
         return false;
     }
 
-    async _pushLocalImageToRecords(ids, binaryFilenames, isTest) {
-        if (typeof binaryFilenames === "object") {
-            const parameters = {
-                tracking_disable: this.importOptions.tracking_disable,
-                delayAfterEachBatch: this.binaryFilesParams.delayAfterEachBatch.value,
-                maxBatchSize: this.binaryFilesParams.maxSizePerBatch.value * 1024 * 1024,
-            };
-
-            if (!this.binaryFilesParams.binaryFiles) {
-                return;
+    /**
+     * Upload the local files named in the imported file (e.g. images), so
+     * that the import sets them on the records it creates. They replace the
+     * files uploaded before. Files are sent in requests of at most
+     * `maxFilesSize` bytes.
+     *
+     * @param {FileList|File[]} fileList
+     */
+    async _uploadBinaryFiles(fileList) {
+        const files = [...fileList].filter((file) =>
+            checkFileSize(file.size, this.notificationService)
+        );
+        // a request must stay under the server's upload limit, multipart overhead included
+        const maxUploadSize = (session.max_file_upload_size || DEFAULT_MAX_FILE_SIZE) * 0.95;
+        const maxRequestSize = this.maxFilesSize
+            ? Math.min(this.maxFilesSize, maxUploadSize)
+            : maxUploadSize;
+        const requests = [[]];
+        let requestSize = 0;
+        for (const file of files) {
+            const current = requests.at(-1);
+            if (current.length && requestSize + file.size > maxRequestSize) {
+                requests.push([file]);
+                requestSize = file.size;
+            } else {
+                current.push(file);
+                requestSize += file.size;
             }
-            const binaryFiles = this.binaryFilesParams.binaryFiles.value;
-            const fields = Object.keys(binaryFilenames);
-            const binaryFileManager = new BinaryFileManager(
-                this.resModel,
-                fields,
-                parameters,
-                this.context,
-                this.orm,
-                this.notificationService
-            );
-            for (let rowIndex = 0; rowIndex < ids.length; rowIndex++) {
-                const id = ids[rowIndex];
-                for (const field of fields) {
-                    const fileName = binaryFilenames[field][rowIndex];
-                    if (!fileName) {
-                        continue;
-                    }
-                    if (fileName in binaryFiles) {
-                        const file = binaryFiles[fileName];
-                        if (!file || isTest) {
-                            continue;
-                        }
-                        await binaryFileManager.addFile(id, field, file);
-                    }
+        }
+        const uploaded = {};
+        // a failed request is rolled back: the server keeps the files uploaded
+        // before until the first request succeeds
+        let replaced = false;
+        this.block(_t("Uploading files..."));
+        try {
+            for (const [index, requestFiles] of requests.entries()) {
+                if (index) {
+                    await new Promise((resolve) =>
+                        setTimeout(resolve, this.binaryFilesParams.delayAfterEachBatch.value * 1000)
+                    );
                 }
+                const response = await this.http.post(
+                    "/base_import/upload_files",
+                    {
+                        csrf_token: odoo.csrf_token,
+                        id: this.id,
+                        // the first request removes the files uploaded before
+                        reset: index === 0 ? 1 : 0,
+                        ufile: requestFiles,
+                    },
+                    "response"
+                );
+                if (!response.ok) {
+                    throw new Error(`${response.status} ${response.statusText}`.trim());
+                }
+                for (const { name, size } of await response.json()) {
+                    uploaded[name] = { name, size };
+                }
+                replaced = true;
             }
-            if (!isTest) {
-                await binaryFileManager.sendLastPayload();
+        } catch (error) {
+            this.notificationService.add(error.message, {
+                title: _t("The files could not be uploaded"),
+                type: "danger",
+            });
+        } finally {
+            this.unblock();
+            // show the files the server has
+            if (replaced) {
+                this.binaryFilesParams.binaryFiles.value = uploaded;
             }
         }
     }
