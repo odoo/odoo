@@ -2691,6 +2691,8 @@ class TestMailGatewayReplies(MailGatewayCommon):
         record.with_user(self.user_admin).write({
             'user_id': self.user_employee,
         })
+        # responsible follows, as for tracked responsible fields: notified of replies
+        record.message_subscribe(self.partner_employee.ids)
         self.assertEqual(len(self._new_msgs), 1)
         initial_msg = self._new_msgs
         self.assertFalse(initial_msg.author_id)
@@ -2728,7 +2730,7 @@ class TestMailGatewayReplies(MailGatewayCommon):
                 'notif': [
                     {'partner': self.partner_admin, 'type': 'email'},
                 ],
-                'subtype': 'mail.mt_comment',
+                'subtype': 'mail.mt_note',
             }],
         )
 
@@ -2802,7 +2804,7 @@ class TestMailGatewayReplies(MailGatewayCommon):
                 'notif': [
                     {'partner': self.partner_employee_c2, 'type': 'email'},
                 ],
-                'subtype': 'mail.mt_comment',
+                'subtype': 'mail.mt_note',
             }],
         )
 
