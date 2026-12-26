@@ -23,4 +23,36 @@
             <div class="alert alert-danger" role="alert" t-out="error"/>
         </t>
     </template>
+    <template id="mail_plugin.redirect_refused" name="Mail Plugin Redirect Refused">
+        <t t-set="head">
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <t t-call-assets="web.assets_frontend" t-js="false"/>
+        </t>
+        <t t-call="web.layout" head="head" body_classname.f="bg-100">
+            <div class="container py-5">
+                <div class="card border-0 shadow-sm mx-auto" style="max-width: 560px;">
+                    <div class="card-body p-4">
+                        <h4 class="text-danger mb-3">
+                            This mail plugin isn't allowed to connect to this database.
+                        </h4>
+                        <p class="mb-2">
+                            It wants to receive the access code on a page that Odoo doesn't publish:
+                        </p>
+                        <div t-if="redirect" class="bg-light border rounded px-3 py-2 mb-3 font-monospace small text-break" t-out="redirect"/>
+                        <p class="mb-2">
+                            If you host this plugin yourself, an administrator can allow it by adding this URL,
+                            on its own line, to the system parameter
+                            (Settings &gt; Technical &gt; System Parameters, in developer mode):
+                        </p>
+                        <div class="bg-light border rounded px-3 py-2 mb-3 font-monospace small" t-translation="off">
+                            mail_plugin.auth_redirect_urls
+                        </div>
+                        <div class="alert alert-warning mb-0 small" role="alert">
+                            Only add a URL you trust: that plugin can then access the database as any user who allows it.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
 </odoo>
