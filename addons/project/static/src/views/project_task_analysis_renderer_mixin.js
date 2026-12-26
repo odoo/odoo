@@ -3,6 +3,8 @@ import { Domain } from "@web/core/domain";
 
 export const ProjectTaskAnalysisRendererMixin = (T) => class ProjectTaskAnalysisRendererMixin extends T {
     openView(domain, views, context) {
+        context.force_expand = true;
+        context.read_group_expand = false;
         const showSubtasks = JSON.parse(browser.localStorage.getItem("showSubtasks") || "false");
         if (!showSubtasks) {
             context.show_task_options = false;
@@ -13,7 +15,10 @@ export const ProjectTaskAnalysisRendererMixin = (T) => class ProjectTaskAnalysis
             }
         }
         const fieldsNotInBaseModel = ["nbr", "rating_last_value", "rating_avg", "delay_endings_days"];
-        const newDomain = Domain.removeDomainLeaves(domain, fieldsNotInBaseModel).toList();
+        const newDomain = Domain.and([
+            Domain.removeDomainLeaves(domain, fieldsNotInBaseModel),
+            [["active", "in", [true, false]]],
+        ]).toList();
 
         this.actionService.doAction({
             context,
