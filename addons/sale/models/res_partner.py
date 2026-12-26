@@ -24,6 +24,13 @@ class ResPartner(models.Model):
         " terms used in international transactions.",
     )
     incoterm_location = fields.Char(string="Incoterm Location")
+    is_onsite_address = fields.Boolean(
+        string="On-site Address",
+        help="A copy, under a customer, of the address where they use services on site, e.g. a"
+        " hotel or an event venue. It is the delivery address of their orders with such services.",
+        readonly=True,
+        copy=False,
+    )
 
     @api.model
     def _get_sale_order_domain_count(self):
@@ -89,6 +96,14 @@ class ResPartner(models.Model):
         return super()._has_confirmed_documents() or self._has_order([
             ("partner_id", "child_of", self.commercial_partner_id.id)
         ])
+
+    def _get_delivery_address_domain(self):
+        """Override of `portal` to hide the on-site addresses, which customers can't choose."""
+        return super()._get_delivery_address_domain() & Domain("is_onsite_address", "=", False)
+
+    def _can_be_edited_by_current_customer(self, **kwargs):
+        """Override of `portal` to prevent customers from editing the on-site addresses."""
+        return super()._can_be_edited_by_current_customer(**kwargs) and not self.is_onsite_address
 
     def _compute_credit_to_invoice(self):
         # EXTENDS 'account'
