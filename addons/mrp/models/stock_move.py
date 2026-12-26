@@ -634,8 +634,11 @@ class StockMove(models.Model):
                 incoming_moves = bom_line_moves.filtered(filters['incoming_moves'])
                 final_incoming_moves = incoming_moves - incoming_moves.move_orig_ids
                 incoming_qty = sum(final_incoming_moves.mapped(get_qty))
+                # The chain of the returns is followed through the internal steps, as some of them
+                # might be filtered out (e.g. the intermediate returns of a multi-step delivery)
                 outgoing_moves = bom_line_moves.filtered(filters['outgoing_moves'])
-                final_outgoing_moves = outgoing_moves - outgoing_moves.move_orig_ids
+                outgoing_ancestor_ids = outgoing_moves._rollup_internal_move_origs()
+                final_outgoing_moves = outgoing_moves.filtered(lambda m: m.id not in outgoing_ancestor_ids)
                 outgoing_qty = sum(final_outgoing_moves.mapped(get_qty))
                 qty_processed = incoming_qty - outgoing_qty
                 # We compute a ratio to know how many kits we can produce with this quantity of that specific component
