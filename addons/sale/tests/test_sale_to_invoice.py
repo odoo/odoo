@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from odoo import Command, fields
+from odoo.exceptions import UserError
 from odoo.tests import Form, tagged
 from odoo.tools import float_is_zero
 
@@ -84,6 +85,15 @@ class TestSaleToInvoice(TestSaleCommon):
         self._check_order_search(self.sale_order, [('invoice_ids', 'in', moves.ids)], self.sale_order)
         self._check_order_search(self.sale_order, [('invoice_ids', '=', False)], self.env['sale.order'])
         self._check_order_search(self.sale_order, [('invoice_ids', '!=', False)], self.sale_order)
+
+    def test_unlink_cancelled_invoiced_order(self):
+        """Test that a cancelled sales order with a posted invoice can't be deleted."""
+        self.sale_order.action_confirm()
+        self.sale_order._create_invoices().action_post()
+        self.sale_order._action_cancel()
+        self.assertTrue(self.sale_order.state == 'cancel', 'Sale: SO should be in state "cancel"')
+        with self.assertRaises(UserError):
+            self.sale_order.unlink()
 
     def test_downpayment(self):
         """ Test invoice with a way of downpayment and check downpayment's SO line is created
