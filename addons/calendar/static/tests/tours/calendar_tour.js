@@ -96,6 +96,35 @@ const clickOnTheEvent = {
 
 registry.category("web_tour.tours").add("test_calendar_delete_tour", {
     steps: () => [
+        {
+            content: "Click on the event to open its popover",
+            trigger: 'a .fc-event-main:contains("Form Delete Event")',
+            run: "click",
+        },
+        {
+            content: "Open the event form view",
+            trigger: ".o_cw_popover .o_cw_popover_edit",
+            run: "click",
+        },
+        {
+            content: "Open the action menu",
+            trigger: ".o_calendar_event_form_view .o_cp_action_menus button",
+            run: "click",
+        },
+        {
+            content: "Delete the event from the form view",
+            trigger: '.o-dropdown--menu .dropdown-item:contains("Delete")',
+            run: "click",
+        },
+        {
+            content: "Validate the form deletion",
+            trigger: '.modal button:contains("Delete")',
+            run: "click",
+        },
+        {
+            content: "Wait to return to the calendar view",
+            trigger: '.o_calendar_view:not(:has(a .fc-event-main:contains("Form Delete Event")))',
+        },
         clickOnTheEvent,
         {
             trigger: ".o_cw_popover",
