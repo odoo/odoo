@@ -140,6 +140,11 @@ class AccountMove(models.Model):
 
         return list(related_numbers)
 
+    @api.model
+    def _l10n_pl_edi_get_phone(self, phone):
+        phone = re.sub(r'[^+\d]', '', phone or '')
+        return phone if len(phone) <= 16 else False
+
     def _l10n_pl_edi_get_xml_values(self):
         """
         Prepares a dictionary of values to be passed to the QWeb template.
@@ -291,6 +296,7 @@ class AccountMove(models.Model):
             'float_is_zero': float_is_zero,
             'get_vat_country': get_vat_country,
             'get_vat_number': get_vat_number,
+            'get_phone': self._l10n_pl_edi_get_phone,
             'get_amounts_from_tag': get_amounts_from_tag,
             'get_amounts_from_tag_in_PLN_currency': get_amounts_from_tag_in_PLN_currency,
             'get_base_amounts_from_tag': get_base_amounts_from_tag,

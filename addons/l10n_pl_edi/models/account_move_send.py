@@ -30,11 +30,26 @@ class AccountMoveSend(models.AbstractModel):
         # EXTENDS 'account'
         alerts = super()._get_alerts(moves, moves_data)
 
-        if it_alerts := moves.filtered(lambda move:
+        pl_moves = moves.filtered(lambda move:
             'pl_ksef' in moves_data[move]['extra_edis']
             or moves_data[move]['invoice_edi_format'] == 'fa3_pl'
-        )._l10n_pl_edi_check_mandatory_fields():
+        )
+        if it_alerts := pl_moves._l10n_pl_edi_check_mandatory_fields():
             alerts.update(**it_alerts)
+
+        partners_with_long_phone = (pl_moves.company_id.partner_id | pl_moves.commercial_partner_id).filtered(
+            lambda partner: partner.phone and not self.env['account.move']._l10n_pl_edi_get_phone(partner.phone)
+        )
+        if partners_with_long_phone:
+            alerts['l10n_pl_edi_phone_too_long'] = {
+                'level': 'warning',
+                'message': self.env._(
+                    "The phone number of %(partners)s is longer than 16 characters: it will not be sent to KSeF.",
+                    partners=", ".join(partners_with_long_phone.mapped('display_name')),
+                ),
+                'action_text': self.env._("View Partner(s)"),
+                'action': partners_with_long_phone._get_records_action(name=self.env._("Check Partner(s) Phone(s)")),
+            }
 
         return alerts
 
