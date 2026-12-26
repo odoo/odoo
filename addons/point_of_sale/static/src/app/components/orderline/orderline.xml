@@ -16,6 +16,9 @@
                                 </span>
                                 /
                             </t>
+                            <t t-if="this.props.splitQty">
+                                <t t-out="this.props.splitQty"/> /
+                            </t>
                             <t t-out="vals.unitPart"/>
                             <small t-if="vals.decimalPart" t-out="vals.decimalPart" class="fw-normal" style="font-size: 85%;" />
                         </span>
