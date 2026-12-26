@@ -1093,6 +1093,10 @@ class Session(collections.abc.MutableMapping):
         auth_info = registry['res.users'].authenticate(dbname, credential, wsgienv)
         pre_uid = auth_info['uid']
 
+        if self.uid and self.uid != pre_uid:
+            # Logging in as another user, drop the previous user's session data.
+            self.logout(keep_db=True)
+
         self.uid = None
         self.pre_login = credential['login']
         self.pre_uid = pre_uid
