@@ -111,17 +111,16 @@ class TestMailingABTesting(TestMailingABTestingCommon):
         self.assertEqual(ab_mailing.ab_testing_winner_selection, 'manual', "The selection winner has been propagated correctly")
         self.assertEqual(ab_mailing.ab_testing_schedule_datetime, schedule_datetime, "The schedule date has been propagated correctly")
 
-        # Check that while enabling the A/B testing, if campaign is already set, new one should not be created
+        # Enabling the A/B testing always starts a new test, hence a new campaign
         created_mailing_campaign = ab_mailing.campaign_id
         ab_mailing.ab_testing_enabled = False
         ab_mailing.ab_testing_enabled = True
-        self.assertEqual(ab_mailing.campaign_id, created_mailing_campaign, "No new campaign should have been created")
+        self.assertNotEqual(ab_mailing.campaign_id, created_mailing_campaign, "A new campaign should have been created")
 
-        # Check that while enabling the A/B testing, if user manually selects a campaign, it should be saved
-        # rather than being replaced with the automatically created one
+        # Even when the user selects a campaign in the same write
         ab_mailing.write({'ab_testing_enabled': False, 'campaign_id': False})
-        ab_mailing.write({'ab_testing_enabled': True, 'campaign_id': created_mailing_campaign})
-        self.assertEqual(ab_mailing.campaign_id, created_mailing_campaign, "No new campaign should have been created")
+        ab_mailing.write({'ab_testing_enabled': True, 'campaign_id': created_mailing_campaign.id})
+        self.assertNotEqual(ab_mailing.campaign_id, created_mailing_campaign, "A new campaign should have been created")
 
         ab_mailing_2 = self.env['mailing.mailing'].create({
             'subject': 'A/B Testing V2',
@@ -131,9 +130,9 @@ class TestMailingABTesting(TestMailingABTestingCommon):
 
         ab_mailing_2.ab_testing_enabled = True
         # Check if the campaign is correctly created with default values
-        self.assertTrue(ab_mailing.campaign_id, "A campaign id is present for the A/B test mailing")
-        self.assertTrue(ab_mailing.ab_testing_winner_selection, "The selection winner has been set to default value")
-        self.assertTrue(ab_mailing.ab_testing_schedule_datetime, "The schedule date has been set to default value")
+        self.assertTrue(ab_mailing_2.campaign_id, "A campaign id is present for the A/B test mailing")
+        self.assertTrue(ab_mailing_2.ab_testing_winner_selection, "The selection winner has been set to default value")
+        self.assertTrue(ab_mailing_2.ab_testing_schedule_datetime, "The schedule date has been set to default value")
 
     @users('user_marketing')
     def test_mailing_ab_testing_compare(self):
@@ -195,6 +194,66 @@ class TestMailingABTesting(TestMailingABTestingCommon):
             ab_testing.action_send_mail()
         self.assertEqual(ab_testing.state, 'done')
         self.assertEqual(len(self._mails), 1)
+
+    @mute_logger('odoo.addons.mail.models.mail_mail')
+    @users('user_marketing')
+    def test_mailing_ab_testing_in_existing_campaign(self):
+        """ Enabling A/B testing moves the mailing out of a campaign holding regular
+        mailings, so they do not make its recipients duplicates. """
+        campaign = self.env['utm.campaign'].create({'name': 'Existing campaign'})
+        mailing_list = self._create_mailing_list_of_x_contacts(10)
+        regular = self.env['mailing.mailing'].create({
+            'subject': 'Regular',
+            'contact_list_ids': mailing_list.ids,
+            'campaign_id': campaign.id,
+        })
+        with self.mock_mail_gateway():
+            regular.action_send_mail()
+        self.assertEqual(len(self._mails), 10)
+
+        ab_1 = self.env['mailing.mailing'].create({
+            'subject': 'A/B V1',
+            'contact_list_ids': mailing_list.ids,
+            'campaign_id': campaign.id,
+            'ab_testing_pc': 10,
+        })
+        ab_1.ab_testing_enabled = True
+        ab_2 = ab_1.copy({'subject': 'A/B V2', 'ab_testing_pc': 20})
+        self.assertNotEqual(ab_1.campaign_id, campaign, "A/B test must not share a campaign with regular mailings")
+        self.assertEqual(ab_2.campaign_id, ab_1.campaign_id)
+        with self.mock_mail_gateway():
+            (ab_1 + ab_2).action_send_mail()
+        self.assertEqual(len(self._mails), 3)
+        # Versions of the same A/B test should never target the same recipient
+        self.assertFalse(set(ab_1.mailing_trace_ids.mapped('res_id')) & set(ab_2.mailing_trace_ids.mapped('res_id')))
+
+        # Creating with A/B testing enabled from a campaign (default_campaign_id) also gets its own campaign,
+        # without reusing nor modifying the old campaign's A/B settings
+        past_date = fields.Datetime.now() - timedelta(days=30)
+        campaign.ab_testing_schedule_datetime = past_date
+        ab_4 = self.env['mailing.mailing'].with_context(default_campaign_id=campaign.id).create({
+            'subject': 'A/B from campaign',
+            'contact_list_ids': mailing_list.ids,
+            'ab_testing_enabled': True,
+        })
+        self.assertNotEqual(ab_4.campaign_id, campaign)
+        self.assertGreater(ab_4.campaign_id.ab_testing_schedule_datetime, fields.Datetime.now())
+        self.assertEqual(campaign.ab_testing_schedule_datetime, past_date)
+
+        # Duplicating A/B and regular mailings together keeps each mailing's campaign
+        copies = (regular + ab_1).copy()
+        regular_copy, ab_1_copy = copies.filtered(lambda m: not m.ab_testing_enabled), copies.filtered('ab_testing_enabled')
+        self.assertEqual(regular_copy.campaign_id, campaign)
+        self.assertEqual(ab_1_copy.campaign_id, ab_1.campaign_id)
+        self.assertFalse(ab_1_copy.env.context.get('skip_ab_testing_campaign_creation'))
+
+        # Enabling A/B testing on a mixed batch only moves the regular mailing to a new campaign,
+        # and written A/B fields go to the new campaign, not the old one
+        (regular_copy + ab_1_copy).write({'ab_testing_enabled': True, 'ab_testing_winner_selection': 'manual'})
+        self.assertEqual(ab_1_copy.campaign_id, ab_1.campaign_id)
+        self.assertNotIn(regular_copy.campaign_id, campaign + ab_1.campaign_id)
+        self.assertEqual(regular_copy.ab_testing_winner_selection, 'manual')
+        self.assertEqual(campaign.ab_testing_winner_selection, 'opened_ratio')
 
     def test_mailing_ab_testing_duplicate_date(self):
         """ Test that "Send final on" date value should be copied in new mass_mailing """
