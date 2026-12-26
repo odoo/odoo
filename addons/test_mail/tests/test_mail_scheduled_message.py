@@ -1,5 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import json
+
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.addons.test_mail.models.mail_test_lead import MailTestTLead
@@ -143,6 +145,8 @@ class TestScheduledMessageBusiness(TestScheduledMessage, CronMixinCase):
     def test_scheduled_message_posting(self):
         schedule_cron_id = self.env.ref('mail.ir_cron_post_scheduled_message').id
         test_lead = self.env["mail.test.lead"].create({})
+        template = self.env['mail.template'].sudo().create({'name': 'Test', 'model_id': self.env['ir.model']._get_id(self.test_record._name)})
+        view = self.env.ref('mail.mail_notification_light')
         create_log = self.test_record.message_ids
         with self.mock_mail_gateway(), \
             self.mock_mail_app(), \
@@ -152,6 +156,7 @@ class TestScheduledMessageBusiness(TestScheduledMessage, CronMixinCase):
                 scheduled_date='2022-12-24 14:00:00',
                 partner_ids=self.test_record.customer_id,
                 body="success",
+                notification_parameters=json.dumps({'source_template_id': template.id, 'source_view_id': view.id}),
                 send_context={"mail_post_autofollow": True},
                 subject="Test subject",
             ).id
@@ -206,6 +211,8 @@ class TestScheduledMessageBusiness(TestScheduledMessage, CronMixinCase):
                         'author_id': self.partner_employee,
                         'model': self.test_record._name,
                         'res_id': self.test_record.id,
+                        'source_template_id': template,
+                        'source_view_id': view,
                         'subject': "Test subject",
                     },
                     'notif': [
