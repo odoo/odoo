@@ -28,7 +28,7 @@ _dangerous_logger = logging.getLogger(__name__)  # use config._log() instead
 
 optparse._ = str  # disable gettext  # ty:ignore[unresolved-attribute]
 
-ALL_DEV_MODE = ['access', 'qweb', 'reload', 'xml']
+ALL_DEV_MODE = ['access', 'qweb', 'reload', 'server-timing', 'xml']
 DEFAULT_SERVER_WIDE_MODULES = ['base', 'rpc', 'web']
 REQUIRED_SERVER_WIDE_MODULES = ['base', 'web']
 
@@ -460,11 +460,13 @@ class configmanager:
                          # optparse uses a fixed 55 chars to print the help no matter the
                          # terminal size, abuse that to align the features
                          help="Enable developer features (comma-separated list, use   "
-                              '"all" for access,reload,qweb,xml). Available features: '
+                              '"all" for access,qweb,reload,server-timing,xml).       '
+                              "Available features:                                    "
                               "- access: log the traceback of access errors           "
                               "- qweb: log the compiled xml with qweb errors          "
                               "- reload: restart server on change in the source code  "
                               "- replica: simulate a deployment with readonly replica "
+                              "- server-timing: send Server-Timing response headers   "
                               "- xml: read views from the source code, and not the db ")
         group.add_option("--stop", "--stop-after-init", action="store_true", dest="stop_after_init", my_default=False, file_exportable=False, file_loadable=False,
                          help="stop the server after its initialization")

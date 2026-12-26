@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from importlib import metadata
 from io import StringIO
 from http import HTTPStatus
@@ -258,6 +259,30 @@ class TestHttpMisc(TestHttpBase):
             self.assertEqual(capture.output, [
                 f'INFO:odoo.addons.test_http.controllers:{message}',
             ])
+
+    def test_misc14_server_timing(self):
+        self.authenticate('demo', 'demo')
+        url = f"/test_http/{self.env.ref('test_http.milky_way').id}"
+        with patch.object(config, 'options', config.options.new_child({'dev_mode': []})):
+            res = self.db_url_open(url)
+            self.assertEqual(res.status_code, 200)
+            self.assertNotIn('Server-Timing', res.headers)
+
+        with patch.object(config, 'options', config.options.new_child({'dev_mode': ['server-timing']})):
+            res = self.db_url_open(url)
+            self.assertEqual(res.status_code, 200)
+            timing = res.headers['Server-Timing']
+            match = re.fullmatch(
+                r'sql;dur=(\d+\.\d+);desc="SQL queries \([1-9]\d*\)", '
+                r'non-sql;dur=(\d+\.\d+), total;dur=(\d+\.\d+)', timing,
+            )
+            self.assertIsNotNone(match, timing)
+            sql, non_sql, total = map(float, match.groups())
+            self.assertAlmostEqual(sql + non_sql, total, delta=0.002)
+
+            res = self.db_url_open('/test_http/missing')
+            self.assertEqual(res.status_code, 404)
+            self.assertIn('Server-Timing', res.headers)
 
 
 @tagged('post_install', '-at_install')
