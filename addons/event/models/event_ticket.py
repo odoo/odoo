@@ -111,11 +111,11 @@ class EventEventTicket(models.Model):
                 ticket.seats_available = ticket.seats_max - (ticket.seats_reserved + ticket.seats_used)
             ticket.seats_taken = ticket.seats_reserved + ticket.seats_used
 
-    @api.depends('seats_limited', 'seats_available', 'event_id.event_registrations_sold_out')
+    @api.depends('seats_limited', 'seats_available', 'event_id.is_multi_slots', 'event_id.event_registrations_sold_out')
     def _compute_is_sold_out(self):
         for ticket in self:
             ticket.is_sold_out = (
-                (ticket.seats_limited and not ticket.seats_available)
+                (ticket.seats_limited and not ticket.event_id.is_multi_slots and ticket.seats_available <= 0)
                 or ticket.event_id.event_registrations_sold_out
             )
 
@@ -158,7 +158,7 @@ class EventEventTicket(models.Model):
         for ticket in self:
             if not ticket.seats_max or ticket.event_id.is_multi_slots:
                 name = ticket.name
-            elif not ticket.seats_available:
+            elif ticket.seats_available <= 0:
                 name = _('%(ticket_name)s (Sold out)', ticket_name=ticket.name)
             else:
                 name = _(

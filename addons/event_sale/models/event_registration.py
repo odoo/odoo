@@ -30,13 +30,19 @@ class EventRegistration(models.Model):
             cancelled_registrations = cancelled_so_registrations | registrations.filtered(lambda reg: reg.state == 'cancel')
             if float_is_zero(sale_order.amount_total, precision_rounding=sale_order.currency_id.rounding):
                 registrations.sale_status = 'free'
-                registrations.filtered(lambda reg: not reg.state or reg.state == 'draft').state = "open"
+                to_confirm = registrations.filtered(lambda reg: not reg.state or reg.state == 'draft')
             else:
                 sold_registrations = registrations.filtered(lambda reg: reg.sale_order_id.state == 'sale') - cancelled_registrations
                 sold_registrations.sale_status = 'sold'
                 (registrations - sold_registrations).sale_status = 'to_pay'
-                sold_registrations.filtered(lambda reg: not reg.state or reg.state in {'draft', 'cancel'}).state = "open"
+                to_confirm = sold_registrations.filtered(lambda reg: not reg.state or reg.state in {'draft', 'cancel'})
                 (registrations - sold_registrations - cancelled_registrations).state = 'draft'
+            # not enough seats, keep them unconfirmed so the order can still be confirmed
+            for event, event_registrations in to_confirm.grouped('event_id').items():
+                if not event._has_enough_seats([(reg.event_slot_id, reg.event_ticket_id) for reg in event_registrations]):
+                    to_confirm -= event_registrations
+                    event_registrations.state = 'draft'
+            to_confirm.state = 'open'
         super()._compute_registration_status()
 
         # set default value to free and open if none was set yet
@@ -147,7 +153,9 @@ class EventRegistration(models.Model):
             return super()._compute_field_value(field)
 
         unconfirmed = self.filtered(lambda reg: reg.ids and reg.state in {'draft', 'cancel'})
-        res = super()._compute_field_value(field)
+        # registered attendees keep their seat
+        seated = self.filtered(lambda reg: reg.state in ('open', 'done'))
+        res = super(EventRegistration, self.with_context(event_registration_seated_ids=seated.ids))._compute_field_value(field)
         confirmed = unconfirmed.filtered(lambda reg: reg.state == 'open')
         if confirmed:
             confirmed._update_mail_schedulers()
