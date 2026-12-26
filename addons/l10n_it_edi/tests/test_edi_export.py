@@ -733,6 +733,9 @@ class TestItEdiExport(TestItEdi):
         self._assert_export_invoice(credit_note, 'invoice_exclude_postdated_moves.xml')
 
     def test_export_XML_oss_tax(self):
+        """ OSS taxes are exported as a N7 line for the base and a N2.2 line for the tax amount,
+        whether the tax is price excluded or price included.
+        """
         be_partner = self.env['res.partner'].create({
             'name': 'Alessi',
             'vat': 'BE0477472701',
@@ -757,6 +760,7 @@ class TestItEdiExport(TestItEdi):
                 }),
             ],
         })
+        oss_tax_included = oss_tax.copy({'price_include_override': 'tax_included'})
 
         invoice = self.env['account.move'].with_company(self.company).create({
             'move_type': 'out_invoice',
@@ -768,7 +772,12 @@ class TestItEdiExport(TestItEdi):
                     'name': "Product A",
                     'price_unit': 100,
                     'tax_ids': [Command.set(oss_tax.ids)],
-                })
+                }),
+                Command.create({
+                    'name': "Product B",
+                    'price_unit': 120,
+                    'tax_ids': [Command.set(oss_tax_included.ids)],
+                }),
             ],
         })
         invoice.action_post()
