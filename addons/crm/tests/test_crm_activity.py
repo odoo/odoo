@@ -138,6 +138,19 @@ class TestCrmMailActivity(TestCrmCommon):
         search_res = self.env['crm.lead'].search(_domain, limit=None, offset=3, order=_order)
         self.assertEqual(expected_leads_desc[3:].ids, search_res.ids)
 
+        # ordering in SQL (without the search_fetch override) gives the same result
+        for direction, expected_leads in (('ASC', expected_leads_asc), ('DESC', expected_leads_desc)):
+            query = self.env['crm.lead']._search(_domain, order=f'my_activity_date_deadline {direction}, {default_order}')
+            self.assertEqual(list(query.get_result_ids()), expected_leads.ids)
+
+        # the order can be saved in a favorite filter
+        favorite = self.env['ir.filters'].create({
+            'name': 'My deadline',
+            'model_id': 'crm.lead',
+            'sort': '["my_activity_date_deadline desc"]',
+        })
+        self.assertEqual(favorite.sort, '["my_activity_date_deadline desc"]')
+
     def test_crm_activity_recipients(self):
         """ This test case checks
                 - no internal subtype followed by client
