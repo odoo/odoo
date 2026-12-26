@@ -15,6 +15,11 @@ class ResCompany(models.Model):
 
     account_production_wip_account_id = fields.Many2one('account.account', string='Production WIP Account', check_company=True)
     account_production_wip_overhead_account_id = fields.Many2one('account.account', string='Production WIP Overhead Account', check_company=True)
+    valued_location_ids = fields.Many2many(
+        comodel_name='stock.location',
+        compute='_compute_valued_location_ids',
+        context={'active_test': False},
+    )
 
     inventory_period = fields.Selection(
         string='Inventory Period',
@@ -45,6 +50,18 @@ class ResCompany(models.Model):
         default='standard',
         required=True,
     )
+
+    def _compute_valued_location_ids(self):
+        company2locations = dict(self.env['stock.location'].sudo().with_context(
+            active_test=False,
+            allowed_company_ids=self.ids,
+        )._read_group(
+            domain=[('is_valued_internal', '=', True)],
+            groupby=['company_id'],
+            aggregates=['id:recordset'],
+        ))
+        for company in self:
+            company.valued_location_ids = company2locations.get(company, self.env['stock.location'])
 
     def action_close_stock_valuation(self, at_date=None, auto_post=False):
         self.ensure_one()
