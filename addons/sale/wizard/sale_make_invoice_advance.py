@@ -153,6 +153,9 @@ class SaleAdvancePaymentInv(models.TransientModel):
             if self.advance_payment_method == 'percentage':
                 amount_type = 'percent'
                 amount = self.amount
+            elif order.payment_term_id.early_discount and order.payment_term_id.early_pay_discount_computation == 'mixed':
+                amount_type = 'percent'
+                amount = self.fixed_amount / order.amount_total * 100
             else:  # self.advance_payment_method == 'fixed':
                 amount_type = 'fixed'
                 amount = self.fixed_amount
