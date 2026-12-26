@@ -455,6 +455,17 @@ class TestLeadMerge(TestLeadMergeCommon):
             'res_id': lead_1.id,
             'opportunity_id': lead_1.id,
         })
+        # e.g. paid booking: linked to another record, with the lead as opportunity
+        partner_activity = lead_1.activity_schedule('mail.mail_activity_data_meeting', user_id=self.user_sales_manager.id)
+        partner_event = self.env['calendar.event'].create({
+            'name': 'Meeting linked to partner',
+            'meeting_activity_ids': [(4, partner_activity.id)],
+            'start': '2021-06-14 21:00:00',
+            'stop': '2021-06-15 00:00:00',
+            'res_model_id': self.env['ir.model']._get_id('res.partner'),
+            'res_id': self.contact_1.id,
+            'opportunity_id': lead_1.id,
+        })
 
         # run merge and check documents are moved to the master record
         merge = self.env['crm.merge.opportunity'].with_context({
@@ -473,10 +484,12 @@ class TestLeadMerge(TestLeadMergeCommon):
         # records updated
         self.assertEqual(calendar_event.opportunity_id, master_lead)
         self.assertEqual(calendar_event.res_id, master_lead.id)
+        self.assertEqual((partner_event.res_model, partner_event.res_id), ('res.partner', self.contact_1.id))
+        self.assertEqual(partner_event.opportunity_id, master_lead)
         self.assertTrue(all(att.res_id == master_lead.id for att in attachments))
         # 2many accessors updated
-        self.assertEqual(master_lead.activity_ids, activity)
-        self.assertEqual(master_lead.calendar_event_ids, calendar_event)
+        self.assertEqual(master_lead.activity_ids, activity | partner_activity)
+        self.assertEqual(master_lead.calendar_event_ids, calendar_event | partner_event)
 
     @users('user_sales_manager')
     @mute_logger('odoo.models.unlink')

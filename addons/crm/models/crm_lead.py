@@ -1644,10 +1644,7 @@ class CrmLead(models.Model):
         """
         self.ensure_one()
         meetings = self.env['calendar.event'].search([('opportunity_id', 'in', opportunities.ids)])
-        return meetings.write({
-            'res_id': self.id,
-            'opportunity_id': self.id,
-        })
+        return meetings.write({'opportunity_id': self.id})
 
     def _merge_followers(self, opportunities):
         """Add the followers into the destination lead if they post a message in the last 30 days.

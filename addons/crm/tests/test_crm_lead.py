@@ -633,7 +633,7 @@ class TestCRMLead(TestCrmCommon):
                 'stop': '2022-07-13 10:00:00',
             }
         ])
-        self.assertEqual(len(lead.calendar_event_ids), 1)
+        self.assertEqual(lead.calendar_event_ids, meetings, "Meetings linked through res_model / res_id are shown on the lead")
         self.assertEqual(meetings.opportunity_id, lead)
         self.assertEqual(meetings.mapped('res_id'), [lead.id, lead.id])
         self.assertEqual(meetings.mapped('res_model'), ['crm.lead', 'crm.lead'])
@@ -642,6 +642,39 @@ class TestCRMLead(TestCrmCommon):
         self.assertFalse(meetings.opportunity_id)
         self.assertEqual(set(meetings.mapped('res_id')), set([0]))
         self.assertEqual(set(meetings.mapped('res_model')), set([False]))
+
+    @users('user_sales_manager')
+    def test_crm_lead_sync_meeting_linked_record(self):
+        """ Test the opportunity and the linked document of a meeting follow each
+        other, unless the meeting is linked to another kind of record. """
+        lead_1, lead_2 = self.env['crm.lead'].browse((self.lead_1 + self.lead_team_1_won).ids)
+        partner = self.env['res.partner'].browse(self.contact_1.ids)
+        meeting = self.env['calendar.event'].create({
+            'name': 'Meeting',
+            'opportunity_id': lead_1.id,
+            'start': '2026-07-01 08:00:00',
+            'stop': '2026-07-01 10:00:00',
+        })
+        self.assertEqual(meeting.res_record, lead_1)
+
+        # opportunity follows the linked document
+        meeting.res_record = lead_2
+        self.assertEqual(meeting.opportunity_id, lead_2)
+        self.assertFalse(lead_1.calendar_event_ids)
+        self.assertEqual(lead_2.calendar_event_ids, meeting)
+        meeting.res_record = partner
+        self.assertFalse(meeting.opportunity_id)
+
+        # linked document follows the opportunity, unless it is another kind of record
+        meeting.opportunity_id = lead_1
+        self.assertEqual(meeting.res_record, partner)
+        self.assertEqual(meeting.opportunity_id, lead_1)
+        meeting.res_record = False
+        self.assertFalse(meeting.opportunity_id)
+        meeting.opportunity_id = lead_2
+        self.assertEqual(meeting.res_record, lead_2)
+        meeting.opportunity_id = False
+        self.assertFalse(meeting.res_record)
 
     @users('user_sales_leads')
     def test_crm_lead_update_contact(self):
