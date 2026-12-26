@@ -542,8 +542,12 @@ export class BuilderOverlay {
         const directions = this.getDirections(ev, handleEl, sizingConfig);
 
         // Set the cursor.
-        const cursorClass = `${window.getComputedStyle(handleEl)["cursor"]}-important`;
-        window.document.body.classList.add(cursorClass);
+        const bodyEl = window.document.body;
+        bodyEl.style.setProperty(
+            "--BuilderOverlay-resize-cursor",
+            window.getComputedStyle(handleEl)["cursor"]
+        );
+        bodyEl.classList.add("o_builder_resizing");
         // Prevent the iframe from absorbing the pointer events.
         const iframeEl = this.overlayTarget.ownerDocument.defaultView.frameElement;
         iframeEl.classList.add("o_resizing");
@@ -617,7 +621,7 @@ export class BuilderOverlay {
             ev.preventDefault();
             window.removeEventListener("pointermove", onSizingMove);
             window.removeEventListener("pointerup", onSizingStop);
-            window.document.body.classList.remove(cursorClass);
+            bodyEl.classList.remove("o_builder_resizing");
             iframeEl.classList.remove("o_resizing");
             this.overlayElement.classList.add("o_handlers_idle");
 
