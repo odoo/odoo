@@ -301,6 +301,48 @@ class TestPOSLoyaltyPoints(TestPointOfSaleHttpCommon):
         self.assertEqual(sum(history.mapped('used')), 50.0, "Refunding the gift card sale should debit the card")
         self.assertEqual(card.points, 0.0)
 
+    def test_gift_card_sold_with_quantity(self):
+        """Selling a gift card with a quantity of 2 creates two gift cards of the unit amount."""
+        self.env.ref('loyalty.gift_card_product_50').write({'active': True})
+        gift_card_program = self.env['loyalty.program'].browse(
+            self.env['loyalty.program'].create_from_template('gift_card')['res_id']
+        )
+        order = self._create_order([
+            self._line(
+                self.env.ref('loyalty.gift_card_product_50'), 2, 50,
+                gift_card_vals={'program_id': gift_card_program.id},
+            ),
+        ])
+
+        cards = gift_card_program.coupon_ids
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(cards.mapped('points'), [50.0, 50.0])
+        self.assertEqual(cards.source_pos_order_id, order)
+
+    def test_gift_card_sold_with_quantity_refund(self):
+        """Refunding a gift card sold with a quantity of 2 debits each of its two cards."""
+        self.env.ref('loyalty.gift_card_product_50').write({'active': True})
+        gift_card_program = self.env['loyalty.program'].browse(
+            self.env['loyalty.program'].create_from_template('gift_card')['res_id']
+        )
+        gift_card_product = self.env.ref('loyalty.gift_card_product_50')
+        origin_order = self._create_order([
+            self._line(gift_card_product, 2, 50, gift_card_vals={'program_id': gift_card_program.id}),
+        ])
+
+        self._create_order(
+            [self._line(
+                gift_card_product, -2, 50,
+                refunded_orderline_id=origin_order.lines.id,
+            )],
+            is_refund=True,
+        )
+
+        cards = gift_card_program.coupon_ids
+        cards.invalidate_recordset()
+        self.assertEqual(len(cards), 2)
+        self.assertEqual(cards.mapped('points'), [0.0, 0.0])
+
     def _earn_and_spend_program(self, points_per_unit):
         """Loyalty program that earns ``points_per_unit`` per whiteboard pen and whose
         discount reward costs a flat 150 points."""
