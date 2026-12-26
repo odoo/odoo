@@ -208,8 +208,4 @@ class MrpRoutingWorkcenter(models.Model):
         return self.env['mrp.bom']._skip_for_no_variant(product, self.bom_product_template_attribute_value_ids, never_attribute_values)
 
     def action_open_operation_form(self):
-        return {
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'mrp.routing.workcenter',
-        }
+        return self.bom_id.action_open_operation_form()

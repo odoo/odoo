@@ -818,7 +818,7 @@ class ReportMrpReport_Bom_Structure(models.AbstractModel):
 
     def _simulate_bom_planning(self, bom, product, start_date, quantity, simulated_leaves_per_workcenter=False):
         """ Simulate planning of all the operations depending on the workcenters work schedule.
-        (see '_plan_workorders' & '_link_workorders_and_moves')
+        (see '_plan_workorders' & '_chain_workorders')
         """
         bom.ensure_one()
         if not bom.operation_ids:
