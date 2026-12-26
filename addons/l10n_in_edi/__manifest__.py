@@ -27,9 +27,6 @@ Set the API credentials in Accounting > Configuration > Settings > Indian Integr
         'wizard/l10n_in_edi_cancel_views.xml',
         'security/ir.access.csv',
     ],
-    'demo': [
-        "demo/demo_company.xml",
-    ],
     'author': "Odoo S.A.",
     'license': "LGPL-3",
 }
