@@ -71,21 +71,12 @@
                                        class="text-start float-none"
                                        column_invisible="parent.display_type not in ['color', 'image']"/>
                                 <field name="default_extra_price" width="160px"/>
-                                <button
-                                    name="action_add_to_products"
+                                <field
                                     string="Add to products"
-                                    type="object"
-                                    icon="add"
-                                    column_invisible="parent.number_related_products &lt; 1"
-                                    invisible="pav_attribute_line_ids"
-                                />
-                                <button
-                                    name="action_update_prices"
-                                    string="Update extra prices"
-                                    type="object"
-                                    icon="refresh"
-                                    column_invisible="parent.number_related_products &lt; 1"
-                                    invisible="not pav_attribute_line_ids or not default_extra_price_changed"
+                                    name="id"
+                                    widget="pav_add_to_products_button"
+                                    nolabel="1"
+                                    optional="hide"
                                 />
                             </list>
                         </field>
