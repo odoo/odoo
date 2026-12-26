@@ -133,12 +133,12 @@ class StockMove(models.Model):
             if (
                 not move.sale_line_id
                 and "sale_line_id" not in vals
-                and not move.invoice_line_ids
+                and not move._get_repair_invoice_lines()
                 and "invoice_line_ids" not in vals
                 and move.repair_line_type == "add"
             ):
                 moves_to_create_linked_line |= move
-            if (move.sale_line_id or move.invoice_line_ids) and any(field in vals for field in ('repair_line_type', 'product_uom_qty', 'uom_id', 'product_id')):
+            if (move.sale_line_id or move._get_repair_invoice_lines()) and any(field in vals for field in ('repair_line_type', 'product_uom_qty', 'uom_id', 'product_id')):
                 repair_moves |= move
 
         repair_moves._update_repair_linked_line()
@@ -154,11 +154,14 @@ class StockMove(models.Model):
         self._clean_repair_linked_lines()
         return super()._action_cancel()
 
+    def _get_repair_invoice_lines(self):
+        return self.invoice_line_ids.filtered(lambda l: l.move_id.is_invoice())
+
     def _create_repair_invoice_line(self):
         invoice_lines_vals = []
         for move in self:
             invoice_id = move.repair_id.invoice_ids.filtered(lambda invoice: invoice.state != 'posted')
-            if move.invoice_line_ids or move.repair_line_type != 'add' or not invoice_id:
+            if move._get_repair_invoice_lines() or move.repair_line_type != 'add' or not invoice_id:
                 continue
             product_qty = move.product_uom_qty if move.repair_id.state != 'done' else move.quantity
             invoice_lines_vals.append({
@@ -199,8 +202,8 @@ class StockMove(models.Model):
     def _clean_repair_linked_lines(self):
         if self.repair_id.invoice_ids:
             self.filtered(
-                lambda m: m.repair_id and m.invoice_line_ids and m.invoice_line_ids.move_id.state != 'posted'
-            ).invoice_line_ids.write({'quantity': 0.0})
+                lambda m: m.repair_id and m._get_repair_invoice_lines() and m._get_repair_invoice_lines().move_id.state != 'posted'
+            )._get_repair_invoice_lines().write({'quantity': 0.0})
         else:
             self.filtered(
                 lambda m: m.repair_id and m.sale_line_id
@@ -212,9 +215,9 @@ class StockMove(models.Model):
         for move in self:
             if not move.repair_id:
                 continue
-            if (move.sale_line_id or move.invoice_line_ids) and move.repair_line_type != 'add':
+            if (move.sale_line_id or move._get_repair_invoice_lines()) and move.repair_line_type != 'add':
                 moves_to_clean |= move
-            if (move.sale_line_id or move.invoice_line_ids) and move.repair_line_type == 'add':
+            if (move.sale_line_id or move._get_repair_invoice_lines()) and move.repair_line_type == 'add':
                 moves_to_update |= move
         moves_to_clean._clean_repair_linked_lines()
         return moves_to_update
@@ -257,20 +260,20 @@ class StockMove(models.Model):
         moves_to_update = self._pre_update_repair_linked_lines()
         lines_to_recreate = self.env['stock.move']
         for move in moves_to_update:
-            if move.invoice_line_ids.move_id.state == 'posted':
+            if move._get_repair_invoice_lines().move_id.state == 'posted':
                 raise UserError(self.env._("This line is linked to a posted invoice and cannot be modified.\n"
                                     "Please create a new line to link to a new invoice or reset the invoice to draft."))
-            if move.product_id != move.invoice_line_ids.product_id:
+            if move.product_id != move._get_repair_invoice_lines().product_id:
                 lines_to_recreate |= move
                 continue
 
-            move.invoice_line_ids.write({
+            move._get_repair_invoice_lines().write({
                 'product_uom_id': move.uom_id.id,
                 'quantity': move.product_uom_qty if move.repair_id.state != 'done' else move.quantity
             })
 
         lines_to_recreate.description_picking = ""
-        lines_to_recreate.invoice_line_ids.unlink()
+        lines_to_recreate._get_repair_invoice_lines().unlink()
         lines_to_recreate._create_repair_invoice_line()
         if moves_to_update.repair_id.under_warranty:
             moves_to_update.price_unit = 0.0

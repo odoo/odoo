@@ -3801,6 +3801,44 @@ class TestStockValuation(TestStockValuationCommon):
         self.assertEqual(new_correction.line_ids.stock_move_id, other_company_move)
         self.assertEqual(sorted(new_correction.line_ids.mapped('balance')), [-10, 10])
 
+    def test_update_accounting_entries_after_account_change(self):
+        """ A cost change books the new value of a done move on its current accounts after the account of its
+        location changed. The value booked on the former account stays there, unless the stock valuation account
+        changed too, then the whole value moves to the current accounts, even once the location account is set back.
+        """
+        loss_a, loss_b, valuation_a = self.account_stock_variation, self.account_expense, self.account_stock_valuation
+        valuation_b = self.env['account.account'].sudo().create({
+            'name': 'Stock Valuation B',
+            'code': 'XVALB',
+            'account_type': 'asset_current',
+        })
+        location_changed_product, both_changed_product = self.env['product.product'].create([{
+            **self.product_common_vals,
+            'name': name,
+            'categ_id': self.category_standard_auto.id,
+        } for name in ('Location Changed', 'Both Changed')])
+        self.inventory_location.valuation_account_id = loss_a
+        self.category_standard_auto.property_stock_valuation_account_id = valuation_a
+        self.env['stock.quant'].create([{
+            'product_id': product.id,
+            'location_id': self.stock_location.id,
+            'inventory_quantity': 5,
+        } for product in location_changed_product | both_changed_product]).action_apply_inventory()
+
+        for product, location_account, category_account, cost, expected in (
+            (location_changed_product, loss_b, valuation_a, 14, {loss_a: -50, loss_b: -20, valuation_a: 70}),
+            (both_changed_product, loss_b, valuation_b, 14, {loss_b: -70, valuation_b: 70}),
+            (both_changed_product, loss_a, valuation_b, 16, {loss_a: -80, valuation_b: 80}),
+        ):
+            self.inventory_location.valuation_account_id = location_account
+            self.category_standard_auto.property_stock_valuation_account_id = category_account
+            self.env.cr.cache.pop('account_product_accounts', None)
+            product.standard_price = cost
+            balances = self.env['account.move.line']._read_group(
+                [('stock_move_id', 'in', product.stock_move_ids.ids)], ['account_id'], ['balance:sum'],
+            )
+            self.assertEqual({account: balance for account, balance in balances if balance}, expected)
+
     def test_generate_entry_branch_correct_account(self):
         """ When generating entry on a branch and the main company is also selected, the account move is
         linked to the branch
