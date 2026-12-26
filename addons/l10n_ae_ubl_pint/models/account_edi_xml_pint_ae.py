@@ -519,6 +519,14 @@ class AccountEdiXmlPintAe(models.AbstractModel):
             if node.text:
                 codes.add(node.text)
 
+    def _import_invoice_write_collected_values(self, collected_values):
+        # EXTENDS account.edi.common
+        # The transaction types are written after the lines, else their compute overrides them.
+        transaction_types = collected_values['to_write'].pop('l10n_ae_transaction_type_ids', None)
+        super()._import_invoice_write_collected_values(collected_values)
+        if transaction_types:
+            collected_values['invoice'].l10n_ae_transaction_type_ids = transaction_types
+
     def _import_ubl_invoice_optional_fields(self, collected_values):
         # EXTENDS account.edi.ubl
         super()._import_ubl_invoice_optional_fields(collected_values)
