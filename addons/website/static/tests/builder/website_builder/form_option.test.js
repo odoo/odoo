@@ -1272,7 +1272,7 @@ describe("Many2one Field", () => {
     });
 
     test("Update button", async () => {
-        await contains(".o_hb_bg_options_container [data-icon='content_copy']").click();
+        await contains(".o_hb_bg_options_container [data-icon='autorenew']").click();
         expect(addRecordButtonSelector).toHaveProperty("disabled", true, {
             message: "Add button should be disabled when all records are included",
         });
