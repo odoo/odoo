@@ -53,6 +53,21 @@ class TestRpcPath(HttpCaseWithUserDemo):
             Like('...POST /web/dataset/call_kw/res.users.read HTTP/...'),
         ])
 
+    def test_rpc_path_action_run(self):
+        action = self.env['ir.actions.server'].create({
+            'name': 'Test Action Run Log',
+            'model_id': self.env['ir.model']._get_id('res.users'),
+            'group_ids': [(4, self.env.ref('base.group_user').id)],
+            'state': 'code',
+            'code': 'action = False',
+        })
+        with self.assertLogs('werkzeug', logging.INFO) as capture:
+            result = self.make_jsonrpc_request('/web/action/run', {'action_id': action.id})
+        self.assertIs(result, False)
+        self.assertEqual(capture.output, [
+            Like(f'...POST /web/action/run#ir.actions.server({action.id}) HTTP/...'),
+        ])
+
     @mute_logger('odoo.addons.rpc.controllers.jsonrpc')
     def test_rpc_path_jsonrpc(self):
         with self.assertLogs('werkzeug', logging.INFO) as capture:
