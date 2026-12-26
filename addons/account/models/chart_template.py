@@ -147,14 +147,14 @@ class AccountChartTemplate(models.AbstractModel):
             if get_all or template['visible']
         }
 
-    def _select_chart_template(self, country=None):
+    def _select_chart_template(self, country=None, get_all=False):
         """Get the available templates in a format suited for Selection fields."""
         country = country if country is not None else self.env.company.country_id
         if country and country.code:
             fallback_code = CHART_TEMPLATE_COUNTRY_FALLBACK.get(country.code.lower())
             if fallback_code:
                 country = self.env.ref(f'base.{fallback_code}', raise_if_not_found=False) or country
-        chart_template_mapping = self._get_chart_template_mapping()
+        chart_template_mapping = self._get_chart_template_mapping(get_all=get_all)
         return [
             (template_code, template['name'])
             for template_code, template in sorted(chart_template_mapping.items(), key=(lambda t: (
