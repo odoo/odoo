@@ -337,7 +337,7 @@ class Request:
         :param headers: HTTP headers to set on the response
         :param cookies: cookies to set on the client
         """
-        data = json.dumps(data, ensure_ascii=False, default=json_default)
+        data = json.dumps(data, ensure_ascii=False, default=json_default, separators=(',', ':')).encode('utf-8')
 
         headers = Headers(headers)
         headers['Content-Length'] = str(len(data))
