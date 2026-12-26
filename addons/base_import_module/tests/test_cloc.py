@@ -250,47 +250,6 @@ class TestClocFields(TransactionCase):
         cl.count_customization(self.env)
         self.assertEqual(cl.code.get('imported_module', 0), 3)
 
-    def test_count_qweb_imported_module(self):
-        self.env['ir.module.module'].create({
-            'author': 'Odoo S.A.',
-            'imported': True,
-            'latest_version': '15.0.1.0.0',
-            'name': 'test_imported_module',
-            'state': 'installed',
-            'summary': 'Test imported module for cloc',
-        })
-        self.create_studio_module()
-
-        qweb_view = self.env['ir.ui.view'].create({
-            "name": "Qweb Test",
-            "type": "qweb",
-            "mode": "primary",
-            "arch_base": "<html>\n  <body>\n    <t t-out=\"Hello World\"/>\n  </body>\n</html>",
-        })
-        self.create_xml_id('test_imported_module', "qweb_view_test", qweb_view)
-
-        # Add qweb view from non imported module
-        qweb_view = self.env['ir.ui.view'].create({
-            "name": "Qweb Test",
-            "type": "qweb",
-            "arch_base": "<html>\n  <body>\n    <t t-out=\"Hello World\"/>\n  </body>\n</html>",
-        })
-        self.create_xml_id("studio_customization", "qweb_view_test", qweb_view)
-
-        # Add form view from module
-        form_view = self.env['ir.ui.view'].create({
-            "name": "Test partner",
-            "type": "form",
-            "model": "res.partner",
-            "arch_base": "<form>\n  <field name=\"name\" \n         invisible=\"1\" />\n</form>",
-        })
-        self.create_xml_id("test_imported_module", "form_view_test", form_view)
-
-        cl = cloc.Cloc()
-        cl.count_customization(self.env)
-        self.assertEqual(cl.code.get('test_imported_module', 0), 5, "Count only qweb view from imported module")
-        self.assertEqual(cl.code.get('studio_customization', 0), 0, "Do not count from studio_customization module")
-
     def test_count_attachment_imported_module(self):
         manifest_content = json.dumps({
             'name': 'test_imported_module',
@@ -316,30 +275,7 @@ class TestClocFields(TransactionCase):
         self.env['ir.module.module']._import_zipfile(stream)
         cl = cloc.Cloc()
         cl.count_customization(self.env)
-        self.assertEqual(cl.code.get('test_imported_module', 0), 35)
-
-    def test_exclude_qweb(self):
-        self.env['ir.module.module'].create({
-            'author': 'Odoo S.A.',
-            'imported': True,
-            'latest_version': '15.0.1.0.0',
-            'name': 'test_imported_module',
-            'state': 'installed',
-            'summary': 'Test imported module for cloc',
-        })
-
-        qweb_view = self.env['ir.ui.view'].create({
-            "name": "Qweb Test",
-            "type": "qweb",
-            "mode": "primary",
-            "arch_base": "<html>\n  <body>\n    <t t-out=\"Hello World\"/>\n  </body>\n</html>",
-        })
-        self.create_xml_id('test_imported_module', "qweb_view_test", qweb_view)
-        self.create_xml_id('__cloc_exclude__', "qweb_view_test", qweb_view)
-
-        cl = cloc.Cloc()
-        cl.count_customization(self.env)
-        self.assertEqual(cl.code.get('test_imported_module', 0), 0, "Do not count view with cloc_exclude")
+        self.assertEqual(cl.code.get('test_imported_module', 0), 10, 'Count only js files')
 
     def test_exclude_attachment_imported_module(self):
         manifest_content = json.dumps({
@@ -362,18 +298,13 @@ class TestClocFields(TransactionCase):
             archive.writestr('test_imported_module/static/src/js/test.scss', SCSS_TEST)
             archive.writestr('test_imported_module/static/src/js/test.xml', VALID_XML)
 
-        id_names = [
-            'attachment_/test_imported_module/static/src/js/test_js',
-            'attachment_/test_imported_module/static/src/js/test_scss',
-            'attachment_/test_imported_module/static/src/js/test_xml',
-        ]
-
         # Import test module
         self.env['ir.module.module']._import_zipfile(stream)
         # Create exclude xml_id
-        for name in id_names:
-            rec = self.env.ref(f'test_imported_module.{name}')
-            self.create_xml_id('__cloc_exclude__', name, rec)
+        # Don't need to exclude scss and xml files, only js files are counted
+        name = 'attachment_/test_imported_module/static/src/js/test_js'
+        rec = self.env.ref(f'test_imported_module.{name}')
+        self.create_xml_id('__cloc_exclude__', name, rec)
 
         cl = cloc.Cloc()
         cl.count_customization(self.env)
@@ -393,7 +324,6 @@ class TestClocFields(TransactionCase):
             },
             'cloc_exclude': [
                     'static/**/*',
-                    'data/test.xml',
             ],
             'license': 'LGPL-3',
             'author': 'Odoo S.A.',
@@ -430,10 +360,4 @@ class TestClocFields(TransactionCase):
         self.assertFalse(
             self.env['ir.asset'].search([('id', 'in', assets_data.mapped('res_id'))]),
             "No more assets should remain in the db",
-        )
-
-        irmodeldata = self.env['ir.model.data'].search([('module', '=', '__cloc_exclude__')])
-        self.assertTrue(
-            len(irmodeldata) == 1 and irmodeldata.res_id == self.env.ref('base.view_company_form').id,
-            "Only base form view should remain excluded",
         )
