@@ -45,56 +45,67 @@ export class SaleOrderFormStaticList extends StaticList {
             return false;
         }
 
-        const commands = [];
-
-        const recordsList = sectionLines.map((sectionLine) => {
-            const qtyField = this.isSection(sectionLine) ? "section_qty" : "product_uom_qty";
-            const id = sectionLine.resId || sectionLine._virtualId;
-
-            const lineChanges = {
-                ...sectionLine._getChanges(),
-                order_id: {
-                    ...this._parent._getChanges(),
-                    ...(!this._parent.isNew && { id: this._parent.resId }),
-                },
-                [qtyField]: sectionLine.data[qtyField] * ratio,
-            };
-
-            // update the line's quantity field
-            commands.push(x2ManyCommands.update(id, { [qtyField]: lineChanges[qtyField] }));
-
-            return {
-                id: sectionLine.resId || false,
-                values: lineChanges,
-                field_names: [qtyField],
-                virtual_id: sectionLine._virtualId,
-            };
+        const lineChanges = sectionLines.map((line) => {
+            const qtyField = this.isSection(line) ? "section_qty" : "product_uom_qty";
+            return { line, changes: { [qtyField]: line.data[qtyField] * ratio } };
         });
+        await this._applyCommands(await this._getOnchangeBatchCommands(lineChanges));
+        return true;
+    }
+
+    /**
+     * Run the onchange of several lines in a single server call, and return the commands applying
+     * the given changes on the lines along with their resulting onchange values.
+     *
+     * Each line is sent to `sale.order.line.onchange_batch` with its current changes, the values of
+     * its order and the given changes, which are marked as modified to trigger their onchange,
+     * e.g. the prices of a line following a change of its quantity. Onchange warnings are
+     * displayed.
+     *
+     * Nothing is applied on the lines: the caller applies the returned commands, possibly in a
+     * single `_applyCommands` with its other changes, so that the list is only rendered once.
+     *
+     * @param {{ line: Record, changes: Object }[]} lineChanges - the changes of each line, e.g.
+     *  `[{ line, changes: { product_uom_qty: 0 } }]`
+     * @returns {Promise<Array>} x2many update commands: those of the given changes, followed by
+     *  those of the onchange values of the lines
+     */
+    async _getOnchangeBatchCommands(lineChanges) {
+        const commands = [];
+        const orderValues = {
+            ...this._parent._getChanges(),
+            ...(!this._parent.isNew && { id: this._parent.resId }),
+        };
+        const recordsList = [];
+        for (const { line, changes } of lineChanges) {
+            commands.push(x2ManyCommands.update(line.resId || line._virtualId, changes));
+            recordsList.push({
+                id: line.resId || false,
+                values: { ...line._getChanges(), order_id: orderValues, ...changes },
+                field_names: Object.keys(changes),
+                virtual_id: line._virtualId,
+            });
+        }
 
         const fieldsSpec = getFieldsSpec(this.activeFields, this.fields, this.evalContext, {
             withInvisible: true,
         });
-
         const responses = await this.model.orm.call("sale.order.line", "onchange_batch", [
             recordsList,
             fieldsSpec,
         ]);
 
+        debugger;
+
         for (const { id, virtual_id, result } of responses) {
             if (result.warning) {
                 this.model._displayOnchangeWarning(result.warning);
             }
-
-            const lineId = id || virtual_id;
-            const values = result.value;
-
-            if (values) {
-                commands.push(x2ManyCommands.update(lineId, values));
+            if (result.value) {
+                commands.push(x2ManyCommands.update(id || virtual_id, result.value));
             }
         }
-
-        await this._applyCommands(commands);
-        return true;
+        return commands;
     }
 
     shouldPropagateQuantity(line, sectionRecord) {
