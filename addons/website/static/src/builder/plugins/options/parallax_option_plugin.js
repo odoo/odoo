@@ -5,6 +5,7 @@ import { registry } from "@web/core/registry";
 import { WebsiteBackgroundOption } from "./background_option";
 import { BuilderAction } from "@html_builder/core/builder_action";
 import { withSequence } from "@html_editor/utils/resource";
+import { BG_ZOOM_CLASS, BG_ZOOM_PROPERTY, removeBgZoom } from "./background_zoom_option_plugin";
 
 export class WebsiteParallaxPlugin extends Plugin {
     static id = "websiteParallaxPlugin";
@@ -64,18 +65,28 @@ export class WebsiteParallaxPlugin extends Plugin {
                 newWrapEl.classList.add("s_parallax_bg_wrap");
                 newWrapEl.appendChild(parallaxBgEl);
                 editingElement.prepend(newWrapEl);
-                this.dependencies.backgroundImageOption.changeEditingEl(
-                    editingElement,
-                    parallaxBgEl
-                );
+                this.changeEditingEl(editingElement, parallaxBgEl);
             }
         } else if (parallaxBgEl) {
-            this.dependencies.backgroundImageOption.changeEditingEl(parallaxBgEl, editingElement);
+            this.changeEditingEl(parallaxBgEl, editingElement);
             if (parallaxBgWrapEl) {
                 parallaxBgWrapEl.remove();
             } else {
                 parallaxBgEl.remove(); // Kept for compatibility.
             }
+        }
+    }
+    changeEditingEl(oldEditingEl, newEditingEl) {
+        // The zoom size is computed at runtime: only transfer the zoom level.
+        const zoom =
+            oldEditingEl.classList.contains(BG_ZOOM_CLASS) &&
+            oldEditingEl.style.getPropertyValue(BG_ZOOM_PROPERTY);
+        removeBgZoom(oldEditingEl);
+        this.dependencies.backgroundImageOption.changeEditingEl(oldEditingEl, newEditingEl);
+        if (zoom) {
+            newEditingEl.style.removeProperty("background-size");
+            newEditingEl.classList.add(BG_ZOOM_CLASS);
+            newEditingEl.style.setProperty(BG_ZOOM_PROPERTY, zoom);
         }
     }
     onBgImageHide(rootEl) {
