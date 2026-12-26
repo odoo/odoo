@@ -503,10 +503,7 @@ form: module.record_id""" % (xml_id,)
             el.tag = 'data'
         attrib.pop('id', None)
 
-        if self.module.startswith('theme_'):
-            model = 'theme.ir.ui.view'
-        else:
-            model = 'ir.ui.view'
+        model = 'ir.ui.view'
 
         record_attrs = {
             'id': tpl_id,
@@ -576,7 +573,7 @@ form: module.record_id""" % (xml_id,)
 
         record = etree.Element('record', attrib={
             'id': asset_id,
-            'model': 'theme.ir.asset' if self.module.startswith('theme_') else 'ir.asset',
+            'model': 'ir.asset',
         })
 
         name = el.get('name', asset_id)

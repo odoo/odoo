@@ -1,0 +1,512 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import logging
+
+from odoo import api, models
+from odoo.modules import Manifest
+
+_logger = logging.getLogger(__name__)
+
+
+class ThemeUtils(models.AbstractModel):
+    _name = 'theme.utils'
+    _description = 'Theme Utils'
+    _auto = False
+
+    _header_templates = [
+        'website.template_header_hamburger',
+        'website.template_header_vertical',
+        'website.template_header_sidebar',
+        'website.template_header_boxed',
+        'website.template_header_stretch',
+        'website.template_header_search',
+        'website.template_header_sales_one',
+        'website.template_header_sales_two',
+        'website.template_header_sales_three',
+        'website.template_header_sales_four',
+        # Default one, keep it last
+        'website.template_header_default',
+    ]
+    _footer_templates = [
+        'website.template_footer_descriptive',
+        'website.template_footer_centered',
+        'website.template_footer_links',
+        'website.template_footer_minimalist',
+        'website.template_footer_contact',
+        'website.template_footer_call_to_action',
+        'website.template_footer_headline',
+        'website.template_footer_mega',
+        'website.template_footer_mega_columns',
+        'website.template_footer_mega_links',
+        'website.template_footer_mega_cards',
+        # Default one, keep it last
+        'website.footer_custom',
+    ]
+
+    # Templates managing the header content width.
+    _header_width_templates = [
+        'website.header_width_small',
+        'website.header_width_full',
+    ]
+
+    # Templates managing header and footer options that are not mutually
+    # exclusive.
+    # Active by default.
+    _header_footer_active_option_templates = [
+        # Header
+        'website.option_header_brand_logo',
+        'website.header_text_element',
+        'website.header_search_box',
+        'website.header_call_to_action',
+    ]
+    # Unactive by default.
+    _header_footer_unactive_option_templates = [
+        # Header
+        'website.header_social_links',
+        # Footer
+        'website.footer_no_copyright',
+    ]
+
+    def _apply_theme_config(self, module):
+        # Overridden by each theme, which only acts when ``module`` is itself
+        return False
+
+    def _reset_default_config(self):
+        # Reinitialize some css customizations
+        self.env['website.assets'].make_scss_customization(
+            '/website/static/src/scss/options/user_values.scss',
+            {
+                'font': 'null',
+                'headings-font': 'null',
+                'navbar-font': 'null',
+                'buttons-font': 'null',
+                'color-palettes-number': 'null',
+                'color-palettes-name': 'null',
+                'btn-ripple': 'null',
+                'header-template': 'null',
+                'footer-template': 'null',
+                'footer-scrolltop': 'null',
+            }
+        )
+
+        # Reinitialize effets
+        self._disable_asset("website.ripple_effect_scss")
+        self._disable_asset("website.ripple_effect_js")
+
+        # Reinitialize header templates
+        for view in self._header_templates[:-1]:
+            self._disable_view(view)
+        self._enable_view(self._header_templates[-1])
+
+        # Reinitialize footer templates
+        for view in self._footer_templates[:-1]:
+            self._disable_view(view)
+        self._enable_view(self._footer_templates[-1])
+
+        # Reinitialize footer scrolltop template
+        self._disable_view('website.option_footer_scrolltop')
+
+        # Reinitialize the header content width
+        for view in self._header_width_templates:
+            self._disable_view(view)
+
+        # Reinitialize some header and footer options.
+        for view in self._header_footer_active_option_templates:
+            self._enable_view(view)
+        for view in self._header_footer_unactive_option_templates:
+            self._disable_view(view)
+
+        # Reinitialize some page options
+        self._set_page_option("header_overlay", False)
+
+    def _toggle_asset(self, key, active):
+        Asset = self.env['ir.asset']
+        obj = Asset.search([('key', '=', key), ('active', 'in', [True, False])], limit=1)
+        has_specific = obj.key and Asset.search_count([
+            ('key', '=', obj.key),
+            ('website_id', '=', self.env.website.id),
+            ('active', 'in', [True, False]),
+        ]) >= 1
+        if not has_specific and active == obj.active:
+            return
+        obj.write({'active': active})
+
+    def _toggle_view(self, xml_id, active):
+        obj = self.env.ref(xml_id)
+        if obj.theme_id and obj.theme_id != self.env.website.theme_id:
+            # The views of another theme do not apply to this website
+            return
+        # If a theme configuration wants to enable/disable a view, this is to
+        # enable/disable a given functionality which is disabled/enabled
+        # by default. So if a configuration asks to enable/disable a view which
+        # is already enabled/disabled, we would not consider it otherwise it
+        # would COW the view for nothing.
+        View = self.env['ir.ui.view'].with_context(active_test=False)
+        has_specific = obj.key and View.search_count([
+            ('key', '=', obj.key),
+            ('website_id', '=', self.env.website.id)
+        ]) >= 1
+        if not has_specific and active == obj.active:
+            return
+        obj.write({'active': active})
+
+    def _enable_asset(self, name):
+        self._toggle_asset(name, True)
+
+    def _disable_asset(self, name):
+        self._toggle_asset(name, False)
+
+    def _enable_view(self, xml_id):
+        if xml_id in self._header_templates:
+            for view in sorted(self._header_templates, key=lambda view: view == xml_id):
+                self._disable_view(view)
+        elif xml_id in self._footer_templates:
+            for view in sorted(self._footer_templates, key=lambda view: view == xml_id):
+                self._disable_view(view)
+        elif xml_id in self._header_width_templates:
+            for view in sorted(self._header_width_templates, key=lambda view: view == xml_id):
+                self._disable_view(view)
+        self._toggle_view(xml_id, True)
+
+    def _disable_view(self, xml_id):
+        self._toggle_view(xml_id, False)
+
+    def _set_page_option(self, page_option, value):
+        # Only for the homepage and if it is a simple page, as it could break
+        # technical pages.
+        homepage_url = self.env.website.homepage_url or '/'
+        homepage = self.env['website.page'].search([
+            ('website_id', '=', self.env.website.id),
+            ('url', '=', homepage_url),
+        ], limit=1)
+
+        if homepage:
+            homepage.write({page_option: value})
+
+    # ----------------------------------------------------------------
+    # Themes
+    # ----------------------------------------------------------------
+
+    @api.model
+    def _theme_apply(self, theme, website):
+        """
+            Apply ``theme`` on ``website``: remove its current theme, then set ``theme``
+            and apply its configuration.
+
+            The theme must be installed: this is no module operation and never
+            reloads the registry.
+
+            :param theme: theme ``ir.module.module`` to apply
+            :param website: ``website`` model on which to apply the theme
+        """
+        self._theme_remove(website)
+        website.theme_id = theme
+        # The theme's views must also apply to the views the website edited
+        self.env['ir.ui.view']._create_all_specific_views([theme.name])
+        self.with_context(website_id=website.id)._apply_theme_config(theme)
+
+    def _theme_remove(self, website):
+        """
+            Remove from ``website`` its current theme.
+
+            :param website: ``website`` model for which the theme has to be removed
+        """
+        # _theme_remove is the entry point of any change of theme for a website
+        # (either removal or installation of a theme and its dependencies). In
+        # either case, we need to reset some default configuration before.
+        self.with_context(website_id=website.id)._reset_default_config()
+        website.theme_id = False
+
+    def _get_themes_domain(self):
+        """Returns the 'ir.module.module' search domain matching all available themes."""
+        def get_id(model_id):
+            return self.env['ir.model.data']._xmlid_to_res_id(model_id)
+        return [
+            ('state', '!=', 'uninstallable'),
+            ('category_id', 'not in', [
+                get_id('base.module_category_hidden'),
+                get_id('base.module_category_theme_hidden'),
+            ]),
+            '|',
+            ('category_id', '=', get_id('base.module_category_theme')),
+            ('category_id.parent_id', '=', get_id('base.module_category_theme'))
+        ]
+
+    @api.model
+    def _update_theme_images(self):
+        IrModule = self.env['ir.module.module']
+        IrAttachment = self.env['ir.attachment']
+        existing_urls = IrAttachment.search_read([['res_model', '=', IrModule._name], ['type', '=', 'url']], ['url'])
+        existing_urls = {url_wrapped['url'] for url_wrapped in existing_urls}
+
+        themes = IrModule.with_context(active_test=False).search([
+            ('category_id', 'child_of', self.env.ref('base.module_category_theme').id),
+        ], order='name')
+
+        for theme in themes:
+            terp = IrModule.get_module_info(theme.name)
+            images = terp.get('images', [])
+            image_paths = ['/%s/%s' % (theme.name, image) for image in images]
+            if all(image_path in existing_urls for image_path in image_paths):
+                continue
+            # Images creation order must be the order specified in the manifest
+            for image_path in image_paths:
+                image_name = image_path.split('/')[-1]
+                IrAttachment.create({
+                    'type': 'url',
+                    'name': image_name,
+                    'url': image_path,
+                    'res_model': IrModule._name,
+                    'res_id': theme.id,
+                })
+
+    # ----------------------------------------------------------------
+    # New page templates
+    # ----------------------------------------------------------------
+
+    def _create_model_data(self, views):
+        """ Creates model data records for newly created view records.
+
+            :param views: views for which model data must be created
+        """
+        # The generated templates are set as noupdate in order to avoid that
+        # _process_end deletes them.
+        # In case some of them require an XML definition in the future,
+        # an upgrade script will be needed to temporarily make those
+        # records updatable.
+        self.env['ir.model.data'].create([{
+            'name': view.key.split('.')[1],
+            'module': view.key.split('.')[0],
+            'model': 'ir.ui.view',
+            'res_id': view.id,
+            'noupdate': True,
+        } for view in views])
+
+    @api.model
+    def _generate_primary_snippet_templates(self, module_ids):
+        """ Generates snippet templates hierarchy based on manifest entries for
+            use in the configurator and when creating new pages from templates.
+
+            :param module_ids: ids of the ``ir.module.module`` to generate for
+        """
+        module = self.env['ir.module.module'].browse(module_ids).ensure_one()
+
+        def split_key(snippet_key):
+            """ Snippets xmlid can be written without the module part, meaning
+                it is a shortcut for a website module snippet.
+
+                :param snippet_key: xmlid with or without the module part
+                    'website' is assumed to be the default module
+                :return: module and key extracted from the snippet_key
+            """
+            return snippet_key.split('.') if '.' in snippet_key else ('website', snippet_key)
+
+        def create_missing_views(create_values):
+            """ Creates the snippet primary view records that do not exist yet.
+
+                :param create_values: values of records to create
+                :return: number of created records
+            """
+            # Defensive code (low effort): `if values` should always be set
+            create_values = [values for values in create_values if values]
+
+            keys = [values['key'] for values in create_values]
+            existing_primary_template_keys = self.env['ir.ui.view'].with_context(active_test=False).search_fetch([
+                ('mode', '=', 'primary'), ('key', 'in', keys),
+            ], ['key']).mapped('key')
+            missing_create_values = [values for values in create_values if values['key'] not in existing_primary_template_keys]
+            missing_records = self.env['ir.ui.view'].with_context(no_cow=True).create(missing_create_values)
+            self._create_model_data(missing_records)
+            return len(missing_records)
+
+        def get_create_vals(name, snippet_key, parent_wrap, new_wrap):
+            """ Returns the create values for the new primary template of the
+                snippet having snippet_key as its base key, having a new key
+                formatted with new_wrap, and extending a parent with the key
+                formatted with parent_wrap.
+
+                :param name: name
+                :param snippet_key: xmlid of the base block
+                :param parent_wrap: string pattern used to format the
+                    snippet_key's second part to reach the parent key
+                :param new_wrap: string pattern used to format the
+                    snippet_key's second part to reach the new key
+                :return: create values for the new record
+            """
+            module, xmlid = split_key(snippet_key)
+            parent_key = f'{module}.{parent_wrap % xmlid}'
+            # Equivalent to using an already cached ref, without failing on
+            # missing key - because the parent records have just been created.
+            parent_id = self.env['ir.model.data']._xmlid_to_res_model_res_id(parent_key, False)
+            if not parent_id:
+                _logger.warning("No such snippet template: %r", parent_key)
+                return None
+            return {
+                'name': name,
+                'key': f'{module}.{new_wrap % xmlid}',
+                'inherit_id': parent_id[1],
+                'mode': 'primary',
+                'type': 'qweb',
+                'arch': '<t/>',
+            }
+
+        def get_distinct_snippet_names(structure):
+            """ Returns the distinct leaves of the structure (tree leaf's list
+                elements).
+
+                :param structure: dict or list or snippet names
+                :return: distinct snippet names
+            """
+            items = []
+            for value in structure.values():
+                if isinstance(value, list):
+                    items.extend(value)
+                else:
+                    items.extend(get_distinct_snippet_names(value))
+            return set(items)
+
+        create_count = 0
+        manifest = Manifest.for_addon(module.name)
+
+        # ------------------------------------------------------------
+        # Configurator
+        # ------------------------------------------------------------
+
+        configurator_snippets = dict(manifest.get('configurator_snippets', {}))
+        installed_modules = self.env['ir.module.module']._installed()
+
+        def add_addons_snippets(addons):
+            """ Add installable addon snippets to the configurator snippets. """
+            for module_name, pages in addons.items():
+                # A snippet such as `website_sale.x` can only be generated
+                # once `website_sale` exists, or while installing it.
+                if module_name not in installed_modules and module_name != module.name:
+                    continue
+                for page, snippets_to_insert in pages.items():
+                    snippets = configurator_snippets.setdefault(page, [])
+                    dynamic_snippets = [snippet for snippet, *_ in snippets_to_insert]
+                    configurator_snippets[page] = list(dict.fromkeys(snippets + dynamic_snippets))
+
+        # This covers themes being installed while optional addon modules such
+        # as `website_sale` are already installed.
+        add_addons_snippets(manifest.get('configurator_snippets_addons', {}))
+
+        themes = self.env['ir.module.module'].search(self._get_themes_domain())
+        if module not in themes:
+            # An addon module is being installed, and the themes declare which
+            # of its snippets they need. Which theme a website ends up using is
+            # unknown here, and applying one is not a module operation, so
+            # cover every installed theme.
+            for theme in themes.filtered(lambda t: t.state == 'installed'):
+                if theme_manifest := Manifest.for_addon(theme.name):
+                    theme_addons = theme_manifest.get('configurator_snippets_addons', {})
+                    add_addons_snippets({module.name: theme_addons.get(module.name, {})})
+
+        # Generate general configurator snippet templates
+        create_values = []
+        # Every distinct snippet name across all configurator pages.
+        for snippet_name in get_distinct_snippet_names(configurator_snippets):
+            create_values.append(get_create_vals(
+                f"Snippet {snippet_name!r} for pages generated by the configurator",
+                snippet_name, '%s', 'configurator_%s'
+            ))
+        create_count += create_missing_views(create_values)
+
+        # Generate configurator snippet templates for specific pages
+        create_values = []
+        for page_name, page_snippets in configurator_snippets.items():
+            for snippet_name in set(page_snippets):
+                create_values.append(get_create_vals(
+                    f"Snippet {snippet_name!r} for {page_name!r} pages generated by the configurator",
+                    snippet_name, 'configurator_%s', f'configurator_{page_name}_%s'
+                ))
+        create_count += create_missing_views(create_values)
+
+        # ------------------------------------------------------------
+        # New page templates
+        # ------------------------------------------------------------
+
+        templates = manifest.get('new_page_templates', {})
+
+        # Generate general new page snippet templates
+        create_values = []
+        # Every distinct snippet name across all new page templates.
+        for snippet_name in get_distinct_snippet_names(templates):
+            create_values.append(get_create_vals(
+                f"Snippet {snippet_name!r} for new page templates",
+                snippet_name, '%s', 'new_page_template_%s'
+            ))
+        create_count += create_missing_views(create_values)
+
+        # Generate new page snippet templates for new page template groups
+        create_values = []
+        for group in templates:
+            # Every distinct snippet name across all new page templates of group.
+            for snippet_name in get_distinct_snippet_names(templates[group]):
+                create_values.append(get_create_vals(
+                    f"Snippet {snippet_name!r} for new page {group!r} templates",
+                    snippet_name, 'new_page_template_%s', f'new_page_template_{group}_%s'
+                ))
+        create_count += create_missing_views(create_values)
+
+        # Generate new page snippet templates for specific new page templates within groups
+        create_values = []
+        for group in templates:
+            for template_name in templates[group]:
+                for snippet_name in templates[group][template_name]:
+                    create_values.append(get_create_vals(
+                        f"Snippet {snippet_name!r} for new page {group!r} template {template_name!r}",
+                        snippet_name, f'new_page_template_{group}_%s', f'new_page_template_{group}_{template_name}_%s'
+                    ))
+        create_count += create_missing_views(create_values)
+
+        if create_count:
+            _logger.info("Generated %s primary snippet templates for %r", create_count, module.name)
+
+    @api.model
+    def _generate_primary_page_templates(self, module_ids):
+        """ Generates page templates based on manifest entries.
+
+            :param module_ids: ids of the ``ir.module.module`` to generate for
+        """
+        module = self.env['ir.module.module'].browse(module_ids).ensure_one()
+        View = self.env['ir.ui.view']
+        manifest = Manifest.for_addon(module.name)
+        templates = manifest['new_page_templates']
+
+        # TODO Find a way to create theme and other module's template patches
+        # Create or update template views per group x key
+        create_values = []
+        for group in templates:
+            for template_name in templates[group]:
+                xmlid = f'{module.name}.new_page_template_sections_{group}_{template_name}'
+                wrapper = f'%s.new_page_template_{group}_{template_name}_%s'
+                calls = '\n    '.join([
+                    f'''<t t-snippet-call="{wrapper % (snippet_key.split('.') if '.' in snippet_key else ('website', snippet_key))}"/>'''
+                    for snippet_key in templates[group][template_name]
+                ])
+                create_values.append({
+                    'name': f"New page template: {template_name!r} in {group!r}",
+                    'type': 'qweb',
+                    'key': xmlid,
+                    'arch': f'<div id="wrap">\n    {calls}\n</div>',
+                })
+        keys = [values['key'] for values in create_values]
+        existing_primary_templates = View.search_fetch([('mode', '=', 'primary'), ('key', 'in', keys)], ['key'])
+        existing_primary_template_keys = {data.key: data.id for data in existing_primary_templates}
+        missing_create_values = []
+        update_count = 0
+        for create_value in create_values:
+            if create_value['key'] in existing_primary_template_keys:
+                View.browse(existing_primary_template_keys[create_value['key']]).with_context(no_cow=True).write({
+                    'arch': create_value['arch'],
+                })
+                update_count += 1
+            else:
+                missing_create_values.append(create_value)
+        if missing_create_values:
+            missing_records = View.create(missing_create_values)
+            self._create_model_data(missing_records)
+            _logger.info('Generated %s primary page templates for %r', len(missing_create_values), module.name)
+        if update_count:
+            _logger.info('Updated %s primary page templates for %r', update_count, module.name)
