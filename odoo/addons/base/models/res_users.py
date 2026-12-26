@@ -1327,7 +1327,8 @@ class ResUsers(models.Model):
     def get_company_currency_id(self):
         return self.env.company.currency_id.id
 
-    @api.ormcache(cache='stable')
+    # not shared: a CryptContext object
+    @api.ormcache(cache='stable', share=False)
     def _crypt_context(self):
         """ Passlib CryptContext instance used to encrypt and verify
         passwords. Can be overridden if technical, legal or political matters

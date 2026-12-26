@@ -355,6 +355,8 @@ from __future__ import annotations
 import ast
 import fnmatch
 import glob
+import hashlib
+import importlib
 import io
 import logging
 import math
@@ -908,6 +910,15 @@ class IrQweb(models.AbstractModel):
         html = None
         loaded_codes = process['qweb_loaded_codes']
 
+        def get_code(ref):
+            # the memoized templates do not keep their source code: generate it
+            if not loaded_codes.get(ref) and isinstance(ref, (int, str)) and ref != no_id_ref:
+                try:
+                    loaded_codes[ref] = self._generate_code(ref)[0]
+                except Exception:  # noqa: BLE001
+                    pass
+            return loaded_codes.get(ref)
+
         # The compilation may have failed before the compilation options were loaded
         # or come from an evaluated QWebContent.
         options = frame.options or {}
@@ -924,7 +935,7 @@ class IrQweb(models.AbstractModel):
 
             ref = options.get('ref') or frame.params.view_ref  # The template can have a null reference, for example for a provided etree.
             ref_name = options.get('ref_name') or None
-            code = loaded_codes.get(frame.params.view_ref) or loaded_codes.get(no_id_ref)
+            code = get_code(frame.params.view_ref) or loaded_codes.get(no_id_ref)
             if ref == self.env.context['_qweb_error_path_xml'][0]:
                 path = self.env.context['_qweb_error_path_xml'][1]
                 html = self.env.context['_qweb_error_path_xml'][2]
@@ -933,7 +944,7 @@ class IrQweb(models.AbstractModel):
             options = stack[-2].options or {}  # The compilation may have failed before the compilation options were loaded.
             ref = options.get('ref')
             ref_name = options.get('ref_name')
-            code = loaded_codes.get(ref) or loaded_codes.get(no_id_ref)
+            code = get_code(ref) or loaded_codes.get(no_id_ref)
             if frame.params.path_xml:
                 path = frame.params.path_xml[1]
                 html = frame.params.path_xml[2]
@@ -1019,7 +1030,7 @@ class IrQweb(models.AbstractModel):
             ref = self._get_template_info(template)['id']
 
         if ref:
-            template_functions, def_name, options, code = self._generate_code_cached(ref)
+            template_functions, def_name, options, code = self.__load_code(self._generate_code_cached(ref), ref)
         else:
             template_functions, def_name, options, code = self._generate_code_uncached(template)
 
@@ -1045,40 +1056,77 @@ class IrQweb(models.AbstractModel):
 
         return (template_functions, def_name, options, code)
 
+    def _generate_code_cached(self, ref: int):
+        """ The compiled code of the template (see :meth:`_compile_code`): the
+        cache 'templates' keeps the version of the template only, its code
+        comes from the memo (see :meth:`_template_code__`). """
+        version = self._get_template_version(ref)
+        if not isinstance(version, str):
+            return version  # not memoized: the compiled code itself
+        cache_key = tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())
+        return self._template_code__(ref, version, cache_key)
+
     @tools.conditional(
         'xml' not in tools.config['dev_mode'],
         api.ormcache('ref', 'tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())', cache='templates'),
     )
-    def _generate_code_cached(self, ref: int):
+    def _get_template_version(self, ref: int) -> str | tuple:
+        """ The digest of the template, or its compiled code when it is not
+        memoized: the template cannot be loaded, or the templates are read from
+        the files (dev mode 'xml'). """
         # The method preloads templates to put information into the transaction
         # cache in addition to browse records. It also loads in batch the
         # template from directives (like: t-call and t-snippet).
         try:
             document = self._get_template(ref)[1]
         except Exception:  # noqa: BLE001
-            return self._generate_code_uncached(ref)
-
-        view_hash = hash(document)
-        cache_key = tuple(self.env.context.get(k) or False for k in self._get_template_cache_keys())
+            return self._compile_code(ref)
 
         if 'xml' in tools.config['dev_mode']:
-            return self._generate_code_uncached(ref)
-        memo_key = (ref, view_hash, cache_key)
-        cache = self.env.registry._template_code__
-        code = cache.get(memo_key)
-        if code is None:
-            code = self._generate_code_uncached(ref)
-            cache[memo_key] = code
-        return code
+            return self._compile_code(ref)
+        # unlike hash(), the digest is the same in every worker
+        return hashlib.sha256(document.encode()).hexdigest()
+
+    @api.ormcache('ref', 'view_digest', 'cache_key', cache='templates.code')
+    def _template_code__(self, ref: int, view_digest: str, cache_key: tuple):
+        """ Memo of the compiled code by version of the template: unlike
+        :meth:`_get_template_version`, it is not invalidated with the templates,
+        only with the registry, so that an invalidation recompiles the changed
+        templates only. The source code is not kept (half of the bytes): it
+        is generated again for the errors, see :meth:`_get_error_info`. """
+        return None, *self._compile_code(ref)[1:]
+
+    def _compile_code(self, template: int | str | etree._Element):
+        """ Return the marshallable ``(code, options, def_name, error, compiled
+        code object)``. """
+        code, options, def_name, error = self._generate_code(template)
+        if error:
+            Error, message, stack = error
+            return code, dict(options), def_name, (Error.__module__, Error.__qualname__, message, stack), None
+        ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
+        wrap_code = '\n'.join([
+            "def generate_functions(code):",
+            indent_code(code, 1),
+            "    return template_functions",
+        ])
+        return code, dict(options), def_name, None, compile(wrap_code, f"<{ref}>", 'exec')
 
     def _generate_code_uncached(self, template: int | str | etree._Element):
         assert isinstance(self, IrQweb)
-        ref = self._get_template_info(template)['id'] if isinstance(template, (int, str)) else None
+        return self.__load_code(self._compile_code(template), template)
 
-        code, options, def_name, error = self._generate_code(template)
+    def __load_code(self, compiled_code: tuple, template):
+        """ Return the functions of the compiled code. Private (name-mangled):
+        ``safe_eval`` cannot call it. """
+        code, options, def_name, error, compiled = compiled_code
 
         if error:
-            Error, message, stack = error
+            module, qualname, message, stack = error
+            Error = importlib.import_module(module)
+            for name in qualname.split('.'):
+                Error = getattr(Error, name)
+            if not (isinstance(Error, type) and issubclass(Error, Exception)):
+                raise TypeError(f"{module}.{qualname} is not an exception")
 
             def not_found_template(self, values, root_values, process):
                 if tools.config['dev_mode']:
@@ -1090,16 +1138,9 @@ class IrQweb(models.AbstractModel):
 
             return {'not_found_template': not_found_template}, 'not_found_template', frozendict(options), ''
 
-        wrap_code = '\n'.join([
-            "def generate_functions(code):",
-            indent_code(code, 1),
-            "    return template_functions",
-        ])
-        compiled = compile(wrap_code, f"<{ref}>", 'exec')
         globals_dict = self.__prepare_globals()
         globals_dict['__builtins__'] = globals_dict  # So that unknown/unsafe builtins are never added.
         unsafe_eval(compiled, globals_dict)
-
         template_functions = globals_dict['generate_functions'](code)
         return template_functions, def_name, frozendict(options), code
 
@@ -3037,7 +3078,7 @@ class IrQweb(models.AbstractModel):
         files = []
         external_asset = []
         for path, full_path, definition_bundle, last_modified in asset_paths:
-            if full_path is not EXTERNAL_ASSET:
+            if full_path != EXTERNAL_ASSET:
                 files.append({
                     'url': path,
                     'filename': full_path,
@@ -3215,7 +3256,7 @@ def render(template_name: str | int, values: dict, load: Callable[[str], tuple[e
     class MockRegistry:
         def __init__(self):
             self.db_name = None
-            self._template_code__ = LRU(_REGISTRY_CACHES['templates'])
+            self.ready = False  # no shared memory
 
     registry = MockRegistry()
 
@@ -3274,6 +3315,8 @@ def render(template_name: str | int, values: dict, load: Callable[[str], tuple[e
                 for cache_name, cache_size in _REGISTRY_CACHES.items()
             }
             self.registry = registry
+            self._registry_invalidated = 0
+            self._wrote__ = False
 
     class MockEnv(dict):
         def __init__(self):

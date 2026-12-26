@@ -128,7 +128,8 @@ class IrConfig_Parameter(models.Model):
             return default
         return value
 
-    @api.ormcache('key', 'type_', cache='stable')
+    # not shared: INVALID_VALUE is compared by identity
+    @api.ormcache('key', 'type_', cache='stable', share=False)
     def _get(self, key: str, type_: Type_ = 'str') -> tuple[Any, int | None]:
         """
         Return a pair ``(value, id)`` with the value of the config parameter (or ``INVALID_VALUE`` if invalid) and

@@ -12,6 +12,7 @@ import time
 import typing
 
 from odoo.tools.misc import get_object_size
+from odoo.tools.shared_memory import _shared as shared_memories
 
 if typing.TYPE_CHECKING:
     from collections.abc import Callable
@@ -68,12 +69,25 @@ class ormcache:
     Methods implementing this decorator should never return a Recordset,
     because the underlying cursor will eventually be closed and raise a
     `psycopg2.InterfaceError`.
+
+    When the option ``--shared-memory`` gives a size to the cache, the values
+    are shared by the workers of the server: a worker looks up the values of
+    its cache layers, then the shared memory, then computes the value; not while
+    the registry loads, nor once the transaction wrote or invalidated the cache
+    (see :meth:`shared_key`). The arguments of the key must have a ``repr``
+    that is the same in every process (no address), and the values must be
+    marshallable or picklable with the globals of
+    ``odoo.tools.shared_memory.PICKLE_GLOBALS`` only (e.g. ``frozendict``,
+    ``OrderedSet``), otherwise the lookup raises ``TypeError``: a method that
+    cannot be shared uses ``share=False``, or a cache that is not, e.g.
+    ``templates.unshare``.
     """
     key: Callable[..., tuple]
 
-    def __init__(self, *args: str, cache: str = 'default', **kwargs):
+    def __init__(self, *args: str, cache: str = 'default', share: bool = True, **kwargs):
         self.args = args
         self.cache_name = cache
+        self.share = share
 
     def __call__[C: Callable](self, method: C) -> C:
         assert not hasattr(self, 'method'), "ormcache is already bound to a method"
@@ -117,9 +131,15 @@ class ormcache:
         try:
             value = d[key]
         except KeyError:
-            counter.miss += 1
-            counter.tx_miss += tx_first_lookup
-            return cache_default
+            shm_key = self.shared_key(model, key) if self.cache_name in shared_memories else None
+            try:
+                if shm_key is None:
+                    raise
+                value = d[key] = shared_memories[self.cache_name].get__(shm_key)
+            except KeyError:
+                counter.miss += 1
+                counter.tx_miss += tx_first_lookup
+                return cache_default
         counter.hit += 1
         counter.tx_hit += tx_first_lookup
         return value
@@ -156,29 +176,75 @@ class ormcache:
             counter.cache_name = self.cache_name
             tx_lookups.add(tx_key)
 
+        shm_key = None
         try:
             r = d[key]
             counter.hit += 1
             counter.tx_hit += tx_first_lookup
             return r
         except KeyError:
+            shm_key = self.shared_key(model, key) if self.cache_name in shared_memories else None
+            if shm_key is not None:
+                try:
+                    r = d[key] = shared_memories[self.cache_name].get__(shm_key)
+                    counter.hit += 1
+                    counter.tx_hit += tx_first_lookup
+                    return r
+                except KeyError:
+                    pass
             counter.miss += 1
             counter.tx_miss += tx_first_lookup
-            miss = True
         except TypeError:
             _logger.warning("cache lookup error on %r", key, exc_info=True)
             counter.err += 1
             counter.tx_err += tx_first_lookup
-            miss = False
-
-        if miss:
-            start = time.monotonic()
-            value = self.method(*args, **kwargs)
-            counter.gen_time += time.monotonic() - start
-            d[key] = value
-            return value
-        else:
             return self.method(*args, **kwargs)
+
+        start = time.monotonic()
+        value = self.method(*args, **kwargs)
+        counter.gen_time += time.monotonic() - start
+        d[key] = value
+        if shm_key is not None:
+            shared_memories[self.cache_name].set__(shm_key, value)
+        return value
+
+    def shared_key(self, model: BaseModel, key: tuple) -> tuple | None:
+        """ Return the key of the value in the shared memory, or ``None`` if
+        the shared memory must not be used. """
+        if not self.share:
+            return None
+        transaction = model.env.transaction
+        if transaction._wrote__:
+            return None  # the values may depend on the writes: the transaction layers only
+        if transaction._registry_invalidated:
+            return None  # the sequences may not be up to date
+        layer = transaction.ormcaches__[self.cache_name]
+        while hasattr(layer, 'parent'):  # CacheLayer
+            layer = layer.parent
+        if layer is None:
+            return None  # invalidated in this transaction
+        if not transaction.registry.ready:
+            return None  # loading
+        if not transaction._registry_caches__:
+            return None  # the signaling was not checked
+        registry_caches = transaction._registry_caches__
+        seq = tuple(registry_caches[name][0] for name in self._signalings)
+        # key[1] is the method, which is not the same object in another process
+        return (
+            transaction.registry.db_name, transaction._registry_sequence, seq,
+            self._method_name, key[0], key[2:],
+        )
+
+    @functools.cached_property
+    def _signalings(self) -> tuple[str, ...]:
+        """ The signalings that invalidate the cache, e.g. 'groups' for 'templates'. """
+        from .registry import _CACHES_BY_KEY  # noqa: PLC0415
+        return tuple(name for name, deps in _CACHES_BY_KEY.items() if self.cache_name in deps)
+
+    @functools.cached_property
+    def _method_name(self) -> str:
+        """ The name of the method, the same in every process. """
+        return f'{self.method.__module__}.{self.method.__qualname__}'
 
 
 def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are there for signals)
@@ -252,6 +318,11 @@ def log_ormcache_stats(sig=None, frame=None):    # noqa: ARG001 (arguments are t
 
             # Output the stats
             log_msgs = ['Caches stats:']
+            if shared_memories:
+                log_msgs.extend(
+                    f" * shared memory {name}: {shm.report()}"
+                    for name, shm in shared_memories.items()
+                )
             size_column_info = (
                 f"{'Memory %':>10},"
                 f"{'Memory SUM':>12},"
