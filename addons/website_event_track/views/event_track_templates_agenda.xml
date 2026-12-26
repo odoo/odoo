@@ -78,7 +78,7 @@
 <template id="agenda_main" name="Tracks: Main Display">
     <t t-set="event_has_complex_day" t-value="false"/>
     <t t-foreach="days" t-as="day">
-        <t t-if="len(locations_by_days[day]) &gt; 5" t-set="event_has_complex_day" t-value="true"/>
+        <t t-if="agenda_grid_by_day[day]['column_count'] &gt; 5" t-set="event_has_complex_day" t-value="true"/>
     </t>
 
     <section t-foreach="days" t-as="day">
@@ -98,67 +98,49 @@
             </div>
         </div>
 
-        <t t-set="locations" t-value="locations_by_days[day]"/>
+        <t t-set="agenda_grid" t-value="agenda_grid_by_day[day]"/>
+        <!-- width classes expect the number of columns + 1 -->
+        <t t-set="location_size_class" t-value="'o_location_size_%d' % (agenda_grid['column_count'] + 1)"/>
         <!-- Day Agenda -->
         <div t-attf-class="{{event_has_complex_day and 'container-fluid' or 'container-xl'}} pe-0">
             <div class="o_we_online_agenda mb-3">
                 <table id="table_search" class="table table-sm border-0 h-100">
-                    <!--Header-->
+                    <!--Header: a location double-booked at some point spans several columns-->
                     <tr>
                         <th class="border-0 position-sticky"/>
-                        <t t-foreach="locations" t-as="location">
-                            <th t-if="location" class="o_we_online_agenda_header_location active text-center">
-                                <t t-set="unknown_location_default_text">Unknown</t>
-                                <span t-out="location and location.name or unknown_location_default_text"/>
+                        <t t-foreach="agenda_grid['columns']" t-as="column">
+                            <th t-att-colspan="column[1] if column[1] &gt; 1 else None"
+                                class="o_we_online_agenda_header_location active text-center">
+                                <t t-set="unknown_location_default_text">Other</t>
+                                <span t-out="column[0] and column[0].name or unknown_location_default_text"/>
                             </th>
                         </t>
                     </tr>
 
                     <!-- Time Slots -->
-                    <t t-set="used_cells" t-value="[]"/>
                     <t t-foreach="time_slots[day]" t-as="time_slot">
                         <t t-set="is_round_hour" t-value="time_slot == time_slot.replace(minute=0)"/>
                         <t t-set="is_half_hour" t-value="time_slot == time_slot.replace(minute=30)"/>
 
                         <tr t-att-class="'%s' % ('active' if is_round_hour else '')">
                             <td class="active bg-body">
-                                <b t-if="is_round_hour" t-out="time_slots[day][time_slot]['formatted_time']"/>
+                                <b t-if="is_round_hour" t-out="time_slots[day][time_slot]"/>
                             </td>
 
-                            <t t-foreach="locations" t-as="location">
-                                <t t-set="tracks" t-value="time_slots[day][time_slot].get(location, {})"/>
-                                <t t-if="tracks">
-                                    <t t-foreach="tracks" t-as="track">
-                                        <t t-set="_classes"
-                                            t-value="'text-center %s %s %s' % (
-                                                'o_color_%s' % (track.color or 0),
-                                                'event_track h-100' if track else '',
-                                                'o_location_size_%d' % len(locations),
-                                            )"/>
-                                        <t t-if="track.location_id and track.location_id == location">
-                                            <td t-att-rowspan="tracks[track]['rowspan']"
-                                                t-att-class="_classes">
-                                                <t t-call="website_event_track.agenda_main_track"/>
-                                            </td>
-                                        </t>
-                                        <t t-else="">
-                                            <td t-att-colspan="len(locations)-1"
-                                                t-att-rowspan="tracks[track]['rowspan']"
-                                                t-att-class="_classes">
-                                                <t t-call="website_event_track.agenda_main_track"/>
-                                            </td>
-                                        </t>
-                                        <t t-set="used_cells" t-value="used_cells + tracks[track]['occupied_cells']"/>
-                                    </t>
-                                </t>
-                                <t t-elif="location and (time_slot, location) not in used_cells">
-                                    <td t-att-rowspan="1"
-                                        t-att-class="'o_location_size_%s %s' % (len(locations),
-                                            'o_we_agenda_time_slot_half' if is_half_hour else
-                                            'o_we_agenda_time_slot_main' if is_round_hour else
-                                            ''
-                                        )"><div/></td>
-                                </t>
+                            <t t-foreach="agenda_grid['cells'][time_slot]" t-as="cell">
+                                <t t-set="track" t-value="cell['track']"/>
+                                <td t-if="track"
+                                    t-att-rowspan="cell['rowspan']"
+                                    t-att-colspan="cell['colspan'] if cell['colspan'] &gt; 1 else None"
+                                    t-att-class="'text-center o_color_%s event_track h-100 %s' % (track.color or 0, location_size_class)">
+                                    <t t-call="website_event_track.agenda_main_track"/>
+                                </td>
+                                <td t-else=""
+                                    t-att-class="'%s %s' % (location_size_class,
+                                        'o_we_agenda_time_slot_half' if is_half_hour else
+                                        'o_we_agenda_time_slot_main' if is_round_hour else
+                                        ''
+                                    )"><div/></td>
                             </t>
                         </tr>
                     </t>
@@ -179,14 +161,15 @@
         <div class="o_we_agenda_card d-flex flex-column h-100">
             <div class="o_we_agenda_card_content position-relative d-flex flex-column justify-content-center my-1">
                 <div class="o_we_agenda_card_title mb-1">
-                    <a t-if="not (is_html_empty(track.description) and is_html_empty(track.partner_biography)) and (track.website_published or is_event_user)"
+                    <a t-if="not (is_html_empty(track.description) and not track.speaker_has_biography) and (track.website_published or is_event_user)"
                        t-att-href="'/event/%s/track/%s' % (slug(event), slug(track))" class="text-reset fw-bold stretched-link">
                         <t t-out="track.name"/>
                     </a>
                     <span t-else="" class="fw-bold" t-out="track.name"/>
                 </div>
-                <div class="opacity-75 text-center" t-if="track.partner_tag_line">
-                    <small t-out="track.partner_tag_line"/>
+                <div class="opacity-75 text-center" t-if="track.speaker_ids">
+                    <small t-if="len(track.speaker_ids) == 1" t-out="track.speaker_ids.tag_line"/>
+                    <small t-else="" t-out="track.speaker_names"/>
                 </div>
             </div>
             <div class="o_we_agenda_card_filter_badges justify-content-center align-items-end pb-1">
@@ -198,6 +181,10 @@
                     </t>
                     <small t-if="track.is_track_live and not track.is_track_done and track.website_published"
                         class="m-1 badge text-bg-danger rounded-1">Live
+                    </small>
+                    <small t-if="is_event_user and track.has_conflict"
+                        class="m-1 badge text-bg-warning rounded-1"
+                        title="Location or speaker double-booked with another track">Conflict
                     </small>
                 </div>
                 <div class="d-block mx-auto align-items-center o_weagenda_track_badges">
