@@ -1,0 +1,9 @@
+<odoo>
+<record id="mg_charter_fixture_company" model="ir.rule"><field name="name">mg.charter.fixture: enabled companies</field><field name="model_id" ref="model_mg_charter_fixture"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="mg_charter_fixture_scope" model="ir.rule"><field name="name">mg.charter.fixture: whole source vessel scope</field><field name="model_id" ref="model_mg_charter_fixture"/><field name="domain_force">user._mg_charter_scope_domain('fixture')</field></record>
+<record id="sale_commercial_scope" model="ir.rule"><field name="name">sale: conditional maritime scope</field><field name="model_id" ref="sale.model_sale_order"/><field name="domain_force">user._mg_charter_scope_domain('sale')</field></record>
+<record id="sale_line_commercial_scope" model="ir.rule"><field name="name">sale_line: conditional maritime scope</field><field name="model_id" ref="sale.model_sale_order_line"/><field name="domain_force">user._mg_charter_scope_domain('sale_line')</field></record>
+<record id="crm_commercial_scope" model="ir.rule"><field name="name">crm: conditional maritime scope</field><field name="model_id" ref="crm.model_crm_lead"/><field name="domain_force">user._mg_charter_scope_domain('lead')</field></record>
+<record id="request_commercial_scope" model="ir.rule"><field name="name">request: conditional maritime scope</field><field name="model_id" ref="mg_logistics_approval.model_mg_approval_request"/><field name="domain_force">user._mg_charter_scope_domain('request')</field></record>
+<record id="decision_commercial_scope" model="ir.rule"><field name="name">decision: conditional maritime scope</field><field name="model_id" ref="mg_logistics_approval.model_mg_approval_decision"/><field name="domain_force">user._mg_charter_scope_domain('decision')</field></record>
+</odoo>

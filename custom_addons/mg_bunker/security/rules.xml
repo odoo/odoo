@@ -1,0 +1,6 @@
+<odoo>
+<record id="tank_company" model="ir.rule"><field name="name">عزل خزانات الشركات</field><field name="model_id" ref="model_mg_bunker_tank"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="tank_vessel" model="ir.rule"><field name="name">نطاق السفن المخصصة للخزانات</field><field name="model_id" ref="model_mg_bunker_tank"/><field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field></record>
+<record id="reading_company" model="ir.rule"><field name="name">عزل قراءات الشركات</field><field name="model_id" ref="model_mg_bunker_reading"/><field name="domain_force">[('company_id','in',company_ids)]</field></record>
+<record id="reading_vessel" model="ir.rule"><field name="name">نطاق سفن القراءات</field><field name="model_id" ref="model_mg_bunker_reading"/><field name="domain_force">[('vessel_id', 'in', user.mg_allowed_vessel_ids.ids)] if user.has_group('mg_maritime_security.group_vessel_restricted') and not user.has_group('mg_maritime_security.group_fleet_wide') else []</field></record>
+</odoo>

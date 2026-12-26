@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "database": "mg_mms_sp07_documents_clean_test_20261213",
+  "custom_modules": [
+    "mg_chartering",
+    "mg_general_cargo",
+    "mg_logistics_approval",
+    "mg_logistics_core",
+    "mg_maritime_audit",
+    "mg_maritime_core",
+    "mg_maritime_dashboard",
+    "mg_maritime_documents",
+    "mg_maritime_governance",
+    "mg_maritime_security",
+    "mg_maritime_suite",
+    "mg_port_agency",
+    "mg_shipment",
+    "mg_vessel",
+    "mg_vessel_management",
+    "mg_voyage",
+    "mg_voyage_control",
+    "mg_voyage_estimation"
+  ],
+  "custom_source_sha256_before": "4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6",
+  "started_at_utc": "2026-12-13T21:13:05.338051+00:00",
+  "edition": "Actual Community19 common code; no Enterprise/Odoo.sh, production or UAT acceptance",
+  "fixture_company_id": 45,
+  "evidence_submission": {
+    "passed": true,
+    "backend_pids": [
+      2953,
+      2961
+    ],
+    "loser": "SerializationFailure",
+    "fresh_retry": "AccessError",
+    "original_submission_snapshot_preserved": true
+  },
+  "appointment": {
+    "passed": true,
+    "backend_pids": [
+      2953,
+      2961
+    ],
+    "stale_snapshot_after_commit": true,
+    "loser": "SerializationFailure",
+    "fresh_retry": "UserError",
+    "winner_action": true
+  },
+  "document_lineage": {
+    "passed": true,
+    "backend_pids": [
+      2953,
+      2961
+    ],
+    "stale_snapshot_after_commit": false,
+    "loser": "LockError",
+    "fresh_retry": "UserError",
+    "winner_action": {
+      "type": "ir.actions.act_window",
+      "res_model": "mg.maritime.document",
+      "res_id": 167,
+      "view_mode": "form"
+    }
+  },
+  "document_issuance": {
+    "passed": true,
+    "backend_pids": [
+      2953,
+      2961
+    ],
+    "stale_snapshot_after_commit": false,
+    "loser": "LockError",
+    "fresh_retry": "AccessError",
+    "winner_action": true
+  },
+  "exactly_one_active_appointment_successor_and_artifact": true,
+  "cleanup": "Synthetic users, policies, company, vessel and source documents archived; operational evidence retained.",
+  "custom_source_sha256": "4b4c78c170bb1f1ca32117744ccb097fe5d653e94556ec3e8761cdb1f36cd0a6",
+  "completed_at_utc": "2026-12-13T21:13:22.128862+00:00"
+}

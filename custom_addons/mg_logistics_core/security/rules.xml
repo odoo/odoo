@@ -1,0 +1,5 @@
+<odoo>
+    <record id="rule_location_company" model="ir.rule"><field name="name">MG location companies</field><field name="model_id" ref="model_mg_location"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_reference_company" model="ir.rule"><field name="name">MG reference companies</field><field name="model_id" ref="model_mg_reference_type"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_audit_company" model="ir.rule"><field name="name">MG audit companies</field><field name="model_id" ref="model_mg_audit_event"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

@@ -1,0 +1,46 @@
+<odoo>
+    <record id="road_trip_fare_company_rule" model="ir.rule">
+        <field name="name">عزل تقديرات أجرة الرحلة حسب الشركة</field>
+        <field name="model_id" ref="model_mg_road_trip_fare"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="road_trip_fare_list" model="ir.ui.view">
+        <field name="name">mg.road.trip.fare.list</field>
+        <field name="model">mg.road.trip.fare</field>
+        <field name="arch" type="xml"><list>
+            <field name="name"/><field name="company_id"/><field name="rate_date"/>
+            <field name="origin_id"/><field name="destination_id"/><field name="amount"/>
+            <field name="currency_id"/><field name="state"/>
+        </list></field>
+    </record>
+    <record id="road_trip_fare_form" model="ir.ui.view">
+        <field name="name">mg.road.trip.fare.form</field>
+        <field name="model">mg.road.trip.fare</field>
+        <field name="arch" type="xml"><form string="تقدير أجرة رحلة برية">
+            <header>
+                <button name="action_quote" type="object" string="احتساب أجرة واحدة" class="btn-primary" invisible="state != 'draft'"/>
+                <button name="action_cancel" type="object" string="إلغاء التقدير" invisible="state != 'quoted'"/>
+                <field name="state" widget="statusbar"/>
+            </header>
+            <sheet>
+                <div class="text-muted">تقدير لرحلة مقترحة، لا يخصص شاحنة أو سائقًا ولا ينشئ فاتورة.</div>
+                <group><field name="name" readonly="state != 'draft'"/>
+                    <field name="company_id" readonly="id"/><field name="rate_date" readonly="state != 'draft'"/>
+                    <field name="order_ids" widget="many2many_tags" readonly="state != 'draft'"
+                           domain="[('company_id','=',company_id),('mg_predeparture_source','=',True),('state','=','draft')]"
+                           options="{'no_create': True}"/>
+                </group>
+                <group invisible="state == 'draft'">
+                    <field name="origin_id"/><field name="destination_id"/><field name="tariff_id"/>
+                    <field name="currency_id"/><field name="amount"/>
+                </group>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="road_trip_fare_action" model="ir.actions.act_window">
+        <field name="name">تقدير أجرة الرحلة المجمّعة</field><field name="res_model">mg.road.trip.fare</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_road_trip_fare" name="تقدير أجرة الرحلة المجمّعة" parent="mg_land_transport.menu_land"
+              action="road_trip_fare_action" groups="mg_land_transport.group_transport_manager" sequence="48"/>
+</odoo>

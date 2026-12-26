@@ -1,0 +1,65 @@
+{
+  "scope": "قراءات ميدانية محفوظة وتصحيحات وإعادة إرسال متسلسلة عبر ORM؛ لا يشمل المخزون الدفتري أو التزامن الفعلي أو العميل دون اتصال أو قبول Enterprise.",
+  "passed": true,
+  "runs": [
+    {
+      "phase": "clean_install",
+      "passed": true,
+      "failed": 0,
+      "errors": 0,
+      "test_methods": [
+        "TestBunkerReading.test_authorize_source_before_uuid_retry",
+        "TestBunkerReading.test_capacity_snapshot_and_archived_retry",
+        "TestBunkerReading.test_immutable_and_append_correction",
+        "TestBunkerReading.test_invalid_quantity_and_missing_explicit_zero",
+        "TestBunkerReading.test_provenance_and_context_are_not_caller_controlled",
+        "TestBunkerReading.test_receipt_identity_retry_and_zero",
+        "TestBunkerTank.test_assigned_vessel_manager_cannot_read_or_create_other_tank",
+        "TestBunkerTank.test_attachment_inherits_parent_scope",
+        "TestBunkerTank.test_company_boundary_and_archived_vessel_scope",
+        "TestBunkerTank.test_identity_and_delete_are_protected",
+        "TestBunkerTank.test_invalid_capacity_and_unit",
+        "TestBunkerTank.test_ordinary_user_cannot_edit_registry",
+        "TestBunkerTank.test_registry_does_not_create_stock_or_accounting"
+      ],
+      "result_line": "2026-12-19 23:04:09,720 2569 INFO mg_mms_sp09_test_readings_clean odoo.tests.result: 0 failed, 0 error(s) of 13 tests when loading database 'mg_mms_sp09_test_readings_clean' ",
+      "log_sha256": "0d497925a7f69a19e01019ed9429b201b8669c358c7f3b918a4c8814bfed50cd"
+    },
+    {
+      "phase": "upgrade_from_tank_registry",
+      "passed": true,
+      "failed": 0,
+      "errors": 0,
+      "test_methods": [
+        "TestBunkerReading.test_authorize_source_before_uuid_retry",
+        "TestBunkerReading.test_capacity_snapshot_and_archived_retry",
+        "TestBunkerReading.test_immutable_and_append_correction",
+        "TestBunkerReading.test_invalid_quantity_and_missing_explicit_zero",
+        "TestBunkerReading.test_provenance_and_context_are_not_caller_controlled",
+        "TestBunkerReading.test_receipt_identity_retry_and_zero",
+        "TestBunkerTank.test_assigned_vessel_manager_cannot_read_or_create_other_tank",
+        "TestBunkerTank.test_attachment_inherits_parent_scope",
+        "TestBunkerTank.test_company_boundary_and_archived_vessel_scope",
+        "TestBunkerTank.test_identity_and_delete_are_protected",
+        "TestBunkerTank.test_invalid_capacity_and_unit",
+        "TestBunkerTank.test_ordinary_user_cannot_edit_registry",
+        "TestBunkerTank.test_registry_does_not_create_stock_or_accounting"
+      ],
+      "result_line": "2026-12-19 23:02:20,184 2543 INFO mg_mms_sp09_test_tanks_clean odoo.tests.result: 0 failed, 0 error(s) of 13 tests when loading database 'mg_mms_sp09_test_tanks_clean' ",
+      "log_sha256": "e271451cc22fe735168c6f998ae7f0074369a5c6b5d143d8e67359314b5b8f68"
+    }
+  ],
+  "runtime_source_sha256": {
+    "custom_addons/mg_bunker/__init__.py": "5fd10918e1361ad65b4b41bcd8fb525e659267f47c8c4334ae52530e58908e9e",
+    "custom_addons/mg_bunker/__manifest__.py": "db189d86e017a0ec17beeb4e5857e6f6e1e656a92a8456fc730db904fd58cdc1",
+    "custom_addons/mg_bunker/models/__init__.py": "3cd62ef50513879f49e7a6a6969e586062a5f24c39d645ae723d929c7d2a1bf7",
+    "custom_addons/mg_bunker/models/reading.py": "7e2e5368bd1a32e0a213787e676fbe5d0351c50afc2b3f031ca3183bc5148d68",
+    "custom_addons/mg_bunker/models/tank.py": "bf7e024767c2a597c34e345197a31f9128b4ff0ea3ebc71e024d8dbb9c3d57ff",
+    "custom_addons/mg_bunker/security/ir.model.access.csv": "f8b200062aa36a128f9c0aac5357d40cf03c244df04d5a18d6a4d7eba12fde43",
+    "custom_addons/mg_bunker/security/rules.xml": "6d17c86577fdf63ad650effc16012d42b606ad07803fa6b71c29702caf2ba10f",
+    "custom_addons/mg_bunker/tests/__init__.py": "3d391591d5c409b732c06d49ac396d7924cdf78084300c930326bcd18061eca4",
+    "custom_addons/mg_bunker/tests/test_reading.py": "c6add54216155b5da396cab334544f749136dc23182771c7a979200f3cfc5b51",
+    "custom_addons/mg_bunker/tests/test_tank.py": "2f473fa8273edd4bf54d47fdc76263e5f36940920cdc4bab43759917222eb397",
+    "custom_addons/mg_bunker/views/tank_views.xml": "61886cece96158a0d24ac70f9f23b4af0a08ebe3d5ba4d43b5ded1070d644602"
+  }
+}

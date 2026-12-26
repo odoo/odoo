@@ -1,0 +1,7 @@
+<odoo>
+<record id="rule_mg_voyage_company" model="ir.rule"><field name="name">mg.voyage: company isolation</field><field name="model_id" ref="model_mg_voyage"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_voyage_leg_company" model="ir.rule"><field name="name">mg.voyage.leg: company isolation</field><field name="model_id" ref="model_mg_voyage_leg"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_voyage_event_company" model="ir.rule"><field name="name">mg.voyage.event: company isolation</field><field name="model_id" ref="model_mg_voyage_event"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_voyage_cargo_company" model="ir.rule"><field name="name">mg.voyage.cargo: company isolation</field><field name="model_id" ref="model_mg_voyage_cargo"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+<record id="rule_mg_voyage_noon_report_company" model="ir.rule"><field name="name">mg.voyage.noon.report: company isolation</field><field name="model_id" ref="model_mg_voyage_noon_report"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>

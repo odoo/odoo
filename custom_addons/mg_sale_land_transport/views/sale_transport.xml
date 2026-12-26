@@ -1,0 +1,57 @@
+<odoo>
+  <record id="view_sale_land_transport_wizard" model="ir.ui.view">
+    <field name="name">mg.sale.land.transport.wizard.form</field>
+    <field name="model">mg.sale.land.transport.wizard</field>
+    <field name="arch" type="xml">
+      <form string="إنشاء أمر نقل بري">
+        <group>
+          <field name="sale_order_id"/>
+          <field name="company_id" invisible="1"/>
+          <field name="route_id" options="{'no_create': True}" domain="[('company_id', '=', company_id), ('active', '=', True)]"/>
+        </group>
+        <footer>
+          <button name="action_create_transport" type="object" string="إنشاء / فتح أمر النقل" class="btn-primary"/>
+          <button special="cancel" string="إلغاء" class="btn-secondary"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+  <record id="view_sale_order_land_transport" model="ir.ui.view">
+    <field name="name">sale.order.form.mg.land.transport</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//page[@name='other_information']" position="after">
+        <page name="mg_shipping_delivery" string="الشحن والتوصيل">
+          <group>
+            <group string="بيانات التسليم">
+              <field name="partner_shipping_id" string="جهة وعنوان التسليم" readonly="1"
+                     options="{'no_create': True}"/>
+              <field name="commitment_date" string="موعد التسليم المتفق عليه" readonly="1"/>
+            </group>
+            <group string="النقل البري" groups="mg_land_transport.group_transport_user">
+              <div class="text-muted" colspan="2" invisible="state == 'sale'">
+                يظهر زر طلب النقل بعد تأكيد أمر البيع.
+              </div>
+              <button name="action_mg_request_land_transport" type="object"
+                      string="إنشاء / فتح أمر نقل بري" class="btn-primary"
+                      invisible="state != 'sale'" colspan="2"/>
+            </group>
+          </group>
+        </page>
+      </xpath>
+    </field>
+  </record>
+  <record id="view_transport_order_sale_source" model="ir.ui.view">
+    <field name="name">mg.transport.order.form.sale.source</field>
+    <field name="model">mg.transport.order</field>
+    <field name="inherit_id" ref="mg_land_transport.transport_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='partner_id']" position="after">
+        <field name="mg_sale_order_id" invisible="not mg_sale_order_id" options="{'no_open': True}"/>
+        <field name="mg_delivery_partner_id" invisible="not mg_sale_order_id"/>
+        <field name="mg_delivery_address" invisible="not mg_sale_order_id"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>
