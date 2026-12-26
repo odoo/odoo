@@ -2336,7 +2336,7 @@ class TestMailGatewayLoops(MailGatewayCommon):
                     subtype_xmlid='mail.mt_comment',
                 )
             capture_messages = self.gateway_mail_reply_last_email(MAIL_TEMPLATE)
-            msg = capture_messages.records
+            msg = capture_messages.records.with_env(self.env)
             self.assertTrue(msg)
             # first messages are accepted -> post a message on record
             if incoming_count < 4:  # which makes 5 accepted messages
@@ -2722,14 +2722,14 @@ class TestMailGatewayReplies(MailGatewayCommon):
                     # for some reason, provider rewrites message_id, then customer replies
                     outgoing['message_id'] = f'<ILikeToRewriteMessageIDFor{record.id}-{record._name}@zboing>'
                     extra = f'In-Reply-To:{outgoing["message_id"]}\nReferences:{outgoing["message_id"]} {outgoing["references"]}\n'
-                    with RecordCapturer(self.env['mail.message']) as capture_messages:
+                    with self.mock_mail_app():
                         gateway_record = self.format_and_process(
                             MAIL_TEMPLATE, outgoing['email_to'][0], outgoing['reply_to'],
                             extra=extra,
                             subject=f'Re: {outgoing["subject"]} - from {outgoing["email_to"][0]} ({reply_to_mode} {auto_delete_keep_log})',
                             debug_log=False,
                         )
-                    new_message = capture_messages.records
+                    new_message = self._new_msgs.exists()
                     # as outgoing mail is unlinked with its mail.message -> cannot find parent -> bounce
                     if reply_to_mode == 'update' and not auto_delete_keep_log:
                         self.assertFalse(new_message)

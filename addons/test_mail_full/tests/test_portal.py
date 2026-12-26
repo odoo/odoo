@@ -11,7 +11,7 @@ from odoo.addons.test_mail_full.tests.common import TestMailFullCommon
 from odoo.addons.test_mail_sms.tests.common import TestSMSRecipients
 from odoo.exceptions import AccessError
 from odoo.tests import tagged, users
-from odoo.tests.common import HttpCase, RecordCapturer
+from odoo.tests.common import HttpCase
 from odoo.tools import html_escape, mute_logger
 
 
@@ -39,7 +39,7 @@ class TestPortalControllers(TestPortal):
         post_url = f"{self.record_portal.get_base_url()}/mail/message/post"
 
         # test as not logged
-        with RecordCapturer(self.env['mail.message']) as capture:
+        with self.mock_mail_app():
             self.url_open(
                 url=post_url,
                 json={
@@ -53,9 +53,9 @@ class TestPortalControllers(TestPortal):
                     },
                 },
             )
-        self.assertEqual(len(capture.records), 1)
-        self.assertEqual(capture.records.author_id, self.partner_2)
-        self.assertIn('Test', capture.records.body)
+        self.assertEqual(len(self._new_msgs), 1)
+        self.assertEqual(self._new_msgs.author_id, self.partner_2)
+        self.assertIn('Test', self._new_msgs.body)
 
         # no token, no signature: a hash signed over an empty token would be useless
         record_notoken = self.env['mail.test.portal'].create({
@@ -80,7 +80,7 @@ class TestPortalControllers(TestPortal):
         # should not crash
         for empty in (False, ''):
             empty_token_hash = self.env['mail.thread']._build_sign_token((self.env.cr.dbname, empty, self.partner_2.id))
-            with RecordCapturer(self.env['mail.message']) as capture:
+            with self.mock_mail_app():
                 res = self.url_open(
                     url=post_url,
                     json={
@@ -94,7 +94,7 @@ class TestPortalControllers(TestPortal):
                     },
                 )
                 self.assertEqual(res.json()["error"]["code"], 404, "Should receive a NotFound, not a token comparison crash")
-            self.assertFalse(capture.records)
+            self.assertFalse(self._new_msgs)
 
     def test_portal_message_fetch(self):
         msg_custom, msg_comment, msg_note = self.env["mail.message"].create(
