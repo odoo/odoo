@@ -131,7 +131,7 @@ registry.category("web_tour.tours").add('account_tax_group', {
     },
     {
         content: "Check new value of total",
-        trigger: '.oe_subtotal_footer_separator:contains("1,202")',
+        trigger: '.o_tax_totals_total [name="amount_total"]:contains("1,202")',
         run: "click",
     },
     {
