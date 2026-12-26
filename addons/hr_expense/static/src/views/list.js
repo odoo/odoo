@@ -1,4 +1,4 @@
-import { ExpenseDocumentDropZone } from "@hr_expense/mixins/document_upload";
+import { ExpenseDocumentDropZone, useExpenseDocumentUploadInput } from "@hr_expense/document_upload/document_upload";
 import { ExpenseCollectionAction } from "@hr_expense/mixins/expense_collection_action";
 
 import { registry } from '@web/core/registry';
@@ -9,6 +9,14 @@ import { ListRenderer, listRendererProps } from "@web/views/list/list_renderer";
 
 export class ExpenseListController extends ExpenseCollectionAction(ListController) {
     static template = `hr_expense.ListView`;
+
+    setup() {
+        super.setup();
+        this.expenseUpload = useExpenseDocumentUploadInput({
+            viewType: () => this.env.config.viewType,
+            context: () => this.props.context,
+        });
+    }
 
     get actionMenuItems() {
         // Remove automatic print in order to replace it
@@ -21,7 +29,7 @@ export class ExpenseListController extends ExpenseCollectionAction(ListControlle
 
     async onClickPrintSelected() {
         const recordIds = this.model.root.selection.map((r) => r.resId);
-        this.env.services.action.doAction('hr_expense.action_report_hr_expense', {
+        this.actionService.doAction('hr_expense.action_report_hr_expense', {
             additionalContext: { active_ids: recordIds },
         });
     }
