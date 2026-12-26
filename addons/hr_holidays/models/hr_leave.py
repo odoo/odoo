@@ -2949,7 +2949,8 @@ class HrLeave(models.Model):
         """
         employee_id = self.env.context.get('employee_id', False)
         employee = self.env['hr.employee'].browse(employee_id) if employee_id else self.env.user.employee_id
-        return employee.sudo(False)._get_unusual_days(date_from, date_to)
+        # the Time Off calendar greys every day out of contract, an employee without any contract included
+        return employee.sudo(False)._get_unusual_days(date_from, date_to, unusual_without_contract=bool(employee))
 
     def _to_utc(self, date, hour, resource):
         """Return the naive UTC datetime of ``hour`` on ``date`` in the resource's timezone.
