@@ -3,12 +3,15 @@ import {
     contains,
     defineMailModels,
     listenStoreFetch,
+    MENU_ACTIVE_IDS,
+    openMessagingMenu,
     patchUiSize,
     setupChatHub,
     start,
     startServer,
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
+import { CHAT_HUB_KEY } from "@mail/core/common/chat_hub_model";
 import { describe, test } from "@odoo/hoot";
 
 describe.current.tags("desktop");
@@ -87,4 +90,29 @@ test("click on hidden chat window should fetch its messages", async () => {
     await contains(".o-mail-Message-content:text('Banana')");
     await contains(".o-mail-Message-content:contains('Apple')", { count: 0 });
     await waitStoreFetch(["/discuss/channel/messages"]);
+});
+
+test("chat windows stay open when another tab removes the chat hub entry", async () => {
+    const pyEnv = await startServer();
+    const [channelId] = pyEnv["discuss.channel"].create([{ name: "General" }, { name: "Sales" }]);
+    patchUiSize({ width: 900 }); // enough for 2 open chat windows max
+    setupChatHub({ opened: [channelId] });
+    await start();
+    await contains(".o-mail-ChatWindow:has(:text('General'))");
+    localStorage.removeItem(CHAT_HUB_KEY);
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await click(".o-mail-NotificationItem-name:text('Sales')");
+    await contains(".o-mail-ChatWindow", { count: 2 });
+    await contains(".o-mail-ChatWindow:has(:text('General'))");
+    await contains(".o-mail-ChatWindow:has(:text('Sales'))");
+});
+
+test("unreadable chat hub entry does not block opening chat windows", async () => {
+    const pyEnv = await startServer();
+    pyEnv["discuss.channel"].create({ name: "General" });
+    localStorage.setItem(CHAT_HUB_KEY, "null");
+    await start();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await click(".o-mail-NotificationItem-name:text('General')");
+    await contains(".o-mail-ChatWindow:has(:text('General'))");
 });
