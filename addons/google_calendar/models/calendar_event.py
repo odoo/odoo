@@ -154,21 +154,29 @@ class CalendarEvent(models.Model):
         return super()._skip_send_mail_status_update()
 
     def _get_sync_domain(self):
+        """Kept mostly for compatibility, prefer overriding `_get_sync_domain_branches`."""
+        return Domain.OR(self._get_sync_domain_branches())
+
+    def _get_sync_domain_branches(self):
+        """Get a list of domains to search for which the results can be combined to find all events that should be synced."""
         # in case of full sync, limit to a range of 1y in past and 1y in the future by default
         ICP = self.env['ir.config_parameter'].sudo()
         day_range = ICP.get_int('google_calendar.sync.range_days') or 365
-        lower_bound = fields.Datetime.subtract(fields.Datetime.now(), days=day_range)
-        upper_bound = fields.Datetime.add(fields.Datetime.now(), days=day_range)
-        return Domain([
-            '|',
-                ('partner_ids.user_ids', 'in', self.env.user.id),
-                ('calendar_id', 'in', self.env.user.writable_calendar_ids.ids),
+        lower_bound = fields.Datetime.subtract(self.env.cr.now(), days=day_range)
+        upper_bound = fields.Datetime.add(self.env.cr.now(), days=day_range)
+        domain = Domain([
             ('user_id', '!=', False),
             ('stop', '>', lower_bound),
             ('start', '<', upper_bound),
             # Do not sync events that follow the recurrence, they are already synced at recurrence creation
             '!', '&', '&', ('recurrency', '=', True), ('recurrence_id', '!=', False), ('follow_recurrence', '=', True)
         ])
+        # These are not necessarily exclusive, but searching them separately greatly helps
+        # postgres optimize the queries.
+        return [
+            domain & Domain('partner_ids.user_ids', 'in', self.env.user.id),
+            domain & Domain('calendar_id', 'in', self.env.user.writable_calendar_ids.ids),
+        ]
 
     @api.model
     def _odoo_values(self, google_event, calendar, default_reminders=()):
