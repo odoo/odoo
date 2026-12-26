@@ -1,4 +1,5 @@
-# Part of Odoo. See LICENSE file for full copyright and licensing details.
+from unittest.mock import patch
+
 from odoo.tests import HttpCase, tagged
 
 
@@ -11,25 +12,29 @@ class TestHttpEndPoint(HttpCase):
         For example, if an asset bundle is regenerated the old one is unlinked,
         which causes a cache clearing.
         This test ensures that the rendering still works, even in this case.
+        On readonly routes however, a ``ReadOnlySqlTransaction`` error may still get logged.
         """
-        homepage_view = self.env['ir.ui.view'].search([
-            ('website_id', '=', self.env.ref('base.default_website').id),
-            ('key', '=', 'website.homepage'),
-        ])
+        layout_view = self.env.ref('website.layout')
         self.env['ir.ui.view'].create({
-            'name': 'Add cache clear to Home',
+            'name': "Add cache clear to Layout",
             'type': 'qweb',
             'mode': 'extension',
-            'inherit_id': homepage_view.id,
+            'inherit_id': layout_view.id,
             'arch_db': """
-                <t t-call="website.layout" position="before">
+                <div id="wrapwrap" position="before">
                     <t t-out="website.env.transaction.invalidate_ormcache('routing')"/>
-                </t>
+                </div>
             """,
         })
-
-        r = self.url_open('/')
-        r.raise_for_status()
+        with patch.object(
+            self.env.transaction.__class__,
+            'invalidate_ormcache',
+            autospec=True,
+            side_effect=self.env.transaction.__class__.invalidate_ormcache,
+        ) as mock:
+            res = self.url_open('/web/login')
+            res.raise_for_status()
+            self.assertTrue(any('routing' in call.args for call in mock.call_args_list))
 
     def test_redirect_double_slash(self):
         res = self.url_open('/test_http//greeting', allow_redirects=False)
