@@ -541,6 +541,23 @@ export class Rtc extends Record {
         }
         return transformedActions;
     });
+    lastSelfAction = this.computed(() =>
+        this.callActions.find((action) => action.id === this.lastSelfCallAction)
+    );
+    lastSelfActionAttClass = this.computed(() => {
+        const { lastSelfAction } = this;
+        if (!lastSelfAction) {
+            return {};
+        }
+        return {
+            "text-danger": lastSelfAction.isActive && lastSelfAction.tags.includes("DANGER"),
+            "text-success": lastSelfAction.isActive && lastSelfAction.tags.includes("SUCCESS"),
+        };
+    });
+    lastSelfActionIcon = this.computed(() => {
+        const res = this.lastSelfAction?.icon;
+        return (typeof res === "function" ? res() : res) ?? "mic";
+    });
 
     setup() {
         // the services and the dialog the record holds, assigned when the service starts or
