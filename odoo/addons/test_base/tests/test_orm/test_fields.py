@@ -5375,6 +5375,89 @@ def update(model, *fnames):
     )
 
 
+class TestX2manyComputedCommands(TransactionCase):
+    """ Commands written on a stored computed x2many field are applied on the
+    field's computed value, whether its computation is pending or not.
+    """
+
+    def test_one2many_computed(self):
+        record = self.env['test_orm.compute.onchange'].create({'foo': 'a'})
+        self.assertEqual(record.line_ids.mapped('foo'), ['a'])
+
+        record.foo = 'b'
+        self.assertEqual(sorted(record.line_ids.mapped('foo')), ['a', 'b'])
+        record.line_ids = [Command.create({'foo': 'c'})]
+        self.assertEqual(sorted(record.line_ids.mapped('foo')), ['a', 'b', 'c'])
+
+        record.invalidate_recordset()
+        self.assertEqual(sorted(record.line_ids.mapped('foo')), ['a', 'b', 'c'])
+
+    def test_one2many_pending(self):
+        record = self.env['test_orm.compute.onchange'].create({'foo': 'a'})
+        self.assertEqual(record.line_ids.mapped('foo'), ['a'])
+
+        # the computation of line_ids is pending
+        record.foo = 'b'
+        record.line_ids = [Command.create({'foo': 'c'})]
+        self.assertEqual(sorted(record.line_ids.mapped('foo')), ['a', 'b', 'c'])
+
+        record.invalidate_recordset()
+        self.assertEqual(sorted(record.line_ids.mapped('foo')), ['a', 'b', 'c'])
+
+    def test_one2many_pending_multi(self):
+        records = self.env['test_orm.compute.onchange'].create([{'foo': 'a'}, {'foo': 'x'}])
+        self.assertEqual(records[0].line_ids.mapped('foo'), ['a'])
+        self.assertEqual(records[1].line_ids.mapped('foo'), ['x'])
+
+        records[0].foo = 'b'
+        records[1].foo = 'y'
+        records.write({'line_ids': [Command.create({'foo': 'c'})]})
+        self.assertEqual(sorted(records[0].line_ids.mapped('foo')), ['a', 'b', 'c'])
+        self.assertEqual(sorted(records[1].line_ids.mapped('foo')), ['c', 'x', 'y'])
+
+    def test_one2many_pending_overridden(self):
+        record = self.env['test_orm.compute.onchange'].create({'foo': 'a'})
+        self.assertEqual(record.line_ids.mapped('foo'), ['a'])
+
+        # a full assignment discards the pending computation
+        record.foo = 'b'
+        record.line_ids = [Command.clear(), Command.create({'foo': 'c'})]
+        self.assertEqual(record.line_ids.mapped('foo'), ['c'])
+
+        record.invalidate_recordset()
+        self.assertEqual(record.line_ids.mapped('foo'), ['c'])
+
+    def test_many2many_pending(self):
+        tag_x, tag_y, tag_z = self.env['test_orm.multi.tag'].create([
+            {'name': 'x'}, {'name': 'y'}, {'name': 'z'},
+        ])
+        record = self.env['test_orm.compute.onchange'].create({'foo': 'x'})
+        self.assertEqual(record.tag_ids, tag_x)
+
+        # the computation of tag_ids is pending
+        record.foo = 'y'
+        record.tag_ids = [Command.link(tag_z.id)]
+        self.assertEqual(record.tag_ids, tag_y + tag_z)
+
+        record.invalidate_recordset()
+        self.assertEqual(record.tag_ids, tag_y + tag_z)
+
+    def test_many2many_pending_overridden(self):
+        tag_x, _tag_y, tag_z = self.env['test_orm.multi.tag'].create([
+            {'name': 'x'}, {'name': 'y'}, {'name': 'z'},
+        ])
+        record = self.env['test_orm.compute.onchange'].create({'foo': 'x'})
+        self.assertEqual(record.tag_ids, tag_x)
+
+        # a full assignment discards the pending computation
+        record.foo = 'y'
+        record.tag_ids = tag_z
+        self.assertEqual(record.tag_ids, tag_z)
+
+        record.invalidate_recordset()
+        self.assertEqual(record.tag_ids, tag_z)
+
+
 @tagged('at_install', '-post_install')
 class TestComputeQueries(TransactionCase):
     """ Test the queries made by create() with computed fields. """

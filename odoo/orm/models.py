@@ -4150,6 +4150,17 @@ class BaseModel(metaclass=MetaModel):
             if field.compute and field.store and field.name not in vals:
                 field.recompute(self)
 
+        # x2many commands like Command.create() apply on the field's current
+        # value: if the field is computed and stored, process its pending
+        # computation first, as writing the field discards it
+        for field, value in field_values:
+            if (
+                field.compute and field.store
+                and field.type in ('one2many', 'many2many')
+                and field._is_relative_write(value)
+            ):
+                field.recompute(self)
+
         # protect fields being written against recomputation
         with env.protecting(protected, self):
             # Determine records depending on values. When modifying a relational
