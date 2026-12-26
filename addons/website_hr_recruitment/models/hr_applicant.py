@@ -17,6 +17,17 @@ class HrApplicant(models.Model):
         if 'partner_id' in values:
             values.pop('email_from', None)
             values.pop('partner_phone', None)
+        for fname in ('email_from', 'partner_phone'):
+            val = values.get(fname)
+            if not isinstance(val, str):
+                continue
+            field = self._fields[fname]
+            if field.size and len(val) > field.size:
+                raise UserError(self.env._(
+                    "The value for %(field)s cannot exceed %(size)s characters.",
+                    field=field._description_string(self.env),
+                    size=field.size,
+                ))
         if values.get('job_id'):
             job = self.env['hr.job'].browse(values.get('job_id'))
             if not job.sudo().active:
