@@ -17,7 +17,7 @@
         <BuilderRow
             t-if="!this.isActiveItem('address_mark_none_opt')"
             label.translate="Marker"
-            level="1"
+            level="true"
         >
             <BuilderTextInput action="'setAddressFormMarker'" placeholder="'*'"/>
             <BuilderColorPicker
@@ -55,7 +55,7 @@
             t-if="this.isActiveItem('address_labels_left_opt')
                 || this.isActiveItem('address_labels_right_opt')"
             label.translate="Labels Width"
-            level="1"
+            level="true"
         >
             <BuilderNumberInput
                 styleAction="'--form-label-width'"
