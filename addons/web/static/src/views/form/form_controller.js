@@ -11,6 +11,7 @@ import { hasTouch } from "@web/core/browser/feature_detection";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { makeContext } from "@web/core/context";
 import { useDebugCategory } from "@web/core/debug/debug_context";
+import { ORM_SYNC_CHANNEL } from "@web/core/offline/offline_service";
 import { registry } from "@web/core/registry";
 import { SIZES } from "@web/core/ui/ui_service";
 import { user } from "@web/core/user";
@@ -163,7 +164,18 @@ export class FormController extends Component {
         this.viewService = useService("view");
         this.ui = useService("ui");
         this.offlineService = useService("offline");
+        this.notification = useService("notification");
         useBus(this.ui.bus, "resize", this.render);
+        useBus(new BroadcastChannel(ORM_SYNC_CHANNEL), "message", ({ data: { key, result } }) => {
+            const { root } = this.model;
+            if (key !== root.offlineId) {
+                return;
+            }
+            this.offlineService.removeScheduledORM(key);
+            if (!root.resId) {
+                root.setOfflineSavedResId(result[0].id);
+            }
+        });
 
         this.archInfo = this.props.archInfo;
         const { create, edit } = this.archInfo.activeActions;
@@ -709,6 +721,9 @@ export class FormController extends Component {
     async beforeExecuteActionButton(clickParams) {
         const record = this.model.root;
         if (clickParams.special !== "cancel") {
+            if (this.isSynchronizing()) {
+                return false;
+            }
             let saved = false;
             if (clickParams.special === "save" && this.props.saveRecord) {
                 saved = await this.props.saveRecord(record, clickParams);
@@ -730,6 +745,29 @@ export class FormController extends Component {
 
     async afterExecuteActionButton(clickParams) {}
 
+    isSynchronizing() {
+        const call = this.offlineService.scheduledORM[this.model.root.offlineId];
+        if (!call || this.offlineService.offline) {
+            return false;
+        }
+        if (call.value.extras.error) {
+            this.notification.add(
+                _t(
+                    "The changes made offline on this record could not be saved. Discard your changes and open the record from the offline menu to fix them: the changes made since then will be lost."
+                ),
+                { type: "danger" }
+            );
+        } else {
+            this.notification.add(
+                _t(
+                    "This record is still being synchronized. Try again once the synchronization is done."
+                ),
+                { type: "warning" }
+            );
+        }
+        return true;
+    }
+
     async create() {
         const dirty = await this.model.root.isDirty();
         const onError = (error, options) => this.onSaveError(error, options, true);
@@ -744,6 +782,9 @@ export class FormController extends Component {
 
     async save(params) {
         const record = this.model.root;
+        if (this.isSynchronizing()) {
+            return false;
+        }
         let saved = false;
         if (this.props.saveRecord) {
             saved = await this.props.saveRecord(record, params);

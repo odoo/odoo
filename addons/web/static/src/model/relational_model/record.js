@@ -373,6 +373,19 @@ export class Record extends DataPoint {
         }
     }
 
+    setOfflineSavedResId(resId) {
+        return this.model.mutex.exec(() => {
+            this._offlineId = undefined;
+            this._offlineChanges = undefined;
+            this._offlineTimeStamp = undefined;
+            const config = { resId, resIds: this.resIds.concat([resId]) };
+            if (this.dirty) {
+                return this.model._updateConfig(this.config, config, { reload: false });
+            }
+            return this._load(config);
+        });
+    }
+
     runPendingOnchanges() {
         return this.model.mutex.exec(() => this._runPendingOnchanges());
     }
@@ -1328,8 +1341,16 @@ export class Record extends DataPoint {
                 kwargs
             );
         } catch (e) {
-            if (e instanceof ConnectionLostError && canSaveOffline) {
-                return this._offlineSave();
+            if (e instanceof ConnectionLostError) {
+                if (canSaveOffline) {
+                    return this._offlineSave();
+                }
+                this.model.notification.add(
+                    _t(
+                        "You are offline: this action needs the connection. Your changes are not saved, try again once you are back online."
+                    ),
+                    { type: "warning" }
+                );
             }
             if (onError && e instanceof RPCError) {
                 return onError(e, {

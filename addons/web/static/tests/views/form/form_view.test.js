@@ -374,6 +374,159 @@ test(`[Offline] save a form view offline (click save icon)`, async () => {
     expect(".o_data_cell:first").toHaveText("new foo");
 });
 
+test.tags("desktop");
+test(`[Offline] new record saved offline, then saved again when the connection is back`, async () => {
+    let offline = false;
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save_offline", () => {
+        expect.step("web_save_offline");
+    });
+    Partner._views = {
+        form: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="type_ids" widget="many2many_tags"/>
+            </form>`,
+    };
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+    await runAllTimers(); // execute first _syncORM triggered after a delay in the service startup
+
+    await contains(".o_field_widget[name=foo] input").edit("new partner");
+    await contains(".o_field_many2many_tags input").click();
+    await contains(".dropdown .dropdown-item:contains(gold)").click();
+    offline = true;
+    await contains(".o_form_button_save").click();
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await expect.waitForSteps(["web_save_offline"]);
+
+    await contains(".o_field_widget[name=int_field] input").edit("42");
+    await contains(".o_form_button_save").click();
+    const partners = MockServer.env["partner"].filter((p) => p.foo === "new partner");
+    expect(partners).toHaveLength(1);
+    expect(partners[0].type_ids).toEqual([12]);
+    expect(partners[0].int_field).toBe(42);
+});
+
+test.tags("desktop");
+test(`[Offline] new record saved offline: save blocked while it is synchronized`, async () => {
+    let offline = false;
+    const replayed = new Deferred();
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save_offline", async () => {
+        expect.step("web_save_offline");
+        await replayed;
+    });
+    onRpc("partner", "do_something", () => {
+        expect.step("do_something");
+        return false;
+    });
+    Partner._views = {
+        form: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <button name="do_something" type="object" string="Do something" class="do_something"/>
+            </form>`,
+    };
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+    await runAllTimers(); // execute first _syncORM triggered after a delay in the service startup
+
+    await contains(".o_field_widget[name=foo] input").edit("new partner");
+    offline = true;
+    await contains(".o_form_button_save").click();
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await expect.waitForSteps(["web_save_offline"]);
+
+    await contains(".o_field_widget[name=int_field] input").edit("42");
+    await contains(".o_form_button_save").click();
+    expect(".o_notification").toHaveText(
+        "This record is still being synchronized. Try again once the synchronization is done."
+    );
+    await contains(".o_notification_close").click();
+    await contains(".do_something").click();
+    expect(".o_notification").toHaveCount(1);
+    expect.verifySteps([]);
+    expect(MockServer.env["partner"].filter((p) => p.foo === "new partner")).toHaveLength(0);
+
+    replayed.resolve();
+    await runAllTimers();
+    await animationFrame();
+    await contains(".o_form_button_save").click();
+    const partners = MockServer.env["partner"].filter((p) => p.foo === "new partner");
+    expect(partners).toHaveLength(1);
+    expect(partners[0].int_field).toBe(42);
+});
+
+test.tags("desktop");
+test(`[Offline] new record saved offline: save blocked when its synchronization failed`, async () => {
+    let offline = false;
+    onRpc("/*", () => {
+        if (offline) {
+            return new Response("", { status: 502 });
+        }
+    });
+    onRpc("web_save_offline", () => {
+        expect.step("web_save_offline");
+        throw new Error("invalid record");
+    });
+    onRpc("web_save", () => {
+        expect.step("web_save");
+    });
+    Partner._views = {
+        form: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+            </form>`,
+    };
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction({
+        res_model: "partner",
+        type: "ir.actions.act_window",
+        views: [[false, "form"]],
+    });
+    await runAllTimers(); // execute first _syncORM triggered after a delay in the service startup
+
+    await contains(".o_field_widget[name=foo] input").edit("new partner");
+    offline = true;
+    await contains(".o_form_button_save").click();
+    offline = false;
+    await runAllTimers(); // execute checkConnection
+    await expect.waitForSteps(["web_save_offline"]);
+    await animationFrame();
+
+    await contains(".o_field_widget[name=int_field] input").edit("42");
+    await contains(".o_form_button_save").click();
+    expect(".o_notification").toHaveText(
+        "The changes made offline on this record could not be saved. Discard your changes and open the record from the offline menu to fix them: the changes made since then will be lost."
+    );
+    expect.verifySteps([]);
+});
+
 test(`[Offline] reopen a new record saved offline with all field types`, async () => {
     expect.errors(1); // 1x ConnectionLostError (onchange of the reopened new record)
     let offline = false;
@@ -517,6 +670,9 @@ test(`[Offline] new record isn't saved offline when clicking on an action button
     await contains(".do_something").click();
     await animationFrame();
     expect.verifyErrors([/Connection to .* couldn't be established/]);
+    expect(".o_notification").toHaveText(
+        "You are offline: this action needs the connection. Your changes are not saved, try again once you are back online."
+    );
 
     offline = false;
     await runAllTimers(); // execute checkConnection
