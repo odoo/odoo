@@ -17,7 +17,7 @@ from odoo import registry as registry_get
 from odoo.tools.misc import clean_context
 
 from odoo.addons.auth_signup.controllers.main import AuthSignupHome as Home
-from odoo.addons.web.controllers.utils import ensure_db, _get_login_redirect_url
+from odoo.addons.web.controllers.utils import ensure_db
 
 
 _logger = logging.getLogger(__name__)
@@ -117,7 +117,7 @@ class OAuthLogin(Home):
         return result
 
 
-class OAuthController(http.Controller):
+class OAuthController(OAuthLogin):
 
     @http.route('/auth_oauth/signin', type='http', auth='none', readonly=False)
     @fragment_to_query_string
@@ -152,7 +152,7 @@ class OAuthController(http.Controller):
 
             credential = {'login': login, 'token': key, 'type': 'oauth_token'}
             auth_info = request.session.authenticate(dbname, credential)
-            resp = request.redirect(_get_login_redirect_url(auth_info['uid'], url), 303)
+            resp = request.redirect(self._login_redirect(auth_info['uid'], url), 303)
             resp.autocorrect_location_header = False
 
             # Since /web is hardcoded, verify user has right to land on it
