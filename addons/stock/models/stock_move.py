@@ -1372,6 +1372,9 @@ Please change the quantity done or the rounding precision of your unit of measur
         keys = (self.group_id, self.location_id, self.location_dest_id, self.picking_type_id)
         if self.partner_id and not self.group_id:
             keys += (self.partner_id, )
+        # Each negative move searches its own picking, see `_search_picking_for_assignation`
+        if float_compare(self.product_uom_qty, 0.0, precision_rounding=self.product_uom.rounding) < 0:
+            keys += (self, )
         return keys
 
     def _search_picking_for_assignation_domain(self):
@@ -1380,15 +1383,26 @@ Please change the quantity done or the rounding precision of your unit of measur
             ('location_id', '=', self.location_id.id),
             ('location_dest_id', '=', (self.location_dest_id.id or self.picking_type_id.default_location_dest_id.id)),
             ('picking_type_id', '=', self.picking_type_id.id),
-            ('printed', '=', False),
             ('state', 'in', ['draft', 'confirmed', 'waiting', 'partially_available', 'assigned'])]
         if self.partner_id and not self.group_id:
             domain += [('partner_id', '=', self.partner_id.id)]
+        # A negative move only joins a picking to be absorbed by a move of the same product (see `_merge_moves`):
+        # it may reduce a printed picking, while new demand must not be added to it
+        if float_compare(self.product_uom_qty, 0.0, precision_rounding=self.product_uom.rounding) < 0:
+            domain += [('move_ids', 'any', [('product_id', '=', self.product_id.id), ('state', 'not in', ('draft', 'done', 'cancel'))])]
+        else:
+            domain += [('printed', '=', False)]
         return domain
 
     def _search_picking_for_assignation(self):
         self.ensure_one()
         domain = self._search_picking_for_assignation_domain()
+        if float_compare(self.product_uom_qty, 0.0, precision_rounding=self.product_uom.rounding) < 0:
+            # Only a picking holding a move that `_merge_moves` can reduce, unprinted ones first
+            neg_key = self._merge_move_itemgetter(self._prepare_merge_moves_distinct_fields(), self._prepare_merge_negative_moves_excluded_distinct_fields())
+            move_key = neg_key(self)
+            pickings = self.env['stock.picking'].search(domain).sorted('printed')
+            return pickings.filtered(lambda p: any(m.state not in ('draft', 'done', 'cancel') and neg_key(m) == move_key for m in p.move_ids))[:1]
         picking = self.env['stock.picking'].search(domain, limit=1)
         return picking
 

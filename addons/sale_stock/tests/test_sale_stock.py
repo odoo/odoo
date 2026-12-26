@@ -1795,6 +1795,46 @@ class TestSaleStock(TestSaleStockCommon, ValuationReconciliationTestCommon):
             {'product_id': self.product_b.id, 'product_uom_qty': 1, 'quantity': 1, 'state': 'assigned'},
         ])
 
+    def test_decrease_sol_qty_with_printed_picking(self):
+        """
+        2 steps delivery.
+        SO with one line, print its picking, then add a second line of the
+        same product delivered later: it is put on a new picking.
+        On the SO, decrease the qty of the second line, then of both:
+        Each decrease should reduce the demand of its own line's move,
+        printed or not, instead of creating returns.
+        """
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        warehouse.delivery_steps = 'pick_ship'
+
+        so = self.env['sale.order'].create({
+            'partner_id': self.partner_a.id,
+            'order_line': [Command.create({
+                'product_id': self.product_a.id,
+                'product_uom_qty': 10,
+            })],
+        })
+        so.action_confirm()
+
+        printed_pick = so.picking_ids
+        printed_pick.do_print_picking()
+
+        so.order_line = [Command.create({
+            'product_id': self.product_a.id,
+            'product_uom_qty': 3,
+            'customer_lead': 1,
+        })]
+        new_pick = so.picking_ids - printed_pick
+
+        so.order_line[1].product_uom_qty = 2
+        so.order_line.product_uom_qty = 1
+
+        self.assertEqual(so.picking_ids, printed_pick | new_pick)
+        self.assertRecordValues(printed_pick.move_ids | new_pick.move_ids, [
+            {'sale_line_id': so.order_line[0].id, 'product_uom_qty': 1},
+            {'sale_line_id': so.order_line[1].id, 'product_uom_qty': 1},
+        ])
+
     def test_create_so_return_with_tracked_product(self):
         """
         Creates a sale order with a tracked product, validates it and its delivery, then creates a
