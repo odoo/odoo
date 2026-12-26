@@ -1060,6 +1060,54 @@ class PurchaseOrder(models.Model):
             result['context']['default_partner_id'] = self.partner_id.id
         return result
 
+    def _get_dashboard_domains(self):
+        return {
+            'draft': Domain('state', '=', 'draft'),
+            'sent': Domain('state', '=', 'sent'),
+            'late': Domain('state', 'in', ['draft', 'sent', 'to approve']) & Domain('date_order', '<', 'now'),
+            'not_acknowledged': Domain('state', '=', 'purchase') & Domain('acknowledged', '=', False),
+            'late_receipt': Domain('state', '=', 'purchase') & Domain('is_late', '=', True),
+        }
+
+    def action_open_dashboard_card(self, scope, card):
+        """ Open the orders counted by a card of the dashboard.
+
+        :param str scope: 'global', or 'my' for the orders of the current user
+        :param str card: key of the card in :meth:`_get_dashboard_domains`
+        """
+        titles = {
+            'global': {
+                'draft': self.env._("All Draft RFQs"),
+                'sent': self.env._("All Sent RFQs"),
+                'late': self.env._("All Late RFQs"),
+                'not_acknowledged': self.env._("All Not Acknowledged POs"),
+                'late_receipt': self.env._("All Late Receipt POs"),
+            },
+            'my': {
+                'draft': self.env._("My Draft RFQs"),
+                'sent': self.env._("My Sent RFQs"),
+                'late': self.env._("My Late RFQs"),
+                'not_acknowledged': self.env._("My Not Acknowledged POs"),
+                'late_receipt': self.env._("My Late Receipt POs"),
+            },
+        }
+        domain = self._get_dashboard_domains()[card]
+        if scope == 'my':
+            domain &= Domain('user_id', '=', self.env.uid)
+        views = {
+            'list': self.env.ref('purchase.purchase_order_kpis_tree_without_dashboard').id,
+            'kanban': self.env.ref('purchase.purchase_order_view_kanban_without_dashboard').id,
+        }
+        action = self.env['ir.actions.act_window']._for_xml_id('purchase.purchase_rfq')
+        # with the same path, going back to the dashboard would reopen this action
+        del action['path']
+        action.update({
+            'display_name': titles[scope][card],
+            'domain': list(domain),
+            'views': [(views.get(view_type, view_id), view_type) for view_id, view_type in action['views']],
+        })
+        return action
+
     @api.model
     def retrieve_dashboard(self, domain=None):
         """ This function returns the values to populate the custom dashboard in
@@ -1104,25 +1152,8 @@ class PurchaseOrder(models.Model):
         # easy counts
         groupby = ['priority', 'user_id']
         aggregate = ['id:count_distinct']
-        rfq_draft_domain = [('state', '=', 'draft')]
-        rfq_draft_group = self.env['purchase.order']._read_group(rfq_draft_domain, groupby, aggregate)
-        _update('draft', result, rfq_draft_group)
-
-        rfq_sent_domain = [('state', '=', 'sent')]
-        rfq_sent_group = self.env['purchase.order']._read_group(rfq_sent_domain, groupby, aggregate)
-        _update('sent', result, rfq_sent_group)
-
-        rfq_late_domain = [('state', 'in', ['draft', 'sent', 'to approve']), ('date_order', '<', fields.Datetime.now())]
-        rfq_late_group = self.env['purchase.order']._read_group(rfq_late_domain, groupby, aggregate)
-        _update('late', result, rfq_late_group)
-
-        rfq_not_acknowledge = [('state', '=', 'purchase'), ('acknowledged', '=', False)]
-        rfq_not_acknowledge_group = self.env['purchase.order']._read_group(rfq_not_acknowledge, groupby, aggregate)
-        _update('not_acknowledged', result, rfq_not_acknowledge_group)
-
-        rfq_late_receipt = [('state', '=', 'purchase'), ('is_late', '=', True)]
-        rfq_late_receipt_group = self.env['purchase.order']._read_group(rfq_late_receipt, groupby, aggregate)
-        _update('late_receipt', result, rfq_late_receipt_group)
+        for key, card_domain in self._get_dashboard_domains().items():
+            _update(key, result, self.env['purchase.order']._read_group(card_domain, groupby, aggregate))
 
         three_months_ago = fields.Datetime.to_string(fields.Datetime.now() - relativedelta(months=3))
 

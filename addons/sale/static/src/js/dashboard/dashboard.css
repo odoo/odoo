@@ -10,15 +10,28 @@
         color: var(--o-dashboard-card-color);
     }
 
-    /* The reboot of Bootstrap drops the outline of a button focused by a click */
-    &.active,
-    &.active:focus {
-        outline: var(--border-width) var(--border-style) var(--o-dashboard-card-color-active);
-        outline-offset: var(--border-width);
+    &.o_dashboard_card_orange {
+        --o-dashboard-card-bg: var(--DashboardCard__orange-bg-color, var(--o-bs-orange-100));
+        --o-dashboard-card-bg-active: var(--DashboardCard__orange-bg-color--active, var(--o-bs-orange-200));
+        --o-dashboard-card-color: var(--o-bs-orange-700);
+    }
 
-        .o_dashboard_card_data {
-            color: var(--o-dashboard-card-color-active);
-        }
+    &.o_dashboard_card_purple {
+        --o-dashboard-card-bg: var(--DashboardCard__purple-bg-color, var(--o-bs-purple-100));
+        --o-dashboard-card-bg-active: var(--DashboardCard__purple-bg-color--active, var(--o-bs-purple-200));
+        --o-dashboard-card-color: var(--o-bs-purple-700);
+    }
+
+    &.o_dashboard_card_cyan {
+        --o-dashboard-card-bg: var(--DashboardCard__cyan-bg-color, var(--o-bs-cyan-100));
+        --o-dashboard-card-bg-active: var(--DashboardCard__cyan-bg-color--active, var(--o-bs-cyan-200));
+        --o-dashboard-card-color: var(--o-bs-cyan-700);
+    }
+
+    &.o_dashboard_card_red {
+        --o-dashboard-card-bg: var(--DashboardCard__red-bg-color, var(--o-bs-red-100));
+        --o-dashboard-card-bg-active: var(--DashboardCard__red-bg-color--active, var(--o-bs-red-200));
+        --o-dashboard-card-color: var(--o-bs-red-700);
     }
 }
 
