@@ -144,9 +144,7 @@ class ProjectCustomerPortal(CustomerPortal):
         lang = user_context.get("lang")
 
         project_company = self._get_project_sharing_company(project)
-        collaborator = project.collaborator_ids.filtered(
-            lambda c: c.partner_id == request.env.user.partner_id
-        )[:1]
+        collaborator = project._get_user_collaborator()
 
         session_info.update(
             action_name="project.project_sharing_project_task_action",

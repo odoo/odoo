@@ -267,6 +267,189 @@ class TestProjectSharingPortalAccess(TestProjectSharingCommon):
 
 
 @tagged('post_install', '-at_install')
+class TestProjectSharingPartnerHierarchy(TestProjectSharingCommon):
+    """ Project sharing with a partner hierarchy:
+
+        Company
+        ├── Partner A
+        │   └── Partner A child
+        └── Partner B
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Partner = cls.env['res.partner']
+        cls.company_partner = Partner.create({'name': 'Company', 'is_company': True})
+        cls.partner_a = Partner.create({'name': 'Partner A', 'parent_id': cls.company_partner.id})
+        cls.partner_a_child = Partner.create({'name': 'Partner A child', 'parent_id': cls.partner_a.id})
+        cls.partner_b = Partner.create({'name': 'Partner B', 'parent_id': cls.company_partner.id})
+
+        cls.user_company = cls._create_portal_user('portal_company', cls.company_partner)
+        cls.user_a = cls._create_portal_user('portal_a', cls.partner_a)
+        cls.user_a_child = cls._create_portal_user('portal_a_child', cls.partner_a_child)
+        cls.user_b = cls._create_portal_user('portal_b', cls.partner_b)
+
+        cls.task_cows = cls.env['project.task'].create({
+            'name': 'Cows task',
+            'project_id': cls.project_cows.id,
+        })
+
+    @classmethod
+    def _create_portal_user(cls, login, partner):
+        return mail_new_test_user(
+            cls.env, login=login, name=partner.name,
+            groups='base.group_portal', partner_id=partner.id,
+        )
+
+    def _can_see_project(self, user):
+        return bool(self.env['project.project'].with_user(user).search_count([('id', '=', self.project_cows.id)]))
+
+    def _can_see_task(self, user):
+        return bool(self.env['project.task'].with_user(user).search_count([('id', '=', self.task_cows.id)]))
+
+    def _get_access_mode(self, user):
+        return self.project_cows.with_user(user)._get_user_collaborator().access_mode
+
+    # ------------------------------------------------------------
+    # Visibility
+    # ------------------------------------------------------------
+
+    def test_project_shared_with_contact_hidden_from_sibling_contact(self):
+        self.project_cows._add_collaborators(self.partner_a)
+
+        self.assertTrue(self._can_see_project(self.user_a))
+        self.assertFalse(self._can_see_project(self.user_b))
+        with self.assertRaises(AccessError):
+            self.project_cows.with_user(self.user_b).check_access('read')
+
+    def test_project_shared_with_contact_visible_to_parent(self):
+        self.project_cows._add_collaborators(self.partner_a)
+
+        self.assertTrue(self._can_see_project(self.user_company))
+        self.assertTrue(self._can_see_task(self.user_company))
+
+    def test_project_shared_with_company_visible_to_children(self):
+        self.assertFalse(self._can_see_project(self.user_a))
+
+        self.project_cows._add_collaborators(self.company_partner)
+
+        for user in (self.user_a, self.user_a_child, self.user_b):
+            with self.subTest(user=user.login):
+                self.assertTrue(self._can_see_project(user))
+                self.assertTrue(self._can_see_task(user))
+
+    def test_followed_task_not_visible_to_sibling(self):
+        self.assertFalse(self._can_see_task(self.user_a))
+
+        self.task_cows.message_subscribe([self.partner_a.id])
+
+        self.assertTrue(self._can_see_task(self.user_a))
+        self.assertFalse(self._can_see_task(self.user_b))
+
+    def test_task_followed_by_company_visible_to_children(self):
+        self.assertFalse(self._can_see_task(self.user_a))
+
+        self.task_cows.message_subscribe([self.company_partner.id])
+
+        self.assertTrue(self._can_see_task(self.user_a))
+        self.assertTrue(self._can_see_task(self.user_b))
+
+    # ------------------------------------------------------------
+    # Access mode (_get_user_collaborator)
+    # ------------------------------------------------------------
+
+    def test_access_mode_own_collaborator(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='edit')
+
+        collaborator = self.project_cows.with_user(self.user_a)._get_user_collaborator()
+        self.assertEqual(collaborator.partner_id, self.partner_a)
+        self.assertEqual(collaborator.access_mode, 'edit')
+
+    def test_access_mode_parent_grants_more_permissive_mode(self):
+        self.project_cows._add_collaborators(self.company_partner, access_mode='advanced_edit')
+        self.project_cows._add_collaborators(self.partner_a, access_mode='view')
+
+        self.assertEqual(self._get_access_mode(self.user_a), 'advanced_edit')
+        self.assertEqual(self._get_access_mode(self.user_a_child), 'advanced_edit')
+        self.assertEqual(self._get_access_mode(self.user_b), 'advanced_edit')
+
+    def test_access_mode_parent_does_not_restrict_child(self):
+        self.project_cows._add_collaborators(self.company_partner, access_mode='view')
+        self.project_cows._add_collaborators(self.partner_a, access_mode='edit')
+
+        self.assertEqual(self._get_access_mode(self.user_a), 'edit')
+        self.assertEqual(self._get_access_mode(self.user_a_child), 'edit')
+        self.assertEqual(self._get_access_mode(self.user_b), 'view')
+
+    def test_access_mode_child_does_not_override(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='view')
+        self.project_cows._add_collaborators(self.partner_a_child, access_mode='advanced_edit')
+
+        self.assertEqual(self._get_access_mode(self.user_a), 'view')
+        self.assertEqual(self._get_access_mode(self.user_a_child), 'advanced_edit')
+
+    def test_access_mode_falls_back_on_children(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='edit')
+        self.project_cows._add_collaborators(self.partner_b, access_mode='view')
+
+        # the company itself is no collaborator: its most permissive child applies
+        self.assertEqual(self._get_access_mode(self.user_company), 'edit')
+
+    def test_access_mode_sibling_not_applied(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='advanced_edit')
+
+        self.assertFalse(self.project_cows.with_user(self.user_b)._get_user_collaborator())
+
+    # ------------------------------------------------------------
+    # Write access (edit rule, stage/priority check)
+    # ------------------------------------------------------------
+
+    def _assert_can_edit(self, user, edit=True, advanced_edit=True):
+        """ ``edit``: can write a basic field, ``advanced_edit``: can change the stage and priority """
+        task = self.task_cows.with_user(user)
+        if edit:
+            task.write({'name': f'Edited by {user.login}'})
+        else:
+            with self.assertRaises(AccessError):
+                task.write({'name': f'Edited by {user.login}'})
+        if advanced_edit:
+            task.write({'stage_id': self.project_cows.type_ids[1].id, 'priority': '1'})
+        else:
+            for vals in ({'stage_id': self.project_cows.type_ids[1].id}, {'priority': '1'}):
+                with self.subTest(vals=vals), self.assertRaises(AccessError):
+                    task.write(vals)
+
+    def test_write_parent_grants_more_permissive_mode(self):
+        self.project_cows._add_collaborators(self.company_partner, access_mode='advanced_edit')
+        self.project_cows._add_collaborators(self.partner_a, access_mode='view')
+
+        self._assert_can_edit(self.user_a)
+        self._assert_can_edit(self.user_a_child)
+
+    def test_write_child_does_not_grant_edit(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='view')
+        self.project_cows._add_collaborators(self.partner_a_child, access_mode='advanced_edit')
+
+        self._assert_can_edit(self.user_a, edit=False, advanced_edit=False)
+        self._assert_can_edit(self.user_a_child)
+
+    def test_write_child_does_not_grant_advanced_edit(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='edit')
+        self.project_cows._add_collaborators(self.partner_a_child, access_mode='advanced_edit')
+
+        self._assert_can_edit(self.user_a, advanced_edit=False)
+        self._assert_can_edit(self.user_a_child)
+
+    def test_write_falls_back_on_children(self):
+        self.project_cows._add_collaborators(self.partner_a, access_mode='advanced_edit')
+        self.project_cows._add_collaborators(self.partner_b, access_mode='view')
+
+        self._assert_can_edit(self.user_company)
+        self._assert_can_edit(self.user_b, edit=False, advanced_edit=False)
+
+
+@tagged('post_install', '-at_install')
 class TestProjectSharingSessionInfo(HttpCase, TestProjectSharingCommon):
 
     def _get_session_info(self):
