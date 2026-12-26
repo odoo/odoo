@@ -357,8 +357,14 @@ class HrEmployee(models.Model):
         result = super()._create(data_list)
         for (employee, version_id, vals) in zip(result, versions, data_list):
             version = self.env['hr.version'].browse(version_id)
+            version_vals = vals['inherited']['hr.version']
             version.employee_id = employee.id
-            version.write({**vals.get('inherited', {})['hr.version'], 'employee_id': employee.id})
+            version.write({
+                **version_vals,
+                # x2many commands already ran on creation, [] only protects the fields
+                **{fname: [] for fname in version_vals if version._fields[fname].type in ('one2many', 'many2many')},
+                'employee_id': employee.id,
+            })
         return result
 
     @api.model
