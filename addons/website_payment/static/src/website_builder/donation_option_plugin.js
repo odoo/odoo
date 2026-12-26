@@ -33,6 +33,8 @@ export class DonationOptionPlugin extends Plugin {
             SetMaximumAmountAction,
             SetSliderStepAction,
         },
+        content_not_editable_selectors: ".s_range_bubble",
+        is_unremovable_selector: ".s_donation_donate_btn",
         submit_button_selectors: [".s_donation_donate_btn"],
     };
 }
