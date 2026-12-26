@@ -136,6 +136,19 @@ class AccountMoveSend(models.AbstractModel):
             if invoice.company_id.country_code == 'TR':
                 invoice.is_move_sent = invoice.l10n_tr_nilvera_send_status == 'sent'
 
+    @api.model
+    def _hook_if_success(self, moves_data):
+        # EXTENDS 'account'
+        # The invoices that already had a PDF are marked as sent there: keep them as not sent unless sent by Nilvera
+        tr_not_sent = [
+            move for move in moves_data
+            if move.company_id.country_code == 'TR' and not move.is_move_sent
+        ]
+        super()._hook_if_success(moves_data)
+        for move in tr_not_sent:
+            if move.l10n_tr_nilvera_send_status != 'sent':
+                move.is_move_sent = False
+
 
     @api.model
     def _call_web_service_before_invoice_pdf_render(self, invoices_data):

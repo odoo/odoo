@@ -209,6 +209,26 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
         self.assertTrue(invoice.is_move_sent)
         self.assertEqual(invoice.l10n_tr_nilvera_send_status, 'sent')
 
+    def test_existing_pdf_sent_by_email_only_is_not_marked_as_sent(self):
+        _, invoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
+        invoice.partner_id.email = 'salt@bae.com'
+        self.env['ir.attachment'].create({
+            'name': 'invoice.pdf',
+            'raw': b'%PDF-1.4',
+            'res_model': 'account.move',
+            'res_id': invoice.id,
+            'res_field': 'invoice_pdf_report_file',
+        })
+        invoice.invalidate_recordset(['invoice_pdf_report_id', 'invoice_pdf_report_file'])
+        self.assertTrue(invoice.invoice_pdf_report_id)
+        self.assertFalse(invoice.is_move_sent)
+
+        move_send = self.env['account.move.send']
+        move_data = {**move_send._get_default_sending_settings(invoice), 'sending_methods': {'email'}}
+        move_send._hook_if_success({invoice: move_data})
+        self.assertTrue(move_data.get('mail_sent'))
+        self.assertFalse(invoice.is_move_sent)
+
     @patch_nilvera_request
     def test_submit_einvoice_errors(self):
         xml, invoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
