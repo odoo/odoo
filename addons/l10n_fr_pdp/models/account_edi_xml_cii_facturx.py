@@ -131,6 +131,11 @@ class AccountEdiXmlCII(models.AbstractModel):
             prepaid_amount = float(tree.findtext('./{*}SupplyChainTradeTransaction/{*}ApplicableHeaderTradeSettlement/{*}SpecifiedTradeSettlementHeaderMonetarySummation/{*}TotalPrepaidAmount') or 0)
             collected_values['prepaid_amount'] = prepaid_amount
             if not invoice.currency_id.is_zero(prepaid_amount):
+                state_sorting_value = {
+                    'posted': 10,
+                    'draft': 5,
+                    'cancel': 0,
+                }
                 downpayments_names = tree.findall('./{*}SupplyChainTradeTransaction/{*}ApplicableHeaderTradeSettlement/{*}InvoiceReferencedDocument/{*}IssuerAssignedID')
                 # groups downpayments by ref to avoid a downpayment being duplicated in the db being substracted multiple times
                 grouped_downpayments = self.env['account.move'].search([
@@ -140,9 +145,10 @@ class AccountEdiXmlCII(models.AbstractModel):
                 ]).grouped('ref')
                 downpayment_lines = self.env['account.move.line']
                 for downpayments in grouped_downpayments.values():
-                    downpayment = downpayments[0]
-                    for line in downpayment.invoice_line_ids:
-                        downpayment_lines |= line.copy({'quantity': -line.quantity if downpayment.move_type == 'in_invoice' else line.quantity})
+                    downpayment_lines |= downpayments.sorted(
+                        lambda m: state_sorting_value.get(m.state, 0),
+                        reverse=True,
+                    )[0].invoice_line_ids
                 collected_values['downpayment_lines'] = downpayment_lines
 
                 # logging
@@ -168,4 +174,5 @@ class AccountEdiXmlCII(models.AbstractModel):
                 invoice._disable_discount_precision(),
                 invoice._sync_dynamic_lines(container),
             ):
-                downpayment_lines.move_id = invoice.id
+                for line in downpayment_lines:
+                    line.copy({'quantity': -line.quantity if line.move_id.move_type == 'in_invoice' else line.quantity, 'move_id': invoice.id})
