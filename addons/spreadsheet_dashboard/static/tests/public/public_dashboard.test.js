@@ -1,6 +1,7 @@
 import {
     contains,
     getMockEnv,
+    makeMockEnv,
     mockService,
     mountWithCleanup,
 } from "@web/../tests/web_test_helpers";
@@ -20,7 +21,7 @@ defineSpreadsheetModels();
  * @returns {Promise<HTMLElement>}
  */
 async function mountPublicDashboard(dataUrl) {
-    const env = getMockEnv();
+    const env = getMockEnv()  || await makeMockEnv({});
     env.isFrozenSpreadsheet = () => true;
     const component = await mountWithCleanup(PublicDashboard, {
         props: {
@@ -80,4 +81,24 @@ test("click close button in filter panel will close the panel", async function (
     await contains(".o-public-spreadsheet-filters-close-button").click();
     expect(fixture.querySelector(".o-public-spreadsheet-filter-button")).toBeVisible();
     expect(fixture.querySelector(".o-public-spreadsheet-filters")).toBe(null);
+});
+
+test.tags("desktop");
+test("show an error message when the spreadsheet data cannot be migrated", async function () {
+    data = { version: "999.0" };
+    await mountPublicDashboard("dashboardDataUrl", "dashboard");
+    expect(getFixture().querySelector(".o-spreadsheet")).toBe(null);
+    expect(".o-public-spreadsheet-error").toHaveText(
+        /postdates the current version of o-spreadsheet/
+    );
+});
+
+test.tags("desktop");
+test("show an error message when the xlsx file cannot be imported", async function () {
+    data = { "[Content_Types].xml": "<Types/>" };
+    await mountPublicDashboard("dashboardDataUrl", "spreadsheet");
+    expect(getFixture().querySelector(".o-spreadsheet")).toBe(null);
+    expect(".o-public-spreadsheet-error").toHaveText(
+        "An error occurred while converting the XLSX file. The file may be corrupted or invalid."
+    );
 });
