@@ -14,3 +14,4 @@ from . import test_task_analysis
 from . import test_update
 from . import test_project_task_display_name
 from . import test_task_progress
+from . import test_hr_employee_time_analysis_report
