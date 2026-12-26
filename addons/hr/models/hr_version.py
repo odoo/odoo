@@ -183,6 +183,11 @@ class HrVersion(models.Model):
     employee_type_id = fields.Many2one('hr.employee.type', "Employee Type", tracking=1, index=True,
                                        groups="hr.group_hr_manager")
 
+    hourly_cost = fields.Monetary(
+        string='Hourly Cost',
+        tracking=True,
+        help="Employee's hourly cost for this specific version."
+    )
     hr_responsible_id = fields.Many2one(
         'res.users', 'HR Responsible', tracking=1,
         help='Person responsible for validating the employee\'s contracts.', ui_domain=lambda self: self._get_hr_responsible_domain(),
@@ -201,6 +206,11 @@ class HrVersion(models.Model):
     _check_wage_positive = models.Constraint(
         'CHECK(wage >= 0)',
         'The wage must be a positive value.',
+    )
+
+    _check_hourly_cost_positive = models.Constraint(
+        'CHECK(hourly_cost >= 0)',
+        'The Hourly Cost must be non negative.',
     )
 
     _check_children_number_positive = models.Constraint(
