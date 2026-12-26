@@ -33,8 +33,14 @@ export class ForecastKanbanRenderer extends CrmKanbanRenderer {
         return super.isMovableField(...arguments) || field.name === "date_deadline";
     }
 
+    get forecastGroupByField() {
+        const { groupByField, groupBy } = this.props.list;
+        const [, granularity] = groupBy[0].split(":");
+        return { ...groupByField, granularity };
+    }
+
     async addForecastColumn() {
-        const { name, type, granularity } = this.props.list.groupByField;
+        const { name, type, granularity } = this.forecastGroupByField;
         this.fillTemporalService
             .getFillTemporalPeriod({
                 modelName: this.props.list.resModel,
