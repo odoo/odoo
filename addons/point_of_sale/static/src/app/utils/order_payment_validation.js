@@ -42,7 +42,8 @@ export default class OrderPaymentValidation {
             if (this.order.adjustableTipLine) {
                 return {
                     page: "TipScreen",
-                    params: { orderUuid: this.order.uuid },
+                    // The customer is still there: show the tip screen on their display.
+                    params: { orderUuid: this.order.uuid, fromPayment: true },
                 };
             }
         }
