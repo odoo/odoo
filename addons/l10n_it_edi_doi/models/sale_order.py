@@ -184,7 +184,11 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         self._l10n_it_edi_doi_check_configuration()
-        return super().action_confirm()
+        # Confirming the orders changes their `date_order`, which recomputes their declaration of intent and
+        # thus their fiscal position. The orders without declaration keep none, so keep their fiscal position.
+        orders_without_declaration = self.filtered(lambda order: not order.l10n_it_edi_doi_id)
+        with self.env.protecting([self._fields['fiscal_position_id']], orders_without_declaration):
+            return super().action_confirm()
 
     @api.constrains('l10n_it_edi_doi_id')
     def _check_l10n_it_edi_doi_id(self):
