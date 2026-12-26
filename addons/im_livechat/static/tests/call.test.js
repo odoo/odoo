@@ -37,7 +37,8 @@ test("should display started a call message with operator livechat username", as
     setupChatHub({ opened: [channelId] });
     await start();
     await contains(".o-mail-ChatWindow", { text: "Visitor" });
-    await click("[title='Start Call']");
+    await click("[title='Start a call...']");
+    await click(".o-dropdown-item:text('Start Call')");
     await contains(".o-mail-NotificationMessage");
     const [{ date }] = pyEnv["mail.message"].search_read([["res_id", "=", channelId]]);
     const time = deserializeDateTime(date).toLocaleString(luxon.DateTime.TIME_SIMPLE, {

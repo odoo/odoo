@@ -517,9 +517,10 @@ test("show call UI in chat window when in call", async () => {
     await click(".o-mail-NotificationItem-name:text('General')");
     await contains(".o-mail-ChatWindow");
     await contains(".o-discuss-Call", { count: 0 });
-    await click(".o-mail-ChatWindow-header [title='Start Call']");
+    await click(".o-mail-ChatWindow-header [title='Start a call...']");
+    await click(".o-dropdown-item:text('Start Call')");
     await contains(".o-discuss-Call");
-    await contains(".o-mail-ChatWindow-header [title='Start Call']", { count: 0 });
+    await contains(".o-mail-ChatWindow-header [title='Start a call...']", { count: 0 });
 });
 
 test("joining a video call from a chat window opens the wide meeting view", async () => {
@@ -546,6 +547,7 @@ test("joining a video call from a chat window opens the wide meeting view", asyn
     await click(".o_menu_systray i[aria-label='Messages']");
     await click(".o-mail-NotificationItem-name:text('Partner 2')");
     await contains(".o-mail-ChatWindow");
+    await waitFor(".o-mail-ChatWindow-callGroup button[title='Join the call...']");
     await click(".o-mail-ChatWindow button[title='Join Video Call']");
     await contains(".o-mail-Meeting");
     await contains(".o-discuss-Call", { count: 1 });
@@ -572,7 +574,8 @@ test("starting a video call from a chat window opens the wide meeting view", asy
     await click(".o_menu_systray i[aria-label='Messages']");
     await click(".o-mail-NotificationItem-name:text('Partner 2')");
     await contains(".o-mail-ChatWindow");
-    await click(".o-mail-ChatWindow button[title='Start Video Call']");
+    await click(".o-mail-ChatWindow-callGroup button[title='Start a call...']");
+    await click(".o-dropdown-item:text('Start Video Call')");
     await contains(".o-mail-Meeting");
     await contains(".o-discuss-Call", { count: 1 });
     await contains(".o-mail-Meeting:has(.o-discuss-Call)");
