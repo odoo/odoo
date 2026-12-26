@@ -1034,6 +1034,7 @@ class TestRepair(TestRepairCommon):
         self.assertFalse(repair.exists())
         self.assertFalse(moves.exists())
 
+<<<<<<< 811517e4c6851387b4d2d6877b2f419eb94dd65b
     def test_invoice_fields_propagation(self):
         repair_order = self._create_repair_order_with_moves_and_services()
         repair_order.action_create_invoice()
@@ -1121,6 +1122,33 @@ class TestRepair(TestRepairCommon):
 
         self.assertEqual(repair_order.repair_service_line_ids.sale_line_id.price_unit, 0.0)
 
+||||||| 1241ce3669252de613ca1b02f87364721bcae867
+=======
+    def test_add_reference_and_remove_reference_for_repair_order(self):
+        self.repair1.action_validate()
+        picking_receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.env.ref('stock.picking_type_in').id,
+            'partner_id': self.res_partner_1.id,
+            'move_ids': [Command.create({
+                'product_id': self.product_product_11.id,
+                'product_uom_qty': 1,
+            })],
+        })
+        picking_receipt.action_confirm()
+
+        self.env['report.stock.report_reception']._action_assign(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertEqual(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
+
+        self.env['report.stock.report_reception']._action_unassign(
+            picking_receipt.move_ids,
+            self.repair1.move_ids,
+        )
+        self.assertNotIn(picking_receipt.move_ids.reference_ids, self.repair1.move_ids.reference_ids)
+
+>>>>>>> 86eb9fd93dc20cee4b7f5d216bdab775e9484820
 
 @tagged('post_install', '-at_install')
 class TestRepairHttp(HttpCase):
