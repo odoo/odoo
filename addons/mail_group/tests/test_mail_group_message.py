@@ -4,6 +4,7 @@
 from odoo.addons.mail_group.tests.common import TestMailListCommon
 from odoo.addons.mail_group.tests.data import GROUP_TEMPLATE
 from odoo.exceptions import AccessError
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from odoo.tools import mute_logger
@@ -174,6 +175,27 @@ class TestMailGroupMessage(TestMailListCommon):
         self.test_group_msg_3_rejected.invalidate_recordset()
         self.assertEqual(self.test_group_msg_1_pending.with_user(self.user_admin).moderation_status, 'pending_moderation',
                          msg='Mail Group Administrator should have access to all messages')
+
+    def test_employee_cannot_edit_poll_through_group_message(self):
+        channel = self.env['discuss.channel'].create({'name': 'Private', 'channel_type': 'group'})
+        poll = self.env['mail.poll'].create({
+            'option_ids': [Command.create({'option_label': 'Yes'}), Command.create({'option_label': 'No'})],
+            'poll_question': 'Lunch?',
+            'start_message_id': channel.message_post(body='', message_type='comment').id,
+        })
+        for poll_values in (
+            {'ended_poll_ids': [Command.link(poll.id)]},
+            {'started_poll_ids': [Command.update(poll.id, {'poll_question': 'Dinner?'})]},
+        ):
+            with self.subTest(poll_values=poll_values), self.assertRaisesRegex(ValueError, 'Invalid field'):
+                self.env['mail.group.message'].with_user(self.user_employee_2).create({
+                    'email_from': 'employee_2@test.com',
+                    'mail_group_id': self.test_group.id,
+                    'moderation_status': 'accepted',
+                    **poll_values,
+                })
+        self.assertEqual(poll.poll_question, 'Lunch?')
+        self.assertFalse(poll.end_message_id)
 
     @mute_logger('odoo.addons.mail.models.mail_thread', 'odoo.addons.mail_group.models.mail_group_message')
     def test_email_empty_from(self):
