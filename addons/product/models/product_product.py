@@ -395,7 +395,7 @@ class ProductProduct(models.Model):
         )
 
         duplicates_as_str = "\n".join(
-            self._build_duplicate_barcode_error_string(barcode, ((duplicate_products - self) or duplicate_products)._filtered_access('read'))
+            self._build_duplicate_barcode_error_string(barcode, ((duplicate_products - self) or duplicate_products).sudo(False)._filtered_access('read'))
             for barcode, duplicate_products in products_by_barcode
         )
 
@@ -432,9 +432,8 @@ class ProductProduct(models.Model):
             duplicates_as_str += "\n\n" + self._build_duplicate_barcode_error_note()
             raise ValidationError(_("Barcode(s) already assigned:\n\n%s", duplicates_as_str))
 
-    def _check_duplicated_packaging_barcodes(self, barcodes_within_company, company_id):
-        packaging_domain = self._get_barcode_search_domain(barcodes_within_company, company_id)
-        if self.env['product.uom'].sudo().search_count(packaging_domain, limit=1):
+    def _check_duplicated_packaging_barcodes(self, barcodes):
+        if self.env['product.uom'].sudo().search_count([('barcode', 'in', barcodes)], limit=1):
             raise ValidationError(_("A packaging already uses the barcode"))
 
     def _check_barcode_uniqueness(self):
@@ -447,10 +446,14 @@ class ProductProduct(models.Model):
         self_ctx = self.with_context(skip_preprocess_gs1=True, skip_barcode_uniqueness_check=True)
         self_ctx.flush_model()
         self_ctx.env['product.template'].flush_model()
+        barcodes = []
         for company_id, barcodes_within_company in self_ctx._get_barcodes_by_company():
             self_ctx._check_duplicated_product_barcodes(barcodes_within_company, company_id)
             self_ctx._check_duplicated_template_barcodes(barcodes_within_company, company_id)
-            self_ctx._check_duplicated_packaging_barcodes(barcodes_within_company, company_id)
+            barcodes += barcodes_within_company
+        # Unlike products, packaging barcodes are unique across all companies
+        if barcodes:
+            self_ctx._check_duplicated_packaging_barcodes(barcodes)
 
     @api.constrains('company_id')
     def _check_company_id(self):
