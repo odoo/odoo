@@ -287,7 +287,7 @@ class ThreadController(StoreController):
 
     @classmethod
     def _can_edit_message(cls, message, **kwargs):
-        return message.sudo().is_current_user_or_guest_author or request.env.user._is_admin()
+        return message.sudo()._can_edit_content()
 
     @mail_route("/mail/thread/unsubscribe", methods=["POST"], type="jsonrpc", auth="user")
     def mail_thread_unsubscribe(self, res_model, res_id, partner_ids):
