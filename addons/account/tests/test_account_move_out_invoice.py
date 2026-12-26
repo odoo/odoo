@@ -5028,6 +5028,21 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
             {'amount_currency':    100.0, 'balance':    20.0},  # Receivable line
         ])
 
+    def test_invoice_product_price_unit_manual_currency_rate(self):
+        """Test that a product added after a manual change of the currency rate uses that rate."""
+        with Form(self.env['account.move'].with_context(default_move_type='out_invoice')) as move_form:
+            move_form.partner_id = self.partner_a
+            move_form.currency_id = self.other_currency
+            move_form.invoice_currency_rate = 5
+            with move_form.invoice_line_ids.new() as line_form:
+                line_form.product_id = self.product_a
+                line_form.tax_ids.clear()
+        invoice = move_form.record
+        self.assertRecordValues(invoice.invoice_line_ids, [{'price_unit': 5000.0, 'balance': -1000.0}])
+
+        invoice.invoice_currency_rate = 4
+        self.assertRecordValues(invoice.invoice_line_ids, [{'price_unit': 5000.0, 'balance': -1250.0}])
+
     def test_invoice_no_followup(self):
         """Make sure that excluding an invoice from follow-up excludes all its receivable lines."""
         installments_payment_term = self.env['account.payment.term'].create({
@@ -5242,16 +5257,16 @@ class TestAccountMoveOutInvoiceOnchanges(AccountTestInvoicingCommon):
         })
         expected_lines_vals = [
             {
-                'balance': -400.0,
-                'amount_currency': -2000.0,
+                'balance': -1000.0,
+                'amount_currency': -5000.0,
             },
             {
-                'balance': -60.0,
-                'amount_currency': -300.0,
+                'balance': -150.0,
+                'amount_currency': -750.0,
             },
             {
-                'balance': 460.0,
-                'amount_currency': 2300.0,
+                'balance': 1150.0,
+                'amount_currency': 5750.0,
             },
         ]
         self.assertRecordValues(move.line_ids, expected_lines_vals)
