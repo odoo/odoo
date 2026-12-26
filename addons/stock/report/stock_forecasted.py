@@ -105,13 +105,12 @@ class StockForecasted_Product_Product(models.AbstractModel):
         for product in products:
             rule = product._get_rules_from_location(location)
             # without the horizon, the description ends on the expected arrival date
-            leadtime = rule.with_context(bypass_global_horizon_days=True)._get_lead_days(product, **values)
+            leadtime = rule.with_context(bypass_global_horizon_days=True)._get_formatted_lead_days(product, **values)
             if not leadtime:
                 leadtime = [{'total_delay': 0}, {}]
             res['product'][product.id]['leadtime'] = {
                 'total_delay': leadtime[0].get('total_delay', 0),
-                'is_production': 'manufacture_delay' in leadtime[0],
-                'details': leadtime[1]
+                'details': leadtime[1],
             }
 
     def _get_report_header(self, product_template_ids, product_ids, wh_location_ids):

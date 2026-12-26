@@ -11,7 +11,7 @@ from functools import partial
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Command, Domain
-from odoo.tools.misc import split_every
+from odoo.tools.misc import format_date, split_every
 
 _logger = logging.getLogger(__name__)
 
@@ -419,6 +419,31 @@ class StockRule(models.Model):
             if not bypass_delay_description:
                 delay_description.insert(0, (_('Time Horizon'), _('+ %d days', global_horizon_days)))
         return delays, delay_description
+
+    def _get_formatted_lead_days(self, product, **values):
+        delays, delay_description = self._get_lead_days(product, **values)
+
+        intermediary_date = fields.Date.context_today(self)
+        lead_horizon_date = intermediary_date + relativedelta(days=delays['total_delay'] + delays['horizon_time'])
+        total_delay_date = intermediary_date + relativedelta(days=delays['total_delay'])
+        formatted_description = [(self.env._('Today'), format_date(self.env, intermediary_date), 'table-secondary')]
+
+        for line in reversed(delay_description):
+            if isinstance(line[1], str):
+                formatted_description.append((line[0], line[1], ''))
+            else:
+                intermediary_date = intermediary_date + relativedelta(days=int(line[1]))
+                formatted_description.append((line[0], format_date(self.env, intermediary_date), 'table-secondary'))
+        if self.env.context.get('bypass_global_horizon_days'):
+            if 'manufacture_delay' in delays:
+                description = self.env._('Earliest Production End Date')
+            else:
+                description = self.env._('Earliest Possible Arrival')
+            formatted_description.append((description, '= ' + format_date(self.env, total_delay_date), 'table-info'))
+        else:
+            formatted_description.append((self.env._('Forecasted Date'), '= ' + format_date(self.env, lead_horizon_date), 'table-info'))
+
+        return delays, formatted_description
 
     @api.model
     def _skip_procurement(self, procurement):
