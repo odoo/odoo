@@ -1,4 +1,10 @@
+<<<<<<< 037cef44d5d25b3665e7dd039d3437aaea12dfcf
 from odoo import models
+||||||| 92a8938cebd304102d2bced4c54d190e51d1473c
+from odoo import Command, models
+=======
+from odoo import Command, models, modules, tools
+>>>>>>> f6bdf5617cb55a0f1896c58534a8211d3da51c5d
 from odoo.addons.account.models.chart_template import template
 
 
@@ -10,6 +16,10 @@ class AccountChartTemplate(models.AbstractModel):
         if template_code == "sa":
             self._l10n_sa_edi_update_res_partner_demo()
             sa_sale_journal = self.env['account.journal'].search([('type', '=', 'sale'), ('company_id', '=', self.env.company.id)], limit=1)
+            # ZATCA is not reachable from tests: onboard offline and do not send the invoices
+            if tools.config['test_enable'] or modules.module.current_test:
+                sa_sale_journal._l10n_sa_load_edi_test_data()
+                return
             sa_sale_journal._l10n_sa_api_onboard_journal('123345')
 
             for i in range(1, 5):
