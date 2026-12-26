@@ -169,6 +169,8 @@ export default class DevicesSynchronisation {
             return this.nextSync;
         }
 
+        // A cancellation accepted during the read still comes back as open
+        const cancelledOrderIds = [...this.pos.pendingOrder["delete"]];
         try {
             this.inSync = this.pos.data.call("pos.config", "read_config_open_orders", [
                 odoo.pos_config_id,
@@ -189,20 +191,27 @@ export default class DevicesSynchronisation {
         }
 
         if (Object.keys(response.dynamic_records).length) {
-            // A paid order not yet received by the server must not be reopened by its draft version
+            this.dropOrders(response.dynamic_records, [
+                ...cancelledOrderIds,
+                ...this.pos.pendingOrder["delete"],
+            ]);
+            // The draft version of the server must not overwrite an order paid offline
             const serverPaymentUuids = new Set(
                 (response.dynamic_records["pos.payment"] || []).map((p) => p.uuid)
             );
-            for (const vals of response.dynamic_records["pos.order"] || []) {
+            const serverOrders = response.dynamic_records["pos.order"] || [];
+            const ordersPaidOffline = serverOrders.filter((vals) => {
                 const order = this.models["pos.order"].get(vals.id);
-                if (
+                return (
                     order?.isUnsyncedPaid &&
                     vals.state === "draft" &&
                     order.payment_ids.some((p) => !p.isSynced && !serverPaymentUuids.has(p.uuid))
-                ) {
-                    vals.state = order.state;
-                }
-            }
+                );
+            });
+            this.dropOrders(
+                response.dynamic_records,
+                ordersPaidOffline.map((vals) => vals.id)
+            );
             const missing = await this.pos.data.missingRecursive(response.dynamic_records);
             const { dynamicR, staticR } = Object.entries(missing).reduce(
                 (acc, [model, records]) => {
@@ -231,6 +240,27 @@ export default class DevicesSynchronisation {
 
         if (Object.keys(response.deleted_record_ids).length) {
             this.processDeletedRecords(response.deleted_record_ids);
+        }
+    }
+
+    dropOrders(records, orderIds) {
+        // Their lines, payments, ... too: missingRecursive would load the orders back from them
+        const toDrop = [["pos.order", new Set(orderIds)]];
+        while (toDrop.length) {
+            const [model, ids] = toDrop.pop();
+            const dropped = records[model]?.filter((vals) => ids.has(vals.id)) || [];
+            if (!dropped.length) {
+                continue;
+            }
+            records[model] = records[model].filter((vals) => !ids.has(vals.id));
+            for (const field of Object.values(this.pos.data.relations[model])) {
+                if (field.type === "one2many") {
+                    toDrop.push([
+                        field.relation,
+                        new Set(dropped.flatMap((vals) => vals[field.name])),
+                    ]);
+                }
+            }
         }
     }
 

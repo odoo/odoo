@@ -112,12 +112,14 @@ test("The server draft does not reopen an order paid offline", async () => {
     const order = await getFilledOrder(store);
     await store.syncAllOrders();
 
-    // Paid offline, the server still has the order as draft
+    // Changed and paid offline, the server still has the order as draft
+    order.lines[0].setQuantity(5);
     const cashPm = store.models["pos.payment.method"].find((pm) => pm.type === "cash");
     order.addPaymentline(cashPm);
     order.state = "paid";
     await store.deviceSync.readDataFromServer();
     expect(order.state).toBe("paid");
+    expect(order.lines[0].qty).toBe(5);
     expect(order.isUnsyncedPaid).toBe(true);
 });
 

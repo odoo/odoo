@@ -1,5 +1,5 @@
-import { test, expect, describe } from "@odoo/hoot";
-import { MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { animationFrame, test, expect, describe } from "@odoo/hoot";
+import { getMockEnv, MockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { getFilledOrder, setupPosEnv } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
@@ -15,13 +15,50 @@ describe("data_service", () => {
         patch(store.data.orm, {
             call: () => Promise.reject(new ConnectionLostError("/web/dataset/call_kw")),
         });
+        const session = { ...store.models["pos.session"].getFirst().raw };
         patch(store.data, {
-            getCachedServerDataFromIndexedDB: async () => ({ "ir.ui.view": views }),
+            getCachedServerDataFromIndexedDB: async () => ({
+                "ir.ui.view": views,
+                "pos.session": [session],
+            }),
         });
 
         await store.data.initData();
 
         expect(getTemplate("pos.offline_receipt")).not.toBe(null);
+    });
+
+    test("a first opening that fails to load stops with the error of the server", async () => {
+        const store = await setupPosEnv();
+        // Nothing stored by an earlier opening
+        patchWithCleanup(localStorage, { getItem: () => null });
+        patchWithCleanup(store.data.orm, {
+            call: () => Promise.reject(new ConnectionLostError("/web/dataset/call_kw")),
+        });
+
+        await expect(store.data.loadInitialData()).rejects.toThrow(ConnectionLostError);
+    });
+
+    test("a connection lost before the pos service starts is warned once", async () => {
+        const store = await setupPosEnv();
+        const dialogTitles = [];
+        patchWithCleanup(store.data.dialog, {
+            add: (Component, props) => dialogTitles.push(props.title.toString()),
+        });
+        patchWithCleanup(getMockEnv().services, { pos: undefined });
+
+        expect.errors(2);
+        Promise.reject(new ConnectionLostError("/pos/heartbeat"));
+        await animationFrame();
+        patchWithCleanup(getMockEnv().services, { pos: store });
+        Promise.reject(new ConnectionLostError("/web/dataset/call_kw"));
+        await animationFrame();
+
+        expect(dialogTitles).toEqual(["Connection Lost"]);
+        expect.verifyErrors([
+            'Connection to "/pos/heartbeat" couldn\'t be established or was interrupted',
+            'Connection to "/web/dataset/call_kw" couldn\'t be established or was interrupted',
+        ]);
     });
 
     test("the receipt templates of the server replace the ones stored in indexedDB", async () => {
@@ -257,5 +294,119 @@ describe("data_service", () => {
         bus.handleMessage({ data: { type: "BUS:CONNECT" } });
         expect.verifySteps(["addChannel", "addChannel"]);
         expect(addedListeners).toBe(0);
+    });
+});
+
+describe("local persistence", () => {
+    test("a failed local write is reported once per failure and stops the pruning", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        await getFilledOrder(store);
+        let dialogCount = 0;
+        patchWithCleanup(data.dialog, {
+            add() {
+                dialogCount++;
+            },
+        });
+        let pruned = false;
+        data.indexedDB.create = async () => false;
+        data.indexedDB.readAllKeys = async () => {
+            pruned = true;
+            return {};
+        };
+
+        await data._synchronizeLocalDataInIndexedDB();
+        await data._synchronizeLocalDataInIndexedDB();
+        expect([...data.network.failedStorages]).toEqual(["IndexedDB"]);
+        expect(dialogCount).toBe(1);
+        expect(pruned).toBe(false);
+
+        data.indexedDB.create = async () => true;
+        await data._synchronizeLocalDataInIndexedDB();
+        expect(data.network.failedStorages.size).toBe(0);
+        expect(pruned).toBe(true);
+
+        data.indexedDB.create = async () => false;
+        await data._synchronizeLocalDataInIndexedDB();
+        expect(dialogCount).toBe(2);
+    });
+
+    test("an empty local sync does not clear a previous IndexedDB failure", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        data.network.failedStorages.add("IndexedDB");
+        data.indexedDB.create = async () => true;
+
+        await data._synchronizeLocalDataInIndexedDB();
+        expect([...data.network.failedStorages]).toEqual(["IndexedDB"]);
+    });
+
+    test("a local sync prunes the stale records and releases the stored paid orders", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        const order = await getFilledOrder(store);
+        order.state = "paid";
+        data.localUnsyncedPaidOrderUuids().add(order.uuid);
+        const idbOrders = new Map([["stale", { uuid: "stale" }]]);
+        patchWithCleanup(data.indexedDB, {
+            create: async (model, records) => {
+                if (model === "pos.order") {
+                    records.forEach((record) => idbOrders.set(record.uuid, record));
+                }
+                return true;
+            },
+            readAllKeys: async () => ({ "pos.order": [...idbOrders.keys()] }),
+            readByKeys: async () => Object.fromEntries(idbOrders),
+            delete: async (model, keys) => keys.forEach((key) => idbOrders.delete(key)),
+        });
+
+        await data._synchronizeLocalDataInIndexedDB();
+
+        expect([...idbOrders.keys()]).toEqual([order.uuid]);
+        expect(data.localUnsyncedPaidOrderUuids().size).toBe(0);
+    });
+
+    test("the reload dialog replaces the storage failure dialog", async () => {
+        const store = await setupPosEnv();
+        const data = store.data;
+        const openDialogs = new Set();
+        patchWithCleanup(data.dialog, {
+            add(Component, props) {
+                const title = props.title.toString();
+                openDialogs.add(title);
+                return () => openDialogs.delete(title);
+            },
+        });
+
+        data.reportStorageFailure("IndexedDB", "write failed");
+        data.showReloadDialog();
+        data.network.failedStorages.clear();
+        data.reportStorageFailure("IndexedDB", "write failed again");
+
+        expect([...openDialogs]).toEqual(["Database Connection Lost"]);
+    });
+
+    test("a connection loss while checking the orders on the server keeps them", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        expect(order.isSynced).toBe(true);
+
+        store.data.network.offline = true;
+        await store.data.checkAndDeleteMissingOrders({ "pos.order": [order] });
+
+        expect(store.models["pos.order"].get(order.id)).toBe(order);
+    });
+
+    test("checking the orders on the server keeps their local changes", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await store.syncAllOrders();
+        order.lines[0].setQuantity(5);
+
+        await store.data.checkAndDeleteMissingOrders({ "pos.order": [order] });
+
+        expect(order.lines[0].qty).toBe(5);
+        expect(order.isDirty()).toBe(true);
     });
 });
