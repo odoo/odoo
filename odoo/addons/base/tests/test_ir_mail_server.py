@@ -112,6 +112,7 @@ class TestIrMailServer(TransactionCase, MockSmtplibCase):
             '<head><meta content="text/html; charset=utf-8" http-equiv="Content-Type"></head><body><p>content</p></body>',
             test_mail_examples.MISC_HTML_SOURCE,
             test_mail_examples.QUOTE_THUNDERBIRD_HTML,
+            '<p>content</p><!--[if mso]>content<![endif]-->',
         ]
         expected_list = [
             'content',
@@ -119,6 +120,7 @@ class TestIrMailServer(TransactionCase, MockSmtplibCase):
             'content',
             "test1\n*test2*\ntest3\ntest4\ntest5\ntest6   test7\ntest8    test9\ntest10\ntest11\ntest12\ngoogle [1]\ntest link [2]\n\n\n[1] http://google.com\n[2] javascript:alert('malicious code')",
             'On 01/05/2016 10:24 AM, Raoul\nPoilvache wrote:\n\n* Test reply. The suite. *\n\n--\nRaoul Poilvache\n\nTop cool !!!\n\n--\nRaoul Poilvache',
+            'content',
         ]
         for body, expected in zip(bodies, expected_list):
             message = self.env['ir.mail_server'].build_email(
