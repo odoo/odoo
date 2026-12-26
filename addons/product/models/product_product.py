@@ -538,14 +538,16 @@ class ProductProduct(models.Model):
         if extra_value is None or extra_quantity is None:
             return
         for product in self:
-            if product.uom_id.is_zero(extra_quantity):
+            product_extra_qty = extra_quantity.get(product, 0)
+            product_extra_value = extra_value.get(product, 0)
+            if product.uom_id.is_zero(product_extra_qty):
                 continue
             old_qty, old_cost = product.qty_available, product.standard_price
-            new_qty = old_qty + extra_quantity
+            new_qty = old_qty + product_extra_qty
             if product.uom_id.compare(old_qty, 0.0) <= 0:
-                product.sudo().standard_price = extra_value / extra_quantity
+                product.sudo().standard_price = product_extra_value / product_extra_qty
             elif not product.uom_id.is_zero(new_qty):
-                product.sudo().standard_price = (old_qty * old_cost + extra_value) / new_qty
+                product.sudo().standard_price = (old_qty * old_cost + product_extra_value) / new_qty
 
     def _search_virtual_available(self, operator, value):
         return self._search_product_quantity(operator, value, 'virtual_available')
