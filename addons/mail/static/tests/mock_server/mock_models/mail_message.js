@@ -3,6 +3,7 @@ import { Store } from "@mail/../tests/mock_server/store";
 import { fields, getKwArgs, makeKwArgs, models, serverState } from "@web/../tests/web_test_helpers";
 import { Domain } from "@web/core/domain";
 import { serializeDateTime } from "@web/core/l10n/dates";
+import { escapeRegExp } from "@web/core/utils/strings";
 
 /** @typedef {import("@web/core/domain").DomainListRepr} DomainListRepr */
 
@@ -675,13 +676,21 @@ export class MailMessage extends models.ServerModel {
         }
         if (search_term) {
             domain = new Domain(domain || []);
-            search_term = search_term.replace(" ", "%");
             // Escape <, >, and & for body search to match html_sanitize storage
             // Equivalent to Python's html.escape(searchTerm, quote=False)
             const html_search_term = search_term
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;");
+            // Match the words in order in the body text, never in its markup
+            const bodyRegExp = new RegExp(
+                html_search_term.trim().split(/\s+/).map(escapeRegExp).join(".*"),
+                "is"
+            );
+            const bodyMessageIds = this.filter((message) =>
+                bodyRegExp.test(String(message.body || "").replace(/<[^>]*>/g, ""))
+            ).map((message) => message.id);
+            search_term = search_term.replaceAll(" ", "%");
             const subtypeIds = MailMessageSubtype.search([["description", "ilike", search_term]]);
             const irAttachmentIds = IrAttachment.search([["name", "ilike", search_term]]);
             const authorIds = this.env["res.partner"].search(
@@ -690,7 +699,7 @@ export class MailMessage extends models.ServerModel {
             );
             const guestIds = this.env["mail.guest"].search([["name", "ilike", search_term]]);
             let message_domain = Domain.or([
-                [["body", "ilike", html_search_term]],
+                [["id", "in", bodyMessageIds]],
                 [["attachment_ids", "in", irAttachmentIds]],
                 [["author_id", "in", authorIds]],
                 [["author_guest_id", "in", guestIds]],
