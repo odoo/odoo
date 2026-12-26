@@ -84,8 +84,9 @@ class TestName(TransactionCase):
 
     def test_product_product_name_search_favorite_first(self):
         # `is_favorite` was removed from product.product's `_order` for name_search
-        # performance reasons; name_search must still surface favorites first when
-        # called without a search term (e.g. opening a many2one dropdown).
+        # performance reasons; name_search must still surface favorites first, both
+        # without a search term (e.g. opening a many2one dropdown) and with one
+        # (e.g. typing in that dropdown).
         Product = self.env['product.product']
         favorite = Product.create({'name': 'ZZZFavTest Favorite'})
         non_favorite = Product.create({'name': 'AAAFavTest NonFavorite'})
@@ -104,3 +105,6 @@ class TestName(TransactionCase):
             "The non-favorite product should still be suggested once the "
             "favorite one(s) have been listed.",
         )
+
+        res_with_name = Product.name_search(name='FavTest', domain=domain, limit=2)
+        self.assertEqual(res_with_name, [(favorite.id, favorite.display_name), (non_favorite.id, non_favorite.display_name)])
