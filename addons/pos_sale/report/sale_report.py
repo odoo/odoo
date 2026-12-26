@@ -37,7 +37,7 @@ class SaleReport(models.Model):
         )
 
     def _pos_order_line_domain(self):
-        return Domain('sale_order_line_id', '=', False)
+        return Domain('sale_order_line_id', '=', False) & ~Domain('refunded_orderline_id.sale_order_line_id', '!=', False)
 
     def _select_pos_dict(self, table: TableSQL):
         order_rate = self._case_value_or_one(table.order_id.currency_rate)
