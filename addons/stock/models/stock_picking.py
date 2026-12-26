@@ -885,10 +885,23 @@ class StockPicking(models.Model):
         self.move_ids._action_cancel()
         self.write({'is_locked': True})
         self.filtered(lambda x: not x.move_ids).state = 'cancel'
-        # Remove the cancelled operation from its batch if the batch has other active picking(s).
-        for picking in self:
-            if picking.batch_id and any(picking.state != 'cancel' for picking in picking.batch_id.picking_ids):
-                picking.batch_id = None
+        # If the batch is left without pickings in that case it's cancelled
+        self.batch_id.filtered(lambda b: not (b.picking_ids - self)).state = 'cancel'
+        self.batch_id = False
+        return True
+
+    def action_reset_to_draft(self):
+        self.move_ids._action_reset_to_draft()
+        self.state = 'draft'
+        return True
+
+    def action_reset_to_ready(self):
+        self.move_ids._action_reset_to_progress()
+        self.date_done = False
+        self.with_context(skip_zero_demand_check=True).action_confirm()
+        # remove the transfer from the batch if it's reset by itself outside the batch
+        if not self.env.context.get('reset_batch'):
+            self.batch_id = False
         return True
 
     def action_return(self):

@@ -554,7 +554,8 @@ class StockWarehouse(models.Model):
                 },
                 'rules_values': {
                     'active': True,
-                    'propagate_carrier': True
+                    'propagate_carrier': True,
+                    'propagate_cancel': True,
                 }
             },
         }
