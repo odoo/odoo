@@ -321,7 +321,7 @@ class DockerRpm(Docker):
             f'cp -a /data/src/setup/rpm/odoo.spec {rpmbuild_dir}/SPECS/',
             f'tar --transform "s/^\\./odoo-{VERSION}/" -c -z -f {rpmbuild_dir}/SOURCES/odoo-{VERSION}.tar.gz .',
             # v4 format: installable and verifiable on rpm 4.x targets, whatever the rpm version of the builder
-            f'rpmbuild -bb --define="%version {VERSION}" --define="_rpmformat 4" /data/src/setup/rpm/odoo.spec',
+            f'rpmbuild -bb --define="%version {VERSION}" --define="release {TSTAMP}" --define="_rpmformat 4" /data/src/setup/rpm/odoo.spec',
             f'mv {rpmbuild_dir}/RPMS/noarch/odoo*.rpm /data/src/dist/'
         ]
         self.run(' && '.join(cmds), self.args.build_dir, f'odoo-rpm-build-{TSTAMP}')
@@ -334,10 +334,9 @@ class DockerRpm(Docker):
         _logger.info('Start testing rpm package')
         cmds = [
             'su postgres -c "/usr/bin/pg_ctl -D /var/lib/postgres/data start"',
-            'sleep 5',
             # the package is tested before being signed, don't enforce signature checking (rpm >= 6)
             "echo '%_pkgverify_level digest' > /etc/rpm/macros.verify",
-            'dnf install -d 0 -e 0 /data/src/odoo_%s.%s.rpm -y' % (VERSION, TSTAMP),
+            'dnf install -d 0 /data/src/odoo_%s.%s.rpm -y' % (VERSION, TSTAMP),
             'su odoo -s /bin/bash -c "odoo -c /etc/odoo/odoo.conf -d mycompany -i base --stop-after-init --test-tags packaging"',
         ]
         self.run(' && '.join(cmds), self.args.build_dir, 'odoo-rpm-test-%s' % TSTAMP, user='root', timeout=300)
