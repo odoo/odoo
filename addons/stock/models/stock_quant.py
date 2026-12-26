@@ -1664,7 +1664,17 @@ class QuantPackage(models.Model):
         if not self.quant_ids:
             return
         quants = self.quant_ids
+        # Picked move lines are not unreserved when the quants they reserved are moved, so they have
+        # to follow the content of the package.
+        picked_move_lines = self.env['stock.move.line'].search([
+            ('package_id', 'in', self.ids),
+            ('picked', '=', True),
+            ('state', 'not in', ('done', 'cancel')),
+        ])
         self.quant_ids.move_quants(message=_("Quantities unpacked"), unpack=True)
+        entire_pack_move_lines = picked_move_lines.filtered(lambda ml: ml.result_package_id == ml.package_id)
+        entire_pack_move_lines.write({'package_id': False, 'result_package_id': False})
+        (picked_move_lines - entire_pack_move_lines).write({'package_id': False})
         # Quant clean-up, mostly to avoid multiple quants of the same product. For example, unpack
         # 2 packages of 50, then reserve 100 => a quant of -50 is created at transfer validation.
         quants._quant_tasks()

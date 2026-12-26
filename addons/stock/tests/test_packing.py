@@ -1967,6 +1967,60 @@ class TestPacking(TestPackingCommon):
         delivery.package_level_ids.is_done = False
         self.assertFalse(delivery.move_ids.picked)
 
+    def test_unpack_package_reserved_by_picked_move_line(self):
+        """ When a package is unpacked, a picked move line that reserved its content should follow
+        the unpacked quants. Its reservation should not remain on the emptied package, and the
+        package should not be used again once the picking is done.
+        """
+        other_pack = self.env['stock.quant.package'].create({'name': 'Other Pack'})
+        for destination in ('no package', 'same package', 'other package'):
+            with self.subTest(destination=destination):
+                product = self.env['product.product'].create({'name': 'Product', 'is_storable': True})
+                pack = self.env['stock.quant.package'].create({'name': 'Pack'})
+                self.env['stock.quant']._update_available_quantity(product, self.stock_location, 10.0, package_id=pack)
+                picking = self.env['stock.picking'].create({
+                    'picking_type_id': self.warehouse.int_type_id.id,
+                    'location_id': self.stock_location.id,
+                    'location_dest_id': self.shelf1.id,
+                    'move_ids': [Command.create({
+                        'name': product.name,
+                        'product_id': product.id,
+                        'product_uom_qty': 10.0,
+                        'location_id': self.stock_location.id,
+                        'location_dest_id': self.shelf1.id,
+                    })],
+                })
+                picking.action_confirm()
+                picking.action_assign()
+                move_line = picking.move_line_ids
+                self.assertRecordValues(move_line, [{'package_id': pack.id, 'quantity': 10.0}])
+                move_line.result_package_id = {'same package': pack, 'other package': other_pack}.get(destination)
+                picking.move_ids.picked = True
+
+                pack.unpack()
+
+                expected_package = other_pack if destination == 'other package' else self.env['stock.quant.package']
+                self.assertRecordValues(picking.move_line_ids, [{
+                    'package_id': False,
+                    'result_package_id': expected_package.id,
+                    'quantity': 10.0,
+                    'picked': True,
+                }])
+                quants = product.stock_quant_ids.filtered(lambda q: q.quantity or q.reserved_quantity)
+                self.assertRecordValues(quants, [
+                    {'package_id': False, 'quantity': 10.0, 'reserved_quantity': 10.0},
+                ])
+
+                picking.button_validate()
+                self.assertEqual(picking.state, 'done')
+                quants = product.stock_quant_ids.filtered(lambda q: q.quantity or q.reserved_quantity)
+                self.assertRecordValues(quants, [{
+                    'location_id': self.shelf1.id,
+                    'package_id': expected_package.id,
+                    'quantity': 10.0,
+                    'reserved_quantity': 0.0,
+                }])
+
 
 @odoo.tests.tagged('post_install', '-at_install')
 class TestPackagePropagation(TestPackingCommon):
