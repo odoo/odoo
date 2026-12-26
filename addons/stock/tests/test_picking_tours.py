@@ -1,10 +1,15 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo import Command
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged('-at_install', 'post_install')
 class TestStockPickingTour(HttpCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.stock_user = new_test_user(cls.env, login='stock_user', groups='stock.group_stock_user')
+
     def setUp(self):
         config = self.env['res.config.settings'].create({
             'group_stock_production_lot': True
@@ -31,7 +36,7 @@ class TestStockPickingTour(HttpCase):
         })
         url = self._get_picking_url(self.receipt.id)
 
-        self.start_tour(url, 'test_generate_serial_1', login='admin', timeout=60)
+        self.start_tour(url, 'test_generate_serial_1', login='stock_user', timeout=60)
         self.assertEqual(self.receipt.state, 'done')
         self.assertEqual(self.receipt.move_ids.product_uom_qty, 0)
         self.assertEqual(self.receipt.move_ids.quantity, 5)
@@ -51,7 +56,7 @@ class TestStockPickingTour(HttpCase):
             'tracking': 'lot',
         })
         url = self._get_picking_url(self.receipt.id)
-        self.start_tour(url, 'test_generate_serial_2', login='admin', timeout=60)
+        self.start_tour(url, 'test_generate_serial_2', login='stock_user', timeout=60)
         self.assertEqual(self.receipt.state, 'done')
         self.assertEqual(self.receipt.move_ids.product_uom_qty, 100)
         self.assertEqual(self.receipt.move_ids.quantity, 100)
@@ -86,18 +91,13 @@ class TestStockPickingTour(HttpCase):
 
         # We need a bigger window, so the "Apply All" button is immediately visible
         self.browser_size = '1920,1080'
-        self.start_tour(url, 'test_inventory_adjustment_apply_all', login='admin', timeout=60)
+        self.start_tour(url, 'test_inventory_adjustment_apply_all', login='stock_user', timeout=60)
 
     def test_add_new_line_in_detailled_op(self):
         """
         Check that the unsaved quantity/location changes of the detailed operations impact dynamically
         the creation of new move lines (considering the real avaible quantity rather than DB data's).
         """
-
-        admin_user = self.env.ref("base.user_admin")
-        admin_user.write({
-            'group_ids': [Command.link(self.env.ref("stock.group_production_lot").id)],
-        })
 
         warehouse = self.env.ref("stock.warehouse0")
         product_lot = self.env['product.product'].create({
@@ -134,8 +134,7 @@ class TestStockPickingTour(HttpCase):
         # pick the move to ensure that new move lines will then be created in picked state from the detailed operation
         delivery.move_ids.picked = True
         url = self._get_picking_url(delivery.id)
-        self.env.ref('base.user_admin').write({'group_ids': [Command.link(self.env.ref('stock.group_production_lot').id)]})
-        self.start_tour(url, 'test_add_new_line_in_detailled_op', login='admin', timeout=100)
+        self.start_tour(url, 'test_add_new_line_in_detailled_op', login='stock_user', timeout=100)
         self.assertRecordValues(delivery.move_line_ids.sorted("quantity"), [
             {'quantity': 2.0, 'lot_id': lot_1.id, 'picked': True},
             {'quantity': 3.0, 'lot_id': lot_1.id, 'picked': True},
