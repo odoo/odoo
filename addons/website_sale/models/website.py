@@ -360,7 +360,12 @@ class Website(models.Model):
                 # This can only happen when the pricelist is the public user pricelist and this pricelist is not in the available pricelist for this localization
                 # If the user is signed in, and has a special pricelist (different than the public user pricelist),
                 # then this special pricelist is amongs these available pricelists, and therefore it won't fall in this case.
-                pricelist = available_pricelists[0]
+                # A pricelist requiring an access code is never chosen by default: if there is no
+                # other one, keep the pricelist as if none was available.
+                pricelist = (
+                    available_pricelists.filtered(lambda pl: not pl._requires_access_code())[:1]
+                    or pricelist
+                )
 
         return pricelist
 
