@@ -1735,7 +1735,7 @@ class AccountEdiCommon(models.AbstractModel):
 
             logs.append(self._get_missing_tax_log_message(
                 tax_values['amount'],
-                tax_values.get('name'),
+                tax_values.get('reason'),
             ))
 
     def _import_invoice_get_default_base_line_kwargs(self, collected_values):
