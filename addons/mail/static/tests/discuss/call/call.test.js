@@ -184,8 +184,7 @@ test("a small screen keeps the microphone, the camera and a way out in its bar",
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await contains("[title='Open Actions Menu']:count(1)").click();
-    await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
+    await contains(".o-mail-ChatWindow-header [title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
     await waitFor(".o-discuss-CallActionList button[name='mute']:count(1)");
     await waitFor(".o-discuss-CallActionList button[name='quick-voice-settings']:count(1)");
@@ -208,8 +207,7 @@ test("a small screen meeting has one More menu, not one per cluster", async () =
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await contains("[title='Open Actions Menu']:count(1)").click();
-    await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
+    await contains(".o-mail-ChatWindow-header [title='Start Call']:count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
     await contains("[name='fullscreen']:count(1)").click();
     await waitFor(".o-mail-Meeting:count(1)");
@@ -914,7 +912,7 @@ test("'New Meeting' in mobile", async () => {
     await openDiscuss(channelId);
     await waitFor(".o-mail-Thread:contains('Welcome to #Slytherin!'):count(1)");
     await waitFor(".o-mail-Message:count(1)");
-    await waitFor("button[title*='Close Chat Window']:count(1)");
+    await waitFor(".o-mail-ChatWindow-header [title='Back']:count(1)");
     await click(".o-mail-MessagingMenu-tab[data-id='meeting']");
     await click("button:text('Meeting')");
     await click(".o-dropdown-item:text('Start Now')");
@@ -1550,8 +1548,7 @@ test("deafen and undeafen from the bar of a small screen", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await contains("[title='Open Actions Menu']:count(1)").click();
-    await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
+    await contains(".o-mail-ChatWindow-header [title='Start Call']:count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
     await waitFor(".o-discuss-CallActionList button[name='mute'][aria-label='Mute']:count(1)");
     await waitFor(".o-discuss-CallActionList button[name='quick-voice-settings']:count(1)");

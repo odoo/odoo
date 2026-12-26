@@ -41,7 +41,7 @@ const messagingMenuPatch = {
      * @param {boolean} [options.isMiddleClick]
      */
     async openThread(thread, { isMiddleClick } = {}) {
-        thread.open({ focus: true, fromMessagingMenu: true, newWindow: isMiddleClick });
+        thread.open({ focus: true, newWindow: isMiddleClick });
         this.props.close?.();
     },
     /**

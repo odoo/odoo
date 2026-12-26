@@ -325,7 +325,6 @@ export class MessagingMenu extends Component {
         message.thread
             .open({
                 focus: true,
-                fromMessagingMenu: true,
                 bypassCompact: true,
                 newWindow: isMiddleClick,
             })

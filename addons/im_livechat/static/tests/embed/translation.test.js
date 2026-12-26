@@ -192,7 +192,7 @@ test("original messages are checked when there is no language to translate into"
     );
 });
 
-test("on a small screen, languages that failed to load are requested again when the menu opens from the actions menu", async () => {
+test("on a small screen, languages that failed to load are requested again when the menu opens", async () => {
     mockTouch(true);
     patchUiSize({ size: SIZES.SM });
     let failed = false;
@@ -207,8 +207,7 @@ test("on a small screen, languages that failed to load are requested again when 
         },
     });
     await expect.waitForSteps(["load languages"]);
-    await click(".o-mail-ChatWindow-header [title='Open Actions Menu']");
-    await click(".o-dropdown--menu button[name='translate']");
+    await click(".o-mail-ChatWindow-header .o-mail-ActionList-button[title='Translate']");
     await expect.waitForSteps(["load languages"]);
     await waitFor(".o-livechat-LivechatTranslationMenu [data-lang='fr']:text('French')");
 });

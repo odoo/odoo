@@ -4,12 +4,14 @@ import {
 } from "@mail/../tests/mail_shared_tests";
 import {
     SIZES,
+    MENU_ACTIVE_IDS,
     assertChatHub,
     contains as mailContains,
     defineMailModels,
     openDiscuss,
     openFormView,
     openListView,
+    openMessagingMenu,
     patchUiSize,
     setupChatHub,
     start,
@@ -20,6 +22,7 @@ import { LONG_PRESS_DELAY } from "@mail/utils/common/hooks";
 import { describe, expect, test } from "@odoo/hoot";
 import {
     advanceTime,
+    animationFrame,
     pointerDown,
     press,
     queryAllRects,
@@ -29,7 +32,7 @@ import {
 import { mockTouch, mockUserAgent } from "@odoo/hoot-mock";
 
 import { location } from "@web/core/browser/browser";
-import { contains, serverState } from "@web/../tests/web_test_helpers";
+import { Command, contains, serverState } from "@web/../tests/web_test_helpers";
 
 describe.current.tags("mobile");
 defineMailModels();
@@ -42,6 +45,56 @@ test("can leave channel in mobile", async () => {
     await openDiscuss(channelId);
     await contains(".o-mail-ChatWindow-moreActions:text('General'):count(1)").click();
     await waitFor(".o-dropdown-item:text('Leave Conversation'):count(1)");
+});
+
+test("going back from a chat opened in the systray shows the record underneath", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Lead customer" });
+    pyEnv["discuss.channel"].create({ name: "General" });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await waitFor(".o-mail-MessagingMenu:count(1)");
+    await contains(".o-mail-NotificationItem:has(:text('General')):count(1)").click();
+    await waitFor(".o-mail-ChatWindow:count(1)");
+    await waitForNone(".o-mail-MessagingMenu");
+    await contains(".o-mail-ChatWindow-header [title='Back']:count(1)").click();
+    await waitForNone(".o-mail-ChatWindow");
+    await animationFrame();
+    expect(".o-mail-MessagingMenu").toHaveCount(0);
+    expect(".o-mail-ChatBubble").toHaveCount(0);
+    expect(".o_form_view").toHaveCount(1);
+    assertChatHub({});
+});
+
+test("calls are in the header of the chat window rather than in its menu", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
+    pyEnv["res.users"].create({ partner_id: partnerId });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        channel_type: "chat",
+    });
+    patchUiSize({ size: SIZES.SM });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-ChatWindow-header .o-mail-ActionList-button:count(2)");
+    expect(".o-mail-ChatWindow-header .o-mail-ActionList-button:eq(0)").toHaveAttribute(
+        "title",
+        "Start Video Call"
+    );
+    expect(".o-mail-ChatWindow-header .o-mail-ActionList-button:eq(1)").toHaveAttribute(
+        "title",
+        "Start Call"
+    );
+    await contains(".o-mail-ChatWindow-moreActions:count(1)").click();
+    await waitFor(".o-dropdown-item:text('Voice & Video Settings'):count(1)");
+    expect(".o-dropdown-item:text('Start Call')").toHaveCount(0);
+    expect(".o-dropdown-item:text('Start Video Call')").toHaveCount(0);
 });
 
 test("enter key should create a newline in composer", async () => {
