@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <template id="address_layout" inherit_id="web.address_layout">
+        <xpath expr="//div[@t-if='address']" position="attributes">
+            <attribute name="t-att-style">l10n_hu_compact_header and 'padding-top: 0'</attribute>
+        </xpath>
+    </template>
+
     <template id="external_layout_standard" inherit_id="web.external_layout_standard" >
         <xpath expr="//img/../.." position="attributes">
             <attribute name="t-if">not custom_header</attribute>
@@ -96,6 +102,10 @@
     </template>
 
     <template id="external_layout_bubble" inherit_id="web.external_layout_bubble">
+        <xpath expr="//*[contains(@t-attf-class, 'o_shape_bubble_1')]" position="attributes">
+            <attribute name="t-att-style">l10n_hu_compact_header and 'top: -985px'</attribute>
+        </xpath>
+
         <xpath expr="//img/../.." position="attributes">
             <attribute name="t-if">not custom_header</attribute>
         </xpath>
@@ -119,6 +129,10 @@
     </template>
 
     <template id="external_layout_wave" inherit_id="web.external_layout_wave">
+        <xpath expr="//t[@t-set='header_shape_height']" position="after">
+            <t t-if="l10n_hu_compact_header" t-set="header_shape_height" t-value="'115'"/>
+        </xpath>
+
         <!-- support for custom header -->
         <xpath expr="//img/../.." position="attributes">
             <attribute name="t-if">not custom_header</attribute>
@@ -143,6 +157,10 @@
     </template>
 
     <template id="external_layout_folder" inherit_id="web.external_layout_folder">
+        <xpath expr="//t[@t-set='header_shape_height']" position="after">
+            <t t-if="l10n_hu_compact_header" t-set="header_shape_height" t-value="'100'"/>
+        </xpath>
+
         <!-- support for custom header -->
         <xpath expr="//img/../.." position="attributes">
             <attribute name="t-if">not custom_header</attribute>

@@ -45,3 +45,19 @@ class L10nHuEdiTestInvoiceReport(L10nHuEdiTestCommon):
         customer_texts = self._get_texts(report.xpath("//div[starts-with(@id, 'partner_vat_')]/../div"))
         self.assertIn('Group Member Tax ID: 10625790-4-44', customer_texts)
         self.assertIn('Group Tax ID: 17781774-5-44', customer_texts)
+
+    def test_invoice_report_header_space(self):
+        """ The space reserved for the header fits the custom header, except for letters
+        where the address must stay in the window of the envelope. """
+        invoice = self.create_invoice_simple()
+        report = self.env['ir.actions.report']
+
+        def get_paperformat_args(**context):
+            content = report.with_context(**context)._render_qweb_pdf('account.account_invoices', invoice.ids)[0]
+            return report._prepare_html(content, report_model='account.move')[-1]
+
+        self.assertEqual(get_paperformat_args(), {
+            'data-report-margin-top': '26',
+            'data-report-header-spacing': '26',
+        })
+        self.assertEqual(get_paperformat_args(snailmail_layout=True), {})
