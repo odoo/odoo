@@ -4142,11 +4142,12 @@ class MailThread(models.AbstractModel):
         return final_mail_values
 
     def _notify_by_email_get_base_notification_values(self, message):
+        status = 'sent' if self.env.context.get('install_demo') and self.env.user._is_admin() else 'ready'
         return {
             'author_id': message.author_id.id,
             'is_read': True,  # discard Inbox notification
             'mail_message_id': message.id,
-            'notification_status': 'ready',
+            'notification_status': status,
             'notification_type': 'email',
         }
 
@@ -5013,8 +5014,6 @@ class MailThread(models.AbstractModel):
         if not self or self.env.context.get('mail_auto_subscribe_no_notify'):
             return
         if not self.env.registry.ready:  # Don't send notification during install
-            return
-        if self.env.context.get('install_demo'):
             return
 
         for record in self:
