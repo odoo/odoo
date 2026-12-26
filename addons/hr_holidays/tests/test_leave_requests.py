@@ -20,7 +20,7 @@ from odoo.addons.hr_holidays.tests.common import TestHrHolidaysCommon
 class TestLeaveRequests(TestHrHolidaysCommon):
 
     def _check_holidays_status(self, work_entry_type, employee, ml, lt, rl, vrl):
-        result = work_entry_type.get_allocation_data(employee)[employee][0][1]
+        result = work_entry_type.get_allocation_data(employee)[employee][work_entry_type]
         self.assertEqual(
             result['max_leaves'], ml,
             'hr_holidays: wrong type days computation')
@@ -1387,13 +1387,13 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
             # The holidays count only takes into account the valid allocations at that date
             self._check_holidays_count(
-                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 1))[self.employee_emp][0][1],
+                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 1))[self.employee_emp][self.holidays_type_2],
                 ml=10, lt=5, rl=5, vrl=5, vlt=5,
             )
 
             # Days remaining before the allocation ends is equal to 1 because there is only one day remaining in the allocation based on its validity
             self.assertEqual(
-                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 31))[self.employee_emp][0][1]['closest_allocation_duration'],
+                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 31))[self.employee_emp][self.holidays_type_2]['closest_allocation_duration'],
                 1,
                 "Only one day should remain before the allocation expires"
             )
@@ -1409,13 +1409,13 @@ class TestLeaveRequests(TestHrHolidaysCommon):
 
             # The holidays count in 2022 is not affected by the first leave taken in 2021
             self._check_holidays_count(
-                self.holidays_type_2.get_allocation_data(self.employee_emp)[self.employee_emp][0][1],
+                self.holidays_type_2.get_allocation_data(self.employee_emp)[self.employee_emp][self.holidays_type_2],
                 ml=20, lt=4, rl=16, vrl=16, vlt=4,
             )
 
             # The holidays count in 2021 is not affected by the leave taken in 2022
             self._check_holidays_count(
-                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 1))[self.employee_emp][0][1],
+                self.holidays_type_2.get_allocation_data(self.employee_emp, target_date=date(2021, 12, 1))[self.employee_emp][self.holidays_type_2],
                 ml=10, lt=5, rl=5, vrl=5, vlt=5,
             )
 
