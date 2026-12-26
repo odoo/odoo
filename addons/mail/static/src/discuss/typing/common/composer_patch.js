@@ -3,11 +3,8 @@ import { Typing } from "@mail/discuss/typing/common/typing";
 import { rpc } from "@web/core/network/rpc";
 
 import { onWillDestroy } from "@odoo/owl";
-import { registry } from "@web/core/registry";
 import { patch } from "@web/core/utils/patch";
 import { useDebounced } from "@web/core/utils/timing";
-
-const commandRegistry = registry.category("discuss.channel_commands");
 
 export const SHORT_TYPING = 5000;
 export const LONG_TYPING = 50000;
@@ -56,14 +53,10 @@ patch(Composer.prototype, {
         }
         const value = this.props.composer().composerText;
         if (this.thread?.channel && value.startsWith("/")) {
-            const [firstWord] = value.substring(1).split(/\s/);
-            const command = commandRegistry.get(firstWord, false);
             if (
                 value === "/" || // suggestions not yet started
                 this.hasSuggestions ||
-                (command &&
-                    (!command.condition ||
-                        command.condition({ store: this.store, channel: this.thread.channel })))
+                this.thread.channel.getCommand(value)
             ) {
                 this.stopTyping();
                 return;
