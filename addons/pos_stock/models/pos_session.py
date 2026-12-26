@@ -173,6 +173,7 @@ class PosSession(models.Model):
                     'quantity': signed_product_qty,
                     'amount_currency': amount,
                     'balance': amount,
+                    'display_type': 'cogs',
                 }))
                 lines.append(Command.create({
                     'name': move.product_id.display_name,
@@ -181,6 +182,7 @@ class PosSession(models.Model):
                     'quantity': -signed_product_qty,
                     'amount_currency': -amount,
                     'balance': -amount,
+                    'display_type': 'cogs',
                 }))
 
         return lines

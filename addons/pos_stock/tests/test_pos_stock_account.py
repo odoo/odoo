@@ -2,6 +2,7 @@
 
 import odoo
 from odoo.addons.pos_stock.tests.common import TestPosStockCommon
+from odoo.fields import Date
 
 
 @odoo.tests.tagged('post_install', '-at_install')
@@ -297,3 +298,45 @@ class TestPoSStock(TestPosStockCommon):
         wh_copy = wh.copy()
         self.assertTrue(wh_copy.pos_type_id)
         self.assertNotEqual(wh.pos_type_id, wh_copy.pos_type_id)
+
+    def test_stock_multi_currency(self):
+        """Ensure inventory valuation lines in the PoS session closing entry
+        are posted in the company currency even when the PoS journal uses a
+        foreign currency.
+        """
+
+        currency = self.env['res.currency'].create({
+            'name': 'POS Test Currency',
+            'symbol': 'PTC',
+        })
+        self.env['res.currency.rate'].create({
+            'currency_id': currency.id,
+            'company_id': self.env.company.id,
+            'name': Date.today(),
+            'rate': 0.5,
+        })
+        self.config.journal_id.currency_id = currency
+        self.config.pricelist_id.currency_id = currency
+
+        category = self.categ_anglo.copy({
+            'name': 'Perpetual AVCO',
+            'property_cost_method': 'average',
+            'property_valuation': 'real_time',
+        })
+        product = self.create_product('AVCO product', category, 20.0, 10.0)
+        self.adjust_inventory([product], [1])
+
+        self.open_new_session()
+        order_data = self.create_ui_order_data([(product, 1)], is_invoiced=False)
+        _ = self.env['pos.order'].sync_from_ui([order_data])['pos.order'][0]['id']
+        self.pos_session.close_session_from_ui({self.cash_pm2.id: 20})
+
+        accounts = product._get_product_accounts()
+        stock_lines = self.pos_session.sale_move_ids.line_ids.filtered(
+            lambda line: line.account_id in (accounts['expense'], accounts['stock_valuation'])
+        )
+        cp_currency = self.env.company.currency_id
+        self.assertRecordValues(stock_lines.sorted('balance'), [
+            {'account_id': accounts['stock_valuation'].id, 'balance': -10.0, 'amount_currency': -10.0, 'currency_id': cp_currency.id, 'display_type': 'cogs'},
+            {'account_id': accounts['expense'].id, 'balance': 10.0, 'amount_currency': 10.0, 'currency_id': cp_currency.id, 'display_type': 'cogs'},
+        ])
