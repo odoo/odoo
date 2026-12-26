@@ -623,7 +623,7 @@ We can redirect you to the public employee list."""
 
     @api.onchange('company_id')
     def _onchange_company_id(self):
-        if self._origin:
+        if self._origin and self.company_id != self._origin.company_id:
             return {'warning': {
                 'title': _("Warning"),
                 'message': _("To avoid multi company issues (losing the access to your previous contracts, leaves, ...), you should create another employee in the new company instead.")
