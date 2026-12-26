@@ -109,13 +109,18 @@ class ProductPublicCategory(models.Model):
 
     @api.depends_context("company", "website_id")
     def _compute_has_published_products(self):
-        has_published_products = self.search(
-            # See also :meth:`_search_has_published_products`
-            [("has_published_products", "=", True), ("id", "in", self.ids)],
-            order="id",
-        )
-        has_published_products.has_published_products = True
-        (self - has_published_products).has_published_products = False
+        # The search derives the whole set of published categories whatever ids are asked, so keep
+        # all of it, and the other categories too: the access rule of public users triggers this
+        # compute record by record.
+        # See also :meth:`_search_has_published_products`
+        field = self._fields["has_published_products"]
+        published = self.search([("has_published_products", "=", True)], order="id")
+        all_ids = set(self.sudo().search([], order="id")._ids)
+        unpublished = self.browse(all_ids.difference(published._ids))
+        field._insert_cache(published, [True] * len(published))
+        field._insert_cache(unpublished, [False] * len(unpublished))
+        (self & published).has_published_products = True
+        (self - published).has_published_products = False
 
     # === CONSTRAINT METHODS === #
 
