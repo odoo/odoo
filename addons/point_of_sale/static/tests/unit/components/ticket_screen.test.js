@@ -159,3 +159,50 @@ test("many presets keep the search bar and its filter menu usable", async () => 
         queryRect(".ticket-screen").left
     );
 });
+
+test("changing the ticket filter or preset keeps the page when it is still available", async () => {
+    const store = await setupPosEnv();
+    const preset = store.models["pos.preset"].get(1);
+    for (let i = 0; i < 3; i++) {
+        store.addNewOrder({ preset_id: preset });
+    }
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+    comp.state.nbrByPage = 2;
+
+    comp.state.page = 2;
+    await comp.onFilterSelected("ONGOING");
+    expect(comp.state.page).toBe(2);
+
+    comp.state.page = 3;
+    await comp.onPresetSelected(preset);
+    expect(comp.state.page).toBe(2);
+});
+
+test("paid orders use the selected preset in their search domain", async () => {
+    const store = await setupPosEnv();
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+    const preset = store.models["pos.preset"].get(1);
+
+    comp.state.selectedPreset = preset;
+    expect(comp._computeSyncedOrdersDomain()).toEqual([["preset_id", "=", preset.id]]);
+});
+
+test("deleting the last order on a page moves the ticket screen to a valid page", async () => {
+    const store = await setupPosEnv();
+    const orders = [store.addNewOrder({}), store.addNewOrder({}), store.addNewOrder({})];
+    const comp = await mountWithCleanup(TicketScreen, { props: {} });
+
+    patchWithCleanup(store, {
+        async onDeleteOrder(order) {
+            this.models["pos.order"].delete(order);
+        },
+    });
+
+    comp.state.nbrByPage = 2;
+    comp.state.page = 2;
+    comp.getFilteredOrderList();
+    await comp.onDeleteOrder(orders[2]);
+
+    expect(comp.state.page).toBe(1);
+    expect(comp.getFilteredOrderList()).toHaveLength(2);
+});
