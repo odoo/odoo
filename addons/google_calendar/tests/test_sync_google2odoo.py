@@ -493,6 +493,85 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
         self.assertGoogleAPINotCalled()
 
     @patch_api
+    def test_split_recurrence_exceptions_update_existing_occurrences(self):
+        """ Google names the instances of a split recurrence '<base id>_<timestamp>', without
+        the '_R<range>' part of the recurrence id: its exceptions must update the existing
+        occurrences, including the ones stored with the former id. """
+        self.sync(GoogleEvent([{
+            'id': 'aaaaaaaaa_R20200113T090000',
+            'summary': 'Event',
+            'organizer': {'email': self.env.user.email, 'self': True},
+            'recurrence': ['RRULE:FREQ=WEEKLY;COUNT=3;BYDAY=MO'],
+            'start': {'dateTime': '2020-01-13T09:00:00+00:00', 'timeZone': 'UTC'},
+            'end': {'dateTime': '2020-01-13T10:00:00+00:00', 'timeZone': 'UTC'},
+            'reminders': {'useDefault': True},
+        }]))
+        recurrence = self.env['calendar.recurrence'].search([('google_id', '=', 'aaaaaaaaa_R20200113T090000')])
+        occurrences = recurrence.calendar_event_ids.sorted('start')
+        self.assertEqual(occurrences.mapped('google_id'), [
+            'aaaaaaaaa_20200113T090000Z', 'aaaaaaaaa_20200120T090000Z', 'aaaaaaaaa_20200127T090000Z',
+        ])
+        # Occurrences synced before the fix kept the range in their google id.
+        occurrences[2].write({'google_id': 'aaaaaaaaa_R20200113T090000_20200127T090000Z', 'need_sync': False})
+
+        def exception(start):
+            return {
+                'id': 'aaaaaaaaa_%s' % start.replace('-', '').replace(':', '').replace('+0000', 'Z'),
+                'summary': 'Exception',
+                'organizer': {'email': self.env.user.email, 'self': True},
+                'recurringEventId': 'aaaaaaaaa_R20200113T090000',
+                'originalStartTime': {'dateTime': start, 'timeZone': 'UTC'},
+                'start': {'dateTime': start, 'timeZone': 'UTC'},
+                'end': {'dateTime': start.replace('T09', 'T10'), 'timeZone': 'UTC'},
+                'reminders': {'useDefault': True},
+                'updated': self.now,
+            }
+        self.sync(GoogleEvent([exception('2020-01-20T09:00:00+0000'), exception('2020-01-27T09:00:00+0000')]))
+        events = self.env['calendar.event'].search([('start', '>=', datetime(2020, 1, 20)), ('start', '<', datetime(2020, 1, 28))], order='start')
+        self.assertEqual(events, occurrences[1:])
+        self.assertEqual(events.mapped('name'), ['Exception', 'Exception'])
+        self.assertEqual(events.recurrence_id, recurrence)
+        self.assertEqual(occurrences[2].google_id, 'aaaaaaaaa_20200127T090000Z')
+        self.assertGoogleAPINotCalled()
+
+    @patch_api
+    def test_split_recurrence_keeps_exception_synced_before_split(self):
+        """ An exception synced before the split keeps its Google id and moves to the new
+        recurrence, without a duplicate. """
+        def event(google_id, summary, start, **values):
+            return dict({
+                'id': google_id,
+                'summary': summary,
+                'organizer': {'email': self.env.user.email, 'self': True},
+                'start': {'dateTime': start, 'timeZone': 'UTC'},
+                'end': {'dateTime': start.replace('09:00', '10:00'), 'timeZone': 'UTC'},
+                'reminders': {'useDefault': True},
+                'attendees': [{'email': self.env.user.email, 'self': True, 'responseStatus': 'accepted'}],
+                'updated': self.now,
+            }, **values)
+
+        self.sync(GoogleEvent([
+            event('aaaaaaaaa', 'Event', '2020-01-06T09:00:00+00:00', recurrence=['RRULE:FREQ=WEEKLY;COUNT=4;BYDAY=MO']),
+            event('aaaaaaaaa_20200120T090000Z', 'Exception', '2020-01-20T09:00:00+00:00',
+                  recurringEventId='aaaaaaaaa', originalStartTime={'dateTime': '2020-01-20T09:00:00+00:00', 'timeZone': 'UTC'}),
+        ]))
+        # "This and following events" from the second occurrence, without moving it.
+        self.sync(GoogleEvent([
+            event('aaaaaaaaa', 'Event', '2020-01-06T09:00:00+00:00', recurrence=['RRULE:FREQ=WEEKLY;UNTIL=20200112T235959Z;BYDAY=MO']),
+            event('aaaaaaaaa_R20200113T090000', 'Split', '2020-01-13T09:00:00+00:00', recurrence=['RRULE:FREQ=WEEKLY;COUNT=3;BYDAY=MO']),
+            event('aaaaaaaaa_20200120T090000Z', 'Exception', '2020-01-20T09:00:00+00:00',
+                  recurringEventId='aaaaaaaaa_R20200113T090000', originalStartTime={'dateTime': '2020-01-20T09:00:00+00:00', 'timeZone': 'UTC'}),
+        ]))
+        split_recurrence = self.env['calendar.recurrence'].search([('google_id', '=', 'aaaaaaaaa_R20200113T090000')])
+        events = self.env['calendar.event'].search([('start', '>=', datetime(2020, 1, 20)), ('start', '<', datetime(2020, 1, 21))])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events.name, 'Exception')
+        self.assertEqual(events.google_id, 'aaaaaaaaa_20200120T090000Z')
+        self.assertEqual(events.recurrence_id, split_recurrence)
+        self.assertEqual(len(split_recurrence.calendar_event_ids), 3)
+        self.assertGoogleAPINotCalled()
+
+    @patch_api
     def test_recurrence_datetime(self):
         recurrence_id = 'oj44nep1ldf8a3ll02uip0c9aa'
         values = {
@@ -2227,8 +2306,7 @@ class TestSyncGoogle2Odoo(TestSyncGoogle, MockEmail):
                 ("stop", "<=", day_end,)
             ]
         )
-        self.assertEqual(len(events), 2) # Two because in this case we does not detect the existing event
-        # The stream is not blocking, but there is a duplicate
+        self.assertEqual(len(events), 1)
 
         # Not call API
         self.assertGoogleAPINotCalled()
