@@ -743,6 +743,14 @@ class TestTraceability(TestMrpCommon):
         third_mo.action_confirm()
         third_serials_wizard = Form.from_action(self.env, third_mo.action_generate_serial())
         self.assertEqual(third_serials_wizard.lot_name, 'TEST0000006')
+        final_product.lot_sequence_id.number_increment = 100
+        third_serials_wizard.save().action_generate_serial_numbers()
+        third_serials_wizard.save().action_apply()
+        self.assertRecordValues(third_mo.lot_producing_ids.sorted('name'), [
+            {'name': 'TEST0000006'},
+            {'name': 'TEST0000106'},
+        ])
+        self.assertEqual(final_product.serial_prefix_format + final_product.next_serial, 'TEST0000206')
 
     def test_split_and_assign_serials(self):
         """ Confirm a MO for 3 serial numbers. generate 3 serial number and split the mo"""

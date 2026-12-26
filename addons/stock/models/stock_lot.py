@@ -75,8 +75,11 @@ class StockLot(models.Model):
         # Get the lot sequence in order to extract prefix and suffix
         seq = product_sequence or self.env.ref('stock.sequence_production_lots', raise_if_not_found=False)
         sequence_prefix = sequence_suffix = ''
+        step = 1
         if seq:
             sequence_prefix, sequence_suffix = seq._get_prefix_suffix()
+            if first_lot.startswith(sequence_prefix) and first_lot.endswith(sequence_suffix):
+                step = seq.number_increment
         # Remove the prefix and suffix before the computation of the number to be incremented
         if not first_lot.endswith(sequence_suffix):
             sequence_suffix = ''
@@ -99,7 +102,7 @@ class StockLot(models.Model):
         initial_number = int(initial_number)
 
         return [{
-            'lot_name': f'{sequence_prefix}{prefix}{str(initial_number + i).zfill(padding)}{suffix}{sequence_suffix}'
+            'lot_name': f'{sequence_prefix}{prefix}{str(initial_number + i * step).zfill(padding)}{suffix}{sequence_suffix}'
         } for i in range(count)]
 
     @api.model
