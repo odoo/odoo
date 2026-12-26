@@ -1802,3 +1802,41 @@ class TestUpdateEvents(TestCommon):
         self.assertFalse(occurrence.follow_recurrence)
         self.assertFalse(occurrence.need_sync_m)
         self.assertNotIn('REC123_EVENT_3', [call.args[1] for call in mock_patch.call_args_list])
+
+    @patch_api
+    def test_update_attendee_exception_preserves_master_mailbox_id(self):
+        """An attendee update preserves the exception's organizer mailbox IDs."""
+        event = self.recurrent_events[2]
+        original_id = event.microsoft_id
+        original_master_id = event.microsoft_recurrence_master_id
+        exception = MicrosoftEvent([dict(
+            self.recurrent_event_from_outlook_attendee[3], type='exception',
+            id='ATTENDEE_EXCEPTION', seriesMasterId='ATTENDEE_MASTER',
+            subject='Updated by attendee', lastModifiedDateTime=_modified_date_in_the_future(event),
+        )])
+        self.env['calendar.event'].with_user(self.attendee_user)._sync_microsoft2odoo(exception)
+        self.assertEqual(event.name, 'Updated by attendee')
+        self.assertEqual(event.microsoft_id, original_id)
+        self.assertEqual(event.microsoft_recurrence_master_id, original_master_id)
+
+    @patch_api
+    def test_update_attendee_recurrence_preserves_exception_mailbox_ids(self):
+        """A recurrence update preserves an existing exception's organizer mailbox IDs."""
+        event = self.recurrent_events[2]
+        event.with_context(dont_notify=True).write({'follow_recurrence': False})
+        original_id = event.microsoft_id
+        original_master_id = event.microsoft_recurrence_master_id
+        self.recurrence.microsoft_id = 'ATTENDEE_MASTER'
+        exception = MicrosoftEvent([dict(
+            self.recurrent_event_from_outlook_attendee[3], type='exception',
+            id='ATTENDEE_EXCEPTION', seriesMasterId='ATTENDEE_MASTER',
+            subject='Updated by attendee', location={'displayName': 'Updated location'},
+        )])
+        exception.match_with_odoo_events(self.env)
+        self.recurrence.with_user(self.attendee_user)._update_microsoft_recurrence(
+            MicrosoftEvent([self.recurrent_event_from_outlook_attendee[0]]), exception,
+        )
+        self.assertEqual(event.name, 'Updated by attendee')
+        self.assertEqual(event.location, 'Updated location')
+        self.assertEqual(event.microsoft_id, original_id)
+        self.assertEqual(event.microsoft_recurrence_master_id, original_master_id)
