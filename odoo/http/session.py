@@ -94,10 +94,10 @@ class Session(MutableMapping):
     """ Structure containing data persisted across requests. """
     __slots__ = (
         '_Session__data',
+        '_Session__should_rotate',
         'can_save',
         'is_dirty',
         'is_new',
-        'should_rotate',
         'sid',
         'version',
     )
@@ -108,20 +108,27 @@ class Session(MutableMapping):
         self.update(data)
         self.is_dirty: bool = False
         self.is_new = new
-        self.should_rotate: bool = False
+        self.__should_rotate: bool = False
         self.sid = sid
         self.version: tuple[int, int] | None = None
+
+    def __rotate(self, item, value=object()):
+        # Changing the user linked to a session causes a hard rotation of that session
+        if item == 'uid' and self.__data.get('uid') != value:
+            self.__should_rotate = True
 
     def __getitem__(self, item):
         return self.__data[item]
 
     def __setitem__(self, item, value):
         value = json.loads(json.dumps(value))
+        self.__rotate(item, value)
         if item not in self.__data or self.__data[item] != value:
             self.is_dirty = True
         self.__data[item] = value
 
     def __delitem__(self, item):
+        self.__rotate(item)
         del self.__data[item]
         self.is_dirty = True
 
@@ -132,7 +139,7 @@ class Session(MutableMapping):
         return iter(self.__data)
 
     def clear(self):
-        self.__data.clear()
+        super().clear()
         self.is_dirty = True
 
     #
@@ -185,6 +192,10 @@ class Session(MutableMapping):
     @session_token.setter
     def session_token(self, session_token):
         self['session_token'] = session_token
+
+    @property
+    def should_rotate(self):
+        return self.__should_rotate
 
 
 class Device(typing.TypedDict):
@@ -289,7 +300,6 @@ def finalize(session: Session, env: Environment, *, mfa_method: str, mfa_detail:
     env = env(user=uid)
     user_context = dict(env['res.users'].context_get())
 
-    session.should_rotate = True
     session.update({
         'db': env.registry.db_name,
         'login': login,
@@ -319,7 +329,6 @@ def logout(session: Session, *, keep_db: bool = False) -> None:
     session.clear()
     session.update(get_default_session(), db=db, debug=debug)
     session.context['lang'] = request.default_lang() if request else DEFAULT_LANG
-    session.should_rotate = True
 
     if request and request.env:
         request.env['ir.http']._post_logout()
@@ -622,7 +631,7 @@ class SessionStore:
         if session.uid:
             assert env, "saving this session requires an environment"
             update_session_token(session, env)
-        session.should_rotate = False
+        session._Session__should_rotate = False
         session['create_time'] = time.time()
         self.save(session)
 
