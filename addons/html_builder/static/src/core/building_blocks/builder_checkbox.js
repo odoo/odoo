@@ -5,6 +5,7 @@ import {
     useActionInfo,
     useClickableBuilderComponent,
     useDependencyDefinition,
+    useBuilderControl,
     useDomState,
 } from "../utils";
 import { BuilderComponent } from "./builder_component";
@@ -17,7 +18,16 @@ export class BuilderCheckbox extends Component {
 
     setup() {
         this.info = useActionInfo(this.props);
-        const { operation, isApplied, onReady } = useClickableBuilderComponent(this.props);
+        const { operation, isApplied, onReady, waitsForUser } = useClickableBuilderComponent(
+            this.props
+        );
+        if (!waitsForUser) {
+            useBuilderControl({
+                kind: "toggle",
+                isActive: () => this.state.isActive,
+                commit: operation.commit,
+            });
+        }
         if (this.props.id) {
             useDependencyDefinition(this.props, { isActive: isApplied }, { onReady });
         }

@@ -25,9 +25,10 @@ export class BuilderSlidingPanel extends Component {
 
     setup() {
         useBuilderComponent(this.props);
+        const { showAll } = this.env.editor.shared.builderOptions.getOptionsDisplay();
         this.state = proxy({
             optionContainerName: "",
-            contentRendered: this.props.openByDefault,
+            contentRendered: this.props.openByDefault || showAll,
         });
         onMounted(() => {
             const slidingPanelEl = this.slidingPanelRef();

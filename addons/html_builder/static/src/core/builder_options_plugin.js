@@ -14,6 +14,7 @@ import { ShadowOption } from "@html_builder/plugins/shadow_option";
 import { registry } from "@web/core/registry";
 import { renderToElement } from "@web/core/utils/render";
 import { omit } from "@web/core/utils/objects";
+import { isShownInSidebar } from "./utils";
 
 /** @typedef {import("@html_builder/core/base_option_component").BaseOptionComponent} BaseOptionComponent */
 /** @typedef {import("@odoo/owl").Component} Component */
@@ -108,6 +109,9 @@ import { omit } from "@web/core/utils/objects";
  *     }
  */
 
+// How long to wait for options that never render, e.g. after an error.
+const OPTIONS_RENDER_TIMEOUT = 2000;
+
 export class BuilderOptionsPlugin extends Plugin {
     static id = "builderOptions";
     static dependencies = ["operation", "domObserver", "history"];
@@ -125,6 +129,13 @@ export class BuilderOptionsPlugin extends Plugin {
         "setNextTarget",
         "getBuilderOptionContext",
         "getBuilderOptions",
+        "registerOptionsContainer",
+        "getOptionControls",
+        "showAllOptions",
+        "commitWithDeferredReload",
+        "deferReload",
+        "notifyOptionsRendered",
+        "getOptionsDisplay",
         "isClonable",
     ]);
     /** @type {import("plugins").BuilderResources} */
@@ -189,6 +200,9 @@ export class BuilderOptionsPlugin extends Plugin {
     };
 
     setup() {
+        this.optionsContainers = new Set();
+        // `renderId` changes to make the sidebar mount its containers anew.
+        this.optionsDisplay = proxy({ showAll: false, renderId: 0 });
         /** @type { current?: Node, next?: Node } */
         this.targetState = {};
         this.builderOptions = this.computeBuilderOptionsFromTemplate();
@@ -328,6 +342,7 @@ export class BuilderOptionsPlugin extends Plugin {
         }
 
         this.lastContainers = newContainers;
+        this.optionsDisplay.showAll = false;
         this.trigger("on_current_options_containers_changed_handlers", this.lastContainers);
     }
 
@@ -339,6 +354,7 @@ export class BuilderOptionsPlugin extends Plugin {
         this.target = null;
         this.targetState.current = false;
         this.lastContainers = [];
+        this.optionsDisplay.showAll = false;
         this.trigger("on_current_options_containers_changed_handlers", this.lastContainers);
     }
 
@@ -649,6 +665,134 @@ export class BuilderOptionsPlugin extends Plugin {
         const renderContext = Object.assign({}, ...optionsRenderContext);
         const template = renderToElement(this.config.builderOptionsTemplate, renderContext);
         return Array.from(template.children, (node) => this.createOptionClassFromXML(node));
+    }
+
+    /**
+     * @typedef {Object} BuilderControl a control mounted in the sidebar
+     * @property {"choice" | "toggle" | "value" | "color"} kind
+     * @property {boolean} mounted
+     * @property {() => boolean} isVisible
+     * @property {(value?: string) => any} commit takes the value as the user
+     *   types it. Of a value: returns the value it kept, e.g. clamped
+     * @property {() => boolean} [isActive] of a choice or a toggle
+     * @property {() => any} [getValue] of a value, as the user types it, or of
+     *   a color
+     * @property {() => { unit?: string, min?: number, max?: number, step?: number }} [getConstraints]
+     *   of a value
+     * @property {string[]} [tabs] of a color: the tabs of its picker
+     * @property {() => string | undefined} [getPreset] of a color: its color
+     *   combination, e.g. `o_cc1`
+     * @property {() => BuilderControl[]} [getChoices] of a group of choices
+     * @property {() => string} [getLabel]
+     * @property {() => HTMLElement} [getElement]
+     */
+    /**
+     * Called by the sidebar each time it has rendered its containers.
+     */
+    notifyOptionsRendered() {
+        this.optionsRendered?.resolve();
+        this.optionsRendered = null;
+    }
+
+    getOptionsDisplay() {
+        return this.optionsDisplay;
+    }
+
+    /**
+     * @param {Object} container gives its title, element, editing element and
+     *   rows
+     * @returns {() => void} removes the container
+     */
+    registerOptionsContainer(container) {
+        this.optionsContainers.add(container);
+        return () => this.optionsContainers.delete(container);
+    }
+
+    /**
+     * @returns {{ title: string, rows: { label: string, controls: BuilderControl[] }[] }[]}
+     *   the controls the sidebar displays for the target, in the order they
+     *   mounted: the sidebar order once `showAllOptions` has run
+     */
+    getOptionControls() {
+        const isVisible = (item) => isShownInSidebar(item.getElement?.());
+        // A container of the previous target stays mounted until the sidebar renders.
+        const elements = this.lastContainers.map((container) => container.element);
+        const containers = [...this.optionsContainers].filter((container) =>
+            elements.includes(container.getEditingElement())
+        );
+        return containers.filter(isVisible).map((container) => ({
+            title: container.getTitle(),
+            rows: [...container.rows]
+                .filter(isVisible)
+                .map((row) => ({
+                    label: row.getLabel(),
+                    controls: [...row.controls].filter((control) => control.isVisible()),
+                }))
+                .filter((row) => row.controls.length),
+        }));
+    }
+
+    /**
+     * Displays every option of the target and of its parents, including the
+     * ones in folded containers and collapsed rows.
+     *
+     * @param {HTMLElement} [target] the current target if not given
+     * @returns {Promise<boolean>} false if the target has no options
+     */
+    async showAllOptions(target) {
+        // Forced so that the sidebar goes to the tab of the options.
+        this.updateContainers(target, { forceUpdate: true });
+        if ((target && this.target !== target) || !this.lastContainers.length) {
+            return false;
+        }
+        for (const container of this.lastContainers) {
+            container.folded = false;
+        }
+        // A row is expanded if it mounts while `showAll` is set. It stays set
+        // until the containers change, so that the rows that mount late, e.g.
+        // after an async dependency, expand too.
+        this.optionsDisplay.showAll = true;
+        this.optionsDisplay.renderId++;
+        this.optionsRendered ??= Promise.withResolvers();
+        await Promise.race([
+            this.optionsRendered.promise,
+            new Promise((resolve) => setTimeout(resolve, OPTIONS_RENDER_TIMEOUT)),
+        ]);
+        // Containers and rows are revealed after they render.
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        return true;
+    }
+
+    /**
+     * Runs `commitOptions`, during which the options that save the page and
+     * reload the editor only apply. The caller then saves and reloads once
+     * for all of them.
+     *
+     * @param {() => Promise<void>} commitOptions
+     * @returns {Promise<{ url?: string, editingElement: HTMLElement } | null>}
+     *   the reload the options asked for, if any
+     */
+    async commitWithDeferredReload(commitOptions) {
+        const batch = { reload: null };
+        this.reloadBatch = batch;
+        try {
+            await commitOptions();
+        } finally {
+            this.reloadBatch = null;
+        }
+        return batch.reload;
+    }
+
+    /**
+     * @param {{ url?: string, editingElement: HTMLElement }} reload
+     * @returns {boolean} whether `commitWithDeferredReload` defers the reload
+     */
+    deferReload(reload) {
+        if (!this.reloadBatch) {
+            return false;
+        }
+        this.reloadBatch.reload = reload;
+        return true;
     }
 
     getBuilderOptions() {
