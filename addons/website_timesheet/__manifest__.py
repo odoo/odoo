@@ -1,9 +1,9 @@
 {
-    'name': 'Hide Portal Timesheet Information',
+    'name': 'Portal Timesheet Visibility',
     'category': 'Website/Website',
-    'summary': 'Allow hiding timesheet information in the portal',
+    'summary': 'Hide timesheet details in the portal',
     'description': """
-When hiding the timesheets in the portal, this module allows also hiding timesheet information on other records.
+When the Timesheets card is hidden from the portal, timesheets are also hidden on tasks, sales orders and invoices.
     """,
     'depends': ['website', 'hr_timesheet'],
     'auto_install': True,

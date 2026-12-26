@@ -1,11 +1,12 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 {
-    'name': "Timesheets/attendances reporting",
+    'name': "Timesheets vs Attendances",
+    'summary': 'Compare timesheet hours with attendance hours',
     'description': """
-    Module linking the attendance module to the timesheet app.
-    """,
-    'category': 'Human Resources/Attendances',
+Adds a report comparing, per employee and day, the hours logged in timesheets with the hours checked in, and their costs.
+""",
+    'category': 'Services/Timesheets',
     'version': '1.1',
 
     'depends': ['hr_timesheet', 'hr_attendance'],

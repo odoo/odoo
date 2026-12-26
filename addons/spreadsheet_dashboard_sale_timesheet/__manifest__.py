@@ -1,9 +1,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
-    'name': "Spreadsheet dashboard for time sheets",
+    'name': "Timesheets Dashboard",
     'category': 'Productivity/Dashboard',
-    'summary': 'Spreadsheet',
-    'description': 'Spreadsheet',
+    'summary': 'Track billable and non-billable time in a Timesheets dashboard',
+    'description': """
+Adds a Timesheets dashboard with billable and non-billable time, billing rate, and top employees, projects and tasks.
+    """,
     'depends': ['spreadsheet_dashboard', 'sale_timesheet'],
     'data': [
         "data/dashboards.xml",

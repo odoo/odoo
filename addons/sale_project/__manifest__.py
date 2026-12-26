@@ -1,12 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
-    'name': "Sales - Project",
-    'summary': "Task Generation from Sales Orders",
+    'name': "Projects from Sales Orders",
+    'summary': 'Create projects and tasks automatically from confirmed sales orders',
     'description': """
-Allows to create task from your sales order
-=============================================
-This module allows to generate a project/task from sales orders.
-""",
+Generates a project and/or task when a sales order with service products is confirmed, and links sales, invoices and margins to the project.
+    """,
     'category': 'Sales/Sales',
     'depends': ['sale_management', 'sale_service', 'project_account'],
     'auto_install': ['sale_management', 'project_account'],

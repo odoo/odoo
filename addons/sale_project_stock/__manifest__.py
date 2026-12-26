@@ -2,11 +2,13 @@
 
 {
     'name': 'Sale Project - Sale Stock',
-    'description': 'Adds a full traceability of inventory operations on the profitability report.',
-    'summary': 'Adds a full traceability of inventory operations on the profitability report.',
+    'description': """
+Adds products from project transfers to the project's sales order for reinvoicing and shows them in the project profitability report.
+    """,
+    'summary': 'Reinvoice products used on projects and track them in profitability',
     'author': 'Odoo S.A.',
     'license': 'LGPL-3',
-    'category': 'Sales',
+    'category': 'Services/Project',
     'depends': ['sale_project', 'sale_stock', 'project_stock_account'],
     'auto_install': True,
 }
