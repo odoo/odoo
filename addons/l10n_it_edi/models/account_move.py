@@ -10,7 +10,7 @@ from textwrap import wrap
 from odoo.addons.base.models.ir_qweb_fields import Markup, nl2br, nl2br_enclose
 from odoo.exceptions import LockError, UserError, ValidationError
 from odoo.fields import Domain
-from odoo.tools import BinaryBytes, cleanup_xml_node, float_compare, float_is_zero, float_repr, float_round, html2plaintext
+from odoo.tools import BinaryBytes, cleanup_xml_node, float_compare, float_is_zero, float_repr, float_round, format_amount, html2plaintext
 
 from stdnum.it import codicefiscale, iva
 
@@ -170,16 +170,38 @@ class AccountMove(models.Model):
     @api.depends('state')
     def _compute_l10n_it_document_type(self):
         document_type = self.env['l10n_it.document.type'].search([]).grouped('code')
+        self_invoice_codes = self._l10n_it_edi_get_self_invoice_document_types()
         for move in self:
-            if move.country_code != 'IT' or move.l10n_it_document_type or move.state != 'posted':
+            if move.country_code != 'IT' or move.state != 'posted':
                 continue
+            if move.l10n_it_edi_is_self_invoice:
+                matched_code = move._l10n_it_edi_match_document_type()
+                if matched_code:
+                    move.l10n_it_document_type = document_type.get(matched_code)
+                elif move.l10n_it_document_type.code not in self_invoice_codes:
+                    move.l10n_it_document_type = False
+            elif not move.l10n_it_document_type:
+                move.l10n_it_document_type = document_type.get(move._l10n_it_edi_get_document_type())
 
-            move.l10n_it_document_type = document_type.get(move._l10n_it_edi_get_document_type())
-
-    @api.depends('move_type', 'debit_origin_id')
+    @api.depends(
+        'move_type',
+        'debit_origin_id',
+        'commercial_partner_id',
+        'l10n_it_edi_is_self_invoice',
+        'line_ids.tax_tag_ids',
+        'invoice_line_ids.tax_ids',
+        'invoice_line_ids.product_id',
+    )
     def _compute_l10n_it_available_document_type_ids(self):
         document_types = self.env['l10n_it.document.type'].search([])
+        self_invoice_codes = self._l10n_it_edi_get_self_invoice_document_types()
         for move in self:
+            if move.country_code == 'IT' and move.l10n_it_edi_is_self_invoice:
+                # Self-invoice: only the type found from the bill, or all the self-invoice types if none is found
+                matched_code = move._l10n_it_edi_match_document_type()
+                allowed_codes = {matched_code} if matched_code else self_invoice_codes
+                move.l10n_it_available_document_type_ids = document_types.filtered(lambda doc_type: doc_type.code in allowed_codes)
+                continue
             if move.debit_origin_id:
                 if move.is_sale_document(include_receipts=True):
                     move_type = 'sale_debit_note'
@@ -407,6 +429,9 @@ class AccountMove(models.Model):
             Sends the invoice to the SdI.
         """
         self.ensure_one()
+
+        if self.l10n_it_edi_is_self_invoice and self._l10n_it_edi_get_document_type() not in self._l10n_it_edi_get_self_invoice_document_types():
+            raise UserError(_("The tax integration of a reverse charge bill must use a TD16, TD17, TD18, TD19 or TD28 document type. Please set the correct Document Type."))
 
         if errors := self._l10n_it_edi_export_data_check():
             messages = []
@@ -750,6 +775,8 @@ class AccountMove(models.Model):
 
         # Base lines.
         base_amls = self.line_ids.filtered(lambda x: x.display_type == 'product')
+        if is_self_invoice:
+            base_amls = self._l10n_it_edi_get_rc_lines()
 
         n7_tax = self.env['account.chart.template'].ref('00ex7', raise_if_not_found=False)
         n22_tax = self.env['account.chart.template'].ref('00ex', raise_if_not_found=False)
@@ -986,7 +1013,7 @@ class AccountMove(models.Model):
             'currency': self.currency_id or self.company_currency_id if not convert_to_euros else self.env.ref('base.EUR'),
             'regime_fiscale': company.l10n_it_tax_system if not is_self_invoice else 'RF18',
             'is_self_invoice': is_self_invoice,
-            'partner_bank': self.partner_bank_id,
+            'partner_bank': self.partner_bank_id if not is_self_invoice else self.env['res.partner.bank'],
             'formato_trasmissione': formato_trasmissione,
             'document_type': document_type,
             'payment_method': self.l10n_it_payment_method,
@@ -1003,6 +1030,31 @@ class AccountMove(models.Model):
             'pension_fund_values': pension_fund_values,
         }
 
+    def _l10n_it_edi_get_rc_lines(self):
+        """ Product lines with a reverse charge tax (a VJ tax grid). """
+        self.ensure_one()
+        return self.invoice_line_ids.filtered(
+            lambda line: any((tag.name or '').upper().startswith('VJ') for tag in line.tax_tag_ids),
+        )
+
+    def _l10n_it_edi_get_self_invoice_summary(self):
+        """ Chatter text describing what the self-invoice integrates. """
+        self.ensure_one()
+        rc_lines = self._l10n_it_edi_get_rc_lines()
+        product_lines = self.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
+        rc_tax_lines = self.line_ids.filtered(
+            lambda line: line.tax_line_id in rc_lines.tax_ids and line.tax_repartition_line_id.factor_percent > 0,
+        )
+        currency = self.company_id.currency_id
+        return _(
+            "Tax integration %(document_type)s sent for %(rc_count)s of %(total_count)s lines: taxable %(taxable)s, VAT %(vat)s",
+            document_type=self._l10n_it_edi_get_document_type(),
+            rc_count=len(rc_lines),
+            total_count=len(product_lines),
+            taxable=format_amount(self.env, abs(sum(rc_lines.mapped('balance'))), currency),
+            vat=format_amount(self.env, abs(sum(rc_tax_lines.mapped('balance'))), currency),
+        )
+
     def _l10n_it_edi_services_or_goods(self):
         """
             Services and goods have different tax grids when VAT is Reverse Charged, and they can't
@@ -1011,7 +1063,10 @@ class AccountMove(models.Model):
         """
         self.ensure_one()
         scopes = []
-        for line in self.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_subsection', 'line_note')):
+        lines = self.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_subsection', 'line_note'))
+        if self.l10n_it_edi_is_self_invoice:
+            lines = self._l10n_it_edi_get_rc_lines()
+        for line in lines:
             tax_ids_with_tax_scope = line.tax_ids.filtered(lambda x: x.tax_scope)
             if tax_ids_with_tax_scope:
                 scopes += tax_ids_with_tax_scope.mapped('tax_scope')
@@ -1105,19 +1160,25 @@ class AccountMove(models.Model):
             document type requirements. """
         partner_values = self.commercial_partner_id._l10n_it_edi_get_values()
         services_or_goods = self._l10n_it_edi_services_or_goods()
+        partner_country_code = partner_values.get('country_code', False)
         return {
             'move_types': self.move_type,
             'partner_in_eu': partner_values.get('in_eu', False),
-            'partner_country_code': partner_values.get('country_code', False),
+            'partner_country_code': partner_country_code,
+            'partner_foreign_not_sm': bool(partner_country_code) and partner_country_code not in ('IT', 'SM'),
             'simplified': self._l10n_it_edi_is_simplified(),
             'self_invoice': self.l10n_it_edi_is_self_invoice,
-            'tax_tags': {tag for tag in self.line_ids.tax_tag_ids.mapped(lambda x: (x.name or '').upper()) if tag},
+            'tax_tags': {tag for tag in self.line_ids.tax_tag_ids.mapped(lambda x: (x.name or '').upper()) if tag.startswith('VJ')},
             'downpayment': self._is_downpayment(),
             'services_or_goods': services_or_goods,
             'goods_in_italy': services_or_goods == 'consu' and self._l10n_it_edi_goods_in_italy(),
             'professional_fees': self._l10n_it_edi_is_professional_fees(),
             **({'debit_note': True} if self.debit_origin_id else {}),
         }
+
+    def _l10n_it_edi_get_self_invoice_document_types(self):
+        """ Document type codes allowed on a self-invoice (reverse charge bill). """
+        return {'TD16', 'TD17', 'TD18', 'TD19', 'TD28'}
 
     def _l10n_it_edi_document_type_mapping(self):
         """ Returns a dictionary with the required features for every TDxx FatturaPA document type """
@@ -1179,12 +1240,14 @@ class AccountMove(models.Model):
                      'import_type': 'in_invoice',
                      'simplified': False,
                      'self_invoice': True,
+                     'partner_country_code': "IT",
                      'tax_tags': {'VJ6', 'VJ7', 'VJ8', 'VJ12', 'VJ13', 'VJ14', 'VJ15', 'VJ16', 'VJ17'}},
             'TD17': {'move_types': ['in_invoice', 'in_refund'],
                      'import_type': 'in_invoice',
                      'simplified': False,
                      'self_invoice': True,
                      'services_or_goods': "service",
+                     'partner_foreign_not_sm': True,
                      'tax_tags': {'VJ3'}},
             'TD18': {'move_types': ['in_invoice', 'in_refund'],
                      'import_type': 'in_invoice',
@@ -1193,6 +1256,7 @@ class AccountMove(models.Model):
                      'services_or_goods': "consu",
                      'goods_in_italy': False,
                      'partner_in_eu': True,
+                     'partner_foreign_not_sm': True,
                      'tax_tags': {'VJ9'}},
             'TD19': {'move_types': ['in_invoice', 'in_refund'],
                      'import_type': 'in_invoice',
@@ -1200,8 +1264,33 @@ class AccountMove(models.Model):
                      'self_invoice': True,
                      'services_or_goods': "consu",
                      'goods_in_italy': True,
+                     'partner_foreign_not_sm': True,
                      'tax_tags': {'VJ3'}},
         }
+
+    def _l10n_it_edi_match_document_type(self):
+        """ Find the document type from the invoice features only, ignoring the stored one. """
+        self.ensure_one()
+
+        def compare(actual_values, expected_values):
+            """ Compare a single entry from the invoice features with the one of the document_type """
+            if isinstance(expected_values, set | list | tuple):
+                # i.e. When we compare actual tax_tags (VJ only) with expected tags, all the invoice tags must be in the expected ones
+                if isinstance(actual_values, set):
+                    return bool(actual_values) and actual_values <= set(expected_values)
+                # i.e. When we compare the move_type with the available ones, these can be more than one
+                return actual_values in expected_values
+            # We compare other features directly, one on one
+            return actual_values == expected_values
+
+        invoice_features = self._l10n_it_edi_features_for_document_type_selection()
+        for document_type_code, document_type_features in self._l10n_it_edi_document_type_mapping().items():
+            if document_type_code == 'TD28':
+                continue  # San Marino: paper with VAT (TD28) or e-invoice without VAT (TD17/TD19)? The user chooses.
+            # By using a generator instead of a list, we can avoid some comparisons
+            if all(compare(invoice_values, document_type_features[k]) for k, invoice_values in invoice_features.items() if k in document_type_features):
+                return document_type_code
+        return False
 
     def _l10n_it_edi_get_document_type(self):
         """
@@ -1214,18 +1303,6 @@ class AccountMove(models.Model):
             then switch automatically to the simplified one (TD07, TD08, TD09).
         """
         self.ensure_one()
-
-        def compare(actual_values, expected_values):
-            """ Compare a single entry from the invoice features with the one of the document_type """
-            if isinstance(expected_values, set | list | tuple):
-                # i.e. When we compare actual tax_tags from the invoice with expected tags, we see if there is at least one in common
-                if isinstance(actual_values, set):
-                    return actual_values & set(expected_values)
-                # i.e. When we compare the move_type with the available ones, these can be more than one
-                return actual_values in expected_values
-            # We compare other features directly, one on one
-            return actual_values == expected_values
-
         if self.l10n_it_document_type:
             code = self.l10n_it_document_type.code
             simplified_codes = {'TD01': 'TD07', 'TD04': 'TD08', 'TD05': 'TD09'}
@@ -1233,12 +1310,7 @@ class AccountMove(models.Model):
                 return simplified_codes[code]
             return code
 
-        invoice_features = self._l10n_it_edi_features_for_document_type_selection()
-        for document_type_code, document_type_features in self._l10n_it_edi_document_type_mapping().items():
-            # By using a generator instead of a list, we can avoid some comparisons
-            if all(compare(invoice_values, document_type_features[k]) for k, invoice_values in invoice_features.items() if k in document_type_features):
-                return document_type_code
-        return False
+        return self._l10n_it_edi_match_document_type()
 
     def _l10n_it_edi_is_simplified_document_type(self, document_type):
         mapping = self._l10n_it_edi_document_type_mapping()
@@ -1729,7 +1801,7 @@ class AccountMove(models.Model):
 
             # For unsupported document types, just assume in_invoice, and log that the type is unsupported
             document_type = get_text(tree, '//DatiGeneraliDocumento/TipoDocumento')
-            if l10n_it_document_type := self.env['l10n_it.document.type'].search([('code', '=', document_type)]):
+            if not incoming and (l10n_it_document_type := self.env['l10n_it.document.type'].search([('code', '=', document_type)])):
                 self.l10n_it_document_type = l10n_it_document_type
 
             move_type = self._l10n_it_edi_document_type_mapping().get(document_type, {}).get('import_type')
@@ -2420,6 +2492,8 @@ class AccountMove(models.Model):
                         message = _("The e-invoice file %s was sent to the SdI for processing.", filename)
 
                     header = nl2br(message)
+                    if move.l10n_it_edi_is_self_invoice:
+                        header += Markup('<br/>') + move._l10n_it_edi_get_self_invoice_summary()
                 move.sudo().message_post(body=header)
 
                 results[filename] = response
