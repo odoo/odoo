@@ -4,10 +4,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "../registry";
 import { Tooltip } from "@web/core/tooltip/tooltip";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { useService } from "@web/core/utils/hooks";
-import { capitalize } from "../utils/strings";
 
-import { Component, useRef, useState, markup } from "@odoo/owl";
+import { Component, useRef, useState } from "@odoo/owl";
 
 const { DateTime } = luxon;
 
@@ -172,37 +170,6 @@ export class WarningDialog extends Component {
 }
 
 // -----------------------------------------------------------------------------
-// Redirect Warning Dialog
-// -----------------------------------------------------------------------------
-export class RedirectWarningDialog extends Component {
-    static template = "web.RedirectWarningDialog";
-    static components = { Dialog };
-    static props = { ...standardErrorDialogProps };
-
-    setup() {
-        this.actionService = useService("action");
-        const { data, subType } = this.props;
-        const [message, actionId, buttonText, additionalContext] = data.arguments;
-        this.title = capitalize(subType) || _t("Odoo Warning");
-        this.message = message;
-        this.actionId = actionId;
-        this.buttonText = buttonText;
-        this.additionalContext = additionalContext;
-    }
-    async onClick() {
-        const options = {};
-        if (this.additionalContext) {
-            options.additionalContext = this.additionalContext;
-        }
-        if (this.actionId.help) {
-            this.actionId.help = markup(this.actionId.help);
-        }
-        await this.actionService.doAction(this.actionId, options);
-        this.props.close();
-    }
-}
-
-// -----------------------------------------------------------------------------
 // Error 504 Dialog
 // -----------------------------------------------------------------------------
 export class Error504Dialog extends Component {
@@ -232,7 +199,7 @@ registry
     .add("odoo.addons.web.controllers.action.MissingActionError", WarningDialog)
     .add("odoo.exceptions.UserError", WarningDialog)
     .add("odoo.exceptions.ValidationError", WarningDialog)
-    .add("odoo.exceptions.RedirectWarning", RedirectWarningDialog)
+    .add("odoo.exceptions.RedirectWarning", WarningDialog)
     .add("odoo.http.SessionExpiredException", SessionExpiredDialog)
     .add("werkzeug.exceptions.Forbidden", SessionExpiredDialog)
     .add("504", Error504Dialog);
