@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.sql_db import Cursor
 from odoo.tests import Form, HttpCase, users, tagged
 from odoo.tools import mute_logger
@@ -546,6 +546,39 @@ class TestMassMailValues(MassMailCommon):
 
         self.assertFalse(mailing.body_html)
         self.assertEqual(mailing.mailing_model_name, 'res.partner')
+
+    @users('user_marketing')
+    @mute_logger('odoo.addons.base.models.ir_cron', 'odoo.addons.mail.models.mail_render_mixin', 'odoo.addons.mail.models.mail_mail')
+    def test_process_mailing_queue_sending(self):
+        """ A mailing being sent refuses changes to the fields used to send it.
+        A sending failure puts it back in queue, where its content can be fixed. """
+        mailing = self.env['mailing.mailing'].create({
+            'name': 'mailing',
+            'subject': 'some subject',
+            'mailing_model_id': self.env['ir.model']._get('res.partner').id,
+            'mailing_domain': repr([('id', '=', self.user_marketing.partner_id.id)]),
+            'body_html': '<p>Hello <t t-out="object.unknown_field"/></p>',
+        })
+        mailing.state = 'sending'
+        mailing.favorite = True
+        with self.assertRaisesRegex(UserError, "You cannot edit a mailing while it is being sent."):
+            mailing.subject = 'Edited too late'
+
+        mailing.action_put_in_queue()
+        with self.enter_registry_test_mode():
+            action = self.env.ref('mass_mailing.ir_cron_mass_mailing_queue').sudo().method_direct_trigger()
+
+        self.assertEqual(action['tag'], 'display_exception')
+        self.assertIn("has no attribute 'unknown_field'", action['params']['data']['debug'])
+        mailing.invalidate_recordset(['state'])
+        self.assertEqual(mailing.state, 'in_queue')
+        mailing.body_html = '<p>Hello</p>'
+
+        with self.mock_mail_gateway(mail_unlink_sent=False), self.enter_registry_test_mode():
+            self.env.ref('mass_mailing.ir_cron_mass_mailing_queue').sudo().method_direct_trigger()
+
+        mailing.invalidate_recordset(['state'])
+        self.assertEqual(mailing.state, 'done')
 
 
 @tagged("mass_mailing")
