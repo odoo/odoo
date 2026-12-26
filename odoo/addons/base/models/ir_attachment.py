@@ -293,12 +293,14 @@ class IrAttachment(models.Model):
                         os.unlink(path)
 
         def files_to_gc():
-            for dirpath, _subdirs, filenames in os.walk(self._full_path('checklist')):
-                dirname = os.path.basename(dirpath)
+            checklist_dir = self._full_path('checklist')
+            for dirpath, _subdirs, filenames in os.walk(checklist_dir):
                 filenames.sort(reverse=True)  # start with files with suffix
                 for filename in filenames:
                     check_file = os.path.join(dirpath, filename)
-                    fname = f"{dirname}/{filename}"
+                    # the path relative to the checklist is the store_fname,
+                    # it is usually "ab/abcdef..." but may have no directory
+                    fname = os.path.relpath(check_file, checklist_dir).replace(os.sep, '/')
                     if check_file.endswith(GC_FILE_SUFFIX):
                         # leftover from a previous GC
                         # move the file back if it exists
