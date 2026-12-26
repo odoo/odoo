@@ -265,7 +265,7 @@ class MailComposeMessage(models.TransientModel):
         """Show what the subject will fallback to in single-recipient mode."""
         for composer in self:
             subject = None
-            if composer.composition_mode == 'comment' and not composer.composition_batch:
+            if composer.model and composer.composition_mode == 'comment' and not composer.composition_batch:
                 res_ids = composer._evaluate_res_ids()
                 if record := res_ids and self.env[composer.model].browse(res_ids[0]):
                     subject = record._message_compute_subject() or record.display_name
