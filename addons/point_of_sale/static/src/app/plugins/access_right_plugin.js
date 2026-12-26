@@ -15,6 +15,9 @@ export class PosAccessRightPlugin extends Plugin {
     #canReorderProducts = asyncComputed(() => user.checkAccessRight("product.template", "write"), {
         initial: false,
     });
+    #canReorderCategories = asyncComputed(() => user.checkAccessRight("pos.category", "write"), {
+        initial: false,
+    });
     #canUserCreateProduct = asyncComputed(
         () => user.checkAccessRight("product.product", "create"),
         { initial: false }
@@ -30,6 +33,10 @@ export class PosAccessRightPlugin extends Plugin {
 
     get canReorderProducts() {
         return this.#canReorderProducts();
+    }
+
+    get canReorderCategories() {
+        return this.#canReorderCategories();
     }
 
     get canUserCreateProduct() {
