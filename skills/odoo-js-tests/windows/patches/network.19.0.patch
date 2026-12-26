@@ -1,0 +1,39 @@
+diff --git a/addons/web/static/lib/hoot/mock/network.js b/addons/web/static/lib/hoot/mock/network.js
+index 267bd62db0192f9b57e764cac83f057d4745521d..76ca2e5c3acd7d82201e65e32a2938413b599078 100644
+--- a/addons/web/static/lib/hoot/mock/network.js
++++ b/addons/web/static/lib/hoot/mock/network.js
+@@ -18,2 +18,3 @@ import {
+ import { ensureTest } from "../main_runner";
++import { generateSeed } from "./math";
+ 
+@@ -266,2 +267,7 @@ const openNetworkInstances = new Set();
+ const workerConnections = new Set();
++/**
++ * Suffix of the actual names of the broadcast channels: native ones are shared
++ * with all same-origin pages, i.e. with other test runners in different windows.
++ */
++const pageChannelSuffix = `:hoot-${generateSeed()}`;
+ 
+@@ -546,7 +552,20 @@ export class MockBlob extends Blob {
+ export class MockBroadcastChannel extends BroadcastChannel {
+-    constructor() {
+-        super(...arguments);
++    /**
++     * @private
++     */
++    _name;
+ 
++    /**
++     * @param {string} name
++     */
++    constructor(name) {
++        super(name + pageChannelSuffix);
++
++        this._name = String(name);
+         markOpen(this);
+     }
++
++    get name() {
++        return this._name;
++    }
+ }
