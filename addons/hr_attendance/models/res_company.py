@@ -83,9 +83,10 @@ class ResCompany(models.Model):
         ])
         type_by_country = {t.country_code: t for t in country_types}
         for company in self:
-            current = company.attendance_work_entry_type_id
+            current = company.sudo().attendance_work_entry_type_id
             country_specific = type_by_country.get(company.country_id.code)
-            if current and (not country_specific or current != fallback):
+            current_matches_country = not current.country_id or current.country_id == company.country_id
+            if current and current_matches_country and (not country_specific or current != fallback):
                 continue
             company.attendance_work_entry_type_id = country_specific or fallback
 

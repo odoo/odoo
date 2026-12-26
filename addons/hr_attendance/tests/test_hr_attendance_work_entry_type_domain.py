@@ -92,3 +92,70 @@ class TestHrAttendanceWorkEntryTypeDomain(TransactionCase):
         # no access error when the views read the domain field as the user
         attendance.with_user(user).web_read({'allowed_work_entry_type_ids': {}})
         self.assertEqual(attendance.allowed_work_entry_type_ids, self.country_type)
+
+    def test_company_country_change_resets_attendance_work_entry_type(self):
+        WorkEntryType = self.env['hr.work.entry.type']
+        fallback = self.env.ref('hr_work_entry.generic_work_entry_type_attendance')
+        country_a = self.env['res.country'].create({'name': 'AttendanceLand A', 'code': 'Q3'})
+        country_b = self.env['res.country'].create({'name': 'AttendanceLand B', 'code': 'Q4'})
+
+        def wet_vals(code, **vals):
+            vals = {'name': code, 'code': code, 'count_as': 'working_time', **vals}
+            if 'requires_allocation' in WorkEntryType._fields:
+                vals.setdefault('requires_allocation', False)
+            return vals
+
+        wet_a = WorkEntryType.create(wet_vals('002.00', name='Work A', country_id=country_a.id))
+        wet_a_custom = WorkEntryType.create(wet_vals('TDOM_Q3_CUSTOM', country_id=country_a.id))
+        wet_b = WorkEntryType.create(wet_vals('002.00', name='Work B', country_id=country_b.id))
+
+        company = self.env['res.company'].create({
+            'name': 'Country Switch Co',
+            'country_id': country_a.id,
+        })
+        self.assertEqual(company.attendance_work_entry_type_id, wet_a)
+
+        # Manual choice within the same country must be preserved
+        company.attendance_work_entry_type_id = wet_a_custom
+        company._compute_attendance_work_entry_type_id()
+        self.assertEqual(company.attendance_work_entry_type_id, wet_a_custom)
+
+        # Switching via partner_id to a country without localized 002.00 must fall back to generic
+        company.partner_id.country_id = self.country_without_types
+        self.assertEqual(company.attendance_work_entry_type_id, fallback)
+
+        # Non-superuser HR manager in the switched company must not hit AccessError
+        hr_user = new_test_user(
+            self.env,
+            login='tdom_hr_switch',
+            groups='hr.group_hr_user,hr_attendance.group_hr_attendance_manager',
+            company_id=company.id,
+        )
+        employee = self.env['hr.employee'].create({
+            'name': 'Switched Employee',
+            'company_id': company.id,
+            'tz': 'UTC',
+        })
+        attendance = self.env['hr.attendance'].with_user(hr_user).with_company(company).create({
+            'employee_id': employee.id,
+            'check_in': datetime(2026, 1, 6, 8, 0),
+        })
+        self.assertEqual(attendance.work_entry_type_id, fallback)
+        attendance.with_user(hr_user).with_company(company).web_read({
+            'work_entry_type_id': {'fields': {'display_name': {}}},
+        })
+        company.with_user(hr_user).with_company(company).web_read({
+            'attendance_work_entry_type_id': {'fields': {'display_name': {}}},
+        })
+
+        # Generic fallback upgrades to localized 002.00 when switching to a localized country
+        company.country_id = country_a
+        self.assertEqual(company.attendance_work_entry_type_id, wet_a)
+
+        # Switching between two localized countries must update to the new country's 002.00
+        company.country_id = country_b
+        self.assertEqual(company.attendance_work_entry_type_id, wet_b)
+
+        # Clearing the company country must fall back to generic
+        company.country_id = False
+        self.assertEqual(company.attendance_work_entry_type_id, fallback)
