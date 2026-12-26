@@ -718,6 +718,25 @@ class TestAccountPayment(AccountTestInvoicingCommon, MailCommon):
 
         self.assertEqual(payment.state, 'paid')
 
+    def test_payment_in_other_currency_with_unreconciliable_outstanding_account(self):
+        """ Ensure that the journal entry of a payment is posted when its outstanding account is not reconcilable and
+            the wizard corrects its balance, so that the payment in another currency pays the invoice exactly. """
+        currency = self.setup_other_currency('GBP', rates=[('2016-01-01', 0.5)])
+        bank_journal = self.company_data['default_journal_bank']
+        bank_journal.inbound_payment_method_line_ids.payment_account_id = bank_journal.default_account_id
+        invoice = self.init_invoice(move_type='out_invoice', amounts=[10.01], post=True)
+
+        payment = self.env['account.payment.register'].with_context(
+            active_model='account.move',
+            active_ids=invoice.ids,
+        ).create({
+            'currency_id': currency.id,
+        })._create_payments()
+
+        self.assertRecordValues(payment, [{'amount': 5.01, 'state': 'paid'}])
+        self.assertRecordValues(payment.move_id, [{'state': 'posted', 'amount_total_signed': 10.01}])
+        self.assertEqual(invoice.payment_state, 'paid')
+
     def test_invoice_paid_hook_called_in_various_scenarios(self):
         def register_payment(invoice, payment_method_line, amount=None):
             return self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
