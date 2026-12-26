@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from collections import defaultdict
+from datetime import timedelta
 from uuid import uuid4
 
 from odoo import api, fields, models
@@ -164,7 +165,9 @@ class LoyaltyProgram(models.Model):
         readonly=False,
         default="Points",
     )
-    expire_after = fields.Integer()
+    expire_after = fields.Integer(
+        help="Number of days the points or gift cards remain valid. 0 means no expiry.",
+    )
     is_nominative = fields.Boolean(compute="_compute_is_nominative")
     is_payment_program = fields.Boolean(compute="_compute_is_payment_program")
 
@@ -530,6 +533,16 @@ class LoyaltyProgram(models.Model):
             if program.program_type not in ("ewallet", "gift_card"):
                 continue
             program.portal_point_name = program.currency_id.symbol or ""
+
+    def _get_gift_card_expiration_date(self):
+        """Return the expiration date of a gift card created today for this program.
+
+        The points validity applies first, then the end date of the program.
+        """
+        self.ensure_one()
+        if self.expire_after:
+            return fields.Date.today() + timedelta(days=self.expire_after)
+        return self.date_to or False
 
     def _get_valid_products(self, products):
         """Return a dict containing the products that match per rule of the program."""
