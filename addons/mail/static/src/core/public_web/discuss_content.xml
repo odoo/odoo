@@ -27,18 +27,19 @@
                     </div>
                     <AutoresizeInput
                         className="'o-mail-DiscussContent-threadName fw-bold flex-shrink-1 py-0 fs-4'"
-                        enabled="thread.is_editable or thread.channel_type === 'chat'"
+                        enabled="!thread.isArchived() and (thread.is_editable or thread.channel_type === 'chat')"
                         onValidate.bind="renameThread"
                         value="thread.displayName || ''"
                     />
+                    <span t-if="thread.showArchivedBadge()" class="badge rounded-pill flex-shrink-0 ms-1 text-bg-danger">Archived</span>
                     <t t-if="thread.allowDescription and (thread.is_editable or (!thread.is_editable and thread.description))">
                         <div class="flex-shrink-0 mx-1 py-2 border-start"/>
                         <t t-set="autogrowDescriptionPlaceholder">Add a description</t>
                         <AutoresizeInput
                             className="'o-mail-DiscussContent-threadDescription o-min-width-0 small pt-1'"
-                            enabled="thread.is_editable"
+                            enabled="!thread.isArchived() and thread.is_editable"
                             onValidate.bind="updateThreadDescription"
-                            placeholder="thread.is_editable ? autogrowDescriptionPlaceholder : ''"
+                            placeholder="!thread.isArchived() and thread.is_editable ? autogrowDescriptionPlaceholder : ''"
                             value="thread.description or ''"
                         />
                     </t>
@@ -69,7 +70,7 @@
                     <t t-if="thread">
                         <div t-if="!ui.isSmall or !threadActions.activeAction?.actionPanelComponentCondition" class="d-flex flex-column flex-grow-1 bg-inherit o-min-width-0">
                             <t name="thread"><Thread thread="thread" t-key="thread.localId" jumpPresent="state.jumpThreadPresent" autofocus="thread.composerDisabled"/></t>
-                            <Composer t-if="thread.model !== 'mail.box' or thread.composer.replyToMessage" t-key="thread.localId" composer="thread.composer" autofocus="!thread.composerDisabled" onDiscardCallback="() => (thread.composer.replyToMessage = undefined)" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="root" type="thread.composer.replyToMessage ? (thread.composer.replyToMessage.isNote ? 'note' : 'message') : undefined"/>
+                            <Composer t-if="!thread.isArchived() and (thread.model !== 'mail.box' or thread.composer.replyToMessage)" t-key="thread.localId" composer="thread.composer" autofocus="!thread.composerDisabled" onDiscardCallback="() => (thread.composer.replyToMessage = undefined)" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="root" type="thread.composer.replyToMessage ? (thread.composer.replyToMessage.isNote ? 'note' : 'message') : undefined"/>
                         </div>
                         <div t-if="threadActions.activeAction?.actionPanelComponentCondition" t-attf-class="{{ threadActions.activeAction.panelOuterClass }}" class="o-mail-DiscussContent-panelContainer o-mail-discussSidebarBgColor h-100 border-start border-secondary flex-shrink-0" t-att-class="{ 'w-100': ui.isSmall }">
                             <t t-component="threadActions.activeAction.actionPanelComponent" thread="thread" t-props="threadActions.activeAction.actionPanelComponentProps"/>

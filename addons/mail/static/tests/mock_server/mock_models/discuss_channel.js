@@ -242,6 +242,7 @@ export class DiscussChannel extends models.ServerModel {
 
     _channel_basic_info_fields() {
         return [
+            "active",
             "avatar_cache_key",
             "channel_type",
             "create_uid",

@@ -171,3 +171,45 @@ test("Can create group chat from ctrl-k without any user selected", async () => 
     await click(".modal-footer > .btn:contains(Create Group Chat)");
     await contains(".o-mail-DiscussSidebarChannel-itemName", { text: "Mitchell Admin" });
 });
+
+test("open an archived channel from the command palette", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Mario" });
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [
+            Command.create({ partner_id: serverState.partnerId }),
+            Command.create({ partner_id: partnerId }),
+        ],
+        name: "General",
+    });
+    const messageId = pyEnv["mail.message"].create({
+        author_id: partnerId,
+        body: "@Mitchell Admin",
+        model: "discuss.channel",
+        needaction: true,
+        res_id: channelId,
+    });
+    pyEnv["mail.notification"].create({
+        mail_message_id: messageId,
+        notification_type: "inbox",
+        res_partner_id: serverState.partnerId,
+    });
+    await start();
+    triggerHotkey("control+k");
+    await insertText(".o_command_palette_search input", "@", { replace: true });
+    await contains(".o_command_name", { text: "General" });
+    triggerHotkey("Escape");
+    await contains(".o_command_palette", { count: 0 });
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    triggerHotkey("control+k");
+    await insertText(".o_command_palette_search input", "@", { replace: true });
+    await contains(".o_command_palette .o_command_category", {
+        contains: [
+            ["span.fw-bold", { text: "Mentions" }],
+            [".o_command_name", { text: "General" }],
+        ],
+    });
+    await click(".o_command", { text: "General" });
+    await contains(".o-mail-ChatWindow", { text: "General" });
+    await contains(".o-mail-ChatWindow-header .badge", { text: "Archived" });
+});

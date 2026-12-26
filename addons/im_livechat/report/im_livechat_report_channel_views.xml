@@ -90,6 +90,8 @@
                     <filter name="rating_neutral" string="Neutral" domain="[('rating_text','=', 'Neutral')]"/>
                     <filter name="rating_unhappy" string="Unhappy" domain="[('rating_text','=', 'Unhappy')]"/>
                     <separator />
+                    <filter string="Exclude Archived" name="exclude_archived" domain="[('channel_id.active', '=', True)]"/>
+                    <separator/>
                     <filter name="filter_start_date" string="Date" date="start_date"/>
                     <filter name="filter_date_last_month" invisible="1" string="Date: Last month"
                         domain="[('start_date', '&gt;=', 'today -1m')]"/>

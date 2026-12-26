@@ -209,7 +209,7 @@ class LivechatController(http.Controller):
     @add_guest_to_context
     def feedback(self, channel_id, rate, reason=None, **kwargs):
         domain = get_own_livechat_channel_domain(channel_id)
-        channel = request.env["discuss.channel"].search(domain)
+        channel = request.env["discuss.channel"].with_context(active_test=False).search(domain)
         if channel.self_member_id.livechat_member_type == "visitor":
             # limit the creation : only ONE rating per session
             values = {
@@ -244,7 +244,7 @@ class LivechatController(http.Controller):
     @add_guest_to_context
     def history_pages(self, pid, channel_id, page_history=None):
         domain = get_own_livechat_channel_domain(channel_id)
-        if channel := request.env["discuss.channel"].search(domain):
+        if channel := request.env["discuss.channel"].with_context(active_test=False).search(domain):
             if pid in channel.sudo().channel_member_ids.partner_id.ids:
                 request.env["res.partner"].browse(pid)._bus_send_history_message(channel, page_history)
 
@@ -257,14 +257,16 @@ class LivechatController(http.Controller):
             ("id", "=", channel_id),
             ("channel_type", "=", "livechat"),
         ]
-        if channel := request.env["discuss.channel"].search(domain):
+        if channel := request.env["discuss.channel"].with_context(active_test=False).search(domain):
             channel._email_livechat_transcript(email)
 
     @http.route("/im_livechat/download_transcript/<int:channel_id>", type="http", auth="public")
     @add_guest_to_context
     def download_livechat_transcript(self, channel_id):
-        channel = request.env["discuss.channel"].search(
-            [("id", "=", channel_id), ("channel_type", "=", "livechat")]
+        channel = (
+            request.env["discuss.channel"]
+            .with_context(active_test=False)
+            .search([("id", "=", channel_id), ("channel_type", "=", "livechat")])
         )
         if not channel:
             raise NotFound()

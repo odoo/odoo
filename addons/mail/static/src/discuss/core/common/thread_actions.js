@@ -25,6 +25,7 @@ registerThreadAction("notification-settings", {
     actionPanelComponent: NotificationSettings,
     condition: ({ owner, store, thread }) =>
         thread?.model === "discuss.channel" &&
+        !thread.isArchived() &&
         store.self_partner &&
         (!owner.props.chatWindow || owner.props.chatWindow.isOpen),
     setup({ owner }) {
@@ -80,6 +81,7 @@ registerThreadAction("invite-people", {
     close: ({ action }) => action.popover?.close(),
     condition: ({ owner, thread }) =>
         thread?.model === "discuss.channel" &&
+        !thread.isArchived() &&
         (!owner.props.chatWindow || owner.props.chatWindow.isOpen),
     panelOuterClass: ({ owner }) =>
         `o-discuss-ChannelInvitation ${
@@ -137,6 +139,7 @@ registerThreadAction("delete-thread", {
     condition({ owner, store, thread }) {
         return (
             thread?.parent_channel_id &&
+            !thread.isArchived() &&
             store.self.main_user_id?.eq(thread.create_uid) &&
             !owner.isDiscussContent
         );

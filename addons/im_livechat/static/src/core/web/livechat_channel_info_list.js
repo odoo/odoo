@@ -70,6 +70,10 @@ export class LivechatChannelInfoList extends Component {
         }));
     }
 
+    canEdit() {
+        return this.store.has_access_livechat && !this.props.thread.isArchived();
+    }
+
     onBlurNote() {
         prettifyMessageContent(this.props.thread.livechatNoteText).then((note) => {
             rpc("/im_livechat/session/update_note", { channel_id: this.props.thread.id, note });

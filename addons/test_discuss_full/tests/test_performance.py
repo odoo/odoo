@@ -661,6 +661,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
         last_interest_dt = fields.Datetime.to_string(channel.last_interest_dt)
         if channel == self.channel_general:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
                 "create_uid": self.user_root.id,
@@ -684,6 +685,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_public_1:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
                 "create_uid": self.env.user.id,
@@ -707,6 +709,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_public_2:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
                 "create_uid": self.env.user.id,
@@ -730,6 +733,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_group_1:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
                 "create_uid": self.env.user.id,
@@ -754,6 +758,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_channel_group_2:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_type": "channel",
                 "create_uid": self.env.user.id,
@@ -777,6 +782,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_group_1:
             return {
+                "active": True,
                 "avatar_cache_key": channel.avatar_cache_key,
                 "channel_name_member_ids": [member_0.id, member_12.id],
                 "channel_type": "group",
@@ -799,6 +805,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_1:
             return {
+                "active": True,
                 "channel_type": "chat",
                 "create_uid": self.env.user.id,
                 "default_display_mode": False,
@@ -816,6 +823,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_2:
             return {
+                "active": True,
                 "channel_type": "chat",
                 "create_uid": self.env.user.id,
                 "default_display_mode": False,
@@ -833,6 +841,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_3:
             return {
+                "active": True,
                 "channel_type": "chat",
                 "create_uid": self.env.user.id,
                 "default_display_mode": False,
@@ -850,6 +859,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_chat_4:
             return {
+                "active": True,
                 "channel_type": "chat",
                 "create_uid": self.env.user.id,
                 "default_display_mode": False,
@@ -867,6 +877,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_1:
             return {
+                "active": True,
                 "ai_agent_id": False,
                 "channel_type": "livechat",
                 "country_id": self.env.ref("base.in").id,
@@ -899,6 +910,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
             }
         if channel == self.channel_livechat_2:
             return {
+                "active": True,
                 "ai_agent_id": False,
                 "channel_type": "livechat",
                 "country_id": self.env.ref("base.be").id,
@@ -1792,6 +1804,7 @@ class TestDiscussFullPerformance(HttpCase, MailCommon):
 
     def _expected_result_for_thread(self, channel):
         common_data = {
+            "active": True,
             "has_mail_thread": True,
             "id": channel.id,
             "model": "discuss.channel",

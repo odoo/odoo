@@ -350,3 +350,48 @@ test("auto-open of livechat info & members panels should combine", async () => {
     await contains(".o-discuss-ChannelMemberList");
     await contains(".o-livechat-ChannelInfoList", { count: 0 });
 });
+
+test("active actions are hidden or disabled on an archived live chat", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.users"].write([serverState.userId], {
+        group_ids: [serverState.groupLivechatId],
+    });
+    const bobPartnerId = pyEnv["res.partner"].create({
+        name: "bob",
+        user_ids: [Command.create({ name: "bob" })],
+    });
+    const expertiseIds = pyEnv["im_livechat.expertise"].create([{ name: "pricing" }]);
+    const channelId = pyEnv["discuss.channel"].create({
+        channel_member_ids: [Command.create({ partner_id: bobPartnerId })],
+        channel_type: "livechat",
+        livechat_expertise_ids: expertiseIds,
+        livechat_status: "need_help",
+    });
+    await start();
+    await openDiscuss(channelId);
+    await contains("button[name='join-livechat-needing-help']");
+    await contains(".o-livechat-LivechatStatusSelection button:enabled", {
+        text: "Looking for help",
+    });
+    await contains("textarea[placeholder='Add your notes here...']:enabled");
+    await contains(".o-livechat-ChannelInfoList button:has(.oi-plus)");
+    await contains(".o-livechat-ExpertiseTagsAutocomplete:not(.o-disabled)");
+    await contains(".o-livechat-ExpertiseTagsAutocomplete .o_tag:has(:text(pricing)) .o_delete");
+    await click(".o-mail-DiscussContent-header button[name='member-list']");
+    await contains("button[name='inviteButton']");
+    await click(".o-mail-DiscussContent-header button[name='livechat-info']");
+    await contains(".o-livechat-ChannelInfoList");
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains(".o-mail-DiscussContent-header .badge", { text: "Archived" });
+    await contains("textarea[placeholder='Add your notes here...']:disabled");
+    await contains(".o-livechat-ExpertiseTagsAutocomplete.o-disabled");
+    await contains(".o-livechat-ExpertiseTagsAutocomplete .o_tag", { text: "pricing" });
+    await contains(".o-livechat-ExpertiseTagsAutocomplete .o_delete", { count: 0 });
+    await contains(".o-livechat-LivechatStatusSelection", { count: 0 });
+    await contains(".o-livechat-LivechatChannelInfoList-status", { text: "Looking for help" });
+    await contains(".o-livechat-ChannelInfoList button:has(.oi-plus)", { count: 0 });
+    await contains("button[name='join-livechat-needing-help']", { count: 0 });
+    await click(".o-mail-DiscussContent-header button[name='member-list']");
+    await contains(".o-discuss-ChannelMemberList");
+    await contains("button[name='inviteButton']", { count: 0 });
+});

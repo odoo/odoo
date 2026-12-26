@@ -4,7 +4,7 @@ from datetime import timedelta
 from freezegun import freeze_time
 from unittest.mock import patch, PropertyMock
 
-from odoo import fields
+from odoo import Command, fields
 from odoo.addons.im_livechat.tests.common import TestImLivechatCommon
 from odoo.addons.mail.tests.common import MailCommon
 from odoo.tests import new_test_user, tagged
@@ -352,6 +352,26 @@ class TestGetDiscussChannel(TestImLivechatCommon, MailCommon):
         data = self.make_jsonrpc_request("/mail/data", {"fetch_params": ["channels_as_member"]})
         channel_ids = [channel["id"] for channel in data["discuss.channel"]]
         self.assertIn(channel.id, channel_ids, "channel should be fetched by operator on new page")
+
+    def test_session_data_of_archived_livechat(self):
+        operator = self.operators[0]
+        lang = self.env.ref("base.lang_en")
+        channel = self.env["discuss.channel"].create(
+            {
+                "active": False,
+                "channel_member_ids": [Command.create({"partner_id": operator.partner_id.id})],
+                "channel_type": "livechat",
+                "livechat_lang_id": lang.id,
+                "livechat_operator_id": operator.partner_id.id,
+                "name": "Visitor",
+            },
+        )
+        self.authenticate(operator.login, self.password)
+        data = self.make_jsonrpc_request(
+            "/mail/data",
+            {"fetch_params": [["/im_livechat/session/data", {"channel_id": channel.id}]]},
+        )
+        self.assertEqual(data.get("res.lang"), [{"id": lang.id, "name": "English (US)"}])
 
     def test_read_channel_unpined_for_operator_after_one_day(self):
         data = self.make_jsonrpc_request(

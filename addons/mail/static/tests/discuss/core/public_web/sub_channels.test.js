@@ -6,6 +6,7 @@ import {
     onRpcAfter,
     onRpcBefore,
     openDiscuss,
+    setupChatHub,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
@@ -200,6 +201,47 @@ test("view sub thread of a group message when not a member of the sub thread", a
     await click(".o-mail-Message-actions [title='Expand']");
     await click(".o-dropdown-item:text('View Thread')");
     await contains(".o-mail-DiscussContent-threadName", { value: "Bob's thread" });
+});
+
+test("archived sub thread stays linked to its message", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const messageId = pyEnv["mail.message"].create({
+        body: "<p>Hello world</p>",
+        model: "discuss.channel",
+        res_id: channelId,
+    });
+    pyEnv["discuss.channel"].create({
+        active: false,
+        from_message_id: messageId,
+        name: "Archived thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await click(".o-mail-Message-actions [title='Expand']");
+    await contains(".o-dropdown-item", { text: "View Thread" });
+    await contains(".o-dropdown-item", { text: "Create Thread", count: 0 });
+    pyEnv["discuss.channel"].write([channelId], { active: false });
+    await contains("[title='Expand']", { count: 0 });
+    await click("[title='View Thread']");
+    await contains(".o-mail-DiscussContent-threadName", { value: "Archived thread" });
+});
+
+test("archived sub thread is not listed in sub-thread list", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        active: false,
+        name: "Archived thread",
+        parent_channel_id: channelId,
+    });
+    await start();
+    await openDiscuss(subChannelId);
+    await contains(".o-mail-DiscussContent-threadName", { value: "Archived thread" });
+    await click(".o-mail-DiscussContent-header span[title='General']");
+    await click("button[title='Threads']");
+    await contains(".o-mail-SubChannelList", { text: "This channel has no thread yet." });
 });
 
 test("view sub thread created by another user from an open channel", async () => {
@@ -561,6 +603,26 @@ test("Can delete channel thread as author of thread", async () => {
     await contains(
         `.o-mail-NotificationMessage :text(Mitchell Admin deleted the thread "test thread")`
     );
+});
+
+test("cannot delete an archived thread", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const subChannelId = pyEnv["discuss.channel"].create({
+        name: "test thread",
+        parent_channel_id: channelId,
+    });
+    setupChatHub({ opened: [subChannelId] });
+    await start();
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item", { text: "Delete Thread" });
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item", { count: 0 });
+    pyEnv["discuss.channel"].write([subChannelId], { active: false });
+    await contains(".o-mail-ChatWindow-header .badge", { text: "Archived" });
+    await click(".o-mail-ChatWindow [title='Open Actions Menu']");
+    await contains(".o-dropdown-item", { text: "Search Messages" });
+    await contains(".o-dropdown-item", { text: "Delete Thread", count: 0 });
 });
 
 test("can mention all group chat members inside its sub-thread", async () => {
