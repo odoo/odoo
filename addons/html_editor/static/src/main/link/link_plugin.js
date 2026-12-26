@@ -162,7 +162,11 @@ async function fetchAttachmentMetaData(url, ormService) {
             return { name: url, type: "url" };
         }
         const attachmentId = parseInt(match[1]);
-        const [result] = await ormService.read("ir.attachment", [attachmentId], ["name", "mimetype", "type"]);
+        const [result] = await ormService.read(
+            "ir.attachment",
+            [attachmentId],
+            ["name", "mimetype", "type", "url"]
+        );
         return result || { name: url, type: "url" };
     } catch {
         return { name: url, type: "url" };
