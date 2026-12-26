@@ -335,3 +335,9 @@ class ProductSupplierinfo(models.Model):
                 'view_mode': 'form',
             }
         return orderpoint.action_stock_replenishment_info()
+
+    def _get_filtered_suppliers(self, company_id, product_id, params=False):
+        filtered_suppliers = super()._get_filtered_suppliers(company_id, product_id, params)
+        if params and params.get('force_variant') and any(s.product_id == product_id for s in filtered_suppliers):
+            filtered_suppliers = filtered_suppliers.filtered(lambda s: s.product_id == product_id)
+        return filtered_suppliers
