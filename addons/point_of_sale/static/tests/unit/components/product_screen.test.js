@@ -10,7 +10,6 @@ import { advanceTime, animationFrame } from "@odoo/hoot-mock";
 import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { patch } from "@web/core/utils/patch";
 import { makeOrder, setupPosEnv } from "../utils";
-import { session } from "@web/session";
 import { ProductScreen } from "@point_of_sale/app/screens/product_screen/product_screen";
 import { definePosModels } from "../data/generate_model_definitions";
 import { LONG_PRESS_DURATION, TOUCH_DELAY } from "@point_of_sale/utils";
@@ -352,8 +351,6 @@ describe("_barcodeOrderAction", () => {
     });
 
     test("warns when the order is not found", async () => {
-        // The barcode reader only exists with a nomenclature
-        patch(session, { nomenclature_id: 1 });
         const { store, order, productScreen } = await mountProductScreen();
         patch(store.data, { loadServerOrders: async () => [] });
         const notFoundCodes = [];

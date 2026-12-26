@@ -2,7 +2,6 @@ import { expect, test } from "@odoo/hoot";
 import { animationFrame, waitFor, advanceTime, press } from "@odoo/hoot-dom";
 import { contains, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { localization } from "@web/core/l10n/localization";
-import { session } from "@web/session";
 import {
     setupAndMountPosApp,
     createTestProduct,
@@ -196,7 +195,6 @@ test("ShowTaxExcludedTour: tax-excluded price display", async () => {
 });
 
 test("test_pos_snooze: snooze and unsnooze products", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     const store = await setupAndMountPosApp();
 
     await Utils.longPress('[data-product-id="5"]');

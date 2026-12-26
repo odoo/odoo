@@ -69,5 +69,16 @@ export class BarcodeRule extends models.ServerModel {
             pattern: String.raw`https?://[^/?#]+/(pos/ticket)?\?order_uuid=[\w-]+&oscan_order=true$`,
             alias: "",
         },
+        {
+            id: 8,
+            name: "Global Trade Item Number (GTIN)",
+            barcode_nomenclature_id: 2,
+            sequence: 101,
+            type: "product",
+            encoding: "gs1-128",
+            pattern: "(01)(\\d{14})",
+            alias: "",
+            gs1_content_type: "identifier",
+        },
     ];
 }

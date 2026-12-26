@@ -14,5 +14,13 @@ export class BarcodeNomenclature extends models.ServerModel {
             rule_ids: [1, 2, 3, 4, 6],
             upc_ean_conv: "always",
         },
+        {
+            id: 2,
+            name: "Default GS1 Nomenclature",
+            rule_ids: [8],
+            upc_ean_conv: "always",
+            is_gs1_nomenclature: true,
+            gs1_separator_fnc1: false,
+        },
     ];
 }

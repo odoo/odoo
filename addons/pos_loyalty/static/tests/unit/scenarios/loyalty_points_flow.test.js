@@ -1,7 +1,6 @@
 import { test, expect } from "@odoo/hoot";
 import { waitFor } from "@odoo/hoot-dom";
-import { MockServer, makeMockServer, patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { MockServer, makeMockServer } from "@web/../tests/web_test_helpers";
 import { setupAndMountPosApp } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import * as PosUiUtils from "@point_of_sale/../tests/unit/ui_utils";
@@ -316,7 +315,6 @@ test("[Old Tour] PosLoyaltyTour9", async () => {
 });
 
 test("[Old Tour] test_scan_loyalty_card_select_customer", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     await makeMockServer();
     Utils.clearLoyaltyData();
 

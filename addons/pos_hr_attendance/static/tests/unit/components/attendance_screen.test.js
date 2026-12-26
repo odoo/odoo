@@ -1,12 +1,6 @@
 import { expect, test } from "@odoo/hoot";
 import { animationFrame } from "@odoo/hoot-dom";
-import {
-    contains,
-    mountWithCleanup,
-    onRpc,
-    patchWithCleanup,
-} from "@web/../tests/web_test_helpers";
-import { session } from "@web/session";
+import { contains, mountWithCleanup, onRpc } from "@web/../tests/web_test_helpers";
 import { setupPosEnv } from "@point_of_sale/../tests/unit/utils";
 import { definePosModels } from "@point_of_sale/../tests/unit/data/generate_model_definitions";
 import { mountPosApp, scanBarcode } from "@point_of_sale/../tests/unit/ui_utils";
@@ -47,7 +41,6 @@ test("attendance tab in the navbar opens the attendance screen", async () => {
 });
 
 test("scanning a badge on the attendance screen does not switch the cashier", async () => {
-    patchWithCleanup(session, { nomenclature_id: 1 });
     onRpc("/hr_attendance/attendance_barcode_scanned", () => ({}));
     const store = await setupPosEnv();
     store.setCashier(store.models["hr.employee"].get(2));

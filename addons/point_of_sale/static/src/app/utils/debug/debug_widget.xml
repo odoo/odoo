@@ -21,8 +21,8 @@
                     <input type="text"
                         class="form-control ean"
                         t-model.proxy="this.state.barcodeInput"
-                        t-att-disabled="!this.barcodeReader"
-                        t-attf-placeholder="{{ !this.barcodeReader ? 'No nomenclature' : '' }}"
+                        t-att-disabled="!this.barcodeReader.parser"
+                        t-attf-placeholder="{{ !this.barcodeReader.parser ? 'No nomenclature' : '' }}"
                         t-on-keydown="this.onBarcodeInputKeydown"
                     />
                     <div class="d-flex align-items-center gap-1 ms-1">
