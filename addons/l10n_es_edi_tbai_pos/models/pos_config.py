@@ -8,12 +8,11 @@ class PosConfig(models.Model):
     def _load_pos_data_read(self, records, config):
         data = super()._load_pos_data_read(records, config)
 
-        if data and self.env.company.country_id.code == 'ES':
-            tbai_refund_reason_field = self.env['ir.model.fields']._get('pos.order', 'l10n_es_invoice_type')
+        if data and config.company_id.l10n_es_tbai_is_enabled:
             data[0]['_tbai_refund_reasons'] = [
-                {'value': refund_reason.value, 'name': refund_reason.name}
-                for refund_reason in tbai_refund_reason_field.selection_ids
-                if refund_reason.value != 'R5'  # R5 is for simplified invoice
+                {'value': value, 'name': name}
+                for value, name in self.env['pos.order']._l10n_es_refund_reason_selection()
+                if value != 'R5'  # R5 is for simplified invoice
             ]
 
         return data
