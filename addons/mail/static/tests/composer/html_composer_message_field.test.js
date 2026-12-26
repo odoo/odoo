@@ -338,3 +338,20 @@ test("prevent sending message when attachments are uploading", async function ()
     await mailSent;
     expect.verifySteps(["action_send_mail"]);
 });
+
+test("template selector is shown when the body cannot be edited", async () => {
+    const pyEnv = await startServer();
+    const templateId = pyEnv["mail.template"].create({ name: "Template", model: "res.partner" });
+    const resId = pyEnv["mail.compose.message"].create({
+        can_edit_body: false,
+        render_model: "res.partner",
+        template_id: templateId,
+    });
+    await mountView({
+        type: "form",
+        resId,
+        resModel: "mail.compose.message",
+        arch: `<form><field name="template_id" widget="mail_composer_template_selector"/></form>`,
+    });
+    expect(".mail-composer-template-dropdown-btn").toHaveCount(1);
+});
