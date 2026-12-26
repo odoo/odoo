@@ -100,6 +100,8 @@ class TestEventData(EventCase, MockVisitor):
             'event_ids': [Command.set(event.ids)],
         }])
 
+        q1_answer_1, q1_answer_2 = self.event_question_1.answer_ids
+        q2_answer_1 = self.event_question_2.answer_ids[0]
         form_details = {
             '1-name-%s' % name_question.id: 'Pixis',
             '1-email-%s' % email_question.id: 'pixis@gmail.com',
@@ -111,9 +113,9 @@ class TestEventData(EventCase, MockVisitor):
             '2-phone-%s' % phone_question.id: '+32777777777',
             '2-company_name-%s' % company_name_question.id: 'My Company',
             '2-event_ticket_id': ticket_id_2.id,
-            '1-simple_choice-%s' % self.event_question_1.id: '5',
-            '2-simple_choice-%s' % self.event_question_1.id: '9',
-            '0-simple_choice-%s' % self.event_question_2.id: '7',
+            '1-simple_choice-%s' % self.event_question_1.id: str(q1_answer_1.id),
+            '2-simple_choice-%s' % self.event_question_1.id: str(q1_answer_2.id),
+            '0-simple_choice-%s' % self.event_question_2.id: str(q2_answer_1.id),
             '0-text_box-%s' % self.event_question_3.id: 'Free Text',
             'custom-field': 'custom-value',
             'recaptcha_token_response': 'opaquetokenvalue',
@@ -129,8 +131,8 @@ class TestEventData(EventCase, MockVisitor):
                 (0, 0, {'question_id': email_question.id, 'value_text_box': 'pixis@gmail.com'}),
                 (0, 0, {'question_id': phone_question.id, 'value_text_box': '+32444444444'}),
                 (0, 0, {'question_id': second_phone_question.id, 'value_text_box': '+32555555555'}),
-                (0, 0, {'question_id': self.event_question_1.id, 'value_answer_id': 5}),
-                (0, 0, {'question_id': self.event_question_2.id, 'value_answer_id': 7}),
+                (0, 0, {'question_id': self.event_question_1.id, 'value_answer_id': q1_answer_1.id}),
+                (0, 0, {'question_id': self.event_question_2.id, 'value_answer_id': q2_answer_1.id}),
                 (0, 0, {'question_id': self.event_question_3.id, 'value_text_box': 'Free Text'})]},
             {'name': 'Geluchat', 'email': 'geluchat@gmail.com', 'phone': '+32777777777', 'company_name': 'My Company',
             'event_ticket_id': ticket_id_2.id,
@@ -139,8 +141,8 @@ class TestEventData(EventCase, MockVisitor):
                 (0, 0, {'question_id': email_question.id, 'value_text_box': 'geluchat@gmail.com'}),
                 (0, 0, {'question_id': phone_question.id, 'value_text_box': '+32777777777'}),
                 (0, 0, {'question_id': company_name_question.id, 'value_text_box': 'My Company'}),
-                (0, 0, {'question_id': self.event_question_1.id, 'value_answer_id': 9}),
-                (0, 0, {'question_id': self.event_question_2.id, 'value_answer_id': 7}),
+                (0, 0, {'question_id': self.event_question_1.id, 'value_answer_id': q1_answer_2.id}),
+                (0, 0, {'question_id': self.event_question_2.id, 'value_answer_id': q2_answer_1.id}),
                 (0, 0, {'question_id': self.event_question_3.id, 'value_text_box': 'Free Text'})]}
         ])
 
@@ -214,6 +216,50 @@ class TestEventData(EventCase, MockVisitor):
             for ticket in (expired_ticket, not_launched_ticket):
                 with self.subTest(ticket=ticket.name), self.assertRaises(UserError):
                     WebsiteEventController()._process_attendees_form(event, form_details(ticket))
+
+    def test_process_attendees_form_answers(self):
+        """ Only the answers to the questions asked for the ticket of each attendee are kept, and a
+        suggested answer must belong to its question, even when the posted form is forged. """
+        event = self.env['event.event'].create({
+            'name': 'Test Event',
+            'event_type_id': self.event_type_questions.id,
+            'date_begin': FieldsDatetime.to_string(datetime.today() + timedelta(days=1)),
+            'date_end': FieldsDatetime.to_string(datetime.today() + timedelta(days=15)),
+        })
+        standard_ticket, vip_ticket = self.env['event.event.ticket'].create([
+            {'name': 'Standard', 'event_id': event.id},
+            {'name': 'VIP', 'event_id': event.id},
+        ])
+        vip_question = self.env['event.question'].create({
+            'title': 'VIP Lounge',
+            'question_type': 'simple_choice',
+            'event_ids': [Command.set(event.ids)],
+            'event_ticket_ids': [Command.set(vip_ticket.ids)],
+            'answer_ids': [Command.create({'name': 'Yes'})],
+        })
+        vip_answer = vip_question.answer_ids
+        q1_answer = self.event_question_1.answer_ids[0]
+
+        form_details = {
+            '1-event_ticket_id': str(standard_ticket.id),
+            # Answer of another question
+            '1-simple_choice-%s' % self.event_question_1.id: str(vip_answer.id),
+            # Question not asked for the Standard ticket
+            '1-simple_choice-%s' % vip_question.id: str(vip_answer.id),
+            '2-event_ticket_id': str(vip_ticket.id),
+            '2-simple_choice-%s' % self.event_question_1.id: str(q1_answer.id),
+            '2-simple_choice-%s' % vip_question.id: str(vip_answer.id),
+        }
+        with MockRequest(self.env):
+            registrations = WebsiteEventController()._process_attendees_form(event, form_details)
+
+        self.assertEqual([registration['registration_answer_ids'] for registration in registrations], [
+            [],
+            [
+                (0, 0, {'question_id': self.event_question_1.id, 'value_answer_id': q1_answer.id}),
+                (0, 0, {'question_id': vip_question.id, 'value_answer_id': vip_answer.id}),
+            ],
+        ])
 
     def test_registration_answer_search(self):
         """ Test our custom name_search implementation in 'event.registration.answer'.

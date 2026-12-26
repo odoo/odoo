@@ -314,9 +314,11 @@
                             <strong> You cannot order more than available seats</strong>
                         </div>
                     </t>
-                    <div t-if="availability_check and limit_check and event.general_question_ids" class="modal-body border-top o_wevent_registration_question_global">
+                    <t t-set="ordered_tickets" t-value="event.event_ticket_ids.browse([ticket['id'] for ticket in tickets if ticket['id']])"/>
+                    <t t-set="general_questions" t-value="event.general_question_ids._filter_for_tickets(ordered_tickets)"/>
+                    <div t-if="availability_check and limit_check and general_questions" class="modal-body border-top o_wevent_registration_question_global">
                         <div class="row">
-                            <t t-foreach="event.general_question_ids" t-as="question">
+                            <t t-foreach="general_questions" t-as="question">
                                 <div class="mt-2" t-att-class="question.question_type=='text_box' and 'col-lg-12' or 'col-lg-6'">
                                     <t t-call="website_event.registration_event_question" registration_index="0"/>
                                 </div>
@@ -324,14 +326,15 @@
                         </div>
                     </div>
                     <t t-if="availability_check and limit_check" t-foreach="tickets" t-as="ticket">
+                        <t t-set="ticket_questions" t-value="event.specific_question_ids._filter_for_tickets(ticket['ticket'] or event.event_ticket_ids.browse())"/>
                         <t t-foreach="range(1, ticket['quantity'] + 1)" t-as="att_counter" name="attendee_loop">
                             <t t-set="counter" t-value="counter + 1"/>
                             <input t-if="event_slot_id" type="hidden" t-attf-name="#{counter}-event_slot_id" t-att-value="event_slot_id"/>
                             <input class="d-none" type="text" t-attf-name="#{counter}-event_ticket_id" t-attf-value="#{ticket['id']}"/>
-                            <div t-if="event.specific_question_ids" class="modal-body">
+                            <div t-if="ticket_questions" class="modal-body">
                                 <h5 t-attf-class="mt-1 pb-2 #{'border-bottom' if event.question_ids else ''}">Ticket #<span t-out="counter"/> <small class="text-muted">- <span t-out="ticket['name']"/></small></h5>
                                 <div class="row">
-                                    <t t-foreach="event.specific_question_ids" t-as="question">
+                                    <t t-foreach="ticket_questions" t-as="question">
                                         <div class="col-lg-6 mt-2">
                                             <t t-call="website_event.registration_event_question" registration_index="counter"/>
                                         </div>

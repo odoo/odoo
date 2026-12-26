@@ -1,11 +1,29 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from collections import Counter
+
 from odoo import _, models
 from odoo.exceptions import UserError, ValidationError
 
 
 class SaleOrder(models.Model):
     _inherit = "sale.order"
+
+    def _compute_website_order_line(self):
+        """ Override of `website_sale` to display the lines linked to an event ticket line (e.g.
+        the products of the selected answers) right under that ticket line. """
+        super()._compute_website_order_line()
+        for order in self:
+            ticket_linked_lines = order.website_order_line.filtered(
+                lambda line: line.linked_line_id.event_ticket_id
+            )
+            if not ticket_linked_lines:
+                continue
+            ordered_lines = self.env['sale.order.line']
+            for line in order.website_order_line - ticket_linked_lines:
+                ordered_lines |= line | (ticket_linked_lines & line.linked_line_ids)
+            # Keep the linked lines whose ticket line is not displayed
+            order.website_order_line = ordered_lines | ticket_linked_lines
 
     def _cart_find_product_line(self, *args, event_slot_id=False, event_ticket_id=False, **kwargs):
         lines = super()._cart_find_product_line(
@@ -94,6 +112,20 @@ class SaleOrder(models.Model):
 
         return values
 
+    def _cart_update_line_quantity(self, line_id, quantity, **kwargs):
+        """ Override of `website_sale` to prevent removing or lowering a line sold with an event
+        ticket on its own: the attendees of the ticket would keep what it sells for free. """
+        order_line = self.order_line.filtered(lambda sol: sol.id == line_id)
+        if order_line._is_sold_with_event_ticket() and quantity < order_line.product_uom_qty:
+            return {
+                'warning': _(
+                    "%(product)s is sold with the %(ticket)s ticket: remove the ticket to remove it.",
+                    product=order_line.name_short,
+                    ticket=order_line.linked_line_id.name_short,
+                ),
+            }
+        return super()._cart_update_line_quantity(line_id, quantity, **kwargs)
+
     def _cart_update_order_line(self, order_line, quantity, **kwargs):
         old_qty = order_line.product_uom_qty
 
@@ -117,6 +149,20 @@ class SaleOrder(models.Model):
                 order='create_date asc',
             )
             attendees.action_cancel()
+
+            # Lower the lines sold with the ticket like the registration form added them: the
+            # additional products of the ticket, and the products of the answers selected by
+            # the cancelled attendees
+            count_per_product = Counter(dict.fromkeys(updated_line.event_ticket_id.additional_product_ids, diff))
+            event_answers = updated_line.event_id.sudo().question_ids.answer_ids.filtered('product_id')
+            count_per_product.update(
+                answer.value_answer_id.product_id
+                for answer in attendees.sudo().registration_answer_ids
+                if answer.value_answer_id in event_answers
+            )
+            for linked_line in updated_line.linked_line_ids:
+                if count := count_per_product.get(linked_line.product_id):
+                    self._cart_update_order_line(linked_line, linked_line.product_uom_qty - count)
 
         return updated_line
 
@@ -166,6 +212,19 @@ class SaleOrder(models.Model):
                 self._add_blocking_alert(str(exc))
                 # Displayed in a little sign next to the order line.
                 registrations.sale_order_line_id._add_warning_alert(str(exc))
+                ready = False
+
+            # Check that the answers selected by the attendees are still available.
+            count_per_answer = dict(self.env['event.registration.answer'].sudo()._read_group(
+                [('registration_id', 'in', registrations.ids), ('value_answer_id', '!=', False)],
+                ['value_answer_id'], ['__count']
+            ))
+            try:
+                self.env['event.question.answer'].sudo().union(*count_per_answer)._verify_quantities_availability(
+                    event, count_per_answer
+                )
+            except ValidationError as exc:
+                self._add_blocking_alert(str(exc))
                 ready = False
 
         return ready
