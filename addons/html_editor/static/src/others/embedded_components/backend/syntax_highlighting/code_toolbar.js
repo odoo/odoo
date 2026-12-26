@@ -22,8 +22,15 @@ export const LANGUAGES = {
     diff: "Diff",
 };
 
+/**
+ * Copying the code only uses the clipboard, so it stays available offline.
+ */
+class CodeCopyButton extends CopyButton {
+    static template = "html_editor.CodeCopyButton";
+}
+
 export class CodeToolbar extends Component {
-    static components = { Dropdown, DropdownItem, CopyButton };
+    static components = { Dropdown, DropdownItem, CodeCopyButton };
     static template = "html_editor.CodeToolbar";
 
     props = useProps({
