@@ -1,9 +1,14 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import date, timedelta
+
+from freezegun import freeze_time
+from lxml import html
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.fields import Domain
 from odoo.http import request
-from odoo.tests.common import TransactionCase, new_test_user, tagged
+from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
 from odoo.addons.base.tests.common import HttpCaseWithUserPortal
 from odoo.addons.http_routing.tests.common import MockRequest
@@ -115,6 +120,7 @@ class TestWebsiteForm(TransactionCase):
                 test_cr.commit()
                 return res
             WebsiteFormController.insert_record = dummy_insert_record
+            WebsiteFormController._verify_website_form = lambda model_name, values: None
             request.params = {
                 'model_name': 'res.partner',
                 'name': 'test partner',
@@ -229,3 +235,187 @@ class TestWebsiteForm(TransactionCase):
         )
         self.assertIn("website_color", authorized_fields)
         self.assertEqual(authorized_fields["website_color"]["_property"]["field"], "properties")
+
+
+@tagged('post_install', '-at_install')
+class TestWebsiteFormSignature(HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.ref('base.model_res_partner').website_form_access = True
+        cls.env['ir.model.fields'].formbuilder_whitelist('res.partner', ['name', 'function', 'ref', 'street', 'city', 'zip', 'website', 'email'])
+        cls.belgium, cls.singapore = cls.env.ref('base.be'), cls.env.ref('base.sg')
+        cls.brussels = cls.env.ref('base.state_be_11')
+        view = cls.env['ir.ui.view'].create({
+            'name': 'Form',
+            'type': 'qweb',
+            'arch': """
+                <t t-call="website.layout">
+                    <span data-for="test_form" t-att-data-values="{'function': 'Manager'}"/>
+                    <!-- Visible until 2100-01-01 -->
+                    <section data-visibility="conditional" data-visibility-until="4102444800">
+                        <form id="test_form" action="/website/form/" data-model_name="res.partner">
+                            <input class="s_website_form_input" name="name" required="1"/>
+                            <select class="s_website_form_input" name="Department">
+                                <option value="Sales"/>
+                                <option>Support</option>
+                            </select>
+                            <select class="s_website_form_input" name="Country">
+                                <option value=""/>
+                            </select>
+                            <select class="s_website_form_input" name="country_id">
+                                <option value=""/>
+                                <option value="%(belgium)s">Belgium</option>
+                                <option value="%(singapore)s">Singapore</option>
+                            </select>
+                            <!-- Disabled by its script when it has no state of the selected country -->
+                            <select class="s_website_form_input" name="state_id" required="1" data-link-state-to-country="true">
+                                <option value=""/>
+                                <option value="%(brussels)s" data-country-id="%(belgium)s">Brussels</option>
+                            </select>
+                            <div class="s_website_form_field s_website_form_custom" data-type="one2many">
+                                <input type="checkbox" class="s_website_form_input" name="Topics" value="Price, quote"/>
+                                <input type="checkbox" class="s_website_form_input" name="Topics" value="Delivery"/>
+                            </div>
+                            <div class="s_website_form_field" data-visibility-dependency="Department"
+                                data-visibility-comparator="selected" data-visibility-condition="Support">
+                                <input class="s_website_form_input" name="street"/>
+                            </div>
+                            <div class="s_website_form_field" data-visibility-dependency="Topics"
+                                data-visibility-comparator="contains" data-visibility-condition='["Price, quote"]'>
+                                <input class="s_website_form_input" name="city"/>
+                            </div>
+                            <div class="s_website_form_field" data-visibility-dependency="name" data-visibility-comparator="contains">
+                                <input class="s_website_form_input" name="zip"/>
+                            </div>
+                            <div class="s_website_form_field s_website_form_field_hidden">
+                                <input class="s_website_form_input" name="website" value="https://www.odoo.com"/>
+                            </div>
+                            <input type="hidden" class="s_website_form_input" name="function"/>
+                            <input type="hidden" class="s_website_form_input" name="ref" value="WEB"/>
+                            <div class="s_website_form_field" data-requirement-comparator="substring"
+                                data-requirement-condition='[{"requirement_text": "Odoo"}]'>
+                                <textarea class="s_website_form_input" name="Message" minlength="5" maxlength="10"/>
+                            </div>
+                            <input type="email" class="s_website_form_input" name="email"/>
+                            <div class="s_website_form_field" data-requirement-comparator="greater" data-requirement-condition="17">
+                                <input type="number" class="s_website_form_input" name="Age" step="1"/>
+                            </div>
+                            <div class="s_website_form_field" data-requirement-comparator="after" data-requirement-condition="today">
+                                <input class="s_website_form_input" name="Date"/>
+                            </div>
+                            <div class="s_website_form_field s_website_form_custom s_website_form_field_hidden">
+                                <div class="s_website_form_date">
+                                    <input class="s_website_form_input" name="Birthday" value="1700000000"/>
+                                </div>
+                            </div>
+                            <div class="s_website_form_field s_website_form_custom s_website_form_field_hidden" data-type="one2many">
+                                <input type="checkbox" class="s_website_form_input" name="Tags" value="Red, blue" checked="checked"/>
+                                <input type="checkbox" class="s_website_form_input" name="Tags" value="Green"/>
+                            </div>
+                            <div class="s_website_form_field s_website_form_custom s_website_form_field_hidden">
+                                <input type="tel" class="s_website_form_input" name="Fax"/>
+                            </div>
+                            <input type="file" class="s_website_form_input" name="Photo [image]"/>
+                        </form>
+                    </section>
+                </t>
+            """ % {'belgium': cls.belgium.id, 'singapore': cls.singapore.id, 'brussels': cls.brussels.id},
+        })
+        cls.env['website.page'].create({'url': '/test-form-signature', 'view_id': view.id, 'is_published': True})
+
+    def setUp(self):
+        super().setUp()
+        page = html.fromstring(self.url_open('/test-form-signature').content)
+        self.signature = page.xpath('//form[@id="test_form"]/input[@name="website_form_signature"]/@value')[0]
+
+    def submit(self, values, model_name='res.partner', files=None):
+        # The values of the hidden inputs, as submitted by the browsers.
+        hidden_values = {'function': 'Manager', 'ref': 'WEB', 'website': 'https://www.odoo.com', 'Tags': 'Red\\, blue'}
+        return self.url_open(f'/website/form/{model_name}', data={
+            'website_form_signature': self.signature, **hidden_values, **values,
+        }, files=files).json()
+
+    def test_submit_signed_form(self):
+        result = self.submit({
+            'name': 'Demo',
+            'Department': 'Sales',
+            'Topics': 'Price\\, quote,Delivery',  # escaped by form.js
+            'Country': 'Belgium',  # an option loaded in the browser
+            'country_id': str(self.singapore.id),  # without state
+            'city': 'Brussels',
+            'zip': '1000',  # visible, as its rule has no condition
+            'Message': 'Odoo\r\nrocks',  # 10 characters, as counted by the browsers
+            'email': "o'brien@example.com",
+            'Age': '18',
+            'Date': (date.today() + timedelta(days=2)).strftime('%m/%d/%Y'),
+            'Birthday': '01/01/2000',  # formatted by the browser, so replaced
+            'Fax': '+32',  # the phone code of the visitor
+        }, files={'Photo [image][0][0]': ('photo.png', b'photo', 'image/png')})
+        partner = self.env['res.partner'].browse(result['id'])
+        self.assertRecordValues(partner, [{
+            'name': 'Demo',
+            'street': False,
+            'city': 'Brussels',
+            'zip': '1000',
+            'function': 'Manager',
+            'ref': 'WEB',
+            'website': 'https://www.odoo.com',
+            'email': "o'brien@example.com",
+        }])
+        body = ''.join(partner.message_ids.mapped('body'))
+        # The default date of the hidden field, as displayed by its date picker.
+        self.assertIn('Birthday : 11/14/2023', body)
+        self.assertIn('Topics : Price, quote,Delivery', body)
+        self.assertIn('Tags : Red, blue', body)
+        self.assertNotIn('Fax', body)
+        result = self.submit({'name': 'Demo', 'Department': 'Support', 'street': 'Street', 'state_id': str(self.brussels.id)})
+        self.assertRecordValues(self.env['res.partner'].browse(result['id']), [{'street': 'Street'}])
+
+    def test_submit_forged_form(self):
+        # Check form submission without signature.
+        self.assertIn('error', self.url_open('/website/form/res.partner', data={'name': 'Forged'}).json())
+        self.assertIn('error', self.submit({'name': 'Forged'}, model_name='mail.mail'))
+        for values in [
+            {'website_form_signature': 'forged'},  # not signed by the server
+            {'phone': '+32 123'},  # not an input of the form
+            {'Department': 'Admin'},  # not an option of the input
+            {'Department': 'Sales,Support'},  # several options of a single choice
+            {'Topics': 'Delivery,Admin'},  # not an option of the input
+            {'Topics': 'Price, quote'},  # not escaped, so two options
+            {'name': ''},  # required
+            {'country_id': ''},  # the state of any country is required
+            {'country_id': str(self.belgium.id)},  # the state of the country is required
+            {'Message': 'Hello you'},  # requirement
+            {'Message': 'Odoo'},  # min length
+            {'Message': 'Odoo rocks!'},  # max length
+            {'email': 'forged'},  # not an email
+            {'Age': '17'},  # requirement
+            {'Age': 'eighteen'},  # not a number
+            {'Age': '18.5'},  # step
+            {'Date': (date.today() - timedelta(days=2)).strftime('%m/%d/%Y')},  # requirement
+            {'Photo [image]': 'forged'},  # not a file
+            {'street': 'Street'},  # hidden by its visibility rule
+            {'city': 'Brussels'},  # hidden by its visibility rule
+            {'function': 'Forged'},  # hidden
+            {'ref': None},  # hidden, so always submitted
+            {'website': 'https://forged.com'},  # hidden
+            {'Tags': 'Green'},  # hidden
+            {'Fax': '+32 123'},  # hidden, so only its phone code can be filled
+        ]:
+            with self.subTest(values=values):
+                self.assertIn('error', self.submit({'name': 'Forged', 'country_id': str(self.singapore.id), **values}))
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'Forged')]))
+
+    @freeze_time('2100-01-01')
+    def test_submit_expired_form(self):
+        # The form is not visible anymore, so its signature has expired.
+        self.assertIn('error', self.submit({'name': 'Expired', 'country_id': str(self.singapore.id)}))
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'Expired')]))
+
+    def test_submit_form_of_other_website(self):
+        # The form is signed on default website, then submitted on another one.
+        self.env['website'].create({'name': 'Other Website', 'domain': self.base_url()})
+        self.assertIn('error', self.submit({'name': 'Demo', 'country_id': str(self.singapore.id)}))
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'Demo')]))
