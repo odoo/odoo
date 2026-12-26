@@ -108,6 +108,15 @@
         <field name="model">hr.work.entry.type</field>
         <field name="inherit_id" ref="hr_work_entry.hr_work_entry_type_view_tree"/>
         <field name="arch" type="xml">
+            <list position="attributes">
+                <!-- the handle widget would sort by sequence only -->
+                <attribute name="default_order">is_favorite desc, sequence</attribute>
+            </list>
+            <field name="sequence" position="before">
+                <!-- Duplicated field: only the Time Off administrators can mark the favorites -->
+                <field name="is_favorite" widget="boolean_favorite" nolabel="1" groups="hr_holidays.group_hr_holidays_manager"/>
+                <field name="is_favorite" widget="boolean_favorite" nolabel="1" groups="!hr_holidays.group_hr_holidays_manager" readonly="1"/>
+            </field>
              <field name="count_as" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </field>
@@ -120,6 +129,21 @@
                 <field name="employee_requests" optional="hide"/>
                 <field name="allocation_validation_type" string="Allocation Approval" optional="hide" invisible="not (requires_allocation and employee_requests)"/>
             </field>
+        </field>
+    </record>
+
+    <record id="hr_work_entry_type_view_search" model="ir.ui.view">
+        <field name="name">hr.work.entry.type.view.search.inherit.hr_holidays</field>
+        <field name="model">hr.work.entry.type</field>
+        <field name="inherit_id" ref="hr_work_entry.hr_work_entry_type_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="working_time" position="before">
+                <filter name="favorite" string="Favorites" domain="[('is_favorite', '=', True)]"/>
+                <separator/>
+            </filter>
+            <filter name="group_country" position="before">
+                <filter name="group_favorite" string="Favorite" context="{'group_by': 'is_favorite'}"/>
+            </filter>
         </field>
     </record>
 
