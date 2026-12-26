@@ -9,6 +9,7 @@ from odoo.tools import str2bool
 from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES, PEPPOL_LIST
 from odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user import AccountEdiProxyError
 from odoo.addons.account_peppol.exceptions import get_peppol_error_message
+from odoo.addons.base.models.ir_attachment import SKIP_ATTACHMENT_INDEX
 
 _logger = logging.getLogger(__name__)
 
@@ -342,9 +343,15 @@ class AccountMoveSend(models.AbstractModel):
                         for attachment in attachments_linked
                     ] + base_attachments
 
-                    new_message = invoice.with_context(no_document=True).message_post(
+                    # Keep the embedded invoice PDF's Base64 out of the attachment index.
+                    xml_values = invoice_data.get('ubl_cii_xml_attachment_values')
+                    xml_checksum = self.env['ir.attachment']._compute_checksum(xml_values['raw']) if xml_values else None
+                    new_message = invoice.with_context(
+                        no_document=True,
+                        attachments_skip_index=(SKIP_ATTACHMENT_INDEX, xml_checksum),
+                    ).message_post(
                         body=attachments_linked_message,
-                        attachments=attachments_embedded
+                        attachments=attachments_embedded,
                     )
 
                     if new_message.attachment_ids.ids:
