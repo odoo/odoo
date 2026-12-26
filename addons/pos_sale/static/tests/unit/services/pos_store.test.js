@@ -106,6 +106,32 @@ describe("onClickSaleOrder", () => {
         expect(currentOrder.lines[3].prices.total_excluded).toBe(150);
     });
 
+    test("settle ignores a down payment line of zero", async () => {
+        const store = await setupPosEnv();
+        const order = await getFilledOrder(store);
+        await mountWithCleanup(ProductScreen, { props: { orderUuid: order.uuid } });
+
+        const promiseResult = store.onClickSaleOrder(4);
+        const button = ".modal-body button:contains('Settle the order')";
+        await waitFor(button);
+        await click(button);
+        await promiseResult;
+
+        const currentOrder = store.getOrder();
+        expect(currentOrder.lines.length).toBe(5);
+
+        expect(currentOrder.lines[2].product_id.id).toBe(5);
+        expect(currentOrder.lines[2].qty).toBe(5);
+        expect(currentOrder.lines[2].price_unit).toBe(100);
+
+        expect(currentOrder.lines[3].product_id.id).toBe(6);
+        expect(currentOrder.lines[3].qty).toBe(3);
+        expect(currentOrder.lines[3].price_unit).toBe(50);
+
+        expect(currentOrder.lines[4].product_id.id).toBe(105);
+        expect(currentOrder.lines[4].price_unit).toBe(100);
+    });
+
     test("dpPercentage → calls downPaymentSO", async () => {
         const store = await setupPosEnv();
         const order = await getFilledOrder(store);
