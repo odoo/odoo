@@ -15,6 +15,9 @@ from odoo.tools import str2bool
 
 _logger = logging.getLogger(__name__)
 
+# The import runs while a visitor waits for the booking confirmation
+IMPORT_TIMEOUT = 5
+
 
 class User(models.Model):
     _inherit = 'res.users'
@@ -113,6 +116,29 @@ class User(models.Model):
         self.sudo().microsoft_last_sync_date = fields.datetime.now()
 
         return bool(events | synced_events) or bool(recurrences | synced_recurrences)
+
+    def _import_external_calendar_events(self, start, stop):
+        super()._import_external_calendar_events(start, stop)
+        if not self._microsoft_calendar_authenticated() or self._get_microsoft_sync_status() != "sync_active":
+            return
+        # Run as the user, like the synchronization cron
+        user = self.with_user(self).sudo()
+        calendar_service = user.env["calendar.event"]._get_microsoft_service()
+        try:
+            # Refreshing a revoked token rolls back and commits the transaction, keep it out of the savepoint
+            with microsoft_calendar_token(user) as token:
+                events = calendar_service.get_events_in_range(start, stop, token=token, timeout=IMPORT_TIMEOUT)
+            with self.env.cr.savepoint():
+                if events:
+                    user.env['calendar.event']._sync_microsoft2odoo(events)
+        except Exception:  # noqa: BLE001
+            # Whatever fails, the caller goes on with Odoo's events and the cron synchronizes later
+            _logger.warning("Calendar Synchro - could not import the Outlook events of user %s", self.id, exc_info=True)
+            return
+        # Only the range was imported: when it holds events, Outlook may hold other changes too,
+        # which the synchronization brings now rather than at its next run
+        if events:
+            self.env.ref('microsoft_calendar.ir_cron_sync_all_cals').sudo()._trigger()
 
     @api.model
     def _sync_all_microsoft_calendar(self):

@@ -151,6 +151,35 @@ class MicrosoftCalendarService():
         return events, next_sync_token
 
     @requires_auth_token
+    def get_events_in_range(self, start, stop, token=None, timeout=TIMEOUT):
+        """
+        Events overlapping [start, stop[, as get_events returns them: a recurrence comes as its serie
+        master and all its occurrences, not only the ones of the range.
+        See: https://learn.microsoft.com/en-us/graph/api/user-list-calendarview?view=graph-rest-1.0
+
+        :param datetime start: naive UTC datetime
+        :param datetime stop: naive UTC datetime
+        """
+        params = {
+            'startDateTime': start.isoformat() + 'Z',
+            'endDateTime': stop.isoformat() + 'Z',
+        }
+        range_events, _dummy = self._get_events_from_paginated_url("/v1.0/me/calendarView", token=token, params=params, timeout=timeout)
+        events = MicrosoftEvent([event for event in range_events if not event.get('seriesMasterId')])
+        headers = {
+            'Content-type': 'application/json',
+            'Authorization': 'Bearer %s' % token,
+            'Prefer': 'outlook.body-content-type="html"',
+        }
+        for serie_master_id in {event['seriesMasterId'] for event in range_events if event.get('seriesMasterId')}:
+            _dummy, serie_master, _dummy = self.microsoft_service._do_request(
+                f"/v1.0/me/events/{serie_master_id}", {}, headers, method='GET', timeout=timeout
+            )
+            events |= MicrosoftEvent([serie_master])
+            events |= self._get_occurrence_details(serie_master_id, token=token, timeout=timeout)
+        return events
+
+    @requires_auth_token
     def insert(self, values, token=None, timeout=TIMEOUT):
         url = "/v1.0/me/calendar/events"
         headers = {'Content-type': 'application/json', 'Authorization': 'Bearer %s' % token}
