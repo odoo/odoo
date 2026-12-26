@@ -195,7 +195,7 @@ class IrUiMenu(models.Model):
         return []
 
     @api.model
-    @api.ormcache('self.env.uid', 'self.env.lang')
+    @api.ormcache('self.env.uid', 'self.env.apikey_id', 'self.env.lang')
     def load_menus_root(self):
         fields = ['name', 'sequence', 'parent_id', 'action', 'web_icon_data']
         menu_roots = self.get_user_roots()
@@ -216,7 +216,7 @@ class IrUiMenu(models.Model):
         return menu_root
 
     @api.model
-    @api.ormcache('self.env.uid', 'debug', 'self.env.lang')
+    @api.ormcache('self.env.uid', 'self.env.apikey_id', 'debug', 'self.env.lang')
     def load_menus(self, debug):
         blacklisted_menu_ids = self._load_menus_blacklist()
         visible_menus = self.search_fetch(
