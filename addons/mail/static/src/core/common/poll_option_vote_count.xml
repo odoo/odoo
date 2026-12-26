@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.PollOptionVoteCount">
+        <a href="#" class="o-mail-PollOption-votes me-2 smaller text-decoration-underline link-underline link-underline-opacity-0 link-underline-opacity-100-hover" t-ref="this.linkRef" t-on-click="() => this.props.onClick()" t-out="this.props.option.poll_id.voteCountText(this.props.option.number_of_votes)"/>
+    </t>
+</templates>

@@ -11,7 +11,7 @@
                     <button class="btn-close p-3" t-on-click="this.props.close" title="Close" aria-label="Close" tabindex="-1" data-available-offline=""/>
                 </div>
             </t>
-            <Tabs initialTabId="this.props.poll.option_ids[0]?.id" direction="this.store.useMobileView ? 'h' : 'v'">
+            <Tabs initialTabId="this.props.initialOptionId ?? this.props.poll.option_ids[0]?.id" direction="this.store.useMobileView ? 'h' : 'v'">
                 <Tab t-foreach="this.props.poll.option_ids" t-as="option" t-key="option.id" id="option.id" onBecameVisible="() => this.onTabPanelVisible(option)">
                     <t t-set-slot="header">
                         <div class="d-flex align-items-center gap-1 w-100 min-w-0 px-2 py-1">
@@ -23,7 +23,7 @@
                         </div>
                     </t>
                     <div t-foreach="option.vote_ids" t-as="vote" t-key="vote.id" class="d-flex p-1 align-items-center" t-att-class="{'o-isDeviceSmall': this.ui.isSmall()}">
-                        <t t-set="persona" t-value="vote.user_id?.partner_id or vote.guest_id"/>
+                        <t t-set="persona" t-value="vote.persona"/>
                         <img class="rounded o-mail-PollVotesPanel-avatar o_avatar" t-att-src="persona.avatarUrl"/>
                         <span class="mx-2 text-truncate fs-6" t-out="this.props.poll.start_message_id.getPersonaName(persona)"/>
                     </div>

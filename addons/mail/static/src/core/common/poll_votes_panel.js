@@ -17,6 +17,7 @@ export class PollVotesPanel extends Component {
         this.store = useService("mail.store");
         this.props = useProps({
             close: t.function([]).optional(),
+            initialOptionId: t.number().optional(),
             poll: t.instanceOf(this.store["mail.poll"]),
         });
         this.ui = usePlugin(UIPlugin);
@@ -25,8 +26,9 @@ export class PollVotesPanel extends Component {
     }
 
     /** @param {import("models").MailPollOptionModel} option */
-    onTabPanelVisible(option) {
-        option.fetchPollVotesCached.fetch();
+    async onTabPanelVisible(option) {
+        // awaited to report a failure: the vote count ignores it when only hovered
+        await option.fetchPollVotesCached.fetch();
     }
 
     get contentClass() {
