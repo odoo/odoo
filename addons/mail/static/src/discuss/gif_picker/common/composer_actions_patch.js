@@ -1,6 +1,7 @@
 import {
     registerComposerAction,
     pickerOnClick,
+    pickerOnClose,
     pickerSetup,
 } from "@mail/core/common/composer_actions";
 import { markup, toRaw } from "@odoo/owl";
@@ -37,7 +38,7 @@ registerComposerAction("add-gif", {
                             }
                         );
                     },
-                    onClose: () => owner.setActivePicker(null),
+                    onClose: () => pickerOnClose(owner),
                 },
                 { arrow: false }
             )
