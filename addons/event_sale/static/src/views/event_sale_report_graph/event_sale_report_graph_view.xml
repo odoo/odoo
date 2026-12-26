@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_sale.EventSaleReportGraphView.Buttons" t-inherit="web.GraphView.Buttons" t-inherit-mode="primary">
+        <!-- Revenues are aggregated per period: a line chart is not meaningful -->
+        <xpath expr="//button[@data-mode='line']" position="replace"/>
+    </t>
+
+</templates>

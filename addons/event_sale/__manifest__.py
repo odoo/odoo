@@ -39,6 +39,11 @@ this event.
     'assets': {
         'web.assets_backend': [
             'event_sale/static/src/**/*',
+            # extends the graph view, which is only defined in the lazy-loaded bundle
+            ('remove', 'event_sale/static/src/views/event_sale_report_graph/**'),
+        ],
+        'web.assets_backend_lazy': [
+            'event_sale/static/src/views/event_sale_report_graph/**',
         ],
         'web.assets_tests': [
             'event_sale/static/tests/tours/**/*',
