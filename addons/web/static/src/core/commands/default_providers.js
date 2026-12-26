@@ -5,9 +5,9 @@ import { registry } from "@web/core/registry";
 import { capitalize } from "@web/core/utils/strings";
 import { getVisibleElements } from "@web/core/utils/ui";
 import { DefaultCommandItem } from "./command_palette";
+import { commandRegistry } from "./command_registry";
 
 import { Component, t, useProps, usePlugin } from "@odoo/owl";
-import { useService } from "@web/core/utils/hooks";
 import { HotkeyPlugin } from "@web/core/hotkeys/hotkey_plugin";
 
 const commandSetupRegistry = registry.category("command_setup");
@@ -46,32 +46,37 @@ const commandCategoryRegistry = registry.category("command_categories");
 const commandProviderRegistry = registry.category("command_provider");
 commandProviderRegistry.add("command", {
     provide(options) {
-        const commandService = useService("command");
-        const commands = commandService
-            .getCommands(options.activeElement)
-            .map((cmd) => {
-                cmd.category = commandCategoryRegistry.contains(cmd.category)
-                    ? cmd.category
-                    : "default";
-                return cmd;
-            })
-            .filter((command) => command.isAvailable === undefined || command.isAvailable());
-        // Filter out same category dupplicate commands
-        const uniqueCommands = commands.filter(
-            (obj, index) =>
-                index ===
-                commands.findIndex((o) => obj.name === o.name && obj.category === o.category)
-        );
-        return uniqueCommands.map((command) => ({
+        const commands = commandRegistry
+            .items()
+            .filter(
+                (command) =>
+                    (command.activeElement === options.activeElement || command.global) &&
+                    (command.isAvailable === undefined || command.isAvailable())
+            );
+        const identifiersByName = Object.create(null);
+        for (const { name, identifier } of commands) {
+            (identifiersByName[name] ||= new Set()).add(identifier);
+        }
+        const items = commands.map((command) => ({
             Component: command.hotkey ? HotkeyCommandItem : DefaultCommandItem,
             action: command.action,
-            category: command.category,
-            name: command.name,
+            category: commandCategoryRegistry.contains(command.category)
+                ? command.category
+                : "default",
+            name:
+                command.identifier && identifiersByName[command.name].size > 1
+                    ? `${command.name} (${command.identifier})`
+                    : command.name,
             props: {
                 hotkey: command.hotkey,
                 hotkeyOptions: command.hotkeyOptions,
             },
         }));
+        // Filter out same category dupplicate commands
+        return items.filter(
+            (obj, index) =>
+                index === items.findIndex((o) => obj.name === o.name && obj.category === o.category)
+        );
     },
 });
 
