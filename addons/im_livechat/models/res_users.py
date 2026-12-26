@@ -163,8 +163,13 @@ class ResUsers(models.Model):
 
     def _join_livechat_sessions_from_guest(self, guest):
         self.ensure_one()
-        # using guest env to find livechat channels the guest has access to
-        guest_access_env = self.env(user=self.env.ref("base.public_user"))
+        # using guest env to find livechat channels the guest has access to;
+        # drop allowed_company_ids: the login request context (e.g. the website
+        # company) may hold companies the public user has no access to
+        guest_access_env = self.env(
+            user=self.env.ref("base.public_user"),
+            context=dict(self.env.context, allowed_company_ids=[]),
+        )
         guest_members = guest_access_env["discuss.channel.member"].search_fetch(
             [
                 ("channel_id.channel_type", "=", "livechat"),
