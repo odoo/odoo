@@ -2500,6 +2500,17 @@ class TestPointOfSaleFlow(CommonPosTest):
         session.set_opening_control(0, None)
         self.assertEqual(int(session.name.split('/')[1]), int(current_session_name.split('/')[1]) + 1)
 
+    def test_session_notes_label(self):
+        """ The note of the closing is not posted as the one of the opening. """
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        session.set_opening_control(100, 'opening count')
+        session.post_closing_cash_details(100)
+        session.update_closing_control_state_session('closing count')
+        bodies = [str(message.body) for message in session.message_ids]
+        self.assertTrue(any('Opening control message: opening count' in body for body in bodies))
+        self.assertTrue(any('Closing control message: closing count' in body for body in bodies))
+
     def test_open_ui_missing_country(self):
         """ Test that a POS can not be opened if it has no country """
         self.pos_config_usd.company_id.account_fiscal_country_id = False
