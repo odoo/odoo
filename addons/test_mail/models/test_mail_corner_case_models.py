@@ -70,6 +70,18 @@ class MailTestFieldType(models.Model):
         return ['customer_id']
 
 
+class MailTestPartnerNameClash(models.Model):
+    """ A chatter model carrying a field named like the customer fields that
+    '_mail_get_partner_fields' looks up by name, but pointing at another
+    model. """
+    _description = 'Chatter Model With a Clashing Field Name'
+    _name = 'mail.test.partner.name.clash'
+    _inherit = ['mail.thread']
+
+    name = fields.Char()
+    partner_ids = fields.Many2many('mail.test.simple', string='Not Partners')
+
+
 class MailTestLang(models.Model):
     """ A simple chatter model with lang-based capabilities, allowing to
     test translations. """
