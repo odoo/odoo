@@ -1,0 +1,28 @@
+{
+  "scope": "Two physical PostgreSQL connections submitting different vessels and policies for one beneficiary",
+  "database": "mg_mms_sp02_dev_test",
+  "fixture_token": "89dc0f5065",
+  "passed": true,
+  "fixture_company_id": 31,
+  "different_vessels_and_policy_rows": true,
+  "backend_pids": [
+    8246,
+    8249
+  ],
+  "concurrent_submission_blocked_on_shared_company": true,
+  "source_amounts": [
+    100.0,
+    100.0
+  ],
+  "effective_amounts": [
+    100.0,
+    200.0
+  ],
+  "independent_retry_selected_high_policy": true,
+  "cleanup": {
+    "fixture_company_archived": 31,
+    "users_archived": true,
+    "approval_and_audit_history_preserved": true,
+    "voyages_cancelled": true
+  }
+}

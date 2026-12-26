@@ -1,0 +1,86 @@
+2026-12-04 17:49:20,607 18581 INFO ? odoo: Odoo version 19.0
+2026-12-04 17:49:20,607 18581 INFO ? odoo: addons paths: _NamespacePath(['/workspace/odoo1/odoo/addons', '/workspace/eid-data/addons/19.0', '/workspace/odoo1', '/workspace/odoo1/addons'])
+2026-12-04 17:49:20,608 18581 INFO ? odoo: database: eid@/workspace/eid-pgdata:default
+2026-12-04 17:49:20,829 18581 WARNING ? py.warnings: /workspace/eid-venv/lib/python3.12/site-packages/PyPDF2/__init__.py:21: DeprecationWarning: PyPDF2 is deprecated. Please move to the pypdf library instead.
+  File "/workspace/odoo1/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo1/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/workspace/odoo1/odoo/cli/server.py", line 127, in run
+    main(args)
+  File "/workspace/odoo1/odoo/cli/server.py", line 118, in main
+    rc = server.start(preload=config['db_name'], stop=stop)
+  File "/workspace/odoo1/odoo/service/server.py", line 1627, in start
+    load_server_wide_modules()
+  File "/workspace/odoo1/odoo/service/server.py", line 1522, in load_server_wide_modules
+    load_openerp_module(m)
+  File "/workspace/odoo1/odoo/modules/module.py", line 506, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/odoo1/odoo/addons/base/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/odoo1/odoo/addons/base/models/__init__.py", line 12, in <module>
+    from . import ir_actions_report
+  File "/workspace/odoo1/odoo/addons/base/models/ir_actions_report.py", line 33, in <module>
+    from odoo.tools.pdf import PdfFileReader, PdfFileWriter, PdfReadError
+  File "/workspace/odoo1/odoo/tools/pdf/__init__.py", line 33, in <module>
+    import PyPDF2.filters  # needed after PyPDF2 2.0.0 and before 2.11.0
+  File "/workspace/eid-venv/lib/python3.12/site-packages/PyPDF2/__init__.py", line 21, in <module>
+    warnings.warn(
+
+2026-12-04 17:49:21,162 18581 INFO ? odoo.service.server: HTTP service (werkzeug) running on localhost:8071
+2026-12-04 17:49:21,214 18581 INFO eid_odoo_sh_verify odoo.tests.common: Importing test framework
+2026-12-04 17:49:21,239 18581 INFO eid_odoo_sh_verify odoo.modules.loading: loading 1 modules...
+2026-12-04 17:49:21,245 18581 INFO eid_odoo_sh_verify odoo.modules.loading: 1 modules loaded in 0.01s, 0 queries (+0 extra)
+2026-12-04 17:49:21,278 18581 INFO eid_odoo_sh_verify odoo.modules.loading: updating modules list
+2026-12-04 17:49:21,280 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a
+2026-12-04 17:49:22,391 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['Enterprise Intelligence Command Center'] to user __system__ #1 via n/a
+2026-12-04 17:49:22,391 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['Enterprise Intelligence Command Center'] to user __system__ #1 via n/a
+2026-12-04 17:49:23,291 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a
+2026-12-04 17:49:23,315 18581 INFO eid_odoo_sh_verify odoo.modules.loading: loading 69 modules...
+2026-12-04 17:49:24,120 18581 INFO eid_odoo_sh_verify odoo.modules.loading: Loading module enterprise_intelligence_dashboard (67/69)
+2026-12-04 17:49:24,326 18581 INFO eid_odoo_sh_verify odoo.registry: module enterprise_intelligence_dashboard: creating or updating database tables
+2026-12-04 17:49:24,411 18581 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/security/groups.xml
+2026-12-04 17:49:24,481 18581 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/data/dashboards.xml
+2026-12-04 17:49:24,552 18581 INFO eid_odoo_sh_verify odoo.modules.loading: loading enterprise_intelligence_dashboard/views/menu.xml
+2026-12-04 17:49:24,594 18581 INFO eid_odoo_sh_verify odoo.modules.loading: Module enterprise_intelligence_dashboard loaded in 0.47s, 190 queries (+190 other)
+2026-12-04 17:49:24,599 18581 INFO eid_odoo_sh_verify odoo.modules.loading: 69 modules loaded in 1.28s, 190 queries (+190 extra)
+2026-12-04 17:49:25,502 18581 INFO eid_odoo_sh_verify odoo.modules.loading: Modules loaded.
+2026-12-04 17:49:25,518 18581 INFO eid_odoo_sh_verify odoo.registry: Registry changed, signaling through the database
+2026-12-04 17:49:25,520 18581 INFO eid_odoo_sh_verify odoo.registry: Registry loaded in 4.357s
+2026-12-04 17:49:25,520 18581 INFO eid_odoo_sh_verify odoo.service.server: Starting post tests
+2026-12-04 17:49:26,214 18581 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_executive_test> to <e.e@example.com>
+2026-12-04 17:49:26,357 18581 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_unauthorized_manager> to <e.e@example.com>
+2026-12-04 17:49:26,364 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_all_live_sources_scope_to_current_company ...
+2026-12-04 17:49:26,486 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_arabic_template_is_selected_at_request_time ...
+2026-12-04 17:49:26,532 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_confirmed_sales_reconcile_and_exclude_other_company ...
+2026-12-04 17:49:26,927 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_copied_eid_dashboard_preserves_identity_and_role_gate ...
+2026-12-04 17:49:27,097 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_dashboard_manager_cannot_clear_eid_identity_metadata ...
+2026-12-04 17:49:27,117 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_dynamic_markers_resolve_without_mutating_input ...
+2026-12-04 17:49:27,125 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_every_template_resolves_markers_and_has_no_sample_fallback ...
+2026-12-04 17:49:27,221 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_native_dashboard_remains_unchanged ...
+2026-12-04 17:49:27,292 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_share_cannot_be_reassigned_to_eid ...
+2026-12-04 17:49:27,312 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_foreign_share_regular_writes_and_serving_remain_native ...
+2026-12-04 17:49:27,333 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_legacy_eid_share_cannot_be_served ...
+2026-12-04 17:49:27,357 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_live_pivots_and_chart_queries_use_valid_native_fields ...
+2026-12-04 17:49:27,692 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_native_dashboard_manager_cannot_bypass_eid_role ...
+2026-12-04 17:49:27,722 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_public_snapshot_share_is_disabled ...
+2026-12-04 17:49:27,732 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_rejects_sample_fallback_configuration ...
+2026-12-04 17:49:27,742 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_rejects_unknown_or_companyless_sources ...
+2026-12-04 17:49:27,751 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_dashboard: Starting TestEnterpriseIntelligenceDashboard.test_scope_covers_pivots_lists_and_orm_charts ...
+2026-12-04 17:49:27,763 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_attachment: filestore gc 12 checked, 4 removed
+2026-12-04 17:49:27,981 18581 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_value_manager> to <e.e@example.com>
+2026-12-04 17:49:28,181 18581 INFO eid_odoo_sh_verify odoo.addons.auth_signup.models.res_users: Signup email sent for user <eid_value_operator> to <e.e@example.com>
+2026-12-04 17:49:28,246 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_allocations_reconcile_to_native_value_and_aggregate ...
+2026-12-04 17:49:28,290 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_stock_operator_cannot_read_or_aggregate_cost_allocations ...
+2026-12-04 17:49:28,313 18581 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 12, model: stock.quant, field: eid_available_value
+2026-12-04 17:49:28,330 18581 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 12, model: stock.quant, field: eid_available_value
+2026-12-04 17:49:28,333 18581 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 12, model: stock.quant, field: eid_reserved_value
+2026-12-04 17:49:28,336 18581 INFO eid_odoo_sh_verify odoo.models: Access Denied by ACLs for operation: read, uid: 12, model: stock.quant, field: eid_reserved_value
+2026-12-04 17:49:28,341 18581 INFO eid_odoo_sh_verify odoo.addons.enterprise_intelligence_dashboard.tests.test_stock_value: Starting TestAllocatedStockValue.test_zero_and_negative_quantities_preserve_native_policy ...
+2026-12-04 17:49:28,396 18581 INFO eid_odoo_sh_verify odoo.addons.base.models.ir_attachment: filestore gc 2 checked, 2 removed
+2026-12-04 17:49:28,399 18581 INFO eid_odoo_sh_verify odoo.service.server: 20 post-tests in 2.88s, 2187 queries
+2026-12-04 17:49:28,400 18581 INFO eid_odoo_sh_verify odoo.tests.stats: enterprise_intelligence_dashboard: 24 tests 2.87s 2187 queries
+2026-12-04 17:49:28,400 18581 INFO eid_odoo_sh_verify odoo.tests.result: 0 failed, 0 error(s) of 20 tests when loading database 'eid_odoo_sh_verify'
+2026-12-04 17:49:28,400 18581 INFO eid_odoo_sh_verify odoo.service.server: Initiating shutdown
+2026-12-04 17:49:28,400 18581 INFO eid_odoo_sh_verify odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown.
+2026-12-04 17:49:28,698 18581 INFO eid_odoo_sh_verify odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 1 connections

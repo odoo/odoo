@@ -1,0 +1,7 @@
+<odoo>
+    <record id="category_mg" model="ir.module.category"><field name="name">MG Logistics</field><field name="sequence">25</field></record>
+    <record id="privilege_mg" model="res.groups.privilege"><field name="name">MG Logistics</field><field name="category_id" ref="category_mg"/></record>
+    <record id="group_logistics_user" model="res.groups"><field name="name">Operations User</field><field name="privilege_id" ref="privilege_mg"/><field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/></record>
+    <record id="group_logistics_manager" model="res.groups"><field name="name">Operations Manager</field><field name="privilege_id" ref="privilege_mg"/><field name="implied_ids" eval="[Command.link(ref('group_logistics_user'))]"/></record>
+    <record id="group_logistics_auditor" model="res.groups"><field name="name">Audit Reader</field><field name="privilege_id" ref="privilege_mg"/><field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/></record>
+</odoo>

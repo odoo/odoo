@@ -1,0 +1,90 @@
+name: MG-MMS SP04 chartering and estimation validation
+
+'on':
+  pull_request:
+    paths:
+      - 'custom_addons/mg_chartering/**'
+      - 'custom_addons/mg_voyage_estimation/**'
+      - 'custom_addons/mg_vessel_management/**'
+      - 'custom_addons/mg_logistics_approval/**'
+      - 'custom_addons/mg_maritime_governance/**'
+      - 'custom_addons/mg_maritime_security/**'
+      - 'custom_addons/mg_maritime_audit/**'
+      - 'custom_addons/mg_maritime_suite/**'
+      - 'scripts/sp04_*'
+      - 'docs/sp04*'
+      - 'docs/12_SECURITY_MATRIX.md'
+      - 'docs/13_APPROVAL_MATRIX.md'
+      - 'docs/28_KNOWN_LIMITATIONS.md'
+      - '.github/workflows/mg-mms-sp04.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mg-mms-sp04-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  community-commercial:
+    name: Odoo19 chartering, estimation and legacy regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mg_test
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mg_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MG_DB_HOST: 127.0.0.1
+      MG_DB_PORT: '5432'
+      MG_DB_USER: mg_test
+      MG_DB_NAME: mg_mms_sp04_ci_test
+      PGPASSWORD: ephemeral-ci-password
+      MG_TEST_HTTP_PORT: '18102'
+      SP04_INCLUDE_LEGACY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install native test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev
+      - name: Prepare development Python runtime
+        run: python3 scripts/runtime_setup.py
+      - name: Clean installation, critical tests and upgrade
+        run: bash scripts/sp04_validate.sh
+      - name: Concurrent estimate scenario allocation
+        run: .venv/bin/python scripts/sp04_concurrency.py
+      - name: State target-platform acceptance boundary
+        run: |
+          echo 'This job verifies actual Community19 common-code chartering and estimation.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Enterprise/Odoo.sh, production data and owner UAT are not verified by this job.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg-mms-sp04-common-code-evidence
+          path: |
+            .runtime/sp04-environment.json
+            .runtime/sp04-static.json
+            .runtime/sp04-traceability.json
+            .runtime/sp04-plan.json
+            .runtime/sp04-validation.json
+            .runtime/sp04-install.log
+            .runtime/sp04-upgrade.log
+            .runtime/sp04-concurrency.json
+          retention-days: 14

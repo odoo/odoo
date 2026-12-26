@@ -1,0 +1,84 @@
+name: MG-MMS foundation validation
+
+'on':
+  pull_request:
+    paths:
+      - 'custom_addons/**'
+      - 'scripts/**'
+      - 'deployment/**'
+      - 'migration/**'
+      - 'docs/**'
+      - '.github/workflows/mg-mms.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mg-mms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  community-foundation:
+    name: Odoo 19 Community foundation and regression (not Enterprise certification)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mg_test
+          POSTGRES_PASSWORD: ephemeral-ci-password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mg_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MG_DB_HOST: 127.0.0.1
+      MG_DB_PORT: '5432'
+      MG_DB_USER: mg_test
+      MG_DB_NAME: mg_mms_ci_test
+      PGPASSWORD: ephemeral-ci-password
+      MG_TEST_HTTP_PORT: '18079'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check actual Odoo source series
+        run: python3 scripts/mms_assess.py
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libpq-dev libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev libssl-dev
+      - name: Create development Python environment
+        run: python3 scripts/runtime_setup.py
+      - name: Install, test and upgrade maritime foundation
+        run: bash scripts/mms_validate.sh
+      - name: Preserve committed legacy IDs across additive suite installation
+        run: .venv/bin/python scripts/mms_preservation.py
+      - name: Record Enterprise and Odoo.sh acceptance boundary
+        run: |
+          echo 'Enterprise/Odoo.sh acceptance: Blocked in this Community CI job.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Run the same addon tests on the licensed Odoo.sh development build before staging UAT.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mg-mms-community-verification
+          path: |
+            .runtime/mms-environment.json
+            .runtime/mms-static.json
+            .runtime/mms-traceability.json
+            .runtime/mms-validation.json
+            .runtime/mms-install.log
+            .runtime/mms-upgrade.log
+            .runtime/mms-preservation.json
+            .runtime/mms-preservation-legacy-install.log
+            .runtime/mms-preservation-suite-upgrade.log
+          retention-days: 14
