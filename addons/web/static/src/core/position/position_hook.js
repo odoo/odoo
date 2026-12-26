@@ -23,6 +23,28 @@ import { useEnv, useSubEnv } from "@web/owl2/utils";
 export const POSITION_BUS = Symbol("position-bus");
 
 /**
+ * Like `container.contains(node)`, but also looks through the shadow roots
+ * and the same-origin iframes between `container` and `node`.
+ *
+ * @param {Node} container
+ * @param {Node} [node]
+ * @returns {boolean}
+ */
+function containsComposed(container, node) {
+    while (node) {
+        if (container.contains(node)) {
+            return true;
+        }
+        const root = node.getRootNode();
+        node =
+            root.nodeType === Node.DOCUMENT_FRAGMENT_NODE
+                ? root.host
+                : root.defaultView?.frameElement;
+    }
+    return false;
+}
+
+/**
  * Makes sure that the `popper` element is always
  * placed at `position` from the `target` element.
  * If doing so the `popper` element is clipped off `container`,
@@ -99,40 +121,45 @@ export function usePosition(popperRef, getTarget, options = {}) {
                     // In case the scroll event occurs inside the popper, do not reposition
                     return;
                 }
-                if (!e.target.contains(getTarget())) {
+                if (!containsComposed(e.target, getTarget())) {
                     // the position target isn't inside the scrolled area, no need to reposition
                     return;
                 }
                 throttledUpdate();
             };
-            // Get the ownerDocument of the target, and the topmost document
-            // if the target is inside an iframe of same-origin
-            // (c.f. html_builder), to handle scroll events at these 2 levels.
-            const documents = [];
-            const targetDocument = getTarget()?.ownerDocument;
-            if (targetDocument) {
-                documents.push(targetDocument);
-                if (
-                    targetDocument.defaultView &&
-                    targetDocument.defaultView.top !== targetDocument.defaultView
-                ) {
-                    try {
-                        documents.push(targetDocument.defaultView.top.document);
-                    } catch {
-                        // Don't access the top document if it is not allowed.
-                        // (i.e. iframe origin or sandbox restriction)
-                    }
+            // Scroll events are not composed: from inside a shadow root, they
+            // never reach the document. So listen on every shadow root between
+            // the target and its document, on that document, and on the top
+            // document when the target is in a same-origin iframe
+            // (c.f. html_builder, livechat embed).
+            const listenRoots = new Set();
+            const target = getTarget();
+            if (target?.ownerDocument) {
+                listenRoots.add(target.ownerDocument);
+            }
+            let rootNode = target?.getRootNode();
+            while (rootNode?.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+                listenRoots.add(rootNode);
+                rootNode = rootNode.host.getRootNode();
+            }
+            const targetWindow = target?.ownerDocument?.defaultView;
+            if (targetWindow && targetWindow.top !== targetWindow) {
+                try {
+                    listenRoots.add(targetWindow.top.document);
+                } catch {
+                    // Don't access the top document if it is not allowed.
+                    // (i.e. iframe origin or sandbox restriction)
                 }
             }
-            for (const document of documents) {
-                document.addEventListener("scroll", scrollListener, { capture: true });
-                document.addEventListener("load", throttledUpdate, { capture: true });
+            for (const root of listenRoots) {
+                root.addEventListener("scroll", scrollListener, { capture: true });
+                root.addEventListener("load", throttledUpdate, { capture: true });
             }
             window.addEventListener("resize", throttledUpdate);
             stopListening = () => {
-                for (const document of documents) {
-                    document.removeEventListener("scroll", scrollListener, { capture: true });
-                    document.removeEventListener("load", throttledUpdate, { capture: true });
+                for (const root of listenRoots) {
+                    root.removeEventListener("scroll", scrollListener, { capture: true });
+                    root.removeEventListener("load", throttledUpdate, { capture: true });
                 }
                 window.removeEventListener("resize", throttledUpdate);
             };
