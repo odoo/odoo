@@ -18,15 +18,11 @@ class WebsiteSlidesSurvey(WebsiteProfile):
         if not values['show_certification_tab']:
             return values
 
-        domain = expression.AND([
-            [('survey_id.certification', '=', True)],
-            [('state', '=', 'done')],
-            expression.OR([
-                [('email', '=', values['user'].email)],
-                [('partner_id', '=', values['user'].partner_id.id)]
-            ]) if values['user'].email else \
-                [('partner_id', '=', values['user'].partner_id.id)]
-        ])
+        domain = [
+            ('survey_id.certification', '=', True),
+            ('state', '=', 'done'),
+            ('partner_id', '=', values['user'].partner_id.id),
+        ]
 
         if 'certification_search' in kwargs:
             values['active_tab'] = 'certification'
