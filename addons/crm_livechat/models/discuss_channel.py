@@ -52,10 +52,14 @@ class DiscussChannel(models.Model):
         :param key: operator input in chat ('/lead Lead about Product')
         """
         utm_source = self.env.ref('crm_livechat.utm_source_livechat', raise_if_not_found=False)
+        customer = self.livechat_customer_partner_ids[:1]
+        if not customer and "whatsapp_partner_id" in self._fields:
+            customer = self.whatsapp_partner_id  # noqa: OLS03028
+
         return self.env['crm.lead'].create({
             "origin_channel_id": self.id,
             'name': html2plaintext(key[5:]),
-            'partner_id': self.livechat_customer_partner_ids[:1].id,
+            'partner_id': customer.id,
             'user_id': False,
             'team_id': False,
             'description': self._get_channel_history(),
