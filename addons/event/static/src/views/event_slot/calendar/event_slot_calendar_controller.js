@@ -87,6 +87,12 @@ export class EventSlotCalendarController extends CalendarController {
         });
     }
 
+    prepareMultiSelectionButtonsReactive() {
+        const result = super.prepareMultiSelectionButtonsReactive();
+        result.getTimeRange = () => this.model.getDefaultTimeRange(this.getDates(this.selectedCells));
+        return result;
+    }
+
     /**
      * @override
      * On mobile:
@@ -99,7 +105,10 @@ export class EventSlotCalendarController extends CalendarController {
             onRecordSave: async (record) => {
                 const slotStartTime = parseTime(formatFloatTime(record.data.start_hour), false);
                 const slotEndTime = parseTime(formatFloatTime(record.data.end_hour), false);
-                return this.checkAndConfirmSlotsCreation([record.data.date], slotStartTime, slotEndTime)
+                // Skip the confirmation if the slot overlaps another one: the server then blocks it.
+                const hasOverlap = slotStartTime && slotEndTime &&
+                    this.model.hasOverlap(record.data.date, slotStartTime.toObject(), slotEndTime.toObject());
+                return this.checkAndConfirmSlotsCreation(hasOverlap ? [] : [record.data.date], slotStartTime, slotEndTime)
                     .then(async (canCreate) => {
                         if (canCreate) {
                             const saved = await record.save({ reload: false });
@@ -132,14 +141,23 @@ export class EventSlotCalendarController extends CalendarController {
     /**
      * @override
      * On desktop multi create mode:
+     * - Skip the dates with an overlapping slot, unless they all have one: the server then blocks it.
      * - Ask for confirmation when user tries to create slots outside of the event time range.
      */
     onMultiCreate(multiCreateData, selectedCells) {
         const dates = this.getDates(selectedCells);
         const timeRange = multiCreateData.timeRange;
-        this.checkAndConfirmSlotsCreation(dates, timeRange.start, timeRange.end).then((canCreate) => {
+        const skippedDates = dates.filter((date) =>
+            this.model.hasOverlap(date, timeRange.start.toObject(), timeRange.end.toObject())
+        );
+        const newDates = dates.filter((date) => !skippedDates.includes(date));
+        this.checkAndConfirmSlotsCreation(newDates, timeRange.start, timeRange.end).then(async (canCreate) => {
             if (canCreate) {
-                this.model.multiCreateRecords(multiCreateData, dates);
+                await this.model.multiCreateRecords(multiCreateData, newDates.length ? newDates : dates);
+                if (skippedDates.length) {
+                    const days = skippedDates.map((date) => date.toLocaleString(DateTime.DATE_MED));
+                    this.model.notification.add(_t("A slot already exists at this time: %s", days), { type: "warning" });
+                }
             }
         });
     }

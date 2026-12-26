@@ -792,8 +792,6 @@ class EventEvent(models.Model):
 
     def action_open_slot_calendar(self):
         self.ensure_one()
-        now = datetime.now().astimezone(ZoneInfo(self.env.user.tz or 'UTC'))
-        next_hour = now + timedelta(hours=1)
         initial_date = min(max(datetime.now(), self.date_begin), self.date_end)
         return {
             'type': 'ir.actions.act_window',
@@ -806,10 +804,6 @@ class EventEvent(models.Model):
             'context': {
                 'default_event_id': self.id,
                 'default_date': initial_date,
-                # Default hours except for the desktop calendar multi create (multi create uses
-                # defaults from range picker saved in local storage or fallback on 12PM-1PM).
-                'default_start_hour': next_hour.hour,
-                'default_end_hour': (next_hour + timedelta(hours=1)).hour,
                 # Calendar view initial date.
                 'initial_date': initial_date,
             },
