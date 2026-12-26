@@ -10,7 +10,7 @@ patch(CustomerAddress.prototype, {
         // to the other by rotating their tablet.
         this.submitButtons = document.getElementsByName("website_sale_main_button");
         if (this.submitButtons) {
-            this._boundSaveAddress = this.saveAddress.bind(this);
+            this._boundSaveAddress = this.locked(this.saveAddress, true);
             this.submitButtons.forEach(
                 submitButton => submitButton.addEventListener('click', this._boundSaveAddress)
             );
