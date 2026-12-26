@@ -818,6 +818,99 @@ test("leaving the input picks the first suggestion when selectOnBlur is true", a
     expect.verifySteps(["World", "blur"]);
 });
 
+test("Clicking away without typing keeps the value when selectOnBlur is true", async () => {
+    class Parent extends Component {
+        static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
+        static components = { AutoComplete };
+
+        state = proxy({ value: "Hello" });
+        sources = buildSources(() => [
+            item("World", this.onSelect.bind(this)),
+            item("Hello", this.onSelect.bind(this)),
+        ]);
+
+        onSelect(option) {
+            this.state.value = option.label;
+            expect.step(option.label);
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    const input = ".o-autocomplete input";
+    await contains(input).click();
+    expect(".o-autocomplete--dropdown-menu").toBeVisible();
+    queryFirst(input).blur();
+    await animationFrame();
+    expect(input).toHaveValue("Hello");
+    expect.verifySteps([]);
+});
+
+test("Clicking away while the search is pending does not select an outdated option", async () => {
+    class Parent extends Component {
+        static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
+        static components = { AutoComplete };
+
+        state = proxy({ value: "" });
+        sources = buildSources((term) =>
+            [
+                item("World", this.onSelect.bind(this)),
+                item("Hello", this.onSelect.bind(this)),
+            ].filter((option) => option.label.toLowerCase().includes(term.toLowerCase()))
+        );
+
+        onSelect(option) {
+            this.state.value = option.label;
+            expect.step(option.label);
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    const input = ".o-autocomplete input";
+    await contains(input).click();
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["World", "Hello"]);
+
+    // Options are still the ones of the empty search when the input is blurred
+    await contains(input).edit("foo", { confirm: false });
+    queryFirst(input).blur();
+    await animationFrame();
+    expect(input).toHaveValue("foo");
+    expect.verifySteps([]);
+
+    await runAllTimers();
+    expect(input).toHaveValue("foo");
+    expect.verifySteps([]);
+});
+
+test("Clicking away does not select anything when the first option is unselectable", async () => {
+    class Parent extends Component {
+        static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
+        static components = { AutoComplete };
+
+        state = proxy({ value: "" });
+        sources = buildSources(() => [
+            { label: "Group title" },
+            item("World", this.onSelect.bind(this)),
+        ]);
+
+        onSelect(option) {
+            this.state.value = option.label;
+            expect.step(option.label);
+        }
+    }
+
+    await mountWithCleanup(Parent);
+    const input = ".o-autocomplete input";
+    await contains(input).edit("W", { confirm: false });
+    await runAllTimers();
+    expect(queryAllTexts(".o-autocomplete--dropdown-item")).toEqual(["Group title", "World"]);
+
+    await pointerDown(document.body);
+    await animationFrame();
+    expect(input).toHaveValue("W");
+    expect(".o-autocomplete--dropdown-menu").toHaveCount(0);
+    expect.verifySteps([]);
+});
+
 test("selectOnBlur doesn't interfere with selecting by mouse clicking", async () => {
     class Parent extends Component {
         static template = xml`<AutoComplete value="this.state.value" sources="this.sources" selectOnBlur="true"/>`;
