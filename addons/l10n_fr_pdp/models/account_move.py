@@ -292,17 +292,30 @@ class AccountMove(models.Model):
             return 'error'
         return 'sent'
 
+    def _l10n_fr_pdp_get_early_discount_note(self):
+        self.ensure_one()
+        payment_term = self.invoice_payment_term_id
+        if not payment_term.early_discount:
+            return self.env._("No discount for early payment.")
+        if description := html2plaintext(payment_term.note):
+            return description
+        # The PPF refuses a note without text [BT-22]
+        return self.env._(
+            "%(rate)g%% discount for early payment within %(days)s days of the invoice date.",
+            rate=payment_term.discount_percentage,
+            days=payment_term.discount_days,
+        )
+
     def _l10n_fr_pdp_get_default_notes(self):
         self.ensure_one()
         # Mandatory / default notes for French e-invoicing [BR-FR-05]
         # Only add them for French companies
         if not self.company_id._peppol_is_french_company():
             return {}
-        payment_term = self.invoice_payment_term_id
         notes = {
             'PMT': self.env._("In the event of late payment, a flat-rate fee of €40 for collection costs will be charged (Articles L.441-10 and D.441-5 of the Code de commerce)."),
             'PMD': self.env._("Late payment penalties at an annual rate of 10% are applied if the payment is made after the due date."),
-            'AAB': html2plaintext(payment_term.note) if payment_term.early_discount else self.env._("No discount for early payment."),
+            'AAB': self._l10n_fr_pdp_get_early_discount_note(),
         }
         # [BR-FR-CO-14] Add MEMBRE_ASSUJETTI_UNIQUE note for Single Taxpayer Groups
         if self.env['account.edi.common']._l10n_fr_pdp_get_company_tax_unit(self.company_id):

@@ -1,5 +1,4 @@
 from odoo import models
-from odoo.tools import html2plaintext
 
 from odoo.addons.l10n_fr.models.res_partner import VAT_SIREN_RE
 
@@ -26,14 +25,12 @@ class AccountEdiCommon(models.AbstractModel):
         # Only add them when using PDP
         if not company._peppol_is_french_company():
             return {}
-        payment_term = invoice.invoice_payment_term_id
         notes = {
             'PMT': self.env._
                 ("In the event of late payment, a flat-rate fee of €40 for collection costs will be charged (Articles L.441-10 and D.441-5 of the Code de commerce)."),
             'PMD': self.env._
                 ("Late payment penalties at an annual rate of 10% are applied if the payment is made after the due date."),
-            'AAB': html2plaintext(payment_term.note) if payment_term.early_discount else self.env._
-                ("No discount for early payment."),
+            'AAB': invoice._l10n_fr_pdp_get_early_discount_note(),
         }
         # [BR-FR-CO-14] Add MEMBRE_ASSUJETTI_UNIQUE note for Single Taxpayer Groups
         if self._l10n_fr_pdp_get_company_tax_unit(company):
