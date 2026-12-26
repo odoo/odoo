@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import heapq
+import json
 import logging
 from collections import namedtuple
 
@@ -71,6 +72,9 @@ class StockQuant(models.Model):
     lot_properties = fields.Properties(related='lot_id.lot_properties', definition='product_id.lot_properties_definition', readonly=True)
     sn_duplicated = fields.Boolean(string="Duplicated Serial Number", compute='_compute_sn_duplicated',
         search='_search_sn_duplicated', help="If the same SN is in another Quant")
+    package_duplicated = fields.Boolean(string="Duplicated Package", compute='_compute_package_duplicated',
+        search='_search_package_duplicated', help="If the same package is in another location")
+    json_popover = fields.Char("JSON data for the popover widget", compute='_compute_json_popover')
     package_name = fields.Char(string="Package Name", compute="_compute_package_name", readonly=False)
     package_id = fields.Many2one(
         'stock.package', 'Package',
@@ -256,8 +260,12 @@ class StockQuant(models.Model):
         lot_ids = self.lot_id.ids
         if not lot_ids:
             return
-        domain = [('tracking', '=', 'serial'), ('lot_id', 'in', lot_ids), ('quantity', '>', 0), ('location_id.usage', 'in', ['internal', 'transit'])]
-        results = self._read_group(domain, ['lot_id'], having=[('__count', '>', 1)])
+        sn_domain = [('tracking', '=', 'serial'), ('lot_id', 'in', lot_ids)]
+        results = self._read_group(
+            self._get_existing_stock_domain() & Domain(sn_domain),
+            ['lot_id'],
+            having=[('__count', '>', 1)],
+        )
         duplicated_sn_ids = {lot.id for [lot] in results}
         if duplicated_sn_ids:
             self.filtered(lambda q: q.lot_id.id in duplicated_sn_ids).sn_duplicated = True
@@ -266,16 +274,59 @@ class StockQuant(models.Model):
         if operator != 'in':
             return NotImplemented
         duplicated_serial_numbers = self._read_group(
-            [
-                ('tracking', '=', 'serial'),
-                ('quantity', '>', 0),
-                ('location_id.usage', 'in', ['internal', 'transit']),
-            ],
+            self._get_existing_stock_domain() & Domain('tracking', '=', 'serial'),
             ['lot_id'],
             having=[('__count', '>', 1)],
         )
         duplicated_sn_ids = [duplicated_sn.id for [duplicated_sn] in duplicated_serial_numbers]
         return [('lot_id', 'in', duplicated_sn_ids)]
+
+    @api.depends('package_id')
+    def _compute_package_duplicated(self):
+        duplicated_package_ids = self._get_duplicate_package_ids(self.package_id.ids)
+        for quant in self:
+            quant.package_duplicated = quant.package_id.id in duplicated_package_ids
+
+    def _search_package_duplicated(self, operator, value):
+        if operator != 'in':
+            return NotImplemented
+        return [('package_id', 'in', self._get_duplicate_package_ids())]
+
+    def _get_duplicate_package_ids(self, ids=None):
+        package_domain = [('package_id', '!=', False) if ids is None else ('package_id', 'in', ids)]
+        groups = self._read_group(
+            self._get_existing_stock_domain() & Domain(package_domain),
+            ['package_id'],
+            having=[('location_id:count_distinct', '>', 1)],
+        )
+        return {package.id for [package] in groups}
+
+    def _get_existing_stock_domain(self):
+        """Domain for quants in stock locations with nonzero quantity."""
+        return Domain([
+            ('location_id.usage', 'in', ['internal', 'transit']),
+            '|', ('inventory_quantity', '>', 0),
+                 '&', ('inventory_quantity_set', '=', False),
+                      ('quantity', '>', 0),
+        ])
+
+    @api.depends('sn_duplicated', 'package_duplicated')
+    def _compute_json_popover(self):
+        self.json_popover = False
+        for quant in self:
+            messages = []
+            if quant.sn_duplicated:
+                messages.append(self.env._("This lot/serial number is already in another location."))
+            if quant.package_duplicated:
+                messages.append(self.env._("This package is already in another location."))
+            if messages:
+                message = " ".join(messages)
+                quant.json_popover = json.dumps({
+                    'msg': message,
+                    'tooltip': message,
+                    'color': 'text-warning',
+                    'icon': 'warning',
+                })
 
     @api.depends('lot_id')
     def _compute_lot_name(self):
@@ -1130,6 +1181,8 @@ class StockQuant(models.Model):
             ).lot_stock_id
 
     def _apply_inventory(self, date=None):
+        counted_quants = self
+        self |= self._write_off_misplaced_quants()
         # Consider the inventory_quantity as set => recompute the inventory_diff_quantity if needed
         self.inventory_quantity_set = True
         move_vals = []
@@ -1164,11 +1217,46 @@ class StockQuant(models.Model):
         if date:
             moves.date = date
         moves._trigger_assign()
-        self.location_id.sudo().write({'last_inventory_date': fields.Date.context_today(self)})
-        date_by_location = {loc: loc._get_next_inventory_date() for loc in self.mapped('location_id')}
-        for quant in self:
+        counted_quants.location_id.sudo().last_inventory_date = fields.Date.context_today(self)
+        date_by_location = {loc: loc._get_next_inventory_date() for loc in counted_quants.mapped('location_id')}
+        for quant in counted_quants:
             quant.inventory_date = date_by_location[quant.location_id]
         self.action_clear_inventory_quantity()
+
+    def _write_off_misplaced_quants(self):
+        counted_quants = self.filtered(
+            lambda q: q.location_id.usage == 'internal' and q.uom_id.compare(q.inventory_quantity, 0) > 0)
+
+        serial_quants = counted_quants.filtered(lambda q: q.lot_id and q.tracking == 'serial')
+        packed_quants = counted_quants.filtered('package_id')
+        other_quants = self.search([
+            ('quantity', '>', 0),
+            ('location_id.usage', '=', 'internal'),
+            '|', ('inventory_quantity_set', '!=', True),
+                 ('inventory_quantity', '<=', 0),
+            '|', ('lot_id', 'in', serial_quants.lot_id.ids),
+                 ('package_id', 'in', packed_quants.package_id.ids),
+        ]) - self
+
+        serial_places = {(q.company_id, q.lot_id): (q.location_id, q.package_id) for q in serial_quants}
+        content_locations = {(q.package_id, q.product_id, q.lot_id): q.location_id for q in packed_quants}
+        misplaced_serials = other_quants.filtered(
+            lambda q: serial_places.get((q.company_id, q.lot_id), (q.location_id, q.package_id)) != (q.location_id, q.package_id))
+        misplaced_content = other_quants.filtered(
+            lambda q: content_locations.get((q.package_id, q.product_id, q.lot_id), q.location_id) != q.location_id)
+        misplaced_quants = misplaced_serials | misplaced_content
+        misplaced_quants.inventory_quantity = 0
+
+        # A package breaks out of its container if its contents are split.
+        for package in misplaced_content.package_id:
+            while container := package.parent_package_id:
+                if (container.contained_quant_ids - misplaced_quants).filtered(
+                        lambda q: q.uom_id.compare(q.quantity, 0) > 0):
+                    package.parent_package_id = False
+                    break
+                # Likewise its parent.
+                package = container
+        return misplaced_quants
 
     @api.model
     def _update_available_quantity(self, product_id, location_id, quantity=False, reserved_quantity=False, lot_id=None, package_id=None, owner_id=None, in_date=None):
