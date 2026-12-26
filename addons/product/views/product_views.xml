@@ -179,37 +179,7 @@
                         </page>
                         <page string="Sales" name="sales" invisible="1 or not sale_ok">
                             <group name="sale" class="o_label_nowrap">
-                                <group string="Upsell &amp; Cross-Sell" name="upsell" invisible="product_variant_count != 1">
-                                    <field
-                                        name="uom_ids"
-                                        widget="many2many_uom_tags"
-                                        options="{'no_quick_create': True, 'on_tag_click': 'open_form'}"
-                                        groups="uom.group_uom"
-                                        force_save="1"
-                                        context="{
-                                            'product_id': product_variant_id if product_variant_count == 1 else False,
-                                            'default_product_id': product_variant_id,
-                                            'product_ids': product_variant_ids,
-                                            'has_variants': product_variant_count > 1,
-                                        }"
-                                    />
-                                    <label
-                                        for="action_open_packaging_barcodes"
-                                        string="Packaging Barcodes"
-                                        groups="uom.group_uom"
-                                        class="d-flex d-sm-none o_form_label"
-                                        invisible="type != 'consu' or not product_variant_count"
-                                    />
-                                    <button
-                                        string="Barcodes"
-                                        name="action_open_packaging_barcodes"
-                                        type="object"
-                                        groups="uom.group_uom"
-                                        icon="east"
-                                        class="oe_link p-0"
-                                        invisible="type != 'consu' or not product_variant_count"
-                                    />
-                                </group>
+                                <group string="Upsell &amp; Cross-Sell" name="upsell" invisible="product_variant_count != 1"/>
                                 <group string="Short Description" name="description">
                                     <field colspan="2" name="description_sale" nolabel="1" placeholder="This note is added to sales orders and invoices."/>
                                 </group>
@@ -300,6 +270,34 @@
                                         <field name="volume" string="Volume" class="oe_inline" style="max-width: 7rem;"/>
                                         <field name="volume_uom_name"/>
                                     </div>
+                                </group>
+                                <group name="packaging" string="Product Packagings" groups="uom.group_uom">
+                                    <field
+                                        name="uom_ids"
+                                        widget="many2many_uom_tags"
+                                        options="{'no_quick_create': True, 'on_tag_click': 'open_form'}"
+                                        force_save="1"
+                                        context="{
+                                            'product_id': product_variant_id if product_variant_count == 1 else False,
+                                            'default_product_id': product_variant_id,
+                                            'product_ids': product_variant_ids,
+                                            'has_variants': product_variant_count > 1,
+                                        }"
+                                    />
+                                    <label
+                                        for="action_open_packaging_barcodes"
+                                        string="Packaging Barcodes"
+                                        class="d-flex d-sm-none o_form_label"
+                                        invisible="type != 'consu' or not product_variant_count"
+                                    />
+                                    <button
+                                        string="Barcodes"
+                                        name="action_open_packaging_barcodes"
+                                        type="object"
+                                        icon="east"
+                                        class="oe_link p-0"
+                                        invisible="type != 'consu' or not product_variant_count"
+                                    />
                                 </group>
                             </group>
                         </page>
