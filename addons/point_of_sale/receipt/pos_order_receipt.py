@@ -59,13 +59,17 @@ class PosOrderReceipt(models.AbstractModel):
         payment_fields = self.env['pos.payment']._load_pos_data_fields(self.config_id)
 
         payments = []
-        for line in self.payment_ids:
+        for line in self.payment_ids.filtered(lambda p: not p.is_change):
             data = line.read(payment_fields, load=False)[0]
             data['payment_method_data'] = {'name': line.payment_method_id.name}
             data['amount'] = self._order_receipt_format_currency(data['amount'])
             payments.append(data)
 
         return payments
+
+    def _order_receipt_generate_change_amount(self):
+        change_line = self.payment_ids.filtered('is_change')[:1]
+        return self._order_receipt_format_currency(abs(change_line.amount)) if change_line else False
 
     def _order_receipt_generate_line_data(self):
         lines_fields = self.env['pos.order.line']._load_pos_data_fields(self.config_id)
@@ -173,7 +177,8 @@ class PosOrderReceipt(models.AbstractModel):
                 'company_state_name': company.state_id.name if company.state_id else False,
                 'company_country_name': company.country_id.name if company.country_id else False,
                 'formated_date_order': format_datetime(self.env, self.date_order),
-                'formated_shipping_date': format_date(self.env, self.shipping_date) if self.shipping_date else False
+                'formated_shipping_date': format_date(self.env, self.shipping_date) if self.shipping_date else False,
+                'change_amount': self._order_receipt_generate_change_amount(),
             },
         }
 
