@@ -10,10 +10,10 @@ patch(PosPayment.prototype, {
         };
     },
 
-    setPaymentStatus(value) {
-        super.setPaymentStatus(...arguments);
+    forceCancel() {
+        super.forceCancel(...arguments);
         // Avoid blocking transaction after "force cancel"
-        if (value === "retry" && this.payment_provider === "worldline_api") {
+        if (this.payment_status === "failed" && this.payment_provider === "worldline_api") {
             this.payment_interface?.releasePendingTransaction(this);
         }
     },

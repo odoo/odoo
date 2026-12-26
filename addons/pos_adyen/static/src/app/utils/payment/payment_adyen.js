@@ -12,7 +12,7 @@ export class PaymentAdyen extends PaymentInterface {
         super.setup(...arguments);
         this.paymentLineResolvers = {};
         this.connectWebSocket("ADYEN_LATEST_RESPONSE", ({ payment_method_id }) => {
-            if (!this.pos.getPendingPaymentLine("adyen")) {
+            if (!this.pendingAdyenline()) {
                 return;
             }
             const paymentMethod = this.pos.models["pos.payment.method"].get(payment_method_id);
@@ -34,7 +34,7 @@ export class PaymentAdyen extends PaymentInterface {
     }
 
     pendingAdyenline() {
-        return this.pos.getPendingPaymentLine("adyen");
+        return this.pos.getProcessingPaymentLine("adyen");
     }
 
     sendPaymentAdjust(uuid) {
@@ -65,7 +65,7 @@ export class PaymentAdyen extends PaymentInterface {
         // handle timeout
         var line = this.pendingAdyenline();
         if (line) {
-            line.setPaymentStatus("retry");
+            line.payment_status = "failed";
         }
         this._show_error(
             _t(
@@ -245,7 +245,7 @@ export class PaymentAdyen extends PaymentInterface {
         if (!response || (response.error && [401, 403].includes(response.error.status_code))) {
             this._show_error(_t("Authentication failed. Please check your Adyen credentials."));
             if (line) {
-                line.setPaymentStatus("force_done");
+                line.payment_status = "unknown";
             }
             return false;
         }
@@ -264,14 +264,14 @@ export class PaymentAdyen extends PaymentInterface {
 
             this._show_error(_t("An unexpected error occurred. Message from Adyen: %s", msg));
             if (line) {
-                line.setPaymentStatus("force_done");
+                line.payment_status = "unknown";
             }
             return false;
         } else {
             if (!line) {
                 return false;
             }
-            line.setPaymentStatus("waitingCard");
+            line.payment_status = "waiting_card";
             return this.waitForPaymentConfirmation();
         }
     }
@@ -302,7 +302,7 @@ export class PaymentAdyen extends PaymentInterface {
                 const isPaymentStillValid = () =>
                     this.paymentLineResolvers[paymentLine.uuid] &&
                     this.pendingAdyenline()?.terminalServiceId === serviceId &&
-                    paymentLine.payment_status === "waitingCard";
+                    paymentLine.payment_status === "waiting_card";
 
                 if (!isPaymentStillValid()) {
                     clearInterval(intervalId);
@@ -395,8 +395,7 @@ export class PaymentAdyen extends PaymentInterface {
             (line) =>
                 line.payment_method_id.id === this.payment_method_id.id &&
                 line.terminalServiceId === header.ServiceID &&
-                !line.isDone() &&
-                line.getPaymentStatus() !== "retry"
+                line.isProcessing
         );
     }
     isPaymentSuccessful(header, response, line = this.pendingAdyenline()) {

@@ -87,13 +87,13 @@ export class PaymentDPOPay extends PaymentInterface {
             return false;
         }
         this.pollingInProgress = true;
-        line.setPaymentStatus("waitingCard");
+        line.payment_status = "waiting_card";
         return await this._waitForPaymentToConfirm();
     }
 
     async _waitForPaymentToConfirm() {
         const paymentLine = this.pos.getOrder().getSelectedPaymentline();
-        if (!paymentLine || paymentLine.payment_status === "retry") {
+        if (!paymentLine || paymentLine.payment_status === "failed") {
             return false;
         }
 
@@ -110,11 +110,11 @@ export class PaymentDPOPay extends PaymentInterface {
 
             if (this.paymentStopped) {
                 await this._cancelPaymentRequest(data);
-                paymentLine.setPaymentStatus("retry");
+                paymentLine.payment_status = "failed";
                 return resolve(false);
             }
 
-            if (paymentLine.payment_status === "retry") {
+            if (paymentLine.payment_status === "failed") {
                 return resolve(false);
             }
 
@@ -180,7 +180,7 @@ export class PaymentDPOPay extends PaymentInterface {
             this._handleError(
                 response,
                 _t("Failed to retrieve payment status."),
-                response ? "retry" : "force_done"
+                response ? "failed" : "unknown"
             );
             return response ? resolve(false) : undefined;
         }
@@ -213,7 +213,7 @@ export class PaymentDPOPay extends PaymentInterface {
                 this._handleError(
                     resp,
                     _t("Failed to retrieve transaction result."),
-                    resp ? "retry" : "force_done"
+                    resp ? "failed" : "unknown"
                 );
                 return resp ? resolve(false) : undefined;
             }
@@ -271,7 +271,7 @@ export class PaymentDPOPay extends PaymentInterface {
         } catch (error) {
             const line = this._pendingDPOPaymentLine();
             if (line) {
-                line.setPaymentStatus("force_done");
+                line.payment_status = "unknown";
             }
 
             if (error instanceof ConnectionLostError) {
@@ -285,7 +285,7 @@ export class PaymentDPOPay extends PaymentInterface {
     }
 
     _pendingDPOPaymentLine() {
-        return this.pos.getPendingPaymentLine("dpopay");
+        return this.pos.getProcessingPaymentLine("dpopay");
     }
 
     _getPaymentDate(dateString, timeString) {
@@ -294,10 +294,10 @@ export class PaymentDPOPay extends PaymentInterface {
         );
     }
 
-    _handleError(response, fallbackMessage, status = "retry") {
+    _handleError(response, fallbackMessage, status = "failed") {
         const line = this._pendingDPOPaymentLine();
         if (line) {
-            line.setPaymentStatus(status);
+            line.payment_status = status;
         }
 
         this._removePaymentHandler();

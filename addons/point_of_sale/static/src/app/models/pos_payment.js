@@ -92,7 +92,7 @@ export class PosPayment extends Base {
             // due in the POS currency: the converted amount can be a few cents off.
             // A pending line is not counted yet in the remaining nor in the amount paid.
             // A line of 0 in the foreign currency stays at 0 in the POS currency.
-            const isDone = this.isDone();
+            const isDone = this.isSettled;
             const remaining =
                 order.getRemainingDueCurrency(currency) - (isDone ? 0 : this.amount_currency);
             if (this.amount_currency && currency.isZero(remaining)) {
@@ -109,39 +109,45 @@ export class PosPayment extends Base {
         return this.amount || 0;
     }
 
-    getPaymentStatus() {
-        return this.payment_status;
+    get isSettled() {
+        return !this.payment_status || this.payment_status === "done";
     }
 
-    setPaymentStatus(value) {
-        this.payment_status = value;
-    }
-
-    isDone() {
-        const status = this.getPaymentStatus();
-        return status ? status === "done" : true;
-    }
-
-    isProcessing() {
-        const status = this.getPaymentStatus();
-        return status
-            ? ["waiting", "waitingCancel", "waitingCard", "waitingScan", "waitingCapture"].includes(
-                  status
-              )
-            : false;
+    get isProcessing() {
+        return [
+            "waiting",
+            "waiting_cancel",
+            "waiting_card",
+            "waiting_scan",
+            "waiting_capture",
+            "unknown",
+        ].includes(this.payment_status);
     }
 
     isForceDoneAllowed() {
         return true;
     }
 
-    isElectronic() {
-        return Boolean(this.getPaymentStatus());
+    get isCancellable() {
+        return (
+            Boolean(this.payment_interface) &&
+            ["waiting", "waiting_card", "waiting_scan", "waiting_capture", "unknown"].includes(
+                this.payment_status
+            )
+        );
+    }
+
+    get isDeletable() {
+        return !["done", "waiting_cancel"].includes(this.payment_status);
+    }
+
+    get isAmountEditable() {
+        return !this.payment_status || ["pending", "failed"].includes(this.payment_status);
     }
 
     // ----- Payment Request -----
     async pay() {
-        this.setPaymentStatus("waiting");
+        this.payment_status = "waiting";
         try {
             const success = await this.payment_interface.sendPaymentRequest(this);
             return this.handlePaymentResponse(success);
@@ -152,14 +158,13 @@ export class PosPayment extends Base {
     }
 
     handlePaymentResponse(isPaymentSuccessful) {
-        const status = isPaymentSuccessful ? "done" : "retry";
-        this.setPaymentStatus(status);
+        this.payment_status = isPaymentSuccessful ? "done" : "failed";
         return isPaymentSuccessful;
     }
 
     // ----- Payment Cancel -----
     async cancelPayment() {
-        this.setPaymentStatus("waitingCancel");
+        this.payment_status = "waiting_cancel";
         try {
             const success = await this.payment_interface.sendPaymentCancel(this);
             return this.handlePaymentCancelResponse(success);
@@ -171,13 +176,13 @@ export class PosPayment extends Base {
 
     handlePaymentCancelResponse(isCancelSuccessful) {
         if (isCancelSuccessful) {
-            this.setPaymentStatus("retry");
+            this.payment_status = "failed";
         } else if (this.useTerminal) {
-            this.setPaymentStatus("waitingCard");
+            this.payment_status = "waiting_card";
         } else if (this.useQr) {
-            this.setPaymentStatus("waitingScan");
+            this.payment_status = "waiting_scan";
         } else {
-            this.setPaymentStatus("waiting");
+            this.payment_status = "waiting";
         }
 
         return isCancelSuccessful;
@@ -185,19 +190,19 @@ export class PosPayment extends Base {
 
     // ----- Payment Force State -----
     forceDone() {
-        if (this.isDone()) {
+        if (this.isSettled) {
             return;
         }
         this.payment_interface?.onForceDone();
         this.is_forced = true;
-        this.setPaymentStatus("done");
+        this.payment_status = "done";
     }
 
     forceCancel() {
-        if (this.isDone()) {
+        if (this.isSettled) {
             return;
         }
-        this.setPaymentStatus("retry");
+        this.payment_status = "failed";
     }
 
     /**
