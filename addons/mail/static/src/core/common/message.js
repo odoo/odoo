@@ -135,6 +135,8 @@ export class Message extends Component {
             isClicked: false,
             expandOptions: false,
             emailHeaderOpen: false,
+            isBodyExpanded: false,
+            isBodyOverflowing: false,
         });
         this.rootRef = signal.ref(HTMLDivElement);
         this.rightClickMenu = useRightClickMenu(this.rootRef, {
@@ -267,6 +269,25 @@ export class Message extends Component {
                 }
             }
         );
+        useOnChange(
+            () => [this.richBodyRef()],
+            (richBodyEl) => {
+                this.state.isBodyExpanded = false;
+                this.state.isBodyOverflowing = false;
+                if (!richBodyEl || !this.message.isBodyCollapsible) {
+                    return;
+                }
+                // the browser hides the extra lines, only measure to know if "Read More" is needed
+                const observer = new ResizeObserver(() => {
+                    if (this.isBodyClamped) {
+                        this.state.isBodyOverflowing =
+                            richBodyEl.scrollHeight > richBodyEl.clientHeight;
+                    }
+                });
+                observer.observe(richBodyEl);
+                return () => observer.disconnect();
+            }
+        );
         // prepared on the patched body: it renders the content these dependencies describe
         let preparedFor;
         let bodyRoots = [];
@@ -378,6 +399,14 @@ export class Message extends Component {
 
     isSelected = computed(() => this.props.messageSelection?.() === this.props.message.id);
 
+    get isBodyClamped() {
+        return (
+            this.message.isBodyCollapsible &&
+            !this.state.isBodyExpanded &&
+            !this.messageSearch?.searchTerm()
+        );
+    }
+
     get attClass() {
         return {
             "user-select-none o-disable-safari-native-long-press o-isMobileOS": isMobileOS(),
@@ -446,7 +475,7 @@ export class Message extends Component {
     }
 
     get richBodyAttClass() {
-        return {};
+        return { "o_line_clamp o_line_clamp_10": this.isBodyClamped };
     }
 
     get headerAttClass() {
