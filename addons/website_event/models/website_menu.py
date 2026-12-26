@@ -4,6 +4,7 @@
 from datetime import datetime
 
 from odoo import api, models
+from odoo.tools.sql import escape_like_value
 
 
 class WebsiteMenu(models.Model):
@@ -113,10 +114,29 @@ class WebsiteMenu(models.Model):
                     if not menu_record_url or menu_record_url == '#':
                         # prevent blank URLs, use 't' prefix to avoid slug syntax
                         menu_record_url = f"t{int(datetime.now().timestamp())}"
+                    menu_record_url = self.env['ir.http']._slugify(menu_record_url, max_length=1024, path=True)
 
+<<<<<<< 26acad690e3693624d6861d67c0713aa1af55f72
                     menu_record.write({
                         'url': f'{url_prefix}{menu_record_url}'
                     })
+||||||| 780112501e3ffb4b189c9a83f7e674d9f5787c99
+                    menu_record.write({
+                        'url': f'{event_url}/page/{menu_record_url}'
+                    })
+=======
+                    page = menu_record_url
+                    inc = 0
+                    while self.search_count([
+                        ('id', 'child_of', parent.id),
+                        ('url', '=like', f'%/page/{escape_like_value(page)}'),
+                        ('id', '!=', menu_record.id),
+                    ], limit=1):
+                        inc += 1
+                        page = f'{menu_record_url}-{inc}'
+
+                    menu_record.write({'url': f'{event_url}/page/{page}'})
+>>>>>>> 656eee4ef538e99be68ec7a5ec94fdeb6e615eda
                     event_menu_values.append({
                         'menu_id': menu_record.id,
                         'event_id': parent_event_menu.event_id.id,
