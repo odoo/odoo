@@ -327,7 +327,7 @@ export class Message extends Record {
     }
 
     get isHighlightedFromMention() {
-        return this.isSelfMentioned && Boolean(this.thread?.channel);
+        return this.isSelfMentioned && !this.isNote;
     }
 
     isSelfAuthored = this.computed(() =>
