@@ -450,6 +450,11 @@
             'website/static/src/builder/**/*',
             'website/static/src/components/googleplaces_autocomplete/*',
             ('remove', 'website/static/src/builder/**/*.edit.*'),
+            ('remove', 'website/static/src/builder/plugins/font/builder.fonts.scss'),
+        ],
+        'website.assets_builder_fonts': [
+            ('include', 'web._assets_helpers'),
+            'website/static/src/builder/plugins/font/builder.fonts.scss',
         ],
         'html_builder.iframe_add_dialog': [
             'website/static/src/snippets/**/*.preview.scss',

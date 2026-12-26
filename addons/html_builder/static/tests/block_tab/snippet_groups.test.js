@@ -197,6 +197,26 @@ test("open add snippet dialog + switch snippet category", async () => {
     );
 });
 
+test("open add snippet dialog when an import of the page's CSS fails", async () => {
+    class TestSetupEditorPlugin extends Plugin {
+        static id = "test.setup_editor_plugin";
+        resources = {
+            snippet_preview_dialog_bundles: ["web.assets_frontend"],
+        };
+    }
+    addBuilderPlugin(TestSetupEditorPlugin);
+    const { getEditor } = await setupHTMLBuilderWithDummySnippet();
+    const linkEl = document.createElement("link");
+    linkEl.type = "text/css";
+    linkEl.rel = "stylesheet";
+    linkEl.href = `data:text/css,@import "x:y";/*/web.assets_frontend.*/`;
+    getEditor().document.head.prepend(linkEl);
+
+    await click(".o-snippets-menu #snippet_groups .o_snippet_thumbnail .o_snippet_thumbnail_area");
+    await waitForSnippetDialog();
+    expect(".o_add_snippet_dialog iframe.show").toHaveCount(1);
+});
+
 test("search snippet in add snippet dialog", async () => {
     const snippets = [
         { name: "gravy", groupName: "a", innerHTML: "content 1", keywords: ["jumper"] },
