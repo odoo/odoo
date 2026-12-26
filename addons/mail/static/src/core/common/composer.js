@@ -92,6 +92,8 @@ const EDIT_CLICK_TYPE = {
 const SOFT_KEYBOARD_MIN_HEIGHT = 100;
 /** Number of characters of the draft kept to preview it in the sidebar and in the chat bubbles. */
 const DRAFT_PREVIEW_LENGTH = 200;
+/** @type {Set<Composer>} in mount order, @see Composer.isFrontComposer */
+const mountedComposers = new Set();
 export const MENTION_AMOUNT_WARNING = 50;
 export const COMPOSER_TYPES = {
     NOTE: "note",
@@ -201,6 +203,7 @@ export class Composer extends Component {
             showFullComposer: t.boolean().optional(true),
             type: t.or([t.selection(["message", "note"]), t.literal(false)]).optional(),
         });
+        this.rootRef = signal.ref(HTMLDivElement);
         this.composerActions = useComposerActions(this.composerActionsParams);
         this.EDIT_CLICK_TYPE = EDIT_CLICK_TYPE;
         this.OR_PRESS_SEND_KEYBIND = _t("or press %(send_keybind)s", {
@@ -240,7 +243,6 @@ export class Composer extends Component {
                 { capture: true }
             );
         }
-        this.rootRef = signal.ref(HTMLDivElement);
         this.notification = usePlugin(NotificationPlugin);
         this.messageHighlight = useMaybePlugin(MessageHighlightPlugin);
         this.fullComposerRecoveryPopover = usePopover(FullComposerRecoveryPopover, {
@@ -290,7 +292,7 @@ export class Composer extends Component {
                 },
                 () =>
                     this.props.allowUpload &&
-                    (!this.store.rtc.isFullscreen || this.ancestors.inMeetingView) &&
+                    !this.isBehindMeeting() &&
                     (this.props.composer().message
                         ? this.props.composer().isEditComposerVisible
                         : !this.thread?.messageInEdition?.composer?.isEditComposerVisible)
@@ -321,10 +323,12 @@ export class Composer extends Component {
                 return;
             }
             focusedFor = current;
-            if (focus && this.editor?.editable) {
+            if (focus && this.isFrontComposer() && this.editor?.editable) {
                 this.editor.shared.selection.focusEditable();
             }
         };
+        onMounted(() => mountedComposers.add(this));
+        onWillUnmount(() => mountedComposers.delete(this));
         onMounted(focusComposer);
         onPatched(focusComposer);
         useOnChange(
@@ -514,6 +518,7 @@ export class Composer extends Component {
             openFullComposer: () => this.onClickFullComposer(),
             postMessage: (body, postData) => this._sendMessage(body, postData),
             readyEditor: this.readyEditor,
+            rootRef: this.rootRef,
             sendMessage: () => this.sendMessage(),
             showFullComposer: () => this.props.showFullComposer,
         };
@@ -651,6 +656,27 @@ export class Composer extends Component {
     /** Incremented to (re)focus the composer. */
     get focusRequest() {
         return this.props.autofocus + this.props.composer().autofocus;
+    }
+
+    /** Whether the full screen meeting covers this composer. */
+    isBehindMeeting() {
+        return this.store.rtc.isFullscreen && !this.ancestors.inMeetingView;
+    }
+
+    /**
+     * Whether this composer is the one to focus among those showing the same record.
+     *
+     * The same record can be shown several times, e.g. in the meeting chat and in Discuss behind
+     * it. The last one mounted is in front, in each document (the meeting can be in a PiP window).
+     */
+    isFrontComposer() {
+        const candidates = [...mountedComposers].filter(
+            (composer) =>
+                composer.props.composer().eq(this.props.composer()) &&
+                composer.rootRef()?.ownerDocument === this.rootRef()?.ownerDocument &&
+                !composer.isBehindMeeting()
+        );
+        return candidates.at(-1) === this;
     }
 
     /** @type {import("@mail/core/common/action_list").GetActionComponent} */

@@ -4,7 +4,7 @@
 <t t-name="mail.DiscussContent">
     <div class="o-mail-DiscussContent position-relative d-flex h-100 flex-grow-1 min-w-0" t-ref="this.rootRef">
         <t t-set="activePanel" t-value="this.threadActions.activePanel"/>
-        <div class="o-mail-DiscussContent-column d-flex flex-column flex-grow-1 min-w-0">
+        <div class="o-mail-DiscussContent-column d-flex flex-column flex-grow-1 min-w-0" t-ref="this.columnRef">
             <div t-if="this.thread" class="o-mail-DiscussContent-header d-flex flex-shrink-0 align-items-center gap-1 z-1 flex-grow-0 o-ps-3_5">
                 <div class="o-mail-DiscussContent-headerInfo d-flex flex-grow-1 min-w-0 o-pe-2_5 align-items-center" t-att-class="{ 'py-1': !this.hasHeaderSubline }">
                     <div class="o-mail-DiscussContent-threadAvatar position-relative align-self-center align-items-center bg-inherit" t-att-class="this.threadAvatarAttClass" t-ref="this.threadAvatarRef">
@@ -53,7 +53,7 @@
                     <ActionList t-if="this.headerQuickActions().length" actions="this.headerQuickActions" inline="true" actionComponent.bind="this.getActionComponent" panelContainer.bind="this.getPanelContainer"/>
                     <ActionList t-if="this.headerActionsList().length" actions="this.headerActionsList" inline="true" groupClass="'gap-2'" actionComponent.bind="this.getHeaderActionComponent" panelContainer.bind="this.getPanelContainer"/>
                 </div>
-                <div t-if="this.headerPanelActions().length" class="o-mail-DiscussContent-panelActions position-absolute end-0 me-2 px-1 d-flex align-items-center d-print-none" t-ref="this.panelActionsRef">
+                <div t-if="this.showsActionPanelSwitcher()" class="o-mail-DiscussContent-panelActions position-absolute end-0 me-2 px-1 d-flex align-items-center d-print-none" t-ref="this.panelActionsRef">
                     <ActionList actions="this.headerPanelActions" inline="true" groupClass="'o_switcher'" actionComponent.bind="this.getActionComponent" panelContainer.bind="this.getPanelContainer" switcher="true"/>
                 </div>
             </div>
@@ -63,7 +63,7 @@
                         <t t-if="this.thread">
                             <div t-if="!this.ui.isSmall() or !activePanel" class="d-flex flex-column flex-grow-1 bg-inherit min-w-0 mt-1">
                                 <t name="thread"><Thread thread="this.thread" t-key="this.thread.localId" jumpPresent="this.state.jumpThreadPresent" autofocus="this.thread.channel?.composerHidden"/></t>
-                                <Composer t-if="!this.thread.channel?.composerHidden" t-key="this.thread.localId" composer="this.thread.composer" autofocus="true" sidebar="false" onDiscardCallback="() => (this.thread.composer.replyToMessage = undefined)" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="this.rootRef" type="this.thread.composer.replyToMessage ? (this.thread.composer.replyToMessage.isNote ? 'note' : 'message') : undefined"/>
+                                <Composer t-if="!this.thread.channel?.composerHidden" t-key="this.thread.localId" composer="this.thread.composer" autofocus="true" sidebar="false" onDiscardCallback="() => (this.thread.composer.replyToMessage = undefined)" onPostCallback.bind="() => this.state.jumpThreadPresent++" dropzoneRef="this.composerDropzoneRef" type="this.thread.composer.replyToMessage ? (this.thread.composer.replyToMessage.isNote ? 'note' : 'message') : undefined"/>
                                 <span t-if="this.thread.channel?.composerHidden and this.thread.channel?.composerHiddenText" class="bg-200 py-1 text-center fst-italic small text-muted border-top" t-out="this.thread.channel?.composerHiddenText"/>
                             </div>
                             <t t-if="activePanel and this.ui.isSmall()" t-call="mail.DiscussContent-panel" activePanel="activePanel"/>

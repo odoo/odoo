@@ -214,6 +214,28 @@ export class ComposerAction extends Action {
     get params() {
         return Object.assign(super.params, this.componentParams, { composer: this.composerFn() });
     }
+
+    /**
+     * Also gives the focus back to the composer, unless something outside of it took the focus,
+     * e.g. another chat window the user clicked into.
+     *
+     * @override
+     */
+    async _onPanelClose() {
+        super._onPanelClose(...arguments);
+        if (!this.hasPanel || this.store.ui.isSmall()) {
+            return;
+        }
+        const focusedEl = document.activeElement;
+        // wait for the event closing the panel to move the focus
+        await new Promise(setTimeout);
+        if (
+            [focusedEl, document.body].includes(document.activeElement) ||
+            this.rootRef()?.contains(document.activeElement)
+        ) {
+            this.composerFn().autofocus++;
+        }
+    }
 }
 
 /** @typedef {UseActions<ComposerActionParams, ComposerAction>} UseComposerActions_Def */

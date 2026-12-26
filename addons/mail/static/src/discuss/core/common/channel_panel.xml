@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mail.ChannelPanel">
+        <div class="o-mail-ChannelPanel h-100" t-on-keydown="this.onKeydown" t-ref="this.rootRef">
+            <ActionPanel close="this.props.close" title="this.props.title" resizable="true" minWidth="300" initialWidth="400" icon="'forum'">
+                <t t-set-slot="header-extra">
+                    <button t-if="this.props.expand" title="Open in Full View" aria-label="Open in Full View" class="btn opacity-75 opacity-100-hover p-1 position-relative" t-on-click="() => this.props.expand()">
+                        <i class="oi" data-icon="expand_content" role="img" aria-hidden="true"/>
+                    </button>
+                    <button t-if="this.ancestors.inMeetingView and this.pinnedMessagesAction" title="Pinned Messages" aria-label="Pinned Messages" class="btn opacity-75 opacity-100-hover p-1 me-3" t-on-click="() => this.pinnedMessagesAction.openPanel({ keepPrevious: true })">
+                        <i class="oi" data-icon="push_pin" role="img" aria-hidden="true"/>
+                    </button>
+                </t>
+                <Thread t-key="this.channel.thread.localId" thread="this.channel.thread" jumpPresent="this.state.jumpPresent" autofocus="this.channel.composerHidden"/>
+                <t t-call="mail.ChatWindow.memberTyping"/>
+                <Composer
+                    t-if="!this.channel.composerHidden"
+                    t-key="this.channel.thread.localId"
+                    composer="this.channel.composer"
+                    autofocus="!this.isMobileOS"
+                    onPostCallback.bind="() => this.state.jumpPresent++"
+                    dropzoneRef="this.rootRef"
+                    sidebar="false"
+               />
+                <span t-elif="this.channel.composerHiddenText" class="bg-200 py-1 text-center fst-italic small text-muted border-top" t-out="this.channel.composerHiddenText"/>
+            </ActionPanel>
+        </div>
+    </t>
+</templates>
