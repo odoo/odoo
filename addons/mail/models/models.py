@@ -480,7 +480,7 @@ class Base(models.AbstractModel):
         if reply_message or messages:
             for record in self:
                 record_msg = reply_message or next(
-                    (msg for msg in messages if msg.res_id == record.id and msg.message_type in ('comment', 'email')),
+                    (msg for msg in messages if msg.res_id == record.id and msg.message_type in (*msg._get_comment_message_types(), 'email')),
                     self.env['mail.message']
                 )
                 if not record_msg:
@@ -603,7 +603,7 @@ class Base(models.AbstractModel):
         subtype_ids.append(self.env['ir.model.data']._xmlid_to_res_id('mail.mt_comment'))
         return messages.filtered(
             lambda msg: (
-                msg.message_type in ('email', 'comment') and
+                msg.message_type in ('email', *msg._get_comment_message_types()) and
                 msg.subtype_id.id in subtype_ids
             )
         ).sorted(lambda msg: (msg.date, msg.id), reverse=True)

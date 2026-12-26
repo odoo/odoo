@@ -41,7 +41,6 @@ export class OutOfFocusService {
         // Message types the server sends via web push, excluding the author.
         // Keep in sync with mail.thread._notify_get_recipients_for_extra_notifications.
         const messageTypesHandledByPush = [
-            "comment",
             "email",
             "notification",
             "tracking",
@@ -49,7 +48,7 @@ export class OutOfFocusService {
             "whatsapp_message",
         ];
         if (
-            messageTypesHandledByPush.includes(message.message_type) &&
+            (message.isComment() || messageTypesHandledByPush.includes(message.message_type)) &&
             !message.isSelfAuthored &&
             (await this.hasServiceWorkInstalledAndPushSubscriptionActive())
         ) {
