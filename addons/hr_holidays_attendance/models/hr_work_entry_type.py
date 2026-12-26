@@ -49,4 +49,10 @@ class HrWorkEntryType(models.Model):
                     leave_data[1]['overtime_deductible'] = True
                 else:
                     leave_data[1]['overtime_deductible'] = False
+            if self.env.context.get('from_dashboard'):
+                country = employee.company_id.country_id or self.env.company.country_id
+                res[employee] = [
+                    card for card in res[employee]
+                    if not card[1]['overtime_deductible'] or self.browse(card[3])._is_allowed_in_country(country)
+                ]
         return res
