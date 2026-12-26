@@ -2,6 +2,7 @@ import logging
 
 import requests
 
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError, AccessError
 from odoo.tools import hash_sign
@@ -188,6 +189,34 @@ class PosPaymentMethod(models.Model):
         )
         return f"{self.get_base_url()}/pos_sumup/notification?token={token}"
 
+    def _sumup_error_response(self, response=None):
+        """Build the error payload returned to the POS frontend.
+
+        :param response: the failed SumUp response, or None if SumUp couldn't be reached
+        """
+        if response is None:
+            return {"error": {"message": _("Could not reach SumUp. Please try again.")}}
+
+        if response.status_code == 401:
+            error_detail = _("It seems the SumUp API key is invalid. Please check your configuration.")
+        else:
+            try:
+                body = response.json()
+            except ValueError:
+                body = None
+            error_detail = None
+            if isinstance(body, dict):
+                errors = body.get("errors")
+                # Readers API: {"errors": {"detail": "Not Found"}, ...}
+                # Refunds API: {"title": "string", "detail": "string", ...}
+                error_detail = (errors.get("detail") if isinstance(errors, dict) else None) or body.get("detail")
+        return {
+            "error": {
+                "status_code": response.status_code,
+                "message": error_detail or response.text,
+            },
+        }
+
     def sumup_pay(self, amount: float):
         self._check_sumup_access()
         self.ensure_one()
@@ -209,19 +238,10 @@ class PosPaymentMethod(models.Model):
                 timeout=10,
             )
         except requests.exceptions.RequestException:
-            return {"error": {"message": _("Could not reach SumUp. Please try again.")}}
+            return self._sumup_error_response()
 
         if not response.ok:
-            try:
-                error_detail = response.json().get("errors").get("detail")
-            except ValueError:
-                error_detail = None
-            return {
-                "error": {
-                    "status_code": response.status_code,
-                    "message": error_detail or response.text,
-                },
-            }
+            return self._sumup_error_response(response)
 
         return response.json()
 
@@ -244,14 +264,21 @@ class PosPaymentMethod(models.Model):
             raise UserError(
                 _("Couldn't find a transaction corresponding to this payment."),
             )
-        response = requests.post(
-            f"{SUMUP_API_URL}/v1.0/merchants/{self.sumup_merchant_code}/payments/{transaction_id}/refunds",
-            headers={"Authorization": f"Bearer {self.sudo().sumup_api_key}"},
-            json={
-                "amount": amount,
-            },
-            timeout=10,
-        )
+        try:
+            response = requests.post(
+                f"{SUMUP_API_URL}/v1.0/merchants/{self.sumup_merchant_code}/payments/{transaction_id}/refunds",
+                headers={"Authorization": f"Bearer {self.sudo().sumup_api_key}"},
+                json={
+                    "amount": amount,
+                },
+                timeout=10,
+            )
+        except requests.exceptions.RequestException:
+            return self._sumup_error_response()
+
+        if not response.ok:
+            return self._sumup_error_response(response)
+
         return response.json()
 
     def sumup_cancel(self):
