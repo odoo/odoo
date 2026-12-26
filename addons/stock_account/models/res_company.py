@@ -39,13 +39,35 @@ class ResCompany(models.Model):
         self.ensure_one()
         value_by_account: dict = defaultdict(float)
         accounts_by_product = self.with_context(prefetch_fields=False)._get_accounts_by_product(at_date)
-        for product, accounts in accounts_by_product.items():
-            account = accounts['valuation']
-            if not account:
-                continue
-            product_value = product.with_context(to_date=at_date).total_value
-            value_by_account[account] += product_value
+        product_ids_with_stock = self._get_inventory_product_ids_with_stock(at_date)
+        account_by_product_id = {
+            product.id: accounts['valuation']
+            for product, accounts in accounts_by_product.items()
+            if accounts['valuation'] and product.id in product_ids_with_stock
+        }
+        if not account_by_product_id:
+            return value_by_account
+        products = next(iter(accounts_by_product)).browse(account_by_product_id)
+        for product in products.with_context(to_date=at_date):
+            value_by_account[account_by_product_id[product.id]] += product.total_value
         return value_by_account
+
+    def _get_inventory_product_ids_with_stock(self, at_date=None):
+        """ Return the ids of the storable products with a done move or a quant in a valued
+        location of the valued companies. The other products have no value at any date.
+        """
+        self.ensure_one()
+        Product = self.env['product.product'].sudo().with_company(self).with_context(active_test=False)
+        domain = Domain('stock_quant_ids', 'any', [
+            ('location_id.is_valued', '=', True),
+            ('quantity', '!=', 0),
+        ])
+        if at_date:
+            domain |= Domain('stock_move_ids', 'any', [
+                ('company_id', 'in', Product.env.companies.ids),
+                ('state', '=', 'done'),
+            ])
+        return set(Product.search(Domain('is_storable', '=', True) & domain).ids)
 
     def _get_inventory_valuation_products(self, date):
         # OVERRIDE: properly scope `qty_available` to valued internal locations (and to the
