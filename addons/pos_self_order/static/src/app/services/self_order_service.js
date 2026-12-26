@@ -672,6 +672,51 @@ export class SelfOrder {
         );
     }
 
+    formatDateTime(dt) {
+        const day = dt.hasSame(DateTime.now(), "day") ? _t("Today") : dt.toFormat("cccc");
+        return `${day} ${dt.toFormat("d/L")} - ${this.getTime(dt)}`;
+    }
+
+    getNextOpening() {
+        const now = DateTime.now();
+        const today = now.startOf("day");
+        const presets = this.models["pos.preset"].filter((p) => p.use_timing);
+
+        const openings = presets
+            .flatMap((p) => p.attendance_ids)
+            .map((att) => {
+                // Odoo: "0" = Monday; luxon: 1 = Monday
+                const daysUntil = (Number(att.dayofweek) - (now.weekday - 1) + 7) % 7;
+                const opening = today.plus({
+                    days: daysUntil,
+                    minutes: Math.round(att.hour_from * 60),
+                });
+                return opening > now ? opening : opening.plus({ days: 7 });
+            });
+
+        return openings.length ? DateTime.min(...openings) : null;
+    }
+
+    async getNextAvailableSlot(from = DateTime.now()) {
+        const presets = this.models["pos.preset"].filter((p) => p.use_timing);
+        await Promise.all(presets.map((p) => this.syncPresetSlotAvaibility(p)));
+
+        const slots = presets.flatMap((preset) =>
+            Object.values(preset.availabilities)
+                .flat()
+                .filter((slot) => !slot.isFull && slot.datetime >= from)
+                .map((slot) => ({ preset, datetime: slot.datetime }))
+        );
+        if (!slots.length) {
+            return null;
+        }
+        const datetime = DateTime.min(...slots.map((s) => s.datetime));
+        return {
+            datetime,
+            presets: slots.filter((s) => s.datetime.equals(datetime)).map((s) => s.preset),
+        };
+    }
+
     async initKioskData() {
         if (this.session && this.access_token) {
             this.ordering = true;
@@ -722,13 +767,23 @@ export class SelfOrder {
             }
 
             if (!this.isSessionOpened && !this.isDynamicQrBlocked) {
+                const nextOpening = this.getNextOpening();
+                const nextSlot = await this.getNextAvailableSlot(nextOpening ?? DateTime.now());
                 this.dialog.add(InfoPopup, {
-                    text: _t(
-                        "The shop is currently closed but you can still place an order for later."
-                    ),
+                    text: _t("We're closed right now"),
+                    card: nextSlot
+                        ? {
+                              title: _t("Next available slot"),
+                              subtitle: this.formatDateTime(nextSlot.datetime),
+                              aside: nextSlot.presets.map((p) => p.name).join(" - "),
+                          }
+                        : undefined,
+                    subtext: nextOpening
+                        ? _t("Opens %s", this.formatDateTime(nextOpening))
+                        : undefined,
                     buttons: [
                         {
-                            text: _t("Close"),
+                            text: nextSlot ? _t("Order for later") : _t("Close"),
                             onClick: () => {
                                 this.dialog.closeAll();
                             },
