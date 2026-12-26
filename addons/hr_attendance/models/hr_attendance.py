@@ -99,10 +99,12 @@ class HrAttendance(models.Model):
             self.env.cr.execute('''
                 WITH employee_time_zones AS (
                     SELECT employee.id AS employee_id,
-                           calendar.tz AS timezone
+                           COALESCE(resource.tz, calendar.tz) AS timezone
                       FROM hr_employee employee
                 INNER JOIN resource_calendar calendar
                         ON calendar.id = employee.resource_calendar_id
+                INNER JOIN resource_resource resource
+                        ON resource.id = employee.resource_id
                 )
                 SELECT att.id AS att_id,
                        att.worked_hours AS att_wh,
