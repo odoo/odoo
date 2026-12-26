@@ -4,9 +4,10 @@ import { closestScrollableY } from "@web/core/utils/scrolling";
 
 /**
  * Stored scroll position: the end of the list (reached smoothly with
- * `"bottom-smooth"`), or pixels from its start.
+ * `"bottom-smooth"`), pixels from its start, or the item with `key` at
+ * `offset` pixels from the top of the view.
  *
- * @typedef {number|"bottom"|"bottom-smooth"|undefined} ScrollPosition
+ * @typedef {number|"bottom"|"bottom-smooth"|{ key: any, offset: number }|undefined} ScrollPosition
  */
 
 /**
@@ -164,6 +165,11 @@ function needsScrollToCenter(el) {
  * @property {(position: ScrollPosition) => void} setPosition
  * @property {(key: any) => HTMLElement|undefined} getItemEl element of the item
  *  with the given key, if rendered.
+ * @property {() => any} [getVisibleItemKey] key of an item in view, to store
+ *  the position relative to it: for lists that do not render all their items,
+ *  whose height changes when they render again.
+ * @property {(key: any) => boolean} [requestRender] for lists that do not
+ *  render all their items: false when no item has the key.
  * @property {(itemEl: HTMLElement) => HTMLElement} [getItemScrollTarget] element
  *  to scroll into view to reveal the given item element.
  * @property {(end: number) => any} [getFirstItemAfter] key of the item to
@@ -193,6 +199,8 @@ function needsScrollToCenter(el) {
 export class ScrollManager {
     /** Last value set, not set again so as not to override an outside scroll. */
     lastSetValue = undefined;
+    /** @type {ScrollPosition} Not applied again, as the item heights can change after the save. */
+    savedPosition = undefined;
     /** Whether the items were displayed once, before which there is no snapshot. */
     initialized = false;
     /** Scroll before the patch, to keep the items on screen in place. */
@@ -238,7 +246,14 @@ export class ScrollManager {
                 // when cleared, the item may not be rendered yet: don't reveal
                 // it later, but let an ongoing scroll to it end
                 this.revealRequest.set(key === undefined ? null : { key, fromEnd });
+                if (key !== undefined) {
+                    this.params.requestRender?.(key);
+                }
             }
+        );
+        useOnChange(
+            () => [this.params.getTarget?.()?.key],
+            (key) => key !== undefined && this.params.requestRender?.(key)
         );
         useOnChange(
             () => {
@@ -317,6 +332,9 @@ export class ScrollManager {
             if (this.revealPromise) {
                 this.cancelReveal();
                 this.save();
+            } else if (typeof this.params.getPosition() === "number" && this.params.ready()) {
+                // saved while the visible item was not rendered yet (e.g. after a long jump)
+                this.save();
             }
         });
     }
@@ -333,6 +351,19 @@ export class ScrollManager {
         return this.isReversed()
             ? el.scrollTop < 30
             : el.scrollHeight - el.scrollTop - el.clientHeight < 30;
+    }
+
+    /** Also true when a scroll is about to run (e.g. once its item is rendered). */
+    isScrollingProgrammatically() {
+        const { start, end } = this.params.bounds();
+        const isApplyPending =
+            Boolean(this.bounds) && (start !== this.bounds.start || end !== this.bounds.end);
+        return Boolean(
+            this.pendingItemKey() !== null ||
+                this.revealRequest() ||
+                this.revealPromise ||
+                isApplyPending
+        );
     }
 
     /**
@@ -410,6 +441,7 @@ export class ScrollManager {
                     const itemEl = this.params.getItemEl(key);
                     if (!itemEl) {
                         this.pendingItemKey.set(key);
+                        this.params.requestRender?.(key);
                         return false;
                     }
                     this.getItemScrollTarget(itemEl).scrollIntoView({
@@ -420,6 +452,17 @@ export class ScrollManager {
                     return true;
                 }
                 value = this.getEndScrollTop();
+            } else if (position === this.savedPosition && this.lastSetValue !== undefined) {
+                return true;
+            } else if (typeof position === "object") {
+                const itemEl = this.params.getItemEl(position.key);
+                if (!itemEl && this.params.requestRender?.(position.key)) {
+                    this.pendingItemKey.set(position.key);
+                    return false;
+                }
+                value = itemEl
+                    ? el.scrollTop + this.getOffset(itemEl) - position.offset
+                    : this.getEndScrollTop();
             } else {
                 value = this.isReversed() ? el.scrollHeight - position - el.clientHeight : position;
             }
@@ -448,6 +491,7 @@ export class ScrollManager {
             const itemEl = this.params.getItemEl(target.key);
             if (!itemEl) {
                 this.pendingItemKey.set(target.key);
+                this.params.requestRender?.(target.key);
                 return false;
             }
             this.set(itemEl.offsetTop - this.ref().offsetHeight / 2 + itemEl.offsetHeight / 2);
@@ -499,7 +543,8 @@ export class ScrollManager {
      * Smoothly scrolls to center the item. The reveal lasts as long as the
      * scroll moves the item, as its end can be detected too early when its
      * frames stall. A scroll that stops short of the item (e.g. the list grew
-     * meanwhile) is started again once, unless the user scrolled meanwhile.
+     * meanwhile) is started again once, and again each time a resize moves
+     * the item, unless the user scrolled meanwhile.
      *
      * @param {HTMLElement} itemEl
      * @param {{ key: any, fromEnd: boolean }} request
@@ -516,10 +561,15 @@ export class ScrollManager {
                 }
             }
         });
-        if (fromEnd) {
-            this.set(this.getEndScrollTop());
-            // Let the jump to the end complete, so that its "scrollend" event
-            // is not mistaken for the end of the reveal.
+        const el = this.ref();
+        const { top, height } = this.getItemScrollTarget(itemEl).getBoundingClientRect();
+        const distance =
+            top + height / 2 - el.getBoundingClientRect().top - el.clientTop - el.clientHeight / 2;
+        if (fromEnd || Math.abs(distance) > el.clientHeight) {
+            const side = fromEnd ? (this.isReversed() ? 1 : -1) : Math.sign(distance);
+            this.set(el.scrollTop + distance - side * el.clientHeight);
+            // Let the jump complete, so that its "scrollend" event is not
+            // mistaken for the end of the reveal.
             await new Promise((resolve) => window.requestAnimationFrame(resolve));
             // may have been re-rendered or withdrawn (e.g. jump to the end)
             itemEl =
@@ -535,14 +585,25 @@ export class ScrollManager {
         }
         // the stored position is outdated by the reveal
         this.params.setPosition(undefined);
-        const el = this.ref();
         const scrollTargetEl = this.getItemScrollTarget(itemEl);
         let scrolledByUser = false;
         const onUserScroll = () => (scrolledByUser = true);
         for (const type of USER_SCROLL_EVENTS) {
             el.addEventListener(type, onUserScroll, { passive: true });
         }
+        const getOffset = () => scrollTargetEl.getBoundingClientRect().top + el.scrollTop;
+        let offset = getOffset();
+        const resizeObserver = new ResizeObserver(() => {
+            if (Math.abs(getOffset() - offset) >= 1 && !scrolledByUser) {
+                offset = getOffset();
+                scrollTargetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+        for (const child of el.children) {
+            resizeObserver.observe(child);
+        }
         promise.then(() => {
+            resizeObserver.disconnect();
             for (const type of USER_SCROLL_EVENTS) {
                 el.removeEventListener(type, onUserScroll);
             }
@@ -591,8 +652,20 @@ export class ScrollManager {
         return this.isReversed() ? el.scrollHeight - el.scrollTop - el.clientHeight : el.scrollTop;
     }
 
+    /** @param {HTMLElement} itemEl */
+    getOffset(itemEl) {
+        return itemEl.getBoundingClientRect().top - this.ref().getBoundingClientRect().top;
+    }
+
     save() {
-        this.params.setPosition(this.isAtEnd() ? "bottom" : this.getPixelPosition());
+        const key = this.params.getVisibleItemKey?.();
+        const itemEl = key !== undefined && this.params.getItemEl(key);
+        this.savedPosition = this.isAtEnd()
+            ? "bottom"
+            : itemEl
+            ? { key, offset: this.getOffset(itemEl) }
+            : this.getPixelPosition();
+        this.params.setPosition(this.savedPosition);
     }
 
     /** Keeps the items on screen in place through the next change, even at the end. */

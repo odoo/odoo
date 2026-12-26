@@ -49,7 +49,6 @@ import { NotificationMessage } from "./notification_message";
 import {
     propComputed,
     propStatic,
-    useForwardRefsToParent,
     useLongPress,
     useMaybePlugin,
     usePropsPlus,
@@ -120,7 +119,6 @@ export class Message extends Component {
             isFirstMessage: t.boolean().optional(),
             isReadOnly: propComputed(t.boolean().optional()),
             message: t.instanceOf(this.store["mail.message"]),
-            messageRefs: t.instanceOf(Map).optional(),
             messageSelection: t.signal(t.or([t.number(), t.literal(null)])).optional(),
             onParentMessageClick: propStatic(onParentMessageClickType(this.store).optional()),
             previousMessage: t.instanceOf(this.store["mail.message"]).optional(),
@@ -157,7 +155,6 @@ export class Message extends Component {
                 predicate: () => this.canSwipeToReply,
             });
         }
-        useForwardRefsToParent("messageRefs", (props) => props.message.id, this.rootRef);
         this.messageBody = signal.ref(HTMLDivElement);
         this.messageContentRef = signal.ref(HTMLDivElement);
         this.richBodyRef = signal.ref(HTMLDivElement);

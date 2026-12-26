@@ -267,6 +267,16 @@ export class RecordList extends Array {
      * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
      * @param {any} [thisArg]
      */
+    findLast(fn, thisArg) {
+        const recordList = this;
+        return recordList._.data().findLast((record, index) =>
+            fn.call(thisArg, record, index, recordList)
+        );
+    }
+    /**
+     * @param {(record: R, index: number, list: RecordList<R>) => boolean} fn
+     * @param {any} [thisArg]
+     */
     some(fn, thisArg) {
         return this.findIndex(fn, thisArg) !== -1;
     }

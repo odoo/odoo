@@ -7,11 +7,11 @@ import {
     startServer,
 } from "@mail/../tests/mail_test_helpers";
 import { HIGHLIGHT_DURATION } from "@mail/core/common/message_highlight_plugin";
-import { UseForwardRefsToParent } from "@mail/utils/common/hooks";
 import { SCROLL_IDLE_DELAY, ScrollManager } from "@mail/utils/common/scroll";
 import { describe, expect, test } from "@odoo/hoot";
 import { advanceTime, animationFrame, tick, waitFor, waitForNone } from "@odoo/hoot-dom";
 import { disableAnimations } from "@odoo/hoot-mock";
+import { Resource } from "@odoo/owl";
 import { router, routerBus } from "@web/core/browser/router";
 import { range } from "@web/core/utils/numbers";
 import { contains, mountWebClient } from "@web/../tests/web_test_helpers";
@@ -92,10 +92,13 @@ test("highlight scroll is not stopped by the end of the highlight", async () => 
         }
     }
     await pyEnv["discuss.channel"].set_message_pin(channelId, middleMessageId, true);
+    let isHighlightEnded = false;
     patch(Element.prototype, {
         scrollIntoView(options) {
             super.scrollIntoView(options);
-            if (options?.behavior === "smooth") {
+            // the highlight ends during the scroll, which can aim again at the message
+            if (options?.behavior === "smooth" && !isHighlightEnded) {
+                isHighlightEnded = true;
                 this.closest(".o-mail-Thread").addEventListener("scroll", () => advanceTime(5000), {
                     once: true,
                 });
@@ -126,11 +129,13 @@ test("can highlight message (slow ref registration)", async () => {
     }
     await pyEnv["discuss.channel"].set_message_pin(channelId, middleMessageId, true);
     const { promise: refRegistered, resolve: resolveRefRegistration } = Promise.withResolvers();
-    patch(UseForwardRefsToParent.prototype, {
-        async registerRef(...args) {
-            // Ensure scroll is made even when messages are mounted later.
-            await refRegistered;
-            return super.registerRef(...args);
+    patch(Resource.prototype, {
+        async add(item, options) {
+            if (item.dataset?.itemId) {
+                // Ensure scroll is made even when messages are mounted later.
+                await refRegistered;
+            }
+            return super.add(item, options);
         },
     });
     await start();
@@ -160,13 +165,15 @@ test("no scroll to highlighted message rendered after the highlight is cleared",
     }
     await pyEnv["discuss.channel"].set_message_pin(channelId, middleMessageId, true);
     const { promise: refRegistered, resolve: resolveRefRegistration } = Promise.withResolvers();
-    patch(UseForwardRefsToParent.prototype, {
-        async registerRef(map, key) {
-            await refRegistered;
-            if (key === middleMessageId) {
-                expect.step("highlighted message ref registered");
+    patch(Resource.prototype, {
+        async add(item, options) {
+            if (item.dataset?.itemId) {
+                await refRegistered;
+                if (Number(item.dataset.itemId) === middleMessageId) {
+                    expect.step("highlighted message ref registered");
+                }
             }
-            return super.registerRef(map, key);
+            return super.add(item, options);
         },
     });
     patch(ScrollManager.prototype, {

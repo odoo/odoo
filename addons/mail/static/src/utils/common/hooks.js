@@ -4,7 +4,6 @@ import {
     onPatched,
     onWillUnmount,
     proxy,
-    shallowEqual,
     signal,
     untrack,
     useEffect,
@@ -720,61 +719,11 @@ export function useSwipe(ref, { action, predicate = () => true }) {
 /**
  * Hook that gathers the signal refs of many children, each child saving its own
  * ref under an id of its choice.
- * @see useForwardRefsToParent
  */
 export function useChildRefs() {
     /** @type {Map<any, import("@odoo/owl").Signal<Element>>} */
     const map = new Map();
     return proxy(map);
-}
-
-export class UseForwardRefsToParent {
-    /**
-     * @param {string} propName
-     * @param {(any) => any} getRefIdFn
-     * @param {import("@odoo/owl").Signal<Element>} ref
-     */
-    constructor(propName, getRefIdFn, ref) {
-        const compProps = useProps();
-        this.ref = ref;
-        // Note: The `useChildRefs()` Map is shared with all children, using mounted/patched/willUnmount to ensure proper on/off life cycle hook calls for given child.
-        // If we use setup/willDestroy we can have 2 fiber nodes of same child component with one finalizing with willDestroy from cancelling duplicated fiber node.
-        let registered;
-        const unregister = () => {
-            registered?.map.delete(registered.key);
-            registered = undefined;
-        };
-        const register = () => {
-            const current = { map: compProps[propName], key: getRefIdFn(compProps) };
-            if (shallowEqual(current, registered)) {
-                return;
-            }
-            unregister();
-            if (current.map) {
-                this.registerRef(current.map, current.key);
-                registered = current;
-            }
-        };
-        onMounted(register);
-        onPatched(register);
-        onWillUnmount(unregister);
-    }
-
-    registerRef(map, key) {
-        map.set(key, this.ref);
-    }
-}
-
-/**
- * Hook that saves the `ref` of a child in the `useChildRefs()` map of its parent,
- * under an id of the child's choice.
- *
- * @param {string} propName name of prop that contains a `useChildRefs()` object
- * @param {(Props) => any} getRefIdFn function whose evaluation returns the key in `useChildRefs()` object to save the `ref`, with props passed as param.
- * @param {import("@odoo/owl").Signal<Element>} ref the `ref` that is saved in `useChildRefs()` at key from `getRefIdFn` function evaluation
- */
-export function useForwardRefsToParent(propName, getRefIdFn, ref) {
-    new UseForwardRefsToParent(propName, getRefIdFn, ref);
 }
 
 const PROP_COMPUTED_SYM = Symbol("propComputed");

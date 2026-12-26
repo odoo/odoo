@@ -74,7 +74,8 @@ export class Tab extends Component {
             onBecameVisible: t.function([]).optional(),
         });
         this.rootRef = signal();
-        // tied to mount/unmount rather than setup/destroy, see `UseForwardRefsToParent`
+        // Tied to mount/unmount rather than setup/destroy: a cancelled fiber can destroy a
+        // duplicate of this component after the other one registered.
         let registeredId;
         const unregisterHeader = () => {
             if (registeredId !== undefined) {

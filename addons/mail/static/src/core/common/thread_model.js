@@ -261,7 +261,7 @@ export class Thread extends Record {
     /**
      * Stored scoll position of thread from top in ASC order.
      *
-     * @type {number|'bottom'}
+     * @type {import("@mail/utils/common/scroll").ScrollPosition}
      */
     scrollTop = "bottom";
     transientMessages = fields.Many("mail.message");

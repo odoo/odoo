@@ -349,7 +349,7 @@ test("keep banner for messages received while scrolled up", async () => {
     });
     await start();
     await openDiscuss(channelId);
-    await waitFor(".o-mail-Message:count(20)");
+    await waitFor(".o-mail-Message:contains(message 19)");
     await waitFor(".o-mail-Composer.o-focused:count(1)");
     await mailContains(".o-mail-Thread", { scroll: "bottom" });
     await scroll(".o-mail-Thread", 0);

@@ -12,6 +12,7 @@ import {
     useProps,
     useScope,
 } from "@odoo/owl";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
@@ -62,6 +63,7 @@ export class VoicePlayer extends Component {
     setup() {
         super.setup();
         this.store = useService("mail.store");
+        this.ancestors = useAncestors();
         this.props = useProps({
             attachment: types.instanceOf(this.store["ir.attachment"]),
         });
@@ -259,8 +261,22 @@ export class VoicePlayer extends Component {
             this.voiceMessageService.activePlayer?.pause();
             this.voiceMessageService.activePlayer = this;
         }
+        this.keepMessageRendered(true);
         this.state.repeat = false;
         this.state.playing = true;
+    }
+
+    onAudioPause() {
+        if (this.voiceMessageService.activePlayer === this) {
+            this.keepMessageRendered(false);
+        }
+        this.state.playing = false;
+    }
+
+    /** An unmount stops the audio: the thread keeps the message rendered while it plays. */
+    keepMessageRendered(isKept) {
+        const messageId = isKept ? this.ancestors.inMessage?.message.id : undefined;
+        this.ancestors.inThread?.keepMessageRendered(messageId);
     }
 
     onAudioEnded() {
@@ -317,6 +333,7 @@ export class VoicePlayer extends Component {
         this.pause();
         if (this.voiceMessageService.activePlayer === this) {
             this.voiceMessageService.activePlayer = null;
+            this.keepMessageRendered(false);
         }
         this.audioEl.removeAttribute("src");
         this.audioEl.load();

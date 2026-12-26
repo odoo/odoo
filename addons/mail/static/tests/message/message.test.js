@@ -944,8 +944,8 @@ test("Updating the parent message of a reply also updates the visual of the repl
     });
     await start();
     await openDiscuss(channelId);
-    await hover(":nth-child(1 of .o-mail-Message)");
-    await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
+    await hover(".o-mail-Message:eq(0)");
+    await click(".o-mail-Message:eq(0) [title='Expand']");
     await click(".o-dropdown-item:text('Edit')");
     await insertTextInComposer(".o-mail-Message .o-mail-Composer", "Goodbye World", {
         replace: true,
@@ -1349,7 +1349,7 @@ test.skip("squashed transient message should not have date in the sidebar", asyn
     await waitFor(".o-mail-Message:has(:text('You are alone in this channel.')):count(1)");
     await insertTextInComposer(".o-mail-Composer", "/who");
     await contains(".o-mail-Composer button[title='Send']:enabled:count(1)").click();
-    await contains(":nth-child(2 of .o-mail-Message.o-squashed)").click();
+    await contains(".o-mail-Message.o-squashed:eq(1)").click();
     await tick();
     await waitFor(
         ".o-mail-Message.o-squashed:eq(1) .o-mail-Message-sidebar:text('11:00'):count(1)"
@@ -2159,11 +2159,11 @@ test("Can download all files of a message", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await hover(":nth-child(1 of .o-mail-Message)");
-    await click(":nth-child(1 of .o-mail-Message) [title='Expand']");
+    await hover(".o-mail-Message:eq(0)");
+    await click(".o-mail-Message:eq(0) [title='Expand']");
     await waitFor(".o-dropdown-item:contains('Download Files'):count(1)");
-    await hover(":nth-child(2 of .o-mail-Message)");
-    await click(":nth-child(2 of .o-mail-Message) [title='Expand']");
+    await hover(".o-mail-Message:eq(1)");
+    await click(".o-mail-Message:eq(1) [title='Expand']");
     await waitForNone(".o-dropdown-item:contains('Download Files')");
 });
 
@@ -2201,16 +2201,10 @@ test("Can remove files of message individually", async () => {
     ]);
     await start();
     await openDiscuss(channelId);
-    await waitFor(
-        ":nth-child(1 of .o-mail-Message) :nth-child(1 of .o-mail-AttachmentContainer) [title='Remove']"
-    );
-    await waitFor(
-        ":nth-child(1 of .o-mail-Message) :nth-child(2 of .o-mail-AttachmentContainer) [title='Remove']"
-    );
-    await waitForNone(
-        ":nth-child(2 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']"
-    );
-    await waitFor(":nth-child(3 of .o-mail-Message) .o-mail-AttachmentContainer [title='Remove']");
+    await waitFor(".o-mail-AttachmentContainer:contains('attachment1.txt') [title='Remove']");
+    await waitFor(".o-mail-AttachmentContainer:contains('attachment2.txt') [title='Remove']");
+    await waitForNone(".o-mail-AttachmentContainer:contains('attachment3.txt') [title='Remove']");
+    await waitFor(".o-mail-AttachmentContainer:contains('attachment4.txt') [title='Remove']");
 });
 
 test("avatar card from author should be opened after clicking on their avatar", async () => {

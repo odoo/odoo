@@ -82,7 +82,9 @@ test("keep new message separator when message is deleted", async () => {
     await contains(".o-dropdown-item:contains('Delete'):count(1)").click();
     await contains(".modal button:text('Delete'):count(1)").click();
     await waitForNone(".o-mail-Message:has(:text('message 0'))");
-    await waitFor(".o-mail-Thread-newMessage ~ .o-mail-Message:has(:text('message 1')):count(1)");
+    await waitFor(
+        "[data-item-id]:has(.o-mail-Thread-newMessage) ~ [data-item-id] .o-mail-Message:has(:text('message 1')):count(1)"
+    );
 });
 
 test("new message separator is not shown if all messages are new", async () => {

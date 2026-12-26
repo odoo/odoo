@@ -1,8 +1,9 @@
 import { DateSection } from "@mail/core/common/date_section";
 import { Message } from "@mail/core/common/message";
 import { NotificationMessage } from "./notification_message";
+import { useVirtualList, VirtualList } from "@mail/core/common/virtual_list";
 import { MessageHighlightPlugin } from "@mail/core/common/message_highlight_plugin";
-import { useChildRefs, useMaybePlugin, useVisible } from "@mail/utils/common/hooks";
+import { useMaybePlugin, useVisible } from "@mail/utils/common/hooks";
 import { useScrollManager } from "@mail/utils/common/scroll";
 import { incrementFn } from "@mail/utils/common/signal";
 import { useAncestors } from "@mail/core/common/ancestor_plugin";
@@ -45,7 +46,7 @@ export const PRESENT_VIEWPORT_THRESHOLD = 1;
  * @extends {Component<Props, Env>}
  */
 export class Thread extends Component {
-    static components = { Message, NotificationMessage, Transition, DateSection };
+    static components = { Message, NotificationMessage, Transition, DateSection, VirtualList };
     static template = "mail.Thread";
 
     isFocused = signal(false);
@@ -58,7 +59,10 @@ export class Thread extends Component {
         super.setup();
         this.ancestors = useAncestors({
             inThread: assignGetter(
-                { onImageLoaded: () => this.scroll.apply() },
+                {
+                    keepMessageRendered: (messageId) => this.list.keptId.set(messageId),
+                    onImageLoaded: () => this.scroll.apply(),
+                },
                 { thread: () => this.props.thread }
             ),
         });
@@ -67,7 +71,6 @@ export class Thread extends Component {
         // bound once so `onParentMessageClick` is a stable (static prop) handler
         this.onParentMessageClick = this.onParentMessageClick.bind(this);
         this.startMessageAvatarRef = signal.ref(HTMLDivElement);
-        this.messageRefs = useChildRefs();
         this.store = useService("mail.store");
         this.props = useProps({
             autofocus: t.or([t.number(), t.boolean()]).optional(),
@@ -79,6 +82,10 @@ export class Thread extends Component {
             showEmptyMessage: t.boolean().optional(true),
             showJumpPresent: t.boolean().optional(true),
             thread: t.instanceOf(this.store["mail.thread"]),
+        });
+        this.list = useVirtualList({
+            anchor: this.props.thread.scrollTop?.key,
+            isScrollingProgrammatically: () => this.scroll.isScrollingProgrammatically(),
         });
         this.ui = usePlugin(UIPlugin);
         this.state = proxy({
@@ -164,11 +171,22 @@ export class Thread extends Component {
             hasMoreAfterEnd: () => this.props.thread.loadNewer,
             getPosition: () => this.props.thread.scrollTop,
             setPosition: (position) => (this.props.thread.scrollTop = position),
-            getItemEl: (messageId) => this.messageRefs.get(messageId)?.(),
-            getItemScrollTarget: (messageEl) =>
-                messageEl.querySelector(".o-mail-Message-jumpTarget"),
-            getFirstItemAfter: (messageId) =>
-                this.channel?.getFirstNewerMessage({ from_message_id: messageId + 1 })?.id,
+            getItemEl: this.list.getItemEl,
+            getVisibleItemKey: () => this.list.anchor(),
+            requestRender: (messageId) => this.requestMessageRender(messageId),
+            getItemScrollTarget: (itemEl) =>
+                itemEl.querySelector(".o-mail-Message-jumpTarget") ?? itemEl,
+            getFirstItemAfter: (messageId) => {
+                const shown = new Set(this.orderedMessages);
+                const getNext = (id) =>
+                    this.channel?.getFirstNewerMessage({ from_message_id: id + 1 });
+                let message = getNext(messageId);
+                // a patch can leave messages out of the list (e.g. AI steps in the frontend)
+                while (message && !shown.has(message)) {
+                    message = getNext(message.id);
+                }
+                return message?.id;
+            },
             getTarget: () => this.getScrollTarget(),
             onTargetReached: (target) => this.onScrollTargetReached(target),
             getRevealedItem: () =>
@@ -286,25 +304,28 @@ export class Thread extends Component {
         };
         onMounted(syncMountedAndLoaded);
         onPatched(syncMountedAndLoaded);
-        const jumpToNewMessage = () => {
-            if (!this.props.jumpToNewMessage) {
-                return;
+        let lastJumpToNewMessage;
+        useOnChange(
+            () => {
+                const messageId = this.channel?.self_member_id?.new_message_separator_ui - 1;
+                return [this.props.jumpToNewMessage, messageId, this.list.getItemEl(messageId)];
+            },
+            (jumpToNewMessage, messageId, el) => {
+                if (!jumpToNewMessage || jumpToNewMessage === lastJumpToNewMessage) {
+                    return;
+                }
+                if (!el && this.requestMessageRender(messageId)) {
+                    return;
+                }
+                lastJumpToNewMessage = jumpToNewMessage;
+                if (el) {
+                    this.scroll.getItemScrollTarget(el).scrollIntoView({
+                        behavior: "instant",
+                        block: "center",
+                    });
+                }
             }
-            const el = this.messageRefs.get(
-                this.channel?.self_member_id.new_message_separator_ui - 1
-            )?.();
-            if (el) {
-                el.querySelector(".o-mail-Message-jumpTarget").scrollIntoView({
-                    behavior: "instant",
-                    block: "center",
-                });
-            }
-        };
-        // the messages are only there once mounted
-        onMounted(jumpToNewMessage);
-        useOnChange(() => [this.props.jumpToNewMessage], jumpToNewMessage, {
-            initialRun: false,
-        });
+        );
         useBus(this.env.bus, "MAIL:RELOAD-THREAD", ({ detail }) => {
             const { model, id } = this.props.thread;
             if (detail.model === model && detail.id === id) {
@@ -365,6 +386,15 @@ export class Thread extends Component {
      * @param {import("@mail/utils/common/scroll").ScrollTarget} _target
      */
     onScrollTargetReached(_target) {}
+
+    /** @returns {boolean} whether the thread has the message */
+    requestMessageRender(messageId) {
+        const hasMessage = this.props.thread.messages.some(({ id }) => id === messageId);
+        if (hasMessage) {
+            this.list.requestRender(messageId);
+        }
+        return hasMessage;
+    }
 
     fetchInitialMessages() {
         this.props.thread.fetchInitialMessages();

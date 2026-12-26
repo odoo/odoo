@@ -6,6 +6,7 @@ import {
     hover,
     openDiscuss,
     openFormView,
+    scroll,
     start,
     startServer,
 } from "@mail/../tests/mail_test_helpers";
@@ -99,10 +100,12 @@ test("click on message in reply to scroll to the parent message", async () => {
     });
     await start();
     await openDiscuss(channelId);
+    await waitFor(".o-mail-Message");
+    await scroll(".o-mail-Thread", "bottom");
     await click(".o-mail-MessageInReply-message", {
         parent: [".o-mail-Message:has(:text('Response to first message'))"],
     });
-    await mailContains(":nth-child(1 of .o-mail-Message)", { visible: true });
+    await mailContains(".o-mail-Message:eq(0)", { visible: true });
 });
 
 test("reply shows correct author avatar", async () => {

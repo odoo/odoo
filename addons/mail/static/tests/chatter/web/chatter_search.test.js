@@ -14,9 +14,9 @@ import {
     triggerHotkey,
 } from "@mail/../tests/mail_test_helpers";
 import { insertTextInComposer } from "@mail/../tests/mail_test_helpers_composer";
-import { describe, test, waitFor, waitForNone } from "@odoo/hoot";
+import { describe, expect, test, waitFor, waitForNone } from "@odoo/hoot";
 import { mockDate } from "@odoo/hoot-mock";
-import { contains, serverState } from "@web/../tests/web_test_helpers";
+import { contains, getService, serverState } from "@web/../tests/web_test_helpers";
 
 import { HIGHLIGHT_CLASS } from "@mail/core/common/message_search_plugin";
 
@@ -139,7 +139,6 @@ test("Posting after jumping to a searched message loads the newest messages", as
     await click("button:text('Log note')");
     await insertTextInComposer(".o-mail-Composer", "my own note");
     await click(".o-mail-Composer button:enabled:text('Log')");
-    await waitFor(".o-mail-Thread .o-mail-Message:count(30)");
     await waitFor(
         ".o-mail-Thread .o-mail-Message:eq(0) .o-mail-Message-content:text('my own note'):count(1)"
     );
@@ -158,6 +157,11 @@ test("Posting after jumping to a searched message loads the newest messages", as
         ],
         ["/mail/thread/messages", { ...threadParams, fetch_params: { limit: 30 } }],
     ]);
+    const thread = getService("mail.store")["mail.thread"].get({
+        model: "res.partner",
+        id: partnerId,
+    });
+    expect(thread.messages).toHaveLength(30);
 });
 
 test("Close button should close the search panel", async () => {
