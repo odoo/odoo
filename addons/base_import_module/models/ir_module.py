@@ -156,6 +156,8 @@ class IrModuleModule(models.Model):
             mod = self.create(dict(name=module, state='installed', imported=True, **values))
             mode = 'init'
 
+        self._pre_import_module(mod, terp)
+
         exclude_list = set()
         base_dir = pathlib.Path(path)
         for pattern in terp.get('cloc_exclude', []):
@@ -318,10 +320,18 @@ class IrModuleModule(models.Model):
             article_record.write({'body': body})
 
         mod._update_from_terp(terp)
+        self._post_import_module(mod)
         self.env.cr.flush()
         _logger.info("Successfully imported module '%s'", module)
 
         return True
+
+    def _pre_import_module(self, mod, terp):
+        """ Hook called before the data files of the imported module ``mod``
+        are loaded, with its manifest ``terp``."""
+
+    def _post_import_module(self, mod):
+        """ Hook called once the data of the imported module ``mod`` is loaded."""
 
     @api.model
     def _import_zipfile(self, module_file, force=False, with_demo=False):
