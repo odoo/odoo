@@ -267,7 +267,7 @@ test("mobile: mark as read when opening chat", async () => {
     await waitFor(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob')):count(1)");
     await contains(".o-mail-NotificationItem:has(:text('bob')):count(1)").click();
     await waitFor(".o-mail-Message:count(1)");
-    await waitFor(".o-mail-Thread.o-focused:count(1)");
+    await waitFor(".o-mail-Thread[data-focused]:count(1)");
     await waitFor(".o-mail-Composer:not(.o-focused):count(1)");
     await contains(".o-mail-ChatWindow-header [title*='Close Chat Window']:count(1)").click();
     await waitForNone(".o-mail-NotificationItem:has(.badge:contains(1)):has(:text('bob'))");
