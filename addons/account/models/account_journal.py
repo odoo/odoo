@@ -1316,7 +1316,7 @@ class AccountJournal(models.Model):
         self.ensure_one()
         self.incoming_einvoice_notification_email = False
 
-    def _notify_invoice_subscribers(self, invoice, mail_params=None):
+    def _notify_invoice_subscribers(self, invoice, attachments=None):
         self.ensure_one()
         invoice.ensure_one()
 
@@ -1347,8 +1347,8 @@ class AccountJournal(models.Model):
 
             template.with_context(unsubscribe_url=unsubscribe_url).send_mail(
                 invoice.id,
-                email_values={
-                    **(mail_params or {}),
+                custom_mail_values={
+                    'attachments': attachments or [],
                     'email_to': recipient,
                 },
                 force_send=True,

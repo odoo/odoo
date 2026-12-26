@@ -104,7 +104,7 @@ class WithdrawalRequest(models.Model):
         template.send_mail(
             order.id,
             force_send=True,
-            email_values={
+            custom_mail_values={
                 "model": False,
                 "res_id": False,
                 "email_to": order.partner_id.email_formatted,
@@ -124,7 +124,7 @@ class WithdrawalRequest(models.Model):
             template.with_context(order_access_link=order_access_link).send_mail(
                 self.id,
                 force_send=True,
-                email_values={
+                custom_mail_values={
                     "email_to": recipient_emails,
                     "email_from": self.env.company.email_formatted or self.env.user.email_formatted,
                 },

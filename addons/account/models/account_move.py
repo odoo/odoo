@@ -5221,15 +5221,10 @@ class AccountMove(models.Model):
                 attachments = set(self.attachment_ids + self._from_files_data(files_data + self._unwrap_attachments(files_data)))
                 self.journal_id._notify_invoice_subscribers(
                     invoice=self,
-                    mail_params={
-                        'attachment_ids': [
-                            Command.create({
-                                'name': f"MAIL_{attachment['name']}",
-                                'mimetype': attachment['mimetype'],
-                                'raw': attachment['raw'],
-                            }) for attachment in attachments
-                        ]
-                    },
+                    attachments=[
+                        (f"MAIL_{attachment['name']}", attachment['raw'])
+                        for attachment in attachments
+                    ],
                 )
             except Exception:
                 _logger.exception("Failed to notify invoice subscribers after EDI import.")

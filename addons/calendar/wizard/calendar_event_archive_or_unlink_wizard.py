@@ -102,10 +102,10 @@ class CalendarEventArchiveOrUnlinkWizard(models.TransientModel):
         self.template_id.send_mail(
             self.calendar_event_id.id,
             email_layout_xmlid='mail.mail_notification_light',
-            email_values={
+            custom_mail_values={
                 'body_html': self.body,
                 'email_from': self.env.user.email_formatted,
-                'partner_ids': self.recipient_ids,
+                'partner_ids': self.recipient_ids.ids,
                 'recipient_ids': self.recipient_ids.ids,
                 'res_id': False,
                 'subject': self.subject,

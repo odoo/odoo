@@ -119,6 +119,7 @@ class TestLoyalty(TransactionCase):
         def mock_send_mail(_self, *_args, **_kwargs):
             nonlocal sent_mails
             sent_mails |= _self
+            return _self.env["mail.mail"]
 
         partner = self.env["res.partner"].create({"name": "Test Partner"})
         with patch(

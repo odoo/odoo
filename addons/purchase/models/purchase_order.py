@@ -1180,7 +1180,7 @@ class PurchaseOrder(models.Model):
                 force_send=True,
                 raise_exception=False,
                 email_layout_xmlid="mail.mail_notification_layout_with_responsible_signature",
-                email_values={'email_to': self.env.user.email, 'recipient_ids': []},
+                custom_mail_values={'email_to': self.env.user.email, 'recipient_ids': []},
             )
             return {'toast_message': _("A sample email has been sent to %s.", self.env.user.email)}
         return {'toast_message': _("Failed to send the email."), 'toast_type': "danger"}
