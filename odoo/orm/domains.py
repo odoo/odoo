@@ -1158,6 +1158,13 @@ class DomainCondition(Domain):
 
         field = self._field(records)
         if field_expr == 'display_name':
+            if field.search:
+                # like search(), use the domain of the search method; records
+                # the user cannot read do not match
+                readable = records._filtered_access('read')
+                readable_ids = set(readable._ids)
+                func = self.optimize_full(readable)._as_predicate(readable)
+                return lambda rec: rec._ids[0] in readable_ids and func(rec)
             # when searching by name, ignore AccessError
             field_expr = 'display_name.no_error'
         elif field_expr == 'id':
