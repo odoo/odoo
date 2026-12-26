@@ -1,6 +1,5 @@
 import * as Chrome from "@point_of_sale/../tests/pos/tours/utils/chrome_util";
 import * as Dialog from "@point_of_sale/../tests/generic_helpers/dialog_util";
-import * as Order from "@point_of_sale/../tests/generic_helpers/order_widget_util";
 import * as ProductScreen from "@point_of_sale/../tests/pos/tours/utils/product_screen_util";
 import * as PaymentScreen from "@point_of_sale/../tests/pos/tours/utils/payment_screen_util";
 import * as FeedbackScreen from "@point_of_sale/../tests/pos/tours/utils/feedback_screen_util";
@@ -20,7 +19,7 @@ registry.category("web_tour.tours").add("l10n_es_edi_verifactu_pos.tour_refund_n
             Dialog.confirm("Open Register"),
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrderByPrice("121.00"),
-            ...Order.hasLine({ productName: "verifactu_pos_product", withClass: ".selected" }),
+            TicketScreen.clickOrderline("verifactu_pos_product"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
             Dialog.isNot(),
@@ -41,7 +40,7 @@ registry.category("web_tour.tours").add("l10n_es_edi_verifactu_pos.tour_refund_i
             Dialog.confirm("Open Register"),
             ...ProductScreen.clickRefund(),
             TicketScreen.selectOrderByPrice("121.00"),
-            ...Order.hasLine({ productName: "verifactu_pos_product", withClass: ".selected" }),
+            TicketScreen.clickOrderline("verifactu_pos_product"),
             ProductScreen.clickNumpad("1"),
             TicketScreen.confirmRefund(),
             Dialog.is({ title: "Additional Refund Information" }),
