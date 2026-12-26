@@ -20,7 +20,12 @@ class PaymentPortal(payment_portal.PaymentPortal):
         provider_sudo = self.env["payment.provider"].sudo().browse(provider_id)
         if provider_sudo.code == "demo" and provider_sudo not in self.env[
             "payment.provider"
-        ].sudo()._find_available_providers(provider_sudo.company_id.id, partner_id, amount):
+        ].sudo()._find_available_providers(
+            provider_sudo.company_id.id,
+            partner_id,
+            amount,
+            sale_order_id=kwargs.get("sale_order_id"),
+        ):
             raise ValidationError(
                 self.env._("Provider %s is not properly configured.", provider_sudo.name)
             )
