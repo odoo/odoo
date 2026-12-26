@@ -348,7 +348,7 @@ class MaintenanceRequest(models.Model):
         now = fields.Datetime.now()
         if 'stage_id' in vals and self.env['maintenance.stage'].browse(vals['stage_id']).done:
             for request in self:
-                if request.maintenance_type != 'preventive' or not request.recurring_maintenance:
+                if request.maintenance_type != 'preventive' or not request.recurring_maintenance or request.stage_id.done:
                     continue
                 schedule_date = request.schedule_date or now
                 schedule_date += relativedelta(**{f"{request.repeat_unit}s": request.repeat_interval})

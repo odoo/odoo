@@ -107,6 +107,21 @@ class TestEquipment(TestEquipmentCommon):
         new_maintenance = self.env['maintenance.request'].search([('name', '=', 'Test forever maintenance'), ('stage_id', '=', maintenance_stages[0].id)])
         self.assertTrue(new_maintenance)
 
+    def test_recurrent_maintenance_between_done_stages(self):
+        """
+        Test that moving a recurrent request from a done stage to another done
+        stage does not create another occurrence.
+        """
+        maintenance_request = self.env['maintenance.request'].create({
+            'name': 'Test recurrent maintenance',
+            'maintenance_type': 'preventive',
+            'recurring_maintenance': True,
+        })
+        maintenance_request.stage_id = self.env.ref('maintenance.stage_3')
+        self.assertEqual(self.env['maintenance.request'].search_count([('name', '=', 'Test recurrent maintenance')]), 2)
+        maintenance_request.stage_id = self.env.ref('maintenance.stage_4')
+        self.assertEqual(self.env['maintenance.request'].search_count([('name', '=', 'Test recurrent maintenance')]), 2)
+
     def test_update_multiple_maintenance_request_record(self):
         """
         Test that multiple records of the model 'maintenance.request' can be written simultaneously.
