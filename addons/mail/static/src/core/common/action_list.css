@@ -21,6 +21,10 @@
         z-index: 1;
         --btn-disabled-opacity: 0.25;
 
+        &.o-dropdown-item {
+            --btn-disabled-opacity: 1; /* muted by the dropdown disabled color only */
+        }
+
         &.o-inline:not(.o-hasBtnBg):not(.o-tag-JOIN_LEAVE_CALL) {
 
             &.active, &.show {
