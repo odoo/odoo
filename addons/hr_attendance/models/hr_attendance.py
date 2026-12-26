@@ -328,13 +328,15 @@ class HrAttendance(models.Model):
             attendance_domain = self._get_overtimes_to_update_domain()
 
         overtime_domain = self._get_overtime_domain_from_attendance_domain(attendance_domain)
-        self.env['hr.attendance.overtime.line'].search(overtime_domain).unlink()
+        overtime_lines = self.env['hr.attendance.overtime.line'].search(overtime_domain)
         all_attendances = (self | self.env['hr.attendance'].search(attendance_domain)).filtered_domain([('check_out', '!=', False)])
         if not all_attendances:
+            overtime_lines.unlink()
             return
         # An attendance crossing midnight shares a day with attendances outside
         # the domain, they are needed to compute that day but keep their overtimes
         recomputed_attendances = {(att.employee_id.id, att.check_in) for att in all_attendances}
+        other_attendances = all_attendances - self
         all_attendances |= self.env['hr.attendance'].search(all_attendances._get_overtimes_to_update_domain())
 
         start_check_in = min(all_attendances.mapped('check_in')).date() - relativedelta(days=1)  # for timezone
@@ -362,6 +364,29 @@ class HrAttendance(models.Model):
                 for val in ruleset_sudo.rule_ids._generate_overtime_vals_v2(min(attendances_dates), max(attendances_dates), ruleset_attendances, schedules_intervals_by_employee)
                 if (val['employee_id'], val['time_start']) in recomputed_attendances
             ])
+        if self and other_attendances and overtime_lines and overtime_vals_list:
+            other_keys = {(att.employee_id.id, att.check_in) for att in other_attendances}
+            weekly_lines = overtime_lines.filtered(lambda line: (
+                (line.employee_id.id, line.time_start) in other_keys
+                and any(rule.base_off == 'quantity' and rule.quantity_period == 'week' for rule in line.rule_ids.sudo())
+            ))
+            generated_fields = {name for vals in overtime_vals_list for name in vals}
+
+            def overtime_key(vals):
+                return vals['employee_id'], vals['time_start'], vals['date'], frozenset(vals['rule_ids'])
+
+            previous = {overtime_key(vals): vals for vals in weekly_lines.read(list(generated_fields), load=None)}
+            kept_ids = []
+            vals_to_create = []
+            for vals in overtime_vals_list:
+                line = previous.pop(overtime_key(vals), None)
+                if line and all(line[name] == value for name, value in vals.items() if name != 'rule_ids'):
+                    kept_ids.append(line['id'])
+                else:
+                    vals_to_create.append(vals)
+            overtime_lines -= weekly_lines.browse(kept_ids)
+            overtime_vals_list = vals_to_create
+        overtime_lines.unlink()
         self.env['hr.attendance.overtime.line'].create(overtime_vals_list)
         all_attendances.invalidate_recordset(['linked_overtime_ids'])
         self.env.add_to_compute(self._fields['overtime_hours'], all_attendances)
