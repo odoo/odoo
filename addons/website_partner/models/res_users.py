@@ -11,3 +11,6 @@ class ResUsers(models.Model):
 
     def get_website_meta_i18n_value(self, field_name, lang_code):
         return self.partner_id.get_website_meta_i18n_value(field_name, lang_code)
+
+    def _get_lcp_image_hints(self, default_image=False):
+        return self.partner_id._get_lcp_image_hints(default_image)
