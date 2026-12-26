@@ -8,11 +8,10 @@ from collections import defaultdict
 from datetime import date, datetime, time, UTC
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.tools import format_date
-from odoo.tools.translate import _
-from odoo.tools.float_utils import float_round
+from odoo.tools.float_utils import float_compare, float_round
 
 _logger = logging.getLogger(__name__)
 
@@ -291,11 +290,88 @@ been taken for this time type. Changing it now would affect existing employee ba
                 values.pop(fname)
         return super()._load_records_write(values)
 
-    @api.constrains('requires_allocation')
-    def check_allocation_requirement_edit_validity(self):
-        """Forbid changing ``requires_allocation`` once requests of the type exist."""
-        if not self.env.context.get('install_mode') and self.env['hr.leave'].search_count([('work_entry_type_id', 'in', self.ids)], limit=1):
-            raise UserError(_("The allocation requirement of a time type cannot be changed once leaves of that type have been taken. You should create a new time type instead."))
+    def _get_negative_balances(self):
+        """Return, per type of ``self`` requiring an allocation, the employees with a negative balance.
+
+        The balance is the approved allocations minus the approved time off of the employee, in
+        the unit of the type. Every type of ``self`` is read in one grouped query per model.
+
+        :return: ``{work_entry_type: {employee: (missing_amount, first_leave_date)}}``, where
+            ``missing_amount`` is positive and ``first_leave_date`` may be ``None``
+        :rtype: dict
+        """
+        work_entry_types = self.filtered('requires_allocation')
+        if not work_entry_types:
+            return {}
+        domain = Domain('work_entry_type_id', 'in', work_entry_types.ids) & Domain('state', '=', 'validate')
+        groupby = ['work_entry_type_id', 'employee_id']
+        allocated = {
+            (work_entry_type, employee): (hours, days)
+            for work_entry_type, employee, hours, days in self.env['hr.leave.allocation']._read_group(
+                domain, groupby, ['number_of_hours:sum', 'number_of_days:sum'],
+            )
+        }
+        taken = {
+            (work_entry_type, employee): (hours, days, first_date)
+            for work_entry_type, employee, hours, days, first_date in self.env['hr.leave']._read_group(
+                domain, groupby, ['number_of_hours:sum', 'number_of_days:sum', 'request_date_from:min'],
+            )
+        }
+        negative_balances = defaultdict(dict)
+        # an employee without time off can still be negative through a negative allocation
+        for work_entry_type, employee in allocated.keys() | taken.keys():
+            allocated_hours, allocated_days = allocated.get((work_entry_type, employee), (0, 0))
+            taken_hours, taken_days, first_date = taken.get((work_entry_type, employee), (0, 0, None))
+            if work_entry_type.unit_of_measure == 'hour':
+                balance = allocated_hours - taken_hours
+            else:
+                balance = allocated_days - taken_days
+            if float_compare(balance, 0, precision_digits=2) < 0:
+                negative_balances[work_entry_type][employee] = (-balance, first_date)
+        return negative_balances
+
+    def has_negative_balances(self):
+        """Return whether an employee has a negative balance of the type.
+
+        Called by the form before ``requires_allocation`` is unchecked, to warn that saving will
+        offset those balances (see :meth:`_offset_negative_balances`).
+
+        :rtype: bool
+        """
+        self.ensure_one()
+        self.check_access('write')
+        return bool(self._get_negative_balances())
+
+    def _offset_negative_balances(self):
+        """Bring the negative balances of the types of ``self`` back to zero.
+
+        An approved allocation of the missing amount is created for every employee with a
+        negative balance, starting on the first time off taken, so that the balance is even
+        when the type requires an allocation again.
+
+        :return: the created allocations
+        :rtype: hr.leave.allocation
+        """
+        vals_list = []
+        today = fields.Date.context_today(self)
+        for work_entry_type, balances in self._get_negative_balances().items():
+            amount_field = 'number_of_hours' if work_entry_type.unit_of_measure == 'hour' else 'number_of_days'
+            vals_list.extend({
+                'name': self.env._("Negative balance offset"),
+                'work_entry_type_id': work_entry_type.id,
+                'employee_id': employee.id,
+                'date_from': min(first_date, today) if first_date else today,
+                amount_field: missing_amount,
+            } for employee, (missing_amount, first_date) in balances.items())
+        if not vals_list:
+            return self.env['hr.leave.allocation']
+        allocations = self.env['hr.leave.allocation'].with_context(
+            allocation_skip_auto_approve=True,
+        ).create(vals_list)
+        # the offset is the consequence of the change of the type, not a request to review
+        allocations.sudo()._action_validate()
+        allocations.activity_update()
+        return allocations
 
     def _search_max_leaves(self, operator, value):
         op = PY_OPERATORS.get(operator)
@@ -828,3 +904,8 @@ been taken for this time type. Changing it now would affect existing employee ba
                     max(0, prev_carryover_allocated_duration - leaves_taken),
             }
         return carried_over_days_expiration_data
+
+    def write(self, vals):
+        if 'requires_allocation' in vals and not vals['requires_allocation']:
+            self.filtered('requires_allocation')._offset_negative_balances()
+        return super().write(vals)

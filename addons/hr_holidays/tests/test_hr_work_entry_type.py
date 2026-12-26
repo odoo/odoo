@@ -542,3 +542,45 @@ class TestHrWorkEntryType(TestHrHolidaysCommon):
         for user, expected in ((self.user_responsible, False), (self.user_hrmanager, True)):
             wizard = self.env['hr.leave.generate.multi.wizard'].with_user(user).new({})
             self.assertEqual(not_selectable_type in wizard.allowed_work_entry_type_ids._origin, expected)
+
+    def test_unrequire_allocation_offsets_negative_balances(self):
+        """Unchecking requires_allocation brings the negative balances back to zero."""
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Negative Time Off',
+            'code': 'Negative Time Off',
+            'requires_allocation': True,
+            'allows_negative': True,
+            'max_allowed_negative': 10,
+            'request_unit': 'day',
+            'unit_of_measure': 'day',
+        })
+        allocations = self.env['hr.leave.allocation'].create([{
+            'employee_id': employee.id,
+            'work_entry_type_id': work_entry_type.id,
+            'date_from': date(2024, 1, 1),
+            'number_of_days': days,
+        } for employee, days in ((self.employee_emp, 2), (self.employee_hrmanager, 5))])
+        allocations.filtered(lambda allocation: allocation.state != 'validate').action_approve()
+        leaves = self.env['hr.leave'].create([{
+            'employee_id': employee.id,
+            'work_entry_type_id': work_entry_type.id,
+            'request_date_from': date(2024, 7, 1),
+            'request_date_to': date_to,
+        } for employee, date_to in ((self.employee_emp, date(2024, 7, 5)), (self.employee_hrmanager, date(2024, 7, 2)))])
+        leaves.action_approve()
+
+        work_entry_type.with_user(self.user_hrmanager).requires_allocation = False
+
+        offsets = self.env['hr.leave.allocation'].search([
+            ('work_entry_type_id', '=', work_entry_type.id),
+            ('id', 'not in', allocations.ids),
+        ])
+        self.assertRecordValues(offsets, [{
+            'employee_id': self.employee_emp.id,
+            'number_of_days': 3,
+            'state': 'validate',
+            'date_from': date(2024, 7, 1),
+        }])
+        self.assertFalse(work_entry_type.requires_allocation)
+        work_entry_type.requires_allocation = True
+        self.assertFalse(work_entry_type._get_negative_balances(), "Balances are even when allocations are required again")
