@@ -77,7 +77,9 @@ export class BaseAnimation extends Interaction {
         const elHeight = el.offsetHeight;
         const elOffset = this.isAnimateOnScroll
             ? 0
-            : Math.max(elHeight * this.offsetRatio, this.offsetMin);
+            : // An element taller than the screen must not wait for a part of
+              // it that is bigger than the screen.
+              Math.max(Math.min(elHeight, windowsHeight) * this.offsetRatio, this.offsetMin);
 
         // We need to offset for the change in position from some animation.
         // So we get the top value by not taking CSS transforms into calculations.

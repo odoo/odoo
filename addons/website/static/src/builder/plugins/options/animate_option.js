@@ -2,7 +2,8 @@ import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { useDomState } from "@html_builder/core/utils";
 import { isImageSupportedForStyle } from "@html_builder/plugins/image/replace_media_option";
 import { registry } from "@web/core/registry";
-import { useProps, t } from "@odoo/owl";
+import { HighlightThemeRowPlugin } from "@html_builder/sidebar/highlight_theme_row_plugin";
+import { useProps, usePlugin, t } from "@odoo/owl";
 
 export const animateOptionProps = {
     dropdownClass: t.string().optional("o_hb_select_dropdown"),
@@ -13,29 +14,40 @@ export const animateOptionProps = {
 export class AnimateOption extends BaseOptionComponent {
     static id = "animate_option";
     static template = "website.AnimateOption";
-    static dependencies = ["animateOption"];
+    static dependencies = ["animateOption", "history"];
     props = useProps(animateOptionProps);
 
     setup() {
         super.setup();
+        this.highlightThemeRow = usePlugin(HighlightThemeRowPlugin);
         this.state = useDomState(async (editingElement) => {
-            const hasAnimateClass = editingElement.classList.contains("o_animate");
             this.getDirectionsItems = this.dependencies.animateOption.getDirectionsItems;
-            const { getEffectsItems } = this.dependencies.animateOption;
+            const { getEffectsItems, getAnimationClasses, canHaveThemeAnimation } =
+                this.dependencies.animateOption;
+            const hasThemeAnimation =
+                this.dependencies.animateOption.hasThemeAnimation(editingElement);
+            const isAnimated = editingElement.classList.contains("o_animate") || hasThemeAnimation;
+            const animationClasses = getAnimationClasses(editingElement);
 
             return {
+                // Changing this value resets the option: not during a preview,
+                // as it would close the dropdown in use.
+                expandSettings: this.dependencies.history.getIsPreviewing()
+                    ? this.state.expandSettings
+                    : !hasThemeAnimation,
+                canHaveThemeAnimation: canHaveThemeAnimation(editingElement),
                 isOptionActive: this.isOptionActive(editingElement),
-                hasAnimateClass: hasAnimateClass,
+                isAnimated,
                 canHover: await this.dependencies.animateOption.canHaveHoverEffect(editingElement),
                 canHaveScrollEffect:
                     this.dependencies.animateOption.canHaveScrollEffect(editingElement),
                 isLimitedEffect: this.limitedEffects.some((className) =>
-                    editingElement.classList.contains(className)
+                    animationClasses.includes(className)
                 ),
-                showIntensity: this.shouldShowIntensity(editingElement, hasAnimateClass),
+                showIntensity: isAnimated && this.shouldShowIntensity(animationClasses),
                 effectItems: getEffectsItems(this.isActiveItem),
-                directionItems: this.getDirectionsItems(editingElement).filter(
-                    (i) => !i.check || i.check(editingElement)
+                directionItems: this.getDirectionsItems(animationClasses).filter(
+                    (i) => !i.check || i.check()
                 ),
                 isInDropdown: editingElement.closest(".dropdown"),
                 hasSharedTiming: editingElement.matches(".s_animated_number"),
@@ -62,22 +74,28 @@ export class AnimateOption extends BaseOptionComponent {
         return true;
     }
 
-    shouldShowIntensity(editingElement, hasAnimateClass) {
-        if (!hasAnimateClass) {
-            return false;
-        }
-        if (!editingElement.classList.contains("o_anim_fade_in")) {
+    shouldShowIntensity(animationClasses) {
+        if (!animationClasses.includes("o_anim_fade_in")) {
             return true;
         }
 
         const possibleDirections = this.getDirectionsItems()
             .map((i) => i.className)
             .filter(Boolean);
-        const hasDirection = possibleDirections.some((direction) =>
-            editingElement.classList.contains(direction)
-        );
+        return possibleDirections.some((direction) => animationClasses.includes(direction));
+    }
 
-        return hasDirection;
+    getThemeEditAction() {
+        if (!this.highlightThemeRow.openThemeTab) {
+            return;
+        }
+        return {
+            onClick: (ev) => {
+                // Do not select the item: it would reset the current animation.
+                ev.stopPropagation();
+                this.highlightThemeRow.openThemeOption({ targetRowId: "theme-animation" });
+            },
+        };
     }
 }
 
