@@ -17,22 +17,22 @@ test("handlePaymentResponse", async () => {
     // Display failed payment
     const resDisplayFail = paymentlineDisplay.handlePaymentResponse(false);
     expect(resDisplayFail).toBe(false);
-    expect(paymentlineDisplay.payment_status).toBe("retry");
+    expect(paymentlineDisplay.payment_status).toBe("failed");
 
     // Sticker failed payment
     const resStickerFail = paymentlineSticker.handlePaymentResponse(false);
     expect(resStickerFail).toBe(false);
-    expect(paymentlineSticker.payment_status).toBe("retry");
+    expect(paymentlineSticker.payment_status).toBe("failed");
 
     // Display successful payment
     const resDisplaySuccess = paymentlineDisplay.handlePaymentResponse(true);
     expect(resDisplaySuccess).toBe(false);
-    expect(paymentlineDisplay.payment_status).toBe("waitingScan");
+    expect(paymentlineDisplay.payment_status).toBe("waiting_scan");
 
     // Sticker successful payment
     const resStickerSuccess = paymentlineSticker.handlePaymentResponse(true);
     expect(resStickerSuccess).toBe(false);
-    expect(paymentlineSticker.payment_status).toBe("waitingScan");
+    expect(paymentlineSticker.payment_status).toBe("waiting_scan");
 });
 
 test("forceDone", async () => {
@@ -40,7 +40,7 @@ test("forceDone", async () => {
     const order = await getFilledOrder(store);
     const display = store.models["pos.payment.method"].get(4);
 
-    const opts = { payment_status: "waitingScan", qr_code: "http://example.com/qr" };
+    const opts = { payment_status: "waiting_scan", qr_code: "http://example.com/qr" };
     const paymentline = createPaymentLine(store, order, display, opts);
 
     paymentline.forceDone();
@@ -54,14 +54,14 @@ test("forceCancel", async () => {
     const display = store.models["pos.payment.method"].get(4);
 
     const opts = {
-        payment_status: "waitingScan",
+        payment_status: "waiting_scan",
         qr_code: "http://example.com/qr",
         bancontact_id: "bancontact_1",
     };
     const paymentline = createPaymentLine(store, order, display, opts);
 
     paymentline.forceCancel();
-    expect(paymentline.payment_status).toBe("retry");
+    expect(paymentline.payment_status).toBe("failed");
     expect(paymentline.bancontact_id).toBeEmpty();
     expect(paymentline.qr_code).toBeEmpty();
 });

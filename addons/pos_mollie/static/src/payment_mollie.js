@@ -14,11 +14,7 @@ export class PaymentMollie extends PaymentInterface {
                 (line) => line.transaction_id === payload.payment_id
             );
 
-            if (
-                paymentLine &&
-                !paymentLine.isDone() &&
-                paymentLine.getPaymentStatus() !== "retry"
-            ) {
+            if (paymentLine?.isProcessing) {
                 paymentLine.payment_method_id.payment_interface.handleMollieStatusResponse(
                     paymentLine,
                     payload
@@ -28,7 +24,7 @@ export class PaymentMollie extends PaymentInterface {
     }
 
     async sendPaymentRequest(line) {
-        if (line.amount < 0) {
+        if (line.isRefund) {
             const originalPaymentId = this._findOriginalPaymentId(line);
             if (!originalPaymentId) {
                 this._showMollieError(

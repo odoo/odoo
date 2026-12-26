@@ -204,6 +204,10 @@ describe("startPayment", () => {
             add: (component, { confirm }) => confirm(true),
         });
 
+        // The cash machine payment is still in progress when Back is pressed
+        patchWithCleanup(paymentCashMachine.payment_interface, {
+            sendPaymentRequest: () => new Promise(() => {}),
+        });
         onRpc("/kiosk/payment/1/kiosk", () => true);
         await clickPaymentMethod(paymentCashMachine);
         await clickBackButton();

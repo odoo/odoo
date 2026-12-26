@@ -13,6 +13,7 @@ const { DateTime } = luxon;
 export class PaymentPineLabs extends PaymentInterface {
     setup() {
         super.setup(...arguments);
+        this.supports_refunds = false;
         this.pollingTimeout = null;
         this.inactivityTimeout = null;
         this.payment_stopped = false;
@@ -24,7 +25,7 @@ export class PaymentPineLabs extends PaymentInterface {
     }
 
     pendingPineLabsPaymentLine() {
-        return this.pos.getPendingPaymentLine("pine_labs");
+        return this.pos.getProcessingPaymentLine("pine_labs");
     }
 
     async sendPaymentCancel(line) {
@@ -38,7 +39,7 @@ export class PaymentPineLabs extends PaymentInterface {
             .catch((error) => {
                 const line = this.pendingPineLabsPaymentLine();
                 if (line) {
-                    line.setPaymentStatus("force_done");
+                    line.payment_status = "unknown";
                 }
                 if (error instanceof ConnectionLostError) {
                     offlineErrorHandler(this.env, error, error);
@@ -58,12 +59,12 @@ export class PaymentPineLabs extends PaymentInterface {
     async _makePaymentRequestHandler(response) {
         const line = this.pendingPineLabsPaymentLine();
         if (!response || response?.error) {
-            line.setPaymentStatus("retry");
+            line.payment_status = "failed";
             this._showError(response?.error || _t("Pine Labs make payment request failed"));
             return false;
         }
 
-        line.setPaymentStatus("waitingCard");
+        line.payment_status = "waiting_card";
         line.update({ pine_labs_plutus_transaction_ref: response.plutusTransactionReferenceID });
         return await this._waitForPaymentToConfirm();
     }
@@ -79,8 +80,8 @@ export class PaymentPineLabs extends PaymentInterface {
         const line = this.pos.getOrder().getSelectedPaymentline();
 
         if (!response || response?.error) {
-            const status = response ? "retry" : "force_done";
-            line.setPaymentStatus(status);
+            const status = response ? "failed" : "unknown";
+            line.payment_status = status;
             this._showError(response?.error || _t("Pine Labs get payment status request failed"));
             if (response) {
                 return resolve(false);
@@ -132,7 +133,7 @@ export class PaymentPineLabs extends PaymentInterface {
                 this._removePaymentHandler();
                 return false;
             }
-            line.setPaymentStatus("retry");
+            line.payment_status = "failed";
             if (this.payment_stopped) {
                 this._showError(_t("Transaction failed due to inactivity"));
             } else {
@@ -169,7 +170,7 @@ export class PaymentPineLabs extends PaymentInterface {
         const sequenceNumber = order.payment_ids.filter(
             (pi) => pi.payment_method_id.payment_provider === "pine_labs"
         ).length;
-        if (paymentLine.amount < 0) {
+        if (paymentLine.isRefund) {
             this._showError(_t("Cannot process transactions with negative amount."));
             return false;
         }
@@ -198,7 +199,7 @@ export class PaymentPineLabs extends PaymentInterface {
         const paymentLine = this.pos.getOrder().getSelectedPaymentline();
         if (
             !paymentLine ||
-            paymentLine.payment_status == "retry" ||
+            paymentLine.payment_status == "failed" ||
             !paymentLine.pine_labs_plutus_transaction_ref
         ) {
             return false;
@@ -219,13 +220,13 @@ export class PaymentPineLabs extends PaymentInterface {
 
             if (this.payment_stopped) {
                 this._pineLabsCancel().then(() => {
-                    paymentLine.setPaymentStatus("retry");
+                    paymentLine.payment_status = "failed";
                     this.payment_stopped = false;
                 });
                 return resolve(false);
             }
 
-            if (paymentLine.payment_status == "retry") {
+            if (paymentLine.payment_status == "failed") {
                 return resolve(false);
             }
             const response = await this._callPineLabs(data, "pine_labs_fetch_payment_status");

@@ -277,18 +277,15 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
     handleQRPaymentLines() {
-        // Ensure that all Bank QR payments in the 'waiting' status are automatically set to 'retry'
+        // Ensure that all Bank QR payments in the 'waiting' status are automatically set to 'failed'
         // when the POS session is started or restarted.
         const order = this.getOrder();
         if (!order) {
             return;
         }
         order.payment_ids?.forEach((payment) => {
-            if (
-                payment.payment_method_id.useBankQrCode &&
-                payment.getPaymentStatus() === "waiting"
-            ) {
-                payment.setPaymentStatus("retry");
+            if (payment.payment_method_id.useBankQrCode && payment.payment_status === "waiting") {
+                payment.payment_status = "failed";
             }
         });
     }
@@ -2079,13 +2076,16 @@ export class PosStore extends WithLazyGetterTrap {
         }
     }
 
-    getPendingPaymentLine(provider) {
-        for (const order of this.models["pos.order"].getAll()) {
+    /**
+     * @param {string} provider
+     * @param {PosOrder|PosOrder[]} [orders] - Orders to search in, all orders when not given.
+     */
+    getProcessingPaymentLine(provider, orders) {
+        orders = [orders ?? this.models["pos.order"].getAll()].flat();
+        for (const order of orders) {
             const paymentLine = order.payment_ids.find(
                 (paymentLine) =>
-                    paymentLine.payment_provider === provider &&
-                    !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "retry"
+                    paymentLine.payment_provider === provider && paymentLine.isProcessing
             );
             if (paymentLine) {
                 return paymentLine;
@@ -2604,7 +2604,7 @@ export class PosStore extends WithLazyGetterTrap {
             this.notification.add(_t("Can't create a QR for a zero amount"), { type: "warning" });
             return false;
         }
-        payment.setPaymentStatus("waiting");
+        payment.payment_status = "waiting";
         let qrCodeValue;
         try {
             qrCodeValue = await this.data.call(
@@ -2914,11 +2914,7 @@ export class PosStore extends WithLazyGetterTrap {
 
     async autoValidateOrder(args = {}) {
         const { order = this.getOrder() } = args;
-        if (
-            order.toBeValidate() &&
-            this.config.auto_validate_electronic_payment &&
-            !order.isRefundInProcess()
-        ) {
+        if (order.toBeValidate() && this.config.auto_validate_electronic_payment) {
             return await this.validateOrder({ ...args, order });
         }
         return false;
@@ -3278,7 +3274,7 @@ export class PosStore extends WithLazyGetterTrap {
         // No QR was explicitly pushed: default to the selected payment line's own
         // QR code while it's mid-processing (e.g. a terminal waiting to be scanned).
         const payment = this.getOrder()?.getSelectedPaymentline();
-        return payment?.isProcessing() && payment.qr_code
+        return payment?.isProcessing && payment.qr_code
             ? { title: _t("Scan the QR for payment"), ...payment.getQrPopupProps() }
             : null;
     }

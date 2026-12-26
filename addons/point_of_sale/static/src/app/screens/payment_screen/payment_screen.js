@@ -90,9 +90,11 @@ export class PaymentScreen extends Component {
             "-": "o_colorlist_numpad o_colorlist_color_3",
         };
 
+        const disabled = this.selectedPaymentLine?.isAmountEditable === false;
         return enhancedButtons().map((button) => ({
             ...button,
             class: `${colorClassMap[button.value] || ""}`,
+            disabled,
         }));
     }
 
@@ -235,9 +237,10 @@ export class PaymentScreen extends Component {
                 this.pos.paymentMethods.getDefault(pm.payment_provider) || pm
             );
         }
-        if (!this.selectedPaymentLine) {
+        if (!this.selectedPaymentLine?.isAmountEditable) {
+            this.numberBuffer.reset();
             return;
-        } // do nothing if no selected payment line
+        }
         if (amount === false) {
             if (this.numberBuffer.get() === null) {
                 amount = null;
@@ -247,8 +250,6 @@ export class PaymentScreen extends Component {
                 amount = this.numberBuffer.getFloat();
             }
         }
-        // disable changing amount on paymentlines with running or done payments on a payment interface
-        const payment_interface = this.selectedPaymentLine.payment_interface;
         const hasCashPaymentMethod = this.payment_methods_from_config.some(
             (method) => method.type === "cash"
         );
@@ -260,12 +261,6 @@ export class PaymentScreen extends Component {
             this.numberBuffer.set(this.currentOrder.remainingDue.toString());
             amount = this.currentOrder.remainingDue;
             this.showMaxValueError();
-        }
-        if (
-            payment_interface &&
-            !["pending", "retry"].includes(this.selectedPaymentLine.getPaymentStatus())
-        ) {
-            return;
         }
         if (amount === null) {
             this.deletePaymentLine(this.selectedPaymentLine.uuid);
@@ -315,17 +310,17 @@ export class PaymentScreen extends Component {
         const tipAmount = this.computeNewTip({ value: newValue, type, currentTipAmount });
         await this.pos.setTip(tipAmount, type, newValue);
 
-        const pLine =
-            this.selectedPaymentLine &&
-            (!this.selectedPaymentLine.isElectronic() ||
-                this.selectedPaymentLine.getPaymentStatus() === "pending")
-                ? this.selectedPaymentLine
-                : false;
-
-        if (!pLine || tipAmount === currentTipAmount) {
+        if (tipAmount === currentTipAmount) {
+            return;
+        }
+        const pLine = this.selectedPaymentLine;
+        if (!pLine) {
+            return;
+        }
+        if (!pLine.isAmountEditable) {
             this.notification.add(
                 _t(
-                    "The tip has been added to the order. However,the selected payment line does not allow tips to be added."
+                    "The tip has been added to the order. However, the amount of the selected payment can no longer be changed."
                 )
             );
             return;
@@ -351,29 +346,24 @@ export class PaymentScreen extends Component {
     }
     deletePaymentLine(uuid) {
         const line = this.paymentLines.find((line) => line.uuid === uuid);
-        if (line.payment_method_id.useBankQrCode) {
-            this.currentOrder.removePaymentline(line);
-            this.numberBuffer.reset();
+        if (!line.isDeletable) {
             return;
         }
-        // If a paymentline with a payment terminal linked to
-        // it is removed, the terminal should get a cancel
-        // request.
         const finalizeDeletion = () => {
             this.currentOrder.removePaymentline(line);
             this.numberBuffer.reset();
         };
-        const status = line.getPaymentStatus();
-        const cancelableStatuses = ["waiting", "waitingCard", "waitingScan", "timeout"];
-        if (cancelableStatuses.includes(status)) {
+        // A line processing on its payment interface is removed only once its cancel succeeds.
+        if (line.isCancellable) {
+            const status = line.payment_status;
             line.cancelPayment(this.currentOrder).then((success) => {
                 if (success) {
                     finalizeDeletion();
                 } else {
-                    line.setPaymentStatus(status);
+                    line.payment_status = status;
                 }
             });
-        } else if (status !== "waitingCancel") {
+        } else {
             finalizeDeletion();
         }
     }
