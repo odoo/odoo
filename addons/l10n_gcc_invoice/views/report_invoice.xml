@@ -19,7 +19,8 @@
                     <div class="row">
                         <div class="col-4" style="text-align:left">
                             <span t-if="o.move_type == 'out_invoice' and o.state == 'posted'">
-                                Tax Invoice
+                                <t t-if="o._l10n_gcc_invoice_is_simplified()">Simplified Tax Invoice</t>
+                                <t t-else="">Tax Invoice</t>
                             </span>
                             <span t-elif="o.move_type == 'out_invoice' and o.state == 'draft'">
                                 Draft Invoice
@@ -48,7 +49,8 @@
                         </div>
                         <div class="col-4" style="text-align:right">
                             <span t-if="o.move_type == 'out_invoice' and o.state == 'posted'">
-                                فاتورة ضريبية
+                                <t t-if="o._l10n_gcc_invoice_is_simplified()">فاتورة ضريبية مبسطة</t>
+                                <t t-else="">فاتورة ضريبية</t>
                             </span>
                             <span t-elif="o.move_type == 'out_invoice' and o.state == 'draft'">
                                 مسودة فاتورة

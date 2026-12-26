@@ -14,7 +14,7 @@ except ImportError:
     _logger.warning("The num2words python library is not installed, amount-to-text features won't be fully available.")
     num2words = None
 
-EXCLUDE_IF_NOT_REGISTERED = {'AE', 'SA'}
+EXCLUDE_IF_NOT_REGISTERED = {'AE', 'OM', 'SA'}
 
 
 class AccountMove(models.Model):
@@ -28,6 +28,20 @@ class AccountMove(models.Model):
          and self.company_id.country_id in self.env.ref('base.gulf_cooperation_council').country_ids:
             return 'l10n_gcc_invoice.arabic_english_invoice'
         return super()._get_name_invoice_report()
+
+    def _l10n_gcc_invoice_is_simplified(self):
+        """ Whether the invoice is titled "Simplified Tax Invoice" instead of "Tax Invoice".
+        To be overridden by the localizations allowing simplified tax invoices.
+        """
+        self.ensure_one()
+        if self.company_id.country_code == 'OM':
+            # Same rule as l10n_om, which does not depend on this module.
+            return (
+                # debit_origin_id comes from account_debit_note, which l10n_gcc_invoice does not depend on
+                not ('debit_origin_id' in self._fields and self.debit_origin_id)  # noqa: OLS03028
+                and self.company_currency_id.compare_amounts(self.amount_untaxed_signed, 500) < 0
+            )
+        return False
 
     def _num2words(self, number, lang):
         if num2words is None:

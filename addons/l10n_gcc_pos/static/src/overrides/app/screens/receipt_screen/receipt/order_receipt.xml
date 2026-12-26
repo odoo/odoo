@@ -6,10 +6,10 @@
                 <br/>
                 <br/>
                 <div class="pos-receipt-header">
-                    <span id="title_english" t-translation="off">Tax Invoice</span>
+                    <span id="title_english" t-translation="off" t-out="props.data.is_simplified ? 'Simplified Tax Invoice' : 'Tax Invoice'"/>
                 </div>
                 <div class="pos-receipt-header">
-                    <span id="title_arabic" t-translation="off">الفاتورة الضريبية</span>
+                    <span id="title_arabic" t-translation="off" t-out="props.data.is_simplified ? 'فاتورة ضريبية مبسطة' : 'الفاتورة الضريبية'"/>
                 </div>
             </t>
         </xpath>
