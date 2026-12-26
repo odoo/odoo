@@ -33,7 +33,7 @@
             <field name="model">stock.move</field>
             <field eval="8" name="priority"/>
             <field name="arch" type="xml">
-                <list string="Moves" create="0" editable="bottom" default_order="date desc" duplicate="0">
+                <list string="Moves" create="0" default_order="date desc" duplicate="0">
                     <field name="date" string="Date" optional="show" readonly="1"
                         decoration-danger="(state not in ('cancel','done')) and date > current_date"/>
                     <field name="reference" readonly="1"/>

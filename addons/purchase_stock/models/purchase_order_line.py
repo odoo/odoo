@@ -279,6 +279,12 @@ class PurchaseOrderLine(models.Model):
             res.append(extra_move_vals)
         return res
 
+    def _get_remaining_qty_for_step(self, step_key, excluded_moves=None):
+        """ Quantity (product uom) still to receive / to return at the step
+        `step_key` (see `stock.move._get_order_remaining_qty`). """
+        self.ensure_one()
+        return self.move_ids._get_order_remaining_qty(self.product_uom_qty, step_key, ('from', 'supplier'), excluded_moves)
+
     def _get_stock_move_price_unit(self, at_date=False):
         self.ensure_one()
         if not at_date:
@@ -478,7 +484,9 @@ class PurchaseOrderLine(models.Model):
         for move in self.move_ids.filtered(lambda r: r.state != 'cancel' and r.location_dest_usage != 'inventory' and self.product_id == r.product_id):
             if move._is_purchase_return() and (move.to_refund or not move.origin_returned_move_id):
                 outgoing_moves |= move
-            elif move.location_dest_id.usage != "supplier":
+            elif move.location_dest_id.usage != "supplier" and move._should_count_for_quantity_received():
+                # Only the moves from the vendor: the next steps of a multi-steps
+                # receipt (quality control, storage) are linked to the line too
                 if not move.origin_returned_move_id or (move.origin_returned_move_id and move.to_refund):
                     incoming_moves |= move
 
