@@ -197,45 +197,6 @@ def _fast_url_quote_plus(string: bytes) -> str:
     return _fast_quote_plus(string).replace(" ", "+")
 
 
-def url_quote(
-    string: str | bytes,
-    charset: str = "utf-8",
-    errors: str = "strict",
-    safe: str | bytes = "/:",
-    unsafe: str | bytes = "",
-) -> str:
-    """URL encode a single string with a given encoding.
-
-    :param s: the string to quote.
-    :param charset: the charset to be used.
-    :param safe: an optional sequence of safe characters.
-    :param unsafe: an optional sequence of unsafe characters.
-
-    .. deprecated:: 2.3
-        Will be removed in Werkzeug 2.4. Use ``urllib.parse.quote`` instead.
-
-    .. versionadded:: 0.9.2
-       The `unsafe` parameter was added.
-    """
-
-    if not isinstance(string, (str, bytes, bytearray)):
-        string = str(string)
-    if isinstance(string, str):
-        string = string.encode(charset, errors)
-    if isinstance(safe, str):
-        safe = safe.encode(charset, errors)
-    if isinstance(unsafe, str):
-        unsafe = unsafe.encode(charset, errors)
-    safe = (frozenset(bytearray(safe)) | _always_safe) - frozenset(bytearray(unsafe))
-    rv = bytearray()
-    for char in bytearray(string):
-        if char in safe:
-            rv.append(char)
-        else:
-            rv.extend(_bytetohex[char])
-    return bytes(rv).decode(charset)
-
-
 def _url_unparse(components: tuple[str, str, str, str, str]) -> str:
     """The reverse operation to :func:`_url_parse`.  This accepts arbitrary
     as well as :class:`URL` tuples and returns a URL as a string.
@@ -408,4 +369,3 @@ def patch_module():
     # see https://github.com/pallets/werkzeug/blob/2.3.0/src/werkzeug/urls.py for replacement
     urls.url_encode = url_encode
     urls.url_join = url_join
-    urls.url_quote = url_quote
