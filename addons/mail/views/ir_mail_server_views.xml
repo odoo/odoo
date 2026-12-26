@@ -5,6 +5,9 @@
         <field name="model">ir.mail_server</field>
         <field name="inherit_id" ref="base.ir_mail_server_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//button[@name='test_smtp_connection']" position="after">
+                <button name="action_check_host" string="Check SPF configuration" type="object"/>
+            </xpath>
             <xpath expr="//label[@for='smtp_user']" position="attributes">
                 <attribute name="invisible" add="owner_user_id" separator="or"/>
             </xpath>
@@ -17,6 +20,9 @@
                     placeholder="Restrict usage to a user"
                     groups="base.group_no_one"
                     widget="many2one_avatar_user"/>
+            </xpath>
+            <xpath expr="//field[@name='smtp_port']" position="after">
+                <field name="smtp_outgoing_host"/>
             </xpath>
         </field>
     </record>
