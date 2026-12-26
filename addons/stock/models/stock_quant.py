@@ -1207,6 +1207,17 @@ class StockQuant(models.Model):
                                 AND product_id in %s
             """
             params = [tuple(self.location_id.ids), tuple(self.product_id.ids)]
+        else:
+            # the duplicates are rare: look for them before gathering the details of the quants
+            query += """
+                            WHERE
+                                product_id IN (
+                                    SELECT product_id
+                                    FROM stock_quant
+                                    GROUP BY product_id, company_id, location_id, lot_id, package_id, owner_id
+                                    HAVING count(id) > 1
+                                )
+            """
         query += """
                             GROUP BY product_id, company_id, location_id, lot_id, package_id, owner_id
                             HAVING count(id) > 1
