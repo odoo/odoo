@@ -1,31 +1,37 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="website.locationSelector.map">
-        <div class="o_location_selector_map w-100 flex-grow-1" t-ref="this.mapRef"/>
+        <div class="o_location_selector_map z-0 flex-grow-1 w-100" t-ref="this.mapRef"/>
     </t>
 
     <t t-name="website.locationSelector.map.marker">
         <t t-call="website.locationSelector.map.pinIndicator" number="this.number"/>
+        <i
+            t-if="this.showStoreIcon"
+            class="oi position-absolute top-0 start-50 translate-middle-x mt-2"
+            data-icon="storefront"
+            role="img"
+            aria-hidden="true"
+        />
     </t>
 
     <t t-name="website.locationSelector.map.tooltip">
-        <strong t-out="location.name"/><br/>
-        <t t-if="singleLineAddress">
-            <i class="oi oi-fw me-1" data-icon="location_on" role="img" aria-label="address"/> <t t-out="fullAddress"/>
-        </t>
-        <t t-else="">
-            <t t-out="location.street"/><br/>
-            <t t-out="location.zip_code"/> <t t-out="location.city"/>
-        </t>
-        <t t-if="showPhone and location.phone">
-            <br/><i class="oi oi-fw me-1" data-icon="phone" role="img" aria-label="phone"/> <t t-out="location.phone"/>
-        </t>
-        <t t-if="showEmail and location.email">
-            <br/><i class="oi oi-fw me-1" data-icon="mail" role="img" aria-label="email"/> <t t-out="location.email"/>
-        </t>
-        <t t-if="showWebsite and location.website">
-            <br/><i class="oi oi-fw me-1" data-icon="link" role="img" aria-label="website"/> <a t-att-href="location.website" target="_blank"><t t-out="location.website"/></a>
-        </t>
+        <div class="d-flex flex-column gap-1 p-3">
+            <strong t-out="location.name"/>
+            <small class="text-muted" t-out="fullAddress"/>
+            <t
+                t-call="website.locationSelector.contactDetails"
+                phone="location.phone"
+                email="location.email"
+                website="location.website"
+                showPhone="showPhone"
+                showEmail="showEmail"
+                showWebsite="showWebsite"
+            />
+            <div t-if="todayStatus" class="d-flex align-items-center gap-1 mt-1 rounded px-3 py-2 bg-light small">
+                <t t-call="website.locationSelector.todayStatus" todayStatus="todayStatus"/>
+            </div>
+        </div>
     </t>
 
 </templates>
