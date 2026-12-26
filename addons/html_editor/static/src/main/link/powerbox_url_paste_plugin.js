@@ -1,4 +1,5 @@
 import { Plugin } from "@html_editor/plugin";
+import { nodeSize } from "@html_editor/utils/position";
 
 /**
  * @typedef {import("@html_editor/core/user_command_plugin").UserCommand} UserCommand
@@ -8,10 +9,11 @@ import { Plugin } from "@html_editor/plugin";
 
 export class MediaUrlPastePlugin extends Plugin {
     static id = "mediaUrlPaste";
-    static dependencies = ["link", "dom", "history", "powerbox"];
+    static dependencies = ["link", "dom", "history", "powerbox", "selection"];
     /** @type {import("plugins").EditorResources} */
     resources = {
         paste_url_overrides: this.openPowerboxOnUrlPaste.bind(this),
+        input_handlers: this.closePowerboxOnInput.bind(this),
     };
 
     /**
@@ -27,10 +29,27 @@ export class MediaUrlPastePlugin extends Plugin {
             const restoreSavepoint = this.dependencies.history.makeSavePoint();
             // Open powerbox with commands to embed media or paste as link.
             // Insert URL as text, revert it later if a command is triggered.
-            this.dependencies.dom.insert(text);
+            const [textNode] = this.dependencies.dom.insert(text);
+            this.dependencies.selection.setSelection({
+                anchorNode: textNode,
+                anchorOffset: nodeSize(textNode),
+            });
             this.dependencies.history.addStep();
-            this.dependencies.powerbox.openPowerbox({ commands, onApplyCommand: restoreSavepoint });
+            this.isPowerboxOpen = true;
+            this.dependencies.powerbox.openPowerbox({
+                commands,
+                onApplyCommand: restoreSavepoint,
+                onClose: () => {
+                    this.isPowerboxOpen = false;
+                },
+            });
             return true;
+        }
+    }
+
+    closePowerboxOnInput() {
+        if (this.isPowerboxOpen) {
+            this.dependencies.powerbox.closePowerbox();
         }
     }
 }
