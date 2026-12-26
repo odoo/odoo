@@ -5,12 +5,12 @@ import {
 import { Plugin } from "@html_editor/plugin";
 import { isEmpty } from "@html_editor/utils/dom_info";
 import { closestElement, firstLeaf, lastLeaf } from "@html_editor/utils/dom_traversal";
+import { getFileBoxFileModel } from "@html_editor/utils/file";
 import { nodeSize } from "@html_editor/utils/position";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
 import { DISABLED_NAMESPACE } from "../toolbar/toolbar_plugin";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { FileModel } from "@web/core/file_viewer/file_model";
 import { downloadFile } from "@web/core/network/download";
 import { isLinkSupported } from "../link/link_plugin";
 
@@ -19,6 +19,7 @@ export class FilePlugin extends Plugin {
     static dependencies = ["dom", "history", "selection"];
     static defaultConfig = {
         allowFile: true,
+        allowFilePreview: true,
     };
     /** @type {import("plugins").EditorResources} */
     resources = {
@@ -99,7 +100,7 @@ export class FilePlugin extends Plugin {
     onClick(ev) {
         // Handles file preview/download from file icon click
         const fileImage = closestElement(ev.target, ".o_file_image");
-        if (fileImage) {
+        if (fileImage && this.config.allowFilePreview) {
             this.onClickFileImage(fileImage);
             return;
         }
@@ -239,22 +240,14 @@ export class FilePlugin extends Plugin {
         return renderStaticFileBox(filename, mimetype, url, id, this.document);
     }
 
-    onClickFileImage(fileImage) {
-        const fileBox = closestElement(fileImage, ".o_file_box");
-        // We use the url text content as file name.
-        const fileName =
-            fileBox.querySelector(".o_file_name_container")?.textContent || fileImage.title;
-        const fileModel = Object.assign(new FileModel(), {
-            id: fileBox.dataset.attachmentId,
-            name: fileName,
-            mimetype: fileImage.dataset.mimetype,
-        });
+    async onClickFileImage(fileImage) {
+        const fileModel = getFileBoxFileModel(closestElement(fileImage, ".o_file_box"));
         if (fileModel.isViewable) {
             this.attachmentViewer.open(fileModel);
         } else {
             // If not viewable, download it
             try {
-                downloadFile(fileModel.downloadUrl);
+                await downloadFile(fileModel.downloadUrl);
             } catch {
                 this.services.dialog.add(AlertDialog, {
                     body: _t(
