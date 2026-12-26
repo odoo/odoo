@@ -97,6 +97,13 @@ patch(Thread.prototype, {
                     (step.completed || !step.expectAnswer || step.answer_ids.length > 0))
         );
     },
+    /** @override */
+    fetchMessagesData({ fetchParams, routeParams = {} } = {}) {
+        if (this.livechatTranslationLang) {
+            routeParams = { ...routeParams, translation_lang: this.livechatTranslationLang };
+        }
+        return super.fetchMessagesData({ fetchParams, routeParams });
+    },
     get shouldTranslateNewMessages() {
         if (this.hasVisitorTranslation()) {
             return this.autoTranslateEnabled === undefined ? true : this.autoTranslateEnabled;

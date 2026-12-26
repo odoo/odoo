@@ -1,6 +1,5 @@
 from odoo import api, models, fields
 from odoo.exceptions import ValidationError
-from odoo.addons.mail.controllers.google_translate import get_google_lang_code
 from odoo.addons.mail.tools.discuss import Store
 from odoo.tools.misc import OrderedSet
 from odoo.tools.sql import SQL
@@ -274,7 +273,8 @@ class ImLivechatChannelMemberHistory(models.Model):
         livechat_codes = partner.user_ids.livechat_lang_ids.mapped("code")
         if not livechat_codes:
             return []
-        return list(OrderedSet(get_google_lang_code(code) for code in filter(None, [partner.lang, *livechat_codes])))
+        get_target_lang = self.env["mail.message.translation"]._get_target_lang
+        return list(OrderedSet(get_target_lang(code) for code in filter(None, [partner.lang, *livechat_codes])))
 
     def _store_member_history_fields(self, res: Store.FieldList):
         res.attr("channel_id")
