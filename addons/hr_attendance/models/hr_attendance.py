@@ -895,9 +895,19 @@ class HrAttendance(models.Model):
 
         filtered_employees = absent_employees.filter_valid(fields.Date.today() - relativedelta(days=1))
 
+        # attendances started on a previous day can still be ongoing at the start of yesterday
+        overnight_attendances = self.env['hr.attendance'].search([
+            ('employee_id', 'in', filtered_employees.ids),
+            ('check_in', '<', yesterday + relativedelta(days=1)),
+            ('check_out', '>', yesterday - relativedelta(days=1)),
+        ])
+
         for emp in filtered_employees:
             local_day_start = pytz.timezone(emp._get_tz()).localize(yesterday)
             check_in_utc = local_day_start.astimezone(pytz.utc)
+            day_start = check_in_utc.replace(tzinfo=None)
+            if any(att.employee_id == emp and att.check_in <= day_start < att.check_out for att in overnight_attendances):
+                continue
             technical_attendances_vals.append({
                 'check_in': check_in_utc.strftime('%Y-%m-%d %H:%M:%S'),
                 'check_out': (check_in_utc + relativedelta(seconds=1)).strftime('%Y-%m-%d %H:%M:%S'),
