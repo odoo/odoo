@@ -1,5 +1,4 @@
-import { useLayoutEffect } from "@web/owl2/utils";
-import { Component, onMounted, useProps, proxy, signal, t } from "@odoo/owl";
+import { Component, onMounted, onPatched, useProps, proxy, signal, t } from "@odoo/owl";
 
 export class AccordionItem extends Component {
     static template = "point_of_sale.AccordionItem";
@@ -19,12 +18,9 @@ export class AccordionItem extends Component {
         onMounted(() => {
             this.contentHeight = this.calculateFullHeight();
         });
-        useLayoutEffect(
-            () => {
-                this.contentHeight = this.calculateFullHeight();
-            },
-            () => [this.props.slots.content]
-        );
+        onPatched(() => {
+            this.contentHeight = this.calculateFullHeight();
+        });
     }
 
     toggle() {
