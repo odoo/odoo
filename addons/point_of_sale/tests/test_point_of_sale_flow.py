@@ -2443,6 +2443,8 @@ class TestPointOfSaleFlow(TestPointOfSaleCommon):
         self.assertEqual(order.lines[0].refunded_qty, 1)
         refund.action_pos_order_cancel()
         self.assertEqual(order.lines[0].refunded_qty, 0)
+        with self.assertRaisesRegex(UserError, "cancelled order"):
+            refund.refund()
 
     def test_pos_order_refund_ship_delay_totalcost(self):
         # test that the total cost is computed for refund with a shipping delay and an avco/fifo product
