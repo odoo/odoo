@@ -67,6 +67,21 @@ class UserInputSession(http.Controller):
         # Note that at this stage survey.session_state can be False meaning that the survey has ended (session closed)
         return request.render('survey.user_input_session_manage', self._prepare_manage_session_values(survey))
 
+    @http.route('/survey/qanda/present/<string:survey_token>', type='http', auth='user', website=True)
+    def survey_qanda_present(self, survey_token, **kwargs):
+        """ Presenter screen of a Live Q&A: join code, QR code and the question the
+        host chose to display. Live updates come from the public bus channel. """
+        survey = self._fetch_from_token(survey_token)
+        if not survey or survey.survey_type != 'qanda':
+            return NotFound()
+        return request.render('survey.survey_qanda_present', self._prepare_qanda_present_values(survey))
+
+    def _prepare_qanda_present_values(self, survey):
+        return {
+            'survey': survey,
+            'questions': [question._qanda_public_values() for question in survey.audience_question_ids],
+        }
+
     @http.route('/survey/session/disable_answers/<string:survey_token>', type='jsonrpc', auth='user', website=True)
     def survey_session_disable_answers(self, survey_token, **kwargs):
         """ This route is called when the host shows answers to prevent more submissions. """
