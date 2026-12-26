@@ -33,15 +33,16 @@ class AccountMove(models.Model):
 
     @api.depends('line_ids.matching_number', 'payment_state', 'matched_payment_ids')
     def _compute_l10n_it_payment_method(self):
-        if self.env.company.account_fiscal_country_id.code != 'IT':
+        italian_moves = self.filtered(lambda move: move.country_code == 'IT')
+        if not italian_moves:
             return
 
         move_lines_per_matching_number = self.env['account.move.line'].search([
-            ('matching_number', 'in', self.line_ids.filtered('matching_number').mapped('matching_number')),
-            ('company_id', '=', self.env.company.id),
-        ]).grouped('matching_number')
+            ('matching_number', 'in', italian_moves.line_ids.filtered('matching_number').mapped('matching_number')),
+            ('company_id', 'in', italian_moves.company_id.ids),
+        ]).grouped(lambda l: (l.company_id, l.matching_number))
 
-        for move in self:
+        for move in italian_moves:
             matching_numbers = move.line_ids.filtered('matching_number').mapped('matching_number')
             if matching_numbers:
                 # We use matching_numbers[0] directly, assuming there's a valid key in the dictionary.
