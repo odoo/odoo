@@ -663,6 +663,36 @@ class TestStockLot(TestStockCommon):
         picking_out.action_assign()
         self.assertEqual(picking_out.move_line_ids.lot_id, apple_lot)
 
+    def _receive_apple_lot(self, scheduled_date, lot_name, expiration_date=None):
+        receipt_form = Form(self.env['stock.picking'])
+        receipt_form.picking_type_id = self.env.ref('stock.picking_type_in')
+        receipt_form.scheduled_date = scheduled_date
+        with receipt_form.move_ids_without_package.new() as move:
+            move.product_id = self.apple_product
+            move.product_uom_qty = 4
+        receipt = receipt_form.save()
+        receipt.action_confirm()
+        move_line = receipt.move_line_ids
+        move_line.lot_name = lot_name
+        if expiration_date:
+            move_line.expiration_date = expiration_date
+        receipt.button_validate()
+        self.assertEqual(receipt.state, 'done')
+        return move_line.lot_id
+
+    def test_expiration_date_from_reception_date(self):
+        """ Goods received before or after the scheduled date: the proposed
+        expiration date counts the expiration time from the reception date, a
+        date set by the user is kept. """
+        delta = timedelta(seconds=10)
+        expected = datetime.today() + timedelta(days=self.apple_product.expiration_time)
+        for days, lot_name in ((7, 'LOT-EARLY'), (-7, 'LOT-LATE')):
+            lot = self._receive_apple_lot(datetime.today() + timedelta(days=days), lot_name)
+            self.assertAlmostEqual(lot.expiration_date, expected, delta=delta)
+        user_date = datetime.today() + timedelta(days=30)
+        lot = self._receive_apple_lot(datetime.today() + timedelta(days=7), 'LOT-USER', user_date)
+        self.assertAlmostEqual(lot.expiration_date, user_date, delta=delta)
+
     def test_compute_expiration_date_from_scheduled_date(self):
         partner = self.env['res.partner'].create({
             'name': 'Apple\'s Joe',
