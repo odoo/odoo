@@ -4,7 +4,7 @@
     <template id="sale_order_portal_content_inherit" inherit_id="sale.sale_order_portal_template">
         <xpath expr="//t[@t-set='entries']/div/div/div[hasclass('o_download_pdf')]" position="inside">
             <t t-if="sale_order.timesheet_count > 0 and sale_order.state == 'sale' and sale_order.env['account.analytic.line']._show_portal_timesheets()">
-                <a class="btn btn-light flex-grow-1" t-att-href="'/my/timesheets?search_in=so&amp;search=%s' % sale_order.name" title="View Timesheets" target="_blank" role="button" t-if="is_timesheet">View Timesheets</a>
+                <a class="btn btn-light flex-grow-1" t-att-href="'/my/timesheets?search_in=so&amp;search=%s' % sale_order.name" title="View Timesheets" target="_blank" role="button" t-if="is_timesheet"><i class="oi me-1" data-icon="schedule" aria-hidden="true"/>View Timesheets</a>
             </t>
         </xpath>
     </template>
@@ -72,39 +72,45 @@
     </template>
 
     <template id="portal_invoice_page_inherit" inherit_id="account.portal_invoice_page">
-        <xpath expr="//t[@t-set='entries']/div/div/div[hasclass('o_download_pdf')]" position="after">
+        <xpath expr="//t[@t-set='invoice_actions']/div/div[hasclass('o_download_pdf')]" position="after">
             <t t-if="invoice.timesheet_count > 0 and invoice.env['account.analytic.line']._show_portal_timesheets()">
                 <t t-set="search_value" t-value="invoice.name"/>
                 <t t-if="invoice.state == 'draft'" t-set="search_value" t-value="invoice.id"/>
                 <a t-if="invoice.move_type == 'out_invoice' and invoice.state in ('draft', 'posted') and timesheets"
-                    target="_blank" t-att-href="'/my/timesheets?search_in=invoice&amp;search=%s' % search_value" class="btn btn-light" role="button" title="View Timesheet">View Timesheets</a>
+                    target="_blank" t-att-href="'/my/timesheets?search_in=invoice&amp;search=%s' % search_value" class="btn btn-light" role="button" title="View Timesheet"><i class="oi me-1" data-icon="schedule" aria-hidden="true"/>View Timesheets</a>
             </t>
         </xpath>
     </template>
 
     <template id="portal_my_task_inherit" inherit_id="project.portal_my_task">
-        <xpath expr="//div[@name='portal_my_task_second_column']" position="inside">
+        <xpath expr="//div[@id='informations']" position="inside">
             <t t-if="task.project_id.allow_billable and env.user.has_group('sales_team.group_sale_salesman')">
-                <div t-if="task.sale_order_id"><strong>Sales Order:</strong>
-                    <span t-if="so_accessible"><a t-attf-href="{{ task.sale_order_id.access_url }}" t-field="task.sale_order_id"></a></span>
-                    <span t-else="" t-field="task.sale_order_id"></span>
+                <div t-if="task.sale_order_id">
+                    <div class="text-muted">Sales Order</div>
+                    <a t-if="so_accessible" class="fw-medium" t-attf-href="{{ task.sale_order_id.access_url }}" t-field="task.sale_order_id"/>
+                    <div t-else="" class="fw-medium" t-field="task.sale_order_id"/>
                 </div>
-                <div t-if="invoices_accessible"><strong>Invoices:</strong>
-                    <span t-foreach="task.sale_order_id.invoice_ids" t-as="invoice_line">
-                        <t t-if="invoice_line.id in invoices_accessible">
-                            <a t-attf-href="/my/invoices/{{ invoice_line.id }}">
-                                <i t-if="invoice_line.state == 'draft'">Draft Invoice</i>
-                                <t t-else="" t-out="invoice_line.name"/></a>
-                            <span t-if="not invoice_line_last">,</span>
-                        </t>
-                        <t t-else=""><span t-out="invoice_line.name"></span><span t-if="not invoice_line_last">,</span></t>
-                    </span>
+                <div t-if="invoices_accessible">
+                    <div class="text-muted">Invoices</div>
+                    <div class="fw-medium">
+                        <span t-foreach="task.sale_order_id.invoice_ids" t-as="invoice_line">
+                            <t t-if="invoice_line.id in invoices_accessible">
+                                <a t-attf-href="/my/invoices/{{ invoice_line.id }}">
+                                    <i t-if="invoice_line.state == 'draft'">Draft Invoice</i>
+                                    <t t-else="" t-out="invoice_line.name"/></a>
+                                <span t-if="not invoice_line_last">,</span>
+                            </t>
+                            <t t-else=""><span t-out="invoice_line.name"></span><span t-if="not invoice_line_last">,</span></t>
+                        </span>
+                    </div>
                 </div>
-                <div t-if="task.sale_line_id.untaxed_amount_invoiced > 0"><strong>Invoiced:</strong>
-                    <span t-field="task.sale_line_id.untaxed_amount_invoiced"/>
+                <div t-if="task.sale_line_id.untaxed_amount_invoiced > 0">
+                    <div class="text-muted">Invoiced</div>
+                    <div class="fw-medium" t-field="task.sale_line_id.untaxed_amount_invoiced"/>
                 </div>
-                <div name="amount_due" t-if="task.sale_line_id.untaxed_amount_to_invoice > 0"><strong>Amount Due:</strong>
-                    <span t-field="task.sale_line_id.untaxed_amount_to_invoice"/>
+                <div name="amount_due" t-if="task.sale_line_id.untaxed_amount_to_invoice > 0">
+                    <div class="text-muted">Amount Due</div>
+                    <div class="fw-medium" t-field="task.sale_line_id.untaxed_amount_to_invoice"/>
                 </div>
             </t>
         </xpath>

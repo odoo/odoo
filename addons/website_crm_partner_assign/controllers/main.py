@@ -8,7 +8,7 @@ from werkzeug.exceptions import NotFound
 from odoo import fields
 from odoo import http
 from odoo.http import request
-from odoo.addons.portal.controllers.portal import CustomerPortal
+from odoo.addons.portal.controllers.portal import CustomerPortal, get_records_pager
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.addons.website_google_map.controllers.main import GoogleMap
 from odoo.addons.website_partnership.controllers.main import WebsitePartnership
@@ -71,6 +71,7 @@ class WebsiteAccount(CustomerPortal):
         )
         # content according to pager and archive selected
         leads = CrmLead.search(domain, order=order, limit=self._items_per_page, offset=pager['offset'])
+        request.session['my_leads_history'] = leads.ids[:100]
 
         values.update({
             'date': date_begin,
@@ -138,6 +139,7 @@ class WebsiteAccount(CustomerPortal):
         )
         # content according to pager
         opportunities = CrmLead.search(domain, order=order, limit=self._items_per_page, offset=pager['offset'])
+        request.session['my_opportunities_history'] = opportunities.ids[:100]
 
         values.update({
             'date': date_begin,
@@ -156,7 +158,10 @@ class WebsiteAccount(CustomerPortal):
     def portal_my_lead(self, lead, **kw):
         if lead.type != 'lead':
             raise NotFound()
-        return request.render("website_crm_partner_assign.portal_my_lead", {'lead': lead})
+        return request.render("website_crm_partner_assign.portal_my_lead", {
+            'lead': lead,
+            **get_records_pager(request.session.get('my_leads_history', []), lead),
+        })
 
     @http.route(['''/my/opportunity/<model('crm.lead', "[('type','=', 'opportunity')]"):opp>'''], type='http', auth="user", website=True)
     def portal_my_opportunity(self, opp, **kw):
@@ -173,6 +178,7 @@ class WebsiteAccount(CustomerPortal):
                 'activity_types': request.env['mail.activity.type'].sudo().search(['|', ('res_model', '=', opp._name), ('res_model', '=', False)]),
                 'states': request.env['res.country.state'].sudo().search([]),
                 'countries': request.env['res.country'].sudo().search([]),
+                **get_records_pager(request.session.get('my_opportunities_history', []), opp),
             })
 
 
