@@ -1500,6 +1500,7 @@ class StockMoveLine(models.Model):
            or (self.picking_id.state != 'assigned' or self.uom_id.is_zero(self.quantity)) and not self.env.context.get('skip_auto_waveable')  \
            or self.batch_id.is_wave \
            or not self.picking_type_id._is_auto_wave_grouped() \
+           or (self.picking_type_id.batch_group_by_prev_batch and not self.move_id._get_prev_batch()) \
            or (self.picking_type_id.wave_group_by_category and self.product_id.categ_id not in self.picking_type_id.wave_category_ids):  # noqa: SIM103
             return False
         return True
@@ -1588,6 +1589,8 @@ class StockMoveLine(models.Model):
                     domains.append(Domain('picking_ids.location_id', 'in', lines.location_id.ids))
                 if picking_type.batch_group_by_dest_loc:
                     domains.append(Domain('picking_ids.location_dest_id', 'in', lines.location_dest_id.ids))
+                if picking_type.batch_group_by_prev_batch:
+                    domains.append(Domain('prev_batch_id', 'in', lines.move_id.move_orig_ids.picking_id.batch_id.ids))
                 if batches_to_validate_ids:
                     domains.append(Domain('id', 'not in', batches_to_validate_ids))
                 domains = lines._get_potential_existing_waves_extra_domain(domains, picking_type)
@@ -1617,12 +1620,14 @@ class StockMoveLine(models.Model):
 
                 for line in lines:
                     wave_found = False
+                    line_prev_batch = line.move_id._get_prev_batch()
                     for wave in potential_waves:
                         if line.company_id != wave.company_id \
                         or (picking_type.batch_group_by_partner and line.move_id.partner_id != wave.picking_ids.partner_id) \
                         or (picking_type.batch_group_by_destination and line.move_id.partner_id.country_id != wave.picking_ids.partner_id.country_id) \
                         or (picking_type.batch_group_by_src_loc and line.location_id != wave.picking_ids.location_id) \
                         or (picking_type.batch_group_by_dest_loc and line.location_dest_id != wave.picking_ids.location_dest_id) \
+                        or (picking_type.batch_group_by_prev_batch and line_prev_batch != wave.prev_batch_id) \
                         or (picking_type.wave_group_by_product and line.product_id != wave.move_line_ids.product_id) \
                         or (picking_type.wave_group_by_category and line.product_id.categ_id != wave.move_line_ids.product_id.categ_id) \
                         or (picking_type.wave_group_by_location and waves_nearest_parent_locations[wave] != nearest_parent_locations[line].id) \
@@ -1686,6 +1691,8 @@ class StockMoveLine(models.Model):
                         if line.location_id._child_of(location):
                             lines_nearest_parent_locations[line] = location.id
                             break
+            if picking_type.batch_group_by_prev_batch:
+                prev_batch_line = {line.id: line.move_id._get_prev_batch() for line in lines}
 
             line_to_lines = defaultdict(set)
             matched_lines = set()
@@ -1701,6 +1708,7 @@ class StockMoveLine(models.Model):
                     or (picking_type.batch_group_by_destination and line.move_id.partner_id.country_id != potential_line.move_id.partner_id.country_id) \
                     or (picking_type.batch_group_by_src_loc and line.location_id != potential_line.location_id) \
                     or (picking_type.batch_group_by_dest_loc and line.location_dest_id != potential_line.location_dest_id) \
+                    or (picking_type.batch_group_by_prev_batch and prev_batch_line[line.id] != prev_batch_line[potential_line.id]) \
                     or (picking_type.wave_group_by_product and line.product_id != potential_line.product_id) \
                     or (picking_type.wave_group_by_category and line.product_id.categ_id != potential_line.product_id.categ_id) \
                     or (picking_type.wave_group_by_location and lines_nearest_parent_locations[potential_line] != nearest_parent_locations[line].id)  \
@@ -1729,6 +1737,7 @@ class StockMoveLine(models.Model):
                         'is_wave': True,
                         'picking_type_id': picking_type.id,
                         'description': line._get_auto_wave_description(nearest_parent_locations[line]),
+                        'prev_batch_id': line.move_id._get_prev_batch().id,
                     })
                     wave_move_ids = set()
                     wave_picking_ids = set()
@@ -1759,6 +1768,7 @@ class StockMoveLine(models.Model):
                 'is_wave': True,
                 'picking_type_id': picking_type.id,
                 'description': remaining_line._get_auto_wave_description(nearest_parent_locations[remaining_line]),
+                'prev_batch_id': remaining_line.move_id._get_prev_batch().id,
             } for remaining_line in remaining_lines])
             for (line, wave) in zip(remaining_lines, remaining_waves):
                 line._add_to_wave(wave)
