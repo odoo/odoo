@@ -65,10 +65,11 @@ class ResourceCalendarAttendance(models.Model):
         """Tell whether this attendance counts as working time.
 
         An attendance whose work entry type counts as ``absence`` (e.g. a partial incapacity
-        slot) is not working time, though it stays in the schedule.
+        slot) is not working time, though it stays in the schedule. An Extra Time one is
+        worked, so it is working time.
 
         :rtype: bool
         """
         self.ensure_one()
         work_entry_type_sudo = self.sudo().work_entry_type_id
-        return ((not work_entry_type_sudo) or work_entry_type_sudo.count_as == 'working_time') and super()._is_work_period()
+        return ((not work_entry_type_sudo) or work_entry_type_sudo.count_as in ('working_time', 'extra_time')) and super()._is_work_period()
