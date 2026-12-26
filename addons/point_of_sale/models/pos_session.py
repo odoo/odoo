@@ -592,6 +592,8 @@ class PosSession(models.Model):
         cash_payments_summary = sum(cash_payments.mapped('amount'))
         non_cash_payment_method_ids = self.payment_method_ids - cash_pm
         non_cash_payments_grouped_by_method_id = {pm: orders.payment_ids.filtered(lambda p: p.payment_method_id == pm) for pm in non_cash_payment_method_ids}
+        payments_without_order = self._get_payments_without_order().grouped('pos_payment_method_id')
+        no_payment = self.env['account.payment']
         ending_cash_balance = self.sudo().bank_statement_id.balance_end or 0
         cash_in_out_list = self.get_cash_in_out_list()
         opening_amount = self.config_id._get_opening_balance()
@@ -612,8 +614,11 @@ class PosSession(models.Model):
             } if cash_pm else {},
             'non_cash_payment_methods': [{
                 'name': pm.name,
-                'amount': self.currency_id.round(sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount'))),
-                'number': len(non_cash_payments_grouped_by_method_id[pm]),
+                'amount': self.currency_id.round(
+                    sum(non_cash_payments_grouped_by_method_id[pm].mapped('amount'))
+                    + sum(payments_without_order.get(pm, no_payment).mapped('amount_signed'))
+                ),
+                'number': len(non_cash_payments_grouped_by_method_id[pm]) + len(payments_without_order.get(pm, no_payment)),
                 'id': pm.id,
                 'type': pm.type,
             } for pm in non_cash_payment_method_ids],
@@ -849,6 +854,14 @@ class PosSession(models.Model):
     def _get_order_for_session_closing(self):
         return self._get_closed_orders()
 
+    def _get_payments_without_order(self):
+        self.ensure_one()
+        payments = self.env['account.payment'].sudo().search([
+            ('pos_session_id', '=', self.id),
+            ('state', 'in', ('in_process', 'paid')),
+        ])
+        return payments - self.sudo()._get_session_and_order_account_moves()._get_reconciled_payments()
+
     ##############################################################
     #                 Accounting related methods                 #
     ##############################################################
@@ -865,10 +878,12 @@ class PosSession(models.Model):
             ('type', '=', 'bank'),
         ])
 
+        payments_without_order = self._get_payments_without_order().grouped('pos_payment_method_id')
         for pm in other_payment_methods:
             payments = self.order_ids.mapped('payment_ids').filtered(
                 lambda p: p.payment_method_id == pm,
             )
+            other_payments = payments_without_order.get(pm, self.env['account.payment'])
 
             # If not provided skip the reconciliation of the payment method,
             # this can happen when the session is closed from the UI and not
@@ -878,7 +893,7 @@ class PosSession(models.Model):
 
             counted = payment_method_closing.get(str(pm.id), 0)
             counted = counted or payment_method_closing.get(pm.id, 0)
-            diff = sum(payments.mapped('amount')) - counted
+            diff = sum(payments.mapped('amount')) + sum(other_payments.mapped('amount_signed')) - counted
 
             if float_is_zero(diff, precision_rounding=self.currency_id.rounding):
                 continue
