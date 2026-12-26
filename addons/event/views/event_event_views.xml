@@ -300,12 +300,14 @@
         <field name="model">event.event</field>
         <field eval="2" name="priority"/>
         <field name="arch" type="xml">
-            <calendar date_start="date_begin" date_stop="date_end" string="Event Organization" mode="month" color="event_type_id" event_limit="5">
+            <calendar date_start="date_begin" date_stop="date_end" string="Event Organization" mode="month" color="event_type_id" event_limit="5" js_class="event_event_calendar">
                 <field name="user_id" avatar_field="avatar_128"/>
                 <field name="seats_taken"/>
                 <field name="seats_reserved"/>
                 <field name="seats_used"/>
                 <field name="event_type_id" filters="1" invisible="1"/>
+                <field name="stage_id" filters="1" invisible="1"/>
+                <field name="address_id" filters="1" invisible="1"/>
             </calendar>
         </field>
     </record>

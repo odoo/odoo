@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="event.EventEventCalendarFilterSection" t-inherit="web.CalendarFilterSection" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_calendar_filter_items')]" position="after">
+            <button t-if="this.isVenueSection and this.hasMoreVenues"
+                    class="btn btn-link p-0 text-start"
+                    t-on-click="() => this.toggleMoreVenues()">
+                <t t-if="this.venueState.expanded">Less</t>
+                <t t-else="">+More</t>
+            </button>
+        </xpath>
+    </t>
+</templates>
