@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+<!-- One issue per block: what it is, the value found against the minimum,
+     and what to do. -->
+<t t-name="website.AccessibilityIssues">
+    <div class="d-flex flex-column gap-2">
+        <div t-foreach="issues" t-as="issue" t-key="issue_index" class="o_website_accessibility_issue d-flex flex-column">
+            <strong class="o_website_accessibility_issue_description" t-out="issue.description"/>
+            <span class="o_website_accessibility_issue_value" t-out="issue.value"/>
+            <span class="o_website_accessibility_issue_fix" t-out="issue.fix"/>
+        </div>
+    </div>
+</t>
+
+<t t-name="website.ContrastFixPopover">
+    <div class="o_website_contrast_fix_popover d-flex flex-column gap-2 p-2">
+        <t t-call="website.AccessibilityIssues" issues="this.props.issues"/>
+        <t t-foreach="this.props.fixes" t-as="fix" t-key="fix_index">
+            <div class="o_website_contrast_fix d-flex align-items-center gap-2">
+                <span t-out="fix.label"/>
+                <span class="o_website_contrast_fix_swatch flex-shrink-0" t-attf-style="background-color: {{ fix.currentColor }};" t-att-title="fix.currentColor"/>
+                <i class="oi" data-icon="arrow_right" aria-hidden="true"/>
+                <span class="o_website_contrast_fix_swatch flex-shrink-0" t-attf-style="background-color: {{ fix.suggestedColor }};" t-att-title="fix.suggestedColor"/>
+            </div>
+            <span t-if="fix.note" class="text-muted" t-out="fix.note"/>
+            <button type="button" class="btn btn-sm btn-primary align-self-end"
+                t-att-disabled="this.isApplying()" t-on-click="() => this.apply(fix)">
+                Apply
+            </button>
+        </t>
+        <span t-foreach="this.props.hints" t-as="hint" t-key="hint_index" class="text-muted" t-out="hint"/>
+    </div>
+</t>
+
+</templates>

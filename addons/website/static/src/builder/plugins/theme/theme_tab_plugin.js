@@ -7,6 +7,7 @@ import { ThemeShadowOption } from "./theme_shadow_option";
 import { ThemeButtonOption } from "./theme_button_option";
 import { ThemeColorsOption } from "./theme_colors_option";
 import { ThemeHeadingsOption } from "./theme_headings_option";
+import { ThemeAccessibilityWarning, useTargetSizeIssues } from "./theme_accessibility_warning";
 import { CustomizeWebsiteFontFamilyAction } from "./theme_fontfamily_option";
 import {
     CustomizeWebsiteFontWeightAction,
@@ -164,6 +165,15 @@ export class ThemeTabPlugin extends Plugin {
                     _t("Input Fields"),
                     class ThemeInputOption extends BaseOptionComponent {
                         static template = "website.ThemeInputOption";
+                        static components = { ThemeAccessibilityWarning };
+
+                        setup() {
+                            super.setup();
+                            this.targetSizeIssues = useTargetSizeIssues(
+                                this.env.editor.document,
+                                "input"
+                            );
+                        }
                     }
                 )
             ),
