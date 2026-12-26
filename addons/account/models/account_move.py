@@ -1499,6 +1499,7 @@ class AccountMove(models.Model):
                         'journal_name': counterpart_line.journal_id.name,
                         'company_name': counterpart_line.journal_id.company_id.name if counterpart_line.journal_id.company_id != move.company_id else False,
                         'amount': reconciled_partial['amount'],
+                        'discount_amount': move._get_applied_early_payment_discount(counterpart_line.move_id, reconciled_partial['amount']),
                         'currency_id': move.company_id.currency_id.id if reconciled_partial['is_exchange'] else reconciled_partial['currency'].id,
                         'date': counterpart_line.date,
                         'partial_id': reconciled_partial['partial_id'],
@@ -2743,6 +2744,24 @@ class AccountMove(models.Model):
 
     def _early_payment_discount_move_types(self):
         return ('out_invoice', 'out_receipt', 'in_invoice', 'in_receipt')
+
+    def _get_applied_early_payment_discount(self, payment_move, amount):
+        """ Return the early payment discount that ``payment_move`` granted when fully paying this invoice, 0.0 if none.
+
+        :param payment_move: The journal entry reconciled with this invoice.
+        :param amount: The amount ``payment_move`` settled on this invoice, in the invoice currency.
+        """
+        self.ensure_one()
+        payment_term_line = self.line_ids.filtered(lambda line: line.display_type == 'payment_term')[:1]
+        if (
+            not payment_term_line.discount_date
+            or payment_move.date > payment_term_line.discount_date
+            or payment_move.is_invoice(include_receipts=True)
+            or self.currency_id.compare_amounts(amount, self.amount_total)
+            or 'epd' not in payment_move.line_ids.mapped('display_type')
+        ):
+            return 0.0
+        return self.currency_id.round(abs(payment_term_line.amount_currency - payment_term_line.discount_amount_currency))
 
     # -------------------------------------------------------------------------
     # BUSINESS MODELS SYNCHRONIZATION
