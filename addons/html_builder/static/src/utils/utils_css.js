@@ -276,7 +276,7 @@ export function shouldEditableMediaBeEditable(mediaEl) {
     // perfect: we mark those media with a class and check that they
     // are descendant of a savable.
     return (
-        (mediaEl.parentElement && !!mediaEl.parentElement.closest(".o_savable")) ||
+        (mediaEl.parentElement && !!getClosestSavableArea(mediaEl.parentElement)) ||
         mediaEl.matches(".o_savable_attribute")
     );
 }
@@ -435,4 +435,15 @@ export function getAllUsedColors(el, noTransparency = false) {
         }
     }
     return usedCustomColors;
+}
+
+// I did it in a util for minimal diff but we should probably do it in plugin
+export function getClosestSavableArea(nodeEl) {
+    if (!nodeEl) {
+        return null;
+    }
+    return (
+        !nodeEl.closest("[data-oe-render-type='field']:not(.o_savable)") &&
+        nodeEl.closest(".o_savable")
+    );
 }

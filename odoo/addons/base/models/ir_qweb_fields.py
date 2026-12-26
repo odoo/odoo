@@ -128,6 +128,14 @@ class IrQwebField(models.AbstractModel):
         """
         data = {}
         field = record._fields[field_name]
+        for option, attribute in (
+            ('default_content', 'data-oe-default'),
+            ('expression', 'data-oe-expression'),
+            ('render_type', 'data-oe-render-type'),
+            ('options_source', 'data-oe-options-source'),
+        ):
+            if value := options.get(option):
+                data[attribute] = value
 
         if not options['inherit_branding'] and not options['translate']:
             return data
@@ -136,7 +144,6 @@ class IrQwebField(models.AbstractModel):
         data['data-oe-id'] = record.id
         data['data-oe-field'] = field.name
         data['data-oe-type'] = options.get('type')
-        data['data-oe-expression'] = options.get('expression')
         if field.readonly:
             data['data-oe-readonly'] = 1
         return data
@@ -348,6 +355,8 @@ class IrQwebFieldText(models.AbstractModel):
     @api.model
     def attributes(self, record, field_name, options, values=None):
         attrs = super().attributes(record, field_name, options, values)
+        # This is the kind of stuff that will be annoying: someone adds
+        # something for a t-field -> bam ca se retrouve ds le template
         attrs['dir'] = 'auto'
         return attrs
 

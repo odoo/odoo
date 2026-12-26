@@ -9,7 +9,7 @@ from werkzeug.test import EnvironBuilder
 from werkzeug.urls import url_encode
 
 from odoo import tests
-from odoo.tests.common import MockHTTPClient
+from odoo.tests.common import JsonRpcException, MockHTTPClient
 from odoo.tools.misc import mute_logger, submap
 from odoo.addons.website.controllers.main import Website
 from odoo.addons.website.controllers.backend import WebsiteBackend
@@ -416,3 +416,87 @@ class TestControllers(tests.HttpCase):
         # The anchor of the new link replaces the stored one.
         self._update_broken_links(res_id=view.id, oldLink='/fixed', newLink='/new#top')
         self.assertEqual(view.arch.count('href="/new#top"'), 2)
+
+
+@tests.tagged('post_install', '-at_install')
+class TestRenderFieldController(tests.HttpCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.partner = cls.env['res.partner'].create({'name': 'Field Partner'})
+
+    def _render_field(self, expression, model='res.partner', res_id=None, default_value=None):
+        return self.make_jsonrpc_request('/website/field/render', {
+            'model': model,
+            'res_id': res_id or self.partner.id,
+            'expression': expression,
+            'default_value': default_value,
+        })
+
+    def test_render_field(self):
+        self.authenticate('admin', 'admin')
+        field_el = lxml.html.fragment_fromstring(self._render_field('partner.name'))
+        self.assertEqual(field_el.tag, 'span')
+        self.assertEqual(field_el.text, 'Field Partner')
+        self.assertEqual(field_el.get('data-oe-expression'), 'partner.name')
+        self.assertEqual(field_el.get('data-oe-render-type'), 'field')
+        self.assertEqual(field_el.get('data-oe-model'), 'res.partner')
+        self.assertEqual(field_el.get('data-oe-id'), str(self.partner.id))
+        self.assertEqual(field_el.get('data-oe-field'), 'name')
+
+    def test_render_field_default_value(self):
+        self.authenticate('admin', 'admin')
+        default_value = '<b>No</b> comment'
+        # empty field: the default value is displayed, as text
+        field_el = lxml.html.fragment_fromstring(
+            self._render_field('partner.function', default_value=default_value))
+        self.assertEqual(field_el.text_content(), default_value)
+        self.assertFalse(len(field_el), "The default value is escaped")
+        # set field: the value is displayed, the default value is kept
+        field_el = lxml.html.fragment_fromstring(
+            self._render_field('partner.name', default_value=default_value))
+        self.assertEqual(field_el.text, 'Field Partner')
+        # the default value is saved in the view as the body of the t-field,
+        # and is still displayed as text once the view is rendered
+        field_ref = self.env['ir.ui.view'].to_field_ref(field_el)
+        self.assertEqual(field_ref.get('t-field'), 'partner.name')
+        view = self.env['ir.ui.view'].create({
+            'name': 'Field default value',
+            'type': 'qweb',
+            'arch': f'<t t-name="test">{lxml.etree.tostring(field_ref, encoding="unicode")}</t>',
+        })
+        rendered = lxml.html.fragment_fromstring(str(
+            self.env['ir.qweb']._render(view.id, {'partner': self.env['res.partner'].new()})))
+        self.assertEqual(rendered.text_content(), default_value)
+        self.assertFalse(len(rendered), "The default value is still escaped")
+
+    @mute_logger('odoo.http')
+    def test_render_field_invalid(self):
+        self.authenticate('admin', 'admin')
+        for expression in (
+            'partner',  # no field
+            'partner.parent_id.name',  # chained
+            '__builtins__.name',
+            'partner.__class__',
+            'partner.does_not_exist',
+        ):
+            with self.subTest(expression=expression), self.assertRaises(JsonRpcException):
+                self._render_field(expression)
+        with self.assertRaises(JsonRpcException):
+            self._render_field('partner.name', model='does.not.exist')
+
+    @mute_logger('odoo.http')
+    def test_render_field_not_readable_by_visitors(self):
+        self.authenticate('admin', 'admin')
+        signup_type = self.env['res.partner']._fields['signup_type']
+        self.assertTrue(self.partner.has_field_access(signup_type, 'read'))
+        with self.assertRaises(JsonRpcException) as e:
+            self._render_field('partner.signup_type')
+        self.assertEqual(str(e.exception), 'odoo.exceptions.UserError')
+
+    def test_allowed_fields(self):
+        self.authenticate('admin', 'admin')
+        allowed_fields = self.make_jsonrpc_request('/website/field/allowed_fields', {'model': 'res.partner'})
+        self.assertIn('name', allowed_fields)
+        self.assertNotIn('signup_type', allowed_fields, "Fields not readable by visitors are excluded")

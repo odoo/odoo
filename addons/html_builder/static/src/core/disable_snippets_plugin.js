@@ -75,7 +75,11 @@ export class DisableSnippetsPlugin extends Plugin {
                 ({ selector, exclude, dropAreaEls }) =>
                     snippetEl.matches(selector) &&
                     !snippetEl.matches(exclude) &&
-                    dropAreaEls.some((el) => checkSanitize(el, snippetEl))
+                    this.processThrough(
+                        "dropzone_selector_processors",
+                        dropAreaEls,
+                        snippetEl
+                    ).some((el) => checkSanitize(el, snippetEl))
             );
         };
 

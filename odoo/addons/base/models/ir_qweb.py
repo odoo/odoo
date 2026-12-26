@@ -410,6 +410,7 @@ from odoo.addons.base.models.assetsbundle import AssetsBundle
 from odoo.addons.base.models.ir_ui_view import MOVABLE_BRANDING
 from odoo.tools.constants import SCRIPT_EXTENSIONS, STYLE_EXTENSIONS, TEMPLATE_EXTENSIONS, FONT_EXTENSIONS
 
+import json as jsonBase
 _logger = logging.getLogger(__name__)
 
 
@@ -1972,13 +1973,17 @@ class IrQweb(models.AbstractModel):
         """
         code = []
         dict_options = []
+        raw_options = {}
         for key in list(el.attrib):
             if key.startswith('t-options-'):
                 value = el.attrib.pop(key)
+                raw_options[key] = value
                 option_name = key[10:]
                 dict_options.append(f'{option_name!r}:{self._compile_expr(value, compile_context)}')
 
         t_options = el.attrib.pop('t-options', None)
+        if t_options:
+            raw_options['t-options'] = t_options
         if t_options and dict_options:
             code.append(indent_code(f"values['__qweb_options__'] = {{**{self._compile_expr(t_options, compile_context)}, {', '.join(dict_options)}}}", level))
         elif dict_options:
@@ -1989,6 +1994,9 @@ class IrQweb(models.AbstractModel):
             code.append(indent_code("values['__qweb_options__'] = {}", level))
 
         el.set('t-consumed-options', str(bool(code)))
+        # I don't like it (mention t-field here) but let's do it like this for the moment
+        if el.get('t-field') and raw_options and self.env.context.get('inherit_branding'):
+            el.set('t-field-options-source', jsonBase.dumps(raw_options))
 
         return code
 
@@ -2551,9 +2559,11 @@ class IrQweb(models.AbstractModel):
         """
         ttype = 't-out'
         expr = el.attrib.pop('t-out', None)
+        options_source = None
         if expr is None:
             ttype = 't-field'
             expr = el.attrib.pop('t-field', None)
+            options_source = el.attrib.pop('t-field-options-source', None)
 
         flush = self._flush_text(compile_context, level)
 
@@ -2579,7 +2589,18 @@ class IrQweb(models.AbstractModel):
             code = []
             record, field_name = expr.rsplit('.', 1)
             attr_name = 'field_attrs' if compile_context.get('qweb_attrs_created') else 'attrs'
-            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {expr!r}, {el.tag!r}, values.pop('__qweb_options__', {{}}), values)""", level))
+            default_content = render_type = None
+            if self.env.context.get('inherit_branding'):
+                default_content = escape(el.text or '') + Markup(''.join(
+                    etree.tostring(child, encoding='unicode') for child in el
+                ))
+                render_type = 'field'
+            else:
+                # If the view is not editable, we don't want fields to have
+                # data-oe-expression
+                expr = None
+            compile_options = {'expression': expr, 'tagName': el.tag, 'default_content': default_content, 'render_type': render_type, 'options_source': options_source}
+            code.append(indent_code(f"""{attr_name}, content, force_display = self._get_field({self._compile_expr(record, compile_context, raise_on_missing=True)}, {field_name!r}, {compile_options!r}, values.pop('__qweb_options__', {{}}), values)""", level))
             if compile_context.get('qweb_attrs_created'):
                 code.append(indent_code("""
                     if attrs is None:
@@ -2939,7 +2960,7 @@ class IrQweb(models.AbstractModel):
             atts['href'] = ""
         return atts
 
-    def _get_field(self, record, field_name, expression, tagName, field_options, values):
+    def _get_field(self, record, field_name, compile_options, field_options, values):
         """Method called at compile time to return the field value.
 
         :returns: tuple:
@@ -2950,8 +2971,7 @@ class IrQweb(models.AbstractModel):
         field = record._fields[field_name]
 
         # adds generic field options
-        field_options['tagName'] = tagName
-        field_options['expression'] = expression
+        field_options.update(compile_options)
         field_options['type'] = field_options.get('widget', field.type)
         inherit_branding = self.env.context.get('inherit_branding')
         translate = self.env.context.get('edit_translations') and values.get('translatable') and field.translate

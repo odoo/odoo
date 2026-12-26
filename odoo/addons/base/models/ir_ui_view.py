@@ -2767,9 +2767,12 @@ actual arch.
                         child, distributed_branding,
                         parent_xpath=node_path, index_map=indexes)
 
+    def _is_field_option(self, attr, node):
+        return node.get('t-field') and attr.startswith('t-options')
+
     def is_node_branded(self, node):
         """ Finds out whether a node is branded or qweb-active (bears a
-        @data-oe-model or a @t-* *which is not t-field* as t-field does not
+        @data-oe-xpath or a @t-* *which is not t-field* as t-field does not
         section out views)
 
         :param node: an etree-compatible element to test
@@ -2777,7 +2780,7 @@ actual arch.
         :rtype: boolean
         """
         return any(
-            (attr in ('data-oe-model', 'groups') or (attr.startswith('t-')))
+            (attr in ('data-oe-xpath', 'groups') or (attr.startswith('t-') and attr != 't-field' and not self._is_field_option(attr, node)))
             for attr in node.attrib
         ) or (
             node.tag is etree.ProcessingInstruction

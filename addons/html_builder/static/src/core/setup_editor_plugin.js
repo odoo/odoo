@@ -3,6 +3,7 @@ import { selectElements } from "@html_editor/utils/dom_traversal";
 import { isEmptyBlock } from "@html_editor/utils/dom_info";
 import { withSequence } from "@html_editor/utils/resource";
 import { _t } from "@web/core/l10n/translation";
+import { getClosestSavableArea } from "@html_builder/utils/utils_css";
 
 /**
  * @typedef {(() => void | true)[]} after_setup_editor_overrides
@@ -13,11 +14,11 @@ import { _t } from "@web/core/l10n/translation";
 
 export class SetupEditorPlugin extends Plugin {
     static id = "setup_editor_plugin";
-    static shared = shared(["getSavableAreas"]);
+    static shared = shared(["getSavableAreas", "isSavableElement"]);
     /** @type {import("plugins").BuilderResources} */
     resources = {
         clean_for_save_processors: this.cleanForSave.bind(this),
-        closest_savable_providers: withSequence(10, (el) => el.closest(".o_savable")),
+        closest_savable_providers: withSequence(10, getClosestSavableArea),
         savable_selectors: "[data-oe-model]",
         properties: { predicate: ".o_savable", removable: false },
         on_removed_handlers: this.cleanupEmptyStructures.bind(this),
