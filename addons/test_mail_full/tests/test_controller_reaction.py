@@ -16,7 +16,7 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
         """Test access of message reaction for portal without partner."""
         record = self.env["mail.test.portal.no.partner"].create({"name": "Test"})
         token, bad_token, sign, bad_sign, partner = self._get_sign_token_params(record)
-        message = record.message_post(body="portal no partner")
+        message = record.message_post(body="portal no partner", message_type="comment", subtype_xmlid="mail.mt_comment")
         self._execute_subtests(
             message,
             (
@@ -48,7 +48,11 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
         """Test access of message reaction for portal with partner."""
         rec_partner = self.env["res.partner"].create({"name": "Record Partner"})
         record = self.env["mail.test.portal"].create({"name": "Test", "partner_id": rec_partner.id})
-        message = record.message_post(body="portal with partner")
+        message = record.message_post(
+            body="portal with partner",
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment",
+        )
         token, bad_token, sign, bad_sign, partner = self._get_sign_token_params(record)
         self._execute_subtests(
             message,
@@ -78,3 +82,26 @@ class TestPortalMessageReactionController(MailControllerReactionCommon):
                 (self.user_employee, True, sign),
             ),
         )
+
+    def test_message_reaction_portal_unshared_message(self):
+        """Test access of message reaction for unshared messages of a portal record."""
+        rec_partner = self.env["res.partner"].create({"name": "Record Partner"})
+        record = self.env["mail.test.portal"].create({"name": "Test", "partner_id": rec_partner.id})
+        token, _bad_token, sign, _bad_sign, _partner = self._get_sign_token_params(record)
+        unshared_comment = record.message_post(body="unshared comment", message_type="comment", subtype_xmlid="mail.mt_note")
+        unshared_notification = record.message_post(body="unshared notification")
+        for message in unshared_comment + unshared_notification:
+            with self.subTest(message_type=message.message_type):
+                self._execute_subtests(
+                    message,
+                    (
+                        (self.user_public, False, token),
+                        (self.user_public, False, sign),
+                        (self.guest, False, token),
+                        (self.guest, False, sign),
+                        (self.user_portal, False),
+                        (self.user_portal, False, token),
+                        (self.user_portal, False, sign),
+                        (self.user_employee, True),
+                    ),
+                )
