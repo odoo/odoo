@@ -4,10 +4,9 @@ import { patch } from "@web/core/utils/patch";
 
 /** @type {import("models").ResUsers} */
 const resUsersPatch = {
-    /** @returns {string} */
-    get outOfOfficeDateEndText() {
+    outOfOfficePeriods() {
         const employee = this.employee_id || this.partner_id?.employee_id;
-        return employee?.outOfOfficeDateEndText ?? "";
+        return [...super.outOfOfficePeriods(), ...(employee?.outOfOfficePeriods() ?? [])];
     },
 };
 patch(ResUsers.prototype, resUsersPatch);
