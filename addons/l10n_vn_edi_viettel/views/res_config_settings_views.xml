@@ -27,6 +27,14 @@
                         noSaveDialog="true"
                         invisible="not l10n_vn_edi_username or not l10n_vn_edi_password"/>
             </xpath>
+            <xpath expr="//setting[@id='l10n_vn_edi_symbol_setting']" position="after">
+                <setting id="l10n_vn_edi_draft_preview_setting"
+                         string="Preview Draft E-Invoice"
+                         help="Preview a draft invoice from SInvoice before issuing it"
+                         company_dependent="1">
+                    <field name="l10n_vn_edi_draft_preview"/>
+                </setting>
+            </xpath>
         </field>
     </record>
 </odoo>

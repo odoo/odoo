@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 
 from odoo import _, fields, models
+from odoo.exceptions import UserError
 from odoo.addons.l10n_vn_edi_viettel.models.sinvoice_service import SInvoiceService
 
 
@@ -27,6 +28,10 @@ class ResCompany(models.Model):
         groups='base.group_system',
         readonly=True,
     )
+    l10n_vn_edi_draft_preview = fields.Boolean(
+        string='Preview Draft E-Invoice',
+        help='Preview a draft invoice from SInvoice before issuing it',
+    )
 
     def _l10n_vn_edi_get_credentials_company(self):
         """ The company holding the credentials could be one of the parent companies.
@@ -49,15 +54,14 @@ class ResCompany(models.Model):
         if credentials_company.l10n_vn_edi_token and credentials_company.l10n_vn_edi_token_expiry > datetime.now():
             return credentials_company.l10n_vn_edi_token, ""
 
-        token_data, error_message = SInvoiceService.get_access_token(
-            username=credentials_company.l10n_vn_edi_username,
-            password=credentials_company.l10n_vn_edi_password,
-            env=self.env,
-        )
-        if error_message:
-            return "", error_message
-        if 'access_token' not in token_data:  # Just in case something else go wrong and it's missing the token
-            return "", _('Connection to the API failed, please try again later.')
+        try:
+            token_data = SInvoiceService.get_access_token(
+                username=credentials_company.l10n_vn_edi_username,
+                password=credentials_company.l10n_vn_edi_password,
+                env=self.env,
+            )
+        except UserError as e:
+            return "", e.args[0]
 
         access_token = token_data['access_token']
 

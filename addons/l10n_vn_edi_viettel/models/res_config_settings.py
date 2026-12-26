@@ -15,5 +15,10 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
     )
 
+    l10n_vn_edi_draft_preview = fields.Boolean(
+        related='company_id.l10n_vn_edi_draft_preview',
+        readonly=False,
+    )
+
     def action_fetch_symbols(self):
         return self.env['l10n_vn.symbol'].action_fetch_symbols()
