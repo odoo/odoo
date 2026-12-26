@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+
+    <t t-name="purchase_requisition.PurchaseOrderLineListRenderer.RecordRow" t-inherit="account.SectionAndNoteListRenderer.RecordRow">
+        <t t-name="add_note_button" position="after">
+            <DropdownItem onSelected="() => this.env.onSaveSectionTemplate(record)">
+                <i class="oi oi-fw me-1" data-icon="save"/>
+                <span>Save as Template</span>
+            </DropdownItem>
+        </t>
+    </t>
+
+    <t t-name="purchase_requisition.PurchaseOrderLineListRenderer.CreateRow" t-inherit="web.ListRenderer.CreateRow">
+        <xpath expr="//td[hasclass('o_field_x2many_list_row_add')]//button" position="attributes">
+            <attribute
+                name="t-if"
+                separator="and"
+                add="(control.name !== 'add_section_control' or !this.env.sectionTemplates().length)"
+            />
+        </xpath>
+        <xpath expr="//td[hasclass('o_field_x2many_list_row_add')]//button" position="after">
+            <Dropdown
+                t-if="(
+                    control.type === 'create'
+                    and !this.evalColumnInvisible(control.invisible)
+                    and control.name === 'add_section_control'
+                    and this.env.sectionTemplates().length
+                )"
+                position="'bottom-end'"
+            >
+                <button
+                    name="section_create_control_button"
+                    class="btn btn-link ml16"
+                    t-att-tabindex="this.props.list.editedRecord ? '-1' : '0'"
+                    t-att-data-hotkey="control.hotkey || false"
+                >
+                    <t t-out="control.string"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem
+                        class="'text-action'"
+                        onSelected="() => this.add({ context: control.context })"
+                    >
+                        New Section
+                    </DropdownItem>
+                    <div role="separator" class="dropdown-divider my-1"/>
+                    <t t-foreach="this.env.sectionTemplates()" t-as="sectionTemplate" t-key="sectionTemplate.id">
+                        <DropdownItem onSelected="() => this.env.onAddSectionTemplate(sectionTemplate.id)">
+                            <span class="text-truncate" t-att-title="sectionTemplate.name" t-out="sectionTemplate.name"/>
+                        </DropdownItem>
+                    </t>
+                </t>
+            </Dropdown>
+        </xpath>
+    </t>
+
+</templates>

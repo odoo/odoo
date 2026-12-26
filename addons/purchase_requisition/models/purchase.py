@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import api, fields, models, _
+from odoo import Command, api, fields, models, _
 from odoo.tools import DEFAULT_SERVER_DATETIME_FORMAT, get_lang
 
 
@@ -214,3 +214,38 @@ class PurchaseOrderLine(models.Model):
                 name += '\n' + requisition_line.product_description_variants
             pol.name = name
         super(PurchaseOrderLine, po_lines_without_requisition)._compute_price_unit_and_date_planned_and_name()
+
+    def save_section_template(self):
+        """Save this section line and the lines under it as a `purchase.section.template`.
+
+        A template with the same name, company and creator gets its lines replaced.
+
+        :return: id and name of the created/updated template
+        :rtype: dict
+        """
+        self.ensure_one()
+        template_lines = [
+            Command.create({
+                'sequence': line.sequence,
+                'display_type': line.display_type,
+                'name': line.name,
+                'product_id': line.product_id.id,
+                'product_qty': line.product_qty,
+                'uom_id': line.uom_id.id,
+            })
+            for line in (self | self._get_section_lines()).sorted('sequence')
+        ]
+        template = self.env['purchase.section.template'].search([
+            ('name', '=', self.name),
+            ('company_id', '=', self.order_id.company_id.id),
+            ('create_uid', '=', self.env.uid),
+        ], limit=1)
+        if template:
+            template.line_ids = [Command.clear(), *template_lines]
+        else:
+            template = template.create({
+                'name': self.name,
+                'company_id': self.order_id.company_id.id,
+                'line_ids': template_lines,
+            })
+        return {'id': template.id, 'name': template.name}

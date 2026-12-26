@@ -26,6 +26,7 @@ are agreements you have with vendors to benefit from a predetermined pricing.
         'web.assets_backend': [
             'purchase_requisition/static/src/warning_widget.js',
             'purchase_requisition/static/src/warning_widget.xml',
+            'purchase_requisition/static/src/purchase_order_line_field/**/*',
         ],
     },
     'author': 'Odoo S.A.',
