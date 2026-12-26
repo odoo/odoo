@@ -10,6 +10,9 @@ class PosPackOperationLot(models.Model):
     pos_order_line_id = fields.Many2one('pos.order.line', index='btree_not_null')
     order_id = fields.Many2one('pos.order', related="pos_order_line_id.order_id", readonly=False)
     lot_name = fields.Char('Lot Name')
+    qty = fields.Float(
+        'Quantity', digits='Product Unit',
+        help="Quantity taken from this lot. Empty: the whole line, or one unit for a serial number.")
     product_id = fields.Many2one('product.product', related='pos_order_line_id.product_id', readonly=False)
 
     @api.model
@@ -22,4 +25,4 @@ class PosPackOperationLot(models.Model):
 
     @api.model
     def _load_pos_data_fields(self, config):
-        return ['lot_name', 'pos_order_line_id', 'write_date']
+        return ['lot_name', 'qty', 'pos_order_line_id', 'write_date']

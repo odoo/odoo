@@ -1,3 +1,6 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from collections import defaultdict
 from datetime import UTC
 
 from odoo import Command, api, fields, models
@@ -17,6 +20,22 @@ class PosOrderLine(models.Model):
         """
         self.ensure_one()
         return self.qty
+
+    def _get_pack_lot_qty(self, pack_lot):
+        self.ensure_one()
+        return 1 if self.product_id.tracking == 'serial' else pack_lot.qty or abs(self._get_qty_to_move())
+
+    def _get_qty_by_lot_name(self):
+        self.ensure_one()
+        qty_left = abs(self._get_qty_to_move())
+        qty_by_lot_name = defaultdict(float)
+        for pack_lot in self.pack_lot_ids:
+            if not pack_lot.lot_name:
+                continue
+            lot_qty = min(self._get_pack_lot_qty(pack_lot), qty_left)
+            qty_by_lot_name[pack_lot.lot_name] += lot_qty
+            qty_left -= lot_qty
+        return qty_by_lot_name
 
     def write(self, vals):
         if vals.get('pack_lot_line_ids'):

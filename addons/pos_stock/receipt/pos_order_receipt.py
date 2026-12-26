@@ -12,7 +12,13 @@ class PosOrderReceipt(models.AbstractModel):
             data['lot_names'] = False
             if line.pack_lot_ids:
                 lot_label = _("Lot") if line.product_id.tracking == "lot" else _("SN")
-                data['lot_names'] = ["%s %s" % (lot_label, lot.lot_name) for lot in line.pack_lot_ids]
+                if line.product_id.tracking == 'lot' and len(line.pack_lot_ids) > 1:
+                    data['lot_names'] = [
+                        f"{lot_label} {lot_name} × {line.product_id.uom_id.round(qty):g}"
+                        for lot_name, qty in line._get_qty_by_lot_name().items()
+                    ]
+                else:
+                    data['lot_names'] = ["%s %s" % (lot_label, lot.lot_name) for lot in line.pack_lot_ids]
 
         return line_data
 
