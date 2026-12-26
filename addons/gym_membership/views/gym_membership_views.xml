@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="gym_membership_plan_view_list" model="ir.ui.view">
+        <field name="name">gym.membership.plan.list</field>
+        <field name="model">gym.membership.plan</field>
+        <field name="arch" type="xml">
+            <list string="Membership Plans">
+                <field name="name"/>
+                <field name="duration_months"/>
+                <field name="price" widget="monetary"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gym_membership_plan_view_form" model="ir.ui.view">
+        <field name="name">gym.membership.plan.form</field>
+        <field name="model">gym.membership.plan</field>
+        <field name="arch" type="xml">
+            <form string="Membership Plan">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Monthly Membership"/></h1>
+                    </div>
+                    <group>
+                        <field name="duration_months"/>
+                        <field name="price" widget="monetary"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gym_membership_plan_action" model="ir.actions.act_window">
+        <field name="name">Membership Plans</field>
+        <field name="res_model">gym.membership.plan</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="gym_membership_view_list" model="ir.ui.view">
+        <field name="name">gym.membership.list</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <list string="Memberships"
+                decoration-success="state == 'active'"
+                decoration-info="state == 'upcoming'"
+                decoration-muted="state == 'expired'"
+                decoration-danger="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="plan_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="gym_membership_view_form" model="ir.ui.view">
+        <field name="name">gym.membership.form</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <form string="Membership">
+                <header>
+                    <button name="action_cancel"
+                        type="object"
+                        string="Cancel Membership"
+                        class="btn-secondary"
+                        invisible="state == 'cancelled'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="plan_id"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="state" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="gym_membership_view_search" model="ir.ui.view">
+        <field name="name">gym.membership.search</field>
+        <field name="model">gym.membership</field>
+        <field name="arch" type="xml">
+            <search string="Memberships">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="plan_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_member" string="Member" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="gym_membership_action" model="ir.actions.act_window">
+        <field name="name">Memberships</field>
+        <field name="res_model">gym.membership</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="gym_membership_view_search"/>
+    </record>
+
+    <menuitem id="gym_membership_menu_root"
+        name="Gym Membership"
+        sequence="45"
+        groups="group_gym_membership_manager"/>
+    <menuitem id="gym_membership_menu_memberships"
+        name="Memberships"
+        parent="gym_membership_menu_root"
+        action="gym_membership_action"
+        sequence="10"/>
+    <menuitem id="gym_membership_menu_plans"
+        name="Plans"
+        parent="gym_membership_menu_root"
+        action="gym_membership_plan_action"
+        sequence="20"/>
+</odoo>
