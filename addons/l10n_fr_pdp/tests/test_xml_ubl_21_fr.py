@@ -372,6 +372,7 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         }])
         self.assertTrue(invoice.pdp_can_send_response)
 
+<<<<<<< a01869aaa7a28d94880ef16e344a08c03d3bfdbc
     def test_ubl_use_correct_vat(self):
         """Test that UBL use the foreign VAT when available, else the company VAT."""
         germany = self.env.ref("base.de")
@@ -436,6 +437,24 @@ class TestL10nFrPdpXml(TestL10nFrPdpCommon):
         )
         self.assertEqual(node[0].text, self.company.vat, "Company VAT fallback")
 
+||||||| 0d69151fe8a394d32bb6dafec95b139068c43760
+=======
+    def test_import_retrieve_partner_from_sender_identifier_case_insensitive(self):
+        """ Peppol identifiers are case insensitive and the envelope one comes lowercased from the proxy:
+        a partner whose endpoint only differs by its case must be kept, and no duplicate created.
+        """
+        self.partner_a.routing_scheme = '0225'
+        self.partner_a.routing_endpoint = '334175221_CDVTRF'
+        partner_count = self.env['res.partner'].search_count([])
+        invoice = self._import_invoice_from_pdp(
+            'ubl_21_fr_in_partial_invoice_retrieve_partner_siret', 'sender-uuid-case', sender='0225:334175221_cdvtrf',
+        )
+        self.assertEqual(invoice.partner_id, self.partner_a)
+        self.assertEqual(self.env['res.partner'].search_count([]), partner_count)
+        self.assertRecordValues(self.partner_a, [{'routing_scheme': '0225', 'routing_endpoint': '334175221_CDVTRF'}])
+        self.assertTrue(invoice.pdp_can_send_response)
+
+>>>>>>> 3a1316e1cd27fd24a25320498e61dd80e631d360
 # Tests below tests unusuals invoice line.
 # Since ubl 2.1 doesn't include the peppol rule https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-peppol/PEPPOL-EN16931-R120/
 # People can ends up with weird invoices that were validated by the Approved Plateform
