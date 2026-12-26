@@ -875,6 +875,7 @@ class HrEmployee(models.Model):
                                 datetime.combine(allocation.date_to, time.max)
                                 if allocation.date_to else leave.date_to
                             )
+<<<<<<< 89be6c8b44fd5920d6221f794d7a8fb008a33249
                             partial = leave.date_from != interval_start or leave.date_to != interval_end
                             duration_info = employee._get_calendar_attendances(
                                 interval_start.replace(tzinfo=UTC), interval_end.replace(tzinfo=UTC)
@@ -882,6 +883,30 @@ class HrEmployee(models.Model):
 
                             remaining_primary = _consume_from_allocation(primary, remaining_primary, allocation, duration_info, partial, leave)
                             remaining_secondary = _consume_from_allocation(secondary, remaining_secondary, allocation, duration_info, partial, leave)
+||||||| 8bbff3c697a33548b2e8531a1013c8dec58bb88f
+                            duration = leave[leave_duration_field]
+                            if leave.date_from != interval_start or leave.date_to != interval_end:
+                                duration_info = employee._get_calendar_attendances(interval_start.replace(tzinfo=UTC), interval_end.replace(tzinfo=UTC))
+                                duration = duration_info['hours' if leave_unit == 'hours' else 'days']
+                            max_allowed_duration = min(
+                                duration,
+                                work_entry_type_data[allocation]['virtual_remaining_leaves']
+                            )
+
+                            if not max_allowed_duration:
+                                continue
+=======
+                            duration = leave[leave_duration_field]
+                            if leave.date_from != interval_start or leave.date_to != interval_end:
+                                duration_info = employee._get_calendar_attendances(interval_start.replace(tzinfo=UTC), interval_end.replace(tzinfo=UTC))
+                                duration = duration_info['hours' if leave_unit == 'hours' else 'days']
+                            max_allowed_duration = min(
+                                duration,
+                                work_entry_type_data[allocation]['virtual_remaining_leaves']
+                            )
+                            if max_allowed_duration <= 0:
+                                continue
+>>>>>>> da2fcadbebe56cf398684ac0983c7223cff2a983
 
                         leave_duration = round(remaining_primary, 2)
                         if leave_duration > 0:

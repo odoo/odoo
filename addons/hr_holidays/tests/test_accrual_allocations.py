@@ -3906,10 +3906,220 @@ class TestAccrualAllocations(TestHrHolidaysCommon):
             ('allocated_duration', 'remaining_leaves'),
         )
 
+<<<<<<< 89be6c8b44fd5920d6221f794d7a8fb008a33249
     def test_work_entry_unit_of_measure_day(self):
         """ Assert the `work.entry.type` balance is correct when linked to an accrual allocation while using a
             `work.entry.type` with `unit_of_measure` set to 'hour' and `request_unit` set to 'day', knowing that
             all days are lost on carryover day
+||||||| 8bbff3c697a33548b2e8531a1013c8dec58bb88f
+    def test_accrual_days_left_over_carryover_maximum_with_leaves_around_carryover(self):
+        with freeze_time('2024-11-25'):
+            allocation = self._create_form_test_accrual_allocation(
+                self.work_entry_type_day, '2024-01-01', self.employee_emp, self.accrual_plan_yearly_max_postponed_days_start)
+            allocation.action_approve()
+            # The amount accrued by the onchange must be saved, otherwise the yearly cap is bypassed
+            self.assertEqual(allocation.yearly_accrued_amount, 21)
+
+            # take 10 days in the past
+            leave = self._take_leave(self.employee_emp, self.work_entry_type_day, '2024-12-09', '2024-12-20')
+            leave._action_validate()
+            # take 10 days in January
+            leave_2 = self._take_leave(self.employee_emp, self.work_entry_type_day, '2025-01-06', '2025-01-17')
+            leave_2._action_validate()
+
+            # The remaining leaves on a specific date should be:
+            # 25/11/2024 to 08/12/2024: 21 days, no leave are deducted
+            # 09/12/2024 to 31/12/2024: 11 days, the first leave is deducted as its start date is past
+            # 01/01/2025 to 05/01/2025: 26 days, carryover occurred, from the 11 days only 5 are left, then the yearly 21 days are added
+            # from 06/01/2025: 16 days, the second leave is deducted as its start date is past
+            assertions = [
+                ('2024-12-01', 21.0),
+                ('2024-12-15', 11.0),
+                ('2025-01-02', 26.0),
+                ('2025-01-06', 16.0),
+            ]
+            for test_date, expected_remaining_leaves in assertions:
+                self.assert_remaining_leaves_equal(self.work_entry_type_day, expected_remaining_leaves, self.employee_emp, test_date, 2)
+
+    def test_accrual_leaves_cancel_cron_with_refused_allocation(self):
+        """ Test that the _cancel_invalid_leaves cron cancels leaves without valid allocation"""
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Test Accrual',
+            'code': 'Test Accrual',
+            'count_as': 'absence',
+            'requires_allocation': 'yes',
+            'allocation_validation_type': 'no_validation',
+            'leave_validation_type': 'no_validation',
+            'allows_negative': True,
+            'max_allowed_negative': 2,
+            'unit_of_measure': 'day',
+        })
+
+        accrual_plan = self.env['hr.leave.accrual.plan'].create({
+            'name': 'Accrual Plan',
+            'carryover_date': 'year_start',
+            'accrued_gain_time': 'end',
+        })
+
+        with freeze_time("2024-01-01"):
+            allocation = self.env['hr.leave.allocation'].create({
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'number_of_days': 1,
+            })
+
+            leave = self.env['hr.leave'].create({
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': '2024-01-05',
+                'request_date_to': '2024-01-05',
+            })
+
+            allocation.action_refuse()
+            self.env['hr.leave']._cancel_invalid_leaves()
+            self.assertEqual(leave.state, 'cancel')
+
+    def test_timeoff_allocation_with_unused_accrual_lost(self):
+        """
+        Create an accrual plan:
+           * Set the accrued gain time to "At the start of the accrual period"
+           * Set the carry-over time to "At the start of the year"
+        Create a milestone:
+           * Set the number of accrued days to 1
+           * Set the accrual frequency to "monthly" and
+            the carry over to "None.Accrued time reset to 0"
+        Create an allocation:
+           * Set the start date to 2025-01-01
+           * Set the accrual plan to the one created above
+        Use future allocations to see the number of days accrued on
+        2026-02-01(feb). It should be 2.
+=======
+    def test_accrual_days_left_over_carryover_maximum_with_leaves_around_carryover(self):
+        with freeze_time('2024-11-25'):
+            allocation = self._create_form_test_accrual_allocation(
+                self.work_entry_type_day, '2024-01-01', self.employee_emp, self.accrual_plan_yearly_max_postponed_days_start)
+            allocation.action_approve()
+            # The amount accrued by the onchange must be saved, otherwise the yearly cap is bypassed
+            self.assertEqual(allocation.yearly_accrued_amount, 21)
+
+            # take 10 days in the past
+            leave = self._take_leave(self.employee_emp, self.work_entry_type_day, '2024-12-09', '2024-12-20')
+            leave._action_validate()
+            # take 10 days in January
+            leave_2 = self._take_leave(self.employee_emp, self.work_entry_type_day, '2025-01-06', '2025-01-17')
+            leave_2._action_validate()
+
+            # The remaining leaves on a specific date should be:
+            # 25/11/2024 to 08/12/2024: 21 days, no leave are deducted
+            # 09/12/2024 to 31/12/2024: 11 days, the first leave is deducted as its start date is past
+            # 01/01/2025 to 05/01/2025: 26 days, carryover occurred, from the 11 days only 5 are left, then the yearly 21 days are added
+            # from 06/01/2025: 16 days, the second leave is deducted as its start date is past
+            assertions = [
+                ('2024-12-01', 21.0),
+                ('2024-12-15', 11.0),
+                ('2025-01-02', 26.0),
+                ('2025-01-06', 16.0),
+            ]
+            for test_date, expected_remaining_leaves in assertions:
+                self.assert_remaining_leaves_equal(self.work_entry_type_day, expected_remaining_leaves, self.employee_emp, test_date, 2)
+
+    def test_accrual_leaves_cancel_cron_with_refused_allocation(self):
+        """ Test that the _cancel_invalid_leaves cron cancels leaves without valid allocation"""
+        work_entry_type = self.env['hr.work.entry.type'].create({
+            'name': 'Test Accrual',
+            'code': 'Test Accrual',
+            'count_as': 'absence',
+            'requires_allocation': 'yes',
+            'allocation_validation_type': 'no_validation',
+            'leave_validation_type': 'no_validation',
+            'allows_negative': True,
+            'max_allowed_negative': 2,
+            'unit_of_measure': 'day',
+        })
+
+        accrual_plan = self.env['hr.leave.accrual.plan'].create({
+            'name': 'Accrual Plan',
+            'carryover_date': 'year_start',
+            'accrued_gain_time': 'end',
+        })
+
+        with freeze_time("2024-01-01"):
+            allocation = self.env['hr.leave.allocation'].create({
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'number_of_days': 1,
+            })
+
+            leave = self.env['hr.leave'].create({
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': '2024-01-05',
+                'request_date_to': '2024-01-05',
+            })
+
+            allocation.action_refuse()
+            self.env['hr.leave']._cancel_invalid_leaves()
+            self.assertEqual(leave.state, 'cancel')
+
+        # A negative allocation must not make the cron cancel a time off covered by the other allocations
+        with freeze_time("2024-09-02"):
+            self.env['hr.leave.allocation'].create([{
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-01-01',
+                'date_to': '2024-03-31',
+                'number_of_days': -2,
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-04-01',
+                'date_to': '2024-06-30',
+                'number_of_days': -1,
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'accrual_plan_id': accrual_plan.id,
+                'date_from': '2024-01-01',
+                'number_of_days': 5,
+            }])
+            leaves = self.env['hr.leave'].create([{
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': '2024-03-11',
+                'request_date_to': '2024-03-11',
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': '2024-04-15',
+                'request_date_to': '2024-04-15',
+            }, {
+                'employee_id': self.employee_emp.id,
+                'work_entry_type_id': work_entry_type.id,
+                'request_date_from': '2024-09-09',
+                'request_date_to': '2024-09-09',
+            }])
+            self.env['hr.leave']._cancel_invalid_leaves()
+            self.assertEqual(leaves[2].state, 'validate')
+
+    def test_timeoff_allocation_with_unused_accrual_lost(self):
+        """
+        Create an accrual plan:
+           * Set the accrued gain time to "At the start of the accrual period"
+           * Set the carry-over time to "At the start of the year"
+        Create a milestone:
+           * Set the number of accrued days to 1
+           * Set the accrual frequency to "monthly" and
+            the carry over to "None.Accrued time reset to 0"
+        Create an allocation:
+           * Set the start date to 2025-01-01
+           * Set the accrual plan to the one created above
+        Use future allocations to see the number of days accrued on
+        2026-02-01(feb). It should be 2.
+>>>>>>> da2fcadbebe56cf398684ac0983c7223cff2a983
         """
         work_entry_type = self.work_entry_type_day_hour
         with freeze_time('2025-01-01'):
