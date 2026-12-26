@@ -16,6 +16,19 @@
                     <field name="display_qr_code" class="oe_inline"/>
                 </setting>
             </xpath>
+            <xpath expr="//block[@id='peppol']" position="after">
+                <block title="Indonesian Electronic Invoicing" id="id_edi" invisible="country_code != 'ID'">
+                    <setting id="l10n_id_pajakio_setting" string="Pajak.io Integration" company_dependent="1"
+                        help="Connect your Pajak.io account to submit Indonesian e-Faktur directly from Odoo">
+                        <field name="module_l10n_id_pajakio"/>
+                        <div id="l10n_id_pajakio_content" class="content-group" invisible="not module_l10n_id_pajakio">
+                            <div class="text-muted mt8">
+                                Save this page and come back here to set up the feature.
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
         </field>
     </record>
 

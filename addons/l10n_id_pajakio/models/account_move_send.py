@@ -13,6 +13,7 @@ class AccountMoveSend(models.AbstractModel):
             move.move_type == "out_invoice"
             and move.state == "posted"
             and move.company_id.account_fiscal_country_id.code == 'ID'
+            and move.company_id.l10n_id_pajakio_enabled
             and move.company_id.l10n_id_pajakio_active
             and (not move.l10n_id_coretax_document or move.l10n_id_coretax_document.document_type == 'pajakio')
             and move.l10n_id_coretax_document.l10n_id_pajakio_status in (False, 'rejected')

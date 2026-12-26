@@ -15,6 +15,7 @@ class ResCompany(models.Model):
         ],
         default="test",
     )
+    l10n_id_pajakio_enabled = fields.Boolean(string="Pajak.io Integration")
     l10n_id_pajakio_active = fields.Boolean()
 
     l10n_id_pajakio_key_identifier = fields.Char(string="Pajak.io Key Identifier", groups=fields.NO_ACCESS)
