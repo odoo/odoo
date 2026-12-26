@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mrp_workcenter_group_tree_view" model="ir.ui.view">
+        <field name="name">mrp.workcenter.group.list</field>
+        <field name="model">mrp.workcenter.group</field>
+        <field name="arch" type="xml">
+            <list string="Manufacturing Lines" multi_edit="1">
+                <field name="name"/>
+                <field name="workcenter_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_group_form_view" model="ir.ui.view">
+        <field name="name">mrp.workcenter.group.form</field>
+        <field name="model">mrp.workcenter.group</field>
+        <field name="arch" type="xml">
+            <form string="Manufacturing Line">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="Visible to all"/>
+                        </group>
+                    </group>
+                    <notebook class="mt-5">
+                        <page string="Work Centers">
+                            <field name="workcenter_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mrp_workcenter_group_action" model="ir.actions.act_window">
+        <field name="name">Manufacturing Lines</field>
+        <field name="res_model">mrp.workcenter.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="mrp_workcenter_group_tree_view"/>
+    </record>
+
+    <menuitem id="menu_mrp_workcenter_group_action"
+              action="mrp_workcenter_group_action"
+              parent="menu_mrp_configuration"
+              groups="group_mrp_routings"
+              sequence="95"/>
+</odoo>

@@ -41,7 +41,7 @@
             <field name="name">mrp.production.list</field>
             <field name="model">mrp.production</field>
             <field name="arch" type="xml">
-                <list string="Manufacturing Orders" multi_edit="1" sample="1" js_class="mrp_load_samples_list" decoration-info="state == 'draft'">
+                <list string="Manufacturing Orders" multi_edit="1" sample="1" js_class="mrp_production_list" decoration-info="state == 'draft'" default_order="date_start,sequence,id">
                     <header>
                         <button name="button_plan" type="object" string="Plan" groups="mrp.group_mrp_routings" invisible="context.get('hide_list_header')"/>
                         <button name="action_assign" type="object" string="Reserve" invisible="context.get('hide_list_header')"/>
@@ -50,26 +50,27 @@
                             confirm-title="Cancel Manufacturing Orders" confirm-label="Cancel these Orders" invisible="context.get('hide_list_header')"/>
                     </header>
                     <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this multi-edit list -->
+                    <field name="sequence" widget="handle"/>
                     <field name="priority" optional="show" widget="priority" nolabel="1" width="20px"/>
                     <field name="name" decoration-bf="1"/>
-                    <field name="date_start" optional="show" widget="relative_date"/>
-                    <field name="date_finished" optional="hide" widget="relative_date"/>
+                    <field name="date_start" optional="show"/>
+                    <field name="date_finished" optional="hide" readonly="1"/>
                     <field name="date_deadline" widget="mrp_relative_date_unformatted" invisible="state in ['done', 'cancel']" optional="hide"
                         decoration-danger="is_delayed"
                         decoration-bf="is_delayed"/>
                     <field name="product_id" readonly="1" optional="show"/>
                     <field name="lot_producing_ids" optional="hide" widget="many2many_tags"/>
                     <field name="bom_id" readonly="1" optional="hide"/>
-                    <field name="activity_ids" string="Next Activity" widget="list_activity" optional="show"/>
-                    <field name="origin" optional="show" readonly="state in ['cancel', 'done']"/>
-                    <field name="user_id" optional="hide" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']"/>
                     <field name="components_availability_state" column_invisible="True" options='{"lazy": true}'/> <!-- drives decoration-success/warning/danger of components_availability -->
-                    <field name="components_availability" options='{"lazy": true}'
+                    <field name="components_availability" options='{"lazy": true}' string="Components"
                         invisible="state not in ['confirmed', 'progress']"
                         optional="show"
                         decoration-success="reservation_state == 'assigned' or components_availability_state == 'available'"
                         decoration-warning="reservation_state != 'assigned' and components_availability_state in ('expected', 'available')"
                         decoration-danger="reservation_state != 'assigned' and components_availability_state in ('late', 'unavailable')"/>
+                    <field name="activity_ids" string="Next Activity" widget="list_activity" optional="show"/>
+                    <field name="origin" optional="show" readonly="state in ['cancel', 'done']"/>
+                    <field name="user_id" optional="hide" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']"/>
                     <field name="reservation_state" optional="hide" decoration-danger="reservation_state == 'confirmed'" decoration-success="reservation_state == 'assigned'"/>
                     <field name="product_qty" sum="Total Qty" string="Quantity" readonly="1" optional="show"/>
                     <field name="uom_id" readonly="1" options="{'no_open':True,'no_create':True}" groups="uom.group_uom" widget="many2one_uom" optional="show"/>
@@ -443,16 +444,18 @@
                             <label name="scheduled_date" for="date_start" string="Scheduled Date" invisible="state in ['progress', 'to_close', 'done', 'cancel']"/>
                             <label name="start_date" for="date_start" string="Start Date" invisible="state not in ['progress', 'to_close', 'done', 'cancel']"/>
                             <div class="o_row" name="date_start">
-                                <field name="date_start"
+                                <field name="date_start" widget="daterange" options="{'end_date_field': 'date_finished'}"
+                                    invisible="state == 'done'"
                                     readonly="state in ['done', 'to_close', 'cancel']"
                                     decoration-warning="state not in ('done', 'cancel') and date_start &lt; now"
                                     decoration-danger="state not in ('done', 'cancel') and date_deadline and date_deadline &lt; date_finished"
                                     help="Date at which you plan to start.
                                           Red if the scheduled end is forecasted after the production order deadline.
                                           Orange if the scheduled date is in the past."/>
+                                <field name="date_start" invisible="state != 'done'" readonly="1" help="Date at which you started production."/>
                                 <field nolabel="1" name="json_popover" widget="stock_rescheduling_popover" invisible="not json_popover"/>
                             </div>
-                            <field name="date_finished" string="End Date" readonly="is_locked" invisible="state != 'done'" help="Date at which you finished production."/>
+                            <field name="date_finished" string="End Date" required="1" readonly="state == 'done' and is_locked" invisible="state != 'done'" help="Date at which you finished production."/>
                             <field name="components_availability_state" invisible="1"/> <!-- drives decoration-success/warning/danger of components_availability -->
                             <field name="components_availability" invisible="state not in ['confirmed', 'progress']"
                                 decoration-success="reservation_state == 'assigned' or components_availability_state == 'available'"
@@ -687,20 +690,19 @@
                             <footer class="text-muted">
                                 <div class="d-flex w-100 align-items-center gap-1" style="height:26px;" >
                                     <field name="priority" widget="priority"/>
-                                    <field name="activity_ids" widget="kanban_activity"/>
                                     <field name="json_popover" widget="stock_rescheduling_popover" invisible="not json_popover"/>
                                     <div t-if="record.date_deadline.raw_value &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex">
                                         <i class="oi mx-1 mt-1" data-icon="calendar_today" role="img" title="Deadline"/>
                                         <field name="date_deadline" widget="datetime" options="{'show_time': false}" decoration-danger="is_delayed" decoration-warning="is_due_today"/>
                                     </div>
-                                    <div t-if="record.workorder_ids.raw_value.length &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
-                                        <i class="oi mx-1 mt-1" data-icon="hourglass_bottom" role="img" title="Remaining Time"/>
-                                        <field name="remaining_time" widget="float_time" options="{'unit': 'minutes'}"/>
-                                    </div>
                                     <div t-if="['confirmed', 'progress'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis"
                                         t-att-class="{'text-success': record.reservation_state.raw_value == 'assigned' || record.components_availability_state.raw_value == 'available', 'text-warning': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['expected', 'available'].includes(record.components_availability_state.raw_value), 'text-danger': record.reservation_state.raw_value != 'assigned' &amp;&amp; ['late', 'unavailable'].includes(record.components_availability_state.raw_value)}">
                                         <i class="oi mx-1 mt-1" data-icon="package_2" role="img" title="Components Availability"/>
                                         <field name="components_availability"/>
+                                    </div>
+                                    <div t-if="record.remaining_time.raw_value &amp;&amp; !['done', 'cancel'].includes(record.state.raw_value)" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
+                                        <i class="oi mx-1 mt-1" data-icon="hourglass_bottom" role="img" title="Remaining Time"/>
+                                        <field name="remaining_time" widget="float_time" options="{'unit': 'minutes'}"/>
                                     </div>
                                     <div t-if="record.mrp_production_all_child_count.raw_value &gt; 0" class="d-flex text-nowrap overflow-hidden text-overflow-ellipsis">
                                         <i class="oi mx-1 mt-1" data-icon="build" role="img" title="Child MO's"/>
@@ -711,6 +713,7 @@
                                         </a>
                                     </div>
                                     <field name="user_id" widget="many2one_avatar_user" readonly="state in ['cancel', 'done']" class="ms-auto"/>
+                                    <field name="activity_ids" widget="kanban_activity"/>
                                 </div>
                             </footer>
                         </t>
@@ -724,7 +727,7 @@
             <field name="model">mrp.production</field>
             <field name="arch" type="xml">
                 <kanban class="o_kanban_mobile" card_id="%(mrp.mrp_production_card_view)d" sample="1"
-                    quick_create_view="mrp.quick_create_mrp_production_form" default_group_by="date_start:week" js_class="mrp_production_kanban">
+                    quick_create_view="mrp.quick_create_mrp_production_form" default_group_by="date_start:week" default_order="date_start,sequence,id" js_class="mrp_production_kanban">
                     <progressbar field="state" colors='{"draft": "info", "confirmed": "300", "progress": "warning", "to_close": "success", "done": "success", "cancel": "danger"}'/>
                 </kanban>
             </field>
@@ -883,6 +886,16 @@
             </field>
         </record>
 
+        <record id="mrp_production_action_kanban" model="ir.actions.act_window">
+            <field name="name">Manufacturing Orders</field>
+            <field name="res_model">mrp.production</field>
+            <field name="view_mode">kanban,list,form,calendar,pivot,graph,activity</field>
+            <field name="view_id" ref="mrp_production_kanban_view"/>
+            <field name="search_view_id" ref="view_mrp_production_filter"/>
+            <field name="context">{'search_default_todo': True, 'default_company_id': allowed_company_ids[0]}</field>
+            <field name="domain">[('picking_type_id.active', '=', True)]</field>
+        </record>
+
         <record id="mrp_production_action_picking_deshboard" model="ir.actions.act_window">
             <field name="name">Manufacturing Orders</field>
             <field name="res_model">mrp.production</field>
@@ -917,6 +930,12 @@
             </field>
         </record>
 
+        <menuitem id="menu_mrp_dashboard"
+            name="Overview"
+            action="mrp.mrp_production_action"
+            parent="mrp.menu_mrp_root"
+            sequence="5"/>
+
         <menuitem action="mrp_production_action"
             id="menu_mrp_production_action"
             parent="menu_mrp_manufacturing"
@@ -934,6 +953,16 @@
             action="mrp_workorder_report"
             groups="group_mrp_routings"
             sequence="10"/>
+
+        <menuitem id="mrp_production_menu_planning"
+                  name="Manufacturing Orders"
+                  sequence="1"
+                  parent="mrp.mrp_planning_menu_root"/>
+        <menuitem id="menu_mrp_production_kanban"
+                  name="MO Kanban"
+                  sequence="1"
+                  action="mrp.mrp_production_action_kanban"
+                  parent="mrp_production_menu_planning"/>
 
         <record id="action_mrp_production_form" model="ir.actions.act_window">
             <field name="name">Manufacturing Orders</field>

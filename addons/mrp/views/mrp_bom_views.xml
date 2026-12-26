@@ -84,6 +84,10 @@
                                 <field name="product_qty" class="mw-25"/>
                                 <field name="uom_id" options="{'no_open':True, 'no_create':True, 'product_field': 'product_tmpl_id', 'quantity_field': 'product_qty'}" groups="uom.group_uom" widget="many2one_uom"/>
                             </div>
+                            <label for="duration" string="Duration"/>
+                            <div>
+                                <field name="duration" widget="float_time" options="{'unit': 'minutes'}" class="oe_inline" readonly="operation_count"/>
+                            </div>
                         </group>
                         <group>
                             <field name="code"/>
