@@ -74,60 +74,6 @@ export function serialCheckStep(number) {
     ];
 }
 
-export function enterExistingLotNumber(number, tracking = "serial") {
-    const steps = [];
-    steps.push(
-        {
-            content: "enter lot number",
-            trigger: ".o-autocomplete input",
-            run: "edit " + number,
-        },
-        {
-            trigger: ".o-autocomplete input",
-            run: "press Enter",
-        }
-    );
-    if (tracking === "serial") {
-        steps.push(...serialCheckStep(number));
-    }
-    steps.push(Dialog.confirm());
-    return steps;
-}
-
-export function enterLotNumbers(numbers) {
-    const steps = [
-        {
-            trigger: ".o-autocomplete input",
-            run: "click",
-        },
-    ];
-    for (const lot of numbers) {
-        steps.push(
-            {
-                content: "enter lot number",
-                trigger: ".o-autocomplete input",
-                run: "edit " + lot,
-            },
-            {
-                trigger: ".o-autocomplete--dropdown-item a:contains('Create Lot/Serial number...')",
-            },
-            {
-                trigger: ".o-autocomplete input",
-                run: "press Enter",
-            },
-            {
-                content: "check entered lot number",
-                trigger: `.lot-container .lot-item:eq(-1) span:contains(${lot})`,
-            },
-            {
-                trigger: ".o-autocomplete input:value()",
-            }
-        );
-    }
-    steps.push(Dialog.confirm());
-    return steps;
-}
-
 export function enterExistingLotNumbers(numbers) {
     const steps = [
         {
