@@ -649,6 +649,125 @@ test("switching when doing an action -- search_read slow", async () => {
 });
 
 test.tags("desktop");
+test("switching view while loading a state with a slow client action", async () => {
+    const def = new Deferred();
+    class SlowClientAction extends Component {
+        static template = xml`<div class="o_slow_client_action">Slow client action</div>`;
+        static props = ["*"];
+        setup() {
+            onWillStart(() => def);
+        }
+    }
+    actionRegistry.add("slow_client_action", SlowClientAction);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(3);
+    await runAllTimers();
+    expect(".o_list_view").toHaveCount(1);
+
+    router.pushState(
+        {
+            action: "slow_client_action",
+            actionStack: [...router.current.actionStack, { action: "slow_client_action" }],
+        },
+        { sync: true, replace: true }
+    );
+    getService("action").loadState();
+    await animationFrame();
+    expect(".o_list_view").toHaveCount(1, { message: "should still display the list view" });
+    expect(getService("action").currentController.virtual).toBe(true);
+
+    // the stack only holds the virtual controller of the list: switching must be ignored
+    await switchView("kanban");
+    expect(".o_list_view").toHaveCount(1);
+    expect(".o_kanban_view").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_slow_client_action").toHaveCount(1);
+    expect(".o_list_view").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("opening a record while loading a state with a slow client action", async () => {
+    const def = new Deferred();
+    class SlowClientAction extends Component {
+        static template = xml`<div class="o_slow_client_action">Slow client action</div>`;
+        static props = ["*"];
+        setup() {
+            onWillStart(() => def);
+        }
+    }
+    actionRegistry.add("slow_client_action", SlowClientAction);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(3);
+    await runAllTimers();
+    expect(".o_list_view").toHaveCount(1);
+
+    router.pushState(
+        {
+            action: "slow_client_action",
+            actionStack: [...router.current.actionStack, { action: "slow_client_action" }],
+        },
+        { sync: true, replace: true }
+    );
+    getService("action").loadState();
+    await animationFrame();
+    expect(getService("action").currentController.virtual).toBe(true);
+
+    // the stack only holds the virtual controller of the list: opening a record must be ignored
+    await contains(".o_list_view .o_data_cell").click();
+    await contains(".o_control_panel .o_list_button_add").click();
+    expect(".o_list_view").toHaveCount(1);
+    expect(".o_form_view").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_slow_client_action").toHaveCount(1);
+    expect(".o_list_view").toHaveCount(0);
+});
+
+test.tags("desktop");
+test("clicking on a breadcrumb while loading a state with a slow client action", async () => {
+    const def = new Deferred();
+    class SlowClientAction extends Component {
+        static template = xml`<div class="o_slow_client_action">Slow client action</div>`;
+        static props = ["*"];
+        setup() {
+            onWillStart(() => def);
+        }
+    }
+    actionRegistry.add("slow_client_action", SlowClientAction);
+
+    await mountWithCleanup(WebClient);
+    await getService("action").doAction(3);
+    await contains(".o_list_view .o_data_cell").click();
+    expect(".o_form_view").toHaveCount(1);
+
+    router.pushState(
+        {
+            action: "slow_client_action",
+            actionStack: [...router.current.actionStack, { action: "slow_client_action" }],
+        },
+        { sync: true, replace: true }
+    );
+    getService("action").loadState();
+    await animationFrame();
+    expect(getService("action").currentController.virtual).toBe(true);
+
+    // the breadcrumbs target controllers that are no longer in the stack: restoring must be ignored
+    await contains(".o_control_panel .breadcrumb-item a").click();
+    expect(".o_form_view").toHaveCount(1);
+    expect(".o_list_view").toHaveCount(0);
+
+    def.resolve();
+    await animationFrame();
+    expect(".o_slow_client_action").toHaveCount(1);
+    expect(".o_form_view").toHaveCount(0);
+});
+
+test.tags("desktop");
 test("click multiple times to open a record", async () => {
     const def = new Deferred();
     onRpc("web_read", () => def);
