@@ -375,9 +375,10 @@ class FleetVehicle(models.Model):
                 state_id = vals.get('state_id')
                 if not state_waiting_list or state_waiting_list.id != state_id:
                     future_driver = vals['future_driver_id']
-                    if vals.get('vehicle_type') == 'bike':
+                    vehicle_type = self.env['fleet.vehicle.model'].browse(vals.get('model_id')).vehicle_type
+                    if vehicle_type == 'bike':
                         to_update_drivers_bikes.add(future_driver)
-                    elif vals.get('vehicle_type') == 'car':
+                    elif vehicle_type == 'car':
                         to_update_drivers_cars.add(future_driver)
         if to_update_drivers_cars:
             self.search([

@@ -82,3 +82,35 @@ class TestFleet(common.TransactionCase):
         self.assertFalse(bike2.future_driver_id)
         self.assertTrue(car2.plan_to_change_car)
         self.assertTrue(bike2.plan_to_change_bike)
+
+    def test_create_vehicle_with_future_driver(self):
+        registered_state = self.env.ref("fleet.fleet_vehicle_state_registered")
+        car, bike = self.env["fleet.vehicle"].create([
+            {
+                "model_id": self.car_model.id,
+                "driver_id": self.user.partner_id.id,
+                "state_id": registered_state.id,
+            },
+            {
+                "model_id": self.bike_model.id,
+                "driver_id": self.user.partner_id.id,
+                "state_id": registered_state.id,
+            },
+        ])
+        self.assertFalse(car.plan_to_change_car)
+        self.assertFalse(bike.plan_to_change_bike)
+
+        self.env["fleet.vehicle"].create([
+            {
+                "model_id": self.car_model.id,
+                "future_driver_id": self.user.partner_id.id,
+                "state_id": registered_state.id,
+            },
+            {
+                "model_id": self.bike_model.id,
+                "future_driver_id": self.user.partner_id.id,
+                "state_id": registered_state.id,
+            },
+        ])
+        self.assertTrue(car.plan_to_change_car)
+        self.assertTrue(bike.plan_to_change_bike)
