@@ -12,7 +12,9 @@ class MrpProduction(models.Model):
     _name = 'mrp.production'
     _inherit = ['mrp.production', 'res.currency.rate.consolidation.mixin']
 
-    extra_cost = fields.Float(copy=False, string='Extra Unit Cost')
+    extra_cost = fields.Float(
+        copy=False, string='Extra Unit Cost',
+        compute='_compute_extra_cost', store=True, readonly=False, precompute=True)
     show_valuation = fields.Boolean(compute='_compute_show_valuation')
     wip_move_ids = fields.Many2many('account.move', 'wip_move_production_rel', 'production_id', 'move_id', copy=False)
     wip_move_count = fields.Integer("WIP Journal Entry Count", compute='_compute_wip_move_count')
@@ -21,18 +23,17 @@ class MrpProduction(models.Model):
         for order in self:
             order.show_valuation = any(m.state == 'done' for m in order.move_finished_ids)
 
+    @api.depends('bom_id', 'bom_id.extra_cost')
+    def _compute_extra_cost(self):
+        for production in self:
+            if production.state in ('done', 'cancel'):
+                continue
+            production.extra_cost = production.bom_id.extra_cost
+
     @api.depends('wip_move_ids')
     def _compute_wip_move_count(self):
         for account in self:
             account.wip_move_count = len(account.wip_move_ids)
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            if vals.get('bom_id'):
-                bom = self.env['mrp.bom'].browse(vals['bom_id'])
-                vals['extra_cost'] = bom.extra_cost
-        return super().create(vals_list)
 
     def write(self, vals):
         if 'date_finished' in vals and 'state' not in vals:
