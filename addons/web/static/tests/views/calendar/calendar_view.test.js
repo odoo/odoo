@@ -2695,17 +2695,17 @@ test(`dynamic filters with selection fields`, async () => {
 });
 
 test(`Colors: cycling through available colors`, async () => {
-    FilterPartner._records = Array.from({ length: 56 }, (_, i) => ({
+    FilterPartner._records = Array.from({ length: 30 }, (_, i) => ({
         id: i + 1,
         user_id: serverState.userId,
         partner_id: i + 1,
         is_checked: true,
     }));
-    CalendarPartner._records = Array.from({ length: 56 }, (_, i) => ({
+    CalendarPartner._records = Array.from({ length: 30 }, (_, i) => ({
         id: i + 1,
         name: `partner ${i + 1}`,
     }));
-    Event._records = Array.from({ length: 56 }, (_, i) => ({
+    Event._records = Array.from({ length: 30 }, (_, i) => ({
         id: i + 1,
         user_id: serverState.userId,
         partner_id: i + 1,
@@ -2723,19 +2723,19 @@ test(`Colors: cycling through available colors`, async () => {
             </calendar>
         `,
     });
-    expect(`.o_event`).toHaveCount(56);
+    expect(`.o_event`).toHaveCount(30);
     expect(`.o_event[data-event-id="1"]`).toHaveClass("o_calendar_color_1");
-    expect(`.o_event[data-event-id="55"]`).toHaveClass("o_calendar_color_55");
-    expect(`.o_event[data-event-id="56"]`).toHaveClass("o_calendar_color_1");
+    expect(`.o_event[data-event-id="29"]`).toHaveClass("o_calendar_color_29");
+    expect(`.o_event[data-event-id="30"]`).toHaveClass("o_calendar_color_1");
     await displayCalendarPanel();
     expect(
         `.o_calendar_filter[data-name="attendee_ids"] .o_calendar_filter_item[data-value="1"]`
     ).toHaveClass("o_cw_filter_color_1");
     expect(
-        `.o_calendar_filter[data-name="attendee_ids"] .o_calendar_filter_item[data-value="55"]`
-    ).toHaveClass("o_cw_filter_color_55");
+        `.o_calendar_filter[data-name="attendee_ids"] .o_calendar_filter_item[data-value="29"]`
+    ).toHaveClass("o_cw_filter_color_29");
     expect(
-        `.o_calendar_filter[data-name="attendee_ids"] .o_calendar_filter_item[data-value="56"]`
+        `.o_calendar_filter[data-name="attendee_ids"] .o_calendar_filter_item[data-value="30"]`
     ).toHaveClass("o_cw_filter_color_1");
 });
 
