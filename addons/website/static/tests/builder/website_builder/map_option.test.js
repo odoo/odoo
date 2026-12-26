@@ -1,4 +1,5 @@
 import { expect, test } from "@odoo/hoot";
+import { generateGMapIframe } from "@website/snippets/s_map/map";
 import { contains } from "@web/../tests/web_test_helpers";
 import { getIframeInput } from "@html_editor/../tests/_helpers/iframe_input";
 import {
@@ -8,8 +9,20 @@ import {
 
 defineWebsiteModels();
 
+// The test template of the map has no iframe: add one so the map can be clicked.
+function setupMap() {
+    return setupWebsiteBuilderWithSnippet("s_map", {
+        loadIframeBuilderTemplates: true,
+        onIframeLoaded: (iframe) => {
+            iframe.contentDocument
+                .querySelector(".s_map .map_container")
+                .prepend(generateGMapIframe());
+        },
+    });
+}
+
 test("test description option", async () => {
-    await setupWebsiteBuilderWithSnippet("s_map", { loadIframeBuilderTemplates: true });
+    await setupMap();
     await contains(":iframe .s_map").click();
 
     // toggle description
