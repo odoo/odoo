@@ -1620,11 +1620,18 @@ export class PosStore extends WithLazyGetterTrap {
 
         for (const order of orders) {
             const context = this.getSyncAllOrdersContext([order], options);
-            const preSyncOrder = await this.preSyncAllOrders([order]);
+            this.syncingOrders.add(order.uuid);
+            let preSyncOrder;
+            try {
+                preSyncOrder = await this.preSyncAllOrders([order]);
+            } finally {
+                if (!preSyncOrder) {
+                    this.syncingOrders.delete(order.uuid);
+                }
+            }
             if (!preSyncOrder) {
                 continue;
             }
-            this.syncingOrders.add(order.uuid);
 
             try {
                 const serialized = order.serializeForORM({ keepCommands: true });
