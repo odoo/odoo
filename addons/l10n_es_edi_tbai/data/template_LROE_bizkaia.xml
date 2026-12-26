@@ -106,7 +106,7 @@
         <template id="template_LROE_recibidas_common">
             <t t-if="not is_emission"> <!-- cancel case -->
                         <IDRecibida t-if="not freelancer">
-                            <t t-set="seq_and_num" t-value="doc._get_tbai_sequence_and_number()"/>
+                            <t t-set="seq_and_num" t-value="doc._get_tbai_sequence_and_number_purchase()"/>
                             <SerieFactura t-out="seq_and_num[0]"/>
                             <NumFactura t-out="seq_and_num[1]"/>
                             <FechaExpedicionFactura t-out="format_date(invoice_date)"/>
