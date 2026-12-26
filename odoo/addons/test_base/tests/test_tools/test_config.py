@@ -166,6 +166,7 @@ class TestConfigManager(TransactionCase):
             # multiprocessing
             'workers': 0,
             'gevent_workers': 1,
+            'shared_memory': 'templates:64',
             'limit_memory_soft': 2048 * 1024 * 1024,
             'limit_memory_soft_gevent': None,
             'limit_memory_hard': 2560 * 1024 * 1024,
@@ -289,6 +290,7 @@ class TestConfigManager(TransactionCase):
             # multiprocessing
             'workers': 92,
             'gevent_workers': 3,
+            'shared_memory': 'templates:64',
             'limit_memory_soft': 1048576,
             'limit_memory_soft_gevent': 1048577,
             'limit_memory_hard': 1048578,
@@ -415,6 +417,7 @@ class TestConfigManager(TransactionCase):
             # multiprocessing
             'workers': 0,
             'gevent_workers': 1,
+            'shared_memory': 'templates:64',
             'limit_memory_soft': 2048 * 1024 * 1024,
             'limit_memory_soft_gevent': None,
             'limit_memory_hard': 2560 * 1024 * 1024,
@@ -595,6 +598,7 @@ class TestConfigManager(TransactionCase):
 
             'workers': 92,
             'gevent_workers': 3,
+            'shared_memory': 'templates:64',
             'limit_memory_soft': 1048576,
             'limit_memory_soft_gevent': 1048577,
             'limit_memory_hard': 1048578,
@@ -726,6 +730,7 @@ class TestConfigManager(TransactionCase):
 
             'workers': 92,
             'gevent_workers': 3,
+            'shared_memory': 'templates:64',
             'limit_memory_soft': 1048576,
             'limit_memory_soft_gevent': 1048577,
             'limit_memory_hard': 1048578,
