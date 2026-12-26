@@ -6,9 +6,14 @@ class AccountMove(models.Model):
 
     def _get_cogs_lines_vals(self):
         # Session closing moves get their COGS from the stock moves, see pos.session
-        if self.pos_session_ids:
+        # sudo: accountants may not have access to the PoS sessions
+        if self.sudo().pos_session_ids:
             return []
         return super()._get_cogs_lines_vals()
+
+    def _unlink_cogs_lines(self):
+        # The COGS lines of session closing moves are not created again on post
+        return super(AccountMove, self.filtered(lambda move: not move.sudo().pos_session_ids))._unlink_cogs_lines()
 
     def _get_invoiced_lot_values(self):
         self.ensure_one()
