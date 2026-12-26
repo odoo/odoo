@@ -29,10 +29,12 @@ class AccountChartTemplate(models.AbstractModel):
                 'account_sale_tax_id': 'lu_2015_tax_VP-PA-17',
                 'account_purchase_tax_id': 'lu_2015_tax_AP-PA-17',
                 'expense_account_id': 'lu_2011_account_6061',
-                'income_account_id': 'lu_2020_account_703001',
+                'income_account_id': 'lu_2020_account_703',
                 'receivable_account_id': 'lu_2011_account_4011',
                 'payable_account_id': 'lu_2011_account_44111',
                 'account_stock_valuation_id': 'lu_2011_account_301',
+                'default_cash_difference_income_account_id': 'lu_2020_account_7488',
+                'default_cash_difference_expense_account_id': 'lu_2020_account_6488',
             },
         }
 
