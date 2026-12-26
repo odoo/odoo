@@ -1478,17 +1478,25 @@ class AccountMove(models.Model):
                             needed_terms[key]['balance'] += values['balance']
                             needed_terms[key]['amount_currency'] += values['amount_currency']
                 else:
-                    needed_terms[frozendict({
-                        'move_id': invoice.id,
-                        'date_maturity': fields.Date.to_date(invoice.invoice_date_due),
-                        'discount_date': False,
-                        'discount_balance': 0.0,
-                        'discount_amount_currency': 0.0
-                    })] = {
+                    key = invoice._get_needed_term_entry(invoice.invoice_date_due)
+                    needed_terms[key] = {
                         'balance': invoice.amount_total_signed,
                         'amount_currency': invoice.amount_total_in_currency_signed,
                     }
             invoice.needed_terms = list(needed_terms.items())
+
+    def _get_needed_term_entry(self, date_maturity):
+        """ Build one `needed_terms` entry (key, values) for a payable line
+            without early payment discount. """
+        self.ensure_one()
+        key = frozendict({
+            'move_id': self.id,
+            'date_maturity': fields.Date.to_date(date_maturity),
+            'discount_date': False,
+            'discount_balance': 0.0,
+            'discount_amount_currency': 0.0,
+        })
+        return key
 
     @api.depends('suitable_journal_ids')
     def _compute_show_journal(self):
