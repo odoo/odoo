@@ -3326,9 +3326,11 @@ class HrLeave(models.Model):
                 interval = (date_from, interval[1], interval[2])
             is_first_afternoon = period_from == 'pm' and interval[1].date() == self.request_date_from
             interval_days = self.resource_calendar_id._get_attendance_intervals_days_data([interval])['days']
-            if number_of_days < interval_days:
+            # compared to the thousandth the days are rounded to: 1.263 - 0.263 is 0.9999999999999999
+            comparison = float_compare(number_of_days, interval_days, precision_digits=3)
+            if comparison < 0:
                 return (interval[1].date(), 'am')
-            if number_of_days == interval_days:
+            if comparison == 0:
                 if float_compare(number_of_days, 0.5, precision_digits=2) == 0 and not is_first_afternoon:
                     last_day_morning_hours = self.employee_id._get_hours_for_date(interval[0].date(), day_period='morning')
                     last_day_morning = last_day_morning_hours[1] - last_day_morning_hours[0]

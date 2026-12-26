@@ -70,7 +70,7 @@ class ProjectProject(models.Model):
         )
         timesheet_time_dict = {project.id: unit_amount_sum for project, unit_amount_sum in timesheets_read_group}
         for project in self:
-            project.effective_hours = round(timesheet_time_dict.get(project.id, 0.0), 2)
+            project.effective_hours = float_round(timesheet_time_dict.get(project.id, 0.0), precision_digits=2)
             project.remaining_hours = project.allocated_hours - project.effective_hours
             project.is_project_overtime = project.remaining_hours < 0
 

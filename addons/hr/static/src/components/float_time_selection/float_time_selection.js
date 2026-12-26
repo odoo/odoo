@@ -11,8 +11,10 @@ import {
 const { DateTime } = luxon;
 
 function floatToHoursMinutes(floatValue) {
-    const hours = Math.floor(floatValue);
-    const minutes = Math.round((floatValue - hours) * 60);
+    // to the minute first: 7.999 hours are 08:00, not 07:60
+    const totalMinutes = Math.round(floatValue * 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     return { hours: String(hours).padStart(2, "0"), minutes: String(minutes).padStart(2, "0") };
 }
 

@@ -238,14 +238,14 @@ class TestLeaveRequests(TestHrHolidaysCommon):
             if wall is not None
         })
 
-    def _duration_based_calendar(self):
-        """ Eight hours a day told as a duration: such a schedule names no clock hour. """
+    def _duration_based_calendar(self, hours=8):
+        """ ``hours`` a day told as a duration: such a schedule names no clock hour. """
         calendar = self.env['resource.calendar'].create({
             'name': 'duration based',
             'company_id': self.company.id,
             'attendance_ids': [(5, 0, 0)] + [
                 (0, 0, {'dayofweek': str(day), 'hour_from': 0, 'hour_to': 0,
-                        'day_period': 'full_day', 'duration_hours': 8})
+                        'day_period': 'full_day', 'duration_hours': hours})
                 for day in range(5)
             ],
         })
@@ -3306,6 +3306,21 @@ class TestLeaveRequests(TestHrHolidaysCommon):
                 self._assert_position(first, self.tuesday, self.tuesday, 'full', 1)
                 self._assert_position(last, self.wednesday, self.wednesday, 'full', 1)
                 self.assertEqual(leave.number_of_days + first.number_of_days + last.number_of_days, 3)
+
+    def test_split_part_ends_on_the_evening_of_its_last_day(self):
+        """ The days of a schedule of durations are rounded to the thousandth: 1.263 - 0.263 is 0.9999999999999999.
+        A part of 1.263 days starting with 2 hours of 7.6 ends on the evening of the next day, not on its morning. """
+        calendar = self._duration_based_calendar(hours=7.6)
+        leave = self._leave(self.holidays_type_half, employee=self._employee_on(calendar),
+                            request_date_to=self.tuesday)
+        date_from = leave.date_from.replace(tzinfo=UTC)
+        attendance = calendar.attendance_ids[0]
+        work_intervals = [
+            (date_from, date_from + timedelta(hours=2), attendance),
+            (date_from + timedelta(days=1), date_from + timedelta(days=1, hours=7.6), attendance),
+        ]
+        self.assertEqual(leave._get_request_date_to_with_period(1.263, work_intervals, 'pm'), (self.tuesday, 'pm'))
+        self.assertEqual(leave._get_request_date_to_with_period(1.262, work_intervals, 'pm'), (self.tuesday, 'am'))
 
     def test_splitting_a_non_working_part_off_a_request(self):
         """ The part left of the cut keeps its own days, working or not: an empty part
