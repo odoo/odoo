@@ -20,10 +20,10 @@ class ProductProduct(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'default_code, name, id'
     _clear_cache_name = 'default'
-    _clear_cache_on_fields = {
+    _clear_cache_on_fields = frozenset({
         'active',  # _get_first_possible_variant_id
         'product_template_attribute_value_ids',  # _get_variant_id_for_combination
-    }
+    })
     _check_company_domain = models.check_company_domain_parent_of
 
     @api.model

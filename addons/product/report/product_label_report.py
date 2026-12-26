@@ -1,5 +1,5 @@
 from odoo import models
-from odoo.tools import html_sanitize
+from odoo.tools import frozendict, html_sanitize
 
 
 # Encode ZPL control and QWeb-sensitive characters as sequences decoded by ^FH.
@@ -10,7 +10,7 @@ class ReportLabelBase(models.AbstractModel):
     _name = 'report.product.label.base'
     _description = 'Base Label Report'
 
-    _label_defaults = {
+    _label_defaults = frozendict({
         'barcode_type': 'barcode',
         'barcode_value': '',
         'barcode_text': '',
@@ -22,7 +22,7 @@ class ReportLabelBase(models.AbstractModel):
         'secondary_text': '',
         'secondary_value': '',
         'secondary_value_suffix': '',
-    }
+    })
 
     def _prepare_invisible_label(self):
         return {'invisible': True}

@@ -233,8 +233,8 @@ class MetaModel(type):
     pool: Registry | None
     """Reference to the registry for registry classes, otherwise it is a definition class."""
 
-    _field_definitions: list[Field]
-    _table_object_definitions: list[TableObject]
+    _field_definitions__: list[Field]
+    _table_object_definitions__: list[TableObject]
     _name: str
     _register: bool  # need to define on each Model, default: True
     _log_access: bool  # when defined, add update log columns
@@ -247,9 +247,9 @@ class MetaModel(type):
         # this prevents assignment of non-fields on recordsets
         attrs.setdefault('__slots__', ())
         # this collects the fields defined on the class (via Field.__set_name__())
-        attrs.setdefault('_field_definitions', [])
+        attrs.setdefault('_field_definitions__', [])
         # this collects the table object definitions on the class (via TableObject.__set_name__())
-        attrs.setdefault('_table_object_definitions', [])
+        attrs.setdefault('_table_object_definitions__', [])
 
         if attrs.get('_register', True):
             # determine '_module'
@@ -291,8 +291,8 @@ class MetaModel(type):
         # detect incorrect _init_descendants = False
         if not self._init_descendants and (
             not is_in_place_extension
-            or self._field_definitions
-            or self._table_object_definitions
+            or self._field_definitions__
+            or self._table_object_definitions__
             or any(key in attrs for key in (
                 '_auto', '_abstract', '_transient', '_table', '_inherits',
                 '_log_access', '_parent_store', '_parent_name', '_table_query',
@@ -504,7 +504,7 @@ class BaseModel(metaclass=MetaModel):
     _check_inherits_access: bool = True           #: check access for _inherits models
     _table: str = ''                 #: SQL table name used by model if :attr:`_auto`
     _table_objects: dict[str, TableObject] = frozendict()  #: SQL/Table objects
-    _inherit_children: OrderedSet[str]
+    _inherit_children__: OrderedSet[str]
 
     _rec_name: str = ''                           #: field to use for labeling records, default: ``name``
     _rec_names_search: Collection[str] = ()       #: fields to search on when searching ``display_name``, default: ``_rec_name``
@@ -564,7 +564,7 @@ class BaseModel(metaclass=MetaModel):
         return name == 'related_sudo'
 
     @api.model
-    def _post_model_setup__(self):
+    def _post_model_setup__(self):  # noqa: PLW3201
         """ Method called after the model has been setup. """
         pass
 
@@ -590,7 +590,7 @@ class BaseModel(metaclass=MetaModel):
         return SQL("%s", table_sql, to_flush=fields_to_flush)
 
     @property
-    def _constraint_methods(self):
+    def _constraint_methods__(self):  # noqa: PLW3201
         """ Return a list of methods implementing Python constraints. """
         def is_constraint(func):
             return callable(func) and hasattr(func, '_constrains')
@@ -616,11 +616,11 @@ class BaseModel(metaclass=MetaModel):
             methods.append(func)
 
         # optimization: memoize result on cls, it will not be recomputed
-        cls._constraint_methods = methods
+        cls._constraint_methods__ = methods
         return methods
 
     @property
-    def _ondelete_methods(self):
+    def _ondelete_methods__(self):  # noqa: PLW3201
         """ Return a list of methods implementing checks before unlinking. """
         def is_ondelete(func):
             return callable(func) and hasattr(func, '_ondelete')
@@ -628,11 +628,11 @@ class BaseModel(metaclass=MetaModel):
         cls = self.env.registry[self._name]
         methods = [func for _, func in getmembers(cls, is_ondelete)]
         # optimization: memoize results on cls, it will not be recomputed
-        cls._ondelete_methods = methods
+        cls._ondelete_methods__ = methods
         return methods
 
     @property
-    def _onchange_methods(self):
+    def _onchange_methods__(self):  # noqa: PLW3201
         """ Return a dictionary mapping field names to onchange methods. """
         def is_onchange(func):
             return callable(func) and hasattr(func, '_onchange')
@@ -665,7 +665,7 @@ class BaseModel(metaclass=MetaModel):
                 methods[name].append(functools.partial(onchange_default, field))
 
         # optimization: memoize result on cls, it will not be recomputed
-        cls._onchange_methods = methods
+        cls._onchange_methods__ = methods
         return methods
 
     def _is_an_ordinary_table(self):
@@ -1341,7 +1341,7 @@ class BaseModel(metaclass=MetaModel):
         """ Invoke the constraint methods for which at least one field name is
         in ``field_names`` and none is in ``excluded_names``.
         """
-        methods = self._constraint_methods
+        methods = self._constraint_methods__
         if not methods:
             return
         # run constrains just as sudoed computed-stored fields
@@ -3794,7 +3794,7 @@ class BaseModel(metaclass=MetaModel):
         # process ondelete methods of all the deleted records
         post_delete_hooks = []
         for records in all_deleted_records:
-            for func in records._ondelete_methods:
+            for func in records._ondelete_methods__:
                 # func._ondelete is True => should be called during uninstallation
                 # func._ondelete is False => should be called unless its module is being uninstalled
                 if (
@@ -6852,16 +6852,16 @@ class BaseModel(metaclass=MetaModel):
         """ Return whether ``field`` should trigger an onchange event in the
             presence of ``other_fields``.
         """
-        return (field.name in self._onchange_methods) or any(
+        return (field.name in self._onchange_methods__) or any(
             dep in other_fields
             for dep in self.pool.get_dependent_fields(field.base_field)
         )
 
-    def _apply_onchange_methods(self, field_name: str, result: dict, excluded_methods=()) -> None:
+    def _apply_onchange_methods__(self, field_name: str, result: dict, excluded_methods=()) -> None:  # noqa: PLW3201
         """ Apply onchange method(s) (not in ``excluded_methods``) for field ``field_name`` on ``self``.
         Value assignments are applied on ``self``, while warning messages are put in dictionary ``result``.
         """
-        for method in self._onchange_methods.get(field_name, ()):
+        for method in self._onchange_methods__.get(field_name, ()):
             if method in excluded_methods:
                 continue
             res = method(self)
