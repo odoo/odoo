@@ -1,8 +1,14 @@
 import { isBlock } from "@html_editor/utils/blocks";
 import { getAdjacentPreviousSiblings } from "@html_editor/utils/dom_traversal";
+<<<<<<< 484235d06686e6ea1430c7054242230683b47ad2
 import { loadImage } from "@html_editor/utils/image_processing";
 import { getImageSrc } from "@html_editor/utils/image";
 import { blendColors } from "@web/core/utils/colors";
+||||||| a208d9ee6604913d4b7b46d58754f96ba183bd54
+=======
+import { backgroundImageCssToParts } from "@html_editor/utils/image";
+import { loadImage, loadImageInfo } from "@html_editor/utils/image_processing";
+>>>>>>> e43e27527b1af0ed6b13a1e0470a232ce9170f0d
 
 function parentsGet(node, root = undefined) {
     const parents = [];
@@ -1561,6 +1567,62 @@ async function webpToPng(editable) {
         tempImage.remove();
     }
 }
+/**
+ * Turns the webp images into png ones saved by `savePendingImages`, as most
+ * mail clients cannot display webp.
+ *
+ * @param {HTMLElement} element
+ */
+export async function convertWebpImages(element) {
+    const selector = 'img[src*=".webp"], [style*="background-image"][style*=".webp"]';
+    for (const el of element.querySelectorAll(selector)) {
+        const isBackground = !el.matches("img");
+        const src = isBackground
+            ? backgroundImageCssToParts(el.style.backgroundImage).url?.slice(5, -2)
+            : el.getAttribute("src");
+        // Keep the images from other sites, the browser cannot read them back.
+        if (new URL(src, window.location.href).origin !== window.location.origin) {
+            continue;
+        }
+        try {
+            await loadImageInfo(el, src);
+        } catch {
+            // Keep the images whose attachment the user cannot read.
+            continue;
+        }
+        const { originalId, mimetype, mimetypeBeforeConversion } = el.dataset;
+        // Keep the format picked in the image options.
+        if (mimetype && mimetype !== "image/webp" && mimetype !== mimetypeBeforeConversion) {
+            continue;
+        }
+        // Only an img can be saved as a new attachment.
+        if (!originalId && isBackground) {
+            continue;
+        }
+        let dataURL;
+        try {
+            const image = new Image();
+            image.src = src;
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            canvas.getContext("2d").drawImage(image, 0, 0);
+            dataURL = canvas.toDataURL("image/png");
+        } catch {
+            // Keep the images that the browser cannot load or read back.
+            continue;
+        }
+        el.dataset.mimetype = "image/png";
+        el.dataset.fileName = "image.png";
+        if (isBackground) {
+            el.dataset.bgSrc = dataURL;
+        } else {
+            el.setAttribute("src", dataURL);
+        }
+        el.classList.add(originalId ? "o_modified_image_to_save" : "o_b64_image_to_save");
+    }
+}
 
 //--------------------------------------------------------------------------
 // Private
@@ -2247,6 +2309,7 @@ function correctBorderAttributes(style) {
     }
     return style.trim().replace(/;?$/, "; border-style: solid;");
 }
+<<<<<<< 484235d06686e6ea1430c7054242230683b47ad2
 
 function waitUntilImagesLoaded(root) {
     const promises = [];
@@ -2258,3 +2321,14 @@ function waitUntilImagesLoaded(root) {
     }
     return Promise.allSettled(promises);
 }
+||||||| a208d9ee6604913d4b7b46d58754f96ba183bd54
+=======
+
+function waitUntilImagesLoaded(root) {
+    const promises = [];
+    for (const img of root.querySelectorAll('img[src]:not([src=""])')) {
+        promises.push(loadImage(img.getAttribute("src")));
+    }
+    return Promise.allSettled(promises);
+}
+>>>>>>> e43e27527b1af0ed6b13a1e0470a232ce9170f0d
