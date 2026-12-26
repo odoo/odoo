@@ -213,14 +213,14 @@ class AccountEdiProxyClientUser(models.Model):
         if 'is_in_extractable_state' in move._fields:
             move.is_in_extractable_state = False
 
-        move._extend_with_attachments(move._to_files_data(attachment), new=True)
-        move._message_log(
-            body=_(
-                "Nemhandel document (UUID: %(uuid)s) has been received successfully.",
-                uuid=uuid,
-            ),
-            attachment_ids=attachment.ids,
-        )
+        if not move._extend_with_attachments(move._to_files_data(attachment), new=True):
+            move._message_log(
+                body=_(
+                    "Nemhandel document (UUID: %(uuid)s) has been received successfully.",
+                    uuid=uuid,
+                ),
+                attachment_ids=attachment.ids,
+            )
         attachment.write({'res_model': 'account.move', 'res_id': move.id})
         return {'uuid': uuid, 'move': move}
 
