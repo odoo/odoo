@@ -60,6 +60,7 @@
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="attributes">
+                <attribute name="js_class">product_template_form_view</attribute>
                 <attribute name="name">Product Template</attribute>
             </xpath>
             <div name="list_price_per_uom_id" position="after">
