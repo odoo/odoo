@@ -11,6 +11,7 @@ class LotLabelLayout(models.TransientModel):
 
     lot_ids = fields.Many2many('stock.lot')
     move_line_ids = fields.Many2many('stock.move.line')
+    quant_ids = fields.Many2many('stock.quant')
     custom_quantity = fields.Integer(default=1)
     label_quantity = fields.Selection([
         ('lots', 'One per lot/SN'),
@@ -49,18 +50,21 @@ class LotLabelLayout(models.TransientModel):
         if self.lot_ids:
             return {lot: self.custom_quantity for lot in self.lot_ids}
 
+        active_models = self.move_line_ids or self.quant_ids
+
         if self.label_quantity == 'lots':
-            return {lot: 1 for lot in self.move_line_ids.lot_id}
+            return {lot: 1 for lot in active_models.lot_id}
 
         uom_unit = self.env.ref('uom.product_uom_unit')
         quantity_by_lot = defaultdict(int)
-        for move_line in self.move_line_ids:
-            if not move_line.lot_id:
+        for active_model in active_models:
+            if not active_model.lot_id:
                 continue
-            if move_line.uom_id._has_common_reference(uom_unit):
-                quantity_by_lot[move_line.lot_id] += int(move_line.quantity)
+            uom_model = active_model.uom_id or active_model.product_uom_id
+            if uom_model._has_common_reference(uom_unit):
+                quantity_by_lot[active_model.lot_id] += int(active_model.quantity)
             else:
-                quantity_by_lot[move_line.lot_id] += 1
+                quantity_by_lot[active_model.lot_id] += 1
         return quantity_by_lot
 
     def _prepare_label_values(self, lot, copies):

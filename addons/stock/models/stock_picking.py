@@ -1933,10 +1933,14 @@ class StockPicking(models.Model):
             return {
                 'name': _('Choose Type of Labels To Print'),
                 'type': 'ir.actions.act_window',
-                'res_model': 'picking.label.type',
+                'res_model': 'stock.label.type',
                 'views': [(view.id, 'form')],
                 'target': 'new',
-                'context': {'default_picking_ids': self.ids},
+                'context': {
+                    'active_model': 'stock.picking',
+                    'active_ids': self.ids,
+                    'lot_label_context': {'default_move_line_ids': self.move_line_ids.ids},
+                },
             }
         return self.action_open_label_layout()
 
@@ -2016,7 +2020,7 @@ class StockPicking(models.Model):
         for product_label_format in pickings_print_product_label.picking_type_id.mapped("product_label_format"):
             pickings = pickings_by_print_formats.get(product_label_format)
             label_options = self.env['stock.picking.type']._get_product_label_format_options(product_label_format)
-            wizard = self.env['product.label.layout'].create({
+            wizard = self.env['stock.move.label.layout'].create({
                 'product_ids': pickings.move_ids.product_id.ids,
                 'move_ids': pickings.move_ids.ids,
                 'move_quantity': 'move',

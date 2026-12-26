@@ -340,10 +340,14 @@ class StockPickingBatch(models.Model):
             return {
                 'name': _('Choose Type of Labels To Print'),
                 'type': 'ir.actions.act_window',
-                'res_model': 'picking.label.type',
+                'res_model': 'stock.label.type',
                 'views': [(view.id, 'form')],
                 'target': 'new',
-                'context': {'default_picking_ids': self.picking_ids.ids},
+                'context': {
+                    'active_model': 'stock.picking',
+                    'active_ids': self.picking_ids.ids,
+                    'lot_label_context': {'default_move_line_ids': self.move_line_ids.ids},
+                },
             }
         return self.move_ids.action_open_label_layout()
 
