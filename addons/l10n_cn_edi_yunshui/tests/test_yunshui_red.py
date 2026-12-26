@@ -169,14 +169,11 @@ class TestYunshuiRed(L10nCnEdiYunshuiTestCommon):
         bill = self.init_invoice('in_invoice', partner=self.partner_a, products=self.product_a, post=True)
         self.env['l10n_cn_edi.document'].create({'move_id': bill.id, 'kind': 'red_form', 'state': 'red_form_pending', 'bureau_state': '02', 'red_form_uuid': 'b' * 32})
 
-        for answer in (
-            credit_note.action_l10n_cn_edi_cancel_red_form,
-            bill.action_l10n_cn_edi_approve_inbound_red_form,
-            bill.action_l10n_cn_edi_reject_inbound_red_form,
-        ):
-            self.gateway.handlers[TAXPAYER_INFO] = {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
-            with patch.object(self.env.registry['res.company'], '_l10n_cn_edi_action_login', return_value={'type': 'login'}):
-                self.assertEqual(answer(), {'type': 'login'})
+        self.gateway.handlers[TAXPAYER_INFO] = lambda request: {'_outer_code': '1101', '_outer_msg': '需重新登陆'}
+        with patch.object(self.env.registry['res.company'], '_l10n_cn_edi_action_login', return_value={'type': 'login'}):
+            self.assertEqual(credit_note.action_l10n_cn_edi_cancel_red_form(), {'type': 'login'})
+            self.assertEqual(bill.action_l10n_cn_edi_approve_inbound_red_form(), {'type': 'login'})
+            self.assertEqual(bill.action_l10n_cn_edi_reject_inbound_red_form(), {'type': 'login'})
 
         self.assertNotIn(RED_FORM_UPDATE, [request['interface_code'] for request in self.gateway.requests])
         self.assertEqual((self._red_form(credit_note) | bill.l10n_cn_edi_document_ids).mapped('state'), ['red_form_pending'] * 2)
