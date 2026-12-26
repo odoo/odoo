@@ -3,19 +3,26 @@ import { Interaction } from "@web/public/interaction";
 import { registry } from "@web/core/registry";
 import { location } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
+import { addLoadingEffect } from "@web/core/utils/ui";
 import { verifyHttpsUrl } from "@website/utils/misc";
-import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
 import { BlogNavSheet } from "./components/blog_nav_sheet";
 
 export class WebsiteBlog extends Interaction {
     static selector = ".website_blog";
     dynamicContent = {
+        _window: {
+            "t-on-pageshow": this.onPageShow,
+        },
+        _body: {
+            "t-att-style": () => ({
+                overflow: this.loadingNextPage ? "hidden" : undefined,
+            }),
+        },
         ".o_wblog_sheet_trigger": {
             "t-on-click": this.onBlogSheetTriggerClick,
         },
         ".o_wblog_next_button": {
             "t-on-click.prevent": this.onNextBlogClick,
-            "t-on-keydown": this.onNextBlogKeydown,
         },
         ".o_twitter, .o_facebook, .o_linkedin, .o_google, .o_twitter_complete, .o_facebook_complete, .o_linkedin_complete, .o_google_complete":
             {
@@ -38,6 +45,7 @@ export class WebsiteBlog extends Interaction {
             this.defaultPosition -= blogToCEl.offsetTop;
         }
         this.position = this.defaultPosition;
+        this.loadingNextPage = false;
     }
 
     start() {
@@ -61,6 +69,7 @@ export class WebsiteBlog extends Interaction {
      * @param {MouseEvent} ev
      */
     async onNextBlogClick(ev) {
+        this.removeLoadingEffect = addLoadingEffect(ev.currentTarget);
         const blogNextContainerEl = ev.currentTarget.closest("#o_wblog_next_container");
         const nextInfo = blogNextContainerEl.querySelector("#o_wblog_next_post_info").dataset;
         const recordCoverContainerEl = blogNextContainerEl.querySelector(
@@ -73,20 +82,15 @@ export class WebsiteBlog extends Interaction {
             .forEach((el) => el.classList.toggle("d-none"));
         // Appending a placeholder so that the cover can scroll to the top of the
         // screen, regardless of its height.
-        const placeholder = document.createElement("div");
-        placeholder.style.minHeight = "100vh";
-        this.insert(placeholder, this.el.querySelector("#o_wblog_next_container"), "beforeend");
+        this.nextPlaceholderEl = document.createElement("div");
+        this.nextPlaceholderEl.style.minHeight = "100vh";
+        this.insert(
+            this.nextPlaceholderEl,
+            this.el.querySelector("#o_wblog_next_container"),
+            "beforeend"
+        );
         const nextUrl = verifyHttpsUrl(nextInfo.url);
         await this.forumScrollAction(blogNextContainerEl, 300, () => (location.href = nextUrl));
-    }
-    /**
-     * @param {KeyboardEvent} ev
-     */
-    onNextBlogKeydown(ev) {
-        const hotkey = getActiveHotkey(ev);
-        if (hotkey === "enter" || hotkey === "space") {
-            return this.onNextBlogClick(ev);
-        }
     }
 
     /**
@@ -115,12 +119,28 @@ export class WebsiteBlog extends Interaction {
     }
 
     /**
+     * Unfreezes the page when it is restored from the back/forward cache.
+     *
+     * @param {PageTransitionEvent} ev
+     */
+    onPageShow(ev) {
+        if (!ev.persisted) {
+            return;
+        }
+        this.loadingNextPage = false;
+        this.removeLoadingEffect?.();
+        this.removeLoadingEffect = undefined;
+        this.nextPlaceholderEl?.remove();
+    }
+
+    /**
      * @param {HTMLElement} el - the element we are scrolling to
      * @param {Integer} duration - scroll animation duration
      * @param {Function} callback - to be executed after the scroll is performed
      */
     async forumScrollAction(el, duration, callback) {
         await this.waitFor(scrollTo(el, { duration }));
+        this.loadingNextPage = true;
         callback();
     }
 

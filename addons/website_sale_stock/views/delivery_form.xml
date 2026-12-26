@@ -35,7 +35,8 @@
                                    + (pickup_location_data.get('city') or '')"
                         />
                     </span>
-                    <span
+                    <button
+                        type="button"
                         name="o_pickup_location_selector"
                         class="oi oi-filled btn btn-light ms-auto p-3" data-icon="edit"
                         title="Change location"
@@ -47,7 +48,7 @@
                 </div>
                 <button
                     t-if="not pickup_location_data"
-                    name="o_pickup_location_selector"
+                    name="o_pickup_location_selector_no_data"
                     type="button"
                     class="btn btn-primary ms-4"
                     t-att-data-zip-code="order.partner_shipping_id.zip"

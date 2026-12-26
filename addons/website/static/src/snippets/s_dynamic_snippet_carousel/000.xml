@@ -2,16 +2,16 @@
 <templates xml:space="preserve">
     <t t-name="website.s_dynamic_snippet.carousel.arrows">
         <div class="o_carousel_arrow_wrap align-items-center pe-none">
-            <a t-attf-href="##{this.unique_id}" class="carousel-control-prev position-relative pe-auto" data-bs-slide="prev" role="button" t-attf-aria-controls="#{this.unique_id}_inner" aria-label="Previous" title="Previous">
+            <button t-attf-data-bs-target="##{this.unique_id}" class="carousel-control-prev position-relative pe-auto" data-bs-slide="prev" type="button" t-attf-aria-controls="#{this.unique_id}_inner" aria-label="Previous" title="Previous">
                 <span class="o_carousel_arrow oi p-3" data-icon="chevron_backward" role="img" aria-hidden="true"/>
                 <span class="visually-hidden">Previous</span>
-            </a>
+            </button>
         </div>
         <div class="o_carousel_arrow_wrap align-items-center justify-content-end pe-none">
-            <a t-attf-href="##{this.unique_id}" class="carousel-control-next position-relative pe-auto" data-bs-slide="next" role="button" t-attf-aria-controls="#{this.unique_id}_inner" aria-label="Next" title="Next">
+            <button t-attf-data-bs-target="##{this.unique_id}" class="carousel-control-next position-relative pe-auto" data-bs-slide="next" type="button" t-attf-aria-controls="#{this.unique_id}_inner" aria-label="Next" title="Next">
                 <span class="o_carousel_arrow oi p-3" data-icon="chevron_forward" role="img" aria-hidden="true"/>
                 <span class="visually-hidden">Next</span>
-            </a>
+            </button>
         </div>
     </t>
     <t t-name="website.s_dynamic_snippet.carousel.base">
