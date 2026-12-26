@@ -28,7 +28,7 @@ from odoo.http import request, SessionExpiredException
 from odoo.tools import OrderedSet, escape_psql, html_escape as escape, py_to_js_locale
 from odoo.tools.translate import LazyTranslate
 from odoo.addons.base.models.ir_http import EXTENSION_TO_WEB_MIMETYPES
-from odoo.addons.portal.controllers.portal import pager as portal_pager
+from odoo.addons.portal.controllers.portal import check_page_in_range, pager as portal_pager
 from odoo.addons.portal.controllers.web import Home
 from odoo.addons.web.controllers.binary import Binary
 from odoo.addons.web.controllers.session import Session
@@ -591,10 +591,13 @@ class Website(Home):
     @http.route(['/pages', '/pages/page/<int:page>'], type='http', auth="public", website=True, sitemap=False, readonly=True)
     def pages_list(self, page=1, search='', **kw):
         options = self._get_page_search_options(**kw)
+        if page < 1:
+            raise request.not_found()
         step = 50
         pages_count, details, fuzzy_search_term = request.website._search_with_fuzzy(
             "pages", search, limit=page * step, order='name asc, website_id desc, id',
             options=options)
+        check_page_in_range(page, pages_count, step)
         pages = details[0].get('results', request.env['website.page'])
 
         pager = portal_pager(
@@ -633,7 +636,9 @@ class Website(Home):
         '/website/search/<string:search_type>/page/<int:page>',
     ], type='http', auth="public", website=True, sitemap=False, readonly=True)
     def hybrid_list(self, page=1, search='', search_type='all', **kw):
+        step = 50
         if not search:
+            check_page_in_range(page, 0, step)
             return request.render("website.list_hybrid")
 
         options = self._get_hybrid_search_options(**kw)
@@ -643,7 +648,7 @@ class Website(Home):
         search_count = len(results)
         parts = data.get('parts', {})
 
-        step = 50
+        check_page_in_range(page, search_count, step)
         pager = portal_pager(
             url="/website/search/%s" % search_type,
             url_args={'search': search},

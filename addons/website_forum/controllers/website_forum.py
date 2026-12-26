@@ -9,6 +9,7 @@ import werkzeug.urls
 import werkzeug.wrappers
 
 from odoo import _, http, tools
+from odoo.addons.portal.controllers.portal import check_page_in_range
 from odoo.addons.website.models.ir_http import sitemap_qs2dom
 from odoo.addons.website_profile.controllers.main import WebsiteProfile
 from odoo.exceptions import AccessError, UserError
@@ -141,9 +142,12 @@ class WebsiteForum(WebsiteProfile):
             **post
         )
 
+        if page < 1:
+            raise request.not_found()
         slug = request.env['ir.http']._slug
         question_count, details, fuzzy_search_term = request.website._search_with_fuzzy(
             "forum_posts_only", search, limit=page * self._post_per_page, order=sorting, options=options)
+        check_page_in_range(page, question_count, self._post_per_page)
         question_ids = details[0].get('results', Post)
         question_ids = question_ids[(page - 1) * self._post_per_page:page * self._post_per_page]
 

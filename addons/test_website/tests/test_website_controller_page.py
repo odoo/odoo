@@ -159,6 +159,12 @@ class TestWebsiteControllerPage(HttpCase):
         self.assertEqual(len(rec_nodes), 1)
         self.assertEqual(rec_nodes[0].get("href"), f"/model/{self.listing_controller_page.name_slugified}/{slug(self.exposed_records[0])}")
 
+    def test_page_out_of_range(self):
+        for page in (0, -1):
+            with self.subTest(page=page):
+                response = self.url_open(f"/model/{self.listing_controller_page.name_slugified}/page/{page}")
+                self.assertEqual(response.status_code, 404)
+
     def test_default_layout(self):
         self.assertEqual(self.listing_controller_page.default_layout, 'grid')
         self.start_tour('/model/exposed-model', 'website_controller_page_listing_layout', login='admin')
