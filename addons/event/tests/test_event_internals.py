@@ -937,6 +937,44 @@ class TestEventRegistrationData(TestEventInternalsCommon):
         self.assertEqual(multi_entry_registration.state, 'done',
             "When there is no remaining entries, the state of the registration should be 'done'")
 
+    @users('user_eventmanager')
+    def test_registration_responsible_follower(self):
+        """ Event responsible follows new registrations, on Discussions only """
+        subtype_comment = self.env.ref('mail.mt_comment')
+        event_with_responsible, event_without_responsible = self.env['event.event'].create([
+            {
+                'name': 'With Responsible',
+                'date_begin': self.reference_beg,
+                'date_end': self.reference_end,
+                'user_id': self.user_eventuser.id,
+            }, {
+                'name': 'Without Responsible',
+                'date_begin': self.reference_beg,
+                'date_end': self.reference_end,
+                'user_id': False,
+            },
+        ])
+        reg_with, reg_without = self.env['event.registration'].create([
+            {'name': 'Attendee 1', 'event_id': event_with_responsible.id},
+            {'name': 'Attendee 2', 'event_id': event_without_responsible.id},
+        ])
+
+        responsible = self.user_eventuser.partner_id
+        follower = reg_with.message_follower_ids.filtered(lambda f: f.partner_id == responsible)
+        self.assertTrue(follower, 'Event responsible should follow the registration')
+        self.assertEqual(follower.subtype_ids, subtype_comment,
+            'Event responsible should only be subscribed to Discussions')
+        self.assertNotIn(responsible, reg_without.message_partner_ids)
+        self.assertEqual(reg_without.message_partner_ids, self.env.user.partner_id,
+            'Without responsible, only the creator should follow')
+
+        # creator being the responsible: single follower, notified of discussions
+        event_with_responsible.user_id = self.env.user
+        reg_creator = self.env['event.registration'].create({'name': 'Attendee 3', 'event_id': event_with_responsible.id})
+        follower = reg_creator.message_follower_ids.filtered(lambda f: f.partner_id == self.env.user.partner_id)
+        self.assertEqual(len(follower), 1)
+        self.assertIn(subtype_comment, follower.subtype_ids)
+
 
 @tagged('event_registration', 'phone_number')
 @tagged('at_install', '-post_install')  # LEGACY at_install
