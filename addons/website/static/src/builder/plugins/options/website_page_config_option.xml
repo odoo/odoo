@@ -11,10 +11,10 @@
     </BuilderRow>
     <t t-if="isActiveItem('overTheContent')">
         <BuilderRow label.translate="Background" level="1" t-if="doesPageOptionExist('header_color')">
-            <BuilderColorPicker action="'setPageWebsiteDirty'" styleAction="'background-color'" enabledTabs="['custom']"/>
+            <BuilderColorPicker action="'setPageWebsiteDirty'" actionParam="'background-color'" enabledTabs="['custom']"/>
         </BuilderRow>
         <BuilderRow label.translate="Text Color" level="1" t-if="doesPageOptionExist('header_text_color')">
-            <BuilderColorPicker action="'setPageWebsiteDirty'" styleAction="'color'" enabledTabs="['solid', 'custom']"/>
+            <BuilderColorPicker action="'setPageWebsiteDirty'" actionParam="'color'" enabledTabs="['solid', 'custom']"/>
         </BuilderRow>
     </t>
 </t>
