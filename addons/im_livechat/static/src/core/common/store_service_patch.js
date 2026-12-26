@@ -19,5 +19,17 @@ const storePatch = {
         this.livechat_rule = fields.One("im_livechat.channel.rule");
         this.translationLanguagesRequested = false;
     },
+    async loadTranslationLanguages() {
+        if (this.translationLanguagesRequested) {
+            return;
+        }
+        this.translationLanguagesRequested = true;
+        try {
+            await this.fetchStoreData("/mail/message/translate/languages");
+        } finally {
+            // a failed request is made again the next time the languages are shown
+            this.translationLanguagesRequested = this.translationLanguages.length > 0;
+        }
+    },
 };
 patch(Store.prototype, storePatch);

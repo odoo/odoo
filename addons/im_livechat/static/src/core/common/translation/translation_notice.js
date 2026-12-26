@@ -1,4 +1,4 @@
-import { LivechatTranslationMenu } from "@im_livechat/embed/common/translation/translation_menu";
+import { LivechatTranslationMenu } from "@im_livechat/core/common/translation/translation_menu";
 
 import { Component, markup, onMounted, t, useProps } from "@odoo/owl";
 
