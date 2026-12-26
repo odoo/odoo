@@ -36,8 +36,13 @@ export class SurveySessionManage extends Interaction {
             "t-att-class": () => ({
                 "d-none":
                     this.isSessionClosed ||
-                    (this.isLastQuestion && this.currentScreen === "leaderboardFinal"),
+                    (this.isLastQuestion && this.currentScreen === "leaderboardFinal") ||
+                    (!this.isStartScreen && !this.isLastQuestion && this.getNextScreen() === "nextQuestion"),
             }),
+        },
+        ".o_survey_session_navigation_skip": {
+            "t-on-click.prevent": this.onSkipToNextQuestion,
+            "t-att-class": () => ({ "d-none": this.isSessionClosed || this.isLastQuestion }),
         },
         ".o_survey_session_navigation_previous": {
             "t-on-click.prevent": this.onBack,
@@ -292,6 +297,18 @@ export class SurveySessionManage extends Interaction {
         if (!["question", "nextQuestion"].includes(screenToDisplay)) {
             this.updateNextScreenTooltip();
         }
+    }
+
+    /**
+     * Go straight to the next question, skipping the remaining steps
+     * (results, correct answers, leaderboard) of the current one.
+     * Not available on the last question: going "next" there ends the session.
+     */
+    onSkipToNextQuestion() {
+        if (this.isLastQuestion) {
+            return;
+        }
+        this.goToNextQuestion();
     }
 
     /**
