@@ -2,7 +2,7 @@
 
 from odoo import api, Command, fields, models, _
 from odoo.exceptions import AccessError
-from odoo.tools import float_is_zero
+from odoo.tools import float_compare
 
 
 class SaleOrderLine(models.Model):
@@ -15,7 +15,9 @@ class SaleOrderLine(models.Model):
     task_id = fields.Many2one(
         'project.task', 'Generated Task',
         index=True, copy=False, export_string_translation=False)
-    reached_milestones_ids = fields.One2many('project.milestone', 'sale_line_id', string='Reached Milestones', domain=[('is_reached', '=', True)], export_string_translation=False)
+    reached_milestones_ids = fields.Many2many(
+        'project.milestone', 'project_milestone_sale_order_line_rel', 'sale_order_line_id', 'project_milestone_id',
+        string='Reached Milestones', domain=[('is_reached', '=', True)], copy=False, export_string_translation=False)
 
     @api.model
     def default_get(self, fields):
@@ -75,8 +77,8 @@ class SaleOrderLine(models.Model):
             return delivered_qties
 
         project_milestone_read_group = self.env['project.milestone']._read_group(
-            [('sale_line_id', 'in', lines_by_milestones.ids), ('is_reached', '=', True)],
-            ['sale_line_id'],
+            [('sale_line_ids', 'in', lines_by_milestones.ids), ('is_reached', '=', True)],
+            ['sale_line_ids'],
             ['quantity_percentage:sum'],
         )
         reached_milestones_per_sol = {sale_line.id: percentage_sum for sale_line, percentage_sum in project_milestone_read_group}
@@ -142,7 +144,7 @@ class SaleOrderLine(models.Model):
         # task, whatever the SO state. It will be blocked by the super in case
         # of a locked sale order.
         if vals.get('product_uom_qty') and sols_with_no_qty_ordered:
-            sols_with_no_qty_ordered.filtered(lambda l: l.is_service and l.state == 'sale' and not l.is_expense)._timesheet_service_generation()
+            sols_with_no_qty_ordered.filtered(lambda l: l.is_service and l.state == 'sale' and not l.is_expense).sudo()._timesheet_service_generation()
         if 'product_uom_qty' in vals and not self.env.context.get('no_update_allocated_hours', False):
             for line in self:
                 if line.task_id and line.product_id.type == 'service':
@@ -422,20 +424,31 @@ class SaleOrderLine(models.Model):
             return
         if not self.project_id.allow_milestones:
             self.project_id.allow_milestones = True
-        if (milestones := project.milestone_ids.filtered(lambda milestone: not milestone.sale_line_id)):
-            write_vals = {'sale_line_id': self.id}
-            if all(float_is_zero(milestone.quantity_percentage, 2) for milestone in milestones):
-                write_vals['product_uom_qty'] = self.product_uom_qty / len(milestones)
-            milestones.write(write_vals)
+
+        template = self.product_id.project_template_id
+        shared_milestones = project.milestone_ids.filtered(lambda milestone:
+            template
+            and milestone.sale_line_ids.order_id == self.order_id
+            and milestone.sale_line_ids.product_id.project_template_id == template
+        )
+        if shared_milestones:
+            # already distributed for another SOL of the order: keep their percentages
+            milestones = shared_milestones
+            milestones.write({'sale_line_ids': [Command.link(self.id)]})
+        elif milestones := project.milestone_ids.filtered(lambda milestone: not milestone.sale_line_ids):
+            vals = {'sale_line_ids': [Command.link(self.id)]}
+            default_percentage = self.env['project.milestone'].default_get(['quantity_percentage'])['quantity_percentage']
+            if all(float_compare(q, default_percentage, 2) == 0 for q in milestones.mapped('quantity_percentage')):
+                vals['quantity_percentage'] = 1 / len(milestones)  # equal distribution if no custom quantities are set
+            milestones.write(vals)
         else:
-            milestone = self.env['project.milestone'].create({
+            milestones = self.env['project.milestone'].create({
                 'name': self.label,
                 'project_id': project.id or self.order_id.project_id.id,
-                'sale_line_id': self.id,
-                'quantity_percentage': 1,
+                'sale_line_ids': [Command.link(self.id)],
             })
-            if self.task_id and not self.task_id.milestone_id:
-                self.task_id.milestone_id = milestone.id
+        if len(milestones) == 1 and self.task_id and not self.task_id.milestone_id:
+            self.task_id.milestone_id = milestones
 
     def _prepare_invoice_line(self, **optional_values):
         """
