@@ -2,16 +2,16 @@
 # This file contains the translation of the following modules:
 # * l10n_sa_edi
 #
-# Weblate <noreply-mt-weblate@weblate.org>, 2025.
+# Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 # "Malaz Siddig Elsayed Abuidris (msea)" <msea@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-31 18:17+0000\n"
-"PO-Revision-Date: 2026-04-11 09:04+0000\n"
-"Last-Translator: \"Malaz Siddig Elsayed Abuidris (msea)\" <msea@odoo.com>\n"
-"Language-Team: Arabic <https://translate.odoo.com/projects/odoo-18-l10n/"
+"PO-Revision-Date: 2026-12-22 17:18+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"Language-Team: Arabic <https://translate.odoo.com/projects/odoo-18/"
 "l10n_sa_edi/ar/>\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 5.16.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -30,6 +30,9 @@ msgid ""
 "(plot_identification)s\n"
 "Neighborhood: %(neighborhood)s"
 msgstr ""
+"\n"
+"رقم المبنى: %(building_number)s, مُعرّف قطعة الأرض: %(plot_identification)s\n"
+"الحي: %(neighborhood)s"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -195,7 +198,7 @@ msgstr "وضع الواجهة البرمجية للتطلبيق"
 #. module: l10n_sa_edi
 #: model:ir.model,name:l10n_sa_edi.model_account_chart_template
 msgid "Account Chart Template"
-msgstr ""
+msgstr "نموذج مخطط الحساب"
 
 #. module: l10n_sa_edi
 #: model:ir.model,name:l10n_sa_edi.model_account_move_reversal
@@ -283,7 +286,7 @@ msgstr "CCSID JSON"
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_journal__l10n_sa_compliance_csid_certificate_id
 msgid "CCSID certificate"
-msgstr ""
+msgstr "شهادة CCSID"
 
 #. module: l10n_sa_edi
 #: model_terms:ir.ui.view,arch_db:l10n_sa_edi.l10n_sa_edi_otp_wizard_view_form
@@ -329,7 +332,7 @@ msgstr "المدينة"
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_journal.py:0
 msgid "Clearance and reporting seem to have been mixed up. "
-msgstr ""
+msgstr "يبدو أنه قد حدث لبس بين إجراءات التخليص وإعداد التقارير."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__res_partner__l10n_sa_additional_identification_scheme__crn
@@ -351,7 +354,7 @@ msgstr "الشركات "
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/certificate.py:0
 msgid "Company Name"
-msgstr ""
+msgstr "اسم الشركة"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -454,7 +457,7 @@ msgstr "الدولة"
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/certificate.py:0
 msgid "Country Name"
-msgstr ""
+msgstr "اسم الدولة"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_l10n_sa_edi_otp_wizard__create_uid
@@ -497,6 +500,8 @@ msgstr "صيغة EDI "
 #: model:ir.model,name:l10n_sa_edi.model_account_tax
 msgid "ETA tax codes mixin"
 msgstr ""
+"نموذج البرمجيات المدمجة (Mixin) الخاص بربط وتكامل أودو مع الأكواد الضريبية "
+"لمصلحة الضرائب المصرية (ETA)"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -578,7 +583,7 @@ msgstr "تم إرسال الفاتورة بنجاح إلى زاتكا"
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/certificate.py:0
 msgid "Invoice Type"
-msgstr ""
+msgstr "نوع الفاتورة"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -597,6 +602,8 @@ msgid ""
 "Invoice could not be reported:\n"
 "%s"
 msgstr ""
+"تعذر الإبلاغ عن الفاتورة:\n"
+"%s"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,help:l10n_sa_edi.field_account_bank_statement_line__l10n_sa_chain_index
@@ -679,13 +686,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_journal.py:0
 msgid "Journal onboarded with ZATCA successfully"
-msgstr ""
+msgstr "تمت تهيئة دفتر اليومية مع زاتكا بنجاح"
 
 #. module: l10n_sa_edi
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/account_journal.py:0
 msgid "Journal re-onboarded with ZATCA successfully"
-msgstr ""
+msgstr "تمت إعادة تهيئة دفتر اليومية مع زاتكا بنجاح"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_res_company__l10n_sa_api_mode
@@ -815,6 +822,8 @@ msgid ""
 "Oops! The invoice PDF(s) are linked to a validated EDI document and cannot "
 "be deleted according to ZATCA rules: %s"
 msgstr ""
+"عذرًا! ملف/ملفات الفاتورة بصيغة PDF مرتبطة بمستند EDI مُعتمد ولا يمكن حذفها "
+"وفقًا لأنظمة ZATCA: %s"
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -823,12 +832,14 @@ msgid ""
 "Oops! The journal is stuck. Please submit the pending invoices to ZATCA and "
 "try again."
 msgstr ""
+"عذراً! هناك مشكلة في دفتر اليومية. يرجى إرسال الفواتير المعلقة إلى زاتكا "
+"(ZATCA) ثم إعادة المحاولة."
 
 #. module: l10n_sa_edi
 #. odoo-python
 #: code:addons/l10n_sa_edi/models/certificate.py:0
 msgid "Other"
-msgstr ""
+msgstr "غير ذلك"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__res_partner__l10n_sa_additional_identification_scheme__oth
@@ -838,7 +849,7 @@ msgstr "معرف آخر"
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_journal__l10n_sa_production_csid_certificate_id
 msgid "PCSID Certificate"
-msgstr ""
+msgstr "شهادة PCSID"
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields,field_description:l10n_sa_edi.field_account_journal__l10n_sa_production_csid_json
@@ -1120,6 +1131,8 @@ msgid ""
 "The Invoice(s) are linked to a validated EDI document and cannot be modified "
 "according to ZATCA rules"
 msgstr ""
+"الفاتورة (الفواتير) مرتبطة بمستند EDI تم تصديقه ولا يمكن تعديلها وفقًا لقواعد "
+"زاتكا."
 
 #. module: l10n_sa_edi
 #. odoo-python
@@ -1242,6 +1255,8 @@ msgid ""
 "VATEX-SA-29-7 Life insurance services mentioned in Article 29 of the VAT "
 "Regulations."
 msgstr ""
+"VATEX-SA-29-7 خدمات التأمين على الحياة المذكورة في المادة 29 من لوائح ضريبة "
+"القيمة المضافة."
 
 #. module: l10n_sa_edi
 #: model:ir.model.fields.selection,name:l10n_sa_edi.selection__account_tax__l10n_sa_exemption_reason_code__vatex-sa-30
@@ -1358,7 +1373,7 @@ msgstr ""
 msgid ""
 "You can't unlink an attachment being an EDI document refused by the "
 "government."
-msgstr ""
+msgstr "لا يمكنك إلغاء ربط المرفق إذا كان مستند EDI تم رفضه من قِبَل الحكومة."
 
 #. module: l10n_sa_edi
 #. odoo-python

@@ -21,8 +21,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-02-16 16:38+0000\n"
-"PO-Revision-Date: 2026-11-19 19:36+0000\n"
-"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
+"PO-Revision-Date: 2026-12-24 03:33+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-18/base/"
 "ro/>\n"
 "Language: ro\n"
@@ -293,6 +293,84 @@ msgid ""
 "\n"
 "**Købskonto:**      4010 Restaurationsbesøg\n"
 msgstr ""
+"\n"
+"Modul de localizare pentru Danemarca\n"
+"====================================\n"
+"\n"
+"Acest modul gestionează planul de conturi pentru Danemarca și se adresează "
+"atât întreprinderilor individuale, cât și societăților I/S, IVS, ApS și A/"
+"S.\n"
+"\n"
+"**Modulul configurează:**\n"
+"\n"
+"- **Plan de conturi danez**\n"
+"\n"
+"- TVA danez\n"
+"        - Cota TVA: 25 la sută\n"
+"        - Cota TVA pentru restaurante: 6,25 la sută\n"
+"        - Taxare inversă\n"
+"\n"
+"- Grupuri de înregistrări contabile\n"
+"        - UE (companii)\n"
+"        - UE (persoane fizice)\n"
+"        - Țări din afara UE\n"
+"\n"
+"- Rapoarte financiare\n"
+"        - Cont de profit și pierdere\n"
+"        - Bilanț\n"
+"        - Decont TVA\n"
+"            - Decont\n"
+"            - Rubricile A, B și C\n"
+"\n"
+"- **Metoda de contabilitate anglo-saxonă**\n"
+"\n"
+".\n"
+"\n"
+"Configurarea produselor:\n"
+"========================\n"
+"\n"
+"**Produs**\n"
+"\n"
+"**TVA la vânzare:**      25 la sută\n"
+"\n"
+"**Cont de venituri:**     1.010 Vânzarea produselor, inclusiv TVA\n"
+"\n"
+"**TVA la cumpărare:**    25 la sută\n"
+"\n"
+"**Cont de cheltuieli:**  2.010 Costuri directe cu produsele, inclusiv TVA\n"
+"\n"
+".\n"
+"\n"
+"**Serviciu**\n"
+"\n"
+"**TVA la vânzare:**      25 la sută pentru servicii\n"
+"\n"
+"**Cont de venituri:**     1.011 Vânzarea serviciilor, inclusiv TVA\n"
+"\n"
+"**TVA la cumpărare:**    25 la sută pentru servicii\n"
+"\n"
+"**Cont de cheltuieli:**  2.011 Costuri directe cu serviciile, inclusiv TVA\n"
+"\n"
+".\n"
+"\n"
+"**Produs cu taxare inversă**\n"
+"\n"
+"**TVA la vânzare:**      Vânzări cu taxare inversă\n"
+"\n"
+"**Cont de venituri:**    1.012 Vânzarea produselor fără TVA\n"
+"\n"
+"**TVA la cumpărare:**   Achiziții cu taxare inversă\n"
+"\n"
+"**Cont de cheltuieli:** 2.012 Costuri directe cu produsele, fără TVA\n"
+"\n"
+"\n"
+".\n"
+"\n"
+"**Servicii de restaurant**\n"
+"\n"
+"**TVA la cumpărare:**   6,25 la sută pentru restaurante\n"
+"\n"
+"**Cont de cheltuieli:** 4010 Vizite la restaurant\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_do
@@ -8333,6 +8411,11 @@ msgid ""
 "-Profit and Loss\n"
 "-Balance Sheet\n"
 msgstr ""
+"\n"
+"Rapoarte contabile din Mauritania.\n"
+"====================================================\n"
+"-Profit și pierdere\n"
+"-Bilanț\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_mr
@@ -8341,6 +8424,9 @@ msgid ""
 "Mauritania basic package that contains the chart of accounts, the taxes, tax "
 "reports, etc.\n"
 msgstr ""
+"\n"
+"Pachetul de bază pentru Mauritania, care include planul de conturi, taxele, "
+"rapoartele fiscale etc.\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_mx_hr_payroll
@@ -10975,6 +11061,9 @@ msgid ""
 "This bridge module allows the user to input Ecpay information in ecommerce "
 "for sending their invoices to the Ecpay system\n"
 msgstr ""
+"\n"
+"Acest modul de integrare permite utilizatorului să introducă informațiile "
+"Ecpay în eCommerce, pentru a trimite facturile către sistemul Ecpay.\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_mrp_subcontracting_dropshipping
@@ -11785,6 +11874,12 @@ msgid ""
 "categorisation of products sold to be included in the details of the line of "
 "an invoice.\n"
 msgstr ""
+"\n"
+"Acest modul adaugă pe produs numărul de identificare CPV (Vocabularul comun "
+"privind achizițiile publice).\n"
+"\n"
+"Formatul românesc CIUS-RO impune, în unele cazuri, includerea categoriei "
+"precise a produselor vândute în detaliile liniei unei facturi.\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_ro
@@ -12941,6 +13036,9 @@ msgid ""
 "This module also provides the possibility to generate the JPK_KR_PD in xml, "
 "for Poland.\n"
 msgstr ""
+"\n"
+"Acest modul permite și generarea fișierului JPK_KR_PD în format XML pentru "
+"Polonia.\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_hr_hourly_cost
@@ -13277,6 +13375,18 @@ msgid ""
 "    3.Configuration of withholding reasons and exemption reasons\n"
 "    4.Addition of Tax Offices.\n"
 msgstr ""
+"\n"
+"Acest modul extinde integrarea Nilvera de bază cu scenarii și tipuri "
+"suplimentare de facturi, necesare pentru conformitatea cu facturarea "
+"electronică din Turcia.\n"
+"\n"
+"Funcționalitățile includ:\n"
+"\n"
+"1. Suport pentru scenariile de facturare: de bază, export și sector public\n"
+"2. Suport pentru tipurile de facturi: vânzări, cu reținere la sursă, scutite "
+"de taxe și înregistrate pentru export\n"
+"3. Configurarea motivelor de reținere la sursă și de scutire\n"
+"4. Adăugarea administrațiilor fiscale.\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_ch_hr_payroll_elm_transmission_5_3
@@ -13287,6 +13397,12 @@ msgid ""
 "- Possibility to attribute LPP amounts in %\n"
 "- Add custom amounts for employer parts for LAAC and IJM\n"
 msgstr ""
+"\n"
+"Acest modul extinde certificarea la ELM 5.1 și ELM 5.3 și adaugă diverse "
+"îmbunătățiri pentru ușurința utilizării, precum:\n"
+"- Posibilitatea de a aloca sumele LPP în %\n"
+"- Adăugarea unor sume personalizate pentru contribuțiile angajatorului la "
+"LAAC și IJM\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_ch_hr_payroll_elm_transmission
@@ -15019,6 +15135,8 @@ msgid ""
 "\n"
 "e-invoicing for Croatia\n"
 msgstr ""
+"\n"
+"Facturare electronică pentru Croația\n"
 
 #. module: base
 #: model:ir.module.module,description:base.module_l10n_rs_edi
@@ -15586,6 +15704,8 @@ msgid ""
 "5th and 6th Set Financial Reports. Inventory and Balance 3.1-3.7, 3.11-3.18, "
 "3.20,3.24 and 3.25"
 msgstr ""
+"Setul 5 și 6 de rapoarte financiare. Stocuri și bilanț 3.1–3.7, 3.11–3.18, "
+"3.20, 3.24 și 3.25"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.res_lang_form
@@ -17233,7 +17353,7 @@ msgstr "Adaugă OdooBot în discuții"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_account_add_gln
 msgid "Add Partner GLN"
-msgstr ""
+msgstr "Adaugă GLN-ul partenerului"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_crm_sms
@@ -20677,7 +20797,7 @@ msgstr "Avatax Brazil"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_br_edi_fiscal_reform
 msgid "Avatax Brazil Fiscal Reform"
-msgstr ""
+msgstr "AvaTax Brazilia - Reforma fiscală"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_br_avatax_sale
@@ -20687,12 +20807,12 @@ msgstr "Avatax Brazil Vânzare"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_br_edi_sale_fiscal_reform
 msgid "Avatax Brazil Sale Fiscal Reform"
-msgstr ""
+msgstr "AvaTax Brazilia - Reforma fiscală pentru vânzări"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_br_website_sale_fiscal_reform
 msgid "Avatax Brazil eCommerce Fiscal Reform"
-msgstr ""
+msgstr "AvaTax Brazilia - Reforma fiscală pentru comerțul electronic"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_account_avatax_stock
@@ -22808,7 +22928,7 @@ msgstr "Stocare în cloud Google"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_cloud_storage_migration
 msgid "Cloud Storage Migration"
-msgstr ""
+msgstr "Migrarea stocării în cloud"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_website_cf_turnstile
@@ -24186,7 +24306,7 @@ msgstr "Croatia - Accounting Reports"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_hr_edi
 msgid "Croatia - e-invoicing"
-msgstr ""
+msgstr "Croația - facturare electronică"
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_cron_progress__cron_id
@@ -24512,7 +24632,7 @@ msgstr "DIN 5008"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_din5008_expense
 msgid "DIN 5008 - Expenses"
-msgstr ""
+msgstr "Cheltuieli - DIN 5008"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_din5008_industry_fsm
@@ -25861,6 +25981,8 @@ msgstr "EC Sales (ICP) SBR for Dutch localization"
 #: model:ir.module.module,summary:base.module_l10n_tw_edi_ecpay_website_sale
 msgid "ECpay E-invoice bridge module for Ecommerce"
 msgstr ""
+"Modul de integrare EDI ECpay pentru facturarea electronică în comerțul "
+"electronic"
 
 #. module: base
 #: model:ir.module.category,name:base.module_category_accounting_localizations_edi
@@ -26344,6 +26466,10 @@ msgid ""
 "(e-Remitos) for Uruguay. This module integrates with the EDI system to "
 "generate e-Remitos according to Uruguayan fiscal requirements."
 msgstr ""
+"Îmbunătățește procesarea transferurilor de stoc prin ghiduri de livrare "
+"electronică (e-Remitos) conforme cu cerințele din Uruguay. Modulul se "
+"integrează cu sistemul EDI pentru a genera e-Remitos conform cerințelor "
+"fiscale uruguayene."
 
 #. module: base
 #: model:ir.module.module,summary:base.module_crm_iap_enrich
@@ -27374,7 +27500,7 @@ msgstr "Export terminat"
 #: model:ir.module.module,description:base.module_l10n_pl_edi
 msgid ""
 "Export FA(3) compliant XML invoices and prepare for integration with KSeF."
-msgstr ""
+msgstr "Exportă facturi XML conforme cu FA(3) și pregătește integrarea cu KSeF."
 
 #. module: base
 #: model:ir.model.fields,field_description:base.field_ir_exports__export_fields
@@ -33898,12 +34024,12 @@ msgstr "Mauritania"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_mr
 msgid "Mauritania - Accounting"
-msgstr ""
+msgstr "Mauritania - Contabilitate"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_mr_reports
 msgid "Mauritania - Accounting Reports"
-msgstr ""
+msgstr "Mauritania - Rapoarte contabile"
 
 #. module: base
 #: model:res.country,name:base.mu
@@ -34100,7 +34226,7 @@ msgstr "Utilizatori Microsoft"
 #. module: base
 #: model:ir.module.module,summary:base.module_cloud_storage_migration
 msgid "Migrate local attachments to cloud storage"
-msgstr ""
+msgstr "Migrează atașamentele locale în stocarea în cloud"
 
 #. module: base
 #: model:res.currency,currency_subunit_label:base.TND
@@ -39625,7 +39751,7 @@ msgstr "Peru - Accounting Reports"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_pe_reports_lib
 msgid "Peru - Inventory and Balance Reports"
-msgstr ""
+msgstr "Peru - Rapoarte de inventar și bilanț"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_pe_reports_stock
@@ -39966,7 +40092,7 @@ msgstr "Poland - Payroll with Accounting"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_pl_reports_account_saft
 msgid "Poland - SAFT Income Tax Report (JPK KR PD)"
-msgstr ""
+msgstr "Polonia - Raport SAFT privind impozitul pe venit (JPK KR PD)"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_pl_taxable_supply_date
@@ -39976,7 +40102,7 @@ msgstr ""
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_pl_edi
 msgid "Polish E-Invoicing FA(3)"
-msgstr ""
+msgstr "Facturare electronică poloneză FA(3)"
 
 #. module: base
 #: model:res.groups,name:base.group_portal
@@ -41893,7 +42019,7 @@ msgstr "Romania - Accounting Reports"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_ro_cpv_code
 msgid "Romania - CPV Code"
-msgstr ""
+msgstr "România - Cod CPV"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_ro_edi_stock
@@ -44583,7 +44709,7 @@ msgstr "Lanț de aprovizionare"
 #. module: base
 #: model:ir.module.module,summary:base.module_l10n_pl_edi
 msgid "Support for FA(3) electronic invoices in Poland via KSeF"
-msgstr ""
+msgstr "Suport pentru facturile electronice poloneze FA(3) prin KSeF"
 
 #. module: base
 #: model:ir.module.module,summary:base.module_website_event_track_live
@@ -44670,7 +44796,7 @@ msgstr "State de plată certificate Swissdec (ELM 5.0)"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_ch_hr_payroll_elm_transmission_5_3
 msgid "Swissdec Certified Payroll ELM 5.3"
-msgstr ""
+msgstr "Salarizare certificată Swissdec ELM 5.3"
 
 #. module: base
 #: model_terms:ir.ui.view,arch_db:base.language_install_view_form_lang_switch
@@ -44839,7 +44965,7 @@ msgstr "Taiwan - Facturare electronică"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_tw_edi_ecpay_website_sale
 msgid "Taiwan - E-invoicing Ecommerce"
-msgstr ""
+msgstr "Taiwan - facturare electronică pentru comerțul electronic"
 
 #. module: base
 #: model:ir.model.fields.selection,name:base.selection__res_company__font__tajawal
@@ -46505,6 +46631,10 @@ msgid ""
 "UBL/CII eInvoices (but not only). The module is intended be merged with "
 "account, later on, in master"
 msgstr ""
+"Acest modul adaugă numărul global de localizare (GLN) la partener. Acesta se "
+"utilizează la adresele de livrare pentru identificarea locațiilor de stocare "
+"și este obligatoriu în facturile electronice UBL/CII, dar și în alte "
+"documente. Modulul urmează să fie integrat ulterior în modulul account"
 
 #. module: base
 #: model:ir.module.module,description:base.module_mail_bot_hr
@@ -47567,7 +47697,7 @@ msgstr "Turcia - Nilvera Factură Electronică"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_tr_nilvera_einvoice_extended
 msgid "Türkiye - Nilvera E-Invoice Extended"
-msgstr ""
+msgstr "Türkiye - Nilvera, extensie pentru facturarea electronică"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_tr_hr_payroll
@@ -48164,7 +48294,7 @@ msgstr "Uruguay - Contabilitate"
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_uy_edi_stock
 msgid "Uruguay - E-Remitos"
-msgstr ""
+msgstr "Uruguay - e-Remitos"
 
 #. module: base
 #: model:ir.module.module,shortdesc:base.module_l10n_uy_edi

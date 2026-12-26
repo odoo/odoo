@@ -3,28 +3,23 @@
 # * l10n_pl_bank_verification
 #
 # "Marta (wacm)" <wacm@odoo.com>, 2026.
+# Weblate <noreply-mt-weblate@weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-05-08 18:17+0000\n"
-"PO-Revision-Date: 2026-11-04 15:35+0000\n"
-"Last-Translator: \"Marta (wacm)\" <wacm@odoo.com>\n"
+"POT-Creation-Date: 2026-12-25 18:09+0000\n"
+"PO-Revision-Date: 2026-12-26 11:33+0000\n"
+"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Polish <https://translate.odoo.com/projects/odoo-18/"
 "l10n_pl_bank_verification/pl/>\n"
+"Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2;\n"
-"Language: pl\n"
-"X-Generator: Weblate 2026.8.1\n"
-
-#. module: l10n_pl_bank_verification
-#: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__error
-msgid "An error occurred during check with Government API"
-msgstr ""
-"Wystąpił błąd podczas sprawdzania w interfejsie API administracji rządowej"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: l10n_pl_bank_verification
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__partner_bank_id
@@ -58,26 +53,33 @@ msgid "Display Name"
 msgstr "Nazwa wyświetlana"
 
 #. module: l10n_pl_bank_verification
+#: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__error
+msgid "Error"
+msgstr "Błąd"
+
+#. module: l10n_pl_bank_verification
 #: model:ir.model.fields,help:l10n_pl_bank_verification.field_account_payment__l10n_pl_verification_status
 #: model:ir.model.fields,help:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__verification_status
 msgid ""
 "Flag the payment verification status with one of the following:\n"
-"- Valid: The partner VAT is linked to the bank account used for this payment.\n"
-"- Invalid: The partner VAT is not linked to the bank account used for this payment.\n"
-"- Incomplete partner: The partner has no VAT or no bank account.\n"
+"- Valid: The partner VAT is linked to the bank account used for this "
+"payment.\n"
+"- Invalid: The partner VAT is not linked to the bank account used for this "
+"payment.\n"
+"- Incomplete partner: The partner has no VAT and/or no bank account, or vat "
+"has not the right format.\n"
+"- Wrong data format: The vat and/or the bank account have not the right "
+"format.\n"
 "- Partner not found: Partner VAT not found in Government files.\n"
-"- Error: An error occurred during check with Government API.\n"
+"- Pending validation: For technical reasons, it will be checked again "
+"automatically later.\n"
+"- Error: An error occurred during check with IAP.\n"
 msgstr ""
-"Oznacz status weryfikacji płatności jedną z poniższych opcji:\n"
-"- Prawidłowy: NIP partnera jest powiązany z rachunkiem bankowym używanym do "
-"tej płatności.\n"
-"- Nieprawidłowy: NIP partnera nie jest powiązany z rachunkiem bankowym "
-"używanym do tej płatności.\n"
-"- Niekompletny partner: Partner nie posiada NIP lub numeru rachunku "
-"bankowego.\n"
-"- Nie znaleziono partnera: NIP partnera nie został znaleziony w plikach "
-"rządowych.\n"
-"- Błąd: Wystąpił błąd podczas sprawdzania z API rządowym.\n"
+
+#. module: l10n_pl_bank_verification
+#: model_terms:ir.ui.view,arch_db:l10n_pl_bank_verification.view_account_payment_search_inherit_l10n_pl
+msgid "Group By"
+msgstr "Grupuj wg."
 
 #. module: l10n_pl_bank_verification
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__id
@@ -88,6 +90,12 @@ msgstr "ID"
 #: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__incomplete_partner
 msgid "Incomplete partner"
 msgstr "Niekompletny partner"
+
+#. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid "Information"
+msgstr "Informacja"
 
 #. module: l10n_pl_bank_verification
 #: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__invalid
@@ -113,6 +121,11 @@ msgstr "L10N Pl Partner z niekompletnymi danymi"
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_account_payment_register__l10n_pl_not_found_partner_ids
 msgid "L10N Pl Not Found Partner"
 msgstr "L10N Pl Partner nieznaleziony"
+
+#. module: l10n_pl_bank_verification
+#: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_account_payment_register__l10n_pl_wrong_format_bank_ids
+msgid "L10N Pl Wrong Format Bank"
+msgstr ""
 
 #. module: l10n_pl_bank_verification
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__write_uid
@@ -160,9 +173,44 @@ msgid "Pay"
 msgstr "Zapłać"
 
 #. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid "Payment verification was updated"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
 #: model:ir.model,name:l10n_pl_bank_verification.model_account_payment
 msgid "Payments"
 msgstr "Płatności"
+
+#. module: l10n_pl_bank_verification
+#: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__pending
+msgid "Pending validation"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
+#: model:ir.actions.server,name:l10n_pl_bank_verification.ir_cron_l10n_pl_bank_verification_pending_ir_actions_server
+msgid "Poland: check pending bank verifications"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid "Service not available, try again later"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid "Success"
+msgstr "Powodzenie"
+
+#. module: l10n_pl_bank_verification
+#: model_terms:ir.ui.view,arch_db:l10n_pl_bank_verification.l10n_pl_view_account_payment_register_form
+msgid ""
+"The following bank accounts have a partner with a wrong VAT number format "
+"and/or a wrong bank account format:"
+msgstr ""
 
 #. module: l10n_pl_bank_verification
 #: model_terms:ir.ui.view,arch_db:l10n_pl_bank_verification.l10n_pl_view_account_payment_register_form
@@ -192,11 +240,17 @@ msgstr ""
 "więc nie możemy sprawdzić ich rachunku bankowego w urzędach państwowych:"
 
 #. module: l10n_pl_bank_verification
+#: model_terms:ir.ui.view,arch_db:l10n_pl_bank_verification.view_account_payment_form_inherit_l10n_pl
+msgid "Try Again"
+msgstr "Spróbuj ponownie"
+
+#. module: l10n_pl_bank_verification
 #: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__valid
 msgid "Valid"
 msgstr "Ważne"
 
 #. module: l10n_pl_bank_verification
+#: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_account_payment__l10n_pl_verification_date
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__verification_date
 msgid "Verification Date"
 msgstr "Data waryfikacji"
@@ -208,7 +262,56 @@ msgid "Verification Status"
 msgstr "Status weryfikacji"
 
 #. module: l10n_pl_bank_verification
+#: model_terms:ir.ui.view,arch_db:l10n_pl_bank_verification.view_account_payment_search_inherit_l10n_pl
+msgid "Verification Status (PL)"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_account_payment__l10n_pl_verification_timestamp
 #: model:ir.model.fields,field_description:l10n_pl_bank_verification.field_l10n_pl_bank_account_verification__verification_timestamp
 msgid "Verification Timestamp"
 msgstr "Sygnatura czasowa weryfikacji"
+
+#. module: l10n_pl_bank_verification
+#: model:ir.model.fields.selection,name:l10n_pl_bank_verification.selection__l10n_pl_bank_account_verification__verification_status__incorrect_data
+msgid "Wrong data format"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid ""
+"You can check a verification every 30 seconds, please try again in a few "
+"seconds"
+msgstr ""
+
+#. module: l10n_pl_bank_verification
+#. odoo-python
+#: code:addons/l10n_pl_bank_verification/models/account_payment.py:0
+msgid "You can only check again a payment with a pending verification"
+msgstr ""
+
+#~ msgid "An error occurred during check with Government API"
+#~ msgstr ""
+#~ "Wystąpił błąd podczas sprawdzania w interfejsie API administracji rządowej"
+
+#~ msgid ""
+#~ "Flag the payment verification status with one of the following:\n"
+#~ "- Valid: The partner VAT is linked to the bank account used for this "
+#~ "payment.\n"
+#~ "- Invalid: The partner VAT is not linked to the bank account used for "
+#~ "this payment.\n"
+#~ "- Incomplete partner: The partner has no VAT or no bank account.\n"
+#~ "- Partner not found: Partner VAT not found in Government files.\n"
+#~ "- Error: An error occurred during check with Government API.\n"
+#~ msgstr ""
+#~ "Oznacz status weryfikacji płatności jedną z poniższych opcji:\n"
+#~ "- Prawidłowy: NIP partnera jest powiązany z rachunkiem bankowym używanym "
+#~ "do tej płatności.\n"
+#~ "- Nieprawidłowy: NIP partnera nie jest powiązany z rachunkiem bankowym "
+#~ "używanym do tej płatności.\n"
+#~ "- Niekompletny partner: Partner nie posiada NIP lub numeru rachunku "
+#~ "bankowego.\n"
+#~ "- Nie znaleziono partnera: NIP partnera nie został znaleziony w plikach "
+#~ "rządowych.\n"
+#~ "- Błąd: Wystąpił błąd podczas sprawdzania z API rządowym.\n"

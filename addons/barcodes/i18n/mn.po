@@ -14,7 +14,7 @@ msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-12-29 18:37+0000\n"
-"PO-Revision-Date: 2026-10-20 15:36+0000\n"
+"PO-Revision-Date: 2026-12-21 16:08+0000\n"
 "Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
 "Language-Team: Mongolian <https://translate.odoo.com/projects/odoo-18/"
 "barcodes/mn/>\n"
@@ -23,13 +23,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: barcodes
 #. odoo-python
 #: code:addons/barcodes/models/barcode_rule.py:0
 msgid " '*' is not a valid Regex Barcode Pattern. Did you mean '.*'?"
 msgstr ""
+" '*' нь зураасан кодын зөв Regex хэв биш байна. Та '.*' гэж хэлэх гэсэн үү?"
 
 #. module: barcodes
 #: model_terms:ir.ui.view,arch_db:barcodes.view_barcode_nomenclature_form
@@ -137,7 +138,7 @@ msgstr "Зураасан код уншигдсан"
 #. odoo-javascript
 #: code:addons/barcodes/static/src/barcode_handlers.js:0
 msgid "Barcode: %(barcode)s"
-msgstr ""
+msgstr "Зураасан код: %(barcode)s"
 
 #. module: barcodes
 #: model:ir.model,name:barcodes.model_res_company
@@ -238,6 +239,16 @@ msgid ""
 "<i>must</i> show these digits as\n"
 "                                zeroes."
 msgstr ""
+"Хэв нь жин, үнэ зэрэг тоон утгыг зураасан кодод хэрхэн\n"
+"                                кодлохыг мөн тодорхойлж болно. Тэдгээрийг "
+"<code>{NNN}</code> гэж тэмдэглэх ба N-үүд\n"
+"                                тооны цифрүүд хаана кодлогдохыг заана. "
+"Бутархай тоог мөн дэмжих бөгөөд\n"
+"                                аравтын оронг D-ээр тэмдэглэнэ, жишээ нь "
+"<code>{NNNDD}</code>. Энэ тохиолдолд\n"
+"                                холбогдох бичлэгийн зураасан кодын талбар "
+"эдгээр цифрийг <i>заавал</i>\n"
+"                                тэгээр харуулах ёстой."
 
 #. module: barcodes
 #. odoo-javascript
@@ -282,6 +293,7 @@ msgstr "Зураасан кодыг таних хэв"
 msgid ""
 "The barcode pattern %(pattern)s does not lead to a valid regular expression."
 msgstr ""
+"%(pattern)s зураасан кодын хэв нь зөв regular expression үүсгэхгүй байна."
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_nomenclature__rule_ids
@@ -300,6 +312,8 @@ msgid ""
 "There is a syntax error in the barcode pattern %(pattern)s: a rule can only "
 "contain one pair of braces."
 msgstr ""
+"%(pattern)s зураасан кодын хэвд синтаксийн алдаа байна: дүрэм зөвхөн нэг хос "
+"хаалт агуулж болно."
 
 #. module: barcodes
 #. odoo-python
@@ -308,13 +322,15 @@ msgid ""
 "There is a syntax error in the barcode pattern %(pattern)s: braces can only "
 "contain N's followed by D's."
 msgstr ""
+"%(pattern)s зураасан кодын хэвд синтаксийн алдаа байна: хаалт зөвхөн N-үүд, "
+"араас нь D-үүдийг агуулж болно."
 
 #. module: barcodes
 #. odoo-python
 #: code:addons/barcodes/models/barcode_rule.py:0
 msgid ""
 "There is a syntax error in the barcode pattern %(pattern)s: empty braces."
-msgstr ""
+msgstr "%(pattern)s зураасан кодын хэвд синтаксийн алдаа байна: хоосон хаалт."
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_rule__encoding
@@ -364,7 +380,7 @@ msgstr "Барааны нэр төрөл"
 #. odoo-javascript
 #: code:addons/barcodes/static/src/barcode_handlers.js:0
 msgid "Unknown barcode command"
-msgstr ""
+msgstr "Үл мэдэгдэх зураасан кодын команд"
 
 #. module: barcodes
 #: model:ir.model.fields,help:barcodes.field_barcode_rule__sequence
@@ -383,4 +399,4 @@ msgstr "Сүүлд уншуулсан зураасан кодын утга."
 #: code:addons/barcodes/models/barcode_nomenclature.py:0
 msgid ""
 "You cannot delete '%(name)s' because it's the default barcode nomenclature."
-msgstr ""
+msgstr "'%(name)s' нь үндсэн зураасан кодын дүрэм тул устгах боломжгүй."
