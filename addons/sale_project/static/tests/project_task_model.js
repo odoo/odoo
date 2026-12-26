@@ -1,6 +1,12 @@
 import { fields, models } from "@web/../tests/web_test_helpers";
 import { projectModels } from "@project/../tests/project_models";
 
+export class ProjectProject extends projectModels.ProjectProject {
+    _name = "project.project";
+
+    allow_billable = fields.Boolean({ string: "Billable" });
+}
+
 export class ProjectTask extends projectModels.ProjectTask {
     _name = "project.task";
 
