@@ -32,6 +32,9 @@ class GoogleEventSync(models.AbstractModel):
     active = fields.Boolean(default=True)
 
     def write(self, vals):
+        if self.env.context.get('google_calendar_from_sync'):
+            return super().write(vals)
+
         google_service = GoogleCalendarService(self.env['google.service'])
         synced_fields = self._get_google_synced_fields()
         if 'need_sync' not in vals and vals.keys() & synced_fields and not self.env.user.google_synchronization_stopped:
@@ -218,8 +221,9 @@ class GoogleEventSync(models.AbstractModel):
             dict(self._odoo_values(e, calendar, default_reminders), need_sync=False)
             for e in new
         ]
-        new_odoo = self.with_context(dont_notify=True, skip_contact_description=True, no_mail_to_attendees=True)._create_from_google(new, calendar,
-                                                                                                          odoo_values)
+        new_odoo = self.with_context(
+            dont_notify=True, skip_contact_description=True, no_mail_to_attendees=True, google_calendar_from_sync=True,
+        )._create_from_google(new, calendar, odoo_values)
         cancelled = existing.cancelled()
         cancelled_odoo = self.browse(cancelled.odoo_ids(self.env))
 
@@ -251,10 +255,12 @@ class GoogleEventSync(models.AbstractModel):
             # Migration from 13.4 does not fill write_date. Therefore, we force the update from Google.
             if not odoo_record_write_date or updated >= odoo_record_write_date.replace(tzinfo=datetime.UTC):
                 vals = dict(self._odoo_values(gevent, calendar, default_reminders), need_sync=False)
-                odoo_record.with_context(dont_notify=True, no_mail_to_attendees=True)._write_from_google(gevent, vals, calendar)
+                odoo_record.with_context(
+                    dont_notify=True, no_mail_to_attendees=True, google_calendar_from_sync=True,
+                )._write_from_google(gevent, vals, calendar)
                 synced_records |= odoo_record
 
-        return synced_records
+        return synced_records.with_env(self.env)
 
     def _pre_process_google_events(self, events):
         """ Overridable method for pre-processing google events before sync. """
