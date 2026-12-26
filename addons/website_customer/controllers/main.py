@@ -81,8 +81,10 @@ class WebsiteCustomer(GoogleMap):
             domain += [('website_tag_ids', 'in', tag_id)]
 
         # group by industry, based on customers found with the search(domain)
+        # and the country
+        country_domain = [('country_id', '=', country.id)] if country else []
         industry_groups = Partner.sudo()._read_group(
-            domain, ["industry_id"], ["__count"], order="industry_id")
+            domain + country_domain, ["industry_id"], ["__count"], order="industry_id")
 
         if industry:
             domain.append(('industry_id', '=', industry.id))
@@ -151,6 +153,7 @@ class WebsiteCustomer(GoogleMap):
             'current_industry_id': industry.id if industry else 0,
             'current_industry': industry or False,
             'partners': partners,
+            'partner_count': partner_count,
             'pager': pager,
             'post': post,
             'search_path': "?%s" % werkzeug.urls.url_encode(post),

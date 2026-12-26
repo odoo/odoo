@@ -946,6 +946,57 @@ class WebsiteSearchableMixin(models.AbstractModel):
         return Domain(field, "ilike", search_term)
 
     @api.model
+    def _search_get_available_tags_by_category(self, domains, tag_domains, categories, search_tags, pinned_category_id):
+        """ Return the selected tags to keep and, by category id, the tags to
+        offer. Tags of a same category are OR-ed, categories are AND-ed:
+        a category offers the tags of the records matching the other categories.
+        The records of each tag are read at once, the selections are applied
+        in Python.
+
+        :param list domains: domains of the records, including ``tag_domains``
+        :param dict tag_domains: domain of the selected tags, by category id
+        :param categories: categories whose ``tag_ids`` to offer
+        :param search_tags: selected tags
+        :param str pinned_category_id: id of the clicked category, kept as is
+        :return: the selected tags to keep, and the tags to offer by category id
+        """
+        domain = Domain.AND(domain for domain in domains if domain not in tag_domains.values())
+        record_ids_by_tag = {
+            tag: set(record_ids)
+            for tag, record_ids in self._read_group(domain, ['tag_ids'], ['id:array_agg'])
+            if tag
+        }
+        # Records matching each category's selection (OR inside a category).
+        record_ids_by_category = {
+            category: set().union(*(record_ids_by_tag.get(tag, ()) for tag in tags))
+            for category, tags in search_tags.grouped(categories._fields['tag_ids'].inverse_name).items()
+        }
+        available_tags_by_category = {}
+        for category in categories:
+            # Get tags reachable when this category's selection changes (AND
+            # of the other categories).
+            other_record_ids = [ids for other, ids in record_ids_by_category.items() if other != category]
+            record_ids = set.intersection(*other_record_ids) if other_record_ids else None
+            reachable_tags = search_tags.browse(
+                tag.id for tag, ids in record_ids_by_tag.items()
+                if record_ids is None or not ids.isdisjoint(record_ids)
+            )
+
+            # Keep selected tags if they lead to records or the category is
+            # pinned.
+            category_search_tags = search_tags & category.tag_ids
+            if str(category.id) != pinned_category_id and category_search_tags & reachable_tags:
+                search_tags -= category_search_tags - reachable_tags
+
+            # Offer colored tags that lead to records or are already selected.
+            available_tags_by_category[category.id] = category.tag_ids.filtered(
+                lambda tag: tag.color and (
+                    tag in reachable_tags or tag in search_tags
+                ),
+            )
+        return search_tags, available_tags_by_category
+
+    @api.model
     def _search_get_detail(self, website, order, options):
         """
         Returns indications on how to perform the searches

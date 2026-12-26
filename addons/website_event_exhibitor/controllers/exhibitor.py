@@ -53,6 +53,7 @@ class ExhibitorController(WebsiteEventController):
                 search_domain,
                 ['|', ('name', 'ilike', searches['search']), ('website_description', 'ilike', searches['search'])]
             ])
+        sponsors_searched_sudo = request.env['event.sponsor'].sudo().search(search_domain)
 
         # search on countries
         search_countries = self._get_search_countries(searches['countries'])
@@ -78,6 +79,23 @@ class ExhibitorController(WebsiteEventController):
         sponsors_all = request.env['event.sponsor'].sudo().search(search_domain_base)
         sponsor_types = sponsors_all.mapped('sponsor_type_id')
         sponsor_countries = sponsors_all.mapped('partner_id.country_id').sorted('name')
+
+        reachable_countries = sponsors_searched_sudo.filtered(
+            lambda sponsor: not search_sponsorships or sponsor.sponsor_type_id in search_sponsorships,
+        ).partner_id.country_id
+        reachable_sponsorships = sponsors_searched_sudo.filtered(
+            lambda sponsor: not search_countries or sponsor.partner_id.country_id in search_countries,
+        ).sponsor_type_id
+
+        pinned_section_id = searches.pop('pinned_section_id', '')
+        if pinned_section_id != 'countries':
+            search_countries = (search_countries & reachable_countries) or search_countries
+        if pinned_section_id != 'sponsorships':
+            search_sponsorships = (search_sponsorships & reachable_sponsorships) or search_sponsorships
+
+        available_sponsor_countries = sponsor_countries & (reachable_countries | search_countries)
+        available_sponsor_types = sponsor_types & (reachable_sponsorships | search_sponsorships)
+
         # organize sponsors into categories to help display
         sponsor_categories_dict = OrderedDict()
         sponsor_categories = []
@@ -115,6 +133,8 @@ class ExhibitorController(WebsiteEventController):
             'search_sponsorships': search_sponsorships,
             'sponsor_types': sponsor_types,
             'sponsor_countries': sponsor_countries,
+            'available_sponsor_types': available_sponsor_types,
+            'available_sponsor_countries': available_sponsor_countries,
             # environment
             'hostname': request.httprequest.host.split(':')[0],
             'is_event_user': is_event_user,

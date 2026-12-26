@@ -591,6 +591,7 @@ class EventEvent(models.Model):
         if event_type != 'all':
             domain.append([("event_type_id", "=", int(event_type))])
         search_tags = self.env['event.tag']
+        tag_domains = {}
         if tags:
             try:
                 tag_ids = list(filter(None, [self.env['ir.http']._unslug(tag)[1] for tag in tags.split(',')])) or literal_eval(tags)
@@ -604,8 +605,9 @@ class EventEvent(models.Model):
             # Doing it this way allows to only get events who are tagged "age: 10-12" AND "activity: football".
             # Add another tag "age: 12-15" to the search and it would fetch the ones who are tagged:
             # ("age: 10-12" OR "age: 12-15") AND "activity: football
-            for tags in search_tags.grouped('category_id').values():
-                domain.append([('tag_ids', 'in', tags.ids)])
+            for category, category_tags in search_tags.grouped('category_id').items():
+                tag_domains[category.id] = [('tag_ids', 'in', category_tags.ids)]
+            domain.extend(tag_domains.values())
 
         no_country_domain = domain.copy()
         include_online_events = (
@@ -661,6 +663,7 @@ class EventEvent(models.Model):
             'search_tags': search_tags,
             'no_date_domain': no_date_domain,
             'no_country_domain': no_country_domain,
+            'tag_domains': tag_domains,
             'group_name': self.env._("Events"),
             'sequence': 40,
         }

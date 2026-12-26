@@ -3026,13 +3026,20 @@ ul.o_checklist > li.o_checked::after {
 }
 
 /* Offcanvas menu for in page filters (e.g. product list) */
-.o_website_offcanvas .accordion-button {
+:is(.o_website_offcanvas, .o_website_filters_offcanvas) .accordion-button {
     /* Since this nav is visible on mobile only, remove all visual
        effects related to keyboard/mouse navigation. */
     &, &:focus, &:hover {
         box-shadow: none;
         z-index: 0;
     }
+}
+
+/* Keep the filters panel and its backdrop fixed so they overlay the page
+   instead of taking up space. */
+.o_website_filters_offcanvas.offcanvas,
+.o_website_filters_offcanvas ~ .offcanvas-backdrop {
+    position: fixed;
 }
 
 /* Notification */
