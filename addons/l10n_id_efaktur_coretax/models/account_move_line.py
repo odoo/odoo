@@ -42,6 +42,17 @@ class AccountMoveLine(models.Model):
         regular_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id in regular_tax_groups)
         ppn_tax = self.tax_ids.filtered(lambda tax: tax.tax_group_id in ppn_tax_groups)
 
+        # Withholding (negative), fixed and STLG taxes are not part of the VAT rate
+        vat_tax = (ppn_tax - stlg_tax).filtered(lambda tax: tax.amount_type == 'percent' and tax.amount > 0)
+        # Regular taxes of 11% are reported as 12% on 11/12 of the base, other rates as they are on the full base.
+        # With several taxes the VAT one is unknown: before l10n_id 1.3, STLG was in the luxury group.
+        is_custom_rate = len(vat_tax) == 1 and vat_tax.amount != 12 and not (regular_tax and vat_tax.amount == 11)
+        if is_custom_rate:
+            # Written without decimals when possible, like the standard 12
+            vat_rate = int(vat_tax.amount) if vat_tax.amount.is_integer() else vat_tax.amount
+        else:
+            vat_rate = 12 if ppn_tax else 0.0
+
         # "Price" is unit price calculation excluding tax and discount
         # "TotalDiscount" is total of "Price" * quantity * discount
         tax_res = self.tax_ids.compute_all(self.price_unit, quantity=1, currency=self.currency_id, product=self.product_id, partner=self.partner_id, is_refund=self.is_refund)
@@ -55,11 +66,11 @@ class AccountMoveLine(models.Model):
             "Qty": self.quantity,
             "TotalDiscount": idr.round(self.discount * tax_res['total_excluded'] * self.quantity / 100),
             "TaxBase": idr.round(self.price_subtotal),  # DPP
-            "VATRate": 12 if ppn_tax else 0.0,
+            "VATRate": vat_rate,
             "STLGRate": stlg_tax.amount if stlg_tax else 0.0,
         }
         if ppn_tax:
-            if self.move_id.l10n_id_kode_transaksi == "01" or (not regular_tax and not zero_tax):
+            if self.move_id.l10n_id_kode_transaksi == "01" or is_custom_rate or (not regular_tax and not zero_tax):
                 line_val['OtherTaxBase'] = line_val['TaxBase']
             else:
                 line_val['OtherTaxBase'] = idr.round(self.price_subtotal * 11 / 12)

@@ -893,3 +893,18 @@ class TestEfakturCoretax(AccountTestInvoicingCommon):
             '''
         )
         self.assertXmlTreeEqual(result_tree, expected_tree)
+
+    def test_efaktur_xml_custom_vat_rate(self):
+        """ Test that a PPN tax with a custom rate is exported with that rate on the full base, and that STLG
+        is not added to the rate when it is still in the luxury group (l10n_id < 1.3) """
+        self.stlg_tax.tax_group_id = self.luxury_tax.tax_group_id
+        for taxes, expected in (
+            (self.percent_tax(5, tax_group_id=self.non_luxury_tax.tax_group_id.id), ['10000.00', '5', '500.00']),
+            (self.percent_tax(5, tax_group_id=self.luxury_tax.tax_group_id.id), ['10000.00', '5', '500.00']),
+            (self.luxury_tax + self.stlg_tax, ['10000.00', '12', '1200.00']),
+        ):
+            with self.subTest(taxes=taxes.mapped('name')):
+                invoice = self._create_invoice_one_line(price_unit=10000, product_id=self.product_a, tax_ids=taxes, post=True)
+                invoice.download_efaktur()
+                result_tree = etree.fromstring(invoice.l10n_id_coretax_document._generate_efaktur_invoice())
+                self.assertEqual([result_tree.findtext(f'.//{tag}') for tag in ('OtherTaxBase', 'VATRate', 'VAT')], expected)
