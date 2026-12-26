@@ -347,6 +347,7 @@ class PosConfig(models.Model):
         record['_has_cash_delete_perm'] = self.env.user._has_cash_delete_permission()
         record["_unit_uom_id"] = self.env.ref('uom.product_uom_unit').id
         record['_limited_partner_count'] = config._get_limited_partner_count()
+        record['_item_count_excluded_product_ids'] = config._get_item_count_excluded_products().ids
 
         session = config.current_session_id
         last_opening = config._get_opening_balance() if session else 0.0
@@ -1140,6 +1141,9 @@ class PosConfig(models.Model):
         default_fee = self.env.ref('point_of_sale.product_product_service_fee', raise_if_not_found=False) or self.env['product.product']
         fee_products = self.env['pos.preset'].search([('service_fee', '=', True)]).mapped('service_fee_product_id')
         return default_tip | default_fee | fee_products
+
+    def _get_item_count_excluded_products(self):
+        return self._get_special_products() | self.tip_product_id
 
     def update_customer_display(self, order, identifier):
         self.ensure_one()
