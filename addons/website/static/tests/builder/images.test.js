@@ -20,7 +20,7 @@ import {
     setupWebsiteBuilderOeId,
 } from "./website_helpers";
 import { dummyBase64Img } from "@html_builder/../tests/helpers";
-import { onRpcImg, testGifImg, testImg, testSvgImg } from "./image_test_helpers";
+import { onRpcImg, testGifImg, testImg, testImgSrc, testSvgImg } from "./image_test_helpers";
 import { expectElementCount } from "@html_editor/../tests/_helpers/ui_expectations";
 
 defineWebsiteModels();
@@ -86,6 +86,34 @@ test("Do not save modified attachment for unprocessed images", async () => {
     await waitSidebarUpdated();
     await waitForNone(".o_select_media_dialog");
     expect(":iframe img").not.toHaveClass("o_modified_image_to_save");
+});
+
+test("Keep the original image if the one resized by the media dialog is heavier", async () => {
+    onRpc("ir.attachment", "search_read", () => [
+        {
+            id: 1,
+            name: "text_image",
+            mimetype: "image/webp",
+            image_src: testImgSrc,
+            access_token: false,
+            public: true,
+        },
+    ]);
+    // In a container, the suggested width is 690px. Resizing the image to that
+    // width makes it heavier.
+    const { waitSidebarUpdated } = await setupWebsiteBuilder(
+        `<div class="container"><img class=a_nice_img src='${dummyBase64Img}'></div>`
+    );
+    await dblclick(":iframe img.a_nice_img");
+    await animationFrame();
+    await contains(".o_select_media_dialog .o_button_area[aria-label='text_image']").click();
+    await waitSidebarUpdated();
+    await waitForNone(".o_select_media_dialog");
+
+    expect(":iframe img").toHaveAttribute("src", testImgSrc);
+    expect(":iframe img").not.toHaveClass("o_modified_image_to_save");
+    expect(":iframe img").not.toHaveAttribute("data-resize-width");
+    expect(":iframe img").not.toHaveAttribute("data-format-mimetype");
 });
 
 test("simple click on Image", async () => {
@@ -293,6 +321,33 @@ describe("Image format/optimize", () => {
         expect(img.src.startsWith("data:image/webp;base64,")).toBe(true);
         await waitFor("[data-label='Format']");
         expect(queryFirst("[data-label='Format'] .dropdown").textContent).toMatch(/512px/);
+    });
+    test("Should convert an image to another format even if it makes it heavier", async () => {
+        const originalSrc = "/web/static/img/logo2.png";
+        onRpcImg(originalSrc);
+        const { waitSidebarUpdated } = await setupWebsiteBuilder(`
+        <div class="test-options-target">
+            <img src='${originalSrc}'
+                data-attachment-id="1" data-original-id="1"
+                data-original-src="${originalSrc}"
+                data-mimetype-before-conversion="image/png"
+                >
+        </div>
+    `);
+        await contains(":iframe .test-options-target img").click();
+        await waitSidebarUpdated();
+        await contains("[data-label='Format'] .dropdown").click();
+        await waitFor('[data-action-id="setImageFormat"]');
+        // Converting the image to webp at the same width makes it heavier.
+        queryAll(`[data-action-id="setImageFormat"]`)
+            .find((el) => el.textContent.includes("300px") && el.textContent.includes("webp"))
+            .click();
+        await waitSidebarUpdated();
+
+        expect(":iframe .test-options-target img").toHaveAttribute(
+            "src",
+            /^data:image\/webp;base64,/
+        );
     });
     test("should set the quality of an image to 50", async () => {
         const { getEditor, waitSidebarUpdated } = await setupWebsiteBuilder(`
