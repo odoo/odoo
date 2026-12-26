@@ -1693,7 +1693,7 @@ class HrLeave(models.Model):
                     )._get_allocation_info(employees_with_excess, date_from)
             for employee in leaves.employee_id:
                 allocation_info = allocation_info_by_employee[employee]
-                if not allocation_info['max_leaves']:
+                if not allocation_info['has_allocation']:
                     allocation_errors.append((employee, work_entry_type, NO_ALLOCATION_ERROR))
                 if work_entry_type.allows_negative:
                     if allocation_info['virtual_remaining_leaves'] < -work_entry_type.max_allowed_negative:
@@ -3128,7 +3128,7 @@ class HrLeave(models.Model):
             work_entry_type = leave.work_entry_type_id
             date = leave.date_from.date()
             allocation_info = work_entry_type._get_allocation_info(leave.employee_id, date)[leave.employee_id]
-            if not allocation_info['max_leaves']:
+            if not allocation_info['has_allocation']:
                 leave._force_cancel(reason, 'mail.mt_note')
                 continue
             total_virtual_excess = allocation_info['total_virtual_excess']
