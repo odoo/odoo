@@ -80,7 +80,7 @@
             form descriptions as the behavior is kinda weird (but it mainly does
             not make sense to try and change it over there anyway).
         -->
-        <span t-if="default_description" class="s_website_form_field_description small form-text text-muted" contenteditable="true" t-att-data-description-mark="descriptionRequiredMark">
+        <span t-if="default_description" class="s_website_form_field_description o_not_translate_inline small form-text text-muted" t-att-data-description-mark="descriptionRequiredMark">
             <t t-call="{{default_description}}"/>
         </span>
     </t>
