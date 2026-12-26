@@ -67,6 +67,7 @@ else:
 
 safe_attrs = defs.safe_attrs | frozenset(
     ['style',
+     'src.translate',
      'data-o-mail-quote', 'data-o-mail-quote-node',  # quote detection
      'data-o-mail-full-composer',  # body composed with the full composer
      'data-oe-model', 'data-oe-id', 'data-oe-field', 'data-oe-type', 'data-oe-expression', 'data-oe-translation-source-sha', 'data-oe-nodeid',
@@ -88,7 +89,7 @@ safe_attrs = defs.safe_attrs | frozenset(
 
 unsafe_attrs = ('data-tooltip-template', 'data-tooltip-info')
 
-defs.link_attrs |= {'xlink:href'}
+defs.link_attrs |= {'xlink:href', 'src.translate'}
 
 SANITIZE_TAGS = {
     # allow new semantic HTML5 tags
