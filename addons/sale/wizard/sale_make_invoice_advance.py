@@ -40,7 +40,7 @@ class SaleAdvancePaymentInv(models.TransientModel):
     )
     percentage = fields.Float(compute="_compute_percentage", readonly=False, store=True)
     currency_id = fields.Many2one(
-        comodel_name="res.currency", compute="_compute_currency_id", store=True
+        comodel_name="res.currency", compute="_compute_currency_id", store=True, precompute=True,
     )
     company_id = fields.Many2one(
         comodel_name="res.company", compute="_compute_company_id", store=True
