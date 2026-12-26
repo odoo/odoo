@@ -101,7 +101,9 @@
                                     <field name="value_answer_id"
                                         invisible="question_type != 'simple_choice'"
                                         domain="[('question_id', '=', question_id)]" options="{'no_create': True}"/>
-                                    <field name="value_text_box" invisible="question_type == 'simple_choice'" />
+                                    <field name="value_text_box" invisible="question_type in ('simple_choice', 'date', 'datetime')" />
+                                    <field name="value_date" invisible="question_type != 'date'"/>
+                                    <field name="value_datetime" invisible="question_type != 'datetime'"/>
                                 </list>
                                 <kanban class="o_kanban_mobile" create="false" delete="false">
                                     <field name="event_id"/>
@@ -113,7 +115,9 @@
                                                 invisible="question_type != 'simple_choice'"
                                                 domain="[('question_id', '=', question_id)]" options="{'no_create': True}"/>
                                             <field name="value_text_box"
-                                                invisible="question_type == 'simple_choice'"/>
+                                                invisible="question_type in ('simple_choice', 'date', 'datetime')"/>
+                                            <field name="value_date" invisible="question_type != 'date'"/>
+                                            <field name="value_datetime" invisible="question_type != 'datetime'"/>
                                         </t>
                                     </templates>
                                 </kanban>

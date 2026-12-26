@@ -45,7 +45,7 @@
                                 type="object"
                                 class="oe_stat_button"
                                 icon="show_chart"
-                                invisible="question_type not in ['simple_choice', 'text_box']">
+                                invisible="question_type not in ['simple_choice', 'text_box', 'date', 'datetime']">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">
                                     Attendee answers
@@ -111,7 +111,7 @@
                         class="p-0"
                         icon="bar_chart"
                         string="Stats"
-                        invisible="question_type not in ['simple_choice', 'text_box']"/>
+                        invisible="question_type not in ['simple_choice', 'text_box', 'date', 'datetime']"/>
             </list>
         </field>
     </record>
