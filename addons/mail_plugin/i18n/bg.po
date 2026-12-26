@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"POT-Creation-Date: 2026-12-24 17:36+0000\n"
 "PO-Revision-Date: 2026-08-07 22:56+0000\n"
 "Last-Translator: Rosen Vladimirov <vladimirov.rosen@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.odoo.com/projects/odoo-19/"
@@ -367,6 +367,15 @@ msgid "ID"
 msgstr "Номер (ID)"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -378,6 +387,13 @@ msgstr "Предмет на дейност"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "Невалиден URL"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -462,7 +478,8 @@ msgstr "Няма компания, свързана с този контакт."
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "No company linked to this contact could be enriched"
-msgstr "Няма компания, свързана с този контакт, която да може да бъде обогатена"
+msgstr ""
+"Няма компания, свързана с този контакт, която да може да бъде обогатена"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -525,6 +542,14 @@ msgstr "Токен за достъп до Odoo"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Odoo Server URL"
 msgstr "URL адрес на Odoo сървъра"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
 
 #. module: mail_plugin
 #: model:ir.model.constraint,message:mail_plugin.constraint_res_partner_iap_unique_partner_id
@@ -694,6 +719,12 @@ msgid ""
 msgstr ""
 "Това е вашият адрес за известия. Потърсете контакта ръчно, за да свържете "
 "този имейл със запис."
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-python

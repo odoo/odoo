@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
+"POT-Creation-Date: 2026-12-24 17:36+0000\n"
 "PO-Revision-Date: 2026-08-05 01:24+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://translate.odoo.com/projects/odoo-19/mail_plugin/"
@@ -31,8 +31,8 @@ msgstr "ພະນັກງານ %s ຄົນ"
 msgid ""
 "Access Error: Only Internal Users can link their inboxes to this database."
 msgstr ""
-"ຂໍ້ຜິດພາດໃນການເຂົ້າເຖິງ: ສະເພາະຜູ້ໃຊ້ພາຍໃນເທົ່ານັ້ນທີ່ສາມາດເຊື່ອມຕໍ່ກ່ອງຈົດໝາຍຂອງພວກເຂົາເຂົ້າກັບຖານຂໍ້ມູນ"
-"ນີ້ໄດ້."
+"ຂໍ້ຜິດພາດໃນການເຂົ້າເຖິງ: "
+"ສະເພາະຜູ້ໃຊ້ພາຍໃນເທົ່ານັ້ນທີ່ສາມາດເຊື່ອມຕໍ່ກ່ອງຈົດໝາຍຂອງພວກເຂົາເຂົ້າກັບຖານຂໍ້ມູນນີ້ໄດ້."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -176,8 +176,7 @@ msgstr "ພົບຜູ້ຕິດຕໍ່ (%(count)s)"
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "Could not autocomplete the company. Internal error. Try again later..."
-msgstr ""
-"ບໍ່ສາມາດຕື່ມຂໍ້ມູນບໍລິສັດແບບອັດຕະໂນມັດໄດ້. ຂໍ້ຜິດພາດພາຍໃນ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ..."
+msgstr "ບໍ່ສາມາດຕື່ມຂໍ້ມູນບໍລິສັດແບບອັດຕະໂນມັດໄດ້. ຂໍ້ຜິດພາດພາຍໃນ. ກະລຸນາລອງໃໝ່ໃນພາຍຫຼັງ..."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -360,6 +359,15 @@ msgid "ID"
 msgstr "ໄອດີ (ID)"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"If you host this plugin yourself, an administrator can allow it by adding "
+"this URL, on its own line, to the system parameter (Settings > Technical > "
+"System Parameters, in developer mode):"
+msgstr ""
+
+#. module: mail_plugin
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
@@ -371,6 +379,13 @@ msgstr "ອຸດສາຫະກຳ"
 #: code:addons/mail_plugin/static/src/to_translate/translations_gmail.xml:0
 msgid "Invalid URL"
 msgstr "URL ບໍ່ຖືກຕ້ອງ"
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"It wants to receive the access code on a page that Odoo doesn't publish:"
+msgstr ""
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -461,8 +476,7 @@ msgstr "ບໍ່ມີບໍລິສັດທີ່ເຊື່ອມໂຍງ
 #. odoo-javascript
 #: code:addons/mail_plugin/static/src/to_translate/translations_outlook.xml:0
 msgid "No company linked to this contact could be enriched or found in Odoo"
-msgstr ""
-"ບໍ່ພົບ ຫຼື ບໍ່ມີບໍລິສັດທີ່ເຊື່ອມໂຍງກັບຜູ້ຕິດຕໍ່ນີ້ທີ່ສາມາດເພີ່ມຂໍ້ມູນໄດ້ໃນ Odoo"
+msgstr "ບໍ່ພົບ ຫຼື ບໍ່ມີບໍລິສັດທີ່ເຊື່ອມໂຍງກັບຜູ້ຕິດຕໍ່ນີ້ທີ່ສາມາດເພີ່ມຂໍ້ມູນໄດ້ໃນ Odoo"
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -519,6 +533,14 @@ msgid "Odoo Server URL"
 msgstr "URL ຂອງເຊີບເວີ Odoo"
 
 #. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid ""
+"Only add a URL you trust: that plugin can then access the database as any "
+"user who allows it."
+msgstr ""
+
+#. module: mail_plugin
 #: model:ir.model.constraint,message:mail_plugin.constraint_res_partner_iap_unique_partner_id
 msgid "Only one partner IAP is allowed for one partner"
 msgstr "ອະນຸຍາດໃຫ້ມີຄູ່ຄ້າ IAP ພຽງໜຶ່ງລາຍຕໍ່ໜຶ່ງຄູ່ຄ້າເທົ່ານັ້ນ"
@@ -529,8 +551,7 @@ msgstr "ອະນຸຍາດໃຫ້ມີຄູ່ຄ້າ IAP ພຽງໜ�
 msgid ""
 "Oops, looks like you have exhausted your free enrichment requests. Please "
 "log in to try again."
-msgstr ""
-"ອຸບສ! ເບິ່ງຄືວ່າທ່ານໄດ້ໃຊ້ໂຄຕ້າການຂໍເພີ່ມຂໍ້ມູນຟຣີໝົດແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອລອງໃໝ່."
+msgstr "ອຸບສ! ເບິ່ງຄືວ່າທ່ານໄດ້ໃຊ້ໂຄຕ້າການຂໍເພີ່ມຂໍ້ມູນຟຣີໝົດແລ້ວ. ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອລອງໃໝ່."
 
 #. module: mail_plugin
 #. odoo-javascript
@@ -682,8 +703,13 @@ msgstr "ຜູ້ຕິດຕໍ່ນີ້ບໍ່ມີທີ່ຢູ່ອ
 msgid ""
 "This is your notification address. Search the Contact manually to link this "
 "email to a record."
+msgstr "ນີ້ແມ່ນທີ່ຢູ່ສຳລັບການແຈ້ງເຕືອນຂອງທ່ານ. ຄົ້ນຫາຜູ້ຕິດຕໍ່ດ້ວຍຕົນເອງເພື່ອເຊື່ອມຕໍ່ອີເມລນີ້ເຂົ້າກັບຂໍ້ມູນບັນທຶກ."
+
+#. module: mail_plugin
+#. odoo-python
+#: code:addons/mail_plugin/controllers/authenticate.py:0
+msgid "This mail plugin isn't allowed to connect to this database."
 msgstr ""
-"ນີ້ແມ່ນທີ່ຢູ່ສຳລັບການແຈ້ງເຕືອນຂອງທ່ານ. ຄົ້ນຫາຜູ້ຕິດຕໍ່ດ້ວຍຕົນເອງເພື່ອເຊື່ອມຕໍ່ອີເມລນີ້ເຂົ້າກັບຂໍ້ມູນບັນທຶກ."
 
 #. module: mail_plugin
 #. odoo-python
@@ -698,8 +724,8 @@ msgid ""
 "Warning: Attachments could not be logged in Odoo because their total size "
 "exceeded the allowed maximum."
 msgstr ""
-"ຄຳເຕືອນ: ບໍ່ສາມາດບັນທຶກໄຟລ໌ຄັດຕິດໃນ Odoo ໄດ້ ເນື່ອງຈາກຂະໜາດລວມຂອງພວກມັນເກີນກຳນົດສູງສຸດທີ່ອະນຸຍາ"
-"ດ."
+"ຄຳເຕືອນ: ບໍ່ສາມາດບັນທຶກໄຟລ໌ຄັດຕິດໃນ Odoo ໄດ້ "
+"ເນື່ອງຈາກຂະໜາດລວມຂອງພວກມັນເກີນກຳນົດສູງສຸດທີ່ອະນຸຍາດ."
 
 #. module: mail_plugin
 #. odoo-javascript
