@@ -18,6 +18,49 @@
     background-color: var(--o-webclient-background-color);
 }
 
+.o_timeoff_banner_cards {
+    display: flex;
+    flex-direction: row;
+    gap: var(--o-bs-spacer-2);
+    padding: var(--o-bs-spacer-2);
+    overflow-x: auto;
+}
+
+@media screen and (min-width: 768px), print and (min-width: 188mm) {
+    .o_timeoff_dashboard {
+        margin-bottom: var(--o-bs-spacer-2);
+        padding-inline: var(--o-bs-spacer-3);
+    }
+
+    .o_timeoff_banner_cards {
+        padding: 0;
+    }
+}
+
+.o_timeoff_side_panel_banner {
+    .o_timeoff_dashboard {
+        position: static;
+        margin: 0;
+        padding: 0;
+        background-color: transparent;
+    }
+
+    .o_timeoff_banner_cards {
+        flex-direction: column;
+        gap: var(--o-bs-spacer-3);
+        padding: 0;
+        overflow: visible;
+    }
+
+    .o_timeoff_card_inner {
+        width: 100%;
+    }
+}
+
+.o_content:has(.o_timeoff_side_panel_banner .o_view_banner) > .o_view_banner {
+    display: none;
+}
+
 .o_timeoff_dashboard_cards {
     display: flex;
     flex-direction: row;

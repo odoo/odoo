@@ -466,13 +466,12 @@
                                         <field name="number_of_days" readonly="1" nolabel="1"
                                                invisible="work_entry_type_request_unit == 'hour'"
                                                class="text-muted w-auto"/>
-                                        <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
+                                        <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">days</span>
+                                        <field name="max_leaves" invisible="1"/> <!-- drives invisible of the remaining balance of the time type -->
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
-                                            (<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
-                                            <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>)
-                                            <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
-                                            <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
+                                            <span class="d-flex">(<field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/></span>
+                                            <span class="text-nowrap" invisible="work_entry_type_request_unit != 'hour'"><span>hours left</span>)</span>
+                                            <span class="text-nowrap" invisible="work_entry_type_request_unit == 'hour'"><span>days left</span>)</span>
                                         </div>
                                     </div>
                                     <div class="mt-1" invisible="work_entry_type_request_unit != 'half_day' or last_several_days">
@@ -488,10 +487,8 @@
                                         />
                                         <div class="text-muted d-flex gap-1 me-1" invisible="not max_leaves">
                                             <field name="virtual_remaining_leaves" widget="float" class="w-auto" digits="[3,2]"/>
-                                            <span class="text-nowrap">remaining out of</span>
-                                            <field name="max_leaves" widget="float" class="w-auto" digits="[3,2]"/>
-                                            <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hour(s)</span>
-                                            <span class="text-muted text-nowrap" invisible="work_entry_type_request_unit == 'hour'">day(s)</span>
+                                            <span class="text-nowrap" invisible="work_entry_type_request_unit != 'hour'">hours left</span>
+                                            <span class="text-nowrap" invisible="work_entry_type_request_unit == 'hour'">days left</span>
                                         </div>
                                     </div>
                                     <div invisible="not allocation_display_warning">
@@ -667,8 +664,8 @@
         <field name="model">hr.leave</field>
         <field name="arch" type="xml">
             <banner data_method="get_time_off_banner_data">
-                <div class="o_timeoff_dashboard mb-md-2 px-md-3">
-                    <div class="d-flex flex-row gap-2 p-2 p-md-0 overflow-x-auto">
+                <div t-if="(data.allocation_data and data.allocation_data.length) or data.allocations_number" class="o_timeoff_dashboard">
+                    <div class="o_timeoff_banner_cards">
                         <t t-foreach="data.allocation_data" t-as="holiday" t-key="holiday[3]">
                             <widget name="time_off_card" class="flex-shrink-0" t-att-info="holiday" t-att-employee_id="data.employee_id"/>
                         </t>
