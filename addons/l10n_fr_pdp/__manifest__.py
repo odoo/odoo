@@ -5,6 +5,7 @@
     'description': """
         - Support for the mandatory electronic invoicing in France
         - Send and receive documents via the Odoo Approved Platform
+        - Add support to fill three fields used for BIS3 integration for Chorus Pro.
 """,
     'depends': [
         'l10n_fr_account',

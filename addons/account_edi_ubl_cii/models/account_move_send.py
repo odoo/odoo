@@ -62,13 +62,13 @@ class AccountMoveSend(models.AbstractModel):
                     self.env['account.edi.xml.ubl_bis3']._is_customer_behind_chorus_pro(partner)
                     for partner in peppol_format_moves.partner_id.commercial_partner_id
                 ):
-                chorus_pro = self.env['ir.module.module'].sudo().search([('name', '=', 'l10n_fr_facturx_chorus_pro')], limit=1)
-                if chorus_pro and chorus_pro.state != 'installed':
-                    alerts['account_edi_ubl_cii_chorus_pro_install'] = {
-                        'message': _("Please install the french Chorus pro module to have all the specific rules."),
+                pdp = self.env['ir.module.module'].sudo().search([('name', '=', 'l10n_fr_pdp')], limit=1)
+                if pdp and pdp.state != 'installed':
+                    alerts['account_edi_ubl_cii_pdp_install'] = {
+                        'message': _("Please install the french PDP module to have all the specific rules."),
                         'level': 'info',
-                        'action': chorus_pro._get_records_action(),
-                        'action_text': _("Install Chorus Pro"),
+                        'action': pdp._get_records_action(),
+                        'action_text': _("Install PDP"),
                     }
         return alerts
 
