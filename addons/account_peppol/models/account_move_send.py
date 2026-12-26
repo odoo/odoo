@@ -4,6 +4,7 @@ from base64 import b64encode
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 from odoo.tools import str2bool
 
 from odoo.addons.account.models.company import PEPPOL_DEFAULT_COUNTRIES, PEPPOL_LIST
@@ -28,6 +29,20 @@ class AccountMoveSend(models.AbstractModel):
         ):
             return 'peppol'
         return super()._get_default_sending_method(move)
+
+    @api.model
+    def _get_default_sending_settings(self, move, from_cron=False, **custom_settings):
+        # EXTENDS 'account' - an invoice that is only reported still has to reach the customer another way
+        if 'sending_methods' not in custom_settings and self._is_peppol_reported_by_default(move):
+            preferred_method = move.commercial_partner_id.with_company(move.company_id).invoice_sending_method
+            custom_settings['sending_methods'] = [preferred_method if preferred_method not in (False, 'peppol') else 'email', 'peppol']
+        return super()._get_default_sending_settings(move, from_cron=from_cron, **custom_settings)
+
+    @api.model
+    def _generate_and_send_invoices(self, moves, from_cron=False, allow_raising=True, allow_fallback_pdf=False, **custom_settings):
+        # EXTENDS 'account'
+        self._refresh_peppol_tax_reported_partners(moves)
+        return super()._generate_and_send_invoices(moves, from_cron=from_cron, allow_raising=allow_raising, allow_fallback_pdf=allow_fallback_pdf, **custom_settings)
 
     # -------------------------------------------------------------------------
     # ALERTS
@@ -141,6 +156,23 @@ class AccountMoveSend(models.AbstractModel):
     # -------------------------------------------------------------------------
     # SENDING METHODS
     # -------------------------------------------------------------------------
+
+    def _can_peppol_report(self, move):
+        return (
+            not move.peppol_is_sent
+            and move._is_peppol_tax_reported()
+            and move.company_id.account_peppol_proxy_state in self.env['account_edi_proxy_client.user']._get_can_send_domain()
+            and self._is_applicable_to_company('peppol', move.company_id)
+        )
+
+    def _is_peppol_reported_by_default(self, move):
+        return move._is_peppol_report_only() and self._can_peppol_report(move)
+
+    def _refresh_peppol_tax_reported_partners(self, moves):
+        """ The customer may have joined Peppol since the last check: the invoice must then be delivered, not only reported. """
+        for partner, company in moves.filtered(self._can_peppol_report).grouped(lambda m: (m.commercial_partner_id, m.company_id)):
+            if partner.with_company(company).peppol_verification_state != 'valid':
+                partner.button_account_peppol_check_partner_endpoint(company=company)
 
     def _get_peppol_document_params(self, partner, invoice, invoice_data):
         edi_user = invoice.company_id.account_peppol_edi_user
@@ -258,7 +290,15 @@ class AccountMoveSend(models.AbstractModel):
 
         moves_failed_file_generation.peppol_move_state = 'error'
 
-        return super()._hook_if_errors(moves_data, allow_raising=allow_raising)
+        res = super()._hook_if_errors(moves_data, allow_raising=allow_raising)
+
+        # The customer must still get an invoice that could not be reported.
+        if not_reported := {move: move_data for move, move_data in moves_data.items() if move_data.get('peppol_report_only')}:
+            for move_data in not_reported.values():
+                move_data.pop('ubl_cii_xml_attachment_values', None)  # not saved, to generate it again on the next try
+            self._link_invoice_documents({move: move_data for move, move_data in not_reported.items() if not move.invoice_pdf_report_id})
+            self._hook_if_success(not_reported)
+        return res
 
     def _call_web_service_after_invoice_pdf_render(self, invoices_data):
         # EXTENDS 'account'
@@ -270,6 +310,7 @@ class AccountMoveSend(models.AbstractModel):
         for invoice, invoice_data in invoices_data.items():
             partner = invoice.partner_id.commercial_partner_id.with_company(invoice.company_id)
             if 'peppol' in invoice_data['sending_methods']:
+                report_only = invoice_data['peppol_report_only'] = invoice._is_peppol_report_only()
                 network_name = invoice.company_id._get_einvoicing_network_name()
                 if not partner.peppol_eas or not partner.peppol_endpoint:
                     invoice.peppol_move_state = 'error'
@@ -280,11 +321,13 @@ class AccountMoveSend(models.AbstractModel):
                     continue
 
                 if (
-                    peppol_verification_state := self.env['res.partner']
+                    not report_only
+                    and (peppol_verification_state := self.env['res.partner']
                         .with_context(check_self_billing_support=invoice._is_exportable_as_self_invoice())
                         .with_company(invoice.company_id)
                         ._get_peppol_verification_state(partner.peppol_endpoint, partner.peppol_eas, invoice_data['invoice_edi_format'])
-                 ) != 'valid':
+                    ) != 'valid'
+                ):
                     invoice.peppol_move_state = 'error'
                     if peppol_verification_state == 'not_valid_format':
                         invoice_data['error'] = _(
@@ -295,17 +338,17 @@ class AccountMoveSend(models.AbstractModel):
                         invoice_data['error'] = _('Please verify partner configuration in partner settings.')
                     continue
 
-                if not self._is_applicable_to_move('peppol', invoice, **invoice_data):
+                if not report_only and not self._is_applicable_to_move('peppol', invoice, **invoice_data):
                     continue
 
                 edi_user, document = self._get_peppol_document_params(partner, invoice, invoice_data)
                 if not edi_user or not document:
                     continue
 
-                params = params_per_edi_user.setdefault(edi_user, {'documents': []})
+                params = params_per_edi_user.setdefault((edi_user, report_only), {'documents': []})
                 params['documents'].append(document)
 
-                invoices_data_peppol = invoices_data_peppol_per_edi_user.setdefault(edi_user, {})
+                invoices_data_peppol = invoices_data_peppol_per_edi_user.setdefault((edi_user, report_only), {})
                 invoices_data_peppol[invoice] = invoice_data
                 to_lock_peppol_invoices |= invoice
 
@@ -316,17 +359,25 @@ class AccountMoveSend(models.AbstractModel):
             _logger.error('Failed to lock invoices for Peppol sending')
             return
 
-        for edi_user, params in params_per_edi_user.items():
-            invoices_data_peppol = invoices_data_peppol_per_edi_user[edi_user]
-            self._send_peppol_documents(invoices_data_peppol, edi_user, params)
+        for (edi_user, report_only), params in params_per_edi_user.items():
+            invoices_data_peppol = invoices_data_peppol_per_edi_user[edi_user, report_only]
+            if not report_only:
+                self._send_peppol_documents(invoices_data_peppol, edi_user, params)
+                continue
+            try:
+                self._send_peppol_documents(invoices_data_peppol, edi_user, params, endpoint='1/send_tax_data_only')
+            except UserError as e:
+                for invoice, invoice_data in invoices_data_peppol.items():
+                    invoice.peppol_move_state = 'error'
+                    invoice_data['error'] = str(e)
 
         if self._can_commit():
             self._cr.commit()
 
-    def _send_peppol_documents(self, invoices_data_peppol, edi_user, params):
+    def _send_peppol_documents(self, invoices_data_peppol, edi_user, params, endpoint='1/send_document'):
         try:
             response = edi_user._call_peppol_proxy(
-                endpoint=edi_user._get_peppol_proxy_endpoint('1/send_document'),
+                endpoint=edi_user._get_peppol_proxy_endpoint(endpoint),
                 params=params,
             )
         except AccountEdiProxyError as e:
@@ -345,6 +396,10 @@ class AccountMoveSend(models.AbstractModel):
                 attachments_linked_message = self._get_peppol_attachments_linked_message(edi_user)
                 attachments_not_linked_message = _("Some attachments could not be sent with the XML:")
                 for message, (invoice, invoice_data) in zip(response['messages'], invoices_data_peppol.items()):
+                    if error := message.get('error'):
+                        invoice.peppol_move_state = 'error'
+                        invoice_data['error'] = error['message']
+                        continue
                     invoice.peppol_message_uuid = message['message_uuid']
                     invoice.peppol_move_state = 'processing'
                     attachments_linked, attachments_not_linked = self._get_ubl_available_attachments(
@@ -371,8 +426,16 @@ class AccountMoveSend(models.AbstractModel):
                         for attachment in attachments_linked
                     ] + base_attachments
 
+                    if invoice_data['peppol_report_only']:
+                        body_message = self.env._(
+                            "Sent to %(tax_authority)s only. The customer is not registered on %(network_name)s.",
+                            tax_authority=invoice.company_id._get_einvoicing_tax_authority_name(),
+                            network_name=invoice.company_id._get_einvoicing_network_name(),
+                        )
+                    else:
+                        body_message = attachments_linked_message
                     new_message = invoice.with_context(no_new_invoice=True, no_document=True).message_post(
-                        body=attachments_linked_message,
+                        body=body_message,
                         attachments=attachments_embedded
                     )
 
