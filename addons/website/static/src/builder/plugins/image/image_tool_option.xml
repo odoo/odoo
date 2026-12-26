@@ -5,4 +5,11 @@
             <attribute name="t-if" add="!this.env.getEditingElement().closest('.o_card_img_wrapper')" separator=" and "/>
         </xpath>
     </t>
+
+    <t t-inherit="website.TranslationBuilderOptions" t-inherit-mode="extension">
+        <xpath expr="//t[@id='translation_options']" position="after">
+            <translate_alt_option template="html_builder.image_alt_tag_option" selector="img" translateAttr="alt"/>
+            <translate_title_option template="html_builder.image_title_tag_option" selector="img" translateAttr="title"/>
+        </xpath>
+    </t>
 </templates>

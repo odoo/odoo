@@ -3,10 +3,13 @@ import { BaseOptionComponent } from "@html_builder/core/base_option_component";
 import { Plugin } from "@html_editor/plugin";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { InputPlaceholderOption } from "@website/builder/plugins/form/form_field_option";
+import { AriaLabelOption } from "@website/builder/plugins/options/aria_label_option";
 
 export class DonationOption extends BaseOptionComponent {
     static id = "donation_option";
     static template = "website_sale.DonationOption";
+    static components = { InputPlaceholderOption, AriaLabelOption };
 
     // TODO AGAU: remove when merging https://github.com/odoo-dev/odoo/pull/4240
     static cleanForSave(editingElement) {

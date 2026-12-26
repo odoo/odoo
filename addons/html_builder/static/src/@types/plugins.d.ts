@@ -1,7 +1,7 @@
 declare module "plugins" {
     import { anchor_allowed_selectors, anchor_excluded_selectors, AnchorPlugin } from "@html_builder/core/anchor/anchor_plugin";
     import { builder_components, BuilderComponentPlugin } from "@html_builder/core/builder_component_plugin";
-    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers } from "@html_builder/core/builder_options_plugin";
+    import { builder_header_middle_buttons, builder_options_render_context, BuilderOptionsPlugin, on_current_options_containers_changed_handlers, clone_disabled_reason_providers, container_title, elements_to_options_title_components, options_container_top_buttons_providers, has_overlay_options, should_keep_overlay_options_predicates, no_parent_containers, on_will_restore_containers_handlers, remove_disabled_reason_providers, auto_unfold_container_providers, builder_options_pre_processors } from "@html_builder/core/builder_options_plugin";
     import { BuilderOverlayPlugin } from "@html_builder/core/builder_overlay/builder_overlay_plugin";
     import { CachedModelPlugin } from "@html_builder/core/cached_model_plugin";
     import { ClonePlugin, on_cloned_handlers, on_will_clone_handlers } from "@html_builder/core/clone_plugin";
@@ -14,7 +14,7 @@ declare module "plugins" {
     import { is_node_empty_predicates, is_unremovable_selectors, on_removed_handlers, on_will_remove_handlers, RemovePlugin } from "@html_builder/core/remove_plugin";
     import { on_saved_handlers, on_will_save_handlers, dirty_trackers, on_ready_to_save_document_handlers, SavePlugin } from "@html_builder/core/save_plugin";
     import { submit_button_selectors } from "@html_builder/core/save_snippet_plugin";
-    import { after_setup_editor_overrides, on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
+    import { on_will_setup_editor_handlers, savable_selectors, SetupEditorPlugin } from "@html_builder/core/setup_editor_plugin";
     import { on_target_hidden_handlers, on_target_shown_handlers, VisibilityPlugin } from "@html_builder/core/visibility_plugin";
     import { VersionErrorPlugin } from "@html_builder/core/version_error_plugin";
     import { BlockTabPlugin } from "@html_builder/plugins/block_tab_plugin";
@@ -120,7 +120,6 @@ declare module "plugins" {
         on_will_apply_style_class_handlers: on_will_apply_style_class_handlers;
 
         // Overrides
-        after_setup_editor_overrides: after_setup_editor_overrides;
         apply_custom_css_style_overrides: apply_custom_css_style_overrides;
 
         // Predicates
@@ -133,6 +132,7 @@ declare module "plugins" {
         should_optimize_image_predicates: should_optimize_image_predicates;
 
         // Processors
+        builder_options_pre_processors: builder_options_pre_processors;
         reload_context_processors: reload_context_processors;
         snippet_preview_dialog_stylesheets_processors: snippet_preview_dialog_stylesheets_processors;
 

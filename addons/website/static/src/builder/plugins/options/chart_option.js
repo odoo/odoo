@@ -5,11 +5,13 @@ import { registry } from "@web/core/registry";
 import { _t } from "@web/core/l10n/translation";
 import { DATASET_KEY_PREFIX, addChartColumn, addChartRow, getColor } from "./chart_option_utils";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_utils";
+import { AriaLabelOption } from "./aria_label_option";
 
 export class ChartOption extends BaseOptionComponent {
     static id = "chart_option";
     static template = "website.ChartOption";
     static dependencies = ["chartOptionPlugin", "operation", "history"];
+    static components = { AriaLabelOption };
 
     setup() {
         super.setup();
