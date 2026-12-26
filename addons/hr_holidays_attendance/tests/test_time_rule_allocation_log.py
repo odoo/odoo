@@ -6,7 +6,7 @@ from datetime import datetime
 
 from freezegun import freeze_time
 
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tests.common import TransactionCase
 
 
@@ -190,6 +190,22 @@ class TestTimeRuleAllocationLog(TransactionCase):
                                msg="4h * 100% / 8h = 0.5 days for acc-displaced R1")
         r1.unlink()
         r2.unlink()
+
+    def test_rule_allocation_sends_no_email(self):
+        """Overtime creating an allocation notifies neither the employee nor their approver."""
+        self.emp.user_id = new_test_user(self.env, login='overtime_employee')
+        self.emp.hr_responsible_id = new_test_user(self.env, login='overtime_approver', groups='hr_holidays.group_hr_holidays_manager')
+        self.comp_type.allocation_validation_type = 'hr'
+        self._make_rule()
+
+        self._make_att(datetime(2022, 12, 10, 8), datetime(2022, 12, 10, 12))
+        self.env.cr.precommit.run()
+
+        allocation = self._alloc()
+        self.assertEqual(allocation.state, 'validate')
+        messages = self.env['mail.message'].search([('model', '=', allocation._name), ('res_id', '=', allocation.id)])
+        self.assertTrue(messages)
+        self.assertFalse(messages.notified_partner_ids)
 
     # reversal on output delete
     def test_output_unlink_reverses_allocation(self):
