@@ -71,7 +71,7 @@ test("ALT+SHIFT+D toggles the messaging menu", async () => {
 test("light user can start a chat from the messaging menu", async () => {
     serverState.isRegularUser = false;
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor(".o-mail-MessagingMenu-tab.active:text('Chats')");
     await waitFor("button:has([data-icon='add']):text('Chat')");
 });
@@ -80,10 +80,12 @@ test("messaging menu should have topbar buttons", async () => {
     await start();
     await openMessagingMenu();
     await waitFor(".o-mail-MessagingMenu:count(1)");
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitFor(".o-mail-MessagingMenu-tab.active:text('Chats'):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:count(4)");
+    await waitFor(".o-mail-MessagingMenu-tab.active:text('All'):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Chats'):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Meetings'):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Channels'):count(1)");
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await waitFor("button:has([data-icon='add']):text('Chat'):count(1)");
 });
 
@@ -164,7 +166,7 @@ for (const [condition, permission, userAgent] of [
         await openMessagingMenu();
         await waitFor(".o-mail-MessagingMenu:count(1)");
         await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
-        await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+        await waitFor(".o-mail-MessagingMenu-tab:count(4)");
         await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
     });
 }
@@ -191,14 +193,14 @@ for (const [permission, barClass, text] of [
         );
         await waitForNone(".o-mail-MessagingMenuInDropdown-counter");
         await openMessagingMenu();
-        await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+        await waitFor(".o-mail-MessagingMenu-tab:count(4)");
         await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
     });
 }
 
 test("Is closed after clicking on new chat", async () => {
     await start();
-    await openMessagingMenu();
+    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
     await contains("button:has([data-icon='add']):text('Chat'):count(1)").click();
     await waitForNone(".o-mail-MessagingMenu");
 });
@@ -210,7 +212,8 @@ test("grouped notifications by document", async () => {
     createNotifiedMessage(pyEnv, message, "email", ["exception"]);
     createNotifiedMessage(pyEnv, message, "email", ["bounce"]);
     await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHAT);
+    await openMessagingMenu();
+    await waitFor(".o-mail-MessagingMenu-tab[data-id='all'].active:count(1)");
     await waitForNone(".o-mail-Chatter");
     await click(".o-mail-NotificationItem:has(:text('Email Failure: Contact'))", {
         contains: [".badge:text('2')"],
@@ -332,7 +335,7 @@ test("non-failure notifications are ignored", async () => {
     );
     await start();
     await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
+    await waitFor(".o-mail-MessagingMenu-tab:count(4)");
     await waitForNone(".o-mail-MessagingMenu-tab :text('Notifications')");
     await waitFor(".o-mail-NotificationItem:has(:text('Email Failure: Company')):count(1)");
     await animationFrame();
@@ -507,8 +510,9 @@ test("basic rendering", async () => {
     ).click();
     await waitFor('.o_menu_systray .dropdown:has(i[aria-label="Messages"]).show:count(1)');
     await waitFor(".o-mail-MessagingMenu:count(1)");
-    await waitFor(".o-mail-MessagingMenu-tab:count(3)");
-    await waitFor(".o-mail-MessagingMenu-tab.active:text(Chats):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:count(4)");
+    await waitFor(".o-mail-MessagingMenu-tab.active:text(All):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:not(.active):text(Chats):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text(Channels):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text(Meetings):count(1)");
     await contains(
@@ -523,7 +527,8 @@ test("basic rendering", async () => {
 test("switch tab", async () => {
     await start();
     await openMessagingMenu();
-    await waitFor(".o-mail-MessagingMenu-tab.active:text('Chats'):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab.active:text('All'):count(1)");
+    await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Chats'):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Channels'):count(1)");
     await waitFor(".o-mail-MessagingMenu-tab:not(.active):text('Meetings'):count(1)");
     await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
@@ -613,7 +618,7 @@ test("filtered previews", async () => {
     await start();
     await openMessagingMenu();
     await waitFor(
-        ".o-mail-MessagingMenu-tab.active:has(:text('Chats')) .o-mail-MessagingMenu-tabCounter:text(1):count(1)"
+        ".o-mail-MessagingMenu-tab:has(:text('Chats')) .o-mail-MessagingMenu-tabCounter:text(1):count(1)"
     );
     await waitFor(
         ".o-mail-MessagingMenu-tab:has(:text('Channels')) .o-mail-MessagingMenu-tabCounter:text(1):count(1)"
@@ -1082,7 +1087,7 @@ test("Can quick search when more than 20 items", async () => {
     }
     pyEnv["discuss.channel"].create([{ name: "Cool channel" }, { name: "Nice channel" }]);
     await start();
-    await openMessagingMenu(MENU_ACTIVE_IDS.CHANNEL);
+    await openMessagingMenu();
     await waitFor(".o-mail-NotificationItem:count(20)");
     await animationFrame();
     await scroll(".o-mail-MessagingMenu-tabContent", "bottom");
