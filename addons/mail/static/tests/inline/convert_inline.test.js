@@ -1562,6 +1562,16 @@ describe("Convert classes to inline styles", () => {
             { message: "Should keep border style solid" }
         );
     });
+
+    test("remove design-element style after inlining styles while keeping other style tags", async () => {
+        editable.innerHTML = `<style id="design-element">.test-root { --link-decoration: none; } .test-heading { color: #ff0000; } .test-link { text-decoration-line: var(--link-decoration); }</style><style>@media (max-width: 600px) { .test-heading { font-size: 14px; } }</style><div class="test-root"><h1 class="test-heading">Title</h1><a class="test-link" href="#">Link</a></div>`;
+        getFixture().append(editable);
+        await toInline(editable, getCSSRules(editable.ownerDocument));
+        expect(editable.querySelector("style#design-element")).toBe(null);
+        expect(editable.querySelectorAll("style")).toHaveLength(1);
+        expect(editable.querySelector("h1").style.color).toBe("rgb(255, 0, 0)");
+        expect(editable.querySelector("a").style.textDecoration).toBe("none");
+    });
 });
 
 describe("Properly add MSO conditions", () => {

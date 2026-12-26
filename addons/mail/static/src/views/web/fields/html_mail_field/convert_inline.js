@@ -974,6 +974,9 @@ export async function toInline(element, cssRules) {
                 : n.setAttribute("style", n.getAttribute("style").replaceAll('"', "'"))
         );
 
+    // Styles were applied inline, remove the design stylesheet so it is not sent in the email.
+    element.querySelectorAll("style#design-element").forEach((style) => style.remove());
+
     element
         .querySelectorAll(".o_converted_col")
         .forEach((node) => node.classList.remove("o_converted_col"));
@@ -1987,7 +1990,10 @@ function _getMatchedCSSRules(node, cssRules) {
     // however not supported by many browser/mail clients and the editor does
     // not allow to change -color and -style rule anyway
     if (processedStyle["text-decoration-line"]) {
-        processedStyle["text-decoration"] = processedStyle["text-decoration-line"];
+        const textDecoration = processedStyle["text-decoration-line"];
+        processedStyle["text-decoration"] = textDecoration.includes("var(")
+            ? computedStyle.getPropertyValue("text-decoration-line") || textDecoration
+            : textDecoration;
         delete processedStyle["text-decoration-line"];
         delete processedStyle["text-decoration-color"];
         delete processedStyle["text-decoration-style"];

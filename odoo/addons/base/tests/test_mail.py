@@ -982,3 +982,8 @@ table element 2
 
 
 [1] /web/image/428-c064ab1b/test-image.jpg?access_token=f72b5ec5-a363-45fb-b9ad-81fc794d6d7b""")
+        self.assertEqual(
+            html2plaintext('<div><style id="design-element">.a { color: red; }</style>Hello world</div>'),
+            'Hello world',
+        )
+        self.assertEqual(html2plaintext('<style>.a { color: red; }</style>'), '')
