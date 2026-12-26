@@ -64,6 +64,12 @@ class PosPaymentMethod(models.Model):
              "For cash journal, we directly write to the default account in the journal via bank transactions.\n"
              "For bank journal, we write to the outstanding account specified in this payment method.\n"
              "Only cash and bank journals are allowed.")
+    split_transactions = fields.Boolean(
+        string='Identify Customer',
+        compute='_compute_split_transactions',
+        store=True,
+        readonly=False,
+        help='Forces to set a customer when using this payment method and splits the journal entries for each customer. It could slow down the closing process.')
     account_bank_statement_id = fields.Many2one(
         'account.bank.statement',
         string='Cash Lines',
@@ -141,7 +147,7 @@ class PosPaymentMethod(models.Model):
     def _load_pos_data_fields(self, config):
         return [
             'id', 'name', 'payment_provider', 'type', 'image', 'sequence', 'payment_method_type',
-            'default_qr', 'currency_ids',
+            'default_qr', 'currency_ids', 'split_transactions',
         ]
 
     @api.model
@@ -202,6 +208,11 @@ class PosPaymentMethod(models.Model):
 
             if record.journal_id and record.type != record.journal_id.type:
                 raise ValidationError(_("The type of the payment method must be the same as the type of the journal."))
+
+    @api.depends('type')
+    def _compute_split_transactions(self):
+        for pm in self:
+            pm.split_transactions = pm.type == 'pay_later'
 
     @api.depends('journal_id')
     def _compute_type(self):
