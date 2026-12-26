@@ -44,10 +44,10 @@ test("update presence if IM status changes to offline while this device is onlin
     const subscribed = waitUntilSubscribe();
     await start({ waitUntilSubscribe: false });
     await expect.waitForSteps(["update_presence"]);
-    sendPresenceUpdate("res.users", serverState.userId, "offline");
-    await expect.waitForSteps(["update_presence"]);
     await advanceTime(WebsocketWorker.OUTGOING_BATCH_DELAY);
     await subscribed;
+    sendPresenceUpdate("res.users", serverState.userId, "offline");
+    await expect.waitForSteps(["update_presence"]);
 });
 
 test("update presence if IM status changes to away while this device is online", async () => {
@@ -58,10 +58,10 @@ test("update presence if IM status changes to away while this device is online",
     const subscribed = waitUntilSubscribe();
     await start({ waitUntilSubscribe: false });
     await expect.waitForSteps(["update_presence"]);
-    sendPresenceUpdate("res.users", serverState.userId, "away");
-    await expect.waitForSteps(["update_presence"]);
     await advanceTime(WebsocketWorker.OUTGOING_BATCH_DELAY);
     await subscribed;
+    sendPresenceUpdate("res.users", serverState.userId, "away");
+    await expect.waitForSteps(["update_presence"]);
 });
 
 test("do not update presence if IM status changes to away while this device is away", async () => {
@@ -72,10 +72,10 @@ test("do not update presence if IM status changes to away while this device is a
     const subscribed = waitUntilSubscribe();
     await start({ waitUntilSubscribe: false });
     await expect.waitForSteps(["update_presence"]);
-    sendPresenceUpdate("res.users", serverState.userId, "away");
-    await expect.waitForSteps([]);
     await advanceTime(WebsocketWorker.OUTGOING_BATCH_DELAY);
     await subscribed;
+    sendPresenceUpdate("res.users", serverState.userId, "away");
+    await expect.waitForSteps([]);
 });
 
 test("do not update presence if other user's IM status changes to away", async () => {
@@ -87,10 +87,10 @@ test("do not update presence if other user's IM status changes to away", async (
     const subscribed = waitUntilSubscribe();
     await start({ waitUntilSubscribe: false });
     await expect.waitForSteps(["update_presence"]);
-    sendPresenceUpdate("res.users", bobUserId, "away");
-    await expect.waitForSteps([]);
     await advanceTime(WebsocketWorker.OUTGOING_BATCH_DELAY);
     await subscribed;
+    sendPresenceUpdate("res.users", bobUserId, "away");
+    await expect.waitForSteps([]);
 });
 
 test("update presence when user comes back from away", async () => {

@@ -17,8 +17,8 @@ export class CheckIdentityTimeout {
         // Inactivity: Set a timer after which the check identity automatically appear.
         if (session.lock_timeout_inactivity) {
             // Start the bus to be able to send inactivities / presences
-            this.busService.start();
-            this.updatePresence();
+            // The worker starts asynchronously: a message sent before is dropped.
+            this.busService.start().then(() => this.updatePresence());
             // A closed socket sets the next identity check: send a presence on each (re)connection.
             this.busService.addEventListener("BUS:CONNECT", () => this.updatePresence());
             this.busService.addEventListener("BUS:RECONNECT", () => this.updatePresence());
