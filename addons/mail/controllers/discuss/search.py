@@ -9,7 +9,7 @@ from odoo.addons.mail.tools.discuss import Store, mail_route
 
 class SearchController(http.Controller):
     @mail_route("/discuss/search", methods=["POST"], type="jsonrpc", auth="public")
-    def search(self, term, limit=10):
+    def search(self, term, limit=10, known_channel_ids=()):
         Channel = request.env["discuss.channel"]
         # Among the channels of the user, the read rule only restricts the ones of type "channel".
         readable_own_domain = (
@@ -65,8 +65,18 @@ class SearchController(http.Controller):
                 limit=remaining_limit,
             )
             channels |= Channel.browse(query)
+        known_channels = channels.browse(known_channel_ids)
+        slim_channels, full_channels = (channels - known_channels).partitioned(
+            lambda channel: (
+                channel.channel_type == "channel"
+                and not channel.self_member_id
+                and not channel.message_needaction_counter
+            ),
+        )
+        slim_parents = slim_channels.parent_channel_id - channels - known_channels
         store = Store()
-        store.add(channels, "_store_channel_fields").add(channels.self_member_id, ["is_favorite"])
+        store.add(full_channels, "_store_channel_fields").add(channels.self_member_id, ["is_favorite"])
+        store.add(slim_channels | slim_parents, "_store_channel_search_fields")
         self._store_search_channels_extra_fields(store, channels)
         request.env["res.partner"]._search_for_channel_invite(store, search_term=term, limit=limit)
         return store
