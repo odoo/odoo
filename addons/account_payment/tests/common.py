@@ -7,18 +7,30 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.addons.payment.tests.common import PaymentCommon
 
 
-class AccountPaymentCommon(PaymentCommon, AccountTestInvoicingCommon):
+class AccountPaymentFlowCommon(PaymentCommon):
+    """Common to run complete payment flows with the dummy provider, payments included."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.dummy_provider_method = cls.env['account.payment.method'].sudo().create({
+            'name': "Dummy Method",
+            'code': 'none',
+            'payment_type': 'inbound',
+        })
+        provider_sudo = cls.dummy_provider.sudo()
+        provider_sudo.journal_id = cls.env['account.journal'].sudo().search(
+            provider_sudo._get_journal_domain(), limit=1
+        )  # Create the payment method line through the inverse
+
+
+class AccountPaymentCommon(AccountPaymentFlowCommon, AccountTestInvoicingCommon):
 
     _test_user_groups = None  # FIXME list needed groups
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.dummy_provider_method = cls._create_dummy_payment_method_for_provider(
-            provider=cls.dummy_provider,
-            journal=cls.company_data['default_journal_bank'],
-        )
-
         cls.account = cls.outbound_payment_method_line.payment_account_id
         cls.invoice = cls.env['account.move'].create({
             'move_type': 'out_invoice',
