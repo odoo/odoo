@@ -145,55 +145,143 @@ class PosPaymentMethod(models.Model):
         the PoS one, we need to create a transfer journal entry to link them.
 
         The online payment creates:
-          - Debit: Payment provider receivable (destination_account_id)
-          - Credit: Outstanding account
+          - Debit: Outstanding account
+          - Credit: Payment provider receivable (destination_account_id)
 
         We create a transfer entry:
-          - Debit: POS receivable
-          - Credit: Payment provider receivable
+          - Debit: Payment provider receivable, reconciled with the online payment
+          - Credit: POS receivable
 
-        This allows reconciliation with the POS session invoice payment_term lines.
+        This allows reconciliation with the POS session closing entry payment_term
+        lines. Only the online payments of the orders that are not invoiced are
+        transferred, the invoiced ones are already reconciled with their invoice.
         """
         self.ensure_one()
-        pos_receivable = session._get_receivable_account()
-        online_orders = session.order_ids.filtered_domain([
-            ('payment_ids.payment_method_id', '=', self.id),
-        ])
-
-        total_amount = sum(pay.amount for pay in online_orders.payment_ids)
-        account_payment = online_orders.payment_ids.online_account_payment_id
-        ref = _(
-            "Transfer Online payment %(account_name)s => %(pos_receivable_name)s",
-            account_name=account_payment.destination_account_id.name,
-            pos_receivable_name=pos_receivable.name,
+        pos_payments = session.order_ids.filtered(
+            lambda order: not order.is_singly_invoiced,
+        ).payment_ids.filtered(lambda payment: payment.payment_method_id == self)
+        return self._create_online_payment_lines(
+            session,
+            session._get_receivable_account(),
+            session.config_id._default_partner(),
+            pos_payments,
         )
+
+    def _create_online_payment_lines(self, session, account, partner, pos_payments):
+        """
+        Online payments are created on the receivable account of the customer
+        who paid, which can differ from the account or the partner of the PoS
+        move they pay (e.g. the PoS receivable of the session closing entry, or
+        an order invoiced to a customer after being paid without one).
+
+        When it differs, a transfer entry moves each online payment to `account`
+        and `partner`:
+
+        - Debit: receivable of the online payment, reconciled with it
+        - Credit: `account`, returned to be reconciled with the PoS move
+
+        An online payment without journal entry (accounting installed and no
+        outstanding account) has no receivable line yet: it is linked to the
+        invoice like any customer payment, or its debit is left open for the
+        bank reconciliation.
+        """
+        self.ensure_one()
+        pos_payments = pos_payments.sudo()  # A PoS user may not read account.payment.
+        account_payments = pos_payments.online_account_payment_id
+        moveless_payments = account_payments.filtered(lambda payment: not payment.move_id)
+        invoices = pos_payments.pos_order_id.account_move.filtered(lambda move: move.is_invoice())
+        if invoices and moveless_payments:
+            # The invoice is In Payment until the bank reconciliation of these payments.
+            invoices.write({'matched_payment_ids': [Command.link(payment.id) for payment in moveless_payments]})
+            moveless_payments = moveless_payments.browse()
+
+        # Open receivable line of each online payment with a journal entry
+        # (credit on the payer's receivable).
+        counterpart_lines = self.env['account.move.line'].sudo().concat(
+            account_payment._seek_for_lines()[1] for account_payment in account_payments
+        ).filtered(lambda line: not line.reconciled)
+        # Same account and partner as the PoS move line (e.g. an invoice paid by its
+        # own customer): reconciled directly by the caller, no transfer needed.
+        lines_to_transfer = counterpart_lines.filtered(
+            lambda line: line.account_id != account
+            or line.partner_id.commercial_partner_id != partner.commercial_partner_id,
+        )
+        if not lines_to_transfer and not moveless_payments:
+            return counterpart_lines
+
+        # (line to reconcile with the debit, debit account, payer, balance, amount_currency, currency)
+        transfer_sources = [
+            (line, line.account_id, line.partner_id, -line.balance, -line.amount_currency, line.currency_id)
+            for line in lines_to_transfer
+        ] + [
+            (
+                None,
+                payment.destination_account_id,
+                payment.partner_id,
+                payment.currency_id._convert(payment.amount, payment.company_currency_id, payment.company_id, payment.date),
+                payment.amount,
+                payment.currency_id,
+            )
+            for payment in moveless_payments
+        ]
+
+        # One debit/credit pair per online payment, so each one keeps its payer
+        # and is reconciled with its own transfer line.
+        line_commands = []
+        for _line, debit_account, payer, balance, amount_currency, currency in transfer_sources:
+            line_commands += [
+                Command.create({
+                    "account_id": debit_account.id,
+                    "partner_id": payer.id,
+                    "balance": balance,
+                    "amount_currency": amount_currency,
+                    "currency_id": currency.id,
+                    "name": _("Online Payment Transfer"),
+                }),
+                Command.create({
+                    "account_id": account.id,
+                    "partner_id": partner.id,
+                    "balance": -balance,
+                    "amount_currency": -amount_currency,
+                    "currency_id": currency.id,
+                    "name": _("POS Receivable Transfer"),
+                }),
+            ]
+        debit_accounts = self.env["account.account"].union(source[1] for source in transfer_sources)
         transfer_move = self.env["account.move"].sudo().create({
             "move_type": "entry",
             "journal_id": session.config_id.journal_id.id,
-            "ref": ref,
-            "line_ids": [
-                Command.create({
-                    "account_id": pos_receivable.id,
-                    "debit": 0,
-                    "credit": total_amount,
-                    "name": _("POS Receivable Transfer"),
-                    "partner_id": session.config_id._default_partner().id,
-                }),
-                Command.create({
-                    "account_id": account_payment.destination_account_id.id,
-                    "debit": total_amount,
-                    "credit": 0,
-                    "name": _("Online Payment Transfer"),
-                }),
-            ],
+            "ref": _(
+                "Transfer Online payment %(account_name)s => %(pos_receivable_name)s",
+                account_name=", ".join(debit_accounts.mapped("name")),
+                pos_receivable_name=account.name,
+            ),
+            "line_ids": line_commands,
         })
-
         transfer_move._post()
-        return transfer_move.line_ids.filtered(
-            lambda line: line.account_id == pos_receivable,
-        )
+
+        # Lines keep the order of the commands: even ones are the debits on the
+        # payer side, odd ones the credits on `account`. Pairing by account would
+        # fail when only the partner differs. The debit of a payment without
+        # journal entry stays open for the bank reconciliation.
+        transfer_lines = transfer_move.line_ids.sorted("id")
+        for source, transfer_line in zip(transfer_sources, transfer_lines[0::2]):
+            if line := source[0]:
+                (line + transfer_line).reconcile()
+        return (counterpart_lines - lines_to_transfer) + transfer_lines[1::2]
 
     def _create_payment_line(self, session, amount, account=None, message=None, partner=None, foreign_currency=None, amount_currency=None):
         if self.type == 'online':
-            return self._create_online_payment_line_transfer(session)
+            # Callers without the payments in context (e.g. pos_settle_due) keep the
+            # session-wide transfer of _create_online_payment_line_transfer.
+            # TODO master: receive the payments as an argument instead of the context.
+            pos_payment_ids = self.env.context.get('pos_payment_ids')
+            if pos_payment_ids is None:
+                return self._create_online_payment_line_transfer(session)
+            return self._create_online_payment_lines(
+                session,
+                account or session._get_receivable_account(),
+                partner or session.config_id._default_partner(),
+                self.env['pos.payment'].browse(pos_payment_ids),
+            )
         return super()._create_payment_line(session, amount, account, message, partner, foreign_currency, amount_currency)
