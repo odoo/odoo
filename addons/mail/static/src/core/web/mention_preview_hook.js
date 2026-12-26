@@ -1,4 +1,5 @@
-import { AvatarCard } from "@mail/core/web/avatar_card/avatar_card";
+import { useAncestors } from "@mail/core/common/ancestor_plugin";
+import { AvatarCard, avatarCardShowsRoles } from "@mail/core/web/avatar_card/avatar_card";
 import { RoleCard } from "@mail/core/web/role_card";
 
 import { usePopover } from "@web/core/popover/popover_hook";
@@ -14,6 +15,7 @@ const PREVIEWED_MENTION_SELECTOR =
  *  the click was on a mention
  */
 export function useMentionPreview() {
+    const ancestors = useAncestors();
     const avatarCard = usePopover(AvatarCard);
     const roleCard = usePopover(RoleCard);
     return (ev, { message } = {}) => {
@@ -30,7 +32,12 @@ export function useMentionPreview() {
                 link,
                 isRole
                     ? { roleId: id, name: link.textContent.replace(/^@/, "") }
-                    : { id, mentionMessage: message, model: "res.partner" }
+                    : {
+                          id,
+                          mentionMessage: message,
+                          model: "res.partner",
+                          showRoles: avatarCardShowsRoles(ancestors),
+                      }
             );
         }
         return true;

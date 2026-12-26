@@ -285,7 +285,7 @@ class WebclientController(ThreadController):
         )
 
     @store_handler("avatar_card")
-    def store_avatar_card(self, store: Store, id=None, model=None):
+    def store_avatar_card(self, store: Store, id=None, model=None, with_roles=False):
         if not id or model not in self._get_supported_avatar_card_models():
             return
         context = {
@@ -294,6 +294,15 @@ class WebclientController(ThreadController):
         }
         record = request.env[model].with_context(**context).search([("id", "=", id)])
         store.add(record, "_store_avatar_card_fields")
+        # res.role is readable by internal users only
+        if with_roles and model in ("res.users", "res.partner") and request.env.user._is_internal():
+            user = record if model == "res.users" else record.main_user_id
+            # sudo: res.users - can access roles of user of accessible partner
+            # active_test: archived roles are not shown
+            store.add(
+                user.sudo().with_context(active_test=True),
+                lambda res: res.many("role_ids", ["name"]),
+            )
 
     @classmethod
     def _get_supported_avatar_card_models(self):

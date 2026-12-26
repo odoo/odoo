@@ -594,7 +594,7 @@ export class Message extends Component {
      * @param {MouseEvent} ev
      */
     async onClick(ev) {
-        if (this.store.handleClickOnLink(ev, this.props.thread, this.message)) {
+        if (this.store.handleClickOnLink(ev, this.props.thread)) {
             return;
         }
         if (

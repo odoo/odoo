@@ -1,4 +1,5 @@
 import { ActionList } from "@mail/core/common/action_list";
+import { AvatarCardRoles } from "@mail/core/web/avatar_card/avatar_card_roles";
 import { ImStatus } from "@mail/core/common/im_status";
 import { PopoverCard } from "@mail/core/common/popover_card/popover_card";
 
@@ -14,7 +15,14 @@ import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 
 export class AvatarCard extends Component {
     static template = "mail.AvatarCard";
-    static components = { ActionList, Dropdown, DropdownItem, ImStatus, PopoverCard };
+    static components = {
+        ActionList,
+        AvatarCardRoles,
+        Dropdown,
+        DropdownItem,
+        ImStatus,
+        PopoverCard,
+    };
     static get allowedModels() {
         return ["res.users", "res.partner"];
     }
@@ -28,12 +36,14 @@ export class AvatarCard extends Component {
             id: t.number(),
             mentionMessage: t.instanceOf(this.store["mail.message"]).optional(),
             model: t.selection(AvatarCard.allowedModels),
+            showRoles: t.boolean().optional(),
         });
         this.action = usePlugin(ActionPlugin);
         this.dialog = usePlugin(DialogPlugin);
         this.store.fetchStoreData("avatar_card", {
             id: this.props.id,
             model: this.props.model,
+            with_roles: this.props.showRoles,
         });
         this.partnerLocalDateTimeFormatted = computed(() =>
             this.store.localTimeIn(this.partner?.tz)
@@ -140,10 +150,20 @@ export class AvatarCard extends Component {
 }
 
 /**
+ * Roles are only shown on the cards opened from the Discuss app or a chat window.
+ *
+ * @param {Object} ancestors - @see useAncestors
+ */
+export function avatarCardShowsRoles(ancestors) {
+    return Boolean(ancestors.inDiscussApp || ancestors.inChatWindow);
+}
+
+/**
  * @param {import("@odoo/owl").Signal<HTMLElement>} ref
  * @param {() => import("models").ResPartner | undefined} getPartner
+ * @param {Object} ancestors - @see useAncestors
  */
-export function usePartnerAvatarCardOnClick(ref, getPartner) {
+export function usePartnerAvatarCardOnClick(ref, getPartner, ancestors) {
     const avatarCard = usePopover(AvatarCard);
     useListener(ref, "click", () => {
         const partner = getPartner();
@@ -153,6 +173,7 @@ export function usePartnerAvatarCardOnClick(ref, getPartner) {
         avatarCard.open(ref(), {
             id: partner.id,
             model: "res.partner",
+            showRoles: avatarCardShowsRoles(ancestors),
         });
     });
 }
