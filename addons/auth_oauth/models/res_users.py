@@ -4,6 +4,7 @@
 import json
 import logging
 
+import psycopg2
 import requests
 from werkzeug import http, datastructures
 
@@ -152,8 +153,12 @@ class ResUsers(models.Model):
             token = state.get('t')
             values = self._generate_signup_values(provider, validation, params)
             try:
-                login, _ = self.signup(values, token)
+                with self.env.cr.savepoint():
+                    login, _ = self.signup(values, token)
                 return login
+            except psycopg2.IntegrityError as e:
+                _logger.warning("OAuth2: signup failed for provider %s: %s", provider, e.diag.message_primary)
+                raise access_denied_exception
             except (SignupError, UserError):
                 raise access_denied_exception
 
