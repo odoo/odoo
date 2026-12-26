@@ -2,7 +2,7 @@
 
 import itertools
 import random
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import partial
 
 from pytz import timezone
@@ -126,6 +126,85 @@ class SaleOrder(models.Model):
             })
 
         self.env['loyalty.history'].create(create_values)
+
+    def _update_gift_cards_and_ewallets(self):
+        """Issue the gift cards and top up the eWallets bought after an order is confirmed."""
+        for order in self:
+            if order.state != "sale":
+                continue
+            products = order._get_not_rewarded_order_lines().product_id
+            programs = self.env["loyalty.program"].search([
+                *order._get_program_domain(),
+                ("program_type", "in", ("gift_card", "ewallet")),
+            ])
+            for program in programs:
+                if not any(program._get_valid_products(products).values()):
+                    continue
+                earned_points = [
+                    points
+                    for points in order._program_check_compute_points(program)[program].get(
+                        "points", []
+                    )
+                    if points
+                ]
+                point_entries = order.coupon_point_ids.filtered(
+                    lambda pe: pe.coupon_id.program_id == program
+                )
+                if program.program_type == "ewallet":
+                    order._top_up_ewallet(program, point_entries[:1], earned_points)
+                else:
+                    order._issue_gift_cards(program, point_entries, earned_points)
+
+    def _issue_gift_cards(self, program, point_entries, earned_points):
+        """Issue a gift card for each of the earned points that no gift card was issued for yet.
+
+        :param program: the gift card program
+        :param point_entries: the order's point entries of the program, one per issued gift card
+        :param earned_points: the points the order earns for the program, one item per gift card
+        """
+        self.ensure_one()
+        # Nothing links an issued gift card to its line, and the earned points are listed by rule
+        # then by line: match the issued gift cards by value, not by position
+        missing_points = Counter(earned_points) - Counter(point_entries.mapped("points"))
+        new_points = list(missing_points.elements())
+        if not new_points:
+            return
+        gift_cards = self.__try_apply_program(program, False, {"points": new_points})["coupon"]
+        for gift_card in gift_cards:
+            self._update_loyalty_history(gift_card, 0)
+        gift_cards.with_env(self.env)._send_creation_communication(force_send=True)
+
+    def _top_up_ewallet(self, program, point_entry, earned_points):
+        """Credit the customer's eWallet with the earned points it was not credited with yet.
+
+        :param program: the eWallet program
+        :param point_entry: the order's point entry of the program, if any
+        :param earned_points: the points the order earns for the program
+        """
+        self.ensure_one()
+        points = sum(earned_points) - point_entry.points
+        if points <= 0:
+            return
+        if point_entry:
+            ewallet = point_entry.coupon_id
+            ewallet.sudo().points += points
+            point_entry.sudo().points += points
+        else:
+            ewallet = self.__try_apply_program(program, False, {"points": [points]})["coupon"]
+            point_entry = self.coupon_point_ids.filtered(lambda pe: pe.coupon_id == ewallet)
+        history = self.env["loyalty.history"].search(
+            [
+                ("card_id", "=", ewallet.id),
+                ("order_model", "=", self._name),
+                ("order_id", "=", self.id),
+            ],
+            limit=1,
+        )
+        if history:
+            history.issued = point_entry.points
+        else:
+            self._update_loyalty_history(ewallet, 0)
+        ewallet.with_env(self.env)._send_creation_communication(force_send=True)
 
     def _get_no_effect_on_threshold_lines(self):
         """Return the lines that have no effect on the minimum amount to reach."""
