@@ -82,6 +82,41 @@ class TestPoSOtherCurrencyConfig(TestPoSCommon):
                 credit += line.credit
             self.assertEqual(tools.float_compare(debit, credit, precision_rounding=self.other_currency_config.currency_id.rounding), 0)  # debit and credit should be equal
 
+    def test_invoice_rounded_per_line_in_company_currency(self):
+        self.env.company.tax_calculation_rounding_method = 'round_per_line'
+        self.other_currency.rate_ids.rate = 7
+        self.open_new_session()
+        # At rate 7, each 12.99 line is 1.86 in the company currency (5.58), but the 38.97 total is 5.57
+        order_data = self.create_ui_order_data([(self.product2, 1)] * 3, customer=self.customer, is_invoiced=True)
+        self.env['pos.order'].sync_from_ui([order_data])
+        invoice = self.pos_session.order_ids.account_move
+        self.assertEqual(invoice.state, 'posted')
+        self.assertEqual(invoice.payment_state, 'paid')
+
+    def test_invoice_global_discount_in_company_currency(self):
+        self.env.company.tax_calculation_rounding_method = 'round_globally'
+        self.other_currency.rate_ids.rate = 1675
+        self.open_new_session()
+        # The discount amount stored by the PoS is not rounded in the company currency:
+        # 32.84 + 17.91 - 1.19 = 49.56, but the 83000 total is 49.55
+        discount_data = {
+            'rate': 1, 'discount': 0, 'quantity': 1, 'price_unit': -2000, 'currency_id': self.other_currency.id,
+            'computation_key': 'global_discount', 'manual_total_excluded': -2000, 'manual_total_excluded_currency': -2000,
+        }
+        order_data = self.create_ui_order_data([(self.product1, 1)], customer=self.customer, is_invoiced=True)
+        line_vals = order_data['lines'][0][2]
+        order_data['lines'] = [
+            (0, 0, {**line_vals, 'product_id': product.id, 'price_unit': price, 'price_subtotal': price, 'price_subtotal_incl': price, **extra})
+            for product, price, extra in [
+                (self.product1, 55000, {}),
+                (self.product2, 30000, {}),
+                (self.product3, -2000, {'extra_tax_data': discount_data}),
+            ]
+        ]
+        order_data['amount_total'] = order_data['amount_paid'] = order_data['payment_ids'][0][2]['amount'] = 83000
+        self.env['pos.order'].sync_from_ui([order_data])
+        self.assertEqual(self.pos_session.order_ids.account_move.payment_state, 'paid')
+
     def test_with_session_check_product_cost(self):
         def find_by(list_of_dicts, key, value):
             return next((d for d in list_of_dicts if d.get(key) == value), None)
