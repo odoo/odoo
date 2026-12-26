@@ -7,7 +7,8 @@ from zoneinfo import ZoneInfo
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.fields import Domain
 from odoo.addons.resource.models.utils import HOURS_PER_DAY
 from odoo.addons.mail.tools.discuss import Store
 from odoo.tools import OrderedSet, float_round
@@ -52,6 +53,77 @@ class HrEmployee(models.Model):
     member_of_department = fields.Boolean('Member of Department', compute='_compute_member_of_department', search='_search_part_of_department')
     hr_responsible_id = fields.Many2one(ui_domain=lambda self: self.env['hr.version']._get_hr_responsible_domain())
     leave_ids = fields.One2many('hr.leave', 'employee_id', groups="hr.group_hr_user")
+    # Time since the first contract date of the latest consecutive versions, used in accrual rule
+    # domains: completed years, and completed months in total (e.g. 2 years and 3 months is 27 months).
+    seniority_years = fields.Integer(
+        'Seniority (Years)', compute='_compute_seniority', search='_search_seniority_years', groups='hr.group_hr_user')
+    seniority_months = fields.Integer(
+        'Seniority (Months)', compute='_compute_seniority', search='_search_seniority_months', groups='hr.group_hr_user')
+
+    @api.model
+    def _get_seniority(self, unit, contract_date, today):
+        if not contract_date or contract_date > today:
+            return 0
+        duration = relativedelta(today, contract_date)
+        return duration.years if unit == 'years' else duration.years * 12 + duration.months
+
+    @api.model
+    def _get_seniority_limit(self, unit, count, today):
+        """ Latest first contract date giving at least `count` years or months of seniority. """
+        limit = today - relativedelta(**{unit: count})
+        # month ends are clamped (29/02 + 1 year is 28/02), so the next days may still qualify
+        while self._get_seniority(unit, limit + timedelta(days=1), today) >= count:
+            limit += timedelta(days=1)
+        return limit
+
+    @api.depends('first_contract_date')
+    def _compute_seniority(self):
+        today = fields.Date.context_today(self)
+        for employee in self:
+            employee.seniority_years = self._get_seniority('years', employee.first_contract_date, today)
+            employee.seniority_months = self._get_seniority('months', employee.first_contract_date, today)
+
+    def _search_seniority(self, unit, operator, value):
+        """ The seniority grows as the first contract date gets older: compare that date to the
+        latest one giving the seniority, which keeps the search in SQL. """
+        values = value if operator in ('in', 'not in') else [value]
+        values = [count or 0 for count in values]  # unset is no seniority
+        if any(not isinstance(count, int) for count in values):
+            return NotImplemented
+        if any(count < 0 for count in values):
+            raise UserError(self.env._('The seniority cannot be negative.'))
+        today = fields.Date.context_today(self)
+
+        def at_least(count):
+            if count <= 0:
+                return Domain.TRUE
+            return Domain('first_contract_date', '<=', self._get_seniority_limit(unit, count, today))
+
+        def less_than(count):
+            if count <= 0:
+                return Domain.FALSE
+            return Domain('first_contract_date', '=', False) \
+                | Domain('first_contract_date', '>', self._get_seniority_limit(unit, count, today))
+
+        if operator == 'in':
+            return Domain.OR(at_least(count) & less_than(count + 1) for count in values)
+        if operator == 'not in':
+            return Domain.AND(less_than(count) | at_least(count + 1) for count in values)
+        count = values[0]
+        return {
+            '=': lambda: at_least(count) & less_than(count + 1),
+            '!=': lambda: less_than(count) | at_least(count + 1),
+            '>=': lambda: at_least(count),
+            '>': lambda: at_least(count + 1),
+            '<': lambda: less_than(count),
+            '<=': lambda: less_than(count + 1),
+        }.get(operator, lambda: NotImplemented)()
+
+    def _search_seniority_years(self, operator, value):
+        return self._search_seniority('years', operator, value)
+
+    def _search_seniority_months(self, operator, value):
+        return self._search_seniority('months', operator, value)
 
     def _compute_current_work_entry_type_id(self):
         self.current_work_entry_type_id = False

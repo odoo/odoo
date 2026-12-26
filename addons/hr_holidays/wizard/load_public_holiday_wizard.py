@@ -165,7 +165,7 @@ class LoadPublicHolidaysWizard(models.TransientModel):
                 create_values.update({
                     'work_entry_type_id': work_entry_type.id,
                     'count_as': work_entry_type.count_as,
-                    'elligible_for_accrual_rate': work_entry_type.elligible_for_accrual_rate,
+                    'counts_as_worked_for_accrual': work_entry_type.counts_as_worked_for_accrual,
                 })
             values_by_company[company.id].append(create_values)
         return values_by_company
