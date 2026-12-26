@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from . import common
+from . import test_access_rules
 from . import test_avatar_mixin
 from . import test_cached_model
 from . import test_calendar_view
@@ -40,3 +41,4 @@ from . import test_res_users
 from . import test_res_users_has_group
 from . import test_vat_numbers
 from . import test_wizard_base_partner_merge
+from . import test_with_group
