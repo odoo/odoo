@@ -257,6 +257,21 @@ test("many2ones in form views", async () => {
     // the value is correctly updated on close
 });
 
+test("many2one: the current record is marked as selected in the dropdown", async () => {
+    await mountView({
+        type: "form",
+        resModel: "partner",
+        resId: 1,
+        arch: `<form><field name="trululu"/></form>`,
+    });
+    await contains(".o_field_widget[name=trululu] input").click();
+    expect(queryAllTexts(".dropdown-item.selected")).toEqual(["aaa"]);
+
+    await contains(".dropdown-item:contains(second record)").click();
+    await contains(".o_field_widget[name=trululu] input").click();
+    expect(queryAllTexts(".dropdown-item.selected")).toEqual(["second record"]);
+});
+
 test("editing a many2one, but not changing anything", async () => {
     expect.assertions(1);
 
