@@ -132,7 +132,9 @@ class kioskAttendanceApp extends Component {
     kioskReturn() {
         if (this.state.active_display === "settings") {
             history.back();
-        } else if (["confirmation", "pin", "greet"].includes(this.state.active_display)) {
+        } else if (this.state.active_display === "confirmation") {
+            this.switchDisplay("manual");
+        } else if (["pin", "greet"].includes(this.state.active_display)) {
             this.switchDisplay(
                 ["barcode_manual", "barcode"].includes(this.state.kioskMode) ? "main" : "manual"
             );
