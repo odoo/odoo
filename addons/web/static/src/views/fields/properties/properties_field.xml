@@ -61,7 +61,7 @@
                             <div class="w-100">
                                 <PropertyValue
                                     id="domId"
-                                    canChangeDefinition="this.state.canChangeDefinition"
+                                    canChangeDefinition="!!this.canChangeDefinition()"
                                     comodel="propertyConfiguration.comodel || ''"
                                     currencyField="propertyConfiguration.currency_field || ''"
                                     context="this.props.context"
