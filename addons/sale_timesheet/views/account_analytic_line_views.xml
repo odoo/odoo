@@ -179,7 +179,7 @@
         <field name="domain">[('project_id', '!=', False), ('so_line', '=', active_id)]</field>
         <field name="context">{
             'search_default_billable_timesheet': True,
-            'search_default_week': 1,
+            'search_default_month': 'this_week',
             'default_so_line': active_id,
             'default_is_so_line_edited': True,
             "is_timesheet": 1,
