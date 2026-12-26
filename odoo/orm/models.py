@@ -432,7 +432,7 @@ class BaseModel(metaclass=MetaModel):
     If set to ``False``, override :meth:`~odoo.models.BaseModel.init`
     to create the database table.
 
-    Automatically defaults to `True` for abstract models.
+    Automatically defaults to `True` for concrete models and `False` for abstract models.
 
     .. tip:: To create a model without any table, inherit
             from :class:`~odoo.models.AbstractModel`.
