@@ -35,6 +35,13 @@ class AccountAnalyticLine(models.Model):
         init_storage=lambda model: None,
         index=True,
     )
+    cost = fields.Monetary(
+        help="Cost of the line, as a positive number. It is stored as a negative analytic amount.",
+        currency_field="currency_id",
+        compute="_compute_cost",
+        inverse="_inverse_cost",
+        readonly=False,
+    )
 
     def _compute_so_line(self):
         return
@@ -45,13 +52,23 @@ class AccountAnalyticLine(models.Model):
     def _compute_order_id(self):
         return
 
+    @api.depends("amount")
+    def _compute_cost(self):
+        for line in self:
+            line.cost = -line.amount
+
+    def _inverse_cost(self):
+        # `create` and `write` sync the sale order line once all the values are written
+        for line in self.with_context(from_services_and_material=False):
+            line.amount = -line.cost
+
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
         if self.env.context.get("from_services_and_material"):
             lines_with_manual_amount = self.env["account.analytic.line"]
             for line, vals in zip(lines, vals_list):
-                if vals.get("amount"):
+                if vals.get("amount") or "cost" in vals:
                     lines_with_manual_amount |= line
             lines._sync_so_accounts_and_partners()
             lines._sync_so_lines()
@@ -75,6 +92,8 @@ class AccountAnalyticLine(models.Model):
 
             if vals.get("amount"):
                 amount_changed_aals = self.filtered(lambda aal: aal.amount != vals["amount"])
+            elif "cost" in vals:
+                amount_changed_aals = self.filtered(lambda aal: aal.cost != vals["cost"])
 
             if vals.get("unit_amount", False) < 0:
                 unit_amount_to_negative_aals = self.filtered(
