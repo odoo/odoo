@@ -23,30 +23,21 @@
                         name="action_talent_pool_add_applicants"
                         string="Add to Pool"
                         type="object"
-                        invisible="context.get('default_talent_pool_ids')"
-                        groups="hr_recruitment.group_hr_recruitment_user"
-                    />
-                    <button
-                        name="action_job_add_applicants"
-                        string="Apply to Jobs"
-                        invisible="context.get('default_job_id') or not context.get('default_talent_pool_ids')"
-                        type="object"
                         groups="hr_recruitment.group_hr_recruitment_user"
                     />
                     <button type="object"
                         name="archive_applicant"
                         string="Refuse" class="btn btn-secondary"
-                        invisible="context.get('default_talent_pool_ids', False)"
                     />
                 </header>
                 <field name="partner_name" string="Name" readonly="1" optional="show"/>
                 <field name="create_date" readonly="1" optional="hide" options="{'show_time': False}"/>
                 <field name="email_from" readonly="1" optional="show"/>
                 <field name="partner_phone" widget="phone" readonly="1" optional="show"/>
-                <field name="job_id" optional="hide" column_invisible="context.get('default_talent_pool_ids')"/>
-                <field name="stage_id" widget="rotting" optional="hide" column_invisible="context.get('default_talent_pool_ids')" options="{'no_open': True}"/>
+                <field name="job_id" optional="hide"/>
+                <field name="stage_id" widget="rotting" optional="hide" options="{'no_open': True}"/>
                 <field name="kanban_state" widget="hr_applicant_state_selection" string="State" optional="hide"/>
-                <field name="matching_score" string="Matching Score" widget="progressbar" options="{'overflow_class': 'bg-success'}" invisible="not matching_score" column_invisible="context.get('default_talent_pool_ids', False)"/>
+                <field name="matching_score" string="Matching Score" widget="progressbar" options="{'overflow_class': 'bg-success'}" invisible="not matching_score"/>
                 <field name="priority" widget="priority" nolabel="1" optional="hide"/>
                 <field name="matching_skill_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
                 <field name="missing_skill_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
@@ -55,7 +46,6 @@
                 <field name="is_rotting" column_invisible="True"/> <!-- read by the rotting widget of stage_id -->
                 <field name="rotting_days" column_invisible="True"/> <!-- read by the rotting widget of stage_id -->
                 <field name="type_id" optional="hide"/>
-                <field name="talent_pool_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
                 <field name="application_status" optional="hide" invisible="application_status == 'ongoing'"/>
                 <field name="refuse_reason_id" optional='hide'/>
                 <field name="activity_ids" widget="list_activity" optional="hide"/>
@@ -66,7 +56,7 @@
                 <field name="source_id" optional="hide"/>
                 <field name="salary_expected" optional="hide"/>
                 <field name="salary_proposed" optional="hide"/>
-                <field name="availability" optional="show"/>
+                <field name="availability" optional="show" placeholder="Directly" decoration-success="not availability" widget="date_forced_placeholder"/>
                 <field name="department_id" readonly="1" column_invisible="context.get('invisible_department', True)" optional="hide"/>
                 <field name="company_id" column_invisible="True"/> <!-- needed by the company-dependent domain of the check_company fields of this list; the one below is only for multi-company users -->
                 <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
@@ -371,7 +361,6 @@
                 <field name="stage_id" domain="[]"/>
                 <field name="categ_ids"/>
                 <field name="refuse_reason_id"/>
-                <field name="talent_pool_ids" string="Talent Pools" filter_domain="[('talent_pool_ids', '=', self)]"/>
                 <field name="application_status"/>
                 <field name="date_closed"/>
                 <field name="activity_user_id" string="Activities of"/>
@@ -380,12 +369,8 @@
                 <filter string="My Applications" name="my_applications" domain="[('recruiter_id.user_id', '=', uid)]"/>
                 <filter string="Unassigned" name="unassigned" domain="[('recruiter_id', '=', False)]"/>
                 <separator/>
-                <filter invisible="context.get('default_talent_pool_ids', False)" string="Applicants" name="applicants" domain="[('talent_pool_ids', '=', False)]"/>
-                <filter invisible="context.get('default_talent_pool_ids', False)" string="Talents" name="talents" domain="[('talent_pool_ids', '!=', False)]"/>
-                <filter invisible="1" string="Non-Linked Talents" name="non_linked_talents" domain="[('talent_pool_ids', '!=', False), ('linked_applicant_ids', 'not in', context.get('active_job_applicant_ids', []))]"/>
-                <separator/>
-                <filter invisible="context.get('default_talent_pool_ids', False)" string="In Progress" name="ongoing" domain="[('date_closed', '=', False), ('active', '=', True), ('refuse_reason_id', '=', False)]"/>
-                <filter invisible="context.get('default_talent_pool_ids', False)" string="Hired" name="hired" domain="[('date_closed', '!=', False)]"/>
+                <filter string="In Progress" name="ongoing" domain="[('date_closed', '=', False), ('active', '=', True), ('refuse_reason_id', '=', False)]"/>
+                <filter string="Hired" name="hired" domain="[('date_closed', '!=', False)]"/>
                 <separator/>
                 <filter string="Ready" name="done" domain="[('kanban_state', '=', 'done')]"/>
                 <filter string="Waiting" name="waiting" domain="[('kanban_state', '=', 'waiting')]"/>
@@ -405,7 +390,7 @@
                 <filter string="Directly Available" name="applicant_availability" domain="['|',('availability', '&lt;=', 'today'),('availability','=', False)]"/>
                 <separator/>
                 <filter string="Creation Date" name="filter_create" date="create_date"/>
-                <filter invisible="context.get('default_talent_pool_ids', False)" string="Last Stage Update" name="filter_date_last_stage_update" date="date_last_stage_update"/>
+                <filter string="Last Stage Update" name="filter_date_last_stage_update" date="date_last_stage_update"/>
                 <separator/>
                 <filter string="Unread Messages" name="message_needaction" domain="[('message_needaction', '=', True)]" groups="mail.group_mail_notification_type_inbox"/>
                 <separator/>
@@ -429,7 +414,6 @@
                     <filter string="Job" name="job" domain="[]" context="{'group_by': 'job_id'}"/>
                     <filter string="Stage" name="stage" domain="[]" context="{'group_by': 'stage_id'}"/>
                     <filter string="Responsible" name="responsible" domain="[]"  context="{'group_by': 'recruiter_id'}"/>
-                    <filter string="Talent Pool" name="talent_pool" domain="[]" context="{'group_by': 'talent_pool_ids'}"/>
                     <filter string="Skills" name="skill_ids" context="{'group_by': 'skill_ids'}"/>
                     <filter string="Creation Date" name="creation_date" context="{'group_by': 'create_date'}"/>
                     <filter string="Last Stage Update" name="last_stage_update" context="{'group_by': 'date_last_stage_update'}"/>
@@ -562,9 +546,9 @@
         <field name="res_model">hr.applicant</field>
         <field name="view_mode">kanban,list,form,graph,calendar,pivot,activity</field>
         <field name="search_view_id" ref="hr_applicant_view_search_bis"/>
+        <field name="domain">[('job_id', '!=', False)]</field>
         <field name="context">{
             'search_default_job_id': [active_id],
-            'search_default_applicants': 1,
             'default_job_id': active_id,
             'dialog_size':'medium',
             'allow_search_matching_applicants': 1
@@ -595,13 +579,79 @@
     </record>
 
     <record id="hr_list_view_applicant_talent_pool" model="ir.ui.view">
+        <field name="name">Talents</field>
         <field name="model">hr.applicant</field>
-        <field name="inherit_id" ref="hr_recruitment.crm_case_tree_view_job"/>
-        <field name="mode">primary</field>
         <field name="arch" type="xml">
-            <xpath expr="//list" position="attributes">
-                <attribute name="default_group_by"></attribute>
-            </xpath>
+            <list string="Talents" class="o_search_matching_applicant" multi_edit="1" sample="1" default_order="priority DESC" help_id="%(hr_recruitment.hr_applicant_view_help)d">
+                <header>
+                    <button
+                        name="action_job_add_applicants"
+                        string="Apply to Jobs"
+                        type="object"
+                        groups="hr_recruitment.group_hr_recruitment_user"
+                    />
+                </header>
+                <field name="partner_name" string="Name" readonly="1" optional="show"/>
+                <field name="talent_pool_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
+                <field name="create_date" readonly="1" optional="hide" options="{'show_time': False}"/>
+                <field name="email_from" readonly="1" optional="hide"/>
+                <field name="partner_phone" widget="phone" readonly="1" optional="hide"/>
+                <field name="categ_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" optional="hide"/>
+                <field name="recruiter_id" widget="many2one_avatar_employee" optional="show"/>
+                <field name="priority" widget="priority" nolabel="1" optional="show"/>
+                <field name="type_id" optional="hide"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+                <field name="activity_date_deadline" optional="hide"/>
+                <field name="availability" optional="show" placeholder="Directly" decoration-success="not availability" widget="date_forced_placeholder"/>
+                <field name="application_count" string="Applications" widget="application_count"/>
+                <field name="department_id" readonly="1" column_invisible="context.get('invisible_department', True)" optional="hide"/>
+                <field name="company_id" column_invisible="True"/>
+                <!-- needed by the company-dependent domain of the check_company fields of this list; the one below is only for multi-company users -->
+                <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
+                <field name="current_applicant_skill_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide" string="Skills"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_applicant_talents_view_search" model="ir.ui.view">
+        <field name="name">hr.applicant.talents.view.search</field>
+        <field name="model">hr.applicant</field>
+        <field name="arch" type="xml">
+            <search string="Search Talents">
+                <field string="Talent" name="partner_name" filter_domain="['|', ('partner_name', 'ilike', self), ('email_from', 'ilike', self)]"/>
+                <field string="Email" name="email_from" filter_domain="[('email_from', 'ilike', self)]"/>
+                <field name="applicant_skill_ids"/>
+                <field name="department_id" operator="child_of"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="categ_ids"/>
+                <field name="talent_pool_ids" string="Talent Pools" filter_domain="[('talent_pool_ids', '=', self)]"/>
+                <field name="activity_user_id" string="Activities of"/>
+                <field name="activity_type_id" string="Activity type"/>
+                <field name="attachment_ids" filter_domain="[('attachment_ids', 'any', [('index_content', 'ilike', self), ('res_model', '=', 'hr.applicant')])]" string="Resume's content"/>
+                <filter string="My Talents" name="my_applications" domain="[('recruiter_id.user_id', '=', uid)]"/>
+                <filter string="Unassigned" name="unassigned" domain="[('recruiter_id', '=', False)]"/>
+                <separator/>
+                <filter string="Directly Available" name="applicant_availability" domain="['|',('availability', '&lt;=', 'today'),('availability','=', False)]"/>
+                <separator/>
+                <filter string="Creation Date" name="filter_create" date="create_date"/>
+                <separator/>
+                <filter string="Unread Messages" name="message_needaction" domain="[('message_needaction', '=', True)]" groups="mail.group_mail_notification_type_inbox"/>
+                <separator/>
+                <filter invisible="1" string="My Activities" name="filter_activities_my" domain="[('activity_user_id', '=', uid)]"/>
+                <separator invisible="1"/>
+                <filter invisible="1" string="Late Activities" name="activities_overdue" domain="[('my_activity_date_deadline', '&lt;', 'today')]" help="Show all records whose next activity date is past"/>
+                <filter invisible="1" string="Today Activities" name="activities_today" domain="[('my_activity_date_deadline', '=', 'today')]"/>
+                <filter invisible="1" string="Future Activities" name="activities_upcoming_all" domain="[('my_activity_date_deadline', '&gt;', 'today')]"/>
+                <separator/>
+                <group>
+                    <filter string="Responsible" name="responsible" domain="[]" context="{'group_by': 'recruiter_id'}"/>
+                    <filter string="Talent Pool" name="talent_pool" domain="[]" context="{'group_by': 'talent_pool_ids'}"/>
+                    <filter string="Skills" name="skill_ids" context="{'group_by': 'skill_ids'}"/>
+                    <filter string="Creation Date" name="creation_date" context="{'group_by': 'create_date'}"/>
+                    <filter string="Company" name="company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                    <filter string="Properties" name="group_by_applicant_properties" context="{'group_by': 'applicant_properties'}"/>
+                </group>
+            </search>
         </field>
     </record>
 
@@ -609,9 +659,10 @@
         <field name="name">Talents</field>
         <field name="res_model">hr.applicant</field>
         <field name="domain">[
-            ('talent_pool_ids', '!=', False),
+            ('job_id', '=', False),
         ]</field>
         <field name="view_mode">list,kanban,form,graph,calendar,pivot,activity</field>
+        <field name="search_view_id" ref="hr_applicant_talents_view_search"/>
         <field name="view_ids" eval="[
             (5, 0, 0),
             (0, 0, {'view_mode': 'list', 'view_id': ref('hr_list_view_applicant_talent_pool')}),
@@ -620,6 +671,26 @@
             'default_talent_pool_ids': active_ids,
             'search_default_talent_pool_ids': active_ids,
         }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No Talents in the pool yet
+            </p>
+            <p>
+                Try adding some to the pool
+            </p>
+        </field>
+    </record>
+
+    <record id="action_hr_talent_pool_all_applications" model="ir.actions.act_window">
+        <field name="name">Talents</field>
+        <field name="res_model">hr.applicant</field>
+        <field name="domain">[('job_id', '=', False),]</field>
+        <field name="view_mode">list,kanban,form,graph,calendar,pivot,activity</field>
+        <field name="search_view_id" ref="hr_applicant_talents_view_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_list_view_applicant_talent_pool')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('hr_kanban_view_applicant_talent_pool')})]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">
                 No Talents in the pool yet
@@ -644,7 +715,7 @@
         <field name="view_mode">kanban,list,form,pivot,graph,calendar,activity</field>
         <field name="view_id" eval="False"/>
         <field name="search_view_id" ref="hr_applicant_view_search_bis"/>
-        <field name="context">{'search_default_applicants': 1}</field>
+        <field name="domain">[('job_id', '!=', False)]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">
                 No applications yet
