@@ -63,6 +63,48 @@ class TestProfitability(TestProjectProfitabilityCommon):
             'The profitability data of the project should be return no data and so 0 for each total amount.'
         )
 
+    def test_change_analytic_account_plan(self):
+        """ Changing the plan of an analytic account moves it to the right plan field on the projects,
+            unless the project already has an account for the new plan.
+            The user doesn't need any access right on the projects. """
+        project_plan, _other_plans = self.env['account.analytic.plan']._get_all_plans()
+        plan_fname = self.analytic_plan._column_name()
+        self.analytic_account.plan_id = project_plan
+        self.project.privacy_visibility = 'followers'
+        accountant = mail_new_test_user(self.env, 'accountant', groups='base.group_user,analytic.group_analytic_accounting')
+        self.assertFalse(self.project.with_user(accountant).has_access('write'))
+
+        account = self.analytic_account.with_user(accountant)
+        self.assertFalse(account.get_plan_change_warning(project_plan.id), "There is nothing to confirm if the plan doesn't change.")
+        self.assertIn("the following project(s): Project.", account.get_plan_change_warning(self.analytic_plan.id))
+        account.plan_id = self.analytic_plan
+        self.assertRecordValues(self.project, [{'account_id': False, plan_fname: account.id}])
+
+        self.project._create_analytic_account()
+        other_account = self.project.account_id.with_user(accountant)
+        self.assertIn(
+            "also be removed from the project(s) that already have an account in the 'Plan A' plan: Project.",
+            other_account.get_plan_change_warning(self.analytic_plan.id),
+        )
+        other_account.plan_id = self.analytic_plan
+        self.assertRecordValues(self.project, [{'account_id': False, plan_fname: account.id}])
+
+    def test_analytic_account_projects_stat_button(self):
+        """ The projects stat button includes the projects using the account in any plan. """
+        self.project.write({'account_id': False, self.analytic_plan._column_name(): self.analytic_account.id})
+        self.assertEqual(self.analytic_account.project_count, 1)
+        self.assertEqual(self.analytic_account.action_view_projects()['res_id'], self.project.id)
+
+        other_project = self.project.copy()
+        other_project._create_analytic_account()
+        projects = self.project + other_project
+        self.analytic_account.invalidate_recordset(['project_count'])
+        self.assertEqual(self.analytic_account.project_count, 2)
+        self.assertEqual(other_project.account_id.project_count, 1)
+        action = self.analytic_account.action_view_projects()
+        self.assertNotIn('res_id', action)
+        self.assertEqual(self.env['project.project'].search(action['domain']), projects)
+
 
 @tagged('-at_install', 'post_install')
 class TestProjectProfitabilityAccess(TestProjectProfitabilityCommon):

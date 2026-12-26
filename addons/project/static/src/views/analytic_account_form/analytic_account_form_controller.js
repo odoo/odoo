@@ -1,16 +1,32 @@
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { _t } from "@web/core/l10n/translation";
 import { FormController } from "@web/views/form/form_controller";
+import { confirmPlanChange } from "./confirm_plan_change";
 
 export class AnalyticAccountFormController extends FormController {
+    async onWillSaveRecord(record, changes) {
+        if (record.resId && changes.plan_id) {
+            const services = { orm: this.orm, dialog: this.dialogService };
+            if (!(await confirmPlanChange(services, [record.resId], changes.plan_id))) {
+                record.update({ plan_id: record._values.plan_id });
+                return false;
+            }
+        }
+        return super.onWillSaveRecord(...arguments);
+    }
+
     getStaticActionMenuItems() {
         const menuItems = super.getStaticActionMenuItems();
         if (this.model.root.data.project_count) {
+            const defaultArchiveCallback = menuItems.archive.callback;
             menuItems.archive.callback = async () => {
                 const projects = await this.orm.call("project.project", "search_read", [
                     [["account_id", "=", this.props.resId]],
                     ["name"],
                 ]);
+                if (!projects.length) {
+                    return defaultArchiveCallback();
+                }
                 this.dialogService.add(ConfirmationDialog, {
                     ...this.archiveDialogProps,
                     body: _t(
