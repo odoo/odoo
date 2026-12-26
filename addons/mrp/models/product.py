@@ -452,5 +452,22 @@ class ProductProduct(models.Model):
             }
         return res
 
+    def _filter_to_unlink(self):
+        remaining = self
+        for model_name in (
+            'mrp.bom.line',
+            'mrp.bom.byproduct',
+            'mrp.production',
+            'mrp.unbuild',
+            'mrp.workcenter.capacity',
+        ):
+            if not remaining:
+                break
+            linked_products = self.env[model_name].with_context(active_test=False)._read_group(
+                [('product_id', 'in', remaining.ids)], ['product_id'],
+            )
+            remaining -= self.browse([product.id for [product] in linked_products])
+        return super(ProductProduct, remaining)._filter_to_unlink()
+
     def _get_backend_root_menu_ids(self):
         return super()._get_backend_root_menu_ids() + [self.env.ref('mrp.menu_mrp_root').id]
