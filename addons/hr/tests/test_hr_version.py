@@ -427,6 +427,26 @@ class TestHrVersion(TestHrCommon):
         self.assertEqual(employee._get_version(), v1)
         self.assertTrue(v1._is_in_contract())
 
+    def test_default_tz_is_version_company_tz(self):
+        """
+        A new version takes the timezone of its own company, not the one of
+        the current company. Moving it to another company afterwards is
+        handled by the company change (see ``_get_company_change_values``).
+        """
+        self.env.company.tz = 'Europe/Brussels'
+        other_company = self.env['res.company'].create({'name': 'Other Company', 'tz': 'Pacific/Apia'})
+
+        version = self.env['hr.version'].create({'name': 'V1', 'company_id': other_company.id})
+        self.assertEqual(version.tz, 'Pacific/Apia')
+
+        employee = self.env['hr.employee'].create({'name': 'John Doe', 'company_id': other_company.id})
+        self.assertEqual(employee.tz, 'Pacific/Apia')
+        self.assertEqual(employee.version_id.tz, 'Pacific/Apia')
+
+        # an explicit timezone is kept
+        version = self.env['hr.version'].create({'name': 'V2', 'company_id': other_company.id, 'tz': 'America/New_York'})
+        self.assertEqual(version.tz, 'America/New_York')
+
     def test_calendar_at_date_with_amendment(self):
         """
         The calendar used at a given date is the one of the version in effect at
