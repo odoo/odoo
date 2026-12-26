@@ -7,7 +7,10 @@ from odoo import Command, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.fields import Domain
 from odoo.http import request
+from odoo.tools.barcode import check_barcode_encoding
 from odoo.tools.urls import urljoin as url_join
+
+from odoo.addons.website_sale import const
 
 
 class ProductProduct(models.Model):
@@ -235,8 +238,8 @@ class ProductProduct(models.Model):
             vals["description"] = description
         if self.default_code:
             vals["sku"] = self.default_code
-        if self.barcode:
-            vals["gtin"] = self.barcode
+        if gtin := self._get_gtin():
+            vals["gtin"] = gtin
 
         direct, others = self._split_standard_from_custom_attributes()
         vals.update(direct)
@@ -246,6 +249,22 @@ class ProductProduct(models.Model):
                 for name, value in others.items()
             ]
         return vals
+
+    def _get_gtin(self):
+        """Return the barcode, without its surrounding spaces, if it is a valid GTIN.
+
+        :return: The GTIN, or False if the barcode is not a valid GTIN.
+        :rtype: str | bool
+        """
+        barcode = (self.barcode or "").strip()
+        gtin14 = barcode.rjust(14, "0")
+        if (
+            len(barcode) in (8, 12, 13, 14)
+            and gtin14[1:3] not in const.GTIN_EXCLUDED_PREFIXES
+            and check_barcode_encoding(gtin14, "gtin14")
+        ):
+            return barcode
+        return False
 
     def _get_image_1920_url(self):
         """Return the local url of the product main image.
