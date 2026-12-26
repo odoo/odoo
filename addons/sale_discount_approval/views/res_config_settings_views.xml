@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sale.discount.approval</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='sale_management']" position="inside">
+                <block title="Discount Approval" name="discount_approval_setting_container">
+                    <setting id="max_discount_limit_setting" string="Max discount without approval">
+                        <div class="content-group">
+                            <div class="mt16">
+                                <field name="max_discount_limit" class="oe_inline text-end" style="width: 5rem"/>
+                                <span class="ms-1">%</span>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="discount_approver_group_setting" string="Approvers">
+                        <div class="content-group">
+                            <div class="mt16">
+                                <field name="discount_approver_group_id" options="{'no_create': True, 'no_open': True}"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
