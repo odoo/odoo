@@ -8,6 +8,7 @@ from datetime import datetime
 from unittest.mock import patch
 
 from freezegun import freeze_time
+from PIL import UnidentifiedImageError
 from psycopg2 import IntegrityError
 from unittest.mock import patch
 
@@ -60,53 +61,6 @@ class TestMassMailValues(MassMailCommon):
         self.assertEqual(len(mailing), 1)
 
     @users('user_marketing')
-    def test_mailing_body_cropped_vml_image(self):
-        """ Testing mail mailing responsive bg-image cropping for Outlook.
-
-        Outlook needs background images to be converted to VML but there is no
-        way to emulate `background-size: cover` that works for Windows Mail as
-        well. We therefore need to crop the image in the VML version to mimick
-        the style of other email clients.
-        """
-        attachment = {}
-        def patched_get_image(self, url, session):
-            return base64.b64decode(BASE_64_STRING)
-        original_images_to_urls = self.env['mailing.mailing']._create_attachments_from_inline_images
-        def patched_images_to_urls(self, b64images):
-            urls = original_images_to_urls(b64images)
-            if len(urls) == 1:
-                (attachment_id, attachment_token) = re.search(r'/web/image/(?P<id>[0-9]+)\?access_token=(?P<token>.*)', urls[0]).groups()
-                attachment['id'] = attachment_id
-                attachment['token'] = attachment_token
-                return urls
-            else:
-                return []
-        with patch("odoo.addons.mass_mailing.models.mailing.MassMailing._get_image_by_url",
-                   new=patched_get_image), \
-             patch("odoo.addons.mass_mailing.models.mailing.MassMailing._create_attachments_from_inline_images",
-                   new=patched_images_to_urls):
-            mailing = self.env['mailing.mailing'].create({
-                'name': 'Test',
-                'subject': 'Test',
-                'state': 'draft',
-                'mailing_model_id': self.env['ir.model']._get('res.partner').id,
-                'body_html': """
-                    <section>
-                        <!--[if mso]>
-                            <v:image src="https://www.example.com/image" style="width:100px;height:100px;"/>
-                        <![endif]-->
-                    </section>
-                """,
-            })
-        self.assertEqual(str(mailing.body_html).strip(), f"""
-                    <section>
-                        <!--[if mso]>
-                            <v:image src="/web/image/{attachment['id']}?access_token={attachment['token']}" style="width:100px;height:100px;"/>
-                        <![endif]-->
-                    </section>
-        """.strip())
-
-    @users('user_marketing')
     def test_mailing_body_inline_image(self):
         """ Testing mail mailing base64 image conversion to attachment.
 
@@ -125,7 +79,9 @@ class TestMassMailValues(MassMailCommon):
                 })
             return urls
         with patch("odoo.addons.mass_mailing.models.mailing.MassMailing._create_attachments_from_inline_images",
-                   new=patched_images_to_urls):
+                   new=patched_images_to_urls), \
+             patch("odoo.addons.mass_mailing.models.mailing.MassMailing._get_image_by_url",
+                   side_effect=UnidentifiedImageError("no network in tests")) as get_image_by_url:
             mailing = self.env['mailing.mailing'].create({
                     'name': 'Test',
                     'subject': 'Test',
@@ -152,17 +108,20 @@ class TestMassMailValues(MassMailCommon):
                                 <div style="color: red; background-image:url(&#34;data:image/jpg;base64,{BASE_64_STRING}E&#34;); display: block;"/>
                                 <div style="color: red; background-image:url(data:image/jpg;base64,{BASE_64_STRING}F); display: block;"/>
                                 <div style="color: red; background-image: url(data:image/jpg;base64,{BASE_64_STRING}G); background: url('data:image/jpg;base64,{BASE_64_STRING}H'); display: block;"/>
+                                <v:image src="data:image/png;base64,{BASE_64_STRING}I" style="width:100px;height:100px;"/>
+                                <v:image src="https://www.example.com/image" style="width:100px;height:100px;"/>
                             <![endif]-->
                             <img src="data:image/png;base64,{BASE_64_STRING}0">
                         </section>
                     """,
                 })
-        self.assertEqual(len(attachments), 19)
-        self.assertEqual(attachments[0]['id'], attachments[18]['id'])
+        self.assertEqual(len(attachments), 20)
+        self.assertEqual(attachments[0]['id'], attachments[19]['id'])
+        get_image_by_url.assert_not_called()
 
         # Ensure right number of routing image links exist in the final output
         found_urls = re.findall(r'/web/image/\d+\?access_token=[a-zA-Z0-9\-_=]+', mailing.body_html)
-        self.assertEqual(len(found_urls), 19, "not the correct number of routing URLs.")
+        self.assertEqual(len(found_urls), 20, "not the correct number of routing URLs.")
 
         # Ensure every single generated attachment URL is present somewhere
         for att in attachments:
