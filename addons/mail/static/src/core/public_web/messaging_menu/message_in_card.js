@@ -1,6 +1,7 @@
 import { ActionList } from "@mail/core/common/action_list";
 import { Message } from "@mail/core/common/message";
 import { useMessageActions } from "@mail/core/common/message_actions";
+import { Priority } from "@mail/core/common/priority";
 import { IsolatedDropdown } from "@mail/core/public_web/messaging_menu/isolated_dropdown";
 
 import { Component, computed, t, useProps } from "@odoo/owl";
@@ -12,7 +13,7 @@ import { useSubEnv } from "@web/owl2/utils";
 const EXCLUDED_ACTIONS = new Set(["mark-as-read", "reaction", "reply-to"]);
 
 export class MessageInCard extends Component {
-    static components = { ActionList, IsolatedDropdown, Message };
+    static components = { ActionList, IsolatedDropdown, Message, Priority };
     static template = "mail.MessageInCard";
 
     setup() {
