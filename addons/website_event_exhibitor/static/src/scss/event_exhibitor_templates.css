@@ -37,7 +37,7 @@
             background-position:center;
         }
 
-        /* Display connect block on hover on large devices only */
+        /* Display connect block on hover or on keyboard focus */
         .o_wesponsor_connect_button {
             z-index: 1;
             position: absolute !important;
@@ -51,18 +51,16 @@
             text-align: center;
             background-color: rgba(0,0,0,0);
 
-            a {
-                display: none;
+            .btn {
+                opacity: 0;
             }
-            @media (min-width: 768px) {
-                &:hover {
-                    cursor: pointer;
-                    transition: background-color .2s linear;
-                    background-color: rgba(0,0,0,.1);
+            &:hover, &:has(:focus-visible) {
+                cursor: pointer;
+                transition: background-color .2s linear;
+                background-color: rgba(0,0,0,.1);
 
-                    a {
-                        display: inline-block;
-                    }
+                .btn {
+                    opacity: 1;
                 }
             }
         }

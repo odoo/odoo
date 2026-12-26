@@ -11,6 +11,7 @@ export class Checkout extends Interaction {
     dynamicContent = {
         // Addresses
         '.card': { 't-on-click': this.changeAddress },
+        '.o_wsale_address_radio': { 't-on-change': this.changeAddress },
         // Cancel the address change to allow the redirect to the edit page to take place.
         '.js_edit_address': { 't-on-click.stop': () => {} },
         '#use_delivery_as_billing': { 't-on-change': this.toggleBillingAddressRow },
@@ -48,6 +49,13 @@ export class Checkout extends Interaction {
         const boundOnNavigationBack = this._onNavigationBack.bind(this);
         window.addEventListener("pageshow", boundOnNavigationBack);
         this.registerCleanup(() => window.removeEventListener("pageshow", boundOnNavigationBack));
+        // Make sure that a radio checked during a restart has its change saved. The listeners
+        // are not bound until willStart() ends.
+        for (const radioEl of this.el.querySelectorAll('.o_wsale_address_radio:checked')) {
+            if (!radioEl.closest('.card').classList.contains('bg-400')) {
+                radioEl.dispatchEvent(new Event('change', {bubbles: true}));
+            }
+        }
     }
 
     /**
@@ -69,7 +77,7 @@ export class Checkout extends Interaction {
      * @return {void}
      */
     async changeAddress(ev) {
-        const newAddress = ev.currentTarget;
+        const newAddress = ev.currentTarget.closest('.card');
         if (newAddress.classList.contains('bg-400')) { // If the card is already selected.
             return;
         }
@@ -177,6 +185,7 @@ export class Checkout extends Interaction {
     _tuneDownAddressCard(card) {
         if (!card) return;
         card.classList.remove('bg-400', 'border', 'border-primary');
+        card.querySelector('.o_wsale_address_radio').checked = false;
     }
 
     /**
@@ -189,6 +198,7 @@ export class Checkout extends Interaction {
     _highlightAddressCard(card) {
         if (!card) return;
         card.classList.add('bg-400', 'border', 'border-primary');
+        card.querySelector('.o_wsale_address_radio').checked = true;
     }
 
     /**
