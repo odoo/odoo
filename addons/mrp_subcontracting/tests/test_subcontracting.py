@@ -1627,6 +1627,48 @@ class TestSubcontractingFlows(TestMrpSubcontractingCommon):
             {'product_id': self.comp2.id, 'quantity': 0.0, 'state': 'cancel'},
         ])
 
+    def test_portal_sections_readonly(self):
+        """ From the portal, the subcontractor sees the sections of its manufacturing orders,
+        but can neither change them nor access the saved sections. """
+        portal_user = self.env['res.users'].create({
+            'name': 'portal user (subcontractor)',
+            'partner_id': self.subcontractor_partner1.id,
+            'login': 'subcontractor',
+            'group_ids': [Command.set([self.env.ref('base.group_portal').id])],
+        })
+        receipt = self.env['stock.picking'].create({
+            'picking_type_id': self.warehouse.in_type_id.id,
+            'partner_id': self.subcontractor_partner1.id,
+            'move_ids': [Command.create({'product_id': self.finished.id, 'product_uom_qty': 1.0})],
+        })
+        receipt.action_confirm()
+        mo = receipt._get_subcontract_production()
+        template = self.env['stock.section.template'].create({
+            'name': 'Saved Section',
+            'line_ids': [Command.create({'product_id': self.comp1.id})],
+        })
+        mo._action_add_section(template)
+        section = mo.stock_section_display_ids
+
+        portal_section = section.with_user(portal_user)
+        self.assertEqual(portal_section.name, 'Saved Section')
+        with self.assertRaises(AccessError):
+            portal_section.section_qty = 2
+        with self.assertRaises(AccessError):
+            portal_section.unlink()
+        with self.assertRaises(AccessError):
+            self.env['stock.section.display'].with_user(portal_user).create({'production_id': mo.id})
+        with self.assertRaises(AccessError):
+            portal_section.action_save_as_template()
+        with self.assertRaises(AccessError):
+            template.with_user(portal_user).read(['name'])
+
+        # the portal form view is usable: the saved section of the section isn't read
+        action = receipt.with_user(portal_user).action_show_subcontract_details()
+        portal_view = self.env.ref('mrp_subcontracting.mrp_production_subcontracting_portal_form_view')
+        mo_form = Form(mo.with_user(portal_user).with_context(action['context']), view=portal_view.id)
+        self.assertEqual(len(mo_form.stock_section_display_ids), 1)
+
 
 class TestSubcontractingSerialMassReceipt(TransactionCase):
 
