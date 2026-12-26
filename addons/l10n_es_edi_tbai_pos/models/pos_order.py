@@ -108,8 +108,14 @@ class PosOrder(models.Model):
             if len(refund_reasons) > 1:
                 raise UserError(self.env._("You cannot consolidate orders with different TicketBAI refund reasons."))
             vals['l10n_es_tbai_refund_reason'] = refund_reasons.pop()
+            if self._l10n_es_tbai_get_substituted_documents():
+                vals['l10n_es_is_simplified'] = False
 
         return vals
+
+    def _l10n_es_tbai_get_substituted_documents(self):
+        """ Orders whose tickets were already declared to TicketBAI. """
+        return self.l10n_es_tbai_post_document_id.filtered(lambda document: document.state == 'accepted')
 
     # -------------------------------------------------------------------------
     # PUBLIC METHODS
