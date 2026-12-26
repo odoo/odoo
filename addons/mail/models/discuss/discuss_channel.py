@@ -1517,9 +1517,9 @@ class DiscussChannel(models.Model):
         # MailThread._notify_thread calls it whatever the recipients, and a channel has no email one
         return True
 
-    def _notify_get_recipients_for_extra_notifications(self, message, recipients_data):
+    def _notify_get_recipients_for_push(self, message, recipients_data):
         # only notify "push" recipients in discuss channels, which respects recipients' notification preferences.
-        return MailThread._notify_get_recipients_for_extra_notifications(
+        return MailThread._notify_get_recipients_for_push(
             self, message, [r for r in recipients_data if r["notif"] == "push"],
         )
 
@@ -1707,8 +1707,8 @@ class DiscussChannel(models.Model):
 
     # web push: DiscussChannel._notify_thread_by_web_push
     # -> MailThread._notify_thread_by_web_push
-    #   -> DiscussChannel._notify_get_recipients_for_extra_notifications
-    #     -> MailThread._notify_get_recipients_for_extra_notifications
+    #   -> DiscussChannel._notify_get_recipients_for_push
+    #     -> MailThread._notify_get_recipients_for_push
     #   -> DiscussChannel._notify_by_web_push_prepare_payload
     #     -> MailThread._notify_by_web_push_prepare_payload -> _notify_by_push_get_body
     # mail_mobile's OCN payload calls _notify_by_push_get_body too.
