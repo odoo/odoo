@@ -163,7 +163,9 @@ class PurchaseOrderLine(models.Model):
             fpos = line.order_id.fiscal_position_id or line.order_id.fiscal_position_id._get_fiscal_position(line.order_id.partner_id)
             # filter taxes by company
             taxes = line.product_id.supplier_taxes_id._filter_taxes_by_company(line.company_id)
-            line.tax_ids = fpos.map_tax(taxes)
+            # with_prefetch to avoid removing taxes on other lines when a different company tax is in the prefetch set
+            # and this method is triggered from an onchange on the entire PO (like when using the matrix).
+            line.tax_ids = fpos.map_tax(taxes.with_prefetch())
 
     @api.depends('discount', 'price_unit')
     def _compute_price_unit_discounted(self):
