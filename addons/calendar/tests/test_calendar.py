@@ -4,6 +4,7 @@ import freezegun
 import logging
 
 from datetime import datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 from odoo import fields, Command
 from odoo.exceptions import AccessError
@@ -621,3 +622,24 @@ class TestCalendar(SavepointCaseWithUserDemo):
         self.assertIn('Organized by', event_single.description)
         self.assertIn('Contact Details', event_single.description)
         self.assertIn('Attendee A', event_single.description)
+
+    def test_outlook_calendar_url(self):
+        """ Timed events are sent to Outlook in UTC. All-day events are sent as dates, and since
+        Outlook reads the end date as exclusive, the end is the day after stop_date. """
+        params = parse_qs(urlsplit(self.event_tech_presentation.outlook_calendar_url).query)
+        self.assertEqual(params['startdt'], ['2011-04-30T16:00:00Z'])
+        self.assertEqual(params['enddt'], ['2011-04-30T18:30:00Z'])
+        self.assertNotIn('allday', params)
+
+        allday_event = self.CalendarEvent.create({
+            'name': 'All Day',
+            'start': '2018-10-16 00:00:00',
+            'start_date': '2018-10-16',
+            'stop': '2018-10-18 00:00:00',
+            'stop_date': '2018-10-18',
+            'allday': True,
+        })
+        params = parse_qs(urlsplit(allday_event.outlook_calendar_url).query)
+        self.assertEqual(params['startdt'], ['2018-10-16'])
+        self.assertEqual(params['enddt'], ['2018-10-19'])
+        self.assertEqual(params['allday'], ['true'])
