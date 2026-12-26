@@ -912,6 +912,151 @@
         <field name="count_days_as">calendar</field>
     </record>
 
+<!-- CM : Cameroon -->
+    <!-- The overtime and the work on a public holiday are encoded by HR, not requested by the employees -->
+    <record id="hr_work_entry.cm_work_entry_type_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_overtime_130" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_overtime_140" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_overtime_150" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_public_holiday_work" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_public_holiday_overtime" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">hour</field>
+        <field name="time_off_selectable">False</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.cm_work_entry_type_compensatory" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">hour</field>
+        <field name="unit_of_measure">hour</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.cm_work_entry_type_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- 1.5 working days (Monday to Saturday) per month of service, more with the seniority and for the mothers (Labour Code, s. 89 and
+         90): 15 days a year from Monday to Friday -->
+    <record id="hr_work_entry.cm_work_entry_type_legal_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">True</field>
+        <field name="request_unit">half_day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- Full pay up to the length of the notice, 15 days to 4 months depending on the category and the seniority, then no pay, at most 6
+         months in total (Labour Code, s. 32 and 33) -->
+    <record id="hr_work_entry.cm_work_entry_type_sick_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.l10n_cm_work_entry_type_sick_leave_unpaid" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- Daily allowance of the CNPS from the day after the accident (Law No. 77-11, s. 21) -->
+    <record id="hr_work_entry.l10n_cm_work_entry_type_work_accident" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- 14 weeks, 4 of them before the birth, on a daily allowance of the CNPS (Labour Code, s. 84) -->
+    <record id="hr_work_entry.l10n_cm_work_entry_type_maternity_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- At most 10 working days a year with full pay (Labour Code, s. 89; Decree No. 75/29) -->
+    <record id="hr_work_entry.l10n_cm_work_entry_type_family_event_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="support_document">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <!-- Decided by the employer, at most 6 months (Labour Code, s. 32) -->
+    <record id="hr_work_entry.l10n_cm_work_entry_type_technical_layoff" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="count_days_as">calendar</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="time_off_selectable">False</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
+    <record id="hr_work_entry.cm_work_entry_type_unpaid_leave" model="hr.work.entry.type">
+        <field name="requires_allocation">False</field>
+        <field name="request_unit">day</field>
+        <field name="unit_of_measure">day</field>
+        <field name="include_public_holidays_in_duration">True</field>
+        <field name="country_id" ref="base.cm"/>
+    </record>
+
 <!-- EG: Egypt -->
     <record id="hr_work_entry.l10n_eg_work_entry_type_marriage" model="hr.work.entry.type">
         <field name="name">Marriage Leave</field>
