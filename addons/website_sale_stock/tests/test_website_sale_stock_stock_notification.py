@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo.tests import tagged
-from odoo.tests.common import HttpCase
+from odoo.tests.common import HttpCase, JsonRpcException
 
 
 @tagged('post_install', '-at_install')
@@ -62,3 +62,17 @@ class TestStockNotificationProduct(HttpCase):
         self.assertEqual(emails[0].subject, "The product 'Macbook Pro' is now available")
         self.assertEqual(emails[0].email_from, website.company_id.partner_id.email_formatted)
         self.assertFalse(product._has_stock_notification(partner))
+
+    def test_stock_notification_rejects_text_after_email(self):
+        with self.assertRaises(JsonRpcException), self.assertLogs('odoo.http', 'WARNING'):
+            self.make_jsonrpc_request('/shop/add/stock_notification', {
+                'email': 'spam@example.com (Promo on other-site.example)',
+                'product_id': self.product.id,
+            })
+        self.assertFalse(self.product.stock_notification_partner_ids)
+
+        self.make_jsonrpc_request('/shop/add/stock_notification', {
+            'email': 'spam@example.com',
+            'product_id': self.product.id,
+        })
+        self.assertEqual(self.product.stock_notification_partner_ids.email, 'spam@example.com')

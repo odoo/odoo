@@ -10,7 +10,7 @@ class WebsiteSaleStock(Controller):
 
     @route('/shop/add/stock_notification', type='json', auth='public', website=True)
     def add_stock_email_notification(self, email, product_id):
-        if not email_re.match(email):
+        if not email_re.fullmatch(email):
             raise ValidationError(_("Invalid Email"))
 
         product = request.env['product.product'].browse(int(product_id))
