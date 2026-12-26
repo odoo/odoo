@@ -1374,6 +1374,16 @@ class TestVariantsArchive(ProductVariantsCommon):
         archived_variants = self._get_archived_variants()
         self.assertEqual(archived_variants, variants_2x1 + variant_0x0)
 
+    def test_variants_archived_by_added_line_not_in_archived_combinations(self):
+        self._remove_ptal_size()
+
+        def raise_on_unlink(self):
+            raise Exception('just')
+        self.patch(self.env.registry['product.product'], 'unlink', raise_on_unlink)
+
+        self._add_ptal_size_s_m()
+        self.assertFalse(self.template._get_attribute_exclusions()['archived_combinations'])
+
     def test_04_from_to_single_values(self):
         Product = self.env['product.product']
 
@@ -2078,3 +2088,48 @@ class TestVariantsExclusion(ProductVariantsCommon):
         product_template._create_product_variant(product_template.attribute_line_ids.product_template_value_ids[1])
         self.assertEqual(len(product_template.product_variant_ids), 2)
         self.assertFalse(supplierinfo.product_id)
+
+
+@tagged('post_install', '-at_install')
+class TestDeletedCombinations(ProductVariantsCommon):
+
+    def _get_combination(self, variant):
+        return tuple(sorted(variant.product_template_attribute_value_ids.ids))
+
+    def _get_archived_combinations(self):
+        return [
+            tuple(sorted(combination))
+            for combination in (
+                self.product_template_sofa._get_attribute_exclusions()['archived_combinations']
+            )
+        ]
+
+    def test_no_deleted_combination_while_every_combination_has_a_variant(self):
+        self.assertEqual(self.product_template_sofa._get_deleted_combination_ids(), [])
+
+    def test_deleted_variant_reported_as_archived_combination(self):
+        deleted_combination = self._get_combination(self.product_sofa_blue)
+        self.product_sofa_blue.unlink()
+        self.assertEqual(self._get_archived_combinations(), [deleted_combination])
+
+    def test_archived_variant_not_reported_as_deleted(self):
+        self.product_sofa_blue.action_archive()
+        self.assertEqual(self.product_template_sofa._get_deleted_combination_ids(), [])
+
+    def test_missing_dynamic_variant_not_reported_as_deleted(self):
+        template = self.env['product.template'].create({
+            'name': 'Dynamic Sofa',
+            'attribute_line_ids': [
+                Command.create({
+                    'attribute_id': self.color_attribute.id,
+                    'value_ids': [
+                        Command.set((self.color_attribute_red + self.color_attribute_blue).ids)
+                    ],
+                }),
+                Command.create({
+                    'attribute_id': self.dynamic_attribute.id,
+                    'value_ids': [Command.set(self.dynamic_attribute.value_ids.ids)],
+                }),
+            ],
+        })
+        self.assertEqual(template._get_deleted_combination_ids(), [])
