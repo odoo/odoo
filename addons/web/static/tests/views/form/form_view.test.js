@@ -11656,6 +11656,34 @@ test(`open form view action in x2many should display a notification if the recor
     expect.verifySteps(["web_save", "ir.actions.act_window:partner(7)"]);
 });
 
+test(`open form view action in x2many uses the context evaluated after saving the parent`, async () => {
+    mockService("action", {
+        async doAction({ context, res_id, res_model }) {
+            expect.step(`${res_model}(${res_id}): default_parent_id=${context.default_parent_id}`);
+        },
+    });
+
+    onRpc("web_save", () => expect.step(`web_save`));
+
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="child_ids" context="{'default_parent_id': id}">
+                    <list editable="bottom" open_form_view="1">
+                        <field name="foo"/>
+                    </list>
+                </field>
+            </form>
+        `,
+    });
+
+    await contains(`.o_field_one2many .o_field_x2many_list_row_add a`).click();
+    await contains(`.o_list_record_open_form_view`).click();
+    expect.verifySteps(["web_save", "partner(7): default_parent_id=6"]);
+});
+
 test(`open form view action in x2many should work with several virtual record`, async () => {
     mockService("action", {
         async doAction({ type, res_id, res_model }) {
