@@ -815,6 +815,11 @@
                                 <field name="formula">PLTAXC.tax - PLTAXD.tax - PLTAXE_49.tax - PLTAXE_50.tax</field>
                                 <field name="subformula">if_above(PLN(0))</field>
                             </record>
+                            <record id="account_tax_report_line_do_wplaty_closing_amount" model="account.report.expression">
+                                <field name="label">_closing_amount</field>
+                                <field name="engine">aggregation</field>
+                                <field name="formula">PLTAXE_51.tax - PLTAXE_53.tax</field>
+                            </record>
                             <record id="account_tax_report_line_do_wplaty_tax_box" model="account.report.expression">
                                 <field name="label">tax_box</field>
                                 <field name="engine">text</field>
