@@ -170,7 +170,7 @@ class TestWebsitePerformanceCommon(UtilPerf):
         )
         for key in ['website.template_footer_call_to_action']:
             self.env.ref(key).active = True
-        for key in ['website.footer_custom', 'website.footer_copyright_content_width_fluid', 'website.footer_copyright_content_width_small']:
+        for key in ['website.footer_custom', 'website.footer_content_width_fluid', 'website.footer_content_width_small']:
             self.env.ref(key).active = False
 
     def _create_page_with_menu(self, url):
