@@ -80,6 +80,9 @@ export class OptionsContainer extends BaseOptionComponent {
 
     /** @param {PointerEvent | FocusEvent} ev */
     updateOverlayPreview(ev) {
+        if (this.env.editor.isDestroyed) {
+            return; // e.g. its document was unloaded
+        }
         const shouldShow = this.rootRef()?.contains(ev.target);
         if (shouldShow === this.showingOverlayPreview) {
             return;
