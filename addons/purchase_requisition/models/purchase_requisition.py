@@ -254,7 +254,7 @@ class PurchaseRequisitionLine(models.Model):
         for line in self:
             line.uom_id = line.product_id.uom_id
 
-    @api.depends('product_id', 'company_id', 'requisition_id.date_start', 'product_qty', 'uom_id', 'requisition_id.vendor_id', 'requisition_id.requisition_type')
+    @api.depends('product_id', 'company_id', 'requisition_id.date_start', 'product_qty', 'uom_id', 'requisition_id.vendor_id', 'requisition_id.requisition_type', 'requisition_id.currency_id')
     def _compute_price_unit(self):
         for line in self:
             if line.requisition_id.state != 'draft' or line.requisition_id.requisition_type != 'purchase_template' or not line.requisition_id.vendor_id or not line.product_id:
@@ -263,7 +263,10 @@ class PurchaseRequisitionLine(models.Model):
                 partner_id=line.requisition_id.vendor_id, quantity=line.product_qty,
                 date=line.requisition_id.date_start, uom_id=line.uom_id)
             if seller_info:
-                line.price_unit = seller_info['uom_id']._compute_price(seller_info['price'], line.uom_id)
+                price = seller_info['currency_id']._convert(
+                    seller_info['price'], line.requisition_id.currency_id, line.company_id,
+                    line.requisition_id.date_start, round=False)
+                line.price_unit = seller_info['uom_id']._compute_price(price, line.uom_id)
             else:
                 line.price_unit = line.product_id.standard_price
 
