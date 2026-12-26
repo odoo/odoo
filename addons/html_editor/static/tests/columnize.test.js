@@ -722,3 +722,46 @@ describe("availability", () => {
         expect(queryAllTexts(".o-we-command-name")).not.toInclude("2 columns");
     });
 });
+
+describe("layout", () => {
+    const getColumnRects = (el) =>
+        [...el.querySelectorAll(".o_text_columns .row > div > p")].map((p) =>
+            p.getBoundingClientRect()
+        );
+
+    test("contents of equal columns should have the same width", async () => {
+        const longWord = "a".repeat(500);
+        for (const [count, size] of [
+            [2, 6],
+            [3, 4],
+            [4, 3],
+        ]) {
+            const { el } = await setupEditor(
+                "<p>text</p>" +
+                    columnsContainer(
+                        column(size, `<p>${longWord}</p>`) +
+                            column(size, "<p>b</p>").repeat(count - 1)
+                    )
+            );
+            const rects = getColumnRects(el);
+            expect(rects).toHaveLength(count);
+            for (const rect of rects) {
+                expect(rect.width).toBeCloseTo(rects[0].width, { margin: 0.1 });
+                expect(rect.top).toBe(rects[0].top);
+            }
+            // The columns are aligned with the rest of the text.
+            const textEl = el.querySelector("p:not([data-selection-placeholder])");
+            const textRect = textEl.getBoundingClientRect();
+            expect(rects[0].left).toBeCloseTo(textRect.left, { margin: 0.1 });
+            expect(rects.at(-1).right).toBeCloseTo(textRect.right, { margin: 0.1 });
+        }
+    });
+
+    test("columns that use several lines should stay on several lines", async () => {
+        const { el } = await setupEditor(columnsContainer(column(6, "<p>a</p>").repeat(4)));
+        const rects = getColumnRects(el);
+        expect(rects[1].top).toBe(rects[0].top);
+        expect(rects[2].top).toBeGreaterThan(rects[0].top);
+        expect(rects[3].top).toBe(rects[2].top);
+    });
+});

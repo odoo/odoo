@@ -54,11 +54,11 @@ $sizes: '', 'xs-', 'sm-', 'md-', 'lg-', 'xl-', 'xxl-';
 /* html fields displayed in form views now... as somehow the edited text relies */
 /* on a combination of `overflow: auto` and `padding: 0` (or too small... */
 /* depends on the form view...)... this should be refactored to be possible to */
-/* remove. We keep the bug they introduce: the columns are not properly sized, */
-/* the first and last ones are bigger because of this. Also columns wrapping on */
-/* multiple rows is buggy. However, we allow to disable the rule with a variable */
-/* so that the bug can be fixed for the website, where this is more important */
-/* and can rely on the external paddings being right. */
+/* remove. The first and last columns lose their outer padding because of this: */
+/* the flex rule below keeps equal columns the same size, but columns wrapping */
+/* on multiple rows are still misaligned. We allow to disable the rules with a */
+/* variable for the website, which can rely on the external paddings being */
+/* right. */
 /* grep: FIXED_TEXT_COLUMNS */
 $--enable-no-overflow-of-text-columns: true !default;
 @if $--enable-no-overflow-of-text-columns {
@@ -74,6 +74,22 @@ $--enable-no-overflow-of-text-columns: true !default;
                         padding-right: 0;
                     }
                 }
+            }
+        }
+        /* The first and last columns have only one inner padding: share the free */
+        /* space instead of the total width, so that all contents have the same */
+        /* width. Only for the equal columns created by the editor (N columns of */
+        /* size 12 / N), until they are resized. Other rows must keep their */
+        /* widths, for example 4 columns of size 6, which use 2 lines. */
+        @each $count, $size in (2: 6, 3: 4, 4: 3) {
+            /* CSS cannot count children directly. But if the first child is also */
+            /* the Nth child from the end, there are exactly N children. */
+            $first: ".o_text_columns > .row > .col-#{$size}:first-child:nth-last-child(#{$count})";
+            /* The first column, then (`~`) the next columns of the same row. */
+            #{$first}:not([style*="width"]),
+            #{$first} ~ .col-#{$size}:not([style*="width"]) {
+                flex: 1 1 0;
+                min-width: 0; /* Do not grow because of a long word. */
             }
         }
     }
