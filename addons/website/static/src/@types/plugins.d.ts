@@ -43,7 +43,6 @@ declare module "plugins" {
         cardImageOption: CardImageOptionShared;
         chartOptionPlugin: ChartOptionShared;
         CookiesBarOptionPlugin: CookiesBarOptionShared;
-        customizeTranslationTab: CustomizeTranslationTabShared;
         customizeWebsite: CustomizeWebsiteShared;
         dynamicSnippetCarouselOption: DynamicSnippetCarouselOptionShared;
         dynamicSnippetOption: DynamicSnippetOptionShared;
