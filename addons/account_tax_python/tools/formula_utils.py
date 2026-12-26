@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 
 
 _ALLOWED_FUNCS = ('min', 'max')
-_ALLOWED_NAMES = ('price_unit', 'quantity', 'base', 'product', 'uom')
+_ALLOWED_NAMES = ('price_unit', 'quantity', 'base', 'product', 'uom', 'line')
 _ALLOWED_CONSTANT_T = (int, float, type(None))
 
 
@@ -24,10 +24,10 @@ class ProductUomFieldRewriter(ast.NodeTransformer):
     """
     - Rewrites  product.foo -> product['foo']
     - Collects every field name accessed (through product.foo or product['foo'])
-    (Same logic for 'uom')
+    (Same logic for 'uom' and 'line')
     """
 
-    SUB_ENTITIES = (("product.product", "product"), ("uom.uom", "uom"))
+    SUB_ENTITIES = (("product.product", "product"), ("uom.uom", "uom"), ("line", "line"))
 
     def __init__(self) -> None:
         super().__init__()
@@ -107,12 +107,16 @@ class TaxFormulaValidator(ast.NodeVisitor):
         # They are not allowed elsewhere in the formula
         if not (
             isinstance(node.value, ast.Name)
-            and node.value.id in ("product", "uom")
+            and node.value.id in ("product", "uom", "line")
             and isinstance(node.slice, ast.Constant)
             and isinstance(node.slice.value, str)
             and isinstance(node.ctx, ast.Load)
         ):
-            raise ValidationError(self.env._("Only product['string'] or uom['string'] read-access is allowed"))
+            raise ValidationError(
+                self.env._(
+                    "Only product['string'], uom['string'] or line['string'] read-access is allowed"
+                )
+            )
 
         self.visit(node.value)
 

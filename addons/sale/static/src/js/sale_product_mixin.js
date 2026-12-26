@@ -38,6 +38,12 @@ async function applyProduct(record, product) {
         // and the value isn't expected to change anyway.
         update_values.product_uom_id = product.uom;
     }
+    // Quotation template lines have no such fields
+    for (const fieldName of ["virtual_id", "linked_virtual_id"]) {
+        if (product[fieldName] && fieldName in record.fields) {
+            update_values[fieldName] = product[fieldName];
+        }
+    }
     if (product.product_type === "combo" && product.selectedComboItems?.length) {
         update_values.selected_combo_items = JSON.stringify(
             product.selectedComboItems.map(serializeComboItem)
