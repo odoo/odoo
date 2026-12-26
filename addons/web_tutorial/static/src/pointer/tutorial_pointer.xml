@@ -2,10 +2,10 @@
 <templates id="template" xml:space="preserve">
     <t t-name="web_tutorial.TutorialPointer">
         <div
-            t-if="this.pointerState.centered and this.content()"
+            t-if="this.pointerState.centered and (this.props.slots?.default or this.content())"
             class="o_tutorial_pointer o_tutorial_centered position-fixed top-50 start-50 translate-middle"
         >
-            <div class="o_tutorial_pointer_content popover position-relative shadow w-100 mw-100">
+            <div t-attf-class="o_tutorial_pointer_content popover position-relative shadow w-100 mw-100 {{ this.props.slots?.default ? 'o_tutorial_editing' : '' }}">
                 <t t-call="web_tutorial.TutorialPointer.body"/>
             </div>
         </div>
@@ -17,9 +17,9 @@
             t-on-mouseleave="() => this.onMouseLeave()"
         >
             <div t-if="!this.pointerState.ballHidden" t-attf-class="o_tutorial_pointer_tip o_{{ this.side() }}"/>
-            <div t-if="this.showContent() and this.content()" t-ref="this.bubbleRef" class="o_tutorial_pointer_bubble">
+            <div t-if="this.showContent() and (this.props.slots?.default or this.content())" t-ref="this.bubbleRef" class="o_tutorial_pointer_bubble">
                 <div
-                    t-attf-class="o_tutorial_pointer_content popover position-relative shadow bs-popover-{{ this.bubbleSide() }} {{ this.pointerState.invalid ? 'o_tutorial_invalid' : '' }}"
+                    t-attf-class="o_tutorial_pointer_content popover position-relative shadow bs-popover-{{ this.bubbleSide() }} {{ this.pointerState.invalid ? 'o_tutorial_invalid' : '' }} {{ this.props.slots?.default ? 'o_tutorial_editing' : '' }}"
                     t-on-click="() => this.onContentClick()"
                 >
                     <div class="popover-arrow position-absolute z-n1"/>
@@ -31,7 +31,11 @@
 
     <t t-name="web_tutorial.TutorialPointer.body">
         <div class="popover-body px-3 py-2">
-            <small t-if="this.pointerState.progress" class="o_tutorial_progress d-block text-muted" t-out="this.pointerState.progress"/>
+            <div t-if="this.props.slots?.actions" class="d-flex align-items-center gap-2">
+                <small class="o_tutorial_progress flex-grow-1 text-muted" t-out="this.pointerState.progress"/>
+                <t t-call-slot="actions"/>
+            </div>
+            <small t-elif="this.pointerState.progress" class="o_tutorial_progress d-block text-muted" t-out="this.pointerState.progress"/>
             <div t-if="this.pointerState.chapterSizes" class="o_tutorial_progress_bar d-flex gap-2 mt-1 mb-3">
                 <div
                     t-foreach="this.progressBar()"
@@ -49,12 +53,17 @@
                     />
                 </div>
             </div>
-            <span>
+            <t t-if="this.props.slots?.default" t-call-slot="default"/>
+            <span t-else="">
                 <t t-out="this.content()"/>
             </span>
             <div class="d-flex justify-content-between align-items-center gap-3 mt-2">
                 <button t-if="this.pointerState.onSkip" class="btn btn-link btn-sm shadow-none fw-normal text-muted px-0 o_tutorial_skip" t-on-click.stop="this.pointerState.onSkip">Skip Tutorial</button>
-                <button t-if="this.isNextShown()" class="btn btn-primary btn-sm o_tutorial_next" t-on-click.stop="this.pointerState.onNext">Next</button>
+                <button t-if="this.isNextShown()" class="btn btn-primary btn-sm o_tutorial_next text-truncate ms-auto" t-on-click.stop="this.pointerState.onNext">
+                    <i t-if="this.pointerState.nextIcon" class="oi me-1" t-att-data-icon="this.pointerState.nextIcon"/>
+                    <t t-if="this.pointerState.nextLabel" t-out="this.pointerState.nextLabel"/>
+                    <t t-else="">Next</t>
+                </button>
             </div>
         </div>
     </t>
