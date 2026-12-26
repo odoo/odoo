@@ -1296,25 +1296,6 @@ class HrAttendance(models.Model):
         }
 
     @api.model
-    def _get_to_review_action(self):
-        """Return the dashboard action showing the attendances to review (To Review menu).
-
-        :rtype: dict
-        """
-        action = self.env['ir.actions.act_window']._for_xml_id('hr_attendance.hr_attendance_action')
-        # without its own path, the action keeps the one of the To Review menu in the URL
-        del action['path']
-        name = self.env._("To Review")
-        action.update({
-            'name': name,
-            'display_name': name,
-            'context': {'search_default_state_draft': 1},
-            # the counters and the review buttons are on the list
-            'views': sorted(action['views'], key=lambda view: view[1] != 'list'),
-        })
-        return action
-
-    @api.model
     def _get_home_action(self):
         """Return the action of the Attendances app: the dashboard for the users who manage
         attendances; for the others, their attendances, or on small screens the check in/out
