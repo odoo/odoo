@@ -61,6 +61,7 @@ import {
     onRpc,
     pagerNext,
     pagerPrevious,
+    patchTranslations,
     patchWithCleanup,
     removeFacet,
     saveFavorite,
@@ -2793,6 +2794,22 @@ test(`group a list view with the aggregable field 'value'`, async () => {
     ]);
 });
 
+test(`the number of records of a group is translated`, async () => {
+    patchTranslations({
+        web: { "1 record": "1 enregistrement", "%s records": "%s enregistrements" },
+    });
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `<list><field name="foo"/></list>`,
+        groupBy: ["bar"],
+    });
+    expect(queryAllTexts(`.o_group_header .o_group_name`, { inline: true })).toEqual([
+        "No 1 enregistrement",
+        "Yes 3 enregistrements",
+    ]);
+});
+
 test(`basic grouped list rendering with groupby m2m field`, async () => {
     await mountView({
         resModel: "foo",
@@ -2920,7 +2937,7 @@ test(`grouped list rendering with default_group_by m2o field: add group`, async 
     expect(queryAllTexts(".o_group_name", { inline: true })).toEqual([
         "Value 1 3 records",
         "Value 2 1 record",
-        "New group 0 record",
+        "New group 0 records",
     ]);
 });
 
@@ -2947,7 +2964,7 @@ test(`grouped list rendering with default_group_by m2o: add group`, async () => 
     expect(queryAllTexts(".o_group_name")).toEqual([
         "Value 1 3 records",
         "Value 2 1 record",
-        "New group 0 record",
+        "New group 0 records",
     ]);
 });
 
@@ -5506,7 +5523,7 @@ test(`monetary aggregates in grouped list: add a new group`, async () => {
     expect(queryAllTexts(".o_group_name")).toEqual([
         "Value 1 3 records",
         "Value 2 1 record",
-        "New group 0 record",
+        "New group 0 records",
     ]);
 });
 
@@ -12232,7 +12249,7 @@ test(`editable grouped list: drag a row onto group's add-line area`, async () =>
     await contains(`tbody .o_data_row:eq(0) .o_handle_cell`).dragAndDrop(
         queryFirst(`tbody .o_data_row:eq(3) .o_handle_cell`)
     );
-    expect(`.o_group_header:eq(0)`).toHaveText("No 0 record", { inline: true });
+    expect(`.o_group_header:eq(0)`).toHaveText("No 0 records", { inline: true });
     expect(`.o_group_header:eq(1)`).toHaveText("Yes 4 records", { inline: true });
     expect(`.o_data_row`).toHaveCount(4);
 
