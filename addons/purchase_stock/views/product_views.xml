@@ -85,4 +85,17 @@
             <xpath expr="//div[@name='forecasted_qty_no_stock']" position="replace"/>
         </field>
     </record>
+
+    <record id="product_product_stock_tree_purchase_stock" model="ir.ui.view">
+        <field name="name">product.product.stock.list.inherit.purchase_stock</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="stock.product_product_stock_tree"/>
+        <field name="arch" type="xml">
+            <field name="incoming_qty" position="attributes">
+                <attribute name="widget">stock_action_field</attribute>
+                <attribute name="options">{'method_name': 'action_view_po_template', 'mute_empty': true}</attribute>
+                <attribute name="context">{'search_default_product_id': id, 'default_product_id': id}</attribute>
+            </field>
+        </field>
+    </record>
 </odoo>
