@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from odoo import _, api, fields, models
+from odoo.tools import SQL
 
 
 class StockLot(models.Model):
@@ -28,6 +29,7 @@ class StockLot(models.Model):
         at_date = fields.Datetime.to_datetime(self.env.context.get('to_date'))
         total_value_by_lot_id = defaultdict(float)
         valued_quantity_by_lot_id = defaultdict(float)
+        valued_qty_by_move = {}
         for company in self.env.companies:
             lots = self.with_company(company.id).with_context(allowed_company_ids=company.ids)
             lots = lots._with_valuation_context()
@@ -39,6 +41,34 @@ class StockLot(models.Model):
                 force_recompute=True,
                 lots=avco_lots,
             )
+            # PERF: fetch the incoming moves of all fifo lots at once instead of one search per lot
+            fifo_lots = lots.filtered(lambda l: l.lot_valuated and l.product_id.cost_method == 'fifo' and not l.product_id.uom_id.is_zero(l.product_qty))
+            fifo_moves_by_lot = {}
+            if fifo_lots:
+                domain = [
+                    ('product_id', 'in', fifo_lots.product_id.ids),
+                    ('company_id', '=', company.id),
+                    ('move_line_ids.lot_id', 'in', fifo_lots.ids),
+                    ('is_in', '=', True),
+                ]
+                if at_date:
+                    domain.append(('date', '<=', at_date))
+                lots.env['stock.move'].flush_model(['date'])
+                # Only the latest moves of a lot are needed to fill its fifo stack, _run_fifo_get_stack pages past them
+                rows = lots.env.execute_query(SQL("""
+                    SELECT lot_id, ARRAY_AGG(move_id ORDER BY rn)
+                      FROM (SELECT ml.lot_id, m.id AS move_id,
+                                   ROW_NUMBER() OVER (PARTITION BY ml.lot_id ORDER BY m.date DESC, m.id DESC) AS rn
+                              FROM (SELECT DISTINCT lot_id, move_id FROM stock_move_line WHERE lot_id IN %s) ml
+                              JOIN stock_move m ON m.id = ml.move_id
+                             WHERE m.id IN %s) moves
+                     WHERE rn <= 100
+                  GROUP BY lot_id
+                """, tuple(fifo_lots.ids), lots.env['stock.move']._search(domain).subselect()))
+                fifo_moves_by_lot = {lot_id: lots.env['stock.move'].browse(ids) for lot_id, ids in rows}
+                moves = lots.env['stock.move'].browse({move_id for _, ids in rows for move_id in ids})
+                moves.fetch(['state', 'is_in', 'value', 'move_line_ids'])
+                moves.move_line_ids.fetch(['company_id', 'location_id', 'location_dest_id', 'lot_id', 'owner_id', 'picked', 'quantity_product_uom'])
             for lot in lots:
                 if not lot.lot_valuated:
                     continue
@@ -56,7 +86,7 @@ class StockLot(models.Model):
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
                 else:
-                    fifo_value = valuated_product.with_context(warehouse_id=False)._run_fifo(qty_available, at_date=at_date, lot=lot.with_context(warehouse_id=False))
+                    fifo_value = valuated_product.with_context(warehouse_id=False, valued_qty_by_move=valued_qty_by_move, fifo_moves_by_lot=fifo_moves_by_lot)._run_fifo(qty_available, at_date=at_date, lot=lot.with_context(warehouse_id=False))
                     total_value = fifo_value * qty_valued / qty_available
                     total_value_by_lot_id[lot.id] += company.currency_id._convert(total_value, self.env.company.currency_id)
                     valued_quantity_by_lot_id[lot.id] += qty_valued
