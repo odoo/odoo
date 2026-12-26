@@ -51,7 +51,7 @@ class HrExpense(models.Model):
     )
     untaxed_amount = fields.Monetary(
         string="Total Untaxed Amount",
-        currency_field='currency_id',
+        currency_field='company_currency_id',
         compute='_compute_tax_amount', precompute=True, store=True,
     )
     amount_residual = fields.Monetary(
@@ -152,74 +152,6 @@ class HrExpense(models.Model):
         # EXTEND hr_expense to add move related computation
         super()._compute_state()
 
-    @api.depends('quantity', 'price_unit', 'tax_ids')
-    def _compute_total_amount_currency(self):
-        # OVERRIDE hr_expense when taxes are found
-        expenses_with_taxes = self.filtered('tax_ids')
-        AccountTax = self.env['account.tax']
-        for expense in expenses_with_taxes.filtered('product_has_cost'):
-            base_line = expense._prepare_base_line_for_taxes_computation(price_unit=expense.price_unit, quantity=expense.quantity)
-            AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
-            AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
-            expense.total_amount_currency = base_line['tax_details']['total_included_currency']
-        super(HrExpense, self - expenses_with_taxes)._compute_total_amount_currency()
-
-    @api.depends(
-        'date',
-        'company_id',
-        'currency_id',
-        'company_currency_id',
-        'is_multiple_currency',
-        'total_amount_currency',
-        'product_id',
-        'employee_id.user_id.partner_id',
-        'quantity',
-    )
-    def _compute_total_amount(self):
-        AccountTax = self.env['account.tax']
-        for expense in self:
-            if not expense.company_id:
-                # This would be happening when emptying the required company_id field, triggering the "onchange"s.
-                # A traceback would occur because company_currency_id would be set to False.
-                # Instead of using the env company, recomputing the interface just to be blocked when trying to save
-                # we choose not to recompute anything and wait for a proper company to be inputted.
-                continue
-
-            if expense.is_multiple_currency:
-                base_line = expense._prepare_base_line_for_taxes_computation(
-                    price_unit=expense.total_amount_currency * expense.currency_rate,
-                    quantity=1.0,
-                    currency_id=expense.company_currency_id,
-                    rate=1.0,
-                )
-                AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
-                AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
-                expense.total_amount = base_line['tax_details']['total_included_currency']
-            else:  # Mono-currency case computation shortcut
-                expense.total_amount = expense.total_amount_currency
-
-    def _inverse_total_amount(self):
-        super()._inverse_total_amount()
-        AccountTax = self.env['account.tax']
-        for expense in self:
-            if expense.is_multiple_currency:
-                base_line = expense._prepare_base_line_for_taxes_computation(
-                    price_unit=expense.total_amount,
-                    quantity=1.0,
-                    currency=expense.company_currency_id,
-                )
-                AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
-                AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
-                tax_details = base_line['tax_details']
-                expense.tax_amount = tax_details['total_included_currency'] - tax_details['total_excluded_currency']
-                expense.untaxed_amount = tax_details['total_excluded_currency']
-            else:
-                expense.total_amount_currency = expense.total_amount
-                expense.tax_amount = expense.tax_amount_currency
-                expense.untaxed_amount = expense.untaxed_amount_currency
-            expense.currency_rate = expense.total_amount / expense.total_amount_currency if expense.total_amount_currency else 1.0
-            expense.price_unit = expense.total_amount / expense.quantity if expense.quantity else expense.total_amount
-
     @api.depends('product_id', 'company_id')
     def _compute_tax_ids(self):
         for expense in self.filtered('company_id'):  # Avoid a traceback, the field is required anyway
@@ -247,11 +179,6 @@ class HrExpense(models.Model):
 
     @api.depends('total_amount_currency', 'tax_ids')
     def _compute_tax_amount_currency(self):
-        """
-             Note: as total_amount_currency can be set directly by the user (for product without cost)
-             or needs to be computed (for product with cost), `untaxed_amount_currency` can't be computed in the same method
-             as `total_amount_currency`.
-        """
         AccountTax = self.env['account.tax']
         for expense in self:
             if not expense.company_id:
@@ -271,12 +198,12 @@ class HrExpense(models.Model):
             expense.tax_amount_currency = tax_details['total_included_currency'] - tax_details['total_excluded_currency']
             expense.untaxed_amount_currency = tax_details['total_excluded_currency']
 
-    @api.depends('total_amount', 'currency_rate', 'tax_ids', 'is_multiple_currency')
+    @api.depends(
+        'total_amount',
+        'tax_ids',
+        'company_currency_id',
+    )
     def _compute_tax_amount(self):
-        """
-             Note: as total_amount can be set directly by the user when the currency_rate is overridden,
-             the tax must be computed after the total_amount.
-        """
         AccountTax = self.env['account.tax']
         for expense in self:
             if not expense.company_id:
@@ -286,20 +213,17 @@ class HrExpense(models.Model):
                 # we choose not to recompute anything and wait for a proper company to be inputted.
                 continue
 
-            if expense.is_multiple_currency:
-                base_line = expense._prepare_base_line_for_taxes_computation(
-                    price_unit=expense.total_amount,
-                    quantity=1.0,
-                    currency=expense.company_currency_id,
-                )
-                AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
-                AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
-                tax_details = base_line['tax_details']
-                expense.tax_amount = tax_details['total_included_currency'] - tax_details['total_excluded_currency']
-                expense.untaxed_amount = tax_details['total_excluded_currency']
-            else:  # Mono-currency case computation shortcut
-                expense.tax_amount = expense.tax_amount_currency
-                expense.untaxed_amount = expense.untaxed_amount_currency
+            base_line = expense._prepare_base_line_for_taxes_computation(
+                price_unit=expense.total_amount,
+                quantity=1.0,
+                currency_id=expense.company_currency_id,
+                rate=1.0,
+            )
+            AccountTax._add_tax_details_in_base_line(base_line, expense.company_id)
+            AccountTax._round_base_lines_tax_details([base_line], expense.company_id)
+            tax_details = base_line['tax_details']
+            expense.tax_amount = tax_details['total_included_currency'] - tax_details['total_excluded_currency']
+            expense.untaxed_amount = tax_details['total_excluded_currency']
 
     @api.depends('selectable_payment_method_line_ids')
     def _compute_payment_method_line_id(self):
@@ -624,7 +548,7 @@ class HrExpense(models.Model):
         return [{
             'name': self.name,
             'product_id': self.product_id.id,
-            'total_amount_currency': price,
+            'price_unit_currency': price,
             'currency_id': self.currency_id.id,
             'company_id': self.company_id.id,
             'analytic_distribution': self.analytic_distribution,
@@ -734,10 +658,16 @@ class HrExpense(models.Model):
 
         # Tax lines.
         total_tax_line_balance = 0.0
+        total_tax_line_amount_currency = 0.0
         for tax_line in tax_results['tax_lines_to_add']:
             total_tax_line_balance += tax_line['balance']
+            total_tax_line_amount_currency += tax_line['amount_currency']
             move_lines.append(tax_line)
+
         base_move_line['balance'] = self.total_amount - total_tax_line_balance
+        base_move_line['amount_currency'] = self.currency_id.round(
+            self.total_amount_currency - total_tax_line_amount_currency
+        )
 
         # Outstanding payment line.
         move_lines.append({

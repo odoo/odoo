@@ -13,6 +13,7 @@
                             <field name="expense_id" column_invisible="True"/> <!-- Default of the new lines -->
                             <field name="company_id" column_invisible="True"/> <!-- Company-dependent domains -->
                             <field name="product_has_cost" column_invisible="True"/> <!-- Readonly condition of the total -->
+                            <field name="total_amount_currency" column_invisible="True"/> <!-- Summed in the total of the wizard -->
                             <field name="name" optional="hide"/>
                             <field name="product_id"
                                 context="{
@@ -30,7 +31,7 @@
                                 widget="analytic_distribution"
                                 optional="show"
                                 groups="analytic.group_analytic_accounting"/>
-                            <field name="total_amount_currency" string="Total" force_save="1" readonly="product_has_cost"/>
+                            <field name="price_unit_currency" string="Total" force_save="1" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="product_has_cost"/>
                         </list>
                     </field>
                     <field name="currency_id" invisible="1"/> <!-- Currency of the monetary fields -->

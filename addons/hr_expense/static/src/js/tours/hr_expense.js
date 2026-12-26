@@ -109,7 +109,7 @@ registry.category("web_tour.tours").add('hr_expense_tour' , {
     selectExisting: true,
 }),
 {
-    trigger: '.o_form_view .o_field_widget[name="total_amount_currency"] input',
+    trigger: '.o_form_view .o_field_widget[name="price_unit_currency"] input',
     content: _t("Enter the total amount of the expense."),
     run: "edit 50",
 },
