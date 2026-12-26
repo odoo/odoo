@@ -748,7 +748,6 @@ class ProductProduct(models.Model):
         missing_pa = [
             {
                 'name': attribute_name,
-                'create_variant': 'dynamic',
                 'display_type': 'radio',
             }
             for attribute_name in attribute_to_values
@@ -884,7 +883,7 @@ class ProductProduct(models.Model):
         # If the imported cell/column is empty, use the default value (the first product value from the template)
         new_data_list = [
             {
-                key: value if value else default_values[vals['product_tmpl_id']].get(key, False)
+                key: value if value or key == 'barcode' else default_values[vals['product_tmpl_id']].get(key, False)
                 for key, value in vals.items()
                 if key not in ('import_attribute_values', 'id')
             }
