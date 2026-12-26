@@ -223,9 +223,11 @@
                                 <div class="row" id="o_hr_work_information_container">
                                     <div id="o_work_information" class="o_hr_column col-lg-7 d-flex flex-column">
                                         <group name="work" string="work">
-                                            <field name="company_id" groups="base.group_multi_company" domain="[('id', 'in', allowed_company_ids)]" widget="hr_employee_company" options="{'no_create': True}"/>
-                                            <field name="department_id"/>
-                                            <field name="job_id" string="Job Position" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" placeholder="e.g. Sales Manager"/>
+                                            <field name="version_company_id" string="Company" groups="base.group_multi_company" required="1" domain="[('id', 'in', allowed_company_ids)]" widget="hr_employee_company" options="{'no_create': True}"/>
+                                            <field name="company_id" invisible="1"/>
+                                            <field name="department_id" domain="version_company_id and [('company_id', 'in', [version_company_id, False])] or []"/>
+                                            <field name="job_id" string="Job Position" context="{'default_no_of_recruitment': 0, 'default_is_favorite': False}" placeholder="e.g. Sales Manager"
+                                                domain="(version_company_id and [('company_id', 'in', [version_company_id, False])] or []) + (department_id and ['|', ('department_id', '=', False), ('department_id', '=', department_id)] or [])"/>
                                             <field name="parent_id" widget="many2one_avatar_employee"/>
                                         </group>
                                         <group name="work_location" string="Location">

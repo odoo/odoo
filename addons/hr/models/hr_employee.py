@@ -162,6 +162,7 @@ class HrEmployee(models.Model):
 
     active = fields.Boolean('Active', related='resource_id.active', default=True, store=True, readonly=False)
     company_id = fields.Many2one('res.company', required=True, tracking=True)
+    version_company_id = fields.Many2one(related='version_id.company_id', readonly=False, string="Version Company", groups="hr.group_hr_user")
     company_country_id = fields.Many2one('res.country', 'Company Country', related='company_id.country_id', readonly=True, groups="base.group_system,hr.group_hr_user")
     company_country_code = fields.Char(related='company_country_id.code', depends=['company_country_id'], readonly=True, groups="base.group_system,hr.group_hr_user", string='Company Country Code')
     parent_company_id = fields.Many2one(related="company_id.parent_id", groups="hr.group_hr_user", readonly=True)
@@ -647,24 +648,24 @@ class HrEmployee(models.Model):
 
     @api.onchange('department_id')
     def _onchange_department_id(self):
-        if not self.company_id and self.department_id.company_id:
-            self.company_id = self.department_id.company_id
+        if not self.version_company_id and self.department_id.company_id:
+            self.version_company_id = self.department_id.company_id
         if self.department_id and self.job_id.department_id and self.job_id.department_id != self.department_id:
             self.job_id = False
 
-    @api.onchange('company_id')
-    def _onchange_company_id_department_job(self):
-        if self.company_id:
+    @api.onchange('version_company_id')
+    def _onchange_version_company_id(self):
+        if self.version_company_id:
             for field_name in ('department_id', 'job_id'):
-                if self[field_name].company_id and self[field_name].company_id != self.company_id:
+                if self[field_name].company_id and self[field_name].company_id != self.version_company_id:
                     self[field_name] = False
 
     @api.onchange('job_id')
     def _onchange_job_id(self):
         if not self.department_id and self.job_id.department_id:
             self.department_id = self.job_id.department_id
-        if not self.company_id and self.job_id.company_id:
-            self.company_id = self.job_id.company_id
+        if not self.version_company_id and self.job_id.company_id:
+            self.version_company_id = self.job_id.company_id
 
     @api.onchange("private_state_id")
     def _onchange_private_state_id(self):
@@ -2169,10 +2170,10 @@ class HrEmployee(models.Model):
         if user and not user.employee_ids.filtered(lambda employee: employee.company_id == self.company_id):
             self.update(self._sync_user(user, bool(self.image_1920)))
 
-    @api.onchange('company_id')
+    @api.onchange('version_company_id')
     def _onchange_timezone(self):
-        if self.company_id and not self.tz:
-            self.tz = self.company_id.tz
+        if self.version_company_id and not self.tz:
+            self.tz = self.version_company_id.tz
 
     def _remove_work_contact_id(self, user, employee_company):
         """Unlink ``user``'s partner as work contact of other user-less employees of the company.
@@ -2498,6 +2499,8 @@ class HrEmployee(models.Model):
         vals_per_company = defaultdict(list)
         Version = self.env['hr.version']
         for idx, vals in enumerate(vals_list):
+            if vals.get('version_company_id'):
+                vals['company_id'] = vals.pop('version_company_id')
             if vals.get('contract_template_id'):
                 # the template is stored on the employee, not on the version: apply it
                 # here, explicit values having priority (as in hr.version create)
@@ -2619,14 +2622,9 @@ class HrEmployee(models.Model):
                     'Additional Information: \n %(description)s',
                     description=vals.get('departure_description')))
         if 'company_id' in vals:
-            # without payslips, the employee is moved with all its versions (see hr.version._get_company_change_date);
-            # the company dependent values written with it take precedence on the reset ones
+            # the company of the employee is the one of its current version (see _sync_company)
             vals = dict(vals)
-            company = self.env['res.company'].browse(self._fields['company_id'].convert_to_cache(vals.pop('company_id'), self))
-            self._check_company_move(company)
-            for version in self.version_ids.filtered(lambda v: v.company_id != company):
-                version.write(version._get_company_change_values(company))
-            self._share_work_contact(company)
+            self.current_version_id.write({'company_id': vals.pop('company_id')})
         # Only one write call for all the fields from hr.version
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
@@ -2747,18 +2745,19 @@ class HrEmployee(models.Model):
 
     def action_change_company(self, company_id):
         """Return the action moving the employee to the company ``company_id``, or ``False`` if the company can
-        directly be changed on the employee (with all its versions).
+        directly be changed on the displayed version (``version_id``).
 
-        Called by the company field of the employee form when another company is selected: once versions are
-        covered by payslips (see :meth:`hr.version._get_company_change_date`), the employee can only be moved to
-        another company from an effective date after them (see :meth:`_move_to_company`). Single employee only.
+        Called by the company field of the employee form when another company is selected: once the displayed
+        version is covered by payslips (see :meth:`hr.version._get_company_change_date`), the employee can only be
+        moved to another company from an effective date after them (see :meth:`_move_to_company`). Single employee
+        only.
 
         :param int company_id: the new company
         :rtype: dict or bool
         """
         self.ensure_one()
         self.check_access('write')
-        if not any(version._get_company_change_date() for version in self.version_ids):
+        if not self.version_id._get_company_change_date():
             return False
         return {
             'type': 'ir.actions.act_window',
@@ -2804,8 +2803,7 @@ class HrEmployee(models.Model):
             version.write(contract_values)
         else:
             version = self.create_version({'date_version': date, **contract_values})
-        version.write(version._get_company_change_values(company))
-        self._share_work_contact(company)
+        version.company_id = company
         return version
 
     def _share_work_contact(self, company):

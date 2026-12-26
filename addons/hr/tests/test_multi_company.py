@@ -340,7 +340,7 @@ class TestEmployeeCompanyChangeCommon(TransactionCase):
 @freeze_time('2026-11-24')
 class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
 
-    def test_change_company_moves_all_versions(self):
+    def test_change_company_moves_the_current_version(self):
         version_2025 = self.employee.create_version({'date_version': date(2025, 1, 1)})
         self.assertFalse(self.employee.action_change_company(self.company_b.id))
 
@@ -354,16 +354,28 @@ class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
         self.assertEqual(version_2025.resource_calendar_id, self.calendar_b)
         self.assertEqual(version_2025.tz, 'America/New_York')
         self.assertEqual(version_2025.address_id, self.company_b.partner_id, "The address of the old company is replaced by the one of the new company")
-        self.assertEqual(self.version_a.company_id, self.company_b, "Without payslips, all the versions are moved")
-        self.assertFalse(self.version_a.department_id)
+        self.assertEqual(self.version_a.company_id, self.company_a, "Only the current version is moved")
+        self.assertEqual(self.version_a.department_id, self.department_a)
         self.assertFalse(self.employee.work_contact_id.company_id, "The work contact is shared between the companies")
+
+    def test_change_company_of_version_without_payslips(self):
+        version_2025 = self.employee.create_version({'date_version': date(2025, 1, 1)})
+        with patch.object(
+            HrVersion, '_get_company_change_date',
+            lambda version: date(2025, 1, 1) if version == self.version_a else False,
+        ):
+            self.assertFalse(self.employee.action_change_company(self.company_b.id))
+            self.employee.write({'version_company_id': self.company_b.id})
+        self.assertEqual(version_2025.company_id, self.company_b)
+        self.assertEqual(self.version_a.company_id, self.company_a)
 
     def test_change_company_in_old_company_context(self):
         # the employee is moved while the context still only allows the old company
         employee = self.employee.with_context(allowed_company_ids=self.company_a.ids)
         version_2025 = employee.create_version({'date_version': date(2025, 1, 1)})
         employee.write({'company_id': self.company_b.id})
-        self.assertEqual(employee.version_id, version_2025)
+        self.assertEqual(version_2025.company_id, self.company_b)
+        self.assertEqual(employee.version_id, self.version_a, "The old company still sees its own version")
         self.assertEqual(employee.company_id, self.company_b)
 
     def test_change_company_with_company_dependent_values(self):
@@ -415,6 +427,26 @@ class TestEmployeeCompanyChange(TestEmployeeCompanyChangeCommon):
         self.assertEqual(version_b.work_location_id, office_b)
         self.assertEqual(version_b.address_id, address_b)
         self.assertEqual(self.version_a.address_id, self.company_a.partner_id)
+
+    def test_change_company_of_another_version(self):
+        manager_a, coach_a = self.env['hr.employee'].create([
+            {'name': 'Manager A', 'company_id': self.company_a.id},
+            {'name': 'Coach A', 'company_id': self.company_a.id},
+        ])
+        self.version_a.write({'parent_id': manager_a.id, 'coach_id': coach_a.id})
+        version_2027 = self.employee.create_version({'date_version': date(2027, 1, 1)})
+        self.employee.with_context(version_id=version_2027.id).write({'version_company_id': self.company_b.id})
+
+        self.assertEqual(version_2027.company_id, self.company_b)
+        self.assertFalse(version_2027.department_id)
+        self.assertFalse(version_2027.parent_id, "The new company can't read the manager of the old company")
+        self.assertFalse(version_2027.coach_id)
+        self.assertEqual(self.version_a.company_id, self.company_a, "Only the displayed version is moved")
+        self.assertEqual(self.version_a.parent_id, manager_a)
+        self.assertEqual(self.version_a.coach_id, coach_a)
+        self.assertEqual(self.employee.company_id, self.company_a, "The current version is still in the old company")
+        self.assertEqual(
+            self.employee.with_context(version_id=version_2027.id).version_company_id, self.company_b)
 
     def test_move_to_company_in_the_past(self):
         version_b = self.employee._move_to_company(self.company_b, date(2026, 11, 1))
@@ -557,15 +589,15 @@ class TestEmployeeDepartmentJobCompany(TestHrCommon):
         job_a2 = self.env['hr.job'].create({'name': 'Job A2', 'company_id': self.company_a.id})
         with Form(self.employee) as employee_form:
             # a department or a job fills the missing company and department
-            employee_form.company_id = self.env['res.company']
+            employee_form.version_company_id = self.env['res.company']
             employee_form.department_id = self.department_a
-            self.assertEqual(employee_form.company_id, self.company_a)
+            self.assertEqual(employee_form.version_company_id, self.company_a)
 
             employee_form.department_id = self.env['hr.department']
-            employee_form.company_id = self.env['res.company']
+            employee_form.version_company_id = self.env['res.company']
             employee_form.job_id = self.job_a
             self.assertEqual(employee_form.department_id, self.department_a)
-            self.assertEqual(employee_form.company_id, self.company_a)
+            self.assertEqual(employee_form.version_company_id, self.company_a)
 
             # another department empties the job of the previous one
             employee_form.department_id = department_a2
@@ -573,7 +605,7 @@ class TestEmployeeDepartmentJobCompany(TestHrCommon):
 
             # another company empties the department and the job of the previous one
             employee_form.job_id = job_a2
-            employee_form.company_id = self.env.company
+            employee_form.version_company_id = self.env.company
             self.assertFalse(employee_form.department_id)
             self.assertFalse(employee_form.job_id)
 
@@ -582,5 +614,6 @@ class TestEmployeeDepartmentJobCompany(TestHrCommon):
         for defaults in ({'default_department_id': self.department_a.id}, {'default_job_id': self.job_a.id}):
             with Form(self.env['hr.employee'].with_context(**defaults)) as employee_form:
                 employee_form.name = 'New Employee'
-                self.assertEqual(employee_form.company_id, self.company_a)
+                self.assertEqual(employee_form.version_company_id, self.company_a)
                 self.assertEqual(employee_form.department_id, self.department_a)
+            self.assertEqual(employee_form.record.company_id, self.company_a)
