@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 from odoo.exceptions import ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.fields import Many2one
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 @tagged('-at_install', 'post_install', 'lite_user_core')
@@ -80,3 +81,20 @@ class TestLiteUserCore(TransactionCase):
         self.env['ir.ui.menu'].with_user(light_user).load_menus(False)
         # reading own user record with its groups (user preferences)
         light_user.with_user(light_user).fetch(['name', 'login', 'group_ids'])
+
+    def test_lite_user_sees_linked_employee_names(self):
+        """A Light user sees the name of the employee linked to a record it reads, not "Restricted record"."""
+        manager = self.env['hr.employee'].create({'name': 'Boss'})
+        department = self.env['hr.department'].create({'name': 'Names', 'manager_id': manager.id})
+        reader = self.env['hr.employee'].create({'name': 'Reader', 'work_email': 'reader@employee.com'})
+        reader.user_id = reader._get_or_create_light_user()
+        department = department.with_user(reader.user_id)
+        self.assertEqual(department.read(['manager_id'])[0]['manager_id'], (manager.id, 'Boss'))
+        web_values = department.web_read({'manager_id': {'fields': {'display_name': {}}}})[0]
+        self.assertEqual(web_values['manager_id']['display_name'], 'Boss')
+
+    def test_portal_user_gets_restricted_employee_name(self):
+        """A portal user cannot read the public profiles, so the employee name stays hidden."""
+        employee = self.env['hr.employee'].create({'name': 'Hidden'})
+        portal_user = new_test_user(self.env, login='portal_reader', groups='base.group_portal')
+        self.assertEqual(Many2one.get_display_name(employee.with_user(portal_user)), 'Restricted record')

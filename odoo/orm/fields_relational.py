@@ -395,7 +395,7 @@ class Many2one(_Relational['IdType']):
         # If access is denied, fall back to a default placeholder
         # indicating that the related record is not accessible.
         try:
-            if record.has_access('read'):
+            if record._has_display_name_access():
                 return record.display_name
             record.sudo().display_name  # potentially trigger missing error
             return record.env._("Restricted record")

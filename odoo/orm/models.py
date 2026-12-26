@@ -3626,6 +3626,14 @@ class BaseModel(metaclass=MetaModel):
             for id_ in records._ids:
                 access[id_] = id_ in accessible_ids
 
+    def _has_display_name_access(self) -> bool:
+        """Return whether the current user may see the display name of the records in ``self``
+        when another record links to them (see ``Many2one.get_display_name``).
+
+        By default, only the users who can read the records see their name.
+        """
+        return self.has_access('read')
+
     @api.model
     @api.ormcache('operation', 'self.env._access_context')
     def _access_domain(self, operation: str) -> Domain:
