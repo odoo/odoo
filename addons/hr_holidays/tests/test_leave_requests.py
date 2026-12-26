@@ -163,6 +163,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
                 'calendar_type': 'undefined',
                 'attendance_ids': [],
                 'hours_per_week': 21,
+                'days_per_week': 7,
                 'hours_per_day': 3,
             },
             {
@@ -170,6 +171,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
                 'calendar_type': 'undefined',
                 'attendance_ids': [],
                 'hours_per_week': 40,
+                'days_per_week': 5,
                 'hours_per_day': 8,
             },
             {
@@ -177,6 +179,7 @@ class TestLeaveRequests(TestHrHolidaysCommon):
                 'calendar_type': 'undefined',
                 'attendance_ids': [],
                 'hours_per_week': 56,
+                'days_per_week': 7,
                 'hours_per_day': 8,
             },
             {

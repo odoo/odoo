@@ -25,6 +25,10 @@ class TestHrAttendance(HttpCase, TransactionCase):
     def setUpClass(cls):
         super(TestHrAttendance, cls).setUpClass()
         cls.env.company.country_id = cls.env.ref('base.us')
+
+        # isolate the created rules from existing time rule data
+        cls.env['hr.time.rule'].search([]).sudo().write({'active': False})
+
         cls.user = new_test_user(cls.env, login='fru', groups='base.group_user')
         cls.user_no_pin = new_test_user(cls.env, login='gru', groups='base.group_user')
         cls.test_employee = cls.env['hr.employee'].create({
@@ -788,7 +792,7 @@ class TestAbsenceDetectionCron(TransactionCase):
         week, until the hours per week are reached: Monday to Friday for 38h of 7.6h, whatever the
         days the cron checks."""
         self.absent_employee.resource_calendar_id = self.env['resource.calendar'].create({
-            'name': 'Flexible 38h', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38,
+            'name': 'Flexible 38h', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38, 'days_per_week': 5,
         })
         # last call on Sunday 15: the days from Sunday 15 to Sunday 22 are checked
         self.env['hr.attendance'].with_context(lastcall=datetime(2026, 11, 15, 6))._cron_absence_detection()
@@ -1207,7 +1211,7 @@ class TestAttendanceValidation(TransactionCase):
         """A flexible schedule with hours targets expects its average day from Monday to Friday for
         38h of 7.6h, whatever the attendances computed together."""
         self.employee.resource_calendar_id = self.env['resource.calendar'].create({
-            'name': 'Flexible 38h', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38,
+            'name': 'Flexible 38h', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38, 'days_per_week': 5,
         })
         # Wednesday 18, Saturday 21, then Monday 23 to Wednesday 25
         attendances = self.env['hr.attendance'].create([{
@@ -1519,7 +1523,7 @@ class TestAttendanceDefaultShift(TransactionCase):
             ],
         })
         cls.calendar_flexible = Calendar.create({
-            'name': 'Flexible', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38,
+            'name': 'Flexible', 'calendar_type': 'undefined', 'hours_per_day': 7.6, 'hours_per_week': 38, 'days_per_week': 5,
         })
         cls.calendar_fully_flexible = Calendar.create({
             'name': 'Fully flexible', 'calendar_type': 'undefined', 'hours_per_day': 0, 'hours_per_week': 0,

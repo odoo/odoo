@@ -16,12 +16,12 @@ class TestFlexibleResourceCalendar(TransactionCase):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 0,
-            'hours_per_day': 0,
         }, {
             'name': 'Flexible Calendar',
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 40,
+            'days_per_week': 5,
             'hours_per_day': 8.0,
         }])
         cls.fully_flex_resource, cls.flex_resource = cls.env['resource.resource'].create([{
@@ -86,6 +86,7 @@ class TestFlexibleResourceCalendar(TransactionCase):
             'calendar_type': 'undefined',
             'attendance_ids': [],
             'hours_per_week': 38.0,
+            'days_per_week': 5,
             'hours_per_day': 7.6,
         })
         resource = self.env['resource.resource'].create({
