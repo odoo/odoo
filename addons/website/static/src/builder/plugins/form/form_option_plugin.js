@@ -499,6 +499,10 @@ export class FormOptionPlugin extends Plugin {
         if (activeField.type !== field.type) {
             field.value = "";
             field.propertyValue = "";
+            // A requirement rule only fits the type it was set for, and the
+            // new type may not even show it to be changed.
+            this.clearValidationDataset(oldFieldEl);
+            delete oldFieldEl.dataset.requirementComparator;
         }
         const targetEl = oldFieldEl.querySelector(".s_website_form_input");
         if (targetEl) {

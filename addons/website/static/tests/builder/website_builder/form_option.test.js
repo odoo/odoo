@@ -750,6 +750,41 @@ test("Changing field type from date to datetime removes value property (and attr
     expect(":iframe input#field").toHaveProperty("value", "");
 });
 
+test("Changing the type of a field drops its requirement rule", async () => {
+    onRpc("get_authorized_fields", () => ({
+        x_flag: { name: "x_flag", string: "Flag", type: "boolean" },
+    }));
+
+    await setupWebsiteBuilder(`
+        <form class="s_website_form" data-model_name="mail.mail">
+            <div class="s_website_form_field s_website_form_custom" data-type="char"
+                data-requirement-comparator="substring" data-requirement-condition="abc"
+                data-custom-error="true" data-error-message="Must contain abc">
+                <label class="s_website_form_label" for="field">
+                    <span class="s_website_form_label_content">Text</span>
+                </label>
+                <input id="field" type="text" class="form-control s_website_form_input" name="Text"/>
+            </div>
+        </form>
+    `);
+
+    await contains(":iframe input#field").click();
+    expect(".hb-row[data-label='Requirement']").toHaveCount(1);
+
+    await contains(".hb-row[data-label='Type'] button.o-hb-select-toggle").click();
+    await contains(".o_popover [data-action-value='x_flag']").click();
+    expect(":iframe .s_website_form_field").toHaveAttribute("data-type", "boolean");
+    expect(".hb-row[data-label='Requirement']").toHaveCount(0);
+    for (const attribute of [
+        "data-requirement-comparator",
+        "data-requirement-condition",
+        "data-custom-error",
+        "data-error-message",
+    ]) {
+        expect(":iframe .s_website_form_field").not.toHaveAttribute(attribute);
+    }
+});
+
 test("Don't crash when current form model is not allowed", async () => {
     onRpc("get_authorized_fields", () => ({}));
 
