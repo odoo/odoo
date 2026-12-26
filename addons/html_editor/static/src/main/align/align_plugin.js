@@ -184,6 +184,11 @@ export class AlignPlugin extends Plugin {
     }
 
     updateAlignmentParams() {
+        // The toolbar button shows the current value, not the previewed one:
+        // it is updated once the preview is committed or reverted.
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         this.alignment.displayName = this.alignmentIconMode;
     }
 

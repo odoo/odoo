@@ -265,7 +265,7 @@ export class ImagePlugin extends Plugin {
         if (alignment.value) {
             targetedImg.classList.add(alignment.value);
         }
-        this.imageAlignment.displayIcon = alignment.icon;
+        this.updateImageParams();
         this.dependencies.history.commit();
     }
 
@@ -280,7 +280,7 @@ export class ImagePlugin extends Plugin {
             }
         }
         targetedImg.classList.add(`p-${size}`);
-        this.imagePadding.value = size;
+        this.updateImageParams();
         this.dependencies.history.commit();
     }
     resizeImage({ size } = {}) {
@@ -357,6 +357,9 @@ export class ImagePlugin extends Plugin {
     }
 
     updateImageParams() {
+        if (this.dependencies.history.getIsPreviewing()) {
+            return;
+        }
         const targetedImg = this.getTargetedImage();
         Object.assign(this.imageSize, this.getImageSize(targetedImg));
         this.imagePadding.value = this.getImagePadding(targetedImg);
