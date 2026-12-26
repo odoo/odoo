@@ -184,12 +184,10 @@ class BankAccountVerification(models.Model):
 
         # IAP supports 500 combinations per request
         for combinations in split_every(500, to_check):
-            response = False
             try:
-                response = self._make_request(list(combinations))
-                response_content = self._handle_response(response)
+                response_content = self._make_request(list(combinations))
             except (requests.RequestException, ValueError, json.decoder.JSONDecodeError) as e:
-                status, error_message = self._handle_error(response, e)
+                status, error_message = self._handle_error(e)
                 _logger.warning("Error while making request with combinations %s, and date %s", combinations, date)
                 _logger.warning(error_message)
                 vals_list += self._get_creation_vals(
@@ -244,32 +242,31 @@ class BankAccountVerification(models.Model):
         return verifications | self.sudo().create(to_create).sudo(self.env.su)
 
     @api.model
-    def _make_request(self, combinations, date=False):
-        """Send request to IAP and returns the response"""
+    def _make_request(self, combinations):
+        """Send request to IAP and return the parsed JSON response.
+        :param combinations: list of bank account and partner combinations to verify
+        :returns: parsed JSON response from IAP
+        """
         db_uuid = self.env['ir.config_parameter'].sudo().get_str('database.uuid')
         url = 'https://iap-services.odoo.com/api/l10n_pl_edi/1/check_vat'
-        return requests.post(url, json={'db_uuid': db_uuid, 'combinations': combinations}, timeout=20)
-
-    @api.model
-    def _handle_response(self, response):
-        """
-        Handle response given by the API
-        :param response: The response received by the API
-        :return: Response content or raise an error
-        """
-        if response.status_code == 200:
-            return response.json()
-
+        response = requests.post(url, json={'db_uuid': db_uuid, 'combinations': combinations}, timeout=20)
         response.raise_for_status()
+        return response.json()
 
     @api.model
-    def _handle_error(self, response, err):
+    def _handle_error(self, err):
+        """Handle errors from IAP requests and return a status and message.
+        :param err: the exception raised during the request
+        :returns: tuple of (status, message)
+        """
         if isinstance(err, requests.exceptions.ConnectionError):
             return 'pending', "Cannot reach IAP server"
-        if response in [False, None]:
+        if not isinstance(err, requests.exceptions.HTTPError):
             return 'error', str(err)
+        # raise_for_status sets err.response to the Response, whose body
+        # carries the IAP error code/message.
         try:
-            content = json.loads(response.content.decode())
+            content = json.loads(err.response.content.decode())
             code = content.get('code', 'bad_arg')
             msg = content.get('message', "Unknown error")
             return 'pending' if code == 'try_again' else 'error', msg
