@@ -120,6 +120,14 @@ class StockRule(models.Model):
         fields += ['bom_line_id']
         return fields
 
+    def _get_stock_move_values(self, product_id, product_qty, product_uom, location_dest_id, name, origin, company_id, values):
+        move_values = super()._get_stock_move_values(product_id, product_qty, product_uom, location_dest_id, name, origin, company_id, values)
+        # sudo: a procurement coming from another company carries a line the user may not have access to
+        bom_line = self.env['mrp.bom.line'].sudo().browse(move_values.get('bom_line_id'))
+        if bom_line.company_id.id not in (False, move_values['company_id']):
+            move_values['bom_line_id'] = False
+        return move_values
+
     def _get_matching_bom(self, product_id, company_id, values):
         if values.get('bom_id', False):
             return values['bom_id']
@@ -243,6 +251,9 @@ class StockRule(models.Model):
     def _push_prepare_move_copy_values(self, move_to_copy, new_date):
         new_move_vals = super(StockRule, self)._push_prepare_move_copy_values(move_to_copy, new_date)
         new_move_vals['production_id'] = False
+        # sudo: the line of the pushed move can belong to a company the user has no access to
+        if move_to_copy.sudo().bom_line_id.company_id.id not in (False, new_move_vals['company_id']):
+            new_move_vals['bom_line_id'] = False
         return new_move_vals
 
 
