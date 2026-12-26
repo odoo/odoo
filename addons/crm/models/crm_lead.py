@@ -2292,6 +2292,9 @@ class Lead(models.Model):
         except AccessError:
             raise UserError(_("You don't have the access needed to run this cron."))
         else:
+            # Keep the existing frequencies if the rebuild cannot run.
+            if not self._pls_get_safe_start_date():
+                return
             self._cr.execute('TRUNCATE TABLE crm_lead_scoring_frequency')
 
         new_frequencies_by_team, unused = self._pls_prepare_update_frequency_table(rebuild=True)
@@ -2529,9 +2532,10 @@ class Lead(models.Model):
             To avoid sql injections when using this config param,
             we ensure the date string can be effectively a date."""
         str_date = self.env['ir.config_parameter'].sudo().get_param('crm.pls_start_date')
-        if not fields.Date.to_date(str_date):
+        try:
+            return str_date if fields.Date.to_date(str_date) else False
+        except ValueError:
             return False
-        return str_date
 
     def _pls_get_safe_fields(self):
         """ As config_parameters does not accept M2M field,
