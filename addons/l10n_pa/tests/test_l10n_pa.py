@@ -47,3 +47,58 @@ class TestL10nPa(AccountTestInvoicingCommon):
                 self.assertEqual(partner.l10n_pa_vat_is_cedula, expected)
         partner.write({'vat': '8-100-678', 'country_id': self.env.ref('base.us').id})
         self.assertFalse(partner.l10n_pa_vat_is_cedula)
+
+    def test_withholdings_on_payment(self):
+        """ITBMS and ISR withholdings don't reduce the invoice, they are applied when paying it."""
+        ChartTemplate = self.env['account.chart.template']
+        for document_number, (move_type, taxes, expected_total, withholding_account, expected_withheld) in enumerate((
+            # large buyer withholding half of the ITBMS, and the ISR on remittances abroad
+            ('in_invoice', ('itbms_7_purchase', 'itbms_7_withhold_purchase'), 107.0, '2_1_03_03', 3.5),
+            ('in_invoice', ('itbms_10_purchase', 'itbms_10_withhold_purchase'), 110.0, '2_1_03_03', 5.0),
+            ('in_invoice', ('itbms_15_purchase', 'itbms_15_withhold_purchase'), 115.0, '2_1_03_03', 7.5),
+            ('in_invoice', ('isr_withhold_remesas_purchase',), 100.0, '2_1_03_04', 12.5),
+            # customer (withholding agent, card issuer, the State) withholding our ITBMS
+            ('out_invoice', ('itbms_7_sale', 'itbms_7_withhold_sale'), 107.0, '1_1_05_03', 3.5),
+            ('out_invoice', ('itbms_7_sale', 'itbms_7_withhold_full_sale'), 107.0, '1_1_05_03', 7.0),
+        ), start=1):
+            with self.subTest(taxes=taxes):
+                invoice = self._create_invoice(
+                    move_type=move_type,
+                    l10n_latam_document_number=str(document_number) if move_type == 'in_invoice' else None,
+                    invoice_line_ids=[self._prepare_invoice_line(price_unit=100.0, tax_ids=[ChartTemplate.ref(tax).id for tax in taxes])],
+                    post=True,
+                )
+                self.assertAlmostEqual(invoice.amount_total, expected_total)
+
+                payment_register = self.env['account.payment.register'] \
+                    .with_context(active_model='account.move', active_ids=invoice.ids) \
+                    .create({})
+                self.assertRecordValues(payment_register.withholding_line_ids, [{'amount': expected_withheld}])
+                self.assertAlmostEqual(payment_register.withholding_net_amount, expected_total - expected_withheld)
+
+                payment = payment_register._create_payments()
+                withholding_line = payment.move_id.line_ids.filtered(lambda line: line.account_id == ChartTemplate.ref(withholding_account))
+                # a liability to the DGI when we withhold, a credit against our ITBMS when we are withheld
+                self.assertAlmostEqual(withholding_line.balance, -expected_withheld if move_type == 'in_invoice' else expected_withheld)
+                self.assertEqual(invoice.payment_state, invoice._get_invoice_in_payment_state())
+
+    def test_services_from_abroad(self):
+        """The recipient of a service from abroad withholds and pays its whole ITBMS, and credits it."""
+        ChartTemplate = self.env['account.chart.template']
+        tax = ChartTemplate.ref('fp_foreign_services').map_tax(ChartTemplate.ref('itbms_7_purchase'))
+        self.assertEqual(tax, ChartTemplate.ref('itbms_7_purchase_foreign_services'))
+
+        bill = self._create_invoice(
+            move_type='in_invoice',
+            l10n_latam_document_number='1',
+            invoice_line_ids=[self._prepare_invoice_line(price_unit=1000.0, tax_ids=tax.ids)],
+            post=True,
+        )
+        self.assertAlmostEqual(bill.amount_total, 1000.0)
+        self.assertRecordValues(
+            bill.line_ids.filtered('tax_line_id').sorted('balance'),
+            [
+                {'account_id': ChartTemplate.ref('2_1_03_03').id, 'balance': -70.0},
+                {'account_id': ChartTemplate.ref('1_1_05_02').id, 'balance': 70.0},
+            ],
+        )

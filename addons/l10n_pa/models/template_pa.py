@@ -29,6 +29,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'income_account_id': '4_1_01_01',
                 'receivable_account_id': '1_1_02_01',
                 'payable_account_id': '2_1_01_01',
+                'withholding_tax_base_account_id': '1_1_05_04',
             },
         }
 
