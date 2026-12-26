@@ -352,7 +352,14 @@ test("mark channel as fetched when a new message is loaded and thread is focused
     });
     await start();
     await openDiscuss(channelId);
+<<<<<<< 1525752ec35833815a72f06037f70b4bb41748ee
     await waitForSteps(["/discuss/channel/messages"]);
+||||||| 8712e3cf59399722af026240e7c474eb2e36b629
+    await assertSteps(["/discuss/channel/messages"]);
+=======
+    await assertSteps(["/discuss/channel/messages"]);
+    await contains(".o-mail-Thread-empty", { text: "The conversation is empty." });
+>>>>>>> f7895e11fe205a3dea0ae7329e201f0a84e59f92
     await click(".o-mail-Composer");
     // simulate receiving a message
     await withUser(userId, () =>
