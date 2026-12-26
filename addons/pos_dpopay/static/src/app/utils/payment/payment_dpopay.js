@@ -10,6 +10,7 @@ import { isNull } from "@web/views/utils";
 const POLLING_REQUEST_MS = 3 * 1000; // 3 seconds
 const CANCEL_REQUEST_TIME_LIMIT_MS = 3 * 60 * 1000; // 3 minutes
 const WAIT_BEFORE_RESULT_FETCH = 3 * 1000; // 3 seconds
+const MAX_TRANSIENT_STATUS_RETRIES = 5;
 const { DateTime } = luxon;
 
 export class PaymentDPOPay extends PaymentInterface {
@@ -19,6 +20,8 @@ export class PaymentDPOPay extends PaymentInterface {
         this.inactivityTimeout = null;
         this.paymentStopped = false;
         this.pollingInProgress = false;
+        this.cancelAttempt = false;
+        this.transientErrorCount = 0;
         this.toAlphanumeric = (str) => str.replace(/[^a-zA-Z0-9]/g, "");
     }
 
@@ -29,8 +32,9 @@ export class PaymentDPOPay extends PaymentInterface {
 
     sendPaymentCancel(order, cid) {
         super.sendPaymentCancel(order, cid);
+        const line = order.getSelectedPaymentline();
         return this._cancelPaymentRequest({
-            sourceId: order.getSelectedPaymentline().transaction_id,
+            sourceId: line?.transaction_id,
         });
     }
 
@@ -42,24 +46,22 @@ export class PaymentDPOPay extends PaymentInterface {
             return false;
         }
 
-        const isReady = await this._checkTerminalStatus();
-
-        if (!isReady) {
-            return false;
-        }
-
+        // recover existing transaction before checking idle terminal status,
+        // because an in-progress Mobile Money push payment or terminal prompt is tied to this transaction_id
         if (paymentLine.transaction_id) {
-            // Possible return values: true, false, null
+            // Possible return values: true (completed, false (failed/not found), null(aborted/error)
             const recoveryStatus = await this._attemptTransactionRecovery(paymentLine);
-
-            //  null  → API call failed or could not retrieve transaction status
             if (isNull(recoveryStatus)) {
                 return false;
             }
-
             if (recoveryStatus) {
                 return true;
             }
+        }
+
+        const isReady = await this._checkTerminalStatus();
+        if (!isReady) {
+            return false;
         }
 
         const configPrefix = this.toAlphanumeric(this.pos.config.name).slice(0, 4);
@@ -90,42 +92,59 @@ export class PaymentDPOPay extends PaymentInterface {
         }
         this.pollingInProgress = true;
         line.setPaymentStatus("waitingCard");
-        return await this._waitForPaymentToConfirm();
+        return await this._waitForPaymentToConfirm(line);
     }
 
-    async _waitForPaymentToConfirm() {
-        const paymentLine = this.pos.getOrder().getSelectedPaymentline();
+    async _waitForPaymentToConfirm(targetLine = null) {
+        const paymentLine = targetLine || this.pos.getOrder()?.getSelectedPaymentline();
         if (!paymentLine || paymentLine.payment_status === "retry") {
             return false;
         }
 
+        this.pollingInProgress = true;
+        this.paymentStopped = false;
+        this.cancelAttempt = false;
+        this.transientErrorCount = 0;
         const data = { sourceId: paymentLine.transaction_id };
-        this._stopPendingPayment().then(() => (this.paymentStopped = true));
+        clearTimeout(this.inactivityTimeout);
+        this._stopPendingPayment();
 
         const dpopayFetchPaymentStatus = async (resolve, reject) => {
             clearTimeout(this.pollingTimeout);
 
             if (this.pos.router.state.current !== "PaymentScreen") {
                 this._removePaymentHandler();
-                return;
-            }
-
-            if (this.paymentStopped) {
-                await this._cancelPaymentRequest(data);
-                paymentLine.setPaymentStatus("retry");
                 return resolve(false);
             }
 
-            if (paymentLine.payment_status === "retry") {
+            if (["retry", "force_done"].includes(paymentLine.payment_status)) {
+                this._removePaymentHandler();
                 return resolve(false);
             }
 
-            const response = await this._callDpoPayMakeRequest(data, "get-status");
+            if (this.paymentStopped && !this.cancelAttempt) {
+                this.cancelAttempt = true;
+                const cancelled = await this._cancelPaymentRequest(data);
+                if (cancelled) {
+                    paymentLine.setPaymentStatus("retry");
+                    return resolve(false);
+                }
+                // Cancelation rejected (e.g customer already completed payment)
+                // check status once before stopping polling
+            }
+
+            const canRetryTransient =
+                this.transientErrorCount < MAX_TRANSIENT_STATUS_RETRIES && !this.paymentStopped;
+            const response = await this._callDpoPayMakeRequest(data, "get-status", {
+                suppressForceDone: canRetryTransient,
+            });
+
             return this._paymentStatusRequestHandler(
                 response,
                 dpopayFetchPaymentStatus,
                 resolve,
-                reject
+                reject,
+                paymentLine
             );
         };
 
@@ -137,19 +156,42 @@ export class PaymentDPOPay extends PaymentInterface {
 
         const statusResponse = await this._callDpoPayMakeRequest(data, "get-status");
         if (!statusResponse || statusResponse.errorMessage) {
-            if (statusResponse.errorMessage === "Transaction not found") {
+            if (statusResponse?.errorMessage === "Transaction not found") {
                 return false;
             }
-            this._handleError(statusResponse, _t("Failed to retrieve payment status."));
+            if (statusResponse) {
+                this._handleError(statusResponse, _t("Failed to retrieve payment status."));
+            }
             return null;
         }
-        if (!statusResponse.success) {
+
+        // Only allow generation a new transaction_id if the previous transaction failed
+        if (
+            statusResponse.declined ||
+            statusResponse.offline ||
+            (statusResponse.complete && !statusResponse.success)
+        ) {
             return false;
         }
 
-        const resultResponse = await this._callDpoPayMakeRequest(data, "get-result");
+        // Transaction is still active/pending (e.g. Mobile Money prompt on customer's device):
+        // resume polling the existing transaction_id instead of overwriting it.
+        if (!statusResponse.complete) {
+            this.pollingInProgress = true;
+            paymentLine.setPaymentStatus("waitingCard");
+            const confirmed = await this._waitForPaymentToConfirm(paymentLine);
+            return confirmed ? true : null;
+        }
+
+        let resultResponse = await this._callDpoPayMakeRequest(data, "get-result");
+        if (resultResponse?.isTransient) {
+            await new Promise((r) => setTimeout(r, WAIT_BEFORE_RESULT_FETCH));
+            resultResponse = await this._callDpoPayMakeRequest(data, "get-result");
+        }
         if (!resultResponse || resultResponse.errorMessage) {
-            this._handleError(resultResponse, _t("Failed to fetch last transaction result."));
+            if (resultResponse) {
+                this._handleError(resultResponse, _t("Failed to fetch last transaction result."));
+            }
             return null;
         }
         if (!resultResponse.success) {
@@ -164,7 +206,9 @@ export class PaymentDPOPay extends PaymentInterface {
         const response = await this._callDpoPayMakeRequest({}, "get-status");
 
         if (!response || response.errorMessage) {
-            this._handleError(response, _t("Unable to reach DPO Pay terminal."));
+            if (response) {
+                this._handleError(response, _t("Unable to reach DPO Pay terminal."));
+            }
             return false;
         }
 
@@ -172,79 +216,162 @@ export class PaymentDPOPay extends PaymentInterface {
             return true;
         }
 
+        this._handleError(
+            response,
+            _t(
+                "DPO Pay terminal is busy (%s). Please wait or cancel on the terminal.",
+                response.displayText || _t("In Progress")
+            )
+        );
+
         return false;
     }
 
-    async _paymentStatusRequestHandler(response, callBack, resolve, reject) {
-        const line = this.pos.getOrder().getSelectedPaymentline();
+    async _paymentStatusRequestHandler(response, callBack, resolve, reject, paymentLine = null) {
+        const line = paymentLine || this.pos.getOrder()?.getSelectedPaymentline();
 
         if (!response || response?.errorMessage) {
-            this._handleError(
-                response,
-                _t("Failed to retrieve payment status."),
-                response ? "retry" : "force_done"
-            );
-            return response ? resolve(false) : undefined;
+            if (
+                response?.isTransient &&
+                this.transientErrorCount < MAX_TRANSIENT_STATUS_RETRIES &&
+                !this.paymentStopped
+            ) {
+                this.transientErrorCount += 1;
+                this.pollingTimeout = setTimeout(callBack, POLLING_REQUEST_MS, resolve, reject);
+                return;
+            }
+            if (response) {
+                this._handleError(
+                    response,
+                    _t("Failed to retrieve payment status."),
+                    "retry",
+                    line
+                );
+            } else {
+                this._removePaymentHandler();
+            }
+            return resolve(false);
         }
 
+        this.transientErrorCount = 0;
+
         if (response.offline) {
-            this._handleError(response, _t("DPO Pay terminal is currently offline."));
+            this._handleError(
+                response,
+                _t("DPO Pay terminal is currently offline."),
+                "retry",
+                line
+            );
             return resolve(false);
         }
 
         if (response.declined) {
-            this._handleError(response, _t("Payment is declined by DPO Pay."));
+            this._handleError(response, _t("Payment is declined by DPO Pay."), "retry", line);
             return resolve(false);
         }
 
         if (response.complete && !response.success) {
-            this._handleError(response, _t("Payment is unsuccessful."));
+            this._handleError(response, _t("Payment is unsuccessful."), "retry", line);
             return resolve(false);
         }
 
         if (response.complete) {
             // Wait 3 seconds for DPO Pay to finalize the payment result.
-            await new Promise((resolve) => setTimeout(resolve, WAIT_BEFORE_RESULT_FETCH));
+            await new Promise((r) => setTimeout(r, WAIT_BEFORE_RESULT_FETCH));
 
-            const resp = await this._callDpoPayMakeRequest(
-                { sourceId: response.sourceid },
-                "get-result"
-            );
+            const sourceId = response.sourceid || response.sourceId || line?.transaction_id;
+            let resp = await this._callDpoPayMakeRequest({ sourceId }, "get-result");
+            if (resp?.isTransient) {
+                await new Promise((r) => setTimeout(r, WAIT_BEFORE_RESULT_FETCH));
+                resp = await this._callDpoPayMakeRequest({ sourceId }, "get-result");
+            }
 
             if (!resp?.success) {
-                this._handleError(
-                    resp,
-                    _t("Failed to retrieve transaction result."),
-                    resp ? "retry" : "force_done"
-                );
-                return resp ? resolve(false) : undefined;
+                if (resp) {
+                    this._handleError(
+                        resp,
+                        _t("Failed to retrieve transaction result."),
+                        "retry",
+                        line
+                    );
+                } else {
+                    this._removePaymentHandler();
+                }
+                return resolve(false);
             }
             this._saveTransactionResult(line, resp);
             return resolve(response);
+        }
+
+        if (this.paymentStopped) {
+            if (!this.cancelAttempt) {
+                this.pollingTimeout = setTimeout(callBack, 0, resolve, reject);
+                return;
+            }
+            this._handleError(
+                undefined,
+                _t(
+                    "Payment timed out and could not be cancelled automatically. Click Retry once the customer completes or cancels on their phone."
+                ),
+                "retry",
+                line
+            );
+            return resolve(false);
         }
 
         this.pollingTimeout = setTimeout(callBack, POLLING_REQUEST_MS, resolve, reject);
     }
 
     async _saveTransactionResult(line, data) {
-        const paymentMode = data.dataMap?.MNO;
+        let dataMap = data.dataMap;
+        if (typeof dataMap === "string") {
+            try {
+                dataMap = JSON.parse(dataMap);
+            } catch {
+                dataMap = null;
+            }
+        }
+
+        const isMomo = this.payment_method_id.dpopay_payment_mode === "momo";
+        const paymentMode =
+            dataMap?.MNO ||
+            dataMap?.mno ||
+            dataMap?.["Mobile Network Operator"] ||
+            dataMap?.Operator;
+        const transactionRef =
+            dataMap?.["Transaction Ref"] ||
+            dataMap?.["Transaction Reference"] ||
+            dataMap?.["Reference Number"] ||
+            dataMap?.["Receipt Number"] ||
+            data?.["transactionRef"] ||
+            data?.["Transaction Ref"];
+        const mobilePhone =
+            dataMap?.["Phone Number"] || dataMap?.["MSISDN"] || dataMap?.phoneNumber;
         const updatedData = {
             payment_method_issuer_bank: data["Acquirer Name"],
             payment_method_authcode: data["authCode"],
             cardholder_name: data["CardHolderName"],
             card_no: data["panMasked"]?.slice(-4),
             card_brand: data["cardType"],
-            payment_method_payment_mode: paymentMode ? `${paymentMode} Mobile Money` : "CARD",
+            payment_method_payment_mode: paymentMode
+                ? `${paymentMode} Mobile Money`
+                : isMomo
+                ? "Mobile Money"
+                : "CARD",
             dpopay_rrn: data["rrn"],
             payment_date: this._getPaymentDate(data["TransactionDate"], data["TransactionTime"]),
         };
 
-        if (data.dataMap) {
-            updatedData.dpopay_transaction_ref = data.dataMap["Transaction Ref"];
-            updatedData.dpopay_mobile_money_phone = data.dataMap["Phone Number"]?.slice(-4);
+        if (transactionRef) {
+            updatedData.dpopay_transaction_ref = transactionRef;
+        }
+        if (mobilePhone) {
+            updatedData.dpopay_mobile_money_phone = String(mobilePhone).slice(-4);
         }
 
-        line.update(updatedData);
+        if (line) {
+            line.update(updatedData);
+        }
         this._removePaymentHandler();
     }
 
@@ -263,7 +390,7 @@ export class PaymentDPOPay extends PaymentInterface {
         return !this.pollingInProgress;
     }
 
-    async _callDpoPayMakeRequest(data, action) {
+    async _callDpoPayMakeRequest(data, action, { suppressForceDone = false } = {}) {
         try {
             return await this.pos.data.call("pos.payment.method", "send_dpopay_request", [
                 [this.payment_method_id.id],
@@ -271,6 +398,15 @@ export class PaymentDPOPay extends PaymentInterface {
                 action,
             ]);
         } catch (error) {
+            if (
+                suppressForceDone &&
+                (error instanceof ConnectionLostError || error instanceof RPCError)
+            ) {
+                return {
+                    errorMessage: error.message || _t("Connection lost"),
+                    isTransient: true,
+                };
+            }
             const line = this._pendingDPOPaymentLine();
             this.pos.paymentTerminalInProgress = false;
             if (line) {
@@ -292,13 +428,22 @@ export class PaymentDPOPay extends PaymentInterface {
     }
 
     _getPaymentDate(dateString, timeString) {
-        return serializeDateTime(
-            DateTime.fromFormat(`${dateString} ${timeString}`, "dd/MM/yyyy HH:mm")
+        if (!dateString || !timeString) {
+            return serializeDateTime(DateTime.now());
+        }
+        const parsed = DateTime.fromFormat(`${dateString} ${timeString}`, "dd/MM/yyyy HH:mm");
+        if (parsed.isValid) {
+            return serializeDateTime(parsed);
+        }
+        const parsedWithSeconds = DateTime.fromFormat(
+            `${dateString} ${timeString}`,
+            "dd/MM/yyyy HH:mm:ss"
         );
+        return serializeDateTime(parsedWithSeconds.isValid ? parsedWithSeconds : DateTime.now());
     }
 
-    _handleError(response, fallbackMessage, status = "retry") {
-        const line = this._pendingDPOPaymentLine();
+    _handleError(response, fallbackMessage, status = "retry", targetLine = null) {
+        const line = targetLine || this._pendingDPOPaymentLine();
         if (line) {
             line.setPaymentStatus(status);
         }
@@ -317,7 +462,10 @@ export class PaymentDPOPay extends PaymentInterface {
     _stopPendingPayment() {
         return new Promise(
             (resolve) =>
-                (this.inactivityTimeout = setTimeout(resolve, CANCEL_REQUEST_TIME_LIMIT_MS))
+                (this.inactivityTimeout = setTimeout(() => {
+                    this.paymentStopped = true;
+                    resolve();
+                }, CANCEL_REQUEST_TIME_LIMIT_MS))
         );
     }
 
@@ -326,6 +474,8 @@ export class PaymentDPOPay extends PaymentInterface {
         clearTimeout(this.inactivityTimeout);
         this.paymentStopped = false;
         this.pollingInProgress = false;
+        this.cancelAttempt = false;
+        this.transientErrorCount = 0;
     }
 }
 
