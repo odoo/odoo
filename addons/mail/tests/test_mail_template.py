@@ -413,6 +413,19 @@ class TestMailTemplate(MailCommon):
                 parsed = self.mail_template._parse_partner_to(partner_to)
                 self.assertListEqual(parsed, expected)
 
+    def test_mail_template_subject_linefeed(self):
+        """Newlines are removed from subject when sending."""
+        mail_template = self.mail_template
+        original_subject = mail_template.subject = "Test subject"
+        mail_template.subject += "\n"
+
+        with self.mock_mail_gateway():
+            mail_template.send_mail(self.env.user.partner_id.id)
+
+        self.assertMailMail([], 'outgoing', fields_values={
+            'subject': original_subject,
+        })
+
     def test_server_archived_usage_protection(self):
         """ Test the protection against using archived server (servers used cannot be archived) """
         IrMailServer = self.env['ir.mail_server']
