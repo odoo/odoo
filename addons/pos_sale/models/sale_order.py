@@ -69,10 +69,23 @@ class SaleOrder(models.Model):
     @api.depends('transaction_ids.state', 'transaction_ids.amount', 'order_line', 'amount_total', 'order_line.invoice_lines.parent_state', 'order_line.invoice_lines.price_total', 'order_line.pos_order_line_ids', 'order_line.pos_order_line_ids.refund_orderline_ids')
     def _compute_amount_unpaid(self):
         for sale_order in self:
+<<<<<<< 2c9c9ced18694150928323686c24b604cbd7c9cc
             sale_order_transactions = sale_order.transaction_ids.filtered(lambda tx_move: tx_move.state in ('authorized', 'done'))
             online_payments_invoices = sale_order_transactions.mapped('invoice_ids')
             invoice_lines = sale_order.order_line.invoice_lines.filtered(lambda l: l.parent_state in ('draft', 'posted') and l.move_id not in online_payments_invoices)
             total_invoices_paid = sum(invoice_lines.mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+||||||| 895b0be47d5fe305994b1ec62d709965ffa1560a
+            online_payments_invoices = sale_order.transaction_ids.filtered(lambda tx_move: tx_move.state in ('authorized', 'done')).mapped('invoice_ids')
+            invoice_lines = sale_order.order_line.invoice_lines.filtered(lambda l: l.parent_state in ('draft', 'posted') and l.move_id not in online_payments_invoices)
+            total_invoices_paid = sum(invoice_lines.mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+=======
+            online_payments_invoices = sale_order.transaction_ids.filtered(lambda tx_move: tx_move.state in ('authorized', 'done')).mapped('invoice_ids')
+            invoice_lines = sale_order.order_line.invoice_lines.filtered(lambda l: l.parent_state in ('draft', 'posted'))
+            online_invoice_lines = invoice_lines.filtered(lambda l: l.move_id in online_payments_invoices)
+            total_online_invoiced = sum(online_invoice_lines.mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+            total_invoices_paid = sum((invoice_lines - online_invoice_lines).mapped(lambda l: math.copysign(l.price_total, -l.balance)))
+            total_invoices_paid += max(total_online_invoiced - sale_order.amount_paid, 0.0)
+>>>>>>> 62c3aa2e29340edec61fceb826bf861d261d33cf
             pos_order_lines = sale_order.order_line.filtered(lambda l: not l.display_type).mapped('pos_order_line_ids')
             pos_order_lines = pos_order_lines | pos_order_lines.mapped('refund_orderline_ids')
             total_pos_paid = sum(
