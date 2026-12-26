@@ -31,14 +31,14 @@ class AccountMove(models.Model):
             ('sent', "Sent to NTS"),
             ('success', "NTS Success"),
             ('error', "NTS Error"),
-            ('canceled', "Canceled"),
+            ('canceled', "Cancelled"),
         ],
         string="e-Issuance Status",
         help="- Issued: issued on Barobill but not sent to the NTS yet. It can still be cancelled.\n"
              "- Sent to NTS: waiting to be sent or being sent to the NTS. The NTS can still reject it.\n"
              "- NTS Success: accepted by the NTS.\n"
              "- NTS Error: rejected by the NTS. The reason is logged in the chatter. Reset the invoice to draft to fix it and issue it again.\n"
-             "- Canceled: cancelled on Barobill before it reached the NTS.",
+             "- Cancelled: cancelled on Barobill before it reached the NTS.",
         compute='_compute_l10n_kr_edi_status',
         store=True,
         init_storage=lambda model: None,
