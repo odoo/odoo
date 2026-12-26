@@ -270,6 +270,14 @@ class LoyaltyReward(models.Model):
     def _compute_user_has_debug(self):
         self.user_has_debug = self.env.user.has_group('base.group_no_one')
 
+    @api.onchange('reward_type', 'discount_applicability')
+    def _onchange_discount_applicability(self):
+        # The form hides the discounted products once the reward no longer applies to them,
+        # but they would still prevent archiving these products
+        self.filtered(
+            lambda reward: reward.reward_type != 'discount' or reward.discount_applicability != 'specific'
+        ).discount_product_ids = False
+
     @api.constrains('reward_product_id')
     def _check_reward_product_id_no_combo(self):
         if any(reward.reward_product_id.type == 'combo' for reward in self):
