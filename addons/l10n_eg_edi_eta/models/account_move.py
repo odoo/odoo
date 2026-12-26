@@ -73,7 +73,10 @@ class AccountMove(models.Model):
 
     def button_draft(self):
         self.l10n_eg_is_signed = False
-        return super().button_draft()
+        res = super().button_draft()
+        self.l10n_eg_submission_number = False
+        self.l10n_eg_uuid = False
+        return res
 
     def action_post_sign_invoices(self):
         # only sign invoices that are confirmed and not yet sent to the ETA.
