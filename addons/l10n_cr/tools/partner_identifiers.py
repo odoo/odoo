@@ -1,9 +1,28 @@
 from stdnum.cr import cpf as cr_cpf
 from stdnum.cr import cr as cr_cr
+from stdnum.exceptions import InvalidComponent, InvalidFormat, InvalidLength
+from stdnum.util import clean, isdigits
 
 from odoo.tools.translate import LazyTranslate
 
 _lt = LazyTranslate(__name__)
+
+# NITE prefixes (Costa Rica TIN sheet, OECD): foreign individuals without DIMEX, entities without legal personality
+NITE_INDIVIDUAL_PREFIX = '3120'
+NITE_ENTITY_PREFIX = '3130'
+
+
+def validate_nite(number):
+    """Check a NITE (Numero de Identificacion Tributario Especial): 10 digits, 3-120-XXXXXX or 3-130-XXXXXX."""
+    number = clean(number, ' -').strip()
+    if len(number) != 10:
+        raise InvalidLength()
+    if not isdigits(number):
+        raise InvalidFormat()
+    if number[:4] not in (NITE_INDIVIDUAL_PREFIX, NITE_ENTITY_PREFIX):
+        raise InvalidComponent()
+    return number
+
 
 CR_ADDITIONAL_IDENTIFIERS_METADATA = {
     'CR_CN': {
@@ -27,9 +46,13 @@ CR_ADDITIONAL_IDENTIFIERS_METADATA = {
     'CR_NITE': {
         'sequence': 30,
         'label': _lt('NITE'),
-        'help': _lt('Special tax identification number for entities without a Cédula Jurídica.'),
-        'placeholder': '2000000000',
+        'help': _lt(
+            'Special tax identification number assigned by Hacienda to foreign individuals without DIMEX (3-120) '
+            'and to entities without legal personality (3-130).',
+        ),
+        'placeholder': '3120123456',
         'category': 'EN',
+        'validation_function': validate_nite,
         'countries': ['CR'],
     },
     'CR_NOTAXPAYER': {
