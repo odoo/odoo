@@ -10,3 +10,10 @@ class ThreadController(thread.ThreadController):
         if selected_answer_id := kwargs.pop("selected_answer_id", None):
             request.update_context(selected_answer_id=selected_answer_id)
         return super().mail_message_post(thread_model, thread_id, post_data, context, **kwargs)
+
+    @classmethod
+    def _get_deleted_by_name(cls, message):
+        # as for the operator name shown to the visitor, use the livechat username if any
+        if message.channel_id.channel_type == "livechat":
+            return request.env.user.livechat_username or super()._get_deleted_by_name(message)
+        return super()._get_deleted_by_name(message)

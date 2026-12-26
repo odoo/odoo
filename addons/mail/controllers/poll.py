@@ -66,7 +66,15 @@ class PollController(ThreadController):
         if not self.env.user._is_admin():
             poll_domain &= Domain("create_uid", "=", self.env.user.id)
         # sudo - mail.poll: creator of the poll or admins can delete a poll.
-        self.env["mail.poll"].sudo().search_fetch(poll_domain).unlink()
+        polls = self.env["mail.poll"].sudo().search_fetch(poll_domain)
+        for poll in polls.filtered(lambda p: not self._can_edit_message(p.start_message_id)):
+            # as for other messages, keep the name of the administrator deleting the poll of someone
+            # else, on the message starting the poll and on the one ending it, emptied as well
+            for message in poll.start_message_id | poll.end_message_id:
+                self.env[message.model].browse(message.res_id)._message_update_content(
+                    message, body="", strict=False, deleted_by=self._get_deleted_by_name(message),
+                )
+        polls.unlink()
 
     @mail_route("/mail/poll/vote", type="jsonrpc", auth="public", methods=["POST"])
     def poll_vote(self, poll_id, option_ids):
