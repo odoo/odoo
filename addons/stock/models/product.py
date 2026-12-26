@@ -11,7 +11,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import Query, SQL
 from odoo.tools.barcode import check_barcode_encoding
-from odoo.tools.float_utils import float_compare
+from odoo.tools.float_utils import float_compare, float_round
 from odoo.tools.mail import html2plaintext, is_html_empty
 
 PY_OPERATORS = {
@@ -149,7 +149,7 @@ class ProductProduct(models.Model):
         'location', 'warehouse_id', 'allowed_company_ids', 'is_storable'
     )
     def _compute_quantities(self):
-        products = self.with_context(prefetch_fields=False).filtered(lambda p: p.type != 'service').with_context(prefetch_fields=True)
+        products = self.with_context(prefetch_fields=False).filtered(lambda p: p.type != 'service').with_context(prefetch_fields=True, skip_product_domain=False)
         res = products._compute_quantities_dict(self.env.context.get('lot_id'), self.env.context.get('owner_id'), self.env.context.get('package_id'), self.env.context.get('from_date'), self.env.context.get('to_date'))
         # Set qty fields to 0 for all products as services have 0 quantities. Also skips calling __setitem__ on products with 0 quantites in res.
         self.with_context(skip_qty_available_update=True).qty_available = 0.0
@@ -162,7 +162,8 @@ class ProductProduct(models.Model):
 
     def _compute_quantities_dict(self, lot_id, owner_id, package_id, from_date=False, to_date=False):
         domain_quant_loc, domain_move_in_loc, domain_move_out_loc = self._get_domain_locations()
-        domain_quant = [('product_id', 'in', self.ids)] + domain_quant_loc
+        product_domain = [] if self.env.context.get('skip_product_domain') else [('product_id', 'in', self.ids)]
+        domain_quant = product_domain + domain_quant_loc
         dates_in_the_past = False
         # only to_date as to_date will correspond to qty_available
         to_date = self.env.company._to_datetime_upper_bound(to_date)
@@ -170,8 +171,8 @@ class ProductProduct(models.Model):
         if to_date and to_date < fields.Datetime.now():
             dates_in_the_past = True
 
-        domain_move_in = [('product_id', 'in', self.ids)] + domain_move_in_loc
-        domain_move_out = [('product_id', 'in', self.ids)] + domain_move_out_loc
+        domain_move_in = product_domain + domain_move_in_loc
+        domain_move_out = product_domain + domain_move_out_loc
         if lot_id is not None:
             domain_quant += [('lot_id', '=', lot_id)]
             domain_move_in += [('move_line_ids.lot_id', '=', lot_id)]
@@ -196,8 +197,8 @@ class ProductProduct(models.Model):
             _, domain_move_in_done_loc, domain_move_out_done_loc = self.with_context(
                 skip_in_progress=True,
             )._get_domain_locations()
-            domain_move_in_done = [('product_id', 'in', self.ids)] + domain_move_in_done_loc
-            domain_move_out_done = [('product_id', 'in', self.ids)] + domain_move_out_done_loc
+            domain_move_in_done = product_domain + domain_move_in_done_loc
+            domain_move_out_done = product_domain + domain_move_out_done_loc
             if lot_id is not None:
                 domain_move_in_done += [('lot_id', '=', lot_id)]
                 domain_move_out_done += [('lot_id', '=', lot_id)]
@@ -248,6 +249,7 @@ class ProductProduct(models.Model):
                 moves_out_res_past[product.id] += quantity
 
         res = dict()
+        digits = self.env['decimal.precision'].precision_get('Product Unit')
         for product in self.with_context(prefetch_fields=False):
             origin_product_id = product._origin.id
             product_id = product.id
@@ -271,12 +273,13 @@ class ProductProduct(models.Model):
                 qty_available = quants_res.get(origin_product_id, [0.0])[0]
             reserved_quantity = quants_res.get(origin_product_id, [False, 0.0])[1]
             expired_unreserved_qty = expired_unreserved_quants_res.get(origin_product_id, 0.0)
-            res[product_id]['qty_available'] = product.uom_id.round(qty_available)
-            res[product_id]['free_qty'] = product.uom_id.round(qty_available - reserved_quantity - expired_unreserved_qty)
-            res[product_id]['incoming_qty'] = product.uom_id.round(moves_in_res.get(origin_product_id, 0.0))
-            res[product_id]['outgoing_qty'] = product.uom_id.round(moves_out_res.get(origin_product_id, 0.0))
-            res[product_id]['virtual_available'] = product.uom_id.round(
+            res[product_id]['qty_available'] = float_round(qty_available, precision_digits=digits)
+            res[product_id]['free_qty'] = float_round(qty_available - reserved_quantity - expired_unreserved_qty, precision_digits=digits)
+            res[product_id]['incoming_qty'] = float_round(moves_in_res.get(origin_product_id, 0.0), precision_digits=digits)
+            res[product_id]['outgoing_qty'] = float_round(moves_out_res.get(origin_product_id, 0.0), precision_digits=digits)
+            res[product_id]['virtual_available'] = float_round(
                 qty_available + res[product_id]['incoming_qty'] - res[product_id]['outgoing_qty'] - expired_unreserved_qty,
+                precision_digits=digits,
             )
 
         return res
@@ -516,8 +519,11 @@ class ProductProduct(models.Model):
     def _search_product_quantity(self, operator, value, field):
         # Order the search on `id` to prevent the default order on the product name which slows
         # down the search.
-        ids = self.with_context(prefetch_fields=False).search_fetch([], [field], order='id').filtered_domain([(field, operator, value)]).ids
-        return [('id', 'in', ids)]
+        ctx = self.env.context
+        products = self.with_context(prefetch_fields=False).search([], order='id')
+        res = products.with_context(skip_product_domain=True)._compute_quantities_dict(ctx.get('lot_id'), ctx.get('owner_id'), ctx.get('package_id'), ctx.get('from_date'), ctx.get('to_date'))
+        op = PY_OPERATORS[operator]
+        return [('id', 'in', [product_id for product_id, qty in res.items() if op(qty[field], value)])]
 
     def _search_qty_available_new(self, operator, value, lot_id=False, owner_id=False, package_id=False):
         return self._search_field_by_quants(operator, value, lot_id, owner_id, package_id)
