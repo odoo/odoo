@@ -104,17 +104,19 @@ class AccountMoveSend(models.AbstractModel):
             else:
                 invoice.l10n_hr_edi_addendum_id.mer_document_status = '50'
                 builder = invoice.partner_id.commercial_partner_id._get_edi_builder(invoice_data['invoice_edi_format'])
-                invoice_data['error'] = self.env._(
-                    "Errors occurred while creating the EDI document (format: %s):",
-                    builder._description,
-                )
+                invoice_data['error'] = {
+                    'error_title': self.env._(
+                        "Errors occurred while creating the EDI document (format: %s):",
+                        builder._description,
+                    ),
+                }
                 return
             addendum = invoice.l10n_hr_edi_addendum_id
             try:
                 response = _mer_api_send(invoice.company_id, xml_file.decode())
             except MojEracunServiceError as e:
                 addendum.mer_document_status = '50'
-                invoice_data['error'] = e.message
+                invoice_data['error'] = {'error_title': str(e)}
             else:
                 if not response.get('ElectronicId'):
                     addendum.mer_document_status = '50'
