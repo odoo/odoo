@@ -3,7 +3,7 @@
 
 from odoo import Command, fields
 from odoo.exceptions import UserError
-from odoo.tests import Form, tagged
+from odoo.tests import Form, new_test_user, tagged
 
 from odoo.addons.stock_account.tests.common import TestStockValuationCommon
 from odoo.addons.sale_stock.tests.common import TestSaleStockCommon
@@ -1795,3 +1795,202 @@ class TestAngloSaxonValuation(TestStockValuationCommon, TestSaleStockCommon):
             {'account_id': self.account_stock_valuation.id, 'debit': 0, 'credit': 310},
             {'account_id': self.account_expense.id, 'debit': 310, 'credit': 0},
         ])
+
+    def _resupply_from_other_company(self):
+        """ Resupply the warehouse of the company from the one of the other company, and hold
+        5 units at 80 in the company and 10 units at 100 in the other one.
+        """
+        self.category_fifo_auto.with_company(self.other_company).write({
+            'property_valuation': 'real_time',
+            'property_cost_method': 'fifo',
+        })
+        self._make_in_move(self.product_fifo_auto, 5, 80)
+        self._make_in_move(self.product_fifo_auto, 10, 100, company=self.other_company)
+        other_warehouse = self.env['stock.warehouse'].sudo().search([('company_id', '=', self.other_company.id)], limit=1)
+        self.warehouse.sudo().resupply_wh_ids = other_warehouse
+        self.route_mto.active = True
+        self.product_fifo_auto.route_ids = self.warehouse.resupply_route_ids | self.route_mto
+
+    def _receive_resupply(self, sale_order):
+        """ Ship the goods from the other company and receive them at 100 each.
+
+        :return: the receipt of the company and its first move towards the customer
+        """
+        delivery, receipt, shipment = sale_order.order_line.move_ids.sorted('id')
+        interco_location = self.env.ref('stock.stock_location_inter_company')
+        self.assertEqual(shipment.company_id, self.other_company)
+        self.assertEqual(shipment.location_dest_id, interco_location)
+        self.assertEqual(receipt.location_id, interco_location)
+        self._process_pickings(shipment.with_company(self.other_company).picking_id)
+        receipt.value_manual = 100 * receipt.product_uom_qty
+        self._process_pickings(receipt.picking_id)
+        return receipt, delivery
+
+    def _post_as_billing_user(self, invoice, companies):
+        user = new_test_user(
+            self.env, login=f'billing_{len(companies)}', groups='account.group_account_invoice',
+            company_id=self.company.id, company_ids=[Command.set(companies.ids)],
+        )
+        self.env.invalidate_all()
+        invoice.with_user(user).with_context(allowed_company_ids=companies.ids).action_post()
+
+    def _assert_posted_cogs(self, invoice, cogs):
+        self.assertRecordValues(invoice.line_ids.filtered(lambda l: l.display_type == 'cogs').sorted('debit'), [
+            {'account_id': self.account_stock_valuation.id, 'debit': 0.0, 'credit': cogs},
+            {'account_id': self.account_expense.id, 'debit': cogs, 'credit': 0.0},
+        ])
+
+    def test_fifo_cogs_resupplied_from_other_company(self):
+        """ The COGS is the value of the delivery, whether or not the user posting the invoice has
+        access to the company resupplying the goods.
+        """
+        self._resupply_from_other_company()
+        self.product_fifo_auto.invoice_policy = 'delivery'
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False)
+        _receipt, delivery = self._receive_resupply(sale_order)
+        self._process_pickings(delivery.picking_id)
+        self.assertEqual(delivery.value, 900)
+        invoice = sale_order._create_invoices()
+
+        for companies in (self.company, self.company | self.other_company):
+            with self.subTest(companies=companies.mapped('name')):
+                self._post_as_billing_user(invoice, companies)
+                self._assert_posted_cogs(invoice, 900)
+                invoice.button_draft()
+
+    def test_fifo_cogs_resupplied_intercompany_sale(self):
+        """ The inter-company transit is where the resupply comes from, but also where the goods are
+        delivered and returned from when the customer is another company.
+        """
+        self._resupply_from_other_company()
+        customer_company = self._create_company(name="Customer Company")
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False, partner=customer_company.partner_id)
+        receipt, delivery = self._receive_resupply(sale_order)
+        self._process_pickings(delivery.picking_id)
+        self.assertEqual(delivery.location_dest_id, receipt.location_id)
+        self.assertEqual(delivery.value, 900)
+        customer_return = self._make_return(delivery, 2)
+        self.assertEqual(customer_return.value, 180)
+
+        # The product is invoiced on ordered quantities: only invoice what the customer kept
+        invoice = sale_order._create_invoices()
+        invoice.invoice_line_ids.quantity = 8
+        self._post_as_billing_user(invoice, self.company)
+        self._assert_posted_cogs(invoice, 720)
+
+    def test_fifo_cogs_resupply_returned_to_other_company(self):
+        """ Sending back a part of the resupply is not a delivery to the customer. """
+        self._resupply_from_other_company()
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False)
+        receipt, delivery = self._receive_resupply(sale_order)
+        self._process_pickings(delivery.picking_id)
+        receipt_return = self._make_return(receipt, 2)
+        self.assertEqual(receipt_return.sale_line_id, sale_order.order_line)
+        self.product_fifo_auto.standard_price = 120
+
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+        self._assert_posted_cogs(invoice, 900)
+
+    def test_fifo_cogs_resupplied_multi_steps_invoiced_before_delivery(self):
+        """ The receipt of the resupply is not a part of the COGS, even though the move to the customer
+        location is only created once the goods are picked.
+        """
+        self.warehouse.delivery_steps = 'pick_ship'
+        self._resupply_from_other_company()
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False)
+        _receipt, pick = self._receive_resupply(sale_order)
+        self.assertNotIn(pick.state, ('done', 'cancel'))
+        self.assertEqual(pick.location_dest_id, self.warehouse.wh_output_stock_loc_id)
+
+        # 5 * 80 + 5 * 100
+        invoice = sale_order._create_invoices()
+        self._post_as_billing_user(invoice, self.company)
+        self._assert_posted_cogs(invoice, 900)
+
+    def test_fifo_cogs_cross_dock(self):
+        """ The receipt of goods ordered from a supplier for a sale order line does not offset the delivery. """
+        self._make_in_move(self.product_fifo_auto, 5, 80)
+        self.product_fifo_auto.route_ids = self.env['stock.route'].create({
+            'name': 'Cross-dock',
+            'rule_ids': [
+                Command.create({
+                    'name': 'Suppliers to Customers',
+                    'action': 'pull',
+                    'location_src_id': self.supplier_location.id,
+                    'location_dest_id': self.customer_location.id,
+                    'picking_type_id': self.picking_type_in.id,
+                }),
+                Command.create({
+                    'name': 'Stock to Customers',
+                    'action': 'push',
+                    'location_src_id': self.stock_location.id,
+                    'location_dest_id': self.customer_location.id,
+                    'picking_type_id': self.picking_type_out.id,
+                }),
+            ],
+        })
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False)
+        receipt = sale_order.order_line.move_ids
+        receipt.value_manual = 1000
+        self._process_pickings(receipt.picking_id)
+        delivery = sale_order.order_line.move_ids - receipt
+        self._process_pickings(delivery.picking_id)
+        self.assertRecordValues(receipt | delivery, [
+            {'location_dest_id': self.stock_location.id, 'value': 1000},
+            {'location_dest_id': self.customer_location.id, 'value': 900},
+        ])
+
+        invoice = sale_order._create_invoices()
+        invoice.action_post()
+        self._assert_posted_cogs(invoice, 900)
+
+    def test_fifo_cogs_goods_received_by_customer_company(self):
+        """ The receipt of the goods in the company they are sold to does not offset the delivery. """
+        self._make_in_move(self.product_fifo_auto, 5, 80)
+        self._make_in_move(self.product_fifo_auto, 10, 100)
+        other_warehouse = self.env['stock.warehouse'].sudo().search([('company_id', '=', self.other_company.id)], limit=1)
+        self.product_fifo_auto.route_ids = self.env['stock.route'].sudo().create({
+            'name': 'Receive from the inter-company transit',
+            'company_id': False,
+            'rule_ids': [Command.create({
+                'name': 'Inter-company transit to Stock',
+                'action': 'push',
+                'location_src_id': self.env.ref('stock.stock_location_inter_company').id,
+                'location_dest_id': other_warehouse.lot_stock_id.id,
+                'picking_type_id': other_warehouse.in_type_id.id,
+                'company_id': self.other_company.id,
+            })],
+        })
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, partner=self.other_company.partner_id)
+        delivery, receipt = sale_order.order_line.move_ids.sorted('id')
+        self._process_pickings(receipt.with_company(self.other_company).picking_id)
+        self.assertRecordValues(delivery | receipt, [
+            {'company_id': self.company.id, 'state': 'done', 'value': 900},
+            {'company_id': self.other_company.id, 'state': 'done', 'value': 0},
+        ])
+        invoice = sale_order._create_invoices()
+
+        for companies in (self.company, self.company | self.other_company):
+            with self.subTest(companies=companies.mapped('name')):
+                self._post_as_billing_user(invoice, companies)
+                self._assert_posted_cogs(invoice, 900)
+                invoice.button_draft()
+
+    def test_fifo_cogs_delivered_by_other_company(self):
+        """ The goods another company delivers directly to the customer are valued. """
+        self.category_fifo_auto.with_company(self.other_company).write({
+            'property_valuation': 'real_time',
+            'property_cost_method': 'fifo',
+        })
+        self._make_in_move(self.product_fifo_auto, 10, 100, company=self.other_company)
+        sale_order = self._so_deliver(self.product_fifo_auto, 10, 150, picking=False)
+        sale_order.picking_ids.action_cancel()
+        delivery = self._make_out_move(self.product_fifo_auto, 10, company=self.other_company)
+        delivery.sale_line_id = sale_order.order_line
+        self.assertEqual(delivery.value, 1000)
+        self.assertEqual(self.product_fifo_auto.standard_price, 10)
+
+        invoice = sale_order._create_invoices()
+        self._post_as_billing_user(invoice, self.company | self.other_company)
+        self._assert_posted_cogs(invoice, 1000)
