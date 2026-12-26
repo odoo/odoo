@@ -407,7 +407,9 @@ export class FontPlugin extends Plugin {
         if (!sel) {
             return fontSizeItems[0].name;
         }
-        return Math.round(getFontSizeDisplayValue(sel, this.document));
+        return Math.round(
+            getFontSizeDisplayValue(sel, this.document, this.config.showComputedFontSize)
+        );
     }
 
     get fontSizeItems() {
