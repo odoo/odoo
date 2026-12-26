@@ -1539,6 +1539,10 @@ class TestTemplating(ViewCase):
                     <body>
                         <world></world>
                     </body>
+                    <body2>
+                        <here class="first"></here>
+                        <here class="second"></here>
+                    </body2>
                 </html>
             """
         })
@@ -1550,6 +1554,9 @@ class TestTemplating(ViewCase):
                 <data>
                     <xpath expr="//hello" position="replace"/>
                     <xpath expr="//world" position="replace"/>
+                    <xpath expr="//body2" position="after">
+                        <xpath expr="//here[@class='first']" position="move"/>
+                    </xpath>
                 </data>
             """
         })
@@ -1579,6 +1586,23 @@ class TestTemplating(ViewCase):
             'world',
             "The processing instruction should mention the tag of the node that was removed")
 
+        body2 = arch.xpath('//body2')[0]
+        body2_child = body2[0]
+        self.assertEqual(
+            body2_child.target,
+            'apply-inheritance-specs-node-removal',
+            "A node was removed at the start of the <body2>, a processing instruction should exist as first child node")
+        self.assertEqual(
+            body2_child.text,
+            'here',
+            "The processing instruction should mention the tag of the node that was removed")
+
+        here_first = arch.xpath("//here[@class='first']")[0]
+        self.assertEqual(
+            here_first.attrib.get('data-oe-no-branding'),
+            '1',
+            "Moved node must be marked as no-branding")
+
         self.View.distribute_branding(arch)
 
         # Test that both head and body have their processing instruction
@@ -1593,6 +1617,12 @@ class TestTemplating(ViewCase):
             len(body),
             0,
             "The processing instruction of the <body> should have been removed")
+
+        here_second = arch.xpath("//here[@class='second']")[0]
+        self.assertEqual(
+            here_second.attrib.get('data-oe-xpath'),
+            '/html[1]/body2[1]/here[2]',
+            "Neighbor of removed node receives correct branding")
 
     def test_branding_inherit_top_t_field(self):
         view1 = self.View.create({
