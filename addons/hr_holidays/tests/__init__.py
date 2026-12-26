@@ -45,3 +45,4 @@ from . import test_member_of_department
 from . import test_time_rule_day_types
 from . import test_update
 from . import test_leave_approval_backups
+from . import test_hours_per_day_rounding
