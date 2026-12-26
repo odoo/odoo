@@ -102,10 +102,12 @@ class ResConfigSettings(models.TransientModel):
             # account_on_checkout implies different values for `auth_signup_uninvited`
             if record.website_id.account_on_checkout != record.account_on_checkout:
                 if self.account_on_checkout in ['optional', 'mandatory']:
-                    record.website_id.auth_signup_uninvited = 'b2c'
-                else:
+                    if record.website_id.auth_signup_uninvited != 'b2c':
+                        record.website_id.auth_signup_uninvited = 'b2c'
+                elif record.website_id.auth_signup_uninvited != 'b2b':
                     record.website_id.auth_signup_uninvited = 'b2b'
-            record.website_id.account_on_checkout = record.account_on_checkout
+            if record.website_id.account_on_checkout != record.account_on_checkout:
+                record.website_id.account_on_checkout = record.account_on_checkout
 
     # === CRUD METHODS === #
 
