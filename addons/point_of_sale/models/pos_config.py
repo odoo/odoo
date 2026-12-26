@@ -186,6 +186,7 @@ class PosConfig(models.Model):
     cash_rounding = fields.Boolean(string="Total Rounding")
     only_round_cash_method = fields.Boolean(string="Only apply rounding on cash")
     has_active_session = fields.Boolean(compute='_compute_current_session')
+    has_paid_order_in_session = fields.Boolean(compute='_compute_has_paid_order_in_session')
     manual_discount = fields.Boolean(string="Line Discounts", default=True)
     auto_validate_electronic_payment = fields.Boolean(default=True, help="Automatically validates orders paid with an electronic payment (terminals, qr codes, ...).")
     trusted_config_ids = fields.Many2many("pos.config", relation="pos_config_trust_relation", column1="is_trusting",
@@ -416,6 +417,15 @@ class PosConfig(models.Model):
             pos_config.has_active_session = bool(opened_sessions.filtered(lambda s: s.state != 'opening_control')) or False
             pos_config.current_session_id = (session and session[0].id) or False
             pos_config.current_session_state = (session and session[0].state) or False
+
+    @api.depends('session_ids.state', 'session_ids.order_ids.state')
+    def _compute_has_paid_order_in_session(self):
+        [[paid_sessions]] = self.env['pos.order']._read_group([
+            ('session_id', 'in', self.current_session_id.ids),
+            ('state', '!=', 'draft'),
+        ], aggregates=['session_id:recordset'])
+        for pos_config in self:
+            pos_config.has_paid_order_in_session = pos_config.current_session_id in paid_sessions
 
     def _search_current_session(self, operator, value):
         if operator != 'in':
@@ -799,6 +809,7 @@ class PosConfig(models.Model):
 
         self._preprocess_x2many_vals_from_settings_view(vals)
         vals = self._keep_new_vals(vals)
+        self._check_removed_records(vals)
 
         if 'payment_method_ids' in vals:
             for config in self:
@@ -807,12 +818,7 @@ class PosConfig(models.Model):
                     continue
                 new_ids = set(config._fields['payment_method_ids'].convert_to_cache(vals['payment_method_ids'], config))
                 removed_pms = config.payment_method_ids.filtered(lambda pm: pm.id not in new_ids)
-                if removed_pms:
-                    raise UserError(_(
-                        "You cannot remove %(pms)s from %(config)s while it has an open session.",
-                        pms=', '.join(removed_pms.mapped('name')),
-                        config=config.name,
-                    ))
+                removed_pms._check_removable_from_session(opened_session)
 
         opened_session = self.mapped('session_ids').filtered(lambda s: s.state != 'closed')
         if opened_session:
@@ -830,6 +836,8 @@ class PosConfig(models.Model):
                     "Unable to modify this PoS Configuration because you can't modify %s while a session is open.",
                     ", ".join(forbidden_fields),
                 ))
+            if vals.keys() & {'cash_rounding', 'rounding_method', 'only_round_cash_method'} and self.filtered('has_paid_order_in_session'):
+                raise UserError(_("You cannot change the rounding once an order of the open session is paid."))
 
         result = super().write(vals)
 
@@ -908,8 +916,16 @@ class PosConfig(models.Model):
                     new_vals[field] = val
         return new_vals
 
+    def _check_removed_records(self, vals):
+        pass
+
     def _get_forbidden_change_fields(self):
-        return ['module_pos_restaurant', 'active']
+        return ['active']
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_open_session(self):
+        if open_configs := self.filtered('current_session_id'):
+            raise UserError(_("You cannot delete %s while a session is open.", ', '.join(open_configs.mapped('name'))))
 
     @api.ondelete(at_uninstall=True)
     def _unlink_sequences(self):

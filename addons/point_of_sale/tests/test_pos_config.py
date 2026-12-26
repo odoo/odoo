@@ -544,6 +544,46 @@ class TestPosConfig(CommonPosTest):
         with self.assertRaisesRegex(UserError, "currently in use in a point of sale"):
             category1.unlink()
 
+    def test_remove_payment_method_with_open_session(self):
+        self.config.open_ui()
+        self.config.payment_method_ids = [Command.unlink(self.credit_pm.id)]
+        self.credit_pm.config_ids = [Command.link(self.config.id)]
+        self.credit_pm.config_ids = [Command.unlink(self.config.id)]
+        self.assertNotIn(self.credit_pm, self.config.payment_method_ids)
+
+        with self.assertRaisesRegex(UserError, "Cash"):
+            self.config.payment_method_ids = [Command.unlink(self.cash_pm.id)]
+        with self.assertRaisesRegex(UserError, "Cash"):
+            self.cash_pm.config_ids = [Command.unlink(self.config.id)]
+
+        self.config.current_session_id.set_opening_control(0, None)
+        self.create_pos_order([[self.product1, 1]], payments=[[self.bank_pm, 10]])
+        with self.assertRaisesRegex(UserError, "Bank"):
+            self.config.payment_method_ids = [Command.unlink(self.bank_pm.id)]
+        with self.assertRaisesRegex(UserError, "Bank"):
+            self.bank_pm.config_ids = [Command.unlink(self.config.id)]
+
+    def test_change_rounding_with_open_session(self):
+        rounding = self.env['account.cash.rounding'].create({
+            'name': 'Round 0.05',
+            'rounding': 0.05,
+            'strategy': 'add_invoice_line',
+            'profit_account_id': self.company_data['default_account_revenue'].id,
+            'loss_account_id': self.company_data['default_account_expense'].id,
+        })
+        self.open_new_session()
+        self.create_pos_order([[self.product0, 1]], state='draft')
+        self.config.write({'cash_rounding': True, 'rounding_method': rounding.id})
+
+        self.create_pos_order([[self.product1, 1]], payments=[[self.cash_pm, 10]])
+        with self.assertRaisesRegex(UserError, "rounding"):
+            self.config.only_round_cash_method = True
+
+    def test_delete_config_with_open_session(self):
+        self.config.open_ui()
+        with self.assertRaisesRegex(UserError, self.config.name):
+            self.config.unlink()
+
     def test_set_journal_on_bank_payment_method_with_open_session(self):
         bank_pm = self.env['pos.payment.method'].create({
             'name': 'Bank without journal',
