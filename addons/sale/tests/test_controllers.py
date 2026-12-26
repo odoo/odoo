@@ -95,6 +95,32 @@ class TestSalesControllers(HttpCase, SaleCommon):
         self.assertEqual(req.status_code, 200)
         self.assertEqual(req.headers['content-disposition'], f"attachment; filename*=UTF-8''Quotation_{portal_so.name}.pdf")
 
+    def test_order_viewed_message_not_spammable(self):
+        """
+        Make sure that the "Order viewed" notification is not sent multiple times
+        when the customer open the sale order from different sessions.
+        """
+        so = self.sale_order.copy().with_context(tracking_disable=False, mail_notrack=False)
+        mt_order_viewed = self.ref('sale.mt_order_viewed')
+
+        def check_single_order_viewed_message(count):
+            for _ in range(2):
+                self.authenticate(None, None)
+                self.url_open(so.get_portal_url())
+                self.assertEqual(len(so.message_ids.filtered(lambda m: m.subtype_id.id == mt_order_viewed)), count)
+
+        check_single_order_viewed_message(1)
+
+        so.action_quotation_sent()
+        check_single_order_viewed_message(2)
+
+        email_act = so.action_quotation_send()
+        email_ctx = email_act.get('context', {})
+        so.with_context(**email_ctx).message_post_with_source(
+            self.env['mail.template'].browse(email_ctx.get('default_template_id')),
+            subtype_xmlid='mail.mt_comment',
+        )
+        check_single_order_viewed_message(3)
 
 @tagged('post_install', '-at_install', 'mail_flow')
 class TestSaleSignature(HttpCaseWithUserPortal):
