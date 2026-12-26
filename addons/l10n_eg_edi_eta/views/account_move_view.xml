@@ -17,7 +17,7 @@
                     <button name="action_l10n_eg_cancel_invoice" type="object"
                             groups="account.group_account_manager"
                             string="Cancel (ETA)"
-                            invisible="country_code != 'EG' or l10n_eg_edi_submission_state not in ['test', 'accepted']"/>
+                            invisible="country_code != 'EG' or move_type not in ('out_invoice', 'out_refund') or l10n_eg_edi_submission_state not in ['test', 'accepted']"/>
                 </xpath>
                 <xpath expr="//group[@name='sale_info_group']/field[@name='ref']" position="attributes">
                     <attribute name="readonly" separator="or" add="(country_code == 'EG' and state != 'draft')"/>

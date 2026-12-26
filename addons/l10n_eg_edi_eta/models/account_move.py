@@ -2,7 +2,7 @@ import json
 from collections import defaultdict
 
 from werkzeug.urls import url_encode
-from odoo import api, models, fields
+from odoo import Command, api, models, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import BinaryBytes, float_is_zero, float_compare
 from odoo.tools.float_utils import json_float_round
@@ -88,6 +88,7 @@ class AccountMove(models.Model):
         for move in self:
             if (
                 move.country_code == 'EG'
+                and move.is_sale_document()
                 and move.state == 'posted'
                 and move.l10n_eg_edi_api_mode == 'production'
                 and move.l10n_eg_eta_submission_ids
@@ -1011,3 +1012,67 @@ class AccountMove(models.Model):
             'Content-Type': 'application/json',
             'Authorization': f'Bearer {bearer_token}',
         }
+
+    # ===================================================
+    # Import of received documents
+    # ===================================================
+
+    def _get_import_file_type(self, file_data):
+        # EXTENDS 'account'
+        if file_data['mimetype'] == 'application/json' and b'"submissionUUID"' in file_data['raw']:
+            return 'l10n_eg_edi_eta.json'
+        return super()._get_import_file_type(file_data)
+
+    def _get_edi_decoder(self, file_data, new=False):
+        # EXTENDS 'account'
+        if file_data['import_file_type'] == 'l10n_eg_edi_eta.json':
+            return {'priority': 20, 'decoder': self._l10n_eg_edi_import_document}
+        return super()._get_edi_decoder(file_data, new=new)
+
+    @api.model
+    def _l10n_eg_edi_import_document(self, invoice, file_data, new=False):
+        """ Fill the bill with a document from the ETA `raw` API. """
+        if invoice.invoice_line_ids:
+            return invoice._reason_cannot_decode_has_invoice_lines()
+
+        company = invoice.company_id
+        data = json.loads(file_data['raw'])
+        lines_vals = []
+        for line in json.loads(data['document'])['invoiceLines']:
+            taxes_values = [
+                {
+                    'type_tax_use': 'purchase',
+                    'amount_type': 'percent',
+                    # T4 is the withholding tax, deducted from the total.
+                    'amount': -item['rate'] if item['taxType'] == 'T4' else item['rate'],
+                    'l10n_eg_eta_code': f"{item['taxType']}_{item['subType']}".lower(),
+                }
+                for item in line.get('taxableItems', [])
+            ]
+            self.env['account.tax']._import_retrieve_tax(
+                search_plan=[lambda values: {
+                    'criteria': [{'domain': [('l10n_eg_eta_code', '=', values['l10n_eg_eta_code'])]}],
+                }],
+                company=company,
+                tax_values_list=taxes_values,
+            )
+            sales_total = line['salesTotal']
+            lines_vals.append(Command.create({
+                'name': line['description'],
+                'quantity': line['quantity'],
+                'price_unit': line['unitValue']['amountEGP'],
+                # The discount rate is optional, and is 0 when only an amount was given.
+                'discount': sales_total and 100 * (sales_total - line['netTotal']) / sales_total,
+                'tax_ids': [Command.set([values['tax'].id for values in taxes_values if 'tax' in values])],
+            }))
+
+        with invoice._get_edi_creation() as invoice:
+            invoice.write({
+                'move_type': 'in_refund' if data['typeName'].lower() in ('c', 'ec') else 'in_invoice',
+                'partner_id': self.env['res.partner']._retrieve_partner(
+                    name=data['issuerName'], vat=data['issuerId'], company=company,
+                ).id,
+                'ref': data['internalId'],
+                'invoice_date': data['dateTimeIssued'][:10],
+                'invoice_line_ids': lines_vals,
+            })
