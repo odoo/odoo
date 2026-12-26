@@ -1201,11 +1201,22 @@
                             <field name="name@es">[29] Base imponible</field>
                             <field name="code">aeat_mod_390_29</field>
                             <field name="expression_ids">
-                                <record id="mod_390_casilla_29_balance" model="account.report.expression">
-                                    <field name="label">balance</field>
+                                <record id="mod_390_casilla_29_from_mod303" model="account.report.expression">
+                                    <field name="label">_from_mod303</field>
                                     <field name="engine">aggregation</field>
                                     <field name="formula">aeat_mod_303_14.balance</field>
                                     <field name="subformula">cross_report(l10n_es.mod_303)</field>
+                                </record>
+                                <record id="mod_390_casilla_29_already_netted" model="account.report.expression">
+                                    <field name="label">_already_netted</field>
+                                    <field name="engine">domain</field>
+                                    <field name="formula">[('tax_tag_ids.name', '=like', 'mod303[14%'), ('tax_tag_ids.name', 'in', ['mod390[21]', 'mod390[22]', 'mod390[23]', 'mod390[24]', 'mod390[25]', 'mod390[26]', 'mod390[545]', 'mod390[546]', 'mod390[547]', 'mod390[548]', 'mod390[551]', 'mod390[552]', 'mod390[669]', 'mod390[670]', 'mod390[683]', 'mod390[684]', 'mod390[685]', 'mod390[686]', 'mod390[687]', 'mod390[688]', 'mod390[689]', 'mod390[690]', 'mod390[701]', 'mod390[716]', 'mod390[717]', 'mod390[718]', 'mod390[719]', 'mod390[720]', 'mod390[721]', 'mod390[722]', 'mod390[723]'])]</field>
+                                    <field name="subformula">sum</field>
+                                </record>
+                                <record id="mod_390_casilla_29_balance" model="account.report.expression">
+                                    <field name="label">balance</field>
+                                    <field name="engine">aggregation</field>
+                                    <field name="formula">aeat_mod_390_29._from_mod303 - aeat_mod_390_29._already_netted</field>
                                 </record>
                             </field>
                         </record>
@@ -1214,11 +1225,22 @@
                             <field name="name@es">[30] Cuota devengada</field>
                             <field name="code">aeat_mod_390_30</field>
                             <field name="expression_ids">
-                                <record id="mod_390_casilla_30_balance" model="account.report.expression">
-                                    <field name="label">balance</field>
+                                <record id="mod_390_casilla_30_from_mod303" model="account.report.expression">
+                                    <field name="label">_from_mod303</field>
                                     <field name="engine">aggregation</field>
                                     <field name="formula">aeat_mod_303_15.balance</field>
                                     <field name="subformula">cross_report(l10n_es.mod_303)</field>
+                                </record>
+                                <record id="mod_390_casilla_30_already_netted" model="account.report.expression">
+                                    <field name="label">_already_netted</field>
+                                    <field name="engine">domain</field>
+                                    <field name="formula">[('tax_tag_ids.name', '=like', 'mod303[15%'), ('tax_tag_ids.name', 'in', ['mod390[21]', 'mod390[22]', 'mod390[23]', 'mod390[24]', 'mod390[25]', 'mod390[26]', 'mod390[545]', 'mod390[546]', 'mod390[547]', 'mod390[548]', 'mod390[551]', 'mod390[552]', 'mod390[669]', 'mod390[670]', 'mod390[683]', 'mod390[684]', 'mod390[685]', 'mod390[686]', 'mod390[687]', 'mod390[688]', 'mod390[689]', 'mod390[690]', 'mod390[701]', 'mod390[716]', 'mod390[717]', 'mod390[718]', 'mod390[719]', 'mod390[720]', 'mod390[721]', 'mod390[722]', 'mod390[723]'])]</field>
+                                    <field name="subformula">sum</field>
+                                </record>
+                                <record id="mod_390_casilla_30_balance" model="account.report.expression">
+                                    <field name="label">balance</field>
+                                    <field name="engine">aggregation</field>
+                                    <field name="formula">aeat_mod_390_30._from_mod303 + aeat_mod_390_30._already_netted</field>
                                 </record>
                             </field>
                         </record>
@@ -1356,7 +1378,7 @@
                                 <record id="mod_390_casilla_35_balance" model="account.report.expression">
                                     <field name="label">balance</field>
                                     <field name="engine">aggregation</field>
-                                    <field name="formula">aeat_mod_303_16.balance</field>
+                                    <field name="formula">aeat_mod_303_168.balance</field>
                                     <field name="subformula">cross_report(l10n_es.mod_303)</field>
                                 </record>
                             </field>
@@ -1369,7 +1391,7 @@
                                 <record id="mod_390_casilla_36_balance" model="account.report.expression">
                                     <field name="label">balance</field>
                                     <field name="engine">aggregation</field>
-                                    <field name="formula">aeat_mod_303_18.balance</field>
+                                    <field name="formula">aeat_mod_303_170.balance</field>
                                     <field name="subformula">cross_report(l10n_es.mod_303)</field>
                                 </record>
                             </field>
