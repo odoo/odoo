@@ -130,6 +130,15 @@ class TestSurveyController(common.TestSurveyCommon, HttpCase):
         response = self.url_open(session_manage_url)
         self.assertEqual(response.status_code, 200, "Should be able to open live session manage page")
 
+    def test_live_session_closed_before_start(self):
+        """Opening the session manager of a session ended before its first question should not crash."""
+        self.survey.action_start_session()
+        self.survey.action_end_session()
+
+        self.authenticate(self.survey_manager.login, self.survey_manager.login)
+        response = self.url_open(f'/survey/session/manage/{self.survey.access_token}')
+        self.assertEqual(response.status_code, 200, "Should be able to open the manager of a closed session")
+
     def test_live_session_restart(self):
         """Verify that a new run of a session does not resume the participation to the previous one."""
         survey = self.env['survey.survey'].with_user(self.survey_manager).create({
