@@ -1053,6 +1053,18 @@ class TestCRMLead(TestCrmCommon):
         self.assertEqual(lead.phone, self.test_phone_data[1])
         self.assertFalse(lead.phone_sanitized)
 
+    def test_lead_email_keeps_partner_multiple_emails(self):
+        partner = self.env['res.partner'].create({
+            'name': 'Multi Email',
+            'email': 'a@test.example.com, c@test.example.com',
+        })
+        self.env['crm.lead'].create({
+            'name': 'Multi Email Lead',
+            'partner_id': partner.id,
+            'email_from': 'a@test.example.com',
+        })
+        self.assertEqual(partner.email, 'a@test.example.com, c@test.example.com')
+
 
 class TestCRMLeadRotting(TestCrmCommon):
     @classmethod
