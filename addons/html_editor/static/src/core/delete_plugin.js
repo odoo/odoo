@@ -102,6 +102,20 @@ export const unremovableNodePredicates = [
     (node) => node.matches?.("[data-oe-type='monetary'] > span"),
 ];
 
+/**
+ * Returns the first node from `node` (included), going toward `side`, that is
+ * not an invisible text node.
+ *
+ * @param {Node} [node]
+ * @param {"start"|"end"} side
+ */
+function skipInvisibleTextNodes(node, side) {
+    while (node?.nodeType === Node.TEXT_NODE && !isVisibleTextNode(node)) {
+        node = side === "start" ? node.previousSibling : node.nextSibling;
+    }
+    return node;
+}
+
 export class DeletePlugin extends Plugin {
     static dependencies = ["baseContainer", "selection", "history", "input", "userCommand"];
     static id = "delete";
@@ -734,13 +748,10 @@ export class DeletePlugin extends Plugin {
             // This means a direct child of the commonAncestor was removed.
             // The joinable in this case is its sibling (previous for the start
             // side, next for the end side), but only if inline.
-            const sibling = childNodes(commonAncestor)[side === "start" ? offset - 1 : offset];
-            if (
-                sibling &&
-                !isBlock(sibling) &&
-                !(sibling.nodeType === Node.TEXT_NODE && !isVisibleTextNode(sibling))
-            ) {
-                return { node: sibling, type: "inline" };
+            const adjacent = childNodes(commonAncestor)[side === "start" ? offset - 1 : offset];
+            const sibling = skipInvisibleTextNodes(adjacent, side);
+            if (sibling && !isBlock(sibling)) {
+                return { node: adjacent, type: "inline" };
             }
             // No fragment to join.
             return { node: null, type: "null" };
@@ -837,7 +848,8 @@ export class DeletePlugin extends Plugin {
         // Restore line break between removed block and inline content after it.
         if (parent === commonAncestor) {
             const rightSibling = toRemove.nextSibling;
-            if (rightSibling && !isBlock(rightSibling)) {
+            const next = skipInvisibleTextNodes(rightSibling, "end");
+            if (next && !isBlock(next)) {
                 rightSibling.before(this.document.createElement("br"));
             }
         }
