@@ -449,6 +449,11 @@ class Website(models.Model):
         configurator_action_todo = self.env.ref('website.website_configurator_todo')
         return configurator_action_todo.action_launch()
 
+    def _get_tz(self):
+        """Return the timezone of dates that do not depend on the visitor."""
+        self.ensure_one()
+        return self.sudo().company_id.resource_calendar_id.tz or 'UTC'
+
     def _idna_url(self, url):
         return get_base_domain(url.lower(), True).encode('idna').decode('ascii')
 

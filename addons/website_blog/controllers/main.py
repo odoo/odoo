@@ -3,15 +3,16 @@
 
 import werkzeug
 import itertools
-import pytz
 import babel.dates
 from collections import defaultdict
+from datetime import timedelta
 
 from odoo import http, fields, tools, models
+from odoo.addons.base.models.ir_qweb import keep_query
 from odoo.addons.website.controllers.main import QueryURL
 from odoo.http import request
 from odoo.osv import expression
-from odoo.tools import html2plaintext
+from odoo.tools import date_utils, html2plaintext
 from odoo.tools.misc import get_lang
 from odoo.tools import sql
 
@@ -33,23 +34,30 @@ class WebsiteBlog(http.Controller):
         dom = blog and [('blog_id', '=', blog.id)] or []
         if not request.env.user.has_group('website.group_website_designer'):
             dom += [('post_date', '<=', fields.Datetime.now())]
-        groups = request.env['blog.post']._read_group(
-            dom, groupby=['post_date:month'])
+        # Group the posts in the same timezone as `_get_date_domain`.
+        BlogPost = request.env['blog.post'].with_context(tz=request.website._get_tz())
+        groups = BlogPost._read_group(dom, groupby=['post_date:month'])
 
         locale = get_lang(request.env).code
-        tzinfo = pytz.timezone(request.context.get('tz', 'utc') or 'utc')
         fmt = tools.DEFAULT_SERVER_DATETIME_FORMAT
 
         res = defaultdict(list)
         for [start] in groups:
-            year = babel.dates.format_datetime(start, format='yyyy', tzinfo=tzinfo, locale=locale)
+            year = babel.dates.format_datetime(start, format='yyyy', locale=locale)
             res[year].append({
                 'date_begin': start.strftime(fmt),
                 'date_end': (start + models.READ_GROUP_TIME_GRANULARITY['month']).strftime(fmt),
-                'month': babel.dates.format_datetime(start, format='MMMM', tzinfo=tzinfo, locale=locale),
+                'month': babel.dates.format_datetime(start, format='MMMM', locale=locale),
                 'year': year,
             })
         return res
+
+    def _get_month_start(self, date):
+        """Return the start of the month of a date found in an old link."""
+        # Old links have the month start of a visitor, converted to UTC. This is
+        # up to 14 hours before the month, for a visitor in UTC+14.
+        local_date = fields.Datetime.to_datetime(date) + timedelta(hours=14)
+        return date_utils.start_of(local_date, 'month')
 
     def _get_blog_post_search_options(self, blog=None, active_tags=None, date_begin=None, date_end=None, state=None, **post):
         return {
@@ -78,7 +86,7 @@ class WebsiteBlog(http.Controller):
             domain += [('blog_id', '=', blog.id)]
 
         if date_begin and date_end:
-            domain += [("post_date", ">=", date_begin), ("post_date", "<=", date_end)]
+            domain += BlogPost._get_date_domain(request.website, date_begin, date_end)
         active_tag_ids = tags and [request.env['ir.http']._unslug(tag)[1] for tag in tags.split(',')] or []
         active_tags = BlogTag
         if active_tag_ids:
@@ -88,7 +96,7 @@ class WebsiteBlog(http.Controller):
                 path = request.httprequest.full_path
                 new_url = path.replace("/tag/%s" % tags, fixed_tag_slug and "/tag/%s" % fixed_tag_slug or "", 1)
                 if new_url != path:  # check that really replaced and avoid loop
-                    return request.redirect(new_url, 301)
+                    return request.redirect(request.env['ir.http']._url_for(new_url), 301)
             domain += [('tag_ids', 'in', active_tags.ids)]
 
         if request.env.user.has_group('website.group_website_designer'):
@@ -184,12 +192,26 @@ class WebsiteBlog(http.Controller):
 
         date_begin, date_end = opt.get('date_begin'), opt.get('date_end')
 
-        if tag and request.httprequest.method == 'GET':
-            # redirect get tag-1,tag-2 -> get tag-1
-            tags = tag.split(',')
-            if len(tags) > 1:
-                url = QueryURL('' if blog else '/blog', ['blog', 'tag'], blog=blog, tag=tags[0], date_begin=date_begin, date_end=date_end, search=search)()
-                return request.redirect(url, code=302)
+        if tag and request.httprequest.method == 'GET' and search is None:
+            # Visitors combine filters with POST requests (see post_link). A GET
+            # comes from a crawler or an old link: send it to the first tag. The
+            # search form is the exception, it uses GET.
+            first_tag = tag.split(',')[0]
+            if first_tag != tag or date_begin or date_end:
+                url = QueryURL('' if blog else '/blog', ['blog', 'tag'], blog=blog, tag=first_tag)()
+                return request.redirect(request.env['ir.http']._url_for(url), code=301)
+
+        if date_begin and date_end and request.httprequest.method == 'GET':
+            month_begin = self._get_month_start(date_begin)
+            next_month = month_begin + models.READ_GROUP_TIME_GRANULARITY['month']
+            month_end = max(self._get_month_start(date_end), next_month)
+            dates = {
+                'date_begin': fields.Datetime.to_string(month_begin),
+                'date_end': fields.Datetime.to_string(month_end),
+            }
+            if dates != {'date_begin': date_begin, 'date_end': date_end}:
+                url = f"{request.httprequest.path}?{keep_query('*', **dates)}"
+                return request.redirect(request.env['ir.http']._url_for(url), code=301)
 
         values = self._prepare_blog_values(blogs=blogs, blog=blog, tags=tag, page=page, search=search, **opt)
 
@@ -203,7 +225,7 @@ class WebsiteBlog(http.Controller):
 
         return request.render("website_blog.blog_post_short", values)
 
-    @http.route(['''/blog/<model("blog.blog"):blog>/feed'''], type='http', auth="public", website=True, sitemap=True)
+    @http.route(['''/blog/<model("blog.blog"):blog>/feed'''], type='http', auth="public", website=True, sitemap=False)
     def blog_feed(self, blog, limit='15', **kwargs):
         v = {}
         v['blog'] = blog
@@ -213,7 +235,7 @@ class WebsiteBlog(http.Controller):
             domain = expression.AND([domain, [('post_date', '<=', fields.Datetime.now())]])
         v['posts'] = request.env['blog.post'].search(domain, limit=min(int(limit), 50), order="post_date DESC")
         v['html2plaintext'] = html2plaintext
-        r = request.render("website_blog.blog_feed", v, headers=[('Content-Type', 'application/atom+xml')])
+        r = request.render("website_blog.blog_feed", v, headers=[('Content-Type', 'application/atom+xml'), ('X-Robots-Tag', 'noindex')])
         return r
 
     @http.route([

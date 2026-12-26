@@ -21,6 +21,17 @@ class TestSitemap(HttpCase):
         # Fetch the first blog post for testing
         self.blog_post = self.env['blog.post'].search([], limit=1)
 
+    def test_feed_not_indexed(self):
+        """Ensure search engines are neither sent to the feed nor allowed to list it."""
+        blog = self.env['blog.blog'].create({'name': 'Feed Blog'})
+
+        response = self.url_open(f'/blog/{blog.id}/feed')
+        self.assertEqual(response.headers.get('X-Robots-Tag'), 'noindex')
+
+        locs = [page['loc'] for page in self.website._enumerate_pages()]
+        self.assertIn(f'/blog/feed-blog-{blog.id}', locs)
+        self.assertNotIn(f'/blog/feed-blog-{blog.id}/feed', locs)
+
     def test_01_sitemap_language(self):
         """Ensure sitemap is in English even when navigating to the French version of the website."""
 
