@@ -19,8 +19,7 @@ class TestUblCiiCommonChorusPro(TestUblCiiCommon):
             # Commune de Nantes
             'vat': "FR74214401093",
             'additional_identifiers': {'FR_SIRET': '21440109300015'},
-            'routing_scheme': '0009',
-            'routing_endpoint': CHORUS_PRO_SIRET,
+            'routing_identifier_override': f'0009:{CHORUS_PRO_SIRET}',
             'country_id': cls.env.ref('base.fr').id,
             **kwargs,
         })
