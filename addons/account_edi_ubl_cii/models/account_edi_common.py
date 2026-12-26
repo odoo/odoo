@@ -1671,35 +1671,44 @@ class AccountEdiCommon(models.AbstractModel):
         if partner_banks:
             collected_values['to_write']['partner_bank_id'] = partner_banks.sorted(lambda bank: not bank.allow_out_payment)[:1].id
 
-    def _import_invoice_predict_values(self, collected_values):
+    def _import_invoice_get_prediction_move(self, collected_values):
+        """Return the draft move used to look for similar lines in the history, or None
+        when no prediction can be made."""
         if (
             self.module_installed('account_accountant')
             and (partner := collected_values.get('customer_values', {}).get('customer'))
         ):
-            for line_collected_values in collected_values['lines_collected_values']:
-                taxes_values = line_collected_values['taxes_values']
-                line_domain = []
-                if len(taxes_values) == 1:
-                    tax_domain = [
-                        ('amount_type', '=', taxes_values[0]['amount_type']),
-                        ('type_tax_use', '=', taxes_values[0]['type_tax_use']),
-                    ]
-                    if taxes_values[0]['amount'] or taxes_values[0].get('ubl_cii_tax_category_code') != 'AE':
-                        tax_domain.append(('amount', '=', taxes_values[0]['amount']))
-                    else:
-                        # Reverse charge taxes can be reported as 0% in the document even though
-                        # the tax itself isn't, so ignore the amount and rely on the category code.
-                        tax_domain.append(('ubl_cii_tax_category_code', '=', 'AE'))
-                    line_domain = [('tax_ids', 'any', tax_domain)]
+            return self.env['account.move'].new({
+                'move_type': collected_values['invoice'].move_type,
+                'journal_id': collected_values['invoice'].journal_id,
+                'partner_id': partner,
+            })
+        return None
 
+    def _import_invoice_get_prediction_line_domain(self, line_collected_values):
+        """Return the domain restricting the history lines a line can be predicted from."""
+        taxes_values = line_collected_values['taxes_values']
+        if len(taxes_values) != 1:
+            return []
+        tax_domain = [
+            ('amount_type', '=', taxes_values[0]['amount_type']),
+            ('type_tax_use', '=', taxes_values[0]['type_tax_use']),
+        ]
+        if taxes_values[0]['amount'] or taxes_values[0].get('ubl_cii_tax_category_code') != 'AE':
+            tax_domain.append(('amount', '=', taxes_values[0]['amount']))
+        else:
+            # Reverse charge taxes can be reported as 0% in the document even though
+            # the tax itself isn't, so ignore the amount and rely on the category code.
+            tax_domain.append(('ubl_cii_tax_category_code', '=', 'AE'))
+        return [('tax_ids', 'any', tax_domain)]
+
+    def _import_invoice_predict_values(self, collected_values):
+        if (move := self._import_invoice_get_prediction_move(collected_values)) is not None:
+            for line_collected_values in collected_values['lines_collected_values']:
                 line_collected_values['predicted_vals'] = self.env['account.move.line']._get_predicted_values(
                     name=line_collected_values['name'],
-                    move=self.env['account.move'].new({
-                        'move_type': collected_values['invoice'].move_type,
-                        'journal_id': collected_values['invoice'].journal_id,
-                        'partner_id': partner,
-                    }),
-                    line_domain=line_domain,
+                    move=move,
+                    line_domain=self._import_invoice_get_prediction_line_domain(line_collected_values),
                 )
 
     def _import_retrieve_products_search_plan(self, collected_values):
