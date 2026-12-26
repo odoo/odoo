@@ -1,15 +1,25 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import functools
 from collections import defaultdict
 from os.path import join as opj
 import re
 
 from odoo import api, fields, models
+from odoo.fields import Domain
 from odoo.http import request
 from odoo.tools import BinaryBytes, file_open
 
+from .ir_access import IN_SELECTION
+
 MENU_ITEM_SEPARATOR = "/"
 NUMBER_PARENS = re.compile(r"\(([0-9]+)\)")
+# the field of the model that an action needs to read, by action type
+MODEL_BY_ACTION_TYPE = {
+    'ir.actions.act_window': 'res_model',
+    'ir.actions.report': 'model',
+    'ir.actions.server': 'model_name',
+}
 
 
 class IrUiMenu(models.Model):
@@ -18,7 +28,7 @@ class IrUiMenu(models.Model):
     _order = "sequence,id"
     _parent_store = True
     _allow_sudo_commands = False
-    _clear_cache_name = 'default'
+    _clear_cache_name = 'stable'  # _load_menus_data() does not depend on users
 
     name = fields.Char(string='Menu', required=True, translate=True)
     active = fields.Boolean(default=True)
@@ -66,75 +76,46 @@ class IrUiMenu(models.Model):
             return False
 
     @api.model
-    @api.ormcache('frozenset(self.env.user._get_group_ids())', 'debug')
     def _visible_menu_ids(self, debug=False):
         """ Return the ids of the menu items visible to the user. """
+        self.browse().check_access('read')
         group_ids = set(self.env.user._get_group_ids())
         # "Technical Features" is a developer tool: it is only effective in debug
         # mode, and a light user has no technical menu at all.
         if not debug or not self.env.user._is_regular():
             group_ids.discard(self.env['ir.model.data']._xmlid_to_res_id('base.group_no_one', raise_if_not_found=False))
 
-        # retrieve menus with a domain to filter out menus with groups the user does not have.
-        # It will be used to determine which ones are visible
-        menus = self.with_context({}).search_fetch(
-            # Don't use 'any' operator in the domain to avoid ir.rule
-            ['|', ('group_ids', '=', False), ('group_ids', 'in', tuple(group_ids))],
-            ['parent_id', 'action'], order='id',
-        ).sudo()
+        company_ids = set(self.env.user._get_company_ids())
 
-        # take apart menus that have an action
-        action_ids_by_model = defaultdict(list)
-        for action in menus.mapped('action'):
-            if action:
-                action_ids_by_model[action._name].append(action.id)
+        # the menus with the user's groups and companies, which have an action
+        # on a model the user can read, or a visible child
+        menus = self._load_menus_data()
+        children = defaultdict(list)
+        for menu_id, (_menu, parent_id, menu_group_ids, _read_group_ids, menu_company_ids) in menus.items():
+            if (
+                (not menu_group_ids or not group_ids.isdisjoint(menu_group_ids))
+                and (menu_company_ids is None or not company_ids.isdisjoint(menu_company_ids))
+            ):
+                children[parent_id].append(menu_id)
 
-        MODEL_BY_TYPE = {
-            'ir.actions.act_window': 'res_model',
-            'ir.actions.report': 'model',
-            'ir.actions.server': 'model_name',
-        }
-        def exists_actions(model_name, action_ids):
-            """ Return existing actions and fetch model name field if exists"""
-            if model_name not in MODEL_BY_TYPE:
-                return self.env[model_name].browse(action_ids).exists()
-            records = self.env[model_name].sudo().with_context(active_test=False).search_fetch(
-                [('id', 'in', action_ids)], [MODEL_BY_TYPE[model_name]], order='id',
-            )
-            if model_name == 'ir.actions.server':
-                # Because it is computed, `search_fetch` doesn't fill the cache for it
-                records.mapped('model_name')
-            return records
-
-        existing_actions = {
-            action
-            for model_name, action_ids in action_ids_by_model.items()
-            for action in exists_actions(model_name, action_ids)
-        }
-        menu_ids = set(menus._ids)
         visible_ids = set()
-        # process action menus, check whether their action is allowed
-        for menu in menus:
-            action = menu.action
-            if not action or action not in existing_actions:
-                continue
-            model_fname = MODEL_BY_TYPE.get(action._name)
-            # action[model_fname] has been fetched in batch in `exists_actions`
-            if model_fname and not ((model := self.env.get(action[model_fname])) is not None and model.has_access('read')):
-                continue
-            # make menu visible, and its folder ancestors, too
-            menu_id = menu.id
-            while menu_id not in visible_ids and menu_id in menu_ids:
-                visible_ids.add(menu_id)
-                menu = menu.parent_id
-                menu_id =  menu.id
 
+        def visit(menu_id):
+            read_group_ids = menus[menu_id][3]
+            visible = read_group_ids is not None and not any(map(group_ids.isdisjoint, read_group_ids))
+            for child_id in children[menu_id]:
+                visible = visit(child_id) or visible
+            if visible:
+                visible_ids.add(menu_id)
+            return visible
+
+        for root_id in children[False]:
+            visit(root_id)
         return frozenset(visible_ids)
 
     def _filter_visible_menus(self):
         """ Filter `self` to only keep the menu items that should be visible in
             the menu hierarchy of the current user.
-            Uses a cache for speeding up the computation.
         """
         visible_ids = self._visible_menu_ids(request.session.debug if request else False)
         return self.filtered(lambda menu: menu.id in visible_ids)
@@ -191,8 +172,13 @@ class IrUiMenu(models.Model):
         """
         return self.search([('parent_id', '=', False)])._filter_visible_menus()
 
-    def _load_menus_blacklist(self):
-        return []
+    def _load_menus_company_domains(self) -> dict[str, list]:
+        """ Return the menus that depend on the companies of the user, as a
+        dict ``{menu xmlid: domain on res.company}``: such a menu is visible if
+        one of the user's companies matches its domain. The domains are
+        evaluated for all users at once in :meth:`_load_menus_data`, and the
+        fields they use invalidate it (see ``res.company``). """
+        return {}
 
     @api.model
     @api.ormcache('self.env.uid', 'self.env.lang')
@@ -216,17 +202,14 @@ class IrUiMenu(models.Model):
         return menu_root
 
     @api.model
-    @api.ormcache('self.env.uid', 'debug', 'self.env.lang')
     def load_menus(self, debug):
-        blacklisted_menu_ids = self._load_menus_blacklist()
-        visible_menus = self.search_fetch(
-            [('id', 'not in', blacklisted_menu_ids)],
-            ['name', 'parent_id', 'action', 'web_icon'],
-        )._filter_visible_menus()
+        menus = self._load_menus_data()
+        visible_ids = self._visible_menu_ids(request.session.debug if request else False)
 
         children_dict = defaultdict(list)  # {parent_id: []} / parent_id == False for root menus
-        for menu in visible_menus:
-            children_dict[menu.parent_id.id].append(menu.id)
+        for menu_id, (_menu, parent_id, *_rest) in menus.items():
+            if menu_id in visible_ids:
+                children_dict[parent_id].append(menu_id)
 
         app_info = {}
         # recursively set app ids to related children
@@ -240,13 +223,32 @@ class IrUiMenu(models.Model):
 
         # Filter out menus not related to an app (+ keep root menu), it happens when
         # some parent menu are not visible for group.
-        visible_menus = visible_menus.filtered(lambda menu: menu.id in app_info)
+        menus_dict = {
+            menu_id: dict(menu, app_id=app_info[menu_id], children=children_dict[menu_id])
+            for menu_id, (menu, *_rest) in menus.items()
+            if menu_id in app_info
+        }
+        menus_dict['root'] = {
+            'id': False,
+            'name': 'root',
+            'children': children_dict[False],
+        }
+        return menus_dict
 
-        xmlids = visible_menus._get_menuitems_xmlids()
+    @api.model
+    @api.ormcache('self.env.lang', cache='stable')
+    def _load_menus_data(self) -> dict[int, tuple[dict, int, list[int], list[list[int]] | None, list[int] | None]]:
+        """ Return all the menus, in order, for all the users: by id, the data
+        of the menu for :meth:`load_menus`, its parent, its groups, the groups
+        that can read the model of its action (see :meth:`_model_read_group_ids`)
+        or ``None`` if it has no valid action, and the companies that see it
+        (see :meth:`_load_menus_company_domains`) or ``None`` for all. """
+        menus = self.sudo().search_fetch([], ['name', 'parent_id', 'action', 'web_icon', 'group_ids'])
+        xmlids = menus._get_menuitems_xmlids()
         icon_attachments = self.env['ir.attachment'].sudo().search_fetch(
             domain=[
                 ('res_model', '=', 'ir.ui.menu'),
-                ('res_id', 'in', visible_menus._ids),
+                ('res_id', 'in', menus._ids),
                 ('res_field', '=', 'web_icon_data'),
             ],
             field_names=['res_id', 'raw', 'mimetype'],
@@ -254,51 +256,69 @@ class IrUiMenu(models.Model):
         )
         icon_attachments_res_id = {attachment.res_id: attachment for attachment in icon_attachments}
 
-        menus_dict = {}
+        # the existing actions, with their path prefetched
         action_ids_by_type = defaultdict(list)
-        for menu in visible_menus:
+        for action in filter(None, (menu.action for menu in menus)):
+            action_ids_by_type[action._name].append(action.id)
+        existing_actions = set()
+        for model_name, action_ids in action_ids_by_type.items():
+            actions = self.env[model_name].sudo().browse(action_ids).exists()
+            actions.fetch(['path'])
+            existing_actions.update(actions)
 
-            menu_id = menu.id
-            attachment = icon_attachments_res_id.get(menu_id)
+        companies = self.env['res.company'].sudo().with_context(active_test=False).search([])
+        menu_company_ids = {
+            menu_id: companies.filtered_domain(domain).ids
+            for xmlid, domain in self._load_menus_company_domains().items()
+            if (menu_id := self.env['ir.model.data']._xmlid_to_res_id(xmlid, raise_if_not_found=False))
+        }
 
-            if action := menu.action:
-                action_model = action._name
-                action_id = action.id
-                action_ids_by_type[action_model].append(action_id)
+        model_read_group_ids = functools.cache(self._model_read_group_ids)
+        result = {}
+        for menu in menus:
+            attachment = icon_attachments_res_id.get(menu.id)
+            action = menu.action
+            if action not in existing_actions:
+                read_group_ids = None
+            elif model_field := MODEL_BY_ACTION_TYPE.get(action._name):
+                read_group_ids = model_read_group_ids(action[model_field])
             else:
-                action_model = False
-                action_id = False
-
-            menus_dict[menu_id] = {
-                'id': menu_id,
+                read_group_ids = []
+            result[menu.id] = ({
+                'id': menu.id,
                 'name': menu.name,
-                'app_id': app_info[menu_id],
-                'action_model': action_model,
-                'action_id': action_id,
+                'action_model': action._name if action else False,
+                'action_id': action.id if action else False,
+                'action_path': action.path if action else False,
                 'web_icon': menu.web_icon,
                 'web_icon_data': attachment.raw.to_base64() if attachment else False,
                 'web_icon_data_mimetype': attachment.mimetype if attachment else False,
-                'xmlid': xmlids.get(menu_id, ""),
-            }
+                'xmlid': xmlids.get(menu.id, ""),
+            }, menu.parent_id.id, menu.group_ids.ids, read_group_ids, menu_company_ids.get(menu.id))
+        return result
 
-        # prefetch action.path
-        for model_name, action_ids in action_ids_by_type.items():
-            self.env[model_name].sudo().browse(action_ids).fetch(['path'])
-
-        # set children + model_path
-        for menu_dict in menus_dict.values():
-            if menu_dict['action_model']:
-                menu_dict['action_path'] = self.env[menu_dict['action_model']].sudo().browse(menu_dict['action_id']).path
-            else:
-                menu_dict['action_path'] = False
-            menu_dict['children'] = children_dict[menu_dict['id']]
-
-        menus_dict['root'] = {
-            'id': False,
-            'name': 'root',
-            'children': children_dict[False],
-        }
-        return menus_dict
+    def _model_read_group_ids(self, model_name: str) -> list[list[int]]:
+        """ Return the groups that can read the records of ``model_name``, as a
+        list of groups for the model and each model of its ``_inherits``: a user
+        can read if they have a group in each of them. The domains evaluated
+        for the user are assumed not to deny the whole model. """
+        model = self.env.get(model_name)
+        if model is None:
+            return [[]]
+        group_ids = set()
+        for access in self.env['ir.access']._get_all_access().get(model_name, ()):
+            if access.operation not in IN_SELECTION['read']:
+                continue
+            denied = isinstance(access.domain, Domain) and access.domain.is_false()
+            if not access.group_id and denied:
+                return [[]]  # a global restriction denies everything
+            if access.group_id and not denied:
+                group_ids.add(access.group_id)
+        result = [sorted(group_ids)]
+        if model._check_inherits_access:
+            for parent_model_name in model._inherits:
+                result.extend(self._model_read_group_ids(parent_model_name))
+        return result
 
     def _get_menuitems_xmlids(self):
         menuitems = self.env['ir.model.data'].sudo().search_fetch(
