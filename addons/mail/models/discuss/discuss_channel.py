@@ -1641,6 +1641,9 @@ class DiscussChannel(models.Model):
     def _process_attachments_for_post(self, *args, **kwargs):
         return MailThread._process_attachments_for_post(self, *args, **kwargs)
 
+    def _mark_known_quoted_attachments(self, *args, **kwargs):
+        return MailThread._mark_known_quoted_attachments(self, *args, **kwargs)
+
     def _raise_for_invalid_parameters(self, *args, **kwargs):
         # message_post, _message_create, _notify_thread, _message_log_batch and message_post_with_source
         return MailThread._raise_for_invalid_parameters(self, *args, **kwargs)
