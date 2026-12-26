@@ -277,18 +277,15 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
     handleQRPaymentLines() {
-        // Ensure that all Bank QR payments in the 'waiting' status are automatically set to 'retry'
+        // Ensure that all Bank QR payments in the 'waiting' status are automatically set to 'failed'
         // when the POS session is started or restarted.
         const order = this.getOrder();
         if (!order) {
             return;
         }
         order.payment_ids?.forEach((payment) => {
-            if (
-                payment.payment_method_id.useBankQrCode &&
-                payment.getPaymentStatus() === "waiting"
-            ) {
-                payment.setPaymentStatus("retry");
+            if (payment.payment_method_id.useBankQrCode && payment.payment_status === "waiting") {
+                payment.payment_status = "failed";
             }
         });
     }
@@ -2085,7 +2082,7 @@ export class PosStore extends WithLazyGetterTrap {
                 (paymentLine) =>
                     paymentLine.payment_provider === provider &&
                     !paymentLine.isDone() &&
-                    paymentLine.getPaymentStatus() !== "retry"
+                    paymentLine.payment_status !== "failed"
             );
             if (paymentLine) {
                 return paymentLine;
@@ -2604,7 +2601,7 @@ export class PosStore extends WithLazyGetterTrap {
             this.notification.add(_t("Can't create a QR for a zero amount"), { type: "warning" });
             return false;
         }
-        payment.setPaymentStatus("waiting");
+        payment.payment_status = "waiting";
         let qrCodeValue;
         try {
             qrCodeValue = await this.data.call(

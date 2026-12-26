@@ -47,7 +47,7 @@ test("successful payment", async () => {
     mockWorldlineCreateTransactionWithResult({});
 
     const result = worldline.sendPaymentRequest(paymentLine);
-    await waitUntil(() => paymentLine.payment_status === "waitingCard");
+    await waitUntil(() => paymentLine.payment_status === "waiting_card");
     worldline.handleWorldlineStatusResponse(paymentLine, {
         transaction_id: fakeTransactionId,
         success: true,
@@ -75,7 +75,7 @@ test("shows error on declined payment", async () => {
     mockWorldlineCreateTransactionWithResult({});
 
     const result = worldline.sendPaymentRequest(paymentLine);
-    await waitUntil(() => paymentLine.payment_status === "waitingCard");
+    await waitUntil(() => paymentLine.payment_status === "waiting_card");
     worldline.handleWorldlineStatusResponse(paymentLine, {
         transaction_id: fakeTransactionId,
         success: false,
@@ -102,7 +102,7 @@ test("sends an unreferenced refund for a negative payment line", async () => {
     });
 
     const result = worldline.sendPaymentRequest(paymentLine);
-    await waitUntil(() => paymentLine.payment_status === "waitingCard");
+    await waitUntil(() => paymentLine.payment_status === "waiting_card");
     worldline.handleWorldlineStatusResponse(paymentLine, {
         transaction_id: fakeTransactionId,
         success: true,
@@ -118,7 +118,7 @@ const startPaymentToCancel = async () => {
     mockWorldlineCreateTransactionWithResult({ exchange_id: "exchange-id" });
     onRpc("pos.payment.method", "worldline_cancel_transaction", () => ({}));
     const payment = worldline.sendPaymentRequest(paymentLine);
-    await waitUntil(() => paymentLine.payment_status === "waitingCard");
+    await waitUntil(() => paymentLine.payment_status === "waiting_card");
     let cancelSettled = false;
     const cancel = worldline.sendPaymentCancel(paymentLine).finally(() => (cancelSettled = true));
     await waitUntil(() => worldline.cancelResolvers[paymentLine.uuid]);
@@ -148,7 +148,7 @@ test("status polling resumes after a page refresh", async () => {
     });
     // State restored from IndexedDB after a refresh, with no in-memory resolver.
     paymentLine.uiState.worldlineExchangeId = "exchange-id";
-    paymentLine.setPaymentStatus("waitingCard");
+    paymentLine.payment_status = "waiting_card";
 
     worldline._resumePendingTransactions();
     await advanceTime(5000);
